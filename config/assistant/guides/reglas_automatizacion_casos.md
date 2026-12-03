@@ -3,9 +3,9 @@ key: reglas_automatizacion_casos
 title: Ajustes de casos (reglas, IA y folio)
 areas: [settings]
 keywords: [reglas de automatizacion, regla, nueva regla, asignar automatico, asignacion automatica, condiciones, acciones, si entonces, continuar si coincide, posicion, escalar automatico, notificar usuario, agregar etiqueta, inteligencia artificial, ia en casos, clasificacion automatica, respuesta sugerida, resumen y causa raiz, deteccion de repetidos, plan de mi dia, analisis de conversaciones, openai, parametros de ventas, moneda por defecto, impuesto, cotizaciones requieren oportunidad, prospectos y clientes automaticos, ajustes del modulo, reabrir automatico, ventana de reapertura, configuracion de folio, plantilla del folio, consecutivo, reinicio del consecutivo, prefijo, resumen del negocio acceso]
-pages: [case_rules, case_ai, commercial_settings, business_summary_access, case_module_settings, case_folio, settings, cases]
+pages: [case_rules, case_ai, commercial_settings, business_summary_access, case_module_settings, case_folio, settings, cases, product_catalogs]
 sources: [app/javascript/dashboard/views/gestorTickets/TicketRules.vue, app/services/cases/rule_engine_service.rb, app/services/cases/rule_side_actions.rb, app/javascript/dashboard/views/gestorTickets/AiConfig.vue, app/models/case_ai_config.rb, app/javascript/dashboard/views/gestorTickets/CommercialConfig.vue, app/javascript/dashboard/views/gestorTickets/commercial/CommercialSettings.vue, app/javascript/dashboard/views/gestorTickets/summary/BusinessSummaryAccess.vue, app/javascript/dashboard/views/gestorTickets/Settings.vue, app/javascript/dashboard/views/gestorTickets/FolioConfig.vue, app/controllers/api/v1/accounts/case_settings_controller.rb]
-reviewed: 2026-11-25
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 En Ajustes › Casos y etapas el administrador define cómo se comportan los casos de toda la cuenta: quién los recibe, qué hace la IA, cómo se numeran y cuándo se reabren.
@@ -43,7 +43,7 @@ Ajustes › Casos y etapas, con estas opciones: Reglas de automatización, Intel
 
 ### Parámetros de ventas
 1. Entra a Ajustes › Casos y etapas › Parámetros de ventas (si la clase Ventas no está activa, la pantalla lo dice).
-2. En Cotizaciones: «Las cotizaciones requieren oportunidad» (si está marcada, cada cotización nueva sin oportunidad crea la suya) e «Impuesto por defecto de las partidas (%)».
+2. En Cotizaciones: «Las cotizaciones requieren oportunidad» (si está marcada, cada cotización nueva sin oportunidad crea la suya). El impuesto por omisión ya no se escribe aquí: la liga «El impuesto por omisión se cambia en …» te lleva a Catálogos › Ventas › Catálogos para productos y servicios ([[product_catalogs]]), sección Impuestos.
 3. En «Prospectos y clientes automáticos» marca cuándo una organización pasa sola:
    - a prospecto: «Al crear una oportunidad» o «Al enviar una cotización» (si el contacto no tiene organización, se le crea);
    - a cliente: «Al ganar una oportunidad», «Al dar de alta un contrato» o «Al aceptarse una cotización».
@@ -74,7 +74,7 @@ Ahí mismo, «Ir a Tipos de caso» te lleva a donde se decide si cada tipo manej
 - ¿Cambiar la plantilla cambia folios viejos? No, solo los de los casos nuevos.
 - ¿Las oportunidades se reabren si el cliente responde? No. Una oportunidad Ganada o Perdida se queda cerrada; en su historial queda el aviso de que el cliente escribió y, si hace falta, se reabre a mano. «Reabrir si el cliente responde» y su ventana aplican solo a los casos de servicio.
 - Un administrador o supervisor puede reabrir a mano en cualquier momento con «Reabrir». Al reabrir, el SLA vuelve a contar desde cero.
-- Los motivos de cierre y los tipos de caso están en Catálogos; el orden de Mi día se ajusta aparte, en Ajustes › Puntaje de tareas.
+- Los motivos de cierre y los tipos de caso están en Catálogos › Casos y servicio; el orden de Mi día se ajusta aparte, en Ajustes › Reglas de uso › «Puntaje de tareas».
 
 ## Quién puede
 Solo el Administrador ve y cambia Ajustes › Casos y etapas.

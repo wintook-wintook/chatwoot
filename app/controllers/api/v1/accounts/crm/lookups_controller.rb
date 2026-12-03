@@ -11,7 +11,7 @@ class Api::V1::Accounts::Crm::LookupsController < Api::V1::Accounts::Crm::Catalo
 
   # El catálogo (kind) se fija al crear: cambiarlo dejaría organizaciones apuntando al equivocado.
   def record_params
-    fields = %i[name is_default position active]
+    fields = %i[name is_default position active for_distributors] # for_distributors: solo listas de precios
     params.require(:lookup).permit(*(@record ? fields : [:kind, *fields]))
   end
 
@@ -23,18 +23,22 @@ class Api::V1::Accounts::Crm::LookupsController < Api::V1::Accounts::Crm::Catalo
     "#{@record.kind}_id"
   end
 
-  # Listas de precios y grupos de líneas se usan en artículos, no en organizaciones.
-  def usage_count(record)
-    return CrmArticlePrice.where(account_id: record.account_id, price_list_id: record.id).count if record.price_list?
-    return CrmArticleLine.where(account_id: record.account_id, group_id: record.id).count if record.line_group?
+  # Listas de precios (precios de artículos y partidas cotizadas) y grupos de líneas se usan en artículos y
+  # cotizaciones, no en organizaciones.
+  def usage_parts(record)
+    return price_list_parts(record) if record.price_list?
+    return [[CrmArticleLine.where(account_id: record.account_id, group_id: record.id).count, 'línea', 'líneas']] if record.line_group?
 
     super
   end
 
-  def in_use_message(count)
-    return "#{used_by(count, 'precio de artículo', 'precios de artículos')}; desactívala en lugar de borrarla" if @record.price_list?
-    return "#{used_by(count, 'línea', 'líneas')}; desactívalo en lugar de borrarlo" if @record.line_group?
+  def price_list_parts(record)
+    prices = CrmArticlePrice.where(account_id: record.account_id, price_list_id: record.id).count
+    quotes = CrmQuoteItem.where(account_id: record.account_id, price_list_id: record.id).distinct.count(:quote_id)
+    [[prices, 'precio de artículo', 'precios de artículos'], [quotes, 'cotización', 'cotizaciones']]
+  end
 
-    super
+  def deactivate_hint
+    @record.price_list? ? 'desactívala en lugar de borrarla' : super
   end
 end

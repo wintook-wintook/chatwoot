@@ -86,6 +86,23 @@
   </section>
 <% end %>
 
+<%# Vencimientos del cliente (e.firma, CSD…): qué se le vence y cuándo %>
+<% if @snapshot.deadlines.any? %>
+  <section id="vencimientos" class="p-4 mt-6 bg-white shadow-sm rounded-xl">
+    <h2 class="m-0 text-base font-semibold"><%= t('client_deadlines.portal.title') %></h2>
+    <p class="m-0 mt-1 text-sm text-slate-600"><%= t('client_deadlines.portal.hint') %></p>
+    <% @snapshot.deadlines.each do |deadline| %>
+      <% state = deadline.state %>
+      <div class="py-2 mt-2 border-t border-slate-100">
+        <p class="m-0 text-sm font-medium"><%= deadline.name %><% if deadline.rfc.present? %> <span class="text-slate-500">· <%= deadline.rfc %></span><% end %></p>
+        <p class="m-0 mt-1 text-xs <%= { 'expired' => 'text-red-700', 'soon' => 'text-amber-700' }[state] || 'text-slate-500' %>">
+          <%= t("client_deadlines.portal.state.#{state}", date: l(deadline.expires_on, format: '%d/%m/%Y')) %>
+        </p>
+      </div>
+    <% end %>
+  </section>
+<% end %>
+
 <section class="mt-6">
   <h2 class="m-0 text-lg font-semibold"><%= t('client_portal.needs_title') %></h2>
   <% needs = @snapshot.needs %>

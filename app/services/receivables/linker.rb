@@ -55,7 +55,7 @@ class Receivables::Linker
   def new_contact(customer)
     @account.contacts.create!(name: customer.contact_name.presence || customer.name, email: customer.email.presence,
                               phone_number: customer.phone.presence,
-                              additional_attributes: { 'company_name' => customer.name, 'source' => 'Cobranza' })
+                              additional_attributes: { 'source' => 'Cobranza' })
   end
 
   def new_organization(customer, contact)

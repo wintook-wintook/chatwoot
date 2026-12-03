@@ -77,9 +77,9 @@ module TrackingCampaigns::TemplateVars
     contact ? TrackingCampaigns::ContactFacts.new(contact).values[rule['source']] : nil
   end
 
+  # La organización del contacto (el campo «Empresa» del contacto ya no se usa).
   def company(contact)
-    attrs = contact&.additional_attributes || {}
-    (attrs['company_name'].presence || attrs['company'].presence || contact.try(:organization)&.name).to_s.strip
+    contact&.organization&.name.to_s.strip
   end
 
   def event_value(campaign, source)

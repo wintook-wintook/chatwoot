@@ -600,23 +600,23 @@ export default {
       const a = (this.agents || []).find(x => x.id === ticket.assignee_id);
       return a ? a.name : null;
     },
-    // @tickets_cases — encabezado de la ficha: manda la organización del contacto.
+    // @tickets_cases — encabezado de la ficha: manda la organización del caso.
     // Sin organización sube el nombre del contacto; sin contacto (ticket interno)
     // sube el título, para que la ficha nunca quede sin encabezado.
     cardHeading(ticket) {
       return (
-        ticket.contact_company || ticket.contact_name || ticket.title || ''
+        ticket.organization_name || ticket.contact_name || ticket.title || ''
       );
     },
     // El icono acompaña al encabezado según qué subió: edificio para la empresa,
     // persona para el contacto. Sin icono cuando el encabezado es el título.
     cardHeadingIcon(ticket) {
-      if (ticket.contact_company) return 'building-bank';
+      if (ticket.organization_name) return 'building-bank';
       return ticket.contact_name ? 'person' : '';
     },
     // El contacto solo se repite debajo cuando arriba fue la organización.
     cardSubheading(ticket) {
-      return ticket.contact_company ? ticket.contact_name || '' : '';
+      return ticket.organization_name ? ticket.contact_name || '' : '';
     },
     // El título no se reimprime cuando ya ocupó el encabezado.
     cardTitle(ticket) {

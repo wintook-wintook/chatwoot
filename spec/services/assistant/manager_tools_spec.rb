@@ -67,7 +67,7 @@ RSpec.describe Assistant::ManagerTools do
     admin_grant = account.account_users.find_by(user: admin_user).access_grant
     keys = Assistant::Capabilities.shortcuts(admin_grant, account: account, user: admin_user).pluck(:key)
     # El análisis sale aunque su IA esté apagada (al pedirlo, Dali dice dónde prenderla).
-    expect(keys.first(6)).to eq(%w[today business analysis team collections contracts])
+    expect(keys.first(7)).to eq(%w[today route_sales business analysis team collections contracts])
     expect(I18n.with_locale(:es) { Assistant::Capabilities.starters(admin_grant, account: account, user: admin_user) })
       .to include('¿De qué se quejan los clientes esta semana?')
     expect(I18n.with_locale(:es) { Assistant::Capabilities.starters(admin_grant, account: account, user: admin_user) })

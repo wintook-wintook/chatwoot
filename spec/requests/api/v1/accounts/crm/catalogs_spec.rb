@@ -49,6 +49,33 @@ RSpec.describe 'CrmZeus Catalogs API' do
     expect(zone.reload).to have_attributes(kind: 'zone', active: false)
   end
 
+  # Si solo los usa una cotización, borrarlos la dejaba sin vendedor, condición, moneda, impuesto o lista (nullify).
+  it 'no borra vendedor, condición de pago, moneda, impuesto ni lista de precios que usa una cotización' do
+    Crm::DefaultCatalogs.ensure!(account)
+    account.crm_quote_series.create!(user: agent, series: 'lau', last_number: 1)
+    seller = account.crm_sellers.create!(name: 'Laura', user: agent)
+    credit = account.crm_payment_terms.create!(name: '30 días', installments_attributes: [{ days: 30, percent: 100 }])
+    dollar = account.crm_currencies.create!(name: 'Dólar', iso_code: 'USD', fixed_exchange_rate: 18)
+    tax = account.crm_taxes.create!(name: 'IVA 8%', tax_type: :vat, percent: 8)
+    list = account.crm_lookups.create!(kind: :price_list, name: 'Mayoreo')
+    organization = account.crm_organizations.create!(legal_name: 'Aceros SA', trade_name: 'Aceros', organization_type: :customer,
+                                                     cfdi_use: 'G03')
+    quote = account.crm_quotes.new(organization: organization, created_by: agent, seller: seller, payment_term: credit, currency: dollar,
+                                   valid_until: 15.days.from_now.to_date, delivery_date: 7.days.from_now.to_date).fill_from_organization
+    quote.items.build(description: 'Tornillo', quantity: 1, unit_price: 10, price_list: list, tax_ids: [tax.id])
+    quote.save!
+
+    { 'sellers' => seller, 'payment_terms' => credit, 'currencies' => dollar, 'taxes' => tax, 'lookups' => list }.each do |resource, record|
+      delete "#{base}/#{resource}/#{record.id}", headers: admin.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:unprocessable_entity), resource
+      expect(response.parsed_body['message']).to start_with('Lo usa 1 cotización'), resource
+    end
+
+    account.crm_organizations.create!(legal_name: 'Otra SA', trade_name: 'Otra', seller: seller)
+    delete "#{base}/sellers/#{seller.id}", headers: admin.create_new_auth_token, as: :json
+    expect(response.parsed_body['message']).to eq('Lo usan 1 organización y 1 cotización; desactívalo en lugar de borrarlo')
+  end
+
   it 'condiciones de pago con plazos' do
     post "#{base}/payment_terms",
          params: { payment_term: { name: '3 pagos', installments_attributes: [{ days: 0, percent: 30 }, { days: 15, percent: 35 },
@@ -69,6 +96,82 @@ RSpec.describe 'CrmZeus Catalogs API' do
     post "#{base}/currencies", params: { currency: { name: 'Dólar', iso_code: 'usd', fixed_exchange_rate: 20 } },
                                headers: admin.create_new_auth_token, as: :json
     expect(response.parsed_body['item']).to include('iso_code' => 'USD', 'fixed_exchange_rate' => 20.0)
+  end
+
+  it 'almacenes (K0.1): el principal no se elimina; al marcar otro, el anterior deja de serlo' do
+    get "#{base}/catalogs", headers: admin.create_new_auth_token, as: :json
+    general = response.parsed_body['warehouses'].sole
+    expect(general).to include('name' => 'Almacén general', 'is_default' => true)
+
+    post "#{base}/warehouses", params: { warehouse: { name: 'Norte', short_name: 'NTE', is_default: true } },
+                               headers: admin.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:created)
+    expect(account.crm_warehouses.find(general['id'])).not_to be_is_default
+
+    north = response.parsed_body['item']
+    delete "#{base}/warehouses/#{north['id']}", headers: admin.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response.parsed_body['message']).to include('principal')
+
+    delete "#{base}/warehouses/#{general['id']}", headers: admin.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:ok)
+  end
+
+  it 'características (K0.3): con sus valores; no se borra la que usa un artículo' do
+    post "#{base}/characteristics", params: { characteristic: { name: 'Color', values_attributes: [{ name: 'Rojo', code: 'R' }] } },
+                                    headers: admin.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:created)
+    color = response.parsed_body['item']
+    expect(color['values']).to contain_exactly(include('name' => 'Rojo', 'code' => 'R'))
+
+    red = color['values'].first
+    patch "#{base}/characteristics/#{color['id']}",
+          params: { characteristic: { values_attributes: [{ id: red['id'], _destroy: true }, { name: 'Azul' }] } },
+          headers: admin.create_new_auth_token, as: :json
+    expect(response.parsed_body['item']['values'].pluck('name')).to eq(['Azul'])
+
+    post "#{base}/characteristics", params: { characteristic: { name: 'Color' } }, headers: agent.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:forbidden)
+
+    get "#{base}/catalogs", headers: agent.create_new_auth_token, as: :json
+    expect(response.parsed_body['characteristics'].pluck('name')).to eq(['Color'])
+
+    account.crm_articles.create!(name: 'Playera', uses_characteristics: true, characteristic1_id: color['id'])
+    delete "#{base}/characteristics/#{color['id']}", headers: admin.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response.parsed_body['message']).to include('Lo usa 1 artículo')
+  end
+
+  it 'ABC de ciudades: por estado, una predeterminada por cuenta, que se propone; no se borra la que usa una dirección' do
+    Crm::DefaultCatalogs.ensure!(account)
+    states = account.crm_countries.find_by!(iso_code: 'MEX').states
+    coahuila = states.find_by!(abbreviation: 'COA')
+    durango = states.find_by!(abbreviation: 'DUR')
+    torreon = coahuila.cities.create!(name: 'Torreón', is_default: true)
+    coahuila.cities.create!(name: 'Saltillo')
+
+    get "#{base}/cities", params: { catalog: 'true', state_id: coahuila.id }, headers: agent.create_new_auth_token, as: :json
+    expect(response.parsed_body['items'].pluck('name')).to eq(%w[Saltillo Torreón])
+    get "#{base}/cities", params: { catalog: 'true' }, headers: agent.create_new_auth_token, as: :json
+    expect(response.parsed_body['items']).to eq([]) # país sin estados: no lista todas
+
+    post "#{base}/cities", params: { city: { name: 'Lerdo', state_id: durango.id, is_default: true } },
+                           headers: admin.create_new_auth_token, as: :json
+    expect(torreon.reload).not_to be_is_default
+    get "#{base}/catalogs", headers: agent.create_new_auth_token, as: :json
+    expect(response.parsed_body['default_city']).to include('name' => 'Lerdo', 'full_name' => 'Lerdo, DUR, México')
+
+    patch "#{base}/cities/#{torreon.id}", params: { city: { name: 'Torreón Coah' } }, headers: agent.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:forbidden)
+    patch "#{base}/cities/#{torreon.id}", params: { city: { name: 'Gómez Palacio', state_id: durango.id } },
+                                          headers: admin.create_new_auth_token, as: :json
+    expect(torreon.reload).to have_attributes(name: 'Gómez Palacio', state_id: durango.id)
+
+    # Migración CRM Zeus (develop): los domicilios ya son de la organización de Kontrolya.
+    organization = account.organizations.create!(name: 'X')
+    CrmOrganizationAddress.create!(account: account, organization: organization, is_primary: true, consignee_name: 'X', city: torreon)
+    delete "#{base}/cities/#{torreon.id}", headers: admin.create_new_auth_token, as: :json
+    expect(response.parsed_body['message']).to start_with('Lo usa 1 dirección')
   end
 
   it 'busca ciudades por las primeras letras y las da de alta al vuelo' do
@@ -120,6 +223,7 @@ RSpec.describe 'CrmZeus Catalogs API' do
     end
 
     it 'no borra un país o estado cuyas ciudades usa una dirección; si no se usan, se van con sus ciudades' do
+      skip 'Domicilios de Zeus ya son de organizaciones Kontrolya (migración 20261208100000); quitar con lo viejo'
       coahuila = mexico.states.find_by!(abbreviation: 'COA')
       torreon = coahuila.cities.create!(name: 'Torreón')
       org = account.crm_organizations.create!(legal_name: 'X', trade_name: 'X', home_address_attributes: { city_id: torreon.id })

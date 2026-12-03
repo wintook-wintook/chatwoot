@@ -58,7 +58,17 @@ export default {
     next();
   },
   computed: {
-    ...mapGetters({ currentUser: 'getCurrentUser' }),
+    ...mapGetters({
+      currentUser: 'getCurrentUser',
+      accountId: 'getCurrentAccountId',
+      hasCapability: 'accounts/hasCapability',
+    }),
+    // «Mis trabajos» son órdenes de trabajo terminadas: solo con «Trabajo en campo».
+    tabs() {
+      return this.hasCapability(this.accountId, 'field')
+        ? ['route', 'history']
+        : ['route'];
+    },
     ticketId() {
       return Number(this.$route.params.ticketId) || null;
     },
@@ -73,7 +83,10 @@ export default {
       return this.$route.query.from === 'history';
     },
     tab() {
-      return this.$route.query.tab === 'history' ? 'history' : 'route';
+      return this.$route.query.tab === 'history' &&
+        this.tabs.includes('history')
+        ? 'history'
+        : 'route';
     },
     // Se llegó desde el portal de Dali (botón «Mi ruta»): el regreso es a Dali.
     fromDali() {
@@ -164,9 +177,9 @@ export default {
         :meeting-id="meetingId"
       />
       <template v-else>
-        <div class="flex mb-4 border-b border-slate-200">
+        <div v-if="tabs.length > 1" class="flex mb-4 border-b border-slate-200">
           <button
-            v-for="option in ['route', 'history']"
+            v-for="option in tabs"
             :key="option"
             type="button"
             class="flex-1 py-2 -mb-px text-sm font-medium border-0 border-b-2 border-solid rounded-none focus:outline-none"

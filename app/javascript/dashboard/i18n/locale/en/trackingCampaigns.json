@@ -73,6 +73,7 @@
       "ENDS_SOON": "It ends soon ({date}): after that date nothing else is sent."
     },
     "DUPLICATE": "Duplicate",
+    "NOT_LAUNCHED_TEST": "Not launched yet; the real test is separate.",
     "DUPLICATE_CAMPAIGN": "Duplicate campaign “{name}”",
     "DUPLICATE_NAME": "{name} (copy)",
     "DUPLICATE_HINT": "This is a copy: check the dates and audience. Once saved it stays Saved and sends nothing until you start it.",
@@ -337,6 +338,7 @@
         "already_enrolled": "already enrolled",
         "active_tracking": "already has an active AI Agent",
         "not_contactable": "the channel can't reach them",
+        "internal_use": "is from your company (internal use)",
         "outside_window": "outside the window",
         "daily_cap": "daily limit",
         "opted_out": "asked not to be contacted",

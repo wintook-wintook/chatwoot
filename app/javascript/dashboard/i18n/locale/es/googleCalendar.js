@@ -169,7 +169,7 @@ export default {
         SAVE: 'Guardar',
       },
       TITLE: 'Compañeros',
-      HINT: 'Palomea a un compañero para ver su agenda. Solo ves lo que te compartió en Google.',
+      HINT: 'Palomea a un compañero para ver su agenda: lo que te compartió en Google y, si tu rol ve la Agenda de todos, sus tareas agendadas de Kontrolya.',
       EMPTY: 'No hay más agentes en esta cuenta.',
       CONNECT_FIRST:
         'Conecta tu Google Calendar para ver la agenda de tus compañeros.',
@@ -186,6 +186,9 @@ export default {
         CAN_SCHEDULE: 'Puedes agendarle',
         SAME_GOOGLE: 'Mismo Google que tú',
         ERROR: 'No disponible',
+        // 2026-12-02 — sin Google compartido, pero se ven sus tareas agendadas de Kontrolya.
+        KONTROLYA_ONLY: 'Solo Kontrolya',
+        VIEWER_NOT_CONNECTED: 'Conecta tu Google',
       },
       NONE_HELP: 'Pídele que comparta su calendario de Google con {email}.',
       BUSY: 'Ocupado',
@@ -199,6 +202,9 @@ export default {
         PRIVATE: 'Tu compañero no comparte los detalles de este evento.',
         WHEN: 'Cuándo',
         WHERE: 'Lugar',
+        CLIENT: 'Cliente',
+        DESCRIPTION: 'Descripción',
+        FROM_KONTROLYA: 'Tarea agendada en Kontrolya.',
         CLOSE: 'Cerrar',
       },
     },
@@ -244,26 +250,30 @@ export default {
       CASE: 'Caso (opcional)',
       NO_CASE: 'Sin caso',
       OPEN_CASE: 'Abrir caso',
-      INTERNAL: 'Interno, sin cliente (solo en Google)',
+      // 2026-12-02 — nueva: tarea agendada sin cliente (con participantes, avisos y Google).
+      INTERNAL: 'Interno, sin cliente',
+      // Evento de Google sin tarea: se queda solo en Google.
+      INTERNAL_GOOGLE_ONLY: 'Interno, sin cliente (solo en Google)',
       NO_TASK:
         'Este evento aún no tiene tarea agendada. Elige el contacto para crearla, o márcalo como interno.',
       TITLE_REQUIRED: 'Escribe el título.',
-      CLIENT_REQUIRED: 'Elige el contacto o un caso, o márcalo como interno.',
+      CLIENT_REQUIRED:
+        'Elige el contacto, la organización o un caso, o márcalo como «Interno, sin cliente».',
       NOT_CONNECTED:
         'Sin Google conectado: lo que agendes queda solo en Kontrolya.',
       LEGEND_NO_TASK: 'Borde punteado: evento sin tarea',
     },
     // feat/ventana_evento_calendario F2 — un solo buscador de participantes.
     PEOPLE: {
-      LABEL: 'Agregar agentes o invitados',
+      LABEL: 'Agregar del equipo o invitados',
       LABEL_AGENTS: 'Agregar agentes',
       LABEL_GUESTS: 'Invitados',
       PLACEHOLDER_GUESTS: 'Busca un contacto o escribe un correo',
-      AGENTS: 'Agentes',
-      PLACEHOLDER: 'Escribe un nombre o un correo',
+      AGENTS: 'Del equipo',
+      PLACEHOLDER: 'Escribe el nombre de alguien del equipo o un correo',
       PLACEHOLDER_AGENTS: 'Escribe el nombre de un agente',
       HINT: 'Separa varios correos con comas. También puedes pegarlos todos juntos.',
-      AGENT: 'Agente',
+      AGENT: 'Del equipo',
       GUEST: 'Invitado',
       CONTACT: 'contacto',
       INVITE_EMAIL: 'Invitar «{email}» por correo',

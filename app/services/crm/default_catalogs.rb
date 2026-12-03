@@ -27,6 +27,7 @@ class Crm::DefaultCatalogs
       ensure_local_currency
       ensure_cash_payment_term
       ensure_article_catalogs
+      ensure_main_warehouse
     end
   end
 
@@ -66,5 +67,12 @@ class Crm::DefaultCatalogs
 
     CrmUnit.create!(account: @account, name: 'Pieza', sat_key: 'H87', is_default: true)
     CrmUnit.create!(account: @account, name: 'Servicio', sat_key: 'E48')
+  end
+
+  # CrmZeus K0.1 — la cotización lleva almacén: la cuenta arranca con uno principal.
+  def ensure_main_warehouse
+    return if CrmWarehouse.exists?(account: @account)
+
+    CrmWarehouse.create!(account: @account, name: 'Almacén general', short_name: 'General', is_default: true)
   end
 end

@@ -17,9 +17,87 @@
 #To learn more, please read the Rails Internationalization guide
 #available at https://guides.rubyonrails.org/i18n.html.
 es:
+  # Venta en ruta y reparto
+  collections:
+    payments:
+      not_own: 'Esta factura viene de tu cartera (Excel): se cierra con el siguiente corte, no aquí.'
+      already_paid: 'Ya está pagada.'
+      bad_amount: 'Pon el monto que pagó.'
+      too_much: 'Es más de lo que debe (%{balance}).'
+  route_sales:
+    price_changed: "Precio de la visita distinto al del catálogo hoy: %{items}."
+    driver_link: "Hola %{name}, hoy tienes %{count} entregas. Tu reparto está en tu liga de siempre: %{url}"
+    errors:
+      no_internal_org: "Primero marca tu empresa en Ajustes › Tu empresa › Uso interno."
+      no_items: "Agrega al menos un producto al pedido."
+      not_cancellable: "Solo se cancela un pedido por surtir."
+      no_orders: "Elige pedidos por surtir."
+      no_driver: "El reparto no tiene chofer."
+      closed: "Ese reparto ya se liquidó."
+      bad_status: "Estado de entrega inválido."
+      driver_pending: "Hay %{n} entregas sin marcar y el chofer no ha reportado en la última media hora: pudo marcarlas sin señal y aún no llegan. Espera a que tenga señal o liquida de todos modos."
+      phone_taken: "Ese WhatsApp ya es de %{name}, contacto de un cliente. Usa otro número o quítalo de ese contacto."
+      not_internal_asset: "solo un equipo de tu empresa (uso interno) puede ser de reparto"
+    no_sale:
+      closed: "Cerrado"
+      has_stock: "Tiene producto"
+      not_there: "No estaba el encargado"
+      no_money: "Sin dinero"
+      other: "Otro"
+    driver:
+      app_name: "Mi reparto"
+      loading: "Cargando tu reparto…"
+      no_data: "Sin señal y aún no se guardó tu reparto en este celular. Ábrelo una vez con señal."
+      no_runs: "No tienes repartos abiertos por ahora."
+      online: "En línea"
+      offline: "Sin señal"
+      pending: "%{n} por enviar"
+      send_now: "Enviar ahora"
+      not_sent: "sin enviar"
+      run: "Reparto del %{date} · %{truck}"
+      saved_at: "Guardado en tu celular a las %{time}"
+      collected: "Cobrado $"
+      received_by: "¿Quién recibió?"
+      note: "Nota (qué faltó, por qué regresó)"
+      save: "Guardar entrega"
+      done: "Cobrado %{amount} (%{method})"
+      already: "Alguna entrega ya la había marcado la oficina; se quedó la de la oficina."
+      states:
+        pending: "Por entregar"
+        delivered: "Entregado"
+        partial: "Entrega parcial"
+        returned: "Devolución"
+      methods:
+        cash: "Efectivo"
+        transfer: "Transferencia"
+        credit: "A crédito"
+    public:
+      title: "Reparto"
+      settled: "Liquidado"
+      collected: "Cobrado $"
+      received_by: "¿Quién recibió?"
+      note: "Nota (qué faltó, por qué regresó)"
+      save: "Guardar entrega"
+      done: "Cobrado %{amount} (%{method})"
+      states:
+        pending: "Por entregar"
+        delivered: "Entregado"
+        partial: "Entrega parcial"
+        returned: "Devolución"
+      methods:
+        cash: "Efectivo"
+        transfer: "Transferencia"
+        credit: "A crédito"
+  # Control de viáticos
+  travel_expenses:
+    reject_reason: "Escribe por qué se rechaza."
   # Plan-Organizador-Sectores §8 — capacidad apagada (RequiresCapability)
+  # Rol «Distribuidor» (2026-12-03): sus cotizaciones (Distributors)
+  distributors:
+    only_catalog: "Como distribuidor solo puedes cotizar productos del catálogo."
+    no_price: "«%{name}» no tiene precio en tu lista de precios."
   capabilities:
-    turned_off: "«%{name}» está apagada en Ajustes › Tu empresa › Capacidades."
+    turned_off: "«%{name}» está apagada: el Administrador prende su módulo en Ajustes › Tu empresa › Módulos."
   hello: "Hola mundo"
   messages:
     reset_password_success: '¡Genial! La solicitud de restablecimiento de contraseña ha sido exitosa. Revisa tu correo para ver las instrucciones.'
@@ -194,8 +272,9 @@ es:
       template: 'Aviso al cliente con plantilla («%{event}»): %{text}'
       pending: 'Aviso pendiente («%{event}»): la ventana de 24 h de WhatsApp está cerrada y el tipo de caso no tiene plantilla de avisos. Avísale a mano: %{text}'
       no_conversation: 'Aviso pendiente («%{event}»): el cliente no tiene conversación para escribirle. %{text}'
+      internal: 'Uso interno («%{event}»): es un equipo de tu empresa, no se le avisa a un cliente.'
     errors:
-      no_type: 'Activa el taller en Catálogos › Tipos de taller.'
+      no_type: 'Activa el taller en Catálogos › Taller tipos equipo.'
       no_contact: 'Elige el cliente o escribe su nombre.'
       no_equipment: 'Elige el equipo o escribe su identificador.'
       required_item: 'Falta «%{label}» en la hoja de recepción.'
@@ -424,6 +503,15 @@ es:
       logo: 'El logo debe ser PNG, JPG o WEBP de hasta 2 MB.'
       not_found: 'Formato no encontrado'
       formula: 'La columna «%{label}» tiene un error en su fórmula: %{error}'
+    import:
+      invalid: 'El archivo no es un formato de cotización exportado.'
+      too_big: 'El archivo pesa más de 4 MB.'
+      default_name: 'Formato importado'
+      suffix: 'importado'
+    quote_fields:
+      valid_until: 'Vigente hasta'
+      payment_term: 'Condición de pago'
+    page_of_html: 'Hoja %{page} de %{total}'
     default_name: 'Formato principal'
     client: 'Cliente'
     bank: 'Datos para pago'
@@ -513,14 +601,28 @@ es:
       opportunity_required: 'Tu empresa pide que toda cotización tenga oportunidad'
       no_sales_type: 'Crea primero un tipo de oportunidad en Ajustes › Casos y etapas'
       no_conversation: 'El cliente no tiene conversaciones; copia el enlace y envíaselo por otro medio'
+  general_conditions:
+    not_found: 'No se encontró la condición general.'
+    in_use: 'La usan cotizaciones: desactívala para que ya no se ofrezca.'
+  payment_terms:
+    not_found: 'No se encontró la condición de pago.'
+    in_use: 'La usan cotizaciones o clientes: desactívala para que ya no se ofrezca.'
   catalog_parameters:
     not_found: 'No se encontró en la lista.'
     in_use: 'Está en uso: desactívalo para que ya no se ofrezca.'
     default_tax: 'Es el impuesto por omisión: marca otro antes de borrarlo.'
+  kontrolya:
+    modules:
+      unknown: 'Ese módulo no existe'
+      trial_used: 'Ya probaste o ya tienes este módulo: pídelo a Kontrolya'
+      not_licensed: 'Ese módulo no tiene licencia: pruébalo o actívalo con un código'
+      bad_code: 'El código no es válido, ya se usó o es de otra cuenta'
   catalog_items:
     not_found: 'Producto o servicio no encontrado'
     import:
       no_file: 'Adjunta el archivo CSV del catálogo.'
+      invalid: 'La columna «%{column}» no se entiende: «%{value}»'
+      component_not_found: 'No se encontró el componente «%{value}» (por clave o nombre)'
     image:
       invalid: 'La foto debe ser PNG, JPG o WEBP de hasta 5 MB.'
   case_tasks:
@@ -552,12 +654,13 @@ es:
       guide: 'Aprender a usar la plataforma: cómo se hace algo, dónde está cada cosa y para qué sirve (p. ej. «¿cómo creo un contrato?», «¿para qué sirve el embudo?»).'
       quotes: 'Cotizaciones: armarlas con los productos y precios del catálogo, mandárselas al cliente y ver las que tiene abiertas (p. ej. «cotízale a Mario 3 mantenimientos de minisplit»).'
       reply: 'Contestar a tus clientes: qué conversaciones esperan respuesta, qué dijeron, y la respuesta lista en una tarjeta para mandarla; también llamarles por WhatsApp si la bandeja tiene llamadas (p. ej. «¿quién me escribió?», «dile a Mario que llega el jueves», «llámale a Mario»).'
-      field: 'Trabajo en campo: tus visitas del día, cuál sigue, qué se le hizo la última vez al cliente, avisarle «voy en camino» y dictar el reporte de la visita (p. ej. «¿qué visitas tengo hoy?», «reporta la visita: cambié el capacitor»).'
+      field: 'Tus visitas: tus visitas del día, cuál sigue, qué se le hizo la última vez al cliente, avisarle «voy en camino» y dictar el reporte de la visita (p. ej. «¿qué visitas tengo hoy?», «reporta la visita: cambié el capacitor»).'
       nfc: 'Captar en la expo: el enlace NFC del evento para grabarlo en una etiqueta («acercar el celular») y cuántos se captaron (p. ej. «quiero grabar la etiqueta NFC de la expo para Ana»).'
       client_tasks: 'Tareas con el cliente: qué le falta a un cliente, quién tiene tareas vencidas y asignarle una tarea que trabaja en su portal (p. ej. «asígnale a Acme probar la facturación para el viernes»).'
       team_day: 'Tu equipo: el día de una persona del equipo (sus tareas, citas y atrasadas) y asignarle tareas (p. ej. «¿qué tiene hoy Ana?», «agrégale una tarea a mi compañero Luis»).'
       business: 'Cómo va el negocio: lo que necesita tu atención hoy, ventas, cómo estamos atendiendo (sin atender, primera respuesta, SLA, satisfacción), órdenes y proyectos (p. ej. «¿cómo va el negocio?», «¿qué necesita mi atención hoy?»).'
       analysis: 'Análisis de las conversaciones: de qué hablan tus clientes, quejas que se repiten, ventas que se escapan y clientes molestos, del período que digas (p. ej. «dame un análisis de las conversaciones», «¿de qué se quejan los clientes este mes?»).'
+      route_sales: 'Venta en ruta: tu ruta de hoy (qué clientes te faltan), levantar pedidos y registrar quién no compró (p. ej. «pedido para Abarrotes López: 10 cajas de agua», «López no compró, tenía producto»).'
       team: 'Tu equipo completo: quién trae más pendientes vencidos, casos abiertos por persona y quién no ha reportado actividad hoy (p. ej. «¿cómo va el equipo?», «¿quién no ha reportado hoy?»).'
       collections: 'Cobranza: cuánto nos deben y de cuándo, los clientes más vencidos y las promesas de pago de hoy (p. ej. «¿cuánto nos deben?», «¿qué promesas vencen hoy?»).'
       contracts: 'Contratos: cuáles vencen pronto y qué pólizas se están quedando sin horas, casos o visitas (p. ej. «¿qué contratos vencen este mes?»).'
@@ -574,6 +677,7 @@ es:
       help: '¿En qué me puedes ayudar?'
     shortcuts:
       today: { label: 'Mi día', prompt: '¿Qué tengo hoy?' }
+      route_sales: { label: 'Ruta de hoy', prompt: '¿Qué clientes me faltan en mi ruta de hoy?' }
       business: { label: 'Negocio', prompt: '¿Cómo va el negocio esta semana?' }
       analysis: { label: 'Conversaciones', prompt: 'Dame un análisis de las conversaciones de esta semana' }
       team: { label: 'Equipo', prompt: '¿Cómo va el equipo hoy?' }
@@ -581,7 +685,7 @@ es:
       contracts: { label: 'Contratos', prompt: '¿Qué contratos vencen este mes?' }
       reply: { label: 'Sin responder', prompt: '¿Qué conversaciones tengo sin responder?' }
       quote: { label: 'Cotizar', prompt: 'Quiero hacer una cotización' }
-      route: { label: 'Visitas de hoy', prompt: '¿Qué visitas tengo hoy?' }
+      route: { label: 'Mis visitas', prompt: '¿Qué visitas tengo hoy?' }
       meeting: { label: 'Agendar', prompt: 'Quiero agendar una cita' }
       note: { label: 'Anotar', prompt: 'Quiero anotar algo de un cliente' }
       sales: { label: 'Ventas', prompt: '¿Cómo vamos este mes?' }
@@ -1058,6 +1162,9 @@ es:
       owner_not_found: 'No hay un usuario con el correo «%{value}»'
       contact_not_found: 'No se encontró el contacto «%{value}»'
       contact_elsewhere: 'El contacto «%{value}» ya es de otra organización: cámbialo desde su ficha'
+      invalid: 'La columna «%{column}» no se entiende: «%{value}»'
+      missing: 'No existe «%{value}» en «%{column}»: dalo de alta primero'
+      state_required: 'Para la ciudad hace falta la columna «estado»'
   # Plan-Contratos R1
   contracts:
     errors:

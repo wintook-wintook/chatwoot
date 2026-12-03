@@ -2,8 +2,8 @@
 key: conversaciones
 title: Conversaciones
 areas: [conversations]
-keywords: [conversacion, conversaciones, chat, chat con clientes, chat con el cliente, whatsapp, correo, bandeja, responder, mensaje, nota privada, asignar, asignar a mi, resolver, reabrir, abrir, pendiente, posponer, etiqueta, filtro, filtrar conversaciones, guardar filtro, carpeta, editar carpeta, ventana 24 horas, plantilla, menciones, mencionar, mencionar a un companero, arroba, avisar a un companero, no atendidas, sin responder, ligar caso, programar mensaje, mias, no asignadas, todas, ordenar, prioridad, urgente, marcar como no leido, seleccionar varias, cambiar estado, bloquear contacto, desbloquear, enviar transcripcion, buscar mensajes, cambiar el diseno, participantes, unirse a la conversacion, macros, firma, grabar audio, adjuntar, emoji, llamar, llamada, llamada de whatsapp, llamar por whatsapp, marcarle, permitir llamadas, contestar llamada, colgar, silenciar]
-pages: [conversations, mentions, unattended, conversation, case, contact, labels]
+keywords: [conversacion, conversaciones, chat, chat con clientes, chat con el cliente, whatsapp, correo, bandeja, responder, mensaje, nota privada, asignar, asignar a mi, resolver, reabrir, abrir, pendiente, posponer, etiqueta, filtro, filtrar conversaciones, guardar filtro, carpeta, editar carpeta, ventana 24 horas, plantilla, menciones, mencionar, mencionar a un companero, arroba, avisar a un companero, no atendidas, sin responder, ligar caso, programar mensaje, mias, no asignadas, todas, ordenar, prioridad, urgente, marcar como no leido, seleccionar varias, cambiar estado, bloquear contacto, desbloquear, enviar transcripcion, buscar mensajes, cambiar el diseno, participantes, unirse a la conversacion, macros, firma, grabar audio, adjuntar, emoji, llamar, llamada, llamada de whatsapp, llamar por whatsapp, marcarle, permitir llamadas, contestar llamada, colgar, silenciar, agentes de ia, agente ia, solo agente ia, atendidos por personas, la atiende la ia, convertirlo en prospecto, organizacion del contacto, empresa del contacto, mover a otro caso, hacer principal]
+pages: [conversations, mentions, unattended, inbox_view, conversation, case, contact, labels, organizations]
 sources:
   - app/javascript/dashboard/components/ChatList.vue
   - app/javascript/dashboard/components/ChatListHeader.vue
@@ -20,13 +20,13 @@ sources:
   - app/finders/conversation_finder.rb
   - app/javascript/dashboard/components/widgets/calls/*.vue
   - app/javascript/dashboard/i18n/locale/es/whatsappCalls.json
-reviewed: 2026-11-26
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 Aquí llegan y se contestan los mensajes de los clientes de todos los canales (WhatsApp, correo, chat de la página web y otros).
 
 ## Dónde está
-Conversaciones, en el menú de la izquierda. Su menú tiene: «Todas las Conversaciones», «Menciones», «No Atendidas», «Vista de bandeja» (si tu empresa la tiene), «Chat interno» (si está encendido), «Carpetas» (tus filtros guardados, si tienes), «Equipos» (si hay equipos), las «Bandejas de Entrada» agrupadas por canal y «Etiquetas».
+Conversaciones, en el menú de la izquierda. Su menú tiene: «Todas las Conversaciones», «Menciones», «No Atendidas», «Vista de bandeja» (si tu empresa la tiene), «Agentes de IA» (lo que atienden los agentes de IA), «Chat interno» (si está encendido), «Carpetas» (tus filtros guardados, si tienes), «Equipos» (si hay equipos), las «Bandejas de Entrada» agrupadas por canal y «Etiquetas».
 
 ## Cómo se hace
 ### Encontrar una conversación
@@ -69,7 +69,7 @@ Conversaciones, en el menú de la izquierda. Su menú tiene: «Todas las Convers
 
 ### Ligar a un caso
 1. En el panel derecho, el botón «+ Crear caso» crea un caso ligado a esta conversación; si el contacto ya tiene casos dice «Casos (N)» y ahí los ves o creas otro.
-2. Desde el caso, «Conversaciones N ▾» liga o agrega conversaciones del contacto.
+2. Desde el caso, «Conversaciones N ▾» liga o agrega conversaciones del contacto. En cada conversación ligada, «Mover a otro caso…» la pasa a otro caso y «Hacer principal» la deja como la principal del caso.
 
 ### Menciones
 1. Entra a Conversaciones › Menciones.
@@ -90,17 +90,17 @@ Conversaciones, en el menú de la izquierda. Su menú tiene: «Todas las Convers
 
 ## El panel de la derecha
 - Se abre y cierra con el nombre del contacto, arriba de la conversación.
-- Arriba: el contacto con sus datos (correo, teléfono, identificador, redes), el aviso si pidió no ser contactado o si su correo rebotó, y su puntuación de prospección si la tiene. Los íconos son: «Editar», «Crear tarea» y «+ Cotización» (si tu empresa usa casos), «Programar mensaje» y «Notas»; en «···» está «Fusionar contacto» (si puedes editar en Clientes) y «Eliminar contacto» (solo el Administrador). El ícono junto al nombre abre la ficha en otra pestaña.
+- Arriba: el contacto y, bajo su nombre, su organización (con liga a su página) o, si no tiene, el botón «Convertirlo en prospecto» (abre la misma ventana de la ficha del contacto; sale si puedes editar organizaciones). La empresa del contacto es su organización: el campo «Empresa» ya no se usa. Luego sus datos (correo, teléfono, identificador, redes), el aviso si pidió no ser contactado o si su correo rebotó, y su puntuación de prospección si la tiene. Los íconos son: «Editar», «Crear tarea» y «+ Cotización» (si tu empresa usa casos), «Programar mensaje» y «Notas»; en «···» está «Fusionar contacto» (si puedes editar en Clientes) y «Eliminar contacto» (solo el Administrador). El ícono junto al nombre abre la ficha en otra pestaña.
 - Los botones «Delegar seguimiento» (un agente IA le da seguimiento) y el de casos.
 - Secciones que se abren y se pueden reordenar arrastrando: «Acciones de la conversación» (con el embudo de contactos, responsable, equipo, prioridad y etiquetas), «Participantes de la conversación» (quién la sigue; «Unirse a la conversación» te agrega y te llegan sus avisos), «Información de la conversación», «Atributos del contacto», «Conversaciones anteriores» y «Macros».
 
-## Límites
+## Reglas y límites
 - Las llamadas solo funcionan en bandejas de WhatsApp con la API oficial (Cloud API) y con las llamadas activadas en Ajustes › Bandejas de entrada › la bandeja › pestaña «Llamadas» (ahí se elige «Entrantes y salientes», «Solo entrantes» o «Solo salientes»). Solo llaman los usuarios de esa bandeja y los administradores.
 - La búsqueda pide al menos 3 caracteres.
 - Si tu empresa ocultó los filtros a los agentes, solo el Administrador ve el botón «Filtrar conversaciones».
 - La lista carga de 25 en 25; al bajar se cargan más.
 
-## Dudas frecuentes
+## Preguntas frecuentes
 - WhatsApp no me deja escribir: pasaron más de 24 horas desde el último mensaje del cliente. Sale «Solo puedes responder a esta conversación usando un mensaje de plantilla debido a restricción de ventana de 24 horas». Manda una plantilla aprobada con el botón «Plantillas de Whatsapp»; cuando el cliente conteste, ya puedes escribir libre.
 - ¿Se puede mencionar a alguien en el chat con un cliente? Sí, pero en una nota privada: cambia a «Nota privada», escribe @ y el nombre del compañero. El cliente no la ve; a tu compañero le llega un aviso y la conversación sale en su «Menciones». En un mensaje normal al cliente no se menciona. Para hablar entre el equipo sin conversación de por medio está el Chat interno.
 - ¿Diferencia entre Menciones y No Atendidas? Menciones: donde alguien te mencionó con @. No Atendidas: las que esperan respuesta de tu equipo.

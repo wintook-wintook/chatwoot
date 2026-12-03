@@ -16,11 +16,15 @@ class Api::V1::Accounts::Crm::TaxesController < Api::V1::Accounts::Crm::CatalogB
     Crm::CatalogJson.tax(record)
   end
 
-  def usage_count(record)
-    CrmArticleTax.where(account_id: Current.account.id, tax_id: record.id).count
+  # Artículos y cotizaciones (partidas o totales): al borrarlo las cotizaciones perderían la liga (FK on_delete: :nullify).
+  def usage_parts(record)
+    articles = CrmArticleTax.where(account_id: record.account_id, tax_id: record.id).count
+    [[articles, 'artículo', 'artículos'], [quotes_with_tax(record), 'cotización', 'cotizaciones']]
   end
 
-  def in_use_message(count)
-    "#{used_by(count, 'artículo', 'artículos')}; desactívalo en lugar de borrarlo"
+  def quotes_with_tax(record)
+    in_items = CrmQuoteItem.where(id: CrmQuoteItemTax.where(tax_id: record.id).select(:item_id)).select(:quote_id)
+    in_totals = CrmQuoteTax.where(tax_id: record.id).select(:quote_id)
+    Current.account.crm_quotes.where(id: in_items).or(Current.account.crm_quotes.where(id: in_totals)).count
   end
 end

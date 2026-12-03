@@ -54,10 +54,17 @@ export default {
       return this.$t(`CAMPAIGNS2.DALI_WRITER.${key}`, params);
     },
     async write() {
-      if (!(await this.save())) return;
+      const saved = await this.save();
+      if (!saved) return;
+      // La primera vez la campaña nace en save(): su id llega en lo que regresa (el prop campaignId aún no cambia).
+      const id = typeof saved === 'number' ? saved : this.campaignId;
+      if (!id) {
+        useAlert(this.t('NO_CAMPAIGN'));
+        return;
+      }
       this.loading = true;
       try {
-        const { data } = await Motor2CampaignsAPI.copy(this.campaignId, {
+        const { data } = await Motor2CampaignsAPI.copy(id, {
           ...this.extra,
           target: this.target,
           number: this.number,
@@ -68,7 +75,12 @@ export default {
         });
         this.result = data;
       } catch (e) {
-        useAlert(e.response?.data?.error || this.t('ERROR'));
+        // La causa precisa del servidor; si no la hay, el código HTTP (p. ej. 500) para poder buscarla en el log.
+        const status = e.response?.status;
+        useAlert(
+          e.response?.data?.error ||
+            (status ? this.t('ERROR_STATUS', { status }) : this.t('ERROR'))
+        );
       } finally {
         this.loading = false;
       }

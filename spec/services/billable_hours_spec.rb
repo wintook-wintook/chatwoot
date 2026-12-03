@@ -25,15 +25,26 @@ RSpec.describe BillableHours do
     account.contracts.create!(contact: contact, contract_type: type, title: 'Soporte', price: 3000, starts_on: Date.new(2026, 1, 1))
   end
 
-  it 'por omisión: póliza si tiene horas incluidas, si no cobrable; sin la capacidad no se toca' do
+  # 2026-12-03: de base, pero solo donde hay qué cobrar (tarifa del cliente, producto de tarifa o póliza con horas).
+  it 'sin tarifa ni póliza no se marca nada; con tarifa, cobrable; con póliza de horas, póliza' do
+    expect(log(30).billing).to be_nil
+    expect(described_class.in_use?(account)).to be(false)
+    expect(described_class.default_for(account, nil, nil)).to be_nil
+
+    organization.update!(hourly_rate: 600)
+    expect(described_class.in_use?(account)).to be(true)
     expect(log(30).billing).to eq('billable')
+    expect(described_class.default_for(account, nil, nil)).to eq('internal')
+
     hours_policy!
     expect(log(30).billing).to eq('included')
-    expect(described_class.default_for(account, nil, nil)).to eq('internal')
-    expect(log(30, billing: 'internal').billing).to eq('internal')
+  end
 
-    account.update!(custom_attributes: { 'kontrolya' => { 'capabilities' => { 'billable_hours' => false } } })
-    expect(described_class.default_for(account.reload, contact.id, nil)).to be_nil
+  it 'con producto de tarifa de la cuenta, todo cliente es cobrable; un cliente sin tarifa ni póliza no' do
+    other = create(:contact, account: account, name: 'Sin tarifa')
+    expect(described_class.applies_to?(account, other.id, nil)).to be(false)
+    described_class.save_item!(account, hour_item.id)
+    expect(described_class.applies_to?(account.reload, other.id, nil)).to be(true)
   end
 
   it 'el reporte con caso pasa su forma de cobro a la entrada de tiempo' do

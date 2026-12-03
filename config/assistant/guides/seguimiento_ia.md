@@ -3,7 +3,18 @@ key: seguimiento_ia
 title: Delegar seguimiento (Seguimiento IA)
 areas: [conversations, sales, service, clients]
 keywords: [catalogo de plantillas, plantillas de seguimiento, editar plantilla de seguimiento, como habla tu empresa, indicaciones mandan, distribuidora, prospecto de la distribuidora, seguimiento, contacto sin conversacion, crear conversacion, bandeja, seguimiento ia, delegar, delegar seguimiento, insistir, intentos, pausar seguimiento, reanudar seguimiento, cancelar seguimiento, objetivo, que el agente le escriba, ventana 24 horas, plantilla whatsapp, nota ia, respuestas predefinidas, seleccionar agente entrenado, agente entrenado, pide una persona, sin respuesta, dale seguimiento]
-pages: [follow_up_presets, conversation, case, contact, trackings, canned_responses]
+pages: [follow_up_presets, conversation, case, contact, trackings, canned_responses, ready_agents]
+sources:
+  - app/javascript/dashboard/views/gestorTickets/conversation/AiFollowUpModal.vue
+  - app/javascript/dashboard/views/gestorTickets/conversation/AiFollowUpStatus.vue
+  - app/javascript/dashboard/views/gestorTickets/conversation/followUpStarters.js
+  - app/javascript/dashboard/routes/dashboard/contacts/components/ContactFollowUpAction.vue
+  - app/javascript/dashboard/views/readyAgents/FollowUpPresets*.vue
+  - app/controllers/api/v1/accounts/ai_follow_ups_controller.rb
+  - app/controllers/api/v1/accounts/ai_follow_up_presets_controller.rb
+  - app/models/ai_follow_up.rb
+  - app/services/ai_follow_ups/*.rb
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 Seguimiento IA es un agente que le escribe al cliente por ti hasta lograr un objetivo concreto, por ejemplo «que confirme la cotización 1520 o saber por qué no». Insiste las veces que le digas, contesta las dudas del cliente y te avisa cómo terminó. Es uno de los agentes listos: sale como «Seguimiento» en Agentes IA › Agentes listos, y sus plantillas son los tipos de seguimiento que eliges al delegar.

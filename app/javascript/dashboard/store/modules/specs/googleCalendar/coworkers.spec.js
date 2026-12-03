@@ -124,4 +124,19 @@ describe('googleCalendar · compañeros', () => {
       JSON.parse(window.localStorage.getItem('gcal_selected_coworkers'))
     ).toEqual([4, 24422]);
   });
+
+  // 2026-12-02 — también los que no comparten Google, si mi rol ve sus tareas de Kontrolya.
+  it('fetchCoworkerEvents incluye a los compañeros con `agenda` aunque no tengan Google', async () => {
+    const commit = vi.fn();
+    axios.get.mockResolvedValue({ data: { coworkers: [] } });
+    const coworkers = [
+      { agent_id: 7, access: 'not_connected', agenda: true },
+      { agent_id: 5, access: 'none', agenda: false },
+    ];
+    await actions.fetchCoworkerEvents({ commit, state: { coworkers } }, {});
+    expect(axios.get).toHaveBeenCalledWith(
+      expect.stringContaining('/google_calendar/coworkers/events'),
+      { params: { agent_ids: [7] } }
+    );
+  });
 });

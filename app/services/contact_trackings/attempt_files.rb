@@ -20,16 +20,35 @@ module ContactTrackings::AttemptFiles
 
   # Campaña con Vendedor IA: primero los de la campaña (solo en el primer correo), luego los del vendedor para ese toque.
   def names_for(tracking, numero)
-    (campaign_names(tracking, numero) + tracking.tracking_template.files_for_attempt(numero)).uniq
+    (campaign_names(tracking, numero) + agent_names(tracking.tracking_template, numero)).uniq
+  end
+
+  # Los del agente para ese toque; «Desde el primer envío» (first) va en el toque 1 aunque no tenga el toque marcado.
+  def agent_names(template, numero)
+    names = template.files_for_attempt(numero)
+    names += template.file_rules.select { |_name, rule| rule.to_h['first'].present? }.keys if numero.to_i == 1
+    names
   end
 
   def campaign_names(tracking, numero)
-    # Los de la campaña no van por toque; en correo, los de «cuando muestre interés» van adjuntos al primer correo
-    # (el que lleva todo).
+    # Los de la campaña no van por toque, salvo «Desde el primer envío» (first): en el toque 1, en cualquier canal
+    # (en WhatsApp solo si el toque salió como mensaje con la ventana abierta; con plantilla no va nada). En correo,
+    # además, los de «cuando muestre interés» van adjuntos al primer correo (el que lleva todo).
     campaign = tracking.tracking_campaign
-    return [] unless campaign&.motor2? && first_email?(tracking, numero)
+    return [] unless campaign&.motor2? && numero.to_i == 1
 
-    campaign.offer_files.select { |f| f.rules.to_h['interest'].present? }.map(&:name)
+    first_email = first_email?(tracking, numero)
+    campaign.offer_files.select { |f| goes_first?(f.rules.to_h, first_email) }.map(&:name)
+  end
+
+  def goes_first?(rules, first_email) = rules['first'].present? || (first_email && rules['interest'].present?)
+
+  # «Enviar prueba a:» — los signed_id de lo que llevaría el primer correo de la campaña.
+  def first_touch_ids(campaign)
+    return [] unless campaign&.tracking_template
+
+    signed_ids_for(ContactTracking.new(account: campaign.account, tracking_campaign: campaign, inbox: campaign.inbox,
+                                       tracking_template: campaign.tracking_template), 1)
   end
 
   def first_email?(tracking, numero) = numero.to_i == 1 && tracking.inbox&.email?

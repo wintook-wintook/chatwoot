@@ -1,0 +1,22 @@
+es:
+  client_deadlines:
+    kinds:
+      efirma: 'e.firma'
+      csd: 'Sello digital (CSD)'
+      other: 'Otro'
+    errors:
+      certificate: 'No pudimos leer el certificado. Sube el archivo .cer (no el .key).'
+    task:
+      soon: '%{name} de %{client} vence en %{days} días'
+      today: '%{name} de %{client} vence hoy o ya venció'
+      body: 'A %{client} se le vence su %{name} el %{date}. Recuérdale que la renueve; cuando la tenga, sube el .cer nuevo en su ficha › Obligaciones › Vencimientos.'
+    reminder:
+      soon: 'Hola, te recordamos que tu %{name} vence el %{date} (en %{days} días). Renuévala a tiempo para no quedarte sin poder facturar o presentar tus declaraciones. Detalle: %{url}'
+      today: 'Hola, tu %{name} vence hoy o ya venció (%{date}). Renuévala lo antes posible y avísanos para actualizarla. Detalle: %{url}'
+    portal:
+      title: 'Tus vencimientos'
+      hint: 'Lo que se te vence y tienes que renovar a tiempo.'
+      state:
+        ok: 'Vence el %{date}'
+        soon: 'Vence el %{date}: renuévala pronto'
+        expired: 'Venció el %{date}'

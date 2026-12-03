@@ -115,6 +115,8 @@
       },
       "TEMPLATE": "Template",
       "create_quote": "New quote",
+      "route_order": "Order (route sales)",
+      "no_sale": "Did not buy",
       "send_quote": "Send quote",
       "QUANTITY": "Quantity",
       "UNIT_PRICE": "Price before tax",
@@ -368,7 +370,7 @@
         "INSTALL_HINT": "Once inside: on Android, menu › “Install app”; on iPhone, Share › “Add to Home Screen”.",
         "ERROR": "Couldn't generate the code. Try again."
       },
-      "MY_ROUTE": "My route",
+      "MY_ROUTE": "My visits",
       "NOTICES": {
         "BELL": "Notices ({count} unread)",
         "EMPTY": "You have no new notices.",
@@ -1116,7 +1118,7 @@
     "CAMPAIGN": {
       "SUBTITLE": "Knocks on the door in your campaigns: the campaign sends the first message and it follows up when they reply. It sparks interest, answers the first questions and hands the interested ones over.",
       "NAME_PLACEHOLDER": "e.g. Ana – campaigns",
-      "WHERE_USED": "It doesn't serve inboxes: you pick it on the campaigns screen, under «What?».",
+      "WHERE_USED": "It doesn't serve inboxes: it is used inside a campaign, in its «How it answers» step.",
       "STEPS": {
         "agent": "The agent",
         "business": "Your company",
@@ -1238,7 +1240,8 @@
         "welcome": "With the welcome",
         "booking": "When the appointment is booked",
         "tickets": "When a case is opened",
-        "touch": "On touch {n}"
+        "touch": "On touch {n}",
+        "first": "From the first send"
       },
       "ADD": "Upload images or files",
       "UPLOADING": "Uploading…",
@@ -1247,7 +1250,13 @@
       "LIMITS": "At most 2 per message and never repeats one unless asked. WhatsApp accepts JPG or PNG images up to 5 MB, video up to 16 MB and PDF up to 100 MB. On a touch it only goes out if the 24 h window is open.",
       "IMAGE_TYPE": "«{name}»: the image must be JPG or PNG.",
       "TOO_BIG": "«{name}» is bigger than WhatsApp accepts.",
-      "UPLOAD_ERROR": "Could not upload the file."
+      "UPLOAD_ERROR": "Could not upload the file.",
+      "REMOVE_CONFIRM": "Remove “{name}”? The agent will no longer be able to send it.",
+      "REMOVE_ERROR": "Could not remove the file; try again."
+    },
+    "TEMPLATE_EYE": {
+      "SHOW": "See how the template looks",
+      "HIDE": "Close"
     },
     "AGENT_VOICE": {
       "TITLE": "How this agent talks",

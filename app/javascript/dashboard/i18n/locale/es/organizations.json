@@ -1,5 +1,6 @@
 {
   "ORGANIZATIONS": {
+    "INTERNAL_USE": "Uso interno",
     "TITLE": "Organizaciones",
     "DESCRIPTION": "Los prospectos y clientes, empresas o público en general, con sus contactos.",
     "NEW": "Nueva organización",
@@ -16,6 +17,14 @@
     "EDIT": "Editar",
     "MARK_CUSTOMER": "Marcar como cliente",
     "BACK_TO_PROSPECT": "Regresar a prospecto",
+    "CONVERT_CUSTOMER": "Convertir a cliente",
+    "STAGE_CONFIRM": {
+      "TO_CUSTOMER": "¿Convertir a «{name}» en cliente? Quedará en la bitácora con tu nombre.",
+      "TO_PROSPECT": "¿Regresar a «{name}» a prospecto? Quedará en la bitácora con tu nombre.",
+      "YES_CUSTOMER": "Sí, convertir",
+      "YES_PROSPECT": "Sí, regresar",
+      "CANCEL": "Cancelar"
+    },
     "DATA": "Datos",
     "CONTACTS": "Contactos ({count})",
     "NO_CONTACTS": "Todavía no tiene contactos ligados.",
@@ -56,7 +65,16 @@
       "OWNER": "Responsable",
       "PROSPECT_SINCE": "Prospecto desde",
       "CUSTOMER_SINCE": "Cliente desde",
-      "NOTES": "Notas"
+      "NOTES": "Notas",
+      "LEGAL_NAME": "Razón social",
+      "KEY": "Clave",
+      "STATUS": "Estatus",
+      "CUSTOMER_TYPE": "Tipo de cliente",
+      "RATING": "Calificación",
+      "ZONE": "Zona",
+      "COLLECTOR": "Cobrador",
+      "CREDIT_LIMIT": "Límite de crédito",
+      "EMAIL": "Correo"
     },
     "EVENTS": {
       "STAGE": "Pasó de {from} a {to}",
@@ -68,6 +86,15 @@
       "NOWHERE": "ninguna organización"
     },
     "FORM": {
+      "TABS": {
+        "general": "General",
+        "address": "Domicilio",
+        "admin": "Administración",
+        "notes": "Notas"
+      },
+      "TRADE_NAME": "Nombre comercial",
+      "SELLER": "Vendedor (responsable)",
+      "ADDRESS_HINT": "El domicilio principal. Las demás direcciones (consignatarios) se agregan en la ficha, pestaña «Domicilios».",
       "NEW_TITLE": "Nueva organización",
       "EDIT_TITLE": "Editar organización",
       "FROM_CONTACT_TITLE": "Convertir a {name} en prospecto",
@@ -89,12 +116,16 @@
       "CANCEL": "Cancelar",
       "SAVE": "Guardar",
       "HOURLY_RATE": "Tarifa por hora",
-      "HOURLY_RATE_HINT": "Para «Horas por cobrar». Vacío: la tarifa de la cuenta."
+      "HOURLY_RATE_HINT": "Para «Horas por cobrar». Vacío: la tarifa de la cuenta.",
+      "PAYMENT_TERM": "Condición de pago",
+      "PAYMENT_TERM_NONE": "La predeterminada de la cuenta",
+      "PAYMENT_TERM_HINT": "Sus cotizaciones nuevas la toman (Catálogos › Condiciones de venta)."
     },
     "CONTACT": {
       "TITLE": "Organización",
       "NONE": "Sin organización: es un contacto.",
       "CONVERT": "Convertir en prospecto",
+      "CONVERT_SHORT": "Convertirlo en prospecto",
       "LINK_EXISTING": "Ligar a una organización existente",
       "SEARCH": "Buscar organización",
       "UNLINK": "Quitar de la organización",
@@ -154,9 +185,11 @@
         "customer_on_quote_accepted": "cotización aceptada"
       }
     },
+    "EXPORT": "Exportar",
+    "EXPORT_ERROR": "No se pudo exportar.",
     "TEMPLATE": "Plantilla CSV",
     "IMPORT": "Importar",
-    "IMPORT_HELP": "Columnas: id, nombre, tipo (empresa o publico_en_general), etapa (prospecto o cliente), rfc, giro, sitio_web, dominio_correo, telefono, direccion, responsable (correo), notas, contactos (correos o teléfonos separados por «;»). Se busca por id, RFC o nombre: si existe se actualiza.",
+    "IMPORT_HELP": "Las columnas de «Exportar» o de la plantilla: id, nombre, clave, tipo (empresa o publico_en_general), etapa (prospecto o cliente), estatus (activo, credito_suspendido, ventas_suspendidas, moroso, baja), razón social, rfc, tipo_cliente, calificacion, giro, origen, zona (por nombre; se crean si no existen), teléfono y correos, el domicilio principal por partes (calle … ciudad, estado, pais), responsable (correo), cobrador, condicion_pago y moneda (deben existir), limite_credito, cobra_impuestos y retiene_impuestos (si/no), notas y contactos (correos o teléfonos separados por «;»). Con id se actualiza esa; sin id se busca por RFC o nombre. Lo vacío deja lo que tenía.",
     "IMPORT_DONE": "Importación lista: {created} nuevas y {updated} actualizadas",
     "IMPORT_ERRORS": "{count} filas con error. Primera: renglón {line}, {error}",
     "ASSISTANT": {
@@ -221,6 +254,37 @@
         "case_tasks": "tareas: {count}",
         "case_meetings": "tareas agendadas: {count}"
       }
-    }
+    },
+    "DETAIL_TABS": {
+      "opportunities": "Oportunidades",
+      "cases": "Casos",
+      "quotes": "Cotizaciones",
+      "contracts": "Contratos",
+      "assets": "Equipos",
+      "tasks": "Tareas",
+      "obligations": "Obligaciones y documentos",
+      "payments": "Pagos del cliente",
+      "deadlines": "Vencimientos",
+      "history": "Bitácora"
+    },
+    "DETAIL_GROUPS": {
+      "addresses": "Domicilios",
+      "sales": "Ventas",
+      "service": "Servicio",
+      "compliance": "Obligaciones",
+      "history": "Bitácora"
+    },
+    "ADDRESSES": {
+      "HINT": "El domicilio principal y las demás direcciones (consignatarios). Solo una es para facturar.",
+      "ADD_HOME": "Agregar domicilio",
+      "ADD_CONSIGNEE": "Agregar consignatario",
+      "LOADING": "Cargando domicilios…",
+      "EMPTY": "Sin domicilios todavía.",
+      "HOME": "Domicilio",
+      "CONSIGNEE": "Consignatario",
+      "BILLING": "Para facturar",
+      "FOR_BILLING": "Esta dirección es para facturar"
+    },
+    "CATALOGS_TITLE": "Catálogos de organizaciones"
   }
 }

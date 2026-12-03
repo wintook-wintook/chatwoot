@@ -29,13 +29,28 @@ class TrackingCampaigns::CopyWriter < Cases::Ai::BaseService
     return { error: 'Elige qué quieres redactar.' } unless TARGETS.include?(target)
     return { error: 'La cuenta no tiene OpenAI conectado.' } unless available?
 
-    result = chat(system: system_prompt, user: user_prompt, json: true, temperature: 0.8, max_tokens: email? ? 1400 : 900)
-    result.is_a?(Hash) ? shape(result) : { error: 'Dali no pudo redactarlo; intenta de nuevo.' }
+    shaped = attempt
+    # Una vez más si la IA no contestó o lo que contestó no sirve (JSON roto, vacío): suele salir a la segunda.
+    shaped = attempt if shaped[:error]
+    shaped
+  rescue StandardError => e
+    Rails.logger.error "[CopyWriter] campaña #{@campaign.id} (#{target}): #{e.class}: #{e.message}\n#{Array(e.backtrace).first(8).join("\n")}"
+    { error: "Dali no pudo redactarlo por un error interno (#{e.class.name.demodulize}: #{e.message.to_s.first(160)})." }
   end
 
   private
 
   def model = AiModels::DALI
+
+  def attempt
+    result = chat(system: system_prompt, user: user_prompt, json: true, temperature: 0.8, max_tokens: email? ? 1400 : 900)
+    unless result.is_a?(Hash)
+      Rails.logger.warn "[CopyWriter] campaña #{@campaign.id} (#{target}): la IA no regresó JSON válido (#{result.class})"
+      return { error: 'Dali no pudo redactarlo (la IA no contestó o su respuesta no se pudo leer); intenta de nuevo.' }
+    end
+
+    shape(result)
+  end
 
   # Invitar: el mensaje fijo de un recordatorio del evento (kind, pending), con sus variables.
   def reminder

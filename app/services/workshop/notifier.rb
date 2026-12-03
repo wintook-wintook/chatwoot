@@ -7,10 +7,18 @@
 # En WhatsApp, con la ventana de 24 h cerrada solo sale con la plantilla del tipo de caso (field_settings
 # 'notice_template': su variable lleva el texto); sin plantilla queda una nota en la orden para avisar a mano.
 # Cada aviso deja su nota en la orden. Nunca rompe lo que lo llamó.
+# «Taller de uso interno» (capacidad :workshop_internal): si la orden es de una organización de uso interno (tu
+# empresa), no se le avisa a nadie: solo queda la nota «Uso interno».
 #
 #   Workshop::Notifier.new(order, actor: user).notify(:received) → :sent | :template | :pending | :no_conversation
 class Workshop::Notifier
   EVENTS = %w[received authorization part_arrived ready].freeze
+
+  # La orden es de tu empresa y el taller de uso interno está prendido: sin avisos, encuesta ni cotización al cliente.
+  def self.internal?(order)
+    order.account.capability?(:workshop_internal) && order.organization_id.present? &&
+      order.account.internal_org_ids.include?(order.organization_id)
+  end
 
   def initialize(order, actor: nil)
     @order = order
@@ -23,7 +31,7 @@ class Workshop::Notifier
 
     I18n.with_locale(@order.account.locale.presence || I18n.default_locale) do
       text = I18n.t("workshop.notices.#{event}", **params.merge(extra))
-      result = deliver(text)
+      result = self.class.internal?(@order) ? :internal : deliver(text)
       note(event, result, text)
       result
     end

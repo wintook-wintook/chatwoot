@@ -34,8 +34,10 @@ module Crm::ArticleJson
 
   # Pestaña «Otros» + los ids de línea y unidad para el formulario.
   def other_fields(article)
-    article.slice(:line_id, :unit_id, :purchase_unit, :notes, :suspended_on, :suspension_reason)
-           .merge(purchase_unit_content: article.purchase_unit_content.to_f, unit_weight: article.unit_weight.to_f)
+    article.slice(:line_id, :unit_id, :purchase_unit, :notes, :suspended_on, :suspension_reason,
+                  *CrmArticle::CHARACTERISTIC_FIELDS)
+           .merge(purchase_unit_content: article.purchase_unit_content.to_f, unit_weight: article.unit_weight.to_f,
+                  in_quotes: article.in_quotes?) # K0.3: con cotizaciones no se cambian las características
   end
 
   def price_json(price)

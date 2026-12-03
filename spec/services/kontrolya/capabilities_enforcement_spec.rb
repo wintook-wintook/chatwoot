@@ -20,7 +20,7 @@ RSpec.describe Kontrolya::Capabilities do
       expect(server).not_to be_empty, "#{key}: ningún controlador, servicio o proceso pregunta capability?(:#{key})"
       next if no_screen.include?(key)
 
-      screen = grep(%w[app/javascript/dashboard/**/*.{js,vue}], /capability: '#{key}'|: '#{key}',|'#{key}'\)/)
+      screen = grep(%w[app/javascript/dashboard/**/*.{js,vue}], /capability: '#{key}'|: '#{key}',|'#{key}'\s*\)/)
       expect(screen).not_to be_empty, "#{key}: ni el menú ni una ruta ni una pantalla la revisan"
     end
   end

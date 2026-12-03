@@ -59,6 +59,21 @@ class Api::V1::Accounts::CatalogParametersController < Api::V1::Accounts::BaseCo
     params.require(:record).permit(*@list[:fields])
   end
 
+  # Migración CRM Zeus: las listas de precios (se dan de alta en la pestaña «Listas de precios»).
+  def price_lists_json(account)
+    lists = CrmLookup.where(account_id: account.id, kind: :price_list).order(:position, :name)
+    lists = lists.where(id: Distributors.price_list_id(Current.account_user)) if access_grant.distributor? # solo la suya
+    lists.map { |l| { id: l.id, name: l.name, active: l.active, is_default: l.is_default, for_distributors: l.for_distributors } }
+  end
+
+  def zeus_lists(account) = { price_lists: price_lists_json(account), currencies: currencies_json(account) }
+
+  # Migración CRM Zeus: las monedas (se dan de alta en la pestaña «Monedas»); solo sirven las que tienen clave ISO.
+  def currencies_json(account)
+    CrmCurrency.where(account_id: account.id).ordered
+               .map { |c| { id: c.id, name: c.name, iso_code: c.iso_code, symbol: c.symbol, active: c.active, is_default: c.is_default } }
+  end
+
   def payload
     account = Current.account
     by_tax = items_by(:tax_rate_id).merge(withholding_counts) { |_id, a, b| a + b }
@@ -67,6 +82,7 @@ class Api::V1::Accounts::CatalogParametersController < Api::V1::Accounts::BaseCo
                          .map { |c| category_json(c, items_by(:catalog_category_id)) },
       taxes: account.tax_rates.ordered.map { |t| tax_json(t, by_tax) },
       units: account.catalog_units.ordered.map { |u| unit_json(u, items_by(:catalog_unit_id)) },
+      **zeus_lists(account),
       can_edit: access_grant.catalog_writable?
     }
   end

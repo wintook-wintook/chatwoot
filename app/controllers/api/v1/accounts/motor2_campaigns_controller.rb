@@ -4,10 +4,12 @@
 # (CampaignForm, tracking_campaigns y contact_tracking_bulk_assigns) no cambia. Pausar y reanudar son los de siempre
 # (tracking_campaigns/:id/pause|resume).
 #
-#   GET   motor2_campaigns/options              vendedores, bandejas (WhatsApp/correo, con sus plantillas) y eventos
+#   GET   motor2_campaigns/options              vendedores, bandejas (WhatsApp/correo, con sus plantillas), eventos y
+#                                              touch_defaults (cuántos toques y cada cuánto, los del agente)
 #   POST  motor2_campaigns/preview              a quién le llega { payload, template_id, inbox_id, excluded_contact_ids }
 #   POST  motor2_campaigns/test                 «Probar» { template_id, brief, messages, state }
-#   POST  motor2_campaigns/test_email           «Enviarme una prueba» { subject, body, template_id }
+#   POST  motor2_campaigns/test_email           «Enviar prueba a:» { to, subject, body, template_id, campaign_id } (to: por omisión
+#                                              el correo de quien la arma; con campaign_id lleva los adjuntos del primer correo)
 #   GET   motor2_campaigns/:id                  para editarla
 #   POST  motor2_campaigns  · PATCH :id          guardar (nace y sigue Guardada; solo se modifica Guardada)
 #   POST  motor2_campaigns/:id/list             subir una lista fría de correos (CSV) { file, name, cleanup_days }
@@ -35,7 +37,8 @@ class Api::V1::Accounts::Motor2CampaignsController < Api::V1::Accounts::BaseCont
 
   # Encuesta (tipo del caso por calificación baja) y Recordar (de qué contratos).
   def kind_lists
-    { case_types: names(Current.account.case_types.active), contract_types: names(Current.account.contract_types) }
+    { case_types: names(Current.account.case_types.active), contract_types: names(Current.account.contract_types),
+      touch_defaults: TrackingCampaigns::CampaignAgent.touch_defaults(Current.account) }
   end
 
   # «A quién»: la audiencia clasificada, por páginas, con filtro y búsqueda (TrackingCampaigns::AudiencePage).
@@ -64,10 +67,9 @@ class Api::V1::Accounts::Motor2CampaignsController < Api::V1::Accounts::BaseCont
   def run_case = render(json: campaign_cases.run(params[:key]))
 
   def test_email
-    body = Motor2::CampaignTouch.fill(params[:body].to_s.first(6000), Contact.new(name: current_user.name))
-    Motor2CampaignMailer.test_touch(to: current_user.email, subject: params[:subject].to_s, body: body,
-                                    signature: test_signature).deliver_later
-    render json: { sent_to: current_user.email }
+    data = { to: params[:to], subject: params[:subject], body: params[:body], signature: test_signature }
+    result = TrackingCampaigns::TestEmail.new(current_user, data, saved_campaign).call
+    result[:error] ? render_error(result[:error]) : render(json: result)
   end
 
   def show = render(json: campaign_json(@campaign))
@@ -126,7 +128,11 @@ class Api::V1::Accounts::Motor2CampaignsController < Api::V1::Accounts::BaseCont
     render json: campaign_json(copy)
   end
 
-  def duplicate = render(json: campaign_json(copy_of(@campaign, name: "#{@campaign.name} (copia)")))
+  # Duplicar, con otro canal si llega inbox_id (TrackingCampaigns::DuplicateInbox).
+  def duplicate
+    inbox, error = TrackingCampaigns::DuplicateInbox.call(@campaign, params[:inbox_id])
+    error ? render_error(error) : render(json: campaign_json(copy_of(@campaign, name: "#{@campaign.name} (copia)", inbox_id: inbox&.id)))
+  end
 
   def simulate
     contact = Current.account.contacts.find_by(id: params[:contact_id]) ||
@@ -202,18 +208,14 @@ class Api::V1::Accounts::Motor2CampaignsController < Api::V1::Accounts::BaseCont
                                          audience: params[:audience]&.permit!.to_h, attend: params[:attend]&.permit!.to_h)
   end
 
-  def render_form(result)
-    return render_error(result[:error]) if result[:error]
-
-    render json: campaign_json(result[:campaign])
-  end
+  def render_form(result) = result[:error] ? render_error(result[:error]) : render(json: campaign_json(result[:campaign]))
 
   def render_error(message) = render(json: { error: message }, status: :unprocessable_entity)
 
-  def copy_of(campaign, name:, audience: nil)
+  def copy_of(campaign, name:, audience: nil, inbox_id: campaign.inbox_id)
     copy = Current.account.tracking_campaigns.create!(
       campaign.slice(*COPY_FIELDS)
-              .merge(name: name.first(120), status: 'saved', user: current_user, scheduled_for: Time.current,
+              .merge(name: name.first(120), inbox_id: inbox_id, status: 'saved', user: current_user, scheduled_for: Time.current,
                      audience: audience || campaign.audience, brief: campaign.brief.to_h.except('insights'))
     )
     copy_files(campaign, copy)
@@ -245,7 +247,8 @@ class Api::V1::Accounts::Motor2CampaignsController < Api::V1::Accounts::BaseCont
                        respect_working_hours daily_cap email_subject email_subject_b event_id event_status tracking_template_id
                        inbox_id paused_reason paused_at created_at])
             .merge(attend: TrackingCampaigns::CampaignAgent.attend(campaign.tracking_template), inbox_name: campaign.inbox&.name,
-                   channel: campaign.inbox&.whatsapp? ? 'whatsapp' : 'email', stats: campaign.stats)
+                   channel: campaign.inbox&.whatsapp? ? 'whatsapp' : 'email', stats: campaign.stats,
+                   has_test_run: campaign.saved? && campaign.test_runs.exists?)
   end
 
   def inbox_json(inbox)

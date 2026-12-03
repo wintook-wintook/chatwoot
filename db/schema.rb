@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_09_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -68,11 +68,13 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.bigint "access_role_id"
     t.jsonb "field_profile", default: {}, null: false
     t.string "phone"
+    t.bigint "price_list_id"
     t.index ["access_role_id"], name: "index_account_users_on_access_role_id"
     t.index ["account_id", "user_id"], name: "uniq_user_id_per_account_id", unique: true
     t.index ["account_id"], name: "index_account_users_on_account_id"
     t.index ["agent_contact_id"], name: "index_account_users_on_agent_contact_id"
     t.index ["custom_role_id"], name: "index_account_users_on_custom_role_id"
+    t.index ["price_list_id"], name: "index_account_users_on_price_list_id"
     t.index ["user_id"], name: "index_account_users_on_user_id"
   end
 
@@ -152,11 +154,11 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
   create_table "agent_test_batches", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "created_by_id"
-    t.bigint "tracking_template_id"
-    t.date "day"
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "tracking_template_id"
+    t.date "day"
     t.index ["account_id"], name: "index_agent_test_batches_on_account_id"
     t.index ["created_by_id"], name: "index_agent_test_batches_on_created_by_id"
     t.index ["tracking_template_id", "day"], name: "index_agent_test_batches_on_tracking_template_id_and_day"
@@ -169,9 +171,9 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.string "name", null: false
     t.jsonb "messages", default: [], null: false
     t.text "expected"
-    t.string "origin", default: "correction", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "origin", default: "correction", null: false
     t.text "bad_reply"
     t.jsonb "variables", default: {}, null: false
     t.index ["account_id"], name: "index_agent_test_cases_on_account_id"
@@ -212,11 +214,11 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.integer "total", default: 0, null: false
     t.integer "passed", default: 0, null: false
     t.jsonb "results", default: [], null: false
-    t.jsonb "case_ids", default: [], null: false
-    t.string "label"
     t.datetime "finished_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "case_ids", default: [], null: false
+    t.string "label"
     t.string "error"
     t.string "seleccion"
     t.index ["account_id"], name: "index_agent_test_runs_on_account_id"
@@ -764,6 +766,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.jsonb "organization_rules", default: {"customer_on_won"=>true, "customer_on_contract"=>true, "prospect_on_quote_sent"=>false, "prospect_on_opportunity"=>true, "customer_on_quote_accepted"=>false}, null: false
     t.jsonb "company_profile", default: {}, null: false
     t.jsonb "client_portal", default: {}, null: false
+    t.jsonb "usage_rules", default: {}, null: false
     t.index ["account_id"], name: "index_case_settings_on_account_id", unique: true
   end
 
@@ -1118,6 +1121,38 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.index ["parent_id"], name: "index_catalog_categories_on_parent_id"
   end
 
+  create_table "catalog_item_components", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "kit_id", null: false
+    t.bigint "component_id", null: false
+    t.decimal "quantity", precision: 18, scale: 5, default: "1.0", null: false
+    t.boolean "replaceable", default: false, null: false
+    t.boolean "units_editable", default: false, null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_catalog_item_components_on_account_id"
+    t.index ["component_id"], name: "index_catalog_item_components_on_component_id"
+    t.index ["kit_id", "component_id"], name: "index_catalog_item_components_on_kit_id_and_component_id", unique: true
+    t.index ["kit_id"], name: "index_catalog_item_components_on_kit_id"
+  end
+
+  create_table "catalog_item_prices", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "catalog_item_id", null: false
+    t.bigint "price_list_id", null: false
+    t.decimal "price", precision: 14, scale: 2, default: "0.0", null: false
+    t.string "currency", limit: 3
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "currency_id"
+    t.index ["account_id"], name: "index_catalog_item_prices_on_account_id"
+    t.index ["catalog_item_id", "price_list_id"], name: "index_catalog_item_prices_on_catalog_item_id_and_price_list_id", unique: true
+    t.index ["catalog_item_id"], name: "index_catalog_item_prices_on_catalog_item_id"
+    t.index ["currency_id"], name: "index_catalog_item_prices_on_currency_id"
+    t.index ["price_list_id"], name: "index_catalog_item_prices_on_price_list_id"
+  end
+
   create_table "catalog_items", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.string "name", null: false
@@ -1139,11 +1174,29 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.string "sat_code"
     t.bigint "withholding_rate_ids", default: [], null: false, array: true
     t.integer "duration_minutes"
+    t.string "status", limit: 1, default: "A", null: false
+    t.date "suspended_on"
+    t.string "suspension_reason", limit: 250
+    t.integer "catalog_status", default: 1, null: false
+    t.datetime "cataloged_at"
+    t.boolean "is_stockable", default: true, null: false
+    t.boolean "is_kit", default: false, null: false
+    t.string "purchase_unit", limit: 20
+    t.decimal "purchase_unit_content", precision: 18, scale: 5, default: "1.0", null: false
+    t.decimal "unit_weight", precision: 18, scale: 5, default: "0.0", null: false
+    t.text "notes"
+    t.bigint "extra_tax_rate_ids", default: [], null: false, array: true
+    t.bigint "created_by_id"
+    t.bigint "updated_by_id"
+    t.bigint "currency_id"
+    t.index "account_id, lower((name)::text)", name: "index_catalog_items_unique_name", unique: true
     t.index ["account_id", "active", "kind"], name: "index_catalog_items_on_account_id_and_active_and_kind"
+    t.index ["account_id", "catalog_status"], name: "index_catalog_items_on_account_id_and_catalog_status"
     t.index ["account_id", "sku"], name: "index_catalog_items_on_account_id_and_sku", unique: true, where: "(sku IS NOT NULL)"
     t.index ["account_id"], name: "index_catalog_items_on_account_id"
     t.index ["catalog_category_id"], name: "index_catalog_items_on_catalog_category_id"
     t.index ["catalog_unit_id"], name: "index_catalog_items_on_catalog_unit_id"
+    t.index ["currency_id"], name: "index_catalog_items_on_currency_id"
     t.index ["tax_rate_id"], name: "index_catalog_items_on_tax_rate_id"
   end
 
@@ -1351,6 +1404,22 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.index ["phone_number"], name: "index_channel_whatsapp_on_phone_number", unique: true
   end
 
+  create_table "client_deadlines", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "organization_id", null: false
+    t.bigint "user_id"
+    t.string "kind", default: "efirma", null: false
+    t.string "label"
+    t.date "expires_on", null: false
+    t.string "rfc"
+    t.string "serial"
+    t.integer "notified_days"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "expires_on"], name: "index_client_deadlines_on_account_id_and_expires_on"
+    t.index ["organization_id"], name: "index_client_deadlines_on_organization_id"
+  end
+
   create_table "client_obligations", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "obligation_assignment_id", null: false
@@ -1554,19 +1623,21 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.bigint "organization_id"
     t.bigint "prospect_list_id"
     t.boolean "list_quarantine", default: false, null: false
+    t.string "driver_token"
     t.index "lower((email)::text), account_id", name: "index_contacts_on_lower_email_account_id"
     t.index ["account_id", "email", "phone_number", "identifier"], name: "index_contacts_on_nonempty_fields", where: "(((email)::text <> ''::text) OR ((phone_number)::text <> ''::text) OR ((identifier)::text <> ''::text))"
     t.index ["account_id", "last_activity_at"], name: "index_contacts_on_account_id_and_last_activity_at", order: { last_activity_at: "DESC NULLS LAST" }
+    t.index ["account_id", "list_quarantine"], name: "index_contacts_on_list_quarantine", where: "list_quarantine"
     t.index ["account_id"], name: "index_contacts_on_account_id"
     t.index ["account_id"], name: "index_resolved_contact_account_id", where: "(((email)::text <> ''::text) OR ((phone_number)::text <> ''::text) OR ((identifier)::text <> ''::text))"
     t.index ["blocked"], name: "index_contacts_on_blocked"
+    t.index ["driver_token"], name: "index_contacts_on_driver_token", unique: true, where: "(driver_token IS NOT NULL)"
     t.index ["email", "account_id"], name: "uniq_email_per_account_contact", unique: true
     t.index ["identifier", "account_id"], name: "uniq_identifier_per_account_contact", unique: true
     t.index ["name", "email", "phone_number", "identifier"], name: "index_contacts_on_name_email_phone_number_identifier", opclass: :gin_trgm_ops, using: :gin
     t.index ["organization_id"], name: "index_contacts_on_organization_id"
     t.index ["owner_id"], name: "index_contacts_on_owner_id"
     t.index ["phone_number", "account_id"], name: "index_contacts_on_phone_number_and_account_id"
-    t.index ["account_id", "list_quarantine"], name: "index_contacts_on_list_quarantine", where: "list_quarantine"
     t.index ["prospect_list_id"], name: "index_contacts_on_prospect_list_id"
   end
 
@@ -1761,9 +1832,6 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.bigint "unit_id"
     t.string "status", limit: 1, default: "A", null: false
     t.boolean "is_stockable", default: true, null: false
-    t.boolean "is_kit", default: false, null: false
-    t.date "suspended_on"
-    t.string "suspension_reason", limit: 250
     t.string "purchase_unit", limit: 20
     t.decimal "purchase_unit_content", precision: 18, scale: 5, default: "1.0", null: false
     t.decimal "unit_weight", precision: 18, scale: 5, default: "0.0", null: false
@@ -1773,14 +1841,52 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.bigint "updated_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "is_kit", default: false, null: false
+    t.date "suspended_on"
+    t.string "suspension_reason", limit: 250
+    t.boolean "uses_characteristics", default: false, null: false
+    t.bigint "characteristic1_id"
+    t.bigint "characteristic2_id"
+    t.bigint "characteristic3_id"
+    t.string "erp_id"
+    t.datetime "erp_synced_at"
     t.index "account_id, lower((key)::text)", name: "index_crm_articles_unique_key", unique: true, where: "(key IS NOT NULL)"
     t.index ["account_id", "catalog_status"], name: "index_crm_articles_on_account_id_and_catalog_status"
+    t.index ["account_id", "erp_id"], name: "index_crm_articles_on_erp_id", unique: true, where: "(erp_id IS NOT NULL)"
     t.index ["account_id", "normalized_name"], name: "index_crm_articles_unique_name", unique: true
     t.index ["account_id"], name: "index_crm_articles_on_account_id"
+    t.index ["characteristic1_id"], name: "index_crm_articles_on_characteristic1_id"
+    t.index ["characteristic2_id"], name: "index_crm_articles_on_characteristic2_id"
+    t.index ["characteristic3_id"], name: "index_crm_articles_on_characteristic3_id"
     t.index ["created_by_id"], name: "index_crm_articles_on_created_by_id"
     t.index ["line_id"], name: "index_crm_articles_on_line_id"
     t.index ["unit_id"], name: "index_crm_articles_on_unit_id"
     t.index ["updated_by_id"], name: "index_crm_articles_on_updated_by_id"
+  end
+
+  create_table "crm_characteristic_values", force: :cascade do |t|
+    t.bigint "characteristic_id", null: false
+    t.string "name", limit: 20, null: false
+    t.string "code", limit: 3
+    t.integer "position", default: 0, null: false
+    t.string "erp_id"
+    t.datetime "erp_synced_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "characteristic_id, lower((code)::text)", name: "index_crm_characteristic_values_unique_code", unique: true, where: "(code IS NOT NULL)"
+    t.index "characteristic_id, lower((name)::text)", name: "index_crm_characteristic_values_unique_name", unique: true
+    t.index ["characteristic_id", "erp_id"], name: "index_crm_characteristic_values_on_erp_id", unique: true, where: "(erp_id IS NOT NULL)"
+  end
+
+  create_table "crm_characteristics", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", limit: 60, null: false
+    t.string "erp_id"
+    t.datetime "erp_synced_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "account_id, lower((name)::text)", name: "index_crm_characteristics_unique_name", unique: true
+    t.index ["account_id", "erp_id"], name: "index_crm_characteristics_on_erp_id", unique: true, where: "(erp_id IS NOT NULL)"
   end
 
   create_table "crm_cities", force: :cascade do |t|
@@ -1789,6 +1895,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.string "name", limit: 50, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "is_default", default: false, null: false
     t.index "state_id, lower((name)::text)", name: "index_crm_cities_unique_name", unique: true
     t.index ["account_id"], name: "index_crm_cities_on_account_id"
     t.index ["state_id"], name: "index_crm_cities_on_state_id"
@@ -1818,7 +1925,10 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "erp_id"
+    t.datetime "erp_synced_at"
     t.index "account_id, lower((name)::text)", name: "index_crm_currencies_unique_name", unique: true
+    t.index ["account_id", "erp_id"], name: "index_crm_currencies_on_erp_id", unique: true, where: "(erp_id IS NOT NULL)"
     t.index ["account_id"], name: "index_crm_currencies_on_account_id"
   end
 
@@ -1831,7 +1941,11 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "erp_id"
+    t.datetime "erp_synced_at"
+    t.boolean "for_distributors", default: false, null: false
     t.index "account_id, kind, lower((name)::text)", name: "index_crm_lookups_unique_name", unique: true
+    t.index ["account_id", "kind", "erp_id"], name: "index_crm_lookups_on_erp_id", unique: true, where: "(erp_id IS NOT NULL)"
     t.index ["account_id"], name: "index_crm_lookups_on_account_id"
   end
 
@@ -1856,6 +1970,9 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.boolean "for_billing", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "erp_id"
+    t.datetime "erp_synced_at"
+    t.index ["account_id", "erp_id"], name: "index_crm_organization_addresses_on_erp_id", unique: true, where: "(erp_id IS NOT NULL)"
     t.index ["account_id"], name: "index_crm_organization_addresses_on_account_id"
     t.index ["city_id"], name: "index_crm_organization_addresses_on_city_id"
     t.index ["organization_id"], name: "index_crm_organization_addresses_on_organization_id"
@@ -1908,9 +2025,12 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.bigint "updated_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "erp_id"
+    t.datetime "erp_synced_at"
     t.index "account_id, lower((key)::text)", name: "index_crm_organizations_unique_key", unique: true, where: "(key IS NOT NULL)"
     t.index "account_id, lower((legal_name)::text)", name: "index_crm_organizations_unique_legal_name", unique: true
     t.index "account_id, lower((trade_name)::text)", name: "index_crm_organizations_unique_trade_name", unique: true
+    t.index ["account_id", "erp_id"], name: "index_crm_organizations_on_erp_id", unique: true, where: "(erp_id IS NOT NULL)"
     t.index ["account_id", "organization_type"], name: "index_crm_organizations_on_account_id_and_organization_type"
     t.index ["account_id"], name: "index_crm_organizations_on_account_id"
     t.index ["collector_id"], name: "index_crm_organizations_on_collector_id"
@@ -1993,11 +2113,13 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.text "extra_notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "warehouse_id"
     t.index ["account_id"], name: "index_crm_quote_items_on_account_id"
     t.index ["article_id"], name: "index_crm_quote_items_on_article_id"
     t.index ["parent_item_id"], name: "index_crm_quote_items_on_parent_item_id"
     t.index ["price_list_id"], name: "index_crm_quote_items_on_price_list_id"
     t.index ["quote_id"], name: "index_crm_quote_items_on_quote_id"
+    t.index ["warehouse_id"], name: "index_crm_quote_items_on_warehouse_id"
   end
 
   create_table "crm_quote_series", force: :cascade do |t|
@@ -2074,6 +2196,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "public_token", null: false
+    t.bigint "warehouse_id", null: false
     t.index ["account_id", "folio"], name: "index_crm_quotes_on_account_id_and_folio", unique: true
     t.index ["account_id", "status", "quote_date"], name: "index_crm_quotes_on_account_id_and_status_and_quote_date"
     t.index ["account_id"], name: "index_crm_quotes_on_account_id"
@@ -2087,6 +2210,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.index ["shipping_address_id"], name: "index_crm_quotes_on_shipping_address_id"
     t.index ["status_changed_by_id"], name: "index_crm_quotes_on_status_changed_by_id"
     t.index ["updated_by_id"], name: "index_crm_quotes_on_updated_by_id"
+    t.index ["warehouse_id"], name: "index_crm_quotes_on_warehouse_id"
   end
 
   create_table "crm_sellers", force: :cascade do |t|
@@ -2098,7 +2222,10 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "erp_id"
+    t.datetime "erp_synced_at"
     t.index "account_id, lower((name)::text)", name: "index_crm_sellers_unique_name", unique: true
+    t.index ["account_id", "erp_id"], name: "index_crm_sellers_on_erp_id", unique: true, where: "(erp_id IS NOT NULL)"
     t.index ["account_id", "user_id"], name: "index_crm_sellers_unique_user", unique: true, where: "(user_id IS NOT NULL)"
     t.index ["account_id"], name: "index_crm_sellers_on_account_id"
     t.index ["user_id"], name: "index_crm_sellers_on_user_id"
@@ -2107,11 +2234,14 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
   create_table "crm_settings", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.boolean "require_delivery_date", default: false, null: false
-    t.boolean "show_article_notes", default: true, null: false
-    t.boolean "show_kit_components", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "show_article_notes", default: true, null: false
+    t.boolean "show_kit_components", default: false, null: false
+    t.bigint "external_db_connection_id"
+    t.jsonb "erp_fingerprint"
     t.index ["account_id"], name: "index_crm_settings_on_account_id", unique: true
+    t.index ["external_db_connection_id"], name: "index_crm_settings_on_external_db_connection_id"
   end
 
   create_table "crm_states", force: :cascade do |t|
@@ -2149,6 +2279,22 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.datetime "updated_at", null: false
     t.index "account_id, lower((name)::text)", name: "index_crm_units_unique_name", unique: true
     t.index ["account_id"], name: "index_crm_units_on_account_id"
+  end
+
+  create_table "crm_warehouses", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", limit: 50, null: false
+    t.string "short_name", limit: 30, null: false
+    t.boolean "is_default", default: false, null: false
+    t.boolean "active", default: true, null: false
+    t.string "erp_id"
+    t.datetime "erp_synced_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "account_id, lower((name)::text)", name: "index_crm_warehouses_unique_name", unique: true
+    t.index "account_id, lower((short_name)::text)", name: "index_crm_warehouses_unique_short_name", unique: true
+    t.index ["account_id", "erp_id"], name: "index_crm_warehouses_on_erp_id", unique: true, where: "(erp_id IS NOT NULL)"
+    t.index ["account_id"], name: "index_crm_warehouses_one_main", unique: true, where: "is_default"
   end
 
   create_table "csat_survey_responses", force: :cascade do |t|
@@ -2230,6 +2376,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.jsonb "fields", default: {}, null: false
     t.decimal "meter_value", precision: 12, scale: 1
     t.datetime "meter_read_at"
+    t.bigint "default_driver_id"
+    t.boolean "delivery_vehicle", default: false, null: false
     t.index ["account_id", "identifier_key"], name: "index_customer_assets_on_account_identifier", unique: true, where: "(identifier_key IS NOT NULL)"
     t.index ["account_id"], name: "index_customer_assets_on_account_id"
     t.index ["contact_id"], name: "index_customer_assets_on_contact_id"
@@ -2258,6 +2406,46 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.index ["account_id"], name: "index_data_imports_on_account_id"
+  end
+
+  create_table "delivery_runs", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.date "run_on", null: false
+    t.bigint "customer_asset_id"
+    t.bigint "driver_id"
+    t.string "status", default: "open", null: false
+    t.string "token", null: false
+    t.datetime "sent_at"
+    t.decimal "cash_counted", precision: 14, scale: 2
+    t.datetime "settled_at"
+    t.bigint "settled_by_id"
+    t.bigint "created_by_id"
+    t.string "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "last_report_at"
+    t.index ["account_id", "run_on"], name: "index_delivery_runs_on_account_id_and_run_on"
+    t.index ["account_id"], name: "index_delivery_runs_on_account_id"
+    t.index ["token"], name: "index_delivery_runs_on_token", unique: true
+  end
+
+  create_table "delivery_stops", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "delivery_run_id", null: false
+    t.bigint "quote_id", null: false
+    t.integer "position", default: 0, null: false
+    t.string "status", default: "pending", null: false
+    t.string "received_by"
+    t.text "signature"
+    t.string "note"
+    t.decimal "collected", precision: 14, scale: 2, default: "0.0", null: false
+    t.string "payment_method"
+    t.datetime "delivered_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_delivery_stops_on_account_id"
+    t.index ["delivery_run_id"], name: "index_delivery_stops_on_delivery_run_id"
+    t.index ["quote_id"], name: "index_delivery_stops_on_quote_id"
   end
 
   create_table "demo_imports", force: :cascade do |t|
@@ -2480,6 +2668,17 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.string "name"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+  end
+
+  create_table "general_conditions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "title", limit: 100, null: false
+    t.text "body", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "account_id, lower((title)::text)", name: "index_general_conditions_on_account_and_title", unique: true
+    t.index ["account_id"], name: "index_general_conditions_on_account_id"
   end
 
   create_table "google_sheet_rows", force: :cascade do |t|
@@ -2887,7 +3086,6 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.string "tax_id"
     t.string "website"
     t.string "email_domain"
-    t.string "industry"
     t.string "phone_number"
     t.text "address"
     t.bigint "owner_id"
@@ -2898,10 +3096,38 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.decimal "hourly_rate", precision: 14, scale: 2
+    t.boolean "internal_use", default: false, null: false
+    t.bigint "payment_term_id"
+    t.string "key", limit: 20
+    t.string "legal_name", limit: 100
+    t.string "email"
+    t.string "invoice_email"
+    t.string "cfdi_use", limit: 4
+    t.string "sat_payment_form", limit: 3
+    t.boolean "charge_taxes", default: true, null: false
+    t.boolean "withholds_taxes", default: false, null: false
+    t.decimal "credit_limit", precision: 14, scale: 2, default: "0.0", null: false
+    t.bigint "currency_id"
+    t.string "status", limit: 1, default: "A", null: false
+    t.date "suspended_on"
+    t.string "suspension_reason", limit: 250
+    t.boolean "respect_seller", default: false, null: false
+    t.bigint "customer_type_id"
+    t.bigint "rating_id"
+    t.bigint "industry_id"
+    t.bigint "origin_id"
+    t.bigint "zone_id"
+    t.bigint "collector_id"
+    t.bigint "created_by_id"
+    t.bigint "updated_by_id"
+    t.index "account_id, lower((key)::text)", name: "index_organizations_unique_key", unique: true, where: "(key IS NOT NULL)"
+    t.index "account_id, lower((name)::text)", name: "index_organizations_unique_company_name", unique: true, where: "(kind = 0)"
     t.index ["account_id", "stage"], name: "index_organizations_on_account_id_and_stage"
     t.index ["account_id", "tax_id"], name: "index_organizations_on_account_id_and_tax_id", unique: true, where: "(tax_id IS NOT NULL)"
+    t.index ["account_id"], name: "index_organizations_internal_use", where: "internal_use"
     t.index ["account_id"], name: "index_organizations_on_account_id"
     t.index ["owner_id"], name: "index_organizations_on_owner_id"
+    t.index ["payment_term_id"], name: "index_organizations_on_payment_term_id"
   end
 
   create_table "part_orders", force: :cascade do |t|
@@ -2955,6 +3181,31 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_payment_promises_on_account_id"
     t.index ["receivable_customer_id"], name: "index_payment_promises_on_receivable_customer_id"
+  end
+
+  create_table "payment_term_installments", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "payment_term_id", null: false
+    t.integer "days", default: 0, null: false
+    t.decimal "percent", precision: 5, scale: 2, default: "100.0", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_payment_term_installments_on_account_id"
+    t.index ["payment_term_id"], name: "index_payment_term_installments_on_payment_term_id"
+  end
+
+  create_table "payment_terms", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", limit: 60, null: false
+    t.boolean "active", default: true, null: false
+    t.boolean "is_default", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.decimal "early_payment_discount_percent", precision: 5, scale: 2, default: "0.0", null: false
+    t.integer "early_payment_days", default: 0, null: false
+    t.index "account_id, lower((name)::text)", name: "index_payment_terms_on_account_and_name", unique: true
+    t.index ["account_id"], name: "index_payment_terms_on_account_id"
   end
 
   create_table "platform_app_permissibles", force: :cascade do |t|
@@ -3087,6 +3338,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.bigint "tax_rate_id"
     t.jsonb "withholdings", default: [], null: false
     t.boolean "accepted"
+    t.jsonb "extra_taxes", default: [], null: false
+    t.jsonb "components", default: [], null: false
     t.index ["account_id"], name: "index_quote_items_on_account_id"
     t.index ["catalog_item_id"], name: "index_quote_items_on_catalog_item_id"
     t.index ["quote_id"], name: "index_quote_items_on_quote_id"
@@ -3144,16 +3397,30 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.boolean "apply_withholdings", default: false, null: false
     t.decimal "withholding_total", precision: 14, scale: 2, default: "0.0", null: false
     t.bigint "quote_format_id"
+    t.string "order_status"
+    t.bigint "route_visit_id"
+    t.string "client_ref"
+    t.bigint "payment_term_id"
+    t.string "payment_term_name", limit: 60
+    t.bigint "general_condition_id"
+    t.text "general_condition_text"
+    t.boolean "terms_legacy", default: false, null: false
+    t.bigint "price_list_id"
+    t.index ["account_id", "client_ref"], name: "index_quotes_on_account_id_and_client_ref", unique: true, where: "(client_ref IS NOT NULL)"
     t.index ["account_id", "number", "version"], name: "index_quotes_on_account_id_and_number_and_version", unique: true
+    t.index ["account_id", "order_status"], name: "index_quotes_on_account_id_and_order_status"
     t.index ["account_id", "status"], name: "index_quotes_on_account_id_and_status"
     t.index ["account_id"], name: "index_quotes_on_account_id"
     t.index ["assignee_id"], name: "index_quotes_on_assignee_id"
     t.index ["contact_id"], name: "index_quotes_on_contact_id"
+    t.index ["general_condition_id"], name: "index_quotes_on_general_condition_id"
     t.index ["opportunity_id"], name: "index_quotes_on_opportunity_id"
     t.index ["organization_id"], name: "index_quotes_on_organization_id"
     t.index ["origin_ticket_id"], name: "index_quotes_on_origin_ticket_id"
     t.index ["outcome_reason_id"], name: "index_quotes_on_outcome_reason_id"
     t.index ["parent_quote_id"], name: "index_quotes_on_parent_quote_id"
+    t.index ["payment_term_id"], name: "index_quotes_on_payment_term_id"
+    t.index ["price_list_id"], name: "index_quotes_on_price_list_id"
     t.index ["public_token"], name: "index_quotes_on_public_token", unique: true
     t.index ["quote_format_id"], name: "index_quotes_on_quote_format_id"
   end
@@ -3222,6 +3489,10 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.string "kind", null: false
     t.decimal "amount", precision: 14, scale: 2
     t.datetime "created_at", null: false
+    t.bigint "user_id"
+    t.string "payment_method"
+    t.date "paid_on"
+    t.string "note"
     t.index ["account_id"], name: "index_receivable_events_on_account_id"
     t.index ["receivable_id"], name: "index_receivable_events_on_receivable_id"
   end
@@ -3290,6 +3561,23 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.index ["user_id"], name: "index_reporting_events_on_user_id"
   end
 
+  create_table "route_visits", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "sales_route_id"
+    t.bigint "user_id", null: false
+    t.bigint "contact_id", null: false
+    t.date "visit_on", null: false
+    t.string "status", default: "pending", null: false
+    t.string "no_sale_reason"
+    t.bigint "quote_id"
+    t.datetime "checked_in_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "visit_on"], name: "index_route_visits_on_account_id_and_visit_on"
+    t.index ["account_id"], name: "index_route_visits_on_account_id"
+    t.index ["user_id", "visit_on", "contact_id"], name: "index_route_visits_on_user_id_and_visit_on_and_contact_id", unique: true
+  end
+
   create_table "sales_budget_lines", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.date "period", null: false
@@ -3312,6 +3600,30 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.index ["contact_id"], name: "index_sales_budget_lines_on_contact_id"
     t.index ["organization_id"], name: "index_sales_budget_lines_on_organization_id"
     t.index ["product_line_id"], name: "index_sales_budget_lines_on_product_line_id"
+  end
+
+  create_table "sales_route_stops", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "sales_route_id", null: false
+    t.bigint "contact_id", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_sales_route_stops_on_account_id"
+    t.index ["sales_route_id", "contact_id"], name: "index_sales_route_stops_on_sales_route_id_and_contact_id", unique: true
+    t.index ["sales_route_id"], name: "index_sales_route_stops_on_sales_route_id"
+  end
+
+  create_table "sales_routes", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.bigint "user_id"
+    t.integer "weekdays", default: [], null: false, array: true
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_sales_routes_on_account_id"
+    t.index ["user_id"], name: "index_sales_routes_on_user_id"
   end
 
   create_table "scheduled_messages", force: :cascade do |t|
@@ -3752,6 +4064,57 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     t.index ["tracking_template_id"], name: "index_tracking_test_cases_on_tracking_template_id"
   end
 
+  create_table "travel_advances", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id"
+    t.bigint "contact_id"
+    t.decimal "amount", precision: 14, scale: 2, null: false
+    t.string "currency", default: "MXN", null: false
+    t.string "purpose", null: false
+    t.date "starts_on", null: false
+    t.date "ends_on", null: false
+    t.string "status", default: "open", null: false
+    t.datetime "settled_at"
+    t.bigint "settled_by_id"
+    t.bigint "created_by_id"
+    t.string "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "status"], name: "index_travel_advances_on_account_id_and_status"
+    t.index ["account_id"], name: "index_travel_advances_on_account_id"
+    t.index ["contact_id"], name: "index_travel_advances_on_contact_id"
+    t.index ["user_id"], name: "index_travel_advances_on_user_id"
+  end
+
+  create_table "travel_expenses", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id"
+    t.bigint "contact_id"
+    t.bigint "recorded_by_id"
+    t.date "spent_on", null: false
+    t.string "category", null: false
+    t.decimal "amount", precision: 14, scale: 2, null: false
+    t.string "currency", default: "MXN", null: false
+    t.boolean "invoice", default: false, null: false
+    t.bigint "customer_asset_id"
+    t.bigint "organization_id"
+    t.bigint "travel_advance_id"
+    t.string "note"
+    t.string "status", default: "pending", null: false
+    t.bigint "reviewed_by_id"
+    t.datetime "reviewed_at"
+    t.string "reject_reason"
+    t.datetime "reimbursed_at"
+    t.bigint "reimbursed_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "status", "spent_on"], name: "index_travel_expenses_on_account_id_and_status_and_spent_on"
+    t.index ["account_id"], name: "index_travel_expenses_on_account_id"
+    t.index ["contact_id"], name: "index_travel_expenses_on_contact_id"
+    t.index ["travel_advance_id"], name: "index_travel_expenses_on_travel_advance_id"
+    t.index ["user_id"], name: "index_travel_expenses_on_user_id"
+  end
+
   create_table "user_calendar_integrations", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "account_id", null: false
@@ -3867,6 +4230,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
   add_foreign_key "access_roles", "accounts"
   add_foreign_key "account_users", "access_roles", on_delete: :nullify
   add_foreign_key "account_users", "contacts", column: "agent_contact_id"
+  add_foreign_key "account_users", "crm_lookups", column: "price_list_id", on_delete: :nullify
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "agent_test_batches", "accounts"
@@ -3882,8 +4246,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
   add_foreign_key "agent_test_runs", "tracking_templates"
   add_foreign_key "agent_test_runs", "users", column: "created_by_id"
   add_foreign_key "ai_agent_attachments", "accounts"
-  add_foreign_key "ai_agent_attachments", "tracking_templates"
   add_foreign_key "ai_agent_attachments", "tracking_campaigns", on_delete: :cascade
+  add_foreign_key "ai_agent_attachments", "tracking_templates"
   add_foreign_key "ai_follow_up_presets", "accounts"
   add_foreign_key "ai_follow_up_presets", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "ai_follow_ups", "accounts"
@@ -3906,6 +4270,9 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
   add_foreign_key "case_ai_configs", "accounts"
   add_foreign_key "case_categories", "case_types"
   add_foreign_key "case_events", "case_tasks", on_delete: :nullify
+  add_foreign_key "case_meeting_participants", "accounts"
+  add_foreign_key "case_meeting_participants", "case_meetings", on_delete: :cascade
+  add_foreign_key "case_meeting_participants", "users", on_delete: :cascade
   add_foreign_key "case_meeting_series", "accounts"
   add_foreign_key "case_meeting_series", "case_tasks", on_delete: :nullify
   add_foreign_key "case_meeting_series", "case_tickets"
@@ -3975,10 +4342,20 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
   add_foreign_key "case_work_order_items", "catalog_items", on_delete: :nullify
   add_foreign_key "catalog_categories", "accounts"
   add_foreign_key "catalog_categories", "catalog_categories", column: "parent_id"
+  add_foreign_key "catalog_item_components", "accounts"
+  add_foreign_key "catalog_item_components", "catalog_items", column: "component_id", on_delete: :cascade
+  add_foreign_key "catalog_item_components", "catalog_items", column: "kit_id", on_delete: :cascade
+  add_foreign_key "catalog_item_prices", "accounts"
+  add_foreign_key "catalog_item_prices", "catalog_items", on_delete: :cascade
+  add_foreign_key "catalog_item_prices", "crm_currencies", column: "currency_id", on_delete: :nullify
+  add_foreign_key "catalog_item_prices", "crm_lookups", column: "price_list_id", on_delete: :cascade
   add_foreign_key "catalog_items", "accounts"
   add_foreign_key "catalog_items", "catalog_categories"
   add_foreign_key "catalog_items", "catalog_units"
+  add_foreign_key "catalog_items", "crm_currencies", column: "currency_id", on_delete: :nullify
   add_foreign_key "catalog_items", "tax_rates"
+  add_foreign_key "catalog_items", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "catalog_items", "users", column: "updated_by_id", on_delete: :nullify
   add_foreign_key "catalog_units", "accounts"
   add_foreign_key "client_obligations", "accounts", on_delete: :cascade
   add_foreign_key "client_obligations", "obligation_assignments", on_delete: :cascade
@@ -4023,9 +4400,14 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
   add_foreign_key "crm_article_taxes", "crm_taxes", column: "tax_id", on_delete: :cascade
   add_foreign_key "crm_articles", "accounts"
   add_foreign_key "crm_articles", "crm_article_lines", column: "line_id", on_delete: :nullify
+  add_foreign_key "crm_articles", "crm_characteristics", column: "characteristic1_id"
+  add_foreign_key "crm_articles", "crm_characteristics", column: "characteristic2_id"
+  add_foreign_key "crm_articles", "crm_characteristics", column: "characteristic3_id"
   add_foreign_key "crm_articles", "crm_units", column: "unit_id", on_delete: :nullify
   add_foreign_key "crm_articles", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "crm_articles", "users", column: "updated_by_id", on_delete: :nullify
+  add_foreign_key "crm_characteristic_values", "crm_characteristics", column: "characteristic_id", on_delete: :cascade
+  add_foreign_key "crm_characteristics", "accounts"
   add_foreign_key "crm_cities", "accounts"
   add_foreign_key "crm_cities", "crm_states", column: "state_id", on_delete: :cascade
   add_foreign_key "crm_countries", "accounts"
@@ -4033,7 +4415,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
   add_foreign_key "crm_lookups", "accounts"
   add_foreign_key "crm_organization_addresses", "accounts"
   add_foreign_key "crm_organization_addresses", "crm_cities", column: "city_id", on_delete: :nullify
-  add_foreign_key "crm_organization_addresses", "crm_organizations", column: "organization_id", on_delete: :cascade
+  add_foreign_key "crm_organization_addresses", "organizations", on_delete: :cascade
   add_foreign_key "crm_organization_contacts", "accounts"
   add_foreign_key "crm_organization_contacts", "contacts", on_delete: :cascade
   add_foreign_key "crm_organization_contacts", "crm_organizations", column: "organization_id", on_delete: :cascade
@@ -4060,6 +4442,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
   add_foreign_key "crm_quote_items", "crm_lookups", column: "price_list_id", on_delete: :nullify
   add_foreign_key "crm_quote_items", "crm_quote_items", column: "parent_item_id", on_delete: :cascade
   add_foreign_key "crm_quote_items", "crm_quotes", column: "quote_id", on_delete: :cascade
+  add_foreign_key "crm_quote_items", "crm_warehouses", column: "warehouse_id"
   add_foreign_key "crm_quote_series", "accounts"
   add_foreign_key "crm_quote_series", "users", on_delete: :cascade
   add_foreign_key "crm_quote_taxes", "accounts"
@@ -4072,23 +4455,30 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
   add_foreign_key "crm_quotes", "crm_organizations", column: "organization_id"
   add_foreign_key "crm_quotes", "crm_payment_terms", column: "payment_term_id", on_delete: :nullify
   add_foreign_key "crm_quotes", "crm_sellers", column: "seller_id", on_delete: :nullify
+  add_foreign_key "crm_quotes", "crm_warehouses", column: "warehouse_id"
   add_foreign_key "crm_quotes", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "crm_quotes", "users", column: "status_changed_by_id", on_delete: :nullify
   add_foreign_key "crm_quotes", "users", column: "updated_by_id", on_delete: :nullify
   add_foreign_key "crm_sellers", "accounts"
   add_foreign_key "crm_sellers", "users", on_delete: :nullify
   add_foreign_key "crm_settings", "accounts"
+  add_foreign_key "crm_settings", "external_db_connections", on_delete: :nullify
   add_foreign_key "crm_states", "accounts"
   add_foreign_key "crm_states", "crm_countries", column: "country_id", on_delete: :cascade
   add_foreign_key "crm_taxes", "accounts"
   add_foreign_key "crm_units", "accounts"
+  add_foreign_key "crm_warehouses", "accounts"
   add_foreign_key "customer_assets", "accounts"
   add_foreign_key "customer_assets", "contacts", on_delete: :cascade
   add_foreign_key "customer_assets", "equipment_types", on_delete: :nullify
   add_foreign_key "customer_assets", "organizations", on_delete: :nullify
+  add_foreign_key "delivery_runs", "accounts", on_delete: :cascade
+  add_foreign_key "delivery_stops", "accounts", on_delete: :cascade
+  add_foreign_key "delivery_stops", "delivery_runs", on_delete: :cascade
   add_foreign_key "demo_imports", "accounts", on_delete: :cascade
   add_foreign_key "demo_imports", "users", on_delete: :nullify
   add_foreign_key "document_requests", "accounts", on_delete: :cascade
+  add_foreign_key "email_suppressions", "accounts"
   add_foreign_key "equipment_readings", "accounts", on_delete: :cascade
   add_foreign_key "equipment_readings", "case_tickets", on_delete: :nullify
   add_foreign_key "equipment_readings", "customer_assets", on_delete: :cascade
@@ -4108,6 +4498,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
   add_foreign_key "event_capture_links", "users", on_delete: :nullify
   add_foreign_key "events", "accounts"
   add_foreign_key "events", "users", column: "owner_id", on_delete: :nullify
+  add_foreign_key "general_conditions", "accounts"
   add_foreign_key "inboxes", "portals"
   add_foreign_key "kanban_processes", "accounts"
   add_foreign_key "kanban_processes", "kanban_type_processes"
@@ -4135,7 +4526,17 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
   add_foreign_key "organization_events", "organizations", on_delete: :cascade
   add_foreign_key "organization_events", "users", on_delete: :nullify
   add_foreign_key "organizations", "accounts"
+  add_foreign_key "organizations", "crm_currencies", column: "currency_id", on_delete: :nullify
+  add_foreign_key "organizations", "crm_lookups", column: "collector_id", on_delete: :nullify
+  add_foreign_key "organizations", "crm_lookups", column: "customer_type_id", on_delete: :nullify
+  add_foreign_key "organizations", "crm_lookups", column: "industry_id", on_delete: :nullify
+  add_foreign_key "organizations", "crm_lookups", column: "origin_id", on_delete: :nullify
+  add_foreign_key "organizations", "crm_lookups", column: "rating_id", on_delete: :nullify
+  add_foreign_key "organizations", "crm_lookups", column: "zone_id", on_delete: :nullify
+  add_foreign_key "organizations", "payment_terms", on_delete: :nullify
+  add_foreign_key "organizations", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "organizations", "users", column: "owner_id", on_delete: :nullify
+  add_foreign_key "organizations", "users", column: "updated_by_id", on_delete: :nullify
   add_foreign_key "part_orders", "accounts", on_delete: :cascade
   add_foreign_key "part_orders", "case_tickets", on_delete: :cascade
   add_foreign_key "part_orders", "catalog_items", on_delete: :nullify
@@ -4144,6 +4545,11 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
   add_foreign_key "payment_claims", "receivable_customers", on_delete: :cascade
   add_foreign_key "payment_promises", "accounts"
   add_foreign_key "payment_promises", "receivable_customers", on_delete: :cascade
+  add_foreign_key "payment_term_installments", "accounts"
+  add_foreign_key "payment_term_installments", "payment_terms", on_delete: :cascade
+  add_foreign_key "payment_terms", "accounts"
+  add_foreign_key "prospect_lists", "accounts"
+  add_foreign_key "prospect_lists", "tracking_campaigns", on_delete: :nullify
   add_foreign_key "published_prompt_files", "published_prompts", on_delete: :cascade
   add_foreign_key "published_prompts", "accounts"
   add_foreign_key "published_prompts", "tracking_templates", on_delete: :nullify
@@ -4159,7 +4565,10 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
   add_foreign_key "quotes", "case_tickets", column: "opportunity_id", on_delete: :nullify
   add_foreign_key "quotes", "case_tickets", column: "origin_ticket_id", on_delete: :nullify
   add_foreign_key "quotes", "contacts"
+  add_foreign_key "quotes", "crm_lookups", column: "price_list_id", on_delete: :nullify
+  add_foreign_key "quotes", "general_conditions", on_delete: :nullify
   add_foreign_key "quotes", "organizations", on_delete: :nullify
+  add_foreign_key "quotes", "payment_terms", on_delete: :nullify
   add_foreign_key "quotes", "quote_formats", on_delete: :nullify
   add_foreign_key "quotes", "quotes", column: "parent_quote_id", on_delete: :nullify
   add_foreign_key "quotes", "users", column: "assignee_id", on_delete: :nullify
@@ -4176,12 +4585,16 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
   add_foreign_key "receivable_imports", "accounts"
   add_foreign_key "receivables", "accounts"
   add_foreign_key "receivables", "receivable_customers", on_delete: :cascade
+  add_foreign_key "route_visits", "accounts", on_delete: :cascade
   add_foreign_key "sales_budget_lines", "accounts", on_delete: :cascade
   add_foreign_key "sales_budget_lines", "catalog_items", on_delete: :cascade
   add_foreign_key "sales_budget_lines", "contacts", on_delete: :cascade
   add_foreign_key "sales_budget_lines", "organizations", on_delete: :cascade
   add_foreign_key "sales_budget_lines", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "sales_budget_lines", "users", on_delete: :cascade
+  add_foreign_key "sales_route_stops", "accounts", on_delete: :cascade
+  add_foreign_key "sales_route_stops", "sales_routes", on_delete: :cascade
+  add_foreign_key "sales_routes", "accounts", on_delete: :cascade
   add_foreign_key "scheduled_messages", "accounts"
   add_foreign_key "scheduled_messages", "conversations"
   add_foreign_key "scheduled_messages", "users", on_delete: :cascade
@@ -4209,17 +4622,14 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
   add_foreign_key "tracking_assistant_sessions", "accounts"
   add_foreign_key "tracking_assistant_sessions", "tracking_templates", on_delete: :nullify
   add_foreign_key "tracking_assistant_sessions", "users", on_delete: :cascade
+  add_foreign_key "tracking_campaign_clicks", "accounts"
+  add_foreign_key "tracking_campaign_clicks", "tracking_campaigns", on_delete: :cascade
   add_foreign_key "tracking_campaign_entries", "accounts", on_delete: :cascade
   add_foreign_key "tracking_campaign_entries", "automation_rules", on_delete: :nullify
   add_foreign_key "tracking_campaign_entries", "contact_trackings", on_delete: :nullify
   add_foreign_key "tracking_campaign_entries", "contacts", on_delete: :cascade
   add_foreign_key "tracking_campaign_entries", "conversations", on_delete: :nullify
   add_foreign_key "tracking_campaign_entries", "tracking_campaigns", on_delete: :cascade
-  add_foreign_key "email_suppressions", "accounts"
-  add_foreign_key "prospect_lists", "accounts"
-  add_foreign_key "prospect_lists", "tracking_campaigns", on_delete: :nullify
-  add_foreign_key "tracking_campaign_clicks", "accounts"
-  add_foreign_key "tracking_campaign_clicks", "tracking_campaigns", on_delete: :cascade
   add_foreign_key "tracking_campaigns", "accounts"
   add_foreign_key "tracking_campaigns", "events", on_delete: :nullify
   add_foreign_key "tracking_campaigns", "inboxes"
@@ -4239,6 +4649,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
   add_foreign_key "tracking_templates", "users", on_delete: :nullify
   add_foreign_key "tracking_test_cases", "accounts"
   add_foreign_key "tracking_test_cases", "tracking_templates"
+  add_foreign_key "travel_advances", "accounts", on_delete: :cascade
+  add_foreign_key "travel_expenses", "accounts", on_delete: :cascade
   add_foreign_key "user_calendar_integrations", "accounts"
   add_foreign_key "user_calendar_integrations", "users", on_delete: :cascade
   create_trigger("accounts_after_insert_row_tr", :generated => true, :compatibility => 1).
@@ -4270,7 +4682,4 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_04_100000) do
     "NEW.display_id := nextval('camp_dpid_seq_' || NEW.account_id);"
   end
 
-  add_foreign_key "case_meeting_participants", "accounts"
-  add_foreign_key "case_meeting_participants", "case_meetings", on_delete: :cascade
-  add_foreign_key "case_meeting_participants", "users", on_delete: :cascade
 end

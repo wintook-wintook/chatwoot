@@ -19,6 +19,7 @@ import {
   defaultRecurrence,
   describeRecurrence,
   recurrencePayload,
+  firstOutText,
 } from 'dashboard/components/recurrence/recurrence';
 
 const HOUR = 60 * 60 * 1000;
@@ -211,10 +212,13 @@ export default {
       }
       this.saving = true;
       try {
-        await this.create();
+        const created = await this.create();
         useAlert(
           this.repeats
-            ? this.$t('RECURRING_TASKS.CREATED', { text: this.recurringText() })
+            ? this.$t('RECURRING_TASKS.CREATED', {
+                text: this.recurringText(),
+                first: firstOutText(created && created.task_recurrence, this),
+              })
             : this.$t('QUICK_ACTIONS.TASK.SUCCESS')
         );
         this.$emitter.emit('agendaChanged');

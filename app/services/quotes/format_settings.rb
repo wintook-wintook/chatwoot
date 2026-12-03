@@ -14,7 +14,7 @@ module Quotes::FormatSettings
       'brand' => brand(raw['brand']), 'blocks' => blocks(raw['blocks']),
       'header' => header(raw['header']), 'client' => { 'fields' => pick(raw.dig('client', 'fields'), QuoteFormat::CLIENT_FIELDS) },
       'items' => items(raw['items']), 'totals' => totals(raw['totals']),
-      'signatures' => flags(raw['signatures'], %w[seller client])
+      'signatures' => Quotes::SignatureSettings.clean(raw['signatures']), 'pages' => Quotes::PageSettings.clean(raw['pages'])
     }.merge(texts(raw)).transform_values { |value| value.is_a?(Hash) ? value.compact : value }.compact_blank
   end
 
@@ -34,10 +34,10 @@ module Quotes::FormatSettings
     raw.filter_map { |b| block(b) if b.is_a?(Hash) && QuoteFormat::BLOCKS.include?(b['key']) }.uniq { |b| b['key'] }
   end
 
-  # La alineación solo en los bloques de texto (QuoteFormat::ALIGNABLE) y con un valor conocido.
+  # La alineación solo en los bloques que la tienen (QuoteFormat::ALIGNABLE) y con un valor conocido para ese bloque.
   def block(raw)
     block = { 'key' => raw['key'], 'on' => BOOL.cast(raw['on']) || false }
-    block['align'] = raw['align'] if QuoteFormat::ALIGNABLE.key?(raw['key']) && QuoteFormat::ALIGNS.include?(raw['align'])
+    block['align'] = raw['align'] if QuoteFormat::ALIGNABLE.key?(raw['key']) && QuoteFormat.aligns_for(raw['key']).include?(raw['align'])
     block
   end
 
@@ -47,7 +47,8 @@ module Quotes::FormatSettings
     company = raw['company'].is_a?(Hash) ? Quotes::Company.clean(raw['company']) : {}
     show_name = BOOL.cast(raw['show_name']) unless raw['show_name'].nil?
     { 'fields' => pick(raw['fields'], QuoteFormat::COMPANY_FIELDS), 'show_name' => show_name, 'company' => company,
-      'seller_fields' => pick(raw['seller_fields'], QuoteFormat::SELLER_FIELDS) }.compact
+      'seller_fields' => pick(raw['seller_fields'], QuoteFormat::SELLER_FIELDS),
+      'quote_fields' => pick(raw['quote_fields'], QuoteFormat::QUOTE_FIELDS) }.compact
   end
 
   def items(raw)

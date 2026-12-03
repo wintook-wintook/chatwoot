@@ -222,15 +222,19 @@ export default {
           >
             {{ t('REFRESH') }}
           </button>
-          <button
+          <!-- «Terminar prueba» solo termina la prueba real: no cancela ni termina la campaña (por eso no va en rojo). -->
+          <woot-button
             v-if="running"
-            type="button"
-            class="text-xs text-red-600 hover:underline"
-            :disabled="busy"
+            size="tiny"
+            variant="smooth"
+            color-scheme="secondary"
+            icon="checkmark-circle"
+            :is-loading="busy"
+            :title="t('STOP_HINT')"
             @click="stop"
           >
             {{ t('STOP') }}
-          </button>
+          </woot-button>
         </span>
       </div>
 

@@ -1,6 +1,15 @@
 // «Imágenes y archivos» de los Agentes listos: momentos por función, reglas y límites de WhatsApp.
 import { shallowMount } from '@vue/test-utils';
 import AgentFiles, { fileProblem, blankRule } from './AgentFiles.vue';
+import AiAgentAttachmentsAPI from 'dashboard/api/aiAgentAttachments';
+
+vi.mock('dashboard/api/aiAgentAttachments', () => ({
+  default: {
+    list: vi.fn(() => Promise.resolve({ data: [] })),
+    remove: vi.fn(),
+  },
+}));
+vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
 
 const mountFiles = props =>
   shallowMount(AgentFiles, {
@@ -12,6 +21,7 @@ const mountFiles = props =>
 describe('AgentFiles', () => {
   it('cada función trae sus momentos', () => {
     expect(mountFiles({ kind: 'campaign_seller' }).vm.options).toEqual([
+      'first',
       'interest',
       'ask',
     ]);
@@ -50,5 +60,24 @@ describe('AgentFiles', () => {
     expect(fileProblem(file('image/jpeg', 6))).toBe('TOO_BIG');
     expect(fileProblem(file('application/pdf', 50))).toBeNull();
     expect(fileProblem(file('video/mp4', 20))).toBe('TOO_BIG');
+  });
+
+  it('«Quitar» pide confirmación y, si falla, avisa y no quita la regla', async () => {
+    const { useAlert } = await import('dashboard/composables');
+    const wrapper = mountFiles({
+      kind: 'campaign_seller',
+      agentId: 5,
+      value: { flyer: blankRule() },
+    });
+    const row = { id: 9, name: 'flyer', pending: false };
+    vi.spyOn(window, 'confirm').mockReturnValueOnce(false);
+    await wrapper.vm.remove(row);
+    expect(AiAgentAttachmentsAPI.remove).not.toHaveBeenCalled();
+
+    window.confirm.mockReturnValueOnce(true);
+    AiAgentAttachmentsAPI.remove.mockRejectedValueOnce(new Error('x'));
+    await wrapper.vm.remove(row);
+    expect(useAlert).toHaveBeenCalledWith('READY_AGENTS.FILES.REMOVE_ERROR');
+    expect(wrapper.emitted('input')).toBeUndefined();
   });
 });

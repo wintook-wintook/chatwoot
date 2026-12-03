@@ -52,6 +52,22 @@ RSpec.describe 'Agenda Items API' do
       expect(CaseMeeting.last).to have_attributes(contact_id: nil, organization_id: nil, case_ticket_id: nil, organizer_id: tecnico.id)
     end
 
+    # 2026-12-02 — «Interno, sin cliente» del calendario: tarea agendada con los del equipo y a Google.
+    it 'interna con participantes del equipo: los agrega y la manda a Google' do
+      beto = create(:user, account: account, role: :agent)
+      expect { create_item(meeting_params(title: 'Junta de equipo', participant_ids: [beto.id])) }
+        .to have_enqueued_job(Cases::MeetingSyncJob)
+
+      meeting = CaseMeeting.last
+      expect(meeting).to have_attributes(contact_id: nil, organization_id: nil, case_ticket_id: nil, organizer_id: agent.id)
+      expect(meeting.participant_users).to contain_exactly(beto)
+    end
+
+    it 'con solo la organización queda con ella, sin contacto' do
+      create_item(meeting_params(organization_id: organization.id))
+      expect(CaseMeeting.last).to have_attributes(contact_id: nil, organization_id: organization.id)
+    end
+
     # fix/calendario_google F3b — si el otro tiene Google, la tarea acaba en SU calendario:
     # solo si me dio «Hacer cambios» (lo pregunta GoogleCalendarScheduleGuard).
     context 'when es para otra persona con Google Calendar' do

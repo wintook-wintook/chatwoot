@@ -15,6 +15,7 @@ import {
 } from '../../helper/permissionsHelper';
 import {
   PRIMARY_AREAS,
+  isDistributor,
   canSeeArea,
   getUserAccess,
 } from '../../helper/accessHelper';
@@ -74,11 +75,20 @@ export default {
       },
       // CrmZeus — su botón está oculto; Ctrl+L equivale a darle clic. El acceso
       // lo sigue cuidando el área de Ventas (areaRedirect en routeHelpers).
+      // Abre en Artículos: las organizaciones viejas de Zeus están ocultas.
+      // Opciones ocultas (Demostraciones…): no tienen botón; Ctrl+Shift+H las abre.
+      'Control+Shift+KeyH': {
+        allowOnFocusedInput: true,
+        action: e => {
+          e.preventDefault();
+          navigateToRoute('demo_kits');
+        },
+      },
       'Control+KeyL': {
         allowOnFocusedInput: true,
         action: e => {
           e.preventDefault(); // que el navegador no mande el foco a la barra de direcciones
-          navigateToRoute('crmzeus_organizations');
+          navigateToRoute('crmzeus_articles');
         },
       },
     };
@@ -184,6 +194,8 @@ export default {
       const access = getUserAccess(this.currentUser, this.accountId);
       return menuItems.filter(menuItem => {
         if (!canSeeArea(access, PRIMARY_AREAS[menuItem.key])) return false;
+        // Distribuidor: sin Catálogos.
+        if (menuItem.key === 'catalogos' && isDistributor(access)) return false;
         if (
           menuItem.key === 'contacts' &&
           this.currentRole === 'agent' &&

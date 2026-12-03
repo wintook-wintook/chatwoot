@@ -31,8 +31,12 @@ class CaseRatings::Report
   def range = @month.in_time_zone.all_month
 
   def scope
-    @account.case_tickets.left_joins(:case_type).where(case_types: { case_class: [nil, *service_classes] })
-            .includes(:assignee, :case_type, :contact, :organization)
+    scope = @account.case_tickets.left_joins(:case_type).where(case_types: { case_class: [nil, *service_classes] })
+                    .includes(:assignee, :case_type, :contact, :organization)
+    ids = @account.internal_org_ids # «Uso interno»: no se califica
+    return scope if ids.empty?
+
+    scope.where('case_tickets.organization_id IS NULL OR case_tickets.organization_id NOT IN (?)', ids)
   end
 
   def service_classes = CaseType.case_classes.slice('support', 'work_order').values

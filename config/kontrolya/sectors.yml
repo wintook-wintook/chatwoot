@@ -7,6 +7,16 @@
 #   capabilities  solo las del sector (las general: true de capabilities.yml van en todos y no se listan aquí)
 #               base (siempre prendida) · optional (prendida, se puede apagar) · available (apagada, se puede prender)
 #               lo que no está en la lista va apagado y se puede prender
+# Por elegir (2026-12-02): donde arranca una cuenta NUEVA (Account#start_with_included). Solo lo incluido para
+# todos (general: true); al elegir su sector se prende lo suyo. No sale en la lista ni se elige.
+starter:
+  code: S-
+  name: Por elegir
+  about: Cuenta nueva que todavía no elige a qué se dedica. Solo trae lo incluido para todos.
+  status: active
+  visible: false
+  selectable: false
+  capabilities: {}
 general:
   code: S0
   name: General
@@ -25,13 +35,9 @@ technical_service:
   selectable: true
   capabilities:
     equipment: base
-    portals: base
-    field: optional
-    maintenance: optional
-    included: optional
-    billable_hours: optional
     workshop: optional
-    projects: available
+    workshop_internal: available
+    travel_expenses: available
 professional_services:
   code: S2
   name: Servicios profesionales
@@ -43,9 +49,6 @@ professional_services:
   capabilities:
     obligations: base
     client_documents: base
-    included: optional
-    billable_hours: optional
-    projects: available
 trading:
   code: S3
   name: Comercialización
@@ -54,6 +57,9 @@ trading:
   status: assumed
   visible: true
   selectable: true
+  capabilities:
+    travel_expenses: optional
+    route_sales: optional
 unit_sales:
   code: S4
   name: Venta de unidades

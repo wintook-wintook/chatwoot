@@ -165,13 +165,13 @@
     },
     "CATALOGS": {
       "TITLE": "Catalogs",
-      "DESCRIPTION": "Values picked in organizations. Values in use are not deleted: deactivate them.",
+      "DESCRIPTION": "Values picked in organizations, articles and quotes. Values in use are not deleted: deactivate them.",
       "READ_ONLY": "Only the Administrator can change them.",
       "ADD": "Add {item}",
       "EDIT": "Edit {item}",
       "EMPTY": "This catalog is empty",
       "SAVED": "Saved",
-      "CONFIRM_DELETE": "«{name}» will be deleted from {catalog}. If an organization already uses it, deactivate it instead.",
+      "CONFIRM_DELETE": "«{name}» will be deleted from {catalog}. If it is already in use it cannot be deleted: deactivate it instead.",
       "NAMES": {
         "CUSTOMER_TYPE": "Customer types",
         "RATING": "Ratings",
@@ -190,15 +190,22 @@
         "UNITS": "Units",
         "TAXES": "Taxes",
         "QUOTE_SERIES": "Folio series",
-        "QUOTE_SETTINGS": "Settings"
+        "QUOTE_SETTINGS": "Settings",
+        "WAREHOUSES": "Warehouses",
+        "CHARACTERISTICS": "Characteristics",
+        "ERP_SYNC": "Synchronization",
+        "CITIES": "Cities"
       },
       "COLUMNS": {
         "NAME": "Name",
         "DETAIL": "Detail",
         "DEFAULT": "Default",
-        "ACTIVE": "Active"
+        "ACTIVE": "Active",
+        "MAIN": "Main"
       },
       "IS_DEFAULT": "Default (proposed for new records)",
+      "FOR_DISTRIBUTORS": "For distributors (they quote with this list)",
+      "DISTRIBUTORS_BADGE": "Distributors",
       "ACTIVE": "Active",
       "SELLER_USER": "Wintook agent",
       "NO_USER": "No agent",
@@ -240,7 +247,11 @@
         "UNITS": "unit",
         "TAXES": "tax",
         "QUOTE_SERIES": "folio series",
-        "QUOTE_SETTINGS": "setting"
+        "QUOTE_SETTINGS": "setting",
+        "WAREHOUSES": "warehouse",
+        "CHARACTERISTICS": "characteristic",
+        "ERP_SYNC": "synchronization",
+        "CITIES": "city"
       },
       "ISO_PLACEHOLDER": "USD",
       "COUNTRY": "Country",
@@ -256,7 +267,8 @@
         "ORGANIZATIONS": "Organizations",
         "ARTICLES": "Articles",
         "LOCATIONS": "Locations",
-        "QUOTES": "Quotes"
+        "QUOTES": "Quotes",
+        "ERP": "ERP"
       },
       "LINE_KEY": "Key",
       "LINE_GROUP": "Line group",
@@ -264,7 +276,23 @@
       "SAT_UNIT_PLACEHOLDER": "H87",
       "SAT_UNIT_HINT": "SAT unit key (H87 piece, E48 service, KGM kilogram).",
       "TAX_TYPE": "Type",
-      "TAX_PERCENT": "Percent"
+      "TAX_PERCENT": "Percent",
+      "SHORT_NAME": "Short name",
+      "IS_MAIN": "Main (proposed in quotes)",
+      "MAIN_HINT": "There is always one main warehouse: to change it, mark another one as main. The main warehouse cannot be deactivated or deleted.",
+      "CONFIRM_DELETE_WAREHOUSE": "«{name}» will be deleted from Warehouses. If a quote already uses it, deactivate it instead.",
+      "VALUES": "Values",
+      "VALUES_HINT": "Name (up to 20) and optional code (up to 3); neither can repeat within the characteristic. They are saved in this order: use the arrows to arrange them.",
+      "VALUE_NAME": "Name",
+      "VALUE_CODE": "Code",
+      "ADD_VALUE": "Add value",
+      "NO_VALUES": "No values",
+      "MOVE_UP": "Move up",
+      "MOVE_DOWN": "Move down",
+      "CONFIRM_DELETE_CHARACTERISTIC": "«{name}» will be deleted with its values. Not allowed if an article uses it.",
+      "STATE": "State",
+      "CONFIRM_DELETE_CITY": "The city «{name}» will be deleted. Not allowed if an address uses it.",
+      "NO_STATES_FOR_CITIES": "This country has no states: add them in States to be able to add cities."
     },
     "ARTICLES": {
       "TITLE": "Articles",
@@ -321,7 +349,9 @@
       "UNIT_WEIGHT": "Unit weight",
       "NOTES": "Notes",
       "IMAGE": "Image",
-      "IS_KIT": "Kit"
+      "IS_KIT": "Kit",
+      "USES_CHARACTERISTICS": "Uses characteristics",
+      "CHARACTERISTIC": "Characteristic {n}"
     },
     "ARTICLE_FORM": {
       "NEW_TITLE": "New article",
@@ -362,7 +392,10 @@
       "COMPONENT_UNITS_EDITABLE": "Units can be changed",
       "UNKIT_TITLE": "Stop being a kit",
       "CONFIRM_UNKIT": "Its {count} components will be removed on save.",
-      "UNKIT_CONFIRM": "Remove components"
+      "UNKIT_CONFIRM": "Remove components",
+      "CHARACTERISTICS_HINT": "Up to 3. Only for stockable items that are not kits.",
+      "CHARACTERISTICS_LOCKED": "They cannot be changed: the item is already in quotes.",
+      "NO_CHARACTERISTICS": "There are no characteristics: add them in Catalogs → Characteristics."
     },
     "SUSPENSION": {
       "INACTIVE_ON": "Deactivation date",
@@ -402,6 +435,10 @@
       "EDIT_TITLE": "Quote {folio}",
       "CREATED_BY": "Created by: {name}",
       "CREATED": "Quote {folio} saved",
+      "PRINT": "Print / PDF",
+      "PRINT_HINT": "Opens the quote as the customer sees it, with the last saved changes",
+      "COPY_LINK": "Copy link",
+      "LINK_COPIED": "Link copied: it is the quote the customer sees",
       "DUPLICATE": "Duplicate",
       "ADD_ARTICLE_NOTES": "Article notes",
       "DUPLICATE_ACCEPT": "Yes, duplicate",
@@ -507,7 +544,10 @@
         "PENDING": "Return quote {folio} to Pending? It can be edited again."
       },
       "SELLER_LOCKED": "The organization keeps its own sales rep: it can't be changed.",
-      "ORGANIZATION_FIRST": "Choose the organization first: line taxes depend on it."
+      "ORGANIZATION_FIRST": "Choose the organization first: line taxes depend on it.",
+      "WAREHOUSE": "Warehouse",
+      "HEADER_WAREHOUSE": "Same as header ({name})",
+      "ITEM_WAREHOUSE": "Warehouse: {name}"
     },
     "QUOTE_SERIES": {
       "DESCRIPTION": "Each agent quotes with their own series: the folio is the series plus the sequence, 9 characters long (LAU000125). An agent without a series can't quote.",
@@ -527,7 +567,56 @@
       "REQUIRE_DELIVERY_DATE": "Delivery date is required",
       "REQUIRE_DELIVERY_DATE_HINT": "When off, a quote can be saved without a delivery date.",
       "SHOW_ARTICLE_NOTES": "Fill the line notes with the article notes",
-      "SHOW_ARTICLE_NOTES_HINT": "When an article is picked, the line notes are replaced with its notes. If off, they stay empty; the «Article notes» button adds them when needed."
+      "SHOW_ARTICLE_NOTES_HINT": "When an article is picked, the line notes are replaced with its notes. If off, they stay empty; the «Article notes» button adds them when needed.",
+      "SHOW_KIT_COMPONENTS": "Show kit components on the quote the customer sees",
+      "SHOW_KIT_COMPONENTS_HINT": "On the quote page (Print / PDF and the link sent to the customer) each kit lists its components underneath, without prices. When off, only the kit shows.",
+      "ERP_TITLE": "ERP synchronization",
+      "ERP_CONNECTION": "ERP connection to sync from",
+      "ERP_NONE": "— No synchronization —",
+      "ERP_INACTIVE": "(inactive)",
+      "ERP_CONNECTION_HINT": "The ERP type (Contpaq, MyBusiness POS, Microsip or SAE) comes from the connection. Every synced record is linked to that connection's database: do not switch it to another company's.",
+      "ERP_NO_CONNECTIONS": "There are no Contpaq, MyBusiness POS, Microsip or SAE connections. Add one in Knowledge bases → ERP connection.",
+      "QUOTES_TITLE": "Quotes",
+      "ERP_TYPES": {
+        "CONTPAQ": "CONTPAQi",
+        "MYBUSINESS": "MyBusiness POS",
+        "MICROSIP": "Microsip",
+        "SAE": "Aspel SAE"
+      },
+      "ERP_CHANGE_TITLE": "Change the ERP connection",
+      "ERP_CHANGE_OK": "Change",
+      "ERP_CHANGE_CONFIRM": "There are already {count} records linked to the ERP. If the new connection is the same company (e.g. the server changed), nothing changes. If it is another company, synchronization will stop until you use «Unlink all»."
+    },
+    "SYNC": {
+      "DESCRIPTION": "Brings catalogs, articles and customers from the ERP set in Parameters. The ERP wins: existing Wintook records are updated and linked to the ERP record.",
+      "ADMIN_ONLY": "Only the Administrator can synchronize.",
+      "TABS": {
+        "CATALOGS": "Catalogs",
+        "ARTICLES": "Articles",
+        "CUSTOMERS": "Customers"
+      },
+      "SOON": "coming soon",
+      "RUN": "Synchronize",
+      "READY": "Press Synchronize to start…",
+      "FETCHING": "Getting data from the ERP…",
+      "SYNCING": "Synchronizing {section}…",
+      "FINISHED": "Done: {ok} synchronized, {errors} with errors.",
+      "SYNCED": "Synchronized",
+      "NO_DATA": "No data to synchronize.",
+      "COMPANY": "Company: {name} · RFC {rfc}",
+      "UNLINK": "Unlink all",
+      "UNLINK_CONFIRM": "The ERP link will be removed from every record (data is kept) and the synced company will be forgotten. The next synchronization will link again, by name, with the company of the current connection.",
+      "UNLINKED": "ERP links removed. You can now synchronize with the new company.",
+      "SECTIONS": {
+        "PRICE_LISTS": "Price lists",
+        "WAREHOUSES": "Warehouses",
+        "SELLERS": "Sellers",
+        "CURRENCIES": "Currencies",
+        "CUSTOMER_TYPES": "Customer types",
+        "RATINGS": "Ratings",
+        "CHARACTERISTICS": "Characteristics",
+        "CHARACTERISTIC_VALUES": "Characteristic values"
+      }
     }
   }
 }

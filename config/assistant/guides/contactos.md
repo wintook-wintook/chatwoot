@@ -16,20 +16,20 @@ sources:
   - app/controllers/api/v1/accounts/actions/contact_merges_controller.rb
   - app/actions/contact_merge_action.rb
   - app/policies/contact_policy.rb
-reviewed: 2026-11-14
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 Un contacto es una persona con quien habla tu empresa. Su ficha junta sus datos, su organización, sus conversaciones, casos, cotizaciones, tareas, equipos, contratos, eventos y notas.
 
 ## Dónde está
 - Clientes › Contactos: la lista, con el buscador «Buscar contactos» (escribe y pulsa «Buscar» o Enter). En el menú también salen «Segmentos» (filtros guardados) y «Etiquetas» (los contactos de cada etiqueta).
-- Columnas de la lista: «Nombre», «Organización» (con su etapa, Prospecto o Cliente), «Dirección de correo electrónico», «Número de teléfono», «Empresa», «Ciudad», «País», «Perfiles sociales», «Última actividad» y «Creado en». Pulsa el título de una columna para ordenar (todas menos Organización y Perfiles sociales). Salen 15 por página.
+- Columnas de la lista: «Nombre», «Dirección de correo electrónico», «Número de teléfono», «Organización» (la ligada, con su etapa, Prospecto o Cliente; el contacto ya no tiene campo «Empresa»), «Ciudad», «País», «Perfiles sociales», «Última actividad» y «Creado en». Pulsa el título de una columna para ordenar (todas menos Organización y Perfiles sociales). Salen 15 por página.
 - Al pulsar el nombre de un contacto se abre su ficha; «Ver detalles» abre un panel a un lado sin salir de la lista.
 
 ## Cómo se hace
 ### Crear un contacto
 1. En Clientes › Contactos pulsa «Nuevo contacto» (o «Nuevo contacto» en la barra de arriba).
-2. Escribe el «Nombre completo» (es lo único obligatorio) y, si quieres, la «Empresa».
+2. Escribe el «Nombre completo» (es lo único obligatorio). La empresa no se escribe en el contacto: es su organización (ve «Convertir en prospecto» o «Ligar a una organización existente»).
 3. En «Cómo contactarlo»: «Número de teléfono» (elige el código de país, por ejemplo +52; va en formato +52…) y «Dirección de correo electrónico».
 4. En «Ubicación»: «País» y «Ciudad». Luego la «Descripción».
 5. En «Redes sociales» usa «Agregar red» para las que tenga. Arriba puedes «Cambiar foto» (o «Quitar»).
@@ -49,8 +49,8 @@ Un contacto es una persona con quien habla tu empresa. Su ficha junta sus datos,
 ### Usar la ficha
 1. Arriba: correo, teléfono, «Responsable fijo», «Etiquetas» (con «Agregar») y los botones «Mensaje» (conversación nueva con el cliente), «Nueva nota privada» (conversación interna, el cliente no la ve) y «Editar». En «⋯» están «Fusionar contacto» y «Eliminar contacto».
 2. Si el cliente pidió no ser contactado sale el aviso «Pidió no ser contactado» (con «Quitar» para volver a contactarlo); si su correo rebotó sale «Su correo rebotó» (se quita al corregir el correo).
-3. A la izquierda: «Delegar seguimiento» (un agente IA le da seguimiento por ti), «Portal del cliente» (su enlace; si tiene organización es el de la organización), su «Organización» y sus «Datos»: Empresa, Ubicación, Alta, Último contacto, Descripción y los atributos personalizados.
-4. Pestañas: Resumen, Conversaciones, Casos, Cotizaciones, Tareas, Equipos, Contratos, Eventos y Notas. Casos, Cotizaciones, Tareas y Equipos solo salen si tu empresa usa casos.
+3. A la izquierda: «Delegar seguimiento» (un agente IA le da seguimiento por ti), «Portal del cliente» (su enlace; si tiene organización es el de la organización), su «Organización» (con su etapa) y sus «Datos»: Ubicación, Alta, Último contacto, Descripción y los atributos personalizados. Ya no hay «Empresa»: la empresa del contacto es su organización.
+4. Pestañas por área, como el menú: «Resumen», «Conversaciones», «Ventas» (con sus partes Cotizaciones, Contratos y Eventos), «Servicio» (Casos, Equipos y Tareas) y «Notas». Cotizaciones, Casos, Equipos y Tareas solo salen si tu empresa usa casos (sin ellos no sale «Servicio»). Lo elegido queda en la dirección, así que una liga puede abrir directo una parte.
 5. El Resumen muestra «Conversaciones abiertas», «Casos abiertos», «Oportunidades en curso», la «Próxima tarea» y la «Actividad reciente».
 6. Para crear algo para el contacto usa su pestaña: «Nuevo caso» (en Casos, con «Ver también los cerrados»), «+ Cotización», «Nuevo equipo» y «Nuevo mantenimiento» (en Equipos) o «Nuevo contrato». En Tareas eliges «Pendientes» o «Todas».
 7. En Notas escribe en «Agregar una nota» y pulsa «Agregar» (o Shift + Enter). Cada nota tiene «Editar nota» y «Eliminar nota».

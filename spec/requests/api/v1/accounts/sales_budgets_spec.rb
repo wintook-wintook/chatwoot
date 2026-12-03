@@ -111,6 +111,17 @@ RSpec.describe 'Sales Budgets API' do
       expect(response.parsed_body['sellers'].pluck('name')).to eq(['Ana'])
       expect(response.parsed_body['totals']['actual']).to eq(30_000.0)
     end
+
+    it 'sin Ventas (Técnico, Consulta) también lo ve, pero solo lo suyo y sin capturar' do
+      with_sales_level(seller, 'none')
+
+      get "#{api}/report", params: { from: '2026-11', to: '2026-11' }, headers: seller.create_new_auth_token
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body['sellers'].pluck('name')).to eq(['Ana'])
+      expect(response.parsed_body['can_capture']).to be(false)
+      get api, params: { year: 2026, kind: 'seller' }, headers: seller.create_new_auth_token
+      expect(response.parsed_body['lines'].pluck('user_id').uniq - [seller.id]).to eq([])
+    end
   end
 
   describe 'ganar con varias cotizaciones' do

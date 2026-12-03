@@ -3,7 +3,9 @@
   Un solo catálogo para las cotizaciones (Ventas) y los materiales de las
   órdenes (Servicio). Lo edita Ventas con «Todo»; el resto solo lo consulta.
   El costo solo se muestra con «Ver montos». No se borra: se desactiva.
-  Pestaña «Parámetros»: categorías, impuestos y unidades (CatalogParameters).
+  Solo la lista de productos: los subcatálogos (categorías, unidades, impuestos, retenciones, listas de precios y
+  monedas) están en Catálogos › Catálogos para productos y servicios (ProductCatalogs). Migración CRM Zeus:
+  filtro «Por catalogar», estatus y marca de kit en la lista.
 -->
 <script>
 import { mapGetters } from 'vuex';
@@ -11,15 +13,21 @@ import { useAlert } from 'dashboard/composables';
 import CatalogItemsAPI from 'dashboard/api/catalogItems';
 import Spinner from 'shared/components/Spinner.vue';
 import CatalogItemForm from './CatalogItemForm.vue';
-import CatalogParameters from './CatalogParameters.vue';
 import { formatMoney } from 'dashboard/helper/caseCommercial';
 import { canDo, getUserAccess } from 'dashboard/helper/accessHelper';
 
-const KINDS = ['service', 'product', 'part'];
+// «Inventariable» (como CRM Zeus): product = inventariables (también las refacciones), service = no inventariables.
+const KINDS = ['product', 'service'];
+// Las pestañas viejas (?tab=parameters…) llevan a Catálogos para productos y servicios.
+const OLD_TABS = {
+  parameters: 'categories',
+  price_lists: 'price_list',
+  currencies: 'currencies',
+};
 
 export default {
   name: 'CatalogView',
-  components: { Spinner, CatalogItemForm, CatalogParameters },
+  components: { Spinner, CatalogItemForm },
   data() {
     return {
       items: [],
@@ -28,9 +36,16 @@ export default {
       perPage: 50,
       canEdit: false,
       loading: true,
-      tab: this.$route.query.tab === 'parameters' ? 'parameters' : 'items',
+      tab: 'items',
+      uncataloguedCount: 0,
       params: { categories: [], taxes: [], units: [], can_edit: false },
-      filters: { q: '', kind: '', category_id: '', active: 'true' },
+      filters: {
+        q: '',
+        kind: '',
+        category_id: '',
+        active: 'true',
+        catalog_status: '',
+      },
       showForm: false,
       editing: null,
       timer: null,
@@ -71,13 +86,27 @@ export default {
     'filters.kind': 'reload',
     'filters.category_id': 'reload',
     'filters.active': 'reload',
+    'filters.catalog_status': 'reload',
   },
   mounted() {
+    const section = OLD_TABS[this.$route.query.tab];
+    if (section) {
+      this.$router.replace({ name: 'product_catalogs', query: { section } });
+      return;
+    }
     this.$store.dispatch('caseTickets/fetchSettings');
     this.fetch();
     this.fetchParams();
   },
   methods: {
+    // Desde el producto: «Dar de alta otra lista» lleva a Catálogos para productos y servicios › Listas de precios.
+    goPriceLists() {
+      this.showForm = false;
+      this.$router.push({
+        name: 'product_catalogs',
+        query: { section: 'price_list' },
+      });
+    },
     reload() {
       this.page = 1;
       this.fetch();
@@ -97,6 +126,7 @@ export default {
         this.count = data.meta.count;
         this.perPage = data.meta.per_page;
         this.canEdit = data.meta.can_edit;
+        this.uncataloguedCount = data.meta.uncatalogued || 0;
       } catch {
         this.items = [];
       } finally {
@@ -112,10 +142,6 @@ export default {
       }
     },
     // Al cambiar una lista, los productos pueden traer otro texto de categoría o unidad.
-    onParams(data) {
-      this.params = data;
-      this.fetch();
-    },
     money(value, currency) {
       return value === null || value === undefined
         ? '—'
@@ -224,24 +250,6 @@ export default {
       </div>
     </header>
 
-    <woot-tabs
-      class="px-6 mb-3"
-      :index="tab === 'parameters' ? 1 : 0"
-      @change="i => (tab = i === 1 ? 'parameters' : 'items')"
-    >
-      <woot-tabs-item
-        v-for="(key, i) in ['items', 'parameters']"
-        :key="key"
-        :index="i"
-        :name="$t(`CATALOG.TABS.${key.toUpperCase()}`)"
-        :show-badge="false"
-      />
-    </woot-tabs>
-
-    <div v-if="tab === 'parameters'" class="flex-1 px-6 pb-6 overflow-auto">
-      <CatalogParameters :params="params" @update:params="onParams" />
-    </div>
-
     <div
       v-if="tab === 'items'"
       class="flex flex-wrap items-center gap-2 px-6 pb-3"
@@ -254,9 +262,9 @@ export default {
         @input="onSearch"
       />
       <select v-model="filters.kind" class="!mb-0 w-44">
-        <option value="">{{ $t('CATALOG.ALL_KINDS') }}</option>
+        <option value="">{{ $t('CATALOG.STOCK.ALL') }}</option>
         <option v-for="kind in kinds" :key="kind" :value="kind">
-          {{ $t(`CATALOG.KINDS.${kind}`) }}
+          {{ $t(`CATALOG.STOCK.${kind}`) }}
         </option>
       </select>
       <select v-model="filters.category_id" class="!mb-0 w-48">
@@ -274,6 +282,19 @@ export default {
           {{ $t(`CATALOG.ACTIVE.${key}`) }}
         </option>
       </select>
+      <woot-button
+        v-if="uncataloguedCount || filters.catalog_status"
+        size="small"
+        :variant="filters.catalog_status ? 'solid' : 'smooth'"
+        color-scheme="warning"
+        @click="
+          filters.catalog_status = filters.catalog_status ? '' : 'uncatalogued'
+        "
+      >
+        {{
+          $t('CATALOG.ZEUS.UNCATALOGUED_FILTER', { count: uncataloguedCount })
+        }}
+      </woot-button>
     </div>
 
     <div v-if="tab === 'items'" class="flex-1 px-6 pb-4 overflow-auto">
@@ -296,7 +317,7 @@ export default {
               {{ $t('CATALOG.COLUMNS.NAME') }}
             </th>
             <th class="px-3 py-2 font-medium">
-              {{ $t('CATALOG.COLUMNS.KIND') }}
+              {{ $t('CATALOG.STOCK.COLUMN') }}
             </th>
             <th class="px-3 py-2 font-medium">
               {{ $t('CATALOG.COLUMNS.CATEGORY') }}
@@ -331,9 +352,25 @@ export default {
             </td>
             <td class="px-3 py-2 text-slate-800 dark:text-slate-100">
               {{ item.name }}
+              <span
+                v-if="item.is_kit"
+                class="px-1.5 ml-1 text-xs rounded bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
+              >
+                {{ $t('CATALOG.ZEUS.KIT_BADGE') }}
+              </span>
+              <span
+                v-if="item.catalog_status === 'uncatalogued'"
+                class="px-1.5 ml-1 text-xs rounded bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
+              >
+                {{ $t('CATALOG.ZEUS.UNCATALOGUED') }}
+              </span>
             </td>
             <td class="px-3 py-2 whitespace-nowrap">
-              {{ $t(`CATALOG.KINDS.${item.kind}`) }}
+              {{
+                item.kind === 'service'
+                  ? $t('CATALOG.STOCK.NO')
+                  : $t('CATALOG.STOCK.YES')
+              }}
             </td>
             <td class="px-3 py-2">{{ item.category || '—' }}</td>
             <td class="px-3 py-2">{{ item.unit || '—' }}</td>
@@ -345,11 +382,14 @@ export default {
             </td>
             <td class="px-3 py-2">
               <fluent-icon
-                v-if="item.active"
+                v-if="item.status === 'active'"
                 icon="checkmark"
                 size="16"
                 class="text-green-600"
               />
+              <span v-else class="text-xs whitespace-nowrap text-slate-500">
+                {{ $t(`CATALOG.ZEUS.STATUSES.${item.status}`) }}
+              </span>
             </td>
           </tr>
         </tbody>
@@ -384,6 +424,7 @@ export default {
       :show-cost="showCost"
       @close="showForm = false"
       @saved="onSaved"
+      @go-price-lists="goPriceLists"
     />
   </div>
 </template>

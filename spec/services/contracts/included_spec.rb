@@ -50,12 +50,12 @@ RSpec.describe Contracts::Included do
     expect(CaseTask.where(contact_id: contact.id).pluck(:title)).to include(a_string_including('Póliza agotada'))
   end
 
-  it 'el caso del cliente trae su saldo, solo con la capacidad' do
+  it 'el caso del cliente trae su saldo (de base desde 2026-12-03: no se apaga)' do
     contract
     log(120)
     rows = described_class.for_customer(account, contact.id, nil)
     expect(rows.sole).to include(title: 'Soporte mensual', contract_id: contract.id)
     account.update!(custom_attributes: { 'kontrolya' => { 'capabilities' => { 'included' => false } } })
-    expect(described_class.for_customer(account.reload, contact.id, nil)).to eq([])
+    expect(described_class.for_customer(account.reload, contact.id, nil).size).to eq(1)
   end
 end

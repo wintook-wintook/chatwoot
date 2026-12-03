@@ -13,9 +13,11 @@
 # R5: arrive y finish aceptan `occurred_at` (la hora en que pasó, si el celular estaba sin señal).
 #
 # Todo pasa por los casos que el rol deja ver (el técnico: los suyos).
+# «Mis visitas» (index) es de todos los que tienen Agenda: sin «Trabajo en campo» solo salen las visitas a clientes de
+# la agenda (las del vendedor); con ella, además las órdenes de trabajo del técnico. Lo demás es de las órdenes.
 class Api::V1::Accounts::FieldVisitsController < Api::V1::Accounts::BaseController
   include RequiresCapability
-  requires_capability :field
+  requires_capability :field, except: :index
   before_action :set_order, except: %i[index history]
   before_action :check_writable, except: %i[index history show]
 
@@ -23,7 +25,7 @@ class Api::V1::Accounts::FieldVisitsController < Api::V1::Accounts::BaseControll
     day = parse_day
     user = route_user
     render json: { day: day, user: { id: user.id, name: user.name, own: user == current_user },
-                   visits: Field::Route.new(account_case_tickets, user, day, user_zone).visits }
+                   visits: Field::Route.new(route_orders, user, day, user_zone).visits, orders: field_on? }
   end
 
   def history
@@ -64,6 +66,11 @@ class Api::V1::Accounts::FieldVisitsController < Api::V1::Accounts::BaseControll
   end
 
   private
+
+  def field_on? = Current.account.capability?(:field)
+
+  # Sin «Trabajo en campo», ninguna orden: solo las visitas de la agenda.
+  def route_orders = field_on? ? account_case_tickets : account_case_tickets.none
 
   # «Ver su ruta» desde la Agenda de técnicos: la de otro, solo si quien pide reparte el trabajo.
   def route_user

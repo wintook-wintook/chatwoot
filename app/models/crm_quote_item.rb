@@ -25,6 +25,7 @@
 #  parent_item_id     :bigint
 #  price_list_id      :bigint
 #  quote_id           :bigint           not null
+#  warehouse_id       :bigint
 #
 # Indexes
 #
@@ -33,6 +34,7 @@
 #  index_crm_quote_items_on_parent_item_id  (parent_item_id)
 #  index_crm_quote_items_on_price_list_id   (price_list_id)
 #  index_crm_quote_items_on_quote_id        (quote_id)
+#  index_crm_quote_items_on_warehouse_id    (warehouse_id)
 #
 # Foreign Keys
 #
@@ -41,6 +43,7 @@
 #  fk_rails_...  (parent_item_id => crm_quote_items.id) ON DELETE => cascade
 #  fk_rails_...  (price_list_id => crm_lookups.id) ON DELETE => nullify
 #  fk_rails_...  (quote_id => crm_quotes.id) ON DELETE => cascade
+#  fk_rails_...  (warehouse_id => crm_warehouses.id)
 #
 
 # CrmZeus Q0 — partida de una cotización (DCDOCTOS_PDV_DET). Copia clave, descripción y unidad
@@ -54,6 +57,10 @@ class CrmQuoteItem < ApplicationRecord
   belongs_to :parent_item, class_name: 'CrmQuoteItem', optional: true, inverse_of: :components
   belongs_to :article, class_name: 'CrmArticle', optional: true
   belongs_to :price_list, class_name: 'CrmLookup', optional: true
+  # K0.2 — almacén de la partida (CONTPAQ, también el kit: master2 solo lo oculta al editar un componente,
+  # `article.jade:115` con `KIT` = componente, `article.js:892`); vacío = el del encabezado. Los componentes van con el
+  # de su kit.
+  belongs_to :warehouse, class_name: 'CrmWarehouse', optional: true
 
   has_many :components, -> { order(:position, :id) }, class_name: 'CrmQuoteItem', foreign_key: :parent_item_id,
                                                       inverse_of: :parent_item, dependent: :destroy, autosave: false
@@ -95,6 +102,13 @@ class CrmQuoteItem < ApplicationRecord
     end
   end
 
+  # El almacén del que sale la partida: el suyo o el del encabezado; un componente, el de su kit.
+  def effective_warehouse
+    return parent_item&.effective_warehouse if role_component?
+
+    warehouse || quote&.warehouse
+  end
+
   def live_taxes
     item_taxes.reject(&:marked_for_destruction?)
   end
@@ -102,6 +116,7 @@ class CrmQuoteItem < ApplicationRecord
   # Lo llama Crm::QuoteTotals antes de calcular (la cotización calcula antes de validar sus partidas).
   def prepare
     self.account_id ||= quote&.account_id
+    self.warehouse_id = nil if role_component?
     copy_from_article
     resolve_tax_ids
   end
@@ -131,7 +146,7 @@ class CrmQuoteItem < ApplicationRecord
   end
 
   def references_belong_to_account
-    { article: article, price_list: price_list }.each do |name, record|
+    { article: article, price_list: price_list, warehouse: warehouse }.each do |name, record|
       errors.add(name, 'no pertenece a la cuenta') if record && record.account_id != account_id
     end
   end

@@ -1,17 +1,27 @@
 <!--
   Cobranza › Comprobantes: los «ya pagué» que registró el agente, con el archivo que mandó el cliente. El cobrador los
   valida (sus facturas no se cobran hasta que el corte las traiga pagadas) o los rechaza (se le vuelve a cobrar).
+  Si el cliente debe cuentas de Kontrolya (crédito de ruta, hitos), al validar se ofrece registrar el pago en el mismo
+  paso (PayForm): esas el corte no las cierra.
 -->
 <script>
 import { useAlert } from 'dashboard/composables';
 import CollectionsAPI from 'dashboard/api/collections';
 import { money, shortDate } from './money';
+import PayForm from './PayForm.vue';
 
 export default {
   name: 'ClaimsPanel',
+  components: { PayForm },
   emits: ['changed'],
   data() {
-    return { status: 'pending', rows: [], loading: false, busy: null };
+    return {
+      status: 'pending',
+      rows: [],
+      loading: false,
+      busy: null,
+      paying: null,
+    };
   },
   mounted() {
     this.load();
@@ -30,6 +40,31 @@ export default {
       } finally {
         this.loading = false;
       }
+    },
+    // Con cuentas de Kontrolya abiertas: validar y registrar el pago juntos.
+    validate(row) {
+      if (row.own_open && row.own_open.length) {
+        this.paying = row;
+        return;
+      }
+      this.review(row, 'validate');
+    },
+    validateOnly() {
+      const row = this.paying;
+      this.paying = null;
+      this.review(row, 'validate');
+    },
+    // Si el pago falla, el comprobante ya quedó validado: al reintentar no se valida otra vez.
+    async validateBeforePay() {
+      if (this.paying.validated) return;
+      await CollectionsAPI.reviewClaim(this.paying.id, 'validate', '');
+      this.paying.validated = true;
+      this.$emit('changed');
+    },
+    async onPaid() {
+      this.paying = null;
+      await this.load();
+      this.$emit('changed');
     },
     async review(row, decision) {
       // eslint-disable-next-line no-alert
@@ -126,7 +161,7 @@ export default {
             size="tiny"
             icon="checkmark"
             :is-loading="busy === row.id"
-            @click="review(row, 'validate')"
+            @click="validate(row)"
           >
             {{ t('VALIDATE') }}
           </woot-button>
@@ -142,5 +177,35 @@ export default {
         </template>
       </div>
     </div>
+
+    <woot-modal :show="!!paying" :on-close="() => (paying = null)">
+      <template v-if="paying">
+        <woot-modal-header
+          :header-title="t('PAY_TITLE', { name: paying.customer.name })"
+          :header-content="t('PAY_HINT')"
+        />
+        <div class="px-8 pb-8">
+          <PayForm
+            :receivables="paying.own_open"
+            :amount="paying.amount ? Number(paying.amount) : null"
+            :submit-label="t('VALIDATE_AND_PAY')"
+            :before="validateBeforePay"
+            @paid="onPaid"
+            @cancel="paying = null"
+          >
+            <template #extra>
+              <woot-button
+                type="button"
+                variant="smooth"
+                size="small"
+                @click="validateOnly"
+              >
+                {{ t('VALIDATE_ONLY') }}
+              </woot-button>
+            </template>
+          </PayForm>
+        </div>
+      </template>
+    </woot-modal>
   </div>
 </template>

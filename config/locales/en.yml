@@ -30,9 +30,87 @@
 # available at https://guides.rubyonrails.org/i18n.html.
 
 en:
+  # Route sales and delivery
+  collections:
+    payments:
+      not_own: 'This invoice comes from your receivables file (Excel): the next upload closes it, not here.'
+      already_paid: 'It is already paid.'
+      bad_amount: 'Enter the amount paid.'
+      too_much: 'It is more than the balance (%{balance}).'
+  route_sales:
+    price_changed: "Visit price differs from today's catalog price: %{items}."
+    driver_link: "Hi %{name}, today you have %{count} deliveries. Your run is in your usual link: %{url}"
+    errors:
+      no_internal_org: "First mark your company in Settings › Your company › Internal use."
+      no_items: "Add at least one product to the order."
+      not_cancellable: "Only orders to fulfill can be cancelled."
+      no_orders: "Choose orders to fulfill."
+      no_driver: "The delivery run has no driver."
+      closed: "That delivery run is already settled."
+      bad_status: "Invalid delivery status."
+      driver_pending: "There are %{n} unmarked deliveries and the driver has not reported in the last half hour: they may be marked without signal and not sent yet. Wait for signal or settle anyway."
+      phone_taken: "That WhatsApp already belongs to %{name}, a client contact. Use another number or remove it from that contact."
+      not_internal_asset: "only your own company equipment (internal use) can be a delivery vehicle"
+    no_sale:
+      closed: "Closed"
+      has_stock: "Has stock"
+      not_there: "Manager not there"
+      no_money: "No money"
+      other: "Other"
+    driver:
+      app_name: "My delivery run"
+      loading: "Loading your run…"
+      no_data: "No signal and your run is not saved on this phone yet. Open it once with signal."
+      no_runs: "You have no open runs right now."
+      online: "Online"
+      offline: "No signal"
+      pending: "%{n} to send"
+      send_now: "Send now"
+      not_sent: "not sent"
+      run: "Run of %{date} · %{truck}"
+      saved_at: "Saved on your phone at %{time}"
+      collected: "Collected $"
+      received_by: "Who received it?"
+      note: "Note (what was missing, why returned)"
+      save: "Save delivery"
+      done: "Collected %{amount} (%{method})"
+      already: "The office had already marked a delivery; the office one was kept."
+      states:
+        pending: "To deliver"
+        delivered: "Delivered"
+        partial: "Partial delivery"
+        returned: "Returned"
+      methods:
+        cash: "Cash"
+        transfer: "Transfer"
+        credit: "On credit"
+    public:
+      title: "Delivery run"
+      settled: "Settled"
+      collected: "Collected $"
+      received_by: "Who received it?"
+      note: "Note (what was missing, why returned)"
+      save: "Save delivery"
+      done: "Collected %{amount} (%{method})"
+      states:
+        pending: "To deliver"
+        delivered: "Delivered"
+        partial: "Partial delivery"
+        returned: "Returned"
+      methods:
+        cash: "Cash"
+        transfer: "Transfer"
+        credit: "On credit"
+  # Control de viáticos
+  travel_expenses:
+    reject_reason: "Write why it is rejected."
   # Plan-Organizador-Sectores §8 — capacidad apagada (RequiresCapability)
+  # «Distributor» role (2026-12-03): their quotes (Distributors)
+  distributors:
+    only_catalog: "As a distributor you can only quote catalog products."
+    no_price: "«%{name}» has no price in your price list."
   capabilities:
-    turned_off: "«%{name}» is turned off in Settings › Your company › Capabilities."
+    turned_off: "«%{name}» is turned off: the Administrator turns its module on in Settings › Your company › Modules."
   hello: "Hello world"
   messages:
     reset_password_success: Woot! Request for password reset is successful. Check your mail for instructions.
@@ -209,6 +287,7 @@ en:
       template: 'Customer notice by template («%{event}»): %{text}'
       pending: 'Notice pending («%{event}»): the WhatsApp 24 h window is closed and the case type has no notice template. Let them know manually: %{text}'
       no_conversation: 'Notice pending («%{event}»): the customer has no conversation. %{text}'
+      internal: 'Internal use («%{event}»): it is your company''s equipment, no customer is notified.'
     errors:
       no_type: 'Turn the shop on in Catalogs › Shop types.'
       no_contact: 'Pick the customer or type their name.'
@@ -439,6 +518,15 @@ en:
       logo: 'The logo must be a PNG, JPG or WEBP up to 2 MB.'
       not_found: 'Format not found'
       formula: 'Column «%{label}» has an error in its formula: %{error}'
+    import:
+      invalid: 'The file is not an exported quote format.'
+      too_big: 'The file is larger than 4 MB.'
+      default_name: 'Imported format'
+      suffix: 'imported'
+    quote_fields:
+      valid_until: 'Valid until'
+      payment_term: 'Payment terms'
+    page_of_html: 'Page %{page} of %{total}'
     default_name: 'Main format'
     client: 'Customer'
     bank: 'Payment details'
@@ -528,14 +616,28 @@ en:
       opportunity_required: 'Your company requires every quote to have an opportunity'
       no_sales_type: 'First create an opportunity type in Settings › Cases and stages'
       no_conversation: 'The customer has no conversations; copy the link and send it another way'
+  general_conditions:
+    not_found: 'General condition not found.'
+    in_use: 'Quotes use it: deactivate it so it is no longer offered.'
+  payment_terms:
+    not_found: 'Payment term not found.'
+    in_use: 'Quotes or clients use it: deactivate it so it is no longer offered.'
   catalog_parameters:
     not_found: 'Not found in the list.'
     in_use: 'It is in use: deactivate it so it is no longer offered.'
     default_tax: 'It is the default tax: mark another one before deleting it.'
+  kontrolya:
+    modules:
+      unknown: 'That module does not exist'
+      trial_used: 'You already tried or have this module: ask Kontrolya'
+      not_licensed: 'That module has no license: try it or activate it with a code'
+      bad_code: 'The code is not valid, was already used or belongs to another account'
   catalog_items:
     not_found: 'Product or service not found'
     import:
       no_file: 'Attach the catalog CSV file.'
+      invalid: 'Column «%{column}» is not valid: «%{value}»'
+      component_not_found: 'Component «%{value}» was not found (by key or name)'
     image:
       invalid: 'The photo must be PNG, JPG or WEBP up to 5 MB.'
   case_tasks:
@@ -567,12 +669,13 @@ en:
       guide: 'Learn the platform: how to do something, where each thing is and what it is for (e.g. «how do I create a contract?», «what is the funnel for?»).'
       quotes: 'Quotes: build them with catalog products and prices, send them to the customer and see their open quotes (e.g. «quote Mario 3 AC maintenance services»).'
       reply: 'Answer your customers: which conversations are waiting, what they said, and the reply ready on a card to send it; also call them on WhatsApp if the inbox has calls (e.g. “who wrote to me?”, “tell Mario it arrives on Thursday”, “call Mario”).'
-      field: 'Field work: your visits for the day, which one is next, what was done last time, telling the customer “on my way” and dictating the visit report (e.g. “what visits do I have today?”, “report the visit: replaced the capacitor”).'
+      field: 'Your visits: your visits for the day, which one is next, what was done last time, telling the customer “on my way” and dictating the visit report (e.g. “what visits do I have today?”, “report the visit: replaced the capacitor”).'
       nfc: 'Capture at the expo: the event NFC link to write on a tag («tap a phone») and how many were captured (e.g. “I want to write the expo NFC tag for Ana”).'
       client_tasks: 'Customer tasks: what a customer still has to do, who has overdue tasks, and assigning a task they work in their portal (e.g. “assign Acme testing the invoicing for Friday”).'
       team_day: 'Your team: a teammate''s day (their tasks, meetings and overdue items) and assigning them tasks (e.g. “what does Ana have today?”, “add a task for my teammate Luis”).'
       business: 'How the business is doing: what needs your attention today, sales, how we are serving (unattended, first response, SLA, satisfaction), work orders and projects.'
       analysis: 'Conversation analysis: what your customers talk about, repeated complaints, missed sales and upset customers, for the period you say.'
+      route_sales: 'Route sales: your route today (which customers are left), take orders and record who did not buy.'
       team: 'Your whole team: who has the most overdue tasks, open cases per person and who has not reported activity today.'
       collections: 'Collections: how much we are owed and how old, the most overdue customers and today''s payment promises.'
       contracts: 'Contracts: which ones end soon and which policies are running out of hours, cases or visits.'
@@ -589,6 +692,7 @@ en:
       help: 'What can you help me with?'
     shortcuts:
       today: { label: 'My day', prompt: 'What do I have today?' }
+      route_sales: { label: 'Route today', prompt: 'Which customers are left on my route today?' }
       business: { label: 'Business', prompt: 'How is the business doing this week?' }
       analysis: { label: 'Conversations', prompt: 'Give me an analysis of this week''s conversations' }
       team: { label: 'Team', prompt: 'How is the team doing today?' }
@@ -596,7 +700,7 @@ en:
       contracts: { label: 'Contracts', prompt: 'Which contracts end this month?' }
       reply: { label: 'Unanswered', prompt: 'Which conversations do I have unanswered?' }
       quote: { label: 'Quote', prompt: 'I want to make a quote' }
-      route: { label: "Today's visits", prompt: 'What visits do I have today?' }
+      route: { label: 'My visits', prompt: 'What visits do I have today?' }
       meeting: { label: 'Schedule', prompt: 'I want to schedule a meeting' }
       note: { label: 'Note', prompt: 'I want to write down something about a client' }
       sales: { label: 'Sales', prompt: 'How are we doing this month?' }
@@ -1071,6 +1175,9 @@ en:
       owner_not_found: 'There is no user with the email «%{value}»'
       contact_not_found: 'Contact «%{value}» not found'
       contact_elsewhere: 'Contact «%{value}» already belongs to another organization: change it from the contact'
+      invalid: 'Column «%{column}» is not valid: «%{value}»'
+      missing: '«%{value}» does not exist in «%{column}»: add it first'
+      state_required: 'The city needs the «estado» column'
   # Plan-Contratos R1
   contracts:
     errors:

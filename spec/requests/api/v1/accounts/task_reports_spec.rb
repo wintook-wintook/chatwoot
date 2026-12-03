@@ -140,6 +140,28 @@ RSpec.describe 'Task Reports API' do
       expect(task.task_reports.count).to eq(1)
     end
 
+    it 'si el «concluir» falló, el reporte pendiente se reusa (mismo registro, con lo nuevo)' do
+      report(task)
+      first_id = TaskReport.last.id
+      post "#{api}/task_reports", params: { item_type: 'task', item_id: task.id, content: 'Segundo intento', minutes: 15 },
+                                  headers: headers
+
+      expect(task.task_reports.pluck(:id)).to eq([first_id])
+      expect(task.task_reports.first).to have_attributes(content: 'Segundo intento', minutes: 15, closed_at: nil)
+
+      conclude(task)
+      expect(task.task_reports.closed.count).to eq(1)
+    end
+
+    it 'si la tarea ya está concluida, el reporte nace cerrado y se ve en la lista' do
+      task.update_columns(status: CaseTask.statuses[:done]) # rubocop:disable Rails/SkipsModelValidations
+      report(task)
+
+      expect(TaskReport.last.closed_at).to be_present
+      get "#{api}/task_reports", params: { case_task_id: task.id }, headers: headers
+      expect(response.parsed_body['task_reports'].size).to eq(1)
+    end
+
     it 'guarda la evidencia' do
       file = fixture_file_upload(Rails.root.join('spec/assets/avatar.png'), 'image/png')
       report(task, 'task', evidence: [file])

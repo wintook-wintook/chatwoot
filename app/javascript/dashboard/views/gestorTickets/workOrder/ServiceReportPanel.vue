@@ -35,10 +35,14 @@ export default {
   },
   computed: {
     // F1.3 — cómo se cobra cada tiempo (solo con la capacidad «Horas cobrables»).
+    // Solo si a este cliente se le cobra por hora (tarifa o póliza con horas; lo dice el servidor).
     billableHours() {
-      return this.$store.getters['accounts/hasCapability'](
-        this.$store.getters.getCurrentAccountId,
-        'billable_hours'
+      return (
+        !!(this.report && this.report.billable) &&
+        this.$store.getters['accounts/hasCapability'](
+          this.$store.getters.getCurrentAccountId,
+          'billable_hours'
+        )
       );
     },
     billingKinds() {
@@ -469,7 +473,7 @@ export default {
             </woot-button>
           </div>
           <BillingChoice
-            v-if="!frozen"
+            v-if="!frozen && billableHours"
             v-model="manualBilling"
             compact
             class="mb-2"

@@ -3,12 +3,14 @@ export default {
     HEADER: 'Google Calendar',
     CONNECT: {
       TITLE: 'Connect your Google Calendar',
-      DESCRIPTION: 'View your events, share availability with teammates, and create appointments directly from conversations.',
+      DESCRIPTION:
+        'View your events, share availability with teammates, and create appointments directly from conversations.',
       BUTTON: 'Connect Google Account',
       CONNECTING: 'Connecting...',
       MODAL: {
         TITLE: 'Connect Google Calendar',
-        DESCRIPTION: 'The following permissions will be requested on your Google account:',
+        DESCRIPTION:
+          'The following permissions will be requested on your Google account:',
         PERMISSIONS: [
           'Read your calendar events',
           'Create and edit events on your behalf',
@@ -51,13 +53,16 @@ export default {
       SUBSCRIBE_PLACEHOLDER: 'email@example.com or calendar ID',
       SUBSCRIBE_ADD: 'Add',
       SUBSCRIBE_MODAL_TITLE: 'Add another calendar',
-      SUBSCRIBE_MODAL_SUBTITLE: 'Enter the email or ID of the Google calendar you want to see. It must be shared with your account.',
+      SUBSCRIBE_MODAL_SUBTITLE:
+        'Enter the email or ID of the Google calendar you want to see. It must be shared with your account.',
       MODE_CREATE: 'Create new',
       MODE_SUBSCRIBE: 'Subscribe existing',
-      CREATE_HINT: 'Create a NEW secondary calendar in your Google account (like Google’s "Create new calendar").',
+      CREATE_HINT:
+        'Create a NEW secondary calendar in your Google account (like Google’s "Create new calendar").',
       CREATE_PLACEHOLDER: 'Calendar name (e.g. North Office)',
       CREATE_ADD: 'Create',
-      ADD_ERROR: 'Could not add the calendar. You may need to reconnect your Google Calendar to enable this feature.',
+      ADD_ERROR:
+        'Could not add the calendar. You may need to reconnect your Google Calendar to enable this feature.',
       FIELD_NAME: 'Name',
       FIELD_DESCRIPTION: 'Description',
       FIELD_DESCRIPTION_PLACEHOLDER: 'Calendar description (optional)',
@@ -65,7 +70,8 @@ export default {
       FIELD_TIMEZONE_DEFAULT: 'Account default',
       FIELD_COLOR: 'Color',
       EDIT_MODAL_TITLE: 'Edit calendar',
-      EDIT_HINT: 'Edit the name, description, time zone and color of the calendar.',
+      EDIT_HINT:
+        'Edit the name, description, time zone and color of the calendar.',
       SAVE: 'Save',
     },
     AVAILABILITY: {
@@ -162,7 +168,7 @@ export default {
         SAVE: 'Save',
       },
       TITLE: 'Teammates',
-      HINT: 'Check a teammate to see their schedule. You only see what they shared with you in Google.',
+      HINT: "Check a teammate to see their schedule: what they shared with you in Google and, if your role sees everyone's Agenda, their Kontrolya scheduled tasks.",
       EMPTY: 'There are no other agents in this account.',
       CONNECT_FIRST:
         "Connect your Google Calendar to see your teammates' schedules.",
@@ -179,6 +185,8 @@ export default {
         CAN_SCHEDULE: 'You can schedule',
         SAME_GOOGLE: 'Same Google as you',
         ERROR: 'Unavailable',
+        KONTROLYA_ONLY: 'Kontrolya only',
+        VIEWER_NOT_CONNECTED: 'Connect your Google',
       },
       NONE_HELP: 'Ask them to share their Google calendar with {email}.',
       BUSY: 'Busy',
@@ -192,6 +200,9 @@ export default {
         PRIVATE: "Your teammate doesn't share the details of this event.",
         WHEN: 'When',
         WHERE: 'Where',
+        CLIENT: 'Client',
+        DESCRIPTION: 'Description',
+        FROM_KONTROLYA: 'Scheduled task in Kontrolya.',
         CLOSE: 'Close',
       },
     },
@@ -230,33 +241,34 @@ export default {
     AGENDA_LINK: {
       IS_VISIT: 'This is a customer visit',
       ADDRESS: 'Visit address',
-      ADDRESS_PLACEHOLDER:
-        'If empty, the case or organization address is used',
+      ADDRESS_PLACEHOLDER: 'If empty, the case or organization address is used',
       CONTACT: 'Contact',
       ORGANIZATION: 'Organization',
       CASE: 'Case (optional)',
       NO_CASE: 'No case',
       OPEN_CASE: 'Open case',
-      INTERNAL: 'Internal, no client (Google only)',
+      INTERNAL: 'Internal, no client',
+      INTERNAL_GOOGLE_ONLY: 'Internal, no client (Google only)',
       NO_TASK:
         'This event has no task yet. Pick the contact to create it, or mark it as internal.',
       TITLE_REQUIRED: 'Enter the title.',
-      CLIENT_REQUIRED: 'Pick the contact or a case, or mark it as internal.',
+      CLIENT_REQUIRED:
+        'Pick the contact, the organization or a case, or mark it as «Internal, no client».',
       NOT_CONNECTED:
         'Google is not connected: what you schedule stays in Kontrolya only.',
       LEGEND_NO_TASK: 'Dashed border: event without a task',
     },
     // feat/ventana_evento_calendario F2 — one search for participants.
     PEOPLE: {
-      LABEL: 'Add agents or guests',
+      LABEL: 'Add teammates or guests',
       LABEL_AGENTS: 'Add agents',
       LABEL_GUESTS: 'Guests',
       PLACEHOLDER_GUESTS: 'Search a contact or type an email',
-      AGENTS: 'Agents',
-      PLACEHOLDER: 'Type a name or an email',
+      AGENTS: 'Teammates',
+      PLACEHOLDER: 'Type a teammate name or an email',
       PLACEHOLDER_AGENTS: 'Type an agent name',
       HINT: 'Separate several emails with commas. You can also paste them all at once.',
-      AGENT: 'Agent',
+      AGENT: 'Teammate',
       GUEST: 'Guest',
       CONTACT: 'contact',
       INVITE_EMAIL: 'Invite "{email}" by email',

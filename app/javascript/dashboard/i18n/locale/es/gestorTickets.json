@@ -302,6 +302,7 @@
     "GO_HOME": "Ir a Inicio",
     "TITLE": "Accesos rápidos",
     "NEW_TASK": "Tarea",
+    "CALENDAR": "Calendario",
     "REPORT_ACTIVITY": "Reportar actividad",
     "SEARCH_SHORT": "Buscar",
     "SEARCH_CLIENT": "Buscar en contactos, organizaciones y casos (Ctrl + K)",
@@ -328,7 +329,6 @@
       "FIELDS": {
         "email": "Correo",
         "phone": "Teléfono",
-        "company": "Empresa",
         "city": "Ciudad",
         "identifier": "Identificador",
         "custom": "Atributos",
@@ -667,6 +667,7 @@
       "JOURNEY": "Avance",
       "AI": "Dali",
       "MEETINGS": "Tareas agendadas",
+      "RECURRING": "Tareas que se repiten",
       "CONCEPTS": "Reporte de servicio",
       "PROJECT": "Proyecto",
       "PROJECT_CASES": "Casos del proyecto",
@@ -775,6 +776,7 @@
         "TOAST_COMPLETED": "Tarea completada: {task} · caso {folio}",
         "TABS": {
           "mine": "Mías",
+          "recurring": "Que se repiten",
           "unassigned": "No asignadas",
           "all": "Todas",
           "my_day": "Mi día"
@@ -847,7 +849,7 @@
         "PLANNED_LABEL": "Programada para",
         "PLANNED_AFTER_DUE": "Queda después del vencimiento: se entregará tarde.",
         "REPEATS": "Se repite",
-        "REPEATS_SAVED": "Listo: se repite {when}.",
+        "REPEATS_SAVED": "Listo: se repite {when}. {first}",
         "REPEATS_ERROR": "No se pudo programar la tarea."
       },
       "ADD_NOTE": "Agregar nota",
@@ -883,6 +885,29 @@
       "TOAST_COMPLETED_MEETINGS": "Tarea «{task}» completada · {count} tarea(s) agendada(s) cancelada(s)",
       "MEETINGS_BEYOND_DUE": "{count} tarea(s) agendada(s) después del vencimiento",
       "MILESTONE": "Hito",
+      "RECURRING": {
+        "FINISH": "Terminar",
+        "COLUMN": "Se repite",
+        "NEXT": "Próxima: {date}",
+        "NEXT_AFTER_DONE": "Próxima: {span} después de completar la de ahora",
+        "NO_NEXT": "Próxima: —",
+        "OUT_ON": "Sale el {date}",
+        "PAUSED": "En pausa",
+        "PAUSE": "Pausar",
+        "RESUME": "Reanudar",
+        "END_CONFIRM": "¿Eliminar «{title}»? Deja de repetirse; las tareas que ya salieron se quedan.",
+        "ERROR": "No se pudo cambiar.",
+        "FROM": "Se repite: {when}",
+        "FROM_ENDED": "Salió de una tarea que se repetía",
+        "EMPTY": "Este caso no tiene tareas que se repiten. Crea una con «Nueva tarea».",
+        "H_DUE": "Vencía {date}",
+        "H_PENDING": "Pendiente",
+        "H_CANCELLED": "Cancelada",
+        "H_ON_TIME": "Hecha a tiempo ({date})",
+        "H_LATE": "Hecha tarde ({date})",
+        "H_EMPTY": "Todavía no ha salido ninguna.",
+        "H_MISSED_HINT": "«No hechas»: veces que tocaba y la anterior seguía pendiente; no se amontonan."
+      },
       "MILESTONE_LABEL": "Es un hito del proyecto",
       "MILESTONE_HINT": "Cuenta para el avance del proyecto.",
       "MY_DAY": {
@@ -2602,7 +2627,9 @@
         "ticket_kind": "Naturaleza",
         "assignee_id": "Responsable",
         "billable": "Facturable",
-        "date": "Fecha"
+        "date": "Fecha",
+        "internal_use": "Uso interno",
+        "commitment": "Compromiso"
       },
       "RESULT": "Resultado",
       "STATUS_LABEL": "Estado",
@@ -2637,6 +2664,12 @@
         "yes": "Sí",
         "no": "No"
       },
+      "INTERNAL_USE": {
+        "any": "Con y sin uso interno",
+        "exclude": "Sin uso interno",
+        "only": "Solo uso interno"
+      },
+      "COMMITMENT": { "no": "Sin compromiso" },
       "BOARD_CLOSED_HINT": "Solo afecta a las columnas finales (cerrados, ganadas, canceladas…): los casos abiertos siempre se ven.",
       "VISIT_OVERDUE_ALERT": "Visitas vencidas ({count})",
       "CLOSE_OVERDUE_ALERT": "Cierre vencido ({count})",
@@ -2824,6 +2857,113 @@
           "HOURS": "Horas (real / presup.)",
           "FINISHED": "Terminados",
           "ON_TIME": "A tiempo"
+        }
+      }
+    },
+    "USAGE_RULES": {
+      "PAGE_TITLE": "Reglas de uso",
+      "TABS": {
+        "reglas": "Reglas a auditar",
+        "puntaje": "Puntaje de tareas"
+      },
+      "INTRO": "Lo que se revisa a cada usuario para saber si trabaja con orden. Prende las que tu equipo debe cumplir y ajusta su tolerancia. Cada quien ve cómo va en Mi resumen; supervisores y administradores ven a todo el equipo.",
+      "LOADING": "Cargando las reglas...",
+      "SAVE": "Guardar",
+      "RESTORE": "Restaurar",
+      "SAVED": "Reglas de uso guardadas.",
+      "SAVE_ERROR": "No se pudieron guardar las reglas.",
+      "AREAS": {
+        "cases": "Casos",
+        "sales": "Ventas",
+        "agenda": "Agenda y tareas",
+        "conversations": "Conversaciones"
+      },
+      "TOLERANCE": {
+        "days": "Días de gracia",
+        "hours": "Horas de gracia",
+        "times": "Veces"
+      },
+      "AUDIT": {
+        "LOADING": "Revisando las reglas…",
+        "ERROR": "No se pudo cargar el cumplimiento.",
+        "NO_RULES": "No hay reglas de uso prendidas.",
+        "CONFIGURE": "Configurar reglas",
+        "BACK": "Ver a todo el equipo",
+        "YOUR_SCORE": "Tu cumplimiento",
+        "SCORE_OF": "Cumplimiento de {name}",
+        "TO_FIX": "{n} cosas por corregir",
+        "ALL_GOOD": "Todo en orden",
+        "NOTHING_TO_CHECK": "Nada que revisar",
+        "FIX": "Corregir {n}",
+        "OK": "En orden",
+        "NOT_VISIBLE": "Tu rol no deja ver esta regla de otra persona.",
+        "SOON": "Esta regla todavía no se revisa; pronto.",
+        "TEAM_TITLE": "Cómo va el equipo",
+        "ALL_TEAMS": "Todos los equipos",
+        "ONLY_FAILING": "Solo los que incumplen",
+        "PEOPLE_FAILING": "{n} persona(s) incumplen",
+        "TEAM_OK": "Todo el equipo cumple",
+        "ME": "tú",
+        "RULES_FAILING": "Incumple {n} regla(s)",
+        "NOBODY_FAILING": "Nadie incumple. 🎉",
+        "FIX_HINT": "Ábrelo y complétalo, muévelo o agrégale lo que falta.",
+        "NOTHING": "Ya no hay nada pendiente.",
+        "TOLERANCE": {
+          "days": "{n} día(s) de gracia",
+          "hours": "{n} hora(s) de gracia",
+          "times": "Desde {n} veces"
+        }
+      },
+      "RULES": {
+        "next_step": {
+          "NAME": "Casos abiertos con siguiente paso",
+          "DESC": "Todo caso abierto debe tener una tarea pendiente o una tarea agendada.",
+          "SHORT": "sin siguiente paso"
+        },
+        "follow_up_agent": {
+          "NAME": "Oportunidades con agente de seguimiento",
+          "DESC": "Toda oportunidad abierta debe tener Seguimiento IA activo.",
+          "SHORT": "sin agente"
+        },
+        "close_date": {
+          "NAME": "Cierre estimado al día",
+          "DESC": "La fecha de cierre estimada no debe haber pasado: se mueve, se gana o se pierde.",
+          "SHORT": "cierre vencido"
+        },
+        "overdue_tasks": {
+          "NAME": "Sin tareas vencidas",
+          "DESC": "Las tareas pendientes con fecha pasada se completan o se cambian de fecha.",
+          "SHORT": "tareas vencidas"
+        },
+        "unreported_meetings": {
+          "NAME": "Agendadas reportadas o movidas",
+          "DESC": "Una tarea agendada que ya pasó debe tener su reporte de cierre o moverse.",
+          "SHORT": "agendadas sin reportar"
+        },
+        "stale_opportunities": {
+          "NAME": "Oportunidades sin estancarse",
+          "DESC": "Sin movimiento (nota, tarea, mensaje o cambio de etapa) por más de los días indicados.",
+          "SHORT": "estancadas"
+        },
+        "complete_opportunity": {
+          "NAME": "Oportunidad completa",
+          "DESC": "Toda oportunidad abierta debe tener monto y fecha de cierre estimada.",
+          "SHORT": "incompletas"
+        },
+        "quote_follow_up": {
+          "NAME": "Cotización con seguimiento",
+          "DESC": "Después de enviar una cotización debe haber contacto con el cliente antes de los días indicados.",
+          "SHORT": "cotizaciones sin seguimiento"
+        },
+        "unanswered_conversations": {
+          "NAME": "Conversaciones respondidas",
+          "DESC": "Ninguna conversación asignada sin contestar por más de las horas indicadas.",
+          "SHORT": "sin responder"
+        },
+        "postponed_tasks": {
+          "NAME": "Tareas sin posponer de más",
+          "DESC": "Una tarea pospuesta las veces indicadas o más se debe revisar.",
+          "SHORT": "pospuestas de más"
         }
       }
     },
@@ -3043,6 +3183,23 @@
       "PRIMARY": "principal",
       "UNLINK": "Quitar del caso",
       "UNLINK_CONFIRM": "¿Quitar la conversación #{id} del caso? La conversación no se borra.",
+      "MOVE": "Mover a otro caso…",
+      "MAKE_PRIMARY": "Hacer principal",
+      "MAKE_PRIMARY_CONFIRM": "¿Hacer principal la conversación #{id}? Es a la que se responde y la que reabre el caso; la principal de ahora queda como adicional.",
+      "PRIMARY_DONE": "La conversación #{id} ahora es la principal",
+      "MOVED": "Conversación #{id} movida al caso {folio}",
+      "MOVE_MODAL": {
+        "TITLE": "Mover la conversación #{id}",
+        "SUBTITLE": "Pasa a otro caso del mismo contacto. Si el otro caso no tiene principal, queda como principal; si no, como adicional.",
+        "PRIMARY_NOTE": "Es la principal de este caso: sube la adicional más antigua o el caso se queda sin principal.",
+        "SEARCH": "Buscar por folio o título",
+        "LOADING": "Buscando casos…",
+        "EMPTY": "El contacto no tiene otros casos abiertos",
+        "HAS_PRIMARY": "queda como adicional",
+        "NO_PRIMARY": "queda como principal",
+        "MOVE": "Mover aquí",
+        "CANCEL": "Cancelar"
+      },
       "ADD_CONVERSATION": "Agregar",
       "UNLINKED": "El contacto tiene {n} conversación(es) sin ligar",
       "FILTERS": {
@@ -3078,6 +3235,9 @@
       "EVENT": "Conversación #{id} · {inbox}",
       "EVENT_CREATED": "Conversación nueva #{id} · {inbox}",
       "EVENT_EXTRA": "Conversación adicional #{id} · {inbox}",
+      "EVENT_MOVED_TO": "Conversación #{id} · {inbox} · se movió al caso {folio}",
+      "EVENT_MOVED_FROM": "Conversación #{id} · {inbox} · viene del caso {folio}",
+      "EVENT_PRIMARY": "Conversación principal ahora: #{id} · {inbox}",
       "LINK_MODAL": {
         "TITLE_EXTRA": "Agregar conversación · {folio}",
         "SUBTITLE_EXTRA": "Se suma a las del caso (por ejemplo, el correo). La principal no cambia.",
@@ -3131,8 +3291,11 @@
       "BUSINESS_SUMMARY": "Resumen del negocio",
       "LOADING": "Cargando tu resumen…",
       "TAB_SUMMARY": "Resumen",
+      "WHO_ACCOUNT": "Cuenta: {name}",
       "TAB_MY_DAY": "Mi día",
+      "TAB_TASKS": "Tareas",
       "TAB_NOTIFICATIONS": "Notificaciones",
+      "TAB_RULES": "Reglas de uso",
       "SEE_ALL": "Ver todo",
       "MY_DAY": "Lo más urgente de Mi día",
       "MY_DAY_EMPTY": "No tienes tareas pendientes. ¡Bien!",
@@ -3163,7 +3326,7 @@
     },
     "BACK_TO": {
       "METRICS": "Volver a métricas",
-      "DISPATCH": "Volver a Agendar rutas",
+      "DISPATCH": "Volver a Agendar visitas",
       "QUOTE": "Volver a la cotización",
       "CASE": "Volver al caso",
       "CONVERSATION": "Volver a la conversación",
@@ -3182,6 +3345,24 @@
     "DUPLICATE": "Duplicar",
     "DUPLICATE_NAME": "Nombre del formato nuevo (copia de este, con todo lo que ves en pantalla):",
     "DUPLICATE_DEFAULT": "{name} (copia)",
+    "TRANSFER": {
+      "EXPORT": "Exportar",
+      "EXPORT_HINT": "Descarga el diseño en un archivo para importarlo en otra cuenta",
+      "EXPORT_TITLE": "Exportar «{name}»",
+      "EXPORT_INTRO": "Se descarga un archivo .json con el diseño tal como está en pantalla (aunque no lo hayas guardado). En la otra cuenta, usa «Importar» en Formatos de cotización.",
+      "WITH_LOGO": "Incluir el logo del formato",
+      "WITH_LOGO_HINT": "Va dentro del archivo.",
+      "NO_OWN_LOGO": "Este formato usa el logo de la empresa: en la otra cuenta tomará el de esa empresa.",
+      "WITH_COMPANY": "Incluir los datos de la empresa propios de este formato",
+      "WITH_COMPANY_HINT": "Razón social, RFC, dirección… que cambiaste solo en este formato. Desmárcalo si la otra cuenta es de otra empresa.",
+      "NO_OWN_COMPANY": "Este formato usa los datos de la empresa: en la otra cuenta tomará los de esa empresa.",
+      "DOWNLOAD": "Descargar",
+      "CANCEL": "Cancelar",
+      "EXPORTED": "Formato exportado",
+      "IMPORT": "Importar",
+      "IMPORT_HINT": "Crea un formato nuevo con un archivo exportado (de esta u otra cuenta)",
+      "IMPORTED": "Formato importado: revísalo con la vista previa"
+    },
     "DUPLICATE_HINT": "Crea un formato nuevo a partir de este: diseño, textos, columnas y logo",
     "DUPLICATED": "Formato duplicado",
     "NAME": "Nombre del formato",
@@ -3203,14 +3384,94 @@
     "PREVIEW": "Vista previa",
     "PREVIEW_HINT": "Con tu cotización más reciente (o una de ejemplo)",
     "UPDATING": "Actualizando…",
+    "PAGES": {
+      "TITLE": "Hojas del PDF",
+      "HINT": "Qué sale arriba y abajo de cada hoja del PDF, como en un reporteador. La vista previa de la derecha es continua: para ver las hojas usa «Ver PDF». La liga del cliente también es continua.",
+      "NOT_SUPPORTED": "Este servidor genera el PDF sin encabezado ni pie por hoja: estas opciones se guardan, pero el PDF sale continuo hasta que se instale el wkhtmltopdf parchado.",
+      "HEADER": "Encabezado",
+      "HEADERS": {
+        "first": "Solo en la primera hoja",
+        "all": "El mismo en todas las hojas",
+        "reduced": "Completo en la primera y reducido en las demás"
+      },
+      "REDUCED_TITLE": "El reducido (de la 2ª hoja en adelante) lleva:",
+      "REDUCED_FIELDS": {
+        "logo": "Logo",
+        "company": "Empresa",
+        "folio": "Folio",
+        "client": "Cliente",
+        "date": "Fecha",
+        "payment_term": "Condición de pago"
+      },
+      "HEADER_BLOCK_OFF": "El bloque Encabezado está apagado: no sale en ninguna hoja.",
+      "FOOTER_BLOCK_OFF": "El bloque Pie está apagado: no sale en ninguna hoja (el número de hoja sí, si está marcado).",
+      "HEADER_HEIGHT": "Alto del encabezado en cada hoja",
+      "HEIGHT_AUTO": "Automático (según el logo y los datos)",
+      "HEIGHT_MM": "{mm} mm",
+      "FOOTER": "Pie",
+      "FOOTERS": {
+        "end": "Al final del documento",
+        "last": "Al pie de la última hoja",
+        "all": "El mismo en todas las hojas",
+        "page_and_end": "Un renglón corto en cada hoja y el bloque Pie al final"
+      },
+      "PAGE_FOOTER_PLACEHOLDER": "Texto del pie de página, p. ej. Cotización {folio} para {cliente}",
+      "PAGE_FOOTER_FIELDS": {
+        "contact": "Teléfono, correo y web de la empresa",
+        "folio": "Folio"
+      },
+      "PAGE_NUMBERS": "Número de hoja («Hoja 1 de 3»)",
+      "REPEAT_TABLE_HEADER": "Repetir los títulos de la tabla en cada hoja",
+      "VIEW_PDF": "Ver PDF",
+      "VIEW_PDF_HINT": "Abre el PDF por hojas de lo que tienes en pantalla, sin guardar",
+      "PDF_ERROR": "No se pudo generar el PDF.",
+      "SIGNATURES": "Firmas",
+      "SIGNATURES_MODES": {
+        "in_place": "En su lugar (donde esté el bloque Firmas)",
+        "last": "Al pie de la última hoja",
+        "all": "Al pie de cada hoja"
+      },
+      "SIGNATURES_HINT": "Las firmas apartan espacio abajo de todas las hojas (unos 25 mm): caben menos partidas por hoja.",
+      "PAGE_FOOTER_NOTE": "Este renglón es aparte del bloque Pie: sale en cada hoja, y el bloque Pie una vez al final."
+    },
     "NO_PDF": "Este servidor todavía no genera PDF: el cliente usará «Imprimir». Hay que instalar wkhtmltopdf.",
     "VARIABLES": "Puedes usar: {list}",
+    "VARIABLES_INSERT": "Insertar un dato (clic; se pone donde está el cursor):",
+    "VARIABLE_GROUPS": {
+      "CLIENT": "Cliente",
+      "QUOTE": "Cotización",
+      "AMOUNTS": "Importes",
+      "SELLER": "Vendedor",
+      "COMPANY": "Empresa",
+      "OTHER": "Otros"
+    },
+    "VARIABLE_HINTS": {
+      "cliente": "Nombre del contacto",
+      "empresa_cliente": "Empresa del cliente",
+      "folio": "Folio, p. ej. COT-0010",
+      "vigencia": "Vigente hasta, p. ej. 15/12/2026",
+      "condicion_pago": "Condición de pago, p. ej. Crédito 30 días",
+      "total": "Total con IVA (y menos retenciones), p. ej. $1,953.33 MXN",
+      "total_letra": "Total con letra, p. ej. MIL NOVECIENTOS CINCUENTA Y TRES PESOS 33/100 M.N.",
+      "moneda": "Clave de la moneda, p. ej. MXN",
+      "moneda_nombre": "Nombre de la moneda (Catálogos › Organizaciones › Monedas), p. ej. Peso mexicano",
+      "vendedor": "Nombre del vendedor",
+      "vendedor_telefono": "Celular del vendedor (Ajustes › Usuarios)",
+      "vendedor_correo": "Correo del vendedor",
+      "empresa": "Razón social de tu empresa"
+    },
     "ALIGN": {
       "TITLE": "Alineación",
       "left": "A la izquierda",
       "center": "Al centro",
       "right": "A la derecha",
-      "justify": "Justificado"
+      "justify": "Justificado",
+      "SIGNATURES": {
+        "spread": "Separadas, a los lados (vendedor a la izquierda, cliente a la derecha)",
+        "left": "Juntas, a la izquierda",
+        "center": "Juntas, al centro",
+        "right": "Juntas, a la derecha"
+      }
     },
     "BRAND": {
       "TITLE": "Marca",
@@ -3248,11 +3509,13 @@
       "HINT": "Prende los que quieres ver y acomódalos con las flechas. Clic en el nombre para sus opciones.",
       "header": {
         "TITLE": "Encabezado",
-        "HINT": "Logo, datos de la empresa, folio, fecha, vigencia y vendedor. Marca qué datos de la empresa se ven.",
+        "HINT": "Logo, datos de la empresa, folio, fecha, vigencia, condición de pago y vendedor. Marca qué datos de la empresa se ven.",
         "OVERRIDE": "Cambiar datos solo en este formato (vacío = los de la empresa)",
         "SHOW_NAME": "Mostrar el nombre de la empresa (quítalo si tu logo o banda ya lo trae)",
         "SELLER": "Vendedor (junto al folio)",
-        "SELLER_HINT": "El teléfono es el que tiene el usuario en Ajustes › Agentes."
+        "SELLER_HINT": "El teléfono es el que tiene el usuario en Ajustes › Usuarios.",
+        "QUOTE": "Datos de la cotización (bajo el folio y la fecha)",
+        "QUOTE_HINT": "La condición de pago es la que se eligió en la cotización (Catálogos › Condiciones de venta); si no tiene, no sale."
       },
       "client": {
         "TITLE": "Cliente",
@@ -3302,7 +3565,7 @@
       },
       "terms": {
         "TITLE": "Condiciones",
-        "HINT": "Las de por omisión de este formato; si la cotización trae las suyas, salen esas.",
+        "HINT": "Si escribes condiciones aquí, mandan estas: en la cotización se bloquean la condición general y el texto libre. Vacío: cada cotización elige las suyas (Catálogos › Condiciones de venta).",
         "PLACEHOLDER": "Forma de pago, tiempo de entrega, garantía…"
       },
       "bank": {
@@ -3311,6 +3574,32 @@
         "PLACEHOLDER": "Banco: …\nCuenta: …\nCLABE: …"
       },
       "signatures": {
+        "SPACE": "Espacio para firmar (arriba de las líneas, igual en las dos)",
+        "SPACES": {
+          "normal": "Normal (como siempre)",
+          "small": "Chico (1.5 cm)",
+          "medium": "Mediano (2.5 cm)",
+          "large": "Grande (3.5 cm)",
+          "xlarge": "Muy grande (5 cm)"
+        },
+        "CLIENT_NAME": "Nombre principal",
+        "CLIENT_NAMES": {
+          "acceptance": "«Firma de aceptación» (como siempre)",
+          "contact": "Nombre del contacto",
+          "organization": "Nombre del cliente (empresa)",
+          "both": "Contacto y empresa (dos renglones)"
+        },
+        "LINES": "Debajo de la línea",
+        "FIELDS": {
+          "seller": { "name": "Nombre", "phone": "Celular", "email": "Correo", "company": "Empresa" },
+          "client": { "tax_id": "RFC", "phone": "Teléfono", "email": "Correo" }
+        },
+        "TEXT_PLACEHOLDER": {
+          "seller": "Texto personalizado (hasta 3 renglones), p. ej. Ejecutivo de ventas",
+          "client": "Texto personalizado (hasta 3 renglones), p. ej. Nombre, firma y sello del representante legal"
+        },
+        "TEXT_HINT": "Puedes usar: {list}",
+        "ACCEPTED_HINT": "Si el cliente acepta en línea, sale su firma y el nombre que escribió (en lugar del nombre principal), y abajo la fecha. El celular del vendedor es el de Ajustes › Usuarios.",
         "TITLE": "Firmas",
         "HINT": "Línea de firma del vendedor y de aceptación del cliente (con su firma si la aceptó en línea).",
         "seller": "Firma del vendedor",
@@ -3333,6 +3622,10 @@
       "website": "Sitio web",
       "LOGO": "Logo de la empresa",
       "SAVE": "Guardar datos de la empresa"
+    },
+    "QUOTE_FIELDS": {
+      "valid_until": "Vigencia",
+      "payment_term": "Condición de pago"
     },
     "SELLER": {
       "name": "Nombre",
@@ -3361,6 +3654,65 @@
     }
   },
   "CATALOG": {
+    "ZEUS": {
+      "CURRENCY_TAB": "Monedas",
+      "PRICE_CURRENCY": "Moneda de este precio",
+      "PRICE_CURRENCY_SAME": "Igual",
+      "FORM_TABS": {
+        "GENERAL": "General",
+        "TAXES": "Impuestos",
+        "PURCHASE": "Compra y peso",
+        "KIT": "Kit"
+      },
+      "STATUS": "Estatus",
+      "STATUSES": {
+        "active": "Activo",
+        "inactive": "De baja",
+        "purchases_suspended": "Compras suspendidas",
+        "sales_suspended": "Ventas suspendidas",
+        "suspended": "Suspendido"
+      },
+      "STATUS_HINT": "Se cotiza lo activo y lo que tiene solo las compras suspendidas. «De baja» lo quita de las listas.",
+      "SUSPENDED_ON": "Suspendido desde",
+      "SUSPENSION_REASON": "Motivo",
+      "NOTES": "Notas internas",
+      "NOTES_HINT": "Solo las ve el equipo; la descripción es la que ve el cliente.",
+      "UNCATALOGUED": "Por catalogar",
+      "UNCATALOGUED_HINT": "Se dio de alta desde una cotización. Revisa sus datos y pulsa «Catalogar».",
+      "CATALOG_ACTION": "Catalogar",
+      "CATALOGUED": "Quedó catalogado",
+      "UNCATALOGUED_FILTER": "Por catalogar ({count})",
+      "EXTRA_TAXES": "Impuestos adicionales",
+      "EXTRA_TAXES_HINT": "Se suman al impuesto principal, todos sobre el importe neto (por ejemplo IEPS).",
+      "PRICE_LISTS": "Precio por lista",
+      "NO_PRICES": "Sin precios por lista: usa el precio de venta.",
+      "DEFAULT_PRICE_REQUIRED": "Escribe el precio de la lista predeterminada: es el precio del producto.",
+      "ADD_PRICE": "Agregar precio",
+      "PICK_LIST": "Elige la lista",
+      "REMOVE_PRICE": "Quitar este precio",
+      "ALL_LISTS_USED": "Ya usa todas las listas.",
+      "GO_TO_LISTS": "Dar de alta otra lista",
+      "PRICE_LISTS_HINT": "La lista predeterminada es el precio del producto (el que usan cotizaciones, contratos y Dali). Las demás son opcionales: sin precio usan el de la predeterminada. Un precio por lista.",
+      "PRICE_LISTS_NONE": "No hay listas de precios.",
+      "IS_STOCKABLE": "Inventariable",
+      "IS_STOCKABLE_HINT": "Márcalo si es un producto o refacción que se guarda en almacén. Sin marcar es un servicio (puede llevar duración).",
+      "PURCHASE_UNIT": "Unidad de compra",
+      "PURCHASE_UNIT_HINT": "Como lo compras al proveedor (caja, rollo…).",
+      "PURCHASE_UNIT_CONTENT": "Contenido de la unidad de compra",
+      "PURCHASE_UNIT_CONTENT_HINT": "Cuántas unidades de venta trae (una caja con 12 piezas = 12).",
+      "UNIT_WEIGHT": "Peso por unidad (kg)",
+      "IS_KIT": "Es un kit",
+      "IS_KIT_HINT": "Se vende como un paquete de otros productos. Al cotizarlo sale desglosado con sus componentes; el precio es el del kit.",
+      "COMPONENTS": "Componentes",
+      "COMPONENT_ADD": "Buscar un producto para agregarlo al kit…",
+      "COMPONENT_QUANTITY": "Cantidad por kit",
+      "COMPONENT_REPLACEABLE": "Se puede cambiar",
+      "COMPONENT_UNITS_EDITABLE": "Cantidad editable",
+      "COMPONENT_IS_KIT": "Un kit no puede llevar otro kit",
+      "COMPONENTS_EMPTY": "Todavía no tiene componentes.",
+      "KIT_BADGE": "Kit",
+      "LIST_PRICE_TAB": "Listas de precios"
+    },
     "TABS": {
       "ITEMS": "Productos",
       "PARAMETERS": "Parámetros"
@@ -3430,6 +3782,8 @@
     "SEARCH": "Buscar por nombre o clave",
     "ALL_KINDS": "Todos los tipos",
     "ALL_CATEGORIES": "Todas las categorías",
+    "PRODUCT_CATALOGS": {"TITLE": "Catálogos para productos y servicios", "DESCRIPTION": "Las listas que se eligen en cada producto. Categorías, unidades, impuestos y retenciones los cambia quien edita el catálogo; listas de precios y monedas, el Administrador.", "SECTIONS": {"categories": "Categorías", "units": "Unidades de medida", "transfer": "Impuestos", "withholding": "Retenciones", "price_list": "Listas de precios", "currencies": "Monedas"}},
+    "STOCK": {"ALL": "Inventariables y no", "product": "Inventariables", "service": "No inventariables", "COLUMN": "Inventariable", "YES": "Sí", "NO": "—"},
     "ACTIVE": {
       "true": "Activos",
       "false": "Inactivos",
@@ -3467,6 +3821,7 @@
       "COST_HINT": "Opcional. Para ver el margen; solo lo ve quien tiene «Ver montos».",
       "DURATION": "Duración (minutos)",
       "DURATION_HINT": "Opcional. Si «Atención a clientes» agenda citas de servicio, la cita ocupa este tiempo en la agenda.",
+      "DURATION_SHORT": "Duración (min)",
       "IMAGE": "Foto (opcional)",
       "IMAGE_REMOVE": "Quitar foto",
       "IMAGE_HINT": "PNG, JPG o WEBP de hasta 5 MB. El agente de Atención a prospectos la manda cuando recomienda este producto.",
@@ -3479,12 +3834,93 @@
     "ERROR": "No se pudo guardar",
     "IMPORT_DONE": "Importado: {created} nuevos, {updated} actualizados",
     "IMPORT_ERRORS": "{count} filas con error (fila {line}: {error})",
-    "IMPORT_HELP": "CSV con columnas: clave, nombre, tipo, categoria (Categoría › Subcategoría), unidad, precio, moneda, costo, descripcion, activo, impuesto, precio_con_impuesto (si/no), clave_sat, retenciones (Ret. IVA 10.67 %; Ret. ISR 10 %)",
+    "IMPORT_HELP": "CSV con las columnas de «Exportar»: clave, nombre, descripcion, inventariable (si/no), unidad, categoria, estatus, precio y moneda (lista predeterminada), «precio <lista>» por cada otra lista, impuesto, impuestos_adicionales, retenciones, clave_sat, costo, compra y peso, componentes («CLAVE x2; OTRA x1»). Se actualiza por clave o nombre; lo vacío no cambia.",
     "PICKER": {
       "PLACEHOLDER": "Buscar en el catálogo…",
       "EMPTY": "Sin resultados",
       "FREE": "Usar «{text}» sin catálogo"
     }
+  },
+  "SALES_CONDITIONS": {
+    "TITLE": "Condiciones de venta",
+    "DESCRIPTION": "Las condiciones que se eligen en las cotizaciones.",
+    "TABS": {
+      "PAYMENT": "Condiciones de pago",
+      "GENERAL": "Condiciones generales"
+    }
+  },
+  "PAYMENT_TERMS": {
+    "EARLY_PAYMENT_PERCENT": "Descuento por pronto pago (%)",
+    "EARLY_PAYMENT_DAYS": "Si paga dentro de (días)",
+    "EARLY_PAYMENT_TEXT": "{percent} % de descuento si paga en {days} días",
+    "INSTALLMENTS": "Parcialidades",
+    "INSTALLMENTS_HINT": "Opcional: cuánto se paga y a cuántos días (p. ej. 50 % a 0 días y 50 % a 30). Deben sumar 100 %.",
+    "PERCENT_AT": "% a",
+    "DAYS": "días",
+    "ADD_INSTALLMENT": "Agregar parcialidad",
+    "INSTALLMENTS_TOTAL": "Suman {total} %",
+    "INSTALLMENT": "{percent} % a {days} días",
+    "TITLE": "Condiciones de pago",
+    "SUBTITLE": "Las que se eligen en la cotización y en cada cliente: «Contado», «Crédito 30 días»… La cotización nueva toma la del cliente o, si no tiene, la predeterminada.",
+    "NEW": "Nueva condición",
+    "EDIT": "Editar condición",
+    "NAME": "Nombre",
+    "NAME_PLACEHOLDER": "Crédito 30 días",
+    "QUOTES": "Cotizaciones",
+    "CLIENTS": "Clientes",
+    "DEFAULT": "Predeterminada",
+    "INACTIVE": "desactivada",
+    "MAKE_DEFAULT": "Hacer predeterminada",
+    "IS_DEFAULT": "Predeterminada (la toman las cotizaciones de clientes sin condición propia)",
+    "ACTIVE": "Activa (se ofrece en cotizaciones y clientes)",
+    "ACTIVATE": "Activar",
+    "DEACTIVATE": "Desactivar",
+    "REMOVE": "Borrar",
+    "REMOVE_CONFIRM": "¿Borrar «{name}»?",
+    "RENAME_HINT": "Si la renombras, los borradores toman el nombre nuevo; las cotizaciones ya enviadas conservan el que vio el cliente.",
+    "PRESETS": "Las comunes",
+    "PRESETS_HINT": "Agrégalas con un clic; después las puedes renombrar o desactivar.",
+    "ADD_PICKED": "Agregar las marcadas",
+    "ADD_ALL": "Agregar todas",
+    "EMPTY": "Todavía no hay condiciones de pago.",
+    "HINT": "Las que ya usan cotizaciones o clientes no se borran: desactívalas para que ya no se ofrezcan.",
+    "LOADING": "Cargando…",
+    "LOAD_ERROR": "No se pudieron cargar las condiciones de pago.",
+    "SAVED": "Guardado",
+    "SAVE_ERROR": "No se pudo guardar.",
+    "CANCEL": "Cancelar",
+    "SAVE": "Guardar"
+  },
+  "GENERAL_CONDITIONS": {
+    "FULLSCREEN": "Pantalla completa",
+    "EXIT_FULLSCREEN": "Salir de pantalla completa",
+    "DISCARD_CONFIRM": "Tienes cambios sin guardar. ¿Descartarlos?",
+    "LENGTH": "{n} de 20,000 caracteres",
+    "TITLE": "Condiciones generales",
+    "SUBTITLE": "Textos de condiciones (garantía, entrega, forma de pago…) que se eligen en la cotización. Se imprime el contenido; el título solo sirve para identificarla.",
+    "NEW": "Nueva condición general",
+    "EDIT": "Editar condición general",
+    "NAME": "Título",
+    "NAME_PLACEHOLDER": "Garantía y entrega",
+    "NAME_HINT": "Solo para identificarla en la lista; no se imprime.",
+    "CONTENT": "Contenido",
+    "VARIABLES": "Puedes usar: {list}",
+    "QUOTES": "Cotizaciones",
+    "INACTIVE": "desactivada",
+    "ACTIVE": "Activa (se ofrece en las cotizaciones)",
+    "ACTIVATE": "Activar",
+    "DEACTIVATE": "Desactivar",
+    "REMOVE": "Borrar",
+    "REMOVE_CONFIRM": "¿Borrar «{name}»?",
+    "EDIT_HINT": "Si cambias el contenido, los borradores toman el nuevo; las cotizaciones ya enviadas conservan el que vio el cliente.",
+    "EMPTY": "Todavía no hay condiciones generales.",
+    "HINT": "Las que ya usan cotizaciones no se borran: desactívalas para que ya no se ofrezcan.",
+    "LOADING": "Cargando…",
+    "LOAD_ERROR": "No se pudieron cargar las condiciones generales.",
+    "SAVED": "Guardado",
+    "SAVE_ERROR": "No se pudo guardar.",
+    "CANCEL": "Cancelar",
+    "SAVE": "Guardar"
   },
   "QUOTES": {
     "TITLE": "Cotizaciones",
@@ -3535,11 +3971,19 @@
       "WON": "Ganadas"
     },
     "EDITOR": {
+      "PRICE_LIST": "Lista de precios",
+      "PRICE_LIST_NONE": "Precio de venta (sin lista)",
+      "PRICE_LIST_HINT": "Al cambiarla, las partidas del catálogo toman el precio de esa lista.",
+      "ADD_TO_CATALOG": "Dar de alta en el catálogo (por catalogar)",
+      "KIT_INCLUDES": "Incluye",
+      "COMPONENT_CHANGE": "Cambiar",
+      "EXTRA_TAX": "+ {name}",
       "NEW_TITLE": "Nueva cotización",
       "CONTACT": "Cliente",
       "CONTACT_SEARCH": "Buscar cliente por nombre, teléfono o correo",
       "ASSIGNEE": "Responsable",
       "CURRENCY": "Moneda",
+      "CURRENCY_DEFAULT": "Por omisión ({code})",
       "VALID_UNTIL": "Vigente hasta",
       "OPPORTUNITY": "Oportunidad",
       "ORIGIN": "Sale de",
@@ -3561,6 +4005,8 @@
       "TAX_TOTAL": "Impuestos",
       "FORMAT": "Formato",
       "FORMAT_DEFAULT": "Por omisión ({name})",
+      "PAYMENT_TERM": "Condición de pago",
+      "PAYMENT_TERM_NONE": "Sin condición de pago",
       "WITHHOLDINGS": "Retenciones",
       "WITHHOLDING_ADD": "+ Agregar retención",
       "WITHHOLDING_REMOVE": "Quitar retención",
@@ -3568,6 +4014,13 @@
       "APPLY_WITHHOLDINGS": "Aplicar retenciones",
       "APPLY_WITHHOLDINGS_HINT": "Solo a clientes persona moral: se marca sola si el RFC de su organización tiene 12 caracteres.",
       "TOTAL": "Total",
+      "GENERAL_CONDITION": "Condición general",
+      "GENERAL_CONDITION_NONE": "Sin condición general",
+      "TERMS_EXTRA": "Condiciones adicionales (después de la condición general)",
+      "TERMS_LOCK": {
+        "FORMAT_TERMS": "Este formato trae sus propias condiciones: se imprimen esas. Lo que tengas aquí se conserva, pero no sale.",
+        "BLOCK_OFF": "Este formato tiene apagado el bloque Condiciones: no se imprimen condiciones. Lo que tengas aquí se conserva, pero no sale."
+      },
       "TERMS": "Condiciones",
       "TERMS_PLACEHOLDER": "Forma de pago, tiempo de entrega, garantía…",
       "NOTES": "Notas internas",
@@ -3707,16 +4160,16 @@
     "ERROR": "No se pudo guardar. Inténtalo de nuevo.",
     "ETA_OPTION": "{n} min",
     "NO_LOCATION": "Sin ubicación: revisa el permiso del navegador",
-    "TITLE": "Mi ruta",
+    "TITLE": "Mis visitas",
     "TODAY": "Hoy",
     "BACK_TO_APP": "Ir a Kontrolya",
     "PREV_DAY": "Día anterior",
     "NEXT_DAY": "Día siguiente",
     "EMPTY": "No tienes visitas este día.",
     "EMPTY_OTHER": "Sin visitas este día.",
-    "WHO_ASSIGNS": "Tus visitas te las asigna tu coordinador en Servicio › Agendar rutas.",
+    "WHO_ASSIGNS": "Tus visitas te las asigna tu coordinador en Servicio › Agendar visitas.",
     "ROUTE_OF": "Ruta en campo de {name}: así ve su día en el celular.",
-    "BACK_TO_SCHEDULE": "Volver a Agendar rutas",
+    "BACK_TO_SCHEDULE": "Volver a Agendar visitas",
     "LOADING": "Cargando…",
     "STATES": {
       "pending": "Por visitar",
@@ -3764,7 +4217,7 @@
     "ERROR": "No se pudo guardar",
     "SEND_TO_TECH": "Enviar al técnico",
     "SENT_TO_TECH": "Enlace enviado al técnico",
-    "MENU": "Mi ruta en campo",
+    "MENU": "Mis visitas",
     "PORTAL": {
       "TITLE": "Ligas para el cliente",
       "HELP": "Seguimiento de esta orden: el cliente ve en qué va, confirma la visita o pide otra fecha, ve el reporte y califica al terminar. Va en los avisos (como «Voy en camino»).",
@@ -3801,7 +4254,7 @@
       }
     },
     "TABS": {
-      "ROUTE": "Mi ruta",
+      "ROUTE": "Mis visitas",
       "HISTORY": "Mis trabajos"
     },
     "HISTORY": {
@@ -3823,7 +4276,7 @@
     "AREA_ALL": "Todos",
     "AREA_SERVICE": "Soporte",
     "AREA_SALES": "Ventas",
-    "TITLE": "Agendar rutas",
+    "TITLE": "Agendar visitas",
     "HELP": "El día de cada técnico: quién va a dónde y a qué hora. Arrastra una orden a su columna para agendar la visita.",
     "UNSCHEDULED": "Por programar",
     "UNASSIGNED": "Visitas sin técnico",
@@ -3914,7 +4367,7 @@
       "UNIT": "Unidad",
       "NEXT_DUE": "Próxima fecha",
       "ASSIGNEE": "Técnico",
-      "NO_ASSIGNEE": "Sin técnico (se asigna en Agendar rutas)",
+      "NO_ASSIGNEE": "Sin técnico (se asigna en Agendar visitas)",
       "LEAD_DAYS": "Días de anticipación",
       "NOTIFY": "Avisar al cliente cuando se genere la orden",
       "ACTIVE": "Activo",
@@ -3979,7 +4432,9 @@
     "TEXT_AFTER": "{every} {unit} después de hacerla",
     "STARTS": "Empieza",
     "WEEKDAYS_REQUIRED": "Elige al menos un día de la semana.",
-    "CREATED": "Listo: se repetirá {text}",
+    "CREATED": "Listo: se repetirá {text}. {first}",
+    "FIRST_TODAY": "La primera ya está creada (hoy).",
+    "FIRST_ON": "La primera sale el {date}.",
     "MINE": "Mías",
     "ALL": "Todas",
     "NEW": "Nueva tarea que se repite",
@@ -4080,8 +4535,8 @@
     "RECEPTION": {
       "TITLE": "Recibir equipo",
       "SUBTITLE": "Busca el equipo por su identificador; si es nuevo, dalo de alta con su cliente.",
-      "NO_WORKSHOP": "Primero activa el taller en Catálogos › Tipos de taller.",
-      "GO_SETUP": "Ir a Tipos de taller",
+      "NO_WORKSHOP": "Primero activa el taller en Catálogos › Taller tipos equipo.",
+      "GO_SETUP": "Ir a Taller tipos equipo",
       "SEARCH": "Placas, número económico o serie",
       "FIND": "Buscar",
       "FOUND": "Es de {name}",
@@ -4155,6 +4610,13 @@
       }
     },
     "LIST": {
+      "OWNER": {
+        "ALL": "Todos los equipos",
+        "CLIENTS": "De clientes",
+        "INTERNAL": "Uso interno"
+      },
+      "COST": "Gastado",
+      "COST_DETAIL": "Refacciones {parts} · {hours} h de trabajo ({labor}) · {orders} órdenes",
       "TITLE": "Equipos",
       "SUBTITLE": "Los equipos de todos tus clientes: búscalos por placas, serie, modelo o cliente.",
       "SEARCH": "Placas, serie, modelo o cliente",

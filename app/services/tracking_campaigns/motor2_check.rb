@@ -12,9 +12,12 @@ class TrackingCampaigns::Motor2Check
     @touches = campaign.touches.to_h
   end
 
+  # Cada parte por separado: si una truena, sale como aviso (con la causa en el log) y la revisión sigue.
+  PARTS = %i[seller ai offer knowledge appointment audience channel list_items domain_items touch_items plan_whatsapp_flow
+             plan_seller_templates plan_cost relay window plan_capacity reminders].freeze
+
   def call
-    @call ||= [seller, ai, offer, *knowledge, appointment, audience, channel, *list_items, *domain_items, *touch_items, *plan.whatsapp_flow,
-               *plan.seller_templates, plan.cost, relay, window, plan.capacity, reminders].compact
+    @call ||= PARTS.flat_map { |part| Array.wrap(safely(part)) }.compact
   end
 
   def knowledge = TrackingCampaigns::Motor2KnowledgeCheck.new(@campaign).call + TrackingCampaigns::Motor2FileCheck.new(@campaign).call
@@ -24,6 +27,20 @@ class TrackingCampaigns::Motor2Check
   private
 
   def item(key, level, text) = { key: key, level: level, text: text }
+
+  def safely(part)
+    send(part)
+  rescue StandardError => e
+    Rails.logger.error "[Motor2Check] campaña #{@campaign.id} · #{part}: #{e.class}: #{e.message}\n#{Array(e.backtrace).first(5).join("\n")}"
+    item(:"#{part}_failed", 'warning',
+         "No se pudo revisar «#{PART_NAMES.fetch(part, part)}» (#{e.message.to_s.first(120)}). Puedes lanzar; revísalo a mano.")
+  end
+
+  PART_NAMES = { domain_items: 'el dominio del correo', touch_items: 'los toques', knowledge: 'lo que sabe y sus archivos',
+                 plan_whatsapp_flow: 'el flujo de WhatsApp', plan_seller_templates: 'las plantillas', plan_cost: 'el costo',
+                 plan_capacity: 'la capacidad', list_items: 'la lista', reminders: 'los recordatorios' }.freeze
+
+  %i[whatsapp_flow seller_templates cost capacity].each { |name| define_method(:"plan_#{name}") { plan.public_send(name) } }
 
   def seller
     agent = @campaign.tracking_template
@@ -124,6 +141,8 @@ class TrackingCampaigns::Motor2Check
     return [] unless @campaign.inbox&.email?
 
     check = TrackingCampaigns::EmailDomainCheck.call(@campaign.inbox.channel.try(:email))
+    return [domain_unknown] if check.nil? || check[:error]
+
     if check[:free]
       return [item(:domain, list? ? 'error' : 'warning',
                    "«#{check[:domain]}» es un correo gratis: para campañas usa el de tu dominio.")]
@@ -131,6 +150,9 @@ class TrackingCampaigns::Motor2Check
 
     [spf_item(check), dkim_item(check), dmarc_item(check)]
   end
+
+  DOMAIN_UNKNOWN = 'No se pudo verificar el dominio del correo (el DNS no contestó). Puedes lanzar; confirma SPF, DKIM y DMARC.'
+  def domain_unknown = item(:domain, 'warning', DOMAIN_UNKNOWN)
 
   def spf_item(check)
     return item(:spf, 'ok', "#{check[:domain]}: SPF listo.") if check[:spf]

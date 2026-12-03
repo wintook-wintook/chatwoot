@@ -38,7 +38,7 @@ class Motor2::CartTotals
 
   # La tasa (si todos llevan la misma; si no, nil).
   def rate
-    rates = @items.map { |(item, _)| item.quote_tax_percent.to_f }.uniq
+    rates = @items.map { |(item, _)| item.total_tax_percent.to_f }.uniq
     rates.one? ? rates.first : nil
   end
 
@@ -47,7 +47,7 @@ class Motor2::CartTotals
   def line(item, qty)
     price = (@promo.call(item) || item.price).to_d
     amount = (price * qty.to_d).round(2)
-    pct = item.quote_tax_percent.to_d / 100
+    pct = item.total_tax_percent / 100 # con los impuestos adicionales (IEPS…)
     net = item.price_includes_tax? ? (amount / (1 + pct)).round(2) : amount
     { producto: item.name, cantidad: qty, precio: price.to_f, importe: amount, neto: net,
       iva_extra: item.price_includes_tax? ? 0 : (amount * pct).round(2) }

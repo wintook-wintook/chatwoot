@@ -7,7 +7,8 @@ module Assistant::WorkshopToolDefinitions
   ALL = [
     D.fn('find_equipment', 'Busca un equipo del taller por su identificador (placas, número económico o serie): dueño, ' \
                            'última lectura (km/horas), la orden abierta con su etapa, fecha promesa y refacciones que ' \
-                           'espera, y sus últimas órdenes. Úsala con «¿qué le hicimos al ABC-123?», «¿ya está el ECO-12?».',
+                           'espera, y sus últimas órdenes; si es de tu empresa (uso interno), lo gastado (spent). Úsala con ' \
+                           '«¿qué le hicimos al ABC-123?», «¿ya está el ECO-12?», «¿cuánto llevamos gastado en la grúa 3?».',
          { identifier: D.str('Placas, número económico o serie, como lo dijo') }, %w[identifier]),
     D.fn('workshop_orders', 'Órdenes del taller abiertas con su etapa, equipo, técnico, fecha promesa y días en la etapa. ' \
                             'filter: waiting_parts (esperando refacción), waiting_authorization, overdue (pasó la fecha ' \

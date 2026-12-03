@@ -11,7 +11,7 @@ sources:
   - app/javascript/dashboard/components/layout/sidebarComponents/Secondary.vue
   - app/services/internal_channel/*.rb
   - app/controllers/api/v1/accounts/internal_channels_controller.rb
-reviewed: 2026-11-14
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 El Chat interno es para platicar con tus compañeros dentro de la plataforma, sin que lo vea ningún cliente: con todo el equipo, con un equipo de trabajo o uno a uno.

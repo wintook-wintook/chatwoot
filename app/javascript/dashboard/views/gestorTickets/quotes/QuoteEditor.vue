@@ -15,6 +15,8 @@ import { useAlert } from 'dashboard/composables';
 import QuotesAPI from 'dashboard/api/quotes';
 import CatalogItemsAPI from 'dashboard/api/catalogItems';
 import QuoteFormatsAPI from 'dashboard/api/quoteFormats';
+import PaymentTermsAPI from 'dashboard/api/paymentTerms';
+import GeneralConditionsAPI from 'dashboard/api/generalConditions';
 import ContactAPI from 'dashboard/api/contacts';
 import CaseTicketsAPI from 'dashboard/api/caseTickets';
 import Spinner from 'shared/components/Spinner.vue';
@@ -23,6 +25,7 @@ import QuoteStatusChip from './QuoteStatusChip.vue';
 import QuoteOutcomeModal from './QuoteOutcomeModal.vue';
 import QuoteMilestones from './QuoteMilestones.vue'; // Plan-Organizador-Sectores F1.6
 import { formatMoney } from 'dashboard/helper/caseCommercial';
+import { getUserAccess, isDistributor } from 'dashboard/helper/accessHelper';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import { backKind, backPath, backQuery } from '../backLink';
 import OrganizationContactFields from 'dashboard/views/organizations/OrganizationContactFields.vue';
@@ -54,14 +57,29 @@ export default {
       showMore: false,
       prompt: null,
       taxes: [], // Productos y servicios › Parámetros: trasladados y retenciones
+      currencies: [], // Catálogos › Organizaciones › Monedas (con clave ISO)
+      priceLists: [], // Migración CRM Zeus: las listas de precios
       formats: [], // Cotizaciones › Formatos
+      paymentTerms: [], // Catálogos › Condiciones de pago
+      generalConditions: [], // Catálogos › Condiciones generales
     };
   },
   computed: {
     ...mapGetters({
       agents: 'agents/getAgents',
       caseSettings: 'caseTickets/getCaseSettings',
+      currentUser: 'getCurrentUser',
+      currentAccountId: 'getCurrentAccountId',
     }),
+    // Rol «Distribuidor» (2026-12-03): cotiza con su lista; no cambia el precio, el formato, la condición de pago ni
+    // la general, ni agrega conceptos libres (el servidor también lo cumple: Distributors).
+    distributorAccess() {
+      const access = getUserAccess(this.currentUser, this.currentAccountId);
+      return isDistributor(access) ? access : null;
+    },
+    distributor() {
+      return !!this.distributorAccess;
+    },
     // Plan-Organizador-Sectores F1.6 — esquema de cobro (con la capacidad «Cobro por hitos»).
     showMilestones() {
       return (
@@ -136,7 +154,7 @@ export default {
         );
         gross += lineGross;
         net += lineNet;
-        tax += round((lineNet * (Number(item.tax_percent) || 0)) / 100);
+        tax += round((lineNet * this.allTaxPercent(item)) / 100);
         if (this.form.apply_withholdings) {
           (item.withholdings || []).forEach(row => {
             withheld += round((lineNet * Number(row.percent)) / 100);
@@ -163,6 +181,21 @@ export default {
     defaultTax() {
       return (this.caseSettings && this.caseSettings.default_tax_percent) || 0;
     },
+    // La moneda: las activas del catálogo (con clave) y la que ya trae la cotización aunque no esté ahí.
+    currencyOptions() {
+      const list = this.currencies.filter(c => c.iso_code && c.active);
+      const code = (this.form.currency || '').toUpperCase();
+      if (!code || list.some(c => c.iso_code === code)) return list;
+      return [...list, { id: `iso-${code}`, iso_code: code, name: '' }];
+    },
+    defaultCurrencyCode() {
+      const row = this.currencies.find(c => c.is_default && c.iso_code);
+      return (
+        (row && row.iso_code) ||
+        (this.caseSettings && this.caseSettings.default_currency) ||
+        'MXN'
+      );
+    },
     transferTaxes() {
       return this.taxes.filter(tax => tax.kind !== 'withholding');
     },
@@ -187,8 +220,57 @@ export default {
     defaultRate() {
       return this.transferTaxes.find(tax => tax.is_default) || null;
     },
+    // Condiciones: si el formato trae las suyas (o tiene apagado el bloque Condiciones), la condición general y el
+    // texto libre se bloquean: se imprimen las del formato (o ninguna). Las enviadas antes de esto (terms_legacy) no.
+    termsLock() {
+      const format = this.currentFormat;
+      if (!format || (this.quote && this.quote.terms_legacy)) return null;
+      const block = (format.settings.blocks || []).find(b => b.key === 'terms');
+      if (block && !block.on) return 'BLOCK_OFF';
+      const text = format.settings.terms && format.settings.terms.text;
+      return text && text.trim() ? 'FORMAT_TERMS' : null;
+    },
+    generalConditionOptions() {
+      const list = this.generalConditions.filter(c => c.active);
+      const id = Number(this.form.general_condition_id);
+      const current = this.generalConditions.find(c => c.id === id);
+      if (!id || list.some(c => c.id === id)) return list;
+      return [...list, current || { id, title: '—' }];
+    },
+    // Lo que se imprime de la elegida: la copia de la cotización si ya no es borrador; si no, la del catálogo.
+    generalConditionText() {
+      const id = Number(this.form.general_condition_id);
+      if (!id) return '';
+      const keep =
+        this.quote &&
+        this.quote.status !== 'draft' &&
+        this.quote.general_condition_id === id;
+      if (keep) return this.quote.general_condition_text || '';
+      const current = this.generalConditions.find(c => c.id === id);
+      return current ? current.body : '';
+    },
+    // Las activas y, si la cotización trae una que ya no está activa (o se borró), esa también con su nombre.
+    paymentTermOptions() {
+      const list = this.paymentTerms.filter(term => term.active);
+      const id = Number(this.form.payment_term_id);
+      if (!id || list.some(term => term.id === id)) return list;
+      const current = this.paymentTerms.find(term => term.id === id);
+      const name =
+        (this.quote && this.quote.payment_term_name) ||
+        (current && current.name) ||
+        '—';
+      return [...list, { id, name }];
+    },
   },
   watch: {
+    // Distribuidor: la cotización nueva nace con su lista (data() corre antes que los computed).
+    distributorAccess: {
+      immediate: true,
+      handler(access) {
+        if (access && !this.form.price_list_id)
+          this.form.price_list_id = access.price_list_id || '';
+      },
+    },
     quoteId: 'load',
     'form.organization': 'fetchWithholdingsDefault',
   },
@@ -197,6 +279,8 @@ export default {
     this.$store.dispatch('caseTickets/fetchSettings');
     this.fetchTaxes();
     this.fetchFormats();
+    this.fetchPaymentTerms();
+    this.fetchGeneralConditions();
     this.load();
   },
   methods: {
@@ -213,7 +297,20 @@ export default {
         origin_ticket_id: '',
         apply_withholdings: false,
         quote_format_id: '',
+        payment_term_id: '',
+        general_condition_id: '',
+        price_list_id:
+          (this.distributorAccess && this.distributorAccess.price_list_id) ||
+          '',
       };
+    },
+    async fetchGeneralConditions() {
+      try {
+        const { data } = await GeneralConditionsAPI.list();
+        this.generalConditions = data.general_conditions || [];
+      } catch {
+        this.generalConditions = [];
+      }
     },
     async fetchFormats() {
       try {
@@ -223,15 +320,33 @@ export default {
         this.formats = [];
       }
     },
+    async fetchPaymentTerms() {
+      try {
+        const { data } = await PaymentTermsAPI.list();
+        this.paymentTerms = data.payment_terms || [];
+      } catch {
+        this.paymentTerms = [];
+      }
+      this.applyDefaultPaymentTerm();
+    },
+    // Cotización nueva sin cliente todavía: la predeterminada de la cuenta (con cliente, la suya: fetchWithholdingsDefault).
+    applyDefaultPaymentTerm() {
+      if (!this.isNew || this.form.payment_term_id) return;
+      const term = this.paymentTerms.find(t => t.is_default && t.active);
+      if (term) this.form.payment_term_id = term.id;
+    },
     async fetchTaxes() {
       try {
         const { data } = await CatalogItemsAPI.parameters();
         this.taxes = data.taxes || [];
+        this.priceLists = data.price_lists || [];
+        this.currencies = data.currencies || [];
       } catch {
         this.taxes = []; // sin lista: «Imp. %» se escribe a mano
       }
     },
-    // Retenciones: se marca sola si el cliente (o su organización) es persona moral.
+    // Retenciones: se marca sola si el cliente (o su organización) es persona moral. La condición de pago: la del
+    // cliente o, si no tiene, la predeterminada de la cuenta.
     async fetchWithholdingsDefault() {
       if (!this.isNew || !this.form.contact) return;
       try {
@@ -240,6 +355,7 @@ export default {
           organization_id: this.form.organization && this.form.organization.id,
         });
         this.form.apply_withholdings = !!data.apply;
+        this.form.payment_term_id = data.payment_term_id || '';
       } catch {
         // se queda como está
       }
@@ -303,10 +419,15 @@ export default {
         origin_ticket_id: quote.origin_ticket ? quote.origin_ticket.id : '',
         apply_withholdings: !!quote.apply_withholdings,
         quote_format_id: quote.quote_format_id || '',
+        payment_term_id: quote.payment_term_id || '',
+        general_condition_id: quote.general_condition_id || '',
+        price_list_id: quote.price_list_id || '',
       };
       this.items = (quote.items || []).map(item => ({
         ...item,
         withholdings: item.withholdings || [],
+        extra_taxes: item.extra_taxes || [],
+        components: item.components || [],
       }));
       if (quote.contact && !this.opportunityLocked)
         this.fetchOpenOpportunities(quote.contact.id);
@@ -322,6 +443,7 @@ export default {
       this.quote = null;
       this.form.opportunity_id = oppId || '';
       this.form.origin_ticket_id = originId || '';
+      this.applyDefaultPaymentTerm();
       if (contactId) {
         try {
           const { data } = await ContactAPI.show(contactId);
@@ -373,14 +495,71 @@ export default {
         unit: item.unit,
         quantity: 1,
         // Productos y servicios › Parámetros: su impuesto y, si el precio ya lo incluye, sin él.
-        unit_price: item.quote_price ?? item.price,
+        // Migración CRM Zeus: el de la lista de precios de la cotización, si tiene.
+        unit_price: this.listPrice(item),
         discount_percent: 0,
         tax_percent: item.tax_percent ?? this.defaultTax,
         tax_rate_id:
           item.tax_rate_id || (this.defaultRate && this.defaultRate.id),
         withholdings: item.withholdings || [],
+        extra_taxes: item.extra_taxes || [],
+        // El kit sale desglosado: sus componentes sin precio (el precio es el del kit).
+        components: item.is_kit ? item.components || [] : [],
       });
       if (!this.form.currency) this.form.currency = item.currency;
+    },
+    listPrice(item) {
+      const listId = Number(this.form.price_list_id);
+      const row = listId
+        ? (item.prices || []).find(p => p.price_list_id === listId)
+        : null;
+      if (row) return row.quote_price;
+      return item.quote_price ?? item.price;
+    },
+    // Al cambiar la lista, las partidas del catálogo toman su precio (o el de venta si la lista no lo tiene).
+    async changePriceList() {
+      const ids = [
+        ...new Set(this.items.map(i => i.catalog_item_id).filter(Boolean)),
+      ];
+      if (!ids.length) return;
+      try {
+        const { data } = await CatalogItemsAPI.search({
+          ids: ids.join(','),
+          active: 'all',
+        });
+        const byId = {};
+        (data.catalog_items || []).forEach(row => {
+          byId[row.id] = row;
+        });
+        this.items.forEach(item => {
+          const product = byId[item.catalog_item_id];
+          if (product) item.unit_price = this.listPrice(product);
+        });
+      } catch {
+        // se quedan los precios que tenían
+      }
+    },
+    allTaxPercent(item) {
+      return (item.extra_taxes || []).reduce(
+        (sum, tax) => sum + (Number(tax.percent) || 0),
+        Number(item.tax_percent) || 0
+      );
+    },
+    // Cuántos van del componente: por kit × cantidad del kit.
+    componentQuantity(item, part) {
+      const perKit = Number(part.per_kit);
+      if (!perKit) return Number(part.quantity) || 0;
+      return round(perKit * (Number(item.quantity) || 0) * 1000) / 1000;
+    },
+    replaceComponent(part, product) {
+      if (product.is_kit) return;
+      Object.assign(part, {
+        catalog_item_id: product.id,
+        name: product.name,
+        sku: product.sku,
+        unit: product.unit,
+      });
+      this.$set(part, 'picking', false);
     },
     addFreeItem(text) {
       this.items.push({
@@ -396,6 +575,9 @@ export default {
           : this.defaultTax,
         tax_rate_id: this.defaultRate && this.defaultRate.id,
         withholdings: [],
+        extra_taxes: [],
+        components: [],
+        add_to_catalog: false, // Migración CRM Zeus: «por catalogar»
       });
     },
     lineTotal(item) {
@@ -404,7 +586,7 @@ export default {
           (Number(item.unit_price) || 0) *
           (1 - (Number(item.discount_percent) || 0) / 100)
       );
-      return round(net + (net * (Number(item.tax_percent) || 0)) / 100);
+      return round(net + (net * this.allTaxPercent(item)) / 100);
     },
     removeItem(index) {
       this.items.splice(index, 1);
@@ -436,6 +618,18 @@ export default {
           tax_percent: item.tax_percent,
           tax_rate_id: item.tax_rate_id || null,
           withholdings: item.withholdings || [],
+          extra_taxes: item.extra_taxes || [],
+          components: (item.components || []).map(part => ({
+            catalog_item_id: part.catalog_item_id,
+            name: part.name,
+            sku: part.sku,
+            unit: part.unit,
+            per_kit: part.per_kit,
+            quantity: this.componentQuantity(item, part),
+            replaceable: part.replaceable,
+            units_editable: part.units_editable,
+          })),
+          add_to_catalog: !!item.add_to_catalog,
         })),
       };
     },
@@ -782,8 +976,57 @@ export default {
             class="!mb-0"
           />
         </label>
+        <!-- Catálogos › Condiciones de pago: la del cliente o la predeterminada al crearla -->
+        <label
+          v-if="
+            !distributor && (paymentTermOptions.length || form.payment_term_id)
+          "
+        >
+          {{ $t('QUOTES.EDITOR.PAYMENT_TERM') }}
+          <select
+            v-model="form.payment_term_id"
+            class="!mb-0"
+            :disabled="!editable"
+          >
+            <option value="">
+              {{ $t('QUOTES.EDITOR.PAYMENT_TERM_NONE') }}
+            </option>
+            <option
+              v-for="term in paymentTermOptions"
+              :key="term.id"
+              :value="term.id"
+            >
+              {{ term.name }}
+            </option>
+          </select>
+        </label>
+        <!-- Migración CRM Zeus: la lista de precios de la cotización (sin ella, el precio de venta) -->
+        <label v-if="priceLists.length || form.price_list_id">
+          {{ $t('QUOTES.EDITOR.PRICE_LIST') }}
+          <select
+            v-model="form.price_list_id"
+            v-tooltip="$t('QUOTES.EDITOR.PRICE_LIST_HINT')"
+            class="!mb-0"
+            :disabled="!editable || distributor"
+            @change="changePriceList"
+          >
+            <option value="">
+              {{ $t('QUOTES.EDITOR.PRICE_LIST_NONE') }}
+            </option>
+            <option
+              v-for="list in priceLists"
+              :key="list.id"
+              :value="list.id"
+              :disabled="!list.active && list.id !== form.price_list_id"
+            >
+              {{ list.name }}
+            </option>
+          </select>
+        </label>
         <!-- Cotizaciones › Formatos: cómo se ve (liga del cliente y PDF) -->
-        <label v-if="formats.length > 1 || form.quote_format_id">
+        <label
+          v-if="!distributor && (formats.length > 1 || form.quote_format_id)"
+        >
           {{ $t('QUOTES.EDITOR.FORMAT') }}
           <select
             v-model="form.quote_format_id"
@@ -804,7 +1047,34 @@ export default {
         </label>
         <label>
           {{ $t('QUOTES.EDITOR.CURRENCY') }}
+          <select
+            v-if="currencies.length"
+            v-model="form.currency"
+            class="!mb-0"
+            :disabled="!editable"
+          >
+            <option value="">
+              {{
+                $t('QUOTES.EDITOR.CURRENCY_DEFAULT', {
+                  code: defaultCurrencyCode,
+                })
+              }}
+            </option>
+            <option
+              v-for="option in currencyOptions"
+              :key="option.id"
+              :value="option.iso_code"
+            >
+              {{
+                option.name
+                  ? `${option.iso_code} · ${option.name}`
+                  : option.iso_code
+              }}
+            </option>
+          </select>
+          <!-- Sin monedas en el catálogo: la clave a mano, como antes -->
           <input
+            v-else
             v-model="form.currency"
             type="text"
             maxlength="3"
@@ -940,6 +1210,18 @@ export default {
                       class="!mb-0"
                       :disabled="!editable"
                     />
+                    <!-- Migración CRM Zeus: la partida libre se puede dar de alta «por catalogar» -->
+                    <label
+                      v-if="editable && !item.catalog_item_id && !item.id"
+                      class="flex items-center gap-1 mt-1 mb-0 text-xs text-slate-500"
+                    >
+                      <input
+                        v-model="item.add_to_catalog"
+                        type="checkbox"
+                        class="m-0"
+                      />
+                      {{ $t('QUOTES.EDITOR.ADD_TO_CATALOG') }}
+                    </label>
                   </td>
                   <td class="px-1 py-1">
                     <input
@@ -967,7 +1249,7 @@ export default {
                       min="0"
                       step="0.01"
                       class="!mb-0"
-                      :disabled="!editable"
+                      :disabled="!editable || distributor"
                     />
                     <span v-else class="leading-10">—</span>
                   </td>
@@ -1016,6 +1298,14 @@ export default {
                       class="!mb-0"
                       :disabled="!editable"
                     />
+                    <!-- Impuestos adicionales del producto (IEPS…) -->
+                    <span
+                      v-for="tax in item.extra_taxes || []"
+                      :key="tax.id || tax.name"
+                      class="block mt-1 text-xs text-slate-500"
+                    >
+                      {{ $t('QUOTES.EDITOR.EXTRA_TAX', { name: tax.name }) }}
+                    </span>
                   </td>
                   <td class="py-1 pl-1 leading-10 text-right whitespace-nowrap">
                     {{ amountsHidden ? '—' : money(lineTotal(item)) }}
@@ -1029,6 +1319,56 @@ export default {
                       icon="dismiss"
                       @click="removeItem(index)"
                     />
+                  </td>
+                </tr>
+                <!-- Migración CRM Zeus: el kit desglosado en sus componentes (sin precio) -->
+                <tr
+                  v-if="(item.components || []).length"
+                  :key="`k${index}`"
+                  class="text-xs"
+                >
+                  <td colspan="8" class="pb-2">
+                    <div class="flex flex-col gap-1 pl-3">
+                      <span class="text-slate-500">
+                        {{ $t('QUOTES.EDITOR.KIT_INCLUDES') }}:
+                      </span>
+                      <div
+                        v-for="(part, pIndex) in item.components"
+                        :key="`${part.catalog_item_id}-${pIndex}`"
+                        class="flex flex-wrap items-center gap-2"
+                      >
+                        <input
+                          v-if="editable && part.units_editable && part.per_kit"
+                          v-model="part.per_kit"
+                          type="number"
+                          min="0.001"
+                          step="any"
+                          class="!mb-0 !h-7 !py-0 !w-20 text-xs"
+                        />
+                        <span>
+                          {{ componentQuantity(item, part) }}
+                          {{ part.unit }}
+                        </span>
+                        <span class="text-slate-700 dark:text-slate-200">
+                          {{ part.name }}
+                        </span>
+                        <button
+                          v-if="editable && part.replaceable && !part.picking"
+                          type="button"
+                          class="text-woot-600 hover:underline"
+                          @click="$set(part, 'picking', true)"
+                        >
+                          {{ $t('QUOTES.EDITOR.COMPONENT_CHANGE') }}
+                        </button>
+                        <div v-if="part.picking" class="w-64">
+                          <CatalogPicker
+                            :allow-free="false"
+                            :filters="{ sellable: true }"
+                            @select="product => replaceComponent(part, product)"
+                          />
+                        </div>
+                      </div>
+                    </div>
                   </td>
                 </tr>
                 <!-- Retenciones de la partida (solo con «Aplicar retenciones») -->
@@ -1092,7 +1432,12 @@ export default {
           </table>
         </div>
         <div v-if="editable" class="mt-2 md:w-1/2">
-          <CatalogPicker @select="addCatalogItem" @free="addFreeItem" />
+          <CatalogPicker
+            :filters="{ sellable: true }"
+            :allow-free="!distributor"
+            @select="addCatalogItem"
+            @free="addFreeItem"
+          />
         </div>
         <dl
           v-if="!amountsHidden"
@@ -1133,15 +1478,58 @@ export default {
       <section
         class="grid grid-cols-1 gap-4 p-4 mb-4 bg-white border rounded-lg md:grid-cols-2 dark:bg-slate-800 border-slate-75 dark:border-slate-700"
       >
-        <label>
-          {{ $t('QUOTES.EDITOR.TERMS') }}
-          <textarea
-            v-model="form.terms"
-            rows="4"
-            :placeholder="termsPlaceholder"
-            :disabled="!editable"
-          />
-        </label>
+        <div class="flex flex-col gap-2">
+          <label
+            v-if="
+              !distributor &&
+              (generalConditionOptions.length || form.general_condition_id)
+            "
+          >
+            {{ $t('QUOTES.EDITOR.GENERAL_CONDITION') }}
+            <select
+              v-model="form.general_condition_id"
+              class="!mb-0"
+              :disabled="!editable || !!termsLock"
+            >
+              <option value="">
+                {{ $t('QUOTES.EDITOR.GENERAL_CONDITION_NONE') }}
+              </option>
+              <option
+                v-for="condition in generalConditionOptions"
+                :key="condition.id"
+                :value="condition.id"
+              >
+                {{ condition.title }}
+              </option>
+            </select>
+          </label>
+          <p
+            v-if="generalConditionText && !termsLock"
+            class="p-2 m-0 overflow-y-auto text-xs whitespace-pre-line rounded max-h-32 bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300"
+          >
+            {{ generalConditionText }}
+          </p>
+          <label>
+            {{
+              generalConditionOptions.length || form.general_condition_id
+                ? $t('QUOTES.EDITOR.TERMS_EXTRA')
+                : $t('QUOTES.EDITOR.TERMS')
+            }}
+            <textarea
+              v-model="form.terms"
+              rows="4"
+              maxlength="20000"
+              :placeholder="termsPlaceholder"
+              :disabled="!editable || !!termsLock"
+            />
+          </label>
+          <p
+            v-if="termsLock"
+            class="m-0 text-xs text-amber-700 dark:text-amber-400"
+          >
+            {{ $t(`QUOTES.EDITOR.TERMS_LOCK.${termsLock}`) }}
+          </p>
+        </div>
         <label>
           {{ $t('QUOTES.EDITOR.NOTES') }}
           <textarea

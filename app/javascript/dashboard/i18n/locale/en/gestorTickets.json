@@ -302,6 +302,7 @@
     "GO_HOME": "Go to Home",
     "TITLE": "Quick actions",
     "NEW_TASK": "Task",
+    "CALENDAR": "Calendar",
     "REPORT_ACTIVITY": "Report activity",
     "SEARCH_SHORT": "Search",
     "SEARCH_CLIENT": "Search contacts, organizations and cases (Ctrl + K)",
@@ -328,7 +329,6 @@
       "FIELDS": {
         "email": "Email",
         "phone": "Phone",
-        "company": "Company",
         "city": "City",
         "identifier": "Identifier",
         "custom": "Attributes",
@@ -664,6 +664,7 @@
       "JOURNEY": "Progress",
       "AI": "Dali",
       "MEETINGS": "Scheduled tasks",
+      "RECURRING": "Repeating tasks",
       "CONCEPTS": "Service report",
       "PROJECT": "Project",
       "PROJECT_CASES": "Project cases",
@@ -786,7 +787,7 @@
         "PLANNED_LABEL": "Planned for",
         "PLANNED_AFTER_DUE": "After the due date: it will be late.",
         "REPEATS": "Repeats",
-        "REPEATS_SAVED": "Done: it repeats {when}.",
+        "REPEATS_SAVED": "Done: it repeats {when}. {first}",
         "REPEATS_ERROR": "Could not schedule the task."
       },
       "INBOX": {
@@ -810,6 +811,7 @@
         "TOAST_COMPLETED": "Task completed: {task} · case {folio}",
         "TABS": {
           "mine": "Mine",
+          "recurring": "Recurring",
           "unassigned": "Unassigned",
           "all": "All",
           "my_day": "My day"
@@ -880,6 +882,29 @@
       "TOAST_COMPLETED_MEETINGS": "Task \"{task}\" completed · {count} scheduled task(s) cancelled",
       "MEETINGS_BEYOND_DUE": "{count} scheduled task(s) after the due date",
       "MILESTONE": "Milestone",
+      "RECURRING": {
+        "FINISH": "Finish",
+        "COLUMN": "Repeats",
+        "NEXT": "Next: {date}",
+        "NEXT_AFTER_DONE": "Next: {span} after finishing the current one",
+        "NO_NEXT": "Next: —",
+        "OUT_ON": "Comes out {date}",
+        "PAUSED": "Paused",
+        "PAUSE": "Pause",
+        "RESUME": "Resume",
+        "END_CONFIRM": "Delete «{title}»? It stops repeating; the tasks already created stay.",
+        "ERROR": "Could not change it.",
+        "FROM": "Repeats: {when}",
+        "FROM_ENDED": "Came from a task that used to repeat",
+        "EMPTY": "This case has no repeating tasks. Create one with «New task».",
+        "H_DUE": "Due {date}",
+        "H_PENDING": "Pending",
+        "H_CANCELLED": "Cancelled",
+        "H_ON_TIME": "Done on time ({date})",
+        "H_LATE": "Done late ({date})",
+        "H_EMPTY": "None has come out yet.",
+        "H_MISSED_HINT": "«Missed»: times it was due while the previous one was still pending; they do not pile up."
+      },
       "MILESTONE_LABEL": "This is a project milestone",
       "MILESTONE_HINT": "It counts toward the project progress.",
       "MY_DAY": {
@@ -2591,7 +2616,9 @@
         "ticket_kind": "Kind",
         "assignee_id": "Owner",
         "billable": "Billable",
-        "date": "Date"
+        "date": "Date",
+        "internal_use": "Internal use",
+        "commitment": "Commitment"
       },
       "RESULT": "Outcome",
       "STATUS_LABEL": "Status",
@@ -2626,6 +2653,12 @@
         "yes": "Yes",
         "no": "No"
       },
+      "INTERNAL_USE": {
+        "any": "With and without internal use",
+        "exclude": "Without internal use",
+        "only": "Internal use only"
+      },
+      "COMMITMENT": { "no": "Not committed" },
       "BOARD_CLOSED_HINT": "Only affects the final columns (closed, won, cancelled…): open cases are always shown.",
       "VISIT_OVERDUE_ALERT": "Overdue visits ({count})",
       "CLOSE_OVERDUE_ALERT": "Overdue close ({count})",
@@ -2813,6 +2846,113 @@
           "HOURS": "Hours (actual / budget)",
           "FINISHED": "Finished",
           "ON_TIME": "On time"
+        }
+      }
+    },
+    "USAGE_RULES": {
+      "PAGE_TITLE": "Usage rules",
+      "TABS": {
+        "reglas": "Rules to audit",
+        "puntaje": "Task scoring"
+      },
+      "INTRO": "What is checked for each user to know if they work in order. Turn on the ones your team must follow and adjust their tolerance. Everyone sees how they are doing in My summary; supervisors and administrators see the whole team.",
+      "LOADING": "Loading rules...",
+      "SAVE": "Save",
+      "RESTORE": "Restore",
+      "SAVED": "Usage rules saved.",
+      "SAVE_ERROR": "Could not save the rules.",
+      "AREAS": {
+        "cases": "Cases",
+        "sales": "Sales",
+        "agenda": "Agenda and tasks",
+        "conversations": "Conversations"
+      },
+      "TOLERANCE": {
+        "days": "Grace days",
+        "hours": "Grace hours",
+        "times": "Times"
+      },
+      "AUDIT": {
+        "LOADING": "Checking the rules…",
+        "ERROR": "Could not load compliance.",
+        "NO_RULES": "No usage rules are on.",
+        "CONFIGURE": "Configure rules",
+        "BACK": "See the whole team",
+        "YOUR_SCORE": "Your compliance",
+        "SCORE_OF": "{name}'s compliance",
+        "TO_FIX": "{n} things to fix",
+        "ALL_GOOD": "All in order",
+        "NOTHING_TO_CHECK": "Nothing to check",
+        "FIX": "Fix {n}",
+        "OK": "In order",
+        "NOT_VISIBLE": "Your role cannot see this rule for another person.",
+        "SOON": "This rule is not checked yet; coming soon.",
+        "TEAM_TITLE": "How the team is doing",
+        "ALL_TEAMS": "All teams",
+        "ONLY_FAILING": "Only those failing",
+        "PEOPLE_FAILING": "{n} person(s) failing",
+        "TEAM_OK": "The whole team complies",
+        "ME": "you",
+        "RULES_FAILING": "Failing {n} rule(s)",
+        "NOBODY_FAILING": "Nobody is failing. 🎉",
+        "FIX_HINT": "Open it and complete it, move it or add what is missing.",
+        "NOTHING": "Nothing pending anymore.",
+        "TOLERANCE": {
+          "days": "{n} grace day(s)",
+          "hours": "{n} grace hour(s)",
+          "times": "From {n} times"
+        }
+      },
+      "RULES": {
+        "next_step": {
+          "NAME": "Open cases with a next step",
+          "DESC": "Every open case must have a pending task or a scheduled task.",
+          "SHORT": "no next step"
+        },
+        "follow_up_agent": {
+          "NAME": "Opportunities with a follow-up agent",
+          "DESC": "Every open opportunity must have AI follow-up active.",
+          "SHORT": "no agent"
+        },
+        "close_date": {
+          "NAME": "Expected close up to date",
+          "DESC": "The expected close date must not be past: move it, win it or lose it.",
+          "SHORT": "close overdue"
+        },
+        "overdue_tasks": {
+          "NAME": "No overdue tasks",
+          "DESC": "Pending tasks past their date are completed or rescheduled.",
+          "SHORT": "overdue tasks"
+        },
+        "unreported_meetings": {
+          "NAME": "Scheduled tasks reported or moved",
+          "DESC": "A scheduled task that already happened must have its closing report or be moved.",
+          "SHORT": "unreported scheduled"
+        },
+        "stale_opportunities": {
+          "NAME": "No stale opportunities",
+          "DESC": "No activity (note, task, message or stage change) for more than the given days.",
+          "SHORT": "stale"
+        },
+        "complete_opportunity": {
+          "NAME": "Complete opportunity",
+          "DESC": "Every open opportunity must have an amount and an expected close date.",
+          "SHORT": "incomplete"
+        },
+        "quote_follow_up": {
+          "NAME": "Quote with follow-up",
+          "DESC": "After sending a quote there must be contact with the client within the given days.",
+          "SHORT": "quotes without follow-up"
+        },
+        "unanswered_conversations": {
+          "NAME": "Conversations answered",
+          "DESC": "No assigned conversation left unanswered for more than the given hours.",
+          "SHORT": "unanswered"
+        },
+        "postponed_tasks": {
+          "NAME": "Tasks not postponed too often",
+          "DESC": "A task postponed the given number of times or more must be reviewed.",
+          "SHORT": "postponed too often"
         }
       }
     },
@@ -3032,6 +3172,23 @@
       "PRIMARY": "main",
       "UNLINK": "Remove from case",
       "UNLINK_CONFIRM": "Remove conversation #{id} from the case? The conversation is not deleted.",
+      "MOVE": "Move to another case…",
+      "MAKE_PRIMARY": "Make main",
+      "MAKE_PRIMARY_CONFIRM": "Make conversation #{id} the main one? It is the one you reply to and the one that reopens the case; the current main one becomes additional.",
+      "PRIMARY_DONE": "Conversation #{id} is now the main one",
+      "MOVED": "Conversation #{id} moved to case {folio}",
+      "MOVE_MODAL": {
+        "TITLE": "Move conversation #{id}",
+        "SUBTITLE": "It goes to another case of the same contact. If that case has no main conversation, it becomes the main one; otherwise, additional.",
+        "PRIMARY_NOTE": "It is the main one of this case: the oldest additional one is promoted, or the case is left without a main one.",
+        "SEARCH": "Search by folio or title",
+        "LOADING": "Looking for cases…",
+        "EMPTY": "The contact has no other open cases",
+        "HAS_PRIMARY": "becomes additional",
+        "NO_PRIMARY": "becomes main",
+        "MOVE": "Move here",
+        "CANCEL": "Cancel"
+      },
       "ADD_CONVERSATION": "Add",
       "UNLINKED": "The contact has {n} unlinked conversation(s)",
       "FILTERS": {
@@ -3067,6 +3224,9 @@
       "EVENT": "Conversation #{id} · {inbox}",
       "EVENT_CREATED": "New conversation #{id} · {inbox}",
       "EVENT_EXTRA": "Additional conversation #{id} · {inbox}",
+      "EVENT_MOVED_TO": "Conversation #{id} · {inbox} · moved to case {folio}",
+      "EVENT_MOVED_FROM": "Conversation #{id} · {inbox} · comes from case {folio}",
+      "EVENT_PRIMARY": "Main conversation now: #{id} · {inbox}",
       "LINK_MODAL": {
         "TITLE_EXTRA": "Add conversation · {folio}",
         "SUBTITLE_EXTRA": "It is added to the case conversations (e.g. the email). The main one doesn't change.",
@@ -3120,8 +3280,11 @@
       "BUSINESS_SUMMARY": "Business summary",
       "LOADING": "Loading your summary…",
       "TAB_SUMMARY": "Summary",
+      "WHO_ACCOUNT": "Account: {name}",
       "TAB_MY_DAY": "My day",
+      "TAB_TASKS": "Tasks",
       "TAB_NOTIFICATIONS": "Notifications",
+      "TAB_RULES": "Usage rules",
       "SEE_ALL": "See all",
       "MY_DAY": "Most urgent in My day",
       "MY_DAY_EMPTY": "No pending tasks. Nice!",
@@ -3171,6 +3334,24 @@
     "DUPLICATE": "Duplicate",
     "DUPLICATE_NAME": "Name of the new format (a copy of this one, with everything on screen):",
     "DUPLICATE_DEFAULT": "{name} (copy)",
+    "TRANSFER": {
+      "EXPORT": "Export",
+      "EXPORT_HINT": "Download the design as a file to import it into another account",
+      "EXPORT_TITLE": "Export «{name}»",
+      "EXPORT_INTRO": "A .json file is downloaded with the design as shown on screen (even if not saved). In the other account, use «Import» in Quote formats.",
+      "WITH_LOGO": "Include the format's logo",
+      "WITH_LOGO_HINT": "It goes inside the file.",
+      "NO_OWN_LOGO": "This format uses the company logo: in the other account it will use that company's logo.",
+      "WITH_COMPANY": "Include the company data specific to this format",
+      "WITH_COMPANY_HINT": "Legal name, tax ID, address… changed only in this format. Uncheck it if the other account belongs to another company.",
+      "NO_OWN_COMPANY": "This format uses the company data: in the other account it will use that company's data.",
+      "DOWNLOAD": "Download",
+      "CANCEL": "Cancel",
+      "EXPORTED": "Format exported",
+      "IMPORT": "Import",
+      "IMPORT_HINT": "Create a new format from an exported file (from this or another account)",
+      "IMPORTED": "Format imported: check it with the preview"
+    },
     "DUPLICATE_HINT": "Create a new format from this one: design, texts, columns and logo",
     "DUPLICATED": "Format duplicated",
     "NAME": "Format name",
@@ -3192,14 +3373,94 @@
     "PREVIEW": "Preview",
     "PREVIEW_HINT": "With your latest quote (or a sample)",
     "UPDATING": "Updating…",
+    "PAGES": {
+      "TITLE": "PDF pages",
+      "HINT": "What goes at the top and bottom of each PDF page, like in a report writer. The preview on the right is continuous: use «View PDF» to see the pages. The customer link is continuous too.",
+      "NOT_SUPPORTED": "This server builds the PDF without per-page header or footer: these options are saved, but the PDF stays continuous until the patched wkhtmltopdf is installed.",
+      "HEADER": "Header",
+      "HEADERS": {
+        "first": "Only on the first page",
+        "all": "The same on every page",
+        "reduced": "Full on the first page, reduced on the rest"
+      },
+      "REDUCED_TITLE": "The reduced one (from page 2) shows:",
+      "REDUCED_FIELDS": {
+        "logo": "Logo",
+        "company": "Company",
+        "folio": "Number",
+        "client": "Customer",
+        "date": "Date",
+        "payment_term": "Payment terms"
+      },
+      "HEADER_BLOCK_OFF": "The Header block is off: it does not appear on any page.",
+      "FOOTER_BLOCK_OFF": "The Footer block is off: it does not appear on any page (the page number does, if checked).",
+      "HEADER_HEIGHT": "Header height on each page",
+      "HEIGHT_AUTO": "Automatic (from the logo and data)",
+      "HEIGHT_MM": "{mm} mm",
+      "FOOTER": "Footer",
+      "FOOTERS": {
+        "end": "At the end of the document",
+        "last": "At the bottom of the last page",
+        "all": "The same on every page",
+        "page_and_end": "A short line on every page and the Footer block at the end"
+      },
+      "PAGE_FOOTER_PLACEHOLDER": "Page footer text, e.g. Quote {folio} for {cliente}",
+      "PAGE_FOOTER_FIELDS": {
+        "contact": "Company phone, email and website",
+        "folio": "Number"
+      },
+      "PAGE_NUMBERS": "Page number («Page 1 of 3»)",
+      "REPEAT_TABLE_HEADER": "Repeat the table headings on each page",
+      "VIEW_PDF": "View PDF",
+      "VIEW_PDF_HINT": "Opens the paged PDF of what you have on screen, unsaved",
+      "PDF_ERROR": "The PDF could not be generated.",
+      "SIGNATURES": "Signatures",
+      "SIGNATURES_MODES": {
+        "in_place": "In place (where the Signatures block is)",
+        "last": "At the bottom of the last page",
+        "all": "At the bottom of every page"
+      },
+      "SIGNATURES_HINT": "Signatures reserve space at the bottom of every page (about 25 mm): fewer lines fit per page.",
+      "PAGE_FOOTER_NOTE": "This line is separate from the Footer block: it shows on every page, and the Footer block once at the end."
+    },
     "NO_PDF": "This server cannot generate PDFs yet: the customer will use Print. wkhtmltopdf must be installed.",
     "VARIABLES": "You can use: {list}",
+    "VARIABLES_INSERT": "Insert a field (click; it goes where the cursor is):",
+    "VARIABLE_GROUPS": {
+      "CLIENT": "Client",
+      "QUOTE": "Quote",
+      "AMOUNTS": "Amounts",
+      "SELLER": "Seller",
+      "COMPANY": "Company",
+      "OTHER": "Other"
+    },
+    "VARIABLE_HINTS": {
+      "cliente": "Contact name",
+      "empresa_cliente": "Client's company",
+      "folio": "Number, e.g. COT-0010",
+      "vigencia": "Valid until, e.g. 15/12/2026",
+      "condicion_pago": "Payment terms, e.g. Net 30",
+      "total": "Total with tax (minus withholdings), e.g. $1,953.33 MXN",
+      "total_letra": "Total in words, e.g. MIL NOVECIENTOS CINCUENTA Y TRES PESOS 33/100 M.N.",
+      "moneda": "Currency code, e.g. MXN",
+      "moneda_nombre": "Currency name (Catalogs › Organizations › Currencies), e.g. Peso mexicano",
+      "vendedor": "Seller name",
+      "vendedor_telefono": "Seller mobile (Settings › Users)",
+      "vendedor_correo": "Seller email",
+      "empresa": "Your company's legal name"
+    },
     "ALIGN": {
       "TITLE": "Alignment",
       "left": "Left",
       "center": "Center",
       "right": "Right",
-      "justify": "Justify"
+      "justify": "Justify",
+      "SIGNATURES": {
+        "spread": "Apart, on each side (seller left, customer right)",
+        "left": "Together, on the left",
+        "center": "Together, centered",
+        "right": "Together, on the right"
+      }
     },
     "BRAND": {
       "TITLE": "Brand",
@@ -3237,11 +3498,13 @@
       "HINT": "Turn on the ones you want and order them with the arrows. Click the name for its options.",
       "header": {
         "TITLE": "Header",
-        "HINT": "Logo, company data, folio, date, validity and seller. Choose which company data shows.",
+        "HINT": "Logo, company data, folio, date, validity, payment terms and seller. Choose which company data shows.",
         "OVERRIDE": "Change data only in this format (empty = company data)",
         "SHOW_NAME": "Show the company name (turn off if your logo or banner already includes it)",
         "SELLER": "Salesperson (next to the number)",
-        "SELLER_HINT": "The phone is the one set for the user in Settings › Agents."
+        "SELLER_HINT": "The phone is the one set for the user in Settings › Users.",
+        "QUOTE": "Quote details (under the number and date)",
+        "QUOTE_HINT": "The payment term is the one chosen in the quote (Catalogs › Sales conditions); if it has none, it is not shown."
       },
       "client": {
         "TITLE": "Customer",
@@ -3291,7 +3554,7 @@
       },
       "terms": {
         "TITLE": "Terms",
-        "HINT": "This format's default terms; if the quote has its own, those show.",
+        "HINT": "If you write terms here, these win: in the quote the general condition and the free text are locked. Empty: each quote chooses its own (Catalogs › Sales conditions).",
         "PLACEHOLDER": "Payment terms, delivery time, warranty…"
       },
       "bank": {
@@ -3300,6 +3563,32 @@
         "PLACEHOLDER": "Bank: …\nAccount: …\nCLABE: …"
       },
       "signatures": {
+        "SPACE": "Space to sign (above the lines, the same for both)",
+        "SPACES": {
+          "normal": "Normal (as always)",
+          "small": "Small (1.5 cm)",
+          "medium": "Medium (2.5 cm)",
+          "large": "Large (3.5 cm)",
+          "xlarge": "Extra large (5 cm)"
+        },
+        "CLIENT_NAME": "Main name",
+        "CLIENT_NAMES": {
+          "acceptance": "«Signature of acceptance» (as always)",
+          "contact": "Contact name",
+          "organization": "Client name (company)",
+          "both": "Contact and company (two lines)"
+        },
+        "LINES": "Below the line",
+        "FIELDS": {
+          "seller": { "name": "Name", "phone": "Mobile", "email": "Email", "company": "Company" },
+          "client": { "tax_id": "Tax ID", "phone": "Phone", "email": "Email" }
+        },
+        "TEXT_PLACEHOLDER": {
+          "seller": "Custom text (up to 3 lines), e.g. Sales executive",
+          "client": "Custom text (up to 3 lines), e.g. Name, signature and stamp of the legal representative"
+        },
+        "TEXT_HINT": "You can use: {list}",
+        "ACCEPTED_HINT": "If the client accepts online, their signature and the name they typed appear (instead of the main name), with the date below. The seller's mobile is the one in Settings › Users.",
         "TITLE": "Signatures",
         "HINT": "Seller signature line and customer acceptance (with their signature if accepted online).",
         "seller": "Seller signature",
@@ -3322,6 +3611,10 @@
       "website": "Website",
       "LOGO": "Company logo",
       "SAVE": "Save company data"
+    },
+    "QUOTE_FIELDS": {
+      "valid_until": "Valid until",
+      "payment_term": "Payment terms"
     },
     "SELLER": {
       "name": "Name",
@@ -3350,6 +3643,65 @@
     }
   },
   "CATALOG": {
+    "ZEUS": {
+      "CURRENCY_TAB": "Currencies",
+      "PRICE_CURRENCY": "Currency of this price",
+      "PRICE_CURRENCY_SAME": "Same",
+      "FORM_TABS": {
+        "GENERAL": "General",
+        "TAXES": "Taxes",
+        "PURCHASE": "Purchasing and weight",
+        "KIT": "Kit"
+      },
+      "STATUS": "Status",
+      "STATUSES": {
+        "active": "Active",
+        "inactive": "Discontinued",
+        "purchases_suspended": "Purchases suspended",
+        "sales_suspended": "Sales suspended",
+        "suspended": "Suspended"
+      },
+      "STATUS_HINT": "Active items and items with only purchases suspended can be quoted. «Discontinued» hides it from the lists.",
+      "SUSPENDED_ON": "Suspended since",
+      "SUSPENSION_REASON": "Reason",
+      "NOTES": "Internal notes",
+      "NOTES_HINT": "Only your team sees them; the description is what the customer sees.",
+      "UNCATALOGUED": "Pending review",
+      "UNCATALOGUED_HINT": "It was created from a quote. Review its details and click «Catalog».",
+      "CATALOG_ACTION": "Catalog",
+      "CATALOGUED": "Catalogued",
+      "UNCATALOGUED_FILTER": "Pending review ({count})",
+      "EXTRA_TAXES": "Additional taxes",
+      "EXTRA_TAXES_HINT": "Added to the main tax, all on the net amount (e.g. IEPS).",
+      "PRICE_LISTS": "Price per list",
+      "NO_PRICES": "No list prices: it uses the sale price.",
+      "DEFAULT_PRICE_REQUIRED": "Enter the default list price: it is the product price.",
+      "ADD_PRICE": "Add price",
+      "PICK_LIST": "Choose the list",
+      "REMOVE_PRICE": "Remove this price",
+      "ALL_LISTS_USED": "It already uses every list.",
+      "GO_TO_LISTS": "Add another list",
+      "PRICE_LISTS_HINT": "The default list is the product price (used by quotes, contracts and Dali). The others are optional: without a price they use the default one. One price per list.",
+      "PRICE_LISTS_NONE": "There are no price lists.",
+      "IS_STOCKABLE": "Stockable",
+      "IS_STOCKABLE_HINT": "Check it for a product or spare part kept in stock. Unchecked, it is a service (it can have a duration).",
+      "PURCHASE_UNIT": "Purchase unit",
+      "PURCHASE_UNIT_HINT": "How you buy it from the supplier (box, roll…).",
+      "PURCHASE_UNIT_CONTENT": "Purchase unit content",
+      "PURCHASE_UNIT_CONTENT_HINT": "How many sale units it holds (a box of 12 pieces = 12).",
+      "UNIT_WEIGHT": "Weight per unit (kg)",
+      "IS_KIT": "It's a kit",
+      "IS_KIT_HINT": "Sold as a bundle of other products. When quoted it shows its components; the price is the kit's.",
+      "COMPONENTS": "Components",
+      "COMPONENT_ADD": "Search a product to add it to the kit…",
+      "COMPONENT_QUANTITY": "Quantity per kit",
+      "COMPONENT_REPLACEABLE": "Replaceable",
+      "COMPONENT_UNITS_EDITABLE": "Editable quantity",
+      "COMPONENT_IS_KIT": "A kit can't contain another kit",
+      "COMPONENTS_EMPTY": "No components yet.",
+      "KIT_BADGE": "Kit",
+      "LIST_PRICE_TAB": "Price lists"
+    },
     "TABS": {
       "ITEMS": "Products",
       "PARAMETERS": "Settings"
@@ -3419,6 +3771,8 @@
     "SEARCH": "Search by name or code",
     "ALL_KINDS": "All types",
     "ALL_CATEGORIES": "All categories",
+    "PRODUCT_CATALOGS": {"TITLE": "Product and service catalogs", "DESCRIPTION": "The lists you pick in each product. Categories, units, taxes and withholdings are changed by whoever edits the catalog; price lists and currencies, by the Administrator.", "SECTIONS": {"categories": "Categories", "units": "Units of measure", "transfer": "Taxes", "withholding": "Withholdings", "price_list": "Price lists", "currencies": "Currencies"}},
+    "STOCK": {"ALL": "Stocked or not", "product": "Stocked", "service": "Not stocked", "COLUMN": "Stocked", "YES": "Yes", "NO": "—"},
     "ACTIVE": {
       "true": "Active",
       "false": "Inactive",
@@ -3456,6 +3810,7 @@
       "COST_HINT": "Optional. To see the margin; only visible with «See amounts».",
       "DURATION": "Duration (minutes)",
       "DURATION_HINT": "Optional. When «Customer service» books service appointments, the appointment takes this long in the calendar.",
+      "DURATION_SHORT": "Duration (min)",
       "IMAGE": "Photo (optional)",
       "IMAGE_REMOVE": "Remove photo",
       "IMAGE_HINT": "PNG, JPG or WEBP up to 5 MB. The Prospects agent sends it when it recommends this product.",
@@ -3468,12 +3823,93 @@
     "ERROR": "Could not save",
     "IMPORT_DONE": "Imported: {created} new, {updated} updated",
     "IMPORT_ERRORS": "{count} rows with errors (row {line}: {error})",
-    "IMPORT_HELP": "CSV with columns: clave, nombre, tipo, categoria (Category › Subcategory), unidad, precio, moneda, costo, descripcion, activo, impuesto, precio_con_impuesto (si/no), clave_sat, retenciones (Ret. IVA 10.67 %; Ret. ISR 10 %)",
+    "IMPORT_HELP": "CSV with the «Export» columns: clave, nombre, descripcion, inventariable (si/no), unidad, categoria, estatus, precio and moneda (default list), «precio <list>» for each other list, taxes, withholdings, clave_sat, costo, purchase and weight, componentes («KEY x2; OTHER x1»). Updated by key or name; empty cells keep the value.",
     "PICKER": {
       "PLACEHOLDER": "Search the catalog…",
       "EMPTY": "No results",
       "FREE": "Use «{text}» without catalog"
     }
+  },
+  "SALES_CONDITIONS": {
+    "TITLE": "Sales conditions",
+    "DESCRIPTION": "The conditions chosen in quotes.",
+    "TABS": {
+      "PAYMENT": "Payment terms",
+      "GENERAL": "General conditions"
+    }
+  },
+  "PAYMENT_TERMS": {
+    "EARLY_PAYMENT_PERCENT": "Early payment discount (%)",
+    "EARLY_PAYMENT_DAYS": "If paid within (days)",
+    "EARLY_PAYMENT_TEXT": "{percent} % discount if paid within {days} days",
+    "INSTALLMENTS": "Installments",
+    "INSTALLMENTS_HINT": "Optional: how much is paid and after how many days (e.g. 50 % at 0 days and 50 % at 30). They must add up to 100 %.",
+    "PERCENT_AT": "% at",
+    "DAYS": "days",
+    "ADD_INSTALLMENT": "Add installment",
+    "INSTALLMENTS_TOTAL": "Total {total} %",
+    "INSTALLMENT": "{percent} % at {days} days",
+    "TITLE": "Payment terms",
+    "SUBTITLE": "The ones chosen in quotes and for each client: «Cash», «Net 30»… A new quote takes the client's or, if it has none, the default.",
+    "NEW": "New payment term",
+    "EDIT": "Edit payment term",
+    "NAME": "Name",
+    "NAME_PLACEHOLDER": "Net 30",
+    "QUOTES": "Quotes",
+    "CLIENTS": "Clients",
+    "DEFAULT": "Default",
+    "INACTIVE": "inactive",
+    "MAKE_DEFAULT": "Make default",
+    "IS_DEFAULT": "Default (used by quotes for clients without their own)",
+    "ACTIVE": "Active (offered in quotes and clients)",
+    "ACTIVATE": "Activate",
+    "DEACTIVATE": "Deactivate",
+    "REMOVE": "Delete",
+    "REMOVE_CONFIRM": "Delete «{name}»?",
+    "RENAME_HINT": "If you rename it, drafts take the new name; quotes already sent keep the one the client saw.",
+    "PRESETS": "Common ones",
+    "PRESETS_HINT": "Add them with one click; you can rename or deactivate them later.",
+    "ADD_PICKED": "Add selected",
+    "ADD_ALL": "Add all",
+    "EMPTY": "There are no payment terms yet.",
+    "HINT": "Terms used by quotes or clients cannot be deleted: deactivate them so they are no longer offered.",
+    "LOADING": "Loading…",
+    "LOAD_ERROR": "Could not load the payment terms.",
+    "SAVED": "Saved",
+    "SAVE_ERROR": "Could not save.",
+    "CANCEL": "Cancel",
+    "SAVE": "Save"
+  },
+  "GENERAL_CONDITIONS": {
+    "FULLSCREEN": "Full screen",
+    "EXIT_FULLSCREEN": "Exit full screen",
+    "DISCARD_CONFIRM": "You have unsaved changes. Discard them?",
+    "LENGTH": "{n} of 20,000 characters",
+    "TITLE": "General conditions",
+    "SUBTITLE": "Terms texts (warranty, delivery, payment…) chosen in the quote. The content is printed; the title only identifies it.",
+    "NEW": "New general condition",
+    "EDIT": "Edit general condition",
+    "NAME": "Title",
+    "NAME_PLACEHOLDER": "Warranty and delivery",
+    "NAME_HINT": "Only to identify it in the list; it is not printed.",
+    "CONTENT": "Content",
+    "VARIABLES": "You can use: {list}",
+    "QUOTES": "Quotes",
+    "INACTIVE": "inactive",
+    "ACTIVE": "Active (offered in quotes)",
+    "ACTIVATE": "Activate",
+    "DEACTIVATE": "Deactivate",
+    "REMOVE": "Delete",
+    "REMOVE_CONFIRM": "Delete «{name}»?",
+    "EDIT_HINT": "If you change the content, drafts take the new one; quotes already sent keep the one the client saw.",
+    "EMPTY": "There are no general conditions yet.",
+    "HINT": "Conditions used by quotes cannot be deleted: deactivate them so they are no longer offered.",
+    "LOADING": "Loading…",
+    "LOAD_ERROR": "Could not load the general conditions.",
+    "SAVED": "Saved",
+    "SAVE_ERROR": "Could not save.",
+    "CANCEL": "Cancel",
+    "SAVE": "Save"
   },
   "QUOTES": {
     "TITLE": "Quotes",
@@ -3524,11 +3960,19 @@
       "WON": "Won"
     },
     "EDITOR": {
+      "PRICE_LIST": "Price list",
+      "PRICE_LIST_NONE": "Sale price (no list)",
+      "PRICE_LIST_HINT": "When changed, catalog items take that list's price.",
+      "ADD_TO_CATALOG": "Add to the catalog (pending review)",
+      "KIT_INCLUDES": "Includes",
+      "COMPONENT_CHANGE": "Change",
+      "EXTRA_TAX": "+ {name}",
       "NEW_TITLE": "New quote",
       "CONTACT": "Customer",
       "CONTACT_SEARCH": "Search customer by name, phone or email",
       "ASSIGNEE": "Assignee",
       "CURRENCY": "Currency",
+      "CURRENCY_DEFAULT": "Default ({code})",
       "VALID_UNTIL": "Valid until",
       "OPPORTUNITY": "Opportunity",
       "ORIGIN": "From",
@@ -3550,6 +3994,8 @@
       "TAX_TOTAL": "Taxes",
       "FORMAT": "Format",
       "FORMAT_DEFAULT": "Default ({name})",
+      "PAYMENT_TERM": "Payment terms",
+      "PAYMENT_TERM_NONE": "No payment terms",
       "WITHHOLDINGS": "Withholdings",
       "WITHHOLDING_ADD": "+ Add withholding",
       "WITHHOLDING_REMOVE": "Remove withholding",
@@ -3557,6 +4003,13 @@
       "APPLY_WITHHOLDINGS": "Apply withholdings",
       "APPLY_WITHHOLDINGS_HINT": "Only for company customers: checked automatically when the organization RFC has 12 characters.",
       "TOTAL": "Total",
+      "GENERAL_CONDITION": "General condition",
+      "GENERAL_CONDITION_NONE": "No general condition",
+      "TERMS_EXTRA": "Additional terms (after the general condition)",
+      "TERMS_LOCK": {
+        "FORMAT_TERMS": "This format has its own terms: those are printed. What you have here is kept, but not printed.",
+        "BLOCK_OFF": "This format has the Terms block turned off: no terms are printed. What you have here is kept, but not printed."
+      },
       "TERMS": "Terms",
       "TERMS_PLACEHOLDER": "Payment terms, delivery time, warranty…",
       "NOTES": "Internal notes",
@@ -3696,7 +4149,7 @@
     "ERROR": "Could not save. Try again.",
     "ETA_OPTION": "{n} min",
     "NO_LOCATION": "No location: check the browser permission",
-    "TITLE": "My route",
+    "TITLE": "My visits",
     "TODAY": "Today",
     "BACK_TO_APP": "Go to Kontrolya",
     "PREV_DAY": "Previous day",
@@ -3753,7 +4206,7 @@
     "ERROR": "Could not save",
     "SEND_TO_TECH": "Send to technician",
     "SENT_TO_TECH": "Link sent to the technician",
-    "MENU": "My field route",
+    "MENU": "My visits",
     "PORTAL": {
       "TITLE": "Customer links",
       "HELP": "Tracking for this order: the customer sees where it stands, confirms the visit or asks for another date, sees the report and rates it when done. It goes in the notices (like «On my way»).",
@@ -3790,7 +4243,7 @@
       }
     },
     "TABS": {
-      "ROUTE": "My route",
+      "ROUTE": "My visits",
       "HISTORY": "My jobs"
     },
     "HISTORY": {
@@ -3968,7 +4421,9 @@
     "TEXT_AFTER": "{every} {unit} after doing it",
     "STARTS": "Starts",
     "WEEKDAYS_REQUIRED": "Pick at least one weekday.",
-    "CREATED": "Done: it will repeat {text}",
+    "CREATED": "Done: it will repeat {text}. {first}",
+    "FIRST_TODAY": "The first one is already created (today).",
+    "FIRST_ON": "The first one comes out on {date}.",
     "MINE": "Mine",
     "ALL": "All",
     "NEW": "New recurring task",
@@ -4144,6 +4599,13 @@
       }
     },
     "LIST": {
+      "OWNER": {
+        "ALL": "All equipment",
+        "CLIENTS": "Customers'",
+        "INTERNAL": "Internal use"
+      },
+      "COST": "Spent",
+      "COST_DETAIL": "Parts {parts} · {hours} h of work ({labor}) · {orders} orders",
       "TITLE": "Equipment",
       "SUBTITLE": "Your customers' equipment: search by plates, serial, model or customer.",
       "SEARCH": "Plates, serial, model or customer",

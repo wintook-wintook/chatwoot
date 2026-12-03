@@ -98,8 +98,6 @@ class Motor2::Skills::Identity < Motor2::Skills::Base
       contact.update!(organization: org) unless contact.organization
       note("se identificó como de «#{org.name}» (lo dijo el cliente; confírmalo si hace falta).")
     else
-      attrs = contact.additional_attributes.to_h.merge('company_name' => said)
-      contact.update!(additional_attributes: attrs)
       note("dice ser de «#{said}», que no está en Organizaciones. Lígalo a la correcta o márcalo como prospecto.")
     end
   end

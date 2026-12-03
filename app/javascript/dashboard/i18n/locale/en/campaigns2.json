@@ -1,5 +1,25 @@
 {
   "CAMPAIGNS2": {
+    "DUPLICATE_MODAL": {
+      "TITLE": "Duplicate campaign",
+      "ABOUT": "The copy starts Saved with its audience, sheet, files and pace. Choose its channel.",
+      "CHANNEL": "Which channel does the copy use?",
+      "WHATSAPP": "WhatsApp",
+      "EMAIL": "Email",
+      "INBOX": "Inbox",
+      "SAME": "Same channel",
+      "SWITCH_EMAIL": "Switching to email: you will need to write the subject and emails; the WhatsApp content stays saved in case you switch back.",
+      "SWITCH_WHATSAPP": "Switching to WhatsApp: you will need to pick the template for each touch; the emails stay saved in case you switch back.",
+      "LIST_EMAIL_ONLY": "This campaign uses an uploaded list: it can only go by email.",
+      "NO_INBOX": "There are no inboxes for this channel.",
+      "CONFIRM": "Duplicate",
+      "CANCEL": "Cancel",
+      "ERROR": "Could not duplicate the campaign."
+    },
+    "CHANNEL_SWITCH": {
+      "TO_EMAIL": "This campaign now goes by email: write the subject and the emails (or use «Write with Dali»). The WhatsApp content stays saved in case you switch back.",
+      "TO_WHATSAPP": "This campaign now goes by WhatsApp: pick the template for each touch. The emails stay saved in case you switch back."
+    },
     "BADGE": "AI Seller",
     "NEW_TITLE": "New campaign",
     "EDIT_TITLE": "Edit campaign",
@@ -226,7 +246,9 @@
         "questions": "The questions",
         "last_call": "Before it ends",
         "appointment": "Before their appointment"
-      }
+      },
+      "TOUCHES_FROM_AGENT": "Touches and their pace come from your agent “{name}”; you can change them.",
+      "TOUCHES_FROM_CAMPAIGN": "Touches and their pace come from your last campaign (“{name}”); you can change them."
     },
     "EMAIL": {
       "SUBJECT": "Subject",
@@ -273,7 +295,9 @@
       "CLICKED": "If they clicked a link and did not reply (optional)",
       "CLICKED_PLACEHOLDER": "Hi {{contacto}}, did you finish registering?",
       "CLICKED_HINT": "Sent instead of the one above to those who clicked. Empty: the one above (or the AI asks if they managed).",
-      "FIRST": "First email"
+      "FIRST": "First email",
+      "TEST_TO": "Send test to:",
+      "TEST_TO_INVALID": "Enter a valid email."
     },
     "WHEN": {
       "START": "Starts",
@@ -308,7 +332,8 @@
       "HOURS_ON": "Only during business hours (no inbox hours: 9 am to 7 pm, Monday to Friday)",
       "HOURS_OFF": "At any time",
       "ONE_A_DAY": "Never more than one campaign message a day per contact",
-      "PACE_NONE": "Only the first message; no follow-up if they don't reply"
+      "PACE_NONE": "Only the first message; no follow-up if they don't reply",
+      "HTTP_ERROR": "server error {status}"
     },
     "PREVIEW": {
       "TITLE": "How it arrives",
@@ -391,6 +416,7 @@
         "already_enrolled": "Skipped: already enrolled",
         "active_tracking": "Skipped: already talking to an agent",
         "not_contactable": "Skipped: no phone or email",
+        "internal_use": "Skipped: from your company (internal use)",
         "outside_window": "Skipped: outside the window",
         "daily_cap": "Skipped: daily cap",
         "opted_out": "Skipped: unsubscribed",
@@ -500,7 +526,8 @@
           "daily_cap": "Daily cap · goes out {until}",
           "hours": "Outside working hours · goes out {until}"
         }
-      }
+      },
+      "NOT_LAUNCHED_TEST": "Not launched yet; the real test is separate. That is why there is no “Pause”: launch it from “Edit › Review and launch”."
     },
     "LIST": {
       "HINT": "For an audience that doesn't know you. The list is cleaned before creating anything: missing or malformed email, duplicates, role addresses (info@, sales@…), previously unsubscribed or bounced, and domains that don't receive mail. If the email already belongs to a contact, that one is used. New ones are quarantined: they don't show in Contacts until they reply or click; those who never reply are deleted automatically.",
@@ -610,7 +637,7 @@
       "RUNNING": "Test running since {at} · one reminder every {n} min",
       "FINISHED": "Test from {at} finished",
       "REFRESH": "Refresh",
-      "STOP": "End test",
+      "STOP": "End the test only",
       "OPEN": "Open conversation",
       "NEXT": "next at {at}",
       "SKIPPED": "Not enrolled: {reason}",
@@ -632,7 +659,8 @@
         "hours": "waiting for business hours",
         "daily_cap": "waiting: daily limit reached",
         "frequency": "waiting: another campaign wrote today"
-      }
+      },
+      "STOP_HINT": "Ends only the real test (cancels its pending messages). The campaign stays Saved; it is not cancelled."
     },
     "FILES": {
       "TITLE": "Images and files for this campaign",
@@ -645,15 +673,18 @@
         "confirm": "When they confirm the event (also with the keyword)",
         "confirm_offer": "When they book or say they bought (also with the keyword)",
         "confirm_reactivate": "When they book or say they bought (also with the keyword)",
-        "confirm_renew": "When they say they paid or renewed (also with the keyword)"
+        "confirm_renew": "When they say they paid or renewed (also with the keyword)",
+        "first": "From the first send (goes with the first message; on WhatsApp only if it is not sent as a template)"
       },
       "ADD": "+ Upload images or files",
       "UPLOADING": "Uploading…",
       "REMOVE": "Remove",
-      "LIMITS": "Up to 10. WhatsApp accepts JPG or PNG up to 5 MB, video up to 16 MB and PDF up to 100 MB. The opener and the touches carry no files: on WhatsApp they go out as templates (if you want an image, put it in the template header). «When they show interest» files go out once, as soon as they show interest (ask for the information, are interested, ask for a quote or the link); by email they are attached to the first email.",
+      "LIMITS": "Up to 10. WhatsApp accepts JPG or PNG up to 5 MB, video up to 16 MB and PDF up to 100 MB. The opener and the touches only carry «From the first send» files (by email, attached to the first email); on WhatsApp they go out as templates (if you want an image, put it in the template header). «When they show interest» files go out once, as soon as they show interest (ask for the information, are interested, ask for a quote or the link); by email they are attached to the first email.",
       "IMAGE_TYPE": "«{name}»: the image must be JPG or PNG.",
       "UPLOAD_ERROR": "Could not upload the file.",
-      "UPDATE_ERROR": "Could not save the change."
+      "UPDATE_ERROR": "Could not save the change.",
+      "REMOVE_CONFIRM": "Remove “{name}” from this campaign? It will no longer be sent.",
+      "REMOVE_ERROR": "Could not remove the file; try again."
     },
     "ATTEND": {
       "HINT": "This is how it answers those who reply. It starts from your last campaign (the first time, your company voice and all your sources); change only what this campaign needs.",
@@ -1142,7 +1173,9 @@
         "email": "Builds the email with subject, subject B and its blocks (text and a button with the campaign link). The signature is added automatically.",
         "touch": "A short reminder with another angle."
       },
-      "SUBJECT_B": "· B: {subject}"
+      "SUBJECT_B": "· B: {subject}",
+      "NO_CAMPAIGN": "Save the campaign first so Dali can read it.",
+      "ERROR_STATUS": "Dali could not write it (server error {status}); try again."
     },
     "MESSAGE_CHOICE": {
       "LEGEND": "If they wrote in the last 24 hours",

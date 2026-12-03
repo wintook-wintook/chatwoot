@@ -136,6 +136,55 @@ export const routes = [
     meta: { permissions: ['administrator', 'agent'] },
     component: () => import('../../../views/caseRatings/CaseRatings.vue'),
   },
+  // Venta en ruta y reparto (capacidad route_sales; el servidor decide quién ve y hace qué)
+  {
+    path: frontendURL('accounts/:accountId/route-sales/fleet'),
+    name: 'route_fleet',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/routeSales/Fleet.vue'),
+  },
+  // Rutas vive como pestaña de «Rutas y flotilla»; la liga de antes lleva ahí
+  {
+    path: frontendURL('accounts/:accountId/route-sales/routes'),
+    name: 'sales_routes',
+    meta: { permissions: ['administrator', 'agent'] },
+    redirect: to => ({
+      name: 'route_fleet',
+      params: to.params,
+      query: { tab: 'routes' },
+    }),
+  },
+  {
+    path: frontendURL('accounts/:accountId/route-day'),
+    name: 'route_today',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/routeSales/RouteToday.vue'),
+  },
+  {
+    path: frontendURL('accounts/:accountId/route-orders'),
+    name: 'route_orders',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/routeSales/RouteOrders.vue'),
+  },
+  {
+    path: frontendURL('accounts/:accountId/delivery-runs'),
+    name: 'delivery_runs',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/routeSales/DeliveryRuns.vue'),
+  },
+  {
+    path: frontendURL('accounts/:accountId/route-sales-report'),
+    name: 'route_sales_report',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/routeSales/RouteSalesReport.vue'),
+  },
+  // Ventas › Control de viáticos (capacidad travel_expenses; el servidor decide quién registra, aprueba y ve)
+  {
+    path: frontendURL('accounts/:accountId/travel-expenses'),
+    name: 'travel_expenses',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/travelExpenses/TravelExpenses.vue'),
+  },
   // «Esta parte está apagada» (Plan-Organizador-Sectores §8): liga a una capacidad apagada (helper/routeCapabilities).
   {
     path: frontendURL('accounts/:accountId/apagado'),

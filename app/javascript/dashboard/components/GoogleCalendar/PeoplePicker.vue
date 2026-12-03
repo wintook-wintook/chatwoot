@@ -7,6 +7,9 @@
   · Pegar o escribir varios correos separados por comas los agrega todos; lo que no es correo
     se queda en la caja marcado en rojo (`flush()` → false para que la ventana no guarde).
   · Sugerencia del cliente (D4: no se agrega sola) y aviso de «ocupado» por agente.
+  · 2026-12-02 — el buscador SIEMPRE ofrece a los del equipo: en una tarea agendada se agregan
+    como participantes de Kontrolya (no como correo); con `agent-rows=false` sus filas las
+    muestra la ventana en «Del equipo» (ParticipantsPicker) y aquí no se repiten.
   v-bind: participant-ids.sync, attendees.sync
 -->
 <script>
@@ -35,9 +38,11 @@ export default {
     allowAgents: { type: Boolean, default: false },
     // Se pueden invitar correos (contactos o cualquiera).
     allowEmails: { type: Boolean, default: true },
-    // Ofrecer agentes en el buscador. En una tarea agendada no: van en las pastillas de
-    // «Agentes» (como siempre, a la vista); aquí solo contactos y correos.
+    // Ofrecer agentes en el buscador.
     searchAgents: { type: Boolean, default: true },
+    // Listar aquí a los participantes del equipo (con su «ocupado»). false: ya los muestra
+    // otra parte de la ventana (las pastillas «Del equipo»).
+    agentRows: { type: Boolean, default: true },
     // El responsable nunca se ofrece.
     organizerId: { type: [Number, String], default: null },
     startsAt: { type: String, default: '' },
@@ -144,7 +149,8 @@ export default {
       return this.taken.has(c.email.toLowerCase()) ? null : c;
     },
     rows() {
-      const agentRows = this.participantIds.map(id => {
+      const ids = this.agentRows ? this.participantIds : [];
+      const agentRows = ids.map(id => {
         const agent = this.agentsById[id] || {};
         return {
           key: `p-${id}`,
@@ -271,6 +277,14 @@ export default {
         this.pick(this.options[0]);
         return true;
       }
+      // Varios del equipo parecidos («Ana», «Ana Laura»): el que se llama justo así.
+      const exact = this.agentOptions.find(
+        o => o.title.toLowerCase() === text.toLowerCase()
+      );
+      if (exact) {
+        this.pick(exact);
+        return true;
+      }
       this.invalid = parts;
       return false;
     },
@@ -326,6 +340,7 @@ export default {
       const end = new Date(this.endsAt);
       if (
         !this.allowAgents ||
+        !this.agentRows ||
         !this.participantIds.length ||
         Number.isNaN(start.getTime()) ||
         !(end > start)

@@ -89,10 +89,14 @@ const CATALOG_CASE_SETTINGS = [
 const SALES_ROUTES = [
   'collections', // Cobranza
   'billable_hours', // Horas por cobrar (F1.3)
-  'client_payments', // Pagos de clientes (F2; es cobranza: va en Ventas)
+  'travel_expenses', // Control de viáticos
+  'route_today', // Venta en ruta
+  'route_orders',
+  'delivery_runs',
   'gestorTickets_quotes',
   'gestorTickets_quote_new',
   'gestorTickets_quote',
+  'gestorTickets_sales_budgets', // Presupuesto (2026-12-03: de Inicio a Ventas)
 ];
 // Lo que define qué sabe y qué hace la IA, y las acciones que corren sin
 // escribirlas a mano (automatizaciones y macros): pasa de Ajustes a Agentes IA.
@@ -106,6 +110,8 @@ const AI_TOOLS = [
 const AI_TOOL_ROUTES = [...AI_TOOLS, 'macros_new', 'macros_edit'];
 // En Ajustes «Agentes IA» (plantillas) solo redirigía a la lista de Agentes IA.
 const DUPLICATED_SETTINGS = ['tracking_templates_list'];
+// «Configuración de cuenta» vive dentro de Tu empresa (pestañas Datos, Marca y Asistente; 2026-12-01).
+const MERGED_SETTINGS = ['general_settings_index'];
 // Todo lo que sale de Ajustes (opciones y rutas).
 const MOVED_SETTINGS = [
   ...CATALOG_SETTINGS,
@@ -174,21 +180,55 @@ const caseSettingsItems = (accountId, names, labels = {}) =>
 
 // Catálogos, en el orden que pidió el usuario (2026-11-28). Cada quien ve solo los que su
 // permiso deja abrir (Secondary filtra por ruta).
+// 2026-12-02: en 4 grupos plegables por para qué se usan (Ventas · Casos y servicio ·
+// Comunicación · Datos generales). Un grupo sin opciones visibles no sale.
+// 2026-12-03: «Productos y servicios» va arriba, fuera de los grupos, y al entrar a Catálogos «Ventas» sale abierto.
+// 2026-12-03: también «Respuestas predefinidas», suelta debajo de Productos y servicios.
+const CATALOG_TOP = ['gestorTickets_catalog', 'canned_list'];
+const CATALOG_GROUPS = [
+  {
+    key: 'sales',
+    icon: 'briefcase',
+    label: 'CATALOG_GROUP_SALES',
+    defaultOpen: true,
+    items: [
+      'organization_catalogs',
+      'product_catalogs',
+      'sales_conditions',
+      'contract_types',
+      'route_fleet',
+    ],
+  },
+  {
+    key: 'service',
+    icon: 'content-settings',
+    label: 'CATALOG_GROUP_SERVICE',
+    items: [
+      'gestorTickets_types',
+      'gestorTickets_classification',
+      'gestorTickets_sla',
+      'gestorTickets_close_reasons',
+      'gestorTickets_task_outcomes',
+      'workshop_equipment_types',
+      'obligation_types',
+    ],
+  },
+  {
+    key: 'communication',
+    icon: 'chat-multiple',
+    label: 'CATALOG_GROUP_COMMUNICATION',
+    items: ['whatsapp_templates_index', 'follow_up_presets'],
+  },
+  {
+    key: 'data',
+    icon: 'tag',
+    label: 'CATALOG_GROUP_DATA',
+    items: ['labels_list', 'attributes_list'],
+  },
+];
 const CATALOG_ORDER = [
-  'gestorTickets_catalog',
-  'labels_list',
-  'attributes_list',
-  'whatsapp_templates_index',
-  'follow_up_presets',
-  'canned_list',
-  'gestorTickets_close_reasons',
-  'gestorTickets_task_outcomes',
-  'gestorTickets_classification',
-  'gestorTickets_sla',
-  'contract_types',
-  'gestorTickets_types',
-  'workshop_equipment_types',
-  'obligation_types',
+  ...CATALOG_TOP,
+  ...CATALOG_GROUPS.flatMap(group => group.items),
 ];
 const byCatalogOrder = (a, b) =>
   CATALOG_ORDER.indexOf(a.toStateName) - CATALOG_ORDER.indexOf(b.toStateName);
@@ -204,6 +244,29 @@ const catalogItems = accountId => {
       toState: url('tickets/catalog'),
       toStateName: 'gestorTickets_catalog',
     },
+    // Migración CRM Zeus — categorías, unidades, impuestos, retenciones, listas de precios y monedas del producto.
+    {
+      icon: 'library',
+      label: 'PRODUCT_CATALOGS',
+      featureFlag: FEATURE_FLAGS.CASE_MANAGEMENT,
+      toState: url('tickets/product-catalogs'),
+      toStateName: 'product_catalogs',
+    },
+    // Condiciones de venta: Condiciones de pago | Condiciones generales (pestañas; las de las cotizaciones).
+    {
+      icon: 'receipt',
+      label: 'SALES_CONDITIONS',
+      featureFlag: FEATURE_FLAGS.CASE_MANAGEMENT,
+      toState: url('tickets/sales-conditions'),
+      toStateName: 'sales_conditions',
+    },
+    // Migración CRM Zeus F3 — listas de la organización, monedas y ubicaciones.
+    {
+      icon: 'building-bank',
+      label: 'ORGANIZATION_CATALOGS',
+      toState: url('tickets/organization-catalogs'),
+      toStateName: 'organization_catalogs',
+    },
     ...caseSettingsItems(accountId, [CLOSE_REASONS, TASK_OUTCOMES]),
     ...caseSettingsItems(accountId, SERVICE_CATALOGS, {
       gestorTickets_classification: 'CATALOG_CLASSIFICATIONS',
@@ -217,6 +280,14 @@ const catalogItems = accountId => {
       featureFlag: FEATURE_FLAGS.CASE_MANAGEMENT,
       toState: url('tickets/equipment-types'),
       toStateName: 'workshop_equipment_types',
+    },
+    // Venta en ruta y reparto: una sola opción con pestañas Rutas · Camiones · Choferes.
+    {
+      icon: 'location',
+      label: 'ROUTE_FLEET',
+      capability: 'route_sales',
+      toState: url('route-sales/fleet'),
+      toStateName: 'route_fleet',
     },
     // Las recetas del Seguimiento IA (antes pestaña de «Cómo habla tu empresa»).
     {
@@ -243,6 +314,31 @@ const catalogItems = accountId => {
     },
   ];
   return items.sort(byCatalogOrder);
+};
+
+// Los catálogos en sus grupos. Cada opción conserva su permiso, capacidad y flag:
+// Secondary las filtra una por una (`childrenByAccess`) y quita el grupo que queda vacío.
+const catalogGroups = accountId => {
+  const items = catalogItems(accountId);
+  const top = items.filter(item => CATALOG_TOP.includes(item.toStateName));
+  const groups = CATALOG_GROUPS.map(group => ({
+    icon: group.icon,
+    label: group.label,
+    hasSubMenu: true,
+    collapsible: true,
+    defaultOpen: !!group.defaultOpen,
+    childrenByAccess: true,
+    toState: `catalog_group_${group.key}`,
+    toStateName: group.items[0],
+    children: items
+      .filter(item => group.items.includes(item.toStateName))
+      .map(item => ({
+        ...item,
+        id: `catalog-${item.toStateName}`,
+        translate: true,
+      })),
+  }));
+  return [...top, ...groups];
 };
 
 // Una sola opción por área para sus casos: adentro se elige la forma de ver
@@ -284,22 +380,8 @@ export const primaryMenuV2 = (accountId, route) => {
       toState: url('dashboard'),
       toStateName: 'home',
     },
-    // Sin casos, Agenda es el calendario; sin calendario, las tareas.
-    {
-      icon: 'calendar',
-      key: 'agenda',
-      label: 'AGENDA',
-      featureFlag: FEATURE_FLAGS.CASE_MANAGEMENT,
-      toState: url('tickets/tasks?tab=my_day'),
-      toStateName: 'gestorTickets_tasks',
-      alternatives: [
-        {
-          featureFlag: FEATURE_FLAGS.GOOGLE_CALENDAR,
-          toState: url('google-calendar'),
-          toStateName: 'google_calendar',
-        },
-      ],
-    },
+    // 2026-12-03: ya no hay «Agenda» en el menú principal: Mi día y Tareas son pestañas de Mi resumen, Reportes y
+    // Mis visitas están en Inicio y el calendario en los accesos de arriba.
     {
       icon: 'heart-handshake',
       key: 'ventas',
@@ -336,8 +418,8 @@ export const primaryMenuV2 = (accountId, route) => {
       key: 'crmzeus',
       label: 'CRM_ZEUS',
       hidden: true,
-      toState: url('crm-zeus/organizations'),
-      toStateName: 'crmzeus_organizations',
+      toState: url('crm-zeus/articles'),
+      toStateName: 'crmzeus_articles',
     },
     {
       icon: 'book-contacts',
@@ -399,20 +481,50 @@ export const primaryMenuV2 = (accountId, route) => {
       toState: url('settings'),
       toStateName: 'settings_home',
     },
+    // Opciones ocultas (2026-12-03): herramientas nuestras que no ve el cliente en el menú. No se pinta el botón;
+    // se entra con Ctrl+Shift+H (atajo en Sidebar.vue). Por ahora: Demostraciones (solo Administrador).
+    {
+      icon: 'cloud-backup',
+      key: 'hidden_tools',
+      label: 'HIDDEN_TOOLS',
+      hidden: true,
+      toState: url('settings/demo-kits'),
+      toStateName: 'demo_kits',
+    },
   ];
 };
 
-// Inicio: Mi resumen (con pestañas Resumen | Mi día | Notificaciones), Mi negocio y
-// Presupuesto. Los avisos sin leer salen en el ícono de Inicio y en la pestaña.
+// Opciones ocultas: su propio menú, solo se llega con Ctrl+Shift+H.
+const opcionesOcultas = accountId => ({
+  parentNav: 'hidden_tools',
+  routes: ['demo_kits'],
+  menuItems: [
+    // Demostraciones: exportar e importar kits de demo (agentes, catálogo, bandejas).
+    {
+      icon: 'cloud-backup',
+      label: 'DEMO_KITS',
+      toState: frontendURL(`accounts/${accountId}/settings/demo-kits`),
+      toStateName: 'demo_kits',
+      meta: { permissions: ['administrator'] },
+    },
+  ],
+});
+
+// Inicio: Mi resumen (con pestañas Resumen | Tareas | Notificaciones | Reglas de uso) y Mi negocio
+// (Presupuesto pasó a Ventas). Los avisos sin leer salen en el ícono de Inicio y en la pestaña.
 const inicio = accountId => ({
   parentNav: 'inicio',
   routes: [
     'my_summary',
     'notifications_index',
     'gestorTickets_business_summary',
-    'gestorTickets_sales_budgets',
     'academy',
     'agent_tester', // Probar agentes: para cualquier usuario
+    // Lo que era Agenda (2026-12-03): reportes, mis visitas y el calendario (accesos de arriba).
+    'gestorTickets_task_reports',
+    'field_route',
+    'google_calendar',
+    'my_sales_budget',
   ],
   // Las notificaciones son una pestaña de Mi resumen (?tab=notifications); su página
   // de siempre (/notifications) sigue abriendo y marca Inicio.
@@ -424,6 +536,24 @@ const inicio = accountId => ({
       toState: frontendURL(`accounts/${accountId}/start`),
       toStateName: 'my_summary',
     },
+    // La agenda (calendario) en su lugar fijo, debajo de Mi resumen; arriba sigue el atajo «Calendario».
+    {
+      icon: 'calendar',
+      label: 'AGENDA',
+      featureFlag: FEATURE_FLAGS.GOOGLE_CALENDAR,
+      toState: frontendURL(`accounts/${accountId}/google-calendar`),
+      toStateName: 'google_calendar',
+    },
+    // Plan-Trabajo-Campo R2 — «Mis visitas» (pantalla para celular). Sin «Trabajo en campo» solo las visitas a
+    // clientes de la agenda (vendedores); con ella, además las órdenes de los técnicos.
+    {
+      icon: 'location',
+      label: 'FIELD_ROUTE',
+      featureFlag: FEATURE_FLAGS.CASE_MANAGEMENT,
+      area: 'agenda',
+      toState: frontendURL(`accounts/${accountId}/campo`),
+      toStateName: 'field_route',
+    },
     {
       icon: 'briefcase',
       label: 'MY_BUSINESS',
@@ -432,14 +562,24 @@ const inicio = accountId => ({
       toStateName: 'gestorTickets_business_summary',
       visibleGetter: 'caseTickets/getCanViewBusinessSummary',
     },
-    // Presupuesto de ventas: avance (todos los de Ventas) y captura (Ventas en «Todo»).
+    // Mi presupuesto: mis metas y mi avance (Vendedor, Técnico, Consulta); Administrador y Supervisor lo ven en Ventas.
     {
       icon: 'arrow-trending-lines',
-      label: 'SALES_BUDGET',
+      label: 'MY_SALES_BUDGET',
       featureFlag: FEATURE_FLAGS.CASE_MANAGEMENT,
-      area: 'sales',
-      toState: frontendURL(`accounts/${accountId}/tickets/budget`),
-      toStateName: 'gestorTickets_sales_budgets',
+      accessCheck: 'budgetOwn',
+      toState: frontendURL(`accounts/${accountId}/tickets/my-budget`),
+      toStateName: 'my_sales_budget',
+    },
+    // Antes en Agenda (2026-12-03); los ve quien tiene el área Agenda.
+    // Reportes de cierre y llegadas, en dos pestañas.
+    {
+      icon: 'clipboard',
+      label: 'TASK_REPORTS',
+      featureFlag: FEATURE_FLAGS.CASE_MANAGEMENT,
+      area: 'agenda',
+      toState: frontendURL(`accounts/${accountId}/tickets/task-reports`),
+      toStateName: 'gestorTickets_task_reports',
     },
     // Academia Kontrolya: lecciones y ejercicios que la plataforma revisa sola.
     {
@@ -514,6 +654,38 @@ const ventas = accountId => {
         toStateName: 'gestorTickets_quotes',
         activeRoutes: ['gestorTickets_quote_new', 'gestorTickets_quote'],
       },
+      // Presupuesto de ventas: el de todos, para Administrador y Supervisor (los demás, «Mi presupuesto» en Inicio).
+      {
+        icon: 'arrow-trending-lines',
+        label: 'SALES_BUDGET',
+        featureFlag: FEATURE_FLAGS.CASE_MANAGEMENT,
+        accessCheck: 'budgetAll',
+        toState: frontendURL(`accounts/${accountId}/tickets/budget`),
+        toStateName: 'gestorTickets_sales_budgets',
+      },
+      // Venta en ruta y reparto (2026-12-01): una opción que se abre con la ruta del vendedor, los pedidos y los
+      // repartos con liquidación (en el orden del día: se levanta, se surte, se entrega).
+      {
+        icon: 'location',
+        label: 'ROUTE_SALES',
+        capability: 'route_sales',
+        hasSubMenu: true,
+        collapsible: true,
+        toState: 'route_sales_group',
+        toStateName: 'route_today',
+        children: [
+          ['route_today', 'ROUTE_TODAY', 'route-day', 'location'],
+          ['route_orders', 'ROUTE_ORDERS', 'route-orders', 'receipt'],
+          ['delivery_runs', 'DELIVERY_RUNS', 'delivery-runs', 'send'],
+        ].map(([name, label, path, icon]) => ({
+          id: `route-sales-${name}`,
+          label,
+          icon,
+          translate: true,
+          toState: frontendURL(`accounts/${accountId}/${path}`),
+          toStateName: name,
+        })),
+      },
       // Cobranza: la cartera (Excel o sistema administrativo) y su agente
       {
         icon: 'building-bank',
@@ -522,19 +694,20 @@ const ventas = accountId => {
         toState: frontendURL(`accounts/${accountId}/collections`),
         toStateName: 'collections',
       },
-      // Plan-Organizador-Sectores F2 — pagos que deben hacer los clientes y sus comprobantes (cobranza).
+      // Control de viáticos (2026-12-01): gastos de vendedores y choferes, anticipos, reembolsos y reportes.
       {
-        icon: 'receipt',
-        label: 'CLIENT_PAYMENTS',
-        capability: 'client_payments',
-        toState: frontendURL(`accounts/${accountId}/tickets/client-payments`),
-        toStateName: 'client_payments',
+        icon: 'briefcase',
+        label: 'TRAVEL_EXPENSES',
+        capability: 'travel_expenses',
+        toState: frontendURL(`accounts/${accountId}/travel-expenses`),
+        toStateName: 'travel_expenses',
       },
       // Plan-Organizador-Sectores F1.3 — lo cobrable del mes por cliente.
       {
         icon: 'clock',
         label: 'BILLABLE_HOURS',
-        capability: 'billable_hours',
+        // 2026-12-03: de base, pero sale hasta que la cuenta cobra por hora (algún cliente con tarifa o póliza con horas).
+        capability: 'hourly_billing',
         toState: frontendURL(`accounts/${accountId}/billable-hours`),
         toStateName: 'billable_hours',
       },
@@ -648,6 +821,7 @@ const informes = (accountId, route) => {
       'case_ratings',
       'profitability',
       'conversation_analysis',
+      'route_sales_report',
     ],
     menuItems: [
       byName('business_summary_reports'),
@@ -668,6 +842,14 @@ const informes = (accountId, route) => {
         visibleGetter: 'caseTickets/getCanViewBusinessSummary',
         toState: frontendURL(`accounts/${accountId}/conversation-analysis`),
         toStateName: 'conversation_analysis',
+      },
+      // Venta en ruta: efectividad por vendedor y repartos por chofer.
+      {
+        icon: 'location',
+        label: 'ROUTE_SALES_REPORT',
+        capability: 'route_sales',
+        toState: frontendURL(`accounts/${accountId}/route-sales-report`),
+        toStateName: 'route_sales_report',
       },
       // Plan-Organizador-Sectores F1.5 — lo que calificaron los clientes al cerrar sus casos.
       {
@@ -740,6 +922,7 @@ const clientes = accountId => {
       'organization_detail',
       'contracts_list',
       'obligations_board',
+      'client_payments', // Pagos del cliente: pestaña de Obligaciones
     ],
     // Primero las organizaciones (prospectos y clientes), luego sus contactos.
     menuItems: [
@@ -764,7 +947,7 @@ const clientes = accountId => {
         toState: frontendURL(`accounts/${accountId}/contracts`),
         toStateName: 'contracts_list',
       },
-      // Plan-Organizador-Sectores F2 — obligaciones del mes por cliente y documentos que mandan.
+      // Plan-Organizador-Sectores F2 — obligaciones del mes por cliente, documentos que mandan y pagos del cliente.
       {
         icon: 'document-list-clock',
         label: 'OBLIGATIONS',
@@ -783,65 +966,17 @@ const catalogos = accountId => ({
     ...CATALOG_CASE_SETTINGS,
     'gestorTickets_type_detail',
     'gestorTickets_catalog',
+    'product_catalogs',
+    'sales_conditions',
+    'organization_catalogs',
     'workshop_equipment_types',
     'contract_types',
     'obligation_types',
     'follow_up_presets',
+    'route_fleet',
+    'sales_routes',
   ],
-  menuItems: catalogItems(accountId),
-});
-
-// Una sola opción de Tareas (Mi día | Mías | No asignadas | Todas van adentro) que
-// abre en Mi día; el calendario; reportes y llegadas; y la ruta de campo.
-const agenda = accountId => ({
-  parentNav: 'agenda',
-  routes: [
-    'gestorTickets_tasks',
-    'gestorTickets_task_reports',
-    'gestorTickets_recurring_tasks',
-    'google_calendar',
-  ],
-  menuItems: [
-    {
-      icon: 'checkmark-circle',
-      label: 'TASKS_V2',
-      featureFlag: FEATURE_FLAGS.CASE_MANAGEMENT,
-      toState: frontendURL(`accounts/${accountId}/tickets/tasks?tab=my_day`),
-      toStateName: 'gestorTickets_tasks',
-    },
-    {
-      icon: 'calendar',
-      label: 'CALENDAR',
-      featureFlag: FEATURE_FLAGS.GOOGLE_CALENDAR,
-      toState: frontendURL(`accounts/${accountId}/google-calendar`),
-      toStateName: 'google_calendar',
-    },
-    // Tareas fijas que se vuelven a crear cada cierto tiempo.
-    {
-      icon: 'arrow-clockwise',
-      label: 'RECURRING_TASKS',
-      featureFlag: FEATURE_FLAGS.CASE_MANAGEMENT,
-      toState: frontendURL(`accounts/${accountId}/tickets/recurring-tasks`),
-      toStateName: 'gestorTickets_recurring_tasks',
-    },
-    // Reportes de cierre y llegadas, en dos pestañas.
-    {
-      icon: 'clipboard',
-      label: 'TASK_REPORTS',
-      featureFlag: FEATURE_FLAGS.CASE_MANAGEMENT,
-      toState: frontendURL(`accounts/${accountId}/tickets/task-reports`),
-      toStateName: 'gestorTickets_task_reports',
-    },
-    // Plan-Trabajo-Campo R2 — portal del técnico (abre la pantalla para celular).
-    {
-      icon: 'location',
-      label: 'FIELD_ROUTE',
-      capability: 'field',
-      featureFlag: FEATURE_FLAGS.CASE_MANAGEMENT,
-      toState: frontendURL(`accounts/${accountId}/campo`),
-      toStateName: 'field_route',
-    },
-  ],
+  menuItems: catalogGroups(accountId),
 });
 
 // Los dos menús salen del de Campañas de antes (mismos ítems, íconos y rutas) más
@@ -978,7 +1113,6 @@ const ajustes = accountId => {
         name => !MOVED_CASE_SETTINGS.includes(name)
       ),
       QUOTE_FORMATS,
-      'demo_kits',
       'business_profile',
       'kanban_types_list',
       SUPPORT_PORTALS,
@@ -990,17 +1124,18 @@ const ajustes = accountId => {
         label: 'BUSINESS_PROFILE',
         toState: frontendURL(`accounts/${accountId}/settings/business`),
         toStateName: 'business_profile',
+        activeRoutes: MERGED_SETTINGS,
         meta: { permissions: ['administrator'] },
       },
       ...afterInboxes(
         base.menuItems.filter(
-          item => !MOVED_SETTINGS.includes(item.toStateName)
+          item =>
+            !MOVED_SETTINGS.includes(item.toStateName) &&
+            !MERGED_SETTINGS.includes(item.toStateName)
         ),
         contactFunnelsItem(accountId)
       ),
-      ...caseSettingsItems(accountId, [TASK_SCORING], {
-        [TASK_SCORING]: 'TASK_SCORING',
-      }),
+      // «Puntaje de tareas» es una pestaña de Reglas de uso (ya no va suelto en el menú).
       // Portal de soporte: configuración, junto a «Casos y etapas».
       ...caseSettingsItems(accountId, [SUPPORT_PORTALS], {
         [SUPPORT_PORTALS]: 'SUPPORT_PORTAL',
@@ -1013,14 +1148,7 @@ const ajustes = accountId => {
         toState: frontendURL(`accounts/${accountId}/tickets/quotes/formats`),
         toStateName: QUOTE_FORMATS,
       },
-      // Demostraciones: exportar e importar kits de demo (agentes, catálogo, bandejas).
-      {
-        icon: 'cloud-backup',
-        label: 'DEMO_KITS',
-        toState: frontendURL(`accounts/${accountId}/settings/demo-kits`),
-        toStateName: 'demo_kits',
-        meta: { permissions: ['administrator'] },
-      },
+      // Demostraciones pasó a Opciones ocultas (Ctrl+Shift+H).
       ...(caseGroup
         ? [
             {
@@ -1057,13 +1185,8 @@ const crmZeus = accountId => ({
     'crmzeus_quote_edit',
     'crmzeus_catalogs',
   ],
+  // Organizaciones viejas ocultas: ya viven en Clientes › Organizaciones.
   menuItems: [
-    {
-      icon: 'briefcase',
-      label: 'CRM_ZEUS_ORGANIZATIONS',
-      toState: frontendURL(`accounts/${accountId}/crm-zeus/organizations`),
-      toStateName: 'crmzeus_organizations',
-    },
     {
       icon: 'tag',
       label: 'CRM_ZEUS_ARTICLES',
@@ -1100,8 +1223,8 @@ export const getSidebarItemsV2 = (accountId, route) => ({
     agentesIa(accountId),
     campanas(accountId),
     crmZeus(accountId),
-    agenda(accountId),
     catalogos(accountId),
+    opcionesOcultas(accountId),
     ajustes(accountId),
   ],
 });

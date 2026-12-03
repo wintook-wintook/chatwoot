@@ -1,3 +1,8 @@
+<!--
+  Configuración de la cuenta: datos generales (nombre, idioma, dominio, correo de soporte, resolver solas, ID y
+  versión), Marca (AccountBrandSettings) y Asistente (AccountAssistantSettings). Desde 2026-12-01 vive dentro de
+  Ajustes › Tu empresa, una parte por pestaña (`section`: general = data + brand | assistant); sin `section`, todo junto.
+-->
 <script>
 import { useVuelidate } from '@vuelidate/core';
 import { required, minValue, maxValue } from '@vuelidate/validators';
@@ -13,6 +18,9 @@ import { getLanguageDirection } from 'dashboard/components/widgets/conversation/
 
 export default {
   components: { AccountBrandSettings, AccountAssistantSettings },
+  props: {
+    section: { type: String, default: '' },
+  },
   setup() {
     const { updateUISettings } = useUISettings();
     const { enabledLanguages } = useConfig();
@@ -102,6 +110,10 @@ export default {
     this.initializeAccount();
   },
   methods: {
+    shows(part) {
+      if (this.section === 'general') return ['data', 'brand'].includes(part);
+      return !this.section || this.section === part;
+    },
     async initializeAccount() {
       try {
         const {
@@ -163,8 +175,14 @@ export default {
 </script>
 
 <template>
-  <div class="flex-grow flex-shrink min-w-0 p-6 overflow-auto">
-    <form v-if="!uiFlags.isFetchingItem" @submit.prevent="updateAccount">
+  <div
+    class="flex-grow flex-shrink min-w-0"
+    :class="section ? '' : 'p-6 overflow-auto'"
+  >
+    <form
+      v-if="!uiFlags.isFetchingItem && shows('data')"
+      @submit.prevent="updateAccount"
+    >
       <div
         class="flex flex-row p-4 border-b border-slate-25 dark:border-slate-800"
       >
@@ -250,6 +268,15 @@ export default {
         </div>
       </div>
 
+      <woot-submit-button
+        class="button nice success button--fixed-top"
+        :button-text="$t('GENERAL_SETTINGS.SUBMIT')"
+        :loading="isUpdating"
+      />
+    </form>
+    <AccountBrandSettings v-if="!uiFlags.isFetchingItem && shows('brand')" />
+    <!-- ID de la cuenta y versión al final (2026-12-03: en General, después de Logo y colores). -->
+    <template v-if="!uiFlags.isFetchingItem && shows('data')">
       <div
         class="flex flex-row p-4 border-slate-25 dark:border-slate-700 text-black-900 dark:text-slate-300"
       >
@@ -280,15 +307,10 @@ export default {
           <div>{{ `Build ${globalConfig.gitSha}` }}</div>
         </div>
       </div>
-
-      <woot-submit-button
-        class="button nice success button--fixed-top"
-        :button-text="$t('GENERAL_SETTINGS.SUBMIT')"
-        :loading="isUpdating"
-      />
-    </form>
-    <AccountBrandSettings v-if="!uiFlags.isFetchingItem" />
-    <AccountAssistantSettings v-if="!uiFlags.isFetchingItem" />
+    </template>
+    <AccountAssistantSettings
+      v-if="!uiFlags.isFetchingItem && shows('assistant')"
+    />
 
     <woot-loading-state v-if="uiFlags.isFetchingItem" />
   </div>

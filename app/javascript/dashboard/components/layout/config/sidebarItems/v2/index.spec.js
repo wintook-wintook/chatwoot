@@ -24,7 +24,6 @@ describe('Menú v2', () => {
     expect(primary.map(item => item.key)).toEqual([
       'inicio',
       'conversations',
-      'agenda',
       'ventas',
       'servicio',
       'crmzeus',
@@ -34,12 +33,16 @@ describe('Menú v2', () => {
       'reports',
       'catalogos',
       'settings',
+      'hidden_tools',
     ]);
   });
 
   it('CrmZeus va oculto (se entra con Ctrl+L) y es el único', () => {
     const primary = primaryMenuV2(ACCOUNT, route('home'));
-    expect(primary.filter(i => i.hidden).map(i => i.key)).toEqual(['crmzeus']);
+    expect(primary.filter(i => i.hidden).map(i => i.key)).toEqual([
+      'crmzeus',
+      'hidden_tools',
+    ]);
   });
 
   it('Ventas y Clientes abren la primera opción de su menú', () => {
@@ -74,9 +77,19 @@ describe('Menú v2', () => {
       'OPPORTUNITIES',
       'CONTACT_FUNNEL',
       'QUOTES',
+      'SALES_BUDGET',
+      'ROUTE_SALES',
       'COLLECTIONS',
-      'CLIENT_PAYMENTS',
+      'TRAVEL_EXPENSES',
       'BILLABLE_HOURS',
+    ]);
+    // Venta en ruta se abre con sus tres opciones, en el orden del día.
+    const routeSales = ventas.menuItems.find(i => i.label === 'ROUTE_SALES');
+    expect(routeSales.capability).toBe('route_sales');
+    expect(routeSales.children.map(c => c.toStateName)).toEqual([
+      'route_today',
+      'route_orders',
+      'delivery_runs',
     ]);
     // Oportunidades abre el tablero la primera vez y se marca en las tres vistas.
     const opportunities = ventas.menuItems[0];
@@ -131,6 +144,7 @@ describe('Menú v2', () => {
       'SALES_DASHBOARD',
       'SERVICE_DASHBOARD',
       'CONVERSATION_ANALYSIS',
+      'ROUTE_SALES_REPORT',
       'CASE_RATINGS',
       'PROFITABILITY',
       'CLIENTS_DASHBOARD',
@@ -139,7 +153,7 @@ describe('Menú v2', () => {
     ]);
     expect(menuFor(route('organizations_dashboard')).parentNav).toBe('reports');
     // Plan-Organizador-Sectores F1.5 — Calificaciones solo con la capacidad «Calificar al cerrar».
-    expect(informes.menuItems[4].capability).toBe('case_survey');
+    expect(informes.menuItems[5].capability).toBe('case_survey');
     // Análisis de conversaciones: los mismos que ven Mi negocio.
     expect(informes.menuItems[3]).toMatchObject({
       toStateName: 'conversation_analysis',
@@ -151,7 +165,7 @@ describe('Menú v2', () => {
       'tickets/commercial/metrics'
     );
     expect(informes.menuItems[2].toState).toContain('tickets/support/metrics');
-    const grupo = informes.menuItems[8];
+    const grupo = informes.menuItems[9];
     expect(grupo.collapsible).toBe(true);
     expect(grupo.children.map(c => c.label)).toEqual([
       'REPORTS_LIVE',
@@ -175,22 +189,45 @@ describe('Menú v2', () => {
   it('Catálogos: las listas que se usan en todo el sistema', () => {
     const catalogos = menuFor(route('labels_list'));
     expect(catalogos.parentNav).toBe('catalogos');
-    expect(catalogos.menuItems.map(i => i.label)).toEqual([
-      'CATALOG_PRODUCTS',
-      'LABELS',
-      'CUSTOM_ATTRIBUTES',
-      'WHATSAPP_TEMPLATES',
-      'FOLLOW_UP_PRESETS',
-      'CANNED_RESPONSES',
-      'TICKET_CLOSE_REASONS',
-      'TICKET_TASK_OUTCOMES',
-      'CATALOG_CLASSIFICATIONS',
-      'CATALOG_SLA_POLICIES',
-      'CONTRACT_TYPES',
-      'TICKET_TYPES',
-      'EQUIPMENT_TYPES',
-      'OBLIGATION_TYPES',
+    // «Productos y servicios» arriba, suelto; luego 4 grupos plegables (Ventas abierto por omisión);
+    // cada opción se filtra por permiso/capacidad en Secondary.
+    const [productos, predefinidas, ...grupos] = catalogos.menuItems;
+    expect(productos.toStateName).toBe('gestorTickets_catalog');
+    expect(predefinidas.toStateName).toBe('canned_list');
+    expect(grupos.every(g => g.collapsible && g.childrenByAccess)).toBe(true);
+    expect(grupos.filter(g => g.defaultOpen).map(g => g.label)).toEqual([
+      'CATALOG_GROUP_SALES',
     ]);
+    expect(grupos.map(g => [g.label, g.children.map(c => c.label)])).toEqual([
+      [
+        'CATALOG_GROUP_SALES',
+        [
+          'ORGANIZATION_CATALOGS',
+          'PRODUCT_CATALOGS',
+          'SALES_CONDITIONS',
+          'CONTRACT_TYPES',
+          'ROUTE_FLEET',
+        ],
+      ],
+      [
+        'CATALOG_GROUP_SERVICE',
+        [
+          'TICKET_TYPES',
+          'CATALOG_CLASSIFICATIONS',
+          'CATALOG_SLA_POLICIES',
+          'TICKET_CLOSE_REASONS',
+          'TICKET_TASK_OUTCOMES',
+          'EQUIPMENT_TYPES',
+          'OBLIGATION_TYPES',
+        ],
+      ],
+      [
+        'CATALOG_GROUP_COMMUNICATION',
+        ['WHATSAPP_TEMPLATES', 'FOLLOW_UP_PRESETS'],
+      ],
+      ['CATALOG_GROUP_DATA', ['LABELS', 'CUSTOM_ATTRIBUTES']],
+    ]);
+    const opciones = grupos.flatMap(g => g.children);
     [
       'labels_list',
       'attributes_list',
@@ -202,6 +239,7 @@ describe('Menú v2', () => {
       'whatsapp_templates_edit',
       'whatsapp_templates_show',
       'gestorTickets_catalog',
+      'sales_conditions',
       'gestorTickets_close_reasons',
       'gestorTickets_types',
       'gestorTickets_type_detail',
@@ -240,9 +278,10 @@ describe('Menú v2', () => {
       i => i.key === 'catalogos'
     );
     expect(primary.toStateName).toBe('gestorTickets_catalog');
-    expect(primary.alternatives.map(a => a.toStateName)).toEqual(
-      catalogos.menuItems.slice(1).map(i => i.toStateName)
-    );
+    expect(primary.alternatives.map(a => a.toStateName)).toEqual([
+      'canned_list',
+      ...opciones.map(i => i.toStateName),
+    ]);
   });
 
   it('Servicio: casos, recibir equipo (con taller), equipos, agendar rutas y mantenimientos', () => {
@@ -265,12 +304,16 @@ describe('Menú v2', () => {
       'workshop_equipment',
       'gestorTickets_maintenance',
     ].forEach(name => expect(menuFor(route(name)).parentNav).toBe('servicio'));
-    // Pagos de clientes es cobranza: en Ventas.
-    expect(menuFor(route('client_payments')).parentNav).toBe('ventas');
+    // Pagos del cliente va con Obligaciones (pestaña): en Clientes, no en Ventas.
+    expect(menuFor(route('client_payments')).parentNav).toBe('contacts');
     // El portal de soporte es configuración: en Ajustes, junto a Casos y etapas.
     expect(menuFor(route('gestorTickets_portals')).parentNav).toBe('settings');
     const ajustes = menuFor(route('agent_list')).menuItems.map(i => i.label);
     expect(ajustes).toContain('SUPPORT_PORTAL');
+    // «Configuración de cuenta» vive en Tu empresa (pestañas Datos, Marca y Asistente): ya no sale aparte.
+    expect(ajustes).toContain('BUSINESS_PROFILE');
+    expect(ajustes).not.toContain('ACCOUNT_SETTINGS');
+    expect(menuFor(route('general_settings_index')).parentNav).toBe('settings');
     // El Centro de ayuda está en Agentes IA, junto a Bases de conocimiento; dentro manda su
     // propio menú y se marca Agentes IA en el menú principal.
     const ayuda = menuFor({
@@ -297,33 +340,19 @@ describe('Menú v2', () => {
     );
   });
 
-  it('Agenda: Tareas (abre en Mi día), Calendario, Tareas que se repiten, Reportes y Ruta de campo', () => {
-    const agenda = menuFor(route('gestorTickets_tasks'));
-    expect(agenda.menuItems.map(i => i.label)).toEqual([
-      'TASKS_V2',
-      'CALENDAR',
-      'RECURRING_TASKS',
-      'TASK_REPORTS',
-      'FIELD_ROUTE',
-    ]);
-    expect(agenda.menuItems[0].toState).toContain('tickets/tasks?tab=my_day');
-    // El puntaje de tareas de «Mi día» es una regla: va en Ajustes, como opción
-    // propia (fuera de Casos y etapas) y justo antes de ese grupo.
+  it('Puntaje de tareas dentro de Reglas de uso (y ya no hay Agenda en el menú principal)', () => {
+    const primary = primaryMenuV2(ACCOUNT, route('home'));
+    expect(primary.map(i => i.key)).not.toContain('agenda');
+    // El puntaje de tareas de «Mi día» es una pestaña de Ajustes › Reglas de uso: su pantalla marca Ajustes,
+    // pero ya no es una opción suelta del menú.
     expect(menuFor(route('gestorTickets_task_settings')).parentNav).toBe(
       'settings'
     );
     const ajustes = menuFor(route('agent_list')).menuItems;
-    const labels = ajustes.map(i => i.label);
-    expect(labels.indexOf('TASK_SCORING')).toBe(
-      labels.indexOf('CASES_AND_STAGES') - 1
-    );
+    expect(ajustes.map(i => i.label)).not.toContain('TASK_SCORING');
     const grupo = ajustes.find(i => i.label === 'CASES_AND_STAGES');
     expect(grupo.children.map(c => c.toStateName)).not.toContain(
       'gestorTickets_task_settings'
-    );
-    const primary = primaryMenuV2(ACCOUNT, route('home'));
-    expect(primary.find(i => i.key === 'agenda').toState).toContain(
-      'tab=my_day'
     );
   });
 
@@ -411,26 +440,43 @@ describe('Menú v2', () => {
     expect(ajustes.menuItems.map(i => i.label)).toContain('CASES_AND_STAGES');
   });
 
-  it('Inicio: Mi resumen (con Notificaciones como pestaña), Mi negocio, Presupuesto, Mi capacitación y Probar agentes', () => {
+  it('Inicio: Mi resumen (con Tareas y Notificaciones como pestañas), Mi negocio, Mi capacitación y Probar agentes', () => {
     const inicio = menuFor(route('my_summary'));
     expect(inicio.menuItems.map(i => i.label)).toEqual([
       'MY_SUMMARY',
+      'AGENDA',
+      'FIELD_ROUTE',
       'MY_BUSINESS',
-      'SALES_BUDGET',
+      'MY_SALES_BUDGET',
+      'TASK_REPORTS',
       'ACADEMY',
       'AGENT_TESTER',
     ]);
+    expect(
+      inicio.menuItems.filter(i => i.area === 'agenda').map(i => i.toStateName)
+    ).toEqual(['field_route', 'gestorTickets_task_reports']);
     expect(menuFor(route('academy')).parentNav).toBe('inicio');
     // Probar agentes es de Inicio: cualquier usuario entra (ve los agentes «En prueba»).
     expect(menuFor(route('agent_tester')).parentNav).toBe('inicio');
-    // Presupuesto de ventas: vive en Inicio pero solo lo ve quien tiene Ventas.
-    expect(inicio.menuItems[2]).toMatchObject({
+    // Presupuesto de ventas: el de todos en Ventas (Administrador y Supervisor).
+    const ventas = menuFor(route('gestorTickets_sales_budgets'));
+    expect(ventas.parentNav).toBe('ventas');
+    expect(
+      ventas.menuItems.find(i => i.label === 'SALES_BUDGET')
+    ).toMatchObject({
       toStateName: 'gestorTickets_sales_budgets',
-      area: 'sales',
+      accessCheck: 'budgetAll',
     });
-    expect(menuFor(route('gestorTickets_sales_budgets')).parentNav).toBe(
-      'inicio'
-    );
+    // Los que solo ven lo suyo: «Mi presupuesto» en Inicio.
+    expect(
+      menuFor(route('my_summary')).menuItems.find(
+        i => i.label === 'MY_SALES_BUDGET'
+      )
+    ).toMatchObject({
+      toStateName: 'my_sales_budget',
+      accessCheck: 'budgetOwn',
+    });
+    expect(menuFor(route('my_sales_budget')).parentNav).toBe('inicio');
   });
 
   it('Inicio, Agenda, Agentes IA y Vista de bandeja', () => {
@@ -438,8 +484,10 @@ describe('Menú v2', () => {
     expect(menuFor(route('gestorTickets_business_summary')).parentNav).toBe(
       'inicio'
     );
-    expect(menuFor(route('gestorTickets_tasks')).parentNav).toBe('agenda');
-    expect(menuFor(route('google_calendar')).parentNav).toBe('agenda');
+    // Lo que era Agenda vive en Inicio (2026-12-03).
+    ['gestorTickets_task_reports', 'field_route', 'google_calendar'].forEach(
+      name => expect(menuFor(route(name)).parentNav).toBe('inicio')
+    );
     expect(menuFor(route('inbox_view')).parentNav).toBe('conversations');
   });
 });

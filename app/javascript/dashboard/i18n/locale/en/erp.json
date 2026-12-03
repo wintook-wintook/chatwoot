@@ -126,6 +126,13 @@
     "COMMON": {
       "DELETE": "Delete",
       "CANCEL": "Cancel"
+    },
+    "TYPES": {
+      "GENERIC": "Generic",
+      "SAE": "Aspel SAE",
+      "MICROSIP": "Microsip",
+      "CONTPAQ": "CONTPAQi",
+      "MYBUSINESS": "MyBusiness POS"
     }
   }
 }

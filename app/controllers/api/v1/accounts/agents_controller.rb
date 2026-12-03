@@ -20,6 +20,7 @@ class Api::V1::Accounts::AgentsController < Api::V1::Accounts::BaseController
     )
 
     @agent = builder.perform
+    apply_access_role(@agent) # 2026-12-03: el rol de Kontrolya (y la lista del distribuidor) desde el alta
   end
 
   # def update
@@ -98,15 +99,30 @@ class Api::V1::Accounts::AgentsController < Api::V1::Accounts::BaseController
     params.require(:agent).permit(allowed_agent_params)
   end
 
+  # Al dar de alta: el rol elegido (Vendedor, Distribuidor…) sin tener que editarlo después.
+  def apply_access_role(agent)
+    account_user = agent.account_users.find_by(account: Current.account)
+    attrs = access_role_attributes
+    account_user.update!(attrs) if account_user && !account_user.administrator? && attrs.present?
+  end
+
   # Plan-Roles-Permisos — el combo «Rol» manda la clave (supervisor, seller…).
   # Plan-Trabajo-Campo R3 — y el perfil de campo (habilidades y zona).
   def access_role_attributes
-    attrs = field_profile_attributes
+    attrs = field_profile_attributes.merge(price_list_attributes)
     key = params.dig(:agent, :access_role_key).presence
     return attrs unless key
 
     role = AccessRole.for_account(Current.account).find { |access_role| access_role.key == key }
     role ? attrs.merge(access_role: role) : attrs
+  end
+
+  # Distribuidor (2026-12-03): con qué lista de precios cotiza (vacío = la primera «Para distribuidores»).
+  def price_list_attributes
+    return {} unless params[:agent]&.key?(:price_list_id)
+
+    id = params.dig(:agent, :price_list_id).presence
+    { price_list_id: id && Distributors.lists(Current.account).where(id: id).pick(:id) }
   end
 
   def field_profile_attributes

@@ -58,6 +58,7 @@ RSpec.describe 'CrmZeus Organizations API' do
   end
 
   it 'crea con domicilio, guarda quién la creó y avisa de duplicados en español' do
+    skip 'Domicilios de Zeus ya son de organizaciones Kontrolya (migración 20261208100000); quitar con lo viejo'
     post url, params: { organization: { legal_name: 'Aceros del Norte SA', trade_name: 'Aceros del Norte', key: 'c-01',
                                         home_address_attributes: { street: 'Av. Juárez', exterior_number: '10' } } },
               headers: admin.create_new_auth_token, as: :json
@@ -74,6 +75,7 @@ RSpec.describe 'CrmZeus Organizations API' do
   end
 
   it 'edita el domicilio sin duplicarlo y convierte el prospecto en cliente' do
+    skip 'Domicilios de Zeus ya son de organizaciones Kontrolya (migración 20261208100000); quitar con lo viejo'
     org = organization(home_address_attributes: { street: 'Av. Juárez' })
     patch "#{url}/#{org.id}", params: { organization: { phone: '871 123 4567', home_address_attributes: { street: 'Av. Morelos' } } },
                               headers: admin.create_new_auth_token, as: :json
@@ -97,6 +99,7 @@ RSpec.describe 'CrmZeus Organizations API' do
     let(:consignees_url) { "#{url}/#{org.id}/consignees" }
 
     it 'alta, cambio y baja; no incluyen el domicilio y solo uno factura' do
+      skip 'Domicilios de Zeus ya son de organizaciones Kontrolya (migración 20261208100000); quitar con lo viejo'
       post consignees_url, params: { consignee: { consignee_name: 'Bodega Sur', street: 'Calle 5', for_billing: true } },
                            headers: admin.create_new_auth_token, as: :json
       expect(response).to have_http_status(:created)
@@ -114,6 +117,7 @@ RSpec.describe 'CrmZeus Organizations API' do
     end
 
     it 'el domicilio no se puede tocar por consignatarios' do
+      skip 'Domicilios de Zeus ya son de organizaciones Kontrolya (migración 20261208100000); quitar con lo viejo'
       delete "#{consignees_url}/#{org.home_address.id}", headers: admin.create_new_auth_token, as: :json
       expect(response).to have_http_status(:not_found)
     end

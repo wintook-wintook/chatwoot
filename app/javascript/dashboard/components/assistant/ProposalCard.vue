@@ -30,6 +30,9 @@ const ICONS = {
   // Cotizaciones
   create_quote: 'receipt',
   send_quote: 'send',
+  // Venta en ruta
+  route_order: 'receipt',
+  no_sale: 'dismiss',
   // Contestar una conversación
   reply: 'send',
   // Trabajo en campo
@@ -260,6 +263,8 @@ export default {
         update_opportunity: {},
         create_contact: { name: f.name, email: f.email, phone: f.phone },
         create_quote: { items: f.items },
+        route_order: { items: f.items },
+        no_sale: {},
         send_quote: {},
         // Con plantilla no se edita: la llenó Dali con datos reales.
         reply: this.labels.template ? {} : { content: f.content },
@@ -728,7 +733,7 @@ export default {
         </div>
       </template>
       <!-- Cotización: partidas (cantidad y precio sin IVA editables) y totales -->
-      <template v-if="type === 'create_quote'">
+      <template v-if="['create_quote', 'route_order'].includes(type)">
         <div
           class="grid grid-cols-[1fr_4rem_6rem_1rem] gap-2 text-xs text-slate-500"
         >

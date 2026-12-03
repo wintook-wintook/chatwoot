@@ -13,10 +13,13 @@ const readSelectedCoworkers = () => {
     return [];
   }
 };
-// Compañeros que me comparten algo (solo ocupado o detalles): de ellos se piden eventos.
+// Compañeros que me comparten algo (solo ocupado o detalles) o cuyas tareas agendadas de
+// Kontrolya puedo ver (`agenda`: mi rol ve la Agenda de todos): de ellos se piden eventos.
+export const isCoworkerVisible = c =>
+  ['details', 'free_busy'].includes(c.access) || !!c.agenda;
 const visibleCoworkerIds = coworkers =>
   (coworkers || [])
-    .filter(c => ['details', 'free_busy'].includes(c.access))
+    .filter(isCoworkerVisible)
     .map(c => c.agent_id)
     .sort((a, b) => a - b);
 const saveSelectedCoworkers = ids => {
@@ -118,7 +121,10 @@ const actions = {
     try {
       const { data } = await GoogleCalendarAPI.getEvents(params);
       commit('SET_CALENDAR_EVENTS', data.events || []);
-      commit('SET_CALENDAR_CONNECTED', { connected: true, googleEmail: data.google_email });
+      commit('SET_CALENDAR_CONNECTED', {
+        connected: true,
+        googleEmail: data.google_email,
+      });
     } catch (error) {
       const isNotConnected =
         error.response?.status === 422 &&
@@ -293,8 +299,26 @@ const actions = {
     }
   },
 
-  updateEvent: async (_, { eventId, start_time, end_time, summary, description, attendees, calendar_id }) => {
-    await GoogleCalendarAPI.updateEvent(eventId, { start_time, end_time, summary, description, attendees, calendar_id });
+  updateEvent: async (
+    _,
+    {
+      eventId,
+      start_time,
+      end_time,
+      summary,
+      description,
+      attendees,
+      calendar_id,
+    }
+  ) => {
+    await GoogleCalendarAPI.updateEvent(eventId, {
+      start_time,
+      end_time,
+      summary,
+      description,
+      attendees,
+      calendar_id,
+    });
   },
 
   // feat/ventana_evento_calendario F5 — quitar un evento (o su serie) de un compañero.

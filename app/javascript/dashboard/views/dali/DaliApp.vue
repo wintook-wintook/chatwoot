@@ -46,9 +46,13 @@ export default {
     accounts() {
       return (this.currentUser && this.currentUser.accounts) || [];
     },
-    // Quien ve la Agenda tiene «Mi ruta» (Assistant::Capabilities.shortcuts 'route').
+    // Quien ve la Agenda tiene «Mis visitas» (Assistant::Capabilities.shortcuts 'route'): lo de los técnicos.
     hasRoute() {
       return this.shortcuts.some(s => s.key === 'route');
+    },
+    // Con Venta en ruta, «Ruta de hoy» del vendedor (shortcut 'route_sales'): sus clientes del día.
+    salesRoute() {
+      return this.shortcuts.find(s => s.key === 'route_sales');
     },
     accountName() {
       const account = this.accounts.find(a => a.id === this.accountId);
@@ -159,7 +163,17 @@ export default {
       <div class="flex flex-col flex-1 min-w-0">
         <span class="text-sm font-medium truncate">{{ accountName }}</span>
       </div>
-      <!-- Portal de campo (Mi ruta): llegar, fotos, firma; regresa con «Volver a Dali» -->
+      <!-- Venta en ruta: le pregunta a Dali por los clientes del día del vendedor -->
+      <woot-button
+        v-if="salesRoute"
+        size="small"
+        variant="smooth"
+        icon="location"
+        @click="ask(salesRoute.prompt)"
+      >
+        {{ salesRoute.label }}
+      </woot-button>
+      <!-- Portal de campo (Mis visitas): llegar, fotos, firma; regresa con «Volver a Dali» -->
       <woot-button
         v-if="hasRoute"
         size="small"

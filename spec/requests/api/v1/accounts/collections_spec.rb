@@ -121,4 +121,47 @@ RSpec.describe 'Collections API' do
     expect(claim.reload.status).to eq('rejected')
     expect(customer.receivables.collectable.count).to eq(1)
   end
+
+  describe 'Registrar pago (cuentas de Kontrolya: crédito de ruta, hitos)' do
+    let(:customer) { account.receivable_customers.create!(external_key: 'kontrolya:contact:1', name: 'Abarrotes Lupita') }
+    let!(:own) do
+      account.receivables.create!(receivable_customer: customer, folio: 'P-10', source: 'kontrolya', due_on: Date.current,
+                                  total: 1000, balance: 1000, claimed_at: Time.current)
+    end
+
+    it 'abono, luego el resto con comprobante: queda pagada, el agente ya no la cobra y se ve en su detalle' do # rubocop:disable RSpec/MultipleExpectations
+      post "#{api}/receivables/#{own.id}/pay", params: { amount: '400', payment_method: 'cash', note: 'Lo cobró Pedro' }, headers: headers
+      expect(response).to have_http_status(:ok)
+      expect(own.reload.balance).to eq(600)
+      expect(own.status).to eq('open')
+      expect(own.claimed_at).to be_nil
+
+      receipt = Rack::Test::UploadedFile.new(StringIO.new('pdf'), 'application/pdf', original_filename: 'spei.pdf')
+      post "#{api}/receivables/#{own.id}/pay", params: { amount: '600', payment_method: 'transfer', receipt: receipt }, headers: headers
+      expect(own.reload.status).to eq('paid')
+      expect(account.receivables.collectable).not_to include(own)
+
+      get "#{api}/customers/#{customer.id}", headers: headers
+      body = response.parsed_body
+      expect(body['receivables'].first['own']).to be(true)
+      expect(body['payments'].pluck('kind', 'amount', 'payment_method')).to eq([['paid', 600.0, 'transfer'], ['payment', 400.0, 'cash']])
+      expect(body['payments'].first['receipt']['name']).to eq('spei.pdf')
+      expect(body['payments'].last['user']).to eq('Ana Admin')
+    end
+
+    it 'no más de lo que debe, ni las del Excel (esas las cierra el corte)' do
+      post "#{api}/receivables/#{own.id}/pay", params: { amount: '1500' }, headers: headers
+      expect(response).to have_http_status(:unprocessable_entity)
+      excel = account.receivables.create!(receivable_customer: customer, folio: 'A-1', due_on: Date.current, total: 50, balance: 50)
+      post "#{api}/receivables/#{excel.id}/pay", params: { amount: '50' }, headers: headers
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(excel.reload.status).to eq('open')
+    end
+
+    it 'el comprobante ofrece las cuentas de Kontrolya abiertas para registrar el pago al validar' do
+      customer.payment_claims.create!(account: account, amount: 1000, note: 'Ya pagué')
+      get "#{api}/claims", params: { status: 'pending' }, headers: headers
+      expect(response.parsed_body.first['own_open'].pluck('folio')).to eq(['P-10'])
+    end
+  end
 end

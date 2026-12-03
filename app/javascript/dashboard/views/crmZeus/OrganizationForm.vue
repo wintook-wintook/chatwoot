@@ -167,6 +167,7 @@ export default {
       result.seller_id = defaultId(this.catalogs.sellers);
       result.payment_term_id = defaultId(this.catalogs.payment_terms);
       result.currency_id = defaultId(this.catalogs.currencies);
+      result.home_address = blankAddress(this.catalogs.default_city);
       return result;
     },
     fromApi(organization) {
@@ -602,6 +603,7 @@ export default {
             :organization-id="organizationId"
             :legal-name="org.legal_name"
             :countries="catalogs.countries"
+            :default-city="catalogs.default_city"
             :can-edit="canEdit"
             @changed="refreshBilling"
           />

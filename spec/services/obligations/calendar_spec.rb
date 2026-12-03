@@ -63,7 +63,7 @@ RSpec.describe Obligations::Calendar do
     result = tools.call('obligations_due', { 'days' => 60 })[:result]
     expect(result[:obligations].pluck(:client, :obligation)).to include(['Abarrotes Luna', 'Declaración mensual ISR e IVA'])
 
-    account.update!(custom_attributes: { 'kontrolya' => { 'sector' => 'trading' } })
+    account.update!(custom_attributes: { 'kontrolya' => { 'capabilities' => { 'obligations' => false } } })
     tools = Assistant::Tools.new(account: account.reload, user: admin, grant: Access::Grant.new(nil, nil), zone: Time.zone)
     expect(tools.call('obligations_due', {})[:result]).to include(available: false)
   end

@@ -41,7 +41,7 @@ module Assistant::ToolRefs
 
   def contact_ref(contact)
     { id: contact.id, name: contact.name, email: contact.email, phone: contact.phone_number,
-      organization: contact.try(:organization)&.name || contact.additional_attributes&.dig('company_name') }
+      organization: contact.try(:organization)&.name }
   end
 
   def case_ref(ticket)

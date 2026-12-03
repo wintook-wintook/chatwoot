@@ -21,11 +21,11 @@ export default {
       type: Object,
       default: () => ({}),
     },
-    // `toState` del grupo colapsable abierto (acordeón: solo uno a la vez).
-    // Lo controla el padre `Secondary.vue`; null = todos plegados.
+    // Los `toState` de los grupos plegables abiertos (2026-12-03: ya no es acordeón; abrir uno no
+    // cierra los demás). Lo controla el padre `Secondary.vue`.
     openGroup: {
-      type: String,
-      default: null,
+      type: Array,
+      default: () => [],
     },
   },
   setup() {
@@ -86,7 +86,7 @@ export default {
       return this.hasSubMenu && !!this.menuItem.collapsible;
     },
     isExpanded() {
-      return this.openGroup === this.menuItem.toState;
+      return this.openGroup.includes(this.menuItem.toState);
     },
     // feat/bandejas_por_tipo: grupo de bandejas en acordeón. Cuál está abierto lo
     // decide `Secondary.vue` (menuItem.folded); aquí solo se avisa el clic.
@@ -268,23 +268,16 @@ export default {
     onClickOpen() {
       this.$emit('open');
     },
-    onLeafSelect() {
-      // Navegar a un ítem plano de primer nivel cierra el grupo abierto.
-      if (!this.hasSubMenu) {
-        this.$emit('toggleGroup', null);
-      }
-    },
+    // Navegar a un ítem plano ya no cierra los grupos abiertos.
+    onLeafSelect() {},
     toggleGroup() {
       if (this.isFoldable) {
         this.$emit('fold', this.menuItem.foldKey);
         return;
       }
       if (this.isCollapsibleGroup) {
-        // Acordeón: si ya está abierto, cerrar (null); si no, abrir este.
-        this.$emit(
-          'toggleGroup',
-          this.isExpanded ? null : this.menuItem.toState
-        );
+        // Abre o cierra solo este grupo (los demás se quedan como están).
+        this.$emit('toggleGroup', this.menuItem.toState);
       }
     },
     showChildCount(count) {

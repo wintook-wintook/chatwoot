@@ -14,7 +14,9 @@
     "CLICK_HINT": "Clic: marcar hecha (o volver a pendiente)",
     "TABS": {
       "BOARD": "Obligaciones",
-      "DOCUMENTS": "Documentos del mes"
+      "DOCUMENTS": "Documentos del mes",
+      "PAYMENTS": "Pagos del cliente",
+      "DEADLINES": "Vencimientos"
     },
     "STATE": {
       "pending": "Pendiente",
@@ -115,6 +117,54 @@
       "FREQ_ONCE": "Una sola vez",
       "DAY": "A más tardar el día",
       "FIRST_CONTACT": "Su primer contacto"
+    },
+    "PAYMENTS_SUBTITLE": "Lo que cada cliente tiene que pagar (impuestos, cuotas) con su fecha límite. Se registran en la ficha de la organización; aquí confirmas o regresas su comprobante.",
+    "DEADLINES": {
+      "SUBTITLE": "La e.firma, el CSD y lo que se le vence a cada cliente, con avisos 60, 30 y 7 días antes.",
+      "HINT": "Su e.firma, su CSD y lo que se le vence. Te avisamos 60, 30 y 7 días antes y el día; a él, desde 30 días antes.",
+      "BOARD_HINT": "Lo que se le vence a cada cliente, lo más próximo arriba. Se registran en la ficha de cada organización › Vencimientos.",
+      "FILTER": {
+        "open": "Por vencer (60 días) y vencidos",
+        "all": "Todos"
+      },
+      "STATE": {
+        "expired": "Vencidos",
+        "soon": "Por vencer",
+        "ok": "Vigentes"
+      },
+      "NEW": "Agregar vencimiento",
+      "NEW_TITLE": "Nuevo vencimiento",
+      "RENEW_TITLE": "Renovar: sube el .cer nuevo o cambia la fecha",
+      "FILE": "Certificado (.cer)",
+      "FILE_HINT": "Con el .cer se llenan solos la fecha, el RFC y el número. Solo el .cer: nunca subas el .key ni la contraseña.",
+      "KIND": "Qué es",
+      "KIND_AUTO": "Según el certificado",
+      "KINDS": {
+        "efirma": "e.firma",
+        "csd": "Sello digital (CSD)",
+        "other": "Otro"
+      },
+      "LABEL": "Nombre",
+      "LABEL_PH": "Poder notarial, licencia de funcionamiento…",
+      "DATE": "Vence el (sin .cer)",
+      "OWNER": "Responsable",
+      "OWNER_DEFAULT": "El responsable de la organización",
+      "OWNER_LINE": "Responsable: {name}",
+      "SERIAL": "Certificado {serial}",
+      "EXPIRES": "Vence el {date} (en {days} días)",
+      "EXPIRED": "Venció el {date}",
+      "RENEW": "Renovar",
+      "DELETE": "Quitar",
+      "CONFIRM_DELETE": "¿Quitar «{name}»?",
+      "NEED_FILE_OR_DATE": "Sube el .cer o pon la fecha en que vence.",
+      "SAVE": "Guardar",
+      "CANCEL": "Cancelar",
+      "SAVED": "Vencimiento guardado.",
+      "SAVE_ERROR": "No se pudo guardar.",
+      "LOAD_ERROR": "No se pudieron cargar los vencimientos.",
+      "LOADING": "Cargando…",
+      "EMPTY": "Sin vencimientos. Agrega su e.firma y su CSD para que te avisemos antes.",
+      "BOARD_EMPTY": "Nada por vencer."
     }
   }
 }

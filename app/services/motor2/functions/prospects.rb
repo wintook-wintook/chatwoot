@@ -56,7 +56,7 @@ class Motor2::Functions::Prospects
   CHECKS = {
     'name' => ->(c) { c.name.present? && !c.name.to_s.match?(/\A[+\d\s()-]+\z/) }, # el teléfono no es nombre
     'email' => ->(c) { c.email.present? },
-    'company' => ->(c) { c.additional_attributes.to_h['company_name'].present? || c.try(:organization).present? },
+    'company' => ->(c) { c.organization.present? },
     'city' => ->(c) { c.additional_attributes.to_h['city'].present? }
   }.freeze
   TEMPERATURES = %w[caliente tibio frio].freeze

@@ -59,6 +59,34 @@ class TrackingCampaigns::CampaignAgent
     attend(last&.tracking_template) || starter(account)
   end
 
+  # Cuántos toques y cada cuánto para una campaña nueva: lo que tiene configurado el «Vendedor de campaña» de Agentes
+  # listos (sus toques y su intervalo); si no hay, lo de la última campaña; si tampoco, nil (la pantalla deja 2 cada 2 días).
+  #   → { 'attempts' => 3, 'every_value' => 1, 'every_unit' => 'days', 'from' => 'agent' | 'campaign', 'name' => '…' }
+  def self.touch_defaults(account)
+    agent = account.tracking_templates.listable.where(agent_function: KIND, archived_at: nil).order(updated_at: :desc).first
+    return agent_touches(agent) if agent
+
+    last = account.tracking_campaigns.real.where(engine: '2').order(updated_at: :desc).first
+    data = last&.touches.to_h
+    return nil if data.blank? || data['attempts'].blank?
+
+    { 'attempts' => data['attempts'].to_i.clamp(1, TrackingCampaigns::Motor2Brief::MAX_TOUCHES),
+      'every_value' => (data['every_value'].presence || 2).to_i, 'every_unit' => data['every_unit'] == 'hours' ? 'hours' : 'days',
+      'from' => 'campaign', 'name' => last.name }
+  end
+
+  def self.agent_touches(agent)
+    value = (agent.retry_interval_value.presence || 1).to_i
+    value, unit = case agent.retry_interval_unit.to_s
+                  when 'minutes' then [[(value / 60.0).ceil, 1].max, 'hours']
+                  when 'hours' then [value, 'hours']
+                  else [value, 'days']
+                  end
+    { 'attempts' => agent.follow_up_attempts.to_i.clamp(1, TrackingCampaigns::Motor2Brief::MAX_TOUCHES),
+      'every_value' => value.clamp(1, 30), 'every_unit' => unit, 'from' => 'agent',
+      'name' => agent.customer_display_name.presence || agent.name }
+  end
+
   def self.starter(account)
     sources = Motor2::SourceMap.new(account).available
     catalog = sources.any? { |s| s[:kind].to_s == 'catalog' || s['kind'].to_s == 'catalog' }

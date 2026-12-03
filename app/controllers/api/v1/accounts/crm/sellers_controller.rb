@@ -19,4 +19,9 @@ class Api::V1::Accounts::Crm::SellersController < Api::V1::Accounts::Crm::Catalo
   def usage_column
     :seller_id
   end
+
+  # También las cotizaciones: al borrarlo se quedarían sin vendedor (FK on_delete: :nullify).
+  def usage_parts(record)
+    super << quotes_part(:seller_id, record)
+  end
 end

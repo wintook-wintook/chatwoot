@@ -274,14 +274,18 @@ export default {
       });
     },
     // Abre la Lista de la clase ya filtrada: todos, abiertos, el aviso de
-    // vencidos y, en promesas, «Solo comprometidas». Se deja en el estado que la
+    // vencidos, «Sin uso interno» (el resumen no cuenta lo de la propia empresa)
+    // y, en promesas, «Solo comprometidas»; en cierre vencido, «Sin compromiso»
+    // (las comprometidas ya van en promesas). Así la Lista da el mismo número. Se deja en el estado que la
     // Lista restaura al abrir (como si el dueño lo hubiera elegido ahí).
     openAttention(item) {
-      // Conversaciones sin atender: la vista de Chatwoot que ya las filtra.
+      // Conversaciones sin atender: la vista de Chatwoot que ya las filtra, en
+      // «Todas» (el aviso cuenta las de todo el equipo, no solo las mías).
       if (item.case_class === 'conversations') {
         this.$router.push({
           name: 'conversation_unattended',
           params: { accountId: this.accountId },
+          query: { assignee: 'all' },
         });
         return;
       }
@@ -297,7 +301,11 @@ export default {
         committed: item.key === 'promises_overdue',
         search: '',
         type: '',
-        fine: emptyFineFilters(),
+        fine: {
+          ...emptyFineFilters(),
+          internal_use: 'exclude',
+          commitment: item.key === 'close_overdue' ? 'no' : '',
+        },
         list,
       });
       this.$router.push({

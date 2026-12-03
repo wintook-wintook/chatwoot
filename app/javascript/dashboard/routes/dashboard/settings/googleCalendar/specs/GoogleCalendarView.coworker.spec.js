@@ -135,4 +135,23 @@ describe('GoogleCalendarView · evento de un compañero (F5)', () => {
     watch.call(ctx2, true);
     expect(ctx2.step).toBe('ask');
   });
+
+  // 2026-12-02 — descripción y cliente en la ventanita del compañero.
+  it('muestra la descripción, el cliente y si viene de Kontrolya', () => {
+    const ctx = {
+      coworkerEvent: event({
+        description: 'Ver https://x.com',
+        clientName: 'ACME',
+        fromKontrolya: true,
+      }),
+    };
+    expect(computed.coworkerEventDescription.call(ctx)).toBe(
+      'Ver https://x.com'
+    );
+    expect(computed.coworkerEventClient.call(ctx)).toBe('ACME');
+    expect(computed.coworkerEventFromKontrolya.call(ctx)).toBe(true);
+    expect(
+      computed.coworkerEventDescription.call({ coworkerEvent: null })
+    ).toBe('');
+  });
 });

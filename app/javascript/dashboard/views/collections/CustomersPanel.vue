@@ -1,18 +1,21 @@
 <!--
   Cobranza › Clientes: los de la cartera con lo que deben, su etapa y si están ligados a su contacto. «Por ligar»: los que
   no se encontraron solos (por WhatsApp, correo o RFC); se crean con los datos de la cartera, se ligan a un contacto que
-  ya existe o se ignoran. Al dar clic, su detalle: facturas, promesas, comprobantes y su conversación.
+  ya existe o se ignoran. Al dar clic, su detalle: facturas, promesas, comprobantes y su conversación. Las cuentas que
+  nacieron en Kontrolya (crédito de ruta, hitos) se pagan aquí con «Registrar pago» (PayForm) y se ven sus pagos.
 -->
 <script>
 import { useAlert } from 'dashboard/composables';
 import CollectionsAPI from 'dashboard/api/collections';
 import ContactAPI from 'dashboard/api/contacts';
 import { money, shortDate } from './money';
+import PayForm from './PayForm.vue';
 
 const FILTERS = ['balance', 'pending', 'ignored', 'all'];
 
 export default {
   name: 'CustomersPanel',
+  components: { PayForm },
   props: {
     initialFilter: { type: String, default: 'balance' },
   },
@@ -27,6 +30,7 @@ export default {
       loading: false,
       busy: false,
       detail: null,
+      paying: null,
       linking: null,
       search: '',
       found: [],
@@ -111,7 +115,14 @@ export default {
     },
     async openDetail(row) {
       const { data } = await CollectionsAPI.customer(row.id);
+      this.paying = null;
       this.detail = data;
+    },
+    async onPaid() {
+      this.paying = null;
+      await this.openDetail(this.detail);
+      this.load();
+      this.$emit('changed');
     },
     openConversation(id) {
       this.$router.push({
@@ -327,7 +338,8 @@ export default {
                 <th class="py-1 pr-2">{{ t('INV.FOLIO') }}</th>
                 <th class="py-1 pr-2">{{ t('INV.DUE') }}</th>
                 <th class="py-1 pr-2">{{ t('INV.BALANCE') }}</th>
-                <th class="py-1">{{ t('INV.STATUS') }}</th>
+                <th class="py-1 pr-2">{{ t('INV.STATUS') }}</th>
+                <th class="py-1" />
               </tr>
             </thead>
             <tbody>
@@ -339,7 +351,7 @@ export default {
                 <td class="py-1 pr-2">{{ r.folio }}</td>
                 <td class="py-1 pr-2">{{ shortDate(r.due_on) }}</td>
                 <td class="py-1 pr-2">{{ money(r.balance, r.currency) }}</td>
-                <td class="py-1 text-xs">
+                <td class="py-1 pr-2 text-xs">
                   {{
                     r.disputed_at
                       ? t('INV.DISPUTED')
@@ -347,10 +359,71 @@ export default {
                       ? t('INV.CLAIMED')
                       : t(`INV.${r.status}`)
                   }}
+                  <span v-if="r.own" class="block text-slate-500">
+                    {{ t('INV.OWN') }}
+                  </span>
+                </td>
+                <td class="py-1 text-right">
+                  <woot-button
+                    v-if="r.own && r.status === 'open' && Number(r.balance) > 0"
+                    size="tiny"
+                    variant="smooth"
+                    @click="paying = r"
+                  >
+                    {{ $t('COLLECTIONS.PAY.BUTTON') }}
+                  </woot-button>
                 </td>
               </tr>
             </tbody>
           </table>
+          <div
+            v-if="paying"
+            class="p-3 border rounded-lg border-woot-200 dark:border-woot-700"
+          >
+            <p class="m-0 mb-2 font-medium">
+              {{ $t('COLLECTIONS.PAY.TITLE') }}
+            </p>
+            <PayForm
+              :key="paying.id"
+              :receivables="[paying]"
+              @paid="onPaid"
+              @cancel="paying = null"
+            />
+          </div>
+          <p
+            v-else-if="!detail.receivables.some(r => r.own)"
+            class="m-0 text-xs text-slate-500"
+          >
+            {{ t('UPLOAD_ONLY') }}
+          </p>
+          <div v-if="detail.payments && detail.payments.length">
+            <p class="m-0 text-xs font-medium">{{ t('PAYMENTS') }}</p>
+            <p
+              v-for="p in detail.payments"
+              :key="p.id"
+              class="m-0 text-xs text-slate-600 dark:text-slate-300"
+            >
+              {{
+                t('PAYMENT_LINE', {
+                  date: shortDate(p.paid_on),
+                  amount: money(p.amount, detail.currency),
+                  method: $t(`COLLECTIONS.PAY.METHODS.${p.payment_method}`),
+                  folio: p.folio,
+                  user: p.user || '—',
+                })
+              }}
+              <template v-if="p.note">· {{ p.note }}</template>
+              <a
+                v-if="p.receipt"
+                :href="p.receipt.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-woot-600 hover:underline"
+              >
+                · {{ t('RECEIPT') }}
+              </a>
+            </p>
+          </div>
           <div v-if="detail.promises.length">
             <p class="m-0 text-xs font-medium">{{ t('PROMISES') }}</p>
             <p

@@ -105,7 +105,7 @@ module Motor2::Skills::QuoteCart
 
   # [catalog_item, cantidad] de la cuenta (los que siguen activos).
   def cart_items
-    items = config.account.catalog_items.active.where(id: cart.pluck('id')).index_by(&:id)
+    items = config.account.catalog_items.sellable.where(id: cart.pluck('id')).index_by(&:id)
     cart.filter_map { |c| items[c['id']] && [items[c['id']], c['qty'].to_f] }
   end
 

@@ -48,6 +48,11 @@ export const getters = {
   },
   // Plan-Organizador-Sectores — ¿la cuenta tiene prendida la capacidad? (Ajustes › Tu empresa). Si la
   // cuenta aún no trae la lista (respuesta vieja), todo va prendido, como antes.
+  // «Uso interno»: la organización es la propia empresa (Ajustes › Tu empresa › Uso interno).
+  isInternalOrg: $state => (id, organizationId) => {
+    const { internal_org_ids: ids } = findRecordById($state, id);
+    return Array.isArray(ids) && ids.includes(Number(organizationId));
+  },
   hasCapability: $state => (id, key) => {
     const { capabilities } = findRecordById($state, id);
     return !Array.isArray(capabilities) || capabilities.includes(key);
@@ -67,6 +72,16 @@ export const actions = {
       commit(types.default.SET_ACCOUNT_UI_FLAG, {
         isFetchingItem: false,
       });
+    }
+  },
+  // Recarga la cuenta SIN la bandera de «cargando»: App.vue esconde toda la app mientras isFetchingItem, y eso
+  // parpadeaba al guardar en Ajustes › Tu empresa (capacidades, uso interno). El menú se acomoda igual.
+  refresh: async ({ commit }) => {
+    try {
+      const response = await AccountAPI.get();
+      commit(types.default.ADD_ACCOUNT, response.data);
+    } catch (error) {
+      // sin cuenta nueva el menú queda como estaba; la próxima recarga lo acomoda.
     }
   },
   update: async ({ commit }, updateObj) => {

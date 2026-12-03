@@ -56,6 +56,14 @@ class ClientPortal::Snapshot
                                .includes(attachment_attachment: :blob).ordered.limit(CASE_LIMIT).to_a
   end
 
+  # Vencimientos del cliente (e.firma, CSD…): solo para que los vea; los vencidos hace más de un mes ya no.
+  def deadlines
+    return [] unless @link.account.capability?(:client_deadlines) && @link.organization_id
+
+    @deadlines ||= ClientDeadline.where(account_id: @link.account_id, organization_id: @link.organization_id)
+                                 .where('expires_on >= ?', 1.month.ago.to_date).ordered.limit(CASE_LIMIT).to_a
+  end
+
   def cases
     @cases ||= @link.cases.where.not(status: :cancelled)
                     .where('case_tickets.status NOT IN (:closed) OR case_tickets.updated_at > :since',

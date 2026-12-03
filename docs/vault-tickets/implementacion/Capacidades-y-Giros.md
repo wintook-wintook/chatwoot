@@ -13,7 +13,7 @@
    sector). **Generales** (2026-11-30): todo lo de cotización, agenda, chat, cobranza, clientes/contactos, agentes,
    informes y campañas, y el catálogo de productos; van prendidas en cualquier sector y no se apagan. **Del
    sector**: lo de servicio y lo que dentro de cada área solo sirve a ciertos giros. **El sector recomienda, no amarra**:
-   lo de otro sector se prende desde Ajustes › Tu empresa › Capacidades. **El giro solo personaliza**
+   lo de otro sector se prendía desde Ajustes › Tu empresa › Capacidades (2026-12-03: ver regla 7, solo módulos). **El giro solo personaliza**
    (vocabulario, receta, qué viene prendido); no agrega capacidades.
 3. **Niveles de una capacidad**
    - **Núcleo**: la usan todos; no se apaga.
@@ -29,6 +29,21 @@
    programar.
 6. **Al llegar un giro nuevo** se revisa la columna de candidatos: lo que ya está hecho entra a su receta sin
    programar.
+7. **El cliente solo ve módulos** (2026-12-03). Las capacidades quedan como el **mapa interno**: qué opciones del menú,
+   pantallas y procesos dependen de cada módulo (`config/kontrolya/modules.yml`). En Ajustes › Tu empresa solo hay
+   «Módulos» (ya no «Capacidades»): prender uno prende todo lo que trae y apagarlo lo oculta todo. Una parte suelta
+   solo la apaga Kontrolya desde el súper administrador («Partes de los módulos»); las cuentas de antes conservan
+   las partes que habían apagado. Toda capacidad que se apaga debe ser de un módulo; si no, es **general**.
+   C-PROY (Proyectos) pasó a general (bandera `case_project` prendida para todos, migración 20261209110000) y
+   C-TALLER-INT va con el módulo Taller. Se quitó el módulo «Servicio en campo»: C-CAMPO, C-MANT y C-PORT son
+   generales (las visitas de los técnicos y los mantenimientos van en Servicio; el portal lo usan visitas, taller y
+   «Calificar al cerrar»). Quedan 4 módulos: Taller, Venta en ruta y reparto, Despacho contable, Servicios
+   profesionales. Luego también se quitó «Servicios profesionales»: C-BOLSA y C-HORAS-COBR son generales; las horas
+   cobrables solo aparecen donde hay qué cobrar (`BillableHours.applies_to?` / `in_use?`: tarifa del cliente, producto
+   de tarifa o póliza con horas), y «Horas por cobrar» sale en el menú con la capacidad virtual `hourly_billing`.
+   Quedan 3 módulos: Taller, Venta en ruta y reparto, Despacho contable.
+   La clase Orden de trabajo (bandera `case_work_order`) también es de base, como Proyectos (misma migración
+   20261209110000).
 
 ## Método para un giro nuevo
 
@@ -60,6 +75,7 @@ Estado: **✅ hecho** (en develop o en rama) · **🟡 parcial** (existe una par
 | N-CONOC | Base de conocimiento y Centro de ayuda | ✅ |
 | N-ACAD | Academia (Mi capacitación) | ✅ |
 | N-REP | Reportes y dashboards | ✅ |
+| N-REGLAS | Reglas de uso del equipo: el admin elige qué se audita (siguiente paso, agente de seguimiento, cierre al día, tareas vencidas, agendadas sin reportar…) y su tolerancia en Ajustes › Reglas de uso; cada quien ve cómo va en Mi resumen y supervisor/admin ven a todo el equipo | ✅ (2026-12-02; faltan estancadas, cotización con seguimiento y pospuestas de más) |
 | N-VOCAB | Vocabulario por giro (palabras clave con singular, plural y género) | ⬜ |
 | N-GIRO | Recetas de giro: elegir giro, vista previa, aplicar sin pisar | ⬜ (en pausa, se sigue pensando) |
 
@@ -71,7 +87,7 @@ Estado: **✅ hecho** (en develop o en rama) · **🟡 parcial** (existe una par
 | C-COT | Cotizaciones con formatos y PDF, liga pública, autorizar por partes | Compartida | ✅ | Estética, taller, TI, comercializadoras | Todos |
 | C-COT-CHAT | Cotizar en el chat («su cuenta») con el agente | Compartida | ✅ | Estética | Comercializadoras, TI |
 | C-CITA | Citas de servicio con duración del catálogo | Compartida | ✅ | Estética | Consultorios, veterinarias, ópticas, talleres |
-| C-CAMPO | Trabajo en campo: órdenes, visitas, Agendar rutas, Mi ruta, reporte con firma, checklist | Compartida | ✅ | Servicio en campo, TI | Comercializadoras (vendedores en ruta), unidades (recorridos) |
+| C-CAMPO | Servicio en campo (antes «Trabajo en campo»): órdenes de trabajo con visita, Agendar visitas, Mis trabajos, reporte con firma, checklist. Desde 2026-12-01 «Mis visitas» y las visitas de agenda (vendedores) van sin esta capacidad | Compartida | ✅ | Servicio en campo, TI | Comercializadoras (vendedores en ruta), unidades (recorridos) |
 | C-MANT | Mantenimientos programados por fecha | Compartida | ✅ | Servicio en campo, taller | TI, renta de equipo |
 | C-CONTR | Contratos / servicios recurrentes (fin, renovación automática, producto, equipo) | Compartida | ✅ | Servicio en campo | TI (pólizas), contadores (iguala), seguros (pólizas) |
 | C-COBR | Cobranza (cartera por Excel/CSV + agente) | Compartida | ✅ | — | Contadores, TI, comercializadoras, seguros, unidades (mensualidades) |
@@ -94,8 +110,9 @@ Estado: **✅ hecho** (en develop o en rama) · **🟡 parcial** (existe una par
 | C-HITOS | Cobro por hitos: anticipo, avance, entrega | Compartida | ✅ (rama 29nov, Plan-Organizador-Sectores) | S1 | TI (proyectos), remodelación, eventos, unidades |
 | C-COMPRAS | Pedido al proveedor ligado a la venta (fecha estimada, aviso al cliente) | Compartida | ✅ (rama 29nov, Plan-Organizador-Sectores) | S1, S3 | TI, comercializadoras |
 | C-OBLIG | Calendario de obligaciones por régimen + tablero cliente × obligación | Compartida | ✅ (rama 29nov, Plan-Organizador-Sectores) | S2 | Contadores, legales, gestorías |
-| C-DOCS-MES | Documentos que el cliente debe mandar (por mes o por trámite) con recordatorios | Compartida | ✅ (rama 29nov, Plan-Organizador-Sectores) | S2 | Contadores, unidades (expediente del comprador), seguros, financieras |
-| C-PAGO-CLI | Pago del cliente con fecha límite y comprobante («ya pagué») | Compartida | ✅ (rama 29nov, Plan-Organizador-Sectores) | S2 | Contadores (línea de captura), seguros (recibos), unidades (apartado) |
+| C-DOCS-MES | Documentos que el cliente debe mandar (por mes o por trámite) con recordatorios. En Capacidades: «Pedir documentos al cliente» (2026-12-01) | Compartida | ✅ (rama 29nov, Plan-Organizador-Sectores) | S2 | Contadores, unidades (expediente del comprador), seguros, financieras |
+| C-PAGO-CLI | Pago del cliente con fecha límite y comprobante («ya pagué»). Desde 2026-12-01 va siempre con C-OBLIG (`part_of: obligations`): una sola capacidad «Obligaciones, pagos del cliente y vencimientos», pestaña en Clientes › Obligaciones | Compartida | ✅ (rama 29nov, Plan-Organizador-Sectores) | S2 | Contadores (línea de captura), seguros (recibos), unidades (apartado) |
+| C-VENCE-CLI | Vencimientos del cliente: e.firma, CSD y otros (poder, licencia) con su fecha; el .cer da fecha, RFC y número; avisos 60/30/7/0 al responsable y 30/7/0 al cliente; nunca el .key. Va con C-OBLIG (`part_of: obligations`), pestaña en Obligaciones y en la ficha (2026-12-01) | Compartida | ✅ (rama 1dic) | S2 | Contadores (e.firma, CSD), legales y gestorías (poderes, licencias) |
 | C-RENTAB | Rentabilidad por cliente (iguala contra horas) | Compartida | ✅ (rama 29nov, Plan-Organizador-Sectores) | S2 | Contadores, TI |
 | C-UNIDADES | Unidades en venta: tipos con campos, estado, fotos, ubicación, dueño | Compartida | ⬜ | — | Inmobiliaria, desarrolladora, lotes, autos, maquinaria |
 | C-FICHA-PUB | Ficha pública de una unidad para compartir | Compartida | ⬜ | — | Unidades |
@@ -129,9 +146,9 @@ columna solo lista las **del sector**.
 | Sector | Clave | Estado | Giros | Capacidades del sector (además del núcleo) |
 |---|---|---|---|---|
 | **S0 · General** | `general` | Activo | Genérico (las cuentas de antes) | Todo lo que existe, prendido |
-| **S1 · Servicio técnico** | `technical_service` | Activo (Fase 1) | Reparación en taller (autos, motos, celulares, cómputo, electrodomésticos, maquinaria); servicio en campo (clima, fumigación, solar, CCTV); **empresa de TI** | Base: C-EQUIPOS, C-PORT. Opcional: C-CAMPO, C-MANT, C-BOLSA, C-HORAS-COBR, taller (C-RECEP, C-MEDIDOR, C-GARANT, C-PROMESA, C-REFAC, C-AG-TALLER). Se puede prender: C-PROY |
+| **S1 · Servicio técnico** | `technical_service` | Activo (Fase 1) | Reparación en taller (autos, motos, celulares, cómputo, electrodomésticos, maquinaria); servicio en campo (clima, fumigación, solar, CCTV); **empresa de TI** | Base: C-EQUIPOS, C-PORT. Opcional: C-CAMPO, C-MANT, C-BOLSA, C-HORAS-COBR, taller (C-RECEP, C-MEDIDOR, C-GARANT, C-PROMESA, C-REFAC, C-AG-TALLER). Se puede prender: C-PROY, C-TALLER-INT |
 | **S2 · Servicios profesionales** | `professional_services` | Activo (Fase 2) | Contadores, despachos legales, gestorías, consultoría | Base: C-OBLIG, C-DOCS-MES. Opcional: C-BOLSA, C-HORAS-COBR. Se puede prender: C-PROY |
-| **S3 · Comercialización** | `trading` | Se da por hecho | Distribuidores y mayoristas B2B, fabricantes que venden a empresas | Ninguna propia por ahora (todo lo que usa es general). Faltan: C-LISTA-PRECIOS, C-PEDIDO-REC, C-TIPO-CAMBIO, C-COMISION |
+| **S3 · Comercialización** | `trading` | Se da por hecho | Distribuidores y mayoristas B2B, fabricantes que venden a empresas | Opcional: C-VIATICOS (viáticos de vendedores y choferes), C-PEDIDO-REC + C-REPARTO (venta en ruta y reparto). Faltan: C-LISTA-PRECIOS, C-TIPO-CAMBIO, C-COMISION |
 | S4 · Venta de unidades | `unit_sales` | Congelado | Inmobiliaria, desarrolladora, lotificadora, autos/seminuevos, maquinaria | C-UNIDADES, C-FICHA-PUB, C-APARTADO, C-VISITA-UNI, C-PERFIL, C-CORRIDA, C-COT, C-DOCS-MES, C-COMISION, C-PLAN-PAGOS; exclusivas C-PROYECTO-UNI y C-MEDIDOR |
 | S5 · Seguros y finanzas | `insurance` | Congelado | Brokers y agentes de seguros (después: financieras) | C-CONTR, C-VENCE, C-COBR, C-COT-COMP, C-DOCS-MES, C-PAGO-CLI, C-COMISION, C-EQUIPOS (bien asegurado), N-CASOS (siniestros) |
 | **S6 · Servicios con cita** | `appointment_services` | Se da por hecho | Estética, spa, barbería, uñas; consultorios, fisioterapia, psicología, nutrición; veterinarias; ópticas; gimnasios | Ninguna propia por ahora (C-CITA es general). Faltan: C-RECORDAR-VUELTA, C-PAQUETES; consultorios C-EXPEDIENTE |
@@ -148,7 +165,12 @@ field C-CAMPO · maintenance C-MANT · contracts C-CONTR · collections C-COBR �
 time C-TIEMPO · projects C-PROY (bandera case_project) · events C-EVENT · equipment C-EQUIPOS · workshop (C-RECEP,
 C-MEDIDOR, C-GARANT, C-PROMESA, C-REFAC, C-AG-TALLER) · renewals C-VENCE · included C-BOLSA · billable_hours
 C-HORAS-COBR · purchases C-COMPRAS · case_survey C-ENCUESTA-CASO · milestones C-HITOS · obligations C-OBLIG ·
-client_documents C-DOCS-MES · client_payments C-PAGO-CLI · profitability C-RENTAB.
+client_documents C-DOCS-MES · client_payments C-PAGO-CLI · client_deadlines C-VENCE-CLI · profitability C-RENTAB · route_sales C-PEDIDO-REC + C-REPARTO (venta en ruta y reparto, 2026-12-01: Flotilla y Rutas en Catálogos; Ruta de hoy,
+Pedidos y Repartos en Ventas; Informes › Venta en ruta; pedido = cotización con order_status, fuera de Cotizaciones; liga fija del chofer /chofer/:token que abre y trabaja sin señal; Ruta de hoy guarda en el celular y envía después sin duplicar (client_ref); cruza con C-VIATICOS: gasto por camión, viáticos en liquidación e informe, pedidos como vendido)
+· travel_expenses C-VIATICOS (control de viáticos, 2026-12-01: Ventas › Control de viáticos;
+choferes = contactos de uso interno; permisos del rol capture_expenses / approve_expenses) · workshop_internal C-TALLER-INT
+(taller de uso interno, 2026-12-01: depende de workshop; usa organizations.internal_use, que se marca en Ajustes › Tu empresa ›
+Uso interno y saca a esas organizaciones de ventas, cobranza, campañas, embudo y agentes listos).
 Una capacidad nueva se agrega ahí (general o no), en su sector de `sectors.yml` si es del sector y aquí, en el
 mismo commit.
 

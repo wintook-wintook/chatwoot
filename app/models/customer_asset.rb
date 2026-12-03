@@ -48,6 +48,7 @@
 class CustomerAsset < ApplicationRecord
   belongs_to :account
   belongs_to :contact
+  belongs_to :default_driver, class_name: 'Contact', optional: true # Flotilla: chofer habitual del camión
   belongs_to :equipment_type, optional: true
   include OrganizationLinked # Plan-Organizaciones O2
   has_many :case_tickets, dependent: :nullify
@@ -59,8 +60,10 @@ class CustomerAsset < ApplicationRecord
   validates :identifier_key, uniqueness: { scope: :account_id }, allow_nil: true
   validate :contact_in_account
   validate :type_in_account
+  validate :delivery_vehicle_internal, if: :delivery_vehicle?
 
   before_validation :normalize_identifier
+  before_validation :delivery_only_internal
 
   # «ABC-123», «abc 123» y «ABC123» son el mismo.
   def self.identifier_key(text) = text.to_s.upcase.gsub(/[^[:alnum:]]/, '').presence
@@ -96,5 +99,19 @@ class CustomerAsset < ApplicationRecord
     self.identifier = identifier.to_s.squish.presence
     self.identifier_key = self.class.identifier_key(identifier)
     self.fields = fields.to_h.transform_values { |v| v.is_a?(String) ? v.strip.first(200) : v }.compact_blank
+  end
+
+  # Venta en ruta: solo un equipo de tu empresa (uso interno) puede ser de reparto. Si deja de serlo (cambia de
+  # dueño), se desmarca solo; marcar uno de un cliente se rechaza.
+  def internal_org?
+    organization_id.present? && account.internal_org_ids.include?(organization_id)
+  end
+
+  def delivery_only_internal
+    self.delivery_vehicle = false if delivery_vehicle? && will_save_change_to_organization_id? && !internal_org?
+  end
+
+  def delivery_vehicle_internal
+    errors.add(:delivery_vehicle, I18n.t('route_sales.errors.not_internal_asset')) unless internal_org?
   end
 end

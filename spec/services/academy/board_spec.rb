@@ -4,7 +4,8 @@ require 'rails_helper'
 
 # Academia Kontrolya F1 — «Mi capacitación»: los ejercicios se revisan con los datos de verdad.
 RSpec.describe Academy::Board do
-  let(:account) { create(:account) }
+  # Una cuenta recién creada: sin módulos prendidos (paso «sector» pendiente).
+  let(:account) { create(:account, custom_attributes: { 'kontrolya' => { 'sector' => 'starter', 'modules' => {} } }) }
   let(:user) { create(:user, account: account, role: :administrator, name: 'Ana Ruiz') }
   let(:other) { create(:user, account: account, role: :agent) }
   let(:admin) { Access::Grant.new(nil, nil) }

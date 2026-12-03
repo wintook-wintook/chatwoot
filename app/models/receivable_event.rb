@@ -24,11 +24,15 @@
 #
 # Cobranza — lo que le pasó a una factura entre cortes: new (apareció), payment (bajó el saldo: abono),
 # paid (ya no vino o vino en 0), reopened (volvió a tener saldo). amount = lo que cambió.
+# Las cuentas de Kontrolya (hitos, crédito de ruta) se pagan a mano (Receivables::Payments): quién lo registró (user),
+# cómo pagó (payment_method), cuándo (paid_on), una nota y su comprobante (receipt, opcional).
 class ReceivableEvent < ApplicationRecord
   KINDS = %w[new payment paid reopened].freeze
 
   belongs_to :account
   belongs_to :receivable
+  belongs_to :user, optional: true
+  has_one_attached :receipt
 
   validates :kind, inclusion: { in: KINDS }
 end

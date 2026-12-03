@@ -10,6 +10,8 @@
 #   GET  collections/customers/:id           facturas, promesas, comprobantes y movimientos
 #   POST collections/customers/:id/link      { contact_id } · create · ignore · POST customers/create_pending (todos)
 #   GET  collections/promises ?status= · GET collections/claims ?status= · POST collections/claims/:id/validate|reject
+#   POST collections/receivables/:id/pay     { amount, payment_method, paid_on, note, receipt } solo las de Kontrolya
+#                                            (crédito de ruta, hitos): el corte no las trae (Receivables::Payments)
 class Api::V1::Accounts::CollectionsController < Api::V1::Accounts::BaseController
   PER_PAGE = 50
   MAPPING_KEY = 'receivables_mapping'
@@ -101,6 +103,15 @@ class Api::V1::Accounts::CollectionsController < Api::V1::Accounts::BaseControll
     render json: scope.limit(200).map { |c| claim_json(c) }
   end
 
+  def pay
+    receivable = Current.account.receivables.find(params[:id])
+    event = Receivables::Payments.record!(receivable, user: current_user, amount: params[:amount], payment_method: params[:payment_method],
+                                                      paid_on: params[:paid_on], note: params[:note], receipt: params[:receipt])
+    render json: { receivable: receivable_json(receivable.reload), event: Receivables::Payments.event_json(event) }
+  rescue Receivables::Payments::Invalid, ActiveRecord::RecordInvalid => e
+    render_error(e.message)
+  end
+
   def review_claim
     claim = Current.account.payment_claims.find(params[:id])
     return render_error('Ya se revisó.') unless claim.status == 'pending'
@@ -160,14 +171,23 @@ class Api::V1::Accounts::CollectionsController < Api::V1::Accounts::BaseControll
   end
 
   def detail_json(customer)
-    { receivables: customer.receivables.order(status: :desc, due_on: :asc).limit(200)
-                           .map do |r|
-                     r.slice(:id, :folio, :issued_on, :due_on, :total, :balance, :currency, :status, :paid_at, :disputed_at,
-                             :claimed_at)
-                   end,
+    { receivables: customer.receivables.order(status: :desc, due_on: :asc).limit(200).map { |r| receivable_json(r) },
+      payments: payments_json(customer),
       promises: customer.payment_promises.order(created_at: :desc).limit(20).map { |p| promise_json(p) },
       claims: customer.payment_claims.order(created_at: :desc).limit(20).map { |c| claim_json(c) },
       conversation_id: customer.contact && Conversation.where(contact_id: customer.contact_id).order(last_activity_at: :desc).pick(:display_id) }
+  end
+
+  # own: nació en Kontrolya (crédito de ruta, hito) y se paga aquí con «Registrar pago».
+  def receivable_json(receivable)
+    receivable.slice(:id, :folio, :issued_on, :due_on, :total, :balance, :currency, :status, :paid_at, :disputed_at, :claimed_at)
+              .merge(own: Receivables::Payments.own?(receivable))
+  end
+
+  def payments_json(customer)
+    ReceivableEvent.where(receivable_id: customer.receivables.select(:id)).where.not(payment_method: nil)
+                   .includes(:user, :receivable, receipt_attachment: :blob).order(created_at: :desc).limit(30)
+                   .map { |e| Receivables::Payments.event_json(e).merge(folio: e.receivable.folio) }
   end
 
   def promise_json(promise)
@@ -179,6 +199,8 @@ class Api::V1::Accounts::CollectionsController < Api::V1::Accounts::BaseControll
     message = Message.find_by(id: claim.message_id) if claim.message_id
     claim.slice(:id, :amount, :note, :status, :reviewed_at, :created_at)
          .merge(customer: claim.receivable_customer.slice(:id, :name), conversation_id: display_id(claim.conversation_id),
+                own_open: claim.receivable_customer.receivables.open_balance.where(source: Quotes::MilestoneReceivable::SOURCE)
+                               .order(:due_on).map { |r| receivable_json(r) },
                 files: message ? message.attachments.map { |a| { name: a.file.filename.to_s, url: a.file_url, type: a.file_type } } : [])
   end
 

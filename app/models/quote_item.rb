@@ -4,8 +4,10 @@
 #
 #  id               :bigint           not null, primary key
 #  accepted         :boolean
+#  components       :jsonb            not null
 #  description      :string           not null
 #  discount_percent :decimal(5, 2)    default(0.0), not null
+#  extra_taxes      :jsonb            not null
 #  kind             :integer
 #  position         :integer          default(0), not null
 #  quantity         :decimal(12, 2)   default(1.0), not null
@@ -44,6 +46,9 @@ class QuoteItem < ApplicationRecord
   enum kind: { product: 0, service: 1, part: 2 }
 
   before_validation -> { self.withholdings = Quotes::Withholdings.clean(withholdings) }
+  # Migración CRM Zeus: impuestos adicionales (IEPS…) y, si es kit, sus componentes desglosados (sin precio).
+  before_validation -> { self.extra_taxes = Quotes::Withholdings.clean(extra_taxes) }
+  before_validation -> { self.components = Quotes::CatalogExtras.clean_components(components) }
   before_validation :compute_total
 
   validates :description, presence: true, length: { maximum: 500 }
@@ -61,15 +66,18 @@ class QuoteItem < ApplicationRecord
     included = included_gross
     return (included - net_amount).round(2) if included
 
-    (net_amount * tax_percent.to_d / 100).round(2)
+    (net_amount * all_tax_percent / 100).round(2)
   end
+
+  # El % principal más los adicionales, todos sobre el importe neto (como en Zeus).
+  def all_tax_percent = tax_percent.to_d + Array(extra_taxes).sum { |tax| tax['percent'].to_d }
 
   # El precio con impuesto de la partida, si viene tal cual del Catálogo con «el precio ya incluye el impuesto».
   def included_gross
     item = catalog_item
-    return nil unless item&.price_includes_tax? && discount_percent.to_d.zero? && tax_percent.to_d.positive?
+    return nil unless item&.price_includes_tax? && discount_percent.to_d.zero? && all_tax_percent.positive?
 
-    gross = (unit_price.to_d * (1 + (tax_percent.to_d / 100))).round(2)
+    gross = (unit_price.to_d * (1 + (all_tax_percent / 100))).round(2)
     (gross * quantity.to_d).round(2) if item.quote_unit_price(gross) == unit_price.to_d
   end
 

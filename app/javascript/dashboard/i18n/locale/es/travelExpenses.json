@@ -1,0 +1,91 @@
+{
+  "TRAVEL_EXPENSES": {
+    "TITLE": "Control de viáticos",
+    "SUBTITLE": "Gastos de vendedores y choferes con su ticket, anticipos que se comprueban, aprobación y reembolsos.",
+    "FROM": "Desde",
+    "TO": "Hasta",
+    "TOTAL": "Total del periodo: {total}",
+    "REGISTER": "Registrar gasto",
+    "EMPTY": "Aún no hay gastos en este periodo.",
+    "ERROR": "No se pudo completar. Intenta de nuevo.",
+    "CANCEL": "Cancelar",
+    "RECEIPT": "Ticket",
+    "INVOICE": "con factura",
+    "WITH_ADVANCE": "contra anticipo",
+    "DRIVER": "chofer",
+    "TABS": {
+      "registro": "Registro",
+      "revisar": "Por revisar",
+      "reembolsos": "Reembolsos y anticipos",
+      "reportes": "Reportes"
+    },
+    "COLS": {
+      "DATE": "Fecha",
+      "PERSON": "A nombre de",
+      "CATEGORY": "Tipo",
+      "AMOUNT": "Monto",
+      "STATUS": "Estado"
+    },
+    "CATEGORIES": {
+      "fuel": "Gasolina",
+      "tolls": "Casetas",
+      "food": "Comida",
+      "lodging": "Hospedaje",
+      "parking": "Estacionamiento",
+      "parts": "Refacción en ruta",
+      "other": "Otro"
+    },
+    "STATUS": {
+      "pending": "Por revisar",
+      "approved": "Aprobado",
+      "rejected": "Rechazado",
+      "reimbursed": "Reembolsado"
+    },
+    "FORM": {
+      "PERSON": "A nombre de",
+      "PICK": "Elige a quién",
+      "DATE": "Fecha",
+      "CATEGORY": "Tipo de gasto",
+      "AMOUNT": "Monto",
+      "RECEIPT": "Foto o PDF del ticket",
+      "INVOICE": "Tiene factura",
+      "NOTE": "Nota",
+      "NOTE_PLACEHOLDER": "p. ej. Viaje a Monterrey, camión 3",
+      "SAVE": "Registrar",
+      "SAVED": "Gasto registrado: queda por revisar.",
+      "MISSING": "Elige a nombre de quién y escribe el monto.",
+      "VEHICLE": "Camión o vehículo",
+      "NO_VEHICLE": "Ninguno"
+    },
+    "REVIEW": {
+      "APPROVE": "Aprobar ({n})",
+      "REJECT": "Rechazar",
+      "REASON": "¿Por qué se rechaza?",
+      "EMPTY": "No hay gastos por revisar."
+    },
+    "BALANCES": {
+      "TO_REIMBURSE": "Por reembolsar (aprobado sin anticipo)",
+      "NONE": "No hay nada por reembolsar.",
+      "PAY": "Pagar",
+      "PAID": "Reembolsado a {name}."
+    },
+    "ADVANCES": {
+      "TITLE": "Anticipos abiertos",
+      "NEW": "Dar anticipo",
+      "PURPOSE": "Para qué (p. ej. Viaje a Monterrey)",
+      "SAVE": "Dar anticipo",
+      "NONE": "No hay anticipos abiertos.",
+      "LINE": "Anticipo {amount} · gastado {spent}",
+      "RETURNS": "Regresa {amount}",
+      "OWED": "Se le debe {amount}",
+      "SETTLE": "Cerrar viaje"
+    },
+    "REPORT": {
+      "TOTAL": "Gastado en el periodo",
+      "BY_PERSON": "Por persona",
+      "BY_CATEGORY": "Por tipo de gasto",
+      "BY_ASSET": "Por camión o equipo",
+      "WON": "vendió {amount}"
+    }
+  }
+}

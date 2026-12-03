@@ -21,5 +21,8 @@ describe('capabilityOffRoute', () => {
     expect(
       capabilityOffRoute(to('contacts_dashboard'), () => false)
     ).toBeNull();
+    // «Mis visitas» abre sin «Trabajo en campo» (las visitas del vendedor); la orden de trabajo no.
+    expect(capabilityOffRoute(to('field_route'), () => false)).toBeNull();
+    expect(capabilityOffRoute(to('field_visit'), () => false)).not.toBeNull();
   });
 });

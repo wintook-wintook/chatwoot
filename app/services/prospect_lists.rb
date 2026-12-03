@@ -14,17 +14,17 @@ module ProspectLists
   end
 
   def link_organization(contact)
-    company = contact.additional_attributes.to_h['company_name'].to_s.strip
+    company = contact.additional_attributes.to_h['list_company'].to_s.strip # la empresa que traía la lista
     return if contact.organization_id || company.blank?
 
-    organization = contact.account.organizations.where('LOWER(name) = ?', company.downcase).first || new_organization(contact)
+    organization = contact.account.organizations.where('LOWER(name) = ?', company.downcase).first || new_organization(contact, company)
     contact.update!(organization: organization)
   rescue StandardError => e
     Rails.logger.warn("[ProspectLists] organización del contacto #{contact.id}: #{e.class}: #{e.message}")
   end
 
-  def new_organization(contact)
-    organization = Organization.build_for(contact, stage: :prospect)
+  def new_organization(contact, company)
+    organization = Organization.build_for(contact, name: company, stage: :prospect)
     organization.save!
     organization.events.create!(action: 'created', data: { to: 'prospect', reason: 'prospect_list' })
     organization

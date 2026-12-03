@@ -286,6 +286,7 @@ const confirmDeletion = () => {
         :agent-contact-id="currentAgent.agent_contact_id"
         :agent-contact="currentAgent.agent_contact"
         :phone="currentAgent.phone || ''"
+        :price-list-id="currentAgent.price_list_id || null"
         @close="hideEditPopup"
       />
     </woot-modal>

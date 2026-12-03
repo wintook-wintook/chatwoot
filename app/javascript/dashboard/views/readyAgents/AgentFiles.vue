@@ -4,8 +4,10 @@
   y no inventa lo que trae) y cuándo se manda; las opciones dependen de la función (`kind`).
     · Agente ya guardado (agentId): se sube al momento.
     · Agente nuevo: se queda en la lista y el asistente lo sube al guardar (emite `pending`).
-  v-model = reglas por nombre: { foto-paquete: { about, ask, interest, confirm, welcome, booking,
-  tickets: [], attempts: [] } } (Motor2::Functions::Form#assign_files, Motor2::Skills::Files).
+  v-model = reglas por nombre: { foto-paquete: { about, ask, interest, confirm, welcome, booking, first,
+  tickets: [], attempts: [] } }. first = «Desde el primer envío»: va con el primer toque (en correo, adjunto al
+  primer correo; ContactTrackings::AttemptFiles).
+  «Quitar» pide confirmación y avisa si no se pudo. (Motor2::Functions::Form#assign_files, Motor2::Skills::Files).
   WhatsApp: imagen JPG/PNG hasta 5 MB, video o audio hasta 16 MB, documento hasta 100 MB.
 -->
 <script>
@@ -24,7 +26,7 @@ const DOCUMENT_LIMIT = 100;
 const ACCEPT = 'image/jpeg,image/png,application/pdf,video/mp4';
 // Qué momentos tiene cada función.
 const OPTIONS = {
-  campaign_seller: ['interest', 'ask', 'confirm'],
+  campaign_seller: ['first', 'interest', 'ask', 'confirm'],
   prospects: ['ask', 'welcome', 'booking'],
   customers: ['ask', 'tickets'],
 };
@@ -36,6 +38,7 @@ export const blankRule = () => ({
   interest: false,
   confirm: false,
   booking: false,
+  first: false,
   tickets: [],
   attempts: [],
 });
@@ -194,6 +197,8 @@ export default {
       }
     },
     async remove(row) {
+      // eslint-disable-next-line no-alert
+      if (!window.confirm(this.t('REMOVE_CONFIRM', { name: row.name }))) return;
       if (row.pending) {
         this.pending = this.pending.filter(p => p.name !== row.name);
         this.$emit(
@@ -201,7 +206,16 @@ export default {
           this.pending.map(({ name, file }) => ({ name, file }))
         );
       } else {
-        await AiAgentAttachmentsAPI.remove(this.agentId, row.id);
+        try {
+          await AiAgentAttachmentsAPI.remove(this.agentId, row.id);
+        } catch (e) {
+          useAlert(
+            e.response?.data?.message ||
+              e.response?.data?.error ||
+              this.t('REMOVE_ERROR')
+          );
+          return;
+        }
         this.load();
       }
       const rules = { ...this.value };
@@ -247,11 +261,11 @@ export default {
         </span>
         <button
           type="button"
-          class="px-1 text-slate-400 hover:text-red-600"
-          :title="t('REMOVE')"
+          class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-red-700 border border-red-200 rounded-md shrink-0 hover:bg-red-50 dark:text-red-400 dark:border-red-800 dark:hover:bg-red-900/30"
           @click="remove(row)"
         >
-          <fluent-icon icon="delete" size="14" />
+          <fluent-icon icon="delete" size="12" />
+          {{ t('REMOVE') }}
         </button>
       </div>
       <input

@@ -6,6 +6,7 @@ import AgendaItemsAPI from 'dashboard/api/agendaItems';
 import OrganizationContactFields from 'dashboard/views/organizations/OrganizationContactFields.vue';
 import ParticipantsPicker from 'dashboard/components/agenda/ParticipantsPicker.vue';
 import PeoplePicker from './PeoplePicker.vue';
+import LinkifiedText from './LinkifiedText.vue';
 
 function toDatetimeLocal(isoString) {
   if (!isoString) return '';
@@ -36,7 +37,12 @@ function toIso(localDatetime) {
 
 export default {
   name: 'CreateEventModal',
-  components: { OrganizationContactFields, ParticipantsPicker, PeoplePicker },
+  components: {
+    OrganizationContactFields,
+    ParticipantsPicker,
+    PeoplePicker,
+    LinkifiedText,
+  },
   props: {
     // Desde una conversación: el contacto ya está elegido.
     prefillContact: { type: Object, default: null },
@@ -71,7 +77,9 @@ export default {
       participantIds: [],
       declineNote: '',
       declining: false,
-      // Plan-Agenda — de quién es. «Interno» se queda solo en Google.
+      // Plan-Agenda — de quién es. «Interno, sin cliente» (2026-12-02): tarea agendada sin
+      // cliente, con participantes, avisos, Mi día y Google. Solo un evento de Google que se
+      // edita (o uno de todo el día) se queda solo en Google.
       internal: false,
       isVisit: false,
       address: '',
@@ -164,9 +172,26 @@ export default {
     },
     // Casillas de la pestaña Cliente (van juntas en una fila, debajo del cliente).
     showInternalToggle() {
-      return (
-        !this.agendaItem && !this.isAllDayEvent && this.calendars.length > 0
+      return !this.agendaItem && !this.isAllDayEvent;
+    },
+    internalLabel() {
+      return this.$t(
+        this.isGoogleEvent
+          ? 'GOOGLE_CALENDAR.AGENDA_LINK.INTERNAL_GOOGLE_ONLY'
+          : 'GOOGLE_CALENDAR.AGENDA_LINK.INTERNAL'
       );
+    },
+    // «Todo el día» solo existe en Google (lo de Kontrolya lleva hora): con «Interno».
+    showAllDayToggle() {
+      return !this.agendaItem && this.internal && this.calendars.length > 0;
+    },
+    // Descripción de solo lectura (participante): con sus ligas clicables.
+    descriptionReadOnly() {
+      return this.participating;
+    },
+    descriptionRows() {
+      const lines = String(this.form.description || '').split('\n').length;
+      return Math.min(8, Math.max(2, lines));
     },
     showVisitToggle() {
       return this.isAgenda && !this.isEditing;
@@ -209,7 +234,9 @@ export default {
     },
     clientMissing() {
       return (
-        this.submitTried && this.needsClient && !this.contact && !this.caseId
+        this.submitTried &&
+        this.needsClient &&
+        !(this.contact || this.organization || this.caseId)
       );
     },
     tabs() {
@@ -294,15 +321,23 @@ export default {
     participantNames() {
       return (this.agendaItem?.participants || []).map(p => p.name).join(', ');
     },
+    // «Interno» nuevo también es tarea agendada (sin cliente); solo en Google se queda un
+    // evento de Google que se edita o uno de todo el día.
+    googleOnlyInternal() {
+      return this.internal && (this.isGoogleEvent || this.form.all_day);
+    },
     isAgenda() {
-      return !!this.agendaItem || (!this.internal && !this.isAllDayEvent);
+      return (
+        !!this.agendaItem || (!this.isAllDayEvent && !this.googleOnlyInternal)
+      );
     },
     needsClient() {
-      return !this.agendaItem && this.isAgenda;
+      return !this.agendaItem && this.isAgenda && !this.internal;
     },
     canChooseCase() {
       return (
         this.isAgenda &&
+        !this.internal &&
         !this.agendaItem?.case_ticket &&
         (this.contact || this.organization)
       );
@@ -388,7 +423,11 @@ export default {
         this.form.start_time = toDatetimeLocal(this.editEvent.startStr);
         this.form.end_time = toDatetimeLocal(this.editEvent.endStr);
         this.form.due_date = toDateLocal(this.editEvent.startStr);
-        this.form.description = this.editEvent.extendedProps?.description || '';
+        // La de la tarea agendada manda (también para quien participa).
+        this.form.description =
+          (this.agendaItem && this.agendaItem.description) ||
+          this.editEvent.extendedProps?.description ||
+          '';
         this.form.location = this.editEvent.extendedProps?.location || '';
         // F3 — en una tarea agendada solo sus correos invitados (los de Google traen también
         // al organizador y a los participantes).
@@ -483,9 +522,12 @@ export default {
         this.declining = false;
       }
     },
+    // «Interno»: sin cliente. Si solo se eligió la organización, va ella.
     clientFields() {
+      if (this.internal) return {};
       return {
         contact_id: this.contact?.id,
+        organization_id: this.contact ? undefined : this.organization?.id,
         case_ticket_id: this.caseId || undefined,
       };
     },
@@ -585,7 +627,12 @@ export default {
         this.showAlert(this.$t('GOOGLE_CALENDAR.AGENDA_LINK.TITLE_REQUIRED'));
         return;
       }
-      if (this.needsClient && !this.contact && !this.caseId) {
+      if (
+        this.needsClient &&
+        !this.contact &&
+        !this.organization &&
+        !this.caseId
+      ) {
         // F1 — falta algo de otra pestaña: se marca y se abre.
         this.submitTried = true;
         this.activeTab = 'client';
@@ -723,29 +770,46 @@ export default {
           "
           required
         />
-        <!-- Description / Notes -->
-        <woot-input
-          v-model="form.description"
-          class="[&_input]:!mb-0"
-          :label="
-            form.type === 'task'
-              ? $t('GOOGLE_CALENDAR.CREATE_EVENT.FIELDS.NOTES')
-              : $t('GOOGLE_CALENDAR.CREATE_EVENT.FIELDS.DESCRIPTION')
-          "
-          :placeholder="
-            form.type === 'task'
-              ? $t('GOOGLE_CALENDAR.CREATE_EVENT.FIELDS.NOTES_PLACEHOLDER')
-              : $t(
-                  'GOOGLE_CALENDAR.CREATE_EVENT.FIELDS.DESCRIPTION_PLACEHOLDER'
-                )
-          "
-        />
+        <!-- Description / Notes: varias líneas (2026-12-02); de solo lectura con ligas -->
+        <label class="block">
+          <span class="block mb-1 field-label">
+            {{
+              form.type === 'task'
+                ? $t('GOOGLE_CALENDAR.CREATE_EVENT.FIELDS.NOTES')
+                : $t('GOOGLE_CALENDAR.CREATE_EVENT.FIELDS.DESCRIPTION')
+            }}
+          </span>
+          <div
+            v-if="descriptionReadOnly"
+            class="px-3 py-2 overflow-y-auto text-sm border rounded-md max-h-40 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200"
+            data-test="event-description-read"
+          >
+            <LinkifiedText v-if="form.description" :text="form.description" />
+            <span v-else class="text-slate-400">—</span>
+          </div>
+          <textarea
+            v-else
+            v-model="form.description"
+            :rows="descriptionRows"
+            class="block w-full px-3 py-2 !mb-0 text-sm bg-white border rounded-md resize-y border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+            data-test="event-description"
+            :placeholder="
+              form.type === 'task'
+                ? $t('GOOGLE_CALENDAR.CREATE_EVENT.FIELDS.NOTES_PLACEHOLDER')
+                : $t(
+                    'GOOGLE_CALENDAR.CREATE_EVENT.FIELDS.DESCRIPTION_PLACEHOLDER'
+                  )
+            "
+          />
+        </label>
         <!-- Event: start + end -->
         <template v-if="form.type === 'event'">
           <!-- F1 (H1) — Inicio | Fin | ☐ Todo el día en una sola fila -->
           <div
             class="grid items-end gap-4"
-            :class="isAgenda ? 'grid-cols-2' : 'grid-cols-[1fr_1fr_auto]'"
+            :class="
+              showAllDayToggle ? 'grid-cols-[1fr_1fr_auto]' : 'grid-cols-2'
+            "
           >
             <label class="block">
               <span class="block mb-1 field-label">
@@ -787,7 +851,7 @@ export default {
             </label>
             <!-- All day toggle: sin hora, lo de Kontrolya es una tarea -->
             <label
-              v-if="!isAgenda"
+              v-if="showAllDayToggle"
               class="flex items-center gap-2 pb-2.5 cursor-pointer w-fit"
             >
               <input
@@ -971,7 +1035,7 @@ export default {
                     class="w-4 h-4 rounded accent-woot-500 cursor-pointer"
                   />
                   <span class="text-sm text-slate-700 dark:text-slate-200">
-                    {{ $t('GOOGLE_CALENDAR.AGENDA_LINK.INTERNAL') }}
+                    {{ internalLabel }}
                   </span>
                 </label>
                 <label
@@ -1048,12 +1112,16 @@ export default {
                   :exclude-id="agendaItem && agendaItem.id"
                   :current="(agendaItem && agendaItem.participants) || []"
                 />
-                <!-- F2 — Invitados: contactos y correos (con comas, en rojo si están mal) -->
+                <!-- F2 — Invitados: contactos y correos (con comas, en rojo si están mal).
+                     2026-12-02 — también busca a los del equipo: en una tarea agendada se
+                     agregan como participantes (se marcan arriba en «Del equipo»). -->
                 <PeoplePicker
                   v-if="showAttendees"
                   ref="people"
                   :attendees.sync="attendees"
-                  :search-agents="!agentsAsParticipants"
+                  :participant-ids.sync="participantIds"
+                  :allow-agents="agentsAsParticipants"
+                  :agent-rows="!agentsAsParticipants"
                   :organizer-id="participantsOrganizerId"
                   :client="clientSuggestion"
                 />

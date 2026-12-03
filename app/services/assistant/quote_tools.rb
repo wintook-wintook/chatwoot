@@ -35,7 +35,7 @@ module Assistant::QuoteTools
   end
 
   def tool_list_quotes(args)
-    scope = @grant.quotes(@account.quotes).includes(:contact).order(created_at: :desc)
+    scope = @grant.quotes(@account.quotes.not_orders).includes(:contact).order(created_at: :desc)
     scope = scope.where(contact_id: contacts.find(args['contact_id']).id) if args['contact_id'].present?
     scope = scope.where(contact_id: contacts.where(organization_id: args['organization_id']).select(:id)) if args['organization_id'].present?
     scope = scope.where(status: Quote::OPEN_STATUSES) if args['status'] == 'open'
@@ -95,10 +95,11 @@ module Assistant::QuoteTools
       'unit' => item['unit'].presence || catalog&.unit, 'quantity' => item_quantity(item),
       'unit_price' => item_price(item, catalog, description), 'discount_percent' => item['discount_percent'].to_f.clamp(0, 100),
       'tax_percent' => item_tax(catalog) }.merge(catalog_taxes(catalog))
+      .merge('components' => catalog ? catalog.quote_components(item_quantity(item)) : []) # el kit, desglosado
   end
 
   def catalog_matches(stems)
-    scored = @account.catalog_items.where(active: true).limit(CATALOG_SCAN).filter_map do |item|
+    scored = @account.catalog_items.sellable.limit(CATALOG_SCAN).filter_map do |item|
       text = GlobalSearch.normalize([item.name, item.sku, item.description].join(' '))
       hits = stems.count { |stem| text.include?(stem) }
       [item, hits] if hits.positive?
@@ -115,9 +116,10 @@ module Assistant::QuoteTools
 
   # El impuesto elegido y las retenciones del producto (Productos y servicios › Parámetros).
   def catalog_taxes(catalog)
-    return { 'tax_rate_id' => nil, 'withholdings' => [] } unless catalog
+    return { 'tax_rate_id' => nil, 'withholdings' => [], 'extra_taxes' => [] } unless catalog
 
-    { 'tax_rate_id' => catalog.effective_tax_rate&.id, 'withholdings' => catalog.quote_withholdings }
+    { 'tax_rate_id' => catalog.effective_tax_rate&.id, 'withholdings' => catalog.quote_withholdings,
+      'extra_taxes' => catalog.quote_extra_taxes } # Migración CRM Zeus: IEPS…
   end
 
   # El impuesto del producto (Productos y servicios › Parámetros); sin producto, el de por omisión.

@@ -33,6 +33,9 @@ export default {
     // La organización de la cotización: decide qué impuestos del artículo aplican.
     organization: { type: Object, default: null },
     priceLists: { type: Array, default: () => [] },
+    // K0.2 — almacén de la partida (CONTPAQ; también el kit, sus componentes van con él); vacío = el del encabezado.
+    warehouses: { type: Array, default: () => [] },
+    headerWarehouseId: { type: Number, default: null },
     // MOSTRAR_NOTAS de master2: al elegir el artículo se ponen sus notas (si no, quedan vacías).
     showArticleNotes: { type: Boolean, default: true },
   },
@@ -56,6 +59,12 @@ export default {
   computed: {
     isKit() {
       return this.form.role === 'kit';
+    },
+    headerWarehouseName() {
+      const header = this.warehouses.find(
+        item => item.id === this.headerWarehouseId
+      );
+      return header ? header.name : '';
     },
     isNew() {
       return this.item.uid === undefined;
@@ -266,7 +275,12 @@ export default {
         this.error = this.$t('CRM_ZEUS.QUOTE_FORM.COMPONENT_UNITS_REQUIRED');
         return;
       }
-      this.$emit('save', { ...this.form });
+      // Vacío o igual al del encabezado = el del encabezado (lo sigue si cambia).
+      const warehouseId =
+        this.form.warehouse_id === this.headerWarehouseId
+          ? null
+          : this.form.warehouse_id || null;
+      this.$emit('save', { ...this.form, warehouse_id: warehouseId });
     },
   },
 };
@@ -388,6 +402,25 @@ export default {
             <input :value="amounts.amountWithTaxes" type="text" disabled />
           </label>
         </div>
+        <label v-if="warehouses.length" class="block max-w-sm">
+          {{ $t('CRM_ZEUS.QUOTE_FORM.WAREHOUSE') }}
+          <select v-model="form.warehouse_id">
+            <option :value="null">
+              {{
+                $t('CRM_ZEUS.QUOTE_FORM.HEADER_WAREHOUSE', {
+                  name: headerWarehouseName,
+                })
+              }}
+            </option>
+            <option
+              v-for="warehouse in warehouses"
+              :key="warehouse.id"
+              :value="warehouse.id"
+            >
+              {{ warehouse.name }}
+            </option>
+          </select>
+        </label>
         <fieldset v-if="isKit" class="mb-3">
           <legend class="mb-1 text-sm">
             {{ $t('CRM_ZEUS.QUOTE_FORM.KIT_COMPONENTS') }}

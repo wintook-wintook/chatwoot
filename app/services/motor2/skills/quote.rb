@@ -172,7 +172,7 @@ class Motor2::Skills::Quote < Motor2::Skills::Base
     { account_id: config.account.id, catalog_item_id: item.id, description: item.name, kind: item.kind, unit: item.unit,
       quantity: qty, unit_price: item.quote_unit_price(promo(item) || item.price), discount_percent: 0, position: position,
       tax_percent: item.quote_tax_percent, tax_rate_id: item.effective_tax_rate&.id, # Productos y servicios › Parámetros
-      withholdings: item.quote_withholdings }
+      withholdings: item.quote_withholdings, extra_taxes: item.quote_extra_taxes, components: item.quote_components(qty) }
   end
 
   # El precio de promoción de la campaña (Ofrecer), si el producto lo tiene y sigue vigente.

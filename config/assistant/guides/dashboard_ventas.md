@@ -10,7 +10,7 @@ sources:
   - app/javascript/dashboard/views/gestorTickets/commercial/metrics/*.vue
   - app/javascript/dashboard/views/gestorTickets/filters/CalendarPeriodPicker.vue
   - app/controllers/api/v2/accounts/case_reports_controller.rb
-reviewed: 2026-11-14
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 El Dashboard de ventas responde con números cómo va la venta: qué se ganó, cuánto hay en juego, cómo se compara mes contra mes, por qué se pierde y cómo van las cotizaciones.
@@ -44,7 +44,7 @@ El Dashboard de ventas responde con números cómo va la venta: qué se ganó, c
 - ¿Qué es «Comprometido»? Lo que el cliente prometió pagar o firmar en una fecha (casilla «Comprometida por el cliente» en la oportunidad).
 - ¿Qué son las «Recuperadas»? Oportunidades que se habían perdido y después se ganaron.
 - Cada gráfica se puede ver como barras o como tabla («Ver como tabla»).
-- Las metas y lo logrado contra la meta están en Inicio › Presupuesto. Ver la guía Presupuesto de ventas.
+- Las metas y lo logrado contra la meta están en Ventas › Presupuesto. Ver la guía Presupuesto de ventas.
 
 ## Quién puede
 Entra quien tiene acceso a Ventas o a Informes. Si tu rol tiene Ventas en «Solo lo suyo» (y no tiene Informes), ves solo tus propios números.

@@ -6,14 +6,17 @@
 <script>
 import EquipmentTypesAPI from 'dashboard/api/equipmentTypes';
 import WorkshopAPI from 'dashboard/api/workshop';
+import InternalUseTag from '../../organizations/InternalUseTag.vue';
 
 export default {
   name: 'EquipmentList',
+  components: { InternalUseTag },
   data() {
     return {
       q: '',
       typeId: '',
       types: [],
+      owner: '', // «Taller de uso interno»: '' todos · 'clients' · 'internal'
       workshop: null,
       items: [],
       total: 0,
@@ -24,6 +27,13 @@ export default {
     };
   },
   computed: {
+    // «Taller de uso interno» prendido: filtro Clientes / Uso interno y el costo de los equipos de tu empresa.
+    internalOn() {
+      return this.$store.getters['accounts/hasCapability'](
+        Number(this.$route.params.accountId),
+        'workshop_internal'
+      );
+    },
     hasMore() {
       return this.items.length < this.total;
     },
@@ -34,6 +44,9 @@ export default {
       this.timer = setTimeout(() => this.load(), 300);
     },
     typeId() {
+      this.load();
+    },
+    owner() {
       this.load();
     },
   },
@@ -61,6 +74,7 @@ export default {
         const { data } = await WorkshopAPI.equipment({
           q: this.q || undefined,
           equipment_type_id: this.typeId || undefined,
+          owner: this.owner || undefined,
           page: this.page,
         });
         this.items = more
@@ -71,6 +85,23 @@ export default {
       } finally {
         this.loading = false;
       }
+    },
+    money(value) {
+      return Number(value || 0).toLocaleString(undefined, {
+        style: 'currency',
+        currency: 'MXN',
+        maximumFractionDigits: 0,
+      });
+    },
+    costTitle(asset) {
+      const c = asset.internal_cost;
+      if (!c) return '';
+      return this.t('COST_DETAIL', {
+        parts: this.money(c.parts),
+        hours: c.hours,
+        labor: this.money(c.labor),
+        orders: c.orders,
+      });
     },
     reading(asset) {
       if (asset.meter_value === null || asset.meter_value === undefined)
@@ -116,6 +147,11 @@ export default {
             {{ type.name }}
           </option>
         </select>
+        <select v-if="internalOn" v-model="owner" class="!mb-0 w-40">
+          <option value="">{{ t('OWNER.ALL') }}</option>
+          <option value="clients">{{ t('OWNER.CLIENTS') }}</option>
+          <option value="internal">{{ t('OWNER.INTERNAL') }}</option>
+        </select>
         <router-link
           v-if="workshop"
           :to="{ name: 'workshop_reception' }"
@@ -144,6 +180,7 @@ export default {
             <th class="px-3 py-2">{{ t('CUSTOMER') }}</th>
             <th class="px-3 py-2">{{ t('READING') }}</th>
             <th class="px-3 py-2">{{ t('OPEN_ORDER') }}</th>
+            <th v-if="internalOn" class="px-3 py-2">{{ t('COST') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -166,6 +203,7 @@ export default {
               >
                 {{ asset.contact_name }}
               </router-link>
+              <InternalUseTag v-if="asset.internal_use" class="ml-1" />
             </td>
             <td class="px-3 py-2 tabular-nums">{{ reading(asset) }}</td>
             <td class="px-3 py-2">
@@ -186,6 +224,14 @@ export default {
                 · {{ asset.open_order.stage }}
               </span>
               <span v-if="!asset.open_order" class="text-slate-400">—</span>
+            </td>
+            <!-- Lo gastado en el equipo (refacciones + horas × costo por hora): solo los de tu empresa -->
+            <td
+              v-if="internalOn"
+              class="px-3 py-2 tabular-nums"
+              :title="costTitle(asset)"
+            >
+              {{ asset.internal_cost ? money(asset.internal_cost.total) : '—' }}
             </td>
           </tr>
         </tbody>

@@ -38,7 +38,8 @@ export const errorMessage = (error, fallback) =>
 export const defaultId = items =>
   (items.find(item => item.is_default) || {}).id || null;
 
-export const blankAddress = () => ({
+// La ciudad predeterminada (Catálogos → Ciudades) se propone en las direcciones nuevas.
+export const blankAddress = (defaultCity = null) => ({
   consignee_name: '',
   street: '',
   exterior_number: '',
@@ -46,8 +47,8 @@ export const blankAddress = () => ({
   neighborhood: '',
   town: '',
   reference: '',
-  city_id: null,
-  city: '',
+  city_id: defaultCity ? defaultCity.id : null,
+  city: defaultCity ? defaultCity.full_name : '',
   postal_code: '',
   tax_id: '',
   phone: '',

@@ -2,7 +2,7 @@
 
 # Los modelos de OpenAI de la plataforma, por grupo de trabajo. Se definen AQUÍ, en el código, igual
 # para todas las cuentas: para cambiar uno se cambia esta constante y se despliega (ya no se elige
-# por cuenta). En Ajustes › Cuenta se enseña la tabla (solo informativa).
+# por cuenta). En Ajustes › Tu empresa › Asistente se enseña la tabla (solo informativa).
 #
 # Lo que decide el grupo es qué tan caro sale un error y cuántas veces se usa:
 #   dali / dali_analysis  el asistente de la plataforma (habla con el equipo; un error se corrige al momento)

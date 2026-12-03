@@ -42,7 +42,19 @@ RSpec.describe Motor2::YieldToFollowUp do
     expect { delegate }.to raise_error(ArgumentError, /seguimiento activo/)
   end
 
+  it '«quién sigue» solo avisa del agente listo de ESTA conversación y si sigue prendido' do
+    ready.update!(attending: true)
+    other = create(:conversation, account: account, inbox: inbox, contact: contact)
+    found = AiFollowUps::WhoFollows.new(account, conversations: Conversation.where(id: other.id), contact_ids: [contact.id]).call
+    expect(found[:ready]).to be_nil
+
+    ready.update!(attending: false)
+    found = AiFollowUps::WhoFollows.new(account, conversations: Conversation.where(id: conversation.id), contact_ids: [contact.id]).call
+    expect(found[:ready]).to be_nil
+  end
+
   it '«quién sigue» separa al agente listo del agente a medida' do
+    ready.update!(attending: true)
     found = AiFollowUps::WhoFollows.new(account, conversations: Conversation.where(id: conversation.id), contact_ids: [contact.id]).call
     expect(found[:ready]).to eq(tracking)
     expect(found[:custom]).to be_nil

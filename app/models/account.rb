@@ -54,12 +54,19 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength -- devel
   has_many :catalog_categories, dependent: :delete_all
   has_many :catalog_units, dependent: :delete_all
   has_many :tax_rates, dependent: :delete_all
+  has_many :payment_terms, dependent: :delete_all # Catálogos › Condiciones de pago
+  has_many :general_conditions, dependent: :delete_all # Catálogos › Condiciones generales
   has_many :quote_formats, dependent: :destroy # Cotizaciones › Formatos (con su logo)
   has_many :quotes, dependent: :destroy # Plan-Catalogo-Cotizaciones
   has_many :sales_budget_lines, dependent: :delete_all # Presupuesto de ventas
   has_many :customer_assets, dependent: :destroy # Plan-Trabajo-Campo R4
   has_many :maintenance_plans, dependent: :destroy # Plan-Trabajo-Campo R4
   has_many :contracts, dependent: :destroy # Plan-Contratos R1
+  has_many :travel_expenses, dependent: :destroy_async # Control de viáticos
+  has_many :travel_advances, dependent: :destroy_async
+  has_many :sales_routes, dependent: :destroy_async # Venta en ruta y reparto
+  has_many :route_visits, dependent: :destroy_async
+  has_many :delivery_runs, dependent: :destroy_async
   has_many :organizations, dependent: :destroy # Plan-Organizaciones O1
   # Cobranza (agente listo «Cobranza»): la cartera por cortes (Receivables::Snapshot)
   has_many :receivable_imports, dependent: :destroy_async
@@ -154,11 +161,23 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength -- devel
   enum status: { active: 0, suspended: 1 }
 
   before_validation :validate_limit_keys
+  before_create :start_with_included
   after_create_commit :notify_creation
   after_destroy :remove_account_sequences
 
   def agents
     users.where(account_users: { role: :agent })
+  end
+
+  # Plan-Organizador-Sectores (2026-12-02) — una cuenta nueva arranca solo con lo incluido para todos y elige su
+  # sector al configurarse (Ajustes › Tu empresa). Las de antes (sin nada guardado) siguen en General.
+  def start_with_included
+    attrs = custom_attributes.to_h
+    return if attrs.key?(Kontrolya::Capabilities::KEY)
+
+    # Módulos (Kontrolya::Modules): una cuenta nueva los trae todos prendidos (el Administrador apaga los que no usa).
+    self.custom_attributes = attrs.merge(Kontrolya::Capabilities::KEY => { 'sector' => Kontrolya::Capabilities::STARTER_SECTOR,
+                                                                           'modules' => {} })
   end
 
   def administrators
@@ -198,9 +217,19 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength -- devel
     }
   end
 
-  # feat/apariencia B1 — marca de la empresa (Ajustes › Configuración de cuenta).
+  # feat/apariencia B1 — marca de la empresa (Ajustes › Tu empresa › Marca).
   def brand_tint
     custom_attributes['brand_tint'].presence || 'default'
+  end
+
+  # «Uso interno» (2026-12-01): ids de las organizaciones que son la propia empresa (para sacarlas de ventas,
+  # cobranza, campañas, embudo y que los agentes no traten a sus empleados como clientes).
+  def internal_org_ids
+    @internal_org_ids ||= organizations.internal_use.pluck(:id)
+  end
+
+  def internal_contact?(contact)
+    contact&.organization_id.present? && internal_org_ids.include?(contact.organization_id)
   end
 
   # Plan-Organizador-Sectores — ¿tiene prendida la capacidad? (Kontrolya::Capabilities; nunca preguntar el sector).
@@ -219,6 +248,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength -- devel
 
   def reload(*)
     @capabilities = nil
+    @internal_org_ids = nil
     super
   end
 

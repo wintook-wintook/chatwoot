@@ -35,7 +35,7 @@ RSpec.describe 'Obligations API' do
     post "#{url}/types", params: { name: 'X', frequency: 'monthly', due_day: 10 }, headers: agent.create_new_auth_token, as: :json
     expect(response).to have_http_status(:unauthorized).or have_http_status(:forbidden)
 
-    account.update!(custom_attributes: { 'kontrolya' => { 'sector' => 'trading' } })
+    account.update!(custom_attributes: { 'kontrolya' => { 'capabilities' => { 'obligations' => false, 'client_documents' => false } } })
     get "#{url}/types", headers: auth
     expect(response).to have_http_status(:unauthorized).or have_http_status(:forbidden)
     get "/api/v1/accounts/#{account.id}/document_requests/status", headers: auth

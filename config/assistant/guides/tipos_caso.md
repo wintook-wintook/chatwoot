@@ -5,7 +5,7 @@ areas: [settings]
 keywords: [tipo de caso, tipos de caso, nuevo tipo, clase de caso, cambiar de clase, soporte, ventas, orden de trabajo, proyecto, prefijo, prefijo del folio, folio, portal, publico, privado, itil, campos, campos personalizados, agregar campo, columnas, etapas, estados, tablero, tareas de la etapa, pasa sola, trabajo en campo, fotos antes y despues, conformidad, reporte al cliente, clasificacion, clasificaciones, servicios afectados, categorias, subcategoria, aplica a, sla, politicas sla, politica, primera respuesta, resolucion, horario laboral, naturaleza itil, incidente, retirado, armar con dali, arma mi cuenta, etapas de mi negocio]
 pages: [case_types, classifications, sla_policies]
 sources: [app/javascript/dashboard/views/gestorTickets/TicketTypes.vue, app/javascript/dashboard/views/gestorTickets/TicketTypeDetail.vue, app/javascript/dashboard/views/gestorTickets/typeDetail/*.vue, app/javascript/dashboard/views/gestorTickets/Classification.vue, app/javascript/dashboard/views/gestorTickets/SlaConfig.vue, app/controllers/api/v1/accounts/case_*_controller.rb, app/models/case_type*.rb, app/models/case_sla_policy.rb, app/services/cases/type_class_change.rb, app/services/cases/quick_setup.rb, app/services/assistant/setup_*.rb]
-reviewed: 2026-11-14
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 - Tipos de caso: cada caso se clasifica con un tipo (por ejemplo «Postventa»). El tipo decide su clase (Soporte, Ventas, Orden de trabajo o Proyecto), su prefijo de folio, los campos que se piden y las columnas (etapas) de su tablero.
@@ -13,15 +13,16 @@ reviewed: 2026-11-14
 - Políticas SLA: los tiempos objetivo de primera respuesta y de resolución de los casos de Soporte.
 
 ## Dónde está
-- Catálogos › Tipos de caso. Al hacer clic en un tipo se abre su detalle con las pestañas «Campos», «Columnas» y, en las órdenes de trabajo, «Trabajo en campo».
-- Catálogos › Clasificaciones (la pantalla dice «Clasificación»), con las pestañas «Servicios afectados» y «Categorías».
-- Catálogos › Políticas SLA.
+Las tres están en Catálogos, grupo «Casos y servicio» (junto con Motivos de cierre, Resultados de tareas, Taller tipos equipo y Tipos de obligación):
+- Catálogos › Casos y servicio › Tipos de caso. Al hacer clic en un tipo se abre su detalle con las pestañas «Campos», «Columnas» y, según la clase, «Trabajo en campo» (órdenes de trabajo) o «Al cerrar» (Soporte).
+- Catálogos › Casos y servicio › Clasificaciones (la pantalla dice «Clasificación»), con las pestañas «Servicios afectados» y «Categorías».
+- Catálogos › Casos y servicio › Políticas SLA.
 
 ## Cómo se hace
 ### Crear un tipo de caso
-1. Entra a Catálogos › Tipos de caso y pulsa «+ Nuevo tipo».
+1. Entra a Catálogos › Casos y servicio › Tipos de caso y pulsa «+ Nuevo tipo».
 2. Escribe el «Nombre» (obligatorio, por ejemplo «Postventa»).
-3. En «Clase de caso» elige «Soporte» (viene marcada), «Ventas», «Orden de trabajo» o «Proyecto». Solo salen las clases activas en tu cuenta.
+3. En «Clase de caso» elige «Soporte» (viene marcada), «Ventas», «Orden de trabajo» o «Proyecto». Solo salen las clases activas en tu cuenta (Proyecto y Orden de trabajo son de base).
 4. Elige el «Color» y, si quieres, el «Prefijo del folio» (hasta 8 letras; vacío = se arma solo con el nombre). El prefijo queda fijo en cuanto el tipo tiene su primer caso.
 5. Marca «Visible en el portal del cliente» si debe salir en el formulario público del portal (solo aplica a Soporte).
 6. Marca «Maneja ITIL» si quieres las columnas ITIL (13 estados, 6 etapas); sin marcar trae 5 etapas simples. Se pueden cambiar después.
@@ -65,14 +66,14 @@ Estos campos se piden al crear o editar un caso de ese tipo.
 En el detalle de un tipo de Orden de trabajo, pestaña «Trabajo en campo»: «Se ejecuta en campo», «Pide fotos de antes y después para terminar», «Pide la conformidad de quien recibió para terminar» y «Reporte al cliente» («Enviar solo al terminar» o «Revisar antes de enviar»). Se guarda al cambiarlo.
 
 ### Dar de alta servicios y categorías
-1. Entra a Catálogos › Clasificaciones.
+1. Entra a Catálogos › Casos y servicio › Clasificaciones.
 2. En «Servicios afectados» pulsa «+ Nuevo servicio»; en «Categorías», «+ Nueva categoría». Para una subcategoría pulsa «+» en el renglón de la categoría.
 3. Escribe el «Nombre», elige en «Aplica a» «Todos los tipos» o un tipo de caso (las subcategorías heredan el de su categoría), el color (en servicios) y deja «Activo».
 4. Pulsa «Guardar». El botón «Activo» / «Inactivo» del renglón lo prende o apaga.
 Arriba, «Aplica a:» filtra: «Todo», «Solo globales (todos los tipos)» o un tipo.
 
 ### Crear una política SLA
-1. Entra a Catálogos › Políticas SLA y pulsa «+ Nueva política».
+1. Entra a Catálogos › Casos y servicio › Políticas SLA y pulsa «+ Nueva política».
 2. Elige la «Prioridad», la «Naturaleza ITIL» (Incidente, Solicitud de servicio, Problema, Cambio, Consulta o «Cualquiera») y el «Tipo de caso» (o «Cualquiera»).
 3. Escribe «1ª respuesta (min)» y/o «Resolución (min)»: al menos uno.
 4. Marca «Contar solo horario laboral (working hours)» si aplica y deja «Activa».
@@ -84,7 +85,7 @@ Arriba, «Aplica a:» filtra: «Todo», «Solo globales (todos los tipos)» o un
 - Borrar un servicio o categoría deja los casos sin ese valor; borrar una categoría borra también sus subcategorías.
 - Borrar una política SLA hace que esos casos usen el SLA por defecto.
 - El SLA solo se usa en casos de Soporte. El portal también es solo para Soporte.
-- «Pedir calificación al cliente al cerrar» (pestaña «Al cerrar» en Soporte; en las órdenes de trabajo va en «Trabajo en campo») solo sale con la capacidad «Calificar al cerrar» prendida (Ajustes › Tu empresa). Por omisión está palomeada. Ver la guía [[calificaciones]].
+- «Pedir calificación al cliente al cerrar» (pestaña «Al cerrar» en Soporte; en las órdenes de trabajo va en «Trabajo en campo») viene para todas las cuentas y por omisión está palomeada. Ver la guía [[calificaciones]].
 
 ## Dudas frecuentes
 - ¿Puedo cambiar la clase de un tipo? Al editarlo no; usa «Cambiar de clase» en la lista.

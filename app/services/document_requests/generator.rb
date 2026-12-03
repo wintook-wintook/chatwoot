@@ -39,7 +39,7 @@ class DocumentRequests::Generator
     owner = request.user || request.organization&.owner
     ticket = Cases::OrchestratorService.new(account: @account, contact: contact)
                                        .create_for_manual(title: "Documentos de #{month_name(period)}", case_type_id: support_type_id,
-                                                          description: 'Lo que el cliente nos manda este mes (Documentos del cliente).',
+                                                          description: 'Lo que el cliente nos manda este mes (Pedir documentos al cliente).',
                                                           assignee_id: owner&.id)
     ticket.update!(metadata: ticket.metadata.to_h.merge(META => { 'key' => "#{key}:#{period}", 'tasks' => {} }))
     ticket

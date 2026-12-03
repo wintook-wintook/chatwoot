@@ -165,13 +165,13 @@
     },
     "CATALOGS": {
       "TITLE": "Catálogos",
-      "DESCRIPTION": "Valores que se eligen en las organizaciones. Lo que ya se usa no se borra: se desactiva.",
+      "DESCRIPTION": "Valores que se eligen en organizaciones, artículos y cotizaciones. Lo que ya se usa no se borra: se desactiva.",
       "READ_ONLY": "Solo el Administrador puede cambiarlos.",
       "ADD": "Agregar {item}",
       "EDIT": "Editar {item}",
       "EMPTY": "Este catálogo está vacío",
       "SAVED": "Guardado",
-      "CONFIRM_DELETE": "Se eliminará «{name}» de {catalog}. Si ya lo usa alguna organización, mejor desactívalo.",
+      "CONFIRM_DELETE": "Se eliminará «{name}» de {catalog}. Si ya está en uso no se podrá eliminar: mejor desactívalo.",
       "NAMES": {
         "CUSTOMER_TYPE": "Tipos de cliente",
         "RATING": "Calificaciones",
@@ -190,15 +190,22 @@
         "UNITS": "Unidades",
         "TAXES": "Impuestos",
         "QUOTE_SERIES": "Series de folio",
-        "QUOTE_SETTINGS": "Parámetros"
+        "QUOTE_SETTINGS": "Parámetros",
+        "WAREHOUSES": "Almacenes",
+        "CHARACTERISTICS": "Características",
+        "ERP_SYNC": "Sincronización",
+        "CITIES": "Ciudades"
       },
       "COLUMNS": {
         "NAME": "Nombre",
         "DETAIL": "Detalle",
         "DEFAULT": "Predeterminado",
-        "ACTIVE": "Activo"
+        "ACTIVE": "Activo",
+        "MAIN": "Principal"
       },
       "IS_DEFAULT": "Predeterminado (se propone en las altas)",
+      "FOR_DISTRIBUTORS": "Para distribuidores (cotizan con esta lista)",
+      "DISTRIBUTORS_BADGE": "Distribuidores",
       "ACTIVE": "Activo",
       "SELLER_USER": "Agente de Wintook",
       "NO_USER": "Sin agente",
@@ -240,7 +247,11 @@
         "UNITS": "unidad",
         "TAXES": "impuesto",
         "QUOTE_SERIES": "serie de folio",
-        "QUOTE_SETTINGS": "parámetro"
+        "QUOTE_SETTINGS": "parámetro",
+        "WAREHOUSES": "almacén",
+        "CHARACTERISTICS": "característica",
+        "ERP_SYNC": "sincronización",
+        "CITIES": "ciudad"
       },
       "ISO_PLACEHOLDER": "USD",
       "COUNTRY": "País",
@@ -256,7 +267,8 @@
         "ORGANIZATIONS": "Organizaciones",
         "ARTICLES": "Artículos",
         "LOCATIONS": "Ubicación",
-        "QUOTES": "Cotizaciones"
+        "QUOTES": "Cotizaciones",
+        "ERP": "ERP"
       },
       "LINE_KEY": "Clave",
       "LINE_GROUP": "Grupo de líneas",
@@ -264,7 +276,23 @@
       "SAT_UNIT_PLACEHOLDER": "H87",
       "SAT_UNIT_HINT": "Clave de unidad del SAT (H87 pieza, E48 servicio, KGM kilogramo).",
       "TAX_TYPE": "Tipo",
-      "TAX_PERCENT": "Porcentaje"
+      "TAX_PERCENT": "Porcentaje",
+      "SHORT_NAME": "Nombre abreviado",
+      "IS_MAIN": "Principal (se propone en las cotizaciones)",
+      "MAIN_HINT": "Siempre hay un almacén principal: para cambiarlo, marca otro como principal. El principal no se desactiva ni se elimina.",
+      "CONFIRM_DELETE_WAREHOUSE": "Se eliminará «{name}» de Almacenes. Si ya lo usa alguna cotización, mejor desactívalo.",
+      "VALUES": "Valores",
+      "VALUES_HINT": "Nombre (hasta 20) y clave opcional (hasta 3); ninguno se repite en la característica. Se guardan en este orden: usa las flechas para acomodarlos.",
+      "VALUE_NAME": "Nombre",
+      "VALUE_CODE": "Clave",
+      "ADD_VALUE": "Agregar valor",
+      "NO_VALUES": "Sin valores",
+      "MOVE_UP": "Subir",
+      "MOVE_DOWN": "Bajar",
+      "CONFIRM_DELETE_CHARACTERISTIC": "Se eliminará «{name}» con sus valores. No se puede si algún artículo la usa.",
+      "STATE": "Estado",
+      "CONFIRM_DELETE_CITY": "Se eliminará la ciudad «{name}». No se puede si alguna dirección la usa.",
+      "NO_STATES_FOR_CITIES": "Este país no tiene estados: dalos de alta en Estados para poder agregar ciudades."
     },
     "ARTICLES": {
       "TITLE": "Artículos",
@@ -321,7 +349,9 @@
       "UNIT_WEIGHT": "Peso unitario",
       "NOTES": "Notas",
       "IMAGE": "Imagen",
-      "IS_KIT": "Juego (kit)"
+      "IS_KIT": "Juego (kit)",
+      "USES_CHARACTERISTICS": "Usa características",
+      "CHARACTERISTIC": "Característica {n}"
     },
     "ARTICLE_FORM": {
       "NEW_TITLE": "Nuevo artículo",
@@ -362,7 +392,10 @@
       "COMPONENT_UNITS_EDITABLE": "Permite cambiar unidades",
       "UNKIT_TITLE": "Dejar de ser kit",
       "CONFIRM_UNKIT": "Se quitarán sus {count} componentes al guardar.",
-      "UNKIT_CONFIRM": "Quitar componentes"
+      "UNKIT_CONFIRM": "Quitar componentes",
+      "CHARACTERISTICS_HINT": "Hasta 3. Solo en artículos almacenables que no son kit.",
+      "CHARACTERISTICS_LOCKED": "No se pueden cambiar: el artículo ya está en cotizaciones.",
+      "NO_CHARACTERISTICS": "No hay características: dalas de alta en Catálogos → Características."
     },
     "SUSPENSION": {
       "INACTIVE_ON": "Fecha de baja",
@@ -402,6 +435,10 @@
       "EDIT_TITLE": "Cotización {folio}",
       "CREATED_BY": "Creó: {name}",
       "CREATED": "Cotización {folio} guardada",
+      "PRINT": "Imprimir / PDF",
+      "PRINT_HINT": "Abre la cotización como la ve el cliente, con lo último guardado",
+      "COPY_LINK": "Copiar enlace",
+      "LINK_COPIED": "Enlace copiado: es la cotización que ve el cliente",
       "DUPLICATE": "Duplicar",
       "ADD_ARTICLE_NOTES": "Notas del artículo",
       "DUPLICATE_ACCEPT": "Sí, duplicar",
@@ -507,7 +544,10 @@
         "PENDING": "¿Regresar la cotización {folio} a Pendiente? Se podrá editar otra vez."
       },
       "SELLER_LOCKED": "La organización respeta su vendedor: no se puede cambiar.",
-      "ORGANIZATION_FIRST": "Primero elige la organización: de ella salen los impuestos de las partidas."
+      "ORGANIZATION_FIRST": "Primero elige la organización: de ella salen los impuestos de las partidas.",
+      "WAREHOUSE": "Almacén",
+      "HEADER_WAREHOUSE": "Del encabezado ({name})",
+      "ITEM_WAREHOUSE": "Almacén: {name}"
     },
     "QUOTE_SERIES": {
       "DESCRIPTION": "Cada agente cotiza con su serie: el folio es la serie más el consecutivo, a 9 caracteres (LAU000125). Sin serie el agente no puede cotizar.",
@@ -527,7 +567,56 @@
       "REQUIRE_DELIVERY_DATE": "La fecha de entrega es obligatoria",
       "REQUIRE_DELIVERY_DATE_HINT": "Si está apagado, la cotización se puede guardar sin fecha de entrega.",
       "SHOW_ARTICLE_NOTES": "Poner las notas del artículo en la partida",
-      "SHOW_ARTICLE_NOTES_HINT": "Al elegir el artículo, las notas de la partida se reemplazan por las suyas. Si está apagado quedan vacías; el botón «Notas del artículo» las agrega cuando se necesiten."
+      "SHOW_ARTICLE_NOTES_HINT": "Al elegir el artículo, las notas de la partida se reemplazan por las suyas. Si está apagado quedan vacías; el botón «Notas del artículo» las agrega cuando se necesiten.",
+      "SHOW_KIT_COMPONENTS": "Mostrar los componentes de los kits en la cotización que ve el cliente",
+      "SHOW_KIT_COMPONENTS_HINT": "En la página de la cotización (Imprimir / PDF y el enlace que se le manda) cada kit lista sus componentes debajo, sin precio. Si está apagado solo se ve el kit.",
+      "ERP_TITLE": "Sincronización con el ERP",
+      "ERP_CONNECTION": "Conexión ERP de la que se sincroniza",
+      "ERP_NONE": "— Sin sincronización —",
+      "ERP_INACTIVE": "(inactiva)",
+      "ERP_CONNECTION_HINT": "El tipo de ERP (Contpaq, MyBusiness POS, Microsip o SAE) sale de la conexión. Cada registro sincronizado queda ligado a la base de esa conexión: no la cambies por la de otra empresa.",
+      "ERP_NO_CONNECTIONS": "No hay conexiones de Contpaq, MyBusiness POS, Microsip o SAE. Dalas de alta en Bases de conocimiento → Conexión ERP.",
+      "QUOTES_TITLE": "Cotizaciones",
+      "ERP_TYPES": {
+        "CONTPAQ": "CONTPAQi",
+        "MYBUSINESS": "MyBusiness POS",
+        "MICROSIP": "Microsip",
+        "SAE": "Aspel SAE"
+      },
+      "ERP_CHANGE_TITLE": "Cambiar la conexión ERP",
+      "ERP_CHANGE_OK": "Cambiar",
+      "ERP_CHANGE_CONFIRM": "Ya hay {count} registros ligados al ERP. Si la nueva conexión es de la misma empresa (por ejemplo, cambió el servidor), todo sigue igual. Si es de otra empresa, la sincronización se detendrá hasta que uses «Desligar todo»."
+    },
+    "SYNC": {
+      "DESCRIPTION": "Trae del ERP de Parámetros los catálogos, artículos y clientes. El ERP manda: lo que ya existe en Wintook se actualiza y queda ligado al registro del ERP.",
+      "ADMIN_ONLY": "Solo el Administrador puede sincronizar.",
+      "TABS": {
+        "CATALOGS": "Catálogos",
+        "ARTICLES": "Artículos",
+        "CUSTOMERS": "Clientes"
+      },
+      "SOON": "próximamente",
+      "RUN": "Sincronizar",
+      "READY": "Presiona Sincronizar para comenzar…",
+      "FETCHING": "Obteniendo datos del ERP…",
+      "SYNCING": "Sincronizando {section}…",
+      "FINISHED": "Proceso terminado: {ok} sincronizados, {errors} con error.",
+      "SYNCED": "Sincronizado",
+      "NO_DATA": "No hay datos a sincronizar.",
+      "COMPANY": "Empresa: {name} · RFC {rfc}",
+      "UNLINK": "Desligar todo",
+      "UNLINK_CONFIRM": "Se quitará la liga con el ERP de todos los registros (los datos se conservan) y se olvidará la empresa sincronizada. La próxima sincronización ligará de nuevo, por nombre, con la empresa de la conexión actual.",
+      "UNLINKED": "Se quitaron las ligas con el ERP. Ya puedes sincronizar con la nueva empresa.",
+      "SECTIONS": {
+        "PRICE_LISTS": "Listas de precios",
+        "WAREHOUSES": "Almacenes",
+        "SELLERS": "Vendedores",
+        "CURRENCIES": "Monedas",
+        "CUSTOMER_TYPES": "Tipos de cliente",
+        "RATINGS": "Calificaciones",
+        "CHARACTERISTICS": "Características",
+        "CHARACTERISTIC_VALUES": "Valores de características"
+      }
     }
   }
 }

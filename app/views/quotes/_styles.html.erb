@@ -1,0 +1,29 @@
+<%# Cotizaciones › Formatos — los estilos del documento (doc: Quotes::Document). Los usan quotes/_document y el
+    encabezado y pie por hoja del PDF (quotes/page_region). %>
+<% color = doc.brand['color'] %>
+<% font = doc.brand['font'] %>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=<%= font %>:400,700&display=swap" />
+<style>
+  .qdoc { font-family: '<%= font %>', 'DejaVu Sans', Arial, Helvetica, sans-serif; color: #1e293b; font-size: 12px; line-height: 1.45; background: #fff; }
+  .qdoc table { width: 100%; border-collapse: collapse; }
+  .qdoc td, .qdoc th { vertical-align: top; }
+  .qdoc .q-block { margin-bottom: 18px; page-break-inside: avoid; }
+  .qdoc .q-muted { color: #64748b; }
+  .qdoc .q-small { font-size: 10.5px; }
+  .qdoc .q-title { font-size: 20px; font-weight: bold; color: <%= color %>; letter-spacing: .5px; margin: 0; }
+  .qdoc .q-company { font-size: 15px; font-weight: bold; margin: 0 0 2px; }
+  .qdoc .q-label { font-size: 10px; text-transform: uppercase; letter-spacing: .6px; color: <%= color %>; font-weight: bold; margin: 0 0 4px; }
+  .qdoc .q-box { border: 1px solid #e2e8f0; border-left: 3px solid <%= color %>; padding: 8px 10px; }
+  .qdoc .q-items th { background: <%= color %>; color: #fff; font-weight: bold; text-align: left; padding: 6px 6px; font-size: 11px; }
+  .qdoc .q-items td { padding: 6px 6px; border-bottom: 1px solid #e2e8f0; }
+  .qdoc .q-items tr { page-break-inside: avoid; }
+  .qdoc .q-right { text-align: right !important; white-space: nowrap; }
+  .qdoc .q-totals td { padding: 3px 6px; }
+  .qdoc .q-totals .q-grand td { border-top: 2px solid <%= color %>; font-weight: bold; font-size: 14px; padding-top: 6px; }
+  .qdoc .q-pre { white-space: pre-line; margin: 0; }
+  .qdoc .q-sign { border-top: 1px solid #94a3b8; padding-top: 4px; text-align: center; }
+  .qdoc .q-footer { text-align: center; font-size: 10px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 8px; }
+  .qdoc img.q-thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; }
+  <%# En el PDF por hojas, los títulos de la tabla se repiten en cada hoja salvo que el formato diga que no. %>
+  <% if doc.paged? && !doc.repeat_table_header? %>.qdoc .q-items thead { display: table-row-group; }<% end %>
+</style>

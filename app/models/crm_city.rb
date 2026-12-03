@@ -3,6 +3,7 @@
 # Table name: crm_cities
 #
 #  id         :bigint           not null, primary key
+#  is_default :boolean          default(FALSE), not null
 #  name       :string(50)       not null
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
@@ -26,7 +27,8 @@
 class CrmCity < ApplicationRecord
   include CrmCatalogEntry
 
-  crm_catalog_entry unique_within: [:state_id], default_within: [:state_id]
+  # La predeterminada es una por cuenta (master2 ES_DEFAULT): se propone en las direcciones nuevas.
+  crm_catalog_entry unique_within: [:state_id], default_within: [:account_id]
 
   belongs_to :state, class_name: 'CrmState', inverse_of: :cities
   has_one :country, through: :state
@@ -34,11 +36,19 @@ class CrmCity < ApplicationRecord
   before_validation { self.account_id ||= state&.account_id }
 
   validates :name, length: { maximum: 50 }
+  validate :state_belongs_to_account
 
   scope :ordered, -> { order(:name) }
 
   # «Torreón, COA, México» (como el selector de CRMZeus).
   def full_name
     [name, state&.abbreviation.presence || state&.name, state&.country&.name].compact.join(', ')
+  end
+
+  private
+
+  # Al cambiarla de estado en el ABC, el estado debe ser de la misma cuenta.
+  def state_belongs_to_account
+    errors.add(:state, 'no pertenece a la cuenta') if state && account_id && state.account_id != account_id
   end
 end

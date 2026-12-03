@@ -26,31 +26,34 @@ RSpec.describe 'Business profile API' do
     expect(response).to have_http_status(:bad_request)
   end
 
-  it 'cambia de sector, prende con lo que necesita y vuelve a lo del sector' do
-    patch url, params: { sector: 'trading' }, headers: admin.create_new_auth_token, as: :json
-    expect(caps['workshop']['on']).to be(false)
+  it 'la empresa prende o apaga una capacidad, prende con lo que necesita y vuelve a «sin elegir»' do
+    patch url, params: { capabilities: { workshop: false } }, headers: admin.create_new_auth_token, as: :json
+    expect(caps['workshop']).to include('on' => false, 'source' => 'company')
     expect(caps['contracts']).to include('on' => true, 'role' => 'general', 'source' => 'general')
 
     patch url, params: { capabilities: { workshop: true } }, headers: admin.create_new_auth_token, as: :json
     expect(caps['workshop']).to include('on' => true, 'source' => 'company')
     expect(caps['equipment']['on']).to be(true)
-    expect(account.reload.capability?(:workshop)).to be(true)
 
     patch url, params: { capabilities: { workshop: nil } }, headers: admin.create_new_auth_token, as: :json
-    expect(caps['workshop']['source']).to eq('sector')
+    expect(caps['workshop']).to include('on' => true, 'source' => 'default')
   end
 
-  it 'de un sector a otro solo se suma; desde General se acomoda al sector' do
+  it 'el sector ya no cambia lo prendido' do
     patch url, params: { sector: 'trading' }, headers: admin.create_new_auth_token, as: :json
-    expect(caps['equipment']['on']).to be(false)
+    expect(caps['equipment']['on']).to be(true)
+    expect(response.parsed_body['sector_pending']).to be(false)
+  end
 
-    patch url, params: { sector: 'technical_service' }, headers: admin.create_new_auth_token, as: :json
-    patch url, params: { sector: 'professional_services', capabilities: { billable_hours: false } },
-               headers: admin.create_new_auth_token, as: :json
-    expect(caps['obligations']).to include('on' => true, 'source' => 'base')
-    expect(caps['equipment']).to include('on' => true, 'source' => 'company')
-    expect(caps['field']).to include('on' => true, 'source' => 'company')
-    expect(caps['billable_hours']['on']).to be(false)
+  it 'Uso interno: marca exactamente las organizaciones elegidas' do
+    own = account.organizations.create!(name: 'Mi empresa')
+    branch = account.organizations.create!(name: 'Sucursal Norte')
+    client = account.organizations.create!(name: 'Cliente SA')
+    patch url, params: { internal_org_ids: [own.id, branch.id] }, headers: admin.create_new_auth_token, as: :json
+    expect(response.parsed_body['internal_orgs'].pluck('name')).to eq(['Mi empresa', 'Sucursal Norte'])
+    patch url, params: { internal_org_ids: [own.id] }, headers: admin.create_new_auth_token, as: :json
+    expect([own, branch, client].map { |o| o.reload.internal_use }).to eq([true, false, false])
+    expect(account.reload.internal_org_ids).to eq([own.id])
   end
 
   it 'las generales no se apagan' do
@@ -59,10 +62,51 @@ RSpec.describe 'Business profile API' do
     expect(account.reload.custom_attributes.dig('kontrolya', 'capabilities').to_h).not_to have_key('collections')
   end
 
-  it 'guarda lo que pide la empresa y la cuenta trae sus capacidades' do
-    patch url, params: { sector_request: 'Rentamos maquinaria' }, headers: admin.create_new_auth_token, as: :json
-    expect(account.reload.kontrolya_profile).to include('Rentamos maquinaria')
+  it 'el súper administrador ve los módulos y la cuenta trae sus capacidades' do
+    expect(account.reload.kontrolya_profile).to include('Módulos:', 'Taller')
     get "/api/v1/accounts/#{account.id}", headers: admin.create_new_auth_token, as: :json
     expect(response.parsed_body['capabilities']).to include('workshop', 'contracts')
+  end
+
+  it 'módulos: el administrador activa la prueba una vez; la capacidad se prende; otro rol no' do
+    allow(Kontrolya::Modules).to receive(:licensing?).and_return(true)
+    account.update!(custom_attributes: { 'kontrolya' => { 'sector' => 'general', 'modules' => {} } })
+    get url, headers: admin.create_new_auth_token, as: :json
+    taller = response.parsed_body['modules'].find { |m| m['key'] == 'workshop' }
+    expect(taller).to include('state' => 'off', 'can_trial' => true)
+    expect(caps['workshop']).to include('on' => false, 'module' => 'workshop', 'module_open' => false)
+
+    post "#{url}/start_trial", params: { module: 'workshop' }, headers: agent.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:unauthorized).or have_http_status(:forbidden)
+    post "#{url}/start_trial", params: { module: 'workshop' }, headers: admin.create_new_auth_token, as: :json
+    expect(response.parsed_body['modules'].find { |m| m['key'] == 'workshop' }).to include('state' => 'trial', 'can_trial' => false)
+    expect(caps['workshop']['on']).to be(true)
+    post "#{url}/start_trial", params: { module: 'workshop' }, headers: admin.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+  end
+
+  it 'módulos: el administrador activa con código, lo apaga y lo prende' do
+    allow(Kontrolya::Modules).to receive(:licensing?).and_return(true)
+    account.update!(custom_attributes: { 'kontrolya' => { 'sector' => 'general', 'modules' => {} } })
+    code = Kontrolya::Modules.new(account).generate_code!(:accounting_office)
+    post "#{url}/redeem_code", params: { code: 'KYA-MALO' }, headers: admin.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+    post "#{url}/redeem_code", params: { code: code }, headers: admin.create_new_auth_token, as: :json
+    expect(response.parsed_body['modules'].find { |m| m['key'] == 'accounting_office' }).to include('state' => 'active', 'enabled' => true)
+
+    post "#{url}/toggle_module", params: { module: 'accounting_office', enabled: false }, headers: admin.create_new_auth_token, as: :json
+    expect(caps['obligations']['on']).to be(false)
+    post "#{url}/toggle_module", params: { module: 'accounting_office', enabled: true }, headers: admin.create_new_auth_token, as: :json
+    expect(caps['obligations']['on']).to be(true)
+  end
+
+  it 'módulos sin cobro de licencias: vienen prendidos, el administrador los apaga; no hay prueba' do
+    account.update!(custom_attributes: { 'kontrolya' => { 'sector' => 'general', 'modules' => {} } })
+    get url, headers: admin.create_new_auth_token, as: :json
+    expect(response.parsed_body).to include('module_licensing' => false)
+    expect(response.parsed_body['modules'].find { |m| m['key'] == 'workshop' }).to include('state' => 'active', 'enabled' => true,
+                                                                                           'can_trial' => false)
+    post "#{url}/toggle_module", params: { module: 'workshop', enabled: false }, headers: admin.create_new_auth_token, as: :json
+    expect(caps['workshop']['on']).to be(false)
   end
 end

@@ -1,0 +1,22 @@
+en:
+  client_deadlines:
+    kinds:
+      efirma: 'e.firma'
+      csd: 'Digital seal (CSD)'
+      other: 'Other'
+    errors:
+      certificate: 'We could not read the certificate. Upload the .cer file (not the .key).'
+    task:
+      soon: '%{name} of %{client} expires in %{days} days'
+      today: '%{name} of %{client} expires today or has expired'
+      body: '%{client} has their %{name} expiring on %{date}. Remind them to renew it; once they do, upload the new .cer in their card › Compliance › Deadlines.'
+    reminder:
+      soon: 'Hi, a reminder that your %{name} expires on %{date} (in %{days} days). Renew it on time so you can keep invoicing and filing. Details: %{url}'
+      today: 'Hi, your %{name} expires today or has expired (%{date}). Please renew it as soon as possible and let us know. Details: %{url}'
+    portal:
+      title: 'Your deadlines'
+      hint: 'What expires and needs to be renewed on time.'
+      state:
+        ok: 'Expires on %{date}'
+        soon: 'Expires on %{date}: renew it soon'
+        expired: 'Expired on %{date}'

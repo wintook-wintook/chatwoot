@@ -47,6 +47,19 @@ class CrmCatalogsAPI extends ApiClient {
   updateSettings(settings) {
     return axios.patch(`${this.url}/settings`, { settings });
   }
+
+  // CrmZeus S1 — sincronización desde el ERP: datos por sección, un renglón a la vez y «Desligar todo».
+  syncData(scope) {
+    return axios.get(`${this.url}/sync/${scope}`);
+  }
+
+  syncRow(scope, section, row) {
+    return axios.put(`${this.url}/sync/${scope}/${section}`, { row });
+  }
+
+  syncUnlink() {
+    return axios.post(`${this.url}/sync/unlink`);
+  }
 }
 
 export default new CrmCatalogsAPI();

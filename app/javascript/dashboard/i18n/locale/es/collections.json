@@ -127,11 +127,16 @@
         "DISPUTED": "En aclaración",
         "CLAIMED": "«Ya pagué» por validar",
         "open": "Por cobrar",
-        "paid": "Pagada"
+        "paid": "Pagada",
+        "OWN": "De Kontrolya"
       },
       "PROMISES": "Promesas de pago",
       "PROMISE_LINE": "{date} · {status}",
-      "ERROR": "No se pudo hacer."
+      "ERROR": "No se pudo hacer.",
+      "UPLOAD_ONLY": "Estas facturas vienen de tu cartera (Excel): se cierran solas con el siguiente corte.",
+      "PAYMENTS": "Pagos registrados",
+      "PAYMENT_LINE": "{date} · {amount} · {method} · {folio} · {user}",
+      "RECEIPT": "comprobante"
     },
     "PROMISES": {
       "STATUS": {
@@ -162,7 +167,11 @@
       "VALIDATE": "Validar",
       "REJECT": "Rechazar",
       "REJECT_NOTE": "¿Por qué lo rechazas? (se anota en la conversación)",
-      "ERROR": "No se pudo revisar."
+      "ERROR": "No se pudo revisar.",
+      "PAY_TITLE": "Validar el pago de {name}",
+      "PAY_HINT": "Debe cuentas que nacieron en Kontrolya (crédito de ruta o hitos). El corte no las cierra: registra aquí lo que pagó.",
+      "VALIDATE_AND_PAY": "Validar y registrar pago",
+      "VALIDATE_ONLY": "Solo validar"
     },
     "IMPORTS": {
       "LOADING": "Cargando…",
@@ -181,6 +190,31 @@
       },
       "COUNTS": "{invoices} facturas · {customers} clientes",
       "DIFF": "{new} nuevas · {payments} abonos · {paid} pagadas · cobrado {collected}"
+    },
+    "PAY": {
+      "BUTTON": "Registrar pago",
+      "TITLE": "Registrar pago",
+      "ACCOUNT": "Cuenta",
+      "ONE": "{folio} · debe {balance}",
+      "AMOUNT": "Monto",
+      "METHOD": "Cómo pagó",
+      "METHODS": {
+        "transfer": "Transferencia",
+        "cash": "Efectivo",
+        "card": "Tarjeta",
+        "check": "Cheque",
+        "other": "Otro"
+      },
+      "DATE": "Fecha de pago",
+      "RECEIPT": "Comprobante (opcional)",
+      "NOTE": "Nota",
+      "NOTE_PH": "Referencia, banco, quién cobró…",
+      "PARTIAL": "Es un abono: le quedará debiendo {rest}.",
+      "CANCEL": "Cancelar",
+      "SUBMIT": "Registrar",
+      "DONE": "Abono registrado.",
+      "DONE_PAID": "Pagada. El agente ya no le cobra esta cuenta.",
+      "ERROR": "No se pudo registrar el pago."
     }
   }
 }

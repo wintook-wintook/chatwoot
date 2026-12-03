@@ -2,19 +2,23 @@
 #
 # Table name: crm_lookups
 #
-#  id         :bigint           not null, primary key
-#  active     :boolean          default(TRUE), not null
-#  is_default :boolean          default(FALSE), not null
-#  kind       :integer          not null
-#  name       :string(100)      not null
-#  position   :integer          default(0), not null
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  account_id :bigint           not null
+#  id               :bigint           not null, primary key
+#  active           :boolean          default(TRUE), not null
+#  erp_synced_at    :datetime
+#  for_distributors :boolean          default(FALSE), not null
+#  is_default       :boolean          default(FALSE), not null
+#  kind             :integer          not null
+#  name             :string(100)      not null
+#  position         :integer          default(0), not null
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#  account_id       :bigint           not null
+#  erp_id           :string
 #
 # Indexes
 #
 #  index_crm_lookups_on_account_id  (account_id)
+#  index_crm_lookups_on_erp_id      (account_id,kind,erp_id) UNIQUE WHERE (erp_id IS NOT NULL)
 #  index_crm_lookups_unique_name    (account_id, kind, lower((name)::text)) UNIQUE
 #
 # Foreign Keys

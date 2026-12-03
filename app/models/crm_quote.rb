@@ -43,6 +43,7 @@
 #  shipping_address_id    :bigint
 #  status_changed_by_id   :bigint
 #  updated_by_id          :bigint
+#  warehouse_id           :bigint           not null
 #
 # Indexes
 #
@@ -59,6 +60,7 @@
 #  index_crm_quotes_on_shipping_address_id                   (shipping_address_id)
 #  index_crm_quotes_on_status_changed_by_id                  (status_changed_by_id)
 #  index_crm_quotes_on_updated_by_id                         (updated_by_id)
+#  index_crm_quotes_on_warehouse_id                          (warehouse_id)
 #
 # Foreign Keys
 #
@@ -72,6 +74,7 @@
 #  fk_rails_...  (shipping_address_id => crm_organization_addresses.id) ON DELETE => nullify
 #  fk_rails_...  (status_changed_by_id => users.id) ON DELETE => nullify
 #  fk_rails_...  (updated_by_id => users.id) ON DELETE => nullify
+#  fk_rails_...  (warehouse_id => crm_warehouses.id)
 #
 
 # CrmZeus Q0 — cotización (DCDOCTOS_PDV de CRMZeus) a un cliente o prospecto de CrmZeus.
@@ -100,6 +103,7 @@ class CrmQuote < ApplicationRecord
   belongs_to :seller, class_name: 'CrmSeller', optional: true
   belongs_to :currency, class_name: 'CrmCurrency', optional: true
   belongs_to :payment_term, class_name: 'CrmPaymentTerm', optional: true
+  belongs_to :warehouse, class_name: 'CrmWarehouse', optional: true # K0.2 (obligatorio: va en la validación de presencia)
   belongs_to :status_changed_by, class_name: 'User', optional: true
   belongs_to :created_by, class_name: 'User', optional: true
   belongs_to :updated_by, class_name: 'User', optional: true
@@ -116,10 +120,11 @@ class CrmQuote < ApplicationRecord
   enum extra_discount_type: { percent: 'P', amount: 'I' }, _prefix: :extra_discount
 
   before_validation :normalize
+  before_validation :default_warehouse, on: :create
   before_validation :recalculate
   before_create :assign_folio
 
-  validates :quote_date, :currency, :seller, :payment_term, :valid_until, :cfdi_use, presence: true
+  validates :quote_date, :currency, :seller, :payment_term, :valid_until, :cfdi_use, :warehouse, presence: true
   validates :delivery_date, presence: true, if: :delivery_date_required?
   validates :exchange_rate, numericality: { greater_than: 0 }
   validates :extra_discount_value, :freight, :other_charges, numericality: { greater_than_or_equal_to: 0 }
@@ -273,8 +278,15 @@ class CrmQuote < ApplicationRecord
     Crm::QuoteKitRules.new(self).errors.each { |message| errors.add(:items, message) }
   end
 
+  # K0.2 — una nueva va al almacén principal (master2: el del usuario y si no, el principal; Wintook no tiene almacén
+  # por usuario). También el borrador de `new`/`duplicate`, que pasa por `preview`.
+  def default_warehouse
+    self.warehouse ||= CrmWarehouse.main_for(account)
+  end
+
   def references_belong_to_account
-    { organization: organization, seller: seller, currency: currency, payment_term: payment_term }.each do |name, record|
+    { organization: organization, seller: seller, currency: currency, payment_term: payment_term,
+      warehouse: warehouse }.each do |name, record|
       errors.add(name, 'no pertenece a la cuenta') if record && record.account_id != account_id
     end
   end

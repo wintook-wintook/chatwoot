@@ -2,6 +2,7 @@
   Plan-Organizaciones O2 — en la página de la organización, lo de todos sus contactos:
   oportunidades, casos, cotizaciones, contratos y equipos (con lo que el usuario puede
   ver; los montos solo con «Ver montos»).
+  `section`: solo esa parte, sin su barra (la ficha la pone como pestaña propia).
 -->
 <script>
 import OrganizationsAPI from 'dashboard/api/organizations';
@@ -14,9 +15,12 @@ export default {
   name: 'OrganizationActivity',
   props: {
     organizationId: { type: Number, required: true },
+    section: { type: String, default: '' },
+    // Lo que ya cargó la ficha (para no pedirlo otra vez).
+    preloaded: { type: Object, default: null },
   },
   data() {
-    return { summary: null, tab: 'opportunities' };
+    return { summary: null, picked: 'opportunities' };
   },
   computed: {
     tabs() {
@@ -25,16 +29,24 @@ export default {
         count: ((this.summary && this.summary[key]) || []).length,
       }));
     },
+    tab() {
+      return this.section || this.picked;
+    },
     rows() {
       return (this.summary && this.summary[this.tab]) || [];
     },
   },
   watch: {
     organizationId: { immediate: true, handler: 'fetch' },
+    preloaded: 'fetch',
   },
   methods: {
     formatDate,
     async fetch() {
+      if (this.preloaded) {
+        this.summary = this.preloaded;
+        return;
+      }
       try {
         const { data } = await OrganizationsAPI.summary(this.organizationId);
         this.summary = data;
@@ -105,7 +117,7 @@ export default {
 
 <template>
   <section>
-    <nav class="flex flex-wrap gap-1 mb-2">
+    <nav v-if="!section" class="flex flex-wrap gap-1 mb-2">
       <button
         v-for="item in tabs"
         :key="item.key"
@@ -116,7 +128,7 @@ export default {
             ? 'bg-woot-50 text-woot-700 font-semibold dark:bg-woot-800 dark:text-woot-100'
             : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
         "
-        @click="tab = item.key"
+        @click="picked = item.key"
       >
         {{ $t(`ORGANIZATIONS.ACTIVITY.TABS.${item.key}`) }}
         <span class="text-xs opacity-70">{{ item.count }}</span>

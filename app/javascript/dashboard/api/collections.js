@@ -78,6 +78,17 @@ class CollectionsAPI extends ApiClient {
   reviewClaim(id, decision, note) {
     return axios.post(`${this.url}/claims/${id}/review`, { decision, note });
   }
+
+  // «Registrar pago» de una cuenta de Kontrolya (crédito de ruta, hito); receipt = archivo opcional.
+  pay(receivableId, { amount, paymentMethod, paidOn, note, receipt }) {
+    const data = new FormData();
+    data.append('amount', amount);
+    data.append('payment_method', paymentMethod);
+    if (paidOn) data.append('paid_on', paidOn);
+    if (note) data.append('note', note);
+    if (receipt) data.append('receipt', receipt);
+    return axios.post(`${this.url}/receivables/${receivableId}/pay`, data);
+  }
 }
 
 export default new CollectionsAPI();

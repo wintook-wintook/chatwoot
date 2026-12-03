@@ -135,6 +135,6 @@ class ProspectLists::Import
   def new_contact(row, list)
     @account.contacts.create!(name: row[:name].presence || row[:email].split('@').first, email: row[:email],
                               phone_number: nil, prospect_list: list, list_quarantine: true,
-                              additional_attributes: { 'company_name' => row[:company].presence, 'source' => "Lista: #{list.name}" }.compact)
+                              additional_attributes: { 'list_company' => row[:company].presence, 'source' => "Lista: #{list.name}" }.compact)
   end
 end

@@ -8,7 +8,7 @@ RSpec.describe GlobalSearch do
   let(:admin) { Access::Grant.new(nil, nil) }
   let(:soporte) { CaseType.create!(account: account, name: 'Soporte', color: '#3b82f6') }
   let!(:contact) do
-    create(:contact, account: account, name: 'Mario Pérez', additional_attributes: { 'company_name' => 'Refrigeración del Norte' })
+    create(:contact, account: account, name: 'Mario Pérez', additional_attributes: { 'city' => 'Ramos Arizpe' })
   end
   let!(:organization) { Organization.create!(account: account, name: 'Hielos SA', notes: 'Venden compresores industriales') }
   let!(:ticket) do
@@ -24,7 +24,7 @@ RSpec.describe GlobalSearch do
     result = search('COMPRESOR')
     expect(result[:organizations][:items].pluck(:id)).to eq([organization.id])
     expect(result[:cases][:items].pluck(:id)).to eq([ticket.id])
-    expect(search('refrigeracion')[:contacts][:items].pluck(:id)).to eq([contact.id])
+    expect(search('arizpe')[:contacts][:items].pluck(:id)).to eq([contact.id])
     expect(search('perez')[:contacts][:count]).to eq(1)
   end
 

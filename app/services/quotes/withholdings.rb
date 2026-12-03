@@ -35,9 +35,14 @@ module Quotes::Withholdings
   # withhold). Para partidas que todavía son hashes (la propuesta de Dali).
   def totals(items, withhold: false)
     net = items.sum { |item| item_net(item) }
-    tax = items.sum { |item| (item_net(item) * item['tax_percent'].to_d / 100).round(2) }
+    tax = items.sum { |item| (item_net(item) * item_tax_percent(item) / 100).round(2) }
     withheld = withhold ? items.sum { |item| item_withheld(item) } : 0
     { 'net' => net.to_f, 'tax' => tax.to_f, 'withheld' => withheld.to_f, 'total' => (net + tax - withheld).to_f }
+  end
+
+  # El % principal más los impuestos adicionales de la partida (IEPS…).
+  def item_tax_percent(item)
+    item['tax_percent'].to_d + Array(item['extra_taxes']).sum { |tax| tax.to_h.stringify_keys['percent'].to_d }
   end
 
   def item_net(item)

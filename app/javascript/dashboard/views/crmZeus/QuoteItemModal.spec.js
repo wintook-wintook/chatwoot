@@ -374,3 +374,41 @@ describe('CrmQuoteItemModal (notas del artículo)', () => {
     expect(wrapper.vm.form.notes).toBe('Acero inoxidable');
   });
 });
+
+// K0.2 — almacén de la partida: vacío o el del encabezado = el del encabezado; el kit también lleva.
+describe('CrmQuoteItemModal (almacén)', () => {
+  const WAREHOUSES = [
+    { id: 1, name: 'Almacén general', short_name: 'General' },
+    { id: 2, name: 'Norte', short_name: 'NTE' },
+  ];
+  const montarConAlmacenes = item =>
+    shallowMount(QuoteItemModal, {
+      propsData: { item, warehouses: WAREHOUSES, headerWarehouseId: 1 },
+      mocks: { $t: clave => clave },
+      stubs: ['woot-modal', 'woot-modal-header', 'woot-submit-button'],
+    });
+  const guardado = wrapper => wrapper.emitted('save')[0][0];
+
+  it('guarda el almacén elegido y deja vacío el del encabezado', () => {
+    const wrapper = montarConAlmacenes({
+      ...blankItem(),
+      description: 'Servicio',
+      warehouse_id: 2,
+    });
+    wrapper.vm.save();
+    expect(guardado(wrapper).warehouse_id).toBe(2);
+
+    wrapper.vm.form.warehouse_id = 1;
+    wrapper.vm.save();
+    expect(wrapper.emitted('save')[1][0].warehouse_id).toBeNull();
+  });
+
+  it('un kit también lleva su almacén (master2 solo lo oculta en el componente)', async () => {
+    CrmArticles.show.mockResolvedValue({ data: { article: KIT } });
+    const wrapper = montarConAlmacenes({ ...blankItem(), warehouse_id: 2 });
+    await wrapper.vm.pickArticle({ id: 9 });
+    await flushPromises();
+    wrapper.vm.save();
+    expect(guardado(wrapper)).toMatchObject({ role: 'kit', warehouse_id: 2 });
+  });
+});

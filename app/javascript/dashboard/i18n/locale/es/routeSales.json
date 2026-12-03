@@ -1,0 +1,198 @@
+{
+  "ROUTE_SALES": {
+    "FLEET": {
+      "TITLE": "Rutas y flotilla",
+      "SUBTITLE": "Las rutas de tus vendedores y los camiones y choferes del reparto (los mismos equipos del taller interno y los mismos choferes de viáticos).",
+      "NO_INTERNAL": "Primero marca tu empresa en Ajustes › Tu empresa › Uso interno: ahí viven tus camiones y choferes.",
+      "TABS": {
+        "routes": "Rutas",
+        "trucks": "Camiones",
+        "drivers": "Choferes"
+      },
+      "NEW_TRUCK": "Agregar camión",
+      "NEW_DRIVER": "Agregar chofer",
+      "NO_TYPES": "Primero da de alta un tipo de equipo (por ejemplo «Camión») en Catálogos › Taller tipos equipo.",
+      "PLATES": "Placas o número económico",
+      "NAME": "Nombre",
+      "PHONE": "WhatsApp (10 dígitos)",
+      "NO_DRIVER": "Sin chofer habitual",
+      "EMPTY_TRUCKS": "Aún no hay camiones.",
+      "EMPTY_DRIVERS": "Aún no hay choferes.",
+      "SAVE": "Guardar",
+      "CANCEL": "Cancelar",
+      "ERROR": "No se pudo guardar.",
+      "COPY_LINK": "Copiar su liga",
+      "RESET_LINK": "Cambiar liga",
+      "RESET_CONFIRM": "¿Cambiar la liga de {name}? La anterior deja de servir: mándale la nueva.",
+      "LINK_COPIED": "Liga copiada: mándasela al chofer para que la guarde en su celular.",
+      "LINK_RESET": "Liga cambiada: copia la nueva y mándasela.",
+      "START_HINT": "¿Empiezas? Da de alta primero a tus choferes y camiones; luego arma las rutas.",
+      "USE_EXISTING": "Usar un equipo que ya tengo",
+      "USE_EXISTING_HINT": "Equipos de tu empresa (uso interno) que aún no son de reparto:",
+      "REMOVE_TRUCK": "Quitar de reparto",
+      "REMOVE_CONFIRM": "¿Quitar «{name}» de reparto? El equipo no se borra: sigue en el taller y en viáticos."
+    },
+    "ROUTES": {
+      "TITLE": "Rutas",
+      "SUBTITLE": "Cada ruta con su vendedor, los días que se recorre y sus clientes en orden.",
+      "NEW": "Nueva ruta",
+      "NAME": "Nombre (p. ej. Ruta Norte)",
+      "NO_SELLER": "Sin vendedor (no sale en Ruta de hoy)",
+      "SEARCH": "Buscar",
+      "CLIENTS": "{n} clientes",
+      "EMPTY": "Aún no hay rutas.",
+      "SAVE": "Guardar",
+      "CANCEL": "Cancelar",
+      "ERROR": "No se pudo guardar.",
+      "DAYS": {
+        "0": "Dom",
+        "1": "Lun",
+        "2": "Mar",
+        "3": "Mié",
+        "4": "Jue",
+        "5": "Vie",
+        "6": "Sáb"
+      },
+      "STOPS_TITLE": "Clientes de la ruta, en orden de visita",
+      "STOPS_HINT": "Busca un cliente y elígelo: entra al final de la lista. Acomódalo con las flechas.",
+      "STOPS_EMPTY": "Aún no hay clientes en esta ruta.",
+      "ALREADY_IN": "{name} ya está en esta ruta.",
+      "MOVE_UP": "Subir",
+      "MOVE_DOWN": "Bajar",
+      "REMOVE_STOP": "Quitar de la ruta",
+      "NAME_LABEL": "Nombre de la ruta",
+      "SELLER_LABEL": "Vendedor",
+      "PICK_SELLER": "Elige al vendedor",
+      "SELLER_SAVED": "Vendedor asignado: ya sale en su Ruta de hoy.",
+      "SELLER_REMOVED": "La ruta quedó sin vendedor."
+    },
+    "TODAY": {
+      "TITLE": "Ruta de hoy",
+      "PENDING": "Te faltan {n} de {total} clientes",
+      "ME": "La mía",
+      "EMPTY": "No hay clientes en tu ruta para este día. Revisa en Catálogos › Rutas y flotilla › Rutas que la ruta tenga vendedor y este día marcado.",
+      "STATUS": {
+        "pending": "Por visitar",
+        "ordered": "Con pedido",
+        "no_sale": "No compró"
+      },
+      "ORDER_LINE": "Pedido {folio} · {total}",
+      "TAKE_ORDER": "Levantar pedido",
+      "NO_SALE": "No compró…",
+      "REASONS": {
+        "closed": "Cerrado",
+        "has_stock": "Tiene producto",
+        "not_there": "No estaba el encargado",
+        "no_money": "Sin dinero",
+        "other": "Otro"
+      },
+      "SEARCH_PRODUCT": "Buscar producto",
+      "SEARCH": "Buscar",
+      "TOTAL": "Total {total}",
+      "SAVE_ORDER": "Guardar pedido",
+      "ORDER_SAVED": "Pedido {folio} levantado.",
+      "CANCEL": "Cancelar",
+      "ERROR": "No se pudo completar.",
+      "ONLINE": "En línea",
+      "OFFLINE": "Sin señal",
+      "TO_SEND": "{n} por enviar",
+      "SENDING": "Enviando…",
+      "SEND_NOW": "Enviar ahora",
+      "SAVED_AT": "Viendo lo guardado en tu celular a las {time}",
+      "FAILED_TITLE": "No se pudieron enviar:",
+      "DISMISS": "Entendido",
+      "UNSENT": "sin enviar",
+      "NOT_SENT_FOLIO": "Sin folio aún",
+      "ORDER_QUEUED": "Pedido de {name} guardado; se manda en cuanto haya señal.",
+      "SEND_FAILED": "Algo no se pudo enviar; revisa el aviso en rojo.",
+      "NO_CATALOG": "Sin señal y sin catálogo guardado en este celular: ábrelo una vez con señal.",
+      "ADD_EXPENSE": "Registrar gasto"
+    },
+    "ORDERS": {
+      "TITLE": "Pedidos",
+      "TOTAL": "{n} pedidos · {total}",
+      "ALL": "Todos",
+      "EMPTY": "No hay pedidos.",
+      "CANCEL": "Cancelar",
+      "COLS": {
+        "FOLIO": "Folio",
+        "CLIENT": "Cliente",
+        "SELLER": "Vendedor",
+        "TOTAL": "Total",
+        "STATUS": "Estado"
+      },
+      "STATUS": {
+        "to_fulfill": "Por surtir",
+        "in_delivery": "En reparto",
+        "delivered": "Entregado",
+        "partial": "Entrega parcial",
+        "cancelled": "Cancelado"
+      }
+    },
+    "RUNS": {
+      "TITLE": "Repartos",
+      "SUBTITLE": "Arma el reparto del día, mándale su liga al chofer para que marque entregas y cobros, y liquida al regresar.",
+      "BUILD": "Armar reparto",
+      "TRUCK": "Camión",
+      "DRIVER": "Chofer",
+      "PICK_ORDERS": "Pedidos por surtir (en el orden de entrega):",
+      "NO_ORDERS": "No hay pedidos por surtir.",
+      "SAVE_BUILD": "Armar con {n} pedidos",
+      "CANCEL": "Cancelar",
+      "SAVE": "Guardar",
+      "ERROR": "No se pudo completar.",
+      "SEND_LINK": "Mandar liga al chofer",
+      "COPY_LINK": "Copiar liga",
+      "COPIED": "Liga copiada.",
+      "SENT": {
+        "sent": "Liga enviada por WhatsApp.",
+        "template": "Liga enviada con plantilla.",
+        "pending": "No se pudo enviar (ventana de 24 h cerrada): copia la liga y mándasela.",
+        "no_conversation": "El chofer no tiene conversación: copia la liga y mándasela."
+      },
+      "MARK": "Marcar",
+      "RECEIVED_BY": "Recibió",
+      "NOTE": "Nota",
+      "CASH_COUNTED": "Efectivo que entregó",
+      "SETTLE": "Liquidar",
+      "EMPTY": "Aún no hay repartos.",
+      "LIST_LINE": "{d} de {n} entregados",
+      "STATUS": {
+        "open": "Abierto",
+        "settled": "Liquidado"
+      },
+      "STOP": {
+        "pending": "Por entregar",
+        "delivered": "Entregado",
+        "partial": "Parcial",
+        "returned": "Devolución"
+      },
+      "METHOD": {
+        "cash": "Efectivo",
+        "transfer": "Transferencia",
+        "credit": "A crédito"
+      },
+      "SUMMARY": {
+        "DELIVERED": "Entregados {n} de {total}",
+        "PARTIAL": "Parciales {p} · devoluciones {r}",
+        "CASH": "Efectivo {cash} · transferencia {transfer}",
+        "CREDIT": "A crédito {credit}",
+        "DIFFERENCE": "Entregó {counted} · diferencia {diff}",
+        "EXPENSES": "Viáticos del chofer ese día: {amount}"
+      },
+      "NO_REPORT": "El chofer aún no ha abierto su liga.",
+      "LAST_REPORT": "Último reporte del chofer: hace {minutes} min",
+      "MAYBE_UNSENT": "Hay entregas sin marcar y el chofer no reporta desde hace rato: pudo marcarlas sin señal y aún no llegan. ¿Liquidar de todos modos?"
+    },
+    "REPORT": {
+      "TITLE": "Venta en ruta",
+      "SELLERS": "Efectividad por vendedor",
+      "DRIVERS": "Repartos por chofer",
+      "EMPTY": "Sin datos en el periodo.",
+      "VISITS": "{v} visitas · {o} con pedido ({e} %)",
+      "DELIVERIES": "{d} de {n} entregados · {p} parciales · {r} devoluciones",
+      "DIFFERENCE": "diferencia {diff}",
+      "EXPENSES": "Viáticos {amount}"
+    }
+  }
+}

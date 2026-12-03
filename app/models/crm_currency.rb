@@ -5,6 +5,7 @@
 #  id                  :bigint           not null, primary key
 #  active              :boolean          default(TRUE), not null
 #  amount_in_words     :string(50)
+#  erp_synced_at       :datetime
 #  fixed_exchange_rate :decimal(14, 6)
 #  is_default          :boolean          default(FALSE), not null
 #  is_local            :boolean          default(FALSE), not null
@@ -14,10 +15,12 @@
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #  account_id          :bigint           not null
+#  erp_id              :string
 #
 # Indexes
 #
 #  index_crm_currencies_on_account_id  (account_id)
+#  index_crm_currencies_on_erp_id      (account_id,erp_id) UNIQUE WHERE (erp_id IS NOT NULL)
 #  index_crm_currencies_unique_name    (account_id, lower((name)::text)) UNIQUE
 #
 # Foreign Keys

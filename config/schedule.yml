@@ -374,3 +374,10 @@ client_payments_daily_job:
   class: "ClientPayments::DailyJob"
   queue: scheduled_jobs
   description: "Client payment reminders (Plan-Organizador-Sectores F2)"
+
+# Vencimientos del cliente (e.firma, CSD…): avisos 60, 30 y 7 días antes y el día (7:45 en México)
+client_deadlines_daily_job:
+  cron: "45 13 * * *"
+  class: "ClientDeadlines::DailyJob"
+  queue: scheduled_jobs
+  description: "Client certificate and deadline reminders (e.firma, CSD)"

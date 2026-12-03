@@ -16,6 +16,7 @@
 #  reopen_on_customer_reply   :boolean          default(TRUE), not null
 #  reopen_window_days         :integer          default(30), not null
 #  task_priority_weights      :jsonb            not null
+#  usage_rules                :jsonb            not null
 #  created_at                 :datetime         not null
 #  updated_at                 :datetime         not null
 #  account_id                 :bigint           not null
@@ -65,6 +66,16 @@ class CaseSetting < ApplicationRecord
   end
 
   def client_portal_on?(key) = client_portal_effective[key.to_s] == true
+
+  # Ajustes › Reglas de uso › Reglas a auditar (N-REGLAS): solo reglas conocidas y lo que
+  # difiere de fábrica; ver UsageRules::Catalog.
+  def usage_rules=(value)
+    super(UsageRules::Catalog.normalize(value))
+  end
+
+  def usage_rules_effective = UsageRules::Catalog.effective(usage_rules)
+
+  def usage_rule_on?(key) = usage_rules_effective.dig(key.to_s, 'on') == true
 
   def self.for_account(account)
     account.case_setting || account.create_case_setting!

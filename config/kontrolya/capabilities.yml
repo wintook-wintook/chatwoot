@@ -10,6 +10,8 @@
 #            cualquier sector y no se apaga. Sin general es del sector: la prende o la recomienda sectors.yml
 #            (servicio y lo que dentro de cada área solo sirve a ciertos giros).
 #   sectors  dónde más sirve (solo informativo; lo que manda es sectors.yml)
+#   beta     true: es nueva y la seguimos afinando; en Capacidades sale con la etiqueta «Beta»
+#   part_of  es parte de otra: va prendida o apagada con ella y no sale en la lista (Pagos del cliente va con Obligaciones)
 #
 # Las del núcleo (conversaciones, contactos, casos, tareas, Dali, agentes, campañas…) no están aquí: siempre van.
 catalog:
@@ -40,18 +42,20 @@ appointments:
   general: true
 field:
   code: C-CAMPO
-  name: Trabajo en campo
-  about: Órdenes con visita, Agendar rutas, Mi ruta del técnico y reporte con firma.
+  name: Servicio en campo
+  about: "Para técnicos: órdenes de trabajo con visita al cliente, «Agendar visitas» para repartir su día, «Mis trabajos» y reporte con firma. Las visitas a clientes de la agenda (vendedores) y «Mis visitas» funcionan sin esta capacidad."
   status: ready
+  general: true # 2026-12-03: de base (era el módulo «Servicio en campo»); las visitas de los técnicos son parte de Servicio
 maintenance:
   code: C-MANT
   name: Mantenimientos programados
   about: Mantenimientos que se repiten por fecha o por uso del equipo.
   status: ready
+  general: true # 2026-12-03: de base, en Servicio con soporte, órdenes de trabajo y proyectos
 contracts:
   code: C-CONTR
   name: Contratos y pólizas
-  about: Servicios recurrentes del cliente con fin, renovación automática y su producto del catálogo.
+  about: "Lo que el cliente te paga cada periodo (iguala, póliza, mantenimiento) como servicio recurrente, con su fin, renovación automática y su producto del catálogo."
   status: ready
   general: true
 collections:
@@ -71,6 +75,7 @@ portals:
   name: Portal de servicio
   about: La liga donde el cliente sigue su orden, ve el reporte y califica.
   status: ready
+  general: true # 2026-12-03: de base; la usan las visitas, el taller y «Calificar al cerrar»
 time:
   code: C-TIEMPO
   name: Tiempo dedicado
@@ -80,8 +85,9 @@ time:
 projects:
   code: C-PROY
   name: Proyectos
-  about: Trabajo por fases con fecha objetivo, presupuesto y avance.
+  about: "Trabajos de una sola vez por fases (una auditoría, una constitución de empresa, una obra), con fecha objetivo, presupuesto y avance."
   status: ready
+  general: true # 2026-12-03: de base para todos (antes en el módulo Servicios profesionales)
   flag: case_project
 events:
   code: C-EVENT
@@ -99,12 +105,34 @@ workshop:
   name: Taller
   about: Recibir equipos con hoja y fotos, kilometraje u horas, garantía, fecha promesa, refacciones y el agente del taller.
   status: ready
+  beta: true
   depends: [equipment]
+route_sales:
+  code: [C-PEDIDO-REC, C-REPARTO]
+  name: Venta en ruta y reparto
+  about: Rutas de visita, «Ruta de hoy» del vendedor, pedidos (también con Dali), repartos con la liga del chofer y liquidación; la flotilla de camiones y choferes.
+  status: ready
+  beta: true
+  depends: [catalog, quotes]
+travel_expenses:
+  code: C-VIATICOS
+  name: Control de viáticos
+  about: Gastos de vendedores y choferes con su ticket, anticipos que se comprueban, aprobar y reembolsar (Ventas › Control de viáticos).
+  status: ready
+  beta: true
+workshop_internal:
+  code: C-TALLER-INT
+  name: Taller de uso interno
+  about: El taller también para los equipos de tu empresa (Ajustes › Tu empresa › Uso interno), sin avisos al cliente ni cotización, con el costo por equipo.
+  status: ready
+  beta: true
+  depends: [workshop]
+  sectors: [S3, S7]
 # ── S1 Servicio técnico (Fase 1) ────────────────────────────────────────────────────────────
 renewals:
   code: C-VENCE
   name: Renovaciones
-  about: Avisos antes de que termine un contrato, oportunidad de renovación con su cotización y tarea al responsable.
+  about: "Avisos antes de que venza el contrato del cliente, con la oportunidad de renovación, su cotización y una tarea al responsable."
   status: ready
   general: true
   depends: [contracts, quotes]
@@ -112,15 +140,17 @@ renewals:
 included:
   code: C-BOLSA
   name: Lo incluido en la póliza
-  about: Horas, incidentes o visitas por periodo que se descuentan solas, con saldo y avisos.
+  about: "Cuántas horas, consultas o visitas trae el contrato o la iguala; se descuentan solas, con saldo y aviso al llegar al 80 %."
   status: ready
+  general: true # 2026-12-03: de base (era del módulo Servicios profesionales)
   depends: [contracts]
   sectors: [S2, S6]
 billable_hours:
   code: C-HORAS-COBR
   name: Horas cobrables
-  about: Tiempo que se cobra con tarifa por cliente, horas estimadas contra reales y reporte para cotizar.
+  about: "Las horas que van fuera de la iguala o del contrato, con tarifa por cliente, estimadas contra reales y reporte para facturarlas."
   status: ready
+  general: true # 2026-12-03: de base; solo aparece donde hay tarifa por hora o póliza con horas (BillableHours.applies_to?)
   depends: [time, quotes]
   sectors: [S2, S7]
 purchases:
@@ -149,28 +179,35 @@ milestones:
 # ── S2 Servicios profesionales (Fase 2) ─────────────────────────────────────────────────────
 obligations:
   code: C-OBLIG
-  name: Calendario de obligaciones
-  about: Las obligaciones de cada cliente (mensuales, anuales) con su tablero cliente × obligación.
+  name: Obligaciones, pagos del cliente y vencimientos
+  about: "Tres en una, para despachos: Obligaciones (lo que presentas por cada cliente: declaraciones, DIOT, IMSS, en un tablero cliente × obligación con tarea antes de que venza), Pagos del cliente (lo que el cliente paga a terceros, con su línea de captura y comprobante) y Vencimientos (su e.firma, CSD, poderes o licencias, con avisos 60, 30 y 7 días antes). Pagos y Vencimientos dependen de esta opción."
   status: ready
+  beta: true
 client_documents:
   code: C-DOCS-MES
-  name: Documentos del cliente
-  about: Lo que el cliente debe mandar cada mes o por trámite, con recordatorios y entrega en su portal.
+  name: Pedir documentos al cliente
+  about: "Lo que el cliente te tiene que mandar (estados de cuenta, facturas, nómina, expediente) se le pide solo en su portal cada mes o una vez, con recordatorios, y ves quién ya mandó y quién no."
   status: ready
   depends: [client_tasks]
   sectors: [S4, S5]
 client_payments:
   code: C-PAGO-CLI
   name: Pagos del cliente
-  about: Pagos con fecha límite que el cliente marca como hechos subiendo su comprobante.
+  about: "Avisarle al cliente lo que tiene que pagar a un tercero (línea de captura de impuestos, recibo de póliza, apartado) con fecha límite; lo paga, sube su comprobante y tú lo confirmas. No es tu cobranza."
   status: ready
-  general: true
+  part_of: obligations
   depends: [client_tasks]
   sectors: [S4, S5]
+client_deadlines:
+  code: C-VENCE-CLI
+  name: Vencimientos del cliente
+  about: "Lo que se le vence al cliente (e.firma, CSD, poderes, licencias) con aviso 60, 30 y 7 días antes; el .cer da la fecha sola."
+  status: ready
+  part_of: obligations
 profitability:
   code: C-RENTAB
   name: Rentabilidad por cliente
-  about: Lo que paga cada cliente contra las horas que se le dedican.
+  about: "Lo que paga cada cliente (su iguala) contra las horas que le dedicas: qué clientes te dejan y cuáles te cuestan."
   status: ready
   general: true
   depends: [time, contracts]

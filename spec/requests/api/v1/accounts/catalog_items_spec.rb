@@ -76,8 +76,48 @@ RSpec.describe 'Catalog Items API' do
     expect(account.catalog_items.find_by(sku: 'CAP-35').kind).to eq('part')
 
     get "#{url}/export", headers: admin.create_new_auth_token
-    expect(response.body.lines.first).to start_with('clave,nombre,tipo,categoria,unidad,precio,moneda,costo,descripcion,activo,impuesto')
+    expect(response.body.delete_prefix("\uFEFF").lines.first).to start_with('clave,nombre,descripcion,inventariable,unidad,categoria')
     expect(response.body).to include('CAP-35')
+  end
+
+  describe 'CSV con lo de CRM Zeus' do
+    let!(:mayoreo) { CrmLookup.create!(account: account, kind: :price_list, name: 'Mayoreo') }
+    let(:kit_csv) do
+      "clave,nombre,inventariable,estatus,precio,moneda,precio Mayoreo,impuestos_adicionales,unidad_compra,componentes\n" \
+        "KIT-1,Kit de servicio,si,ventas_suspendidas,900,MXN,800,IEPS 8 %,caja,FIL-01 x2\n"
+    end
+
+    before do
+      account.tax_rates.create!(name: 'IEPS 8 %', kind: :transfer, percent: 8)
+      item(sku: 'FIL-01', name: 'Filtro', price: 50)
+    end
+
+    def import(csv)
+      file = Rack::Test::UploadedFile.new(StringIO.new(csv), 'text/csv', original_filename: 'catalogo.csv')
+      post "#{url}/import", params: { file: file }, headers: admin.create_new_auth_token
+      response.parsed_body
+    end
+
+    it 'importa inventariable, estatus, precio por lista, impuestos adicionales y kit; reporta lo que no entiende' do
+      body = import("#{kit_csv}MAL,Malo,,raro,,,,,,\n")
+      expect(body).to include('created' => 1, 'updated' => 0)
+      expect(body['errors'].first['line']).to eq(3)
+      kit = account.catalog_items.find_by(sku: 'KIT-1')
+      expect(kit).to have_attributes(is_stockable: true, status: 'sales_suspended', price: 900, purchase_unit: 'caja', is_kit: true)
+      expect(kit.price_in(mayoreo.id).to_f).to eq(800.0)
+      expect(kit.extra_tax_rates.map(&:name)).to eq(['IEPS 8 %'])
+      expect(kit.kit_components.map { |p| [p.component.sku, p.quantity.to_i] }).to eq([['FIL-01', 2]])
+    end
+
+    it 'exporta con las mismas columnas (una por lista) y se reimporta sin cambios' do
+      import(kit_csv)
+      get "#{url}/export", headers: admin.create_new_auth_token
+      exported = response.body.delete_prefix("\uFEFF")
+      row = CSV.parse(exported, headers: true).find { |r| r['clave'] == 'KIT-1' }
+      expect(row.to_h).to include('precio Mayoreo' => '800.0', 'componentes' => 'FIL-01 x2', 'estatus' => 'ventas_suspendidas')
+      expect(import(exported)).to include('created' => 0, 'errors' => [])
+      expect(account.catalog_items.find_by(sku: 'KIT-1').kit_components.count).to eq(1)
+    end
   end
 
   it 'Consulta (sin Ventas ni Servicio) no entra' do

@@ -8,13 +8,13 @@ sources:
   - app/javascript/dashboard/views/organizations/OrganizationsDashboard.vue
   - app/services/organizations/metrics.rb
   - app/controllers/api/v1/accounts/organizations_controller.rb
-reviewed: 2026-11-14
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 Muestra tus prospectos y clientes: cuántos hay hoy, cuántos llegaron en el periodo, qué porcentaje de prospectos ya compró y cuántos días tardan en pasar de prospecto a cliente. Cuenta organizaciones (no contactos sueltos).
 
 ## Dónde está
-Informes › Dashboard de clientes.
+Informes › Dashboard de clientes ([[clients_dashboard]]), después de Rentabilidad en el menú de Informes.
 
 ## Cómo se hace
 ### Ver el tablero

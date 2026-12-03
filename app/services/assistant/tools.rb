@@ -32,22 +32,22 @@ class Assistant::Tools
   include Assistant::CallTools # llamar por WhatsApp
   include Assistant::WorkshopTools # taller: equipos por identificador y órdenes
   # Calendario de obligaciones (S2), análisis de conversaciones (Informes) y lo de quien dirige.
-  include Assistant::ObligationTools, Assistant::AnalysisTools, Assistant::ManagerTools # rubocop:disable Style/MixinGrouping
+  include Assistant::ObligationTools, Assistant::AnalysisTools, Assistant::ManagerTools, Assistant::RouteTools # rubocop:disable Style/MixinGrouping
 
   LIST_LIMIT = 6
   ACTIVITY_LINES = 15
 
   READ_TOOLS = %w[search get_case get_contact my_agenda team_members open_page list_agents tracking_status
                   list_case_types case_options search_guides read_guide report_gap].freeze +
-               QUOTE_READ_TOOLS + CONVERSATION_READ_TOOLS + FIELD_READ_TOOLS + EVENT_READ_TOOLS + ANALYSIS_READ_TOOLS + MANAGER_READ_TOOLS +
-               CLIENT_TASK_READ_TOOLS + FOLLOW_UP_PRESET_READ_TOOLS + PROGRESS_READ_TOOLS + WORKSHOP_READ_TOOLS + OBLIGATION_READ_TOOLS
+               QUOTE_READ_TOOLS + CONVERSATION_READ_TOOLS + FIELD_READ_TOOLS + EVENT_READ_TOOLS + ROUTE_READ_TOOLS + CLIENT_TASK_READ_TOOLS +
+               FOLLOW_UP_PRESET_READ_TOOLS + PROGRESS_READ_TOOLS + WORKSHOP_READ_TOOLS + OBLIGATION_READ_TOOLS + MANAGER_READ_TOOLS
   PROPOSAL_TOOLS = %w[propose_note propose_task propose_meeting propose_scheduled_message propose_draft
                       propose_delegate propose_tracking_action propose_create_case propose_move_stage
                       propose_outcome propose_postpone propose_resume_case propose_update_opportunity
                       propose_create_contact propose_follow_up propose_follow_up_action].freeze +
                    QUOTE_PROPOSAL_TOOLS + CONVERSATION_PROPOSAL_TOOLS + FIELD_PROPOSAL_TOOLS + EVENT_PROPOSAL_TOOLS +
                    CLIENT_TASK_PROPOSAL_TOOLS + CANCEL_PROPOSAL_TOOLS + CONVERT_PROPOSAL_TOOLS + FOLLOW_UP_PRESET_PROPOSAL_TOOLS +
-                   PROGRESS_PROPOSAL_TOOLS + PENDING_PROPOSAL_TOOLS + SETUP_PROPOSAL_TOOLS + CALL_PROPOSAL_TOOLS
+                   PROGRESS_PROPOSAL_TOOLS + PENDING_PROPOSAL_TOOLS + SETUP_PROPOSAL_TOOLS + CALL_PROPOSAL_TOOLS + ROUTE_PROPOSAL_TOOLS
 
   def self.definitions = Assistant::ToolDefinitions.all
 
@@ -107,8 +107,8 @@ class Assistant::Tools
 
   def tool_get_contact(args)
     contact = contacts.find(args['contact_id'])
-    contact_ref(contact).merge(open_cases: open_cases_of(contact), pending_tasks: pending_tasks_of(contact),
-                               upcoming: upcoming_of(contact), conversations: conversations_of(contact))
+    contact_ref(contact).merge(open_cases: open_cases_of(contact), pending_tasks: pending_tasks_of(contact), upcoming: upcoming_of(contact),
+                               conversations: conversations_of(contact), organization_info: contact.organization&.assistant_brief)
   end
 
   def open_page(args)

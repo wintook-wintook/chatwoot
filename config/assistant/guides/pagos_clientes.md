@@ -4,29 +4,30 @@ title: Pagos del cliente con comprobante
 areas: [service]
 keywords: [pagos del cliente, pago de impuestos, linea de captura, comprobante, ya pague, subir comprobante, confirmar pago, regresar comprobante, pago vencido, fecha limite, recordatorio de pago, pagos de clientes, por revisar, contador, despacho, cuotas, derechos]
 pages: [client_payments, organizations]
-sources: [app/javascript/dashboard/views/clientPayments/*.vue, app/models/client_payment.rb, app/services/client_payments/*.rb, app/controllers/api/v1/accounts/client_payments_controller.rb, app/jobs/client_payments/daily_job.rb, app/views/public/client_portals/show.html.erb]
-reviewed: 2026-11-30
+sources: [app/javascript/dashboard/views/clientPayments/*.vue, app/models/client_payment.rb, app/services/client_payments/*.rb, app/controllers/api/v1/accounts/client_payments_controller.rb, app/jobs/client_payments/daily_job.rb, app/views/public/client_portals/show.html.erb, app/javascript/dashboard/views/organizations/OrganizationDetail.vue, app/javascript/dashboard/i18n/locale/es/clientPayments.json]
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 - Avisarle al cliente qué tiene que pagar (sus impuestos, cuotas, derechos) con su fecha límite y lo que necesita para pagarlo (línea de captura o un archivo).
 - Que el cliente lo pague y te suba su comprobante desde su portal, y tú lo confirmes o se lo regreses.
-- Requiere la capacidad «Pagos del cliente» (Ajustes › Tu empresa › Capacidades).
+- Va siempre junto con las obligaciones: viene con el módulo «Despacho contable» (Ajustes › Tu empresa › Módulos, ver [[obligaciones]]).
+- No es tu cobranza: es lo que el cliente le paga a un tercero (SAT, IMSS, municipio). Lo que te pagan a ti va en [[cobranza]].
 
 ## Dónde está
-- En la ficha de la organización, sección «Pagos del cliente»: registrar y ver los suyos.
-- Ventas › «Pagos de clientes» ([[client_payments]]): los de todos, por pestaña «Por revisar», «Vencidos», «Pendientes» y «Confirmados».
+- En la página de la organización, pestaña «Obligaciones» › «Pagos del cliente»: registrar y ver los suyos (los confirmados y cancelados se ven con «Ver confirmados y cancelados»).
+- Clientes › Obligaciones › pestaña «Pagos del cliente» ([[client_payments]]): los de todos, por «Por revisar», «Vencidos», «Pendientes» y «Confirmados».
 - El cliente los ve en su portal (/cliente/…), en «Tus pagos».
 
 ## Cómo se hace
 ### Registrar un pago
-1. Abre la ficha de la organización y en «Pagos del cliente» pulsa «Nuevo pago».
-2. Escribe el «Concepto» (p. ej. Pago de impuestos de noviembre), el «Monto» si lo sabes y la «Fecha límite».
-3. En «Indicaciones para el cliente» pon la línea de captura o cómo pagar; si tienes el formato, súbelo en «Archivo para el cliente».
-4. Elige a quién se le pide (un contacto o la organización) y el «Responsable», y pulsa «Guardar».
+1. Abre la página de la organización, pestaña «Obligaciones» › «Pagos del cliente», y pulsa «Nuevo pago».
+2. Escribe el «Concepto» (p. ej. Pago de impuestos de noviembre), el «Monto (opcional)» y la «Fecha límite» (concepto y fecha son obligatorios).
+3. En «Indicaciones para el cliente» pon la línea de captura o cómo pagar; si tienes el formato, súbelo en «Archivo para el cliente (opcional)».
+4. En «¿A quién se le pide?» elige un contacto o «A la organización (su primer contacto)», el «Responsable» («Yo» o alguien más) y pulsa «Guardar»: ya lo ve en su portal.
 
 ### Confirmar o regresar el comprobante
 1. Cuando el cliente pulsa «Ya pagué» con su comprobante, el pago queda «Por revisar» y al responsable le llega una tarea.
-2. En Ventas › Pagos de clientes › «Por revisar» (o en la ficha) abre «Su comprobante».
+2. En Clientes › Obligaciones › «Pagos del cliente» › «Por revisar» (o en la página de la organización) abre «Su comprobante».
 3. Pulsa «Confirmar pago» o «Regresar comprobante» con el motivo (se le muestra en su portal y vuelve a pendiente).
 
 ## Reglas y límites
@@ -36,4 +37,5 @@ reviewed: 2026-11-30
 
 ## Preguntas frecuentes
 - ¿El cliente necesita usuario? No: entra con la liga de su portal.
-- ¿Puedo pedirlo a un contacto sin organización? Sí por la API; en la pantalla se registran desde la ficha de la organización.
+- ¿Puedo pedirlo a un contacto sin organización? Sí por la API; en la pantalla se registran desde la página de la organización.
+- No veo «Pagos del cliente»: prende el módulo «Despacho contable» en Ajustes › Tu empresa › Módulos (Administrador).

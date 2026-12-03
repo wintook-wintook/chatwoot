@@ -8,6 +8,7 @@
 import { useAlert } from 'dashboard/composables';
 import QuoteFormatsAPI from 'dashboard/api/quoteFormats';
 import Spinner from 'shared/components/Spinner.vue';
+import VariableChips from './VariableChips.vue';
 
 const clone = value => JSON.parse(JSON.stringify(value || {}));
 const COMPANY_FIELDS = [
@@ -20,6 +21,16 @@ const COMPANY_FIELDS = [
 ];
 const CLIENT_FIELDS = ['name', 'organization', 'tax_id', 'email', 'phone'];
 const SELLER_FIELDS = ['name', 'phone', 'email'];
+// Los de la cotización bajo el folio y la fecha (QuoteFormat::QUOTE_FIELDS).
+const QUOTE_FIELDS = ['valid_until', 'payment_term'];
+// Lo que dice cada firma bajo la línea (QuoteFormat::SELLER_SIGNATURE_FIELDS…).
+const SIGNATURE_OPTIONS = {
+  sellerFields: ['name', 'phone', 'email', 'company'],
+  clientNames: ['acceptance', 'contact', 'organization', 'both'],
+  clientFields: ['tax_id', 'phone', 'email'],
+  // Espacio para firmar arriba de las líneas (QuoteFormat::SIGNATURE_SPACES).
+  spaces: ['normal', 'small', 'medium', 'large', 'xlarge'],
+};
 const TEXT_BLOCKS = ['intro', 'terms', 'bank', 'footer'];
 // Columnas calculadas: ejemplos listos para agregar (la etiqueta sale de BLOCKS.items.PRESETS).
 const FORMULA_PRESETS = {
@@ -34,7 +45,7 @@ const LOGO_WIDTHS = { third: 800, half: 1200, two_thirds: 1600, full: 2000 };
 
 export default {
   name: 'QuoteFormats',
-  components: { Spinner },
+  components: { Spinner, VariableChips },
   data() {
     return {
       loading: true,
@@ -47,6 +58,8 @@ export default {
       company: {},
       companyDirty: false,
       dirty: false,
+      // Exportar: las opciones de la ventanita (null = cerrada).
+      exportOptions: null,
       openBlock: null,
       previewHtml: '',
       // El error de cada columna calculada con fórmula, en orden (los manda la vista previa; null = bien).
@@ -61,10 +74,13 @@ export default {
         'amount_in_words',
       ],
       previewLoading: false,
+      pdfLoading: false,
       timer: null,
       companyFields: COMPANY_FIELDS,
       clientFields: CLIENT_FIELDS,
       sellerFields: SELLER_FIELDS,
+      quoteFields: QUOTE_FIELDS,
+      signatureOptions: SIGNATURE_OPTIONS,
       textBlocks: TEXT_BLOCKS,
       logoHeights: LOGO_HEIGHTS,
       logoWidths: Object.keys(LOGO_WIDTHS),
@@ -83,10 +99,8 @@ export default {
     fonts() {
       return (this.data && this.data.fonts) || [];
     },
-    variables() {
-      return ((this.data && this.data.variables) || [])
-        .map(v => `{{${v}}}`)
-        .join(' ');
+    variableNames() {
+      return (this.data && this.data.variables) || [];
     },
     blocks() {
       return (this.settings && this.settings.blocks) || [];
@@ -100,6 +114,22 @@ export default {
           max: 0,
         }
       );
+    },
+    // Hojas del PDF: las opciones que manda el servidor y si su wkhtmltopdf las soporta.
+    pageOptions() {
+      return (
+        (this.data && this.data.pages) || {
+          headers: [],
+          footers: [],
+          signatures: [],
+          reduced_fields: [],
+          page_footer_fields: [],
+          header_heights: [],
+        }
+      );
+    },
+    pdfPaged() {
+      return !!(this.data && this.data.pdf_paged);
     },
     customColumns() {
       return (this.settings && this.settings.items.custom_columns) || [];
@@ -203,6 +233,73 @@ export default {
       } finally {
         this.previewLoading = false;
       }
+    },
+    // El PDF por hojas de lo que está en pantalla, en otra pestaña (se abre antes de pedirlo: si no, el navegador
+    // lo bloquea como ventana emergente).
+    async openPdf() {
+      const tab = window.open('', '_blank');
+      this.pdfLoading = true;
+      try {
+        const { data } = await QuoteFormatsAPI.pdfPreview(
+          this.settings,
+          this.selectedId
+        );
+        const url = URL.createObjectURL(
+          new Blob([data], { type: 'application/pdf' })
+        );
+        if (tab) tab.location.href = url;
+        else window.open(url, '_blank');
+      } catch {
+        if (tab) tab.close();
+        useAlert(this.t('PAGES.PDF_ERROR'));
+      } finally {
+        this.pdfLoading = false;
+      }
+    },
+    // Exportar / importar el diseño a otra cuenta (Quotes::FormatTransfer).
+    hasOwnCompany() {
+      const own = (this.settings.header && this.settings.header.company) || {};
+      return Object.values(own).some(value => value);
+    },
+    openExport() {
+      this.exportOptions = { logo: true, company: false };
+    },
+    async exportFormat() {
+      this.saving = true;
+      try {
+        const response = await QuoteFormatsAPI.exportFormat(this.selectedId, {
+          settings: this.settings,
+          name: this.name,
+          ...this.exportOptions,
+        });
+        const header = response.headers['content-disposition'] || '';
+        const match = header.match(/filename="?([^";]+)"?/);
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(
+          new Blob([response.data], { type: 'application/json' })
+        );
+        link.download = match ? match[1] : 'formato.json';
+        link.click();
+        URL.revokeObjectURL(link.href);
+        this.exportOptions = null;
+        useAlert(this.t('TRANSFER.EXPORTED'));
+      } catch {
+        useAlert(this.t('ERROR'));
+      } finally {
+        this.saving = false;
+      }
+    },
+    async importFormat(event) {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      // eslint-disable-next-line no-alert
+      if (this.dirty && !window.confirm(this.t('DISCARD'))) return;
+      const data = await this.request(
+        () => QuoteFormatsAPI.importFormat(file),
+        'TRANSFER.IMPORTED'
+      );
+      if (data) this.apply(data, data.imported_id);
     },
     async request(call, message = 'SAVED') {
       this.saving = true;
@@ -313,6 +410,17 @@ export default {
       block.on = !block.on;
       this.touch();
     },
+    // Firmas: separadas a los lados o juntas a la izquierda, al centro o a la derecha.
+    alignsFor(block) {
+      return block.key === 'signatures'
+        ? (this.data && this.data.signature_aligns) || []
+        : this.aligns;
+    },
+    alignLabel(block, align) {
+      return block.key === 'signatures'
+        ? this.t(`ALIGN.SIGNATURES.${align}`)
+        : this.t(`ALIGN.${align}`);
+    },
     alignOf(block) {
       return block.align || this.alignable[block.key] || 'left';
     },
@@ -336,6 +444,8 @@ export default {
     },
     // Cuatro rayas como las de un procesador de texto.
     alignIcon(align) {
+      // Separadas: dos rayas cortas, una en cada orilla.
+      if (align === 'spread') return 'M2 6H6M10 6H14M2 10H6M10 10H14';
       const lines = {
         left: [2, 12, 2, 9, 2, 12, 2, 7],
         center: [2, 14, 4, 12, 2, 14, 5, 11],
@@ -345,6 +455,18 @@ export default {
       return [3, 6.3, 9.6, 13]
         .map((y, i) => `M${lines[i * 2]} ${y}H${lines[i * 2 + 1]}`)
         .join('');
+    },
+    blockOn(key) {
+      const block = this.blocks.find(b => b.key === key);
+      return !!(block && block.on);
+    },
+    // Los textos de las firmas: hasta 3 renglones (el servidor recorta igual).
+    setSignatureText(key, value) {
+      this.setOption(
+        'signatures',
+        key,
+        value.split('\n').slice(0, 3).join('\n')
+      );
     },
     setOption(section, key, value) {
       this.$set(this.settings[section], key, value);
@@ -510,6 +632,30 @@ export default {
           >
             {{ t('DUPLICATE') }}
           </woot-button>
+          <woot-button
+            size="small"
+            variant="smooth"
+            color-scheme="secondary"
+            icon="arrow-download"
+            :disabled="saving"
+            :title="t('TRANSFER.EXPORT_HINT')"
+            @click="openExport"
+          >
+            {{ t('TRANSFER.EXPORT') }}
+          </woot-button>
+          <label
+            class="mb-0 cursor-pointer button smooth secondary small"
+            :title="t('TRANSFER.IMPORT_HINT')"
+          >
+            {{ t('TRANSFER.IMPORT') }}
+            <input
+              type="file"
+              accept=".json,application/json"
+              class="hidden"
+              :disabled="saving"
+              @change="importFormat"
+            />
+          </label>
           <woot-button
             v-if="formats.length > 1"
             size="small"
@@ -741,9 +887,9 @@ export default {
                       role="group"
                     >
                       <button
-                        v-for="align in aligns"
+                        v-for="align in alignsFor(block)"
                         :key="align"
-                        v-tooltip="t(`ALIGN.${align}`)"
+                        v-tooltip="alignLabel(block, align)"
                         type="button"
                         class="px-2 py-1"
                         :class="
@@ -751,7 +897,7 @@ export default {
                             ? 'bg-woot-50 text-woot-700 dark:bg-woot-800 dark:text-woot-100'
                             : 'text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800'
                         "
-                        :aria-label="t(`ALIGN.${align}`)"
+                        :aria-label="alignLabel(block, align)"
                         :aria-pressed="alignOf(block) === align"
                         @click="setAlign(block, align)"
                       >
@@ -802,6 +948,27 @@ export default {
                         {{ t(`COMPANY.${field}`) }}
                       </label>
                     </div>
+                    <p class="mt-1 mb-0 fmt-label">
+                      {{ t('BLOCKS.header.QUOTE') }}
+                    </p>
+                    <div class="flex flex-wrap gap-x-3 gap-y-1">
+                      <label
+                        v-for="field in quoteFields"
+                        :key="`q${field}`"
+                        class="flex items-center gap-1 mb-0 text-sm"
+                      >
+                        <input
+                          type="checkbox"
+                          class="m-0"
+                          :checked="has(['header', 'quote_fields'], field)"
+                          @change="toggleIn(['header', 'quote_fields'], field)"
+                        />
+                        {{ t(`QUOTE_FIELDS.${field}`) }}
+                      </label>
+                    </div>
+                    <span class="fmt-hint">{{
+                      t('BLOCKS.header.QUOTE_HINT')
+                    }}</span>
                     <p class="mt-1 mb-0 fmt-label">
                       {{ t('BLOCKS.header.SELLER') }}
                     </p>
@@ -1099,24 +1266,122 @@ export default {
                     </div>
                   </template>
                   <template v-else-if="block.key === 'signatures'">
-                    <label
+                    <div
                       v-for="key in ['seller', 'client']"
                       :key="key"
-                      class="flex items-center gap-1 mb-0 text-sm"
+                      class="flex flex-col gap-1 p-2 rounded bg-slate-25 dark:bg-slate-900"
                     >
-                      <input
-                        type="checkbox"
-                        class="m-0"
-                        :checked="settings.signatures[key]"
+                      <label class="flex items-center gap-1 mb-0 text-sm">
+                        <input
+                          type="checkbox"
+                          class="m-0"
+                          :checked="settings.signatures[key]"
+                          @change="
+                            setOption('signatures', key, $event.target.checked)
+                          "
+                        />
+                        <span class="font-medium">
+                          {{ t(`BLOCKS.signatures.${key}`) }}
+                        </span>
+                      </label>
+                      <template v-if="settings.signatures[key]">
+                        <template v-if="key === 'client'">
+                          <span class="fmt-label">
+                            {{ t('BLOCKS.signatures.CLIENT_NAME') }}
+                          </span>
+                          <select
+                            :value="settings.signatures.client_name"
+                            class="!mb-0 text-sm"
+                            @change="
+                              setOption(
+                                'signatures',
+                                'client_name',
+                                $event.target.value
+                              )
+                            "
+                          >
+                            <option
+                              v-for="clientName in signatureOptions.clientNames"
+                              :key="clientName"
+                              :value="clientName"
+                            >
+                              {{
+                                t(
+                                  `BLOCKS.signatures.CLIENT_NAMES.${clientName}`
+                                )
+                              }}
+                            </option>
+                          </select>
+                        </template>
+                        <span class="fmt-label">
+                          {{ t('BLOCKS.signatures.LINES') }}
+                        </span>
+                        <div class="flex flex-wrap gap-x-3 gap-y-1">
+                          <label
+                            v-for="field in key === 'seller'
+                              ? signatureOptions.sellerFields
+                              : signatureOptions.clientFields"
+                            :key="field"
+                            class="flex items-center gap-1 mb-0 text-sm"
+                          >
+                            <input
+                              type="checkbox"
+                              class="m-0"
+                              :checked="
+                                has(['signatures', `${key}_fields`], field)
+                              "
+                              @change="
+                                toggleIn(['signatures', `${key}_fields`], field)
+                              "
+                            />
+                            {{ t(`BLOCKS.signatures.FIELDS.${key}.${field}`) }}
+                          </label>
+                        </div>
+                        <textarea
+                          :id="`fmt-sign-${key}`"
+                          :value="settings.signatures[`${key}_text`]"
+                          rows="2"
+                          class="!mb-0 text-sm"
+                          :placeholder="
+                            t(`BLOCKS.signatures.TEXT_PLACEHOLDER.${key}`)
+                          "
+                          @input="
+                            setSignatureText(`${key}_text`, $event.target.value)
+                          "
+                        />
+                        <VariableChips
+                          :variables="variableNames"
+                          :target="`fmt-sign-${key}`"
+                        />
+                      </template>
+                    </div>
+                    <label class="block">
+                      <span class="fmt-label">
+                        {{ t('BLOCKS.signatures.SPACE') }}
+                      </span>
+                      <select
+                        :value="settings.signatures.space || 'normal'"
+                        class="!mb-0 text-sm"
                         @change="
-                          setOption('signatures', key, $event.target.checked)
+                          setOption('signatures', 'space', $event.target.value)
                         "
-                      />
-                      {{ t(`BLOCKS.signatures.${key}`) }}
+                      >
+                        <option
+                          v-for="space in signatureOptions.spaces"
+                          :key="space"
+                          :value="space"
+                        >
+                          {{ t(`BLOCKS.signatures.SPACES.${space}`) }}
+                        </option>
+                      </select>
                     </label>
+                    <span class="fmt-hint">
+                      {{ t('BLOCKS.signatures.ACCEPTED_HINT') }}
+                    </span>
                   </template>
                   <template v-if="textBlocks.includes(block.key)">
                     <textarea
+                      :id="`fmt-text-${block.key}`"
                       :value="settings[block.key].text"
                       rows="4"
                       maxlength="20000"
@@ -1124,12 +1389,187 @@ export default {
                       :placeholder="t(`BLOCKS.${block.key}.PLACEHOLDER`)"
                       @input="setOption(block.key, 'text', $event.target.value)"
                     />
-                    <span class="fmt-hint">
-                      {{ t('VARIABLES', { list: variables }) }}
-                    </span>
+                    <VariableChips
+                      :variables="variableNames"
+                      :target="`fmt-text-${block.key}`"
+                    />
                   </template>
                 </div>
               </div>
+            </section>
+
+            <!-- Hojas del PDF: encabezado y pie por hoja -->
+            <section class="fmt-box">
+              <h2 class="fmt-title">{{ t('PAGES.TITLE') }}</h2>
+              <p class="fmt-hint">{{ t('PAGES.HINT') }}</p>
+              <p v-if="!pdfPaged" class="m-0 text-xs text-amber-700">
+                {{ t('PAGES.NOT_SUPPORTED') }}
+              </p>
+              <label class="block">
+                <span class="fmt-label">{{ t('PAGES.HEADER') }}</span>
+                <select
+                  :value="settings.pages.header"
+                  class="!mb-0 text-sm"
+                  @change="setOption('pages', 'header', $event.target.value)"
+                >
+                  <option
+                    v-for="mode in pageOptions.headers"
+                    :key="mode"
+                    :value="mode"
+                  >
+                    {{ t(`PAGES.HEADERS.${mode}`) }}
+                  </option>
+                </select>
+              </label>
+              <p
+                v-if="!blockOn('header') && settings.pages.header !== 'first'"
+                class="fmt-hint !text-amber-700 dark:!text-amber-400"
+              >
+                {{ t('PAGES.HEADER_BLOCK_OFF') }}
+              </p>
+              <div
+                v-if="settings.pages.header === 'reduced'"
+                class="flex flex-wrap gap-x-3 gap-y-1"
+              >
+                <span class="w-full fmt-hint">
+                  {{ t('PAGES.REDUCED_TITLE') }}
+                </span>
+                <label
+                  v-for="field in pageOptions.reduced_fields"
+                  :key="field"
+                  class="flex items-center gap-1 mb-0 text-sm"
+                >
+                  <input
+                    type="checkbox"
+                    class="m-0"
+                    :checked="has(['pages', 'reduced_fields'], field)"
+                    @change="toggleIn(['pages', 'reduced_fields'], field)"
+                  />
+                  {{ t(`PAGES.REDUCED_FIELDS.${field}`) }}
+                </label>
+              </div>
+              <label v-if="settings.pages.header === 'all'" class="block">
+                <span class="fmt-label">{{ t('PAGES.HEADER_HEIGHT') }}</span>
+                <select
+                  :value="settings.pages.header_height"
+                  class="!mb-0 text-sm"
+                  @change="
+                    setOption('pages', 'header_height', $event.target.value)
+                  "
+                >
+                  <option
+                    v-for="height in pageOptions.header_heights"
+                    :key="height"
+                    :value="height"
+                  >
+                    {{
+                      height === 'auto'
+                        ? t('PAGES.HEIGHT_AUTO')
+                        : t('PAGES.HEIGHT_MM', { mm: height })
+                    }}
+                  </option>
+                </select>
+              </label>
+              <label class="block">
+                <span class="fmt-label">{{ t('PAGES.FOOTER') }}</span>
+                <select
+                  :value="settings.pages.footer"
+                  class="!mb-0 text-sm"
+                  @change="setOption('pages', 'footer', $event.target.value)"
+                >
+                  <option
+                    v-for="mode in pageOptions.footers"
+                    :key="mode"
+                    :value="mode"
+                  >
+                    {{ t(`PAGES.FOOTERS.${mode}`) }}
+                  </option>
+                </select>
+              </label>
+              <p
+                v-if="
+                  !blockOn('footer') &&
+                  ['all', 'last'].includes(settings.pages.footer)
+                "
+                class="fmt-hint !text-amber-700 dark:!text-amber-400"
+              >
+                {{ t('PAGES.FOOTER_BLOCK_OFF') }}
+              </p>
+              <template v-if="settings.pages.footer === 'page_and_end'">
+                <p class="fmt-hint">{{ t('PAGES.PAGE_FOOTER_NOTE') }}</p>
+                <textarea
+                  id="fmt-page-footer-text"
+                  :value="settings.pages.page_footer_text"
+                  rows="2"
+                  maxlength="300"
+                  class="!mb-0 text-sm"
+                  :placeholder="
+                    t('PAGES.PAGE_FOOTER_PLACEHOLDER', {
+                      folio: '{{folio}}',
+                      cliente: '{{cliente}}',
+                    })
+                  "
+                  @input="
+                    setOption('pages', 'page_footer_text', $event.target.value)
+                  "
+                />
+                <VariableChips
+                  :variables="variableNames"
+                  target="fmt-page-footer-text"
+                />
+                <div class="flex flex-wrap gap-x-3 gap-y-1">
+                  <label
+                    v-for="field in pageOptions.page_footer_fields"
+                    :key="field"
+                    class="flex items-center gap-1 mb-0 text-sm"
+                  >
+                    <input
+                      type="checkbox"
+                      class="m-0"
+                      :checked="has(['pages', 'page_footer_fields'], field)"
+                      @change="toggleIn(['pages', 'page_footer_fields'], field)"
+                    />
+                    {{ t(`PAGES.PAGE_FOOTER_FIELDS.${field}`) }}
+                  </label>
+                </div>
+              </template>
+              <label class="block">
+                <span class="fmt-label">{{ t('PAGES.SIGNATURES') }}</span>
+                <select
+                  :value="settings.pages.signatures"
+                  class="!mb-0 text-sm"
+                  @change="
+                    setOption('pages', 'signatures', $event.target.value)
+                  "
+                >
+                  <option
+                    v-for="mode in pageOptions.signatures"
+                    :key="mode"
+                    :value="mode"
+                  >
+                    {{ t(`PAGES.SIGNATURES_MODES.${mode}`) }}
+                  </option>
+                </select>
+              </label>
+              <p
+                v-if="settings.pages.signatures !== 'in_place'"
+                class="fmt-hint"
+              >
+                {{ t('PAGES.SIGNATURES_HINT') }}
+              </p>
+              <label
+                v-for="key in ['page_numbers', 'repeat_table_header']"
+                :key="key"
+                class="flex items-center gap-1 mb-0 text-sm"
+              >
+                <input
+                  type="checkbox"
+                  class="m-0"
+                  :checked="settings.pages[key]"
+                  @change="setOption('pages', key, $event.target.checked)"
+                />
+                {{ t(`PAGES.${key.toUpperCase()}`) }}
+              </label>
             </section>
           </fieldset>
 
@@ -1213,8 +1653,19 @@ export default {
           <span class="text-sm font-medium text-slate-700 dark:text-slate-200">
             {{ t('PREVIEW') }}
           </span>
-          <span class="text-xs text-slate-500">
+          <span class="flex items-center gap-2 text-xs text-slate-500">
             {{ previewLoading ? t('UPDATING') : t('PREVIEW_HINT') }}
+            <woot-button
+              v-if="data && data.pdf"
+              size="tiny"
+              variant="smooth"
+              icon="document"
+              :is-loading="pdfLoading"
+              :title="t('PAGES.VIEW_PDF_HINT')"
+              @click="openPdf"
+            >
+              {{ t('PAGES.VIEW_PDF') }}
+            </woot-button>
           </span>
         </div>
         <iframe
@@ -1227,6 +1678,70 @@ export default {
         </p>
       </div>
     </div>
+    <woot-modal
+      :show="!!exportOptions"
+      :on-close="() => (exportOptions = null)"
+    >
+      <div v-if="exportOptions" class="flex flex-col gap-3 p-6">
+        <h3 class="m-0 text-lg font-semibold">
+          {{ t('TRANSFER.EXPORT_TITLE', { name }) }}
+        </h3>
+        <p class="m-0 text-sm text-slate-600 dark:text-slate-300">
+          {{ t('TRANSFER.EXPORT_INTRO') }}
+        </p>
+        <label
+          class="flex items-start gap-2 text-sm"
+          :class="{ 'opacity-50': !(selected && selected.logo_url) }"
+        >
+          <input
+            v-model="exportOptions.logo"
+            type="checkbox"
+            class="mt-1"
+            :disabled="!(selected && selected.logo_url)"
+          />
+          <span>
+            {{ t('TRANSFER.WITH_LOGO') }}
+            <span class="block text-xs text-slate-500">{{
+              selected && selected.logo_url
+                ? t('TRANSFER.WITH_LOGO_HINT')
+                : t('TRANSFER.NO_OWN_LOGO')
+            }}</span>
+          </span>
+        </label>
+        <label
+          class="flex items-start gap-2 text-sm"
+          :class="{ 'opacity-50': !hasOwnCompany() }"
+        >
+          <input
+            v-model="exportOptions.company"
+            type="checkbox"
+            class="mt-1"
+            :disabled="!hasOwnCompany()"
+          />
+          <span>
+            {{ t('TRANSFER.WITH_COMPANY') }}
+            <span class="block text-xs text-slate-500">{{
+              hasOwnCompany()
+                ? t('TRANSFER.WITH_COMPANY_HINT')
+                : t('TRANSFER.NO_OWN_COMPANY')
+            }}</span>
+          </span>
+        </label>
+        <div class="flex justify-end gap-2">
+          <woot-button variant="clear" @click="exportOptions = null">
+            {{ t('TRANSFER.CANCEL') }}
+          </woot-button>
+          <woot-button
+            icon="arrow-download"
+            :is-loading="saving"
+            :disabled="saving"
+            @click="exportFormat"
+          >
+            {{ t('TRANSFER.DOWNLOAD') }}
+          </woot-button>
+        </div>
+      </div>
+    </woot-modal>
   </div>
 </template>
 

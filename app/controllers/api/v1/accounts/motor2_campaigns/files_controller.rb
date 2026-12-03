@@ -3,7 +3,8 @@
 # Campaña con Vendedor IA — «Imágenes y archivos de esta campaña» (la foto del producto, el flyer del evento…). Van en
 # ai_agent_attachments ligados a la campaña, con su regla:
 #   rules { about     de qué es (el vendedor no ve la imagen: solo esto)
-#           interest  cuando muestre interés · ask cuando lo pida · confirm cuando confirme (Invitar) }
+#           first     desde el primer envío (va con el toque 1) · interest  cuando muestre interés · ask cuando lo pida ·
+#           confirm cuando confirme (Invitar) }
 # Los generales (catálogo, presentación de la empresa) siguen en el vendedor. No van por toque: la apertura y los
 # toques en WhatsApp salen como plantilla (la imagen va en su encabezado).
 #
@@ -14,7 +15,7 @@
 #   DELETE motor2_campaigns/:motor2_campaign_id/files/:id
 class Api::V1::Accounts::Motor2Campaigns::FilesController < Api::V1::Accounts::BaseController
   MAX_FILES = 10
-  FLAGS = %w[interest ask confirm].freeze
+  FLAGS = %w[first interest ask confirm].freeze
 
   before_action :set_campaign
   before_action :set_file, only: %i[update destroy]
@@ -33,7 +34,7 @@ class Api::V1::Accounts::Motor2Campaigns::FilesController < Api::V1::Accounts::B
   end
 
   def update
-    @file.update!(rules: rules(params.require(:rules).permit(:about, :interest, :ask, :confirm).to_h))
+    @file.update!(rules: rules(params.require(:rules).permit(:about, :first, :interest, :ask, :confirm).to_h))
     render json: file_json(@file)
   end
 
@@ -52,7 +53,7 @@ class Api::V1::Accounts::Motor2Campaigns::FilesController < Api::V1::Accounts::B
 
   def new_file
     file = @campaign.files.new(account: Current.account, name: unique_name(params[:file].original_filename),
-                               rules: rules(params.permit(:about, :interest, :ask, :confirm).to_h))
+                               rules: rules(params.permit(:about, :first, :interest, :ask, :confirm).to_h))
     file.file.attach(params[:file])
     file
   end

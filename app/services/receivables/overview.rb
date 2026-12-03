@@ -6,11 +6,20 @@ module Receivables::Overview
   module_function
 
   def call(account, today: Date.current)
-    open = account.receivables.open_balance
+    open = external(account, account.receivables.open_balance)
     { totals: open.group(:currency).sum(:balance).transform_values(&:to_f), aging: aging(open, today),
       on_hold: { disputed: open.where.not(disputed_at: nil).sum(:balance).to_f, claimed: open.where.not(claimed_at: nil).sum(:balance).to_f },
       collected_30: collected(account, 30.days.ago), customers: customers(account), promises: promises(account),
       claims_pending: account.payment_claims.pending.count, last_import: last_import(account) }
+  end
+
+  # «Uso interno»: lo que se debe la propia empresa no es cartera.
+  def external(account, scope)
+    ids = account.internal_org_ids
+    return scope if ids.empty?
+
+    scope.joins(:receivable_customer)
+         .where('receivable_customers.organization_id IS NULL OR receivable_customers.organization_id NOT IN (?)', ids)
   end
 
   def aging(scope, today)

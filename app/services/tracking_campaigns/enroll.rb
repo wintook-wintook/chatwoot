@@ -14,6 +14,7 @@
 #   el canal no lo puede contactar (sin teléfono → omitido "not_contactable"
 #     en WhatsApp, sin correo en Email…)
 #   correo mal escrito o dominio que no recibe   → omitido "invalid_email" (prospeccion V7a)
+#   es de una organización de uso interno        → omitido "internal_use" (tus empleados, 2026-12-01)
 #   la hora calculada cae después del fin        → omitido "outside_window"
 #   si no                                        → inscrito + ContactTracking programado
 #
@@ -72,6 +73,7 @@ class TrackingCampaigns::Enroll
   # prospeccion V7a: correo mal escrito o dominio que no recibe → su propio motivo.
   def contact_reason
     return 'opted_out' if @contact.opted_out?
+    return 'internal_use' if @contact.account.internal_contact?(@contact)
 
     contactable, reason = contactability
     return if contactable

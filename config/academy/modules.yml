@@ -34,11 +34,20 @@ modules:
         kind: setup
         level: required
         title: Pon el nombre y el logo de tu empresa
-        text: En Ajustes › Configuración de cuenta revisa el nombre de la empresa y sube su logo; sale en el menú.
+        text: En Ajustes › Tu empresa, pestaña «General», revisa el nombre de la empresa (en «Cuenta») y sube su logo (en «Logo y colores»); sale en el menú.
         page: account_settings
         check: company
         confirm: Así está bien
         hint: Todavía no hay logo de la empresa.
+      - key: sector
+        kind: setup
+        level: required
+        title: Revisa los módulos de tu empresa
+        text: En Ajustes › Tu empresa › «Módulos» vienen prendidos todos (taller, venta en ruta y reparto, y despacho contable). Apaga los que tu empresa no usa para que no salgan en el menú; si los quieres todos, márcalo con «Así está bien».
+        page: business_modules
+        check: sector
+        confirm: Así está bien
+        hint: Todavía no revisas los módulos.
       - key: whatsapp
         kind: setup
         level: required
@@ -61,7 +70,7 @@ modules:
         kind: setup
         level: required
         title: Dale a cada quien su rol
-        text: En Ajustes › Usuarios elige el rol de cada compañero (Vendedor, Técnico, Supervisor…). El rol decide qué ve y qué puede hacer.
+        text: En Ajustes › Usuarios, con «Editar», elige el rol de cada compañero (Vendedor, Técnico / Soporte, Supervisor…). El rol decide qué ve y qué puede hacer.
         page: users
         check: roles
         confirm: Así me sirve
@@ -70,7 +79,7 @@ modules:
         kind: setup
         level: required
         title: Elige quién atiende cada bandeja
-        text: En Ajustes › Bandejas de entrada, en cada bandeja, pestaña de agentes, agrega a quienes contestan ahí.
+        text: En Ajustes › Bandejas de Entrada, en los «Ajustes» de cada bandeja, pestaña «Agentes», agrega a quienes contestan ahí.
         page: inboxes
         check: inbox_members
         hint: Hay bandejas sin nadie que las atienda.
@@ -124,7 +133,7 @@ modules:
         kind: setup
         level: recommended
         title: Pon tu horario de atención
-        text: En la bandeja, en «Horario de atención», marca los días y horas en que contestan. Fuera de horario el cliente recibe un aviso.
+        text: En Ajustes › Bandejas de Entrada, en los «Ajustes» de la bandeja, pestaña «Horario de atención», marca los días y horas en que contestan. Fuera de horario el cliente recibe un aviso.
         page: inboxes
         check: working_hours
         confirm: Atendemos todo el día
@@ -142,7 +151,7 @@ modules:
         kind: setup
         level: later
         title: Captura tu presupuesto de ventas
-        text: Cuánto esperas vender por mes y por vendedor, para comparar contra lo real.
+        text: En Ventas › Presupuesto, cuánto esperas vender por mes y por vendedor, para comparar contra lo real.
         page: budget
         check: budget
         confirm: No lo uso
@@ -181,7 +190,7 @@ modules:
         kind: setup
         level: recommended
         title: Pon tu firma
-        text: En tu perfil, «Firma de mensajes»; puedes agregarla a tus respuestas.
+        text: En tu perfil, «Firma de mensaje personal»; puedes agregarla a tus respuestas.
         page: profile
         check: signature
         confirm: No la necesito
@@ -190,7 +199,7 @@ modules:
         kind: setup
         level: recommended
         title: Conecta tu Google Calendar
-        text: En Agenda › Calendario, «Conectar cuenta de Google». Tus tareas agendadas salen también en tu Google Calendar.
+        text: En Inicio › Agenda, «Conectar cuenta de Google». Tus tareas agendadas salen también en tu Google Calendar.
         page: calendar
         check: google
         confirm: No uso Google

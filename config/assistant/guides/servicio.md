@@ -2,22 +2,23 @@
 key: servicio
 title: Servicio, soporte y SLA
 areas: [service]
-keywords: [servicio, soporte, ticket, tickets, sla, sla vencido, en riesgo, politicas sla, primera respuesta, resolucion, tipo de caso, clase de caso, ordenes, proyectos, clasificacion, categoria, subcategoria, servicio afectado, itil, impacto, urgencia, naturaleza, escalar, nivel de escalamiento, centro de ayuda, dashboard de servicio, metricas de soporte, filtros, vistas guardadas, mias, no asignadas, pendientes, cerrados, buscar caso, origen, documentar cierre, causa, solucion, clasificacion sugerida, respuesta sugerida, resumen y causa raiz, repetidos, problema, cambio]
-pages: [service_cases, cases, case, service_dashboard, reports, case_types, classifications, sla_policies, help_center]
+keywords: [servicio, soporte, ticket, tickets, sla, sla vencido, en riesgo, politicas sla, primera respuesta, resolucion, tipo de caso, clase de caso, ordenes, proyectos, clasificacion, categoria, subcategoria, servicio afectado, itil, impacto, urgencia, naturaleza, escalar, nivel de escalamiento, centro de ayuda, dashboard de servicio, metricas de soporte, filtros, vistas guardadas, mias, no asignadas, pendientes, cerrados, buscar caso, origen, uso interno, recibir equipo, equipos, agendar visitas, mantenimientos, documentar cierre, causa, solucion, clasificacion sugerida, respuesta sugerida, resumen y causa raiz, repetidos, problema, cambio]
+pages: [service_cases, cases, case, service_dashboard, reports, case_types, classifications, sla_policies, help_center, workshop_reception, equipment, dispatch, maintenance]
 sources: [app/javascript/dashboard/views/gestorTickets/Index.vue, app/javascript/dashboard/views/gestorTickets/Kanban.vue, app/javascript/dashboard/views/gestorTickets/Metrics.vue, app/javascript/dashboard/views/gestorTickets/ClassMetrics.vue, app/javascript/dashboard/views/gestorTickets/CaseClassSwitcher.vue, app/javascript/dashboard/views/gestorTickets/filters/*.vue, app/javascript/dashboard/helper/caseFilters.js, app/javascript/dashboard/views/gestorTickets/TicketDetail.vue, app/jobs/case_sla_monitor_job.rb]
-reviewed: 2026-11-14
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 Servicio › Casos junta lo que se atiende a los clientes después de la venta. Cada caso pertenece a una clase:
 - Soporte: tickets de clientes, con SLA (tiempos de respuesta y resolución).
 - Órdenes: trabajo planeado, con técnico, visitas y horas (ver la guía de órdenes de trabajo).
-- Proyectos: trabajo por fases, con fecha objetivo, presupuesto y avance.
-Órdenes y Proyectos salen solo si tu cuenta las tiene activas. Lo común a todos los casos (crear, pestañas, cerrar, reabrir) está en la guía de casos.
+- Proyectos: trabajo por fases, con fecha objetivo, presupuesto y avance (ver [[proyectos]]).
+Soporte, Proyectos y Órdenes vienen para todas las cuentas. Lo común a todos los casos (crear, pestañas, cerrar, reabrir) está en la guía de casos.
 
 ## Dónde está
 - Servicio › Casos: arriba eliges la «Clase de caso» (Soporte, Órdenes, Proyectos) y la «Forma de ver»: Lista, Tablero o Dashboard.
-- Catálogos › Tipos de caso, Catálogos › Clasificaciones y Catálogos › Políticas SLA (administrador).
-- Servicio › Centro de Ayuda: los artículos de ayuda para tus clientes (ver la guía del Centro de ayuda).
+- En el mismo menú de Servicio: «Recibir equipo» y «Equipos» (con el módulo Taller, ver la guía «Taller»), «Agendar visitas» (el día de los técnicos) y «Mantenimientos» (ver la guía de agendar visitas y mantenimientos).
+- Catálogos › Casos y servicio › Tipos de caso, Clasificaciones y Políticas SLA (administrador).
+- Agentes IA › Centro de Ayuda: los artículos de ayuda para tus clientes (ver la guía del Centro de ayuda).
 - Informes › Dashboard de servicio: el mismo Dashboard de Servicio › Casos.
 
 ## Cómo se hace
@@ -26,7 +27,7 @@ Servicio › Casos junta lo que se atiende a los clientes después de la venta. 
 2. Arriba elige de quién: «Mías», «No asignadas» o «Todos» (si tu rol solo ve lo suyo, no sale «Todos»).
 3. Elige el tipo («Todos los tipos» o uno) y el estado: «Pendientes», «Cerrados» o «Todos».
 4. Escribe en «Buscar por folio, título o contacto…».
-5. Pulsa «Filtros» para afinar: Fecha («¿Qué fecha?»: Alta o Cerrado el; «¿Cuándo?»: Hoy, Esta semana, Este mes, Mes pasado, Últimos 30 días, Últimos 90 días o Personalizado), Prioridad, Origen, Servicio, Categoría, Naturaleza (si algún tipo maneja ITIL) y Responsable. «Limpiar» los quita todos.
+5. Pulsa «Filtros» para afinar: Fecha («¿Qué fecha?»: Alta o Cerrado el; «¿Cuándo?»: Hoy, Esta semana, Este mes, Mes pasado, Últimos 30 días, Últimos 90 días o Personalizado), Prioridad, Origen, Servicio, Categoría, Naturaleza (si algún tipo maneja ITIL), Responsable y Uso interno («Sin uso interno» o «Solo uso interno»: los casos de tu propia empresa). «Limpiar» los quita todos.
 6. El aviso rojo «SLA vencido (N)» deja solo los vencidos; otro clic lo quita.
 Las columnas son Folio, Contacto / Asunto, Asignado, Prioridad, Estado, Siguiente paso, Vence y Creado. El lápiz edita el caso sin abrirlo.
 
@@ -36,10 +37,10 @@ Las columnas son Folio, Contacto / Asunto, Asignado, Prioridad, Estado, Siguient
 3. «Quitar vista» deja de aplicarla; «Gestionar vistas» sirve para renombrar, compartir, dejar de compartir o eliminar.
 
 ### Tipos de caso, clasificaciones y SLA
-Los configura el administrador en Catálogos (ver la guía «Tipos de caso, clasificaciones y políticas SLA»):
-1. Catálogos › Tipos de caso: cada tipo tiene su clase (Soporte, Ventas, Orden de trabajo o Proyecto), su prefijo de folio, si «Maneja ITIL» y si es «Visible en el portal del cliente».
-2. Catálogos › Clasificaciones: «Servicios afectados» y «Categorías» (con subcategorías), para todos los tipos o para uno.
-3. Catálogos › Políticas SLA: minutos de «1ª respuesta» y «Resolución» por prioridad, tipo y naturaleza ITIL; gana la más específica.
+Los configura el administrador en Catálogos › Casos y servicio (ver la guía «Tipos de caso, clasificaciones y políticas SLA»):
+1. Tipos de caso: cada tipo tiene su clase (Soporte, Ventas, Orden de trabajo o Proyecto), su prefijo de folio, si «Maneja ITIL» y si es «Visible en el portal del cliente».
+2. Clasificaciones: «Servicios afectados» y «Categorías» (con subcategorías), para todos los tipos o para uno.
+3. Políticas SLA: minutos de «1ª respuesta» y «Resolución» por prioridad, tipo y naturaleza ITIL; gana la más específica.
 Al crear un caso, en «Datos del caso» eliges «Servicio afectado» y «Categoría». Si el tipo maneja ITIL, también «Naturaleza del caso (ITIL)» (Incidente, Solicitud de servicio, Problema, Cambio o Consulta), «Impacto» y «Urgencia»; la prioridad se calcula con impacto × urgencia.
 
 ### Escalar un caso de soporte

@@ -21,6 +21,7 @@ class Api::V1::Accounts::CustomerAssetsController < Api::V1::Accounts::BaseContr
     page = [params[:page].to_i, 1].max
     assets = scope.includes(:contact, :equipment_type).order(updated_at: :desc).offset((page - 1) * LIST_PER_PAGE).limit(LIST_PER_PAGE).to_a
     open = open_orders(assets.map(&:id))
+    @internal_costs = internal_costs(assets)
     render json: { customer_assets: assets.map { |a| list_json(a, open[a.id]) }, total: scope.count, per_page: LIST_PER_PAGE }
   end
 
@@ -70,6 +71,7 @@ class Api::V1::Accounts::CustomerAssetsController < Api::V1::Accounts::BaseContr
   def list_scope
     scope = Current.account.customer_assets.active
     scope = scope.where(equipment_type_id: params[:equipment_type_id]) if params[:equipment_type_id].present?
+    scope = owner_filter(scope)
     return scope if params[:q].blank?
 
     q = "%#{ActiveRecord::Base.sanitize_sql_like(params[:q].to_s.strip)}%"
@@ -88,7 +90,28 @@ class Api::V1::Accounts::CustomerAssetsController < Api::V1::Accounts::BaseContr
 
   def list_json(asset, order)
     asset_json(asset, 0).merge(contact_name: asset.contact&.name,
-                               open_order: order && { id: order.id, folio: order.folio, stage: order.current_stage_column&.label })
+                               open_order: order && { id: order.id, folio: order.folio, stage: order.current_stage_column&.label },
+                               internal_use: internal_ids.include?(asset.organization_id), internal_cost: @internal_costs&.dig(asset.id))
+  end
+
+  # «Taller de uso interno»: ?owner=internal (de tu empresa) | clients (de clientes); sin la capacidad no filtra.
+  def owner_filter(scope)
+    return scope unless Current.account.capability?(:workshop_internal) && %w[internal clients].include?(params[:owner])
+
+    ids = internal_ids.presence || [0]
+    return scope.where(organization_id: ids) if params[:owner] == 'internal'
+
+    scope.where('customer_assets.organization_id IS NULL OR customer_assets.organization_id NOT IN (?)', ids)
+  end
+
+  def internal_ids = Current.account.internal_org_ids
+
+  # Lo gastado en los equipos de tu empresa (solo con «Taller de uso interno»).
+  def internal_costs(assets)
+    own = assets.select { |a| internal_ids.include?(a.organization_id) }.map(&:id)
+    return {} unless own.any? && Current.account.capability?(:workshop_internal)
+
+    Workshop::InternalCost.call(Current.account, own)
   end
 
   def set_asset

@@ -15,7 +15,7 @@ class Motor2::CatalogSearch
     stems = stems(query)
     return { results: [] } if stems.empty?
 
-    found = @account.catalog_items.where(active: true).limit(SCAN).filter_map do |item|
+    found = @account.catalog_items.sellable.limit(SCAN).filter_map do |item|
       hits = stems.count { |s| GlobalSearch.normalize([item.name, item.sku, item.description].join(' ')).include?(s) }
       [item, hits] if hits.positive?
     end
@@ -26,7 +26,7 @@ class Motor2::CatalogSearch
   OVERVIEW_LIMIT = 30
 
   def overview
-    @account.catalog_items.where(active: true).order(:category, :name).limit(OVERVIEW_LIMIT).map { |item| row(item) }
+    @account.catalog_items.sellable.order(:category, :name).limit(OVERVIEW_LIMIT).map { |item| row(item) }
   end
 
   # El producto que nombró (para cotizar o agendar): primero el que lo trae en su nombre; si no, el mejor por palabras.
@@ -35,7 +35,7 @@ class Motor2::CatalogSearch
     stems = stems(name)
     return nil if stems.empty?
 
-    active = @account.catalog_items.where(active: true)
+    active = @account.catalog_items.sellable
     by_name = named(stems)
     return by_name.min_by { |i| i.name.length } if by_name.any?
 
@@ -47,7 +47,7 @@ class Motor2::CatalogSearch
   # si no dijo cuál: { 'corte' => [items] }. La palabra que comparten es la primera de su nombre.
   def ambiguous_in(text)
     words = GlobalSearch.normalize(text).split
-    heads = @account.catalog_items.where(active: true).limit(SCAN).group_by { |i| GlobalSearch.normalize(i.name).split.first }
+    heads = @account.catalog_items.sellable.limit(SCAN).group_by { |i| GlobalSearch.normalize(i.name).split.first }
     heads.select do |head, items|
       items.size > 1 && words.any? { |w| w.start_with?(head.to_s[0, 5]) } && items.none? { |i| said_rest?(i, words) }
     end
@@ -69,7 +69,7 @@ class Motor2::CatalogSearch
   private
 
   def named(stems)
-    @account.catalog_items.where(active: true).limit(SCAN).select { |i| stems.all? { |s| GlobalSearch.normalize(i.name).include?(s) } }
+    @account.catalog_items.sellable.limit(SCAN).select { |i| stems.all? { |s| GlobalSearch.normalize(i.name).include?(s) } }
   end
 
   def stems(query)

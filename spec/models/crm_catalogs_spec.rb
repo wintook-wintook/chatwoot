@@ -61,6 +61,34 @@ RSpec.describe 'CrmZeus catálogos' do # rubocop:disable RSpec/DescribeClass
     end
   end
 
+  # K0.1 — reglas del ABC de almacenes de master2 (7aa2b335c).
+  describe CrmWarehouse do
+    it 'el primero es el principal y el nombre y nombre abreviado no se repiten, sin acentos ni mayúsculas' do
+      main = account.crm_warehouses.create!(name: 'Almacén Norte', short_name: 'Norte')
+      expect(main).to be_is_default
+
+      dup_name = account.crm_warehouses.build(name: 'almacen norte', short_name: 'N2')
+      expect(dup_name).not_to be_valid
+      expect(dup_name.errors.attribute_names).to eq([:name])
+      expect(account.crm_warehouses.build(name: 'Sur', short_name: 'NÓRTE')).not_to be_valid
+      expect(account.crm_warehouses.build(name: 'Sur', short_name: '')).not_to be_valid
+      expect(create(:account).crm_warehouses.build(name: 'Almacén Norte', short_name: 'Norte')).to be_valid
+    end
+
+    it 'siempre hay un principal: se cambia marcando otro, no se desmarca, no se desactiva ni se borra' do
+      main = account.crm_warehouses.create!(name: 'Norte', short_name: 'N')
+      expect(main.update(is_default: false)).to be(false)
+      expect(main.errors.full_messages.join).to include('marque otro almacén')
+      expect(main.reload.update(active: false)).to be(false)
+      expect(main.reload.destroy).to be(false)
+
+      other = account.crm_warehouses.create!(name: 'Sur', short_name: 'S', is_default: true)
+      expect(main.reload).not_to be_is_default
+      expect(described_class.main_for(account)).to eq(other)
+      expect(main.destroy).to be_truthy
+    end
+  end
+
   describe Crm::DefaultCatalogs do
     it 'precarga México con 32 estados, peso y contado una sola vez' do
       2.times { described_class.ensure!(account) }
@@ -71,6 +99,7 @@ RSpec.describe 'CrmZeus catálogos' do # rubocop:disable RSpec/DescribeClass
       expect(mexico.states.find_by(abbreviation: 'COA').name).to eq('Coahuila')
       expect(account.crm_currencies.sole).to have_attributes(iso_code: 'MXN', is_local: true, is_default: true)
       expect(account.crm_payment_terms.sole.name).to eq('Contado')
+      expect(account.crm_warehouses.sole).to have_attributes(name: 'Almacén general', is_default: true)
     end
 
     it 'no toca lo que la cuenta ya tiene' do

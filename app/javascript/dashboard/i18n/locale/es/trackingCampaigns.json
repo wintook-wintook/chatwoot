@@ -73,6 +73,7 @@
       "ENDS_SOON": "Termina pronto ({date}): después de esa fecha ya no sale ningún envío."
     },
     "DUPLICATE": "Duplicar",
+    "NOT_LAUNCHED_TEST": "Aún no se ha lanzado; la prueba real es aparte.",
     "DUPLICATE_CAMPAIGN": "Duplicar campaña «{name}»",
     "DUPLICATE_NAME": "{name} (copia)",
     "DUPLICATE_HINT": "Es una copia: revisa las fechas y la audiencia. Al guardarla queda Guardada y no envía nada hasta que la pongas en curso.",
@@ -337,6 +338,7 @@
         "already_enrolled": "ya inscrito",
         "active_tracking": "ya tiene un Agente IA activo",
         "not_contactable": "el canal no lo puede contactar",
+        "internal_use": "es de tu empresa (uso interno)",
         "outside_window": "fuera de la ventana",
         "daily_cap": "tope del día",
         "opted_out": "pidió no ser contactado",

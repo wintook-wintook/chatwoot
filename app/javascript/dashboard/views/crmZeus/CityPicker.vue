@@ -1,7 +1,9 @@
 <!--
   CrmZeus O2 — selector de ciudad como el de CRMZeus: se teclean las primeras letras
   y se elige «Ciudad, EDO, País». Si no está, se da de alta ahí mismo con su estado.
-  Emite `change` con { id, full_name } (o null al quitarla).
+  Emite `change` con { id, full_name } (o null al quitarla). El cuadro es type="search", que
+  no toma el estilo base de los inputs: lleva sus clases para ir a ancho completo (como
+  ArticlePicker y OrganizationPicker).
 -->
 <script>
 import CrmCatalogs from 'dashboard/api/crmCatalogs';
@@ -118,7 +120,7 @@ export default {
       <input
         v-model="query"
         type="search"
-        class="!mb-0"
+        class="block w-full h-10 p-2 !mb-0 text-base box-border rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-solid border-slate-200 dark:border-slate-600 focus:border-woot-500 dark:focus:border-woot-600"
         :placeholder="$t('CRM_ZEUS.CITY.PLACEHOLDER')"
         @input="onInput"
         @focus="open = true"

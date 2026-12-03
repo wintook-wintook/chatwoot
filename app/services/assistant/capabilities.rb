@@ -15,6 +15,7 @@ module Assistant::Capabilities
     keys = %w[consult record] + work_keys(grant)
     keys << (grant.own?(:sales) ? 'sales_own' : 'sales') if grant.allowed?(:sales)
     keys << 'quotes' if grant.writable?(:sales)
+    keys.concat(route_keys(grant, account))
     keys.concat(manager_keys(grant, account, user))
     keys << 'setup' if grant.admin?
     keys << 'guide'
@@ -30,6 +31,9 @@ module Assistant::Capabilities
     { 'business' => business, 'analysis' => business,
       'team' => team_view?(grant), 'collections' => grant.admin?, 'contracts' => contracts_view?(grant) }.select { |_k, v| v }.keys
   end
+
+  # Venta en ruta: «Ruta de hoy» y levantar pedidos, para quien ve Ventas y con la capacidad prendida.
+  def route_keys(grant, account) = account&.capability?(:route_sales) && grant.allowed?(:sales) ? %w[route_sales] : []
 
   # Ve la Agenda de todos (igual que «Día de:»).
   def team_view?(grant) = grant.admin? || (grant.allowed?(:agenda) && !grant.own?(:agenda))
@@ -69,7 +73,7 @@ module Assistant::Capabilities
 
   # Los botones rápidos de la app (arriba de donde se escribe): los de quien dirige van después de «Mi día».
   def shortcuts(grant, account: nil, user: nil)
-    keys = %w[today] + manager_keys(grant, account, user)
+    keys = %w[today] + route_keys(grant, account) + manager_keys(grant, account, user)
     keys << 'reply' if grant.writable?(:conversations)
     keys << 'quote' if grant.writable?(:sales)
     keys << 'route' if grant.allowed?(:agenda)

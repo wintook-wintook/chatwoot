@@ -2,22 +2,24 @@
 key: portales_cliente
 title: Portales — Portal de servicio y Portal del cliente
 areas: [service]
-keywords: [portales, portal de servicio, portal del cliente, portal de soporte, seguimiento de la orden, tu portal, nueva solicitud, portal, portales, portal del cliente, pagina de soporte, abrir solicitud, consultar estado, folio, cliente abre ticket, formulario publico, sin iniciar sesion, enlace del portal, url del portal, slug, canal destino, acuse, plantilla whatsapp, plantilla de acuse, tipos publicos, texto de bienvenida, portal activo, desactivar portal, tu servicio, confirmar visita, calificar servicio]
+keywords: [portales, portal de servicio, portal del cliente, portal de soporte, seguimiento de la orden, tu portal, nueva solicitud, portal, portales, portal del cliente, pagina de soporte, abrir solicitud, consultar estado, folio, cliente abre ticket, formulario publico, sin iniciar sesion, enlace del portal, url del portal, slug, canal destino, acuse, plantilla whatsapp, plantilla de acuse, tipos publicos, texto de bienvenida, portal activo, desactivar portal, tu servicio, confirmar visita, calificar servicio, tus pagos, tus vencimientos, quien eres, portal de clientes]
 pages: [client_portals, case_types, cases, case, help_center, contact, organization]
-sources: [app/javascript/dashboard/views/gestorTickets/Portals.vue, app/javascript/dashboard/views/gestorTickets/PortalsHub.vue, app/javascript/dashboard/views/gestorTickets/ClientPortalSettings.vue, app/views/public/client_portals/*.erb, app/controllers/public/case_portal_controller.rb, app/views/public/case_portal/*.erb, app/models/case_portal.rb]
-reviewed: 2026-11-28
+sources: [app/javascript/dashboard/views/gestorTickets/Portals.vue, app/javascript/dashboard/views/gestorTickets/PortalsHub.vue, app/javascript/dashboard/views/gestorTickets/ClientPortalSettings.vue, app/views/public/client_portals/*.erb, app/controllers/public/client_portals_controller.rb, app/controllers/public/case_portal_controller.rb, app/views/public/case_portal/*.erb, app/models/case_portal.rb]
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 Hay dos portales, cada uno con un trabajo:
 - **Portal de servicio** (la puerta pública): una página de tu empresa donde cualquiera, sin usuario ni contraseña, abre una solicitud y recibe un folio, y después consulta en qué va. Cada solicitud llega como un caso de Soporte con su conversación.
-- **Portal del cliente** (la «casa» de cada cliente): una sola liga por organización (o contacto) donde ve todo lo suyo: sus casos y órdenes (con su etapa, visita y reporte), sus cotizaciones, las tareas que le tocan, sus equipos (para anotar km u horas) y, si lo permites, abre solicitudes nuevas. Al final puede ligar a tu Centro de ayuda.
+- **Portal del cliente** (la «casa» de cada cliente): una sola liga por organización (o contacto) donde ve todo lo suyo: sus casos y órdenes (con su etapa, visita y reporte), sus cotizaciones, las tareas que le tocan, sus equipos (para anotar km u horas), sus pagos y vencimientos (despachos contables) y, si lo permites, abre solicitudes nuevas. Al final puede ligar a tu Centro de ayuda.
+
+Los dos portales vienen para todas las cuentas (son de base).
 
 Además hay **ligas sueltas** a una sola cosa: el seguimiento de una orden (la que va en los avisos, como «Voy en camino»), una cotización y un reporte. Si ya le compartiste su Portal del cliente, esas páginas muestran «← Tu portal», y desde su portal cada orden tiene «Ver detalle».
 
 ## Dónde está
 - Ajustes › Portales: pestaña «Portal de servicio» (crear y administrar las páginas públicas) y pestaña «Portal del cliente» (qué ve el cliente en su portal).
 - La liga del Portal del cliente de cada cliente se crea y comparte desde su organización, su contacto o el caso (arriba de las tareas del caso, y en la orden en «Ligas para el cliente»).
-- Los tipos de caso que se ofrecen (en el Portal de servicio y en «Nueva solicitud» del Portal del cliente) se marcan en Catálogos › Tipos de caso con «Visible en el portal del cliente» (solo los de Soporte).
+- Los tipos de caso que se ofrecen (en el Portal de servicio y en «Nueva solicitud» del Portal del cliente) se marcan en Catálogos › Casos y servicio › Tipos de caso con «Visible en el portal del cliente» (solo los de Soporte).
 
 ## Cómo se hace
 ### Crear un portal
@@ -34,7 +36,7 @@ Además hay **ligas sueltas** a una sola cosa: el seguimiento de una orden (la q
 3. El lápiz lo edita («Guardar») y el bote de basura lo elimina.
 
 ### Elegir qué puede pedir el cliente
-1. Entra a Catálogos › Tipos de caso.
+1. Entra a Catálogos › Casos y servicio › Tipos de caso.
 2. Edita cada tipo de Soporte que quieras ofrecer y marca «Visible en el portal del cliente».
 3. Si ningún tipo está marcado, el portal te avisa que el formulario saldrá vacío; usa «Configurar tipos».
 
@@ -43,6 +45,13 @@ Además hay **ligas sueltas** a una sola cosa: el seguimiento de una orden (la q
 2. Arriba dice lo que «Siempre ve»: sus casos y órdenes (etapa, visita y reporte), las tareas que le tocan («Lo que necesitamos de ti»: las del caso con «¿Quién la hace?: El cliente», que trabaja desde su portal) y «Lo que estamos haciendo» (las tareas con «Nosotros, visible al cliente»; las internas nunca las ve). Abajo, en «Además, si lo activas», elige qué más ve: «Sus cotizaciones» (abiertas y de los últimos 30 días, para aceptarlas o rechazarlas), «Sus equipos con medidor» (para anotar km u horas) y «Abrir solicitudes nuevas» (con los tipos públicos).
 3. Elige el «Centro de ayuda que se liga al final» (o «Ninguno») y pulsa «Guardar».
 4. Para dárselo a un cliente, en su organización, su contacto o el caso crea o copia su liga del portal.
+
+## Qué ve el cliente en su Portal del cliente
+- Arriba, el nombre de su organización y «Hola, …». Si la liga es de una organización con varios contactos, primero elige quién es («¿Quién eres?»), para que quede registrado quién avanza cada tarea; «Cambiar» lo cambia.
+- «Lo que necesitamos de ti»: sus tareas pendientes (incluidos los documentos que le pides cada mes).
+- «Tus casos y proyectos»: cada caso con su etapa; las órdenes con «Ver detalle»; los proyectos con su avance (%), fases, hitos y casos del proyecto; y lo que ya hizo y «Lo que estamos haciendo».
+- Si lo activaste: sus cotizaciones, sus equipos con medidor y «Abrir solicitudes nuevas».
+- Con el módulo Despacho contable: «Tus pagos» (lo que tiene que pagar, con «Ya pagué» y su comprobante) y «Tus vencimientos» (e.firma, CSD…).
 
 ## Qué ve el cliente en el Portal de servicio
 - La página de inicio dice «¿En qué podemos ayudarte?» con dos opciones: «Abrir una solicitud» y «Consultar estado».

@@ -127,11 +127,16 @@
         "DISPUTED": "Disputed",
         "CLAIMED": "Payment claimed",
         "open": "Open",
-        "paid": "Paid"
+        "paid": "Paid",
+        "OWN": "From Kontrolya"
       },
       "PROMISES": "Payment promises",
       "PROMISE_LINE": "{date} · {status}",
-      "ERROR": "It couldn't be done."
+      "ERROR": "It couldn't be done.",
+      "UPLOAD_ONLY": "These invoices come from your receivables file (Excel): the next upload closes them.",
+      "PAYMENTS": "Recorded payments",
+      "PAYMENT_LINE": "{date} · {amount} · {method} · {folio} · {user}",
+      "RECEIPT": "receipt"
     },
     "PROMISES": {
       "STATUS": {
@@ -162,7 +167,11 @@
       "VALIDATE": "Validate",
       "REJECT": "Reject",
       "REJECT_NOTE": "Why reject it? (noted in the conversation)",
-      "ERROR": "It couldn't be reviewed."
+      "ERROR": "It couldn't be reviewed.",
+      "PAY_TITLE": "Validate payment from {name}",
+      "PAY_HINT": "They owe accounts created in Kontrolya (route credit or milestones). Uploads do not close them: record the payment here.",
+      "VALIDATE_AND_PAY": "Validate and record payment",
+      "VALIDATE_ONLY": "Validate only"
     },
     "IMPORTS": {
       "LOADING": "Loading…",
@@ -181,6 +190,31 @@
       },
       "COUNTS": "{invoices} invoices · {customers} customers",
       "DIFF": "{new} new · {payments} partial · {paid} paid · collected {collected}"
+    },
+    "PAY": {
+      "BUTTON": "Record payment",
+      "TITLE": "Record payment",
+      "ACCOUNT": "Account",
+      "ONE": "{folio} · owes {balance}",
+      "AMOUNT": "Amount",
+      "METHOD": "Payment method",
+      "METHODS": {
+        "transfer": "Transfer",
+        "cash": "Cash",
+        "card": "Card",
+        "check": "Check",
+        "other": "Other"
+      },
+      "DATE": "Payment date",
+      "RECEIPT": "Receipt (optional)",
+      "NOTE": "Note",
+      "NOTE_PH": "Reference, bank, who collected…",
+      "PARTIAL": "Partial payment: {rest} will remain.",
+      "CANCEL": "Cancel",
+      "SUBMIT": "Record",
+      "DONE": "Payment recorded.",
+      "DONE_PAID": "Paid. The agent no longer collects this account.",
+      "ERROR": "Could not record the payment."
     }
   }
 }

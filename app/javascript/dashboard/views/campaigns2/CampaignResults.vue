@@ -9,6 +9,7 @@ import { useAlert } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import Motor2CampaignsAPI from 'dashboard/api/motor2Campaigns';
 import TrackingCampaignsAPI from 'dashboard/api/trackingCampaigns';
+import DuplicateCampaignModal from './DuplicateCampaignModal.vue';
 
 const REFRESH_MS = 60000;
 const OUTCOME_KEYS = [
@@ -43,6 +44,7 @@ const FOLLOW_GROUPS = [
 
 export default {
   name: 'CampaignResults',
+  components: { DuplicateCampaignModal },
   setup() {
     const { isAdmin } = useAdmin();
     return { isAdmin };
@@ -50,6 +52,7 @@ export default {
   data() {
     return {
       EXIT_GROUPS,
+      showDuplicate: false,
       timer: null,
       data: null,
       loading: true,
@@ -250,17 +253,13 @@ export default {
         this.busy = false;
       }
     },
-    async duplicate() {
-      this.busy = true;
-      try {
-        const { data } = await Motor2CampaignsAPI.duplicate(this.id);
-        this.$router.push({
-          name: 'campaigns2_edit',
-          params: { campaignId: data.id },
-        });
-      } finally {
-        this.busy = false;
-      }
+    // Primero se elige el canal de la copia (DuplicateCampaignModal).
+    duplicated(copy) {
+      this.showDuplicate = false;
+      this.$router.push({
+        name: 'campaigns2_edit',
+        params: { campaignId: copy.id },
+      });
     },
     async pauseOrResume() {
       this.busy = true;
@@ -418,12 +417,7 @@ export default {
         >
           {{ t('FINISH') }}
         </woot-button>
-        <woot-button
-          variant="smooth"
-          icon="copy"
-          :is-loading="busy"
-          @click="duplicate"
-        >
+        <woot-button variant="smooth" icon="copy" @click="showDuplicate = true">
           {{ t('DUPLICATE') }}
         </woot-button>
         <woot-button variant="clear" icon="arrow-clockwise" @click="load">
@@ -432,6 +426,13 @@ export default {
       </div>
     </div>
 
+    <!-- Guardada con «Prueba real»: la prueba es otra campaña aparte; esta sigue sin lanzar (por eso no hay Pausar). -->
+    <p
+      v-if="campaign.status === 'saved' && campaign.has_test_run"
+      class="p-3 mb-3 text-sm rounded-md text-amber-800 bg-amber-50 dark:bg-amber-900/20"
+    >
+      {{ t('NOT_LAUNCHED_TEST') }}
+    </p>
     <p v-if="loading" class="text-sm text-slate-500">{{ t('LOADING') }}</p>
     <template v-else-if="data">
       <p
@@ -923,6 +924,12 @@ export default {
       message-value=""
       :confirm-text="t('WAITING.CONFIRM_YES')"
       :reject-text="$t('TRACKING_CAMPAIGNS_VIEW.DELETE_NO')"
+    />
+    <DuplicateCampaignModal
+      v-if="showDuplicate"
+      :campaign-id="id"
+      @close="showDuplicate = false"
+      @done="duplicated"
     />
   </div>
 </template>

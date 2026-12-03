@@ -19,7 +19,7 @@ module Assistant::FieldTools
 
   def tool_my_route(args)
     day = (Date.parse(args['day'].to_s) rescue nil) || Time.current.in_time_zone(@zone).to_date # rubocop:disable Style/RescueModifier
-    # Con «Trabajo en campo» apagada solo salen las visitas de la agenda (Plan-Organizador-Sectores §8).
+    # Con «Servicio en campo» apagada solo salen las visitas de la agenda (Plan-Organizador-Sectores §8).
     visits = Field::Route.new(@account.capability?(:field) ? cases : cases.none, @user, day, @zone).visits
     { day: day.to_s, visits: visits.map { |v| route_row(v) } }
   end

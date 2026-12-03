@@ -2,8 +2,8 @@
 key: informes
 title: Informes y dashboards
 areas: [reports]
-keywords: [informe, informes, reporte, reportes, dashboard, dashboards, metricas, estadisticas, resumen del negocio, mi negocio, dashboard de ventas, dashboard de servicio, dashboard de clientes, dashboard de campanas, en vivo, por usuario, por agente, por equipo, por bandeja, por etiqueta, csat, satisfaccion, encuesta, calificacion, bot, tiempo de respuesta, tiempo de primera respuesta, tiempo de resolucion, tiempo de espera del cliente, resoluciones, transferencias, notificaciones, descargar, descargar informe, csv, exportar informe, horas laborales, agrupar por, duracion, periodo, rango de fechas, trafico de conversaciones, mapa de calor, desatendidas, no asignadas, estado del usuario, explicame la semana, analisis de conversaciones, lo que necesita tu atencion, quien esta vendiendo, metricas de soporte, metricas de ordenes, metricas de proyectos, sla vencidos, cumplimiento sla]
-pages: [conversation_analysis, reports, reports_live, reports_conversations, reports_agents, reports_inboxes, reports_labels, reports_teams, reports_bot, reports_csat, business_summary_report, business_summary, business_summary_access, service_dashboard, pipeline, clients_dashboard, my_summary]
+keywords: [informe, rentabilidad, venta en ruta, efectividad por vendedor, repartos por chofer, calificaciones, informes, reporte, reportes, dashboard, dashboards, metricas, estadisticas, resumen del negocio, mi negocio, dashboard de ventas, dashboard de servicio, dashboard de clientes, dashboard de campanas, en vivo, por usuario, por agente, por equipo, por bandeja, por etiqueta, csat, satisfaccion, encuesta, calificacion, bot, tiempo de respuesta, tiempo de primera respuesta, tiempo de resolucion, tiempo de espera del cliente, resoluciones, transferencias, notificaciones, descargar, descargar informe, csv, exportar informe, horas laborales, agrupar por, duracion, periodo, rango de fechas, trafico de conversaciones, mapa de calor, desatendidas, no asignadas, estado del usuario, explicame la semana, analisis de conversaciones, lo que necesita tu atencion, quien esta vendiendo, metricas de soporte, metricas de ordenes, metricas de proyectos, sla vencidos, cumplimiento sla]
+pages: [conversation_analysis, profitability, route_sales_report, case_ratings, reports, reports_live, reports_conversations, reports_agents, reports_inboxes, reports_labels, reports_teams, reports_bot, reports_csat, business_summary_report, business_summary, business_summary_access, service_dashboard, pipeline, clients_dashboard, my_summary]
 sources:
   - app/javascript/dashboard/routes/dashboard/settings/reports/*.vue
   - app/javascript/dashboard/routes/dashboard/settings/reports/reports.routes.js
@@ -19,7 +19,8 @@ sources:
   - app/builders/v2/reports/cases/business_summary_builder.rb
   - app/policies/report_policy.rb
   - app/models/case_setting.rb
-reviewed: 2026-11-30
+  - app/javascript/dashboard/components/layout/config/sidebarItems/v2/index.js
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 Informes junta en un solo menú la foto del negocio, los dashboards de cada área y el detalle de cómo se atienden las conversaciones.
@@ -29,17 +30,22 @@ En el menú Informes, en este orden:
 - Resumen del negocio: la foto de toda la empresa. Es la misma pantalla que Inicio › Mi negocio.
 - Dashboard de ventas: cómo van las oportunidades (es el mismo «Dashboard» de Ventas › Oportunidades).
 - Dashboard de servicio: los casos de servicio (el mismo «Dashboard» de Servicio › Casos). Abre la última clase de servicio que usaste (Soporte, si no has usado otra).
-- Calificaciones (solo con la capacidad «Calificar al cerrar»): lo que calificaron los clientes al cerrar sus casos. Detalle en la guía [[calificaciones]].
+- Análisis de conversaciones ([[conversation_analysis]]): Dali lee una muestra de conversaciones y te dice de qué hablan, quejas, ventas que se escapan y clientes molestos (detalle abajo).
+- Venta en ruta ([[route_sales_report]], solo con el módulo «Venta en ruta y reparto»): efectividad por vendedor y repartos por chofer. Detalle en la guía [[venta_en_ruta]].
+- Calificaciones ([[case_ratings]]): lo que calificaron los clientes al cerrar sus casos. Detalle en la guía [[calificaciones]].
+- Rentabilidad ([[profitability]]): lo que te deja cada cliente, ingreso contra horas por costo. Detalle en la guía [[rentabilidad]].
 - Dashboard de clientes: prospectos y clientes.
 - Dashboard de campañas: los seguimientos de los Agentes IA (el mismo de Campañas › Dashboard).
 - Conversaciones (se despliega): En vivo, Conversaciones, Por usuario, Por equipo, Por bandeja, Por etiqueta, Satisfacción (CSAT) y Bot.
-Al pulsar Informes en el menú principal se abre En vivo. Los dashboards de ventas y de servicio solo salen si tu empresa usa casos; Bot, solo si la cuenta tiene el bot activado.
+Al pulsar Informes en el menú principal se abre En vivo. Los dashboards de ventas y de servicio solo salen si tu empresa usa casos; Bot, solo si la cuenta tiene el bot activado; Análisis de conversaciones, a quien ve Mi negocio.
 
 ## Qué contesta cada uno
 - Resumen del negocio: lo que necesita atención hoy y cómo van ventas, soporte, órdenes, proyectos y conversaciones en el período. Detalle abajo.
 - Dashboard de ventas: cuánto se vendió y qué hay en juego. Detalle en la guía dashboard_ventas.
 - Dashboard de servicio: cómo van los casos de Soporte, Órdenes o Proyectos. Detalle abajo.
 - Dashboard de clientes: cuántos prospectos y clientes hay, cuántos llegaron por mes, la conversión a cliente y los días de prospecto a cliente. Detalle en la guía dashboard_clientes.
+- Rentabilidad: qué clientes te dejan y cuáles te cuestan (contratos y horas cobrables contra horas dedicadas × costo por hora).
+- Venta en ruta: visitas, pedidos y su efectividad por vendedor (con los motivos de «no compró»), entregas y diferencias de efectivo por chofer y, con Control de viáticos, lo gastado.
 - Dashboard de campañas: seguimientos por estado, por canal y por Agente IA, embudo de intención, citas próximas y seguimientos vencidos. Se filtra por fechas, canal, Agente IA y estado.
 - En vivo: cómo están las conversaciones en este momento.
 - Conversaciones: las cifras de todas las conversaciones del período.
@@ -56,7 +62,7 @@ Al pulsar Informes en el menú principal se abre En vivo. Los dashboards de vent
 ### Usar el Resumen del negocio
 1. Entra a Informes › Resumen del negocio (o Inicio › Mi negocio).
 2. Arriba a la derecha elige el «Período»: «Este mes» (el que sale primero), «Mes pasado», «Este trimestre», «Trimestre pasado», «Este año», «Año pasado» o «Personalizado» («Desde» y «Hasta»). Debajo del título dice el rango y «comparado con» el período anterior; cada cifra trae su flecha contra ese período.
-3. «Lo que necesita tu atención»: promesas de pago vencidas, conversaciones sin atender, casos de soporte con SLA vencido, visitas vencidas sin realizar, proyectos atrasados y oportunidades con el cierre estimado vencido. «Ver» te lleva a la lista. Si no hay nada dice «Nada urgente: todo al día.».
+3. «Lo que necesita tu atención»: promesas de pago vencidas, conversaciones sin atender, casos de soporte con SLA vencido, visitas vencidas sin realizar, proyectos atrasados y oportunidades con el cierre estimado vencido. «Ver» te lleva a la lista con el mismo número: los casos abren con el filtro «Sin uso interno» (lo de tu propia empresa no cuenta aquí; quítalo para verlo), el cierre vencido además con «Sin compromiso» (las comprometidas van en promesas) y las conversaciones en la pestaña «Todas». Si no hay nada dice «Nada urgente: todo al día.».
 4. «Explícame la semana»: Dali te cuenta cómo va el negocio en tres partes, «Va bien», «Preocupa» y «Hoy haría», solo con las cifras de la pantalla. «Volver a explicar» lo rehace.
 5. Bloques por área, solo de las clases de caso que usa tu empresa: «Ventas · ¿cuánto vendimos y cuánto entra?» (Vendido, Tasa de cierre, Entra esta semana, Entra este mes, En juego), «Soporte · ¿estamos atendiendo bien?» (Casos abiertos, SLA vencido, Primera respuesta, Satisfacción), «Órdenes de trabajo · ¿cumplimos en campo?» (Órdenes abiertas, Visitas vencidas, Terminadas a tiempo, Esperando conformidad) y «Proyectos · ¿van a tiempo?» (Proyectos abiertos, Atrasados, En riesgo, Sobre presupuesto). «Ver los números →» abre el dashboard de esa área.
 6. «Conversaciones · ¿cómo estamos atendiendo por chat?» (si la cuenta tiene bandejas): Conversaciones nuevas, Sin atender ahora, Primera respuesta, Tiempo de resolución, Satisfacción, «Por canal» y «¿De qué hablan? (etiquetas más usadas)».
@@ -118,7 +124,7 @@ Al pulsar Informes en el menú principal se abre En vivo. Los dashboards de vent
 - No veo el Resumen del negocio: lo ven el Administrador y los roles con Informes; a alguien más se le da en Ajustes › Casos y etapas › Resumen del negocio: acceso (esa persona lo ve en Inicio › Mi negocio). Sin acceso sale «No tienes acceso al Resumen del negocio. Pídeselo a un administrador.».
 - ¿Por qué no sale el bloque de Órdenes o Proyectos? El Resumen solo muestra las clases de caso que tu empresa usa (que tienen al menos un tipo de caso).
 - La gráfica dice «No hemos recibido suficientes puntos de datos…»: no hay datos en ese periodo; prueba uno más largo.
-- Lo que se hizo en cada tarea no está aquí: está en Agenda › Reportes.
+- Lo que se hizo en cada tarea no está aquí: está en Inicio › Reportes.
 - Tus avisos están en Inicio › Mi resumen, pestaña «Notificaciones».
 
 ## Quién puede

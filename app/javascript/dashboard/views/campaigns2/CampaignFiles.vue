@@ -1,7 +1,8 @@
 <!--
   Campaña con Vendedor IA — «Imágenes y archivos de esta oferta»: la foto del producto en promoción, el flyer del
   evento… Cada uno con su descripción (el vendedor no ve la imagen) y cuándo va: en el toque N, cuando muestre
-  interés, cuando lo pida o al confirmar (Invitar). Los generales (catálogo, presentación) siguen en el vendedor.
+  interés, cuando lo pida, al confirmar (Invitar) o «Desde el primer envío» (first: va con el primer toque; en correo,
+  adjunto al primer correo). Los generales (catálogo, presentación) siguen en el vendedor. «Quitar» pide confirmación.
   motor2_campaigns/:id/files (Motor2Campaigns::FilesController). Para subir, la campaña se guarda primero.
 -->
 <script>
@@ -26,8 +27,8 @@ export default {
     // encabezado) y en correo «Cuando muestre interés» ya va adjunta al primer correo.
     flags() {
       // «confirm» = cuando lo logra: confirma el evento, agenda o compra, paga (cada tipo con su texto).
-      if (this.kind === 'survey') return ['ask'];
-      return ['interest', 'confirm', 'ask'];
+      if (this.kind === 'survey') return ['first', 'ask'];
+      return ['first', 'interest', 'confirm', 'ask'];
     },
     canAdd() {
       return this.files.length < MAX_FILES;
@@ -72,15 +73,15 @@ export default {
       }
       this.uploading = true;
       try {
-        if (!(await this.save())) return;
+        const saved = await this.save();
+        if (!saved) return;
+        // Recién creada: el id llega en lo que regresa save() (el prop campaignId aún no cambia).
+        const id = typeof saved === 'number' ? saved : this.campaignId;
         // eslint-disable-next-line no-restricted-syntax
         for (const file of picked.slice(0, MAX_FILES - this.files.length)) {
           // Uno por uno: cada uno trae su error (tamaño o tipo que WhatsApp no acepta).
           // eslint-disable-next-line no-await-in-loop
-          const { data } = await Motor2CampaignsAPI.uploadFile(
-            this.campaignId,
-            file
-          );
+          const { data } = await Motor2CampaignsAPI.uploadFile(id, file);
           this.files.push(data);
         }
       } catch (e) {
@@ -113,11 +114,14 @@ export default {
       }
     },
     async remove(file) {
+      // eslint-disable-next-line no-alert
+      if (!window.confirm(this.t('REMOVE_CONFIRM', { name: file.filename })))
+        return;
       try {
         await Motor2CampaignsAPI.removeFile(this.campaignId, file.id);
         this.files = this.files.filter(f => f.id !== file.id);
       } catch (e) {
-        useAlert(this.t('UPDATE_ERROR'));
+        useAlert(e.response?.data?.error || this.t('REMOVE_ERROR'));
       }
     },
   },
@@ -159,11 +163,11 @@ export default {
         </div>
         <button
           type="button"
-          class="text-slate-400 hover:text-red-600"
-          :aria-label="t('REMOVE')"
+          class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-red-700 border border-red-200 rounded-md shrink-0 hover:bg-red-50 dark:text-red-400 dark:border-red-800 dark:hover:bg-red-900/30"
           @click="remove(file)"
         >
-          <fluent-icon icon="dismiss" size="14" />
+          <fluent-icon icon="delete" size="12" />
+          {{ t('REMOVE') }}
         </button>
       </div>
       <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs">

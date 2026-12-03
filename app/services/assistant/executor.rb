@@ -20,6 +20,7 @@ class Assistant::Executor
   include Assistant::ProgressRunner # reportar avance de una tarea
   include Assistant::SetupRunner # «Arma tu cuenta con Dali»
   include Assistant::CallRunner # llamar por WhatsApp
+  include Assistant::RouteRunner # venta en ruta: pedido y «no compró»
 
   class Refused < StandardError; end
 

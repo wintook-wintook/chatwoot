@@ -7,31 +7,27 @@ export const routes = [
   {
     path: frontendURL('accounts/:accountId/crm-zeus'),
     redirect: to => ({
-      name: 'crmzeus_organizations',
+      name: 'crmzeus_articles',
       params: { accountId: to.params.accountId },
     }),
   },
-  {
-    path: frontendURL('accounts/:accountId/crm-zeus/organizations'),
-    name: 'crmzeus_organizations',
+  // Organizaciones viejas de Zeus ocultas (2026-12-02): sus domicilios ya son de
+  // las organizaciones de Kontrolya y la pantalla vieja daba error 500 al guardar.
+  // Las ligas viejas llevan a Clientes › Organizaciones. Se quita del todo
+  // después de hablar con Luis.
+  ...[
+    ['organizations', 'crmzeus_organizations'],
+    ['organizations/new', 'crmzeus_organization_new'],
+    ['organizations/:organizationId', 'crmzeus_organization_edit'],
+  ].map(([path, name]) => ({
+    path: frontendURL(`accounts/:accountId/crm-zeus/${path}`),
+    name,
     meta: AGENT,
-    component: () => import('../../../views/crmZeus/Organizations.vue'),
-  },
-  {
-    path: frontendURL('accounts/:accountId/crm-zeus/organizations/new'),
-    name: 'crmzeus_organization_new',
-    meta: AGENT,
-    component: () => import('../../../views/crmZeus/OrganizationForm.vue'),
-  },
-  {
-    path: frontendURL(
-      'accounts/:accountId/crm-zeus/organizations/:organizationId'
-    ),
-    name: 'crmzeus_organization_edit',
-    meta: AGENT,
-    component: () => import('../../../views/crmZeus/OrganizationForm.vue'),
-    props: route => ({ organizationId: String(route.params.organizationId) }),
-  },
+    redirect: to => ({
+      name: 'organizations_list',
+      params: { accountId: to.params.accountId },
+    }),
+  })),
   {
     path: frontendURL('accounts/:accountId/crm-zeus/articles'),
     name: 'crmzeus_articles',

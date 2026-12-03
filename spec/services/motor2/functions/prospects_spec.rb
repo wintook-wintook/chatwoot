@@ -191,7 +191,10 @@ RSpec.describe Motor2::Functions::Prospects do
 
     expect(tracking.status).to eq('objective_met')
     expect(contact.reload).to have_attributes(email: 'mario@acme.com')
-    expect(contact.additional_attributes).to include('company_name' => 'Acme')
+    # Acme no estaba en Organizaciones: se crea como prospecto y se liga (el campo «Empresa» ya no se usa)
+    expect(contact.organization).to have_attributes(name: 'Acme', stage: 'prospect', kind: 'company')
+    expect(contact.additional_attributes).not_to have_key('company_name')
+    expect(conversation.messages.where(private: true).pluck(:content).join).to include('la creé como prospecto')
   end
 
   it 'productos y precios: el catálogo entra a sus fuentes y se busca con buscar_en_fuentes (los de antes con la casilla también)' do

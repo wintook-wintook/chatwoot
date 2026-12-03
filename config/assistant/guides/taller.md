@@ -2,18 +2,20 @@
 key: taller
 title: Taller — recibir equipos, autorizar, refacciones y garantía
 areas: [service]
-keywords: [taller, tipos de taller, recibir equipo, recepcion, hoja de recepcion, tipos de equipo, tipo de equipo, placas, numero economico, serie, identificador, vehiculo, montacargas, maquinaria, computadora, kilometros, km, horas, horometro, lectura, medidor, fecha promesa, esperando autorizacion, esperando refaccion, refaccion, refacciones pedidas, proveedor, llego la refaccion, mano de obra, autorizar por partes, margen, garantia, retrabajo, activar taller, servicio en taller, mecanico, ya esta mi carro, mantenimiento por uso, cada 250 horas, cada 10000 km]
-pages: [equipment_types, workshop_reception, case, service_cases, maintenance, quotes]
-sources: [app/javascript/dashboard/views/gestorTickets/workshop/*.vue, app/services/workshop/*.rb, app/controllers/api/v1/accounts/equipment_types_controller.rb, app/controllers/api/v1/accounts/workshop_receptions_controller.rb, app/controllers/api/v1/accounts/part_orders_controller.rb, app/views/public/service_portals/_workshop.html.erb]
-reviewed: 2026-11-29
+keywords: [taller, tipos de taller, recibir equipo, recepcion, hoja de recepcion, tipos de equipo, tipo de equipo, placas, numero economico, serie, identificador, vehiculo, montacargas, maquinaria, computadora, kilometros, km, horas, horometro, lectura, medidor, fecha promesa, esperando autorizacion, esperando refaccion, refaccion, refacciones pedidas, proveedor, llego la refaccion, mano de obra, autorizar por partes, margen, garantia, retrabajo, activar taller, modulo taller, no veo el taller, equipos de clientes, servicio en taller, mecanico, ya esta mi carro, mantenimiento por uso, cada 250 horas, cada 10000 km]
+pages: [equipment_types, workshop_reception, equipment, case, service_cases, maintenance, quotes, business_modules]
+sources: [app/javascript/dashboard/views/gestorTickets/workshop/*.vue, config/kontrolya/modules.yml, app/services/workshop/*.rb, app/controllers/api/v1/accounts/equipment_types_controller.rb, app/controllers/api/v1/accounts/workshop_receptions_controller.rb, app/controllers/api/v1/accounts/part_orders_controller.rb, app/views/public/service_portals/_workshop.html.erb]
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 Para un taller que recibe el equipo del cliente y se lo regresa reparado: autos, montacargas, maquinaria, computadoras… El flujo es el mismo para todos: **Recibido → En diagnóstico → Esperando autorización → Esperando refacción → En reparación → Control de calidad → Listo para entregar → Entregado**. Lo que cambia es el equipo: cómo se identifica (placas, número económico, serie), si tiene medidor (km u horas), sus datos y qué se revisa al recibirlo.
 
 ## Dónde está
-- [[equipment_types]]: activar el taller y los tipos de equipo.
-- [[workshop_reception]]: recibir un equipo (sirve en celular o tableta).
-- En la orden, la pestaña «Taller».
+- Viene con el módulo «Taller» (Ajustes › Tu empresa › Módulos, [[business_modules]]): trae Equipos del cliente, el Taller y el Taller de uso interno. Si no ves estas opciones, el Administrador apagó el módulo.
+- [[equipment_types]] (Catálogos › Casos y servicio › Taller tipos equipo): activar el taller y los tipos de equipo.
+- [[workshop_reception]]: recibir un equipo (sirve en celular o tableta). Sale en el menú cuando el taller ya está activo.
+- [[equipment]]: los equipos de todos los clientes, con buscador por placas, serie, modelo o cliente, su última lectura y su orden abierta.
+- En la orden, la pestaña «Taller» (a la vista, junto a Actividad y Pendientes).
 
 ## Activar el taller (una sola vez)
 1. Entra a [[equipment_types]] y pulsa «Activar taller». Se crea el tipo de caso «Servicio en taller» (Orden de trabajo, en el taller, sin visitas) con sus etapas y «Mano de obra (hora)» en el Catálogo para cotizar horas × tarifa.
@@ -36,9 +38,16 @@ Cada tipo tiene: nombre y plural, por qué se identifica, medidor de uso (ningun
 - **Autorizar por partes**: en la liga de la cotización el cliente palomea lo que autoriza. Solo lo autorizado pasa a la orden. Al aceptar, la orden pasa sola a «Esperando refacción» (si hay refacciones pedidas que no han llegado) o a «En reparación».
 - **Refacciones**: «Pedir refacción» con proveedor, costo y cuándo llega. «Llegó» la marca; al cliente le llega el aviso y, si era la última, la orden pasa a «En reparación».
 - **Listo para entregar**: al cliente le llega «Tu … está listo», con el total y la liga.
-- **Entregado**: se cierra como cualquier orden (quién recibió y horas reales) y la orden guarda su garantía (3 meses por omisión; se cambia en el tipo de caso).
+- **Entregado**: se cierra como cualquier orden (quién recibió y horas reales) y la orden guarda su garantía (3 meses por omisión), que se ve en la pestaña «Taller» como «Garantía hasta …».
 - En el tablero de Órdenes, la tarjeta de taller muestra el identificador, el técnico, la fecha promesa, los días en la etapa y la refacción que espera.
 - Los avisos salen por WhatsApp si el cliente escribió en las últimas 24 horas; si no, queda una nota en la orden para avisarle a mano.
+
+## Taller de uso interno (los equipos de tu empresa)
+- «Taller de uso interno» viene con el módulo Taller (Ajustes › Tu empresa › Módulos); solo marca tu empresa en Ajustes › Tu empresa › «Uso interno».
+- Recibe sus equipos igual que los de un cliente, eligiendo como cliente a un contacto de tu empresa: misma recepción, órdenes, etapas, refacciones y mantenimientos por fecha o por uso.
+- No se le manda ningún aviso ni la encuesta: en la orden queda la nota «Uso interno». No necesita cotización: pásala de etapa tú.
+- En Servicio › Equipos, el filtro «De clientes / Uso interno» y la columna «Gastado» (refacciones + horas de trabajo × el costo por hora de Informes › Rentabilidad; al pasar el mouse ves el detalle).
+- Dali: «¿cuánto llevamos gastado en la grúa 3?».
 
 ## Lo que ve el cliente
 En su liga ve la etapa, la fecha promesa, la refacción que se espera, cómo se recibió (falla, lectura, hoja, fotos y firma) y sus cotizaciones. En su portal (/cliente) puede anotar los km u horas de sus equipos.

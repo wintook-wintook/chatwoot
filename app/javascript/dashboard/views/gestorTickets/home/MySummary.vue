@@ -9,6 +9,7 @@
 -->
 <script>
 import { mapGetters } from 'vuex';
+import { getUserAccess } from 'dashboard/helper/accessHelper';
 import CaseTasksAPI from 'dashboard/api/caseTasks';
 import MySummaryAPI from 'dashboard/api/mySummary';
 import { localDay, visibleReasons } from 'dashboard/helper/caseTaskPriority';
@@ -16,20 +17,22 @@ import { formatDay } from 'dashboard/helper/caseCommercial';
 import MyDayNotices from '../tasks/MyDayNotices.vue';
 import Tasks from '../Tasks.vue';
 import NotificationsView from 'dashboard/routes/dashboard/notifications/components/NotificationsView.vue';
-import AcademyAPI from 'dashboard/api/academy'; // «Mi capacitación»: su avance en el botón
+import UsageRulesAudit from './usageRules/UsageRulesAudit.vue';
 
 // Pestañas de Mi resumen, en orden. Va en la dirección (?tab=…).
-const TABS = ['summary', 'my_day', 'notifications'];
+// «rules» = Reglas de uso (N-REGLAS): cómo voy, o el equipo si mi rol lo deja ver.
+// 2026-12-03: Mi día (pestaña principal, después de Resumen) y Tareas (lo de Agenda › Tareas: Mías, Que se repiten,
+// No asignadas, Todas).
+const TABS = ['summary', 'my_day', 'tasks', 'notifications', 'rules'];
 
 const T = 'CASE_TICKETS.HOME';
 const TOP_TASKS = 5;
 
 export default {
   name: 'MySummary',
-  components: { MyDayNotices, Tasks, NotificationsView },
+  components: { MyDayNotices, Tasks, NotificationsView, UsageRulesAudit },
   data() {
     return {
-      academy: null, // { done, total }
       isLoading: true,
       tasks: [],
       agenda: [],
@@ -37,12 +40,8 @@ export default {
     };
   },
   computed: {
-    academyPending() {
-      return !!this.academy && this.academy.done < this.academy.total;
-    },
     ...mapGetters({
       currentUser: 'getCurrentUser',
-      canViewBusinessSummary: 'caseTickets/getCanViewBusinessSummary',
       isFeatureEnabledonAccount: 'accounts/isFeatureEnabledonAccount',
       getAccount: 'accounts/getAccount',
       notificationMeta: 'notifications/getMeta',
@@ -63,11 +62,29 @@ export default {
     // Notificaciones la página de siempre, incrustadas. Van en la dirección
     // (?tab=my_day / ?tab=notifications) para que recargar o regresar no la pierda.
     tab() {
-      const { tab } = this.$route.query;
+      const { view } = this.$route.query;
+      let { tab } = this.$route.query;
+      if (tab === 'tasks' && view === 'my_day') tab = 'my_day';
       return this.hasCases && TABS.includes(tab) ? tab : 'summary';
     },
     tabIndex() {
       return TABS.indexOf(this.tab);
+    },
+    // «Mario Duarte · mduarte@… · Administrador · Cuenta: Acme Inc».
+    whoAmI() {
+      const user = this.currentUser || {};
+      const access = getUserAccess(user, this.accountId);
+      const roleKey = (access.role || 'administrator').toUpperCase();
+      const role = this.$t(`ACCESS_ROLES.ROLES.${roleKey}`);
+      const account = this.getAccount(this.accountId)?.name;
+      return [
+        user.name,
+        user.email,
+        role,
+        account && this.t('WHO_ACCOUNT', { name: account }),
+      ]
+        .filter(Boolean)
+        .join(' · ');
     },
     greeting() {
       const h = new Date().getHours();
@@ -116,7 +133,6 @@ export default {
   },
   mounted() {
     this.$store.dispatch('caseTickets/fetchSettings');
-    this.loadAcademy();
   },
   methods: {
     t(key, params) {
@@ -219,30 +235,14 @@ export default {
     goConversations() {
       this.$router.push({ name: 'home' });
     },
-    goBusinessSummary() {
-      this.$router.push({ name: 'gestorTickets_business_summary' });
-    },
-    // «Mi capacitación» (antes «Primeros pasos»): el botón lleva su avance.
-    async loadAcademy() {
-      try {
-        const { data } = await AcademyAPI.get();
-        this.academy = data.total
-          ? { done: data.done, total: data.total }
-          : null;
-      } catch {
-        this.academy = null;
-      }
-    },
-    openAcademy() {
-      this.$router.push({ name: 'academy' });
-    },
   },
 };
 </script>
 
 <template>
-  <div class="flex flex-col flex-1 min-h-0">
-    <div class="flex-shrink-0 w-full max-w-6xl px-6 pt-5 mx-auto">
+  <!-- min-w-0: la tabla ancha de Tareas no ensancha la página (si no, el encabezado se recorre al cambiar de pestaña) -->
+  <div class="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden">
+    <div class="flex-shrink-0 w-full px-6 pt-5">
       <header class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1
@@ -253,28 +253,13 @@ export default {
           <p class="m-0 text-sm text-slate-500 dark:text-slate-400">
             {{ t('SUBTITLE') }}
           </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <!-- Mi capacitación: resaltado mientras le falten pasos -->
-          <woot-button
-            v-if="academy"
-            size="small"
-            :variant="academyPending ? 'smooth' : 'clear'"
-            :color-scheme="academyPending ? 'primary' : 'secondary'"
-            icon="book"
-            @click="openAcademy"
+          <!-- Con quién entraste: nombre, correo, rol y cuenta (2026-12-03). -->
+          <p
+            class="m-0 mt-1 text-xs text-slate-500 dark:text-slate-400"
+            data-test="who-am-i"
           >
-            {{ t('ONBOARDING.BUTTON', academy) }}
-          </woot-button>
-          <woot-button
-            v-if="canViewBusinessSummary"
-            size="small"
-            variant="smooth"
-            icon="arrow-trending-lines"
-            @click="goBusinessSummary"
-          >
-            {{ t('BUSINESS_SUMMARY') }}
-          </woot-button>
+            {{ whoAmI }}
+          </p>
         </div>
       </header>
       <woot-tabs
@@ -293,26 +278,44 @@ export default {
           :name="t('TAB_MY_DAY')"
           :show-badge="false"
         />
+        <woot-tabs-item :index="2" :name="t('TAB_TASKS')" :show-badge="false" />
         <woot-tabs-item
-          :index="2"
+          :index="3"
           :name="t('TAB_NOTIFICATIONS')"
           :count="unreadNotifications"
           :show-badge="unreadNotifications > 0"
         />
+        <woot-tabs-item :index="4" :name="t('TAB_RULES')" :show-badge="false" />
       </woot-tabs>
     </div>
 
-    <!-- Mi día: la misma pantalla de Agenda › Tareas › Mi día. -->
-    <Tasks v-if="tab === 'my_day'" embedded class="!h-auto flex-1 min-h-0" />
+    <!-- Mi día: la de siempre. Tareas: Mías · Que se repiten · No asignadas · Todas; ?view= elige la de adentro. -->
+    <Tasks
+      v-if="tab === 'my_day'"
+      key="my_day"
+      embedded
+      class="!h-auto flex-1 min-h-0"
+    />
+    <Tasks
+      v-else-if="tab === 'tasks'"
+      key="tasks"
+      embedded
+      with-tabs
+      :start-tab="$route.query.view || 'mine'"
+      class="!h-auto flex-1 min-h-0"
+    />
+
+    <!-- Reglas de uso: cómo voy con las reglas (o el equipo, según mi rol). -->
+    <UsageRulesAudit v-else-if="tab === 'rules'" />
 
     <!-- Notificaciones: la misma página de siempre (/notifications). -->
     <NotificationsView
       v-else-if="tab === 'notifications'"
-      class="summary-notifications !h-auto flex-1 min-h-0 w-full max-w-6xl px-6 mx-auto"
+      class="summary-notifications !h-auto flex-1 min-h-0 w-full px-6"
     />
 
     <div v-else class="flex-1 min-h-0 overflow-auto">
-      <div class="flex flex-col w-full max-w-6xl gap-5 px-6 py-5 mx-auto">
+      <div class="flex flex-col w-full gap-5 px-6 py-5">
         <MyDayNotices />
 
         <p v-if="isLoading && !summary" class="m-0 text-sm text-slate-400">

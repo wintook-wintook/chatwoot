@@ -24,12 +24,23 @@ module Crm::QuoteJson
   end
 
   def detail(quote)
-    list_item(quote).merge(header(quote)).merge(totals(quote)).merge(
+    list_item(quote).merge(header(quote)).merge(totals(quote)).merge(actions(quote)).merge(
       series: quote.series, number: quote.number, seller: named(quote.seller), payment_term: named(quote.payment_term),
       shipping_address: quote.shipping_address&.slice(:id, :consignee_name)&.merge(full_address: quote.shipping_address.full_address),
       status_changed_by: named(quote.status_changed_by), updated_by: named(quote.updated_by),
-      created_at: quote.created_at.to_i, transitions: CrmQuote::TRANSITIONS.fetch(quote.status, [])
+      created_at: quote.created_at.to_i
     )
+  end
+
+  # Lo que habilita los botones del formulario: cambios de estatus y (Q4.2) «Imprimir / PDF» y
+  # «Copiar enlace».
+  def actions(quote)
+    { transitions: CrmQuote::TRANSITIONS.fetch(quote.status, []), public_url: public_url(quote) }
+  end
+
+  # Q4.1 — la página que ve el cliente, sin usuario (como Quotes::Serializer.public_url de develop).
+  def public_url(quote)
+    "#{ENV.fetch('FRONTEND_URL', '')}/cotizacion-crm/#{quote.public_token}"
   end
 
   # Cotización sin guardar (`new` y `duplicate`): lo que el formulario necesita para arrancar.
@@ -51,7 +62,7 @@ module Crm::QuoteJson
   def header(quote)
     quote.slice(:organization_id, :contact_id, :shipping_address_id, :seller_id, :currency_id, :payment_term_id,
                 :quote_date, :valid_until, :delivery_date, :cfdi_use, :purchase_order, :purchase_order_date,
-                :header_notes, :footer_notes).symbolize_keys
+                :header_notes, :footer_notes, :warehouse_id).symbolize_keys
   end
 
   def item_tree(quote)
@@ -69,7 +80,8 @@ module Crm::QuoteJson
   end
 
   def item_json(item)
-    item.slice(:id, :role, :article_id, :key, :description, :unit, :price_list_id, :notes, :extra_notes).symbolize_keys
+    item.slice(:id, :role, :article_id, :key, :description, :unit, :price_list_id, :notes, :extra_notes, :warehouse_id)
+        .symbolize_keys
         .merge(ITEM_AMOUNTS.index_with { |name| item[name].to_f })
         .merge(tax_ids: item.tax_ids, taxes: item.live_taxes.map { |tax| tax_json(tax) })
   end

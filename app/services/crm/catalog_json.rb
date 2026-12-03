@@ -3,11 +3,20 @@ module Crm::CatalogJson
   module_function
 
   def lookup(item)
-    item.slice(:id, :kind, :name, :is_default, :position, :active)
+    item.slice(:id, :kind, :name, :is_default, :position, :active, :for_distributors)
   end
 
   def seller(item)
     item.slice(:id, :name, :notes, :user_id, :is_default, :active).merge(user_name: item.user&.name)
+  end
+
+  def warehouse(item)
+    item.slice(:id, :name, :short_name, :is_default, :active, :erp_id)
+  end
+
+  # K0.3 — con sus valores (se capturan dentro de la característica).
+  def characteristic(item)
+    item.slice(:id, :name, :erp_id).merge(values: item.values.map { |value| value.slice(:id, :name, :code, :position, :erp_id) })
   end
 
   def payment_term(item)
@@ -44,6 +53,6 @@ module Crm::CatalogJson
   end
 
   def city(item)
-    { id: item.id, name: item.name, state_id: item.state_id, full_name: item.full_name }
+    { id: item.id, name: item.name, state_id: item.state_id, full_name: item.full_name, is_default: item.is_default }
   end
 end

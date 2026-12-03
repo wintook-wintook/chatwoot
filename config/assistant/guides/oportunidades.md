@@ -2,10 +2,10 @@
 key: oportunidades
 title: Oportunidades de venta
 areas: [sales]
-keywords: [oportunidad, oportunidades, crear oportunidad, nueva oportunidad, etapa, mover de etapa, tablero, monto, probabilidad, ponderado, cierre estimado, comprometida, compromiso, ganada, perdida, motivo, posponer, retomar, retomar ahora, cancelar, cambiar estado, reabrir, sin iva, moneda, tareas pendientes, crear proyecto, crear orden de trabajo, cierre vencido, solo comprometidas, resultado, en curso, pospuestas, mostrar cerradas, total de la columna, productos de interes, editar datos de la oportunidad, pedido al proveedor, pedidos al proveedor, pedir al proveedor, proveedor, mayorista, costo, margen, margen de la venta, llego el pedido, sobre pedido, entrega, instalacion]
+keywords: [oportunidad, oportunidades, crear oportunidad, nueva oportunidad, etapa, mover de etapa, tablero, monto, probabilidad, ponderado, cierre estimado, comprometida, compromiso, ganada, perdida, motivo, posponer, retomar, retomar ahora, cancelar, cambiar estado, reabrir, sin iva, moneda, tareas pendientes, crear proyecto, crear orden de trabajo, cierre vencido, solo comprometidas, sin compromiso, uso interno, resultado, en curso, pospuestas, mostrar cerradas, total de la columna, productos de interes, editar datos de la oportunidad, pedido al proveedor, pedidos al proveedor, pedir al proveedor, proveedor, mayorista, costo, margen, margen de la venta, llego el pedido, sobre pedido, entrega, instalacion]
 pages: [opportunities, case, pipeline, close_reasons, case_types]
-sources: [app/javascript/dashboard/views/gestorTickets/commercial/CommercialPanel.vue, app/javascript/dashboard/views/gestorTickets/commercial/OutcomeModal.vue, app/javascript/dashboard/views/gestorTickets/commercial/PostponeModal.vue, app/javascript/dashboard/views/gestorTickets/commercial/CommitmentFields.vue, app/javascript/dashboard/views/gestorTickets/stage/CaseStatusMenu.vue, app/javascript/dashboard/views/gestorTickets/Kanban.vue, app/javascript/dashboard/views/gestorTickets/Index.vue, app/javascript/dashboard/views/gestorTickets/TicketDetail.vue, app/javascript/dashboard/views/gestorTickets/CaseTicketInternalModal.vue, app/javascript/dashboard/views/gestorTickets/filters/CaseScopeBar.vue, app/javascript/dashboard/helper/caseCommercial.js, app/javascript/dashboard/views/gestorTickets/purchases/PurchasesPanel.vue, app/services/purchases/orders.rb, app/controllers/api/v1/accounts/purchase_orders_controller.rb]
-reviewed: 2026-11-29
+sources: [app/javascript/dashboard/views/gestorTickets/commercial/CommercialPanel.vue, app/javascript/dashboard/views/gestorTickets/commercial/OutcomeModal.vue, app/javascript/dashboard/views/gestorTickets/commercial/PostponeModal.vue, app/javascript/dashboard/views/gestorTickets/commercial/CommitmentFields.vue, app/javascript/dashboard/views/gestorTickets/stage/CaseStatusMenu.vue, app/javascript/dashboard/views/gestorTickets/Kanban.vue, app/javascript/dashboard/views/gestorTickets/Index.vue, app/javascript/dashboard/views/gestorTickets/TicketDetail.vue, app/javascript/dashboard/views/gestorTickets/CaseTicketInternalModal.vue, app/javascript/dashboard/views/gestorTickets/filters/CaseScopeBar.vue, app/javascript/dashboard/views/gestorTickets/filters/CaseFineFilters.vue, app/javascript/dashboard/helper/caseFilters.js, app/javascript/dashboard/helper/caseCommercial.js, app/javascript/dashboard/views/gestorTickets/purchases/PurchasesPanel.vue, app/services/purchases/orders.rb, app/controllers/api/v1/accounts/purchase_orders_controller.rb]
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 Una oportunidad es una venta en curso con un cliente: lleva monto, probabilidad y cierre estimado, y avanza por etapas hasta que se gana, se pierde o se cancela.
@@ -55,7 +55,7 @@ Una oportunidad es una venta en curso con un cliente: lleva monto, probabilidad 
 2. Escribe el motivo y confirma con «Reabrir caso».
 
 ### Pedir al proveedor lo que vendiste
-Solo si tu empresa tiene prendida «Pedido al proveedor» (Ajustes › Tu empresa › Capacidades, ver [[tu_empresa]]).
+Viene para todas las cuentas («Pedido al proveedor» es de base).
 1. En la oportunidad, pestaña «Pedidos al proveedor».
 2. Llena qué se pide, cantidad, proveedor, costo unitario y la fecha estimada de llegada, y pulsa «Agregar pedido».
 3. Arriba ves lo vendido sin impuestos (de la cotización ganada), el costo de los pedidos y el margen.
@@ -65,7 +65,8 @@ Solo si tu empresa tiene prendida «Pedido al proveedor» (Ajustes › Tu empres
 ## Dudas frecuentes
 - ¿El monto lleva IVA? No. El monto de la oportunidad siempre es sin IVA; con una sola cotización, toma el subtotal menos descuento de esa cotización.
 - ¿Qué es el ponderado? Monto × probabilidad: lo que «probablemente» entra.
-- ¿Cómo veo las que ya debieron cerrar? Usa el botón rojo «Cierre vencido» de la barra de filtros. «Solo comprometidas» deja solo las que el cliente ya se comprometió a pagar. En «Filtros», «¿Qué fecha?» ofrece «Cierre / promesa», «Ganada o perdida el» y «Alta».
+- ¿Cómo veo las que ya debieron cerrar? Usa el botón rojo «Cierre vencido» de la barra de filtros. «Solo comprometidas» deja solo las que el cliente ya se comprometió a pagar. En «Filtros», «¿Qué fecha?» ofrece «Cierre / promesa», «Ganada o perdida el» y «Alta»; «Compromiso» › «Sin compromiso» deja las que el cliente no ha prometido, y «Uso interno» elige «Con y sin uso interno», «Sin uso interno» o «Solo uso interno» (las de las organizaciones que son tu propia empresa).
+- Desde Informes › Resumen del negocio, el aviso de cierres vencidos abre esta lista con «Sin uso interno» y «Sin compromiso» puestos: quítalos para ver todas.
 - Ganada con una cotización: esa cotización queda ganada y las demás abiertas pasan a canceladas.
 - Las cotizaciones de la oportunidad están en «Más ▾» › Cotizaciones. Ver la guía Cotizaciones.
 - Una oportunidad ganada muestra «Crear proyecto» o «Crear orden de trabajo», si tu empresa los usa: el nuevo caso toma el cliente, la conversación, el asunto y la descripción, y queda ligado a ella.

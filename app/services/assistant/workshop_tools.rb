@@ -26,7 +26,14 @@ module Assistant::WorkshopTools
     orders = cases.where(customer_asset_id: asset.id).includes(:case_type, :case_type_column, :assignee).order(created_at: :desc)
     open = orders.where.not(status: %w[closed cancelled]).first
     equipment_ref(asset).merge(open_order: open && workshop_order_row(open),
-                               history: orders.limit(WORKSHOP_HISTORY).map { |o| history_ref(o) })
+                               history: orders.limit(WORKSHOP_HISTORY).map { |o| history_ref(o) }, **internal_ref(asset))
+  end
+
+  # «Taller de uso interno»: si es de tu empresa, lo que lleva gastado («¿cuánto llevamos gastado en la grúa 3?»).
+  def internal_ref(asset)
+    return {} unless @account.capability?(:workshop_internal) && @account.internal_org_ids.include?(asset.organization_id)
+
+    { internal_use: true, spent: Workshop::InternalCost.call(@account, [asset.id])[asset.id] || { total: 0, orders: 0 } }
   end
 
   def tool_workshop_orders(args)

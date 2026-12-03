@@ -5,8 +5,8 @@ areas: [campaigns]
 category: Campañas
 keywords: [ficha de campana, si ya dio clic, encuesta por correo, botones de calificacion, etiqueta del contacto, calentar el dominio, spf, dkim, dmarc, rebotes, campana pausada, prospectos de listas, importo, importar contactos, contactos en cuarentena, cuarentena de contactos, campana por correo, campana de correo, lista fria, lista de correos, subir lista, importar lista, csv, cuarentena, prospectos de lista, de la lista a la venta, proceso completo, flujo de la campana, vendedor ia, vendedor de campana, relevo, atencion a prospectos, calificar, cotizar, oportunidad, seguimiento de cotizacion, cierre, ganada, perdida, limpieza automatica, lista de exclusion, darse de baja, rebote, tope diario, prueba a/b, que hace el humano, automatico]
 pages: [campaigns, ready_agents, contacts, quotes, opportunities, catalog, inboxes]
-sources: [app/javascript/dashboard/views/campaigns2/*.vue, app/services/prospect_lists/import.rb, app/jobs/prospect_lists/cleanup_job.rb, app/services/tracking_campaigns/motor2_*.rb, app/services/motor2/relay.rb, app/services/motor2/skills/quote.rb, app/jobs/motor2/quote_follow_up_job.rb]
-reviewed: 2026-11-26
+sources: [app/javascript/dashboard/views/campaigns2/*.vue, app/services/prospect_lists/import.rb, app/jobs/prospect_lists/cleanup_job.rb, app/services/tracking_campaigns/motor2_*.rb, app/services/motor2/relay.rb, app/services/motor2/skills/quote.rb, app/jobs/motor2/quote_follow_up_job.rb, app/javascript/dashboard/i18n/locale/es/campaigns2.json]
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 Una campaña por correo con Vendedor IA lleva a un contacto desde una lista fría hasta una venta ganada. Los agentes hacen casi todo; una persona de tu equipo entra solo en algunos momentos: preparar, lanzar, atender a quien pide hablar con alguien, revisar la cotización y cerrar.
@@ -18,7 +18,7 @@ El flujo de un vistazo:
 2. Revisar, probar y lanzar (persona): tope diario y prueba a tu correo.
 3. Envíos y toques (automático): el primer correo y, si no contesta, sus toques (uno cada N días) hasta que conteste. Si nunca contesta, se borra solo a los 30 días de terminar la campaña.
 4. Contesta o da clic (automático): sale de la cuarentena y ya es contacto.
-5. Vendedor de campaña (automático): resuelve 2 o 3 dudas con la oferta. Sale del flujo si no le interesa, si pide «ya no me escriban» o si pide una persona.
+5. La IA de la campaña (automático): resuelve 2 o 3 dudas con la oferta, como la armaste en «Cómo atiende». Sale del flujo si no le interesa, si pide «ya no me escriban» o si pide una persona.
 6. Relevo a Atención a prospectos (automático): en la misma conversación, con una nota de contexto.
 7. Califica, recomienda y cotiza (automático): oportunidad con responsable, o cita.
 8. El vendedor revisa y manda la cotización (persona): tiene un plazo; si no atiende, se escala.
@@ -26,13 +26,13 @@ El flujo de un vistazo:
 10. Cierre (persona): ganada o perdida; si se gana, la organización pasa a cliente.
 
 ## Dónde está
-- La campaña: Campañas › De agentes IA › «Agregar campaña» › «Campaña con Vendedor IA (Motor 2.0)» (marcada Beta).
-- Los agentes: Agentes IA › Agentes listos (Vendedor de campaña y Atención a prospectos).
+- La campaña: Campañas › De agentes IA › «Agregar campaña» y eliges el tipo (Ofrecer, Invitar, Reactivar, Recordar o renovar, Encuesta). Cómo contesta la IA se arma en la misma campaña, paso «Cómo atiende».
+- El agente que recibe a los interesados: Agentes IA › Agentes listos › Atención a prospectos.
 - Los resultados: abre la campaña en la lista de Campañas (se filtran con «Con Vendedor IA»).
 
 ## Cómo se hace
 ### Antes de empezar (una sola vez)
-1. Crea un «Vendedor de campaña» en Agentes listos: su voz, lo que sabe, cuántas dudas contesta y a quién pasa a los interesados.
+1. En la campaña, paso «Cómo atiende»: el nombre, la voz, tu empresa, sus fuentes y precios, cómo cotiza, el seguimiento, la firma de correo, tus indicaciones y a quién pasa al interesado. Viene con lo de tu última campaña. (Si tienes un «Vendedor de campaña» en Agentes listos, de él salen los recordatorios y su intervalo de inicio; ver [[agentes_vendedor_campana]].)
 2. Pon a «Atención a prospectos» a atender la misma bandeja de correo: es quien recibe a los interesados. Sin él, van directo a una persona o equipo.
 3. Ten el Catálogo con precios (para recomendar y cotizar) y elige cómo cotiza Atención a prospectos: en borrador para el vendedor o directo al cliente.
 4. Usa una bandeja de correo, de preferencia con un dominio aparte para listas frías, para no dañar el correo principal de tu empresa.
@@ -49,16 +49,16 @@ El flujo de un vistazo:
 Las listas son solo para correo. En WhatsApp no se ofrece: escribirle a quien no te conoce hace que te bloqueen, y Meta puede bajar o suspender tu número.
 
 ### 2. Revisar y lanzar
-- En «Revisar y lanzar» Kontrolya revisa la oferta, el vendedor, el asunto, a quién se pasan los interesados y las fechas. Con algo en rojo no deja lanzar.
+- En «Revisar y lanzar» Kontrolya revisa la oferta, «Cómo atiende», el asunto, a quién se pasan los interesados y las fechas. Con algo en rojo no deja lanzar.
 - Revisa el dominio de tu bandeja de correo: SPF, DKIM y DMARC (los piden Gmail y Yahoo). Con lista fría, sin SPF o con un correo gratis (gmail.com, hotmail.com…) no deja lanzar.
 - «Calentar el dominio» (paso Cuándo; al subir una lista se prende solo): el primer día salen 50, luego 100, 200… hasta tu máximo por día. Si rebota más del 5 % de lo enviado (desde 20 envíos), la campaña se pausa sola para que revises la lista y el dominio.
 - Con lista pide un máximo de envíos por día: de inicio pone 50 y avisa si pasas de 200.
-- Antes de lanzar, en «Revisar y lanzar»: «Simular la campaña» enseña todos los correos ya personalizados para un contacto y qué pasa según conteste; «Prueba real» manda la campaña completa a tu correo con un toque cada pocos minutos (no cuenta en resultados); «Chatear con el vendedor» y «Enviarme una prueba» siguen igual. Ver [[campanas_eventos]].
+- Antes de lanzar, en «Revisar y lanzar»: «Simular la campaña» enseña todos los correos ya personalizados para un contacto y qué pasa según conteste; «Prueba real» manda la campaña completa a hasta 5 correos de prueba con un toque cada pocos minutos (no cuenta en resultados); «Chatear» te deja ser el contacto, y «Enviar prueba a:» (debajo de cada correo) manda ese correo con sus adjuntos al correo que escribas. Ver [[campanas_eventos]].
 
 ### 3. Envíos y toques (automático)
 - Cada contacto recibe su primer correo en el horario de atención, sin pasar el tope del día.
 - No se le escribe a quien otra campaña contactó hace poco, a quien se dio de baja ni a quien tiene un correo inválido.
-- El primer correo lleva todo (en correo casi nadie contesta «mándame info»): el que escribiste (con {{contacto}}, {{empresa}}, {{oferta}}; en Reactivar, {{ultima_compra}}; en Recordar, {{que_vence}}, {{vence}} y {{monto}}: el editor del correo pone los botones de las que tiene ese tipo, la vista previa las llena de ejemplo y el asunto también las acepta) o, si lo dejaste vacío, uno que la IA escribe con lo esencial de «La ficha» y la liga principal como botón. Para escribirlo tú sin empezar de cero, «✨ Redactar con Dali» (en «Mensajes › Correos», en cada correo) lo arma con lo que tiene la campaña: asunto, asunto B y los bloques con el botón a la liga; lo revisas y lo cambias. Lleva el asunto A o B, la firma, la liga para darse de baja y ligas que cuentan los clics.
+- El primer correo lleva todo (en correo casi nadie contesta «mándame info»): el que escribiste (con {{contacto}}, {{empresa}} —el nombre de su organización—, {{oferta}}; en Reactivar, {{ultima_compra}}; en Recordar, {{que_vence}}, {{vence}} y {{monto}}: el editor del correo pone los botones de las que tiene ese tipo, la vista previa las llena de ejemplo y el asunto también las acepta) o, si lo dejaste vacío, uno que la IA escribe con lo esencial de «La ficha» y la liga principal como botón. Para escribirlo tú sin empezar de cero, «✨ Redactar con Dali» (en «Mensajes › Correos», en cada correo) lo arma con lo que tiene la campaña: asunto, asunto B y los bloques con el botón a la liga; lo revisas y lo cambias. Lleva el asunto A o B, la firma, la liga para darse de baja y ligas que cuentan los clics. Adjuntos lleva los archivos marcados «Desde el primer envío» y «Cuando muestre interés» (el flyer); «Enviar prueba a:» te lo manda igual, con esos adjuntos, al correo que escribas.
 - Si no contesta, sale el siguiente cada N días. Cada toque cambia según lo que hizo: a quien ya dio clic y no confirmó le sale su versión «si ya dio clic» (o la IA le pregunta si pudo hacerlo); a los demás, otro ángulo más corto. En cuanto contesta o lo logra, ya no salen más.
 - Encuesta por correo: la primera pregunta va con botones de su rango (del 0 al 10 o del 1 al 5); el botón abre una página donde confirma y contesta las demás (abrir la liga no guarda nada). Una calificación baja (cada pregunta tiene la suya) levanta el caso que pusiste en «Si califica bajo», como en WhatsApp.
 - Recordar por correo: cada contacto recibe sus correos en los días antes de que venza SU contrato (por omisión 7, 1 y el día), no «cada N días».
@@ -107,7 +107,7 @@ El interesado pasa a Atención a prospectos en la misma conversación, sin que e
 - Cierre (vendedor): marca la cotización ganada o perdida.
 - Mejora (quien hace la campaña): lee el tablero y arma la siguiente campaña.
 
-## Dudas frecuentes
+## Preguntas frecuentes
 - ¿Por qué no veo en Contactos a los de mi lista? Están en cuarentena hasta que contestan o dan clic; los ves con el botón «Prospectos de listas» en Contactos o en el tablero de la campaña.
 - ¿Por qué se pausó mi campaña sola? Rebotó más del 5 % de los correos: revisa la lista (correos viejos o inventados) y el dominio, y reanúdala.
 - ¿Puedo subir una lista para WhatsApp? No: solo para correo, para cuidar tu número.

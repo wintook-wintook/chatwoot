@@ -4,6 +4,8 @@ import {
   describeRecurrence,
   fromRecurrence,
   recurrencePayload,
+  firstOutText,
+  weekdayFollowsDate,
 } from '../recurrence';
 
 const es = {
@@ -74,5 +76,31 @@ describe('recurrence', () => {
       assignee_id: 7,
       unit: 'day',
     });
+  });
+});
+
+// Observación de Mario (2026-12-03): el día sigue a la fecha y al guardar se dice cuándo sale la primera.
+describe('weekdayFollowsDate y firstOutText', () => {
+  const fake = {
+    $t: (key, params) => (params ? `${key}:${params.date}` : key),
+    $i18n: { locale: 'es' },
+  };
+
+  it('con un solo día, el día de la semana sigue a la fecha; con varios no se toca', () => {
+    const rec = { unit: 'week', weekdays: [4] };
+    expect(weekdayFollowsDate(rec, '2026-12-04').weekdays).toEqual([5]); // viernes
+    const many = { unit: 'week', weekdays: [1, 4] };
+    expect(weekdayFollowsDate(many, '2026-12-04')).toBe(many);
+    expect(weekdayFollowsDate(rec, '')).toBe(rec);
+  });
+
+  it('dice si la primera ya salió hoy o cuándo sale', () => {
+    expect(
+      firstOutText({ generated_count: 1, next_on: '2026-12-10' }, fake)
+    ).toBe('RECURRING_TASKS.FIRST_TODAY');
+    expect(
+      firstOutText({ generated_count: 0, next_on: '2026-12-10' }, fake)
+    ).toMatch(/^RECURRING_TASKS\.FIRST_ON:.*10/);
+    expect(firstOutText(null, fake)).toBe('');
   });
 });

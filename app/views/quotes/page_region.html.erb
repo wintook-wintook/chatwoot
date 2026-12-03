@@ -1,0 +1,92 @@
+<%# Cotizaciones › Formatos — lo que va arriba (region: :header) o abajo (:footer) de cada hoja del PDF
+    (Quotes::Pdf con wkhtmltopdf parchado; doc: Quotes::Document con paged: true). wkhtmltopdf abre esta página una
+    vez por hoja con ?page=…&topage=…; cada parte dice en qué hojas sale (data-when): always · after_first · last. %>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <%= render 'quotes/styles', doc: doc %>
+  <style>
+    html, body { margin: 0; padding: 0; background: #fff; }
+    [data-when] { display: none; }
+    .q-region-header { border-bottom: 1px solid <%= doc.brand['color'] %>; padding-bottom: 4px; }
+    .q-region-foot { border-top: 1px solid #e2e8f0; padding-top: 4px; }
+    .q-page-number { text-align: right; font-size: 9px; color: #64748b; padding-top: 2px; }
+  </style>
+  <script>
+    function showForPage() {
+      var params = {};
+      window.location.search.substring(1).split('&').forEach(function (pair) {
+        var kv = pair.split('=');
+        params[kv[0]] = decodeURIComponent(kv[1] || '');
+      });
+      var page = parseInt(params.page, 10) || 1;
+      var total = parseInt(params.topage, 10) || 1;
+      var rules = { always: true, after_first: page > 1, last: page === total };
+      Array.prototype.forEach.call(document.querySelectorAll('[data-when]'), function (el) {
+        if (rules[el.getAttribute('data-when')]) el.style.display = 'block';
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('.q-page-n'), function (el) { el.textContent = page; });
+      Array.prototype.forEach.call(document.querySelectorAll('.q-page-total'), function (el) { el.textContent = total; });
+    }
+  </script>
+</head>
+<body onload="showForPage()">
+  <div class="qdoc">
+    <% if region == :header %>
+      <% if doc.page_header == 'all' %>
+        <div data-when="always"><%= render 'quotes/header', doc: doc %></div>
+      <% elsif doc.page_header == 'reduced' %>
+        <div data-when="after_first" class="q-region-header">
+          <table>
+            <tr>
+              <% if doc.reduced_field?('logo') && doc.logo_src %>
+                <td style="width: 1%; padding-right: 10px; vertical-align: middle;"><img src="<%= doc.logo_src %>" alt="" style="height: 26px;" /></td>
+              <% end %>
+              <td style="vertical-align: middle;">
+                <% if doc.reduced_field?('company') %><strong><%= doc.company['legal_name'] %></strong><% end %>
+                <% if doc.reduced_field?('client') && doc.quote.contact %>
+                  <span class="q-small q-muted"><%= ' · ' if doc.reduced_field?('company') %><%= doc.quote.contact.name %></span>
+                <% end %>
+              </td>
+              <td class="q-small q-muted" style="text-align: right; vertical-align: middle; white-space: nowrap;">
+                <% parts = [] %>
+                <% parts << tag.strong(doc.folio, style: 'color: #1e293b;') if doc.reduced_field?('folio') %>
+                <% parts << doc.date.strftime('%d/%m/%Y') if doc.reduced_field?('date') %>
+                <% parts << doc.quote.payment_term_name if doc.reduced_field?('payment_term') && doc.quote.payment_term_name.present? %>
+                <%= safe_join(parts, ' · ') %>
+              </td>
+            </tr>
+          </table>
+        </div>
+      <% end %>
+    <% else %>
+      <% if doc.signatures_in_region? %>
+        <div data-when="<%= doc.page_signatures == 'all' ? 'always' : 'last' %>"><%= render 'quotes/signatures', doc: doc, in_region: true %></div>
+      <% end %>
+      <% footer_text = doc.text('footer') %>
+      <% if %w[all last].include?(doc.page_footer) && footer_text.present? %>
+        <div data-when="<%= doc.page_footer == 'all' ? 'always' : 'last' %>" class="q-footer" style="text-align: <%= doc.align('footer') %>;">
+          <p class="q-pre"><%= footer_text %></p>
+        </div>
+      <% elsif doc.page_footer == 'page_and_end' %>
+        <div data-when="always" class="q-region-foot q-small q-muted">
+          <table>
+            <tr>
+              <td><p class="q-pre"><%= doc.page_footer_text %></p>
+                <% if doc.page_footer_field?('contact') && doc.contact_line.present? %><div><%= doc.contact_line %></div><% end %>
+              </td>
+              <% if doc.page_footer_field?('folio') %><td style="text-align: right; white-space: nowrap;"><%= doc.folio %></td><% end %>
+            </tr>
+          </table>
+        </div>
+      <% end %>
+      <% if doc.page_numbers? %>
+        <div data-when="always" class="q-page-number">
+          <%= t('quote_formats.page_of_html', page: tag.span(class: 'q-page-n'), total: tag.span(class: 'q-page-total')) %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</body>
+</html>

@@ -5,15 +5,15 @@ areas: [service]
 keywords: [orden de trabajo, ordenes, crear orden, tecnico, visita, programar visita, visita vencida, visitas vencidas, por programar, programadas, en ejecucion, checklist, lista de verificacion, bitacora, fotos antes despues, horas reales, horas estimadas, cronometro, materiales, refacciones, firma, conformidad, quien recibio, reporte de servicio, enviar reporte, trabajo adicional, cotizar en sitio, tecnico externo, facturable, enviar al tecnico, equipo de la orden, metricas de ordenes, retrabajos, a la primera, tiempo cobrable, horas cobrables]
 pages: [case, cases, service_cases, quotes, dispatch, field_route, maintenance, workshop_reception]
 sources: [app/javascript/dashboard/views/gestorTickets/workOrder/*.vue, app/javascript/dashboard/views/gestorTickets/CaseTicketInternalModal.vue, app/javascript/dashboard/views/gestorTickets/Index.vue, app/javascript/dashboard/helper/caseFilters.js, app/javascript/dashboard/views/gestorTickets/typeDetail/FieldWorkTab.vue]
-reviewed: 2026-11-23
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 Una orden de trabajo es un trabajo planeado para un cliente: tiene técnico (su responsable), dirección, visitas, horas, materiales y, al final, un reporte de servicio con la conformidad de quien recibió. Lo común a todos los casos está en la guía de casos.
 
 ## Dónde está
-- Servicio › Casos, clase Órdenes (si tu cuenta la tiene activa).
+- Servicio › Casos, clase Órdenes (de base: vienen para todas las cuentas).
 - En la orden: «Más ▾› Reporte de servicio» junta todo el trabajo de campo y los datos de la orden.
-- El técnico la trabaja desde el celular en Agenda › Mi ruta en campo.
+- El técnico la trabaja desde el celular en Inicio › Mis visitas.
 - Si el cliente trae el equipo al taller (autos, montacargas, computadoras), la orden se crea al recibirlo: se recibe en [[workshop_reception]] (guía «Taller»).
 
 ## Cómo se hace
@@ -33,13 +33,13 @@ La lista muestra Próxima visita, Horas (real / est.), Técnico y Etapa.
 
 ### Programar la visita
 1. En «Reporte de servicio», en la tarjeta «Orden de trabajo», pulsa «Programar visita».
-2. Elige fecha y hora. Se crea una tarea agendada; si la orden se atiende en campo, el técnico la ve en Mi ruta en campo.
-3. Arriba dice «Próxima visita:» con la fecha (o «sin programar»). Si la hora pasa sin terminar, sale «Visita vencida». También se agenda y reasigna desde Servicio › Despacho.
+2. Elige fecha y hora. Se crea una tarea agendada; si la orden se atiende en campo, el técnico la ve en Mis visitas.
+3. Arriba dice «Próxima visita:» con la fecha (o «sin programar»). Si la hora pasa sin terminar, sale «Visita vencida». También se agenda y reasigna desde Servicio › Agendar visitas ([[dispatch]]).
 
 ### Llevar el reporte de servicio
 1. «Dónde se atiende»: En campo o En oficina o remoto (por omisión, «(como dice el tipo)»). En campo y con técnico, «Enviar al técnico» le manda la visita a su WhatsApp.
 2. «Equipo»: el equipo del cliente que se atiende (o «Sin equipo»). Si nació de un mantenimiento, dice «Del mantenimiento «…»».
-3. «Checklist»: las tareas de la etapa; las marcadas «Obligatoria» se deben terminar. Palomearlas aquí o en Mi ruta no pide reporte por punto (la orden cierra con su reporte de servicio); concluirlas desde Tareas, Mi día o el caso sí pide el reporte de cierre.
+3. «Checklist»: las tareas de la etapa; las marcadas «Obligatoria» se deben terminar. Palomearlas aquí o en Mis visitas no pide reporte por punto (la orden cierra con su reporte de servicio); concluirlas desde Tareas, Mi día o el caso sí pide el reporte de cierre.
 4. «Bitácora»: escribe qué se hizo y pulsa «Agregar nota»; también «Foto antes», «Foto después» y «Archivo».
 5. «Horas»: «Iniciar» y «Terminar» para el cronómetro, o escribe «Minutos» y una «Nota» y pulsa «Agregar». Abajo sale «Horas reales: …».
 6. En la tarjeta «Orden de trabajo» editas «Dirección del servicio», «Horas estimadas», «Horas reales» y «Facturable», y pulsas «Guardar» (o «Descartar»).
@@ -63,15 +63,16 @@ El reporte muestra técnico, dirección, equipo, horas, lo que se revisó, qué 
 En la computadora: «Más ▾› Cotizaciones» › «Cotizar trabajo adicional».
 
 ## Dudas frecuentes
-- ¿Cómo marco si un tiempo se cobra? En el reporte de servicio, cada tiempo tiene su lista: póliza, cobrable o interno (capacidad «Horas cobrables»). Ver [[horas_cobrables]].
+- ¿Cómo marco si un tiempo se cobra? En el reporte de servicio, cada tiempo tiene su lista: póliza, cobrable o interno. Es de base, pero solo aparece si hay qué cobrar: el cliente tiene tarifa por hora o póliza con horas. Ver [[horas_cobrables]].
 - ¿Por qué no me deja terminar? Sale «Para terminar la orden falta:» con lo pendiente: terminar las tareas obligatorias y, si el tipo lo pide, una foto de antes, una de después o la conformidad de quien recibió.
 - ¿Cómo salen las horas reales? Se suman solas: cronómetro, tiempo a mano, visitas y reportes de tareas.
-- ¿Se manda solo el reporte? Depende del tipo: «Enviar solo al terminar» o «Revisar antes de enviar». Se configura en Catálogos › Tipos de caso › pestaña Trabajo en campo, junto con «Se ejecuta en campo» y pedir fotos o conformidad.
+- ¿Se manda solo el reporte? Depende del tipo: «Enviar solo al terminar» o «Revisar antes de enviar». Se configura en Catálogos › Casos y servicio › Tipos de caso › pestaña Trabajo en campo, junto con «Se ejecuta en campo» y pedir fotos o conformidad.
 - «Enviar al técnico» necesita el contacto del técnico en Ajustes › Usuarios.
 - Técnico sin usuario: en «Técnico externo» pulsa «Dar enlace», pon nombre y WhatsApp (opcional) y «Crear enlace». Luego «Enviar por WhatsApp» o «Quitar enlace». Sirve hasta que termina la visita o 7 días.
 - «Ligas para el cliente» (Copiar enlace): el seguimiento de esta orden, donde el cliente ve en qué va, confirma la visita o pide otra fecha y califica al terminar. La tarjeta dice «Confirmó la visita» o «Pide otra fecha: …».
 - El Dashboard de Órdenes (filtro «Todos los técnicos» o uno) muestra abiertas, visitas vencidas, cumplimiento, horas real vs. estimado, retrabajos, materiales facturables, «A la primera» y la calificación del cliente, por técnico y por tipo.
 - Una orden cerrada queda en solo lectura.
+- Si el equipo se trae al taller, la orden tiene además la pestaña «Taller» (equipo, recepción, lecturas y refacciones). Ver [[taller]].
 
 ## Quién puede
 - Trabajar órdenes: quien tenga Servicio en todo o en solo lo suyo (el Técnico, por omisión, solo las suyas).

@@ -55,4 +55,28 @@ RSpec.describe TrackingCampaigns::Motor2FileCheck do
     camp.update!(brief: camp.brief.merge('offer_goal' => 'relay'))
     expect(described_class.new(camp).call.pluck(:text).join).to include('«mapa»: con «le interesa → pasa a quien sigue»')
   end
+
+  it '«Desde el primer envío» va con el toque 1 en cualquier canal (y solo ahí)' do
+    camp = campaign('offer', create(:channel_email, account: account).inbox)
+    file(camp, 'flyer', { 'first' => true })
+    tracking = ContactTracking.new(account: account, tracking_campaign: camp, inbox: camp.inbox, tracking_template: seller)
+    expect(ContactTrackings::AttemptFiles.campaign_names(tracking, 1)).to eq(['flyer'])
+    expect(ContactTrackings::AttemptFiles.campaign_names(tracking, 2)).to eq([])
+    expect(described_class.new(camp).call).to be_empty
+  end
+
+  it 'en WhatsApp avisa que con plantilla el de «Desde el primer envío» no va' do
+    wa = create(:channel_whatsapp, account: account, sync_templates: false, validate_provider_config: false).inbox
+    camp = campaign('offer', wa)
+    file(camp, 'flyer', { 'first' => true })
+    tracking = ContactTracking.new(account: account, tracking_campaign: camp, inbox: wa, tracking_template: seller)
+    expect(ContactTrackings::AttemptFiles.campaign_names(tracking, 1)).to eq(['flyer'])
+    expect(described_class.new(camp).call.pluck(:text).join).to include('«flyer»: va «desde el primer envío»')
+  end
+
+  it 'del agente: «Desde el primer envío» va en el toque 1 aunque no tenga el toque marcado' do
+    seller.update!(resources: { 'files' => { 'catalogo' => { 'first' => true }, 'garantia' => { 'attempts' => [2] } } })
+    expect(ContactTrackings::AttemptFiles.agent_names(seller, 1)).to eq(['catalogo'])
+    expect(ContactTrackings::AttemptFiles.agent_names(seller, 2)).to eq(['garantia'])
+  end
 end

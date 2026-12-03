@@ -18,6 +18,11 @@ RSpec.describe 'Google Calendar coworkers API', type: :request do
     UserCalendarIntegration.create!(user: user, account: acc, google_email: email, tokens: { 'access_token' => 't' })
   end
 
+  def as_seller(user)
+    seller = AccessRole.for_account(account).find { |role| role.key == 'seller' }
+    user.account_users.find_by(account: account).update!(access_role: seller)
+  end
+
   def google_answers(map)
     allow(google).to receive(:list_shared_events) do |calendar_id:, **|
       map.fetch(calendar_id) { { code: 404, access_role: nil, items: [] } }
@@ -38,10 +43,27 @@ RSpec.describe 'Google Calendar coworkers API', type: :request do
       expect(response).to have_http_status(:unauthorized)
     end
 
-    it 'pide que quien mira tenga Google conectado' do
+    it 'pide que quien mira tenga Google conectado si su rol solo ve su propia Agenda' do
       viewer_integration.destroy!
+      as_seller(viewer)
       get "#{base_url}/coworkers", headers: viewer.create_new_auth_token, as: :json
       expect(response).to have_http_status(:unprocessable_entity)
+    end
+
+    # 2026-12-02 — sin Google, quien ve la Agenda de todos ve lo de Kontrolya de sus compañeros.
+    it 'sin Google de quien mira, si ve la Agenda de todos, lista a los compañeros sin consultar Google' do
+      viewer_integration.destroy!
+      CaseMeeting.create!(account: account, title: 'Junta', organizer: dani, starts_at: 5.minutes.ago, ends_at: 5.minutes.from_now)
+
+      get "#{base_url}/coworkers", headers: viewer.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      body = response.parsed_body
+      expect(body).to include('google_email' => nil, 'team_agenda' => true)
+      rows = body['coworkers'].index_by { |r| r['agent_id'] }
+      expect(rows[beto.id]).to include('access' => 'viewer_not_connected', 'busy_now' => false)
+      expect(rows[dani.id]).to include('access' => 'not_connected', 'busy_now' => true, 'agenda' => true)
+      expect(GoogleCalendarService).not_to have_received(:new)
     end
 
     it 'pide reconectar si el permiso de Google de quien mira venció' do
@@ -124,6 +146,52 @@ RSpec.describe 'Google Calendar coworkers API', type: :request do
                                                      'has_client' => false)
       expect(events['b2']).not_to have_key('agenda_item')
       expect(events['s_1']).to include('recurring_event_id' => 's', 'guests' => 1)
+    end
+  end
+
+  # 2026-12-02 — «Ver calendario de otro» también con lo de Kontrolya.
+  describe 'GET /coworkers/events con tareas agendadas de Kontrolya' do
+    let(:range) { { start: '2026-11-23T00:00:00Z', end: '2026-11-30T00:00:00Z' } }
+    let(:at) { Time.zone.parse('2026-11-26T15:00:00Z') }
+
+    def meeting(organizer, title, **extra)
+      CaseMeeting.create!(account: account, title: title, organizer: organizer, starts_at: at, ends_at: at + 1.hour, **extra)
+    end
+
+    it 'agrega las de compañeros sin Google, las que no llegaron a Google y donde participan, sin repetir el espejo' do
+      mirrored = meeting(beto, 'Visita', google_event_id: 'g1', description: 'Llevar catálogo')
+      local = meeting(beto, 'Llamada interna', description: 'Ver https://x.com')
+      as_participant = meeting(caro, 'Capacitación')
+      CaseMeetingParticipant.create!(account: account, case_meeting: as_participant, user: dani)
+      meeting(dani, 'Cancelada', status: :cancelled)
+      google_answers(
+        'beto@gmail.com' => { code: 200, access_role: 'freeBusyReader',
+                              items: [{ 'id' => 'g1', 'start' => { 'dateTime' => at.iso8601 }, 'end' => { 'dateTime' => (at + 1.hour).iso8601 } }] }
+      )
+
+      get "#{base_url}/coworkers/events", params: range.merge(agent_ids: [beto.id, dani.id]), headers: viewer.create_new_auth_token
+
+      rows = response.parsed_body['coworkers'].index_by { |r| r['agent_id'] }
+      beto_events = rows[beto.id]['events'].index_by { |e| e['id'] }
+      expect(beto_events.keys).to contain_exactly('g1', "agenda-#{local.id}")
+      expect(beto_events['g1']).to include('summary' => 'Visita', 'private' => false, 'description' => 'Llevar catálogo')
+      expect(beto_events['g1']['agenda_item']).to include('id' => mirrored.id)
+      expect(beto_events["agenda-#{local.id}"]).to include('summary' => 'Llamada interna', 'source' => 'kontrolya',
+                                                           'description' => 'Ver https://x.com')
+      expect(rows[dani.id]).to include('access' => 'not_connected')
+      expect(rows[dani.id]['events'].pluck('summary')).to eq(['Capacitación'])
+    end
+
+    it 'con Agenda en «solo lo suyo» no muestra las de Kontrolya (solo lo que Google comparte)' do
+      as_seller(viewer)
+      meeting(dani, 'Junta')
+      google_answers({})
+
+      get "#{base_url}/coworkers/events", params: range.merge(agent_ids: [beto.id, dani.id]), headers: viewer.create_new_auth_token
+
+      rows = response.parsed_body['coworkers']
+      expect(rows.pluck('agent_id')).to eq([beto.id])
+      expect(rows.first['events']).to eq([])
     end
   end
 

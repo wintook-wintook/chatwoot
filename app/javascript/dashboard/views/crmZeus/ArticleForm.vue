@@ -2,6 +2,8 @@
   CrmZeus A2 — alta y edición de un artículo (catalogado o no catalogado), en página
   aparte con las pestañas de CRMZeus: General · Precios (precio por lista e impuestos) ·
   Otros (unidad de compra, contenido, peso, notas e imagen), y Componentes si es kit (A3).
+  K0.3: «Usa características» con hasta 3 (solo almacenables que no son kit; con cotizaciones
+  no se cambian, como master2).
   Al dar de alta se proponen los predeterminados (línea, unidad, impuesto y un precio en
   la lista predeterminada).
 -->
@@ -30,7 +32,12 @@ const FIELDS = [
   'purchase_unit_content',
   'unit_weight',
   'notes',
+  'uses_characteristics',
+  'characteristic1_id',
+  'characteristic2_id',
+  'characteristic3_id',
 ];
+const CHARACTERISTIC_SLOTS = [1, 2, 3];
 // Rails borra un precio o componente existente con `_destroy` (accepts_nested_attributes_for).
 const DESTROY = '_destroy';
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -42,6 +49,8 @@ const blankArticle = () => ({
   status: 'active',
   is_stockable: true,
   is_kit: false,
+  uses_characteristics: false,
+  in_quotes: false,
   purchase_unit_content: 1,
   unit_weight: 0,
   tax_ids: [],
@@ -67,6 +76,7 @@ export default {
         taxes: [],
         currencies: [],
         article_statuses: [],
+        characteristics: [],
       },
       pendingImage: null,
       pendingImagePreview: null,
@@ -103,6 +113,17 @@ export default {
         ...this.visibleComponents.map(row => row.component_id),
       ].filter(Boolean);
     },
+    characteristicSlots() {
+      return CHARACTERISTIC_SLOTS;
+    },
+    // master2: solo almacenables que no son kit, y no se cambian si ya está en cotizaciones.
+    characteristicsDisabled() {
+      return (
+        !this.article.is_stockable ||
+        this.article.is_kit ||
+        this.article.in_quotes
+      );
+    },
     isSuspended() {
       return this.article.status && this.article.status !== 'active';
     },
@@ -134,6 +155,12 @@ export default {
   watch: {
     articleId() {
       this.load();
+    },
+    // Al desmarcar «Almacenable» o marcar «Juego (kit)» se apaga «Usa características».
+    characteristicsDisabled(disabled) {
+      if (disabled && !this.article.in_quotes) {
+        this.article.uses_characteristics = false;
+      }
     },
   },
   mounted() {
@@ -188,6 +215,7 @@ export default {
         result[field] = value === null || value === undefined ? '' : value;
       });
       result.id = data.id;
+      result.in_quotes = !!data.in_quotes;
       result.tax_ids = [...data.tax_ids];
       result.prices = data.prices.map(price => ({
         id: price.id,
@@ -276,6 +304,15 @@ export default {
       }
       this.article.is_kit = checked;
       if (!checked && this.tab === 'components') this.tab = 'general';
+    },
+    // Cada lugar ofrece las que no se eligieron en los otros dos.
+    characteristicOptions(slot) {
+      const taken = CHARACTERISTIC_SLOTS.filter(n => n !== slot).map(
+        n => this.article[`characteristic${n}_id`]
+      );
+      return (this.catalogs.characteristics || []).filter(
+        item => !taken.includes(item.id)
+      );
     },
     toggleTax(taxId, checked) {
       const ids = this.article.tax_ids.filter(id => id !== taxId);
@@ -594,7 +631,55 @@ export default {
                 />
                 {{ $t('CRM_ZEUS.ARTICLE_FIELDS.IS_KIT') }}
               </label>
+              <label class="flex items-center gap-2">
+                <input
+                  v-model="article.uses_characteristics"
+                  type="checkbox"
+                  class="!m-0"
+                  :disabled="characteristicsDisabled"
+                />
+                {{ $t('CRM_ZEUS.ARTICLE_FIELDS.USES_CHARACTERISTICS') }}
+              </label>
             </div>
+            <p class="mt-1 mb-0 text-xs text-slate-500 dark:text-slate-400">
+              {{
+                $t(
+                  article.in_quotes
+                    ? 'CRM_ZEUS.ARTICLE_FORM.CHARACTERISTICS_LOCKED'
+                    : 'CRM_ZEUS.ARTICLE_FORM.CHARACTERISTICS_HINT'
+                )
+              }}
+            </p>
+            <template v-if="article.uses_characteristics">
+              <p
+                v-if="
+                  !catalogs.characteristics || !catalogs.characteristics.length
+                "
+                class="mt-2 mb-0 text-sm text-red-600"
+              >
+                {{ $t('CRM_ZEUS.ARTICLE_FORM.NO_CHARACTERISTICS') }}
+              </p>
+              <div v-else class="grid grid-cols-1 mt-2 gap-x-4 sm:grid-cols-3">
+                <label v-for="slot in characteristicSlots" :key="slot">
+                  {{
+                    $t('CRM_ZEUS.ARTICLE_FIELDS.CHARACTERISTIC', { n: slot })
+                  }}
+                  <select
+                    v-model="article[`characteristic${slot}_id`]"
+                    :disabled="article.in_quotes"
+                  >
+                    <option value="">—</option>
+                    <option
+                      v-for="item in characteristicOptions(slot)"
+                      :key="item.id"
+                      :value="item.id"
+                    >
+                      {{ item.name }}
+                    </option>
+                  </select>
+                </label>
+              </div>
+            </template>
           </div>
 
           <!-- Precios e impuestos -->

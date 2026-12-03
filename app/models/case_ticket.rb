@@ -62,6 +62,7 @@
 #  sla_paused_since           :datetime
 #  sla_status                 :integer          default("on_time"), not null
 #  status                     :integer          default("open"), not null
+#  survey_requested_at        :datetime
 #  ticket_kind                :integer          default("service_request"), not null
 #  title                      :string           not null
 #  urgency                    :integer
@@ -141,21 +142,21 @@ class CaseTicket < ApplicationRecord
   # @tickets_cases 2A: state machine ITIL ampliado a 13 estados.
   # 'open' se etiqueta "Nuevo" en la UI; los valores enteros 0–8 no cambian, 9–12 son nuevos.
   VALID_TRANSITIONS = {
-    'open'                   => %w[classified cancelled],
-    'classified'             => %w[assigned cancelled],
-    'assigned'               => %w[in_diagnosis in_progress cancelled],
-    'in_diagnosis'           => %w[in_progress waiting_on_customer waiting_on_third_party waiting_on_internal escalated cancelled],
-    'in_progress'            => %w[waiting_on_customer waiting_on_third_party waiting_on_internal escalated resolved cancelled],
-    'waiting_on_customer'    => %w[in_progress cancelled],
+    'open' => %w[classified cancelled],
+    'classified' => %w[assigned cancelled],
+    'assigned' => %w[in_diagnosis in_progress cancelled],
+    'in_diagnosis' => %w[in_progress waiting_on_customer waiting_on_third_party waiting_on_internal escalated cancelled],
+    'in_progress' => %w[waiting_on_customer waiting_on_third_party waiting_on_internal escalated resolved cancelled],
+    'waiting_on_customer' => %w[in_progress cancelled],
     'waiting_on_third_party' => %w[in_progress cancelled],
-    'waiting_on_internal'    => %w[in_progress cancelled],
-    'escalated'              => %w[in_progress in_diagnosis cancelled],
-    'resolved'               => %w[validating closed in_progress],
-    'validating'             => %w[closed in_progress cancelled],
+    'waiting_on_internal' => %w[in_progress cancelled],
+    'escalated' => %w[in_progress in_diagnosis cancelled],
+    'resolved' => %w[validating closed in_progress],
+    'validating' => %w[closed in_progress cancelled],
     # @tickets_cases — cerrado y cancelado no salen por transición: solo con `reopen!`
     # (el botón Reabrir, con su motivo, o la respuesta del cliente).
-    'closed'                 => [],
-    'cancelled'              => []
+    'closed' => [],
+    'cancelled' => []
   }.freeze
 
   # @tickets_cases — agrupación "pendiente vs cerrado" para el filtro de estado
@@ -217,7 +218,7 @@ class CaseTicket < ApplicationRecord
   CHANGE_APPROVAL_STATUSES = %w[pending approved rejected].freeze
 
   belongs_to :account
-  belongs_to :contact,           optional: true # @tickets_cases Fase C — nil en tickets internos
+  belongs_to :contact, optional: true # @tickets_cases Fase C — nil en tickets internos
   include OrganizationLinked # Plan-Organizaciones O2
   # Plan-Organizaciones O3 — oportunidad nueva → prospecto; ganada → cliente (si la regla está encendida).
   after_create_commit -> { Organizations::StageRules.call(:prospect_on_opportunity, self) }, if: :commercial?
@@ -255,15 +256,16 @@ class CaseTicket < ApplicationRecord
   has_many   :case_meetings,     dependent: :destroy
   has_many   :case_meeting_series, class_name: 'CaseMeetingSeries', dependent: :destroy, inverse_of: :case_ticket
   # @tickets_cases 2E — relaciones dirigidas (este ticket como origen y como destino).
-  has_many   :ticket_relations,        class_name: 'CaseTicketRelation', foreign_key: :ticket_id,         dependent: :destroy, inverse_of: :ticket
-  has_many   :inverse_ticket_relations, class_name: 'CaseTicketRelation', foreign_key: :related_ticket_id, dependent: :destroy, inverse_of: :related_ticket
+  has_many   :ticket_relations, class_name: 'CaseTicketRelation', foreign_key: :ticket_id, dependent: :destroy, inverse_of: :ticket
+  has_many   :inverse_ticket_relations, class_name: 'CaseTicketRelation', foreign_key: :related_ticket_id, dependent: :destroy,
+                                        inverse_of: :related_ticket
 
   # @tickets_cases Fase C — `internal` (5) al final: ticket agente→agente sin cliente.
   enum origin:       { whatsapp: 0, web: 1, email: 2, bot: 3, manual: 4, internal: 5 }
   enum priority:     { low: 0, medium: 1, high: 2, urgent: 3 }
-  enum status:       { open: 0, classified: 1, in_progress: 2, waiting_on_customer: 3,
-                       waiting_on_internal: 4, escalated: 5, resolved: 6, closed: 7, cancelled: 8,
-                       assigned: 9, in_diagnosis: 10, waiting_on_third_party: 11, validating: 12 }
+  enum status: { open: 0, classified: 1, in_progress: 2, waiting_on_customer: 3,
+                 waiting_on_internal: 4, escalated: 5, resolved: 6, closed: 7, cancelled: 8,
+                 assigned: 9, in_diagnosis: 10, waiting_on_third_party: 11, validating: 12 }
   enum assignee_type: { bot: 0, agent: 1, team: 2, system: 3 }, _prefix: :assignee
   enum sla_status:   { on_time: 0, at_risk: 1, overdue: 2 }
   # @tickets_cases 2B — clasificación ITIL del ticket (eje distinto al case_type/área).
@@ -388,14 +390,14 @@ class CaseTicket < ApplicationRecord
   # optional-chaining → si falta `meta`, rompe el render de toda la lista.
   def push_event_data
     {
-      id:     id,
-      folio:  folio,
-      title:  title,
+      id: id,
+      folio: folio,
+      title: title,
       status: status,
       # @tickets_cases — sin esto un ticket movido por otro agente llega por
       # websocket sin puntero y salta a la columna equivocada hasta el refresh.
       case_type_column_id: case_type_column_id,
-      meta:   { assignee: assignee&.push_event_data }
+      meta: { assignee: assignee&.push_event_data }
     }
   end
 
@@ -407,9 +409,7 @@ class CaseTicket < ApplicationRecord
   def transition!(new_status, actor: nil, reason: nil, closure: nil, force: false)
     raise "Transición inválida: #{status} → #{new_status}" unless force || can_transition_to?(new_status)
     # @tickets_cases 2F — un cambio que requiere aprobación no puede ejecutarse sin aprobarse.
-    if blocked_by_change_approval?(new_status)
-      raise 'El cambio requiere aprobación antes de pasar a ejecución'
-    end
+    raise 'El cambio requiere aprobación antes de pasar a ejecución' if blocked_by_change_approval?(new_status)
 
     # @tickets_cases — Plan-Clase-Comercial F3: una oportunidad solo cierra con resultado.
     raise COMMERCIAL_STATUS_MSG if commercial? && COMMERCIAL_BLOCKED_STATUSES.include?(new_status.to_s)
@@ -433,11 +433,11 @@ class CaseTicket < ApplicationRecord
     # Reabrir una oportunidad borra su resultado; el evento conserva cuál era.
     payload[:previous_outcome] = old_outcome if old_outcome.present? && outcome.nil?
     case_events.create!(
-      account:    account,
+      account: account,
       event_type: event_type_for_transition(old_status, new_status),
-      origin:     actor ? :agent : :system,
-      actor:      actor,
-      payload:    payload.compact
+      origin: actor ? :agent : :system,
+      actor: actor,
+      payload: payload.compact
     )
     deliver_report_after_completion(old_status, new_status) # Plan-Trabajo-Campo R1
   end
@@ -455,22 +455,22 @@ class CaseTicket < ApplicationRecord
     raise 'El motivo de reapertura es obligatorio' if reason.blank?
 
     update!(
-      closed_at:          nil,
-      closure_type:       nil,
-      closure_cause:      nil,
-      closure_solution:   nil,
+      closed_at: nil,
+      closure_type: nil,
+      closure_cause: nil,
+      closure_solution: nil,
       customer_confirmed: false,
-      resolved_at:        nil,
+      resolved_at: nil,
       # Orden de trabajo: la conformidad era del trabajo anterior (las horas se quedan).
-      received_by:        nil,
-      received_at:        nil,
-      conformity_note:    nil,
-      reopened_at:        Time.current,
-      reopen_count:       reopen_count + 1,
-      sla_status:         :on_time,
+      received_by: nil,
+      received_at: nil,
+      conformity_note: nil,
+      reopened_at: Time.current,
+      reopen_count: reopen_count + 1,
+      sla_status: :on_time,
       sla_paused_minutes: 0,
-      sla_paused_since:   nil,
-      first_response_at:  nil
+      sla_paused_since: nil,
+      first_response_at: nil
     )
 
     # Deja el evento `reopened` (el enum ya lo reservaba desde el diseño).
@@ -744,10 +744,10 @@ class CaseTicket < ApplicationRecord
     update!(attrs)
 
     case_events.create!(
-      account:    account,
+      account: account,
       event_type: :escalated,
-      origin:     actor ? :agent : :system,
-      actor:      actor,
+      origin: actor ? :agent : :system,
+      actor: actor,
       payload: {
         from_level: old_level, to_level: escalation_level,
         from: (old_status if changes_status), to: ('escalated' if changes_status),
@@ -785,11 +785,11 @@ class CaseTicket < ApplicationRecord
     save!
 
     case_events.create!(
-      account:    account,
+      account: account,
       event_type: status.to_s == 'approved' ? :change_approved : :change_rejected,
-      origin:     actor ? :agent : :system,
-      actor:      actor,
-      payload:    { reason: reason }.compact
+      origin: actor ? :agent : :system,
+      actor: actor,
+      payload: { reason: reason }.compact
     )
     self
   end
@@ -804,14 +804,14 @@ class CaseTicket < ApplicationRecord
     raise 'La nota no puede estar vacía' if content.blank?
 
     case_events.create!(
-      account:    account,
+      account: account,
       event_type: :internal_note,
-      origin:     actor ? :agent : :system,
-      actor:      actor,
-      case_task:  case_task,
+      origin: actor ? :agent : :system,
+      actor: actor,
+      case_task: case_task,
       # @tickets_cases — consecutivo estable por ticket (N001, N002…): se guarda
       # en el payload al crear y no se recicla al borrar.
-      payload:    { content: content.to_s.strip, sequence: next_note_sequence }
+      payload: { content: content.to_s.strip, sequence: next_note_sequence }
     )
   end
 
@@ -842,11 +842,11 @@ class CaseTicket < ApplicationRecord
 
     if resolved.any?
       case_events.create!(
-        account:    account,
+        account: account,
         event_type: :problem_propagated,
-        origin:     actor ? :agent : :system,
-        actor:      actor,
-        payload:    { incidents: resolved, count: resolved.size }
+        origin: actor ? :agent : :system,
+        actor: actor,
+        payload: { incidents: resolved, count: resolved.size }
       )
     end
     resolved
@@ -886,7 +886,7 @@ class CaseTicket < ApplicationRecord
 
     ratio = elapsed.to_f / target
     return :overdue if ratio >= 1.0
-    return :at_risk  if ratio >= 0.8
+    return :at_risk if ratio >= 0.8
 
     :on_time
   end
@@ -927,10 +927,10 @@ class CaseTicket < ApplicationRecord
     return { closed_at: Time.current, closure_solution: closure['closure_solution'].presence } if project?
 
     {
-      closed_at:          Time.current,
-      closure_type:       closure['closure_type'],
-      closure_cause:      closure['closure_cause'],
-      closure_solution:   closure['closure_solution'],
+      closed_at: Time.current,
+      closure_type: closure['closure_type'],
+      closure_cause: closure['closure_cause'],
+      closure_solution: closure['closure_solution'],
       customer_confirmed: ActiveModel::Type::Boolean.new.cast(closure['customer_confirmed']) || false
     }
   end
@@ -940,14 +940,14 @@ class CaseTicket < ApplicationRecord
   def outcome_attrs(closure)
     result = closure['outcome']
     {
-      closed_at:           Time.current,
-      outcome:             result,
-      outcome_at:          Time.current,
-      outcome_reason_id:   closure['outcome_reason_id'].presence,
-      outcome_note:        closure['outcome_note'].presence,
-      probability:         result == 'won' ? 100 : 0,
-      postponed_until:     nil,
-      postpone_reason_id:  nil,
+      closed_at: Time.current,
+      outcome: result,
+      outcome_at: Time.current,
+      outcome_reason_id: closure['outcome_reason_id'].presence,
+      outcome_note: closure['outcome_note'].presence,
+      probability: result == 'won' ? 100 : 0,
+      postponed_until: nil,
+      postpone_reason_id: nil,
       case_type_column_id: type_column_id { |c| c.outcome == result } || case_type_column_id
     }
   end
@@ -1108,9 +1108,7 @@ class CaseTicket < ApplicationRecord
     missing << 'solución'       if data['closure_solution'].blank?
     raise "Para cerrar el ticket debes documentar: #{missing.join(', ')}" if missing.any?
 
-    unless CaseTicket.closure_types.key?(data['closure_type'].to_s)
-      raise "Tipo de cierre inválido: #{data['closure_type']}"
-    end
+    raise "Tipo de cierre inválido: #{data['closure_type']}" unless CaseTicket.closure_types.key?(data['closure_type'].to_s)
 
     data
   end
@@ -1147,10 +1145,10 @@ class CaseTicket < ApplicationRecord
 
   def conformity_attrs(closure)
     {
-      closed_at:       Time.current,
-      actual_hours:    closure['actual_hours'],
-      received_by:     closure['received_by'].to_s.strip,
-      received_at:     Time.current,
+      closed_at: Time.current,
+      actual_hours: closure['actual_hours'],
+      received_by: closure['received_by'].to_s.strip,
+      received_at: Time.current,
       conformity_note: closure['conformity_note'].presence
     }
   end
@@ -1212,10 +1210,10 @@ class CaseTicket < ApplicationRecord
 
   def create_ticket_created_event
     case_events.create!(
-      account:    account,
+      account: account,
       event_type: :ticket_created,
-      origin:     :system,
-      payload:    { case_type: case_type&.name, priority: priority, origin: origin }
+      origin: :system,
+      payload: { case_type: case_type&.name, priority: priority, origin: origin }
     )
   end
 

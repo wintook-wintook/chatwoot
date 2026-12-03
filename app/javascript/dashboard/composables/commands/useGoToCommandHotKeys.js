@@ -154,7 +154,9 @@ const GO_TO_COMMANDS = [
     title: 'COMMAND_BAR.COMMANDS.GO_TO_SETTINGS_ACCOUNT',
     section: 'COMMAND_BAR.SECTIONS.SETTINGS',
     icon: ICON_ACCOUNT_SETTINGS,
-    path: accountId => `accounts/${accountId}/settings/general`,
+    // Vive en Tu empresa › Datos (2026-12-01).
+    path: accountId =>
+      `accounts/${accountId}/settings/business?section=general`,
     role: ['administrator'],
   },
   {

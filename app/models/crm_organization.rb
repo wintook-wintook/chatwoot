@@ -8,6 +8,7 @@
 #  converted_at      :datetime
 #  credit_limit      :decimal(14, 2)   default(0.0), not null
 #  email             :string
+#  erp_synced_at     :datetime
 #  invoice_email     :string
 #  key               :string(20)
 #  legal_name        :string(100)      not null
@@ -28,6 +29,7 @@
 #  created_by_id     :bigint
 #  currency_id       :bigint
 #  customer_type_id  :bigint
+#  erp_id            :string
 #  industry_id       :bigint
 #  origin_id         :bigint
 #  payment_term_id   :bigint
@@ -45,6 +47,7 @@
 #  index_crm_organizations_on_created_by_id                     (created_by_id)
 #  index_crm_organizations_on_currency_id                       (currency_id)
 #  index_crm_organizations_on_customer_type_id                  (customer_type_id)
+#  index_crm_organizations_on_erp_id                            (account_id,erp_id) UNIQUE WHERE (erp_id IS NOT NULL)
 #  index_crm_organizations_on_industry_id                       (industry_id)
 #  index_crm_organizations_on_origin_id                         (origin_id)
 #  index_crm_organizations_on_payment_term_id                   (payment_term_id)

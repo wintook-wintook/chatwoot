@@ -44,30 +44,30 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
     open_tickets = filter_metrics_scope(open_tickets)
 
     render json: {
-      period:   { from: date_from, to: date_to },
+      period: { from: date_from, to: date_to },
       summary: {
-        total:                      tickets.count,
-        total_open:                 open_tickets.count,
-        sla_overdue:                open_tickets.overdue.count,
-        sla_at_risk:                open_tickets.at_risk.count,
-        avg_resolution_minutes:     avg_resolution_minutes(tickets),
+        total: tickets.count,
+        total_open: open_tickets.count,
+        sla_overdue: open_tickets.overdue.count,
+        sla_at_risk: open_tickets.at_risk.count,
+        avg_resolution_minutes: avg_resolution_minutes(tickets),
         avg_first_response_minutes: avg_first_response_minutes(tickets), # @tickets_cases 2J
-        sla_compliance_rate:        sla_compliance_rate(tickets),
-        resolved_this_period:       tickets.resolved.count + tickets.closed.count,
-        reopened:                   reopened_count(tickets),            # @tickets_cases 2J
-        open_problems:              open_tickets.kind_problem.count,    # @tickets_cases 2J
-        pending_changes:            pending_changes_count(open_tickets), # @tickets_cases 2J
-        csat_avg:                   csat_stats(tickets)[:avg],          # @tickets_cases 2J
-        csat_count:                 csat_stats(tickets)[:count]
+        sla_compliance_rate: sla_compliance_rate(tickets),
+        resolved_this_period: tickets.resolved.count + tickets.closed.count,
+        reopened: reopened_count(tickets), # @tickets_cases 2J
+        open_problems: open_tickets.kind_problem.count, # @tickets_cases 2J
+        pending_changes: pending_changes_count(open_tickets), # @tickets_cases 2J
+        csat_avg: csat_stats(tickets)[:avg], # @tickets_cases 2J
+        csat_count: csat_stats(tickets)[:count]
       },
-      by_status:     enum_counts(tickets, :status,     CaseTicket.statuses),
-      by_type:       type_counts(tickets),
-      by_priority:   enum_counts(tickets, :priority,   CaseTicket.priorities),
+      by_status: enum_counts(tickets, :status, CaseTicket.statuses),
+      by_type: type_counts(tickets),
+      by_priority: enum_counts(tickets, :priority, CaseTicket.priorities),
       by_sla_status: enum_counts(tickets, :sla_status, CaseTicket.sla_statuses),
-      by_category:   category_counts(tickets),  # @tickets_cases 2J
-      by_service:    service_counts(tickets),   # @tickets_cases 2J
-      by_assignee:   assignee_counts(tickets),  # @tickets_cases 2J
-      daily:         daily_series(tickets)      # @tickets_cases 2J
+      by_category: category_counts(tickets), # @tickets_cases 2J
+      by_service: service_counts(tickets), # @tickets_cases 2J
+      by_assignee: assignee_counts(tickets), # @tickets_cases 2J
+      daily: daily_series(tickets) # @tickets_cases 2J
     }
   end
 
@@ -76,10 +76,10 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
   def kb_portals
     portals = Current.account.portals.map do |p|
       {
-        id:             p.id,
-        name:           p.name,
+        id: p.id,
+        name: p.name,
         default_locale: p.default_locale,
-        categories:     p.categories.map { |c| { id: c.id, name: c.name, locale: c.locale } }
+        categories: p.categories.map { |c| { id: c.id, name: c.name, locale: c.locale } }
       }
     end
     render json: { portals: portals }
@@ -95,26 +95,27 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
 
     tickets = apply_search(tickets)
     tickets = apply_status_filter(tickets)
-    tickets = tickets.where(case_type_id: params[:case_type_id])                     if params[:case_type_id].present?
+    tickets = tickets.where(case_type_id: params[:case_type_id]) if params[:case_type_id].present?
     # Plan-Clase-Comercial F3 — por clase (?case_class=commercial) y por resultado (?outcome=won).
     tickets = tickets.of_class(params[:case_class]) if CaseType.case_classes.key?(params[:case_class].to_s)
     tickets = tickets.where(outcome: CaseTicket.outcomes[params[:outcome]]) if CaseTicket.outcomes.key?(params[:outcome].to_s)
     tickets = apply_commercial_filters(tickets) # Plan-Casos E1.1
     tickets = apply_work_order_filters(tickets) # Plan-Clase-Orden-de-Trabajo F2b
     tickets = apply_closed_window(tickets)      # Plan-Casos E1.3 — Tablero
-    tickets = tickets.where(ticket_kind:  CaseTicket.ticket_kinds[params[:ticket_kind]]) if params[:ticket_kind].present?
-    tickets = tickets.where(affected_service_id: params[:affected_service_id])       if params[:affected_service_id].present?
-    tickets = tickets.where(category_id:  params[:category_id])                       if params[:category_id].present?
+    tickets = tickets.where(ticket_kind: CaseTicket.ticket_kinds[params[:ticket_kind]]) if params[:ticket_kind].present?
+    tickets = tickets.where(affected_service_id: params[:affected_service_id]) if params[:affected_service_id].present?
+    tickets = tickets.where(category_id:  params[:category_id]) if params[:category_id].present?
     tickets = tickets.where(priority:     CaseTicket.priorities[params[:priority]])  if params[:priority].present?
     tickets = tickets.where(origin:       CaseTicket.origins[params[:origin]])       if params[:origin].present? # @tickets_cases Fase C
-    tickets = tickets.where(sla_status:  CaseTicket.sla_statuses[params[:sla_status]]) if params[:sla_status].present?
+    tickets = tickets.where(sla_status: CaseTicket.sla_statuses[params[:sla_status]]) if params[:sla_status].present?
     tickets = apply_assignee(tickets)
-    tickets = tickets.where(contact_id:  params[:contact_id])                        if params[:contact_id].present?
-    tickets = tickets.where(organization_id: params[:organization_id])               if params[:organization_id].present?
+    tickets = tickets.where(contact_id: params[:contact_id]) if params[:contact_id].present?
+    tickets = tickets.where(organization_id: params[:organization_id]) if params[:organization_id].present?
     tickets = apply_date_range(tickets)
     tickets = apply_closed_range(tickets)
     tickets = Cases::NextSteps.without_next_step(tickets) if params[:next_step] == 'none' # «Sin siguiente paso»
     tickets = apply_agent_filter(tickets) # «Con agente» / «Sin agente»
+    tickets = apply_internal_use_filter(tickets) # «Sin uso interno» / «Solo uso interno»
     tickets = apply_sort(tickets)
 
     per_page = [[params.fetch(:per_page, PER_PAGE_DEFAULT).to_i, 1].max, PER_PAGE_MAX].min
@@ -159,30 +160,28 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
 
     custom = custom_field_values(case_type)
     missing = missing_required_fields(case_type, custom)
-    if missing.any?
-      return render json: { error: ["Campos requeridos: #{missing.join(', ')}"] }, status: :unprocessable_entity
-    end
+    return render json: { error: ["Campos requeridos: #{missing.join(', ')}"] }, status: :unprocessable_entity if missing.any?
 
     ticket = Cases::OrchestratorService.new(
-      account:      Current.account,
-      contact:      Current.account.contacts.find(ticket_params[:contact_id]),
+      account: Current.account,
+      contact: Current.account.contacts.find(ticket_params[:contact_id]),
       conversation: resolve_conversation
     ).create_for_manual(
-      case_type_id:        ticket_params[:case_type_id],
-      title:               ticket_params[:title],
-      priority:            ticket_params[:priority],
-      description:         ticket_params[:description],
-      ticket_kind:         ticket_params[:ticket_kind],
-      impact:              ticket_params[:impact],
-      urgency:             ticket_params[:urgency],
+      case_type_id: ticket_params[:case_type_id],
+      title: ticket_params[:title],
+      priority: ticket_params[:priority],
+      description: ticket_params[:description],
+      ticket_kind: ticket_params[:ticket_kind],
+      impact: ticket_params[:impact],
+      urgency: ticket_params[:urgency],
       affected_service_id: ticket_params[:affected_service_id],
-      category_id:         ticket_params[:category_id],
-      custom_attributes:   custom,
-      assignee_id:         create_assignee_id, # @tickets_cases — asignación manual al crear
-      team_id:             ticket_params[:team_id],
-      commercial:          commercial_params.to_h, # Plan-Clase-Comercial F3 (solo lo usa Comercial)
-      work_order:          work_order_params.to_h, # Plan-Clase-Orden-de-Trabajo F2a (solo lo usa la orden)
-      project:             project_params.to_h # Plan-Clase-Proyecto P1 (solo lo usa el proyecto)
+      category_id: ticket_params[:category_id],
+      custom_attributes: custom,
+      assignee_id: create_assignee_id, # @tickets_cases — asignación manual al crear
+      team_id: ticket_params[:team_id],
+      commercial: commercial_params.to_h, # Plan-Clase-Comercial F3 (solo lo usa Comercial)
+      work_order: work_order_params.to_h, # Plan-Clase-Orden-de-Trabajo F2a (solo lo usa la orden)
+      project: project_params.to_h # Plan-Clase-Proyecto P1 (solo lo usa el proyecto)
     )
     notify_assignee(ticket) # @tickets_cases Fase A — avisa al agente si se asignó a mano
     apply_chosen_organization(ticket)
@@ -217,15 +216,14 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
     return render json: { error: FROZEN_MSG }, status: :unprocessable_entity if frozen_edit_attempt?
 
     incoming = update_params[:custom_attributes]&.to_h || {}
-    if incoming.key?('requires_approval')
-      incoming['requires_approval'] = ActiveModel::Type::Boolean.new.cast(incoming['requires_approval'])
-    end
+    incoming['requires_approval'] = ActiveModel::Type::Boolean.new.cast(incoming['requires_approval']) if incoming.key?('requires_approval')
 
     # @tickets_cases P1 — cambio de prioridad inline (acción rápida estilo osTicket).
     new_priority = params.dig(:case_ticket, :priority).presence
     if new_priority && !CaseTicket.priorities.key?(new_priority.to_s)
       return render json: { error: 'Prioridad inválida' }, status: :unprocessable_entity
     end
+
     old_priority = @ticket.priority
     priority_changed = new_priority && new_priority.to_s != old_priority
 
@@ -484,9 +482,7 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
   # @tickets_cases — reabre un ticket cerrado. El permiso se comprueba aquí y no
   # solo en la UI: ocultar un botón no es una regla.
   def reopen
-    unless @ticket.reopenable_by?(current_user)
-      return render json: { error: reopen_denied_message }, status: :forbidden
-    end
+    return render json: { error: reopen_denied_message }, status: :forbidden unless @ticket.reopenable_by?(current_user)
 
     @ticket.reopen!(actor: current_user, reason: params[:reason])
     render json: { case_ticket: ticket_json(@ticket.reload) }
@@ -528,12 +524,12 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
     category = portal.categories.find_by(id: params[:category_id]) if params[:category_id].present?
 
     article = portal.articles.new(
-      account:  Current.account,
-      author:   current_user,
+      account: Current.account,
+      author: current_user,
       category: category,
-      title:    params[:title].presence   || @ticket.title,
-      content:  params[:content].presence || default_article_content,
-      status:   ActiveModel::Type::Boolean.new.cast(params[:published]) ? :published : :draft
+      title: params[:title].presence || @ticket.title,
+      content: params[:content].presence || default_article_content,
+      status: ActiveModel::Type::Boolean.new.cast(params[:published]) ? :published : :draft
     )
     article.locale = params[:locale] if params[:locale].present?
     article.save!
@@ -644,10 +640,10 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
 
   def article_summary(article)
     {
-      id:        article.id,
-      title:     article.title,
-      status:    article.status,
-      slug:      article.slug,
+      id: article.id,
+      title: article.title,
+      status: article.status,
+      slug: article.slug,
       portal_id: article.portal_id
     }
   end
@@ -693,9 +689,7 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
     case_type = Current.account.case_types.find_by(id: ticket_params[:case_type_id])
     custom = custom_field_values(case_type)
     missing = missing_required_fields(case_type, custom)
-    if missing.any?
-      render json: { error: ["Campos requeridos: #{missing.join(', ')}"] }, status: :unprocessable_entity
-    end
+    render json: { error: ["Campos requeridos: #{missing.join(', ')}"] }, status: :unprocessable_entity if missing.any?
     custom
   end
 
@@ -867,78 +861,78 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
 
   def ticket_json(ticket)
     {
-      id:                         ticket.id,
-      organization_id:            ticket.organization_id, # Plan-Organizaciones O2
-      organization_name:          ticket.organization&.name, # Plan Actividad del caso — encabeza la cabecera
-      folio:                      ticket.folio,
-      title:                      ticket.title,
-      description:                ticket.description,
-      case_type_id:               ticket.case_type_id,
-      case_type:                  case_type_json(ticket.case_type),
-      case_type_column_id:        ticket.case_type_column_id, # @tickets_cases — sub-estado (columna del Kanban por tipo)
-      ticket_kind:                ticket.ticket_kind,
-      impact:                     ticket.impact,
-      urgency:                    ticket.urgency,
-      affected_service_id:        ticket.affected_service_id,
-      affected_service:           ref_json(ticket.affected_service),
-      category_id:                ticket.category_id,
-      category:                   ref_json(ticket.category),
-      origin:                     ticket.origin,
-      priority:                   ticket.priority,
-      status:                     ticket.status,
-      escalation_level:           ticket.escalation_level,
-      requires_approval:          ticket.requires_approval?,
-      change_approval_status:     ticket.change_approval_status,
-      assignee_type:              ticket.assignee_type,
-      sla_status:                 ticket.sla_status,
+      id: ticket.id,
+      organization_id: ticket.organization_id, # Plan-Organizaciones O2
+      organization_name: ticket.organization&.name, # Plan Actividad del caso — encabeza la cabecera
+      folio: ticket.folio,
+      title: ticket.title,
+      description: ticket.description,
+      case_type_id: ticket.case_type_id,
+      case_type: case_type_json(ticket.case_type),
+      case_type_column_id: ticket.case_type_column_id, # @tickets_cases — sub-estado (columna del Kanban por tipo)
+      ticket_kind: ticket.ticket_kind,
+      impact: ticket.impact,
+      urgency: ticket.urgency,
+      affected_service_id: ticket.affected_service_id,
+      affected_service: ref_json(ticket.affected_service),
+      category_id: ticket.category_id,
+      category: ref_json(ticket.category),
+      origin: ticket.origin,
+      priority: ticket.priority,
+      status: ticket.status,
+      escalation_level: ticket.escalation_level,
+      requires_approval: ticket.requires_approval?,
+      change_approval_status: ticket.change_approval_status,
+      assignee_type: ticket.assignee_type,
+      sla_status: ticket.sla_status,
       first_response_time_target: ticket.first_response_time_target,
-      resolution_time_target:     ticket.resolution_time_target,
-      first_response_at:          ticket.first_response_at,
-      due_at:                     ticket.due_at,               # @tickets_cases P4 — fecha manual (nil si no se fijó)
-      effective_due_at:           ticket.effective_due_at,     # @tickets_cases P4 — manual o estimado por SLA
-      due_overdue:                ticket.due_overdue?,         # @tickets_cases P4 — para el rojo de la UI
-      resolved_at:                ticket.resolved_at,
-      closed_at:                  ticket.closed_at,
-      closure_type:               ticket.closure_type,
-      closure_cause:              ticket.closure_cause,
-      closure_solution:           ticket.closure_solution,
-      customer_confirmed:         ticket.customer_confirmed,
+      resolution_time_target: ticket.resolution_time_target,
+      first_response_at: ticket.first_response_at,
+      due_at: ticket.due_at, # @tickets_cases P4 — fecha manual (nil si no se fijó)
+      effective_due_at: ticket.effective_due_at, # @tickets_cases P4 — manual o estimado por SLA
+      due_overdue: ticket.due_overdue?, # @tickets_cases P4 — para el rojo de la UI
+      resolved_at: ticket.resolved_at,
+      closed_at: ticket.closed_at,
+      closure_type: ticket.closure_type,
+      closure_cause: ticket.closure_cause,
+      closure_solution: ticket.closure_solution,
+      customer_confirmed: ticket.customer_confirmed,
       # @tickets_cases — la regla de reapertura la calcula el backend; el front
       # NO la reimplementa (si se duplica, se desincronizan).
-      reopen_count:               ticket.reopen_count,
-      reopened_at:                ticket.reopened_at,
-      can_reopen:                 ticket.reopenable_by?(current_user),
-      is_frozen:                  ticket.frozen_for_edit?,
-      kb_article_id:              ticket.kb_article_id,
-      kb_article:                 kb_article_json(ticket.kb_article),
-      metadata:                   ticket.metadata,
-      ai_classification:          ai_classification_json(ticket), # @tickets_cases 3B
-      ai_actions:                 ai_actions_json,                # @tickets_cases 3C
-      ai_follow_up:               ai_follow_up_json(ticket),      # @tickets_cases 3F
-      custom_attributes:          ticket.custom_attributes,
-      created_at:                 ticket.created_at,
-      updated_at:                 ticket.updated_at,
-      contact_id:                 ticket.contact_id,
-      contact_name:               ticket.contact&.name, # @tickets_cases — nombre del contacto para la ficha
+      reopen_count: ticket.reopen_count,
+      reopened_at: ticket.reopened_at,
+      can_reopen: ticket.reopenable_by?(current_user),
+      is_frozen: ticket.frozen_for_edit?,
+      kb_article_id: ticket.kb_article_id,
+      kb_article: kb_article_json(ticket.kb_article),
+      metadata: ticket.metadata,
+      ai_classification: ai_classification_json(ticket), # @tickets_cases 3B
+      ai_actions: ai_actions_json, # @tickets_cases 3C
+      ai_follow_up: ai_follow_up_json(ticket), # @tickets_cases 3F
+      custom_attributes: ticket.custom_attributes,
+      created_at: ticket.created_at,
+      updated_at: ticket.updated_at,
+      contact_id: ticket.contact_id,
+      contact_name: ticket.contact&.name, # @tickets_cases — nombre del contacto para la ficha
       # @tickets_cases — organización/empresa del contacto. Encabeza la ficha del tablero
       # cuando existe; vive en additional_attributes, que puede venir nil.
-      contact_company:            ticket.contact&.additional_attributes&.dig('company_name').presence,
+      contact_company: ticket.contact&.additional_attributes&.dig('company_name').presence,
       # @tickets_cases F2 — correo del contacto: el formulario de reunión ofrece
       # "invitar al cliente" solo si existe (ticket interno o contacto sin correo
       # → la casilla se deshabilita con la razón a la vista, no se bloquea el alta).
-      contact_email:              ticket.contact&.email,
-      conversation_id:            ticket.conversation_id,
-      conversation_display_id:    ticket.conversation&.display_id, # @tickets_cases U1
+      contact_email: ticket.contact&.email,
+      conversation_id: ticket.conversation_id,
+      conversation_display_id: ticket.conversation&.display_id, # @tickets_cases U1
 
-      contact_tracking_id:        ticket.contact_tracking_id,
-      assignee_id:                ticket.assignee_id,
-      team_id:                    ticket.team_id,
-      requester_id:               ticket.requester_id,                # @tickets_cases Fase C
-      requester:                  ref_user_json(ticket.requester),    # @tickets_cases Fase C
-      locked_by:                  (ref_user_json(ticket.locked_by) if ticket.lock_active?), # @tickets_cases — bloqueo
-      locked_at:                  (ticket.locked_at if ticket.lock_active?),
-      is_internal:                ticket.internal?,                   # @tickets_cases Fase C
-      can_transition_to:          valid_transitions_for(ticket)
+      contact_tracking_id: ticket.contact_tracking_id,
+      assignee_id: ticket.assignee_id,
+      team_id: ticket.team_id,
+      requester_id: ticket.requester_id, # @tickets_cases Fase C
+      requester: ref_user_json(ticket.requester), # @tickets_cases Fase C
+      locked_by: (ref_user_json(ticket.locked_by) if ticket.lock_active?), # @tickets_cases — bloqueo
+      locked_at: (ticket.locked_at if ticket.lock_active?),
+      is_internal: ticket.internal?, # @tickets_cases Fase C
+      can_transition_to: valid_transitions_for(ticket)
     }.merge(commercial_json(ticket)).merge(work_order_json(ticket)).merge(project_json(ticket)).merge(next_step_json(ticket))
       .merge(agent_json(ticket))
       .then { |json| hide_amounts(json) }
@@ -989,16 +983,16 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
   def project_json(ticket)
     summary = ticket.project? ? project_summary(ticket) : nil
     {
-      is_project:       ticket.project?,
+      is_project: ticket.project?,
       project_start_on: ticket.project_start_on,
-      project_due_on:   ticket.project_due_on,
-      budget_hours:     ticket.budget_hours&.to_f,
-      budget_amount:    ticket.budget_amount&.to_f,
-      progress:         summary ? summary[:progress] : ticket.progress,
-      progress_manual:  ticket.progress,
-      project_summary:  summary,
-      project_overdue:  ticket.project_overdue?,
-      parent_project:   parent_project_json(ticket)
+      project_due_on: ticket.project_due_on,
+      budget_hours: ticket.budget_hours&.to_f,
+      budget_amount: ticket.budget_amount&.to_f,
+      progress: summary ? summary[:progress] : ticket.progress,
+      progress_manual: ticket.progress,
+      project_summary: summary,
+      project_overdue: ticket.project_overdue?,
+      parent_project: parent_project_json(ticket)
     }
   end
 
@@ -1019,22 +1013,22 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
   # Plan-Clase-Comercial F3 — datos de la oportunidad (nil fuera de Comercial).
   def commercial_json(ticket)
     {
-      is_commercial:     ticket.commercial?,
-      amount:            ticket.amount&.to_f,
-      currency:          ticket.currency,
+      is_commercial: ticket.commercial?,
+      amount: ticket.amount&.to_f,
+      currency: ticket.currency,
       expected_close_at: ticket.expected_close_at,
-      probability:       ticket.probability,
-      committed:         ticket.committed?, # Plan-Metricas-Comercial — «Comprometida por el cliente»
-      committed_at:      ticket.committed_at,
-      commit_note:       ticket.commit_note,
-      outcome:           ticket.outcome,
-      outcome_at:        ticket.outcome_at,
+      probability: ticket.probability,
+      committed: ticket.committed?, # Plan-Metricas-Comercial — «Comprometida por el cliente»
+      committed_at: ticket.committed_at,
+      commit_note: ticket.commit_note,
+      outcome: ticket.outcome,
+      outcome_at: ticket.outcome_at,
       outcome_reason_id: ticket.outcome_reason_id,
-      outcome_reason:    ticket.outcome_reason && { id: ticket.outcome_reason.id, label: ticket.outcome_reason.label },
-      outcome_note:      ticket.outcome_note,
-      postponed_until:   ticket.postponed_until,
-      postpone_reason:   ticket.postpone_reason && { id: ticket.postpone_reason.id, label: ticket.postpone_reason.label },
-      is_postponed:      ticket.postponed?
+      outcome_reason: ticket.outcome_reason && { id: ticket.outcome_reason.id, label: ticket.outcome_reason.label },
+      outcome_note: ticket.outcome_note,
+      postponed_until: ticket.postponed_until,
+      postpone_reason: ticket.postpone_reason && { id: ticket.postpone_reason.id, label: ticket.postpone_reason.label },
+      is_postponed: ticket.postponed?
     }
   end
 
@@ -1042,19 +1036,19 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
   # materiales solo se consultan en una orden).
   def work_order_json(ticket)
     {
-      is_work_order:    ticket.work_order?,
-      work_address:     ticket.work_address,
-      estimated_hours:  ticket.estimated_hours&.to_f,
-      actual_hours:     ticket.actual_hours&.to_f,
-      billable:         ticket.billable,
-      received_by:      ticket.received_by,
-      received_at:      ticket.received_at,
-      conformity_note:  ticket.conformity_note,
+      is_work_order: ticket.work_order?,
+      work_address: ticket.work_address,
+      estimated_hours: ticket.estimated_hours&.to_f,
+      actual_hours: ticket.actual_hours&.to_f,
+      billable: ticket.billable,
+      received_by: ticket.received_by,
+      received_at: ticket.received_at,
+      conformity_note: ticket.conformity_note,
       work_order_items: ticket.work_order? ? ticket.work_order_items.ordered.map { |i| work_order_item_json(i) } : [],
       work_order_total: ticket.work_order? ? ticket.work_order_total.to_f : nil,
-      next_visit_at:    (ticket.next_visit_at if ticket.work_order?),
-      visit_overdue:    ticket.work_order? && ticket.visit_overdue?,
-      workshop:         workshop_card(ticket) # Plan-Servicio-Taller-Equipos T8 — la tarjeta del taller
+      next_visit_at: (ticket.next_visit_at if ticket.work_order?),
+      visit_overdue: ticket.work_order? && ticket.visit_overdue?,
+      workshop: workshop_card(ticket) # Plan-Servicio-Taller-Equipos T8 — la tarjeta del taller
     }
   end
 
@@ -1200,7 +1194,7 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
   # @tickets_cases 3C/3E — acciones de IA habilitadas (para que la UI muestre/oculte).
   def ai_actions_json
     {
-      'reply'     => ai_config.active?(:reply),
+      'reply' => ai_config.active?(:reply),
       'summarize' => ai_config.active?(:summarize),
       'duplicate' => ai_config.active?(:duplicate),
       'follow_up' => ai_config.active?(:follow_up)
@@ -1223,7 +1217,7 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
 
     suggestion.merge(
       'affected_service_name' => ref_json(ticket.account.case_services.find_by(id: suggestion['affected_service_id']))&.dig(:name),
-      'category_name'         => ref_json(ticket.account.case_categories.find_by(id: suggestion['category_id']))&.dig(:name)
+      'category_name' => ref_json(ticket.account.case_categories.find_by(id: suggestion['category_id']))&.dig(:name)
     )
   end
 
@@ -1329,6 +1323,13 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
                .pluck(:case_ticket_id)
   end
 
+  def bulk_assignee_type(ticket)
+    return :agent if ticket.assignee_id
+    return :team if ticket.team_id
+
+    :bot
+  end
+
   def bulk_assign(ticket)
     previous_assignee_id = ticket.assignee_id
     if params.key?(:assignee_id)
@@ -1341,7 +1342,7 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
     raise ActionController::BadRequest, I18n.t('access_roles.reassign_denied') unless
       access_grant.assignment_allowed?(previous_assignee_id, ticket.assignee_id)
 
-    ticket.assignee_type = if ticket.assignee_id then :agent elsif ticket.team_id then :team else :bot end
+    ticket.assignee_type = bulk_assignee_type(ticket)
     ticket.save!
     ticket.case_events.create!(account: Current.account, event_type: :assigned, origin: :agent, actor: current_user,
                                payload: { assignee_id: ticket.assignee_id, assignee_name: ticket.assignee&.name,
@@ -1365,9 +1366,9 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
 
     NotificationBuilder.new(
       notification_type: 'case_ticket_assignment',
-      user:              assignee,
-      account:           Current.account,
-      primary_actor:     ticket
+      user: assignee,
+      account: Current.account,
+      primary_actor: ticket
     ).perform
   rescue StandardError => e
     Rails.logger.error("[GestorTickets] notificación de asignación: #{e.message}")
@@ -1376,21 +1377,21 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
   # @tickets_cases Fase C — kwargs para OrchestratorService#create_internal.
   def internal_ticket_attrs(custom)
     {
-      requester:           current_user,
-      assignee:            resolve_internal_assignee,
-      team:                resolve_internal_team,
-      case_type_id:        ticket_params[:case_type_id],
-      title:               ticket_params[:title],
-      priority:            ticket_params[:priority],
-      description:         ticket_params[:description],
-      ticket_kind:         ticket_params[:ticket_kind],
-      impact:              ticket_params[:impact],
-      urgency:             ticket_params[:urgency],
+      requester: current_user,
+      assignee: resolve_internal_assignee,
+      team: resolve_internal_team,
+      case_type_id: ticket_params[:case_type_id],
+      title: ticket_params[:title],
+      priority: ticket_params[:priority],
+      description: ticket_params[:description],
+      ticket_kind: ticket_params[:ticket_kind],
+      impact: ticket_params[:impact],
+      urgency: ticket_params[:urgency],
       affected_service_id: ticket_params[:affected_service_id],
-      category_id:         ticket_params[:category_id],
-      custom_attributes:   custom,
-      work_order:          work_order_params.to_h, # Plan-Clase-Orden-de-Trabajo F2a (orden sin cliente)
-      project:             project_params.to_h # Plan-Clase-Proyecto P1 (proyecto interno)
+      category_id: ticket_params[:category_id],
+      custom_attributes: custom,
+      work_order: work_order_params.to_h, # Plan-Clase-Orden-de-Trabajo F2a (orden sin cliente)
+      project: project_params.to_h # Plan-Clase-Proyecto P1 (proyecto interno)
     }
   end
 
@@ -1431,10 +1432,10 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
   # Payload del evento :assigned con el estado resultante de agente y equipo.
   def assignment_payload
     {
-      assignee_id:   @ticket.assignee_id,
+      assignee_id: @ticket.assignee_id,
       assignee_name: @ticket.assignee&.name,
-      team_id:       @ticket.team_id,
-      team_name:     @ticket.team&.name
+      team_id: @ticket.team_id,
+      team_name: @ticket.team&.name
     }
   end
 
@@ -1488,6 +1489,19 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
     apply_committed_filter(tickets)
   end
 
+  # internal_use=exclude → sin las organizaciones de «uso interno» (como las cuenta el
+  # Resumen del negocio); internal_use=only → solo esas.
+  def apply_internal_use_filter(tickets)
+    return tickets unless %w[exclude only].include?(params[:internal_use].to_s)
+
+    ids = Current.account.internal_org_ids
+    return tickets.where(case_tickets: { organization_id: ids }) if params[:internal_use] == 'only'
+    return tickets if ids.empty?
+
+    # Los casos sin organización se quedan (NOT IN solo deja fuera NULL).
+    tickets.where('case_tickets.organization_id IS NULL OR case_tickets.organization_id NOT IN (?)', ids)
+  end
+
   # committed=true → solo comprometidas por el cliente; false → sin compromiso.
   def apply_committed_filter(tickets)
     return tickets if params[:committed].blank?
@@ -1508,7 +1522,7 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
   # Casos abiertos de la cuenta que encienden el aviso de su clase (mismo criterio
   # que el filtro que aplica el aviso en Lista y Tablero).
   def class_alert_scope(klass)
-    tickets = account_case_tickets.where(status: CaseTicket::PENDING_STATUSES)
+    tickets = apply_internal_use_filter(account_case_tickets.where(status: CaseTicket::PENDING_STATUSES))
     case klass.to_s
     when 'work_order'
       late = CaseMeeting.active.where(starts_at: ...Time.current).select(:case_ticket_id)
@@ -1579,12 +1593,8 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
 
   # Rango de fechas sobre created_at (solo aplica los extremos presentes).
   def apply_date_range(tickets)
-    if params[:date_from].present?
-      tickets = tickets.where(case_tickets: { created_at: Date.parse(params[:date_from]).beginning_of_day.. })
-    end
-    if params[:date_to].present?
-      tickets = tickets.where(case_tickets: { created_at: ..Date.parse(params[:date_to]).end_of_day })
-    end
+    tickets = tickets.where(case_tickets: { created_at: Date.parse(params[:date_from]).beginning_of_day.. }) if params[:date_from].present?
+    tickets = tickets.where(case_tickets: { created_at: ..Date.parse(params[:date_to]).end_of_day }) if params[:date_to].present?
     tickets
   rescue ArgumentError
     tickets
@@ -1597,7 +1607,7 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
     # @tickets_cases P4 — orden por vencimiento EFECTIVO: due_at manual o, si no,
     # el estimado por SLA (created_at + objetivo de resolución). NULLS al final.
     if params[:sort_by] == 'due_at'
-      expr = "COALESCE(case_tickets.due_at, " \
+      expr = 'COALESCE(case_tickets.due_at, ' \
              "case_tickets.created_at + (case_tickets.resolution_time_target * interval '1 minute'))"
       return tickets.reorder(Arel.sql("#{expr} #{dir} NULLS LAST"))
     end
@@ -1610,10 +1620,10 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
   def pagination_meta(collection)
     {
       current_page: collection.current_page,
-      next_page:    collection.next_page,
-      prev_page:    collection.prev_page,
-      total_pages:  collection.total_pages,
-      total_count:  collection.total_count
+      next_page: collection.next_page,
+      prev_page: collection.prev_page,
+      total_pages: collection.total_pages,
+      total_count: collection.total_count
     }
   end
 
@@ -1632,8 +1642,8 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
 
   def scoped_tickets_for_metrics
     tickets = report_case_tickets
-                     .with_capability(:sla)
-                     .where(created_at: date_from.beginning_of_day..date_to.end_of_day)
+              .with_capability(:sla)
+              .where(created_at: date_from.beginning_of_day..date_to.end_of_day)
     filter_metrics_scope(tickets)
   end
 
@@ -1649,8 +1659,8 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
     # Rails 7 puede devolver las claves del group como string del enum ("open")
     # o como entero (0) según versión/driver — cubrimos ambos casos.
     raw = tickets.group(column).count
-    enum_map.keys.each_with_object({}) do |key, h|
-      h[key] = raw[key] || raw[enum_map[key]] || 0
+    enum_map.keys.index_with do |key|
+      raw[key] || raw[enum_map[key]] || 0
     end
   end
 
@@ -1665,7 +1675,7 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
   def avg_resolution_minutes(tickets)
     result = tickets.where(status: %w[resolved closed])
                     .where.not(resolved_at: nil)
-                    .average("EXTRACT(EPOCH FROM (resolved_at - created_at)) / 60")
+                    .average('EXTRACT(EPOCH FROM (resolved_at - created_at)) / 60')
     result&.round(1)
   end
 
@@ -1681,7 +1691,7 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
   # ── @tickets_cases 2J — métricas ampliadas ────────────────────
   def avg_first_response_minutes(tickets)
     result = tickets.where.not(first_response_at: nil)
-                    .average("EXTRACT(EPOCH FROM (first_response_at - created_at)) / 60")
+                    .average('EXTRACT(EPOCH FROM (first_response_at - created_at)) / 60')
     result&.round(1)
   end
 
@@ -1727,8 +1737,8 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
 
   # Serie diaria: creados vs resueltos por día dentro del período.
   def daily_series(tickets)
-    created  = tickets.group("DATE(case_tickets.created_at)").count
-    resolved = tickets.where.not(resolved_at: nil).group("DATE(case_tickets.resolved_at)").count
+    created  = tickets.group('DATE(case_tickets.created_at)').count
+    resolved = tickets.where.not(resolved_at: nil).group('DATE(case_tickets.resolved_at)').count
 
     (date_from..date_to).map do |day|
       key = day.to_s

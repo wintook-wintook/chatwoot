@@ -14,7 +14,9 @@
     "CLICK_HINT": "Click: mark done (or back to pending)",
     "TABS": {
       "BOARD": "Obligations",
-      "DOCUMENTS": "Documents this month"
+      "DOCUMENTS": "Documents this month",
+      "PAYMENTS": "Client payments",
+      "DEADLINES": "Deadlines"
     },
     "STATE": {
       "pending": "Pending",
@@ -115,6 +117,54 @@
       "FREQ_ONCE": "Only once",
       "DAY": "By day",
       "FIRST_CONTACT": "Their first contact"
+    },
+    "PAYMENTS_SUBTITLE": "What each client has to pay (taxes, fees) with its due date. Record them in the organization card; confirm or return their receipt here.",
+    "DEADLINES": {
+      "SUBTITLE": "Each client's e.firma, CSD and other deadlines, with reminders 60, 30 and 7 days before.",
+      "HINT": "Their e.firma, CSD and other deadlines. You get reminders 60, 30 and 7 days before and on the day; they do from 30 days before.",
+      "BOARD_HINT": "What expires for each client, soonest first. Add them in each organization's card › Deadlines.",
+      "FILTER": {
+        "open": "Due within 60 days and expired",
+        "all": "All"
+      },
+      "STATE": {
+        "expired": "Expired",
+        "soon": "Due soon",
+        "ok": "Valid"
+      },
+      "NEW": "Add deadline",
+      "NEW_TITLE": "New deadline",
+      "RENEW_TITLE": "Renew: upload the new .cer or change the date",
+      "FILE": "Certificate (.cer)",
+      "FILE_HINT": "The .cer fills in the date, RFC and number. Only the .cer: never upload the .key or the password.",
+      "KIND": "Type",
+      "KIND_AUTO": "From the certificate",
+      "KINDS": {
+        "efirma": "e.firma",
+        "csd": "Digital seal (CSD)",
+        "other": "Other"
+      },
+      "LABEL": "Name",
+      "LABEL_PH": "Power of attorney, business license…",
+      "DATE": "Expires on (without .cer)",
+      "OWNER": "Owner",
+      "OWNER_DEFAULT": "The organization's owner",
+      "OWNER_LINE": "Owner: {name}",
+      "SERIAL": "Certificate {serial}",
+      "EXPIRES": "Expires on {date} (in {days} days)",
+      "EXPIRED": "Expired on {date}",
+      "RENEW": "Renew",
+      "DELETE": "Remove",
+      "CONFIRM_DELETE": "Remove \"{name}\"?",
+      "NEED_FILE_OR_DATE": "Upload the .cer or enter the expiry date.",
+      "SAVE": "Save",
+      "CANCEL": "Cancel",
+      "SAVED": "Deadline saved.",
+      "SAVE_ERROR": "Could not save.",
+      "LOAD_ERROR": "Could not load deadlines.",
+      "LOADING": "Loading…",
+      "EMPTY": "No deadlines. Add their e.firma and CSD so we remind you in time.",
+      "BOARD_EMPTY": "Nothing due."
     }
   }
 }

@@ -91,6 +91,9 @@ class GoogleCalendarCoworkerService
     {
       id: event['id'],
       summary: event['summary'],
+      # 2026-12-02 — Google solo la manda si compartió «ver detalles» (con solo ocupado no llega);
+      # sin la línea interna «Tarea en Kontrolya».
+      description: AgendaItems::EventLine.strip(event['description']),
       location: event['location'],
       start: start['dateTime'] || start['date'],
       end: finish['dateTime'] || finish['date'],

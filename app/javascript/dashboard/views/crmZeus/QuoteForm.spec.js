@@ -4,6 +4,8 @@ import CrmOrganizations from 'dashboard/api/crmOrganizations';
 import CrmCatalogs from 'dashboard/api/crmCatalogs';
 import QuoteForm from './QuoteForm.vue';
 import { addDays } from './crmHelpers';
+import { useAlert } from 'dashboard/composables';
+import { copyTextToClipboard } from 'shared/helpers/clipboard';
 
 vi.mock('dashboard/api/crmQuotes', () => ({
   default: {
@@ -21,6 +23,9 @@ vi.mock('dashboard/api/crmOrganizations', () => ({
 }));
 vi.mock('dashboard/api/crmCatalogs', () => ({ default: { fetch: vi.fn() } }));
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
+vi.mock('shared/helpers/clipboard', () => ({
+  copyTextToClipboard: vi.fn().mockResolvedValue(),
+}));
 
 const flushPromises = () =>
   new Promise(resolve => {
@@ -277,6 +282,39 @@ describe('CrmZeusQuoteForm', () => {
     await flushPromises();
 
     expect(wrapper.vm.totals.amount_in_words).toBe('Cien PESOS 00/100 M.N.');
+  });
+
+  it('una guardada abre y copia la liga de la página pública (Q4.2)', async () => {
+    const PUBLIC_URL = 'https://app.test/cotizacion-crm/abc';
+    CrmQuotes.show.mockResolvedValue({
+      data: {
+        quote: {
+          ...DRAFT,
+          id: 9,
+          folio: 'LAU000125',
+          status: 'pending',
+          public_url: PUBLIC_URL,
+        },
+      },
+    });
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    const wrapper = montar({ quoteId: '9', query: {} });
+    await flushPromises();
+    // El stub de woot-button no pinta su texto, pero sí el atributo `title`.
+    expect(wrapper.html()).toContain('CRM_ZEUS.QUOTE_FORM.PRINT_HINT');
+
+    wrapper.vm.openPublicPage();
+    expect(open).toHaveBeenCalledWith(PUBLIC_URL, '_blank', 'noopener');
+    await wrapper.vm.copyPublicLink();
+    expect(copyTextToClipboard).toHaveBeenCalledWith(PUBLIC_URL);
+    expect(useAlert).toHaveBeenCalledWith('CRM_ZEUS.QUOTE_FORM.LINK_COPIED');
+    open.mockRestore();
+  });
+
+  it('una nueva no tiene liga pública: no hay botones de imprimir ni copiar', async () => {
+    const wrapper = montar();
+    await flushPromises();
+    expect(wrapper.html()).not.toContain('CRM_ZEUS.QUOTE_FORM.PRINT_HINT');
   });
 
   it('los días de entrega ponen la fecha', () => {

@@ -45,8 +45,11 @@ module CatalogItemParameters
   def quote_unit_price(base = price)
     return base unless price_includes_tax?
 
-    (base.to_d / (1 + (quote_tax_percent.to_d / 100))).round(2)
+    (base.to_d / (1 + (total_tax_percent / 100))).round(2)
   end
+
+  # El principal más los adicionales (IEPS…, CatalogItemZeus): todos sobre el importe neto, como en Zeus.
+  def total_tax_percent = quote_tax_percent.to_d + quote_extra_taxes.sum { |tax| tax['percent'].to_d }
 
   private
 

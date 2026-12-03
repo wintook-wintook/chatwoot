@@ -93,6 +93,17 @@ export default {
             end: info.endStr,
           });
         },
+        // 2026-12-02 — la descripción se asoma al pasar el mouse (el título solo lleva el nombre).
+        eventDidMount: info => {
+          const props = info.event.extendedProps || {};
+          const description = (props.coworker || props).description;
+          if (description) {
+            info.el.setAttribute(
+              'title',
+              `${info.event.title}\n\n${description}`.slice(0, 500)
+            );
+          }
+        },
         eventClick: info => {
           // Evento de un compañero: solo se mira, nunca abre el editor.
           const coworker = info.event.extendedProps?.coworker;
@@ -264,9 +275,11 @@ export default {
         (row.events || []).forEach(e => {
           const summary =
             e.summary || this.$t('GOOGLE_CALENDAR.COWORKERS.BUSY');
+          // 2026-12-02 — tareas agendadas de Kontrolya del compañero (sin Google o sin espejo).
+          const client = e.client_name ? ` · ${e.client_name}` : '';
           api.addEvent({
             id: `coworker-${row.agent_id}-${e.id}`,
-            title: `${row.name} · ${summary}`,
+            title: `${row.name} · ${summary}${client}`,
             start: e.start,
             end: e.end,
             allDay: e.all_day,
@@ -282,6 +295,9 @@ export default {
                 agentId: row.agent_id,
                 name: row.name,
                 summary: e.summary,
+                description: e.description || '',
+                clientName: e.client_name || '',
+                fromKontrolya: e.source === 'kontrolya',
                 location: e.location,
                 private: e.private,
                 // feat/ventana_evento_calendario F5 (D7) — cancelar o eliminar con su permiso.

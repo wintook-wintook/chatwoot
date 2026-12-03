@@ -26,6 +26,20 @@ class QuoteFormatsAPI extends ApiClient {
     return axios.post(`${this.url}/${id}/duplicate`, params);
   }
 
+  // El .json del formato para llevarlo a otra cuenta (Blob). params: { settings, name, logo, company }
+  exportFormat(id, params) {
+    return axios.post(`${this.url}/${id}/export`, params, {
+      responseType: 'blob',
+    });
+  }
+
+  // Crea un formato nuevo con el .json → { ...lista, imported_id }
+  importFormat(file) {
+    const data = new FormData();
+    data.append('file', file);
+    return axios.post(`${this.url}/import`, data);
+  }
+
   uploadLogo(id, file) {
     const data = new FormData();
     data.append('logo', file);
@@ -53,6 +67,15 @@ class QuoteFormatsAPI extends ApiClient {
   // Lo que está en pantalla, sin guardar → { html }
   preview(settings, id = null) {
     return axios.post(`${this.url}/preview`, { settings, id });
+  }
+
+  // Lo mismo, como PDF por hojas (Blob).
+  pdfPreview(settings, id = null) {
+    return axios.post(
+      `${this.url}/pdf_preview`,
+      { settings, id },
+      { responseType: 'blob' }
+    );
   }
 }
 

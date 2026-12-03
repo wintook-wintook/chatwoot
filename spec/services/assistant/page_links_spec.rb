@@ -22,7 +22,7 @@ RSpec.describe Assistant::PageLinks do
 
   it 'mi perfil y la configuración de la cuenta son pantallas distintas' do
     expect(tools.page_path('profile')).to eq("#{prefix}/profile/settings")
-    expect(tools.page_path('account_settings')).to eq("#{prefix}/settings/general")
+    expect(tools.page_path('account_settings')).to eq("#{prefix}/settings/business?section=general")
   end
 
   it 'una clave que no existe queda como texto, sin liga rota' do

@@ -3,11 +3,11 @@ key: mi_perfil
 title: Mi perfil (Configuración de Perfil)
 areas: []
 keywords: [mi perfil, perfil, configuracion de perfil, mi usuario, mi nombre, nombre para mostrar, foto, foto de perfil, avatar, correo, cambiar contrasena, contrasena, firma, firma de mensaje, enter, ctrl enter, tecla para enviar, apariencia, modo oscuro, modo claro, tema de color, al iniciar sesion, pagina de inicio, notificaciones de audio, sonido, tono de alerta, preferencias de notificacion, notificaciones por correo, notificaciones push, token de acceso, api, disponibilidad, en linea, ocupado, desconectado, cerrar sesion, cambiar cuenta, atajos de teclado]
-pages: [profile]
+pages: [profile, business_profile]
 sources:
   - app/javascript/dashboard/routes/dashboard/settings/profile/*.vue
   - app/javascript/dashboard/components/layout/sidebarComponents/OptionsMenu.vue
-reviewed: 2026-11-14
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 Tu perfil es lo tuyo como usuario: tu nombre, foto, correo y contraseña, la firma de tus mensajes, cómo se ve la plataforma, a qué pantalla entras y qué avisos te llegan. Lo que cambies aquí solo te afecta a ti.
@@ -54,7 +54,7 @@ En «Usar Dali en mi teléfono» pulsa «Mostrar código QR». Los pasos complet
 - ¿Cómo me pongo «Ocupado»? En el menú de tu foto, en «Disponibilidad»: «En línea», «Ocupado» o «Desconectado».
 - No veo «Configuración de Perfil» en el menú: tu empresa la ocultó para quienes no son administradores.
 - No me deja cambiar el correo o la contraseña: la plataforma tiene bloqueado ese cambio; pídeselo al administrador.
-- El nombre de la empresa, su logo y el nombre del asistente no están aquí: son de Ajustes › Configuración de Cuenta (administrador).
+- El nombre de la empresa, su logo y el nombre del asistente no están aquí: son de Ajustes › Tu empresa (pestañas «General» y «Asistente Dali»; solo el administrador).
 
 ## Quién puede
 Cada usuario cambia solo su propio perfil. Si la empresa activó ocultar el perfil a los agentes, solo los administradores lo abren.

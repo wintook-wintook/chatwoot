@@ -122,6 +122,6 @@ class Motor2::Prompt
   def contact_line(contact)
     return 'sin datos' unless contact
 
-    [contact.name, contact.email, contact.phone_number, contact.additional_attributes.to_h['company_name']].compact_blank.join(' · ')
+    [contact.name, contact.email, contact.phone_number, contact.organization&.name].compact_blank.join(' · ')
   end
 end

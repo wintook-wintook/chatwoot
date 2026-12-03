@@ -15,7 +15,8 @@
 #                   settings.welcome → motor2['welcome'] (la bienvenida, combinada con la primera respuesta)
 #   sources       → motor2['sources'] (las fuentes que marcó en «Qué sabe»; las predefinidas van siempre)
 #   files         → cuándo se manda cada archivo del agente (resources['files'], Motor2::Skills::Files):
-#                   { 'folleto' => { about, ask, welcome, interest, confirm, booking, tickets: [], attempts: [] } }
+#                   { 'folleto' => { about, ask, welcome, interest, confirm, booking, first, tickets: [], attempts: [] } }
+#                   (first = desde el primer envío: va con el toque 1, ContactTrackings::AttemptFiles)
 #   channel       → «Vendedor de campaña» (no atiende bandejas: lo usa una campaña): por dónde escribe y sus
 #                   toques { inbox_id, whatsapp_templates: [], retry_value, retry_unit, attempts, email_signature }
 # Sin `settings` (p. ej. prender o apagar desde la lista) no se tocan las respuestas.
@@ -73,7 +74,7 @@ class Motor2::Functions::Form
   end
 
   UNITS = %w[minutes hours days].freeze
-  FILE_FLAGS = %w[ask welcome interest confirm booking].freeze
+  FILE_FLAGS = %w[ask welcome interest confirm booking first].freeze
 
   # Las reglas de los archivos (los que se suben después de crear el agente ya traen su regla por nombre).
   def assign_files

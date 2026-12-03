@@ -25,7 +25,7 @@ class CaseSurvey
 
   def eligible?
     @ticket.contact.present? && @ticket.account.capability?(:case_survey) && service? && status_ok? &&
-      @ticket.csat_rating.nil? && @ticket.survey_requested_at.nil? && type_asks?
+      @ticket.csat_rating.nil? && @ticket.survey_requested_at.nil? && asks_rating?
   end
 
   def call
@@ -38,6 +38,9 @@ class CaseSurvey
   end
 
   private
+
+  # El tipo de caso la pide y no es de tu propia empresa («Uso interno»: no se le pide calificar).
+  def asks_rating? = type_asks? && @ticket.account.internal_org_ids.exclude?(@ticket.organization_id)
 
   # Soporte (o sin tipo) y Orden de trabajo; comercial y proyecto no.
   def service?

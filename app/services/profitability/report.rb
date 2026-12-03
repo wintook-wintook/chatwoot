@@ -35,7 +35,8 @@ class Profitability::Report
     add_contracts(grouped)
     add_billable(grouped)
     add_time(grouped)
-    rows = grouped.map { |key, data| row(key, data) }.sort_by { |r| r[:margin] }
+    internal = @account.internal_org_ids.map { |id| "org-#{id}" } # «Uso interno»: no es un cliente
+    rows = grouped.except(*internal).map { |key, data| row(key, data) }.sort_by { |r| r[:margin] }
     { from: @from.strftime('%Y-%m'), to: @to.strftime('%Y-%m'), months: months_between, hourly_cost: cost_per_hour.to_f,
       currency: 'MXN', rows: rows, totals: totals(rows) }
   end

@@ -13,7 +13,8 @@
 #     Nunca la regresa, así que mover a mano siempre gana;
 #   - una tarjeta convertida ya no se mueve; una descartada solo sale si se crea su
 #     caso o si el cliente vuelve a escribir (regresa a la columna de entrada);
-#   - cada movimiento deja una nota de actividad en la conversación.
+#   - cada movimiento deja una nota de actividad en la conversación;
+#   - los contactos de una organización de uso interno (tus empleados) no entran.
 # La IA (Kanban::FunnelAi) y los vencimientos (Kanban::FunnelStaleJob) usan move!.
 # ================================================================================
 
@@ -25,7 +26,7 @@ class Kanban::FunnelMover
 
   def enter!
     return if @conversation.kanban_type_process_id.present?
-    return unless new_contact?
+    return unless new_outside_contact?
 
     board = @account.kanban_type_processes.where(auto_move: true).order(:id)
                     .detect { |b| b.entry_inbox?(@conversation.inbox_id) }
@@ -36,6 +37,9 @@ class Kanban::FunnelMover
   end
 
   # Contacto nuevo: esta es su primera conversación en la cuenta.
+  # Contacto nuevo y que no es de tu empresa («Uso interno»: tus empleados no son prospectos).
+  def new_outside_contact? = new_contact? && !@conversation.account.internal_contact?(@conversation.contact)
+
   def new_contact?
     @account.conversations.where(contact_id: @conversation.contact_id).where.not(id: @conversation.id).none?
   end

@@ -1,81 +1,12 @@
 <%# Cotizaciones › Formatos — el documento de la cotización con su formato (Quotes::Document: doc).
     Lo usan la liga del cliente, la vista previa del diseñador y el PDF. Solo tablas y CSS sencillo, sin
     variables CSS ni flex: así sale igual en el navegador y en wkhtmltopdf. %>
-<% color = doc.brand['color'] %>
-<% font = doc.brand['font'] %>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=<%= font %>:400,700&display=swap" />
-<style>
-  .qdoc { font-family: '<%= font %>', 'DejaVu Sans', Arial, Helvetica, sans-serif; color: #1e293b; font-size: 12px; line-height: 1.45; background: #fff; }
-  .qdoc table { width: 100%; border-collapse: collapse; }
-  .qdoc td, .qdoc th { vertical-align: top; }
-  .qdoc .q-block { margin-bottom: 18px; page-break-inside: avoid; }
-  .qdoc .q-muted { color: #64748b; }
-  .qdoc .q-small { font-size: 10.5px; }
-  .qdoc .q-title { font-size: 20px; font-weight: bold; color: <%= color %>; letter-spacing: .5px; margin: 0; }
-  .qdoc .q-company { font-size: 15px; font-weight: bold; margin: 0 0 2px; }
-  .qdoc .q-label { font-size: 10px; text-transform: uppercase; letter-spacing: .6px; color: <%= color %>; font-weight: bold; margin: 0 0 4px; }
-  .qdoc .q-box { border: 1px solid #e2e8f0; border-left: 3px solid <%= color %>; padding: 8px 10px; }
-  .qdoc .q-items th { background: <%= color %>; color: #fff; font-weight: bold; text-align: left; padding: 6px 6px; font-size: 11px; }
-  .qdoc .q-items td { padding: 6px 6px; border-bottom: 1px solid #e2e8f0; }
-  .qdoc .q-items tr { page-break-inside: avoid; }
-  .qdoc .q-right { text-align: right !important; white-space: nowrap; }
-  .qdoc .q-totals td { padding: 3px 6px; }
-  .qdoc .q-totals .q-grand td { border-top: 2px solid <%= color %>; font-weight: bold; font-size: 14px; padding-top: 6px; }
-  .qdoc .q-pre { white-space: pre-line; margin: 0; }
-  .qdoc .q-sign { border-top: 1px solid #94a3b8; padding-top: 4px; text-align: center; }
-  .qdoc .q-footer { text-align: center; font-size: 10px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 8px; }
-  .qdoc img.q-thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; }
-</style>
+<%= render 'quotes/styles', doc: doc %>
 <div class="qdoc">
   <% doc.blocks.each do |block| %>
     <% case block %>
     <% when 'header' %>
-      <%# El logo: arriba en su renglón (banda o al centro) o en una celda a un lado. Si es ancho (mitad o dos
-          tercios), los datos de la empresa bajan a un segundo renglón. A la derecha y por alto, como siempre:
-          arriba del título. %>
-      <% logo = doc.logo_src %>
-      <% above = logo && doc.logo_above? %>
-      <% side = doc.brand['logo_position'] if logo && !above %>
-      <% legacy_right = side == 'right' && doc.logo_mode == :height %>
-      <% cell = side && !legacy_right %>
-      <% data_below = cell && doc.logo_mode == :wide %>
-      <% company_html = capture do %>
-        <% if doc.option?('header', 'show_name') %><p class="q-company"><%= doc.company['legal_name'] %></p><% end %>
-        <% doc.company_fields.excluding('legal_name').each do |field| %>
-          <div class="q-small q-muted"><%= t("quote_formats.company.#{field}") %>: <%= doc.company[field] %></div>
-        <% end %>
-      <% end %>
-      <div class="q-block">
-        <% if above %>
-          <div style="text-align: center; margin-bottom: 10px;"><img src="<%= logo %>" alt="" style="<%= doc.logo_style %>" /></div>
-        <% end %>
-        <table>
-          <tr>
-            <% if cell && side == 'left' %>
-              <td style="width: <%= doc.logo_cell_width %>; padding-right: 14px;"><img src="<%= logo %>" alt="" style="<%= doc.logo_style(cell: true) %>" /></td>
-            <% end %>
-            <% unless data_below %><td><%= company_html %></td><% end %>
-            <td style="text-align: <%= data_below && side == 'right' ? 'left' : 'right' %>;<%= ' width: 38%;' unless data_below %>">
-              <% if legacy_right %>
-                <div style="margin-bottom: 8px;"><img src="<%= logo %>" alt="" style="<%= doc.logo_style %>" /></div>
-              <% end %>
-              <p class="q-title"><%= t('public_quotes.title').upcase %></p>
-              <div style="font-size: 14px; font-weight: bold;"><%= doc.folio %></div>
-              <div class="q-small q-muted"><%= t('public_quotes.date') %>: <%= doc.date.strftime('%d/%m/%Y') %></div>
-              <% if doc.quote.valid_until %>
-                <div class="q-small q-muted"><%= t('public_quotes.valid_until') %>: <%= doc.quote.valid_until.strftime('%d/%m/%Y') %></div>
-              <% end %>
-              <% doc.seller_rows.each do |key, value| %>
-                <div class="q-small q-muted"><%= key == 'name' ? t('public_quotes.seller') : t("quote_formats.company.#{key}") %>: <%= value %></div>
-              <% end %>
-            </td>
-            <% if cell && side == 'right' %>
-              <td style="width: <%= doc.logo_cell_width %>; padding-left: 14px; text-align: right;"><img src="<%= logo %>" alt="" style="<%= doc.logo_style(cell: true) %>" /></td>
-            <% end %>
-          </tr>
-        </table>
-        <% if data_below %><div style="margin-top: 10px;"><%= company_html %></div><% end %>
-      </div>
+      <%= render 'quotes/header', doc: doc %>
     <% when 'client' %>
       <% client = doc.client_rows %>
       <% if client.any? %>
@@ -108,14 +39,14 @@
                   <% case key
                      when 'image' %><td><% if row[:image] %><img class="q-thumb" src="<%= row[:image] %>" alt="" /><% end %></td>
                   <% when 'sku' %><td class="q-muted"><%= row[:sku] %></td>
-                  <% when 'description' %><td><%= item.description %></td>
+                  <% when 'description' %><td><%= item.description %><% if item.components.present? %><div class="q-muted" style="font-size: 0.85em;"><% item.components.each do |part| %><div>· <%= number_with_precision(part['quantity'], precision: 2, strip_insignificant_zeros: true) %> <%= part['unit'] %> <%= part['name'] %></div><% end %></div><% end %></td>
                   <% when 'category' %><td class="q-muted"><%= row[:category] %></td>
                   <% when 'quantity' %><td class="q-right"><%= number_with_precision(item.quantity, precision: 2, strip_insignificant_zeros: true) %></td>
                   <% when 'unit' %><td><%= item.unit %></td>
                   <% when 'price' %><td class="q-right"><%= doc.money(row[:unit_price]) %></td>
                   <% when 'amount' %><td class="q-right"><%= doc.money(row[:gross]) %></td>
                   <% when 'discount' %><td class="q-right"><%= item.discount_percent.positive? ? "#{number_with_precision(item.discount_percent, precision: 2, strip_insignificant_zeros: true)}%" : '—' %></td>
-                  <% when 'tax' %><td class="q-right"><%= "#{number_with_precision(item.tax_percent, precision: 2, strip_insignificant_zeros: true)}%" %></td>
+                  <% when 'tax' %><td class="q-right"><%= "#{number_with_precision(item.all_tax_percent, precision: 2, strip_insignificant_zeros: true)}%" %></td>
                   <% when 'total' %><td class="q-right"><%= doc.money(row[:amount]) %></td>
                   <% else %><td class="q-right"><%= row[:custom][key] %></td>
                   <% end %>
@@ -183,37 +114,7 @@
         </div>
       <% end %>
     <% when 'signatures' %>
-      <% seller = doc.option?('signatures', 'seller') && doc.quote.assignee %>
-      <% client_sign = doc.option?('signatures', 'client') %>
-      <% if seller || client_sign %>
-        <div class="q-block" style="margin-top: 36px;">
-          <table>
-            <tr>
-              <td style="width: 45%; vertical-align: bottom;">
-                <% if seller %>
-                  <div class="q-sign"><%= doc.quote.assignee.name %><br /><span class="q-small q-muted"><%= doc.company['legal_name'] %></span></div>
-                <% end %>
-              </td>
-              <td style="width: 10%;"></td>
-              <td style="width: 45%; vertical-align: bottom;">
-                <% if client_sign %>
-                  <div style="text-align: center;">
-                    <% if doc.quote.accepted_signature.present? %>
-                      <img src="<%= doc.quote.accepted_signature %>" alt="" style="height: 56px;" />
-                    <% end %>
-                  </div>
-                  <div class="q-sign">
-                    <%= doc.quote.accepted_by_name.presence || t('quote_formats.client_signature') %>
-                    <% if doc.quote.won? && doc.quote.decided_at %>
-                      <br /><span class="q-small q-muted"><%= t('quote_formats.accepted_on', date: doc.quote.decided_at.strftime('%d/%m/%Y')) %></span>
-                    <% end %>
-                  </div>
-                <% end %>
-              </td>
-            </tr>
-          </table>
-        </div>
-      <% end %>
+      <%= render 'quotes/signatures', doc: doc %>
     <% when 'footer' %>
       <% text = doc.text('footer') %>
       <% if text.present? %><div class="q-block q-footer" style="text-align: <%= doc.align('footer') %>;"><p class="q-pre"><%= text %></p></div><% end %>

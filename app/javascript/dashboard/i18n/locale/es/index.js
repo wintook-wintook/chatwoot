@@ -57,6 +57,8 @@ import billableHours from './billableHours.json'; // Horas por cobrar (F1.3)
 import purchasesMilestones from './purchasesMilestones.json'; // Pedidos al proveedor y cobro por hitos (F1.4, F1.6)
 import caseRatings from './caseRatings.json'; // Calificaciones (F1.5)
 import obligations from './obligations.json'; // Obligaciones y documentos del cliente (F2)
+import travelExpenses from './travelExpenses.json'; // Control de viáticos
+import routeSales from './routeSales.json'; // Venta en ruta y reparto
 import clientPayments from './clientPayments.json'; // Pagos del cliente y rentabilidad (F2)
 import trackingAssistant from './trackingAssistant.json'; // proyecto@asistente_agentes_ia
 import whatsappCalls from './whatsappCalls.json'; // diag/llamadas_whatsapp
@@ -121,6 +123,8 @@ export default {
   ...purchasesMilestones, // Pedidos al proveedor y cobro por hitos (F1.4, F1.6)
   ...caseRatings, // Calificaciones (F1.5)
   ...obligations, // Obligaciones y documentos del cliente (F2)
+  ...travelExpenses, // Control de viáticos
+  ...routeSales, // Venta en ruta y reparto
   ...clientPayments, // Pagos del cliente y rentabilidad (F2)
   ...trackingAssistant, // proyecto@asistente_agentes_ia
   ...whatsappCalls, // diag/llamadas_whatsapp

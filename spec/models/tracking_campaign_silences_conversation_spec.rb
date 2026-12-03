@@ -45,4 +45,35 @@ RSpec.describe TrackingCampaign, '.silences_conversation?' do
     tracking(campaign: nil)
     expect(described_class.silences_conversation?(conversation.id)).to be(false)
   end
+
+  # 2026-12-02: un Seguimiento IA vivo en la conversación seguía contestando con la campaña pausada a mano.
+  describe 'con un Seguimiento IA en la conversación' do
+    let!(:follow_up) do
+      AiFollowUp.create!(account: account, conversation: conversation, objective: 'Que confirme', status: 'active',
+                         attempts: 1, max_attempts: 3, next_run_at: 1.minute.ago)
+    end
+
+    before { tracking }
+
+    it 'pausada a mano: el mensaje del cliente no le llega al Seguimiento IA ni escribe el suyo' do
+      message = conversation.messages.new(account: account, inbox: inbox, message_type: :incoming, content: 'Hola')
+      allow(message).to receive(:log_silenced_by_campaign)
+      expect { message.send(:analyze_for_active_trackings) }.not_to have_enqueued_job(AiFollowUps::ReplyJob)
+      expect(message).to have_received(:log_silenced_by_campaign)
+
+      expect(AiFollowUps::Runner).not_to receive(:new)
+      AiFollowUps::RunJob.perform_now(follow_up.id)
+    end
+
+    it 'al reanudarla vuelve a contestar' do
+      campaign.update_columns(status: 'running') # rubocop:disable Rails/SkipsModelValidations
+      message = conversation.messages.new(account: account, inbox: inbox, message_type: :incoming, content: 'Hola')
+      expect { message.send(:analyze_for_active_trackings) }.to have_enqueued_job(AiFollowUps::ReplyJob)
+
+      runner = instance_double(AiFollowUps::Runner, call: true)
+      allow(AiFollowUps::Runner).to receive(:new).and_return(runner)
+      AiFollowUps::RunJob.perform_now(follow_up.id)
+      expect(runner).to have_received(:call)
+    end
+  end
 end

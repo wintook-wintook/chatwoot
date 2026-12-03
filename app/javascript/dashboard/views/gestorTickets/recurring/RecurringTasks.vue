@@ -1,5 +1,5 @@
 <!--
-  Agenda › Tareas que se repiten. Las que tengo (las que programé o me tocan) o, con
+  Agenda › Tareas › pestaña «Que se repiten» (antes opción propia del menú). Las que tengo (las que programé o me tocan) o, con
   Agenda en «Todo», las de todo el equipo: cada cuánto, la próxima, cómo va (a tiempo,
   tarde, no hechas) y pausar, reanudar, editar o terminar.
 -->
@@ -13,6 +13,12 @@ import RecurrenceEditModal from './RecurrenceEditModal.vue';
 export default {
   name: 'RecurringTasks',
   components: { QuickTaskModal, RecurrenceEditModal },
+  props: {
+    // Dentro de la pestaña de Tareas: sin título (ya está arriba).
+    embedded: { type: Boolean, default: false },
+    // El buscador del renglón de pestañas (Tareas): título, descripción, caso o cliente y responsable.
+    search: { type: String, default: '' },
+  },
   data() {
     return {
       rows: [],
@@ -23,6 +29,23 @@ export default {
       editing: null,
       busyId: null,
     };
+  },
+  computed: {
+    shownRows() {
+      const q = this.search.trim().toLowerCase();
+      if (!q) return this.rows;
+      return this.rows.filter(row =>
+        [
+          row.title,
+          row.description,
+          this.client(row),
+          row.case_ticket?.title,
+          row.assignee?.name,
+        ]
+          .filter(Boolean)
+          .some(text => String(text).toLowerCase().includes(q))
+      );
+    },
   },
   mounted() {
     this.fetch();
@@ -108,37 +131,46 @@ export default {
     <div
       class="flex flex-col flex-shrink-0 gap-2 px-6 py-4 bg-white border-b dark:bg-slate-900 border-slate-50 dark:border-slate-800/50"
     >
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <h1 class="m-0 text-xl font-bold text-slate-800 dark:text-slate-100">
-          {{ $t('RECURRING_TASKS.TITLE') }}
-        </h1>
+      <h1
+        v-if="!embedded"
+        class="m-0 text-xl font-bold text-slate-800 dark:text-slate-100"
+      >
+        {{ $t('RECURRING_TASKS.TITLE') }}
+      </h1>
+      <!-- Como los filtros de las otras vistas: el combo Mías/Todas, la explicación y el botón en un renglón. -->
+      <div class="flex flex-wrap items-center gap-3">
+        <select
+          v-if="seeAll"
+          :value="scope"
+          class="!mb-0 text-sm w-40"
+          data-test="recurring-scope"
+          @change="setScope($event.target.value)"
+        >
+          <option v-for="key in ['mine', 'all']" :key="key" :value="key">
+            {{ $t(`RECURRING_TASKS.${key.toUpperCase()}`) }}
+          </option>
+        </select>
+        <p
+          class="flex-1 min-w-[16rem] m-0 text-sm text-slate-500 dark:text-slate-400"
+        >
+          {{ $t('RECURRING_TASKS.SUBTITLE') }}
+        </p>
         <woot-button size="small" icon="add" @click="creating = true">
           {{ $t('RECURRING_TASKS.NEW') }}
-        </woot-button>
-      </div>
-      <p class="max-w-3xl m-0 text-sm text-slate-500 dark:text-slate-400">
-        {{ $t('RECURRING_TASKS.SUBTITLE') }}
-      </p>
-      <div v-if="seeAll" class="flex gap-1">
-        <woot-button
-          v-for="key in ['mine', 'all']"
-          :key="key"
-          size="small"
-          :variant="scope === key ? 'smooth' : 'clear'"
-          color-scheme="secondary"
-          @click="setScope(key)"
-        >
-          {{ $t(`RECURRING_TASKS.${key.toUpperCase()}`) }}
         </woot-button>
       </div>
     </div>
 
     <div class="flex-1 px-6 py-4 overflow-auto">
       <p
-        v-if="!loading && !rows.length"
+        v-if="!loading && !shownRows.length"
         class="m-0 text-sm text-slate-500 dark:text-slate-400"
       >
-        {{ $t('RECURRING_TASKS.EMPTY') }}
+        {{
+          rows.length
+            ? $t('CASE_TICKETS.TASKS.NO_MATCHES')
+            : $t('RECURRING_TASKS.EMPTY')
+        }}
       </p>
       <table
         v-else
@@ -156,7 +188,7 @@ export default {
         </thead>
         <tbody>
           <tr
-            v-for="row in rows"
+            v-for="row in shownRows"
             :key="row.id"
             class="align-top border-t border-slate-100 dark:border-slate-700"
             :class="{ 'opacity-60': row.status === 'paused' }"

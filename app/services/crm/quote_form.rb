@@ -13,8 +13,9 @@
 class Crm::QuoteForm
   HEADER_FIELDS = %i[organization_id contact_id shipping_address_id seller_id currency_id payment_term_id quote_date
                      valid_until delivery_date cfdi_use purchase_order purchase_order_date header_notes footer_notes
-                     extra_discount_type extra_discount_value freight other_charges].freeze
-  ITEM_FIELDS = %i[id article_id description unit price_list_id quantity unit_price discount_percent notes extra_notes].freeze
+                     extra_discount_type extra_discount_value freight other_charges warehouse_id].freeze
+  ITEM_FIELDS = %i[id article_id description unit price_list_id quantity unit_price discount_percent notes extra_notes
+                   warehouse_id].freeze
   TOP_ROLES = %w[normal kit].freeze
 
   def self.permit(params)

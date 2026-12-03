@@ -1,7 +1,8 @@
 <!--
-  Servicio › Pagos de clientes (Plan-Organizador-Sectores F2 · C-PAGO-CLI): los pagos de todos los clientes por
-  estado (por revisar, vencidos, pendientes, confirmados). Los comprobantes que subieron se confirman o se regresan
-  aquí. Se registran en la ficha de cada organización.
+  Clientes › Obligaciones › Pagos del cliente (Plan-Organizador-Sectores F2 · C-PAGO-CLI, va siempre con Obligaciones):
+  los pagos de todos los clientes por estado (por revisar, vencidos, pendientes, confirmados). Los comprobantes que
+  subieron se confirman o se regresan aquí. Se registran en la ficha de cada organización. `embedded`: dentro de la
+  pantalla de Obligaciones (sin su propio título).
 -->
 <script>
 import { useAlert } from 'dashboard/composables';
@@ -14,6 +15,9 @@ const TABS = ['reported', 'overdue', 'pending', 'confirmed'];
 export default {
   name: 'ClientPaymentsList',
   components: { PaymentItem },
+  props: {
+    embedded: { type: Boolean, default: false },
+  },
   data() {
     return { tab: 'reported', payments: [], counts: {}, loading: true };
   },
@@ -54,8 +58,11 @@ export default {
 </script>
 
 <template>
-  <div class="flex flex-col w-full h-full p-6 overflow-y-auto">
-    <header class="max-w-4xl mb-4">
+  <div
+    class="flex flex-col w-full"
+    :class="embedded ? '' : 'h-full p-6 overflow-y-auto'"
+  >
+    <header v-if="!embedded" class="max-w-4xl mb-4">
       <h1 class="m-0 text-xl font-semibold text-slate-900 dark:text-slate-25">
         {{ t('TITLE') }}
       </h1>

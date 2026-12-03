@@ -87,8 +87,12 @@ class Motor2CampaignsAPI extends ApiClient {
     return axios.post(`${this.url}/${id}/follow_up`, { group, name });
   }
 
-  duplicate(id) {
-    return axios.post(`${this.url}/${id}/duplicate`);
+  // inboxId: la bandeja de la copia (otro canal); sin ella, la misma.
+  duplicate(id, inboxId) {
+    return axios.post(
+      `${this.url}/${id}/duplicate`,
+      inboxId ? { inbox_id: inboxId } : {}
+    );
   }
 
   // «Simular»: la campaña completa para un contacto, sin mandar nada.

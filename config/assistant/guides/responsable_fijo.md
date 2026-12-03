@@ -2,7 +2,7 @@
 key: responsable_fijo
 title: Responsable fijo del contacto
 areas: [clients]
-keywords: [responsable fijo, responsable, dueno, dueno del cliente, ejecutivo de cuenta, vendedor asignado, asignar contacto, siempre le llega, sus conversaciones, casos nuevos, reglas de asignacion, reasignar, responsable de la organizacion, heredar, sin responsable fijo, asignar a otra persona]
+keywords: [responsable fijo, responsable, dueno, dueno del cliente, ejecutivo de cuenta, vendedor asignado, asignar contacto, siempre le llega, sus conversaciones, casos nuevos, reglas de asignacion, reasignar, responsable de la organizacion, heredar, sin responsable fijo, asignar a otra persona, vendedor, vendedor responsable]
 pages: [contact, organization, contacts, organizations]
 sources:
   - app/javascript/dashboard/routes/dashboard/conversation/contact/ContactOwnerField.vue
@@ -10,14 +10,14 @@ sources:
   - app/models/concerns/contact_owner_assignment.rb
   - app/javascript/dashboard/views/organizations/OrganizationForm.vue
   - app/services/access/grant.rb
-reviewed: 2026-11-14
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 El responsable fijo es la persona que atiende siempre a un contacto. Sus conversaciones y sus casos nuevos le llegan a ella, por encima de la asignación por turnos, las automatizaciones, las reglas de asignación y los Agentes IA.
 
 ## Dónde está
 - En la ficha del contacto, arriba, en «Responsable fijo» (al pasar el mouse explica: «Sus conversaciones y casos nuevos van siempre con esta persona, sin importar las reglas de asignación.»).
-- En la organización, en su campo «Responsable» (al crearla o con «Editar»). También sale en la columna «Responsable» de Clientes › Organizaciones y en los «Datos» de su página.
+- En la organización, en su campo «Vendedor (responsable)», pestaña «General» del formulario (al crearla o con «Editar»). También sale como «Responsable» en la columna de Clientes › Organizaciones y en los «Datos» de su página.
 
 ## Cómo se hace
 ### Ponerle responsable fijo a un contacto
@@ -28,7 +28,7 @@ El responsable fijo es la persona que atiende siempre a un contacto. Sus convers
 
 ### Ponerlo para toda una organización
 1. Abre la organización en Clientes › Organizaciones y pulsa «Editar».
-2. Elige el «Responsable» (o «Sin responsable») y pulsa «Guardar».
+2. En la pestaña «General», elige el «Vendedor (responsable)» (o «Sin responsable») y pulsa «Guardar».
 3. Sus contactos que no tienen responsable fijo propio usan este. El propio del contacto gana sobre el de la organización.
 
 ## Qué pasa con las conversaciones
@@ -49,4 +49,4 @@ El responsable fijo es la persona que atiende siempre a un contacto. Sus convers
 - ¿Ver solo lo mío incluye a estos contactos? Sí: con «Solo lo suyo» en Clientes ves los contactos de los que eres responsable fijo y los de las organizaciones a tu cargo.
 
 ## Quién puede
-Lo ve cualquiera que vea al contacto. Lo cambia quien tiene el permiso «Asignar a otra persona» (por omisión Administrador y Supervisor) y puede cambiar contactos en Clientes; los demás lo ven sin poder cambiarlo. El «Responsable» de una organización lo cambia quien puede editar la organización (Clientes en «Todo» o «Solo lo suyo»).
+Lo ve cualquiera que vea al contacto. Lo cambia quien tiene el permiso «Asignar a otra persona» (por omisión Administrador y Supervisor) y puede cambiar contactos en Clientes; los demás lo ven sin poder cambiarlo. El «Vendedor (responsable)» de una organización lo cambia quien puede editar la organización (Clientes en «Todo» o «Solo lo suyo»).

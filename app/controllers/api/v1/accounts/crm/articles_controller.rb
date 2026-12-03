@@ -10,7 +10,8 @@
 class Api::V1::Accounts::Crm::ArticlesController < Api::V1::Accounts::Crm::BaseController
   PER_PAGE = 50
   FIELDS = %i[catalog_status key name line_id unit_id status suspended_on suspension_reason is_stockable is_kit
-              purchase_unit purchase_unit_content unit_weight notes].freeze
+              purchase_unit purchase_unit_content unit_weight notes
+              uses_characteristics characteristic1_id characteristic2_id characteristic3_id].freeze
   COMPONENT_FIELDS = %i[id component_id quantity replaceable units_editable position _destroy].freeze
 
   before_action :check_sales_write_access, except: %i[index show]

@@ -115,6 +115,8 @@
       },
       "TEMPLATE": "Plantilla",
       "create_quote": "Nueva cotización",
+      "route_order": "Pedido (venta en ruta)",
+      "no_sale": "No compró",
       "send_quote": "Enviar cotización",
       "QUANTITY": "Cantidad",
       "UNIT_PRICE": "Precio sin IVA",
@@ -134,7 +136,7 @@
       "CHECKLIST": "Puntos de la lista que quedan hechos",
       "MINUTES": "Tiempo dedicado (minutos)",
       "CLOSES_VISIT": "Al confirmar, la visita queda como realizada.",
-      "FIELD_REST": "Las fotos, la firma del cliente y terminar la orden se hacen en «Mi ruta».",
+      "FIELD_REST": "Las fotos, la firma del cliente y terminar la orden se hacen en «Mis visitas».",
       "nfc_link": "Enlace NFC",
       "NFC_MESSAGE": "Mensaje que envía el cliente",
       "NFC_WRITE": "Grabar en etiqueta",
@@ -368,7 +370,7 @@
         "INSTALL_HINT": "Ya adentro: en Android, menú › «Instalar app»; en iPhone, Compartir › «Agregar a inicio».",
         "ERROR": "No se pudo generar el código. Intenta de nuevo."
       },
-      "MY_ROUTE": "Mi ruta",
+      "MY_ROUTE": "Mis visitas",
       "NOTICES": {
         "BELL": "Avisos ({count} sin leer)",
         "EMPTY": "No tienes avisos nuevos.",
@@ -1116,7 +1118,7 @@
     "CAMPAIGN": {
       "SUBTITLE": "Toca la puerta en tus campañas: la campaña manda el primer mensaje y él sigue cuando contestan. Despierta el interés, resuelve las primeras dudas y pasa al interesado a quien sigue.",
       "NAME_PLACEHOLDER": "p. ej. Ana – campañas",
-      "WHERE_USED": "No atiende bandejas: lo eliges en la pantalla de campañas, en «¿Qué?».",
+      "WHERE_USED": "No atiende bandejas: se usa dentro de una campaña, en su paso «Cómo atiende».",
       "STEPS": {
         "agent": "El agente",
         "business": "Tu empresa",
@@ -1238,7 +1240,8 @@
         "welcome": "Con la bienvenida",
         "booking": "Al agendar la cita",
         "tickets": "Al levantar un caso",
-        "touch": "En el toque {n}"
+        "touch": "En el toque {n}",
+        "first": "Desde el primer envío"
       },
       "ADD": "Subir imágenes o archivos",
       "UPLOADING": "Subiendo…",
@@ -1247,7 +1250,13 @@
       "LIMITS": "Máximo 2 por mensaje y nunca repite uno, salvo que se lo pidan. WhatsApp acepta imagen JPG o PNG hasta 5 MB, video hasta 16 MB y PDF hasta 100 MB. En un toque solo sale si la ventana de 24 h está abierta.",
       "IMAGE_TYPE": "«{name}»: la imagen debe ser JPG o PNG.",
       "TOO_BIG": "«{name}» pesa más de lo que acepta WhatsApp.",
-      "UPLOAD_ERROR": "No se pudo subir el archivo."
+      "UPLOAD_ERROR": "No se pudo subir el archivo.",
+      "REMOVE_CONFIRM": "¿Quitar «{name}»? El agente ya no lo podrá mandar.",
+      "REMOVE_ERROR": "No se pudo quitar el archivo; intenta de nuevo."
+    },
+    "TEMPLATE_EYE": {
+      "SHOW": "Ver cómo se ve la plantilla",
+      "HIDE": "Cerrar"
     },
     "AGENT_VOICE": {
       "TITLE": "Cómo habla este agente",

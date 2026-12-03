@@ -3,6 +3,9 @@
     · Obligaciones: tablero cliente × obligación del mes (pendiente, hecha, no aplica, vencida); un clic la marca hecha,
       el menú de la celda la deja «no aplica» o pendiente. Filtro por responsable. «Asignar a clientes» en bloque.
     · Documentos del mes (con la capacidad «Documentos del cliente»): qué mandó cada cliente y qué falta.
+    · Vencimientos (va con Obligaciones): e.firma, CSD y lo que se le vence a cada cliente (ClientDeadlinesPanel).
+    · Pagos del cliente (va siempre con Obligaciones): lo que el cliente paga a terceros y su comprobante
+      (ClientPaymentsList; se registran en la ficha de la organización).
   Quien solo ve lo suyo, solo ve sus clientes (lo decide el servidor).
 -->
 <script>
@@ -11,15 +14,27 @@ import { useAlert } from 'dashboard/composables';
 import ObligationsAPI from 'dashboard/api/obligations';
 import OrganizationsAPI from 'dashboard/api/organizations';
 import { STATE_CLASSES, currentPeriod } from './obligationHelpers';
+import ClientPaymentsList from '../clientPayments/ClientPaymentsList.vue';
+import ClientDeadlinesPanel from '../clientDeadlines/ClientDeadlinesPanel.vue';
+
+// ?tab= en la liga: documentos | pagos | vencimientos
+const QUERY_TABS = {
+  documentos: 'documents',
+  pagos: 'payments',
+  vencimientos: 'deadlines',
+};
+// Las que se cargan solas (no usan el mes ni el responsable de arriba).
+const OWN_TABS = ['payments', 'deadlines'];
 
 const T = 'OBLIGATIONS';
 const NEXT = { pending: 'done', overdue: 'done', done: 'pending' };
 
 export default {
   name: 'ObligationsBoard',
+  components: { ClientPaymentsList, ClientDeadlinesPanel },
   data() {
     return {
-      tab: this.$route?.query?.tab === 'documentos' ? 'documents' : 'board',
+      tab: QUERY_TABS[this.$route?.query?.tab] || 'board',
       period: currentPeriod(),
       userId: '',
       board: { types: [], clients: [], counts: {} },
@@ -43,7 +58,12 @@ export default {
       const list = [{ key: 'board', label: this.t('TABS.BOARD') }];
       if (this.hasDocuments)
         list.push({ key: 'documents', label: this.t('TABS.DOCUMENTS') });
+      list.push({ key: 'payments', label: this.t('TABS.PAYMENTS') });
+      list.push({ key: 'deadlines', label: this.t('TABS.DEADLINES') });
       return list;
+    },
+    ownTab() {
+      return OWN_TABS.includes(this.tab);
     },
     countItems() {
       return ['overdue', 'pending', 'done', 'not_applicable']
@@ -73,6 +93,10 @@ export default {
       return `${day}/${month}`;
     },
     async load() {
+      if (OWN_TABS.includes(this.tab)) {
+        this.loading = false;
+        return;
+      }
       this.loading = true;
       try {
         if (this.tab === 'documents') {
@@ -183,10 +207,19 @@ export default {
           {{ t('TITLE') }}
         </h1>
         <p class="m-0 mt-1 text-sm text-slate-600 dark:text-slate-400">
-          {{ tab === 'documents' ? t('DOCS.SUBTITLE') : t('SUBTITLE') }}
+          {{
+            tab === 'documents'
+              ? t('DOCS.SUBTITLE')
+              : tab === 'payments'
+              ? t('PAYMENTS_SUBTITLE')
+              : tab === 'deadlines'
+              ? t('DEADLINES.SUBTITLE')
+              : t('SUBTITLE')
+          }}
         </p>
       </div>
       <input
+        v-if="!ownTab"
         v-model="period"
         type="month"
         class="!mb-0 !w-44"
@@ -212,7 +245,7 @@ export default {
         {{ t('ASSIGN.BUTTON') }}
       </woot-button>
       <woot-button
-        v-else
+        v-else-if="tab === 'documents'"
         size="small"
         variant="smooth"
         :disabled="busy"
@@ -242,7 +275,12 @@ export default {
       </button>
     </nav>
 
-    <p v-if="loading" class="text-sm text-slate-500">{{ t('LOADING') }}</p>
+    <ClientPaymentsList v-if="tab === 'payments'" embedded />
+    <ClientDeadlinesPanel v-else-if="tab === 'deadlines'" />
+
+    <p v-else-if="loading" class="text-sm text-slate-500">
+      {{ t('LOADING') }}
+    </p>
 
     <!-- Tablero cliente × obligación -->
     <template v-else-if="tab === 'board'">

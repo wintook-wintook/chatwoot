@@ -2,7 +2,7 @@
 key: dali_telefono
 title: Dali en el teléfono (instalarlo como app)
 areas: []
-keywords: [dali en el telefono, celular, movil, app movil, aplicacion, descargar, descargar la app, play store, app store, google play, tienda de aplicaciones, kontrolya en el celular, instalar, instalar app, icono, pantalla de inicio, agregar a inicio, agregar a pantalla principal, android, iphone, safari, chrome, qr, codigo qr, /dali, app de dali, dictar, microfono, permiso del microfono, no me deja instalar, me pide firmarme, avisos, notificaciones, notificacion, campanita, no me llegan avisos, push, ahora no, marcar todo como leido, cambiar de empresa, ir a kontrolya, abrir en kontrolya, mi ruta, generar otro codigo]
+keywords: [mis visitas, actualizar, version nueva, hay una version nueva, ruta de hoy, negocio, cobranza, contratos, equipo, agendar visitas, dali en el telefono, celular, movil, app movil, aplicacion, descargar, descargar la app, play store, app store, google play, tienda de aplicaciones, kontrolya en el celular, instalar, instalar app, icono, pantalla de inicio, agregar a inicio, agregar a pantalla principal, android, iphone, safari, chrome, qr, codigo qr, /dali, app de dali, dictar, microfono, permiso del microfono, no me deja instalar, me pide firmarme, avisos, notificaciones, notificacion, campanita, no me llegan avisos, push, ahora no, marcar todo como leido, cambiar de empresa, ir a kontrolya, abrir en kontrolya, mi ruta, generar otro codigo]
 pages: [profile, field_route]
 sources:
   - app/javascript/dashboard/views/dali/**/*.vue
@@ -10,7 +10,8 @@ sources:
   - app/javascript/dashboard/components/assistant/**/*.vue
   - app/javascript/dashboard/helper/daliPush.js
   - app/controllers/api/v1/accounts/assistant_controller.rb
-reviewed: 2026-11-25
+  - app/services/assistant/capabilities.rb
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 Usar a Dali desde el celular a pantalla completa, como una app con su propio ícono: escribirle o dictarle, ver qué tienes hoy, contestar a tus clientes, cotizar y agendar, con los mismos permisos que en la plataforma.
@@ -39,9 +40,9 @@ Usar a Dali desde el celular a pantalla completa, como una app con su propio íc
 ### Usarlo
 1. Ábrelo con el ícono: se ve a pantalla completa y no te vuelve a pedir la contraseña durante 2 meses.
 2. Escribe o toca el micrófono para dictar; vuelve a tocarlo al terminar. El texto queda en el cuadro para que lo revises y lo mandes.
-3. Los botones de abajo empiezan la plática, según tu rol: «Mi día», «Sin responder» (si puedes escribir en Conversaciones), «Cotizar» (si puedes crear en Ventas), «Visitas de hoy» (si tienes Agenda), «Agendar», «Anotar» y «Ventas» (si tienes Ventas).
-4. Arriba: el «+» empieza una conversación nueva y el menú ⋮ tiene «Ir a Kontrolya» (abre la plataforma), «Activar avisos en este teléfono» (si aún no los activas), «Instalar en este teléfono» (cuando el navegador lo permite) y, si estás en varias empresas, «Empresa» para cambiar.
-5. Si sales a campo (y tienes Agenda), el botón «Mi ruta» de arriba abre tus visitas para marcar «Llegué», tomar fotos y la firma; «Volver a Dali» te regresa.
+3. Los botones de abajo empiezan la plática, según tu rol: «Mi día», «Ruta de hoy» (si tu empresa usa la venta en ruta y tienes Ventas), los de quien dirige («Negocio» y «Conversaciones» si ves Mi negocio, «Equipo» si ves la Agenda de todos, «Cobranza» el Administrador, «Contratos» si ves Clientes o Ventas), «Sin responder» (si puedes escribir en Conversaciones), «Cotizar» (si puedes crear en Ventas), «Mis visitas» (si tienes Agenda; te contesta en la plática), «Agendar», «Anotar» y «Ventas» (si tienes Ventas).
+4. Arriba: el «+» empieza una conversación nueva y el menú ⋮ tiene «Ir a Kontrolya» (abre la plataforma), «Actualizar» (carga la versión más reciente), «Activar avisos en este teléfono» (si aún no los activas), «Instalar en este teléfono» (cuando el navegador lo permite) y, si estás en varias empresas, «Empresa» para cambiar. Si sale «Hay una versión nueva», toca «Actualizar».
+5. Si sales a campo (y tienes Agenda), el botón «Mis visitas» de arriba abre tus visitas para marcar «Llegué», tomar fotos y la firma; «Volver a Dali» te regresa. Si vendes en ruta, arriba también está «Ruta de hoy»: te dice qué clientes te faltan.
 6. Dali no cambia de pantalla solo: cuando hay algo que abrir deja el botón «Abrir en Kontrolya», y las pantallas que nombra salen como liga. Se abren en la plataforma (un caso, una cotización, una conversación); el botón «Volver a Dali» te regresa.
 
 ### Avisos en el teléfono
@@ -62,7 +63,7 @@ Usar a Dali desde el celular a pantalla completa, como una app con su propio íc
 - No me aparece «Instalar»: en Android usa el menú ⋮ de Chrome › «Agregar a la pantalla principal»; en iPhone tiene que ser desde Safari, con Compartir › «Agregar a inicio».
 - En el iPhone, ya instalado, me pidió firmarme otra vez: es normal la primera vez, porque la app instalada guarda su sesión aparte de Safari. Entra con tu correo y contraseña una vez.
 - No me deja dictar: acepta el permiso del micrófono cuando lo pida. Si lo negaste, actívalo en los permisos del sitio (Android: Chrome › candado de la dirección › Permisos; iPhone: Ajustes › Safari › Micrófono).
-- No veo un botón nuevo: cierra Dali y vuelve a abrirlo (o recarga la página) para que tome la versión más reciente.
+- No veo un botón nuevo: en el menú ⋮ toca «Actualizar» (o cierra Dali y vuelve a abrirlo) para que tome la versión más reciente.
 - Estoy en varias empresas: en el menú ⋮ de Dali eliges la empresa.
 - No me llegan avisos en el iPhone: tienen que activarse con Dali instalado en la pantalla de inicio (iOS 16.4 o más nuevo) y abierto desde el ícono, no desde Safari.
 - El teléfono bloqueó los avisos: actívalos en los permisos (Android: Chrome › candado de la dirección › Notificaciones; iPhone: Ajustes › Notificaciones › Dali) y vuelve a tocar «Activar avisos en este teléfono».

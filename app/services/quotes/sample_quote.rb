@@ -13,7 +13,8 @@ module Quotes::SampleQuote
     quote = account.quotes.new(number: 1, version: 1, currency: CaseSetting.for_account(account).default_currency,
                                valid_until: 15.days.from_now.to_date, assignee: user, apply_withholdings: false,
                                contact: account.contacts.new(name: 'Cliente de ejemplo', email: 'cliente@ejemplo.com',
-                                                             phone_number: '+525512345678'))
+                                                             phone_number: '+525512345678'),
+                               payment_term_name: PaymentTerm.default_for(account)&.name || 'Crédito 30 días')
     quote.items.build(description: 'Servicio de instalación', quantity: 1, unit: 'serv', unit_price: 2500, tax_percent: 16)
     quote.items.build(description: 'Equipo modelo X200', quantity: 2, unit: 'pza', unit_price: 1800, discount_percent: 10,
                       tax_percent: 16)

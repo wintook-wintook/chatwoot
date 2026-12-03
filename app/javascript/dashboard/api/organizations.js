@@ -34,6 +34,22 @@ class OrganizationsAPI extends ApiClient {
     return axios.delete(`${this.url}/${id}`);
   }
 
+  // Migración CRM Zeus F2 — domicilio y consignatarios ({ addresses } / { address })
+  addresses(id) {
+    return axios.get(`${this.url}/${id}/addresses`);
+  }
+
+  saveAddress(id, address) {
+    const url = `${this.url}/${id}/addresses`;
+    return address.id
+      ? axios.patch(`${url}/${address.id}`, { address })
+      : axios.post(url, { address });
+  }
+
+  removeAddress(id, addressId) {
+    return axios.delete(`${this.url}/${id}/addresses/${addressId}`);
+  }
+
   // Plan-Organizaciones O2 — { opportunities, cases, quotes, contracts, assets }
   summary(id) {
     return axios.get(`${this.url}/${id}/summary`);
@@ -55,6 +71,11 @@ class OrganizationsAPI extends ApiClient {
 
   template() {
     return axios.get(`${this.url}/template`, { responseType: 'blob' });
+  }
+
+  // Las de la pestaña y búsqueda actuales, con las columnas que acepta importCsv.
+  exportCsv(params) {
+    return axios.get(`${this.url}/export`, { params, responseType: 'blob' });
   }
 
   importCsv(file) {

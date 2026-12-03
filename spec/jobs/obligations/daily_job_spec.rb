@@ -22,7 +22,7 @@ RSpec.describe Obligations::DailyJob do
   end
 
   it 'sin las capacidades no hace nada' do
-    account.update!(custom_attributes: { 'kontrolya' => { 'sector' => 'trading' } })
+    account.update!(custom_attributes: { 'kontrolya' => { 'capabilities' => { 'obligations' => false, 'client_documents' => false } } })
     described_class.perform_now
     expect(ClientObligation.where(account: account)).to be_empty
     expect(DocumentRequest.last.last_period).to be_nil

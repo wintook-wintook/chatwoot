@@ -5,10 +5,13 @@
   v-model: { nudges: 0-2, templates: [], template_days }
 -->
 <script>
+import TemplateEye from './TemplateEye.vue';
+
 const NUDGE_HOURS = [2, 20];
 
 export default {
   name: 'FollowUpPlan',
+  components: { TemplateEye },
   model: { prop: 'value', event: 'input' },
   props: {
     value: { type: Object, required: true },
@@ -105,6 +108,7 @@ export default {
           @change="toggle(name)"
         />
         {{ name }}
+        <TemplateEye :name="name" />
       </label>
       <label
         v-if="value.templates.length"

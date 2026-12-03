@@ -2,10 +2,10 @@
 key: bandejas_integraciones
 title: Bandejas, integraciones y equipos
 areas: [settings]
-keywords: [bandeja, bandejas, bandeja de entrada, canal, canales, agregar canal, otro canal, nuevo canal, agregar bandeja, conectar whatsapp, whatsapp, whatsapp cloud, unoapi, twilio, correo, email, sitio web, chat del sitio, widget, telegram, messenger, instagram, tiktok, line, sms, canal api, horario de atencion, saludo, encuesta de satisfaccion, csat, formulario previo al chat, eliminar bandeja, integracion, integraciones, webhook, api, token de acceso, crm, crm administrativo, kontrolya crm, erp, contpaqi, sistema administrativo, conectar con otro sistema, openai, panel de aplicaciones, dialogflow, traductor, equipo, equipos, crear equipo, asignacion automatica, quien atiende]
+keywords: [bandeja, bandejas, bandeja de entrada, canal, canales, agregar canal, otro canal, nuevo canal, agregar bandeja, conectar whatsapp, whatsapp, whatsapp cloud, unoapi, twilio, correo, email, sitio web, chat del sitio, widget, telegram, messenger, instagram, tiktok, line, sms, canal api, horario de atencion, saludo, encuesta de satisfaccion, csat, formulario previo al chat, eliminar bandeja, integracion, integraciones, webhook, api, token de acceso, crm, crm administrativo, kontrolya crm, erp, contpaqi, sistema administrativo, conectar con otro sistema, openai, panel de aplicaciones, dialogflow, traductor, equipo, equipos, crear equipo, asignacion automatica, quien atiende, diagnostico, diagnostico de whatsapp, whatsapp no recibe, whatsapp no envia, reconectar, reconectar con meta, permiso de meta, token vencido, suscribir, copiar diagnostico, error de meta, mensaje fallido, llamadas]
 pages: [settings, inboxes, integrations, teams, profile, account_settings]
-sources: [app/javascript/dashboard/routes/dashboard/settings/inbox/**/*.vue, app/javascript/dashboard/routes/dashboard/settings/integrations/**/*.vue, app/javascript/dashboard/routes/dashboard/settings/teams/**/*.vue, config/integration/apps.yml, config/features.yml, app/javascript/dashboard/i18n/locale/es/inboxMgmt.json, app/javascript/dashboard/i18n/locale/es/integrations.json, app/javascript/dashboard/i18n/locale/es/teamsSettings.json]
-reviewed: 2026-11-14
+sources: [app/javascript/dashboard/routes/dashboard/settings/inbox/**/*.vue, app/javascript/dashboard/routes/dashboard/settings/integrations/**/*.vue, app/javascript/dashboard/routes/dashboard/settings/teams/**/*.vue, config/integration/apps.yml, config/features.yml, app/javascript/dashboard/i18n/locale/es/inboxMgmt.json, app/javascript/dashboard/i18n/locale/es/integrations.json, app/javascript/dashboard/i18n/locale/es/teamsSettings.json, app/javascript/dashboard/i18n/locale/es/whatsappHealth.json, app/controllers/api/v1/accounts/whatsapp/health_checks_controller.rb]
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 - Una bandeja de entrada es donde llegan y se atienden las conversaciones de un canal: un número de WhatsApp, un correo, el chat del sitio web, una red social, etc. Cada canal conectado es una bandeja.
@@ -31,12 +31,25 @@ Ajustes › Bandejas de Entrada, Ajustes › Integraciones y Ajustes › Equipos
 
 ### Cambiar los ajustes de una bandeja
 En Ajustes › Bandejas de Entrada pulsa «Ajustes» de la bandeja. Tiene estas pestañas (algunas solo en ciertos canales):
-- «Ajustes»: imagen y «Nombre de la bandeja», el saludo del canal («Activar el saludo del canal»), la «Activar encuesta de satisfacción (CSAT)» y, en el chat del sitio web, colores, bienvenida y «Tiempo de respuesta». Guarda con «Guardar».
+- «Ajustes»: imagen y «Nombre de la bandeja», el saludo del canal («Activar el saludo del canal»), la «Activar encuesta de satisfacción (CSAT)», el «Centro de ayuda» ligado a la bandeja y, en el chat del sitio web, colores, bienvenida y «Tiempo de respuesta». Guarda con «Guardar».
 - «Agentes»: quién atiende, «Activar la asignación automática» (reparte solas las conversaciones nuevas) y «Permitir que el agente borre mensajes».
 - «Horario de atención»: «Activar el horario de atención en esta bandeja», el «Mensaje para visitantes fuera de horario», la zona horaria y el horario de la semana. Guarda con «Guardar el horario de atención».
 - «Formulario previo al chat» y «Diseño del widget»: solo en el chat del sitio web.
 - «Configuración»: los datos técnicos del canal (por ejemplo, en WhatsApp, el «Token de verificación del webhook» y «Cambiar API Key»).
+- «Diagnóstico» (solo WhatsApp Cloud): revisa con Meta por qué la bandeja no recibe o no envía (ver abajo).
+- «Preguntas de Calificación (Beta)» (solo WhatsApp) y «Llamadas» (solo WhatsApp Cloud, si tu cuenta tiene las llamadas activadas).
 Si un administrador también quiere ver todas las bandejas, debe agregarse a cada una.
+
+### Revisar por qué WhatsApp no recibe o no envía (Diagnóstico)
+1. En Ajustes › Bandejas de Entrada pulsa «Ajustes» de la bandeja de WhatsApp Cloud y abre la pestaña «Diagnóstico».
+2. Pulsa «Ejecutar diagnóstico». Solo consulta a Meta, no cambia nada. Sale «Todo en orden.» o cuántos problemas y avisos hay, en tres grupos: «Recibir mensajes», «Enviar mensajes» y «Sistema», cada renglón con «Bien», «Atención», «Problema» o «No se pudo revisar».
+3. Según lo que salga: «Suscribir ahora» (para que Meta nos mande los mensajes; pide confirmar), «Cambiar token» o «Abrir Meta».
+4. «Copiar diagnóstico para soporte» copia el resultado para pegarlo en tu reporte.
+
+### Reconectar WhatsApp con Meta
+1. Si Meta rechazó el permiso, arriba de la bandeja sale un aviso rojo («WhatsApp perdió el permiso de Meta…»).
+2. En la pestaña «Diagnóstico», en «Reconexión con Meta», pulsa «Reconectar con Meta». Se abre la ventana de Meta: entra con la cuenta que administra el negocio y elige el mismo número.
+3. Queda la misma bandeja con el mismo número («Listo: la bandeja quedó reconectada.»). Si no hace falta, el apartado lo dice; úsalo solo si soporte te lo pide o si cambió la cuenta de Meta que administra el número.
 
 ### Eliminar una bandeja
 1. Pulsa «Eliminar» en la bandeja.
@@ -70,7 +83,7 @@ Activación Bot EVA, Activación agente seguimiento, Activación agente vendedor
 
 ## Límites
 - No hay tarjeta de integración para CONTPAQi ni para un ERP. CONTPAQi solo existe como fuente de la Base de Conocimiento (ver guía base_conocimiento).
-- Para otro CRM o sistema que no está en la lista: usa un Webhook (la plataforma le avisa), el canal API, o la API de la plataforma con el «Token de Acceso» de tu perfil y el «ID de la cuenta» de Ajustes › Configuración de Cuenta.
+- Para otro CRM o sistema que no está en la lista: usa un Webhook (la plataforma le avisa), el canal API, o la API de la plataforma con el «Token de Acceso» de tu perfil y el «ID de la cuenta» de Ajustes › Tu empresa › «General» (al final).
 - Los canales apagados al agregar bandeja no los activa el Administrador de la cuenta: se piden a soporte.
 
 ## Dudas frecuentes
@@ -80,6 +93,8 @@ Activación Bot EVA, Activación agente seguimiento, Activación agente vendedor
 - Un usuario no ve las conversaciones de un canal: no está agregado a esa bandeja, o su rol solo le deja ver lo suyo.
 - ¿Borrar un equipo borra conversaciones? No; solo les quita la asignación a ese equipo.
 - Las plantillas de WhatsApp se dan de alta en Catálogos › Plantillas de WhatsApp (guía respuestas_plantillas).
+- Un mensaje de WhatsApp no salió: pasa el mouse sobre el mensaje fallido; el error de Meta sale en palabras claras (por ejemplo «Pasaron más de 24 h desde el último mensaje del cliente: usa una plantilla.»). Si dice que el permiso de Meta venció, reconecta la bandeja en su pestaña «Diagnóstico».
+- WhatsApp dejó de recibir mensajes: corre el «Diagnóstico» de la bandeja antes de reportarlo a soporte.
 
 ## Quién puede
 Solo el Administrador agrega y cambia bandejas, equipos e integraciones.

@@ -10,8 +10,9 @@
 class Crm::QuoteCopy
   HEADER = %i[organization_id contact_id shipping_address_id seller_id currency_id payment_term_id cfdi_use purchase_order
               purchase_order_date header_notes footer_notes extra_discount_type extra_discount_value freight
-              other_charges].freeze
-  ITEM = %i[role article_id description unit price_list_id quantity unit_price discount_percent notes extra_notes].freeze
+              other_charges warehouse_id].freeze
+  ITEM = %i[role article_id description unit price_list_id quantity unit_price discount_percent notes extra_notes
+            warehouse_id].freeze
   BLOCKED_STATUSES = %w[inactive sales_suspended suspended].freeze
 
   attr_reader :removed

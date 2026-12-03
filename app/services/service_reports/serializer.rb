@@ -16,7 +16,9 @@ class ServiceReports::Serializer
       checklist: checklist, logs: logs, time_entries: time_entries,
       running_entry: running_entry, actual_hours: @ticket.actual_hours&.to_f,
       missing: @ticket.service_report_missing, report_sent_at: @ticket.report_sent_at,
-      public_url: ServiceReports::Delivery.public_url(@ticket)
+      public_url: ServiceReports::Delivery.public_url(@ticket),
+      # Horas cobrables (de base): solo si a este cliente se le cobra por hora.
+      billable: BillableHours.applies_to?(@ticket.account, @ticket.contact_id, @ticket.organization_id)
     }.merge(asset_json).merge(portal_json)
   end
 

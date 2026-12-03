@@ -167,17 +167,23 @@ export default {
         ].join(' · ');
       }
       if (type === 'conversation_unlinked') {
-        return this.$t('CASE_TICKETS.CONVERSATION_ACTIONS.EVENT', {
+        // Movida a otro caso: dice a cuál.
+        const key = p.moved_to ? 'EVENT_MOVED_TO' : 'EVENT';
+        return this.$t(`CASE_TICKETS.CONVERSATION_ACTIONS.${key}`, {
           id: p.display_id,
           inbox: p.inbox_name || '—',
+          folio: p.moved_to,
         });
       }
       if (type === 'conversation_link') {
         let key = p.created ? 'EVENT_CREATED' : 'EVENT';
         if (p.extra) key = 'EVENT_EXTRA';
+        if (p.moved_from) key = 'EVENT_MOVED_FROM';
+        if (p.primary_changed) key = 'EVENT_PRIMARY';
         return this.$t(`CASE_TICKETS.CONVERSATION_ACTIONS.${key}`, {
           id: p.display_id,
           inbox: p.inbox_name || '—',
+          folio: p.moved_from,
         });
       }
       // Plan-Metricas-Comercial — compromiso del cliente: se marcó, se movió la

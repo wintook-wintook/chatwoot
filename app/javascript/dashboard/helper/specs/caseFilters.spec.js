@@ -113,6 +113,20 @@ describe('caseFilters', () => {
     expect(normalizeFineFilters(null)).toEqual(filters({}));
   });
 
+  it('Uso interno en todas las clases; «Sin compromiso» solo en Comercial', () => {
+    const f = filters({ internal_use: 'exclude', commitment: 'no' });
+    expect(fineFiltersToParams(f, 'commercial', 'all')).toEqual({
+      internal_use: 'exclude',
+      committed: false,
+    });
+    expect(fineFiltersToParams(f, 'support', 'all')).toEqual({
+      internal_use: 'exclude',
+    });
+    expect(
+      fineFiltersToParams(filters({ internal_use: 'only' }), 'project', 'mine')
+    ).toEqual({ internal_use: 'only' });
+  });
+
   it('Orden: etapa → estados; visita y facturable; cierre solo en etapas cerradas', () => {
     expect(stageToParams('open')).toEqual({ status: 'pending' });
     expect(stageToParams('scheduled')).toEqual({

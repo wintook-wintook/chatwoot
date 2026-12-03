@@ -443,7 +443,7 @@ export default {
         additional_attributes: {
           ...this.contact.additional_attributes,
           description: this.description,
-          company_name: this.companyName,
+          ...(this.isIntegrationEnabled ? { company_name: this.companyName } : {}),
           country_code: this.country.id,
           country:
             this.country.name ===
@@ -733,7 +733,9 @@ export default {
           <input v-model.trim="name" type="text" :placeholder="$t('CONTACT_FORM.FORM.NAME.PLACEHOLDER')"
             @input="v$.name.$touch" @keydown.enter.prevent.stop="preventFormSubmitOnEnter" />
         </label>
-        <div>
+        <!-- Empresa: solo con la integración de CRMZeus (la sincroniza); sin ella el campo ya no se usa,
+             la empresa es la organización ligada. -->
+        <div v-if="isIntegrationEnabled">
           <!-- Empresa (con Agregar/Buscar de CRMZeus cuando aplica) -->
           <ContactDetailsItem compact :title="$t('CONTACT_FORM_V2.COMPANY')">
             <template v-if="shouldShowOrganizationButtons" #button>

@@ -66,6 +66,7 @@
         "CONTACT_SEARCH": {
           "PLACEHOLDER": "Buscar contacto por nombre o teléfono..."
         },
+        "PRICE_LIST": {"LABEL": "Lista de precios del distribuidor", "DEFAULT": "La primera marcada «Para distribuidores»", "HINT": "Sus cotizaciones toman el precio de esta lista y no lo puede cambiar."},
         "PHONE": {
           "LABEL": "Teléfono de trabajo",
           "PLACEHOLDER": "+52 55 1234 5678",
@@ -145,13 +146,15 @@
       "SUPERVISOR": "Supervisor",
       "SELLER": "Vendedor",
       "TECHNICIAN": "Técnico / Soporte",
-      "VIEWER": "Consulta"
+      "VIEWER": "Consulta",
+      "DISTRIBUTOR": "Distribuidor"
     },
     "ROLE_HINTS": {
       "SUPERVISOR": "Ve todo menos Ajustes. Es el rol de los usuarios que no tienen otro.",
       "SELLER": "Ventas, sus conversaciones, su agenda y sus clientes; solo lo suyo.",
       "TECHNICIAN": "Servicio, sus conversaciones, su agenda y sus clientes; solo lo suyo y sin montos.",
-      "VIEWER": "Solo Informes y Mi negocio, para mirar (un socio, el contador)."
+      "VIEWER": "Solo Informes y Mi negocio, para mirar (un socio, el contador).",
+      "DISTRIBUTOR": "Como el vendedor pero más cerrado: sus conversaciones, su agenda, sus clientes y sus cotizaciones con su lista de precios. Sin Catálogos."
     },
     "AREAS": {
       "CONVERSATIONS": "Conversaciones",
@@ -175,7 +178,9 @@
       "TAKE_UNASSIGNED": "Tomar lo que no tiene dueño (ve «No asignadas»)",
       "DELETE": "Borrar",
       "EXPORT": "Exportar",
-      "SEE_AMOUNTS": "Ver montos"
+      "SEE_AMOUNTS": "Ver montos",
+      "CAPTURE_EXPENSES": "Capturar viáticos a nombre de otros",
+      "APPROVE_EXPENSES": "Aprobar y reembolsar viáticos"
     }
   }
 }

@@ -5,6 +5,8 @@
 # POST /task_reports  (multipart) { item_type: task|meeting, item_id, content,
 #                                   task_outcome_id, evidence[] }
 #   Se manda ANTES de concluir; se cierra solo cuando la tarea de verdad se concluye.
+#   Si ya había uno pendiente (el «concluir» falló), se reusa; si la tarea ya está
+#   concluida, nace cerrado.
 # POST /task_reports  (multipart) { item_type: task, item_id, progress: true, content, done_at, ... }
 #   Avance: lo hecho en una tarea que sigue pendiente. Nace cerrado (cuenta y entra a la
 #   actividad del caso ya); el reporte de cierre se sigue pidiendo al concluirla.
@@ -43,10 +45,11 @@ class Api::V1::Accounts::TaskReportsController < Api::V1::Accounts::BaseControll
     return render_access_denied unless reportable?(item)
     return create_progress(item) if progress?
 
-    report = TaskReport.build_for(item, report_attrs)
+    report = nil
     TaskReport.transaction do
-      item.task_reports.pending_close.destroy_all # reintento: manda el último
+      report = close_report_for(item)
       report.save!
+      report.close! if item.concluded? # ya concluida (p. ej. por otra pantalla): cuenta desde ya
     end
     render json: { task_report: report_json(report) }, status: :created
   rescue ActiveRecord::RecordInvalid => e
@@ -55,13 +58,28 @@ class Api::V1::Accounts::TaskReportsController < Api::V1::Accounts::BaseControll
 
   private
 
-  # F1.3 horas cobrables: si la cuenta las usa y cómo se cobraría por omisión este tiempo.
-  def billing_suggestion
-    return { billable: false } unless BillableHours.on?(Current.account)
+  # Reporte de cierre: si quedó uno pendiente (se mandó y el «concluir» falló o se
+  # reintenta), se reusa ese mismo con lo nuevo; nunca quedan dos sin cerrar.
+  def close_report_for(item)
+    pending = item.task_reports.pending_close.order(:id).to_a
+    report = pending.pop
+    pending.each(&:destroy!)
+    return TaskReport.build_for(item, report_attrs) unless report
 
-    { billable: true, billing: BillableHours.default_for(Current.account, *suggestion_client) }
+    attrs = report_attrs
+    attrs.delete(:evidence) if attrs[:evidence].blank? # sin archivos nuevos conserva los que ya tenía
+    report.assign_attributes(attrs.merge(title: item.title))
+    report
+  end
+
+  # F1.3 horas cobrables: si a este cliente se le cobra por hora (si no, no se pregunta) y cómo por omisión.
+  def billing_suggestion
+    client = suggestion_client
+    return { billable: false } unless BillableHours.applies_to?(Current.account, *client)
+
+    { billable: true, billing: BillableHours.default_for(Current.account, *client) }
   rescue ActiveRecord::RecordNotFound
-    { billable: true, billing: nil }
+    { billable: false, billing: nil }
   end
 
   def suggestion_client

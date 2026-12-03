@@ -20,4 +20,13 @@ class Api::V1::Accounts::Crm::PaymentTermsController < Api::V1::Accounts::Crm::C
   def usage_column
     :payment_term_id
   end
+
+  # También las cotizaciones: al borrarla se quedarían sin condición de pago (FK on_delete: :nullify).
+  def usage_parts(record)
+    super << quotes_part(:payment_term_id, record)
+  end
+
+  def deactivate_hint
+    'desactívala en lugar de borrarla'
+  end
 end

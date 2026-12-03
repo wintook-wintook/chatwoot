@@ -519,7 +519,9 @@
       "ASSETS": "Equipment",
       "QUOTES": "Quotes",
       "CONTRACTS": "Contracts",
-      "EVENTS": "Events"
+      "EVENTS": "Events",
+      "SALES": "Sales",
+      "SERVICE": "Service"
     },
     "DATA": {
       "TITLE": "Details",

@@ -50,6 +50,11 @@ class Quotes::Serializer
   def details
     {
       terms: @quote.terms, notes: @quote.notes, editable: @quote.editable?,
+      payment_term_id: @quote.payment_term_id, payment_term_name: @quote.payment_term_name, # Catálogos › Condiciones de pago
+      # Catálogos › Condiciones generales (terms_legacy: sus condiciones tapan las del formato, como antes)
+      general_condition_id: @quote.general_condition_id, general_condition_text: @quote.general_condition_text,
+      price_list_id: @quote.price_list_id, price_list_name: @quote.price_list&.name, # Migración CRM Zeus
+      terms_legacy: @quote.terms_legacy,
       opportunity_quotes: @quote.opportunity ? @quote.opportunity.quotes.where.not(id: @quote.id).live.count : 0,
       items: @quote.items.map { |item| item_json(item) }
     }
@@ -59,7 +64,8 @@ class Quotes::Serializer
     row = { id: item.id, catalog_item_id: item.catalog_item_id, description: item.description, kind: item.kind,
             unit: item.unit, quantity: item.quantity.to_f, unit_price: item.unit_price.to_f,
             discount_percent: item.discount_percent.to_f, tax_percent: item.tax_percent.to_f, total: item.total.to_f,
-            tax_rate_id: item.tax_rate_id, withholdings: item.withholdings }
+            tax_rate_id: item.tax_rate_id, withholdings: item.withholdings,
+            extra_taxes: item.extra_taxes, components: item.components } # Migración CRM Zeus: IEPS… y kit desglosado
     amounts? ? row : row.merge(unit_price: nil, total: nil)
   end
 

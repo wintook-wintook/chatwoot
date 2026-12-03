@@ -29,10 +29,13 @@ module Motor2::InboxRouter
     return unless template
     return if ContactTracking.exists?(conversation_id: conversation.id)
     return if ContactTracking.exists?(contact_id: conversation.contact_id, inbox_id: conversation.inbox_id, status: LIVE)
-    return if person_wrote?(conversation)
+    return if for_people?(conversation)
 
     template
   end
+
+  # «Uso interno»: a tus empleados no los atiende un agente listo como prospecto o cliente (va a tu equipo).
+  def for_people?(conversation) = person_wrote?(conversation) || conversation.account.internal_contact?(conversation.contact)
 
   def takes?(message)
     message.incoming? && agent_for(message).present?

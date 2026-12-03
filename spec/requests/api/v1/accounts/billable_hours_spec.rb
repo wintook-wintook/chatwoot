@@ -38,18 +38,23 @@ RSpec.describe 'Billable hours API' do
     expect(Quote.find(response.parsed_body['quote_id']).total).to be_positive
   end
 
-  it 'la tarifa solo la cambia el Administrador y sin la capacidad no hay nada' do
+  it 'la tarifa solo la cambia el Administrador' do
     patch "#{url}/settings", params: { billable_item_id: item.id }, headers: agent.create_new_auth_token, as: :json
-    expect(response).to have_http_status(:unauthorized).or have_http_status(:forbidden)
-
-    account.update!(custom_attributes: { 'kontrolya' => { 'capabilities' => { 'billable_hours' => false } } })
-    get url, headers: admin.create_new_auth_token, as: :json
     expect(response).to have_http_status(:unauthorized).or have_http_status(:forbidden)
   end
 
-  it 'la sugerencia del reporte trae cómo se cobraría' do
-    get "/api/v1/accounts/#{account.id}/task_reports/suggestion", params: { item_type: 'activity', contact_id: contact.id },
-                                                                  headers: admin.create_new_auth_token, as: :json
+  it 'la sugerencia del reporte solo pregunta el cobro si al cliente se le cobra por hora; el menú sale hasta entonces' do
+    suggestion = "/api/v1/accounts/#{account.id}/task_reports/suggestion"
+    get suggestion, params: { item_type: 'activity', contact_id: contact.id }, headers: admin.create_new_auth_token, as: :json
+    expect(response.parsed_body).to include('billable' => false)
+    get "/api/v1/accounts/#{account.id}", headers: admin.create_new_auth_token, as: :json
+    expect(response.parsed_body['capabilities']).not_to include('hourly_billing')
+
+    organization = account.organizations.create!(name: 'Grupo Norte', kind: 'company', hourly_rate: 700)
+    contact.update!(organization_id: organization.id)
+    get suggestion, params: { item_type: 'activity', contact_id: contact.id }, headers: admin.create_new_auth_token, as: :json
     expect(response.parsed_body).to include('billable' => true, 'billing' => 'billable')
+    get "/api/v1/accounts/#{account.id}", headers: admin.create_new_auth_token, as: :json
+    expect(response.parsed_body['capabilities']).to include('hourly_billing')
   end
 end

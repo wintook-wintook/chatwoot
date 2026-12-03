@@ -2,19 +2,22 @@
 #
 # Table name: crm_sellers
 #
-#  id         :bigint           not null, primary key
-#  active     :boolean          default(TRUE), not null
-#  is_default :boolean          default(FALSE), not null
-#  name       :string(100)      not null
-#  notes      :text
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  account_id :bigint           not null
-#  user_id    :bigint
+#  id            :bigint           not null, primary key
+#  active        :boolean          default(TRUE), not null
+#  erp_synced_at :datetime
+#  is_default    :boolean          default(FALSE), not null
+#  name          :string(100)      not null
+#  notes         :text
+#  created_at    :datetime         not null
+#  updated_at    :datetime         not null
+#  account_id    :bigint           not null
+#  erp_id        :string
+#  user_id       :bigint
 #
 # Indexes
 #
 #  index_crm_sellers_on_account_id  (account_id)
+#  index_crm_sellers_on_erp_id      (account_id,erp_id) UNIQUE WHERE (erp_id IS NOT NULL)
 #  index_crm_sellers_on_user_id     (user_id)
 #  index_crm_sellers_unique_name    (account_id, lower((name)::text)) UNIQUE
 #  index_crm_sellers_unique_user    (account_id,user_id) UNIQUE WHERE (user_id IS NOT NULL)

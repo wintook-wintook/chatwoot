@@ -6,6 +6,7 @@
 <script>
 import { useAlert } from 'dashboard/composables';
 import MaintenancePlansAPI from 'dashboard/api/maintenancePlans';
+import { localDateISO } from 'dashboard/helper/localDate';
 
 export default {
   name: 'PlanList',
@@ -29,7 +30,7 @@ export default {
       });
     },
     overdue(plan) {
-      return plan.next_due_on < new Date().toISOString().slice(0, 10);
+      return plan.next_due_on < localDateISO();
     },
     async generate(plan) {
       try {

@@ -32,6 +32,11 @@ class CatalogItemsAPI extends ApiClient {
   }
 
   // Productos y servicios › Parámetros: categorías, impuestos y unidades.
+  // Migración CRM Zeus: el que estaba «por catalogar» queda catalogado.
+  catalog(id) {
+    return axios.post(`${this.url}/${id}/catalog`);
+  }
+
   parameters() {
     return axios.get(this.url.replace(/catalog_items$/, 'catalog_parameters'));
   }

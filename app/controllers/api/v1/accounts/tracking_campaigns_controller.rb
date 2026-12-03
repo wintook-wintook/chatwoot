@@ -181,7 +181,13 @@ class Api::V1::Accounts::TrackingCampaignsController < Api::V1::Accounts::BaseCo
   def extras_json(campaign)
     campaign.handoff_settings.merge(channel_type: campaign.inbox&.channel_type, engine: campaign.engine, # Campaña con Vendedor IA
                                     subject_test: TrackingCampaigns::SubjectTest.stats(campaign),
-                                    scoring: TrackingCampaigns::ScoringConfig.for(campaign))
+                                    scoring: TrackingCampaigns::ScoringConfig.for(campaign),
+                                    # Guardada que ya corrió una «Prueba real» (otra campaña aparte): la lista avisa que no se ha lanzado.
+                                    has_test_run: tested_campaign_ids.include?(campaign.id))
+  end
+
+  def tested_campaign_ids
+    @tested_campaign_ids ||= Current.account.tracking_campaigns.where.not(test_of_id: nil).distinct.pluck(:test_of_id).to_set
   end
 
   # Para modificar una Guardada: CampaignForm la vuelve a llenar con esto. Y, si está

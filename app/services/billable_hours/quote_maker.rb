@@ -55,6 +55,7 @@ class BillableHours::QuoteMaker
     return base.merge(description: I18n.t('billable_hours.item_name'), tax_percent: 0) unless item
 
     base.merge(catalog_item_id: item.id, description: item.name, kind: item.kind, unit: item.unit,
-               tax_percent: item.quote_tax_percent, tax_rate_id: item.effective_tax_rate&.id, withholdings: item.quote_withholdings)
+               tax_percent: item.quote_tax_percent, tax_rate_id: item.effective_tax_rate&.id, withholdings: item.quote_withholdings,
+               extra_taxes: item.quote_extra_taxes)
   end
 end

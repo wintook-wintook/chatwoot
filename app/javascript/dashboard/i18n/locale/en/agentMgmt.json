@@ -66,6 +66,7 @@
         "CONTACT_SEARCH": {
           "PLACEHOLDER": "Search contact by name or phone..."
         },
+        "PRICE_LIST": {"LABEL": "Distributor price list", "DEFAULT": "The first one marked «For distributors»", "HINT": "Their quotes take the price from this list and they cannot change it."},
         "PHONE": {
           "LABEL": "Work phone",
           "PLACEHOLDER": "+1 555 123 4567",
@@ -145,13 +146,15 @@
       "SUPERVISOR": "Supervisor",
       "SELLER": "Salesperson",
       "TECHNICIAN": "Technician / Support",
-      "VIEWER": "Viewer"
+      "VIEWER": "Viewer",
+      "DISTRIBUTOR": "Distributor"
     },
     "ROLE_HINTS": {
       "SUPERVISOR": "Sees everything except Settings. Agents without another role get this one.",
       "SELLER": "Sales, their conversations, agenda and clients; only their own.",
       "TECHNICIAN": "Service, their conversations, agenda and clients; only their own and without amounts.",
-      "VIEWER": "Only Reports and My business, read-only (a partner, the accountant)."
+      "VIEWER": "Only Reports and My business, read-only (a partner, the accountant).",
+      "DISTRIBUTOR": "Like a seller but more limited: their conversations, agenda, clients and quotes with their price list. No Catalogs."
     },
     "AREAS": {
       "CONVERSATIONS": "Conversations",
@@ -175,7 +178,9 @@
       "TAKE_UNASSIGNED": "Take unowned items (sees «Unassigned»)",
       "DELETE": "Delete",
       "EXPORT": "Export",
-      "SEE_AMOUNTS": "See amounts"
+      "SEE_AMOUNTS": "See amounts",
+      "CAPTURE_EXPENSES": "Capture expenses for others",
+      "APPROVE_EXPENSES": "Approve and reimburse expenses"
     }
   }
 }

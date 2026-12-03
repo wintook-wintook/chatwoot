@@ -112,7 +112,8 @@ class Contracts::Renewals
 
     base.merge(catalog_item_id: item.id, description: item.name, kind: item.kind, unit: item.unit,
                unit_price: item.quote_unit_price(item.price), tax_percent: item.quote_tax_percent,
-               tax_rate_id: item.effective_tax_rate&.id, withholdings: item.quote_withholdings)
+               tax_rate_id: item.effective_tax_rate&.id, withholdings: item.quote_withholdings,
+               extra_taxes: item.quote_extra_taxes)
   end
 
   # Se la manda al cliente (si el tipo lo pide y tiene conversación); si no se puede, queda en la tarea.

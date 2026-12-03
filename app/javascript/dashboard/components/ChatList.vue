@@ -521,6 +521,15 @@ export default {
       }
     },
   },
+  created() {
+    // ?assignee=all|unassigned|me abre en esa pestaña (p. ej. el Resumen del negocio
+    // → «conversaciones sin atender» cuenta las de todo el equipo). Si el rol no
+    // tiene esa pestaña, se queda en «Mías».
+    const wanted = this.$route?.query?.assignee;
+    if (wanted && this.assigneeTabItems.some(t => t.key === wanted)) {
+      this.activeAssigneeTab = wanted;
+    }
+  },
   mounted() {
     this.$store.dispatch('setChatListFilters', this.conversationFilters);
     this.setFiltersFromUISettings();

@@ -185,4 +185,24 @@ describe('PeoplePicker', () => {
     expect(wrapper.vm.options.some(o => o.type === 'agent')).toBe(false);
     expect(wrapper.vm.label).toBe('GOOGLE_CALENDAR.PEOPLE.LABEL_GUESTS');
   });
+
+  // 2026-12-02 — con contacto elegido el buscador también ofrece a los del equipo.
+  it('en una tarea agendada, escribir el nombre de un compañero lo agrega como participante (no como correo)', async () => {
+    const wrapper = mountPicker({ agentRows: false, participantIds: [] });
+    await type(wrapper, 'mario');
+    expect(wrapper.vm.options.map(o => o.key)).toEqual(['agent-5']);
+    expect(wrapper.vm.flush()).toBe(true);
+    expect(wrapper.emitted('update:participantIds')[0]).toEqual([[5]]);
+    expect(wrapper.emitted('update:attendees')).toBeUndefined();
+    // Sus filas las muestra «Del equipo»: aquí no se repiten ni se pregunta su «ocupado».
+    await wrapper.setProps({ participantIds: [5] });
+    expect(wrapper.vm.rows).toEqual([]);
+  });
+
+  it('con varios parecidos, el nombre exacto gana', async () => {
+    const wrapper = mountPicker({ participantIds: [] });
+    await type(wrapper, 'andres liverio');
+    expect(wrapper.vm.flush()).toBe(true);
+    expect(wrapper.emitted('update:participantIds')[0]).toEqual([[4]]);
+  });
 });

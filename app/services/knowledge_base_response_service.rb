@@ -1430,17 +1430,22 @@ class KnowledgeBaseResponseService
   FIRST_TURN_NOTE = 'Contexto: es el primer mensaje de la conversación; el equipo todavía no ha escrito nada.'
   LATER_TURN_NOTE = 'Contexto: el equipo ya escribió antes en esta conversación; no es el primer mensaje.'
 
+  # Con la bienvenida combinada va SOLO su nota, sin «es el primer mensaje; el equipo todavía no
+  # ha escrito nada»: las dos juntas se contradicen (nadie escribió / tu mensaje lo empieza la
+  # bienvenida) y gpt-4o contestaba con la plantilla de «no contamos». Medido el 03/12/2026
+  # (Seminuevos Valera, «el kia forte 2021» como primer mensaje, la fila del Forte en primer
+  # lugar): «no contamos» en 24 de 55 con las dos notas y en 0 de 35 solo con la de bienvenida,
+  # que ya le dice que no se presente; no volvió a saludar en ninguna.
   def conversation_turn_note
     return @conversation_turn_note if defined?(@conversation_turn_note)
     return @conversation_turn_note = nil if agent_system_prompt.nil? || @conversation.nil?
+    return @conversation_turn_note = ContactTrackings::WelcomeMessage.model_note(@welcome.text) if @welcome&.pending?
 
     escribimos = @conversation.messages.where(message_type: :outgoing, private: false).exists?(id: ...@message.id)
     # La bienvenida de este mismo turno sale DESPUÉS del mensaje del cliente: sin esto el
     # modelo creía que nadie había saludado y volvía a presentarse.
     escribimos ||= ContactTrackings::WelcomeMessage.sent?(@tracking, @conversation)
     @conversation_turn_note = escribimos ? LATER_TURN_NOTE : FIRST_TURN_NOTE
-    @conversation_turn_note = "#{@conversation_turn_note}\n#{ContactTrackings::WelcomeMessage.model_note(@welcome.text)}" if @welcome&.pending?
-    @conversation_turn_note
   end
 
   # La regla de [VARIABLES] va en el system prompt, lejos del final, y aquí el último mensaje

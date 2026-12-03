@@ -1,0 +1,60 @@
+<%# Cotizaciones › Formatos — el bloque Firmas (doc: Quotes::Document). En el documento o, en el PDF por hojas, al pie
+    de la última o de cada hoja (quotes/page_region, in_region: true).
+    Lo que dice cada una: Quotes::DocumentSignatures (settings.signatures).
+    Alineación (doc.align('signatures')): spread = separadas a los lados, como siempre (vendedor a la izquierda,
+    cliente a la derecha); left/center/right = juntas, una al lado de la otra, en ese lado. %>
+<% in_region = local_assigns.fetch(:in_region, false) %>
+<% seller = doc.seller_signature? %>
+<% client_sign = doc.client_signature? %>
+<% if seller || client_sign %>
+  <%# Los renglones bajo la línea (Quotes::DocumentSignatures): el principal normal; los demás chicos y en gris. %>
+  <% lines_html = lambda do |lines|
+       safe_join(lines.map { |text, main| main ? h(text) : tag.span(text, class: 'q-small q-muted') }, tag.br)
+     end %>
+  <%# Las líneas de firma a la misma altura: se alinean arriba y las dos apartan el mismo espacio para firmar. Normal:
+      solo el alto de la firma en línea del cliente, si ya la hay; con espacio (signature_space_mm), esos mm, y la firma
+      en línea va dentro, pegada a la línea. %>
+  <% signed = client_sign && doc.quote.accepted_signature.present? %>
+  <% space = doc.signature_space_mm %>
+  <% space_style = space ? "height: #{space}mm;" : ('height: 56px;' if signed) %>
+  <% seller_html = capture do %>
+    <% if space_style %><div style="<%= space_style %>"></div><% end %>
+    <div class="q-sign"><%= lines_html.call(doc.seller_signature_lines) %></div>
+  <% end if seller %>
+  <% client_html = capture do %>
+    <% if signed && space %>
+      <div style="<%= space_style %> text-align: center;">
+        <div style="height: <%= space - 15 %>mm;"></div><img src="<%= doc.quote.accepted_signature %>" alt="" style="display: block; height: 15mm; margin: 0 auto;" />
+      </div>
+    <% elsif signed %>
+      <div style="text-align: center;"><img src="<%= doc.quote.accepted_signature %>" alt="" style="height: 56px;" /></div>
+    <% elsif space %>
+      <div style="<%= space_style %>"></div>
+    <% end %>
+    <div class="q-sign"><%= lines_html.call(doc.client_signature_lines) %></div>
+  <% end if client_sign %>
+  <% align = doc.align('signatures') %>
+  <div class="q-block" style="margin-top: <%= in_region ? 6 : 36 %>px;">
+    <table>
+      <tr>
+        <% if align == 'spread' %>
+          <td style="width: 45%; vertical-align: top;"><%= seller_html %></td>
+          <td style="width: 10%;"></td>
+          <td style="width: 45%; vertical-align: top;"><%= client_html %></td>
+        <% else %>
+          <% signs = [seller_html, client_html].compact %>
+          <% width = signs.size == 2 ? 40 : 45 %>
+          <% used = (width * signs.size) + (signs.size == 2 ? 6 : 0) %>
+          <% left_gap = { 'left' => 0, 'center' => (100 - used) / 2.0, 'right' => 100 - used }.fetch(align) %>
+          <% if left_gap.positive? %><td style="width: <%= left_gap %>%;"></td><% end %>
+          <% signs.each_with_index do |html, index| %>
+            <% if index.positive? %><td style="width: 6%;"></td><% end %>
+            <td style="width: <%= width %>%; vertical-align: top;"><%= html %></td>
+          <% end %>
+          <% right_gap = 100 - used - left_gap %>
+          <% if right_gap.positive? %><td style="width: <%= right_gap %>%;"></td><% end %>
+        <% end %>
+      </tr>
+    </table>
+  </div>
+<% end %>

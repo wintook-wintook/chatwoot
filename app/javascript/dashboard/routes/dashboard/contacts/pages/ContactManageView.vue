@@ -3,9 +3,10 @@
     · Encabezado: nombre, medios de contacto, responsable fijo, etiquetas y
       acciones con nombre (ContactInfo con layout="header").
     · Columna «Datos»: datos fijos y atributos personalizados, siempre a la vista.
-    · Pestañas: Resumen · Conversaciones · Casos · Tareas · Equipos · Notas (la
-      elegida queda en la dirección, ?tab=). Casos, Tareas y Equipos solo con
-      case_management (Equipos: Plan-Trabajo-Campo R4).
+    · Pestañas (2026-12-01, por área como la organización y el menú): Resumen · Conversaciones ·
+      Ventas (Cotizaciones, Contratos, Eventos) · Servicio (Casos, Equipos, Tareas) · Notas. Lo elegido queda
+      en la dirección (?tab=área&sub=parte); ?tab= con una parte (ligas de antes, el Resumen) abre su área.
+      Cotizaciones, Casos, Tareas y Equipos solo con case_management (Equipos: Plan-Trabajo-Campo R4).
   En pantallas angostas las tres partes quedan una debajo de otra.
 -->
 <script>
@@ -26,8 +27,22 @@ import ContactQuotesTab from '../components/ContactQuotesTab.vue';
 import ContactContractsTab from '../components/ContactContractsTab.vue'; // Plan-Contratos R1
 import ContactEventsTab from '../components/ContactEventsTab.vue'; // Plan-Eventos E1
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import {
+  visibleGroups,
+  activeGroupFor,
+  activeTabFor,
+  queryFor,
+} from 'dashboard/helper/groupedTabs';
 
 const CASE_TABS = ['cases', 'quotes', 'tasks', 'assets'];
+// Las pestañas por área y sus partes (sub-pestañas), en orden.
+const GROUPS = [
+  { key: 'summary', subs: [] },
+  { key: 'conversations', subs: [] },
+  { key: 'sales', subs: ['quotes', 'contracts', 'events'] },
+  { key: 'service', subs: ['cases', 'assets', 'tasks'] },
+  { key: 'notes', subs: [] },
+];
 
 export default {
   components: {
@@ -75,30 +90,33 @@ export default {
         FEATURE_FLAGS.CASE_MANAGEMENT
       );
     },
+    // Las áreas con sus partes (sin case_management no salen las de casos; un área vacía no sale).
+    groups() {
+      return visibleGroups(
+        GROUPS,
+        key => this.hasCases || !CASE_TABS.includes(key)
+      );
+    },
     tabs() {
-      return [
-        'summary',
-        'conversations',
-        'cases',
-        'quotes',
-        'tasks',
-        'assets',
-        'contracts',
-        'events',
-        'notes',
-      ]
-        .filter(key => this.hasCases || !CASE_TABS.includes(key))
-        .map(key => ({
-          key,
-          name: this.$t(`CONTACT_PAGE.TABS.${key.toUpperCase()}`),
-        }));
+      return this.groups.map(group => ({
+        key: group.key,
+        name: this.$t(`CONTACT_PAGE.TABS.${group.key.toUpperCase()}`),
+      }));
+    },
+    activeGroup() {
+      return activeGroupFor(this.groups, this.$route.query);
     },
     activeTab() {
-      const { tab } = this.$route.query;
-      return this.tabs.some(t => t.key === tab) ? tab : 'summary';
+      return activeTabFor(this.activeGroup, this.$route.query);
     },
     activeTabIndex() {
-      return this.tabs.findIndex(t => t.key === this.activeTab);
+      return this.groups.indexOf(this.activeGroup);
+    },
+    subTabs() {
+      return this.activeGroup.subs.map(key => ({
+        key,
+        name: this.$t(`CONTACT_PAGE.TABS.${key.toUpperCase()}`),
+      }));
     },
     portalOwner() {
       const orgId = this.contact?.organization_id;
@@ -128,11 +146,18 @@ export default {
   },
   methods: {
     onClickTabChange(index) {
-      this.openTab(this.tabs[index].key);
+      const { key } = this.groups[index];
+      if (key === this.activeGroup.key) return;
+      this.$router.replace({
+        query: queryFor(this.groups, key, this.$route.query),
+      });
     },
+    // Un área o una parte (el Resumen manda partes: «cases», «notes»…).
     openTab(key) {
       if (key === this.activeTab) return;
-      this.$router.replace({ query: { ...this.$route.query, tab: key } });
+      this.$router.replace({
+        query: queryFor(this.groups, key, this.$route.query),
+      });
     },
     fetchContactDetails() {
       const { contactId: id } = this;
@@ -196,6 +221,24 @@ export default {
           <div
             class="flex-1 p-4 md:overflow-y-auto bg-slate-25 dark:bg-slate-800"
           >
+            <!-- Las partes del área -->
+            <nav v-if="subTabs.length > 1" class="flex flex-wrap gap-1 mb-3">
+              <button
+                v-for="item in subTabs"
+                :key="item.key"
+                type="button"
+                class="px-3 py-1.5 text-sm rounded-md"
+                :class="
+                  activeTab === item.key
+                    ? 'bg-woot-50 text-woot-700 font-semibold dark:bg-woot-800 dark:text-woot-100'
+                    : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-700'
+                "
+                :data-test="`contact-sub-${item.key}`"
+                @click="openTab(item.key)"
+              >
+                {{ item.name }}
+              </button>
+            </nav>
             <ContactSummaryTab
               v-if="activeTab === 'summary'"
               :contact-id="numericContactId"

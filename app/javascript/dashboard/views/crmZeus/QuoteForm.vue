@@ -12,6 +12,7 @@ import CrmQuotes from 'dashboard/api/crmQuotes';
 import CrmOrganizations from 'dashboard/api/crmOrganizations';
 import CrmCatalogs from 'dashboard/api/crmCatalogs';
 import Spinner from 'shared/components/Spinner.vue';
+import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import { formatMoney } from 'dashboard/helper/caseCommercial';
 import OrganizationPicker from './OrganizationPicker.vue';
 import QuoteItemModal from './QuoteItemModal.vue';
@@ -25,6 +26,7 @@ const HEADER = [
   'seller_id',
   'currency_id',
   'payment_term_id',
+  'warehouse_id',
   'quote_date',
   'valid_until',
   'delivery_date',
@@ -51,6 +53,7 @@ const ITEM_FIELDS = [
   'tax_ids',
   'notes',
   'extra_notes',
+  'warehouse_id',
 ];
 const AMOUNTS = [
   'subtotal',
@@ -112,6 +115,7 @@ export default {
         payment_terms: [],
         currencies: [],
         taxes: [],
+        warehouses: [],
         settings: {},
       },
       priceLists: [],
@@ -208,6 +212,12 @@ export default {
         quote.payment_term_id,
         quote.organization_id,
       ]);
+    },
+    // K0.2 — nombre abreviado por id, para marcar la partida que sale de otro almacén.
+    warehouseNames() {
+      return Object.fromEntries(
+        this.catalogs.warehouses.map(item => [item.id, item.short_name])
+      );
     },
     taxNames() {
       return Object.fromEntries(
@@ -407,6 +417,7 @@ export default {
         tax_ids: [],
         notes: '',
         extra_notes: '',
+        warehouse_id: null,
       };
     },
     editItem(item) {
@@ -490,6 +501,19 @@ export default {
         query: { from: this.quoteId },
       });
     },
+    // Q4.2 — la página que ve el cliente (/cotizacion-crm/:token) muestra lo guardado;
+    // ahí está «Descargar PDF» (imprimir del navegador).
+    openPublicPage() {
+      window.open(this.info.public_url, '_blank', 'noopener');
+    },
+    async copyPublicLink() {
+      try {
+        await copyTextToClipboard(this.info.public_url);
+        useAlert(this.$t('CRM_ZEUS.QUOTE_FORM.LINK_COPIED'));
+      } catch (error) {
+        useAlert(this.$t('CRM_ZEUS.ERROR'));
+      }
+    },
     back() {
       this.$router.push({ name: 'crmzeus_quotes' });
     },
@@ -556,6 +580,27 @@ export default {
         >
           {{ $t('CRM_ZEUS.QUOTE_FORM.DUPLICATE') }}
         </woot-button>
+        <template v-if="!isNew && info.public_url">
+          <woot-button
+            size="small"
+            variant="smooth"
+            color-scheme="secondary"
+            icon="open"
+            :title="$t('CRM_ZEUS.QUOTE_FORM.PRINT_HINT')"
+            @click="openPublicPage"
+          >
+            {{ $t('CRM_ZEUS.QUOTE_FORM.PRINT') }}
+          </woot-button>
+          <woot-button
+            size="small"
+            variant="smooth"
+            color-scheme="secondary"
+            icon="link"
+            @click="copyPublicLink"
+          >
+            {{ $t('CRM_ZEUS.QUOTE_FORM.COPY_LINK') }}
+          </woot-button>
+        </template>
         <woot-button
           v-if="editable"
           size="small"
@@ -695,6 +740,19 @@ export default {
                     :value="term.id"
                   >
                     {{ term.name }}
+                  </option>
+                </select>
+              </label>
+              <label>
+                {{ $t('CRM_ZEUS.QUOTE_FORM.WAREHOUSE') }} *
+                <select v-model="quote.warehouse_id">
+                  <option value="">—</option>
+                  <option
+                    v-for="warehouse in catalogs.warehouses"
+                    :key="warehouse.id"
+                    :value="warehouse.id"
+                  >
+                    {{ warehouse.name }}
                   </option>
                 </select>
               </label>
@@ -864,6 +922,19 @@ export default {
                     >
                       {{ $t('CRM_ZEUS.ARTICLES.KIT') }}
                     </span>
+                    <p
+                      v-if="
+                        item.warehouse_id &&
+                        item.warehouse_id !== quote.warehouse_id
+                      "
+                      class="m-0 text-xs text-slate-500"
+                    >
+                      {{
+                        $t('CRM_ZEUS.QUOTE_FORM.ITEM_WAREHOUSE', {
+                          name: warehouseNames[item.warehouse_id] || '—',
+                        })
+                      }}
+                    </p>
                     <p v-if="item.notes" class="m-0 text-xs text-slate-500">
                       {{ item.notes }}
                     </p>
@@ -1089,6 +1160,8 @@ export default {
       :taxes="catalogs.taxes"
       :organization="organization"
       :price-lists="priceLists"
+      :warehouses="catalogs.warehouses"
+      :header-warehouse-id="quote.warehouse_id || null"
       :show-article-notes="showArticleNotes"
       @save="saveItem"
       @close="itemForm = null"

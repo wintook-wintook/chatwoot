@@ -51,6 +51,12 @@ RSpec.describe GoogleCalendarCoworkerService do
     expect(result[:events].first).to include(location: 'Oficina', start: '2026-11-26T07:00:00-06:00')
   end
 
+  it 'incluye la descripción sin la línea interna de Kontrolya' do
+    google_says(code: 200, role: 'reader',
+                items: [full_event.merge('description' => "Llevar catálogo\n\nTarea en Kontrolya: https://k/x")])
+    expect(fetch[:events].first[:description]).to eq('Llevar catálogo')
+  end
+
   it 'hacer cambios (writer) → details y puede agendarle' do
     google_says(code: 200, role: 'writer', items: [full_event])
     expect(fetch).to include(access: 'details', can_schedule: true)

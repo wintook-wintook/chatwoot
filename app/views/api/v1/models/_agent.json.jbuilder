@@ -14,6 +14,7 @@ json.custom_role_id resource.current_account_user&.custom_role_id if ChatwootApp
 # Plan-Roles-Permisos — el rol del agente (sin rol = Supervisor; el admin no lleva)
 if (account_user = resource.current_account_user) && !account_user.administrator?
   json.access_role_key account_user.access_role&.key || AccessRole::DEFAULT_KEY
+  json.price_list_id account_user.price_list_id # Distribuidor: su lista de precios
 end
 json.field_profile resource.current_account_user&.field_profile || {} # Plan-Trabajo-Campo R3
 json.phone resource.current_account_user&.phone # Cotizaciones › Formatos: el teléfono del vendedor

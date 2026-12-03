@@ -128,16 +128,43 @@ class Motor2::Skills::Data < Motor2::Skills::Base
   end
 
   def write_contact(contact, data)
-    attrs = contact.additional_attributes.to_h.merge({ 'company_name' => data['empresa'], 'city' => data['ciudad'] }.compact)
+    attrs = contact.additional_attributes.to_h.merge({ 'city' => data['ciudad'] }.compact) # la empresa se liga como organización
     contact.update(name: data['nombre'] || contact.name, email: data['correo'] || contact.email, additional_attributes: attrs)
     link_company(contact, data['empresa'])
   end
 
   # Si la empresa que dijo está en Organizaciones (o su correo es de un dominio conocido), se liga (los tres agentes).
+  # Si no existe, prospectos y vendedor de campaña la crean como prospecto y lo ligan (el campo «Empresa» del
+  # contacto ya no se usa) con una nota para que el equipo la revise; atención a clientes no crea nada.
   def link_company(contact, company)
     return if contact.organization
 
     org = company.present? ? Motor2::CustomerIdentity.find(config.account, company) : nil
-    org ? contact.update(organization: org) : Motor2::CustomerIdentity.by_domain!(contact)
+    return contact.update(organization: org) if org
+    return if Motor2::CustomerIdentity.by_domain!(contact)
+
+    new_prospect(contact, company) if company.present? && creates_prospects?
+  end
+
+  def creates_prospects? = PROSPECT_CREATORS.include?(config.function&.key)
+
+  PROSPECT_CREATORS = %w[prospects campaign_seller].freeze
+
+  def new_prospect(contact, company)
+    org = Organization.build_for(contact, name: company, stage: :prospect)
+    return unless org.save
+
+    org.events.create!(action: 'created', data: { to: 'prospect', reason: 'agent' })
+    contact.update(organization: org)
+    note_new_prospect(org)
+  end
+
+  def note_new_prospect(org)
+    tracking = @turn.tracking
+    conversation = @turn.conversation
+    return unless tracking && conversation
+
+    text = "dijo ser de «#{org.name}», que no estaba en Organizaciones: la creé como prospecto y lo ligué. Revísala."
+    @turn.after_send { Motor2::Delivery.note(tracking, conversation, "🤖 #{config.name}: #{text}") }
   end
 end

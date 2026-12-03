@@ -237,6 +237,18 @@ RSpec.describe 'Quote Formats API' do
     expect(response.parsed_body.dig('default_labels', 'columns', 'description')).to be_present
   end
 
+  it 'Ver PDF: el PDF por hojas de lo que está en pantalla, sin guardar; el índice dice si el servidor lo soporta' do
+    allow(Quotes::Pdf).to receive_messages(available?: true, paged?: true)
+    allow_any_instance_of(Quotes::Pdf).to receive(:render).and_return('%PDF-1.4 prueba') # rubocop:disable RSpec/AnyInstance
+    post "#{url}/pdf_preview", headers: headers, as: :json, params: { settings: { pages: { header: 'all' } } }
+    expect(response.media_type).to eq('application/pdf')
+    expect(response.body).to start_with('%PDF')
+
+    get url, headers: headers
+    expect(response.parsed_body).to include('pdf_paged' => true)
+    expect(response.parsed_body.dig('pages', 'headers')).to eq(QuoteFormat::PAGE_HEADERS)
+  end
+
   it 'la liga del cliente se ve con el formato de la cotización y su PDF sale con wkhtmltopdf' do
     format = account.quote_formats.create!(name: 'Simple', settings: { blocks: [{ key: 'items', on: true }],
                                                                        footer: { text: 'Gracias por su preferencia' } })

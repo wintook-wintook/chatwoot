@@ -49,7 +49,8 @@ RSpec.describe ClientPayment do
     expect(payment.reload.reminded_on).to be_nil
 
     stub_const('Kontrolya::Capabilities::CATALOG', catalog)
-    account.update!(custom_attributes: { 'kontrolya' => { 'sector' => 'trading' } }) # es general: en cualquier sector
+    # Va siempre con Obligaciones: prendida en el sector de los despachos (Servicios profesionales).
+    account.update!(custom_attributes: { 'kontrolya' => { 'sector' => 'professional_services' } })
     ClientPayments::DailyJob.perform_now(Date.new(2026, 12, 15))
     expect(payment.reload.reminded_on).to eq(Date.new(2026, 12, 15))
   end
