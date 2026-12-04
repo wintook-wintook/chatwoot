@@ -50,6 +50,8 @@ module TrackingCampaigns::LastCall
   end
 
   def deliver(campaign, tracking, now)
+    return false unless Reminders.claim(tracking, KEY) # apartado antes de mandarlo (2026-12-04)
+
     Motor2::LateMessage.deliver(tracking, text_for(campaign, tracking, now), template: config(campaign)['template'].presence)
     true
   rescue StandardError => e
