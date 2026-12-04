@@ -45,7 +45,7 @@ module Assistant::QuoteTools
   # Partidas del modelo (o de la tarjeta) → las que se guardan. Las del catálogo toman su
   # nombre, unidad y precio (si no se dio otro); las libres necesitan descripción y precio.
   def quote_items(raw)
-    rows = Array(raw).first(MAX_ITEMS).map { |item| quote_item(item.to_h.stringify_keys) }
+    rows = Array(raw).first(MAX_ITEMS).map { |item| quote_item(role_item(item.to_h.stringify_keys)) }
     raise ArgumentError, 'La cotización necesita al menos una partida.' if rows.empty?
 
     rows

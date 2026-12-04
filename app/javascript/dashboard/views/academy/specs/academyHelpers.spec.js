@@ -1,4 +1,9 @@
 import {
+  TRAINING,
+  WELCOME,
+  defaultTab,
+  modulesOf,
+  shouldShowWelcome,
   nextModuleKey,
   percent,
   stepBlockedKey,
@@ -50,5 +55,49 @@ describe('academyHelpers', () => {
     expect(
       usesPractice([{ steps: [{ key: 'nota', needs: 'practice_contact' }] }])
     ).toBe(true);
+  });
+});
+
+describe('Bienvenida (2026-12-04)', () => {
+  const welcome = (status = 'pending') => ({
+    key: 'bienvenida',
+    tab: 'welcome',
+    status,
+  });
+  const training = { key: 'perfil', status: 'pending' };
+
+  it('separa los módulos por pestaña (sin tab = Mi capacitación)', () => {
+    const mods = [welcome(), training];
+    expect(modulesOf(mods, WELCOME).map(m => m.key)).toEqual(['bienvenida']);
+    expect(modulesOf(mods, TRAINING).map(m => m.key)).toEqual(['perfil']);
+  });
+
+  it('abre en Mi capacitación; en Bienvenida solo si la liga lo pide', () => {
+    expect(defaultTab([welcome(), training])).toBe(TRAINING);
+    expect(defaultTab([welcome(), training], 'welcome')).toBe(WELCOME);
+    expect(defaultTab([welcome('done'), training], 'welcome')).toBe(WELCOME);
+    expect(defaultTab([training], 'welcome')).toBe(TRAINING);
+  });
+
+  it('lleva a Bienvenida una vez, solo en una cuenta nueva', () => {
+    const now = new Date('2026-12-04T12:00:00Z');
+    const fresh = { id: 1, created_at: '2026-12-01T12:00:00Z' };
+    const old = { id: 1, created_at: '2026-10-01T12:00:00Z' };
+    expect(shouldShowWelcome({ uiSettings: {}, account: fresh, now })).toBe(
+      true
+    );
+    expect(
+      shouldShowWelcome({
+        uiSettings: { welcome_seen: true },
+        account: fresh,
+        now,
+      })
+    ).toBe(false);
+    expect(shouldShowWelcome({ uiSettings: {}, account: old, now })).toBe(
+      false
+    );
+    expect(shouldShowWelcome({ uiSettings: {}, account: null, now })).toBe(
+      false
+    );
   });
 });

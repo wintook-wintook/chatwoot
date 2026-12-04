@@ -15,6 +15,8 @@
 #   sin_dato=pendiente   «no sé el peso»: ese dato queda como pendiente y ya no se vuelve a pedir
 #   fecha=mes/dia        11/04/2026 es 4 de noviembre (clientes que escriben como en EE. UU.)
 #   faltan=N             pide como máximo N datos por mensaje
+#   contacto=mismo       (03/12/2026, conv. 72) un servicio nuevo sin contacto en sitio toma el
+#                        de otro servicio abierto de la conversación y lo dice («el mismo del caso…»)
 # ================================================================================
 
 class ContactTrackings::ServiceRequests::Options
@@ -33,11 +35,13 @@ class ContactTrackings::ServiceRequests::Options
     @unknown_pending = fold(pares['sin_dato']) == 'pendiente'
     @month_first = fold(pares['fecha']).delete(' ').in?(%w[mes/dia mm/dd])
     @max_missing = pares['faltan'].to_s[/\A\d+\z/]&.to_i&.nonzero?
+    @same_contact = fold(pares['contacto']) == 'mismo'
   end
 
   def data_first? = @data_first
   def unknown_pending? = @unknown_pending
   def month_first? = @month_first
+  def same_contact? = @same_contact
 
   private
 

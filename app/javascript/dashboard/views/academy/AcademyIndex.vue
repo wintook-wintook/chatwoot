@@ -6,12 +6,20 @@
   su Cliente de práctica. Los pasos de configuración («Configura tu cuenta», «Tu perfil») se
   revisan en vivo con cómo está la cuenta; los que traen valores de fábrica se aceptan con
   «Así me sirve» (confirm).
+  Dos pestañas (2026-12-04): «Bienvenida» (gracias, primeros pasos, cómo funciona y Dali: los
+  módulos con tab welcome) y «Mi capacitación» (los demás). ?tab=welcome|training la elige.
 -->
 <script>
 import AcademyAPI from 'dashboard/api/academy';
 import MessageFormatter from 'shared/helpers/MessageFormatter';
 import { toggleAssistant } from 'dashboard/helper/assistantState';
+import { mapGetters } from 'vuex';
 import {
+  HOW_CARDS,
+  TRAINING,
+  WELCOME,
+  defaultTab,
+  modulesOf,
   nextModuleKey,
   percent,
   stepBlockedKey,
@@ -31,26 +39,60 @@ export default {
       busy: null,
       notes: {}, // lo que contestó «Revisar», por paso
       guide: null,
+      tab: null,
+      howCards: HOW_CARDS,
     };
   },
   computed: {
+    ...mapGetters({
+      currentUser: 'getCurrentUser',
+      getAccount: 'accounts/getAccount',
+    }),
     accountId() {
       return this.$route.params.accountId;
     },
-    modules() {
+    allModules() {
       return (this.board && this.board.modules) || [];
+    },
+    // Los módulos de la pestaña abierta.
+    modules() {
+      return modulesOf(this.allModules, this.tab || TRAINING);
+    },
+    hasWelcome() {
+      return modulesOf(this.allModules, WELCOME).length > 0;
+    },
+    onWelcome() {
+      return this.tab === WELCOME;
+    },
+    // Los primeros pasos de la cuenta (solo administradores): terminados → «¡Listo!».
+    firstSteps() {
+      return this.allModules.find(mod => mod.key === 'bienvenida') || null;
+    },
+    firstName() {
+      const name = (this.currentUser && this.currentUser.name) || '';
+      return name.split(' ')[0];
+    },
+    accountName() {
+      const account = this.getAccount(Number(this.accountId)) || {};
+      return account.name || '';
+    },
+    tabDone() {
+      return this.modules.reduce((sum, mod) => sum + mod.done, 0);
+    },
+    tabTotal() {
+      return this.modules.reduce((sum, mod) => sum + mod.total, 0);
     },
     practice() {
       return (this.board && this.board.practice) || {};
     },
     showPractice() {
-      return usesPractice(this.modules);
+      return !this.onWelcome && usesPractice(this.modules);
     },
     nextKey() {
       return nextModuleKey(this.modules);
     },
     totalPercent() {
-      return this.board ? percent(this.board.done, this.board.total) : 0;
+      return percent(this.tabDone, this.tabTotal);
     },
     guideHtml() {
       return this.guide
@@ -69,10 +111,24 @@ export default {
       try {
         const { data } = await AcademyAPI.get();
         this.board = data;
+        if (!this.tab)
+          this.tab = defaultTab(data.modules, (this.$route.query || {}).tab);
         if (!this.openKey) this.openKey = this.nextKey;
       } finally {
         this.isLoading = false;
       }
+    },
+    showTab(tab, openKey = null) {
+      this.tab = tab;
+      this.openKey = openKey || this.nextKey;
+      this.notes = {};
+    },
+    // «Ver más» de una tarjeta de «Cómo funciona»: la guía, sin contar como lección.
+    async openGuide(key) {
+      await this.run(`guide/${key}`, async () => {
+        const { data } = await AcademyAPI.guide(key);
+        this.guide = data;
+      });
     },
     toggle(key) {
       this.openKey = this.openKey === key ? null : key;
@@ -203,10 +259,54 @@ export default {
         >
           {{ t('TITLE') }}
         </h1>
-        <p class="mt-1 mb-3 text-sm text-slate-600 dark:text-slate-300">
+        <!-- Pestañas: Bienvenida · Mi capacitación -->
+        <nav
+          v-if="hasWelcome"
+          class="flex gap-4 mt-3 border-b border-slate-100 dark:border-slate-700"
+        >
+          <button
+            v-for="item in [
+              { key: 'welcome', label: t('TABS.WELCOME') },
+              { key: 'training', label: t('TABS.TRAINING') },
+            ]"
+            :key="item.key"
+            type="button"
+            class="pb-2 -mb-px text-sm font-medium border-b-2"
+            :class="
+              tab === item.key
+                ? 'border-woot-500 text-woot-600 dark:text-woot-300'
+                : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400'
+            "
+            @click="showTab(item.key)"
+          >
+            {{ item.label }}
+          </button>
+        </nav>
+        <p
+          v-if="!onWelcome"
+          class="mt-3 mb-3 text-sm text-slate-600 dark:text-slate-300"
+        >
           {{ t('SUBTITLE') }}
         </p>
-        <div v-if="board" class="flex items-center gap-3">
+        <!-- Bienvenida: el gracias -->
+        <div
+          v-else
+          class="p-4 mt-4 mb-3 border rounded-lg bg-woot-25 border-woot-100 dark:bg-woot-900/20 dark:border-woot-800"
+        >
+          <h2
+            class="m-0 text-lg font-semibold text-slate-800 dark:text-slate-100"
+          >
+            {{ t('WELCOME.TITLE', { name: firstName }) }}
+          </h2>
+          <p class="mt-1 mb-0 text-sm text-slate-600 dark:text-slate-300">
+            {{
+              firstSteps
+                ? t('WELCOME.INTRO', { account: accountName })
+                : t('WELCOME.INTRO_MEMBER')
+            }}
+          </p>
+        </div>
+        <div v-if="board && tabTotal" class="flex items-center gap-3">
           <div
             class="flex-1 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
           >
@@ -216,13 +316,16 @@ export default {
             />
           </div>
           <span class="text-sm text-slate-600 dark:text-slate-300">
-            {{ t('PROGRESS', { done: board.done, total: board.total }) }}
+            {{ t('PROGRESS', { done: tabDone, total: tabTotal }) }}
           </span>
         </div>
       </header>
 
       <p v-if="isLoading" class="text-sm text-slate-500">{{ t('LOADING') }}</p>
-      <p v-else-if="!modules.length" class="text-sm text-slate-500">
+      <p
+        v-else-if="!modules.length && !onWelcome"
+        class="text-sm text-slate-500"
+      >
         {{ t('EMPTY') }}
       </p>
 
@@ -478,6 +581,70 @@ export default {
               </div>
             </li>
           </ol>
+        </section>
+
+        <!-- Bienvenida: primeros pasos terminados -->
+        <section
+          v-if="onWelcome && firstSteps && firstSteps.status === 'done'"
+          class="flex flex-wrap items-center justify-between gap-3 p-4 mb-3 border border-green-100 rounded-lg bg-green-50 dark:bg-green-900/20 dark:border-green-800"
+        >
+          <div class="min-w-0">
+            <h2
+              class="m-0 text-sm font-semibold text-green-800 dark:text-green-200"
+            >
+              {{ t('WELCOME.READY_TITLE') }}
+            </h2>
+            <p class="m-0 text-sm text-green-700 dark:text-green-300">
+              {{ t('WELCOME.READY_TEXT') }}
+            </p>
+          </div>
+          <woot-button size="small" @click="showTab('training', 'cuenta')">
+            {{ t('WELCOME.READY_GO') }}
+          </woot-button>
+        </section>
+
+        <!-- Bienvenida: cómo funciona Kontrolya -->
+        <section v-if="onWelcome" class="mt-5">
+          <h2
+            class="m-0 mb-3 text-base font-semibold text-slate-800 dark:text-slate-100"
+          >
+            {{ t('WELCOME.HOW_TITLE') }}
+          </h2>
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div
+              v-for="card in howCards"
+              :key="card.key"
+              class="flex flex-col p-4 bg-white border rounded-lg border-slate-100 dark:bg-slate-800 dark:border-slate-700"
+            >
+              <div class="flex items-center gap-2 mb-1">
+                <fluent-icon
+                  :icon="card.icon"
+                  size="18"
+                  class="text-woot-500"
+                />
+                <span class="font-medium text-slate-800 dark:text-slate-100">
+                  {{ t(`WELCOME.CARDS.${card.key}.TITLE`) }}
+                </span>
+              </div>
+              <p
+                class="flex-1 mt-0 mb-2 text-sm text-slate-600 dark:text-slate-300"
+              >
+                {{ t(`WELCOME.CARDS.${card.key}.TEXT`) }}
+              </p>
+              <woot-button
+                size="small"
+                variant="link"
+                class="self-start"
+                :is-loading="busy === `guide/${card.guide}`"
+                @click="openGuide(card.guide)"
+              >
+                {{ t('WELCOME.MORE') }}
+              </woot-button>
+            </div>
+          </div>
+          <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">
+            {{ t('WELCOME.MODULES_NOTE') }}
+          </p>
         </section>
       </template>
     </div>

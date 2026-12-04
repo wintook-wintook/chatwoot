@@ -58,8 +58,22 @@ class ContactTrackings::ServiceRequests::Fields
     return Result.new(found: previos, missing: []) unless any? && extractor.available?
 
     extraidos = extractor.extract(conversation_text: prompt_text(service_text, message_text), case_type: @case_type)['values'].to_h.except(@skip)
-    valores = with_unknown(previos.merge(extraidos), Array(asked), customer_text.to_s)
+    valores = with_unknown(exact_dates(previos.merge(extraidos), service_text, previos), Array(asked), customer_text.to_s)
     Result.new(found: valores, missing: missing_keys(valores))
+  end
+
+  # 03/12/2026 (conv. 72 de SSUSA): «hoy 20 hrs» dejó el campo Fecha en 2023-10-03: la IA de campos no
+  # sabe qué día es hoy. Un campo de fecha toma SOLO la fecha ya resuelta del servicio (DateResolver,
+  # «Fecha del servicio (exacta)»); sin ella, lo que ya tenía (o sigue faltando).
+  EXACT_DATE_RE = /Fecha del servicio \(exacta\): (\d{4}-\d{2}-\d{2})/
+
+  def exact_dates(valores, service_text, previos)
+    exacta = service_text.to_s[EXACT_DATE_RE, 1]
+    claves = @case_type.case_type_fields.select { |campo| campo.field_type.to_s == 'date' }.map(&:key)
+    claves.each_with_object(valores.dup) do |clave, acc|
+      valor = exacta || previos[clave].presence
+      valor ? acc[clave] = valor : acc.delete(clave)
+    end
   end
 
   # ── sin_dato=pendiente (27/11/2026, pruebas con la guía de SSUSA, conv. 200 y 209) ──────────

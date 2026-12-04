@@ -50,6 +50,43 @@
     "WITH_DALI": "Hazlo con Dali",
     "GO": "Ir",
     "UNDO": "Deshacer",
-    "CONFIRMED_BY": "Lo aceptó {name}"
+    "CONFIRMED_BY": "Lo aceptó {name}",
+    "TABS": {
+      "WELCOME": "Bienvenida",
+      "TRAINING": "Mi capacitación"
+    },
+    "WELCOME": {
+      "TITLE": "¡Gracias por elegir Kontrolya, {name}!",
+      "INTRO": "Desde hoy {account} tiene en un solo lugar las conversaciones con tus clientes, tus ventas, tu servicio y tu agenda. Aquí te contamos cómo funciona y lo poco que hace falta para empezar.",
+      "INTRO_MEMBER": "Aquí tu equipo tiene en un solo lugar las conversaciones con los clientes, las ventas, el servicio y la agenda. Te contamos cómo funciona y cómo te ayuda Dali.",
+      "READY_TITLE": "¡Listo! Tu cuenta ya funciona.",
+      "READY_TEXT": "Cuando quieras afinarla (roles, bandejas, etapas, plantillas…), sigue en «Configura tu cuenta».",
+      "READY_GO": "Ir a Configura tu cuenta",
+      "HOW_TITLE": "Cómo funciona Kontrolya",
+      "MORE": "Ver más",
+      "MODULES_NOTE": "Además hay módulos que prendes si tu negocio los usa: Taller, Venta en ruta y reparto, y Despacho contable (Ajustes › Tu empresa › Módulos).",
+      "CARDS": {
+        "conversaciones": {
+          "TITLE": "Conversaciones",
+          "TEXT": "WhatsApp, correo y chat de tu sitio llegan a una sola bandeja; tu equipo contesta desde ahí y nadie se queda sin respuesta."
+        },
+        "clientes": {
+          "TITLE": "Clientes",
+          "TEXT": "Cada contacto y su empresa con su historia completa: lo que habló, lo que compró y quién lo atiende."
+        },
+        "casos": {
+          "TITLE": "Casos: ventas y servicio",
+          "TEXT": "Cada oportunidad o servicio es un caso que avanza por etapas, con su responsable, sus tareas y su siguiente paso."
+        },
+        "agenda": {
+          "TITLE": "Agenda y tareas",
+          "TEXT": "Tu día en una pantalla: tareas, citas y visitas, con avisos para que nada se te pase."
+        },
+        "cotizaciones": {
+          "TITLE": "Catálogo y cotizaciones",
+          "TEXT": "Tus productos y precios para cotizar en minutos y mandar la cotización al cliente."
+        }
+      }
+    }
   }
 }

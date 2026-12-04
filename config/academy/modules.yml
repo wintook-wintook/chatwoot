@@ -17,6 +17,7 @@
 #                      page:  a dónde lleva «Hazlo»; ask: o lo que se le pregunta a Dali
 #                      confirm: si se puede dar por hecho a mano, el texto del botón
 #                               (p. ej. «Así me sirve» para lo que ya trae valores de fábrica)
+#   tab: welcome    → va en la pestaña «Bienvenida» (sin tab: en «Mi capacitación»)
 #   audience: admin → solo lo ven los administradores
 #   shared: true    → el avance es de la cuenta: lo que hace o confirma un administrador vale para todos
 #
@@ -24,9 +25,12 @@
 # quién lo hizo (contactos, organizaciones) se hace sobre el Cliente de práctica de cada
 # usuario: así se sabe que fue él. rake academy:check y spec/services/academy revisan este archivo.
 modules:
-  - key: cuenta
-    title: Configura tu cuenta
-    summary: Lo que hay que dejar listo para que tu equipo trabaje. Se marca solo cuando ya está, aunque lo haya hecho otro administrador.
+  # Bienvenida (2026-12-04): su propia pestaña en Mi capacitación (tab: welcome). Los pasos se pasaron de
+  # «Configura tu cuenta» y «Tu perfil»; se revisan igual (Academy::Setup).
+  - key: bienvenida
+    tab: welcome
+    title: Tus primeros pasos
+    summary: Cinco cosas sencillas para que tu cuenta ya funcione. Se marcan solas cuando ya están, aunque lo haya hecho otro administrador.
     audience: admin
     shared: true
     steps:
@@ -43,11 +47,19 @@ modules:
         kind: setup
         level: required
         title: Revisa los módulos de tu empresa
-        text: En Ajustes › Tu empresa › «Módulos» vienen prendidos todos (taller, venta en ruta y reparto, y despacho contable). Apaga los que tu empresa no usa para que no salgan en el menú; si los quieres todos, márcalo con «Así está bien».
+        text: En Ajustes › Tu empresa › «Módulos» vienen apagados (taller, venta en ruta y reparto, y despacho contable). Prende los que tu empresa usa para que salgan en el menú; si no necesitas ninguno, márcalo con «Así está bien».
         page: business_modules
         check: sector
         confirm: Así está bien
         hint: Todavía no revisas los módulos.
+      - key: dali_lista
+        kind: setup
+        level: required
+        title: Deja lista a Dali con tu cuenta de OpenAI
+        text: Dali, los agentes y los seguimientos con IA usan la cuenta de OpenAI de tu empresa. En Ajustes › Integraciones › OpenAI pega tu clave (API key) de platform.openai.com; el consumo se cobra en tu cuenta de OpenAI.
+        page: openai_integration
+        check: dali_ready
+        hint: Todavía no hay una clave de OpenAI en Ajustes › Integraciones › OpenAI.
       - key: whatsapp
         kind: setup
         level: required
@@ -66,6 +78,36 @@ modules:
         check: team
         confirm: Trabajo solo
         hint: En la cuenta todavía solo estás tú.
+
+  - key: bienvenida_dali
+    tab: welcome
+    title: Dali, tu asistente
+    summary: Te explica cómo se usa Kontrolya y hace cosas por ti — agenda, busca un cliente, cotiza, te dice tu día. Está en el botón de Dali de cada pantalla y en tu celular.
+    steps:
+      - key: dali
+        kind: setup
+        level: required
+        title: Pregúntale algo a Dali
+        text: Dali te contesta cómo se usa Kontrolya y hace cosas por ti (agendar, buscar un cliente, cotizar).
+        ask: ¿Qué puedes hacer por mí?
+        check: dali
+        hint: Todavía no le has escrito a Dali.
+      - key: celular
+        kind: setup
+        level: recommended
+        title: Instala Dali en tu celular
+        text: En tu perfil, «Usar Dali en mi teléfono», escanea el código QR e instálalo; activa los avisos para que te lleguen.
+        page: profile
+        check: phone
+        confirm: No lo necesito
+        hint: Todavía no veo que uses Dali desde el celular (ni sus avisos activados).
+
+  - key: cuenta
+    title: Configura tu cuenta
+    summary: Lo que hay que dejar listo para que tu equipo trabaje. Se marca solo cuando ya está, aunque lo haya hecho otro administrador.
+    audience: admin
+    shared: true
+    steps:
       - key: roles
         kind: setup
         level: required
@@ -204,23 +246,6 @@ modules:
         check: google
         confirm: No uso Google
         hint: Todavía no conectas tu Google Calendar.
-      - key: celular
-        kind: setup
-        level: recommended
-        title: Instala Dali en tu celular
-        text: En tu perfil, «Usar Dali en mi teléfono», escanea el código QR e instálalo; activa los avisos para que te lleguen.
-        page: profile
-        check: phone
-        confirm: No lo necesito
-        hint: Todavía no veo que uses Dali desde el celular (ni sus avisos activados).
-      - key: dali
-        kind: setup
-        level: required
-        title: Pregúntale algo a Dali
-        text: Dali te contesta cómo se usa Kontrolya y hace cosas por ti (agendar, buscar un cliente, cotizar).
-        ask: ¿Qué puedes hacer por mí?
-        check: dali
-        hint: Todavía no le has escrito a Dali.
 
   - key: conversaciones
     title: Conversaciones

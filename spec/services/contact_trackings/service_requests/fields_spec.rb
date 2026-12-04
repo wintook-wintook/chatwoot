@@ -52,4 +52,15 @@ RSpec.describe ContactTrackings::ServiceRequests::Fields do
     expect(llamar('no sé el peso', asked: %w[medidas]).missing).to include('peso')
     expect(llamar('el peso luego te lo paso').missing).to include('peso')
   end
+
+  it 'un campo de fecha toma solo la fecha ya resuelta del servicio, no la que inventa la IA (03/12/2026, conv. 72)' do
+    allow(extractor).to receive(:extract).and_return('values' => { 'material' => 'canasta', 'fecha' => '2023-10-03' })
+
+    con_fecha = campos(unknown_pending: false).call(service_text: "Carga: canasta\nFecha del servicio (exacta): 2026-12-03",
+                                                    message_text: 'Hoy 20 hrs')
+    sin_fecha = campos(unknown_pending: false).call(service_text: 'Carga: canasta', message_text: 'Hoy 20 hrs')
+    expect(con_fecha.found['fecha']).to eq('2026-12-03')
+    expect(sin_fecha.found).not_to have_key('fecha')
+    expect(sin_fecha.missing).to include('fecha')
+  end
 end

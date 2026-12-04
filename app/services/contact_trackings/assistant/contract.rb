@@ -149,6 +149,10 @@ class ContactTrackings::Assistant::Contract
          cancela o mueve cada uno por número o por equipo. Requiere @crear_ticket después, con
          el tipo de caso que la persona nombró (no copies el de otra ruta), y el {{hoja_buscar:}}
          al final: sin él ningún servicio sabe en qué calendario buscar.
+      G. «Que pase con una persona cuando el cliente lo pida»
+           @ruta(asesor #…: quiere hablar con una persona, pásame con un encargado, quiero un asesor): - -> @pasar_asesor
+         Contesta una vez (sección [ASESOR] con el texto, opcional), deja nota, avisa al asignado y el
+         agente ya no contesta en esa conversación hasta que alguien la marque como resuelta.
       Los adjuntos (PDF, Excel, Word) el motor ya los lee: no hace falta escribir nada.
 
       ═══ REGLAS DURAS ═══
@@ -168,8 +172,8 @@ class ContactTrackings::Assistant::Contract
       No escribas reglas que prometan esto, porque no se van a cumplir:
         · Buscar en dos fuentes en el mismo turno ("si no está en el foro, mira la hoja").
         · Que el agente decida a mitad de la respuesta consultar algo.
-        · Otra acción que no sea @crear_ticket, @agendar_calendar, @confirmar_servicio o
-          @solicitudes (con {{hoja_buscar:}}; ver RECETAS).
+        · Otra acción que no sea @crear_ticket, @agendar_calendar, @confirmar_servicio,
+          @solicitudes (con {{hoja_buscar:}}; ver RECETAS) o @pasar_asesor.
         · Recordar lo que se dijo al principio de una conversación larga: la ventana es corta.
         · Hacer algo DESPUÉS de contestar: no hay seguimiento automático. Si una ruta no tiene
           acción (@agendar_calendar, @crear_ticket), no escribas que agenda, cancela, confirma o

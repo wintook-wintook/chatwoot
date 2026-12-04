@@ -19,14 +19,24 @@ module Assistant::WorkshopTools
 
   def tool_find_equipment(args)
     return capability_off_hint(:equipment) unless @account.capability?(:equipment)
+    return { error: 'Tu rol no ve Clientes ni casos.' } unless @grant.allowed?(:clients) || @grant.case_area_allowed?
 
-    asset = CustomerAsset.find_by_identifier(@account, args['identifier'])
+    asset, orders = visible_asset(args['identifier'])
     return { found: false, hint: 'No hay un equipo con ese identificador; prueba con search (nombre del cliente).' } unless asset
 
-    orders = cases.where(customer_asset_id: asset.id).includes(:case_type, :case_type_column, :assignee).order(created_at: :desc)
     open = orders.where.not(status: %w[closed cancelled]).first
     equipment_ref(asset).merge(open_order: open && workshop_order_row(open),
                                history: orders.limit(WORKSHOP_HISTORY).map { |o| history_ref(o) }, **internal_ref(asset))
+  end
+
+  # Solo un equipo de un cliente que ve o con órdenes que ve (2026-12-04, como la pantalla) → [equipo, sus órdenes].
+  def visible_asset(identifier)
+    asset = CustomerAsset.find_by_identifier(@account, identifier)
+    return [nil, nil] unless asset
+
+    orders = cases.where(customer_asset_id: asset.id).includes(:case_type, :case_type_column, :assignee).order(created_at: :desc)
+    hidden = asset.contact_id && !contacts.exists?(asset.contact_id) && !orders.exists?
+    hidden ? [nil, nil] : [asset, orders]
   end
 
   # «Taller de uso interno»: si es de tu empresa, lo que lleva gastado («¿cuánto llevamos gastado en la grúa 3?»).

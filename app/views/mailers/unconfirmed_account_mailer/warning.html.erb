@@ -1,0 +1,5 @@
+<p>Hola <%= @user.name.presence || @user.email %>,</p>
+<p>Creaste la cuenta <strong><%= @account.name %></strong> pero todavía no confirmas tu correo.</p>
+<p>Si no lo confirmas, la cuenta y lo que tenga se borrarán en <strong><%= @days_left %> días</strong>.</p>
+<p><%= link_to 'Confirmar mi correo', frontend_url('auth/confirmation', confirmation_token: @token) %></p>
+<p>Si no fuiste tú quien se registró, ignora este correo.</p>

@@ -9,6 +9,7 @@ module Academy::Catalog
   KINDS = %w[lesson exercise setup].freeze
   LEVELS = %w[required recommended later].freeze
   PRACTICE_PAGES = %w[practice_contact practice_case].freeze
+  TABS = %w[welcome training].freeze # «Bienvenida» y «Mi capacitación»
 
   Step = Struct.new(:key, :kind, :title, :text, :guide, :page, :check, :needs, :hint, :level, :confirm, :ask,
                     keyword_init: true) do
@@ -18,8 +19,8 @@ module Academy::Catalog
   end
 
   # audience: admin → solo administradores. shared: el avance es de la cuenta (lo que confirma
-  # un administrador vale para todos), no de cada quien.
-  Mod = Struct.new(:key, :title, :summary, :areas, :audience, :shared, :steps, keyword_init: true) do
+  # un administrador vale para todos), no de cada quien. tab: welcome (pestaña «Bienvenida») o training.
+  Mod = Struct.new(:key, :title, :summary, :areas, :audience, :shared, :tab, :steps, keyword_init: true) do
     def visible_to?(grant)
       return grant.admin? if audience == 'admin'
 
@@ -45,7 +46,7 @@ module Academy::Catalog
     YAML.safe_load(File.read(FILE)).fetch('modules').map do |raw|
       steps = raw.fetch('steps').map { |s| Step.new(**s.slice(*Step.members.map(&:to_s)).symbolize_keys) }
       Mod.new(key: raw['key'], title: raw['title'], summary: raw['summary'], areas: Array(raw['areas']),
-              audience: raw['audience'], shared: raw['shared'] == true, steps: steps)
+              audience: raw['audience'], shared: raw['shared'] == true, tab: raw['tab'] || 'training', steps: steps)
     end
   end
 
@@ -60,6 +61,7 @@ module Academy::Catalog
   def module_problems(mod)
     list = (mod.areas - AccessRole::AREAS).map { |a| "#{mod.key}: área desconocida #{a}" }
     list << "#{mod.key}: pasos repetidos" if mod.steps.map(&:key).uniq.size != mod.steps.size
+    list << "#{mod.key}: tab debe ser #{TABS.join(', ')}" if TABS.exclude?(mod.tab)
     mod.steps.each { |step| list.concat(step_problems(mod, step)) }
     list
   end

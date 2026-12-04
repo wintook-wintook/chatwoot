@@ -230,6 +230,8 @@ export default {
       try {
         const { data } = await request();
         this.profile = data;
+        // El menú se acomoda con el módulo prendido o apagado, sin recargar la página.
+        this.$store.dispatch('accounts/refresh');
         useAlert(message);
         return true;
       } catch (error) {

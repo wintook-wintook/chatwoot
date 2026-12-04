@@ -24,4 +24,9 @@ RSpec.describe ContactTrackings::ServiceRequests::Options do
 
     expect([opciones.data_first?, opciones.month_first?, opciones.max_missing]).to eq([false, false, nil])
   end
+
+  it 'contacto=mismo (03/12/2026): apagada si no se escribe' do
+    expect(described_class.parse('@solicitudes(contacto=mismo)').same_contact?).to be(true)
+    expect(described_class.parse('@solicitudes(asignar=unidad)').same_contact?).to be(false)
+  end
 end

@@ -643,6 +643,7 @@ es:
       seller: 'Vendedor'
       technician: 'Técnico'
       viewer: 'Consulta'
+      distributor: 'Distribuidor'
     capabilities:
       consult: 'Consultar: buscar clientes, organizaciones y casos; qué ha pasado con un cliente; qué tienes hoy o esta semana (p. ej. «¿qué tengo hoy?», «¿qué pasó con Acme?»).'
       record: 'Registrar (siempre con una tarjeta que confirmas): notas, tareas, citas en la agenda, mensajes programados y borradores (p. ej. «agéndame una llamada mañana a las 10»).'

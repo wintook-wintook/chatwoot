@@ -179,6 +179,9 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
       end
     end
 
+    # [1b] @pasar_asesor — pidió hablar con una persona: se le avisa al equipo (la IA sigue contestando lo demás).
+    return answered(:asesor) if handle_advisor_handoff(tracking, message)
+
     # [2] proyecto@bot_seguimiento_calendar — Detección de elección de slot
     if pending_slot_selection?(tracking)
       if leaves_slot_offer?(tracking, message)
@@ -433,8 +436,10 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
     # el mismo turno (ETAPA 3), en vez de esperar a que el cliente lo pida en otro mensaje.
     # Mismo comportamiento que ya tenía dispatch_book_appointment cuando el Router detecta
     # appointment_action explícito.
+    # Menos en una ruta de @solicitudes: sus horarios los da cada caso (Turn); la agenda general
+    # agregaba «¿Qué tipo necesitas? Dímelo y te paso los horarios.» a «un asesor te contactará» (conv. 72).
     if %i[created linked_existing].include?(creator.outcome) && appointment_dispatchable?(tracking) &&
-       appointment_allowed_for?(branch)
+       appointment_allowed_for?(branch) && !ContactTrackings::ServiceRequests::Turn.route?(branch&.escalation)
       handle_book_appointment(tracking, message, route_result)
     end
     true
@@ -540,7 +545,11 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
   # proyecto@bot_seguimiento_calendar — resumen legible del estado de la cita para que el LLM
   # (clasificación y redacción) decida con contexto en vez de a ciegas.
   def appointment_state_summary(tracking, message)
-    return 'El contacto NO tiene ninguna cita agendada todavía.' unless tracking.appointment_event_id.present? && tracking.appointment_at.present?
+    unless tracking.appointment_event_id.present? && tracking.appointment_at.present?
+      # @solicitudes: sus horarios son tareas de cada caso, no la cita del seguimiento (conv. 72).
+      servicios = ContactTrackings::ServiceRequests::Status.booked_text(message.conversation, appointment_timezone(tracking, message))
+      return servicios || 'El contacto NO tiene ninguna cita agendada todavía.'
+    end
 
     timezone = appointment_timezone(tracking, message)
     "El contacto YA tiene una cita agendada para el #{format_appointment_datetime(tracking.appointment_at, timezone)}."
@@ -1853,6 +1862,17 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
     true
   end
 
+  # @pasar_asesor (03/12/2026, conv. 72): solo si el agente lo escribe (sin él, ni se clasifica aquí).
+  def handle_advisor_handoff(tracking, message)
+    return false unless ContactTrackings::AdvisorHandoff.in_prompt?(tracking)
+    return false unless ContactTrackings::AdvisorHandoff.route?(branch_for(tracking, message)&.escalation)
+
+    texto = ContactTrackings::AdvisorHandoff.new(tracking: tracking, message: message, bot_user: bot_user(tracking.account)).call
+    Rails.logger.info '[TrackingBot] 🙋 @pasar_asesor → se avisó al equipo'
+    send_auto_reply(tracking, message, with_branch_tag(texto, tracking, message))
+    true
+  end
+
   # proyecto@solicitudes — pieza 5, F3: el cliente elige horarios ofrecidos («1A y 3B», «sí»).
   def handle_service_choice(tracking, message)
     prompt = tracking.complementary_prompt.to_s
@@ -2295,6 +2315,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
 
     # proyecto@contact_tracking: la línea «VARIABLES: …» se guarda y no llega al cliente
     reply_content = ContactTrackings::ConversationVariables.settle(tracking, message.conversation, reply_content)
+    reply_content = ContactTrackings::ReplyMarks.clean(tracking, reply_content) # [OPCIONES] sin_etiqueta / sin_hoja
     reply_content = ContactTrackings::WelcomeMessage.combine(@held_welcome.take, reply_content) if @held_welcome&.pending?
 
     # proyecto@ai_agent_attachments: resuelve {{nombre}} → archivos del Agente IA

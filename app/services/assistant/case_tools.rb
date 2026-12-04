@@ -88,6 +88,7 @@ module Assistant::CaseTools
   end
 
   def prepare_create_contact(args)
+    clients_writable!
     raise ArgumentError, 'Falta el nombre del contacto.' if args['name'].blank?
     raise ArgumentError, 'Dame al menos un correo o un teléfono.' if args['email'].blank? && args['phone'].blank?
 

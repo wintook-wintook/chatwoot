@@ -11,7 +11,7 @@ module Assistant::ProgressTools
 
   # «¿Cómo va la T004?»: el historial de la tarea (Cases::TaskHistory), resumido.
   def tool_task_history(args)
-    data = Cases::TaskHistory.new(cancel_target('task', args['id']), zone: @zone).call
+    data = Cases::TaskHistory.new(cancel_target('task', args['id'], writing: false), zone: @zone).call
     task = data[:task]
     { title: task['title'], status: task['status'], due_on: due_on(task['due_at']), case: task[:case]&.dig('folio'),
       reported_minutes: task[:reported_minutes], estimated_minutes: task['estimated_minutes'],

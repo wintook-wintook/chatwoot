@@ -23,6 +23,7 @@ RSpec.describe 'Case Types API — case_class' do
   end
 
   it 'rechaza commercial si la cuenta no tiene el flag' do
+    account.disable_features!('case_commercial') # de base desde 2026-12-03
     post url, params: { case_type: { name: 'Venta', color: '#3b82f6', case_class: 'commercial' } },
               headers: admin.create_new_auth_token, as: :json
 
@@ -39,6 +40,7 @@ RSpec.describe 'Case Types API — case_class' do
   end
 
   it 'rechaza clases reservadas que aún no se ofrecen' do
+    account.disable_features!('case_work_order') # de base desde 2026-12-03; sin el flag no se ofrece
     post url, params: { case_type: { name: 'OT', color: '#3b82f6', case_class: 'work_order' } },
               headers: admin.create_new_auth_token, as: :json
 

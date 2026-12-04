@@ -436,8 +436,10 @@
       "TASK_NO_DATE": "Task with no date",
       "MEETING": "Scheduled · {date}",
       "MEETING_OVERDUE": "Overdue scheduled · {date}",
+      "RECURRING": "Repeats · {date}",
+      "AGENT": "Agent · {name}",
       "NONE": "No next step",
-      "NONE_HINT": "No pending tasks and nothing scheduled: add a task to keep it moving."
+      "NONE_HINT": "No pending tasks, nothing scheduled, no repeating tasks and no agent answering its conversation: add a task to keep it moving."
     },
     "SECTION_TITLE": "Case",
     "SIDEBAR": {
@@ -2249,6 +2251,24 @@
           "TITLE": "By type",
           "NAME": "Type"
         },
+        "COMMITTED_BY_TYPE": {
+          "TITLE": "Committed by opportunity type",
+          "HELP": "What the customer already committed to pay, by the promised date, against what is open for each type. Click a type to see its committed opportunities.",
+          "EMPTY": "No open opportunities.",
+          "TYPE": "Type",
+          "OPEN": "Open",
+          "COMMITTED": "Committed",
+          "OVERDUE": "Overdue",
+          "THIS_WEEK": "This week",
+          "REST_OF_MONTH": "Rest of month",
+          "LATER": "Later",
+          "PROBABLE": "Probable",
+          "PROBABLE_HINT": "Not committed, weighted by its probability",
+          "PERCENT": "% comm.",
+          "TOTAL": "Total {currency}",
+          "NO_TYPE": "No type",
+          "OPEN_LIST": "See its committed opportunities"
+        },
         "FORECAST": {
           "TITLE": "Forecast by expected close month",
           "MONTH": "Month",
@@ -2310,6 +2330,8 @@
           "WHY": "Why",
           "CLOSE_OVERDUE": "Close overdue ({date})",
           "STALE_DAYS": "{days} days without moving",
+          "COMMITTED_TOTAL": "Total committed",
+          "COMMITTED_TOTAL_SUB": "{count} opportunities · {overdue} past their date",
           "COMMITTED_WEEK": "Committed this week",
           "COMMITTED_WEEK_SUB": "{count} the customer promised to pay this week",
           "COMMITTED_MONTH": "Committed this month",
@@ -2686,7 +2708,7 @@
         "INVALID": "«From» must be before «To»"
       },
       "NO_NEXT_STEP": "No next step",
-        "NO_NEXT_STEP_HINT": "Only open cases with no pending tasks and nothing scheduled",
+        "NO_NEXT_STEP_HINT": "Only open cases with no pending tasks, nothing scheduled, no repeating tasks and no agent answering",
         "AGENT_WITH": "With agent",
         "AGENT_WITH_HINT": "Only open cases whose conversation an agent is handling (AI follow-up or AI Agents)",
         "AGENT_NONE": "No agent",
@@ -3269,7 +3291,8 @@
     },
     "HOME": {
       "ONBOARDING": {
-        "BUTTON": "My training {done}/{total}"
+        "BUTTON": "My training · {done} of {total}",
+        "BUTTON_DONE": "My training"
       },
       "GREETING": {
         "MORNING": "Good morning, {name}",
@@ -3284,7 +3307,11 @@
       "TAB_MY_DAY": "My day",
       "TAB_TASKS": "Tasks",
       "TAB_NOTIFICATIONS": "Notifications",
-      "TAB_RULES": "Usage rules",
+      "TAB_RULES": "How I'm doing",
+      "STRIP": {
+        "CONVERSATIONS": "Waiting for your reply: {count}",
+        "CASES": "Cases that need something: {count}"
+      },
       "SEE_ALL": "See all",
       "MY_DAY": "Most urgent in My day",
       "MY_DAY_EMPTY": "No pending tasks. Nice!",

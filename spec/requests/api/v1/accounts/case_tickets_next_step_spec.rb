@@ -52,4 +52,39 @@ RSpec.describe 'Case tickets: siguiente paso' do
 
     expect(response.parsed_body['case_ticket']).not_to have_key('next_step')
   end
+
+  describe 'también cuentan (2026-12-04): tarea que se repite y agente contestando; no aplica a resueltos ni pospuestas' do
+    let(:inbox) { create(:inbox, account: account) }
+
+    def talk(case_ticket, status)
+      conversation = create(:conversation, account: account, inbox: inbox, contact: contact)
+      case_ticket.update!(conversation: conversation)
+      AiFollowUp.create!(account: account, conversation: conversation, case_ticket: case_ticket, objective: 'Que confirme',
+                         status: status, attempts: 1, max_attempts: 3)
+    end
+
+    before do
+      TaskRecurrence.create!(account: account, user: admin, assignee: admin, case_ticket: ticket('Se repite'), title: 'Revisar bomba',
+                             starts_on: 3.days.from_now.to_date, next_on: 3.days.from_now.to_date, time_zone: 'America/Mexico_City')
+      talk(ticket('Con agente'), 'active')
+      talk(ticket('Agente en pausa'), 'paused')
+      ticket('Resuelto').update_columns(status: CaseTicket.statuses[:resolved]) # rubocop:disable Rails/SkipsModelValidations
+      ticket('Pospuesta').update_columns(status: CaseTicket.statuses[:waiting_on_customer], postponed_until: 5.days.from_now.to_date) # rubocop:disable Rails/SkipsModelValidations
+    end
+
+    it 'la lista dice «recurring» o «agent»; resueltos y pospuestas no aplican' do
+      rows = list
+      expect(rows['Se repite']['next_step']).to include('kind' => 'recurring', 'overdue' => false)
+      expect(rows['Con agente']['next_step']).to include('kind' => 'agent')
+      expect(rows['Agente en pausa']['next_step']).to eq('kind' => 'none')
+      expect(rows['Resuelto']['next_step']).to be_nil
+      expect(rows['Pospuesta']['next_step']).to be_nil
+    end
+
+    it 'el filtro y la auditoría de Reglas de uso usan la misma regla' do
+      expect(list(next_step: 'none').keys).to contain_exactly('Sin nada', 'Agente en pausa')
+      failing = Cases::NextSteps.without_next_step(account.case_tickets.where(assignee_id: admin.id)).pluck(:title)
+      expect(failing).to contain_exactly('Sin nada', 'Agente en pausa')
+    end
+  end
 end

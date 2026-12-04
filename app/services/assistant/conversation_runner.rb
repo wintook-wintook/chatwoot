@@ -18,6 +18,8 @@ module Assistant::ConversationRunner
 
   # Nota interna en la conversación: para el equipo (a quien lo mencionó), el cliente no la ve.
   def run_internal_note(payload)
+    raise Assistant::Executor::Refused, 'No tienes permiso para escribir en Conversaciones.' unless @grant.writable?(:conversations)
+
     conversation = @tools.find_conversation(payload['conversation_id'])
     content = payload['content'].to_s.strip
     raise Assistant::Executor::Refused, 'Falta el texto de la nota.' if content.blank?

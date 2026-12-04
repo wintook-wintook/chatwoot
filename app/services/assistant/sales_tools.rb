@@ -9,6 +9,9 @@ module Assistant::SalesTools
   SALES_TOOLS = %w[sales_overview budget_progress pipeline_health sales_breakdown deal_list].freeze
 
   def sales_tool(name, args)
+    # Sin «ver montos» no hay cifras de ventas (como en la pantalla).
+    return { result: { error: 'Tu rol no ve montos: pídele las cifras a tu supervisor.' } } unless @grant.can?(:see_amounts)
+
     data = public_send("tool_#{name}", args)
     { result: data, card: Assistant::SalesCards.for(name, data, account: @account),
       suggestions: I18n.t("assistant.sales.suggestions.#{name}", default: []), analysis: true }

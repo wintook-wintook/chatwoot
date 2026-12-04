@@ -33,8 +33,11 @@ class ContactTrackings::SheetCalendars
   end
 
   # proyecto@solicitudes (pieza 5): los calendarios de UN servicio, ya buscados en la hoja.
-  def self.narrow(tracking, calendar_ids)
-    new(tracking, nil, nil).send(:narrow, calendar_ids)
+  # in_order (03/12/2026, conv. 72 de SSUSA): con «orden:» en la {{hoja_buscar:}}, las unidades van
+  # en el orden de la búsqueda («peso_max_t menor»: la más chica que aguanta, primero). Sin él,
+  # como siempre: en el de los calendarios configurados en el agente.
+  def self.narrow(tracking, calendar_ids, in_order: false)
+    new(tracking, nil, nil).send(:narrow, calendar_ids, in_order: in_order)
   end
 
   def initialize(tracking, message, branch)
@@ -66,8 +69,8 @@ class ContactTrackings::SheetCalendars
       ContactTrackings::SheetLookup.agenda_specs(@tracking.complementary_prompt).first
   end
 
-  def narrow(calendar_ids)
-    booking = booking_for(calendar_ids)
+  def narrow(calendar_ids, in_order: false)
+    booking = booking_for(calendar_ids, in_order: in_order)
     log_unconfigured(calendar_ids - booking.values.flatten)
     return unavailable('ninguno de sus calendarios está configurado en el agente') if booking.empty?
 
@@ -75,12 +78,13 @@ class ContactTrackings::SheetCalendars
   end
 
   # { agenda => [calendarios de lo nombrado] }, solo agendas de «Calendarios» del agente.
-  def booking_for(calendar_ids)
+  def booking_for(calendar_ids, in_order: false)
     agendas = configured_agendas
     template&.booking_calendar_ids.to_h.each_with_object({}) do |(agenda, calendars), acc|
       next unless agendas.include?(agenda.to_i)
 
-      mine = Array(calendars).map(&:to_s) & calendar_ids
+      configurados = Array(calendars).map(&:to_s)
+      mine = in_order ? calendar_ids & configurados : configurados & calendar_ids
       acc[agenda.to_s] = mine if mine.any?
     end
   end

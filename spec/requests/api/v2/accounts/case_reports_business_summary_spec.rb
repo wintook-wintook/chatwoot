@@ -140,7 +140,11 @@ RSpec.describe 'Case Reports API — Resumen del negocio' do
         { 'headline' => ' Vas bien. ', 'good' => ['Vendiste más', ''], 'watch' => 'no es lista', 'today' => %w[a b c d e f] }
       end
 
-      post "#{base}/business_summary_ai", params: { period_label: '1–21 oct', compare_label: '1–21 sept' },
+      opportunity(amount: 1000, currency: 'MXN') # con ventas se arma el embudo con el rango de fechas
+      # Como la pantalla: las fechas van como número en el JSON (con texto no fallaba; 2026-12-04).
+      post "#{base}/business_summary_ai", params: { period_label: '1–21 oct', compare_label: '1–21 sept',
+                                                    since: 30.days.ago.to_i, until: Time.current.to_i,
+                                                    prev_since: 60.days.ago.to_i, prev_until: 30.days.ago.to_i },
                                           headers: admin.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:ok)

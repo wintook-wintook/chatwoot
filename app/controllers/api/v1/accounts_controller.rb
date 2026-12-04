@@ -31,6 +31,7 @@ class Api::V1::AccountsController < Api::BaseController
       user: current_user
     ).perform
     if @user
+      mark_self_signup # limpieza de cuentas sin confirmar (Accounts::UnconfirmedCleanupJob)
       send_auth_headers(@user)
       render 'api/v1/accounts/create', format: :json, locals: { resource: @user }
     else
@@ -88,6 +89,14 @@ class Api::V1::AccountsController < Api::BaseController
 
   def custom_attributes_params
     params.permit(:industry, :company_size, :timezone)
+  end
+
+  # Registro desde fuera (sin sesión): la cuenta se marca para que, si nadie confirma su correo, se avise al día 5 y
+  # se borre al día 7. La que crea un usuario con sesión (ya confirmado) no se marca.
+  def mark_self_signup
+    return if current_user.present? || @account.nil?
+
+    @account.update_columns(custom_attributes: @account.custom_attributes.to_h.merge('self_signup_at' => Time.current.iso8601)) # rubocop:disable Rails/SkipsModelValidations
   end
 
   def check_signup_enabled

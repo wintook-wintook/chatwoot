@@ -51,7 +51,7 @@ RSpec.describe Assistant::CallTools do
     grant = Access::Grant.for(au)
     conversation.update!(assignee: agent) # que la vea
     result = tools_for(agent, grant).call('propose_whatsapp_call', { 'conversation_id' => conversation.display_id })[:result]
-    expect(result[:error]).to include('Solo los usuarios de esa bandeja')
+    expect(result[:error]).to include('no eres miembro') # como la pantalla: ni la abre (2026-12-04)
 
     create(:inbox_member, inbox: inbox, user: agent)
     expect(tools_for(agent, grant).call('propose_whatsapp_call', { 'conversation_id' => conversation.display_id })[:proposal]).to be_present

@@ -725,7 +725,7 @@
       "CODE_OK": "Listo: el módulo quedó activado.",
       "EXPIRING": "Vence el {until}: pide a Kontrolya renovarlo.",
       "HINT": "Tu plan incluye lo de todos los giros. Los módulos son paquetes que se contratan aparte; puedes probar cada uno gratis una vez.",
-      "HINT_FREE": "Todos los módulos vienen prendidos: sus opciones aparecen en el menú. Apaga los que tu empresa no usa; apagarlos solo los oculta a todo el equipo, no se borra nada.",
+      "HINT_FREE": "Una cuenta nueva trae los módulos apagados: prende los que tu empresa usa y sus opciones aparecen en el menú. Apagarlos después solo los oculta a todo el equipo, no se borra nada.",
       "TRY": "Probar {days} días",
       "TRIAL_CONFIRM": "¿Probar «{name}» {trial_days} días? Al terminar se apaga solo; lo que captures se queda.",
       "TRIAL_STARTED": "Listo: ya puedes usar «{name}». Sus opciones aparecen en el menú.",

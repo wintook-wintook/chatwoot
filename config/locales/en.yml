@@ -658,6 +658,7 @@ en:
       seller: 'Seller'
       technician: 'Technician'
       viewer: 'Viewer'
+      distributor: 'Distributor'
     capabilities:
       consult: 'Look things up: find contacts, organizations and cases; what happened with a client; what you have today or this week (e.g. "what do I have today?").'
       record: 'Record (always with a card you confirm): notes, tasks, calendar appointments, scheduled messages and drafts (e.g. "book a call tomorrow at 10").'

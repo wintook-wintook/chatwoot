@@ -5,7 +5,7 @@ areas: [sales, clients, settings]
 keywords: [distribuidor, distribuidores, rol distribuidor, revendedor, mayorista, precio distribuidor, lista de precios del distribuidor, para distribuidores, que puede hacer un distribuidor, que ve un distribuidor, cotizacion del distribuidor, descuento distribuidor, no puede cambiar precio]
 pages: [roles, users, quotes, organizations, product_catalogs, my_summary]
 sources: [app/services/distributors.rb, app/models/access_role.rb, app/controllers/concerns/distributor_organization_rules.rb, app/controllers/api/v1/accounts/quotes_controller.rb, app/javascript/dashboard/helper/accessHelper.js, app/javascript/dashboard/routes/dashboard/settings/agents/EditAgent.vue, app/javascript/dashboard/views/gestorTickets/quotes/QuoteEditor.vue, app/javascript/dashboard/views/crmZeus/Catalogs.vue]
-reviewed: 2026-12-03
+reviewed: 2026-12-04
 ---
 ## Para qué sirve
 - Dar acceso a quien vende tus productos por fuera (un distribuidor): como un vendedor, pero más cerrado y cotizando con **su** lista de precios.
@@ -23,7 +23,7 @@ reviewed: 2026-12-03
 3. Edítalo: en «Rol» elige «Distribuidor» y, si tienes varias listas para distribuidores, elige la suya en «Lista de precios del distribuidor». Guarda.
 
 ## Qué puede hacer (lista completa)
-- **Inicio:** Mi resumen (Resumen, Mi día, sus Tareas, Notificaciones y leer Reglas de uso), Agenda (su calendario; agendar con sus clientes), Mis visitas, Mi presupuesto (ver su meta) y Mi capacitación. Arriba: Buscar (solo lo suyo), Calendario, Tarea, Reportar actividad y Nuevo contacto (queda suyo).
+- **Inicio:** Mi resumen (Mi día, sus Tareas, Notificaciones y Cómo voy: su semana y leer Reglas de uso), Agenda (su calendario; agendar con sus clientes), Mis visitas, Mi presupuesto (ver su meta) y Mi capacitación. Arriba: Buscar (solo lo suyo), Calendario, Tarea, Reportar actividad y Nuevo contacto (queda suyo).
 - **Conversaciones:** solo las suyas; responder (también con plantillas de WhatsApp y archivos), notas internas, resolver y reabrir, y ligarlas a su cliente u oportunidad. No toma las sin asignar ni reasigna.
 - **Ventas › Oportunidades:** solo las suyas; crear para sus clientes, moverlas de etapa con tareas y notas, y marcarlas ganada o perdida.
 - **Ventas › Cotizaciones:** solo las suyas; crear para sus clientes, agregar productos del catálogo (los busca dentro de la cotización: solo salen los que tienen precio en su lista, con ese precio), cambiar cantidades, **descuento libre**, enviarla directo (PDF, liga para aceptar en línea o WhatsApp) y marcarla ganada o perdida.

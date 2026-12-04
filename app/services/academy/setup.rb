@@ -9,7 +9,7 @@
 #
 #   Academy::Setup.new(account:, user:).call('whatsapp') → true | false
 class Academy::Setup
-  CHECKS = %w[company sector whatsapp team roles inbox_members case_stages close_reasons task_outcomes
+  CHECKS = %w[company sector dali_ready whatsapp team roles inbox_members case_stages close_reasons task_outcomes
               canned_responses whatsapp_templates working_hours catalog budget contacts_import
               avatar signature google phone dali].freeze
 
@@ -27,8 +27,14 @@ class Academy::Setup
   # ── La cuenta ──────────────────────────────────────────────────────────────
   def company? = @account.brand_logo.attached?
 
-  # Ya revisó sus módulos (2026-12-03: vienen prendidos; apaga los que no usa o dice «Así está bien»).
+  # Ya revisó sus módulos (2026-12-04: la cuenta nueva los trae apagados; prende los que usa o dice «Así está bien»).
   def sector? = Kontrolya::Modules.new(@account).reviewed?
+
+  # Dali listo (2026-12-04): la cuenta tiene su integración de OpenAI prendida y con clave (Dali, agentes y
+  # seguimientos usan la de cada cuenta; no hay una general).
+  def dali_ready?
+    @account.hooks.where(app_id: 'openai', status: 'enabled').any? { |hook| hook.settings.to_h['api_key'].present? }
+  end
 
   def whatsapp? = whatsapp_inboxes.exists?
 

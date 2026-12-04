@@ -25,15 +25,16 @@ module Cases::AgentStatus
     open.to_h { |t| [t.id, status_for(t, follow_ups, trackings)] }
   end
 
-  # Filtro de la lista: abiertos con agente vivo (with) o sin él (none).
-  def with_agent(scope)
+  # Filtro de la lista: abiertos con agente vivo (with) o sin él (none). Cases::NextSteps pide solo
+  # los que están contestando (follow_up: %w[active], tracking sin paused).
+  def with_agent(scope, follow_up: AiFollowUp::LIVE, tracking: TRACKING_LIVE)
     scope.where.not(status: CLOSED).where(
       'case_tickets.id IN (:fu_cases) OR case_tickets.conversation_id IN (:fu_convs) ' \
       'OR case_tickets.conversation_id IN (:tr_convs) OR case_tickets.contact_tracking_id IN (:tr_ids)',
-      fu_cases: AiFollowUp.where(status: AiFollowUp::LIVE).where.not(case_ticket_id: nil).select(:case_ticket_id),
-      fu_convs: AiFollowUp.where(status: AiFollowUp::LIVE).select(:conversation_id),
-      tr_convs: ContactTracking.where(status: TRACKING_LIVE).where.not(conversation_id: nil).select(:conversation_id),
-      tr_ids: ContactTracking.where(status: TRACKING_LIVE).select(:id)
+      fu_cases: AiFollowUp.where(status: follow_up).where.not(case_ticket_id: nil).select(:case_ticket_id),
+      fu_convs: AiFollowUp.where(status: follow_up).where.not(conversation_id: nil).select(:conversation_id),
+      tr_convs: ContactTracking.where(status: tracking).where.not(conversation_id: nil).select(:conversation_id),
+      tr_ids: ContactTracking.where(status: tracking).select(:id)
     )
   end
 

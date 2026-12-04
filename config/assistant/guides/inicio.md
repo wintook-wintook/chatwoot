@@ -2,7 +2,7 @@
 key: inicio
 title: Inicio, Mi resumen y notificaciones
 areas: []
-keywords: [inicio, mi resumen, mi presupuesto, quien soy, con quien entre, reportes, mis visitas, agenda, calendario, resumen, pantalla de inicio, que tengo hoy, mi dia, notificaciones, avisos, avisos importantes, enterado, no leidas, marcar todo como hecho, ver todo, mi negocio, resumen del negocio, presupuesto, mi capacitacion, capacitacion, probar agentes, probador, logo, mi semana, mis casos, mis conversaciones, esperan tu respuesta, agenda de hoy, lo mas urgente, sla en riesgo, listos para pasar de etapa, promesas de pago, periodo, explicame la semana, al iniciar sesion]
+keywords: [como voy, esperan tu respuesta, casos que piden algo, mi semana, inicio, mi resumen, mi presupuesto, quien soy, con quien entre, reportes, mis visitas, agenda, calendario, resumen, pantalla de inicio, que tengo hoy, mi dia, notificaciones, avisos, avisos importantes, enterado, no leidas, marcar todo como hecho, ver todo, mi negocio, resumen del negocio, presupuesto, mi capacitacion, capacitacion, probar agentes, probador, logo, mi semana, mis casos, mis conversaciones, esperan tu respuesta, agenda de hoy, lo mas urgente, sla en riesgo, listos para pasar de etapa, promesas de pago, periodo, explicame la semana, al iniciar sesion]
 pages: [my_summary, my_day, tasks, notifications, my_summary_rules, calendar, field_route, business_summary, my_budget, budget, task_reports, academy, agent_tester, profile, business_summary_access]
 sources:
   - app/javascript/dashboard/views/gestorTickets/home/MySummary.vue
@@ -12,7 +12,7 @@ sources:
   - app/javascript/dashboard/components/layout/config/sidebarItems/v2/index.js
   - app/services/cases/my_summary.rb
   - app/javascript/dashboard/routes/index.js
-reviewed: 2026-12-03
+reviewed: 2026-12-04
 ---
 ## Para qué sirve
 Inicio es tu punto de partida: te dice qué tienes que hacer hoy, qué te avisaron y cómo va tu semana, sin buscar en cada pantalla.
@@ -24,20 +24,20 @@ Inicio es tu punto de partida: te dice qué tienes que hacer hoy, qué te avisar
 
 ## Cómo se hace
 ### Ver Mi resumen
-1. Entra a Inicio › Mi resumen. Arriba sale tu saludo («Buenos días, …»), «Esto es lo que tienes para hoy.», una línea con quién entró (nombre, correo, rol y cuenta) y sus pestañas: «Resumen», «Mi día», «Tareas», «Notificaciones» y «Reglas de uso».
-2. En «Resumen» salen estos bloques:
-   - «Lo más urgente de Mi día»: tus 5 tareas más urgentes, con su folio y el motivo (vencida, vence hoy…). Si no tienes, dice «No tienes tareas pendientes. ¡Bien!».
-   - «Agenda de hoy»: tus tareas agendadas de hoy con su hora (solo si tienes).
-   - «Mis conversaciones»: cuántas tienes abiertas y cuántas esperan tu respuesta («3 abiertas · 1 esperan tu respuesta»), y hasta 5 de las que esperan, con cuánto llevan esperando (la que más lleva, primero).
-   - «Mis casos» (solo si hay algo): «Con SLA en riesgo o vencido», «Listos para pasar de etapa» (terminaron las tareas obligatorias de su etapa; algunos piden documentar antes) y «Promesas de pago de esta semana», hasta 5 de cada uno.
-   - «Mi semana»: casos resueltos, tareas hechas y ventas ganadas de lunes a hoy, contra los mismos días de la semana pasada («semana pasada: N»). «ventas ganadas» solo sale si hay alguna.
-3. Haz clic en una tarea para abrir la pestaña Tareas de su caso; en una cita, un caso o una conversación para abrirlo.
-4. «Ver todo» en «Lo más urgente de Mi día» te pasa a la pestaña «Mi día»; en «Mis conversaciones» te lleva a Conversaciones.
-5. Si hay avisos importantes, arriba sale «Tienes N avisos importantes» (rojo si alguno es de peso alto). Ábrelo: clic en un aviso abre su caso o conversación; «Enterado» lo marca como leído.
+1. Entra a Inicio › Mi resumen. Arriba sale tu saludo («Buenos días, …»), «Esto es lo que tienes para hoy.», una línea con quién entró (nombre, correo, rol y cuenta), el botón «Mi capacitación · N de M» y sus pestañas: «Mi día», «Tareas», «Notificaciones» y «Cómo voy». Abre en «Mi día».
+2. Arriba de Mi día, solo si hay algo, salen dos avisos:
+   - «Esperan tu respuesta: N»: tus conversaciones abiertas que esperan que contestes; te lleva a Conversaciones.
+   - «Casos que piden algo: N»: ábrelo para ver «Mis casos»: «Con SLA en riesgo o vencido», «Listos para pasar de etapa» (terminaron las tareas obligatorias de su etapa; algunos piden documentar antes) y «Promesas de pago de esta semana». Clic en uno abre el caso.
+3. Ya no hay pestaña «Resumen»: repetía Mi día (lo más urgente y la agenda de hoy).
 
 ### Trabajar Mi día desde Inicio
-1. Pulsa la pestaña «Mi día» (va después de «Resumen»). Las demás vistas de tareas (Mías, Que se repiten, No asignadas y Todas) están en la pestaña «Tareas». Mi día trae tus pendientes en el orden sugerido, «Mi orden de hoy», la agenda de hoy y «Hecho hoy».
-2. Ahí puedes completar tareas o pasarlas a mañana sin salir de Inicio. Los detalles están en la guía de la Agenda.
+1. «Mi día» trae tus pendientes en el orden sugerido, «Mi orden de hoy», la agenda de hoy, «Hecho hoy» y, si hay, «Tienes N avisos importantes» (clic en un aviso abre su caso o conversación; «Enterado» lo marca como leído). Las demás vistas de tareas (Mías, Que se repiten, No asignadas y Todas) están en la pestaña «Tareas».
+2. Ahí puedes terminar tareas o pasarlas a mañana sin salir de Inicio. Al picar una tarea de un caso, se abre dentro del caso (si se repite, en su pestaña «Tareas que se repiten»). Los detalles están en la guía de la Agenda.
+
+### Cómo voy
+1. Pulsa la pestaña «Cómo voy».
+2. Arriba, «Mi semana»: casos resueltos, tareas hechas y ventas ganadas de lunes a hoy, contra los mismos días de la semana pasada («semana pasada: N»). «ventas ganadas» solo sale si hay alguna. Solo cuenta lo tuyo.
+3. Abajo, las Reglas de uso: cómo vas tú (o el equipo, si tu rol lo deja ver). Detalle en la guía [[reglas_de_uso]].
 
 ### Revisar notificaciones
 1. Pulsa la pestaña «Notificaciones» (muestra cuántas tienes sin leer).
@@ -62,7 +62,8 @@ Inicio › Probar agentes es para platicar como cliente con un agente IA «En pr
 
 ## Dudas frecuentes
 - ¿Puedo entrar directo a otra pantalla al iniciar sesión? Sí: en tu perfil (Configuración de Perfil), en «Al iniciar sesión, ir a», elige «Inicio (Mi resumen)», «Conversaciones» o «Mi día».
-- No veo «Agenda de hoy», «Mis casos» o «ventas ganadas»: si no tienen nada, no se muestran.
+- No veo «Esperan tu respuesta», «Casos que piden algo» o «ventas ganadas»: si no tienen nada, no se muestran.
+- ¿Dónde quedó la pestaña «Resumen»? Se quitó porque repetía Mi día; lo que solo tenía ella está arriba de Mi día y en «Cómo voy».
 - Mis números de la semana solo cuentan lo tuyo, no lo del equipo.
 - Si tu empresa no usa casos, Inicio no aparece y el logo lleva a Conversaciones.
 - Me dice «No tienes acceso al Resumen del negocio. Pídeselo a un administrador.»: tu rol no lo ve; el administrador te lo da en Ajustes › Casos y etapas › Resumen del negocio: acceso.

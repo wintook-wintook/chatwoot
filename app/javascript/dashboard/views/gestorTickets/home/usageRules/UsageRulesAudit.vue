@@ -199,6 +199,8 @@ export default {
 <template>
   <div class="flex-1 min-h-0 overflow-auto">
     <div class="flex flex-col w-full max-w-6xl gap-5 px-6 py-5 mx-auto">
+      <!-- Lo que pone arriba quien la usa (Mi resumen › Cómo voy: Mi semana). -->
+      <slot />
       <p v-if="loading && !report" class="m-0 text-sm text-slate-400">
         {{ t('AUDIT.LOADING') }}
       </p>

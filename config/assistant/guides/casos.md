@@ -5,7 +5,7 @@ areas: [sales, service]
 keywords: [caso, casos, folio, crear caso, nuevo caso, caso interno, ligar a un cliente, quitar de interno, ticket, responsable, equipo, vencimiento, vence, cambiar estado, cerrar caso, cancelar caso, reabrir, tareas pendientes, conversaciones del caso, ligar conversacion, agregar conversacion, mover conversacion, mover a otro caso, hacer principal, cambiar conversacion principal, nota, agendar, lista, tablero, dashboard, varios casos, tomar, siguiente paso, sin siguiente paso, agente, robot, sin agente, con agente, seguimiento ia, quien atiende, editar caso, copiar folio, filtros, vistas guardadas, guardar vista, buscar caso, mias, no asignadas, mostrar cerrados, casos relacionados, uso interno, tareas que se repiten, pendientes, vincular caso, documentar cierre, escalar, sla vencido, categoria, servicio afectado, prioridad]
 pages: [cases, service_cases, opportunities, case, case_types, case_folio, case_module_settings]
 sources: [app/javascript/dashboard/views/gestorTickets/Index.vue, app/javascript/dashboard/views/gestorTickets/Kanban.vue, app/javascript/dashboard/views/gestorTickets/TicketDetail.vue, app/javascript/dashboard/views/gestorTickets/CaseTicketInternalModal.vue, app/javascript/dashboard/views/gestorTickets/AssignClientModal.vue, app/javascript/dashboard/views/gestorTickets/CaseRelations.vue, app/javascript/dashboard/views/gestorTickets/CaseClassSwitcher.vue, app/javascript/dashboard/views/gestorTickets/filters/*.vue, app/javascript/dashboard/views/gestorTickets/activity/*.vue, app/javascript/dashboard/views/gestorTickets/stage/*.vue, app/javascript/dashboard/views/gestorTickets/conversation/LinkConversationModal.vue, app/controllers/api/v1/accounts/case_conversations_controller.rb, app/controllers/concerns/case_conversation_moves.rb, app/javascript/dashboard/components/contacts/CaseTicket/TicketTasks.vue, app/javascript/dashboard/helper/caseFilters.js, app/controllers/api/v1/accounts/case_tickets_controller.rb]
-reviewed: 2026-12-03
+reviewed: 2026-12-04
 ---
 ## Para qué sirve
 Un caso es un trabajo con un cliente que empieza y termina: una oportunidad de venta (Ventas) o un caso de servicio, como un ticket de soporte, una orden de trabajo o un proyecto (Servicio). Cada caso junta su folio, su etapa, el responsable, las tareas, las conversaciones y todo lo que ha pasado. Lo propio de las oportunidades (monto, Ganada, Perdida, Posponer) está en la guía de oportunidades.
@@ -88,7 +88,9 @@ Un caso es un trabajo con un cliente que empieza y termina: una oportunidad de v
 2. Escribe el «Motivo de la reapertura» (obligatorio) y pulsa «Reabrir caso». Queda en el historial y el SLA vuelve a contar desde cero.
 
 ### Ver de un vistazo cómo va cada caso (lista y tablero)
-1. «Siguiente paso» muestra la tarea o tarea agendada más próxima del caso; «Sin siguiente paso» (en amarillo) avisa que el caso no tiene nada pendiente.
+1. «Siguiente paso» muestra lo más próximo del caso: una tarea, una tarea agendada o una tarea que se repite («Se repite · fecha de la próxima»). Si no tiene ninguna pero un agente está contestando su conversación, dice «Agente · nombre» (un agente en pausa no cuenta).
+   - «Sin siguiente paso» (en amarillo) avisa que el caso no tiene nada de eso: agrega una tarea para darle continuidad.
+   - No aplica a los casos resueltos, en validación, cerrados o cancelados ni a las oportunidades pospuestas (ya tienen fecha de regreso): ahí sale «—».
 2. El robot junto al siguiente paso dice si un agente atiende la conversación del caso:
    - morado: un agente está contestando (Seguimiento IA o un agente de Agentes IA);
    - ámbar: hay agente, pero está en pausa (por ejemplo, porque la tomó una persona);

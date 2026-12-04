@@ -44,6 +44,10 @@
    Quedan 3 módulos: Taller, Venta en ruta y reparto, Despacho contable.
    La clase Orden de trabajo (bandera `case_work_order`) también es de base, como Proyectos (misma migración
    20261209110000).
+8. **Nada nuevo en `config/features.yml`** (2026-12-03): las banderas del súper administrador quedan como estaban y
+   todas las que son función vienen prendidas de base (migración 20261209130000; apagadas solo las que esconden cosas
+   a los agentes, las de pago de Chatwoot y `erp_connection`). Una función nueva de Kontrolya se controla solo como
+   capacidad (`config/kontrolya/capabilities.yml`): al definirla se decide si es de base o va en un módulo.
 
 ## Método para un giro nuevo
 

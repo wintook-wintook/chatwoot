@@ -12,6 +12,7 @@ module Assistant::RouteTools
 
   def tool_route_today(_args)
     return capability_off_hint(:route_sales) unless @account.capability?(:route_sales)
+    return { error: 'Tu rol no tiene Venta en ruta.' } unless route_role?
 
     rows = RouteSales::Day.new(@account, @user, Time.current.in_time_zone(@zone).to_date).call
     { clients: rows, pending: rows.count { |r| r[:status] == 'pending' }, page: 'Ventas › Venta en ruta › Ruta de hoy' }
@@ -41,6 +42,11 @@ module Assistant::RouteTools
 
   def route_sales_ready!
     raise ArgumentError, capability_off_hint(:route_sales)[:hint] unless @account.capability?(:route_sales)
-    raise ArgumentError, 'No tienes acceso a Ventas.' unless @grant.allowed?(:sales)
+    raise ArgumentError, 'Tu rol no tiene Venta en ruta.' unless route_role?
   end
+
+  # Ve Ventas y no es Distribuidor (en pantalla Ruta de hoy no es parte de lo suyo).
+  def route_role? = @grant.allowed?(:sales) && !@grant.distributor?
+
+  public :route_sales_ready! # también lo revisa RouteRunner al confirmar
 end

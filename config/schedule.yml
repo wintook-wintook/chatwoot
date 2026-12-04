@@ -381,3 +381,12 @@ client_deadlines_daily_job:
   class: "ClientDeadlines::DailyJob"
   queue: scheduled_jobs
   description: "Client certificate and deadline reminders (e.firma, CSD)"
+
+# Limpieza de cuentas sin confirmar (2026-12-04): solo las registradas desde fuera donde nadie confirmó su correo;
+# aviso por correo al día 5 y se borran al día 7. Ver Accounts::UnconfirmedCleanupJob.
+accounts_unconfirmed_cleanup:
+  cron: "40 3 * * *"
+  class: "Accounts::UnconfirmedCleanupJob"
+  queue: scheduled_jobs
+  description: "Warn (day 5) and delete (day 7) self-signup accounts whose users never confirmed their email"
+

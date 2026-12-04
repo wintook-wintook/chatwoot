@@ -12,6 +12,7 @@
 # propone solo lo que esa persona podría ver y hacer.
 class Assistant::Tools
   include Assistant::ToolRefs
+  include Assistant::ToolScopes # qué ve y qué puede cambiar (como la pantalla)
   include Assistant::DelegationTools # D3
   include Assistant::FollowUpTools # Seguimiento IA
   include Assistant::CaseTools # D4
@@ -67,8 +68,8 @@ class Assistant::Tools
     return proposal(name.delete_prefix('propose_'), args) if PROPOSAL_TOOLS.include?(name)
 
     { result: { error: "función desconocida: #{name}" } }
-  rescue ActiveRecord::RecordNotFound
-    { result: { error: 'No encontré ese registro o no tienes acceso.' } }
+  rescue ActiveRecord::RecordNotFound, ArgumentError => e # una lectura que se niega: que Dali lo diga, sin tronar el turno
+    { result: { error: refusal_text(e) } }
   end
 
   # --- lectura --------------------------------------------------------------------
@@ -88,7 +89,7 @@ class Assistant::Tools
     q = "%#{ActiveRecord::Base.sanitize_sql_like(args['query'].to_s.strip)}%"
     { contacts: contacts.where('contacts.name ILIKE :q OR contacts.email ILIKE :q OR contacts.phone_number ILIKE :q', q: q)
                         .limit(LIST_LIMIT).map { |c| contact_ref(c) },
-      organizations: @account.organizations.where('name ILIKE ?', q).limit(LIST_LIMIT).map { |o| { id: o.id, name: o.name } },
+      organizations: organizations.where('name ILIKE ?', q).limit(LIST_LIMIT).map { |o| { id: o.id, name: o.name } },
       cases: cases.where('case_tickets.folio ILIKE :q OR case_tickets.title ILIKE :q', q: q)
                   .order(updated_at: :desc).limit(LIST_LIMIT).map { |t| case_ref(t) } }
   end
@@ -135,13 +136,15 @@ class Assistant::Tools
   def prepare_note(args)
     target = target_for(args, allow_org: false)
     raise ArgumentError, 'La nota necesita un caso o un contacto.' unless target
+
+    clients_writable! if target[:ids]['contact_id']
     raise ArgumentError, 'Falta el texto de la nota.' if args['content'].blank?
 
     [target[:ids].merge('content' => args['content'].to_s), { 'target' => target[:label] }]
   end
 
   def prepare_task(args)
-    target = target_for(args)
+    target = writable_target(args)
     raise ArgumentError, 'Falta el título de la tarea.' if args['title'].blank?
 
     assignee = @account.users.find_by(id: args['assignee_id']) || @user
@@ -151,7 +154,7 @@ class Assistant::Tools
   end
 
   def prepare_meeting(args)
-    target = target_for(args)
+    target = writable_target(args)
     starts = parse_local(args['starts_at'])
     raise ArgumentError, 'Falta la fecha y hora de inicio (YYYY-MM-DDTHH:MM).' unless starts
 
@@ -181,9 +184,7 @@ class Assistant::Tools
   end
 
   # --- lo que el usuario puede ver --------------------------------------------------
-  def contacts = @grant.contacts(@account.contacts)
   def cases = @grant.case_tickets(@account.case_tickets)
-  def organizations = @account.organizations
 
   def find_case(args)
     return cases.find(args['case_id']) if args['case_id'].present?

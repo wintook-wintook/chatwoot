@@ -104,4 +104,17 @@ RSpec.describe Kontrolya::Modules do
     expect(described_class.new(account.reload).reviewed?).to be(true)
     expect { described_class.new(account.reload).start_trial!(:workshop, nil) }.to raise_error(ArgumentError)
   end
+
+  it 'una cuenta nueva (AccountBuilder) nace con los módulos apagados; prender uno lo abre y cuenta como revisado' do
+    _user, fresh = AccountBuilder.new(account_name: 'Nueva', email: "nueva#{SecureRandom.hex(4)}@example.com",
+                                      user_full_name: 'Dueña', user_password: 'Password1!').perform
+    modules = described_class.new(fresh.reload)
+    expect(described_class.keys.map { |key| modules.open?(key) }).to all(be(false))
+    expect(modules.reviewed?).to be(false)
+    expect(Kontrolya::Capabilities.new(fresh).on?(:workshop)).to be(false)
+
+    modules.set_enabled!(:workshop, true)
+    modules = described_class.new(fresh.reload)
+    expect([modules.open?(:workshop), modules.open?(:route_sales), modules.reviewed?]).to eq([true, false, true])
+  end
 end

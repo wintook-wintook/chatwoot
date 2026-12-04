@@ -436,8 +436,10 @@
       "TASK_NO_DATE": "Tarea sin fecha",
       "MEETING": "Agendada · {date}",
       "MEETING_OVERDUE": "Agendada vencida · {date}",
+      "RECURRING": "Se repite · {date}",
+      "AGENT": "Agente · {name}",
       "NONE": "Sin siguiente paso",
-      "NONE_HINT": "No tiene tareas pendientes ni nada agendado: agrega una tarea para darle continuidad."
+      "NONE_HINT": "No tiene tareas pendientes, nada agendado, tareas que se repitan ni un agente contestando su conversación: agrega una tarea para darle continuidad."
     },
     "SECTION_TITLE": "Caso",
     "SIDEBAR": {
@@ -2260,6 +2262,24 @@
           "TITLE": "Por tipo",
           "NAME": "Tipo"
         },
+        "COMMITTED_BY_TYPE": {
+          "TITLE": "Comprometido por tipo de oportunidad",
+          "HELP": "Lo que el cliente ya se comprometió a pagar, por la fecha que prometió, contra lo abierto de cada tipo. Clic en un tipo para ver sus oportunidades comprometidas.",
+          "EMPTY": "No hay oportunidades abiertas.",
+          "TYPE": "Tipo",
+          "OPEN": "Abiertas",
+          "COMMITTED": "Comprometido",
+          "OVERDUE": "Vencido",
+          "THIS_WEEK": "Esta semana",
+          "REST_OF_MONTH": "Resto del mes",
+          "LATER": "Después",
+          "PROBABLE": "Probable",
+          "PROBABLE_HINT": "Lo no comprometido, ponderado por su probabilidad",
+          "PERCENT": "% compr.",
+          "TOTAL": "Total {currency}",
+          "NO_TYPE": "Sin tipo",
+          "OPEN_LIST": "Ver sus oportunidades comprometidas"
+        },
         "FORECAST": {
           "TITLE": "Pronóstico por mes de cierre estimado",
           "MONTH": "Mes",
@@ -2321,6 +2341,8 @@
           "WHY": "Por qué",
           "CLOSE_OVERDUE": "Cierre vencido ({date})",
           "STALE_DAYS": "{days} días sin moverse",
+          "COMMITTED_TOTAL": "Comprometido total",
+          "COMMITTED_TOTAL_SUB": "{count} oportunidades · {overdue} con la fecha vencida",
           "COMMITTED_WEEK": "Comprometido esta semana",
           "COMMITTED_WEEK_SUB": "{count} que el cliente prometió pagar esta semana",
           "COMMITTED_MONTH": "Comprometido este mes",
@@ -2697,7 +2719,7 @@
         "INVALID": "«Desde» debe ser antes de «Hasta»"
       },
       "NO_NEXT_STEP": "Sin siguiente paso",
-        "NO_NEXT_STEP_HINT": "Solo los casos abiertos sin tareas pendientes ni nada agendado",
+        "NO_NEXT_STEP_HINT": "Solo los casos abiertos sin tareas pendientes, nada agendado, tareas que se repitan ni un agente contestando",
         "AGENT_WITH": "Con agente",
         "AGENT_WITH_HINT": "Solo los casos abiertos cuya conversación atiende un agente (Seguimiento IA o Agentes IA)",
         "AGENT_NONE": "Sin agente",
@@ -3280,7 +3302,8 @@
     },
     "HOME": {
       "ONBOARDING": {
-        "BUTTON": "Mi capacitación {done}/{total}"
+        "BUTTON": "Mi capacitación · {done} de {total}",
+        "BUTTON_DONE": "Mi capacitación"
       },
       "GREETING": {
         "MORNING": "Buenos días, {name}",
@@ -3295,7 +3318,11 @@
       "TAB_MY_DAY": "Mi día",
       "TAB_TASKS": "Tareas",
       "TAB_NOTIFICATIONS": "Notificaciones",
-      "TAB_RULES": "Reglas de uso",
+      "TAB_RULES": "Cómo voy",
+      "STRIP": {
+        "CONVERSATIONS": "Esperan tu respuesta: {count}",
+        "CASES": "Casos que piden algo: {count}"
+      },
       "SEE_ALL": "Ver todo",
       "MY_DAY": "Lo más urgente de Mi día",
       "MY_DAY_EMPTY": "No tienes tareas pendientes. ¡Bien!",

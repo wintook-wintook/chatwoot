@@ -21,7 +21,9 @@ RSpec.describe Academy::Board do
 
   it 'muestra los módulos con sus pasos pendientes' do
     result = board.call
-    expect(result[:modules].pluck(:key)).to eq(%w[cuenta perfil conversaciones contactos casos])
+    expect(result[:modules].pluck(:key)).to eq(%w[bienvenida bienvenida_dali cuenta perfil conversaciones contactos casos])
+    tabs = result[:modules].to_h { |m| [m[:key], m[:tab]] }
+    expect(tabs).to include('bienvenida' => 'welcome', 'bienvenida_dali' => 'welcome', 'cuenta' => 'training')
     expect(result[:done]).to eq(0)
     expect(step('contactos', 'nota')).to include(status: 'pending', blocked: true)
   end
@@ -122,9 +124,15 @@ RSpec.describe Academy::Board do
 
   describe 'configuración (se revisa en vivo con cómo está la cuenta)' do
     it 'se marca solo, aunque lo haya hecho otro y antes de entrar' do
-      expect(step('cuenta', 'equipo')[:status]).to eq('pending')
+      expect(step('bienvenida', 'equipo')[:status]).to eq('pending')
       other # otro usuario en la cuenta
-      expect(step('cuenta', 'equipo')).to include(status: 'done', level: 'required')
+      expect(step('bienvenida', 'equipo')).to include(status: 'done', level: 'required')
+    end
+
+    it 'Dali lista: con la integración de OpenAI y su clave (Bienvenida)' do
+      expect(step('bienvenida', 'dali_lista')).to include(status: 'pending', level: 'required')
+      create(:integrations_hook, :openai, account: account)
+      expect(step('bienvenida', 'dali_lista')[:status]).to eq('done')
     end
 
     it 'cada quien con su rol: no cuenta el de por omisión' do
@@ -145,7 +153,7 @@ RSpec.describe Academy::Board do
       board.confirm('cuenta', 'etapas')
       otro_admin = create(:user, account: account, role: :administrator)
       other_board = described_class.new(account: account, user: otro_admin, grant: admin)
-      etapas = other_board.call[:modules].first[:steps].find { |s| s[:key] == 'etapas' }
+      etapas = other_board.call[:modules].find { |m| m[:key] == 'cuenta' }[:steps].find { |s| s[:key] == 'etapas' }
       expect(etapas).to include(status: 'done', confirmed_by: 'Ana Ruiz')
 
       other_board.confirm('cuenta', 'etapas', undo: true)
@@ -157,8 +165,7 @@ RSpec.describe Academy::Board do
       expect(step('cuenta', 'etapas')[:status]).not_to eq('done')
       travel 1.hour do
         CaseTypeColumn.where(account_id: account.id).first.update!(label: 'Propuesta enviada')
-        expect(described_class.new(account: account, user: user, grant: admin).call[:modules].first[:steps]
-          .find { |s| s[:key] == 'etapas' }[:status]).to eq('done')
+        expect(step('cuenta', 'etapas')[:status]).to eq('done')
       end
     end
 
@@ -179,10 +186,11 @@ RSpec.describe Academy::Board do
     au = account.account_users.find_by(user: other)
     au.update!(access_role: role)
     keys = described_class.new(account: account, user: other, grant: Access::Grant.for(au)).call[:modules].pluck(:key)
-    expect(keys).to eq(%w[perfil conversaciones contactos casos]) # «Configura tu cuenta» es de administradores
+    expect(keys).to eq(%w[bienvenida_dali perfil conversaciones contactos casos]) # los primeros pasos y «Configura tu cuenta», de administradores
 
     viewer = AccessRole.for_account(account).find { |r| r.key == 'viewer' }
     au.update!(access_role: viewer)
-    expect(described_class.new(account: account, user: other, grant: Access::Grant.for(au.reload)).call[:modules].pluck(:key)).to eq(%w[perfil])
+    viewer_keys = described_class.new(account: account, user: other, grant: Access::Grant.for(au.reload)).call[:modules].pluck(:key)
+    expect(viewer_keys).to eq(%w[bienvenida_dali perfil])
   end
 end

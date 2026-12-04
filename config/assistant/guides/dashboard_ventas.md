@@ -2,7 +2,7 @@
 key: dashboard_ventas
 title: Dashboard de ventas
 areas: [sales, reports]
-keywords: [dashboard de ventas, metricas de ventas, como vamos, dinero en juego, mes a mes, por que perdemos, tasa de cierre, ciclo promedio, ticket promedio, pronostico, ponderado, embudo de ventas, estancadas, comprometido, promesas, motivos de perdida, ranking de vendedores, cotizaciones enviadas, aceptacion, foto de hoy, cierre estimado, ver como tabla, todos los equipos, calcular]
+keywords: [comprometido por tipo, comprometido total, cuanto tenemos comprometido, dashboard de ventas, metricas de ventas, como vamos, dinero en juego, mes a mes, por que perdemos, tasa de cierre, ciclo promedio, ticket promedio, pronostico, ponderado, embudo de ventas, estancadas, comprometido, promesas, motivos de perdida, ranking de vendedores, cotizaciones enviadas, aceptacion, foto de hoy, cierre estimado, ver como tabla, todos los equipos, calcular]
 pages: [pipeline, opportunities, quotes]
 sources:
   - app/javascript/dashboard/views/gestorTickets/commercial/CommercialMetrics.vue
@@ -10,7 +10,7 @@ sources:
   - app/javascript/dashboard/views/gestorTickets/commercial/metrics/*.vue
   - app/javascript/dashboard/views/gestorTickets/filters/CalendarPeriodPicker.vue
   - app/controllers/api/v2/accounts/case_reports_controller.rb
-reviewed: 2026-12-03
+reviewed: 2026-12-04
 ---
 ## Para qué sirve
 El Dashboard de ventas responde con números cómo va la venta: qué se ganó, cuánto hay en juego, cómo se compara mes contra mes, por qué se pierde y cómo van las cotizaciones.
@@ -24,7 +24,7 @@ El Dashboard de ventas responde con números cómo va la venta: qué se ganó, c
 ## Cómo se hace
 ### Leer cada pestaña
 1. ¿Cómo vamos?: lo decidido en el período que elijas (Este mes, Mes pasado, Este trimestre, Trimestre pasado, Este año, Año pasado o Personalizado, con Desde y Hasta), comparado con el período anterior («comparado con …»). Muestra Ganado en el período, Tasa de cierre, Ciclo promedio (días del alta a ganada), Ticket promedio, Recuperadas, Promesas cumplidas, el Ranking de vendedores y la tabla «Por tipo».
-2. Dinero en juego: la foto de hoy de lo abierto. En proceso, Pronóstico ponderado (monto × probabilidad), Cierra este mes, Comprometido esta semana y este mes, el Embudo de ventas por etapa, Requieren atención y el «Pronóstico por mes de cierre estimado» (Mes, Oportunidades, Monto, Ponderado y Comprometido).
+2. Dinero en juego: la foto de hoy de lo abierto. En proceso, Pronóstico ponderado (monto × probabilidad), Comprometido total (todo lo comprometido y cuántas tienen la fecha vencida), Comprometido esta semana y este mes, Cierra este mes, el cuadro «Comprometido por tipo de oportunidad», el Embudo de ventas por etapa, Requieren atención y el «Pronóstico por mes de cierre estimado» (Mes, Oportunidades, Monto, Ponderado y Comprometido).
 3. Mes a mes: compara mes contra mes ganadas contra perdidas, tasa de cierre y oportunidades nuevas. Elige la «Ventana» (Últimos 12 meses, Este año o Año pasado), Cantidad o Monto (con Monto, elige la moneda), y pulsa «Calcular». Si cambias filtros después, avisa que los números son de los filtros anteriores: pulsa «Recalcular».
 4. ¿Por qué perdemos?: lo perdido y cancelado en el período (Perdidas y Canceladas, con su parte de lo decidido), con Motivos de pérdida y Motivos de cancelación.
 5. Cotizaciones: Enviadas, Aceptación (90 días), Monto en juego, Ganadas, Vencidas, Respuesta del cliente y la tabla «Por responsable». Incluye las cotizaciones que no tienen oportunidad. Los filtros de tipo, vendedor y equipo no aplican a esta pestaña.
@@ -42,6 +42,11 @@ El Dashboard de ventas responde con números cómo va la venta: qué se ganó, c
 - ¿Por qué Dinero en juego no tiene período? Porque lo abierto es la foto de hoy: una oportunidad abierta hace meses sigue en juego.
 - ¿Lo ganado y lo perdido con qué fecha cuenta? Con la fecha en que se cerró la oportunidad, dentro del período.
 - ¿Qué es «Comprometido»? Lo que el cliente prometió pagar o firmar en una fecha (casilla «Comprometida por el cliente» en la oportunidad).
+- ¿Cuánto tenemos comprometido por tipo de oportunidad? En Dinero en juego, el cuadro «Comprometido por tipo de oportunidad»:
+  - por cada tipo, lo abierto y lo comprometido (cuántas y cuánto);
+  - lo comprometido partido por la fecha que prometió el cliente: Vencido (en rojo), Esta semana, Resto del mes y Después; ninguna cuenta dos veces;
+  - «Probable» (lo no comprometido, ponderado por su probabilidad) y el «% compr.» (qué parte de lo abierto ya está comprometida);
+  - un total por moneda. Clic en un tipo abre sus oportunidades comprometidas. Lo de Uso interno no cuenta. También se lo puedes preguntar a Dali.
 - ¿Qué son las «Recuperadas»? Oportunidades que se habían perdido y después se ganaron.
 - Cada gráfica se puede ver como barras o como tabla («Ver como tabla»).
 - Las metas y lo logrado contra la meta están en Ventas › Presupuesto. Ver la guía Presupuesto de ventas.

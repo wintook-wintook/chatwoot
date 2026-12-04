@@ -725,7 +725,7 @@
       "CODE_OK": "Done: the module is active.",
       "EXPIRING": "Expires on {until}: ask Kontrolya to renew it.",
       "HINT": "Your plan includes what every business uses. Modules are add-on packages; you can try each one for free once.",
-      "HINT_FREE": "Every module comes on: its options show up in the menu. Turn off the ones your company does not use; that only hides them for the whole team, nothing is deleted.",
+      "HINT_FREE": "A new account comes with the modules off: turn on the ones your company uses and their options show up in the menu. Turning them off later only hides them for the whole team, nothing is deleted.",
       "TRY": "Try {days} days",
       "TRIAL_CONFIRM": "Try «{name}» for {trial_days} days? It turns off by itself at the end; what you capture stays.",
       "TRIAL_STARTED": "Done: «{name}» is ready. Its options are in the menu.",

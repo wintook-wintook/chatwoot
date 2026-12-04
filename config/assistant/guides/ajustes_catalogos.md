@@ -5,7 +5,7 @@ areas: [settings]
 keywords: [ajustes, demostraciones, demo, armar una demo, kit de demo, importar demo, exportar demo, limpiar demo, configuracion, configuracion de cuenta, nombre de la cuenta, idioma, idioma del sitio, id de la cuenta, logo, marca, color de la empresa, nombre del asistente, modelo de openai, modelos de ia, que modelo usa, resolver automaticamente, facturacion, plan, licencias, catalogo, catalogos, etiquetas, crear etiqueta, atributos personalizados, campo extra, respuestas predefinidas, plantillas de whatsapp, productos y servicios, motivos de cierre, ganada, perdida, pospuesta, cancelada, resultados de tareas, tiempo dedicado, motivos de cancelacion, embudos de contactos, tipos de caso, clasificaciones, politicas sla, tipos de contrato, datos propios, puntaje de tareas, pesos, restaurar de fabrica, casos y etapas, folio, reglas de uso, configurar reglas, opciones ocultas, ctrl shift h, portales, formatos de cotizacion, otros, datos generales, catalogos para organizacion, catalogos para productos y servicios, condiciones de venta, plantillas de seguimiento, rutas y flotilla, taller tipos equipo, tipos de obligacion, configuracion de cuenta, tu empresa]
 pages: [settings, business_profile, demo_kits, catalog, product_catalogs, account_settings, users, roles, teams, inboxes, integrations, billing, case_types, close_reasons, task_outcomes, labels, custom_attributes, canned_responses, whatsapp_templates, contact_funnels, contract_types, sla_policies, classifications, case_rules, task_scoring, usage_rules, my_summary_rules, sales_conditions, organization_catalogs, client_portals, quote_formats, follow_up_presets, equipment_types, obligation_types, route_fleet]
 sources: [app/javascript/dashboard/components/layout/config/sidebarItems/v2/index.js, app/javascript/dashboard/routes/dashboard/settings/account/*.vue, app/javascript/dashboard/components/layout/config/sidebarItems/gestorTickets.js, app/javascript/dashboard/i18n/locale/es/settings.json, app/javascript/dashboard/routes/dashboard/settings/demoKits/*.vue, app/javascript/dashboard/routes/dashboard/settings/billing/**/*.vue, app/javascript/dashboard/routes/dashboard/settings/labels/*.vue, app/javascript/dashboard/routes/dashboard/settings/attributes/*.vue, app/javascript/dashboard/views/gestorTickets/OutcomeReasonsConfig.vue, app/javascript/dashboard/views/gestorTickets/commercial/OutcomeReasons.vue, app/javascript/dashboard/views/gestorTickets/TaskOutcomesConfig.vue, app/javascript/dashboard/views/gestorTickets/TaskPriorityConfig.vue, app/javascript/dashboard/views/contracts/ContractTypes.vue, app/javascript/dashboard/i18n/locale/es/generalSettings.json, app/javascript/dashboard/i18n/locale/es/labelsMgmt.json, app/javascript/dashboard/i18n/locale/es/attributesMgmt.json]
-reviewed: 2026-12-03
+reviewed: 2026-12-04
 ---
 ## Para qué sirve
 - Ajustes: la configuración de la cuenta y quién entra y cómo trabaja. Es del Administrador.
@@ -20,7 +20,7 @@ El menú de Ajustes, en orden: «Tu empresa», «Usuarios», «Roles», «Equipo
 - «Facturación»: tu plan y licencias (solo en la versión en la nube).
 - «Embudos de contactos»: cómo se acomodan las conversaciones en su tablero (guía embudo_contactos).
 - «Portales»: la página pública donde el cliente abre solicitudes («Portal de servicio») y la liga de cada cliente («Portal del cliente»). Detalle en la guía portales_cliente.
-- «Reglas de uso» ya no sale en el menú de Ajustes: el Administrador la abre desde Inicio › Mi resumen › pestaña «Reglas de uso» › «Configurar reglas». Ahí están «Reglas a auditar» (guía [[reglas_de_uso]]) y «Puntaje de tareas» (cómo se ordena «Mi día»).
+- «Reglas de uso» ya no sale en el menú de Ajustes: el Administrador la abre desde Inicio › Mi resumen › pestaña «Cómo voy» › «Configurar reglas». Ahí están «Reglas a auditar» (guía [[reglas_de_uso]]) y «Puntaje de tareas» (cómo se ordena «Mi día»).
 - «Formatos de cotización»: cómo se ven la cotización que abre el cliente y su PDF (bloques, logo, datos de tu empresa, datos bancarios); puedes tener varios y elegir uno por omisión. Detalle en la guía [[cotizaciones]].
 - «Demostraciones» ya no sale en el menú: es una opción oculta que se abre con Ctrl+Shift+H (solo administradores; ver abajo).
 - «Casos y etapas» (se despliega): Reglas de automatización, Inteligencia Artificial, Parámetros de ventas, Resumen del negocio: acceso, Ajustes del módulo y Configuración de folio. Las reglas se explican en la guía reglas_automatizacion_casos.
@@ -111,7 +111,7 @@ Si un resultado tiene motivos activos, al marcar la oportunidad hay que elegir u
 3. Agrega, edita, marca la predeterminada (se propone al crear una organización) o desactiva la que ya no uses (lo que ya se usa no se borra).
 
 ### Ajustar el puntaje de tareas
-1. Entra a Inicio › Mi resumen › pestaña «Reglas de uso» y pulsa «Configurar reglas» (solo el Administrador); abre la pestaña «Puntaje de tareas».
+1. Entra a Inicio › Mi resumen › pestaña «Cómo voy» y pulsa «Configurar reglas» (solo el Administrador); abre la pestaña «Puntaje de tareas».
 2. Cada situación suma puntos: vencimiento («Tarea vencida (base)», «Por cada día de atraso», «Vence hoy», «Vence mañana»…), prioridad, proyecto, soporte (SLA), orden de trabajo, oportunidad y otros («Caso en espera (cliente / tercero)» resta). Más puntos = más arriba en «Mi día».
 3. Los ejemplos A y B de arriba muestran cuál quedaría primero con tus pesos.
 4. Pulsa «Guardar». «Restaurar de fábrica» regresa los valores de fábrica (luego guarda). Valores permitidos: de -100 a 200.
@@ -139,7 +139,7 @@ Ajustes › Facturación muestra tu «Plan Actual» y licencias. «Ir al portal 
 - ¿Dónde quedó Portales del cliente? Ahora está en Ajustes › Portales: la pestaña «Portal de servicio» es la página pública donde abren solicitudes y «Portal del cliente» configura la liga de cada cliente.
 - ¿Cambio mi nombre o contraseña aquí? No, en tu perfil (guía mi_perfil).
 - ¿Dónde quedó «Configuración de Cuenta»? En Ajustes › Tu empresa, pestaña «General» (y el nombre del asistente en la pestaña «Asistente Dali»).
-- ¿Dónde quedaron «Reglas de uso» y «Puntaje de tareas»? Ya no van en el menú de Ajustes: se abren desde Inicio › Mi resumen › «Reglas de uso» › «Configurar reglas».
+- ¿Dónde quedaron «Reglas de uso» y «Puntaje de tareas»? Ya no van en el menú de Ajustes: se abren desde Inicio › Mi resumen › «Cómo voy» › «Configurar reglas».
 - ¿Dónde quedó «Demostraciones»? Es una opción oculta: Ctrl+Shift+H (solo administradores).
 
 ## Quién puede

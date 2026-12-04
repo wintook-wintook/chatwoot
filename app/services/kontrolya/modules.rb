@@ -47,8 +47,9 @@ class Kontrolya::Modules
   # Prendido salvo que el Administrador lo apague (2026-12-03: todos vienen prendidos).
   def enabled?(key) = legacy? || saved.dig(key.to_s, 'enabled') != false
 
-  # El Administrador ya revisó sus módulos (prendió o apagó alguno): paso de Mi capacitación.
-  def reviewed? = legacy? || saved.any?
+  # El Administrador ya revisó sus módulos (prendió o apagó alguno): paso de Mi capacitación. Los que la cuenta
+  # nueva trae apagados de fábrica (start_off!) no cuentan.
+  def reviewed? = legacy? || saved.values.any? { |entry| !entry['initial'] }
   def open?(key) = licensed?(key) && enabled?(key)
 
   def until_date(key)
@@ -71,7 +72,14 @@ class Kontrolya::Modules
     raise ArgumentError, I18n.t('kontrolya.modules.not_licensed') unless licensed?(key)
 
     entry = saved[key] || { 'status' => 'active', 'free' => true } # sin cobro de licencias: libre
-    write(key, entry.merge('enabled' => enabled ? true : false))
+    write(key, entry.except('initial').merge('enabled' => enabled ? true : false))
+  end
+
+  # Cuenta nueva (2026-12-04): nace con todos los módulos apagados; el Administrador los prende en Tu empresa ›
+  # Módulos. Lo llama AccountBuilder (registro, «Crear cuenta», Google, instalación).
+  def start_off!
+    now = Time.current.iso8601
+    store('modules' => CATALOG.keys.index_with { { 'status' => 'active', 'free' => true, 'enabled' => false, 'initial' => true, 'at' => now } })
   end
 
   # Kontrolya (súper administrador): licencia (sin fecha o hasta until), prueba (con días) o sin licencia.

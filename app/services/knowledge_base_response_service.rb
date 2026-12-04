@@ -800,6 +800,8 @@ class KnowledgeBaseResponseService
   end
 
   def perform_sheet_faq(question, source)
+    return true if count_in_sheet(question, source)
+
     items = search_items(@account.knowledge_items.where(knowledge_source_id: source.id))
     return false if items.nil?
 
@@ -817,6 +819,24 @@ class KnowledgeBaseResponseService
     reply_text = generate_contextual_reply(question, context)
     return false if reply_text.blank?
 
+    send_reply("#{with_branch_tag(reply_text)}\n\n_#{source.name}_")
+    true
+  end
+
+  # [OPCIONES] conteos (03/12/2026, conv. 72 de SSUSA): «¿cuántas unidades tienes?» no se parece a
+  # ninguna fila, la búsqueda no traía nada y el modelo contestaba el saludo. Con la opción, una
+  # pregunta de cuántos se cuenta en la hoja (como el modo Datos); si no se puede, sigue como siempre.
+  COUNT_RE = /\bcu[aá]nt[oa]s\b|\btotal\b/i
+
+  def count_in_sheet(question, source)
+    return false unless question.match?(COUNT_RE) && ContactTrackings::AgentOptions.on?(@tracking, 'conteos')
+
+    result = SheetQueryService.new(source, question, @account).perform
+    return false if result.blank?
+
+    # Es lo que hay en la hoja, no lo que está libre hoy (conv. 72: «24 unidades disponibles»).
+    contexto = "Resultado exacto a comunicar: #{result} (contado en la hoja; no dice cuántas están libres hoy, no digas «disponibles»)"
+    reply_text = generate_contextual_reply(question, contexto).presence || result
     send_reply("#{with_branch_tag(reply_text)}\n\n_#{source.name}_")
     true
   end
@@ -1687,6 +1707,7 @@ class KnowledgeBaseResponseService
   # sin fuente, y acá llegaba literal al cliente.
   def send_reply(text)
     text = ContactTrackings::ConversationVariables.settle(@tracking, @conversation, text) if @tracking
+    text = ContactTrackings::ReplyMarks.clean(@tracking, text) if @tracking
     text = ContactTrackings::WelcomeMessage.combine(@welcome.take, text) if @welcome&.pending?
     text = ContactTrackings::AgentAttachments.with_route_files(@tracking&.tracking_template, @route&.name, text, @conversation)
     content, attachments = ContactTrackings::AgentAttachments.resolve(@tracking&.tracking_template, text,

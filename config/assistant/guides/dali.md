@@ -12,7 +12,7 @@ sources:
   - app/javascript/dashboard/routes/dashboard/settings/account/AccountAssistantSettings.vue
   - app/javascript/dashboard/routes/dashboard/settings/profile/DaliOnPhone.vue
   - app/javascript/dashboard/routes/dashboard/settings/businessProfile/BusinessProfile.vue
-reviewed: 2026-12-03
+reviewed: 2026-12-04
 ---
 ## Para qué sirve
 El asistente (se llama Dali, o el nombre que le puso tu empresa) es el ayudante de quien trabaja en la plataforma: le pides las cosas con tus palabras, escritas o dictadas, y él consulta, registra y te deja listo lo que hay que hacer.
@@ -91,7 +91,14 @@ Su alcance, por área (con un ejemplo de cómo pedirlo):
 - No le escribe al cliente sin tu confirmación: te deja una tarjeta (respuesta, envío de cotización), un borrador o un mensaje programado.
 - No hace acciones masivas (a muchos clientes a la vez): para eso están las campañas.
 - No le contesta solo a los clientes: eso lo hacen los agentes IA (Agentes listos, Seguimiento IA). Dali es el asistente de quien trabaja en la plataforma.
-- Solo ve y propone lo que tu rol te permite.
+- Solo ve y propone lo que tu rol te permite, igual que en la pantalla, y lo vuelve a revisar al confirmar:
+  - con Clientes en «solo lo suyo», solo tus contactos, organizaciones y contratos;
+  - las conversaciones de las bandejas de las que eres miembro;
+  - el día de otra persona, solo si tu rol ve la Agenda de todos;
+  - sin «ver montos», sin montos de ventas;
+  - el Distribuidor cotiza a su precio desde la tarjeta, y no tiene Contratos ni Venta en ruta;
+  - el rol Consulta no tiene Mi día, agendar ni anotar;
+  - un caso cerrado ya no recibe notas ni tareas.
 - Si no sabe algo de cómo se usa la plataforma, te lo dice y anota la pregunta para que la documenten.
 - Necesita la integración de OpenAI activa; sin ella el panel avisa «Activa la integración de OpenAI para usar el asistente».
 

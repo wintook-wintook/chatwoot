@@ -56,13 +56,20 @@ module Assistant::FieldTools
   # La orden o la tarea agendada, con permiso de escribir (lo mismo que pide el portal).
   def field_target(args)
     if args['kind'] == 'visit'
-      meeting = field_meeting(args['id'])
+      meeting = visit_in_charge!(field_meeting(args['id']))
       return { kind: 'visit', id: meeting.id, record: meeting, label: meeting.title, client: meeting.client_contact&.name }
     end
     order = field_order(args['id'])
     raise ArgumentError, 'No puedes modificar esa orden.' unless @grant.case_writable?(order)
 
     { kind: 'order', id: order.id, record: order, label: "#{order.folio} · #{order.title}", client: order.contact&.name }
+  end
+
+  # Como la pantalla: «Voy en camino» y el reporte, quien organiza o quien ve la Agenda de todos (un participante solo mira).
+  def visit_in_charge!(meeting)
+    return meeting if meeting.organizer_id == @user.id || %w[all view].include?(@grant.level(:agenda))
+
+    raise ArgumentError, 'Esa visita la lleva otra persona: solo quien la organiza avisa o la reporta.'
   end
 
   def field_order(id)

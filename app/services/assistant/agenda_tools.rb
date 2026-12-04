@@ -113,8 +113,9 @@ module Assistant::AgendaTools
 
   # La persona de la agenda: quien pregunta, u otra del equipo si su rol ve la Agenda de todos.
   def agenda_person(user_id)
+    return { error: 'Tu rol no tiene la Agenda.' } unless @grant.allowed?(:agenda)
     return @user if user_id.blank? || user_id.to_i == @user.id
-    return { error: 'Solo puedes ver tu propia agenda: tu rol ve solo lo suyo en Agenda.' } if @grant.own?(:agenda)
+    return { error: 'Solo puedes ver tu propia agenda: tu rol ve solo lo suyo en Agenda.' } unless Assistant::Capabilities.team_view?(@grant)
 
     @account.users.find_by(id: user_id) || { error: 'No encontré a esa persona en tu equipo.' }
   end
