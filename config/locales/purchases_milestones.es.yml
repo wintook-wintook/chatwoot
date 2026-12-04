@@ -1,0 +1,21 @@
+es:
+  # Plan-Organizador-Sectores F1.4 — pedido al proveedor de una venta
+  purchases:
+    notice: "Hola %{name}, ya nos llegó %{item} de tu pedido. En breve te contactamos para entregarlo."
+    delivery_task: "Entregar o instalar: %{item}"
+    notice_result:
+      sent: "Ya le avisamos al cliente por su conversación."
+      pending: "No se le pudo avisar solo (ventana de WhatsApp cerrada): avísale tú."
+      no_conversation: "El cliente no tiene una conversación abierta: avísale por teléfono o correo."
+  # Plan-Organizador-Sectores F1.6 — cobro por hitos
+  milestones:
+    notice: "Hola %{name}, toca el pago «%{label}» de tu cotización %{folio}: %{amount}. Aquí ves el detalle: %{url}"
+    task: "Avisar al cliente del pago «%{label}» de %{folio}"
+  public_quotes:
+    milestones:
+      title: "Esquema de pago"
+      due_now: "Toca pagar"
+      paid: "Pagado"
+      pending: "Pendiente"
+      on_accept: "Al aceptar"
+      manual: "Según avance"

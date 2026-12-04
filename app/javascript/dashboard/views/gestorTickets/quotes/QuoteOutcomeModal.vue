@@ -5,6 +5,7 @@
 -->
 <script>
 import CaseOutcomeReasonsAPI from 'dashboard/api/caseOutcomeReasons';
+import { localDateISO } from 'dashboard/helper/localDate';
 
 export default {
   name: 'QuoteOutcomeModal',
@@ -30,7 +31,7 @@ export default {
   async mounted() {
     const date = new Date();
     date.setDate(date.getDate() + 14);
-    this.until = date.toISOString().slice(0, 10);
+    this.until = localDateISO(date);
     try {
       const { data } = await CaseOutcomeReasonsAPI.get();
       this.reasons = data.case_outcome_reasons || [];

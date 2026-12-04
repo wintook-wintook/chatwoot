@@ -6,7 +6,7 @@
 -->
 <script>
 import { mapGetters } from 'vuex';
-import { CASE_CLASSES } from 'dashboard/helper/caseClasses';
+import { CASE_CLASSES, classFlagOn } from 'dashboard/helper/caseClasses';
 
 const PALETTE = [
   '#3b82f6',
@@ -54,7 +54,6 @@ export default {
   },
   computed: {
     ...mapGetters({
-      isFeatureEnabledonAccount: 'accounts/isFeatureEnabledonAccount',
       accountId: 'getCurrentAccountId',
     }),
     // Con su flag activo, o la del tipo que se edita (aunque el flag se apague).
@@ -62,7 +61,7 @@ export default {
       return OFFERED_CLASSES.filter(
         c =>
           !CLASS_FLAG[c] ||
-          this.isFeatureEnabledonAccount(this.accountId, CLASS_FLAG[c]) ||
+          classFlagOn(this.$store.getters, this.accountId, CLASS_FLAG[c]) ||
           this.editing?.case_class === c
       );
     },

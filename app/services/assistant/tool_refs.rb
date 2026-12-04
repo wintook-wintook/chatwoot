@@ -3,7 +3,21 @@
 # Asistente (Dali) — cómo se le cuentan al modelo los registros (casos, contactos,
 # tareas, agenda, actividad): pocos datos, fechas en la hora local del usuario.
 module Assistant::ToolRefs
+  # Plan-Organizador-Sectores §8 — lo que Dali contesta si la capacidad está apagada.
+  def capability_off_hint(key)
+    { available: false, hint: I18n.t('capabilities.turned_off', name: Kontrolya::Capabilities::CATALOG.dig(key.to_s, 'name')) }
+  end
+
   private
+
+  # Los registros de un grupo de GlobalSearch con su ref y en qué campo apareció (`match`).
+  def with_match(group, scope)
+    records = scope.where(id: group[:items].pluck(:id)).index_by(&:id)
+    group[:items].filter_map do |item|
+      record = records[item[:id]]
+      record && yield(record).merge(match: item[:match]).compact
+    end
+  end
 
   def open_cases_of(contact)
     cases.where(contact_id: contact.id).where.not(status: CaseTicket::CLOSED_STATUSES)
@@ -11,23 +25,24 @@ module Assistant::ToolRefs
   end
 
   def pending_tasks_of(contact)
-    @account.case_tasks.pending.where(contact_id: contact.id).limit(10).map { |t| task_ref(t) }
+    visible_items(@account.case_tasks.pending.where(contact_id: contact.id), :assignee_id).limit(10).map { |t| task_ref(t) }
   end
 
   def upcoming_of(contact)
-    @account.case_meetings.scheduled.where(contact_id: contact.id, starts_at: Time.current..)
-            .order(:starts_at).limit(10).map { |m| meeting_ref(m) }
+    visible_items(@account.case_meetings.scheduled.where(contact_id: contact.id, starts_at: Time.current..), :organizer_id)
+      .order(:starts_at).limit(10).map { |m| meeting_ref(m) }
   end
 
   def conversations_of(contact)
-    contact.conversations.where(account_id: @account.id).order(last_activity_at: :desc).limit(8).map do |c|
+    @grant.conversations(contact.conversations.where(account_id: @account.id))
+          .order(last_activity_at: :desc).limit(8).map do |c|
       { id: c.display_id, inbox: c.inbox&.name, status: c.status, last_activity: local(c.last_activity_at) }
     end
   end
 
   def contact_ref(contact)
     { id: contact.id, name: contact.name, email: contact.email, phone: contact.phone_number,
-      organization: contact.try(:organization)&.name || contact.additional_attributes&.dig('company_name') }
+      organization: contact.try(:organization)&.name }
   end
 
   def case_ref(ticket)
@@ -39,7 +54,8 @@ module Assistant::ToolRefs
   def commercial(ticket)
     return nil unless ticket.case_type&.case_class == 'commercial'
 
-    { amount: ticket.try(:amount)&.to_s, currency: ticket.try(:currency), probability: ticket.try(:probability),
+    amount = (ticket.try(:amount)&.to_s if @grant.can?(:see_amounts)) # sin «ver montos», sin monto (como la pantalla)
+    { amount: amount, currency: ticket.try(:currency), probability: ticket.try(:probability),
       expected_close_at: ticket.try(:expected_close_at)&.to_s, outcome: ticket.try(:outcome) }
   end
 

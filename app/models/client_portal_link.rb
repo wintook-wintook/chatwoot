@@ -26,6 +26,15 @@ class ClientPortalLink < ApplicationRecord
     organization || contact
   end
 
+  # El portal vigente de quien recibe una orden, cotización o reporte (el de su organización o, sin ella, el suyo).
+  # No lo crea: si la empresa no le ha compartido su portal, las ligas sueltas no lo muestran.
+  def self.active_for(contact)
+    return if contact.nil?
+
+    scope = where(account_id: contact.account_id).active
+    (contact.organization_id && scope.find_by(organization_id: contact.organization_id)) || scope.find_by(contact_id: contact.id)
+  end
+
   def url
     "#{ENV.fetch('FRONTEND_URL', '')}/cliente/#{token}"
   end

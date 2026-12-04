@@ -9,9 +9,13 @@
 #                               bandeja o crea una nueva ahí
 # GET    …/case_tickets/:case_ticket_id/conversations      → ligadas y sin ligar
 # DELETE …/case_tickets/:case_ticket_id/conversations/:id  → quita una adicional
+# GET    …/conversations/move_targets                       → casos del mismo contacto (no cerrados)
+# POST   …/conversations/:id/move { target_case_id }        → la pasa a otro caso (principal o adicional)
+# POST   …/conversations/:id/primary                        → la adicional pasa a principal
 #
 # La primera que se liga es la PRINCIPAL (case_tickets.conversation_id): es a la
-# que se responde y la que reabre el caso, y no se cambia. Plan Actividad del
+# que se responde y la que reabre el caso; solo cambia a mano («Hacer principal») o
+# al moverla a otro caso (sube la adicional más antigua, o el caso queda sin). Plan Actividad del
 # caso — las siguientes quedan como ADICIONALES (p. ej. el hilo de correo): solo
 # se leen para la actividad del caso.
 # Una conversación no puede ser principal de dos casos abiertos de la misma clase
@@ -19,6 +23,8 @@
 # ================================================================================
 
 class Api::V1::Accounts::CaseConversationsController < Api::V1::Accounts::BaseController
+  include CaseConversationMoves # «Mover a otro caso…» y «Hacer principal»
+
   REUSABLE_STATUSES = %w[open pending].freeze
 
   before_action :set_ticket
@@ -57,7 +63,20 @@ class Api::V1::Accounts::CaseConversationsController < Api::V1::Accounts::BaseCo
     head :ok
   end
 
+  def move_targets
+    cases = account_case_tickets.where(contact_id: @ticket.contact_id).where.not(id: @ticket.id)
+                                .where.not(status: %w[closed cancelled]).includes(:case_type)
+                                .order(updated_at: :desc).limit(50)
+    cases = cases.none unless @ticket.contact_id
+    render json: { cases: cases.map { |c| target_json(c) } }
+  end
+
   private
+
+  def target_json(ticket)
+    { id: ticket.id, folio: ticket.folio, title: ticket.title, status: ticket.status,
+      case_type_name: ticket.case_type&.name, has_primary: ticket.conversation_id.present? }
+  end
 
   def set_ticket
     @ticket = account_case_tickets.find(params[:case_ticket_id])
@@ -102,10 +121,15 @@ class Api::V1::Accounts::CaseConversationsController < Api::V1::Accounts::BaseCo
     render_error('No se puede crear una conversación en esa bandeja')
   end
 
-  def clashing_case?(conversation)
-    klass = @ticket.case_type&.case_class || 'support'
-    other = Current.account.case_tickets.of_class(klass).where(conversation_id: conversation.id)
-                   .where.not(status: CaseTicket::CLOSED_STATUSES).where.not(id: @ticket.id).first
+  # Otro caso abierto de la misma clase que ya la tiene como principal (sin contar `except`).
+  def clashing_ticket(conversation, ticket, except: nil)
+    klass = ticket.case_type&.case_class || 'support'
+    Current.account.case_tickets.of_class(klass).where(conversation_id: conversation.id)
+           .where.not(status: CaseTicket::CLOSED_STATUSES).where.not(id: [ticket.id, except&.id].compact).first
+  end
+
+  def clashing_case?(conversation, ticket = @ticket, except: nil)
+    other = clashing_ticket(conversation, ticket, except: except)
     return false unless other
 
     render_error("Esa conversación ya tiene el caso #{other.folio} abierto")
@@ -123,8 +147,8 @@ class Api::V1::Accounts::CaseConversationsController < Api::V1::Accounts::BaseCo
     log!(:conversation_link, conversation, created: created, extra: true)
   end
 
-  def log!(type, conversation, **extra)
-    @ticket.case_events.create!(
+  def log!(type, conversation, ticket: @ticket, **extra)
+    ticket.case_events.create!(
       account: Current.account, event_type: type, origin: :agent, actor: current_user,
       payload: { display_id: conversation.display_id, inbox_name: conversation.inbox&.name }.merge(extra)
     )

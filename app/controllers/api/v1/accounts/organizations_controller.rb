@@ -22,14 +22,23 @@ class Api::V1::Accounts::OrganizationsController < Api::V1::Accounts::BaseContro
   require 'csv'
 
   PER_PAGE = 50
-  FIELDS = %i[name kind tax_id website email_domain industry phone_number address owner_id notes].freeze
+  # hourly_rate: F1.3 · payment_term_id: Catálogos › Condiciones de pago
+  # industry_name: el giro por nombre (va al catálogo «Giro», ver Organization#industry_name=).
+  FIELDS = %i[name kind tax_id website email_domain industry_name phone_number address owner_id notes hourly_rate payment_term_id
+              key legal_name email invoice_email cfdi_use sat_payment_form charge_taxes withholds_taxes credit_limit currency_id
+              status suspended_on suspension_reason respect_seller customer_type_id rating_id industry_id origin_id zone_id
+              collector_id].freeze
 
-  before_action :set_organization, except: %i[index create suggestions apply_suggestions template import metrics
+  include DistributorOrganizationRules
+
+  before_action :set_organization, except: %i[index create suggestions apply_suggestions template import export metrics
                                               change_preview change_contact]
   before_action :set_contact, only: %i[add_contact remove_contact]
+  # Distribuidor (2026-12-03): no convierte a cliente, no importa/exporta ni aplica sugerencias (Distributors).
+  before_action :reject_distributor, only: %i[change_stage export import template apply_suggestions]
 
   def index
-    organizations = filtered.includes(:owner).ordered
+    organizations = filtered.includes(*Organizations::Json::LIST_INCLUDES).ordered
     page = [params[:page].to_i, 1].max
     rows = organizations.offset((page - 1) * PER_PAGE).limit(PER_PAGE).to_a
     @contact_counts = Contact.where(organization_id: rows.map(&:id)).group(:organization_id).count
@@ -58,7 +67,8 @@ class Api::V1::Accounts::OrganizationsController < Api::V1::Accounts::BaseContro
   end
 
   def update
-    @organization.update(organization_params) ? render_organization : render_errors_message(errors_of(@organization))
+    @organization.assign_attributes(organization_params.merge(updated_by: Current.user))
+    @organization.save ? render_organization : render_errors_message(errors_of(@organization))
   end
 
   # Eliminar pide el permiso «Borrar» del rol (además de poder editar Clientes).
@@ -84,6 +94,11 @@ class Api::V1::Accounts::OrganizationsController < Api::V1::Accounts::BaseContro
 
   def template
     send_data Organizations::CsvImport::COLUMNS.to_csv, filename: 'organizaciones.csv', type: 'text/csv'
+  end
+
+  # Las de la pestaña y búsqueda actuales, con las mismas columnas que acepta «Importar».
+  def export
+    send_data "\uFEFF#{Organizations::CsvExport.new(filtered).call}", filename: 'organizaciones.csv', type: 'text/csv'
   end
 
   def import
@@ -162,7 +177,8 @@ class Api::V1::Accounts::OrganizationsController < Api::V1::Accounts::BaseContro
                    else
                      Current.account.organizations.new(organization_params)
                    end
-    organization.stage = params[:stage] if Organization.stages.key?(params[:stage].to_s)
+    distributor_owns(organization)
+    organization.created_by = organization.updated_by = Current.user
     organization
   end
 
@@ -171,11 +187,7 @@ class Api::V1::Accounts::OrganizationsController < Api::V1::Accounts::BaseContro
   end
 
   def scope
-    organizations = Current.account.organizations
-    return organizations if access_grant.admin? || !access_grant.own?(:clients)
-
-    organizations.where(owner_id: Current.user.id)
-                 .or(organizations.where(id: visible_contacts.where.not(organization_id: nil).select(:organization_id)))
+    Organizations::Visible.scope(Current.account, access_grant, Current.user)
   end
 
   def filtered_without_stage
@@ -208,10 +220,11 @@ class Api::V1::Accounts::OrganizationsController < Api::V1::Accounts::BaseContro
   end
 
   def organization_params
-    params.fetch(:organization, {}).permit(*FIELDS).tap do |permitted|
+    permitted = params.fetch(:organization, {}).permit(*FIELDS).tap do |fields|
       attributes = params.dig(:organization, :custom_attributes)
-      permitted[:custom_attributes] = attributes.permit!.to_h if attributes.respond_to?(:permit!)
+      fields[:custom_attributes] = attributes.permit!.to_h if attributes.respond_to?(:permit!)
     end
+    distributor_safe(permitted)
   end
 
   def render_organization
@@ -227,20 +240,8 @@ class Api::V1::Accounts::OrganizationsController < Api::V1::Accounts::BaseContro
   end
 
   def organization_json(organization, detail: false)
-    json = organization.slice(:id, :name, :stage, :kind, :tax_id, :website, :email_domain, :industry, :phone_number,
-                              :address, :owner_id, :custom_attributes, :notes, :became_prospect_at, :became_customer_at,
-                              :created_at)
-    json[:owner] = organization.owner&.slice(:id, :name)
-    json[:contacts_count] = @contact_counts ? @contact_counts[organization.id].to_i : organization.contacts.count
-    return json unless detail
+    return Organizations::Json.detail(organization) if detail
 
-    json.merge(contacts: organization.contacts.order(:name).map { |c| c.slice(:id, :name, :email, :phone_number) },
-               events: events_json(organization))
-  end
-
-  def events_json(organization)
-    organization.events.includes(:user).order(created_at: :desc).limit(50).map do |event|
-      event.slice(:id, :action, :data, :created_at).merge(user: event.user&.slice(:id, :name))
-    end
+    Organizations::Json.item(organization, contacts_count: @contact_counts && @contact_counts[organization.id].to_i)
   end
 end

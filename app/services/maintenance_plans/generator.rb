@@ -3,13 +3,15 @@
 # cliente por su conversación más reciente. No duplica: si el plan ya tiene una
 # orden abierta, solo adelanta la fecha.
 class MaintenancePlans::Generator
-  def initialize(plan)
+  # by: :date | :usage (Plan-Servicio-Taller-Equipos T6: le tocó por los km u horas).
+  def initialize(plan, by: :date)
     @plan = plan
+    @by = by
   end
 
   def call
     order = MaintenancePlan.transaction do
-      (open_order || create_order).tap { @plan.advance! }
+      (open_order || create_order).tap { @plan.advance!(by: @by) }
     end
     notify(order) if @plan.notify_customer && order.previously_new_record?
     order

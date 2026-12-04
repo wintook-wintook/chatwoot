@@ -16,13 +16,14 @@ import TaskOutcomesAPI from 'dashboard/api/taskOutcomes';
 import TaskReportsAPI from 'dashboard/api/taskReports';
 import OrganizationContactFields from 'dashboard/views/organizations/OrganizationContactFields.vue';
 import TimeSpentField from './TimeSpentField.vue';
+import BillingChoice from './BillingChoice.vue';
 
 const MAX_FILES = 5;
 const T = 'ACTIVITY_REPORT';
 
 export default {
   name: 'ActivityReportModal',
-  components: { OrganizationContactFields, TimeSpentField },
+  components: { OrganizationContactFields, TimeSpentField, BillingChoice },
   props: {
     show: { type: Boolean, default: false },
     // «Reportar avance» desde una tarea: { id, title, sequence, case_ticket_id, case_folio }.
@@ -40,6 +41,8 @@ export default {
       files: [],
       minutes: null,
       minutesRequired: true,
+      billing: null, // F1.3 horas cobrables (null = por omisión, lo decide el servidor)
+      billable: false, // a este cliente se le cobra por hora (si no, no se pregunta)
       contact: null,
       organization: null,
       caseId: '',
@@ -69,8 +72,14 @@ export default {
     show(open) {
       if (open) this.reset();
     },
-    contact: 'loadCases',
-    organization: 'loadCases',
+    contact() {
+      this.loadCases();
+      this.loadBilling();
+    },
+    organization() {
+      this.loadCases();
+      this.loadBilling();
+    },
     caseId: 'loadTasks',
     // Al elegir la tarea, el tiempo que falta de lo estimado.
     taskId(id) {
@@ -90,6 +99,8 @@ export default {
       this.outcomeId = '';
       this.files = [];
       this.minutes = null;
+      this.billing = null;
+      this.billable = false;
       this.contact = null;
       this.organization = null;
       this.taskId = '';
@@ -102,6 +113,27 @@ export default {
         this.outcomes = [];
       }
       if (this.task) this.suggestMinutes(this.task.id);
+    },
+    // ¿A este cliente se le cobra por hora? (tarifa o póliza con horas). Si no, no se pregunta cómo se cobra.
+    async loadBilling() {
+      if (!this.hasClient) {
+        this.billable = false;
+        return;
+      }
+      try {
+        const { data } = await TaskReportsAPI.suggestion(
+          { type: 'activity' },
+          {
+            contactId: this.contact?.id,
+            organizationId:
+              this.organization?.id || this.contact?.organization_id,
+          }
+        );
+        this.billable = !!data.billable;
+        this.billing = data.billable ? data.billing || null : null;
+      } catch {
+        this.billable = false;
+      }
     },
     // Lo estimado de la tarea menos lo ya reportado en sus avances.
     async suggestMinutes(taskId) {
@@ -197,6 +229,7 @@ export default {
           outcomeId: this.outcomeId,
           files: this.files,
           minutes: this.minutes,
+          billing: this.billing,
           caseId: this.caseId,
           contactId: this.contact?.id,
           organizationId: this.organization?.id,
@@ -220,6 +253,7 @@ export default {
         outcomeId: this.outcomeId,
         files: this.files,
         minutes: this.minutes,
+        billing: this.billing,
       });
       useAlert(this.t('PROGRESS_SUCCESS'));
       this.$emitter.emit('taskReportsChanged', {
@@ -291,6 +325,7 @@ export default {
         </label>
       </div>
       <TimeSpentField v-model="minutes" :required="minutesRequired" />
+      <BillingChoice v-if="minutes" v-model="billing" :available="billable" />
       <template v-if="!task">
         <OrganizationContactFields
           v-model="contact"

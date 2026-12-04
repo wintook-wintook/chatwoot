@@ -11,8 +11,11 @@ class FieldVisitsAPI extends ApiClient {
     super('field_visits', { accountScoped: true });
   }
 
-  route(day) {
-    return axios.get(this.url, { params: { day, tz: browserZone() } });
+  // userId: la ruta de otro técnico (solo quien reparte, desde Agendar rutas).
+  route(day, userId) {
+    return axios.get(this.url, {
+      params: { day, tz: browserZone(), user_id: userId || undefined },
+    });
   }
 
   // «Mis trabajos»: sus órdenes terminadas entre from y to (YYYY-MM-DD).

@@ -7,13 +7,19 @@ const mountForm = props =>
     propsData: { show: true, ...props },
     mocks: {
       $t: x => x,
-      $store: { getters: { 'agents/getAgents': [] }, dispatch: vi.fn() },
+      $store: {
+        getters: {
+          'agents/getAgents': [],
+          'accounts/hasCapability': () => true,
+        },
+        dispatch: vi.fn(),
+      },
     },
     stubs: { WootModal: true, WootModalHeader: true, WootSubmitButton: true },
   });
 
 describe('OrganizationForm', () => {
-  it('desde un contacto con empresa escrita propone Empresa con su dominio', () => {
+  it('el campo «Empresa» del contacto ya no se usa: propone Público en general con su nombre', () => {
     const wrapper = mountForm({
       contact: {
         id: 1,
@@ -23,9 +29,8 @@ describe('OrganizationForm', () => {
       },
     });
     expect(wrapper.vm.form).toMatchObject({
-      name: 'Acme SA',
-      kind: 'company',
-      email_domain: 'acme.mx',
+      name: 'Luis',
+      kind: 'general_public',
     });
   });
 
@@ -46,12 +51,38 @@ describe('OrganizationForm', () => {
       name: 'Ana',
       kind: 'general_public',
       tax_id: 'XAXX010101000',
-      industry: 'Comercio',
+      legal_name: 'Ana SA',
+      cfdi_use: 'G03',
     });
     expect(wrapper.vm.payload()).toMatchObject({
       kind: 'general_public',
       tax_id: null,
-      industry: null,
+      legal_name: null,
+      cfdi_use: null,
     });
+  });
+
+  it('una empresa manda lo de CRM Zeus: listas, crédito, estatus y suspensión', () => {
+    const wrapper = mountForm();
+    Object.assign(wrapper.vm.form, {
+      name: 'Acme',
+      kind: 'company',
+      legal_name: 'Acme SA de CV',
+      zone_id: 7,
+      industry_id: '',
+      credit_limit: '1500',
+      status: 'delinquent',
+      suspension_reason: 'Debe',
+    });
+    expect(wrapper.vm.payload()).toMatchObject({
+      legal_name: 'Acme SA de CV',
+      zone_id: 7,
+      industry_id: null,
+      credit_limit: 1500,
+      status: 'delinquent',
+      suspension_reason: 'Debe',
+    });
+    wrapper.vm.form.status = 'active';
+    expect(wrapper.vm.payload().suspension_reason).toBeNull();
   });
 });

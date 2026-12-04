@@ -1,0 +1,8 @@
+# Plan-Organizador-Sectores F1.3 — Billable hours
+en:
+  billable_hours:
+    item_name: Service hours
+    errors:
+      nothing: That customer has no billable hours this month.
+      no_contact: That customer has no contacts to quote.
+      item: That product is not in the catalog.

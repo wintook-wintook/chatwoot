@@ -28,9 +28,11 @@ class Quotes::ApplyToOrigin
 
   def add_items_to(order)
     start = order.work_order_items.maximum(:position).to_i + 1
-    @quote.items.each_with_index do |item, index|
+    # Plan-Servicio-Taller-Equipos T3 — autorizar por partes: las que el cliente no autorizó no pasan.
+    @quote.items.reject { |item| item.accepted == false }.each_with_index do |item, index|
       order.work_order_items.create!(account: order.account, description: item.description, quantity: item.quantity,
-                                     unit: item.unit, unit_cost: item.unit_price, position: start + index)
+                                     unit: item.unit, unit_cost: item.unit_price, position: start + index,
+                                     catalog_item_id: item.catalog_item_id)
     end
   end
 

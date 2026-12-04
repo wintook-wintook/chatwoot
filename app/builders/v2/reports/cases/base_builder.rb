@@ -19,7 +19,15 @@ class V2::Reports::Cases::BaseBuilder
     tickets = tickets.where(case_type_id: params[:case_type_id]) if params[:case_type_id].present?
     tickets = tickets.where(assignee_id: params[:assignee_id]) if params[:assignee_id].present?
     tickets = tickets.where(team_id: params[:team_id]) if params[:team_id].present?
-    tickets
+    without_internal_use(tickets)
+  end
+
+  # «Uso interno»: lo de la propia empresa no cuenta en ventas, soporte ni Mi negocio.
+  def without_internal_use(tickets)
+    ids = account.internal_org_ids
+    return tickets if ids.empty?
+
+    tickets.where('case_tickets.organization_id IS NULL OR case_tickets.organization_id NOT IN (?)', ids)
   end
 
   # `filtered_tickets` acotado por `created_at` — el filtro de fecha por defecto

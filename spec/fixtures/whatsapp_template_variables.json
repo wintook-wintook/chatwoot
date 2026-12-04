@@ -19,7 +19,7 @@
         "name": "Juan Pablo  Pérez",
         "email": "juan@example.com",
         "phone_number": "+525512345678",
-        "additional_attributes": { "company_name": "Grúas del Norte" }
+        "organization": { "name": "Grúas del Norte" }
       },
       "conversation": { "number": 77, "assignee": { "name": "Ana Ruiz", "available_name": "Anita" } },
       "inbox": { "name": "Ventas", "timezone": "America/Mexico_City" },

@@ -43,6 +43,7 @@ export default {
       showFollowUp: false,
       followUpLive: false, // hay un Seguimiento IA corriendo → botón verde
       customAgents: false, // la empresa tiene agentes a medida → se elige quién da el seguimiento
+      readyAgent: '', // el agente listo que la atiende (se hace a un lado al delegar)
       pendingAction: null, // 'schedule' | 'delegate': se abre al quedar ligada
     };
   },
@@ -168,6 +169,7 @@ export default {
         return;
       }
       this.customAgents = !!who.custom_agents;
+      this.readyAgent = (who.ready && who.ready.agent) || '';
       this.showFollowUp = true;
     },
   },
@@ -231,6 +233,7 @@ export default {
       :ticket="ticket"
       :conversation-id="displayId"
       :custom-agents="customAgents"
+      :ready-agent="readyAgent"
       @close="showFollowUp = false"
       @created="onFollowUpCreated"
       @legacy="openLegacy"

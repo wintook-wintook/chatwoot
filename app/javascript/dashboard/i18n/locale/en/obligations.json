@@ -1,0 +1,170 @@
+{
+  "OBLIGATIONS": {
+    "TITLE": "Obligations",
+    "SUBTITLE": "What is filed for each client this month. Click marks it done; ⋯ for «not applicable».",
+    "LOADING": "Loading…",
+    "LOAD_ERROR": "Could not load.",
+    "SAVED": "Saved.",
+    "SAVE_ERROR": "Could not save.",
+    "SAVE": "Save",
+    "CANCEL": "Cancel",
+    "ALL_USERS": "All owners",
+    "EMPTY": "No obligations this month. Assign them with «Assign to clients».",
+    "CLIENT": "Client",
+    "CLICK_HINT": "Click: mark done (or back to pending)",
+    "TABS": {
+      "BOARD": "Obligations",
+      "DOCUMENTS": "Documents this month",
+      "PAYMENTS": "Client payments",
+      "DEADLINES": "Deadlines"
+    },
+    "STATE": {
+      "pending": "Pending",
+      "overdue": "Overdue",
+      "done": "Done",
+      "not_applicable": "N/A"
+    },
+    "MARK": {
+      "done": "Mark done",
+      "not_applicable": "Not applicable this month",
+      "pending": "Back to pending"
+    },
+    "DOC_STATE": {
+      "missing": "Not requested yet",
+      "pending": "Requested",
+      "sent": "Sent",
+      "overdue": "Overdue"
+    },
+    "DOCS": {
+      "SUBTITLE": "What each client must send this month and whether it was uploaded to their portal.",
+      "ASK_NOW": "Request this month's now",
+      "ASKED": "Done: requested from {count} client(s).",
+      "EMPTY": "No client has documents to send. Add them on each organization.",
+      "OPEN_CASE": "Open case"
+    },
+    "ASSIGN": {
+      "BUTTON": "Assign to clients",
+      "TITLE": "Assign obligations to clients",
+      "NO_TYPES": "First add your obligations.",
+      "GO_TYPES": "Go to Catalogs › Obligation types",
+      "WHICH": "Obligations",
+      "CLIENTS": "Clients (organizations)",
+      "SEARCH": "Search organization…",
+      "USER": "Owner",
+      "USER_OWNER": "The organization's owner",
+      "SAVE": "Assign",
+      "SAVED": "Obligations assigned."
+    },
+    "TYPES": {
+      "TITLE": "Obligation types",
+      "SUBTITLE": "Obligations you handle for your clients, how often and on which day. Dates are editable.",
+      "NEW": "New obligation",
+      "EDIT": "Edit obligation",
+      "PRESETS": "Common in Mexico",
+      "PRESETS_HINT": "Add them with one click; you can change their day later.",
+      "ADD_PICKED": "Add selected",
+      "ADD_ALL": "Add all",
+      "EMPTY": "No obligations yet.",
+      "NAME": "Name",
+      "WHEN": "When due",
+      "CLIENTS": "Clients",
+      "FREQUENCY": "How often",
+      "DUE_DAY": "Due day",
+      "DUE_MONTH": "Month",
+      "FIRST_MONTH": "First month of the cycle",
+      "ACTIVE": "Active",
+      "REMOVE_CONFIRM": "Delete «{name}»? It is removed from every client."
+    },
+    "FREQUENCY": {
+      "monthly": "Monthly",
+      "bimonthly": "Every 2 months",
+      "quarterly": "Every 3 months",
+      "annual": "Yearly"
+    },
+    "WHEN": {
+      "monthly": "Monthly, day {day}",
+      "bimonthly": "Every 2 months from {month}, day {day}",
+      "quarterly": "Every 3 months from {month}, day {day}",
+      "annual": "Yearly, {month} {day}"
+    },
+    "MONTHS": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
+    },
+    "CARD": {
+      "TITLE": "Obligations and documents",
+      "NO_OBLIGATIONS": "No obligations assigned.",
+      "ADD_OBLIGATION": "Add obligation…",
+      "ADD": "Add",
+      "DOCS": "Documents they send us",
+      "DOCS_HINT": "Each month they are requested in their portal as a task, with reminders.",
+      "ONCE": "Once",
+      "MONTHLY": "Monthly, by day {day}",
+      "ADD_DOC": "Add document",
+      "DOC_NAME": "Document (e.g. Bank statements)",
+      "DOC_DESCRIPTION": "What to send (optional)",
+      "FREQ_MONTHLY": "Monthly",
+      "FREQ_ONCE": "Only once",
+      "DAY": "By day",
+      "FIRST_CONTACT": "Their first contact"
+    },
+    "PAYMENTS_SUBTITLE": "What each client has to pay (taxes, fees) with its due date. Record them in the organization card; confirm or return their receipt here.",
+    "DEADLINES": {
+      "SUBTITLE": "Each client's e.firma, CSD and other deadlines, with reminders 60, 30 and 7 days before.",
+      "HINT": "Their e.firma, CSD and other deadlines. You get reminders 60, 30 and 7 days before and on the day; they do from 30 days before.",
+      "BOARD_HINT": "What expires for each client, soonest first. Add them in each organization's card › Deadlines.",
+      "FILTER": {
+        "open": "Due within 60 days and expired",
+        "all": "All"
+      },
+      "STATE": {
+        "expired": "Expired",
+        "soon": "Due soon",
+        "ok": "Valid"
+      },
+      "NEW": "Add deadline",
+      "NEW_TITLE": "New deadline",
+      "RENEW_TITLE": "Renew: upload the new .cer or change the date",
+      "FILE": "Certificate (.cer)",
+      "FILE_HINT": "The .cer fills in the date, RFC and number. Only the .cer: never upload the .key or the password.",
+      "KIND": "Type",
+      "KIND_AUTO": "From the certificate",
+      "KINDS": {
+        "efirma": "e.firma",
+        "csd": "Digital seal (CSD)",
+        "other": "Other"
+      },
+      "LABEL": "Name",
+      "LABEL_PH": "Power of attorney, business license…",
+      "DATE": "Expires on (without .cer)",
+      "OWNER": "Owner",
+      "OWNER_DEFAULT": "The organization's owner",
+      "OWNER_LINE": "Owner: {name}",
+      "SERIAL": "Certificate {serial}",
+      "EXPIRES": "Expires on {date} (in {days} days)",
+      "EXPIRED": "Expired on {date}",
+      "RENEW": "Renew",
+      "DELETE": "Remove",
+      "CONFIRM_DELETE": "Remove \"{name}\"?",
+      "NEED_FILE_OR_DATE": "Upload the .cer or enter the expiry date.",
+      "SAVE": "Save",
+      "CANCEL": "Cancel",
+      "SAVED": "Deadline saved.",
+      "SAVE_ERROR": "Could not save.",
+      "LOAD_ERROR": "Could not load deadlines.",
+      "LOADING": "Loading…",
+      "EMPTY": "No deadlines. Add their e.firma and CSD so we remind you in time.",
+      "BOARD_EMPTY": "Nothing due."
+    }
+  }
+}

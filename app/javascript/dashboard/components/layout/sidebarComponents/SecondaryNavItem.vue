@@ -21,11 +21,11 @@ export default {
       type: Object,
       default: () => ({}),
     },
-    // `toState` del grupo colapsable abierto (acordeón: solo uno a la vez).
-    // Lo controla el padre `Secondary.vue`; null = todos plegados.
+    // Los `toState` de los grupos plegables abiertos (2026-12-03: ya no es acordeón; abrir uno no
+    // cierra los demás). Lo controla el padre `Secondary.vue`.
     openGroup: {
-      type: String,
-      default: null,
+      type: Array,
+      default: () => [],
     },
   },
   setup() {
@@ -86,7 +86,7 @@ export default {
       return this.hasSubMenu && !!this.menuItem.collapsible;
     },
     isExpanded() {
-      return this.openGroup === this.menuItem.toState;
+      return this.openGroup.includes(this.menuItem.toState);
     },
     // feat/bandejas_por_tipo: grupo de bandejas en acordeón. Cuál está abierto lo
     // decide `Secondary.vue` (menuItem.folded); aquí solo se avisa el clic.
@@ -182,6 +182,18 @@ export default {
         this.menuItem.toStateName === 'settings_applications'
       );
     },
+    // Dos opciones en la misma pantalla que solo cambian un filtro de la liga (Conversaciones: «Todas» y
+    // «Agentes IA» con ?ai_agent=with): cada una se marca solo con el suyo (2026-11-30; antes se marcaban las dos).
+    isOtherFilter() {
+      const query = (this.$route && this.$route.query) || {};
+      const { activeQuery } = this.menuItem;
+      if (activeQuery) {
+        return Object.keys(activeQuery).some(
+          key => String(query[key] || '') !== String(activeQuery[key])
+        );
+      }
+      return this.menuItem.toStateName === 'home' && !!query.ai_agent;
+    },
     isCurrentRoute() {
       const name = this.$store.state.route.name || '';
       // Menú v2: una opción que abre varias vistas (Tablero | Lista | Embudo) se
@@ -199,6 +211,8 @@ export default {
     computedClass() {
       // If active inbox is present, do not highlight conversations
       if (this.activeInbox) return ' ';
+      if (this.isOtherFilter)
+        return 'hover:text-slate-700 dark:hover:text-slate-100';
       if (
         this.isAllConversations ||
         this.isMentions ||
@@ -254,23 +268,16 @@ export default {
     onClickOpen() {
       this.$emit('open');
     },
-    onLeafSelect() {
-      // Navegar a un ítem plano de primer nivel cierra el grupo abierto.
-      if (!this.hasSubMenu) {
-        this.$emit('toggleGroup', null);
-      }
-    },
+    // Navegar a un ítem plano ya no cierra los grupos abiertos.
+    onLeafSelect() {},
     toggleGroup() {
       if (this.isFoldable) {
         this.$emit('fold', this.menuItem.foldKey);
         return;
       }
       if (this.isCollapsibleGroup) {
-        // Acordeón: si ya está abierto, cerrar (null); si no, abrir este.
-        this.$emit(
-          'toggleGroup',
-          this.isExpanded ? null : this.menuItem.toState
-        );
+        // Abre o cierra solo este grupo (los demás se quedan como están).
+        this.$emit('toggleGroup', this.menuItem.toState);
       }
     },
     showChildCount(count) {

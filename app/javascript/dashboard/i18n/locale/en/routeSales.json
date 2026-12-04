@@ -1,0 +1,198 @@
+{
+  "ROUTE_SALES": {
+    "FLEET": {
+      "TITLE": "Routes and fleet",
+      "SUBTITLE": "Your sellers' routes and the delivery trucks and drivers (the same equipment as the internal workshop and the same drivers as expenses).",
+      "NO_INTERNAL": "First mark your company in Settings › Your company › Internal use: your trucks and drivers live there.",
+      "TABS": {
+        "routes": "Routes",
+        "trucks": "Trucks",
+        "drivers": "Drivers"
+      },
+      "NEW_TRUCK": "Add truck",
+      "NEW_DRIVER": "Add driver",
+      "NO_TYPES": "First add an equipment type (e.g. «Truck») in Catalogs › Workshop equipment types.",
+      "PLATES": "Plates or unit number",
+      "NAME": "Name",
+      "PHONE": "WhatsApp (10 digits)",
+      "NO_DRIVER": "No usual driver",
+      "EMPTY_TRUCKS": "No trucks yet.",
+      "EMPTY_DRIVERS": "No drivers yet.",
+      "SAVE": "Save",
+      "CANCEL": "Cancel",
+      "ERROR": "Could not save.",
+      "COPY_LINK": "Copy their link",
+      "RESET_LINK": "Change link",
+      "RESET_CONFIRM": "Change {name}'s link? The old one stops working: send the new one.",
+      "LINK_COPIED": "Link copied: send it to the driver to save on their phone.",
+      "LINK_RESET": "Link changed: copy the new one and send it.",
+      "START_HINT": "Getting started? Add your drivers and trucks first, then build the routes.",
+      "USE_EXISTING": "Use equipment I already have",
+      "USE_EXISTING_HINT": "Your company equipment (internal use) not yet used for delivery:",
+      "REMOVE_TRUCK": "Remove from delivery",
+      "REMOVE_CONFIRM": "Remove «{name}» from delivery? The equipment is not deleted: it stays in the workshop and expenses."
+    },
+    "ROUTES": {
+      "TITLE": "Routes",
+      "SUBTITLE": "Each route with its seller, the days it runs and its customers in order.",
+      "NEW": "New route",
+      "NAME": "Name (e.g. North route)",
+      "NO_SELLER": "No seller (not in Today's route)",
+      "SEARCH": "Search",
+      "CLIENTS": "{n} customers",
+      "EMPTY": "No routes yet.",
+      "SAVE": "Save",
+      "CANCEL": "Cancel",
+      "ERROR": "Could not save.",
+      "DAYS": {
+        "0": "Sun",
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Sat"
+      },
+      "STOPS_TITLE": "Route clients, in visit order",
+      "STOPS_HINT": "Search a client and pick it: it goes to the end of the list. Reorder with the arrows.",
+      "STOPS_EMPTY": "No clients in this route yet.",
+      "ALREADY_IN": "{name} is already in this route.",
+      "MOVE_UP": "Move up",
+      "MOVE_DOWN": "Move down",
+      "REMOVE_STOP": "Remove from route",
+      "NAME_LABEL": "Route name",
+      "SELLER_LABEL": "Seller",
+      "PICK_SELLER": "Pick the seller",
+      "SELLER_SAVED": "Seller assigned: it now shows in their Today's route.",
+      "SELLER_REMOVED": "The route has no seller now."
+    },
+    "TODAY": {
+      "TITLE": "Route today",
+      "PENDING": "{n} of {total} customers left",
+      "ME": "My route",
+      "EMPTY": "No clients in your route for this day. Check in Catalogs › Routes and fleet › Routes that the route has a seller and this day selected.",
+      "STATUS": {
+        "pending": "To visit",
+        "ordered": "With order",
+        "no_sale": "Did not buy"
+      },
+      "ORDER_LINE": "Order {folio} · {total}",
+      "TAKE_ORDER": "Take order",
+      "NO_SALE": "Did not buy…",
+      "REASONS": {
+        "closed": "Closed",
+        "has_stock": "Has stock",
+        "not_there": "Manager not there",
+        "no_money": "No money",
+        "other": "Other"
+      },
+      "SEARCH_PRODUCT": "Search product",
+      "SEARCH": "Search",
+      "TOTAL": "Total {total}",
+      "SAVE_ORDER": "Save order",
+      "ORDER_SAVED": "Order {folio} taken.",
+      "CANCEL": "Cancel",
+      "ERROR": "Could not complete.",
+      "ONLINE": "Online",
+      "OFFLINE": "No signal",
+      "TO_SEND": "{n} to send",
+      "SENDING": "Sending…",
+      "SEND_NOW": "Send now",
+      "SAVED_AT": "Showing what was saved on your phone at {time}",
+      "FAILED_TITLE": "Could not be sent:",
+      "DISMISS": "Got it",
+      "UNSENT": "not sent",
+      "NOT_SENT_FOLIO": "No folio yet",
+      "ORDER_QUEUED": "{name}'s order saved; it is sent as soon as there is signal.",
+      "SEND_FAILED": "Something could not be sent; check the red notice.",
+      "NO_CATALOG": "No signal and no catalog saved on this phone: open it once with signal.",
+      "ADD_EXPENSE": "Log expense"
+    },
+    "ORDERS": {
+      "TITLE": "Orders",
+      "TOTAL": "{n} orders · {total}",
+      "ALL": "All",
+      "EMPTY": "No orders.",
+      "CANCEL": "Cancel",
+      "COLS": {
+        "FOLIO": "Number",
+        "CLIENT": "Customer",
+        "SELLER": "Seller",
+        "TOTAL": "Total",
+        "STATUS": "Status"
+      },
+      "STATUS": {
+        "to_fulfill": "To fulfill",
+        "in_delivery": "Out for delivery",
+        "delivered": "Delivered",
+        "partial": "Partial delivery",
+        "cancelled": "Cancelled"
+      }
+    },
+    "RUNS": {
+      "TITLE": "Delivery runs",
+      "SUBTITLE": "Build the day's run, send the driver their link to mark deliveries and payments, and settle on return.",
+      "BUILD": "Build run",
+      "TRUCK": "Truck",
+      "DRIVER": "Driver",
+      "PICK_ORDERS": "Orders to fulfill (in delivery order):",
+      "NO_ORDERS": "No orders to fulfill.",
+      "SAVE_BUILD": "Build with {n} orders",
+      "CANCEL": "Cancel",
+      "SAVE": "Save",
+      "ERROR": "Could not complete.",
+      "SEND_LINK": "Send link to driver",
+      "COPY_LINK": "Copy link",
+      "COPIED": "Link copied.",
+      "SENT": {
+        "sent": "Link sent by WhatsApp.",
+        "template": "Link sent with a template.",
+        "pending": "Could not send (24 h window closed): copy the link and send it.",
+        "no_conversation": "The driver has no conversation: copy the link and send it."
+      },
+      "MARK": "Mark",
+      "RECEIVED_BY": "Received by",
+      "NOTE": "Note",
+      "CASH_COUNTED": "Cash handed in",
+      "SETTLE": "Settle",
+      "EMPTY": "No delivery runs yet.",
+      "LIST_LINE": "{d} of {n} delivered",
+      "STATUS": {
+        "open": "Open",
+        "settled": "Settled"
+      },
+      "STOP": {
+        "pending": "To deliver",
+        "delivered": "Delivered",
+        "partial": "Partial",
+        "returned": "Returned"
+      },
+      "METHOD": {
+        "cash": "Cash",
+        "transfer": "Transfer",
+        "credit": "On credit"
+      },
+      "SUMMARY": {
+        "DELIVERED": "Delivered {n} of {total}",
+        "PARTIAL": "Partial {p} · returned {r}",
+        "CASH": "Cash {cash} · transfer {transfer}",
+        "CREDIT": "On credit {credit}",
+        "DIFFERENCE": "Handed in {counted} · difference {diff}",
+        "EXPENSES": "Driver expenses that day: {amount}"
+      },
+      "NO_REPORT": "The driver has not opened their link yet.",
+      "LAST_REPORT": "Driver's last report: {minutes} min ago",
+      "MAYBE_UNSENT": "There are unmarked deliveries and the driver has not reported for a while: they may be marked without signal. Settle anyway?"
+    },
+    "REPORT": {
+      "TITLE": "Route sales",
+      "SELLERS": "Effectiveness by seller",
+      "DRIVERS": "Runs by driver",
+      "EMPTY": "No data in the period.",
+      "VISITS": "{v} visits · {o} with order ({e} %)",
+      "DELIVERIES": "{d} of {n} delivered · {p} partial · {r} returned",
+      "DIFFERENCE": "difference {diff}",
+      "EXPENSES": "Expenses {amount}"
+    }
+  }
+}

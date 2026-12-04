@@ -53,13 +53,15 @@ class Api::V1::Accounts::AiFollowUpsController < Api::V1::Accounts::BaseControll
   end
 
   # GET /ai_follow_ups/running?conversation_id= | contact_id= | case_id= — quién le da seguimiento:
-  # { ai: {...}|null, custom: { conversation_id, agent, status }|null, custom_agents: bool }.
+  # { ai: {...}|null, custom: { conversation_id, agent, status }|null, ready: { agent }|null (agente listo que la
+  # atiende: al delegar se hace a un lado), custom_agents: bool }.
   def running
     found = AiFollowUps::WhoFollows.new(Current.account, **running_scope).call
     custom = found[:custom]
     render json: { ai: found[:ai] && follow_up_json(found[:ai]), custom_agents: found[:custom_agents],
                    custom: custom && { conversation_id: custom.conversation&.display_id, agent: custom.tracking_template&.name,
-                                       status: custom.status } }
+                                       status: custom.status },
+                   ready: found[:ready] && { agent: found[:ready].tracking_template&.name } }
   end
 
   def pause = change(:pause!)

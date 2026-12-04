@@ -52,8 +52,13 @@ class CaseType < ApplicationRecord
   }.freeze
 
   # Plan-Trabajo-Campo R1 — opciones de campo del tipo (solo órdenes de trabajo).
+  # ask_rating (Plan-Organizador-Sectores F1.5): pedir calificación al cerrar (Soporte y Orden de trabajo).
   FIELD_DEFAULTS = { 'on_site_default' => true, 'require_photos' => false, 'require_conformity' => false,
-                     'report_delivery' => 'auto' }.freeze
+                     'report_delivery' => 'auto', 'ask_rating' => true }.freeze
+
+  # Plan-Servicio-Taller-Equipos — orden de taller: se recibe el equipo (Workshop::Reception), etapas de taller y
+  # garantía al entregar ({ 'workshop' => true, 'warranty_months' => 3, 'warranty_usage' => 5000 } en field_settings).
+  def workshop? = class_work_order? && ActiveModel::Type::Boolean.new.cast(field_settings.to_h['workshop']) == true
 
   def field_setting(key)
     value = (field_settings || {}).fetch(key.to_s, FIELD_DEFAULTS[key.to_s])

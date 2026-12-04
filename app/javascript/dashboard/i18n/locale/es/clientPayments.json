@@ -1,0 +1,83 @@
+{
+  "CLIENT_PAYMENTS": {
+    "TITLE": "Pagos de clientes",
+    "SUBTITLE": "Lo que tus clientes tienen que pagar (impuestos, cuotas, derechos) y los comprobantes que subieron en su portal. Se registran en la ficha de cada organización.",
+    "CARD_TITLE": "Pagos del cliente",
+    "CARD_HINT": "Lo que tiene que pagar, con su fecha límite y lo que le compartes (línea de captura o archivo). Lo ve en su portal, sube su comprobante con «Ya pagué» y se le recuerda 3 días antes y el día.",
+    "NEW": "Nuevo pago",
+    "SAVE": "Guardar",
+    "CANCEL": "Cancelar",
+    "REMOVE": "Quitar",
+    "CONFIRM": "Confirmar pago",
+    "RETURN": "Regresar comprobante",
+    "RETURN_PROMPT": "¿Por qué se lo regresas? (se lo mostramos en su portal)",
+    "REMOVE_CONFIRM": "¿Quitar este pago? No se puede deshacer.",
+    "SAVED": "Pago registrado: ya lo ve en su portal.",
+    "SAVE_ERROR": "No se pudo guardar.",
+    "LOAD_ERROR": "No se pudieron cargar los pagos.",
+    "LOADING": "Cargando…",
+    "NEED_FIELDS": "Escribe el concepto y la fecha límite.",
+    "EMPTY": "No tiene pagos pendientes.",
+    "EMPTY_TAB": "No hay pagos aquí.",
+    "SHOW_CLOSED": "Ver confirmados y cancelados ({n})",
+    "HIDE_CLOSED": "Ocultar confirmados y cancelados",
+    "DUE": "Fecha límite: {date}",
+    "OWNER": "responsable: {name}",
+    "ATTACHMENT": "Lo que le compartimos: {name}",
+    "PROOF": "Su comprobante: {name}",
+    "CONFIRMED_BY": "Confirmó {name}",
+    "STATE": {
+      "pending": "Pendiente",
+      "overdue": "Vencido",
+      "reported": "Por revisar",
+      "confirmed": "Confirmado",
+      "cancelled": "Cancelado"
+    },
+    "TABS": {
+      "reported": "Por revisar",
+      "overdue": "Vencidos",
+      "pending": "Pendientes",
+      "confirmed": "Confirmados"
+    },
+    "FORM": {
+      "CONCEPT": "Concepto",
+      "CONCEPT_PLACEHOLDER": "p. ej. Pago de impuestos de noviembre",
+      "AMOUNT": "Monto (opcional)",
+      "DUE_ON": "Fecha límite",
+      "NOTE": "Indicaciones para el cliente",
+      "NOTE_PLACEHOLDER": "p. ej. Línea de captura 0123 4567 8901, págala en tu banco",
+      "CONTACT": "¿A quién se le pide?",
+      "WHOLE_ORGANIZATION": "A la organización (su primer contacto)",
+      "OWNER": "Responsable",
+      "ME": "Yo",
+      "ATTACHMENT": "Archivo para el cliente (opcional)"
+    }
+  },
+  "PROFITABILITY": {
+    "TITLE": "Rentabilidad por cliente",
+    "SUBTITLE": "Lo que deja cada cliente: lo que paga (contratos y horas cobrables) contra las horas que le dedica tu equipo.",
+    "FROM": "Desde",
+    "TO": "Hasta",
+    "HOURLY_COST": "Costo por hora de tu equipo",
+    "SAVE_COST": "Guardar costo",
+    "COST_SAVED": "Costo por hora guardado.",
+    "NO_COST": "Pon el costo por hora de tu equipo para calcular lo que cuesta atender a cada cliente.",
+    "LOADING": "Cargando…",
+    "LOAD_ERROR": "No se pudo cargar el reporte.",
+    "SAVE_ERROR": "No se pudo guardar.",
+    "EMPTY": "No hay contratos ni horas en esos meses.",
+    "CLIENT": "Cliente",
+    "LOSS": "pérdida",
+    "LOSSES": "Clientes con pérdida",
+    "COLUMNS": {
+      "contracts": "Contratos",
+      "billable": "Horas cobrables",
+      "income": "Ingreso",
+      "hours": "Horas dedicadas",
+      "cost": "Costo",
+      "margin": "Margen",
+      "margin_pct": "% margen"
+    },
+    "HOW": "Contratos activos llevados al mes por cada mes del rango; horas cobrables según su tarifa; costo = todas las horas dedicadas (casos y actividad) × costo por hora."
+  }
+}

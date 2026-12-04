@@ -6,7 +6,7 @@ module Organizations::PromptContext
     return if organization.nil?
 
     details = [I18n.t("organizations.stages.#{organization.stage}"), I18n.t("organizations.kinds.#{organization.kind}"),
-               organization.industry].compact_blank.join(', ')
+               organization.industry_name, (organization.status_label unless organization.status_active?)].compact_blank.join(', ')
     "SOBRE EL CLIENTE: la persona con la que hablas es de la organización «#{organization.name}» (#{details})."
   end
 end

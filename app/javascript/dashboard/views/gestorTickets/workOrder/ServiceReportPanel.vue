@@ -12,11 +12,12 @@ import CaseTasksAPI from 'dashboard/api/caseTasks';
 import FieldVisitsAPI from 'dashboard/api/fieldVisits';
 import Spinner from 'shared/components/Spinner.vue';
 import FieldPortalCard from './FieldPortalCard.vue';
+import BillingChoice, { BILLING_KINDS } from '../tasks/BillingChoice.vue';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
 
 export default {
   name: 'ServiceReportPanel',
-  components: { Spinner, FieldPortalCard },
+  components: { Spinner, FieldPortalCard, BillingChoice },
   props: {
     ticket: { type: Object, required: true },
   },
@@ -28,10 +29,25 @@ export default {
       note: '',
       manualMinutes: '',
       manualNote: '',
+      manualBilling: null, // F1.3 horas cobrables
       busy: false,
     };
   },
   computed: {
+    // F1.3 — cómo se cobra cada tiempo (solo con la capacidad «Horas cobrables»).
+    // Solo si a este cliente se le cobra por hora (tarifa o póliza con horas; lo dice el servidor).
+    billableHours() {
+      return (
+        !!(this.report && this.report.billable) &&
+        this.$store.getters['accounts/hasCapability'](
+          this.$store.getters.getCurrentAccountId,
+          'billable_hours'
+        )
+      );
+    },
+    billingKinds() {
+      return BILLING_KINDS;
+    },
     frozen() {
       return !!this.ticket.is_frozen;
     },
@@ -84,7 +100,13 @@ export default {
     async toggleTask(task) {
       const status = task.status === 'done' ? 'pending' : 'done';
       try {
-        await CaseTasksAPI.updateTask(this.ticket.id, task.id, { status });
+        // Lista de verificación: cierra con el reporte de servicio, sin reporte por punto.
+        await CaseTasksAPI.updateTask(
+          this.ticket.id,
+          task.id,
+          { status },
+          { service_checklist: true }
+        );
         await this.fetch();
         this.$emit('updated');
       } catch (error) {
@@ -127,13 +149,22 @@ export default {
         ServiceReportsAPI.addTime(this.ticket.id, {
           minutes,
           note: this.manualNote,
+          billing: this.manualBilling,
         })
       );
       if (ok) {
         this.manualMinutes = '';
         this.manualNote = '';
+        this.manualBilling = null;
         this.$emit('updated');
       }
+    },
+    async setBilling(entry, billing) {
+      await this.call(() =>
+        ServiceReportsAPI.updateTime(this.ticket.id, entry.id, {
+          billing: billing || null,
+        })
+      );
     },
     async removeTime(entry) {
       await this.call(() =>
@@ -441,6 +472,12 @@ export default {
               {{ $t('SERVICE_REPORT.ADD_TIME') }}
             </woot-button>
           </div>
+          <BillingChoice
+            v-if="!frozen && billableHours"
+            v-model="manualBilling"
+            compact
+            class="mb-2"
+          />
           <ul
             class="p-0 m-0 text-sm list-none divide-y divide-slate-50 dark:divide-slate-700"
           >
@@ -457,6 +494,21 @@ export default {
               <span class="flex-1 truncate text-slate-600 dark:text-slate-300"
                 >{{ entry.user && entry.user.name }} {{ entry.note }}</span
               >
+              <select
+                v-if="billableHours"
+                class="!mb-0 !w-auto !py-0 !h-7 text-xs"
+                :value="entry.billing || ''"
+                :disabled="frozen || busy"
+                :data-test="`entry-billing-${entry.id}`"
+                @change="setBilling(entry, $event.target.value)"
+              >
+                <option value="">
+                  {{ $t('SERVICE_REPORT.BILLING_NONE') }}
+                </option>
+                <option v-for="kind in billingKinds" :key="kind" :value="kind">
+                  {{ $t(`TASK_REPORT.BILLING.${kind.toUpperCase()}`) }}
+                </option>
+              </select>
               <woot-button
                 v-if="entry.mine && !frozen"
                 size="tiny"

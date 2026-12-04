@@ -1,0 +1,92 @@
+{
+  "ACADEMY": {
+    "TITLE": "Mi capacitación",
+    "SUBTITLE": "Aprende Kontrolya haciendo: lee la lección, haz el ejercicio y pulsa «Revisar». La plataforma comprueba que sí lo hiciste.",
+    "PROGRESS": "{done} de {total} pasos",
+    "MODULE_PROGRESS": "{done}/{total}",
+    "STATUS": {
+      "pending": "Pendiente",
+      "started": "En curso",
+      "done": "Hecho",
+      "in_progress": "En curso"
+    },
+    "NEXT": "Sigue con",
+    "EMPTY": "Tu rol todavía no tiene módulos de capacitación.",
+    "LOADING": "Cargando tu capacitación...",
+    "LESSON": "Lección",
+    "EXERCISE": "Ejercicio",
+    "READ": "Leer",
+    "READ_AGAIN": "Volver a leer",
+    "DO_IT": "Hazlo",
+    "CHECK": "Revisar",
+    "HOW": "¿Cómo?",
+    "FOUND": "¡Bien! Ya quedó.",
+    "ATTEMPTS": "Revisado {n} veces",
+    "BLOCKED": "Primero crea tu Cliente de práctica (módulo Contactos y organizaciones).",
+    "BLOCKED_CASE": "Primero crea el caso de tu Cliente de práctica.",
+    "HOW_QUESTION": "¿Cómo hago esto en Kontrolya? {title}. {text}",
+    "PRACTICE": {
+      "TITLE": "Tu Cliente de práctica",
+      "NONE": "Para los ejercicios de contactos y casos usas un cliente solo de práctica: no tiene teléfono ni correo, así que no se le manda nada.",
+      "CREATE": "Crear mi Cliente de práctica",
+      "OPEN": "Abrir",
+      "DELETE": "Borrar mi práctica",
+      "CONFIRM_TITLE": "¿Borrar tu práctica?",
+      "CONFIRM_MESSAGE": "Se borran tu Cliente de práctica, sus casos con sus tareas y citas, y su organización si solo era de él. Tu avance de la capacitación se queda.",
+      "CONFIRM_YES": "Sí, borrar",
+      "CONFIRM_NO": "Cancelar",
+      "DELETED": "Se borró tu práctica."
+    },
+    "GUIDE": {
+      "CLOSE": "Cerrar",
+      "FULL": "Ver en el Centro de ayuda"
+    },
+    "ERROR": "No se pudo. Intenta de nuevo.",
+    "LEVEL": {
+      "required": "Indispensable",
+      "recommended": "Recomendado",
+      "later": "Cuando estés listo"
+    },
+    "WITH_DALI": "Hazlo con Dali",
+    "GO": "Ir",
+    "UNDO": "Deshacer",
+    "CONFIRMED_BY": "Lo aceptó {name}",
+    "TABS": {
+      "WELCOME": "Bienvenida",
+      "TRAINING": "Mi capacitación"
+    },
+    "WELCOME": {
+      "TITLE": "¡Gracias por elegir Kontrolya, {name}!",
+      "INTRO": "Desde hoy {account} tiene en un solo lugar las conversaciones con tus clientes, tus ventas, tu servicio y tu agenda. Aquí te contamos cómo funciona y lo poco que hace falta para empezar.",
+      "INTRO_MEMBER": "Aquí tu equipo tiene en un solo lugar las conversaciones con los clientes, las ventas, el servicio y la agenda. Te contamos cómo funciona y cómo te ayuda Dali.",
+      "READY_TITLE": "¡Listo! Tu cuenta ya funciona.",
+      "READY_TEXT": "Cuando quieras afinarla (roles, bandejas, etapas, plantillas…), sigue en «Configura tu cuenta».",
+      "READY_GO": "Ir a Configura tu cuenta",
+      "HOW_TITLE": "Cómo funciona Kontrolya",
+      "MORE": "Ver más",
+      "MODULES_NOTE": "Además hay módulos que prendes si tu negocio los usa: Taller, Venta en ruta y reparto, y Despacho contable (Ajustes › Tu empresa › Módulos).",
+      "CARDS": {
+        "conversaciones": {
+          "TITLE": "Conversaciones",
+          "TEXT": "WhatsApp, correo y chat de tu sitio llegan a una sola bandeja; tu equipo contesta desde ahí y nadie se queda sin respuesta."
+        },
+        "clientes": {
+          "TITLE": "Clientes",
+          "TEXT": "Cada contacto y su empresa con su historia completa: lo que habló, lo que compró y quién lo atiende."
+        },
+        "casos": {
+          "TITLE": "Casos: ventas y servicio",
+          "TEXT": "Cada oportunidad o servicio es un caso que avanza por etapas, con su responsable, sus tareas y su siguiente paso."
+        },
+        "agenda": {
+          "TITLE": "Agenda y tareas",
+          "TEXT": "Tu día en una pantalla: tareas, citas y visitas, con avisos para que nada se te pase."
+        },
+        "cotizaciones": {
+          "TITLE": "Catálogo y cotizaciones",
+          "TEXT": "Tus productos y precios para cotizar en minutos y mandar la cotización al cliente."
+        }
+      }
+    }
+  }
+}

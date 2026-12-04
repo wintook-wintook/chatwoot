@@ -1,6 +1,6 @@
 {
-  "name": "Dali · Kontrolya",
-  "short_name": "Dali",
+  "name": "Kontrolya",
+  "short_name": "Kontrolya",
   "description": "Tu asistente de Kontrolya: pídele lo que necesites, escribiendo o hablando.",
   "icons": [
     { "src": "/android-icon-192x192.png", "sizes": "192x192", "type": "image/png" },

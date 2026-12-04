@@ -80,4 +80,11 @@ RSpec.describe ContactTrackings::SheetCalendars do
 
     expect(outcome).to be_nil
   end
+
+  it 'in_order (03/12/2026, conv. 72): los calendarios en el orden de la búsqueda; sin él, en el del agente' do
+    ids = %w[c63@group.calendar.google.com c64@group.calendar.google.com]
+
+    expect(described_class.narrow(tracking, ids, in_order: true).booking_calendars).to eq(agenda.id.to_s => ids)
+    expect(described_class.narrow(tracking, ids).booking_calendars).to eq(agenda.id.to_s => ids.reverse)
+  end
 end

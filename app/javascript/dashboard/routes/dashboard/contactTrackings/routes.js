@@ -31,6 +31,16 @@ export const routes = [
     component: () => import('../../../views/readyAgents/CompanyVoice.vue'),
   },
   {
+    // Catálogos › Plantillas de seguimiento (las recetas del Seguimiento IA).
+    path: frontendURL(
+      'accounts/:accountId/tracking-dashboard/follow-up-templates'
+    ),
+    name: 'follow_up_presets',
+    meta: { permissions: ['administrator'] },
+    component: () =>
+      import('../../../views/readyAgents/FollowUpPresetsPage.vue'),
+  },
+  {
     // proyecto@contact_tracking — Agentes IA dentro del dashboard (reutiliza la vista de Settings)
     path: frontendURL('accounts/:accountId/tracking-dashboard/agents'),
     name: 'contact_trackings_agents',
@@ -47,6 +57,24 @@ export const routes = [
     meta: { permissions: AGENTS_PERMISSIONS },
     component: () =>
       import('../../../views/contactTrackings/AgentWorkspace.vue'),
+  },
+  {
+    // Probador de agentes (Plan-Motor-Agentes.md §11.13): fuera del diseño de los agentes, para
+    // probar uno 1.0 o 2.0 como cliente, con lotes y bitácora.
+    path: frontendURL('accounts/:accountId/tracking-dashboard/tester'),
+    name: 'agent_tester',
+    meta: { permissions: AGENTS_PERMISSIONS }, // en Inicio: cualquier usuario
+    component: () => import('../../../views/agentTester/AgentTester.vue'),
+  },
+  {
+    // Motor 2.0 (Plan-Motor-Agentes.md §11.11): la ficha de un agente 2.0. Misma lista y
+    // tablas que Agentes a medida; la ficha 1.0 sigue en contact_trackings_agent.
+    path: frontendURL(
+      'accounts/:accountId/tracking-dashboard/agents2/:templateId(\\d+|new)'
+    ),
+    name: 'motor2_agent',
+    meta: { permissions: ['administrator'] },
+    component: () => import('../../../views/motor2/AgentPage.vue'),
   },
   {
     // proyecto@asistente_agentes_ia — el Asistente ya no es una pantalla aparte: vive
@@ -86,5 +114,121 @@ export const routes = [
     meta: { permissions: ['administrator', 'agent'] },
     component: () =>
       import('../../../views/contactTrackings/CampaignDetail.vue'),
+  },
+  // Cobranza: la cartera por cortes y su agente (solo administradores)
+  {
+    path: frontendURL('accounts/:accountId/collections'),
+    name: 'collections',
+    meta: { permissions: ['administrator'] },
+    component: () => import('../../../views/collections/Index.vue'),
+  },
+  // Ventas › Horas por cobrar (Plan-Organizador-Sectores F1.3; el servidor pide Ventas o Administrador)
+  {
+    path: frontendURL('accounts/:accountId/billable-hours'),
+    name: 'billable_hours',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/billableHours/BillableHours.vue'),
+  },
+  // Informes › Calificaciones (Plan-Organizador-Sectores F1.5; el servidor pide Informes, Servicio o Administrador)
+  {
+    path: frontendURL('accounts/:accountId/case-ratings'),
+    name: 'case_ratings',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/caseRatings/CaseRatings.vue'),
+  },
+  // Venta en ruta y reparto (capacidad route_sales; el servidor decide quién ve y hace qué)
+  {
+    path: frontendURL('accounts/:accountId/route-sales/fleet'),
+    name: 'route_fleet',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/routeSales/Fleet.vue'),
+  },
+  // Rutas vive como pestaña de «Rutas y flotilla»; la liga de antes lleva ahí
+  {
+    path: frontendURL('accounts/:accountId/route-sales/routes'),
+    name: 'sales_routes',
+    meta: { permissions: ['administrator', 'agent'] },
+    redirect: to => ({
+      name: 'route_fleet',
+      params: to.params,
+      query: { tab: 'routes' },
+    }),
+  },
+  {
+    path: frontendURL('accounts/:accountId/route-day'),
+    name: 'route_today',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/routeSales/RouteToday.vue'),
+  },
+  {
+    path: frontendURL('accounts/:accountId/route-orders'),
+    name: 'route_orders',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/routeSales/RouteOrders.vue'),
+  },
+  {
+    path: frontendURL('accounts/:accountId/delivery-runs'),
+    name: 'delivery_runs',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/routeSales/DeliveryRuns.vue'),
+  },
+  {
+    path: frontendURL('accounts/:accountId/route-sales-report'),
+    name: 'route_sales_report',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/routeSales/RouteSalesReport.vue'),
+  },
+  // Ventas › Control de viáticos (capacidad travel_expenses; el servidor decide quién registra, aprueba y ve)
+  {
+    path: frontendURL('accounts/:accountId/travel-expenses'),
+    name: 'travel_expenses',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/travelExpenses/TravelExpenses.vue'),
+  },
+  // «Esta parte está apagada» (Plan-Organizador-Sectores §8): liga a una capacidad apagada (helper/routeCapabilities).
+  {
+    path: frontendURL('accounts/:accountId/apagado'),
+    name: 'capability_off',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/capabilityOff/CapabilityOff.vue'),
+  },
+  // Informes › Análisis de conversaciones (el servidor pide lo mismo que Mi negocio: administrador, Supervisor,
+  // Consulta o autorizados)
+  {
+    path: frontendURL('accounts/:accountId/conversation-analysis'),
+    name: 'conversation_analysis',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () =>
+      import('../../../views/conversationAnalysis/ConversationAnalysis.vue'),
+  },
+  // Informes › Rentabilidad (Plan-Organizador-Sectores F2 · C-RENTAB; el servidor pide Informes o Administrador)
+  {
+    path: frontendURL('accounts/:accountId/profitability'),
+    name: 'profitability',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/profitability/Profitability.vue'),
+  },
+  // Campaña con Vendedor IA (Motor 2.0): pantalla nueva (la 1.0 de arriba no cambia)
+  {
+    path: frontendURL('accounts/:accountId/tracking-dashboard/campaigns2/new'),
+    name: 'campaigns2_new',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/campaigns2/CampaignWizard.vue'),
+  },
+  {
+    path: frontendURL(
+      'accounts/:accountId/tracking-dashboard/campaigns2/:campaignId/edit'
+    ),
+    name: 'campaigns2_edit',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/campaigns2/CampaignWizard.vue'),
+  },
+  {
+    path: frontendURL(
+      'accounts/:accountId/tracking-dashboard/campaigns2/:campaignId'
+    ),
+    name: 'campaigns2_detail',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/campaigns2/CampaignResults.vue'),
   },
 ];

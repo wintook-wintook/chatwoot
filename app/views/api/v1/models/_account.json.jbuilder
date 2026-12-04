@@ -15,6 +15,9 @@ if resource.custom_attributes.present?
 end
 json.domain @account.domain
 json.features @account.enabled_features
+# Plan-Organizador-Sectores. «hourly_billing»: ya cobra por hora (Horas por cobrar en el menú; BillableHours.in_use?).
+json.capabilities @account.capabilities.enabled + (BillableHours.in_use?(@account) ? ['hourly_billing'] : [])
+json.internal_org_ids @account.internal_org_ids # «Uso interno»: etiqueta en Clientes, casos y taller
 json.internal_chat_enabled @account.internal_chat_enabled # feat/chat_interno
 json.brand do # feat/apariencia B1
   json.tint @account.brand_tint

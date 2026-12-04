@@ -122,6 +122,7 @@
       "SAVED": "Contract type saved",
       "ERROR": "Could not save the type",
       "MONTHS": "{n} months",
+      "MONTH_ONE": "1 month",
       "NO_TERM": "No term",
       "COLUMNS": {
         "NAME": "Name",
@@ -153,8 +154,43 @@
         "REMOVE": "Remove",
         "ACTIVE": "Active (can be chosen for new contracts)",
         "SAVE": "Save",
-        "CANCEL": "Cancel"
+        "CANCEL": "Cancel",
+        "RENEWALS": "Renewals",
+        "RENEWALS_HINT": "Before the term ends, Kontrolya sends notices on these days. On the first one it creates the renewal opportunity with its quote (the contract product at today's price).",
+        "RENEWAL_DAYS": "Notice days before the end (comma separated)",
+        "RENEWAL_TASK": "Create a task for the owner on each notice",
+        "RENEWAL_OPPORTUNITY": "Create the renewal opportunity with its quote",
+        "RENEWAL_NOTIFY": "Send the quote to the customer through their conversation",
+        "RENEWAL_DAYS_PLACEHOLDER": "e.g. 60, 30, 7"
       }
+    },
+    "ENDING_THIS_MONTH": "Ending this month: {count}{amount}",
+    "RENEWAL": {
+      "NOTIFIED": "Renewal: owner notified",
+      "QUOTE_READY": "Renewal: quote ready to send",
+      "SENT": "Renewal: quote sent to the customer",
+      "RENEWED": "Renewed with its quote"
+    },
+    "INCLUDED": {
+      "TITLE": "Included in the plan",
+      "TYPE_HINT": "What each contract of this type includes per period; it is deducted automatically with the work done for the customer.",
+      "CONTRACT_HINT": "Hours, cases or visits included in this contract per period.",
+      "FROM_TYPE": "If left as its type: {amount} {kind} per {period}.",
+      "SAME_AS_TYPE": "Same as its type",
+      "NONE": "Nothing included",
+      "KIND": "What it includes",
+      "AMOUNT": "How much",
+      "PERIOD_LABEL": "Per",
+      "KINDS": {
+        "hours": "hours",
+        "cases": "cases",
+        "visits": "visits"
+      },
+      "PERIODS": {
+        "month": "month",
+        "year": "year"
+      },
+      "PERIOD": "from {from} to {to}"
     }
   }
 }

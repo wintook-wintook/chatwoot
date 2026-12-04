@@ -600,23 +600,23 @@ export default {
       const a = (this.agents || []).find(x => x.id === ticket.assignee_id);
       return a ? a.name : null;
     },
-    // @tickets_cases — encabezado de la ficha: manda la organización del contacto.
+    // @tickets_cases — encabezado de la ficha: manda la organización del caso.
     // Sin organización sube el nombre del contacto; sin contacto (ticket interno)
     // sube el título, para que la ficha nunca quede sin encabezado.
     cardHeading(ticket) {
       return (
-        ticket.contact_company || ticket.contact_name || ticket.title || ''
+        ticket.organization_name || ticket.contact_name || ticket.title || ''
       );
     },
     // El icono acompaña al encabezado según qué subió: edificio para la empresa,
     // persona para el contacto. Sin icono cuando el encabezado es el título.
     cardHeadingIcon(ticket) {
-      if (ticket.contact_company) return 'building-bank';
+      if (ticket.organization_name) return 'building-bank';
       return ticket.contact_name ? 'person' : '';
     },
     // El contacto solo se repite debajo cuando arriba fue la organización.
     cardSubheading(ticket) {
-      return ticket.contact_company ? ticket.contact_name || '' : '';
+      return ticket.organization_name ? ticket.contact_name || '' : '';
     },
     // El título no se reimprime cuando ya ocupó el encabezado.
     cardTitle(ticket) {
@@ -1071,6 +1071,55 @@ export default {
               >
                 <fluent-icon icon="calendar" size="12" />
                 {{ day(ticket.expected_close_at) }}
+              </span>
+            </div>
+            <!-- Plan-Servicio-Taller-Equipos T8 — taller: identificador, técnico, promesa y días en la etapa -->
+            <div
+              v-else-if="ticket.workshop"
+              class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 text-xs text-slate-500 dark:text-slate-400"
+            >
+              <span
+                v-if="ticket.workshop.identifier"
+                class="px-1.5 py-0.5 font-mono font-semibold rounded bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200"
+              >
+                {{ ticket.workshop.identifier }}
+              </span>
+              <span v-if="ticket.workshop.technician" class="truncate">
+                {{ ticket.workshop.technician }}
+              </span>
+              <span
+                v-if="ticket.workshop.promised_at"
+                class="inline-flex items-center gap-1 tabular-nums"
+                :class="
+                  ticket.workshop.overdue
+                    ? 'font-semibold text-red-600 dark:text-red-400'
+                    : ''
+                "
+                :title="$t('WORKSHOP.CARD.PROMISED')"
+              >
+                <fluent-icon icon="calendar" size="12" />
+                {{ day(ticket.workshop.promised_at) }}
+              </span>
+              <span class="ml-auto tabular-nums">
+                {{
+                  $t('WORKSHOP.CARD.DAYS', { n: ticket.workshop.days_in_stage })
+                }}
+              </span>
+              <span
+                v-if="ticket.workshop.pending_parts.length"
+                class="w-full truncate text-amber-700 dark:text-amber-400"
+              >
+                {{
+                  $t('WORKSHOP.CARD.WAITING', {
+                    parts: ticket.workshop.pending_parts.join(', '),
+                  })
+                }}
+              </span>
+              <span
+                v-if="ticket.workshop.warranty_claim"
+                class="text-amber-700 dark:text-amber-400"
+              >
+                {{ $t('WORKSHOP.CARD.WARRANTY') }}
               </span>
             </div>
             <div

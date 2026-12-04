@@ -3,6 +3,9 @@
   Un solo catálogo para las cotizaciones (Ventas) y los materiales de las
   órdenes (Servicio). Lo edita Ventas con «Todo»; el resto solo lo consulta.
   El costo solo se muestra con «Ver montos». No se borra: se desactiva.
+  Solo la lista de productos: los subcatálogos (categorías, unidades, impuestos, retenciones, listas de precios y
+  monedas) están en Catálogos › Catálogos para productos y servicios (ProductCatalogs). Migración CRM Zeus:
+  filtro «Por catalogar», estatus y marca de kit en la lista.
 -->
 <script>
 import { mapGetters } from 'vuex';
@@ -13,7 +16,14 @@ import CatalogItemForm from './CatalogItemForm.vue';
 import { formatMoney } from 'dashboard/helper/caseCommercial';
 import { canDo, getUserAccess } from 'dashboard/helper/accessHelper';
 
-const KINDS = ['service', 'product', 'part'];
+// «Inventariable» (como CRM Zeus): product = inventariables (también las refacciones), service = no inventariables.
+const KINDS = ['product', 'service'];
+// Las pestañas viejas (?tab=parameters…) llevan a Catálogos para productos y servicios.
+const OLD_TABS = {
+  parameters: 'categories',
+  price_lists: 'price_list',
+  currencies: 'currencies',
+};
 
 export default {
   name: 'CatalogView',
@@ -26,8 +36,16 @@ export default {
       perPage: 50,
       canEdit: false,
       loading: true,
-      categories: [],
-      filters: { q: '', kind: '', category: '', active: 'true' },
+      tab: 'items',
+      uncataloguedCount: 0,
+      params: { categories: [], taxes: [], units: [], can_edit: false },
+      filters: {
+        q: '',
+        kind: '',
+        category_id: '',
+        active: 'true',
+        catalog_status: '',
+      },
       showForm: false,
       editing: null,
       timer: null,
@@ -50,21 +68,45 @@ export default {
     defaultCurrency() {
       return (this.caseSettings && this.caseSettings.default_currency) || 'MXN';
     },
+    // Para el filtro: cada categoría y, debajo, sus subcategorías.
+    categoryOptions() {
+      return this.params.categories.flatMap(category => [
+        { id: category.id, label: category.name },
+        ...category.children.map(child => ({
+          id: child.id,
+          label: `\u00a0\u00a0· ${child.name}`,
+        })),
+      ]);
+    },
     pages() {
       return Math.max(1, Math.ceil(this.count / this.perPage));
     },
   },
   watch: {
     'filters.kind': 'reload',
-    'filters.category': 'reload',
+    'filters.category_id': 'reload',
     'filters.active': 'reload',
+    'filters.catalog_status': 'reload',
   },
   mounted() {
+    const section = OLD_TABS[this.$route.query.tab];
+    if (section) {
+      this.$router.replace({ name: 'product_catalogs', query: { section } });
+      return;
+    }
     this.$store.dispatch('caseTickets/fetchSettings');
     this.fetch();
-    this.fetchCategories();
+    this.fetchParams();
   },
   methods: {
+    // Desde el producto: «Dar de alta otra lista» lleva a Catálogos para productos y servicios › Listas de precios.
+    goPriceLists() {
+      this.showForm = false;
+      this.$router.push({
+        name: 'product_catalogs',
+        query: { section: 'price_list' },
+      });
+    },
     reload() {
       this.page = 1;
       this.fetch();
@@ -84,20 +126,22 @@ export default {
         this.count = data.meta.count;
         this.perPage = data.meta.per_page;
         this.canEdit = data.meta.can_edit;
+        this.uncataloguedCount = data.meta.uncatalogued || 0;
       } catch {
         this.items = [];
       } finally {
         this.loading = false;
       }
     },
-    async fetchCategories() {
+    async fetchParams() {
       try {
-        const { data } = await CatalogItemsAPI.categories();
-        this.categories = data.categories || [];
+        const { data } = await CatalogItemsAPI.parameters();
+        this.params = data;
       } catch {
-        this.categories = [];
+        // sin listas: el producto se guarda sin categoría, unidad ni impuesto propio
       }
     },
+    // Al cambiar una lista, los productos pueden traer otro texto de categoría o unidad.
     money(value, currency) {
       return value === null || value === undefined
         ? '—'
@@ -115,7 +159,7 @@ export default {
     onSaved() {
       this.showForm = false;
       this.fetch();
-      this.fetchCategories();
+      this.fetchParams();
     },
     goTo(page) {
       this.page = page;
@@ -153,7 +197,7 @@ export default {
           );
         }
         this.reload();
-        this.fetchCategories();
+        this.fetchParams();
       } catch (error) {
         useAlert(error?.response?.data?.error || this.$t('CATALOG.ERROR'));
       }
@@ -177,7 +221,7 @@ export default {
           {{ $t('CATALOG.DESCRIPTION') }}
         </p>
       </div>
-      <div class="flex items-center gap-2">
+      <div v-if="tab === 'items'" class="flex items-center gap-2">
         <label
           v-if="canEdit"
           v-tooltip="$t('CATALOG.IMPORT_HELP')"
@@ -206,7 +250,10 @@ export default {
       </div>
     </header>
 
-    <div class="flex flex-wrap items-center gap-2 px-6 pb-3">
+    <div
+      v-if="tab === 'items'"
+      class="flex flex-wrap items-center gap-2 px-6 pb-3"
+    >
       <input
         v-model="filters.q"
         type="search"
@@ -215,19 +262,19 @@ export default {
         @input="onSearch"
       />
       <select v-model="filters.kind" class="!mb-0 w-44">
-        <option value="">{{ $t('CATALOG.ALL_KINDS') }}</option>
+        <option value="">{{ $t('CATALOG.STOCK.ALL') }}</option>
         <option v-for="kind in kinds" :key="kind" :value="kind">
-          {{ $t(`CATALOG.KINDS.${kind}`) }}
+          {{ $t(`CATALOG.STOCK.${kind}`) }}
         </option>
       </select>
-      <select v-model="filters.category" class="!mb-0 w-48">
+      <select v-model="filters.category_id" class="!mb-0 w-48">
         <option value="">{{ $t('CATALOG.ALL_CATEGORIES') }}</option>
         <option
-          v-for="category in categories"
-          :key="category"
-          :value="category"
+          v-for="option in categoryOptions"
+          :key="option.id"
+          :value="option.id"
         >
-          {{ category }}
+          {{ option.label }}
         </option>
       </select>
       <select v-model="filters.active" class="!mb-0 w-36">
@@ -235,9 +282,22 @@ export default {
           {{ $t(`CATALOG.ACTIVE.${key}`) }}
         </option>
       </select>
+      <woot-button
+        v-if="uncataloguedCount || filters.catalog_status"
+        size="small"
+        :variant="filters.catalog_status ? 'solid' : 'smooth'"
+        color-scheme="warning"
+        @click="
+          filters.catalog_status = filters.catalog_status ? '' : 'uncatalogued'
+        "
+      >
+        {{
+          $t('CATALOG.ZEUS.UNCATALOGUED_FILTER', { count: uncataloguedCount })
+        }}
+      </woot-button>
     </div>
 
-    <div class="flex-1 px-6 pb-4 overflow-auto">
+    <div v-if="tab === 'items'" class="flex-1 px-6 pb-4 overflow-auto">
       <Spinner v-if="loading" />
       <p
         v-else-if="!items.length"
@@ -257,7 +317,7 @@ export default {
               {{ $t('CATALOG.COLUMNS.NAME') }}
             </th>
             <th class="px-3 py-2 font-medium">
-              {{ $t('CATALOG.COLUMNS.KIND') }}
+              {{ $t('CATALOG.STOCK.COLUMN') }}
             </th>
             <th class="px-3 py-2 font-medium">
               {{ $t('CATALOG.COLUMNS.CATEGORY') }}
@@ -292,9 +352,25 @@ export default {
             </td>
             <td class="px-3 py-2 text-slate-800 dark:text-slate-100">
               {{ item.name }}
+              <span
+                v-if="item.is_kit"
+                class="px-1.5 ml-1 text-xs rounded bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
+              >
+                {{ $t('CATALOG.ZEUS.KIT_BADGE') }}
+              </span>
+              <span
+                v-if="item.catalog_status === 'uncatalogued'"
+                class="px-1.5 ml-1 text-xs rounded bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
+              >
+                {{ $t('CATALOG.ZEUS.UNCATALOGUED') }}
+              </span>
             </td>
             <td class="px-3 py-2 whitespace-nowrap">
-              {{ $t(`CATALOG.KINDS.${item.kind}`) }}
+              {{
+                item.kind === 'service'
+                  ? $t('CATALOG.STOCK.NO')
+                  : $t('CATALOG.STOCK.YES')
+              }}
             </td>
             <td class="px-3 py-2">{{ item.category || '—' }}</td>
             <td class="px-3 py-2">{{ item.unit || '—' }}</td>
@@ -306,11 +382,14 @@ export default {
             </td>
             <td class="px-3 py-2">
               <fluent-icon
-                v-if="item.active"
+                v-if="item.status === 'active'"
                 icon="checkmark"
                 size="16"
                 class="text-green-600"
               />
+              <span v-else class="text-xs whitespace-nowrap text-slate-500">
+                {{ $t(`CATALOG.ZEUS.STATUSES.${item.status}`) }}
+              </span>
             </td>
           </tr>
         </tbody>
@@ -340,11 +419,12 @@ export default {
     <CatalogItemForm
       :show="showForm"
       :item="editing"
-      :categories="categories"
+      :params="params"
       :default-currency="defaultCurrency"
       :show-cost="showCost"
       @close="showForm = false"
       @saved="onSaved"
+      @go-price-lists="goPriceLists"
     />
   </div>
 </template>

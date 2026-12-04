@@ -1,0 +1,25 @@
+es:
+  client_payments:
+    errors:
+      proof: 'Sube tu comprobante para avisar que ya pagaste.'
+      closed: 'Este pago ya no está pendiente.'
+      client: 'Elige a qué cliente le toca el pago.'
+    task:
+      title: 'Revisar comprobante de «%{concept}» de %{client}'
+      body: '%{who} subió su comprobante en el portal. Confírmalo o regrésalo en la ficha del cliente o en Servicio › Pagos de clientes.'
+    reminder:
+      soon: 'Hola, te recordamos tu pago «%{concept}»%{amount}, que vence el %{date}. Cuando lo hagas, sube tu comprobante aquí: %{url}'
+      today: 'Hola, hoy vence tu pago «%{concept}»%{amount}. Cuando lo hagas, sube tu comprobante aquí: %{url}'
+    portal:
+      title: 'Tus pagos'
+      hint: 'Haz cada pago antes de su fecha límite y súbenos tu comprobante con «Ya pagué».'
+      download: 'Descargar %{name}'
+      comment: 'Comentario (opcional)'
+      paid: 'Ya pagué'
+      sent: 'Gracias: recibimos tu comprobante y lo revisamos.'
+      state:
+        pending: 'Fecha límite: %{date}'
+        overdue: 'Venció el %{date}'
+        reported: 'Recibimos tu comprobante; lo estamos revisando'
+        confirmed: 'Pago confirmado'
+        cancelled: 'Cancelado'

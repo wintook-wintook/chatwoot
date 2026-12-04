@@ -1,5 +1,6 @@
 {
   "ORGANIZATIONS": {
+    "INTERNAL_USE": "Internal use",
     "TITLE": "Organizations",
     "DESCRIPTION": "Prospects and customers, companies or general public, with their contacts.",
     "NEW": "New organization",
@@ -16,6 +17,14 @@
     "EDIT": "Edit",
     "MARK_CUSTOMER": "Mark as customer",
     "BACK_TO_PROSPECT": "Back to prospect",
+    "CONVERT_CUSTOMER": "Convert to customer",
+    "STAGE_CONFIRM": {
+      "TO_CUSTOMER": "Convert «{name}» to a customer? It will be logged with your name.",
+      "TO_PROSPECT": "Move «{name}» back to prospect? It will be logged with your name.",
+      "YES_CUSTOMER": "Yes, convert",
+      "YES_PROSPECT": "Yes, move back",
+      "CANCEL": "Cancel"
+    },
     "DATA": "Details",
     "CONTACTS": "Contacts ({count})",
     "NO_CONTACTS": "No contacts linked yet.",
@@ -56,7 +65,16 @@
       "OWNER": "Owner",
       "PROSPECT_SINCE": "Prospect since",
       "CUSTOMER_SINCE": "Customer since",
-      "NOTES": "Notes"
+      "NOTES": "Notes",
+      "LEGAL_NAME": "Legal name",
+      "KEY": "Key",
+      "STATUS": "Status",
+      "CUSTOMER_TYPE": "Customer type",
+      "RATING": "Rating",
+      "ZONE": "Zone",
+      "COLLECTOR": "Collector",
+      "CREDIT_LIMIT": "Credit limit",
+      "EMAIL": "Email"
     },
     "EVENTS": {
       "STAGE": "Moved from {from} to {to}",
@@ -68,6 +86,15 @@
       "NOWHERE": "no organization"
     },
     "FORM": {
+      "TABS": {
+        "general": "General",
+        "address": "Address",
+        "admin": "Administration",
+        "notes": "Notes"
+      },
+      "TRADE_NAME": "Trade name",
+      "SELLER": "Seller (owner)",
+      "ADDRESS_HINT": "The main address. Other addresses (consignees) are added in the record, «Addresses» tab.",
       "NEW_TITLE": "New organization",
       "EDIT_TITLE": "Edit organization",
       "FROM_CONTACT_TITLE": "Turn {name} into a prospect",
@@ -87,12 +114,18 @@
       "ADDRESS": "Address",
       "NOTES": "Notes",
       "CANCEL": "Cancel",
-      "SAVE": "Save"
+      "SAVE": "Save",
+      "HOURLY_RATE": "Hourly rate",
+      "HOURLY_RATE_HINT": "For «Billable hours». Empty: the account rate.",
+      "PAYMENT_TERM": "Payment terms",
+      "PAYMENT_TERM_NONE": "The account default",
+      "PAYMENT_TERM_HINT": "Their new quotes take it (Catalogs › Sales conditions)."
     },
     "CONTACT": {
       "TITLE": "Organization",
       "NONE": "No organization: it is a contact.",
       "CONVERT": "Turn into prospect",
+      "CONVERT_SHORT": "Make it a prospect",
       "LINK_EXISTING": "Link to an existing organization",
       "SEARCH": "Search organization",
       "UNLINK": "Remove from the organization",
@@ -152,9 +185,11 @@
         "customer_on_quote_accepted": "quote accepted"
       }
     },
+    "EXPORT": "Export",
+    "EXPORT_ERROR": "Could not export.",
     "TEMPLATE": "CSV template",
     "IMPORT": "Import",
-    "IMPORT_HELP": "Columns: id, nombre, tipo (empresa or publico_en_general), etapa (prospecto or cliente), rfc, giro, sitio_web, dominio_correo, telefono, direccion, responsable (email), notas, contactos (emails or phones separated by «;»). Matched by id, tax ID or name: if it exists it is updated.",
+    "IMPORT_HELP": "Columns from «Export» or the template: id, nombre, clave, tipo, etapa, estatus, razon_social, rfc, catalog values by name (created if missing), phone and emails, the main address in parts (calle … ciudad, estado, pais), responsable (email), cobrador, condicion_pago and moneda (must exist), limite_credito, cobra_impuestos and retiene_impuestos (si/no), notas and contactos (emails or phones separated by «;»). With id that one is updated; otherwise it is matched by RFC or name. Empty cells keep what it had.",
     "IMPORT_DONE": "Import done: {created} new and {updated} updated",
     "IMPORT_ERRORS": "{count} rows with errors. First: line {line}, {error}",
     "ASSISTANT": {
@@ -219,6 +254,37 @@
         "case_tasks": "tasks: {count}",
         "case_meetings": "scheduled tasks: {count}"
       }
-    }
+    },
+    "DETAIL_TABS": {
+      "opportunities": "Opportunities",
+      "cases": "Cases",
+      "quotes": "Quotes",
+      "contracts": "Contracts",
+      "assets": "Equipment",
+      "tasks": "Tasks",
+      "obligations": "Obligations and documents",
+      "payments": "Client payments",
+      "deadlines": "Deadlines",
+      "history": "History"
+    },
+    "DETAIL_GROUPS": {
+      "addresses": "Addresses",
+      "sales": "Sales",
+      "service": "Service",
+      "compliance": "Compliance",
+      "history": "History"
+    },
+    "ADDRESSES": {
+      "HINT": "The main address and the other addresses (consignees). Only one is for billing.",
+      "ADD_HOME": "Add address",
+      "ADD_CONSIGNEE": "Add consignee",
+      "LOADING": "Loading addresses…",
+      "EMPTY": "No addresses yet.",
+      "HOME": "Main address",
+      "CONSIGNEE": "Consignee",
+      "BILLING": "For billing",
+      "FOR_BILLING": "This address is for billing"
+    },
+    "CATALOGS_TITLE": "Organization catalogs"
   }
 }

@@ -485,6 +485,13 @@ class Message < ApplicationRecord
   #    AutoAcknowledgmentJob.perform_later(id)
   # end
 
+  # Espera del análisis: la de la automatización que va a crear el seguimiento y la de mensajes
+  # seguidos (opcional por agente, ContactTrackings::MessageBurst: espera y contesta el último).
+  def tracking_analysis_wait
+    automation = will_trigger_tracking_automation? ? 5.seconds : 0.seconds
+    [automation, ContactTrackings::MessageBurst.seconds_for(conversation_id).seconds].max
+  end
+
   # ⭐ SENTIMENT ANALYSIS - proyecto@contact_tracking
   # Analiza respuestas del cliente y ajusta seguimientos activos según sentimiento
   # Para revertir: Eliminar este método completo
@@ -497,14 +504,23 @@ class Message < ApplicationRecord
     # automatización, procesamos el mensaje sin demora.
     # Seguimiento IA: con uno vivo en la conversación, contesta SOLO él (ni el agente de
     # seguimiento de siempre ni BotSeller). Pausado no contesta nadie: lo atiende una persona.
+    # fix/campanas (punto 2): su campaña está pausada a mano → no contesta ninguna IA (ni el Seguimiento IA, ni el
+    # Motor 2.0, ni el de siempre, ni BotSeller); el mensaje queda para una persona. Va ANTES del Seguimiento IA:
+    # uno vivo seguía contestando con la campaña pausada (2026-12-02). Al reanudarla vuelve a contestar.
+    return log_silenced_by_campaign if TrackingCampaign.silences_conversation?(conversation_id)
     return AiFollowUps::ReplyJob.set(wait: 15.seconds).perform_later(id) if AiFollowUp.live_for?(conversation_id)
-    # Agente listo de la bandeja: contesta él (ni el agente a medida ni BotSeller).
-    return ReadyAgents::ReplyJob.set(wait: 15.seconds).perform_later(id) if ReadyAgents::Router.takes?(self)
+    # Motor 2.0: el seguimiento de esta conversación es de un agente 2.0, o la bandeja la atiende
+    # un agente 2.0 (los agentes listos, §11.14) → contesta ese motor (Plan-Motor-Agentes.md
+    # §11.11). El 1.0 sigue igual para los demás.
+    return Motor2::ReplyJob.set(wait: Motor2.wait_for(self)).perform_later(id) if Motor2.takes?(self)
 
-    wait = will_trigger_tracking_automation? ? 5.seconds : 0.seconds
-    ContactTrackingResponseAnalyzerJob.set(wait: wait).perform_later(id)
+    ContactTrackingResponseAnalyzerJob.set(wait: tracking_analysis_wait).perform_later(id)
   rescue StandardError => e
     Rails.logger.error "[Message] Error queueing sentiment analysis: #{e.message}"
+  end
+
+  def log_silenced_by_campaign
+    Rails.logger.info "[Message] ⏸️ Conversación ##{conversation_id}: campaña pausada, la IA no contesta el mensaje ##{id}"
   end
 
   # @query_databases — encola la respuesta IA (Modo B) solo si el inbox tiene un bot
@@ -519,9 +535,9 @@ class Message < ApplicationRecord
     Rails.logger.error "[Message] Error encolando respuesta ERP Modo B: #{e.message}"
   end
 
-  # Seguimiento IA o agente listo de la bandeja: no contestan dos a la vez.
+  # Seguimiento IA o agente 2.0 que atiende la bandeja (agentes listos): no contestan dos a la vez.
   def answered_by_ai_agent?
-    AiFollowUp.live_for?(conversation_id) || ReadyAgents::Router.takes?(self)
+    AiFollowUp.live_for?(conversation_id) || Motor2::InboxRouter.takes?(self)
   end
 
   # proyecto@contact_tracking: ¿alguna AutomationRule (conversation_created,

@@ -9,11 +9,12 @@ import { mapGetters } from 'vuex';
 import FieldsTab from './typeDetail/FieldsTab.vue';
 import ColumnsTab from './typeDetail/ColumnsTab.vue';
 import FieldWorkTab from './typeDetail/FieldWorkTab.vue'; // Plan-Trabajo-Campo R1
+import SurveyTab from './typeDetail/SurveyTab.vue'; // Plan-Organizador-Sectores F1.5
 import TypeFormModal from './typeDetail/TypeFormModal.vue';
 
 export default {
   name: 'TicketTypeDetail',
-  components: { FieldsTab, ColumnsTab, FieldWorkTab, TypeFormModal },
+  components: { FieldsTab, ColumnsTab, FieldWorkTab, SurveyTab, TypeFormModal },
   props: {
     typeId: {
       type: Number,
@@ -69,7 +70,24 @@ export default {
           label: this.$t('SERVICE_REPORT.TYPE_SETTINGS.TITLE'),
         });
       }
+      // Plan-Organizador-Sectores F1.5 — Soporte: pedir calificación al cerrar (con la capacidad).
+      if (this.type && this.showSurveyTab) {
+        tabs.push({
+          key: 'survey',
+          label: this.$t('SERVICE_REPORT.TYPE_SETTINGS.SURVEY_TITLE'),
+        });
+      }
       return tabs;
+    },
+    showSurveyTab() {
+      const klass = (this.type && this.type.case_class) || 'support';
+      return (
+        klass === 'support' &&
+        this.$store.getters['accounts/hasCapability'](
+          this.$route.params.accountId,
+          'case_survey'
+        )
+      );
     },
   },
   mounted() {
@@ -203,7 +221,14 @@ export default {
         :case-type-id="typeId"
         @changed="refreshCounts"
       />
-      <FieldWorkTab v-if="activeTabIndex === 2 && type" :case-type="type" />
+      <FieldWorkTab
+        v-if="activeTabIndex === 2 && type && type.case_class === 'work_order'"
+        :case-type="type"
+      />
+      <SurveyTab
+        v-if="type && showSurveyTab && activeTabIndex === 2"
+        :case-type="type"
+      />
     </template>
 
     <!-- Modal de edición del tipo -->

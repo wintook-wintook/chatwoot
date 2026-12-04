@@ -15,10 +15,12 @@
 # quien puede trabajar el caso del que sale (el técnico cotiza trabajo adicional).
 class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
   PER_PAGE = 25
-  ITEM_FIELDS = %i[catalog_item_id description kind unit quantity unit_price discount_percent tax_percent].freeze
+  ITEM_FIELDS = [:catalog_item_id, :description, :kind, :unit, :quantity, :unit_price, :discount_percent, :tax_percent, :tax_rate_id,
+                 { withholdings: %i[id name percent] }, { extra_taxes: %i[id name percent] },
+                 { components: %i[catalog_item_id name sku unit per_kit quantity replaceable units_editable] }].freeze
 
   before_action :check_access
-  before_action :set_quote, except: %i[index create summary]
+  before_action :set_quote, except: %i[index create summary withholdings_default]
   before_action :check_editable, only: %i[update]
 
   def index
@@ -30,7 +32,7 @@ class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
   end
 
   def summary
-    render json: Quotes::Summary.new(visible_quotes).build
+    render json: Quotes::Summary.new(visible_quotes.not_orders).build
   end
 
   def show
@@ -43,7 +45,7 @@ class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
 
     quote = Quote.transaction { build_quote(origin) }
     render json: { quote: quote_json(quote, full: true) }, status: :created
-  rescue ActiveRecord::RecordInvalid, Quotes::Builder::Error => e
+  rescue ActiveRecord::RecordInvalid, Quotes::Builder::Error, ArgumentError => e
     render_error(e.respond_to?(:record) ? e.record.errors.full_messages : e.message)
   end
 
@@ -54,8 +56,18 @@ class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
       @quote.recalculate!
     end
     render json: { quote: quote_json(@quote.reload, full: true) }
-  rescue ActiveRecord::RecordInvalid => e
-    render_error(e.record.errors.full_messages)
+  rescue ActiveRecord::RecordInvalid, ArgumentError => e # ArgumentError: renglón del distribuidor fuera de su lista
+    render_error(e.respond_to?(:record) ? e.record.errors.full_messages : e.message)
+  end
+
+  # ¿Se aplican retenciones a la cotización de este cliente? Solo si es persona moral (RFC de 12).
+  # Lo que la cotización nueva toma del cliente: si se retiene (persona moral) y su condición de pago (la suya o la
+  # predeterminada de la cuenta).
+  def withholdings_default
+    contact = Current.account.contacts.find_by(id: params[:contact_id])
+    organization = Current.account.organizations.find_by(id: params[:organization_id]) if params[:organization_id].present?
+    term = PaymentTerm.for_client(Current.account, organization || contact&.organization)
+    render json: { apply: Quotes::Withholdings.for_contact(contact, params[:organization_id]), payment_term_id: term&.id }
   end
 
   def destroy
@@ -159,16 +171,25 @@ class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
   def replace_items(quote)
     quote.items.destroy_all
     Array(params[:items]).each_with_index do |raw, index|
-      attrs = raw.permit(*ITEM_FIELDS).to_h
-      attrs[:catalog_item_id] = Current.account.catalog_items.where(id: attrs[:catalog_item_id]).pick(:id)
-      quote.items.create!(attrs.merge(account: Current.account, position: index))
+      quote.items.create!(item_attrs(quote, raw).merge(account: Current.account, position: index))
     end
+  end
+
+  # Distribuidor: solo del catálogo y al precio de su lista (Distributors).
+  def item_attrs(quote, raw)
+    attrs = raw.permit(*ITEM_FIELDS).to_h
+    return Distributors.item_attrs(Current.account, quote.price_list_id, attrs) if access_grant.distributor?
+
+    attrs[:catalog_item_id] = Current.account.catalog_items.where(id: attrs[:catalog_item_id]).pick(:id)
+    # Migración CRM Zeus: la partida libre «Dar de alta en el catálogo» queda ligada a un producto por catalogar.
+    attrs[:catalog_item_id] ||= Quotes::CatalogExtras.uncatalogued_item(Current.account, attrs, current_user)&.id if raw[:add_to_catalog]
+    attrs
   end
 
   LINK_FILTERS = %i[assignee_id contact_id opportunity_id origin_ticket_id organization_id].freeze
 
   def filtered
-    quotes = filter_status(visible_quotes)
+    quotes = filter_status(visible_quotes.not_orders)
     LINK_FILTERS.each { |key| quotes = quotes.where(key => params[key]) if params[key].present? }
     search(quotes)
   end
@@ -192,13 +213,21 @@ class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
   end
 
   def status_counts
-    counts = visible_quotes.group(:status).count
-    Quote.statuses.keys.index_with { |status| counts[status] || 0 }.merge('expired' => visible_quotes.expired.count)
+    quotes = visible_quotes.not_orders
+    counts = quotes.group(:status).count
+    Quote.statuses.keys.index_with { |status| counts[status] || 0 }.merge('expired' => quotes.expired.count)
   end
 
+  # El distribuidor no cambia lo bloqueado (Distributors).
   def quote_params
+    permitted = permitted_quote_params
+    access_grant.distributor? ? Distributors.quote_params(permitted, Current.account_user, creating: action_name == 'create') : permitted
+  end
+
+  def permitted_quote_params
     params.require(:quote).permit(:contact_id, :organization_id, :assignee_id, :opportunity_id, :origin_ticket_id, :currency,
-                                  :valid_until, :terms, :notes)
+                                  :valid_until, :terms, :notes, :apply_withholdings, :quote_format_id, :payment_term_id,
+                                  :general_condition_id, :price_list_id)
   end
 
   def render_error(message)

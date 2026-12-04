@@ -48,7 +48,7 @@ class Api::V1::Accounts::CaseTypesController < Api::V1::Accounts::BaseController
                     status: :unprocessable_entity
     end
 
-    if @type.update(type_params)
+    if @type.update(merged_field_settings(type_params))
       render json: { case_type: type_json(@type) }
     else
       render json: { error: @type.errors.full_messages }, status: :unprocessable_entity
@@ -82,6 +82,13 @@ class Api::V1::Accounts::CaseTypesController < Api::V1::Accounts::BaseController
     render json: { error: 'Tipo no encontrado' }, status: :not_found
   end
 
+  # Los ajustes que no se editan aquí (taller, garantía) se conservan: solo se cambian los que llegan.
+  def merged_field_settings(attrs)
+    return attrs unless attrs.key?(:field_settings)
+
+    attrs.merge(field_settings: @type.field_settings.to_h.merge(attrs[:field_settings].to_h))
+  end
+
   def type_params
     params.require(:case_type).permit(:name, :color, :position, :prefix, :public, :itil_enabled, :case_class,
                                       field_settings: CaseType::FIELD_DEFAULTS.keys) # Plan-Trabajo-Campo R1
@@ -94,6 +101,8 @@ class Api::V1::Accounts::CaseTypesController < Api::V1::Accounts::BaseController
 
     flag = CLASS_FLAGS[value.to_s]
     return 'Esta clase de caso no está activa en esta cuenta' if flag && !Current.account.feature_enabled?(flag)
+    # Plan-Organizador-Sectores §8 — Proyectos también respeta su capacidad (Ajustes › Tu empresa).
+    return 'Proyectos está apagada en Ajustes › Tu empresa › Capacidades' if value.to_s == 'project' && !Current.account.capability?(:projects)
 
     nil
   end

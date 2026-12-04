@@ -15,7 +15,15 @@ export default {
       return this.caseType.field_settings || {};
     },
     toggles() {
-      return ['on_site_default', 'require_photos', 'require_conformity'];
+      const list = ['on_site_default', 'require_photos', 'require_conformity'];
+      // Plan-Organizador-Sectores F1.5 — pedir calificación al cerrar (con la capacidad prendida).
+      return this.surveyOn ? [...list, 'ask_rating'] : list;
+    },
+    surveyOn() {
+      return this.$store.getters['accounts/hasCapability'](
+        this.$route.params.accountId,
+        'case_survey'
+      );
     },
   },
   methods: {

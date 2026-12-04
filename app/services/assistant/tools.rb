@@ -12,6 +12,7 @@
 # propone solo lo que esa persona podría ver y hacer.
 class Assistant::Tools
   include Assistant::ToolRefs
+  include Assistant::ToolScopes # qué ve y qué puede cambiar (como la pantalla)
   include Assistant::DelegationTools # D3
   include Assistant::FollowUpTools # Seguimiento IA
   include Assistant::CaseTools # D4
@@ -28,21 +29,26 @@ class Assistant::Tools
   include Assistant::FollowUpPresetTools # plantillas de seguimiento
   include Assistant::ProgressTools # reportar avance de una tarea
   include Assistant::PendingTools # menciones, chat interno y sin asignar
+  include Assistant::SetupTools # «Arma tu cuenta con Dali»
+  include Assistant::CallTools # llamar por WhatsApp
+  include Assistant::WorkshopTools # taller: equipos por identificador y órdenes
+  # Calendario de obligaciones (S2), análisis de conversaciones (Informes) y lo de quien dirige.
+  include Assistant::ObligationTools, Assistant::AnalysisTools, Assistant::ManagerTools, Assistant::RouteTools # rubocop:disable Style/MixinGrouping
 
   LIST_LIMIT = 6
   ACTIVITY_LINES = 15
 
   READ_TOOLS = %w[search get_case get_contact my_agenda team_members open_page list_agents tracking_status
                   list_case_types case_options search_guides read_guide report_gap].freeze +
-               QUOTE_READ_TOOLS + CONVERSATION_READ_TOOLS + FIELD_READ_TOOLS + EVENT_READ_TOOLS +
-               CLIENT_TASK_READ_TOOLS + FOLLOW_UP_PRESET_READ_TOOLS + PROGRESS_READ_TOOLS
+               QUOTE_READ_TOOLS + CONVERSATION_READ_TOOLS + FIELD_READ_TOOLS + EVENT_READ_TOOLS + ROUTE_READ_TOOLS + CLIENT_TASK_READ_TOOLS +
+               FOLLOW_UP_PRESET_READ_TOOLS + PROGRESS_READ_TOOLS + WORKSHOP_READ_TOOLS + OBLIGATION_READ_TOOLS + MANAGER_READ_TOOLS
   PROPOSAL_TOOLS = %w[propose_note propose_task propose_meeting propose_scheduled_message propose_draft
                       propose_delegate propose_tracking_action propose_create_case propose_move_stage
                       propose_outcome propose_postpone propose_resume_case propose_update_opportunity
                       propose_create_contact propose_follow_up propose_follow_up_action].freeze +
                    QUOTE_PROPOSAL_TOOLS + CONVERSATION_PROPOSAL_TOOLS + FIELD_PROPOSAL_TOOLS + EVENT_PROPOSAL_TOOLS +
                    CLIENT_TASK_PROPOSAL_TOOLS + CANCEL_PROPOSAL_TOOLS + CONVERT_PROPOSAL_TOOLS + FOLLOW_UP_PRESET_PROPOSAL_TOOLS +
-                   PROGRESS_PROPOSAL_TOOLS + PENDING_PROPOSAL_TOOLS
+                   PROGRESS_PROPOSAL_TOOLS + PENDING_PROPOSAL_TOOLS + SETUP_PROPOSAL_TOOLS + CALL_PROPOSAL_TOOLS + ROUTE_PROPOSAL_TOOLS
 
   def self.definitions = Assistant::ToolDefinitions.all
 
@@ -62,8 +68,8 @@ class Assistant::Tools
     return proposal(name.delete_prefix('propose_'), args) if PROPOSAL_TOOLS.include?(name)
 
     { result: { error: "función desconocida: #{name}" } }
-  rescue ActiveRecord::RecordNotFound
-    { result: { error: 'No encontré ese registro o no tienes acceso.' } }
+  rescue ActiveRecord::RecordNotFound, ArgumentError => e # una lectura que se niega: que Dali lo diga, sin tronar el turno
+    { result: { error: refusal_text(e) } }
   end
 
   # --- lectura --------------------------------------------------------------------
@@ -79,19 +85,11 @@ class Assistant::Tools
       totals: found.transform_values { |group| group[:count] } }
   end
 
-  def with_match(group, scope)
-    records = scope.where(id: group[:items].pluck(:id)).index_by(&:id)
-    group[:items].filter_map do |item|
-      record = records[item[:id]]
-      record && yield(record).merge(match: item[:match]).compact
-    end
-  end
-
   def short_search(args)
     q = "%#{ActiveRecord::Base.sanitize_sql_like(args['query'].to_s.strip)}%"
     { contacts: contacts.where('contacts.name ILIKE :q OR contacts.email ILIKE :q OR contacts.phone_number ILIKE :q', q: q)
                         .limit(LIST_LIMIT).map { |c| contact_ref(c) },
-      organizations: @account.organizations.where('name ILIKE ?', q).limit(LIST_LIMIT).map { |o| { id: o.id, name: o.name } },
+      organizations: organizations.where('name ILIKE ?', q).limit(LIST_LIMIT).map { |o| { id: o.id, name: o.name } },
       cases: cases.where('case_tickets.folio ILIKE :q OR case_tickets.title ILIKE :q', q: q)
                   .order(updated_at: :desc).limit(LIST_LIMIT).map { |t| case_ref(t) } }
   end
@@ -110,8 +108,8 @@ class Assistant::Tools
 
   def tool_get_contact(args)
     contact = contacts.find(args['contact_id'])
-    contact_ref(contact).merge(open_cases: open_cases_of(contact), pending_tasks: pending_tasks_of(contact),
-                               upcoming: upcoming_of(contact), conversations: conversations_of(contact))
+    contact_ref(contact).merge(open_cases: open_cases_of(contact), pending_tasks: pending_tasks_of(contact), upcoming: upcoming_of(contact),
+                               conversations: conversations_of(contact), organization_info: contact.organization&.assistant_brief)
   end
 
   def open_page(args)
@@ -122,8 +120,12 @@ class Assistant::Tools
   end
 
   # --- propuestas -----------------------------------------------------------------
+  # La misma propuesta dos veces en un turno deja una sola tarjeta.
   def proposal(type, args)
     payload, labels = public_send("prepare_#{type}", args)
+    return { result: { ok: true, proposal: type, already_proposed: true } } if (@proposed ||= []).include?([type, payload])
+
+    @proposed << [type, payload]
     { result: { ok: true, proposal: type, waiting_confirmation: true, summary: labels },
       proposal: { 'id' => SecureRandom.hex(6), 'type' => type, 'payload' => payload, 'labels' => labels,
                   'status' => 'pending' } }
@@ -134,13 +136,15 @@ class Assistant::Tools
   def prepare_note(args)
     target = target_for(args, allow_org: false)
     raise ArgumentError, 'La nota necesita un caso o un contacto.' unless target
+
+    clients_writable! if target[:ids]['contact_id']
     raise ArgumentError, 'Falta el texto de la nota.' if args['content'].blank?
 
     [target[:ids].merge('content' => args['content'].to_s), { 'target' => target[:label] }]
   end
 
   def prepare_task(args)
-    target = target_for(args)
+    target = writable_target(args)
     raise ArgumentError, 'Falta el título de la tarea.' if args['title'].blank?
 
     assignee = @account.users.find_by(id: args['assignee_id']) || @user
@@ -150,16 +154,17 @@ class Assistant::Tools
   end
 
   def prepare_meeting(args)
-    target = target_for(args)
+    target = writable_target(args)
     starts = parse_local(args['starts_at'])
     raise ArgumentError, 'Falta la fecha y hora de inicio (YYYY-MM-DDTHH:MM).' unless starts
 
-    minutes = args['duration_minutes'].to_i.positive? ? args['duration_minutes'].to_i : 30
+    minutes = [args['duration_minutes'].to_i, 0].max.nonzero? || 30
     payload = (target ? target[:ids] : {}).merge(
       'title' => args['title'].to_s.first(255), 'description' => args['description'].to_s, 'location' => args['location'].to_s,
       'is_visit' => args['is_visit'] == true, 'starts_at' => starts.iso8601, 'ends_at' => (starts + minutes.minutes).iso8601
     )
-    [payload, { 'target' => target&.dig(:label), 'google' => google_connected? }]
+    labels = { 'target' => target&.dig(:label), 'google' => google_connected? }
+    Assistant::MeetingParticipants.add(@account, @user, args, payload, labels)
   end
 
   def prepare_scheduled_message(args)
@@ -179,9 +184,7 @@ class Assistant::Tools
   end
 
   # --- lo que el usuario puede ver --------------------------------------------------
-  def contacts = @grant.contacts(@account.contacts)
   def cases = @grant.case_tickets(@account.case_tickets)
-  def organizations = @account.organizations
 
   def find_case(args)
     return cases.find(args['case_id']) if args['case_id'].present?
@@ -205,6 +208,12 @@ class Assistant::Tools
     { ids: { 'organization_id' => org.id }, label: org.name }
   end
 
+  # La ruta completa de una pantalla de Assistant::Pages (también la usa Assistant::PageLinks).
+  def page_path(target, id = nil)
+    path = Assistant::Pages::MAP[target.to_s]&.call(self, id)
+    path && "/app/accounts/#{@account.id}/#{path}"
+  end
+
   private
 
   # Vence de una tarea: solo el día; vence al final de ese día (la hora es de las agendadas).
@@ -224,10 +233,5 @@ class Assistant::Tools
 
   def google_connected?
     UserCalendarIntegration.exists?(account_id: @account.id, user_id: @user.id)
-  end
-
-  def page_path(target, id)
-    path = Assistant::Pages::MAP[target.to_s]&.call(self, id)
-    path && "/app/accounts/#{@account.id}/#{path}"
   end
 end

@@ -43,6 +43,9 @@ export default {
     };
   },
   computed: {
+    dayParam() {
+      return isoDay(this.day);
+    },
     zones() {
       if (!this.board) return [];
       return [
@@ -324,6 +327,16 @@ export default {
             >
               {{ $t('DISPATCH.CONFLICTS', { n: tech.conflicts.length }) }}
             </span>
+            <!-- El día de este técnico tal como lo ve en su celular (Mi ruta en campo) -->
+            <router-link
+              :to="{
+                name: 'field_route',
+                query: { user: tech.id, day: dayParam },
+              }"
+              class="text-xs text-woot-600"
+            >
+              {{ $t('DISPATCH.SEE_ROUTE') }}
+            </router-link>
             <a
               v-if="routeUrl(tech)"
               :href="routeUrl(tech)"

@@ -1,0 +1,91 @@
+{
+  "TRAVEL_EXPENSES": {
+    "TITLE": "Travel expenses",
+    "SUBTITLE": "Expenses of sellers and drivers with their receipt, advances to settle, approval and reimbursements.",
+    "FROM": "From",
+    "TO": "To",
+    "TOTAL": "Period total: {total}",
+    "REGISTER": "Add expense",
+    "EMPTY": "No expenses in this period yet.",
+    "ERROR": "Could not complete. Try again.",
+    "CANCEL": "Cancel",
+    "RECEIPT": "Receipt",
+    "INVOICE": "with invoice",
+    "WITH_ADVANCE": "against advance",
+    "DRIVER": "driver",
+    "TABS": {
+      "registro": "Records",
+      "revisar": "To review",
+      "reembolsos": "Reimbursements and advances",
+      "reportes": "Reports"
+    },
+    "COLS": {
+      "DATE": "Date",
+      "PERSON": "For",
+      "CATEGORY": "Type",
+      "AMOUNT": "Amount",
+      "STATUS": "Status"
+    },
+    "CATEGORIES": {
+      "fuel": "Fuel",
+      "tolls": "Tolls",
+      "food": "Food",
+      "lodging": "Lodging",
+      "parking": "Parking",
+      "parts": "Part on the road",
+      "other": "Other"
+    },
+    "STATUS": {
+      "pending": "To review",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "reimbursed": "Reimbursed"
+    },
+    "FORM": {
+      "PERSON": "For",
+      "PICK": "Choose who",
+      "DATE": "Date",
+      "CATEGORY": "Expense type",
+      "AMOUNT": "Amount",
+      "RECEIPT": "Receipt photo or PDF",
+      "INVOICE": "Has invoice",
+      "NOTE": "Note",
+      "NOTE_PLACEHOLDER": "e.g. Trip to Monterrey, truck 3",
+      "SAVE": "Add",
+      "SAVED": "Expense added: pending review.",
+      "MISSING": "Choose who it is for and the amount.",
+      "VEHICLE": "Truck or vehicle",
+      "NO_VEHICLE": "None"
+    },
+    "REVIEW": {
+      "APPROVE": "Approve ({n})",
+      "REJECT": "Reject",
+      "REASON": "Why is it rejected?",
+      "EMPTY": "No expenses to review."
+    },
+    "BALANCES": {
+      "TO_REIMBURSE": "To reimburse (approved without advance)",
+      "NONE": "Nothing to reimburse.",
+      "PAY": "Pay",
+      "PAID": "Reimbursed to {name}."
+    },
+    "ADVANCES": {
+      "TITLE": "Open advances",
+      "NEW": "Give advance",
+      "PURPOSE": "What for (e.g. Trip to Monterrey)",
+      "SAVE": "Give advance",
+      "NONE": "No open advances.",
+      "LINE": "Advance {amount} · spent {spent}",
+      "RETURNS": "Returns {amount}",
+      "OWED": "Owed {amount}",
+      "SETTLE": "Close trip"
+    },
+    "REPORT": {
+      "TOTAL": "Spent in the period",
+      "BY_PERSON": "By person",
+      "BY_CATEGORY": "By expense type",
+      "BY_ASSET": "By truck or equipment",
+      "WON": "sold {amount}"
+    }
+  }
+}

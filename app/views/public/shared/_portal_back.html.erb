@@ -1,0 +1,8 @@
+<%# Ajustes › Portales — en una liga suelta (la orden, la cotización, el reporte): volver al portal del cliente, si la
+    empresa ya se lo compartió (ClientPortalLink.active_for). %>
+<% link = ClientPortalLink.active_for(contact) %>
+<% if link %>
+  <p class="m-0 mb-3 text-sm no-print">
+    <a href="<%= public_client_portal_path(link.token) %>" class="text-indigo-700"><%= t('client_portal.back_to_portal') %></a>
+  </p>
+<% end %>

@@ -7,7 +7,8 @@
 
   A la derecha, los accesos rápidos (Tarea, Reportar actividad, Buscar, Nuevo
   contacto, Ayuda), que antes estaban en el menú del logo. Sus ventanas viven aquí.
-  En pantallas angostas solo se ve el ícono.
+  En pantallas angostas solo se ve el ícono. Al final, el logo de Kontrolya
+  (public/brand-assets/kontrolya/logo.png), oculto en pantallas angostas.
 -->
 <script>
 import { mapGetters } from 'vuex';
@@ -67,6 +68,16 @@ export default {
           label: 'QUICK_ACTIONS.SEARCH_CLIENT',
           text: 'QUICK_ACTIONS.SEARCH_SHORT',
         },
+        // El calendario (antes en el menú de Agenda), después de Buscar.
+        this.isFeatureEnabledonAccount(
+          this.accountId,
+          FEATURE_FLAGS.GOOGLE_CALENDAR
+        ) && {
+          key: 'calendar',
+          icon: 'calendar',
+          label: 'QUICK_ACTIONS.CALENDAR',
+          text: true,
+        },
         withCases && {
           key: 'task',
           icon: 'checkmark-circle',
@@ -123,6 +134,13 @@ export default {
       this.openAction('search');
     },
     async openAction(key) {
+      if (key === 'calendar') {
+        this.$router.push({
+          name: 'google_calendar',
+          params: { accountId: this.accountId },
+        });
+        return;
+      }
       if (key === 'contact') await this.$store.dispatch('integrations/get');
       this.modal = key;
     },
@@ -152,7 +170,7 @@ export default {
     class="flex items-center flex-shrink-0 h-10 px-3 bg-white border-b border-slate-100 dark:bg-slate-900 dark:border-slate-800"
   >
     <form
-      class="flex items-center flex-1 max-w-lg gap-2 px-3 rounded-lg h-7 bg-slate-50 dark:bg-slate-800 focus-within:ring-1 focus-within:ring-woot-300"
+      class="flex items-center flex-1 max-w-sm gap-2 px-3 rounded-lg h-7 bg-slate-50 dark:bg-slate-800 focus-within:ring-1 focus-within:ring-woot-300"
       @submit.prevent="submit"
     >
       <fluent-icon icon="wand" size="14" class="flex-shrink-0 text-woot-500" />
@@ -197,6 +215,13 @@ export default {
         <fluent-icon icon="chat-help" size="16" />
       </a>
     </div>
+    <!-- proyecto@logo_kontrolya: marca en la esquina superior derecha; se oculta en pantallas angostas. -->
+    <img
+      src="/brand-assets/kontrolya/logo.png"
+      alt="Kontrolya"
+      class="flex-shrink-0 hidden object-contain w-auto h-7 pl-3 ml-3 border-l select-none md:block border-slate-100 dark:border-slate-800"
+      draggable="false"
+    />
     <QuickTaskModal :show="modal === 'task'" @close="closeModal" />
     <ActivityReportModal
       :show="modal === 'activity'"

@@ -122,6 +122,7 @@
       "SAVED": "Tipo de contrato guardado",
       "ERROR": "No se pudo guardar el tipo",
       "MONTHS": "{n} meses",
+      "MONTH_ONE": "1 mes",
       "NO_TERM": "Sin plazo",
       "COLUMNS": {
         "NAME": "Nombre",
@@ -153,8 +154,43 @@
         "REMOVE": "Quitar",
         "ACTIVE": "Activo (se puede elegir en contratos nuevos)",
         "SAVE": "Guardar",
-        "CANCEL": "Cancelar"
+        "CANCEL": "Cancelar",
+        "RENEWALS": "Renovaciones",
+        "RENEWALS_HINT": "Antes de que termine el plazo, Kontrolya avisa en estos días. En el primer aviso arma la oportunidad con su cotización (el producto del contrato con su precio de hoy).",
+        "RENEWAL_DAYS": "Días de aviso antes del fin (separados por coma)",
+        "RENEWAL_TASK": "Crear una tarea al responsable en cada aviso",
+        "RENEWAL_OPPORTUNITY": "Crear la oportunidad de renovación con su cotización",
+        "RENEWAL_NOTIFY": "Mandarle la cotización al cliente por su conversación",
+        "RENEWAL_DAYS_PLACEHOLDER": "p. ej. 60, 30, 7"
       }
+    },
+    "ENDING_THIS_MONTH": "Vence este mes: {count}{amount}",
+    "RENEWAL": {
+      "NOTIFIED": "Renovación: ya se avisó al responsable",
+      "QUOTE_READY": "Renovación: cotización lista para mandar",
+      "SENT": "Renovación: cotización enviada al cliente",
+      "RENEWED": "Renovado con su cotización"
+    },
+    "INCLUDED": {
+      "TITLE": "Lo incluido en la póliza",
+      "TYPE_HINT": "Lo que trae cada contrato de este tipo por periodo; se descuenta solo con lo que se le trabaja al cliente.",
+      "CONTRACT_HINT": "Horas, casos o visitas que incluye este contrato por periodo.",
+      "FROM_TYPE": "Si lo dejas como su tipo: {amount} {kind} {period}.",
+      "SAME_AS_TYPE": "Lo de su tipo",
+      "NONE": "No incluye",
+      "KIND": "Qué incluye",
+      "AMOUNT": "Cuánto",
+      "PERIOD_LABEL": "Por",
+      "KINDS": {
+        "hours": "horas",
+        "cases": "casos",
+        "visits": "visitas"
+      },
+      "PERIODS": {
+        "month": "mes",
+        "year": "año"
+      },
+      "PERIOD": "del {from} al {to}"
     }
   }
 }

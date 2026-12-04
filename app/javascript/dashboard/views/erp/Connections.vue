@@ -8,6 +8,16 @@ import { useAlert } from 'dashboard/composables';
 import ErpQueriesPanel from './QueriesPanel.vue';
 import ErpConnectionCard from './ConnectionCard.vue';
 
+// Motores en que viene cada ERP: Microsip solo Firebird; SAE, Firebird o SQL Server;
+// CONTPAQi y MyBusiness POS solo SQL Server. (Lo mismo valida ExternalDbConnection.)
+const ERP_ENGINES = {
+  generic: ['firebird', 'mssql'],
+  sae: ['firebird', 'mssql'],
+  microsip: ['firebird'],
+  contpaq: ['mssql'],
+  mybusiness: ['mssql'],
+};
+
 const emptyForm = () => ({
   name: '',
   engine: 'firebird',
@@ -32,7 +42,7 @@ export default {
       tdsVersion: '7.0',
       tdsPlaceholder: '7.0',
       seedingId: null,
-      erpTypes: ['generic', 'sae', 'microsip', 'contpaq'],
+      erpTypes: ['generic', 'sae', 'microsip', 'contpaq', 'mybusiness'],
       deletePopup: false,
       deleteTarget: null,
     };
@@ -50,10 +60,21 @@ export default {
     expandedConnection() {
       return this.connections.find(c => c.id === this.expandedId) || null;
     },
+    allowedEngines() {
+      return ERP_ENGINES[this.form.erp_type] || ERP_ENGINES.generic;
+    },
     modalTitle() {
       return this.editingId
         ? this.$t('ERP.CONNECTIONS.FORM.TITLE_EDIT')
         : this.$t('ERP.CONNECTIONS.FORM.TITLE_NEW');
+    },
+  },
+  watch: {
+    // Al elegir el ERP, si el motor no le corresponde se cambia al que sí.
+    'form.erp_type'() {
+      if (!this.allowedEngines.includes(this.form.engine)) {
+        this.form.engine = this.allowedEngines[0];
+      }
     },
   },
   mounted() {
@@ -209,10 +230,18 @@ export default {
                   >{{ $t('ERP.CONNECTIONS.FORM.ENGINE') }}</span
                 >
                 <select v-model="form.engine" class="w-full">
-                  <option value="firebird">
+                  <option
+                    value="firebird"
+                    :disabled="!allowedEngines.includes('firebird')"
+                  >
                     {{ $t('ERP.ENGINE.FIREBIRD') }}
                   </option>
-                  <option value="mssql">{{ $t('ERP.ENGINE.MSSQL') }}</option>
+                  <option
+                    value="mssql"
+                    :disabled="!allowedEngines.includes('mssql')"
+                  >
+                    {{ $t('ERP.ENGINE.MSSQL') }}
+                  </option>
                 </select>
               </label>
               <label class="flex flex-col gap-1">
@@ -222,7 +251,7 @@ export default {
                 >
                 <select v-model="form.erp_type" class="w-full">
                   <option v-for="t in erpTypes" :key="t" :value="t">
-                    {{ t }}
+                    {{ $t(`ERP.TYPES.${t.toUpperCase()}`) }}
                   </option>
                 </select>
               </label>

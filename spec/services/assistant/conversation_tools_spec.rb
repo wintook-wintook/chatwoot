@@ -77,7 +77,8 @@ RSpec.describe Assistant::ConversationTools do
 
   it 'sin permiso de escribir en Conversaciones no propone ni manda' do
     customer_says('Hola')
-    viewer = instance_double(Access::Grant, writable?: false, conversations: account.conversations)
+    create(:inbox_member, inbox: conversation.inbox, user: user) # es de la bandeja; solo le falta poder escribir
+    viewer = instance_double(Access::Grant, writable?: false, admin?: false, conversations: account.conversations)
     viewer_tools = Assistant::Tools.new(account: account, user: user, grant: viewer, zone: Time.zone)
     error = viewer_tools.call('propose_reply', { 'conversation_id' => conversation.display_id, 'content' => 'x' })[:result][:error]
     expect(error).to include('permiso')

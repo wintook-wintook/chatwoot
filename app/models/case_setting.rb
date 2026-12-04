@@ -6,6 +6,8 @@
 #
 #  id                         :bigint           not null, primary key
 #  business_summary_user_ids  :bigint           default([]), not null, is an Array
+#  client_portal              :jsonb            not null
+#  company_profile            :jsonb            not null
 #  default_currency           :string(3)        default("MXN"), not null
 #  default_tax_percent        :decimal(5, 2)    default(0.0), not null
 #  itil_enabled               :boolean          default(FALSE), not null
@@ -14,6 +16,7 @@
 #  reopen_on_customer_reply   :boolean          default(TRUE), not null
 #  reopen_window_days         :integer          default(30), not null
 #  task_priority_weights      :jsonb            not null
+#  usage_rules                :jsonb            not null
 #  created_at                 :datetime         not null
 #  updated_at                 :datetime         not null
 #  account_id                 :bigint           not null
@@ -33,6 +36,8 @@
 # tabla sigue en la base (se elimina en un segundo PR) pero ya no se lee ni escribe.
 class CaseSetting < ApplicationRecord
   belongs_to :account
+  # Cotizaciones › Formatos: el logo de la empresa (company_profile tiene razón social, RFC, dirección…)
+  has_one_attached :company_logo
 
   # Plan-Clase-Comercial F3 — moneda con la que nace una oportunidad.
   validates :default_currency, format: { with: /\A[A-Z]{3}\z/ }
@@ -50,6 +55,27 @@ class CaseSetting < ApplicationRecord
     rules = value.respond_to?(:to_h) ? value.to_h.stringify_keys : {}
     super(rules.slice(*Organizations::StageRules::RULES).transform_values { |v| ActiveModel::Type::Boolean.new.cast(v) == true })
   end
+
+  # Ajustes › Portales › Portal del cliente — qué ve y qué puede hacer el cliente en su portal (/cliente).
+  CLIENT_PORTAL_DEFAULTS = { 'quotes' => true, 'equipment' => true, 'requests' => true, 'help_center_id' => nil }.freeze
+
+  def client_portal_effective
+    saved = client_portal.to_h.slice(*CLIENT_PORTAL_DEFAULTS.keys)
+    CLIENT_PORTAL_DEFAULTS.merge(saved.except('help_center_id').transform_values { |v| ActiveModel::Type::Boolean.new.cast(v) == true })
+                          .merge('help_center_id' => saved['help_center_id'].presence&.to_i)
+  end
+
+  def client_portal_on?(key) = client_portal_effective[key.to_s] == true
+
+  # Ajustes › Reglas de uso › Reglas a auditar (N-REGLAS): solo reglas conocidas y lo que
+  # difiere de fábrica; ver UsageRules::Catalog.
+  def usage_rules=(value)
+    super(UsageRules::Catalog.normalize(value))
+  end
+
+  def usage_rules_effective = UsageRules::Catalog.effective(usage_rules)
+
+  def usage_rule_on?(key) = usage_rules_effective.dig(key.to_s, 'on') == true
 
   def self.for_account(account)
     account.case_setting || account.create_case_setting!

@@ -198,6 +198,24 @@ export default {
           >
         </span>
       </div>
+      <!-- F1.3 Horas cobrables: lo estimado de sus casos contra lo real. -->
+      <div v-if="summary.hours_detail" class="flex flex-col">
+        <span class="text-xs uppercase text-slate-400 dark:text-slate-500">
+          {{ $t('CASE_TICKETS.PROJECT.PANEL.ESTIMATED_HOURS') }}
+        </span>
+        <span
+          class="tabular-nums"
+          :class="
+            summary.actual_hours > summary.estimated_hours &&
+            summary.estimated_hours > 0
+              ? 'font-semibold text-amber-600'
+              : 'text-slate-700 dark:text-slate-200'
+          "
+          data-test="project-estimated-hours"
+        >
+          {{ hours(summary.estimated_hours) }}
+        </span>
+      </div>
     </div>
 
     <!-- Cerrado: solo lectura + resumen de cierre -->

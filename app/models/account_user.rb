@@ -7,6 +7,7 @@
 #  auto_offline     :boolean          default(TRUE), not null
 #  availability     :integer          default("online"), not null
 #  field_profile    :jsonb            not null
+#  phone            :string
 #  role             :integer          default("agent")
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
@@ -15,6 +16,7 @@
 #  agent_contact_id :bigint
 #  custom_role_id   :bigint
 #  inviter_id       :bigint
+#  price_list_id    :bigint
 #  user_id          :bigint
 #
 # Indexes
@@ -23,6 +25,7 @@
 #  index_account_users_on_account_id        (account_id)
 #  index_account_users_on_agent_contact_id  (agent_contact_id)
 #  index_account_users_on_custom_role_id    (custom_role_id)
+#  index_account_users_on_price_list_id     (price_list_id)
 #  index_account_users_on_user_id           (user_id)
 #  uniq_user_id_per_account_id              (account_id,user_id) UNIQUE
 #
@@ -30,6 +33,7 @@
 #
 #  fk_rails_...  (access_role_id => access_roles.id) ON DELETE => nullify
 #  fk_rails_...  (agent_contact_id => contacts.id)
+#  fk_rails_...  (price_list_id => crm_lookups.id) ON DELETE => nullify
 #
 
 class AccountUser < ApplicationRecord
@@ -44,12 +48,17 @@ class AccountUser < ApplicationRecord
   belongs_to :agent_contact, class_name: 'Contact', optional: true
   # Plan-Roles-Permisos — sin rol = Supervisor (ver Access::Grant)
   belongs_to :access_role, optional: true
+  belongs_to :price_list, class_name: 'CrmLookup', optional: true # Distribuidor: con qué lista cotiza (Distributors)
   # ================================================================================
 
   enum role: { agent: 0, administrator: 1 }
   enum availability: { online: 0, offline: 1, busy: 2 }
 
   accepts_nested_attributes_for :account
+
+  # Cotizaciones › Formatos — el teléfono de trabajo en esta cuenta (sale con el vendedor en la cotización).
+  before_validation -> { self.phone = phone.to_s.squish.presence }, if: :phone_changed?
+  validates :phone, length: { maximum: 30 }
 
   after_create_commit :notify_creation, :create_notification_setting
   # feat/chat_interno (plan v2): si la cuenta ya tiene «Interno», el agente nuevo entra a él.

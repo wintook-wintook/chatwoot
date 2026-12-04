@@ -1,0 +1,9 @@
+en:
+  case_survey:
+    message: "Hi %{name}, we finished your case %{folio} (%{title}). How did we do? Rate us here, it takes a minute: %{url}"
+    not_sent:
+      pending: "The rating request could not be sent (the WhatsApp window is closed). Send this link when the customer writes: %{url}"
+      no_conversation: "The rating request could not be sent (no conversation to write to). Rating link: %{url}"
+  field_portal:
+    states:
+      in_progress: 'In progress'

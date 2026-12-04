@@ -1,0 +1,19 @@
+en:
+  purchases:
+    notice: "Hi %{name}, %{item} from your order has arrived. We will contact you shortly to deliver it."
+    delivery_task: "Deliver or install: %{item}"
+    notice_result:
+      sent: "The customer was notified through their conversation."
+      pending: "The customer could not be notified automatically (WhatsApp window closed): let them know."
+      no_conversation: "The customer has no open conversation: call or email them."
+  milestones:
+    notice: "Hi %{name}, the payment «%{label}» of your quote %{folio} is due: %{amount}. Details: %{url}"
+    task: "Tell the customer about payment «%{label}» of %{folio}"
+  public_quotes:
+    milestones:
+      title: "Payment schedule"
+      due_now: "Due now"
+      paid: "Paid"
+      pending: "Pending"
+      on_accept: "On acceptance"
+      manual: "By progress"

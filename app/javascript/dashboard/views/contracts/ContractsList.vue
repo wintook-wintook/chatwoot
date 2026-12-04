@@ -2,6 +2,8 @@
   Plan-Contratos R1 — Clientes › Contratos: todos los contratos de la empresa con
   pestañas por estado (al corriente, por renovar, pago vencido…), búsqueda, tipo,
   alta e importación desde CSV.
+  Plan-Organizador-Sectores: «Vence este mes» con cuántos y cuánto suman (F1.1 Renovaciones), lo que se hizo para
+  renovarlo, y el saldo de lo incluido en la póliza (F1.2).
 -->
 <script>
 import { mapGetters } from 'vuex';
@@ -11,6 +13,7 @@ import ContractTypesAPI from 'dashboard/api/contractTypes';
 import Spinner from 'shared/components/Spinner.vue';
 import ContractForm from './ContractForm.vue';
 import ContractActions from './ContractActions.vue';
+import { formatMoney } from 'dashboard/helper/caseCommercial';
 import {
   STATES,
   contractAccess,
@@ -32,7 +35,8 @@ export default {
       page: 1,
       perPage: 50,
       loading: true,
-      filters: { q: '', state: '', contract_type_id: '' },
+      filters: { q: '', state: '', contract_type_id: '', ending: '' },
+      ending: { count: 0, amount: null },
       form: null,
       timer: null,
     };
@@ -59,6 +63,7 @@ export default {
   watch: {
     'filters.state': 'reload',
     'filters.contract_type_id': 'reload',
+    'filters.ending': 'reload',
   },
   mounted() {
     this.fetchTypes();
@@ -71,6 +76,31 @@ export default {
     formatDate,
     contractAmount,
     stateChipClass,
+    endingLabel() {
+      const amount =
+        this.ending.amount === null || this.ending.amount === undefined
+          ? ''
+          : ` · ${formatMoney(this.ending.amount, 'MXN')}`;
+      return this.$t('CONTRACTS.ENDING_THIS_MONTH', {
+        count: this.ending.count || 0,
+        amount,
+      });
+    },
+    renewalNote(contract) {
+      const renewal = contract.renewal;
+      if (!renewal) return '';
+      if (renewal.renewed_at) return this.$t('CONTRACTS.RENEWAL.RENEWED');
+      if (renewal.sent) return this.$t('CONTRACTS.RENEWAL.SENT');
+      if (renewal.quote_id) return this.$t('CONTRACTS.RENEWAL.QUOTE_READY');
+      if (renewal.notified && renewal.notified.length)
+        return this.$t('CONTRACTS.RENEWAL.NOTIFIED');
+      return '';
+    },
+    usageClass(usage) {
+      if (usage.percent >= 100) return 'text-red-600';
+      if (usage.percent >= 80) return 'text-amber-600';
+      return 'text-slate-500';
+    },
     reload() {
       this.page = 1;
       this.fetch();
@@ -98,6 +128,7 @@ export default {
         this.count = data.meta.count;
         this.perPage = data.meta.per_page;
         this.counts = data.meta.counts || {};
+        this.ending = data.meta.ending_this_month || { count: 0 };
       } catch {
         this.contracts = [];
       } finally {
@@ -240,6 +271,20 @@ export default {
           {{ type.name }}
         </option>
       </select>
+      <button
+        v-if="ending.count || filters.ending"
+        type="button"
+        class="px-3 py-1.5 text-sm rounded-md border"
+        :class="
+          filters.ending
+            ? 'border-amber-300 bg-amber-50 text-amber-800'
+            : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300'
+        "
+        data-test="contracts-ending"
+        @click="filters.ending = filters.ending ? '' : 'this_month'"
+      >
+        {{ endingLabel() }}
+      </button>
       <span class="ml-auto text-xs text-slate-500">
         {{ $t('CONTRACTS.TOTAL', { count }) }}
       </span>
@@ -264,7 +309,10 @@ export default {
             <th class="px-3 py-2 font-medium">
               {{ $t('CONTRACTS.COLUMNS.CONCEPT') }}
             </th>
-            <th v-if="access.showAmounts" class="px-3 py-2 font-medium text-right">
+            <th
+              v-if="access.showAmounts"
+              class="px-3 py-2 font-medium text-right"
+            >
               {{ $t('CONTRACTS.COLUMNS.AMOUNT') }}
             </th>
             <th class="px-3 py-2 font-medium">
@@ -318,6 +366,19 @@ export default {
                 }}
                 · {{ everyLabel(contract) }}
               </span>
+              <span
+                v-if="contract.included_usage"
+                class="block ml-4 text-xs"
+                :class="usageClass(contract.included_usage)"
+              >
+                {{ contract.included_usage.text }}
+              </span>
+              <span
+                v-if="renewalNote(contract)"
+                class="block ml-4 text-xs text-amber-700"
+              >
+                {{ renewalNote(contract) }}
+              </span>
             </td>
             <td
               v-if="access.showAmounts"
@@ -340,7 +401,9 @@ export default {
               </span>
             </td>
             <td class="px-3 py-2 text-slate-600 dark:text-slate-300">
-              {{ (contract.links.assignee && contract.links.assignee.name) || '—' }}
+              {{
+                (contract.links.assignee && contract.links.assignee.name) || '—'
+              }}
             </td>
             <td class="px-1 py-2">
               <ContractActions

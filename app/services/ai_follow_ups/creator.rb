@@ -10,8 +10,9 @@
 #         WhatsApp para reabrir la ventana de 24 h; nada = el agente elige).
 #         replace: true → si ya hay un Seguimiento IA vivo en la conversación, se cancela y arranca
 #         este en la misma transacción (si algo falla, el anterior sigue).
-# Rechaza (ArgumentError) si la conversación ya tiene un seguimiento vivo (sin replace) o uno
-# de siempre: nunca contestan dos a la vez.
+# Rechaza (ArgumentError) si la conversación ya tiene un seguimiento vivo (sin replace) o uno de un agente a medida
+# (motor 1.0): nunca contestan dos a la vez. Si la atiende un agente listo (motor 2.0), ese se hace a un lado mientras
+# dura el Seguimiento (Motor2::YieldToFollowUp) y la retoma al terminar.
 class AiFollowUps::Creator
   CLASSIC_LIVE = %w[pending scheduled active paused].freeze
 
@@ -32,6 +33,7 @@ class AiFollowUps::Creator
       replaced = cancel_live
       follow_up.add_log(:replaced, "##{replaced.id}") if replaced
       follow_up.save!
+      yield_ready_agent(follow_up)
     end
     AiFollowUps::Notifier.new(follow_up).started(replaced: replaced)
     # Si empieza ya, el primer mensaje sale enseguida; si no, lo toma AiFollowUps::DueJob a su hora.
@@ -47,11 +49,21 @@ class AiFollowUps::Creator
     raise ArgumentError, "Esta conversación ya tiene un #{AiFollowUp::DISPLAY_NAME} activo." if AiFollowUp.live_for?(@conversation.id) && !replace?
 
     validate_template!
-    classic = ContactTracking.where(conversation_id: @conversation.id, status: CLASSIC_LIVE).first
+    classic = ContactTracking.joins(:tracking_template).where(conversation_id: @conversation.id, status: CLASSIC_LIVE)
+                             .where.not(tracking_templates: { engine: Motor2::ENGINE }).first
     return unless classic
 
     raise ArgumentError, "Este cliente ya tiene un seguimiento activo con el agente «#{classic.tracking_template&.name}». " \
                          'Páusalo o cancélalo primero.'
+  end
+
+  def yield_ready_agent(follow_up)
+    ready = Motor2::YieldToFollowUp.ready_tracking(@conversation)
+    return unless ready
+
+    Motor2::YieldToFollowUp.yield!(ready, follow_up)
+    follow_up.add_log(:yielded, ready.tracking_template&.name)
+    follow_up.save!
   end
 
   def replace?

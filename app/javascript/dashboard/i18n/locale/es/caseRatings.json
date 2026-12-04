@@ -1,0 +1,21 @@
+{
+  "CASE_RATINGS": {
+    "TITLE": "Calificaciones",
+    "SUBTITLE": "Lo que calificaron tus clientes al cerrar sus casos de servicio (de 1 a 5 en su liga). Se les pide solo al resolver o cerrar el caso.",
+    "LOADING": "Cargando…",
+    "LOAD_ERROR": "No se pudieron cargar las calificaciones.",
+    "AVERAGE": "Promedio",
+    "COUNT": "Calificaciones",
+    "REQUESTED": "Se pidieron",
+    "RATE": "({n} % contestó)",
+    "LOW": "De 1 o 2 estrellas",
+    "EMPTY": "Nadie ha calificado en este mes.",
+    "NONE": "Sin asignar",
+    "COMMENTS": "Comentarios",
+    "GROUPS": {
+      "by_assignee": "Por técnico",
+      "by_type": "Por tipo de caso",
+      "by_client": "Por cliente"
+    }
+  }
+}

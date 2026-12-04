@@ -1,0 +1,12 @@
+# Función «Atención a clientes» (Plan-Motor-Agentes.md §11.15). El puesto va en customers.md; las
+# áreas (Soporte, Comercial, Administrativo, Otra) y cómo se usan sus respuestas, en
+# Motor2::Functions::Customers; el clasificador por intención, en Motor2::Triage.
+key: customers
+order: 2
+available: true
+title: Atención a clientes
+summary: 'Atiende a tus clientes: da soporte técnico, cotiza, agenda citas y resuelve temas administrativos. Contesta con tus fuentes y, si hace falta, levanta su caso o lo pasa a tu equipo.'
+# Con el taller activo (Motor2::Functions::CustomerWorkshop) la tarjeta dice esta.
+summary_workshop: 'Atiende a tus clientes: da soporte técnico, cotiza, agenda citas, resuelve temas administrativos y les dice cómo va su equipo en el taller. Contesta con tus fuentes y, si hace falta, levanta su caso o lo pasa a tu equipo.'
+objective: Atender a los clientes, entender qué necesitan (soporte, comercial o administrativo) y resolverlo o pasarlo al equipo correcto.
+entry: inbox

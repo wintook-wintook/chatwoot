@@ -15,6 +15,7 @@ import {
 } from '../../helper/permissionsHelper';
 import {
   PRIMARY_AREAS,
+  isDistributor,
   canSeeArea,
   getUserAccess,
 } from '../../helper/accessHelper';
@@ -71,6 +72,24 @@ export default {
       },
       'Alt+KeyS': {
         action: () => navigateToRoute('agent_list'),
+      },
+      // CrmZeus — su botón está oculto; Ctrl+L equivale a darle clic. El acceso
+      // lo sigue cuidando el área de Ventas (areaRedirect en routeHelpers).
+      // Abre en Artículos: las organizaciones viejas de Zeus están ocultas.
+      // Opciones ocultas (Demostraciones…): no tienen botón; Ctrl+Shift+H las abre.
+      'Control+Shift+KeyH': {
+        allowOnFocusedInput: true,
+        action: e => {
+          e.preventDefault();
+          navigateToRoute('demo_kits');
+        },
+      },
+      'Control+KeyL': {
+        allowOnFocusedInput: true,
+        action: e => {
+          e.preventDefault(); // que el navegador no mande el foco a la barra de direcciones
+          navigateToRoute('crmzeus_articles');
+        },
       },
     };
     useKeyboardEvents(keyboardEvents);
@@ -175,6 +194,8 @@ export default {
       const access = getUserAccess(this.currentUser, this.accountId);
       return menuItems.filter(menuItem => {
         if (!canSeeArea(access, PRIMARY_AREAS[menuItem.key])) return false;
+        // Distribuidor: sin Catálogos.
+        if (menuItem.key === 'catalogos' && isDistributor(access)) return false;
         if (
           menuItem.key === 'contacts' &&
           this.currentRole === 'agent' &&
@@ -204,6 +225,10 @@ export default {
         }
         return true;
       });
+    },
+    // Los botones `hidden` (CrmZeus) no se pintan, pero siguen en primaryMenuItems.
+    visiblePrimaryMenuItems() {
+      return this.primaryMenuItems.filter(item => !item.hidden);
     },
     activeSecondaryMenu() {
       const { secondaryMenu } = this.sideMenuConfig;
@@ -235,29 +260,9 @@ export default {
       );
     },
 
-    // NUEVO: Computed para determinar si debemos mostrar el sidebar secundario
+    // ¿Se ve el menú de la sección? Según la preferencia (el botón general de Dashboard.vue lo oculta y lo muestra en
+    // todas las pantallas). Antes Casos, Oportunidades y el Embudo lo forzaban siempre (no tenían ☰ y quedabas sin menú).
     shouldShowSecondarySidebar() {
-      const currentRoute = this.$route.name;
-
-      // Rutas que siempre muestran el sidebar sin importar la preferencia del usuario
-      const alwaysShowRoutes = [
-        'kanban_dashboard',
-        'kanban_board',
-        'kanban_processes',
-        'kanban_label',
-        'kanban_status',
-        'kanban_type',
-        'gestorTickets_index',
-        'gestorTickets_detail',
-        'gestorTickets_rules',
-        'gestorTickets_metrics', // @tickets_cases
-        'gestorTickets_class_list',
-        'gestorTickets_class_board',
-        'gestorTickets_class_metrics', // Plan-Casos E1
-      ];
-      if (alwaysShowRoutes.includes(currentRoute)) return true;
-
-      // Para el resto, respetar la preferencia del usuario
       if (!this.showSecondarySidebar) return false;
       return Object.keys(this.activeSecondaryMenu).length > 0;
     },
@@ -373,7 +378,7 @@ export default {
     <PrimarySidebar
       :logo-source="brandLogo"
       :installation-name="globalConfig.installationName"
-      :menu-items="primaryMenuItems"
+      :menu-items="visiblePrimaryMenuItems"
       :active-menu-item="activePrimaryMenu.key"
       @toggleAccounts="toggleAccountModal"
       @openKeyShortcutModal="toggleKeyShortcutModal"

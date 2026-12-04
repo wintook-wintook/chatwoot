@@ -1,0 +1,48 @@
+<%# Cotizaciones › Formatos — el bloque Encabezado (doc: Quotes::Document): en el documento y, en el PDF con el
+    encabezado en todas las hojas, en la parte de arriba de cada hoja (quotes/page_region). %>
+<%# El logo: arriba en su renglón (banda o al centro) o en una celda a un lado. Si es ancho (mitad o dos
+    tercios), los datos de la empresa bajan a un segundo renglón. A la derecha y por alto, como siempre:
+    arriba del título. %>
+<% logo = doc.logo_src %>
+<% above = logo && doc.logo_above? %>
+<% side = doc.brand['logo_position'] if logo && !above %>
+<% legacy_right = side == 'right' && doc.logo_mode == :height %>
+<% cell = side && !legacy_right %>
+<% data_below = cell && doc.logo_mode == :wide %>
+<% company_html = capture do %>
+  <% if doc.option?('header', 'show_name') %><p class="q-company"><%= doc.company['legal_name'] %></p><% end %>
+  <% doc.company_fields.excluding('legal_name').each do |field| %>
+    <div class="q-small q-muted"><%= t("quote_formats.company.#{field}") %>: <%= doc.company[field] %></div>
+  <% end %>
+<% end %>
+<div class="q-block">
+  <% if above %>
+    <div style="text-align: center; margin-bottom: 10px;"><img src="<%= logo %>" alt="" style="<%= doc.logo_style %>" /></div>
+  <% end %>
+  <table>
+    <tr>
+      <% if cell && side == 'left' %>
+        <td style="width: <%= doc.logo_cell_width %>; padding-right: 14px;"><img src="<%= logo %>" alt="" style="<%= doc.logo_style(cell: true) %>" /></td>
+      <% end %>
+      <% unless data_below %><td><%= company_html %></td><% end %>
+      <td style="text-align: <%= data_below && side == 'right' ? 'left' : 'right' %>;<%= ' width: 38%;' unless data_below %>">
+        <% if legacy_right %>
+          <div style="margin-bottom: 8px;"><img src="<%= logo %>" alt="" style="<%= doc.logo_style %>" /></div>
+        <% end %>
+        <p class="q-title"><%= t('public_quotes.title').upcase %></p>
+        <div style="font-size: 14px; font-weight: bold;"><%= doc.folio %></div>
+        <div class="q-small q-muted"><%= t('public_quotes.date') %>: <%= doc.date.strftime('%d/%m/%Y') %></div>
+        <% doc.quote_rows.each do |key, value| %>
+          <div class="q-small q-muted"><%= t("quote_formats.quote_fields.#{key}") %>: <%= value %></div>
+        <% end %>
+        <% doc.seller_rows.each do |key, value| %>
+          <div class="q-small q-muted"><%= key == 'name' ? t('public_quotes.seller') : t("quote_formats.company.#{key}") %>: <%= value %></div>
+        <% end %>
+      </td>
+      <% if cell && side == 'right' %>
+        <td style="width: <%= doc.logo_cell_width %>; padding-left: 14px; text-align: right;"><img src="<%= logo %>" alt="" style="<%= doc.logo_style(cell: true) %>" /></td>
+      <% end %>
+    </tr>
+  </table>
+  <% if data_below %><div style="margin-top: 10px;"><%= company_html %></div><% end %>
+</div>

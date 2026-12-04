@@ -1,6 +1,6 @@
 # Plan-Contratos R1 — contratos (servicios recurrentes) de los clientes.
 #
-#   GET   /contracts               ?contact_id= | ?q= &state= &contract_type_id= &page=
+#   GET   /contracts               ?contact_id= | ?q= &state= &contract_type_id= &ending=this_month &page=
 #   POST  /contracts               PATCH /contracts/:id
 #   POST  /contracts/:id/register_payment   el cobro del periodo avanza un periodo
 #   POST  /contracts/:id/renew               un plazo más
@@ -26,7 +26,7 @@ class Api::V1::Accounts::ContractsController < Api::V1::Accounts::BaseController
     page = [params[:page].to_i, 1].max
     render json: {
       contracts: contracts.offset((page - 1) * PER_PAGE).limit(PER_PAGE).map { |contract| contract_json(contract) },
-      meta: { count: contracts.count, page: page, per_page: PER_PAGE, counts: state_counts }
+      meta: { count: contracts.count, page: page, per_page: PER_PAGE, counts: state_counts, ending_this_month: ending_this_month }
     }
   end
 
@@ -90,7 +90,18 @@ class Api::V1::Accounts::ContractsController < Api::V1::Accounts::BaseController
   end
 
   def filtered
-    filtered_without_state.in_state(params[:state])
+    contracts = filtered_without_state.in_state(params[:state])
+    params[:ending] == 'this_month' ? ending_scope(contracts) : contracts
+  end
+
+  # «Vence este mes» (F1.1 Renovaciones): los activos cuyo plazo termina este mes, cuántos y cuánto suman.
+  def ending_scope(contracts)
+    contracts.active.where(ends_on: Date.current.all_month)
+  end
+
+  def ending_this_month
+    contracts = ending_scope(filtered_without_state)
+    { count: contracts.count, amount: (contracts.sum('contracts.quantity * contracts.price').to_f if amounts_visible?) }
   end
 
   def search(contracts, term)
@@ -120,7 +131,7 @@ class Api::V1::Accounts::ContractsController < Api::V1::Accounts::BaseController
   end
 
   def contract_params
-    permitted = params.require(:contract).permit(*FIELDS)
+    permitted = params.require(:contract).permit(*FIELDS, included: %i[kind amount period])
     attributes = params[:contract][:custom_attributes]
     permitted[:custom_attributes] = attributes.permit!.to_h if attributes.respond_to?(:permit!)
     amounts_visible? ? permitted : permitted.except(:price, :price_from_catalog)
@@ -157,8 +168,25 @@ class Api::V1::Accounts::ContractsController < Api::V1::Accounts::BaseController
                    :auto_renew, :status, :cancelled_on, :cancel_reason, :custom_attributes, :notes,
                    :price_from_catalog)
             .merge(quantity: contract.quantity.to_f, price: (contract.price.to_f if amounts_visible?),
-                   amount: (contract.amount.to_f if amounts_visible?), state: contract.state, links: links_json(contract))
+                   amount: (contract.amount.to_f if amounts_visible?), state: contract.state, links: links_json(contract),
+                   notice_days: contract.notice_days, included: contract.included_plan,
+                   own_included: Contracts::Included.normalize(contract.included), renewal: renewal_json(contract),
+                   included_usage: included_usage(contract))
   end
+
+  # F1.1: lo que ya se hizo para renovarlo (avisos, oportunidad y cotización).
+  def renewal_json(contract)
+    contract.renewal.to_h.slice('ends_on', 'notified', 'ticket_id', 'quote_id', 'sent', 'renewed_at').presence
+  end
+
+  # F1.2: el saldo del periodo (solo con la capacidad prendida).
+  def included_usage(contract)
+    return unless included_on? && contract.included_plan
+
+    Contracts::Included.new(contract).usage
+  end
+
+  def included_on? = @included_on.nil? ? (@included_on = Current.account.capability?(:included)) : @included_on
 
   def links_json(contract)
     {

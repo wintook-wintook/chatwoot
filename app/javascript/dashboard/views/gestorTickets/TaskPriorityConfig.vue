@@ -44,6 +44,10 @@ const rangeOf = key => (key === 'urgent_score' ? [1, 500] : [-100, 200]);
 
 export default {
   name: 'TaskPriorityConfig',
+  props: {
+    // Dentro de Ajustes › Reglas de uso (pestaña «Puntaje de tareas»): sin el título grande.
+    embedded: { type: Boolean, default: false },
+  },
   data() {
     return { form: {}, isSaving: false };
   },
@@ -147,7 +151,10 @@ export default {
     <div
       class="flex flex-wrap items-center flex-shrink-0 gap-3 px-6 py-4 bg-white border-b dark:bg-slate-900 border-slate-50 dark:border-slate-800/50"
     >
-      <h1 class="m-0 text-xl font-bold text-slate-800 dark:text-slate-100">
+      <h1
+        v-if="!embedded"
+        class="m-0 text-xl font-bold text-slate-800 dark:text-slate-100"
+      >
         {{ $t('CASE_TICKETS.TASK_PRIORITY.PAGE_TITLE') }}
       </h1>
       <div class="flex items-center gap-2 ml-auto">
@@ -216,7 +223,7 @@ export default {
       </div>
 
       <p v-if="!loaded" class="m-0 text-sm text-slate-400">
-        {{ $t('CASE_TICKETS.LIST.LOADING') }}
+        {{ $t('CASE_TICKETS.TASK_PRIORITY.LOADING') }}
       </p>
 
       <template v-else>

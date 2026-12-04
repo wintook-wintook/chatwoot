@@ -14,17 +14,14 @@ export default {
   emits: ['test', 'queries', 'seed', 'edit', 'delete'],
   computed: {
     erpTypeLabel() {
-      return (
-        {
-          sae: 'Aspel SAE',
-          microsip: 'Microsip',
-          contpaq: 'CONTPAQi',
-          generic: 'Genérico',
-        }[this.connection.erp_type] || 'Genérico'
-      );
+      const type = (this.connection.erp_type || 'generic').toUpperCase();
+      return this.$t(`ERP.TYPES.${type}`);
     },
     isSeedable() {
-      return this.connection.erp_type && this.connection.erp_type !== 'generic';
+      // MyBusiness POS (CrmZeus S0) aún no tiene librería de consultas.
+      return !['generic', 'mybusiness', undefined, null, ''].includes(
+        this.connection.erp_type
+      );
     },
   },
 };

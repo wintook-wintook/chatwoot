@@ -5,9 +5,11 @@
 #  id                :bigint           not null, primary key
 #  active            :boolean          default(TRUE), not null
 #  every             :integer          default(3), not null
+#  every_usage       :integer
 #  last_generated_at :datetime
 #  lead_days         :integer          default(7), not null
 #  next_due_on       :date             not null
+#  next_due_usage    :decimal(12, 1)
 #  notes             :text
 #  notify_customer   :boolean          default(TRUE), not null
 #  title             :string           not null
@@ -44,6 +46,8 @@
 # Plan-Trabajo-Campo R4 — mantenimiento recurrente de un cliente (un contrato):
 # cada N semanas o meses genera solo una orden de trabajo del tipo elegido,
 # `lead_days` antes de la fecha, y avisa al cliente (MaintenancePlans::Generator).
+# Plan-Servicio-Taller-Equipos T6 — y/o cada N km u horas (`every_usage`, con el medidor del tipo de equipo): toca en
+# `next_due_usage` según la lectura estimada (MaintenancePlans::Usage). Lo que llegue primero.
 class MaintenancePlan < ApplicationRecord
   belongs_to :account
   belongs_to :contact
@@ -61,6 +65,10 @@ class MaintenancePlan < ApplicationRecord
   validates :next_due_on, presence: true
   validate :work_order_type
   validate :links_in_account
+  validates :every_usage, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
+  validate :usage_needs_meter
+
+  before_validation :start_usage, if: -> { every_usage.present? && next_due_usage.nil? }
 
   scope :active, -> { where(active: true) }
   scope :due, ->(today = Date.current) { active.where('next_due_on - lead_days <= ?', today) }
@@ -69,14 +77,35 @@ class MaintenancePlan < ApplicationRecord
     week? ? every.weeks : every.months
   end
 
-  def advance!
-    update!(next_due_on: next_due_on + interval, last_generated_at: Time.current)
+  # Por fecha, la siguiente fecha; por uso, el siguiente servicio desde lo que lleva ahora y la fecha desde hoy.
+  def advance!(by: :date)
+    next_on = by == :usage ? [next_due_on, Date.current + interval].max : next_due_on + interval
+    update!(last_generated_at: Time.current, next_due_on: next_on, next_due_usage: next_usage)
   end
+
+  def next_usage
+    estimate = usage.estimate
+    usage.applies? && estimate ? estimate.to_d + every_usage : next_due_usage
+  end
+
+  def usage = MaintenancePlans::Usage.new(self)
+
+  def due_by_date?(today = Date.current) = active && next_due_on - lead_days <= today
 
   private
 
   def work_order_type
     errors.add(:case_type, 'debe ser un tipo de orden de trabajo') if case_type && !case_type.class_work_order?
+  end
+
+  def usage_needs_meter
+    return if every_usage.blank?
+
+    errors.add(:every_usage, 'necesita un equipo con medidor (km u horas)') unless customer_asset&.equipment_type&.meter?
+  end
+
+  def start_usage
+    self.next_due_usage = customer_asset&.meter_value.to_d + every_usage.to_i
   end
 
   def links_in_account

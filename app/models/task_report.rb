@@ -69,6 +69,9 @@ class TaskReport < ApplicationRecord
   validates :minutes, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: MAX_MINUTES },
                       allow_nil: true
   validate :evidence_limits
+  # Plan-Organizador-Sectores F1.3 — cómo se cobra su tiempo (BillableHours); con caso pasa a su entrada de tiempo.
+  validates :billing, inclusion: { in: BillableHours::KINDS }, allow_nil: true
+  before_validation :default_billing, on: :create
 
   scope :pending_close, -> { where(closed_at: nil) }
   scope :closed, -> { where.not(closed_at: nil) }
@@ -140,8 +143,18 @@ class TaskReport < ApplicationRecord
     return unless minutes.to_i.positive? && case_time_entry_id.nil? && time_entry.nil?
 
     case_ticket.time_entries.create!(account_id: account_id, user: user, task_report: self, source: :report, note: title,
-                                     started_at: closed_at - minutes.minutes, ended_at: closed_at, minutes: minutes)
+                                     started_at: closed_at - minutes.minutes, ended_at: closed_at, minutes: minutes,
+                                     billing: billing)
   end
+
+  def default_billing
+    self.billing = BillableHours.normalize(billing)
+    return if billing || minutes.to_i <= 0 || account.nil?
+
+    self.billing = BillableHours.default_for(account, *billing_client)
+  end
+
+  def billing_client = [contact_id || case_ticket&.contact_id, organization_id || case_ticket&.organization_id]
 
   def note_text
     key = { 'progress' => 'task_reports.progress_note_title', 'activity_report' => 'task_reports.activity_note_title' }

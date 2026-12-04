@@ -347,8 +347,18 @@
       "SESSIONS": "En construcción",
       "RESOURCES": "Recursos"
     },
+    "TESTING": {
+      "BADGE": "En prueba",
+      "ON": "Quitar de prueba",
+      "OFF": "Poner en prueba",
+      "HINT": "Los agentes en prueba salen en Inicio › Probar agentes para que cualquier usuario los pruebe.",
+      "ERROR": "No se pudo cambiar."
+    },
     "NEW_AGENT": {
       "BUTTON": "Nuevo agente",
+      "MOTOR2": "Motor 2.0 (beta): ficha con habilidades y probador",
+      "MOTOR1": "Motor 1.0",
+      "BADGE": "2.0",
       "ASSISTANT": "Con el Asistente (conversar, pegar o importar)",
       "GALLERY": "Bajar de la Galería",
       "FORM": "Formulario en blanco"
@@ -605,6 +615,8 @@
       "REQUIRED_MARK": "*",
       "INBOX_CHOOSE": "Elige el canal",
       "RETRY_VALUE": "Tiempo entre intentos",
+      "GROUP_SECONDS": "Esperar mensajes seguidos (segundos)",
+      "GROUP_SECONDS_HELP": "Si el cliente manda varios mensajes seguidos, el agente espera estos segundos y los contesta juntos en una sola respuesta. 0 = contesta cada mensaje al momento, como siempre.",
       "RETRY_UNIT": "Intervalo",
       "ATTEMPTS": "Núm. intentos",
       "UNIT_MINUTES": "Minutos",
@@ -615,6 +627,9 @@
       "ATTEMPT_N": "Intento {n}",
       "WA_CHOOSE": "Elige la plantilla",
       "WA_MISSING": "Cada intento necesita su plantilla.",
+      "WA_PREVIEW_TITLE": "Intento {n} · {name}",
+      "WA_PREVIEW_EMPTY": "Elige una plantilla para este intento y aquí verás cómo le llega al cliente.",
+      "WA_PREVIEW_MISSING": "No se encontró el contenido de esta plantilla en la bandeja.",
       "EMAIL_SIGNATURE": "Firma del correo",
       "RULE_ASK": "Cuando lo pidan",
       "RULE_WELCOME": "Con la bienvenida",

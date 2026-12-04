@@ -1,7 +1,9 @@
 import { nextStepView, NO_STEP_BADGE } from '../caseNextStep';
 
 const t = (key, params) =>
-  params ? `${key.split('.').pop()}:${params.date}` : key.split('.').pop();
+  params
+    ? `${key.split('.').pop()}:${params.date ?? params.name}`
+    : key.split('.').pop();
 
 describe('caseNextStep', () => {
   it('cerrado: no aplica', () => {
@@ -35,5 +37,25 @@ describe('caseNextStep', () => {
         t
       ).label
     ).toMatch(/^MEETING:/);
+  });
+
+  it('tarea que se repite: la fecha de la próxima, nunca en rojo', () => {
+    const view = nextStepView(
+      {
+        kind: 'recurring',
+        at: '2026-12-10T06:00:00Z',
+        overdue: false,
+        more: 0,
+      },
+      t
+    );
+    expect(view.label).toMatch(/^RECURRING:/);
+    expect(view.cls).not.toContain('text-red-600');
+  });
+
+  it('sin tareas pero con un agente contestando: su nombre', () => {
+    expect(
+      nextStepView({ kind: 'agent', name: 'Seguimiento IA', more: 0 }, t).label
+    ).toBe('AGENT:Seguimiento IA');
   });
 });

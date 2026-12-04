@@ -33,6 +33,7 @@
 class CaseWorkOrderItem < ApplicationRecord
   belongs_to :account
   belongs_to :case_ticket
+  belongs_to :catalog_item, optional: true # Plan-Servicio-Taller-Equipos T4: su costo cuenta en el margen
 
   validates :description, presence: true, length: { maximum: 200 }
   validates :unit,        length: { maximum: 30 }, allow_blank: true

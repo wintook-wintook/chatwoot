@@ -13,6 +13,8 @@ export default {
   props: {
     allowFree: { type: Boolean, default: true },
     placeholder: { type: String, default: '' },
+    // Filtros extra de la búsqueda (p. ej. { sellable: true } en cotizaciones: sin ventas suspendidas).
+    filters: { type: Object, default: () => ({}) },
   },
   emits: ['select', 'free'],
   data() {
@@ -32,7 +34,10 @@ export default {
       }
       this.loading = true;
       try {
-        const { data } = await CatalogItemsAPI.search({ q: term });
+        const { data } = await CatalogItemsAPI.search({
+          ...this.filters,
+          q: term,
+        });
         this.results = data.catalog_items || [];
       } catch {
         this.results = [];

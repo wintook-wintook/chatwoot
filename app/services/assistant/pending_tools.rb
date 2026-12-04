@@ -21,6 +21,8 @@ module Assistant::PendingTools
   end
 
   def prepare_internal_note(args)
+    raise ArgumentError, 'No tienes permiso para escribir en Conversaciones.' unless @grant.writable?(:conversations)
+
     conversation = find_conversation(args['conversation_id'])
     raise ArgumentError, 'En el chat interno se contesta con un mensaje (propose_reply).' if conversation.internal?
     raise ArgumentError, 'Falta el texto de la nota.' if args['content'].blank?

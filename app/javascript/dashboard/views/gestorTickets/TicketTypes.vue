@@ -10,7 +10,7 @@ import { VeTable } from 'vue-easytable';
 import TableFooter from 'dashboard/components/widgets/TableFooter.vue';
 import TypeFormModal from './typeDetail/TypeFormModal.vue';
 import ChangeClassModal from './typeDetail/ChangeClassModal.vue';
-import { CASE_CLASSES } from 'dashboard/helper/caseClasses';
+import { CASE_CLASSES, classFlagOn } from 'dashboard/helper/caseClasses';
 
 const PER_PAGE_OPTIONS = [25, 50, 100];
 
@@ -48,7 +48,6 @@ export default {
     ...mapGetters({
       types: 'caseTickets/getTypes',
       typesUiFlags: 'caseTickets/getTypesUIFlags',
-      isFeatureEnabledonAccount: 'accounts/isFeatureEnabledonAccount',
       accountId: 'getCurrentAccountId',
     }),
     // Clases en juego: Soporte, las que tienen su flag activo y las que ya
@@ -58,7 +57,7 @@ export default {
         const entry = CASE_CLASSES.find(c => c.key === key);
         return (
           !entry?.flag ||
-          this.isFeatureEnabledonAccount(this.accountId, entry.flag) ||
+          classFlagOn(this.$store.getters, this.accountId, entry.flag) ||
           this.types.some(t => (t.case_class || 'support') === key)
         );
       });

@@ -46,6 +46,7 @@ class ContactTrackings::Assistant::DraftingChat
     'hoja' => 'Hojas de Google (precios, datos, cálculos exactos)',
     'crear_ticket' => 'Abrir casos para que los atienda una persona (tipos de caso)',
     'estado_ticket' => 'Decirle al cliente cómo va su caso',
+    'pasar_asesor' => 'Pasar la conversación a una persona del equipo cuando el cliente lo pide',
     'agendar' => 'Calendario conectado: puede agendar, mover y cancelar citas',
     'adjunto' => 'Enviar archivos que se carguen al agente (catálogos, menús…)'
   }.freeze

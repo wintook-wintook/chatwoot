@@ -250,6 +250,10 @@ export const getters = {
   getCanViewBusinessSummary(_state) {
     return !!(_state.settings && _state.settings.can_view_business_summary);
   },
+  // Plan-Servicio-Taller-Equipos — con el taller activo el menú muestra «Recibir equipo».
+  getWorkshopActive(_state) {
+    return !!(_state.settings && _state.settings.workshop_active);
+  },
   // 2K — campos personalizados de un tipo de caso
   getTypeFields: _state => caseTypeId => _state.typeFields[caseTypeId] || [],
   getTypeFieldsUIFlags(_state) {

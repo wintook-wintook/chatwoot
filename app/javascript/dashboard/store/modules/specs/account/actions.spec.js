@@ -37,6 +37,22 @@ describe('#actions', () => {
     });
   });
 
+  // Recarga silenciosa (Ajustes › Tu empresa): sin la bandera de «cargando» que esconde toda la app.
+  describe('#refresh', () => {
+    it('actualiza la cuenta sin marcar que está cargando', async () => {
+      axios.get.mockResolvedValue({ data: accountData });
+      await actions.refresh({ commit });
+      expect(commit.mock.calls).toEqual([
+        [types.default.ADD_ACCOUNT, accountData],
+      ]);
+    });
+    it('si falla no toca nada', async () => {
+      axios.get.mockRejectedValue({ message: 'Incorrect header' });
+      await actions.refresh({ commit });
+      expect(commit.mock.calls).toEqual([]);
+    });
+  });
+
   describe('#update', () => {
     it('sends correct actions if API is success', async () => {
       axios.patch.mockResolvedValue();

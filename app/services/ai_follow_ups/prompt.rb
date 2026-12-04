@@ -48,6 +48,8 @@ class AiFollowUps::Prompt
 
       #{AgentBase::CompanyVoice.block(@account)}
 
+      #{AgentBase::BusinessData.block(@account)}
+
       Eres el asistente de seguimiento de #{@account.name}. Hablas con una persona por #{channel}, en nombre de
       #{@follow_up.created_by&.name || 'la empresa'}. Ahora: #{now}.
 
@@ -114,7 +116,7 @@ class AiFollowUps::Prompt
     contact = @follow_up.contact || @follow_up.conversation&.contact
     return 'sin datos' unless contact
 
-    [contact.name, contact.try(:company_name), contact.email, contact.phone_number].compact_blank.join(' · ')
+    [contact.name, contact.organization&.name, contact.email, contact.phone_number].compact_blank.join(' · ')
   end
 
   def ai_note_block

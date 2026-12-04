@@ -1,0 +1,72 @@
+<% content_for(:title, t('route_sales.public.title')) %>
+<% content_for(:hide_print, true) %>
+<% open = @run.open? %>
+<article class="p-5 bg-white shadow-sm rounded-xl">
+  <p class="m-0 text-xs font-semibold tracking-wide uppercase text-slate-500"><%= t('route_sales.public.title') %></p>
+  <h1 class="m-0 text-xl font-bold"><%= @run.run_on.strftime('%d/%m/%Y') %></h1>
+  <p class="m-0 mt-1 text-sm text-slate-600">
+    <%= @run.driver&.name %><% if @run.customer_asset %> · <%= @run.customer_asset.display_name %><% end %>
+  </p>
+  <% unless open %>
+    <p class="inline-block px-2 py-0.5 mt-2 text-sm rounded-full bg-green-100 text-green-800"><%= t('route_sales.public.settled') %></p>
+  <% end %>
+  <% if flash[:alert] %>
+    <p class="p-2 mt-2 text-sm text-red-700 rounded bg-red-50"><%= flash[:alert] %></p>
+  <% end %>
+</article>
+
+<% @stops.each_with_index do |stop, index| %>
+  <% quote = stop.quote %>
+  <% contact = quote.contact %>
+  <% address = contact.additional_attributes.to_h.values_at('address', 'city').compact_blank.join(', ') %>
+  <section id="entrega-<%= stop.id %>" class="p-5 mt-3 bg-white shadow-sm rounded-xl">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <p class="m-0 text-xs text-slate-500"><%= index + 1 %> · <%= quote.folio %></p>
+        <h2 class="m-0 text-lg font-semibold"><%= contact.name %></h2>
+        <% if address.present? %>
+          <a class="text-sm text-indigo-600" href="https://www.google.com/maps/search/?api=1&query=<%= ERB::Util.url_encode(address) %>" target="_blank" rel="noopener noreferrer"><%= address %></a>
+        <% end %>
+        <% if contact.phone_number.present? %>
+          <p class="m-0 text-sm"><a class="text-indigo-600" href="tel:<%= contact.phone_number %>"><%= contact.phone_number %></a></p>
+        <% end %>
+      </div>
+      <div class="text-right">
+        <p class="m-0 font-semibold"><%= number_to_currency(quote.total, unit: '$') %></p>
+        <p class="m-0 text-xs text-slate-500"><%= t("route_sales.public.states.#{stop.status}") %></p>
+      </div>
+    </div>
+    <ul class="pl-5 mt-2 mb-0 text-sm text-slate-600">
+      <% quote.items.each do |item| %>
+        <li><%= item.quantity.to_f.round(2) %> × <%= item.description %></li>
+      <% end %>
+    </ul>
+    <% if open && !stop.done? %>
+      <%= form_with url: public_delivery_run_stop_path(@run.token, stop.id), method: :post, local: true, class: 'grid gap-2 mt-3' do |f| %>
+        <select name="status" class="p-2 border rounded">
+          <option value="delivered"><%= t('route_sales.public.states.delivered') %></option>
+          <option value="partial"><%= t('route_sales.public.states.partial') %></option>
+          <option value="returned"><%= t('route_sales.public.states.returned') %></option>
+        </select>
+        <div class="grid grid-cols-2 gap-2">
+          <input name="collected" type="number" step="0.01" min="0" class="p-2 border rounded" placeholder="<%= t('route_sales.public.collected') %>">
+          <select name="payment_method" class="p-2 border rounded">
+            <option value="cash"><%= t('route_sales.public.methods.cash') %></option>
+            <option value="transfer"><%= t('route_sales.public.methods.transfer') %></option>
+            <option value="credit"><%= t('route_sales.public.methods.credit') %></option>
+          </select>
+        </div>
+        <input name="received_by" type="text" class="p-2 border rounded" placeholder="<%= t('route_sales.public.received_by') %>">
+        <input name="note" type="text" class="p-2 border rounded" placeholder="<%= t('route_sales.public.note') %>">
+        <button type="submit" class="p-2 font-semibold text-white bg-indigo-600 rounded"><%= t('route_sales.public.save') %></button>
+      <% end %>
+    <% elsif stop.done? %>
+      <p class="m-0 mt-2 text-sm text-slate-600">
+        <%= t('route_sales.public.done', amount: number_to_currency(stop.collected, unit: '$'),
+                                         method: stop.payment_method ? t("route_sales.public.methods.#{stop.payment_method}") : '—') %>
+        <% if stop.received_by.present? %> · <%= stop.received_by %><% end %>
+        <% if stop.note.present? %> · <%= stop.note %><% end %>
+      </p>
+    <% end %>
+  </section>
+<% end %>

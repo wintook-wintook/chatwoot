@@ -72,6 +72,9 @@ class AiFollowUp < ApplicationRecord
   validates :interval_value, numericality: { greater_than: 0 }
 
   scope :live, -> { where(status: LIVE) }
+
+  # Al terminar, el agente listo que se hizo a un lado vuelve a atender (Motor2::YieldToFollowUp).
+  after_update_commit -> { Motor2::YieldToFollowUp.restore!(self) }, if: -> { saved_change_to_status? && FINISHED.include?(status) }
   scope :active, -> { where(status: 'active') }
   scope :due, -> { active.where(next_run_at: ..Time.current) }
 

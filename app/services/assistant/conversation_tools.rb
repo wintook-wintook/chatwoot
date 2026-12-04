@@ -71,6 +71,7 @@ module Assistant::ConversationTools
     conversation = @grant.conversations(@account.conversations).find_by(display_id: display_id)
     conversation = nil if conversation && !InternalChannel::Access.can_see?(conversation, @user)
     raise ArgumentError, 'No encontré esa conversación o no tienes acceso.' unless conversation
+    raise ArgumentError, 'Esa conversación es de una bandeja de la que no eres miembro.' unless inbox_member?(conversation)
 
     conversation
   end

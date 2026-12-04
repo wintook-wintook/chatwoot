@@ -1,0 +1,9 @@
+es:
+  case_survey:
+    message: "Hola %{name}, terminamos tu caso %{folio} (%{title}). ¿Cómo te atendimos? Califícanos aquí, nos toma un minuto: %{url}"
+    not_sent:
+      pending: "No se pudo pedir la calificación al cliente (la ventana de WhatsApp está cerrada). Mándale esta liga cuando te escriba: %{url}"
+      no_conversation: "No se pudo pedir la calificación al cliente (no tiene una conversación a la que se le pueda escribir). Su liga para calificar: %{url}"
+  field_portal:
+    states:
+      in_progress: 'En atención'

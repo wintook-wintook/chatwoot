@@ -83,7 +83,7 @@ describe('CreateEventModal (agenda)', () => {
     );
   });
 
-  it('interno sigue yendo solo a Google', async () => {
+  it('interno de todo el día sigue yendo solo a Google', async () => {
     const ctx = context({ data: { needsClient: false, isAgenda: false } });
     await methods.submit.call(ctx);
 
@@ -126,6 +126,60 @@ describe('CreateEventModal (agenda)', () => {
         isAllDayEvent,
       })
     ).toBe(false);
+  });
+
+  // 2026-12-02 — «Interno, sin cliente» es tarea agendada (participantes, avisos, Google).
+  it('interno nuevo con hora es tarea agendada sin cliente; solo en Google si es de todo el día o ya era de Google', () => {
+    const isAgenda = ctx =>
+      computed.isAgenda.call({
+        agendaItem: null,
+        isAllDayEvent: false,
+        ...ctx,
+        googleOnlyInternal: computed.googleOnlyInternal.call({
+          form: { all_day: false },
+          isGoogleEvent: false,
+          ...ctx,
+        }),
+      });
+    expect(isAgenda({ internal: true })).toBe(true);
+    expect(isAgenda({ internal: true, form: { all_day: true } })).toBe(false);
+    expect(isAgenda({ internal: true, isGoogleEvent: true })).toBe(false);
+    expect(
+      computed.needsClient.call({
+        agendaItem: null,
+        isAgenda: true,
+        internal: true,
+      })
+    ).toBe(false);
+  });
+
+  it('interno crea la tarea agendada sin cliente y con los del equipo', async () => {
+    const ctx = context({
+      data: {
+        internal: true,
+        needsClient: false,
+        contact: { id: 7 },
+        participantIds: [4, 5],
+        scheduleFor: '',
+      },
+    });
+    await methods.submit.call(ctx);
+
+    const [action, payload] = ctx.$store.dispatch.mock.calls[0];
+    expect(action).toBe('googleCalendar/createAgendaItem');
+    expect(payload).toMatchObject({ title: 'Visita', participant_ids: [4, 5] });
+    expect(payload.contact_id).toBeUndefined();
+    expect(payload.organization_id).toBeUndefined();
+  });
+
+  it('con solo la organización elegida, la manda a ella', async () => {
+    const ctx = context({ data: { organization: { id: 9 } } });
+    await methods.submit.call(ctx);
+
+    expect(ctx.$store.dispatch).toHaveBeenCalledWith(
+      'googleCalendar/createAgendaItem',
+      expect.objectContaining({ organization_id: 9, contact_id: undefined })
+    );
   });
 
   it('solo ofrece casos si hay contacto u organización y aún no tiene caso', () => {

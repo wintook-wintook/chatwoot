@@ -30,6 +30,9 @@ const ICONS = {
   // Cotizaciones
   create_quote: 'receipt',
   send_quote: 'send',
+  // Venta en ruta
+  route_order: 'receipt',
+  no_sale: 'dismiss',
   // Contestar una conversación
   reply: 'send',
   // Trabajo en campo
@@ -47,11 +50,15 @@ const ICONS = {
   convert_item: 'calendar',
   // Reportar avance de una tarea (es un reporte, no una nota)
   task_progress: 'clipboard',
+  // «Arma tu cuenta con Dali»: tipos de caso, etapas y motivos
+  account_setup: 'settings',
+  // Llamar por WhatsApp (la llamada sale del navegador al confirmar)
+  whatsapp_call: 'call',
   // Nota interna en una conversación (para el equipo; el cliente no la ve)
   internal_note: 'document',
 };
 
-// Igual que el servidor (Assistant::QuoteTools.totals): descuento por partida, IVA de la partida.
+// Igual que el servidor (Quotes::Withholdings.totals): descuento por partida, IVA y retenciones de la partida.
 const round2 = n => Math.round(n * 100) / 100;
 const itemNet = i =>
   round2(
@@ -163,7 +170,25 @@ export default {
           sum + round2((itemNet(i) * Number(i.tax_percent || 0)) / 100),
         0
       );
-      return { net: round2(net), tax: round2(tax), total: round2(net + tax) };
+      // Retenciones: solo si el cliente es persona moral (lo dice el servidor).
+      const withheld = this.labels.apply_withholdings
+        ? this.form.items.reduce(
+            (sum, i) =>
+              sum +
+              (i.withholdings || []).reduce(
+                (acc, w) =>
+                  acc + round2((itemNet(i) * Number(w.percent)) / 100),
+                0
+              ),
+            0
+          )
+        : 0;
+      return {
+        net: round2(net),
+        tax: round2(tax),
+        withheld: round2(withheld),
+        total: round2(net + tax - withheld),
+      };
     },
     isAction() {
       return (
@@ -210,6 +235,8 @@ export default {
           template_language: waTemplate ? waTemplate.language : null,
         },
         save_follow_up_preset: { name: f.name },
+        account_setup: {},
+        whatsapp_call: {},
         note: { content: f.content },
         internal_note: { content: f.content },
         task: { title: f.title, due_at: dueToIso(f.due_at) },
@@ -236,6 +263,8 @@ export default {
         update_opportunity: {},
         create_contact: { name: f.name, email: f.email, phone: f.phone },
         create_quote: { items: f.items },
+        route_order: { items: f.items },
+        no_sale: {},
         send_quote: {},
         // Con plantilla no se edita: la llenó Dali con datos reales.
         reply: this.labels.template ? {} : { content: f.content },
@@ -307,11 +336,19 @@ export default {
           this.payload()
         );
         this.$emit('updated', data.proposal);
+        this.startCall(data.proposal);
       } catch (e) {
         this.error = e.response?.data?.error || this.t('FAILED');
       } finally {
         this.busy = false;
       }
+    },
+    // Llamar por WhatsApp: el servidor revisó que se puede; el audio sale de aquí, con el
+    // mismo widget que el botón «Llamar» de la conversación (store whatsappCalls).
+    startCall(proposal) {
+      const call = proposal && proposal.result && proposal.result.call;
+      if (proposal.type !== 'whatsapp_call' || !call) return;
+      this.$store.dispatch('whatsappCalls/call', call);
     },
     async cancel() {
       this.busy = true;
@@ -426,6 +463,13 @@ export default {
     </p>
 
     <!-- D4 — lo que la tarjeta resume (tipo, cliente, etapa, resultado, datos…) -->
+    <p
+      v-if="type === 'whatsapp_call' && pending"
+      class="m-0 text-xs text-slate-500"
+      data-test="call-hint"
+    >
+      {{ t('CALL_HINT') }}
+    </p>
     <dl v-if="labels.rows && labels.rows.length" class="m-0 text-xs">
       <div v-for="[key, value] in labels.rows" :key="key" class="flex gap-1">
         <dt class="text-slate-500">{{ rowLabel(key) }}:</dt>
@@ -689,7 +733,7 @@ export default {
         </div>
       </template>
       <!-- Cotización: partidas (cantidad y precio sin IVA editables) y totales -->
-      <template v-if="type === 'create_quote'">
+      <template v-if="['create_quote', 'route_order'].includes(type)">
         <div
           class="grid grid-cols-[1fr_4rem_6rem_1rem] gap-2 text-xs text-slate-500"
         >
@@ -746,6 +790,12 @@ export default {
             <span class="text-slate-700 dark:text-slate-200">{{
               money(quoteTotals.tax)
             }}</span>
+          </div>
+          <div v-if="quoteTotals.withheld">
+            {{ t('WITHHELD') }}:
+            <span class="text-slate-700 dark:text-slate-200"
+              >−{{ money(quoteTotals.withheld) }}</span
+            >
           </div>
           <div class="font-semibold text-slate-800 dark:text-slate-100">
             {{ t('TOTAL') }}: {{ money(quoteTotals.total) }}
@@ -898,6 +948,9 @@ export default {
 
     <p v-if="labels.assignee" class="m-0 text-xs text-slate-500">
       {{ t('ASSIGNEE') }}: {{ labels.assignee }}
+    </p>
+    <p v-if="labels.participants" class="m-0 text-xs text-slate-500">
+      {{ $t('AGENDA_PARTICIPANTS.LABEL') }}: {{ labels.participants }}
     </p>
     <p
       v-if="type === 'meeting' && labels.google"

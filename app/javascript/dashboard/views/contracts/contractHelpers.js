@@ -63,3 +63,20 @@ export const contractAccess = (user, accountId) => {
     isAdmin: access.role === 'administrator',
   };
 };
+
+// Plan-Organizador-Sectores F1.2 — lo incluido en la póliza.
+export const INCLUDED_KINDS = ['hours', 'cases', 'visits'];
+export const INCLUDED_PERIODS = ['month', 'year'];
+
+// F1.1 — «60, 30, 7» → [60, 30, 7] (de 1 a 365 días, sin repetir, de mayor a menor).
+export const parseDays = text =>
+  [
+    ...new Set(
+      String(text || '')
+        .split(/[^0-9]+/)
+        .map(n => parseInt(n, 10))
+        .filter(n => n >= 1 && n <= 365)
+    ),
+  ]
+    .sort((a, b) => b - a)
+    .slice(0, 5);

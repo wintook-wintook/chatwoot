@@ -54,7 +54,8 @@
 #  fk_rails_...  (organization_id => organizations.id) ON DELETE => nullify
 #
 class Contract < ApplicationRecord
-  RENEWAL_NOTICE_DAYS = 30
+  # «Por renovar»: los días del tipo (ContractType#notice_days, el mayor aviso de renovación); 60 si no los tiene.
+  RENEWAL_NOTICE_DAYS = ContractType::RENEWAL_DAYS.max
   STATES = %w[active renewal_due overdue ended suspended cancelled].freeze
 
   belongs_to :account
@@ -88,7 +89,9 @@ class Contract < ApplicationRecord
   def self.in_state(state, today = Date.current)
     ended = sanitize_sql(['COALESCE(contracts.ends_on < ? AND NOT contracts.auto_renew, false)', today])
     overdue = sanitize_sql(['COALESCE(contracts.next_charge_on < ?, false)', today])
-    renewal = sanitize_sql(['COALESCE(contracts.ends_on <= ?, false)', today + RENEWAL_NOTICE_DAYS])
+    renewal = sanitize_sql(['COALESCE(contracts.ends_on <= ?::date + COALESCE((SELECT (ct.automation->>\'notice_days\')::int ' \
+                            'FROM contract_types ct WHERE ct.id = contracts.contract_type_id), ?), false)',
+                            today, RENEWAL_NOTICE_DAYS])
     case state.to_s
     when 'suspended', 'cancelled' then where(status: state)
     when 'ended' then active.where(ended)
@@ -106,6 +109,11 @@ class Contract < ApplicationRecord
   def amount
     quantity * price
   end
+
+  def notice_days = contract_type&.notice_days || RENEWAL_NOTICE_DAYS
+
+  # Lo incluido (C-BOLSA): lo del contrato o, si no trae, lo de su tipo.
+  def included_plan = Contracts::Included.normalize(included) || contract_type&.included_defaults
 
   # El pago del periodo: la fecha de cobro avanza un periodo. Si con eso pasa del fin
   # del plazo y se renueva solo, se renueva.
@@ -145,7 +153,7 @@ class Contract < ApplicationRecord
   def date_state(today)
     return 'ended' if term_over?(today) && !auto_renew
     return 'overdue' if next_charge_on.present? && next_charge_on < today
-    return 'renewal_due' if ends_on.present? && ends_on <= today + RENEWAL_NOTICE_DAYS
+    return 'renewal_due' if ends_on.present? && ends_on <= today + notice_days
 
     'active'
   end
@@ -160,7 +168,13 @@ class Contract < ApplicationRecord
     self.title = catalog_item&.name if title.blank?
     self.next_charge_on ||= starts_on
     fill_ends_on
+    fill_included
     self.custom_attributes = (custom_attributes || {}).to_h.slice(*Array(contract_type&.custom_fields).pluck('key'))
+  end
+
+  # Lo incluido: solo lo válido (y lo ya avisado del periodo).
+  def fill_included
+    self.included = (Contracts::Included.normalize(included) || {}).merge(included.to_h.slice('alerts'))
   end
 
   def fill_catalog_price

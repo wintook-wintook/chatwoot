@@ -1,0 +1,27 @@
+{
+  "BILLABLE_HOURS": {
+    "TITLE": "Horas por cobrar",
+    "SUBTITLE": "El tiempo marcado como «Cobrable» del mes, por cliente, con su tarifa. Lo de la póliza y lo interno no aparece aquí.",
+    "TOTAL_HOURS": "Horas cobrables",
+    "TOTAL_AMOUNT": "Por cobrar",
+    "RATE": "Tarifa por omisión",
+    "RATE_NONE": "Sin producto (tarifa 0)",
+    "RATE_HINT": "El precio de un producto del Catálogo (p. ej. «Hora de soporte»). Cada organización puede tener su propia tarifa en su ficha.",
+    "SAVE": "Guardar",
+    "RATE_SAVED": "Tarifa guardada.",
+    "SAVE_ERROR": "No se pudo guardar.",
+    "LOADING": "Cargando…",
+    "LOAD_ERROR": "No se pudieron cargar las horas.",
+    "EMPTY": "No hay horas cobrables en este mes.",
+    "CLIENT": "Cliente",
+    "HOURS": "Horas",
+    "RATE_COL": "Tarifa",
+    "CLIENT_RATE": "(del cliente)",
+    "AMOUNT": "Monto",
+    "MAKE_QUOTE": "Crear cotización",
+    "QUOTE_ERROR": "No se pudo crear la cotización.",
+    "ACTIVITY": "Actividades sin caso — {hours} h",
+    "HOURS_VALUE": "{hours} h",
+    "CASE_LINE": "{folio} · {title} — {hours} h"
+  }
+}

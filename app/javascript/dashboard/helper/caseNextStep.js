@@ -1,6 +1,7 @@
 // Siguiente paso de un caso (lista y tablero): lo más próximo entre sus tareas
-// pendientes y sus tareas agendadas (Cases::NextSteps). Sin ninguno, el caso se
-// queda sin continuidad: «Sin siguiente paso». null = cerrado/cancelado (no aplica).
+// pendientes, sus tareas agendadas y sus tareas que se repiten; sin ninguna, el agente
+// que contesta su conversación (Cases::NextSteps). Sin nada, el caso se queda sin
+// continuidad: «Sin siguiente paso». null = no aplica (cerrado, resuelto o pospuesto).
 
 export const NO_STEP_BADGE =
   'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
@@ -31,10 +32,19 @@ export const nextStepView = (step, t) => {
   if (step.kind === 'none') {
     return { label: t(T('NONE')), cls: NO_STEP_BADGE, badge: true };
   }
+  if (step.kind === 'agent') {
+    return { label: t(T('AGENT'), { name: step.name }), cls: NORMAL };
+  }
   const meeting = step.kind === 'meeting';
   const more = step.more ? ` +${step.more}` : '';
   if (!step.at) return { label: t(T('TASK_NO_DATE')) + more, cls: MUTED };
   const date = stepDate(step.at, meeting);
+  if (step.kind === 'recurring') {
+    return {
+      label: t(T('RECURRING'), { date: stepDate(step.at) }) + more,
+      cls: NORMAL,
+    };
+  }
   let key = meeting ? 'MEETING' : 'TASK';
   if (step.overdue) key = meeting ? 'MEETING_OVERDUE' : 'TASK_OVERDUE';
   return {

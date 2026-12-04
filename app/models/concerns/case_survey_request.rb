@@ -1,0 +1,24 @@
+# frozen_string_literal: true
+
+# Plan-Organizador-Sectores F1.5 — al resolverse o cerrarse un caso de servicio se le pide al cliente que califique
+# (CaseSurvey, en segundo plano). El estado y la etapa se guardan por separado en la misma transacción: se recuerda
+# que cambió el estado (en el commit solo se ve el último guardado), igual que WorkshopOrder.
+module CaseSurveyRequest
+  extend ActiveSupport::Concern
+
+  included do
+    after_update -> { @survey_status_changed = true }, if: -> { saved_change_to_status? && CaseSurvey::STATUSES.include?(status) }
+    after_commit :request_survey, on: :update
+  end
+
+  private
+
+  def request_survey
+    return unless @survey_status_changed
+
+    @survey_status_changed = false
+    return if survey_requested_at || csat_rating || contact_id.nil?
+
+    CaseSurveys::RequestJob.perform_later(id)
+  end
+end

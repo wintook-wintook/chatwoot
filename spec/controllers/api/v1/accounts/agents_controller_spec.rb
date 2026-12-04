@@ -138,6 +138,16 @@ RSpec.describe 'Agents API', type: :request do
         expect(response_data['auto_offline']).to be(false)
         expect(other_agent.account_users.first.role).to eq('administrator')
       end
+
+      # Cotizaciones › Formatos — el teléfono de trabajo del vendedor en esta cuenta.
+      it 'guarda el teléfono de trabajo del agente en la cuenta y lo borra si llega vacío' do
+        url = "/api/v1/accounts/#{account.id}/agents/#{other_agent.id}"
+        put url, params: { phone: '  +52 55 1234  5678 ' }, headers: admin.create_new_auth_token, as: :json
+        expect(response.parsed_body['phone']).to eq('+52 55 1234 5678')
+
+        put url, params: { phone: '' }, headers: admin.create_new_auth_token, as: :json
+        expect(other_agent.account_users.first.phone).to be_nil
+      end
     end
   end
 

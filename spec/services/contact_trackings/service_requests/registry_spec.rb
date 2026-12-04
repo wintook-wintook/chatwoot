@@ -134,4 +134,78 @@ RSpec.describe ContactTrackings::ServiceRequests::Registry do
       expect(caso.metadata['faltan_campos']).to eq([])
     end
   end
+
+  describe 'fechas que ya pasaron (27/11/2026, pruebas con la guía de SSUSA)' do
+    let(:ahora) { Time.find_zone('America/Mexico_City').local(2026, 11, 26, 17, 30) }
+
+    before { travel_to(ahora) }
+
+    it 'una fecha u hora que ya pasó no queda como fecha del servicio: se guarda aparte' do
+      caso = registrar(grua(date_text: 'hoy', time_text: '14:00')).first.ticket
+
+      datos = caso.metadata['servicio']
+      expect(datos.values_at('date', 'time', 'past_date', 'past_time')).to eq([nil, nil, '2026-11-26', '14:00'])
+    end
+
+    it '«para hoy» sin hora sí es hoy (no ya pasó)' do
+      caso = registrar(grua(date_text: 'para hoy', time_text: nil)).first.ticket
+
+      expect(caso.metadata['servicio'].values_at('date', 'past_date')).to eq(['2026-11-26', nil])
+    end
+
+    it 'después de una hora pasada, «a las 20:00» completa ese mismo día; otra hora pasada no' do
+      caso = registrar(grua(date_text: 'hoy', time_text: '14:00')).first.ticket
+      registro = ->(texto) { described_class.new(tracking: nil, message: mensaje, escalation: '', timezone: 'America/Mexico_City', text: texto) }
+
+      registro.call('mejor a las 16:00').complete!(caso)
+      expect(caso.reload.metadata['servicio']['date']).to be_nil
+
+      registro.call('entonces a las 20:00').complete!(caso)
+      expect(caso.reload.metadata['servicio'].values_at('date', 'time', 'past_date')).to eq(['2026-11-26', '20:00', nil])
+    end
+
+    it 'con @solicitudes(fecha=mes/dia), 12/03/2026 es 3 de diciembre' do
+      caso = described_class.new(tracking: nil, message: mensaje, timezone: 'America/Mexico_City',
+                                 escalation: '@solicitudes(fecha=mes/dia) -> @crear_ticket(tipo=Solicitud de transporte)')
+                            .register!([grua(date_text: 'FECHA 12/03/2026', time_text: '09:00 AM')]).first.ticket
+      expect(caso.metadata['servicio']['date']).to eq('2026-12-03')
+    end
+  end
+
+  describe '03/12/2026 (conv. 72 de SSUSA)' do
+    def registrar_con(escalation, *servicios)
+      described_class.new(tracking: nil, message: mensaje, escalation: escalation, timezone: 'America/Mexico_City').register!(servicios)
+    end
+
+    let(:con_contacto) { '@solicitudes(contacto=mismo) -> @crear_ticket(tipo=Solicitud de transporte)' }
+
+    it 'con contacto=mismo, un servicio nuevo sin contacto toma el de otro abierto y lo dice' do
+      registrar_con(con_contacto, grua(site_contact: 'Benjamin 9381047968'))
+      torton = servicio.new(label: 'Torton', equipment_type: 'torton', stops: [{ 'lugar' => 'Ciudad del Carmen' }], folios: [])
+
+      nuevo = registrar_con(con_contacto, torton).first.ticket
+      expect(nuevo.metadata['servicio'].slice('site_contact', 'contacto_de'))
+        .to eq('site_contact' => 'Benjamin 9381047968',
+               'contacto_de' => CaseTicket.order(:id).first.folio.presence || CaseTicket.order(:id).first.id.to_s)
+      expect(nuevo.description).to include('Responsable en sitio: Benjamin 9381047968')
+    end
+
+    it 'sin la opción, como siempre: no toma el contacto de otro servicio' do
+      registrar(grua(site_contact: 'Benjamin 9381047968'))
+      torton = servicio.new(label: 'Torton', equipment_type: 'torton', stops: [{ 'lugar' => 'Ciudad del Carmen' }], folios: [])
+
+      expect(registrar(torton).first.ticket.metadata.dig('servicio', 'site_contact')).to be_nil
+    end
+
+    it 'un caso que apartó otra unidad se sigue reconociendo por el equipo que pidió, sin regresarle ese equipo' do
+      caso = registrar(grua).first.ticket
+      datos = caso.metadata['servicio'].merge('equipment_type' => 'Plataforma plana', 'equipo_pedido' => 'grúa', 'label' => 'Plataforma plana')
+      caso.update!(metadata: caso.metadata.merge('servicio' => datos))
+
+      entry = registrar(grua(notes: 'con maniobristas')).first
+      expect([entry.created, entry.ticket.id]).to eq([false, caso.id])
+      expect(entry.ticket.metadata['servicio'].slice('equipment_type',
+                                                     'notes')).to eq('equipment_type' => 'Plataforma plana', 'notes' => 'con maniobristas')
+    end
+  end
 end

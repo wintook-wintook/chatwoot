@@ -1,50 +1,76 @@
 ---
 key: agentes_ia
-title: Agentes IA
+title: Agentes a medida (Agentes IA)
 areas: [ai_agents]
-keywords: [agente ia, agentes ia, nuevo agente, crear agente, entrenamiento, asistente de agentes, ficha del agente, versiones, restaurar version, probar agente, publicar cambios, galeria, prompts publicados, bajar de la galeria, canal del agente, bandeja del agente, bot de seguimientos, rutas, en construccion, contexto ia]
-pages: [ai_agents, trackings]
+keywords: [agente ia, agentes ia, agentes a medida, nuevo agente, crear agente, entrenamiento, asistente de agentes, recursos, ficha del agente, ficha de agente ia, agente y canal, fuentes de datos, agenda, tickets, archivos, bienvenida, preguntas, datos del negocio, variables, reglas, probar y crear, listo para atender, versiones, restaurar version, probar agente, probar fuentes, pruebas y diagrama, publicar cambios, galeria, prompts publicados, bajar de la galeria, publicar prompt, canal del agente, bandeja del agente, bot de seguimientos, rutas, en construccion, contexto ia, mensajes seguidos, esperar mensajes seguidos, imagenes, sinonimos, motor 1.0, en prueba]
+pages: [ai_agents, trackings, agent_tester]
+sources:
+  - app/javascript/dashboard/routes/dashboard/settings/trackingTemplates/*.vue
+  - app/javascript/dashboard/views/contactTrackings/AgentWorkspace.vue
+  - app/javascript/dashboard/views/contactTrackings/Assistant.vue
+  - app/javascript/dashboard/views/contactTrackings/ficha/*.vue
+  - app/javascript/dashboard/views/contactTrackings/agents/*.vue
+  - app/javascript/dashboard/i18n/locale/es/trackingTemplates.json
+  - app/javascript/dashboard/i18n/locale/es/trackingAssistant.json
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
-Un agente IA es un asistente que le escribe a tus clientes y les contesta en tu nombre. Cada agente tiene un nombre, un objetivo, la bandeja (canal) donde trabaja y su Entrenamiento: las instrucciones que sigue y los temas que atiende, con la fuente de la que saca cada respuesta. Los usan los seguimientos, las campañas de agentes IA y las reglas de automatización.
+Un agente a medida es un asistente que le escribe a tus clientes y les contesta en tu nombre, armado a tu gusto. Cada agente tiene un nombre, un objetivo, la bandeja (canal) donde trabaja y su Entrenamiento: las instrucciones que sigue y los temas que atiende, con la fuente de la que saca cada respuesta. Los usan los seguimientos, las campañas de agentes IA y las reglas de automatización.
+Esta guía es del Motor 1.0 (el de siempre). Los agentes armados con el Motor 2.0 están en la misma lista: ver [[agentes_motor2]]. Los puestos ya empaquetados (prospectos, clientes, vendedor de campaña, cobranza) están en [[agentes_listos]].
 
 ## Dónde está
-Agentes IA › Agentes. La lista muestra Nombre, Objetivo, Canal, Acciones y Actualizado; se busca por nombre y se filtra por canal. Los administradores ven además la columna Revisión y las pestañas «En construcción» (agentes que se están armando y no se han publicado) y «Recursos».
-Al abrir un agente entras a su espacio, con tres pestañas: Entrenamiento, Ficha y Versiones.
+Agentes IA › Agentes a medida ([[ai_agents]]). Arriba hay tres pestañas:
+- «Agentes»: la lista con Nombre, Objetivo, Canal, Acciones y Actualizado (los del Motor 2.0 llevan la etiqueta «2.0» y los que están en prueba, «En prueba»). Se busca por nombre y se filtra por etiqueta y por canal. Los administradores ven además la columna «Revisión» (verde «con temas», gris «conversacional» o «sin Entrenamiento», rojo «no ejecuta» si tiene errores).
+- «En construcción»: agentes que se están armando con el Asistente y no se han creado. Se retoman o se borran.
+- «Recursos»: el catálogo del motor (cada directiva con su estado en tu cuenta y su nombre exacto para copiar) y las frases de clientes.
+Al abrir un agente entras a su espacio. El administrador ve las pestañas «Recursos», «Entrenamiento», «Pruebas y diagrama», «Probar fuentes» y «Versiones». Quien no es administrador ve «Ficha de Agente IA» y «Versiones».
 
 ## Cómo se hace
 ### Crear un agente
-1. En Agentes IA › Agentes pulsa «Nuevo agente».
-2. Elige cómo empezar: «Con el Asistente (conversar, pegar o importar)», «Bajar de la Galería» o «Formulario en blanco».
-3. Con el Asistente, cuéntale qué quieres que haga el agente; él escribe el Entrenamiento y tú lo puedes editar a mano. También puedes pegar un prompt o usar «Crear desde instrucciones (.md)».
-4. Cuando el comprobador ya no marque problemas, pulsa «Crear el Agente IA» y llena nombre, objetivo y bandeja.
+1. En Agentes IA › Agentes a medida pulsa «Nuevo agente».
+2. Elige cómo empezar. Con el Motor 1.0: «Con el Asistente (conversar, pegar o importar)» o «Bajar de la Galería». Al final está «Motor 2.0 (beta): ficha con habilidades y probador» (ver [[agentes_motor2]]). Quien no es administrador solo tiene «Formulario en blanco».
+3. «Con el Asistente» abre la pestaña «Recursos» con su lista a la izquierda: «Agente y canal», «Fuentes de datos», «Agenda», «Tickets», «Archivos», «Bienvenida», «Preguntas», «Datos del negocio», «Variables», «Reglas» y «Probar y crear». Marca lo que va a usar tu agente; con eso se arma todo lo demás.
+4. En «Agente y canal» pon el nombre, el objetivo, el «Nombre que verá el cliente», el trato y el tono, el «Canal», el «Tiempo entre intentos», el «Núm. intentos» y, en WhatsApp, la «Plantilla de WhatsApp por intento» (siempre a la vista, con su vista previa). En correo hay «Firma del correo».
+5. En «Probar y crear» prueba al agente antes de crearlo y pulsa «Crear agente». Arriba ves «Listo para atender» con lo que le falta.
+Si prefieres armarlo platicando, el Asistente escribe el Entrenamiento; también puedes pegar un prompt o usar «Crear desde instrucciones (.md)» y al final pulsar «Crear el Agente IA».
 
-### Probarlo antes de publicar
-1. En la pestaña Entrenamiento usa «Probar sin enviar nada»: escribe una pregunta como la haría un cliente y ves a qué tema cae, en qué fuente busca y qué encuentra. No se envía ningún mensaje.
-2. Con el agente ya creado, «Probar el agente» corre una pila de pruebas con el motor real en el canal de pruebas y deja descargar el informe.
-3. «Analizar» revisa el texto contra las reglas del motor, «Optimizar» propone una versión más corta y «Explicar selección» te dice qué hace un fragmento.
+### Afinar un agente que ya existe
+1. En «Recursos» cambia lo que necesites y pulsa «Guardar ficha». Si un cambio pide tocar el Entrenamiento, sale en «Cambios para el Entrenamiento»: «Aplicar todos» lo aplica; nada cambia hasta que lo apliques.
+2. En «Entrenamiento» editas las instrucciones con el Asistente o a mano. «Analizar» revisa el texto contra las reglas del motor, «Optimizar» propone una versión más corta y «Explicar selección» te dice qué hace un fragmento.
+3. Pulsa «Publicar cambios»: queda guardado como una versión nueva.
 
-### Publicar cambios y volver atrás
-1. Edita en la pestaña Entrenamiento y pulsa «Publicar cambios». Queda guardado como una versión nueva.
-2. En la pestaña Versiones ves cada cambio, quién lo hizo y desde dónde; «Ver cambios» muestra las diferencias.
-3. «Restaurar» regresa el agente a una versión anterior sin borrar nada: vuelve como una versión nueva.
+### Esperar mensajes seguidos
+En «Agente y canal» está «Esperar mensajes seguidos (segundos)». Si el cliente manda varios mensajes seguidos, el agente espera esos segundos y los contesta juntos en una sola respuesta. Con 0 contesta cada mensaje al momento, como siempre.
 
-### La Ficha y la bandeja del agente
-1. En la pestaña Ficha están el nombre, el objetivo, «Nombre que verá el cliente» y el Contexto IA (datos del negocio que el agente puede citar).
-2. En «Agente seguimiento» eliges el «Canal (Inbox)», el número de intentos, el tiempo entre intentos y, en WhatsApp, la plantilla de cada intento. En correo hay además «Firma para correo».
-3. Pulsa «Guardar Cambios».
-Solo aparecen las bandejas que tienen activo el Bot de Seguimientos en Ajustes › Integraciones.
+### Probarlo
+1. En «Entrenamiento» usa «Probar sin enviar nada»: escribe una pregunta como la haría un cliente y ves a qué tema cae, en qué fuente busca y qué encuentra. No se envía ningún mensaje.
+2. En «Pruebas y diagrama», «Probar el agente» corre una pila de pruebas con el motor real y ves el agente dibujado.
+3. En «Probar fuentes» buscas como busca el agente: por parecido, en hojas exactas, en el ERP o en el foro.
+4. Para probarlo como cliente, sin WhatsApp: pulsa «Poner en prueba» en su renglón de la lista y cualquier usuario lo prueba en [[agent_tester]]. Ver [[probador_agentes]].
 
-### Bajar un prompt publicado
-1. En la pestaña Entrenamiento pulsa «Prompts publicados» (o «Nuevo agente» › «Bajar de la Galería»).
-2. Revisa uno y pulsa «Bajar a mi cuenta». Queda como un agente nuevo tuyo; adáptalo a tu negocio con el Asistente.
+### Volver atrás
+1. En «Versiones» ves cada cambio, quién lo hizo y desde dónde (Alta, A mano, Asistente…); «Ver cambios» muestra las diferencias y «Comparar con» elige contra qué versión.
+2. «Restaurar» regresa el agente a una versión anterior sin borrar nada: vuelve como una versión nueva.
 
-## Dudas frecuentes
+### Bajar o publicar un prompt
+1. En «Entrenamiento» pulsa «Prompts publicados» (o «Nuevo agente» › «Bajar de la Galería»).
+2. Revisa uno y pulsa «Bajar a mi cuenta». Queda como un agente nuevo tuyo; adáptalo a tu negocio.
+3. «Publicar prompt» deja que otras cuentas bajen una copia del tuyo. Solo lo puede hacer un usuario que el equipo de la plataforma autorizó.
+
+## Reglas y límites
+- Solo aparecen como canal las bandejas que tienen activo el Bot de Seguimientos en Ajustes › Integraciones.
+- Con WhatsApp, cada intento necesita una plantilla aprobada.
+- Si el cliente manda una foto o un video, el agente sabe que llegó una imagen y no supone lo que muestra.
+- Los archivos se suben cuando el agente ya existe, en «Recursos» › «Archivos».
+- Un saludo solo no se va al tema anterior, y los mensajes de hace más de 12 horas no cuentan para decidir el tema.
+- Agentes a medida es otro motor: lo de [[seguimiento_ia]] y [[agentes_listos]] no se configura aquí.
+
+## Preguntas frecuentes
 - ¿Cómo llega un agente a mis clientes? Con un seguimiento («Delegar seguimiento» › «Seleccionar agente entrenado»), con una campaña de Campañas › De agentes IA o con la acción «Asignar Agente IA» de una regla en Agentes IA › Automatización.
 - ¿Cómo contesta? En la conversación del seguimiento: le escribe al cliente en cada intento y, cuando el cliente responde, contesta según su Entrenamiento y las fuentes de la Base de Conocimiento que usan sus temas.
 - ¿Por qué no puedo borrar un agente? Si tiene seguimientos activos, campañas o automatizaciones que lo usan, primero hay que quitarlo de ahí.
+- ¿Por qué no veo el Entrenamiento? Solo lo ven y editan los administradores; los demás ven la «Ficha de Agente IA».
 - El Asistente necesita la integración de OpenAI de la empresa.
-- Publicar un prompt para otras empresas solo lo puede hacer un usuario que el equipo de la plataforma autorizó.
 
 ## Quién puede
-El área Agentes IA la ve el Administrador y, por omisión, el Supervisor solo para consultar. Crear o cambiar agentes pide el área Agentes IA en «todo»; la pestaña Entrenamiento con el Asistente, la Galería y restaurar versiones son solo para administradores. Vendedor, Técnico y Consulta no entran, salvo que el administrador lo cambie en Ajustes › Roles.
+El área Agentes IA la ve el Administrador y, por omisión, el Supervisor solo para consultar. Crear o cambiar agentes pide el área Agentes IA en «todo». Recursos, Entrenamiento, Pruebas y diagrama, Probar fuentes, la Galería y restaurar versiones son solo para administradores. Vendedor, Técnico y Consulta no entran, salvo que el administrador lo cambie en Ajustes › Roles.

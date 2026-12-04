@@ -50,7 +50,7 @@ class Api::V1::Accounts::CaseTasksController < Api::V1::Accounts::BaseController
 
     prev_assignee_id = @task.assignee_id
     was_done = @task.done?
-    return if !was_done && task_params[:status].to_s == 'done' && missing_task_report?(@task)
+    return if missing_close_report?(@task, was_done, task_params[:status])
 
     # @tickets_cases — solicitante: solo se puede fijar si aún NO tiene (tareas
     # antiguas). Una vez puesto es firma inmutable, no se reasigna.
@@ -203,10 +203,10 @@ class Api::V1::Accounts::CaseTasksController < Api::V1::Accounts::BaseController
   # Plan-Clase-Proyecto P2 (hito) · Plan-Bandeja-Prioridad (duración estimada y
   # «Programada para»).
   def plan_fields(task)
-    { milestone: task.milestone, estimated_minutes: task.estimated_minutes, planned_on: task.planned_on,
-      # Plan-Plantilla-Tareas-Etapa — nació de la plantilla de una etapa.
-      required: task.required, stage: task.case_type_column&.label, team: task.team && { id: task.team.id, name: task.team.name },
-      documentation: task.documentation_for_column_id.present?, report_required: task.report_required? }
+    # required/stage: nació de la plantilla de una etapa (Plan-Plantilla-Tareas-Etapa) · task_recurrence_id: 🔁 en el caso.
+    { milestone: task.milestone, estimated_minutes: task.estimated_minutes, planned_on: task.planned_on, required: task.required,
+      stage: task.case_type_column&.label, team: task.team && { id: task.team.id, name: task.team.name },
+      documentation: task.documentation_for_column_id.present?, report_required: task.report_required?, task_recurrence_id: task.task_recurrence_id }
       .merge(client_fields(task))
   end
 

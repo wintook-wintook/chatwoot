@@ -20,6 +20,8 @@ export const emptyFineFilters = () => ({
   ticket_kind: '',
   assignee_id: '',
   billable: '', // Orden de trabajo: yes | no
+  internal_use: '', // exclude | only — organizaciones de «uso interno» (la propia empresa)
+  commitment: '', // Comercial: no = sin compromiso del cliente
   date_field: '',
   date_preset: '',
   date_from: '',
@@ -38,8 +40,9 @@ export const FINE_FILTERS_BY_CLASS = {
     'category_id',
     'ticket_kind',
     'assignee_id',
+    'internal_use',
   ],
-  commercial: ['date', 'priority', 'assignee_id'],
+  commercial: ['date', 'priority', 'commitment', 'assignee_id', 'internal_use'],
   // Plan-Clase-Orden-de-Trabajo — como Soporte sin origen ni naturaleza ITIL,
   // más facturable (F2b).
   work_order: [
@@ -49,8 +52,9 @@ export const FINE_FILTERS_BY_CLASS = {
     'affected_service_id',
     'category_id',
     'assignee_id',
+    'internal_use',
   ],
-  project: ['date', 'priority', 'assignee_id'],
+  project: ['date', 'priority', 'assignee_id', 'internal_use'],
 };
 
 // «¿Qué fecha?» por clase; la primera es la que se ofrece de entrada.
@@ -173,6 +177,10 @@ export const BOARD_CLOSED_OPTIONS = ['hide', '7', '30', '90', 'all'];
 export const DEFAULT_BOARD_CLOSED = '30';
 
 export const BILLABLE_OPTIONS = ['yes', 'no'];
+// Uso interno: sin lo de la propia empresa (como cuenta el Resumen del negocio) o solo eso.
+export const INTERNAL_USE_OPTIONS = ['exclude', 'only'];
+// Compromiso (Comercial): solo «sin compromiso»; «Solo comprometidas» ya es un botón.
+export const COMMITMENT_OPTIONS = ['no'];
 
 const OPEN_RESULTS = ['active', 'postponed'];
 const CLOSED_RESULTS = ['won', 'lost', 'cancelled'];
@@ -366,6 +374,8 @@ export const fineFiltersToParams = (filters, caseClass, scope, opts = {}) => {
       Object.assign(params, dateFilterParams(filters, caseClass, opts));
     } else if (key === 'billable') {
       params.billable = filters.billable === 'yes';
+    } else if (key === 'commitment') {
+      params.committed = false;
     } else {
       params[key] = filters[key];
     }

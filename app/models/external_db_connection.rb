@@ -36,7 +36,8 @@ class ExternalDbConnection < ApplicationRecord
 
   enum engine: { firebird: 0, mssql: 1 }
   # Tipo de ERP → determina la librería de consultas a sembrar (F6).
-  enum erp_type: { generic: 0, sae: 1, microsip: 2, contpaq: 3 }, _prefix: :erp
+  enum erp_type: { generic: 0, sae: 1, microsip: 2, contpaq: 3, mybusiness: 4 }, _prefix: :erp # 4: CrmZeus S0
+  has_many :crm_settings, dependent: :nullify # CrmZeus S0: la que usa CrmZeus para sincronizar
 
   validates :name, presence: true, uniqueness: { scope: :account_id }
   validates :engine, presence: true
@@ -44,7 +45,14 @@ class ExternalDbConnection < ApplicationRecord
   validates :port, presence: true, numericality: { only_integer: true, greater_than: 0 }
   validates :database, presence: true
 
+  validate :engine_matches_erp
+
   scope :active, -> { where(active: true) }
+
+  # Motores en que viene cada ERP (CrmZeus S1): Microsip solo Firebird; SAE, Firebird o SQL Server; CONTPAQi y
+  # MyBusiness POS solo SQL Server. Genérico, cualquiera.
+  ERP_ENGINES = { 'microsip' => %w[firebird], 'contpaq' => %w[mssql], 'mybusiness' => %w[mssql] }.freeze
+  ENGINE_NAMES = { 'firebird' => 'Firebird', 'mssql' => 'SQL Server' }.freeze
 
   # Firebird: "host/port:/ruta.fdb" · SQL Server lo arma el adaptador con host/port/database.
   def firebird_dsn
@@ -54,5 +62,14 @@ class ExternalDbConnection < ApplicationRecord
   # No filtra credenciales al serializar para el frontend.
   def push_event_data
     { id: id, name: name, engine: engine, host: host, active: active }
+  end
+
+  private
+
+  def engine_matches_erp
+    allowed = ERP_ENGINES[erp_type.to_s]
+    return if allowed.nil? || engine.nil? || allowed.include?(engine.to_s)
+
+    errors.add(:engine, "debe ser #{allowed.map { |item| ENGINE_NAMES[item] }.to_sentence(last_word_connector: ' o ')} para este ERP")
   end
 end

@@ -1,0 +1,100 @@
+# Sectores de Kontrolya (Plan-Organizador-Sectores). El sector RECOMIENDA, no amarra: lo que no trae se puede
+# prender desde Ajustes › Tu empresa › Capacidades.
+#
+#   status      active (completo) · assumed (se da por hecho con lo que hay) · preparing · frozen (hasta tener cliente)
+#   visible     sale en Ajustes › Tu empresa · selectable  se puede elegir
+#   all         General: todo lo que existe va prendido (así trabajan las cuentas de antes)
+#   capabilities  solo las del sector (las general: true de capabilities.yml van en todos y no se listan aquí)
+#               base (siempre prendida) · optional (prendida, se puede apagar) · available (apagada, se puede prender)
+#               lo que no está en la lista va apagado y se puede prender
+# Por elegir (2026-12-02): donde arranca una cuenta NUEVA (Account#start_with_included). Solo lo incluido para
+# todos (general: true); al elegir su sector se prende lo suyo. No sale en la lista ni se elige.
+starter:
+  code: S-
+  name: Por elegir
+  about: Cuenta nueva que todavía no elige a qué se dedica. Solo trae lo incluido para todos.
+  status: active
+  visible: false
+  selectable: false
+  capabilities: {}
+general:
+  code: S0
+  name: General
+  about: Todo lo de Kontrolya prendido. Puedes apagar lo que no uses.
+  status: active
+  visible: true
+  selectable: true
+  all: true
+technical_service:
+  code: S1
+  name: Servicio técnico
+  about: Reparan, instalan o dan mantenimiento a los equipos de sus clientes, en su taller o en campo, con pólizas.
+  giros: [Empresa de TI, Taller (cualquier equipo), Servicio en campo]
+  status: active
+  visible: true
+  selectable: true
+  capabilities:
+    equipment: base
+    workshop: optional
+    workshop_internal: available
+    travel_expenses: available
+professional_services:
+  code: S2
+  name: Servicios profesionales
+  about: Despachos que atienden trámites y obligaciones recurrentes de sus clientes, por iguala o por horas.
+  giros: [Contadores, Despacho legal, Consultoría]
+  status: active
+  visible: true
+  selectable: true
+  capabilities:
+    obligations: base
+    client_documents: base
+trading:
+  code: S3
+  name: Comercialización
+  about: Venden productos a otras empresas o al público, con catálogo, cotizaciones, pedidos y cobranza.
+  giros: [Distribuidoras, Mayoristas, Fabricantes que venden a empresas]
+  status: assumed
+  visible: true
+  selectable: true
+  capabilities:
+    travel_expenses: optional
+    route_sales: optional
+unit_sales:
+  code: S4
+  name: Venta de unidades
+  about: Venden piezas únicas de inventario (propiedades, autos, lotes).
+  giros: [Inmobiliaria, Autos seminuevos, Lotes]
+  status: frozen
+  visible: false
+  selectable: false
+insurance:
+  code: S5
+  name: Seguros y finanzas
+  about: Pólizas con vencimiento, renovaciones y siniestros.
+  giros: [Brokers de seguros, Créditos]
+  status: frozen
+  visible: false
+  selectable: false
+appointment_services:
+  code: S6
+  name: Servicios con cita
+  about: Atienden con cita y venden sus servicios o paquetes.
+  giros: [Estética, Spa, Consultorio, Gimnasio]
+  status: assumed
+  visible: true
+  selectable: true
+projects_construction:
+  code: S7
+  name: Proyectos y obra
+  about: Proyectos con fases y cobro por hitos (remodelación, construcción, eventos).
+  status: frozen
+  visible: false
+  selectable: false
+education:
+  code: S8
+  name: Educación
+  about: Inscripciones, colegiaturas y grupos.
+  status: frozen
+  visible: false
+  selectable: false

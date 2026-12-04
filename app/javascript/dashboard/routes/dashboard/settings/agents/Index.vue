@@ -69,12 +69,6 @@ const getAgentRolePermissions = agent => {
   return customRole?.permissions || [];
 };
 
-const verifiedAdministrators = computed(() => {
-  return agentList.value.filter(
-    agent => agent.role === 'administrator' && agent.confirmed
-  );
-});
-
 const showEditAction = agent => {
   // proyecto@user_contact: los administradores siempre pueden ser editados
   if (agent.role === 'administrator') {
@@ -291,6 +285,8 @@ const confirmDeletion = () => {
         :field-profile="currentAgent.field_profile || {}"
         :agent-contact-id="currentAgent.agent_contact_id"
         :agent-contact="currentAgent.agent_contact"
+        :phone="currentAgent.phone || ''"
+        :price-list-id="currentAgent.price_list_id || null"
         @close="hideEditPopup"
       />
     </woot-modal>

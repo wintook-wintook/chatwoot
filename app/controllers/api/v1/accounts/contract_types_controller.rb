@@ -41,9 +41,12 @@ class Api::V1::Accounts::ContractTypesController < Api::V1::Accounts::BaseContro
     render json: { error: I18n.t('contracts.errors.type_not_found') }, status: :not_found
   end
 
+  AUTOMATION = [:renewal_task, :renewal_opportunity, :renewal_notify, { renewal_days: [], included: %i[kind amount period] }].freeze
+
   def type_params
     params.require(:contract_type).permit(:name, :color, :default_every, :default_unit, :default_term_months,
-                                          :default_auto_renew, :active, :position, custom_fields: %i[key label type])
+                                          :default_auto_renew, :active, :position, custom_fields: %i[key label type],
+                                                                                   automation: AUTOMATION)
   end
 
   def render_errors(record)
@@ -52,6 +55,7 @@ class Api::V1::Accounts::ContractTypesController < Api::V1::Accounts::BaseContro
 
   def type_json(type, contracts_count)
     type.slice(:id, :name, :color, :default_every, :default_unit, :default_term_months, :default_auto_renew,
-               :custom_fields, :active, :position).merge(contracts_count: contracts_count)
+               :custom_fields, :active, :position)
+        .merge(contracts_count: contracts_count, automation: type.automation.to_h.merge('renewal_days' => type.renewal_days))
   end
 end

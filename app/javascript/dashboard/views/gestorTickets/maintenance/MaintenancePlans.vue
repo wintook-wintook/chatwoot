@@ -8,6 +8,7 @@ import MaintenancePlansAPI from 'dashboard/api/maintenancePlans';
 import Spinner from 'shared/components/Spinner.vue';
 import MaintenancePlanForm from './MaintenancePlanForm.vue';
 import PlanList from './PlanList.vue';
+import { localDateISO } from 'dashboard/helper/localDate';
 
 const WINDOWS = ['30', '90', 'all'];
 
@@ -30,7 +31,7 @@ export default {
       const term = this.search.trim().toLowerCase();
       const limit = new Date();
       limit.setDate(limit.getDate() + Number(this.window));
-      const until = limit.toISOString().slice(0, 10);
+      const until = localDateISO(limit);
       return this.plans.filter(plan => {
         if (this.window !== 'all' && plan.next_due_on > until) return false;
         if (!term) return true;

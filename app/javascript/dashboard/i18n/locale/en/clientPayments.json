@@ -1,0 +1,83 @@
+{
+  "CLIENT_PAYMENTS": {
+    "TITLE": "Customer payments",
+    "SUBTITLE": "What your customers must pay (taxes, fees) and the receipts they uploaded in their portal. They are registered on each organization page.",
+    "CARD_TITLE": "Customer payments",
+    "CARD_HINT": "What they must pay, with a due date and what you share (payment reference or a file). They see it in their portal, upload a receipt with «I paid» and get reminders 3 days before and on the day.",
+    "NEW": "New payment",
+    "SAVE": "Save",
+    "CANCEL": "Cancel",
+    "REMOVE": "Remove",
+    "CONFIRM": "Confirm payment",
+    "RETURN": "Send receipt back",
+    "RETURN_PROMPT": "Why are you sending it back? (shown in their portal)",
+    "REMOVE_CONFIRM": "Remove this payment? This cannot be undone.",
+    "SAVED": "Payment saved: it is now in their portal.",
+    "SAVE_ERROR": "Could not save.",
+    "LOAD_ERROR": "Could not load payments.",
+    "LOADING": "Loading…",
+    "NEED_FIELDS": "Write the concept and the due date.",
+    "EMPTY": "No pending payments.",
+    "EMPTY_TAB": "No payments here.",
+    "SHOW_CLOSED": "Show confirmed and cancelled ({n})",
+    "HIDE_CLOSED": "Hide confirmed and cancelled",
+    "DUE": "Due: {date}",
+    "OWNER": "owner: {name}",
+    "ATTACHMENT": "What we shared: {name}",
+    "PROOF": "Their receipt: {name}",
+    "CONFIRMED_BY": "Confirmed by {name}",
+    "STATE": {
+      "pending": "Pending",
+      "overdue": "Overdue",
+      "reported": "To review",
+      "confirmed": "Confirmed",
+      "cancelled": "Cancelled"
+    },
+    "TABS": {
+      "reported": "To review",
+      "overdue": "Overdue",
+      "pending": "Pending",
+      "confirmed": "Confirmed"
+    },
+    "FORM": {
+      "CONCEPT": "Concept",
+      "CONCEPT_PLACEHOLDER": "e.g. November tax payment",
+      "AMOUNT": "Amount (optional)",
+      "DUE_ON": "Due date",
+      "NOTE": "Instructions for the customer",
+      "NOTE_PLACEHOLDER": "e.g. Payment reference 0123 4567 8901",
+      "CONTACT": "Who is it for?",
+      "WHOLE_ORGANIZATION": "The organization (first contact)",
+      "OWNER": "Owner",
+      "ME": "Me",
+      "ATTACHMENT": "File for the customer (optional)"
+    }
+  },
+  "PROFITABILITY": {
+    "TITLE": "Profitability by customer",
+    "SUBTITLE": "What each customer leaves: what they pay (contracts and billable hours) against the hours your team spends.",
+    "FROM": "From",
+    "TO": "To",
+    "HOURLY_COST": "Your team's hourly cost",
+    "SAVE_COST": "Save cost",
+    "COST_SAVED": "Hourly cost saved.",
+    "NO_COST": "Set your team's hourly cost to calculate what serving each customer costs.",
+    "LOADING": "Loading…",
+    "LOAD_ERROR": "Could not load the report.",
+    "SAVE_ERROR": "Could not save.",
+    "EMPTY": "No contracts or hours in those months.",
+    "CLIENT": "Customer",
+    "LOSS": "loss",
+    "LOSSES": "Customers at a loss",
+    "COLUMNS": {
+      "contracts": "Contracts",
+      "billable": "Billable hours",
+      "income": "Income",
+      "hours": "Hours spent",
+      "cost": "Cost",
+      "margin": "Margin",
+      "margin_pct": "Margin %"
+    },
+    "HOW": "Active contracts per month for each month in the range; billable hours at their rate; cost = all hours spent (cases and activity) × hourly cost."
+  }
+}

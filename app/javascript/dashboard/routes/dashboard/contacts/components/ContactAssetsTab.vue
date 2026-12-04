@@ -66,7 +66,18 @@ export default {
       }
     },
     detail(asset) {
-      return [asset.brand, asset.model, asset.serial && `#${asset.serial}`]
+      return [
+        asset.equipment_type,
+        asset.identifier,
+        asset.brand,
+        asset.model,
+        asset.serial && `#${asset.serial}`,
+        asset.meter_value !== null &&
+          asset.meter_value !== undefined &&
+          `${asset.meter_value.toLocaleString('es-MX')} ${
+            asset.meter_unit || ''
+          }`,
+      ]
         .filter(Boolean)
         .join(' · ');
     },

@@ -2,20 +2,22 @@
   Plan Actividad del caso — «💬 Conversaciones N ▾» en la barra de pestañas del
   caso. Lista las conversaciones ligadas (la principal marcada; las adicionales,
   p. ej. el correo, se pueden quitar), «Agregar conversación» y el aviso de las
-  del contacto que no están ligadas (punto ámbar en el botón).
-  Datos: GET/DELETE …/case_tickets/:id/conversations.
+  del contacto que no están ligadas (punto ámbar en el botón). Cada una se puede
+  «Mover a otro caso…» y una adicional, «Hacer principal».
+  Datos: GET/DELETE …/case_tickets/:id/conversations, POST …/:display_id/move|primary.
 -->
 <script>
 import { useAlert } from 'dashboard/composables';
 import CaseTicketsAPI from 'dashboard/api/caseTickets';
 import { frontendURL, conversationUrl } from 'dashboard/helper/URLHelper';
 import LinkConversationModal from '../conversation/LinkConversationModal.vue';
+import MoveConversationModal from './MoveConversationModal.vue';
 
 const T = 'CASE_TICKETS.ACTIVITY';
 
 export default {
   name: 'CaseConversationsMenu',
-  components: { LinkConversationModal },
+  components: { LinkConversationModal, MoveConversationModal },
   props: {
     ticket: { type: Object, required: true },
     // Cambia cuando el detalle recarga el caso: se vuelve a pedir la lista.
@@ -23,7 +25,13 @@ export default {
   },
   emits: ['openTab', 'linked'],
   data() {
-    return { linked: [], unlinked: [], open: false, showLink: false };
+    return {
+      linked: [],
+      unlinked: [],
+      open: false,
+      showLink: false,
+      moving: null, // conversación que se va a mover a otro caso
+    };
   },
   watch: {
     'ticket.id': 'load',
@@ -75,6 +83,36 @@ export default {
       this.showLink = false;
       this.$emit('linked');
       this.load();
+    },
+    openMove(conversation) {
+      this.open = false;
+      this.moving = conversation;
+    },
+    onMoved() {
+      this.moving = null;
+      this.$emit('linked');
+      this.load();
+    },
+    async makePrimary(conversation) {
+      // eslint-disable-next-line no-alert
+      if (
+        !window.confirm(
+          this.t('MAKE_PRIMARY_CONFIRM', { id: conversation.display_id })
+        )
+      ) {
+        return;
+      }
+      try {
+        await CaseTicketsAPI.makePrimaryConversation(
+          this.ticket.id,
+          conversation.display_id
+        );
+        useAlert(this.t('PRIMARY_DONE', { id: conversation.display_id }));
+        this.$emit('linked');
+        this.load();
+      } catch (e) {
+        useAlert(e.response?.data?.error || this.t('ERROR'));
+      }
     },
     async unlink(conversation) {
       // eslint-disable-next-line no-alert
@@ -145,6 +183,23 @@ export default {
         </span>
         <button
           v-else
+          v-tooltip="t('MAKE_PRIMARY')"
+          class="p-0 bg-transparent border-0 cursor-pointer text-slate-400 hover:text-woot-600 shrink-0"
+          data-test="conversation-make-primary"
+          @click="makePrimary(c)"
+        >
+          <fluent-icon icon="star-emphasis" size="12" />
+        </button>
+        <button
+          v-tooltip="t('MOVE')"
+          class="p-0 bg-transparent border-0 cursor-pointer text-slate-400 hover:text-woot-600 shrink-0"
+          data-test="conversation-move"
+          @click="openMove(c)"
+        >
+          <fluent-icon icon="arrow-swap" size="12" />
+        </button>
+        <button
+          v-if="!c.primary"
           v-tooltip="t('UNLINK')"
           class="p-0 bg-transparent border-0 cursor-pointer text-slate-400 hover:text-red-600 shrink-0"
           @click="unlink(c)"
@@ -181,6 +236,13 @@ export default {
       :ticket="ticket"
       @close="showLink = false"
       @linked="onLinked"
+    />
+    <MoveConversationModal
+      v-if="moving"
+      :ticket="ticket"
+      :conversation="moving"
+      @close="moving = null"
+      @moved="onMoved"
     />
   </div>
 </template>

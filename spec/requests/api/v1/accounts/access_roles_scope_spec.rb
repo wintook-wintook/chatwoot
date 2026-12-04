@@ -29,8 +29,8 @@ RSpec.describe 'Roles y permisos — alcance en el servidor' do
   end
 
   describe 'roles de la cuenta' do
-    it 'crea las 4 plantillas una sola vez y un agente sin rol cuenta como Supervisor' do
-      expect(AccessRole.for_account(account).map(&:key)).to eq(%w[supervisor seller technician viewer])
+    it 'crea las 5 plantillas una sola vez y un agente sin rol cuenta como Supervisor' do
+      expect(AccessRole.for_account(account).map(&:key)).to eq(%w[supervisor seller technician viewer distributor])
       expect { AccessRole.for_account(account) }.not_to change(AccessRole, :count)
 
       grant = Access::Grant.for(account.account_users.find_by(user: agent))

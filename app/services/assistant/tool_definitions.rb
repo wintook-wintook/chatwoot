@@ -28,7 +28,8 @@ module Assistant::ToolDefinitions
     fn('team_members', 'Personas del equipo (usuarios de la empresa, no clientes) por nombre o correo: compañeros, vendedores, ' \
                        'técnicos, supervisores. Para asignarles una tarea o ver su día.',
        { query: str('Nombre o correo (vacío = todo el equipo)') }),
-    fn('open_page', 'Abre una pantalla para el usuario.',
+    fn('open_page', 'Abre una pantalla para el usuario. profile = su perfil (su usuario); account_settings = la ' \
+                    'configuración de la cuenta (la empresa).',
        { target: { type: 'string', enum: Assistant::Pages::MAP.keys },
          id: int('Id del caso/contacto/organización o número de la conversación') }, %w[target]),
     fn('propose_note', 'Propone dejar una nota interna en un caso o en un contacto. Requiere confirmación.',
@@ -42,7 +43,9 @@ module Assistant::ToolDefinitions
        { title: str('Título'), starts_at: str('Inicio, hora local YYYY-MM-DDTHH:MM'),
          duration_minutes: int('Duración en minutos (default 30)'), description: str('Detalle'),
          location: str('Lugar'), is_visit: { type: 'boolean', description: 'Es una visita en sitio' },
-         case_id: int('Id del caso'), contact_id: int('Id del contacto'), organization_id: int('Id de la organización') },
+         case_id: int('Id del caso'), contact_id: int('Id del contacto'), organization_id: int('Id de la organización'),
+         participant_ids: { type: 'array', items: { type: 'integer' },
+                            description: 'Otros del equipo que van además del usuario (ids de team_members); la ven en su agenda' } },
        %w[title starts_at]),
     fn('propose_scheduled_message', 'Propone programar un mensaje al cliente en una conversación. Requiere confirmación.',
        { conversation_id: int('Número (display id) de la conversación'), content: str('Texto del mensaje'),
@@ -100,7 +103,9 @@ module Assistant::ToolDefinitions
        { conversation_id: int('Número de la conversación, si aplica'), content: str('Texto del borrador') }, %w[content])
   ].freeze
 
-  EXTRA = %w[Sales Guide Quote Conversation Field Event ClientTask Cancel Convert FollowUp Progress].freeze # Assistant::<X>ToolDefinitions::ALL
+  # Assistant::<X>ToolDefinitions::ALL
+  EXTRA = %w[Sales Guide Quote Conversation Field Event ClientTask Cancel Convert FollowUp Progress Setup Call Workshop Obligation
+             Analysis Manager Route].freeze
 
   # Al primer uso, no al cargar: los <X>ToolDefinitions usan D.fn de aquí (carga circular en eager load).
   def self.all = @all ||= (BASE + EXTRA.flat_map { |x| "Assistant::#{x}ToolDefinitions".constantize::ALL }).freeze

@@ -20,6 +20,9 @@
 <% if flash[:client_portal_error] %>
   <p class="p-3 mt-4 text-sm text-red-800 rounded-md bg-red-50"><%= flash[:client_portal_error] %></p>
 <% end %>
+<% if flash[:client_portal_notice] %>
+  <p class="p-3 mt-4 text-sm text-green-800 rounded-md bg-green-50"><%= flash[:client_portal_notice] %></p>
+<% end %>
 
 <% if @link.organization_id && @people.any? %>
   <section id="quien" class="p-4 mt-4 bg-white shadow-sm rounded-xl <%= 'hidden' if @person %>">
@@ -36,6 +39,70 @@
   </section>
 <% end %>
 
+<%# Plan-Servicio-Taller-Equipos T6 — sus equipos con medidor: reportar km u horas %>
+<% if @snapshot.meter_assets.any? %>
+  <section id="equipos" class="p-4 mt-4 bg-white shadow-sm rounded-xl">
+    <h2 class="m-0 text-base font-semibold"><%= t('client_portal.meters.title') %></h2>
+    <p class="m-0 mt-1 text-sm text-slate-600"><%= t('client_portal.meters.hint') %></p>
+    <% @snapshot.meter_assets.each do |asset| %>
+      <form action="<%= public_client_portal_reading_path(params[:token], asset.id) %>" method="post" class="flex flex-wrap items-center gap-2 py-2 mt-2 border-t border-slate-100">
+        <span class="flex-1 text-sm"><%= asset.display_name %>
+          <% if asset.meter_value %><span class="text-slate-500">· <%= t('client_portal.meters.last', value: number_with_delimiter(asset.meter_value.to_i), unit: asset.equipment_type.meter_unit, date: l(asset.meter_read_at.to_date, format: '%d/%m/%Y')) %></span><% end %>
+        </span>
+        <input name="value" inputmode="decimal" required placeholder="<%= asset.equipment_type.meter_unit %>" class="w-32 px-2 py-1 text-sm border rounded-md border-slate-300" />
+        <button class="px-3 py-1 text-sm font-semibold text-white bg-indigo-600 rounded-md"><%= t('client_portal.meters.save') %></button>
+      </form>
+    <% end %>
+  </section>
+<% end %>
+
+<%# Plan-Organizador-Sectores F2 · C-PAGO-CLI — sus pagos: lo que le compartimos y «Ya pagué» con su comprobante %>
+<% if @snapshot.payments.any? %>
+  <section id="pagos" class="p-4 mt-6 bg-white shadow-sm rounded-xl">
+    <h2 class="m-0 text-base font-semibold"><%= t('client_payments.portal.title') %></h2>
+    <p class="m-0 mt-1 text-sm text-slate-600"><%= t('client_payments.portal.hint') %></p>
+    <% @snapshot.payments.each do |payment| %>
+      <% state = payment.state %>
+      <div class="py-3 mt-2 border-t border-slate-100">
+        <p class="m-0 text-sm font-medium"><%= payment.concept %>
+          <% if payment.amount %><span class="text-slate-600">· <%= number_to_currency(payment.amount, unit: '$', precision: 2) %> <%= payment.currency %></span><% end %>
+        </p>
+        <p class="m-0 mt-1 text-xs <%= state == 'overdue' ? 'text-red-700' : 'text-slate-500' %>">
+          <%= t("client_payments.portal.state.#{state}", date: l(payment.due_on, format: '%d/%m/%Y')) %>
+        </p>
+        <% if payment.note.present? %><p class="m-0 mt-1 text-sm whitespace-pre-line text-slate-700"><%= payment.note %></p><% end %>
+        <% if payment.attachment.attached? %>
+          <a href="<%= rails_blob_path(payment.attachment, disposition: 'attachment') %>" class="inline-block mt-1 text-sm text-indigo-700 underline"><%= t('client_payments.portal.download', name: payment.attachment.filename) %></a>
+        <% end %>
+        <% if payment.status == 'pending' %>
+          <form action="<%= public_client_portal_payment_path(params[:token], payment.id) %>" method="post" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2 mt-2">
+            <input type="file" name="file" required class="text-sm" />
+            <input name="content" maxlength="500" placeholder="<%= t('client_payments.portal.comment') %>" class="flex-1 px-2 py-1 text-sm border rounded-md border-slate-300" />
+            <button class="px-3 py-1 text-sm font-semibold text-white bg-indigo-600 rounded-md"><%= t('client_payments.portal.paid') %></button>
+          </form>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+<% end %>
+
+<%# Vencimientos del cliente (e.firma, CSD…): qué se le vence y cuándo %>
+<% if @snapshot.deadlines.any? %>
+  <section id="vencimientos" class="p-4 mt-6 bg-white shadow-sm rounded-xl">
+    <h2 class="m-0 text-base font-semibold"><%= t('client_deadlines.portal.title') %></h2>
+    <p class="m-0 mt-1 text-sm text-slate-600"><%= t('client_deadlines.portal.hint') %></p>
+    <% @snapshot.deadlines.each do |deadline| %>
+      <% state = deadline.state %>
+      <div class="py-2 mt-2 border-t border-slate-100">
+        <p class="m-0 text-sm font-medium"><%= deadline.name %><% if deadline.rfc.present? %> <span class="text-slate-500">· <%= deadline.rfc %></span><% end %></p>
+        <p class="m-0 mt-1 text-xs <%= { 'expired' => 'text-red-700', 'soon' => 'text-amber-700' }[state] || 'text-slate-500' %>">
+          <%= t("client_deadlines.portal.state.#{state}", date: l(deadline.expires_on, format: '%d/%m/%Y')) %>
+        </p>
+      </div>
+    <% end %>
+  </section>
+<% end %>
+
 <section class="mt-6">
   <h2 class="m-0 text-lg font-semibold"><%= t('client_portal.needs_title') %></h2>
   <% needs = @snapshot.needs %>
@@ -49,7 +116,20 @@
   <% end %>
 </section>
 
-<section class="mt-8">
+<%# Ajustes › Portales — sus cotizaciones (liga a cada una para verla, aceptarla o rechazarla) %>
+<% if @snapshot.quotes.any? %>
+  <section class="p-4 mt-6 bg-white shadow-sm rounded-xl">
+    <h2 class="m-0 mb-2 text-base font-semibold"><%= t('client_portal.quotes.title') %></h2>
+    <% @snapshot.quotes.each do |quote| %>
+      <a href="<%= public_quote_path(quote.public_token) %>" class="flex items-center justify-between py-2 text-sm border-t border-slate-100 first:border-t-0 hover:text-indigo-700">
+        <span><%= quote.folio %></span>
+        <span class="text-slate-500"><%= t("field_portal.quote_status.#{quote.status}") %> · <%= number_to_currency(quote.total, unit: '$', precision: 2) %> <%= quote.currency %></span>
+      </a>
+    <% end %>
+  </section>
+<% end %>
+
+<section id="casos" class="mt-8">
   <h2 class="m-0 text-lg font-semibold"><%= t('client_portal.cases_title') %></h2>
   <% if @snapshot.cases.empty? %>
     <p class="p-4 mt-3 text-sm bg-white rounded-xl text-slate-600"><%= t('client_portal.cases_empty') %></p>
@@ -59,7 +139,11 @@
     <article class="p-5 mt-4 bg-white shadow-sm rounded-xl">
       <p class="m-0 text-xs text-slate-500"><%= ticket.folio %> · <%= ticket.case_type&.name %></p>
       <h3 class="m-0 text-lg font-semibold"><%= ticket.title %></h3>
-      <p class="inline-block px-2 py-0.5 mt-1 text-xs rounded-full bg-indigo-50 text-indigo-700"><%= Public::CasePortalController::STATUS_LABELS[ticket.status] || ticket.status.humanize %></p>
+      <p class="inline-block px-2 py-0.5 mt-1 text-xs rounded-full bg-indigo-50 text-indigo-700"><%= (ticket.work_order? && ticket.current_stage_column&.label) || Public::CasePortalController::STATUS_LABELS[ticket.status] || ticket.status.humanize %></p>
+      <%# Una orden: su detalle (visita, taller, reporte, cotizaciones, calificar) en la misma liga que recibe en los avisos %>
+      <% if ticket.work_order? %>
+        <a href="<%= public_service_portal_path(ticket.ensure_report_token!) %>" class="ml-2 text-sm text-indigo-700 underline"><%= t('client_portal.order_detail') %></a>
+      <% end %>
 
       <% if ticket.project? %>
         <% summary = ticket.project_progress_summary %>
@@ -106,3 +190,30 @@
     </article>
   <% end %>
 </section>
+
+<%# Ajustes › Portales — «Nueva solicitud» (tipos de caso públicos) %>
+<% types = @snapshot.request_types %>
+<% if types.any? %>
+  <section id="solicitud" class="p-4 mt-8 bg-white shadow-sm rounded-xl">
+    <h2 class="m-0 text-base font-semibold"><%= t('client_portal.request.title') %></h2>
+    <p class="m-0 mt-1 text-sm text-slate-600"><%= t('client_portal.request.hint') %></p>
+    <form action="<%= public_client_portal_request_path(params[:token]) %>" method="post" class="flex flex-col gap-2 mt-3">
+      <label class="text-sm text-slate-600"><%= t('client_portal.request.type') %>
+        <select name="case_type_id" required class="w-full px-3 py-2 mt-1 border rounded-md border-slate-300">
+          <% types.each do |type| %><option value="<%= type.id %>"><%= type.name %></option><% end %>
+        </select>
+      </label>
+      <label class="text-sm text-slate-600"><%= t('client_portal.request.subject') %>
+        <input name="title" required maxlength="200" class="w-full px-3 py-2 mt-1 border rounded-md border-slate-300" />
+      </label>
+      <label class="text-sm text-slate-600"><%= t('client_portal.request.details') %>
+        <textarea name="description" rows="3" class="w-full px-3 py-2 mt-1 border rounded-md border-slate-300"></textarea>
+      </label>
+      <button class="self-end px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-md"><%= t('client_portal.request.send') %></button>
+    </form>
+  </section>
+<% end %>
+
+<% if (help = @snapshot.help_center) %>
+  <a href="/hc/<%= help.slug %>" target="_blank" rel="noopener noreferrer" class="block p-4 mt-6 text-sm text-center bg-white shadow-sm rounded-xl text-indigo-700"><%= t('client_portal.help_center') %> →</a>
+<% end %>

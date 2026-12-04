@@ -18,6 +18,7 @@ import { mapGetters } from 'vuex';
 import {
   CLASS_VIEW_ROUTES,
   DEFAULT_CASE_CLASS,
+  classFlagOn,
   enabledCaseClasses,
   rememberCaseClass,
   rememberCaseView,
@@ -57,7 +58,6 @@ export default {
     ...mapGetters({
       accountId: 'getCurrentAccountId',
       getAccount: 'accounts/getAccount',
-      isFeatureEnabledonAccount: 'accounts/isFeatureEnabledonAccount',
     }),
     // Los flags llegan con la cuenta; antes de eso no se sabe qué clases hay y
     // no se debe sacar a nadie de la suya (recarga directa en una URL Comercial).
@@ -66,7 +66,7 @@ export default {
     },
     classes() {
       return enabledCaseClasses(flag =>
-        this.isFeatureEnabledonAccount(this.accountId, flag)
+        classFlagOn(this.$store.getters, this.accountId, flag)
       );
     },
     isSales() {

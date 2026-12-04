@@ -22,6 +22,7 @@ const FIELDS = {
   notify_customer: true,
   active: true,
   notes: '',
+  every_usage: '', // Plan-Servicio-Taller-Equipos T6 — y/o cada N km u horas
 };
 
 const idOf = value => (value && value.id) || '';
@@ -50,6 +51,11 @@ export default {
   },
   computed: {
     ...mapGetters({ agents: 'agents/getAgents' }),
+    // El medidor del equipo elegido (km u horas), si su tipo tiene.
+    meterUnit() {
+      const asset = this.assets.find(a => a.id === this.form.customer_asset_id);
+      return asset?.meter_unit || '';
+    },
   },
   async mounted() {
     this.$store.dispatch('agents/get');
@@ -76,6 +82,7 @@ export default {
         ...this.form,
         customer_asset_id: this.form.customer_asset_id || null,
         assignee_id: this.form.assignee_id || null,
+        every_usage: this.meterUnit ? this.form.every_usage || null : null,
       };
       try {
         const { data } = this.plan
@@ -148,6 +155,33 @@ export default {
           {{ $t('MAINTENANCE.PLAN.NEXT_DUE') }}
           <input v-model="form.next_due_on" type="date" required />
         </label>
+      </div>
+      <div v-if="meterUnit" class="grid grid-cols-3 gap-3">
+        <label>
+          {{ $t('WORKSHOP.USAGE.EVERY') }}
+          <div class="flex items-center gap-2">
+            <input
+              v-model.number="form.every_usage"
+              type="number"
+              min="1"
+              class="!mb-0"
+            />
+            <span class="text-sm">{{ meterUnit }}</span>
+          </div>
+        </label>
+        <p class="col-span-2 m-0 mt-5 text-xs text-slate-500">
+          {{ $t('WORKSHOP.USAGE.HINT') }}
+          <template v-if="plan && plan.next_due_usage">
+            {{
+              $t('WORKSHOP.USAGE.NEXT', {
+                value: plan.next_due_usage,
+                unit: meterUnit,
+                estimate: plan.usage_estimate || '—',
+                date: plan.usage_due_on || '—',
+              })
+            }}
+          </template>
+        </p>
       </div>
       <div class="grid grid-cols-2 gap-3">
         <label>

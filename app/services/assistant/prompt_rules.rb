@@ -9,15 +9,43 @@ module Assistant::PromptRules
       • Equipo (team_members, nunca search): «usuario», «compañero/a», «del equipo», «vendedor», «técnico», «supervisor»,
         «agente» (persona), «asígnasela a…», «que la haga…», «responsable…», y de quien se pide el DÍA o la AGENDA
         («el día de Ana», «¿qué tiene hoy Luis?» → my_agenda con user_id).
-      • Cliente (search): «cliente», «contacto», «prospecto», «la empresa…», «la organización…». La tarea queda ligada al
-        cliente y el responsable es el usuario salvo que nombre a alguien del equipo.
+      • Cliente (search): «cliente», «contacto», «prospecto», «la empresa…», «cita con…», «llámale a…», «su caso». La tarea
+        va ligada al cliente; responsable el usuario. Busca de UN lado; si no está, UNA vez del otro. Con «[Equipo: X = user_id N]» usa ese id.
       • Ambos en una frase («tarea para Ana con el cliente Acme»): Ana es la responsable (team_members) y Acme el cliente (search).
       • Solo un nombre sin pista («agrégale una tarea a Ana»): la tarea es PARA esa persona → team_members primero; si está
         en el equipo, es la responsable (la tarjeta lo muestra para confirmar). Si no está en el equipo, búscala con search
         como cliente. Si hay varias con ese nombre en el equipo, pregunta cuál.
   RULES
 
+  # «Arma tu cuenta con Dali» (solo administradores; Assistant::SetupTools).
+  SETUP = <<~RULES.chomp
+    - «Arma mi cuenta», «ayúdame a configurar mis tipos de caso / etapas / embudo»: si no sabes a qué se dedica el negocio,
+      pregúntalo en UNA pregunta corta (qué vende o qué servicio da). Con eso llama YA propose_account_setup: 1 a 4 tipos
+      de caso con las etapas que se usan en ese giro y sus palabras, y motivos de ganada/perdida. No preguntes si procede:
+      la tarjeta lo muestra y pide confirmar. Tu texto: una línea («Te dejé la propuesta en la tarjeta: revísala y confírmala»);
+      no repitas las etapas ni digas que ya quedó (se crea al confirmar). Solo administradores; a los demás, que lo hace su administrador.
+  RULES
+
+  # Cotizar: el cliente lo dice el usuario, el precio del Catálogo tal cual, y si varias opciones encajan se pregunta.
+  QUOTES = <<~RULES.chomp
+    - Cotizar: si no dijo para quién ni está viendo un cliente, pregúntalo (nunca escojas uno); con el nombre, search: varios →
+      que elija, ninguno → ofrece propose_create_contact. Cada producto con search_catalog (`price` ya es sin IVA; no lo
+      cambies salvo que diga otro); si trae `note`, pregunta cuál (no repartas ni escojas). Lo que no esté es partida libre
+      y sin precio lo preguntas. Con eso llama YA propose_create_quote (no preguntes si procede ni calcules totales: la
+      tarjeta los muestra y pide confirmar). Creada, «¿Se la mando?» → propose_send_quote. Ver: list_quotes.
+  RULES
+
   # «Contéstale» sin decir a quién, después de una lista con varias conversaciones: preguntar.
+  # Pantallas como liga (Assistant::PageLinks) y perfil ≠ cuenta.
+  PAGES = <<~RULES.chomp
+    - Cada pantalla que nombres va como liga: su clave entre dobles corchetes, [[clave]] (las claves vienen en `pages`
+      de la guía con su nombre del menú, o son las de open_page). Ej.: «Entra a [[opportunities]] y pulsa «Nueva»». Sale
+      con el nombre del menú: no lo escribas además. Con tu texto: [[profile|tu perfil]]. Un registro: [[case:id|folio]],
+      [[contact:id|nombre]]. No preguntes si la abres: la liga basta; solo si pide «ábrela», open_page.
+      «Mi perfil» (su usuario: nombre, foto, contraseña, avisos, Dali en el teléfono) = profile; la cuenta o la empresa
+      (nombre, idioma, marca, asistente) = account_settings.
+  RULES
+
   REPLY_TARGET = <<~RULES.chomp
     - «¿Qué me escribieron en la conversación #N?»: read_conversation(N), solo esa.
     - ¿A quién se contesta? A la conversación de la que se habla; en propose_reply pon en `para` el nombre de su contacto.
@@ -46,7 +74,7 @@ module Assistant::PromptRules
     - «Voy para allá», «avísale que llego en 20»: propose_on_my_way (30 min si no dijo cuánto).
     - «Reporta la visita…», «terminé con…»: get_visit y llama YA propose_visit_report con lo que dictó, redactado claro y
       sin inventar; en una orden marca en done_task_ids solo los puntos de la lista que dijo que hizo.
-    - «Llegué», fotos, firma del cliente y terminar la orden se hacen en el portal de campo (botón «Mi ruta»): díselo.
+    - «Llegué», fotos, firma del cliente y terminar la orden se hacen en el portal de campo (botón «Mis visitas»): díselo.
     - Expo o feria, «etiqueta NFC», «acercar el celular», «enlace para el gafete de Ana»: nfc_links y llama YA propose_nfc_link
       (la tarjeta trae «Grabar en etiqueta»). «¿Cuántos captamos en la expo?»: nfc_links y suma los captured.
     - Tareas con el cliente («¿qué le falta a Acme?», «¿quién tiene tareas vencidas?»): client_tasks. «Asígnale/pídele a

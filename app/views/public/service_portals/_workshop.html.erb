@@ -1,0 +1,51 @@
+<%# Plan-Servicio-Taller-Equipos T5 — en el portal de una orden de taller: en qué etapa va, fecha promesa, refacciones
+    que se esperan y la hoja de recepción firmada (lo que se revisó, la falla, las fotos). %>
+<% reception = ticket.equipment_reception %>
+<% asset = ticket.customer_asset %>
+<% stage = ticket.current_stage_column %>
+<section class="p-4 mt-4 bg-white shadow-sm rounded-xl">
+  <h2 class="m-0 text-base font-semibold"><%= t('workshop_portal.title', equipment: asset&.display_name || t('workshop.equipment')) %></h2>
+  <dl class="grid grid-cols-1 gap-1 mt-2 text-sm sm:grid-cols-2">
+    <% if stage %>
+      <div><dt class="inline text-slate-500"><%= t('workshop_portal.stage') %>:</dt> <dd class="inline m-0 font-semibold"><%= stage.label %></dd></div>
+    <% end %>
+    <% if ticket.due_at %>
+      <div><dt class="inline text-slate-500"><%= t('workshop_portal.promised') %>:</dt> <dd class="inline m-0"><%= l(ticket.due_at.in_time_zone, format: '%d/%m/%Y %H:%M') %></dd></div>
+    <% end %>
+    <% pending = Workshop::Parts.pending_text(ticket) %>
+    <% if pending.present? %>
+      <div class="sm:col-span-2"><dt class="inline text-slate-500"><%= t('workshop_portal.waiting_parts') %>:</dt> <dd class="inline m-0"><%= pending %></dd></div>
+    <% end %>
+    <% if ticket.warranty_of_id %>
+      <div class="sm:col-span-2 text-amber-700"><%= t('workshop_portal.warranty_claim') %></div>
+    <% end %>
+  </dl>
+</section>
+
+<% if reception %>
+  <section class="p-4 mt-4 bg-white shadow-sm rounded-xl">
+    <h2 class="m-0 mb-2 text-base font-semibold"><%= t('workshop_portal.reception') %></h2>
+    <% if reception.reported_fault.present? %>
+      <p class="m-0 text-sm"><span class="text-slate-500"><%= t('workshop_portal.fault') %>:</span> <%= reception.reported_fault %></p>
+    <% end %>
+    <% if reception.meter_value %>
+      <p class="m-0 mt-1 text-sm"><span class="text-slate-500"><%= t('workshop_portal.meter') %>:</span> <%= number_with_delimiter(reception.meter_value.to_i) %> <%= asset&.equipment_type&.meter_unit %></p>
+    <% end %>
+    <ul class="pl-0 m-0 mt-2 text-sm list-none">
+      <% reception.sheet.reject { |item| item['kind'] == 'photo' || item['answer'].blank? }.each do |item| %>
+        <li class="py-1 border-t border-slate-100"><span class="text-slate-500"><%= item['label'] %>:</span> <%= item['answer'] %></li>
+      <% end %>
+    </ul>
+    <% if reception.photos.attached? %>
+      <div class="grid grid-cols-3 gap-2 mt-2">
+        <% reception.photos.each do |photo| %>
+          <a href="<%= url_for(photo) %>" target="_blank" rel="noopener noreferrer"><img src="<%= url_for(photo) %>" alt="" class="object-cover w-full h-24 rounded-md" /></a>
+        <% end %>
+      </div>
+    <% end %>
+    <% if reception.signature.present? %>
+      <p class="m-0 mt-3 text-xs text-slate-500"><%= t('workshop_portal.signed', name: reception.signed_by.presence || ticket.contact&.name) %></p>
+      <img src="<%= reception.signature %>" alt="" class="h-16 mt-1" />
+    <% end %>
+  </section>
+<% end %>

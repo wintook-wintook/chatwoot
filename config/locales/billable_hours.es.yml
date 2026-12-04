@@ -1,0 +1,8 @@
+# Plan-Organizador-Sectores F1.3 — Horas por cobrar
+es:
+  billable_hours:
+    item_name: Horas de servicio
+    errors:
+      nothing: No hay horas cobrables de ese cliente en el mes.
+      no_contact: Ese cliente no tiene contactos para hacerle la cotización.
+      item: Ese producto no es del catálogo.

@@ -67,6 +67,8 @@ class MessageTemplates::HookExecutionService
 
     # only send CSAT once in a conversation
     return if conversation.messages.where(content_type: :input_csat).present?
+    # Plan-Organizador-Sectores F1.5 — una sola encuesta: ya se pidió la del caso en esta conversación.
+    return if CaseSurvey.recent_for?(conversation)
 
     true
   end

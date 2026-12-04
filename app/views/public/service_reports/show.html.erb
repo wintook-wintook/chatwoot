@@ -1,5 +1,6 @@
 <% content_for(:title, @ticket.folio) %>
 <% day = ->(time) { time&.strftime('%d/%m/%Y %H:%M') } %>
+<%= render 'public/shared/portal_back', contact: @ticket.contact %>
 <article class="p-6 bg-white shadow-sm rounded-xl">
   <p class="m-0 text-xs font-semibold tracking-wide uppercase text-slate-500"><%= t('public_reports.title') %></p>
   <h1 class="m-0 text-2xl font-bold"><%= @ticket.folio %> · <%= @ticket.title %></h1>
@@ -94,6 +95,8 @@
 
 <%# Plan-Trabajo-Campo R5 — calificar el servicio y volver al portal de la orden. %>
 <%= render 'public/shared/csat', ticket: @ticket, back: 'report' %>
+<% if @account.capability?(:portals) %><%# Plan-Organizador-Sectores §8: sin portal no hay a dónde volver %>
 <p class="mt-4 text-sm text-center no-print">
   <a href="<%= public_service_portal_path(@ticket.report_token) %>" class="text-indigo-600 hover:underline"><%= t('field_portal.open_portal') %></a>
 </p>
+<% end %>

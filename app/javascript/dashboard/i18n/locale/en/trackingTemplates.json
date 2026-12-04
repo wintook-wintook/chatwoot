@@ -347,8 +347,18 @@
       "SESSIONS": "In progress",
       "RESOURCES": "Resources"
     },
+    "TESTING": {
+      "BADGE": "Testing",
+      "ON": "Stop testing",
+      "OFF": "Put in testing",
+      "HINT": "Agents in testing show in Home › Test agents so any user can test them.",
+      "ERROR": "Could not change it."
+    },
     "NEW_AGENT": {
       "BUTTON": "New agent",
+      "MOTOR2": "Engine 2.0 (beta): skills and tester",
+      "MOTOR1": "Engine 1.0",
+      "BADGE": "2.0",
       "ASSISTANT": "With the Assistant (chat, paste or import)",
       "GALLERY": "Download from the Gallery",
       "FORM": "Blank form"
@@ -605,6 +615,8 @@
       "REQUIRED_MARK": "*",
       "INBOX_CHOOSE": "Choose the channel",
       "RETRY_VALUE": "Time between attempts",
+      "GROUP_SECONDS": "Wait for back-to-back messages (seconds)",
+      "GROUP_SECONDS_HELP": "If the customer sends several messages in a row, the agent waits this long and answers them together in one reply. 0 = answer each message right away, as before.",
       "RETRY_UNIT": "Interval",
       "ATTEMPTS": "Attempts",
       "UNIT_MINUTES": "Minutes",
@@ -615,6 +627,9 @@
       "ATTEMPT_N": "Attempt {n}",
       "WA_CHOOSE": "Choose the template",
       "WA_MISSING": "Each attempt needs its template.",
+      "WA_PREVIEW_TITLE": "Attempt {n} · {name}",
+      "WA_PREVIEW_EMPTY": "Choose a template for this attempt to see here how the customer receives it.",
+      "WA_PREVIEW_MISSING": "The content of this template was not found in the inbox.",
       "EMAIL_SIGNATURE": "Email signature",
       "RULE_ASK": "When requested",
       "RULE_WELCOME": "With the welcome",

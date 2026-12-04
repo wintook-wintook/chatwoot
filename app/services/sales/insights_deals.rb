@@ -46,4 +46,23 @@ module Sales::InsightsDeals
       currency: ticket.currency, probability: ticket.probability, expected_close_at: ticket.expected_close_at&.iso8601,
       committed: ticket.committed_at.present? }
   end
+
+  # Lo comprometido por el cliente, por tipo de oportunidad (como «Dinero en juego» › Comprometido por tipo, 2026-12-04):
+  # sin lo de Uso interno, por moneda; overdue = lo de fecha prometida ya pasada.
+  def committed_by_type(open)
+    internal = @account.internal_org_ids
+    open = open.where('case_tickets.organization_id IS NULL OR case_tickets.organization_id NOT IN (?)', internal) if internal.any?
+    names = @account.case_types.pluck(:id, :name).to_h
+    keys = %i[open_count open_amount committed_count committed_amount committed_overdue]
+    open.group(:case_type_id, :currency).pluck(:case_type_id, :currency, *committed_sums).map do |row|
+      { type: names[row[0]], currency: row[1] }.merge(keys.zip(row.drop(2).map { |v| v.is_a?(Integer) ? v : v.to_f }).to_h)
+    end
+  end
+
+  def committed_sums
+    committed = 'committed_at IS NOT NULL'
+    [Arel.sql('COUNT(*)'), Arel.sql('COALESCE(SUM(amount), 0)'), Arel.sql("COUNT(*) FILTER (WHERE #{committed})"),
+     Arel.sql("COALESCE(SUM(amount) FILTER (WHERE #{committed}), 0)"),
+     Arel.sql("COALESCE(SUM(amount) FILTER (WHERE #{committed} AND expected_close_at < CURRENT_DATE), 0)")]
+  end
 end

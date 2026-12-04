@@ -1,0 +1,170 @@
+{
+  "OBLIGATIONS": {
+    "TITLE": "Obligaciones",
+    "SUBTITLE": "Lo que se presenta por cada cliente este mes. Un clic la marca hecha; ⋯ para «no aplica».",
+    "LOADING": "Cargando…",
+    "LOAD_ERROR": "No se pudo cargar.",
+    "SAVED": "Guardado.",
+    "SAVE_ERROR": "No se pudo guardar.",
+    "SAVE": "Guardar",
+    "CANCEL": "Cancelar",
+    "ALL_USERS": "Todos los responsables",
+    "EMPTY": "No hay obligaciones este mes. Asígnalas a tus clientes con «Asignar a clientes».",
+    "CLIENT": "Cliente",
+    "CLICK_HINT": "Clic: marcar hecha (o volver a pendiente)",
+    "TABS": {
+      "BOARD": "Obligaciones",
+      "DOCUMENTS": "Documentos del mes",
+      "PAYMENTS": "Pagos del cliente",
+      "DEADLINES": "Vencimientos"
+    },
+    "STATE": {
+      "pending": "Pendiente",
+      "overdue": "Vencida",
+      "done": "Hecha",
+      "not_applicable": "No aplica"
+    },
+    "MARK": {
+      "done": "Marcar hecha",
+      "not_applicable": "No aplica este mes",
+      "pending": "Volver a pendiente"
+    },
+    "DOC_STATE": {
+      "missing": "Aún no se pide",
+      "pending": "Pedido",
+      "sent": "Ya lo mandó",
+      "overdue": "Venció"
+    },
+    "DOCS": {
+      "SUBTITLE": "Lo que cada cliente debe mandarnos este mes y si ya lo subió en su portal.",
+      "ASK_NOW": "Pedir los del mes ahora",
+      "ASKED": "Listo: se pidieron a {count} cliente(s).",
+      "EMPTY": "Ningún cliente tiene documentos por mandar. Agrégalos en la ficha de cada organización.",
+      "OPEN_CASE": "Ver caso"
+    },
+    "ASSIGN": {
+      "BUTTON": "Asignar a clientes",
+      "TITLE": "Asignar obligaciones a clientes",
+      "NO_TYPES": "Primero da de alta tus obligaciones.",
+      "GO_TYPES": "Ir a Catálogos › Tipos de obligación",
+      "WHICH": "Obligaciones",
+      "CLIENTS": "Clientes (organizaciones)",
+      "SEARCH": "Buscar organización…",
+      "USER": "Responsable",
+      "USER_OWNER": "El responsable de la organización",
+      "SAVE": "Asignar",
+      "SAVED": "Obligaciones asignadas."
+    },
+    "TYPES": {
+      "TITLE": "Tipos de obligación",
+      "SUBTITLE": "Las obligaciones que atiendes por tus clientes, cada cuánto vencen y qué día. Las fechas se pueden editar.",
+      "NEW": "Nueva obligación",
+      "EDIT": "Editar obligación",
+      "PRESETS": "Las comunes en México",
+      "PRESETS_HINT": "Agrégalas con un clic; después puedes cambiar su día (p. ej. el impuesto sobre nómina cambia por estado).",
+      "ADD_PICKED": "Agregar las elegidas",
+      "ADD_ALL": "Agregar todas",
+      "EMPTY": "Aún no tienes obligaciones.",
+      "NAME": "Nombre",
+      "WHEN": "Cuándo vence",
+      "CLIENTS": "Clientes",
+      "FREQUENCY": "Cada cuánto",
+      "DUE_DAY": "Día en que vence",
+      "DUE_MONTH": "Mes",
+      "FIRST_MONTH": "Primer mes del ciclo",
+      "ACTIVE": "Activa",
+      "REMOVE_CONFIRM": "¿Borrar «{name}»? Se quita de todos los clientes."
+    },
+    "FREQUENCY": {
+      "monthly": "Cada mes",
+      "bimonthly": "Cada 2 meses",
+      "quarterly": "Cada 3 meses",
+      "annual": "Cada año"
+    },
+    "WHEN": {
+      "monthly": "Cada mes, día {day}",
+      "bimonthly": "Cada 2 meses desde {month}, día {day}",
+      "quarterly": "Cada 3 meses desde {month}, día {day}",
+      "annual": "Cada año, {day} de {month}"
+    },
+    "MONTHS": {
+      "1": "enero",
+      "2": "febrero",
+      "3": "marzo",
+      "4": "abril",
+      "5": "mayo",
+      "6": "junio",
+      "7": "julio",
+      "8": "agosto",
+      "9": "septiembre",
+      "10": "octubre",
+      "11": "noviembre",
+      "12": "diciembre"
+    },
+    "CARD": {
+      "TITLE": "Obligaciones y documentos",
+      "NO_OBLIGATIONS": "No tiene obligaciones asignadas.",
+      "ADD_OBLIGATION": "Agregar obligación…",
+      "ADD": "Agregar",
+      "DOCS": "Documentos que nos manda",
+      "DOCS_HINT": "Cada mes se le piden en su portal como una tarea, con sus recordatorios.",
+      "ONCE": "Una vez",
+      "MONTHLY": "Cada mes, a más tardar el día {day}",
+      "ADD_DOC": "Agregar documento",
+      "DOC_NAME": "Documento (p. ej. Estados de cuenta)",
+      "DOC_DESCRIPTION": "Qué debe mandar (opcional)",
+      "FREQ_MONTHLY": "Cada mes",
+      "FREQ_ONCE": "Una sola vez",
+      "DAY": "A más tardar el día",
+      "FIRST_CONTACT": "Su primer contacto"
+    },
+    "PAYMENTS_SUBTITLE": "Lo que cada cliente tiene que pagar (impuestos, cuotas) con su fecha límite. Se registran en la ficha de la organización; aquí confirmas o regresas su comprobante.",
+    "DEADLINES": {
+      "SUBTITLE": "La e.firma, el CSD y lo que se le vence a cada cliente, con avisos 60, 30 y 7 días antes.",
+      "HINT": "Su e.firma, su CSD y lo que se le vence. Te avisamos 60, 30 y 7 días antes y el día; a él, desde 30 días antes.",
+      "BOARD_HINT": "Lo que se le vence a cada cliente, lo más próximo arriba. Se registran en la ficha de cada organización › Vencimientos.",
+      "FILTER": {
+        "open": "Por vencer (60 días) y vencidos",
+        "all": "Todos"
+      },
+      "STATE": {
+        "expired": "Vencidos",
+        "soon": "Por vencer",
+        "ok": "Vigentes"
+      },
+      "NEW": "Agregar vencimiento",
+      "NEW_TITLE": "Nuevo vencimiento",
+      "RENEW_TITLE": "Renovar: sube el .cer nuevo o cambia la fecha",
+      "FILE": "Certificado (.cer)",
+      "FILE_HINT": "Con el .cer se llenan solos la fecha, el RFC y el número. Solo el .cer: nunca subas el .key ni la contraseña.",
+      "KIND": "Qué es",
+      "KIND_AUTO": "Según el certificado",
+      "KINDS": {
+        "efirma": "e.firma",
+        "csd": "Sello digital (CSD)",
+        "other": "Otro"
+      },
+      "LABEL": "Nombre",
+      "LABEL_PH": "Poder notarial, licencia de funcionamiento…",
+      "DATE": "Vence el (sin .cer)",
+      "OWNER": "Responsable",
+      "OWNER_DEFAULT": "El responsable de la organización",
+      "OWNER_LINE": "Responsable: {name}",
+      "SERIAL": "Certificado {serial}",
+      "EXPIRES": "Vence el {date} (en {days} días)",
+      "EXPIRED": "Venció el {date}",
+      "RENEW": "Renovar",
+      "DELETE": "Quitar",
+      "CONFIRM_DELETE": "¿Quitar «{name}»?",
+      "NEED_FILE_OR_DATE": "Sube el .cer o pon la fecha en que vence.",
+      "SAVE": "Guardar",
+      "CANCEL": "Cancelar",
+      "SAVED": "Vencimiento guardado.",
+      "SAVE_ERROR": "No se pudo guardar.",
+      "LOAD_ERROR": "No se pudieron cargar los vencimientos.",
+      "LOADING": "Cargando…",
+      "EMPTY": "Sin vencimientos. Agrega su e.firma y su CSD para que te avisemos antes.",
+      "BOARD_EMPTY": "Nada por vencer."
+    }
+  }
+}

@@ -11,7 +11,8 @@ RSpec.describe Channel::Whatsapp do
 
   describe '#voice_enabled?' do
     it 'necesita la bandera de la cuenta y las llamadas activadas en la bandeja' do
-      expect(channel.voice_enabled?).to be(false)
+      channel.account.disable_features!('whatsapp_calls') # de base desde 2026-12-03
+      expect(channel.reload.voice_enabled?).to be(false)
 
       channel.update_columns(provider_config: channel.provider_config.merge('calling_enabled' => true)) # rubocop:disable Rails/SkipsModelValidations
       expect(channel.voice_enabled?).to be(false)

@@ -28,6 +28,9 @@ class Quotes::StatusService
     @quote.update!(attributes_for(to, opts))
     prompt = Quotes::OpportunitySync.from_quote(@quote, actor: @actor)
     Quotes::ApplyToOrigin.call(@quote) if @quote.won?
+    Contracts::Renewals.quote_won(@quote) if @quote.won? # Plan-Organizador-Sectores F1.1: renueva su contrato
+    Quotes::Milestones.quote_won(@quote) if @quote.won? # Plan-Organizador-Sectores F1.6: vence el anticipo
+    Workshop::Flow.quote_changed(@quote, to) # Plan-Servicio-Taller-Equipos T3: la orden de taller avanza sola
     { quote: @quote, prompt: prompt }
   end
 

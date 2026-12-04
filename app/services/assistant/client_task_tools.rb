@@ -50,11 +50,12 @@ module Assistant::ClientTaskTools
       client: task.case_ticket.organization&.name || task.case_ticket.contact&.name }.compact
   end
 
+  # La liga del portal es de entrada directa: solo de un cliente que el usuario ve (2026-12-04).
   def portal_url_for(args)
     owner = if args['organization_id'].present?
-              { organization_id: args['organization_id'] }
+              organizations.exists?(args['organization_id']) && { organization_id: args['organization_id'] }
             elsif args['contact_id'].present?
-              { contact_id: args['contact_id'] }
+              contacts.exists?(args['contact_id']) && { contact_id: args['contact_id'] }
             end
     owner && @account.client_portal_links.active.find_by(owner)&.url
   end

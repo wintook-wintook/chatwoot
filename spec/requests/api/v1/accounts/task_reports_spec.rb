@@ -48,6 +48,26 @@ RSpec.describe 'Task Reports API' do
       expect(meeting.reload).to be_scheduled
     end
 
+    it 'orden de trabajo: desde Tareas o el caso pide reporte; palomeada en la lista de Mi ruta, no' do
+      order_type = CaseType.create!(account: account, name: 'Mantenimiento', color: '#0d9488', case_class: :work_order)
+      order = CaseTicket.create!(account: account, contact: contact, title: 'Orden', case_type: order_type)
+      first = CaseTask.create!(account: account, case_ticket: order, title: 'Hacer reporte de ventas', assignee: agent)
+      second = CaseTask.create!(account: account, case_ticket: order, title: 'Cambiar filtro', assignee: agent)
+      url = ->(t) { "#{api}/case_tickets/#{order.id}/tasks/#{t.id}" }
+
+      patch url.call(first), params: { case_task: { status: 'done' } }, headers: headers, as: :json
+      expect(response.parsed_body['report_required']).to be(true)
+      expect(first.reload).to be_pending
+
+      patch url.call(second), params: { case_task: { status: 'done' }, service_checklist: true }, headers: headers, as: :json
+      expect(second.reload).to be_done
+
+      # La bandera no salta el reporte fuera de una orden de trabajo.
+      patch "#{api}/case_tickets/#{ticket.id}/tasks/#{task.id}", params: { case_task: { status: 'done' }, service_checklist: true },
+                                                                 headers: headers, as: :json
+      expect(task.reload).to be_pending
+    end
+
     it 'con reporte se concluye, lo cierra y entra a la bitácora del caso' do
       outcome = TaskOutcome.ensure_defaults_for(account).first
       report(task, 'task', task_outcome_id: outcome.id)
@@ -118,6 +138,28 @@ RSpec.describe 'Task Reports API' do
       2.times { report(task) }
 
       expect(task.task_reports.count).to eq(1)
+    end
+
+    it 'si el «concluir» falló, el reporte pendiente se reusa (mismo registro, con lo nuevo)' do
+      report(task)
+      first_id = TaskReport.last.id
+      post "#{api}/task_reports", params: { item_type: 'task', item_id: task.id, content: 'Segundo intento', minutes: 15 },
+                                  headers: headers
+
+      expect(task.task_reports.pluck(:id)).to eq([first_id])
+      expect(task.task_reports.first).to have_attributes(content: 'Segundo intento', minutes: 15, closed_at: nil)
+
+      conclude(task)
+      expect(task.task_reports.closed.count).to eq(1)
+    end
+
+    it 'si la tarea ya está concluida, el reporte nace cerrado y se ve en la lista' do
+      task.update_columns(status: CaseTask.statuses[:done]) # rubocop:disable Rails/SkipsModelValidations
+      report(task)
+
+      expect(TaskReport.last.closed_at).to be_present
+      get "#{api}/task_reports", params: { case_task_id: task.id }, headers: headers
+      expect(response.parsed_body['task_reports'].size).to eq(1)
     end
 
     it 'guarda la evidencia' do
@@ -334,7 +376,7 @@ RSpec.describe 'Task Reports API' do
     it 'propone lo estimado de la tarea y lo planeado de la tarea agendada' do
       task.update!(estimated_minutes: 40)
       get "#{api}/task_reports/suggestion", params: { item_type: 'task', item_id: task.id }, headers: headers
-      expect(response.parsed_body).to eq('minutes' => 40, 'required' => true)
+      expect(response.parsed_body).to include('minutes' => 40, 'required' => true)
 
       get "#{api}/task_reports/suggestion", params: { item_type: 'meeting', item_id: meeting.id }, headers: headers
       expect(response.parsed_body['minutes']).to eq(60)

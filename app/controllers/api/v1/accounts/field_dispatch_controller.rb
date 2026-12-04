@@ -10,9 +10,9 @@
 # Lo usa quien despacha: ve todo Servicio o Ventas y puede asignar a otra persona.
 class Api::V1::Accounts::FieldDispatchController < Api::V1::Accounts::BaseController
   DEFAULT_MINUTES = 60
-  DISPATCH_AREAS = %i[service sales].freeze
-  FULL_LEVELS = %w[all view].freeze
 
+  include RequiresCapability
+  requires_capability :field
   before_action :check_dispatcher
 
   def show
@@ -46,10 +46,7 @@ class Api::V1::Accounts::FieldDispatchController < Api::V1::Accounts::BaseContro
   private
 
   def check_dispatcher
-    return if access_grant.admin?
-    return if access_grant.can?(:reassign) && DISPATCH_AREAS.any? { |area| FULL_LEVELS.include?(access_grant.level(area)) }
-
-    render_access_denied
+    render_access_denied unless Field::DispatchAccess.allowed?(access_grant)
   end
 
   def board

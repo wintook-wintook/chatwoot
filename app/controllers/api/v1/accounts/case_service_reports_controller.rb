@@ -7,6 +7,7 @@
 #   POST   /case_tickets/:case_ticket_id/service_report/timer      { action: start|stop }
 #   POST   /case_tickets/:case_ticket_id/service_report/time_entries  { started_at, ended_at | minutes, note }
 #   DELETE /case_tickets/:case_ticket_id/service_report/time_entries/:id
+#   PATCH  /case_tickets/:case_ticket_id/service_report/time_entries/:id  { billing: included|billable|internal } (F1.3)
 #   POST   /case_tickets/:case_ticket_id/service_report/deliver    manda el enlace al cliente
 #   POST   /case_tickets/:case_ticket_id/service_report/external_link  { name, phone } técnico externo (R5)
 #   DELETE /case_tickets/:case_ticket_id/service_report/external_link  quita el enlace
@@ -67,10 +68,22 @@ class Api::V1::Accounts::CaseServiceReportsController < Api::V1::Accounts::BaseC
 
   def create_time_entry
     entry = @ticket.time_entries.new(account: Current.account, user: current_user, source: :manual, note: params[:note],
-                                     started_at: params[:started_at].presence || Time.current)
+                                     started_at: params[:started_at].presence || Time.current,
+                                     billing: BillableHours.normalize(params[:billing]))
     apply_entry_end(entry)
     entry.save!
     render_report(:created)
+  rescue ActiveRecord::RecordInvalid => e
+    render_error(e.record.errors.full_messages)
+  end
+
+  # Horas cobrables (F1.3): cambiar cómo se cobra un tiempo (lo propio, o el Administrador).
+  def update_time_entry
+    entry = @ticket.time_entries.find(params[:id])
+    return render_access_denied unless entry.user_id == current_user.id || access_grant.admin?
+
+    entry.update!(billing: BillableHours.normalize(params[:billing]))
+    render_report
   rescue ActiveRecord::RecordInvalid => e
     render_error(e.record.errors.full_messages)
   end

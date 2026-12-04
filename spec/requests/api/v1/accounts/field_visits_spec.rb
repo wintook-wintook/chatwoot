@@ -86,6 +86,20 @@ RSpec.describe 'Field visits API' do
     expect(order.reload.status).not_to eq('resolved')
   end
 
+  it '«Ver su ruta»: quien reparte ve la ruta de un técnico; otro técnico solo ve la suya' do
+    visit_today
+    get base, params: { day: Time.zone.today.iso8601, user_id: technician.id }, headers: admin.create_new_auth_token, as: :json
+    expect(response.parsed_body['user']).to include('id' => technician.id, 'own' => false)
+    expect(response.parsed_body['visits'].pluck('title')).to eq(['Mantenimiento'])
+
+    other_tech = create(:user, account: account, role: :agent)
+    role = AccessRole.for_account(account).find { |r| r.key == 'technician' }
+    account.account_users.find_by(user: other_tech).update!(access_role: role)
+    get base, params: { day: Time.zone.today.iso8601, user_id: technician.id }, headers: other_tech.create_new_auth_token, as: :json
+    expect(response.parsed_body['user']).to include('id' => other_tech.id, 'own' => true)
+    expect(response.parsed_body['visits']).to eq([])
+  end
+
   it 'otro técnico no ve la orden' do
     other_tech = create(:user, account: account, role: :agent)
     role = AccessRole.for_account(account).find { |r| r.key == 'technician' }

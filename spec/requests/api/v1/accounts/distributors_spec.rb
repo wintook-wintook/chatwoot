@@ -1,0 +1,75 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+# Rol «Distribuidor» (2026-12-03): como el vendedor pero más cerrado. Cotiza con su lista de precios (sin cambiar el
+# precio, el formato ni la condición de pago; descuento libre), no entra a Catálogos y en Clientes no convierte a
+# cliente, no importa/exporta ni cambia crédito o responsable.
+RSpec.describe 'Distribuidor' do
+  let(:account) { create(:account) }
+  let(:admin) { create(:user, account: account, role: :administrator) }
+  let(:distributor) { create(:user, account: account, role: :agent) }
+  let(:list) { account.crm_lookups.create!(kind: :price_list, name: 'Precio distribuidor', for_distributors: true) }
+  let(:item) { account.catalog_items.create!(name: 'Bomba 1 HP', price: 1000, kind: :product) }
+  let(:other) { account.catalog_items.create!(name: 'Filtro', price: 300, kind: :product) }
+  let(:contact) { create(:contact, account: account, name: 'Ferretería Norte') }
+  let(:base) { "/api/v1/accounts/#{account.id}" }
+  let(:headers) { distributor.create_new_auth_token }
+
+  before do
+    role = AccessRole.for_account(account).find { |r| r.key == 'distributor' }
+    account.account_users.find_by(user: distributor).update!(access_role: role)
+    CatalogItemPrice.create!(account: account, catalog_item: item, price_list_id: list.id, price: 800)
+    other
+    contact.update!(owner_id: distributor.id)
+  end
+
+  it 'la cuenta trae el rol (5 roles) y el distribuidor sabe con qué lista cotiza' do
+    expect(AccessRole.for_account(account).map(&:key)).to include('distributor')
+    get '/api/v1/profile', headers: headers, as: :json
+    access = response.parsed_body['accounts'].find { |a| a['id'] == account.id }['access']
+    expect(access).to include('role' => 'distributor', 'price_list_id' => list.id)
+  end
+
+  it 'cotiza al precio de su lista, con descuento libre; lo bloqueado se ignora y no hay conceptos libres' do
+    post "#{base}/quotes", params: { quote: { contact_id: contact.id, payment_term_id: 999, price_list_id: nil },
+                                     items: [{ catalog_item_id: item.id, description: 'Bomba', quantity: 2,
+                                               unit_price: 1, discount_percent: 15 }] },
+                           headers: headers, as: :json
+    expect(response).to have_http_status(:created)
+    quote = Quote.find(response.parsed_body.dig('quote', 'id'))
+    expect(quote).to have_attributes(price_list_id: list.id, payment_term_id: nil, assignee_id: distributor.id)
+    expect(quote.items.sole).to have_attributes(unit_price: 800, discount_percent: 15)
+
+    patch "#{base}/quotes/#{quote.id}", params: { quote: { notes: 'x' }, items: [{ description: 'Libre', quantity: 1, unit_price: 5 }] },
+                                        headers: headers, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+    patch "#{base}/quotes/#{quote.id}", params: { quote: { notes: 'x' }, items: [{ catalog_item_id: other.id, quantity: 1 }] },
+                                        headers: headers, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response.parsed_body.to_s).to include('Filtro')
+  end
+
+  it 'en el catálogo solo ve los de su lista, con su precio y sin costo; no lo puede editar' do
+    get "#{base}/catalog_items", headers: headers, as: :json
+    rows = response.parsed_body['catalog_items']
+    expect(rows.pluck('name')).to eq(['Bomba 1 HP'])
+    expect(rows.first).to include('price' => 800.0, 'cost' => nil)
+    patch "#{base}/catalog_items/#{item.id}", params: { catalog_item: { price: 1 } }, headers: headers, as: :json
+    expect(response).to have_http_status(:unauthorized).or have_http_status(:forbidden)
+  end
+
+  it 'en Clientes: no convierte a cliente, no exporta, no cambia crédito; lo que crea queda suyo y como prospecto' do
+    post "#{base}/organizations", params: { organization: { name: 'Ferretería Sur', credit_limit: 5000 }, stage: 'customer' },
+                                  headers: headers, as: :json
+    org = Organization.find(response.parsed_body.dig('organization', 'id'))
+    expect(org).to have_attributes(owner_id: distributor.id, stage: 'prospect', credit_limit: 0)
+
+    post "#{base}/organizations/#{org.id}/change_stage", params: { stage: 'customer' }, headers: headers, as: :json
+    expect(response).to have_http_status(:unauthorized).or have_http_status(:forbidden)
+    get "#{base}/organizations/export", headers: headers
+    expect(response).to have_http_status(:unauthorized).or have_http_status(:forbidden)
+    patch "#{base}/organizations/#{org.id}", params: { organization: { credit_limit: 9000, notes: 'ok' } }, headers: headers, as: :json
+    expect(org.reload).to have_attributes(credit_limit: 0, notes: 'ok')
+  end
+end

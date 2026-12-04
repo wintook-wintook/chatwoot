@@ -5,8 +5,11 @@
 #   POST   /maintenance_plans/:id/generate   genera ya la orden de la siguiente fecha
 class Api::V1::Accounts::MaintenancePlansController < Api::V1::Accounts::BaseController
   FIELDS = %i[contact_id organization_id customer_asset_id case_type_id assignee_id title every unit next_due_on lead_days
-              notify_customer active notes].freeze
+              notify_customer active notes every_usage].freeze
 
+  include RequiresCapability
+  # La lista se deja: la ficha del contacto la muestra junto a sus equipos.
+  requires_capability :maintenance, except: :index
   before_action :check_access
   before_action :check_writable, except: %i[index]
   before_action :set_plan, only: %i[update destroy generate]
@@ -70,6 +73,15 @@ class Api::V1::Accounts::MaintenancePlansController < Api::V1::Accounts::BaseCon
       last_generated_at: plan.last_generated_at,
       contact: ref(plan.contact), customer_asset: ref(plan.customer_asset), case_type: ref(plan.case_type),
       assignee: ref(plan.assignee), open_orders: plan.case_tickets.where.not(status: %w[closed cancelled]).count }
+      .merge(usage_json(plan))
+  end
+
+  # Plan-Servicio-Taller-Equipos T6 — cada N km/horas: el próximo servicio, cuánto lleva (estimado) y cuándo llegaría.
+  def usage_json(plan)
+    usage = plan.usage
+    { every_usage: plan.every_usage, next_due_usage: plan.next_due_usage&.to_f,
+      meter_unit: plan.customer_asset&.equipment_type&.meter_unit,
+      usage_estimate: usage.applies? ? usage.estimate : nil, usage_due_on: usage.due_on }
   end
 
   def ref(record)

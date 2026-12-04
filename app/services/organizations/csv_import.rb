@@ -1,19 +1,15 @@
-# Plan-Organizaciones O4 — importar organizaciones de un CSV (Excel › Guardar como CSV UTF-8).
+# Plan-Organizaciones O4 — importar organizaciones de un CSV (Excel › Guardar como CSV UTF-8). Las columnas son las de
+# Organizations::CsvFields (las mismas que da «Exportar»).
 #
-# Con la columna «id» se actualiza esa organización; si no, se busca por RFC o nombre y,
-# si no existe, se crea. «tipo»: empresa o publico_en_general. «etapa»: prospecto o cliente
-# (pasar a cliente queda en la bitácora). «responsable»: correo del usuario. «contactos»:
-# correos o teléfonos separados por «;» que se ligan (no se inventan contactos: el que no
-# existe se reporta). Lo vacío al actualizar deja lo que ya tenía.
+# Con la columna «id» se actualiza esa organización; si no, se busca por RFC o nombre y, si no existe, se crea (como
+# prospecto, salvo «etapa» cliente; pasar a cliente queda en la bitácora). Lo vacío al actualizar deja lo que tenía.
+#   catálogos (tipo_cliente, calificacion, giro, origen, zona, cobrador): por nombre; el que no existe se crea.
+#   condicion_pago (nombre) y moneda (clave ISO): deben existir; si no, se reporta el renglón.
+#   domicilio principal por partes; la ciudad se busca en su estado (y país) y, si no existe, se da de alta.
+#   responsable: correo del usuario · contactos: correos o teléfonos separados por «;» que se ligan (no se inventan).
 class Organizations::CsvImport
-  COLUMNS = %w[id nombre tipo etapa rfc giro sitio_web dominio_correo telefono direccion responsable notas
-               contactos].freeze
-  KINDS = { 'empresa' => :company, 'company' => :company, 'publico_en_general' => :general_public,
-            'público en general' => :general_public, 'publico en general' => :general_public,
-            'general_public' => :general_public }.freeze
-  STAGES = { 'prospecto' => :prospect, 'prospect' => :prospect, 'cliente' => :customer, 'customer' => :customer }.freeze
-  FIELDS = { 'rfc' => :tax_id, 'giro' => :industry, 'sitio_web' => :website, 'dominio_correo' => :email_domain,
-             'telefono' => :phone_number, 'direccion' => :address, 'notas' => :notes }.freeze
+  COLUMNS = Organizations::CsvFields::COLUMNS
+  F = Organizations::CsvFields
 
   # Por RFC o por nombre (sin distinguir mayúsculas); nil si no hay.
   def self.find(account, value)
@@ -51,10 +47,11 @@ class Organizations::CsvImport
     created = organization.new_record?
     Organization.transaction do
       organization.assign_attributes(attributes(row))
-      stage = STAGES[row['etapa'].downcase] if row['etapa'].present?
+      stage = stage_of(row)
       organization.stage = stage if created && stage
       organization.save!
       organization.change_stage!(stage, @user) if !created && stage
+      Organizations::CsvAddress.new(@account, organization, row).save!
       link_contacts(organization, row['contactos'])
     end
     created
@@ -69,12 +66,74 @@ class Organizations::CsvImport
     self.class.find(@account, row['rfc']) || self.class.find(@account, row['nombre']) || @account.organizations.new
   end
 
+  def stage_of(row)
+    return if row['etapa'].blank?
+
+    F::STAGES[row['etapa'].downcase] || raise(ArgumentError, invalid('etapa', row['etapa']))
+  end
+
   def attributes(row)
-    attrs = FIELDS.to_h { |column, field| [field, row[column].presence] }
+    attrs = F::TEXT.to_h { |column, field| [field, row[column].presence] }
     attrs[:name] = row['nombre'].presence
-    attrs[:kind] = KINDS[row['tipo'].downcase] if row['tipo'].present?
-    attrs[:owner_id] = find_owner(row['responsable'])&.id
-    attrs.compact
+    attrs[:kind] = kind(row['tipo'])
+    F::BOOLEANS.each { |column, field| attrs[field] = F.boolean(row[column]) }
+    F::LOOKUPS.each { |column, assoc| attrs[assoc] = lookup(assoc, row[column]) }
+    attrs.merge(admin_attributes(row)).compact
+  end
+
+  def admin_attributes(row)
+    { status: status(row['estatus']), suspended_on: date(row['fecha_suspension']), credit_limit: amount(row['limite_credito']),
+      owner_id: find_owner(row['responsable'])&.id, payment_term: payment_term(row['condicion_pago']),
+      currency: currency(row['moneda']) }
+  end
+
+  def kind(value)
+    return if value.blank?
+
+    F::KINDS[value.downcase] || raise(ArgumentError, invalid('tipo', value))
+  end
+
+  def status(value)
+    return if value.blank?
+
+    key = value.downcase.tr(' ', '_')
+    F::STATUSES[key] || (Organization.statuses.key?(key) && key) || raise(ArgumentError, invalid('estatus', value))
+  end
+
+  def date(value)
+    return if value.blank?
+
+    Date.strptime(value, value.include?('/') ? '%d/%m/%Y' : '%Y-%m-%d')
+  rescue Date::Error
+    raise ArgumentError, invalid('fecha_suspension', value)
+  end
+
+  def amount(value)
+    return if value.blank?
+
+    clean = value.delete('$, ')
+    clean.match?(/\A\d+(\.\d+)?\z/) ? clean.to_d : raise(ArgumentError, invalid('limite_credito', value))
+  end
+
+  # El catálogo por nombre; si no existe, se crea (como el giro desde el formulario).
+  def lookup(kind, value)
+    name = value.to_s.strip.first(100)
+    return if name.blank?
+
+    scope = CrmLookup.where(account_id: @account.id, kind: kind)
+    scope.where('lower(name) = ?', name.downcase).first || scope.create!(name: name)
+  end
+
+  def payment_term(value)
+    return if value.blank?
+
+    @account.payment_terms.find_by('LOWER(name) = ?', value.downcase) || raise(ArgumentError, missing('condicion_pago', value))
+  end
+
+  def currency(value)
+    return if value.blank?
+
+    @account.crm_currencies.find_by('UPPER(iso_code) = ?', value.upcase) || raise(ArgumentError, missing('moneda', value))
   end
 
   def find_owner(email)
@@ -83,6 +142,9 @@ class Organizations::CsvImport
     @account.users.find_by('LOWER(users.email) = ?', email.downcase) ||
       raise(ArgumentError, I18n.t('organizations.import.owner_not_found', value: email))
   end
+
+  def invalid(column, value) = I18n.t('organizations.import.invalid', column: column, value: value)
+  def missing(column, value) = I18n.t('organizations.import.missing', column: column, value: value)
 
   def find_contact(key)
     @contacts.find_by('LOWER(contacts.email) = ?', key.downcase) ||

@@ -1,0 +1,27 @@
+{
+  "BILLABLE_HOURS": {
+    "TITLE": "Billable hours",
+    "SUBTITLE": "Time marked «Billable» this month, by customer, with its rate. Included and internal time is not shown here.",
+    "TOTAL_HOURS": "Billable hours",
+    "TOTAL_AMOUNT": "To bill",
+    "RATE": "Default rate",
+    "RATE_NONE": "No product (rate 0)",
+    "RATE_HINT": "The price of a Catalog product (e.g. «Support hour»). Each organization can have its own rate.",
+    "SAVE": "Save",
+    "RATE_SAVED": "Rate saved.",
+    "SAVE_ERROR": "Could not save.",
+    "LOADING": "Loading…",
+    "LOAD_ERROR": "Could not load the hours.",
+    "EMPTY": "No billable hours this month.",
+    "CLIENT": "Customer",
+    "HOURS": "Hours",
+    "RATE_COL": "Rate",
+    "CLIENT_RATE": "(customer)",
+    "AMOUNT": "Amount",
+    "MAKE_QUOTE": "Create quote",
+    "QUOTE_ERROR": "Could not create the quote.",
+    "ACTIVITY": "Activities without a case — {hours} h",
+    "HOURS_VALUE": "{hours} h",
+    "CASE_LINE": "{folio} · {title} — {hours} h"
+  }
+}

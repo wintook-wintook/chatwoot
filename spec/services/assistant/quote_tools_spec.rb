@@ -28,7 +28,7 @@ RSpec.describe Assistant::QuoteTools do
                       { 'description' => 'Capacitor 35 µF', 'quantity' => 1, 'unit_price' => 180 }])
     labels = result[:proposal]['labels']
     expect(labels['items'].pluck('unit_price')).to eq([1200.0, 180.0])
-    expect(labels['totals']).to eq('net' => 3780.0, 'tax' => 604.8, 'total' => 4384.8)
+    expect(labels['totals']).to eq('net' => 3780.0, 'tax' => 604.8, 'withheld' => 0.0, 'total' => 4384.8)
     expect(labels['rows']).to include(['CLIENT', 'Mario Pérez'])
   end
 
@@ -67,5 +67,51 @@ RSpec.describe Assistant::QuoteTools do
     executor.call('create_quote', propose([{ 'catalog_item_id' => service.id, 'quantity' => 1 }])[:proposal]['payload'])
     listed = tools.call('list_quotes', { 'contact_id' => contact.id })[:result][:quotes]
     expect(listed.first).to include(contact: 'Mario Pérez', status: 'draft', net_total: 1200.0)
+  end
+
+  context 'with precios del Catálogo que ya incluyen el IVA' do
+    let(:iva16) { account.tax_rates.create!(name: 'IVA 16%', percent: 16) }
+    let!(:dama) { account.catalog_items.create!(name: 'Corte de dama', kind: :service, price: 350, price_includes_tax: true, tax_rate: iva16) }
+
+    before do
+      account.catalog_items.create!(name: 'Corte de caballero', kind: :service, price: 200, price_includes_tax: true, tax_rate: iva16)
+    end
+
+    it 'busca con el precio sin IVA y avisa que pregunte cuál si varias encajan igual' do
+      found = tools.call('search_catalog', { 'query' => 'cortes' })[:result]
+      expect(found[:items].map { |i| i.slice(:name, :price, :price_with_tax) })
+        .to contain_exactly({ name: 'Corte de caballero', price: 172.41, price_with_tax: 200.0 },
+                            { name: 'Corte de dama', price: 301.72, price_with_tax: 350.0 })
+      expect(found[:note]).to include('pregúntale cuál')
+      expect(tools.call('search_catalog', { 'query' => 'corte dama' })[:result][:note]).to be_nil
+    end
+
+    it 'no suma el IVA dos veces si el modelo manda el precio de lista, y la tarjeta da el total exacto' do
+      labels = propose([{ 'catalog_item_id' => dama.id, 'quantity' => 2, 'unit_price' => 350 }])[:proposal]['labels']
+      expect(labels['items'].first['unit_price']).to eq(301.72)
+      expect(labels['totals']).to include('net' => 603.44, 'tax' => 96.56, 'total' => 700.0)
+    end
+
+    it 'toma el producto por su nombre aunque el modelo no mande su id' do
+      labels = propose([{ 'description' => 'corte de dama', 'quantity' => 1, 'unit_price' => 350 }])[:proposal]['labels']
+      expect(labels['items'].first).to include('catalog_item_id' => dama.id, 'unit_price' => 301.72)
+    end
+  end
+
+  describe 'el cliente lo dice el usuario' do
+    let!(:jane) { create(:contact, account: account, name: 'Jane Roe') }
+
+    it 'no propone para un cliente que nadie dijo; sí para el que nombró o el que está viendo' do
+      item = [{ 'catalog_item_id' => service.id, 'quantity' => 1 }]
+      tools.turn = { question: 'cotiza un mantenimiento', said: 'cotiza un mantenimiento' }
+      blocked = tools.call('propose_create_quote', { 'contact_id' => jane.id, 'items' => item })
+      expect(blocked[:result][:error]).to include('para qué cliente')
+
+      tools.turn = { question: 'para mario', said: 'cotiza un mantenimiento para mario' }
+      expect(propose(item)[:proposal]).to be_present
+
+      tools.turn = { question: 'cotízale esto', said: 'cotízale esto', viewing_contact: jane.id }
+      expect(tools.call('propose_create_quote', { 'contact_id' => jane.id, 'items' => item })[:proposal]).to be_present
+    end
   end
 end

@@ -93,4 +93,24 @@ describe('TaskReportModal', () => {
     ctx.onReported();
     expect(then).toHaveBeenCalledTimes(1);
   });
+  it('si concluir falla tras reportar, al reintentar no vuelve a pedir el reporte', async () => {
+    const ctx = { ...taskReportFlow.methods, ...taskReportFlow.data() };
+    const failing = vi.fn(() => Promise.resolve(false));
+
+    ctx.askReport({ type: 'task', id: 7 }, failing);
+    await ctx.onReported();
+    expect(failing).toHaveBeenCalledTimes(1);
+
+    // Reintento: sigue directo, sin abrir el reporte.
+    const retry = vi.fn(() => Promise.resolve(true));
+    ctx.askReport({ type: 'task', id: 7 }, retry);
+    expect(ctx.reportItem).toBeNull();
+    await Promise.resolve();
+    expect(retry).toHaveBeenCalledTimes(1);
+
+    // Ya concluida: una tarea nueva (u otra vez la misma) sí lo pide.
+    await Promise.resolve();
+    ctx.askReport({ type: 'task', id: 7 }, retry);
+    expect(ctx.reportItem).toEqual({ type: 'task', id: 7 });
+  });
 });

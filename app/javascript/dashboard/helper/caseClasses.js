@@ -57,6 +57,15 @@ export const CLASS_VIEW_ROUTES = {
   metrics: 'gestorTickets_class_metrics',
 };
 
+// Plan-Organizador-Sectores §8 — una clase con capacidad (Proyectos) también se apaga desde Ajustes › Tu empresa.
+const CLASS_CAPABILITY = { [FEATURE_FLAGS.CASE_PROJECT]: 'projects' };
+
+// ¿La clase de esa bandera está prendida? Bandera de la cuenta y, si tiene, su capacidad (getters del store).
+export const classFlagOn = (getters, accountId, flag) =>
+  getters['accounts/isFeatureEnabledonAccount'](accountId, flag) &&
+  (!CLASS_CAPABILITY[flag] ||
+    getters['accounts/hasCapability'](accountId, CLASS_CAPABILITY[flag]));
+
 export const enabledCaseClasses = isEnabled =>
   CASE_CLASSES.filter(c => !c.flag || isEnabled(c.flag));
 

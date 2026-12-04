@@ -10,8 +10,8 @@ module Assistant::DelegationRunner
 
   def run_delegate(payload)
     conversation = @tools.find_conversation(payload['conversation_id'])
-    agent = @account.tracking_templates.where(archived_at: nil).find(payload['agent_id'])
-    ticket = payload['case_id'].present? ? @tools.cases.find(payload['case_id']) : nil
+    agent = @account.tracking_templates.listable.where(archived_at: nil).find(payload['agent_id'])
+    ticket = delegate_case(payload, conversation)
     tracking = ContactTracking.create!(tracking_attrs(payload, conversation, agent))
     link_case(ticket, tracking, agent) if ticket
     done("Seguimiento delegado a #{agent.name}", ticket ? "#{base}/tickets/#{ticket.id}" : "#{base}/contacts/#{conversation.contact_id}")
@@ -35,7 +35,7 @@ module Assistant::DelegationRunner
   # Seguimiento IA — lo crea con las mismas reglas que el botón del caso (AiFollowUps::Creator).
   def run_follow_up(payload)
     conversation = @tools.find_conversation(payload['conversation_id'])
-    ticket = payload['case_id'].present? ? @tools.cases.find(payload['case_id']) : nil
+    ticket = delegate_case(payload, conversation)
     params = payload.slice('objective', 'starts_at', 'max_attempts', 'interval_value', 'interval_unit',
                            'template_name', 'template_language', 'on_finish', 'replace')
                     .merge('instructions' => payload['instruction'], 'time_zone' => @zone.tzinfo.name)
@@ -88,6 +88,23 @@ module Assistant::DelegationRunner
     return nil if payload['instruction'].blank?
 
     "Instrucción para este seguimiento: #{payload['instruction']}"
+  end
+
+  def same_client?(ticket, conversation)
+    ticket.contact_id == conversation.contact_id || ticket.conversation_id == conversation.id ||
+      ticket.extra_conversation_links.exists?(conversation_id: conversation.id)
+  end
+
+  # El caso que se liga (2026-12-04): que pueda cambiarlo, que no esté cerrado y que sea del mismo cliente que la conversación.
+  def delegate_case(payload, conversation)
+    return nil if payload['case_id'].blank?
+
+    ticket = @tools.cases.find(payload['case_id'])
+    raise Assistant::Executor::Refused, 'No tienes permiso para cambiar ese caso.' unless @grant.case_writable?(ticket)
+    raise Assistant::Executor::Refused, Assistant::Executor::FROZEN if ticket.frozen_for_edit?
+    raise Assistant::Executor::Refused, 'Ese caso es de otro cliente que la conversación.' unless same_client?(ticket, conversation)
+
+    ticket
   end
 
   def link_case(ticket, tracking, agent)

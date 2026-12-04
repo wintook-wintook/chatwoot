@@ -1,0 +1,25 @@
+en:
+  client_payments:
+    errors:
+      proof: 'Upload your receipt to let us know you paid.'
+      closed: 'This payment is no longer pending.'
+      client: 'Choose which customer this payment is for.'
+    task:
+      title: 'Review receipt for «%{concept}» from %{client}'
+      body: '%{who} uploaded a receipt in the portal. Confirm it or send it back from the customer page or Service › Customer payments.'
+    reminder:
+      soon: 'Hi, a reminder that your payment «%{concept}»%{amount} is due on %{date}. When you pay, upload your receipt here: %{url}'
+      today: 'Hi, your payment «%{concept}»%{amount} is due today. When you pay, upload your receipt here: %{url}'
+    portal:
+      title: 'Your payments'
+      hint: 'Make each payment before its due date and upload your receipt with «I paid».'
+      download: 'Download %{name}'
+      comment: 'Comment (optional)'
+      paid: 'I paid'
+      sent: 'Thanks: we received your receipt and will review it.'
+      state:
+        pending: 'Due date: %{date}'
+        overdue: 'Overdue since %{date}'
+        reported: 'We received your receipt and are reviewing it'
+        confirmed: 'Payment confirmed'
+        cancelled: 'Cancelled'

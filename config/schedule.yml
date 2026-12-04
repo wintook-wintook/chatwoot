@@ -284,3 +284,109 @@ client_tasks_reminder:
   class: "ClientTasks::ReminderJob"
   queue: scheduled_jobs
   description: "Remind customers (and case owners) of client tasks due soon or overdue"
+
+# Probador de agentes: cierra las pláticas de prueba abiertas y borra las de más de 7 días
+# (salvo las que cita la bitácora). Solo en las bandejas marcadas del probador.
+agent_tester_cleanup_job:
+  cron: '30 3 * * *'
+  class: 'AgentTester::CleanupJob'
+  queue: scheduled_jobs
+
+# Probador de agentes: las corridas que llevan 30 min sin avanzar se marcan fallidas con su motivo.
+agent_tester_stale_runs_job:
+  cron: '*/10 * * * *'
+  class: 'AgentTester::StaleRunsJob'
+  queue: scheduled_jobs
+
+# Campaña con Vendedor IA: borra los contactos de listas frías de correo que nunca contestaron (pasados sus días)
+prospect_lists_cleanup_job:
+  cron: '45 3 * * *'
+  class: 'ProspectLists::CleanupJob'
+  queue: scheduled_jobs
+
+# Agenda: recordatorio a los participantes de las tareas agendadas que empiezan en la próxima media hora
+meeting_participants_reminder_job:
+  cron: '*/5 * * * *'
+  class: 'Cases::MeetingParticipantsReminderJob'
+  queue: scheduled_jobs
+
+# Tareas que se repiten: crea las que tocan hoy y cuenta las no hechas
+task_recurrences_run_job:
+  cron: '7 * * * *'
+  class: 'TaskRecurrences::RunJob'
+  queue: scheduled_jobs
+
+# Cobranza: cada hora, los agentes de cobranza cuya hora de envío es esta le cobran a quien le toca
+receivables_outreach_job:
+  cron: '5 * * * *'
+  class: 'Receivables::OutreachJob'
+  queue: scheduled_jobs
+
+# Campaña con IA · Invitar — recordatorios a los que confirmaron (un día antes y una hora antes del evento).
+tracking_campaigns_event_reminder_job:
+  cron: "*/10 * * * *"
+  class: "TrackingCampaigns::EventReminderJob"
+  queue: scheduled_jobs
+  description: "Remind confirmed contacts one day and one hour before the campaign event"
+
+# Campaña con IA · Recordar — cada mañana mete a los contratos que ya entran en sus días antes de vencer.
+tracking_campaigns_renew_enroll_job:
+  cron: "0 13 * * *"
+  class: "TrackingCampaigns::RenewEnrollJob"
+  queue: scheduled_jobs
+  description: "Enroll contracts due soon into running renew campaigns (touches by due date)"
+
+# Plan-Organizador-Sectores F1.1/F1.2 — contratos: avisos de renovación (oportunidad, cotización, tarea) y de lo
+# incluido en la póliza al 80 % y al 100 %. Diario 13:00 UTC (7:00 en México).
+contracts_daily_job:
+  cron: "0 13 * * *"
+  class: "Contracts::DailyJob"
+  queue: scheduled_jobs
+  description: "Contract renewal notices and included-balance alerts (Plan-Organizador-Sectores F1)"
+
+# Plan-Organizador-Sectores F1.3 — proyectos con presupuesto de horas: aviso al 80 % y al 100 % al responsable.
+# Diario 13:10 UTC (7:10 en México).
+billable_hours_projects_job:
+  cron: "10 13 * * *"
+  class: "BillableHours::ProjectsJob"
+  queue: scheduled_jobs
+  description: "Project hour budget alerts (Plan-Organizador-Sectores F1.3)"
+
+# Plan-Organizador-Sectores F1.6 — cobro por hitos: los de fecha vencen y se refleja lo pagado en Cobranza.
+# Diario 13:20 UTC (7:20 en México).
+quote_milestones_job:
+  cron: "20 13 * * *"
+  class: "Quotes::MilestonesJob"
+  queue: scheduled_jobs
+  description: "Quote payment milestones due by date (Plan-Organizador-Sectores F1.6)"
+
+# Plan-Organizador-Sectores F2 — obligaciones del mes, avisos 3 días antes y documentos que manda el cliente.
+# Diario 13:30 UTC (7:30 en México).
+obligations_daily_job:
+  cron: "30 13 * * *"
+  class: "Obligations::DailyJob"
+  queue: scheduled_jobs
+  description: "Client obligations and monthly documents (Plan-Organizador-Sectores F2)"
+
+# Plan-Organizador-Sectores F2 · C-PAGO-CLI — recordar al cliente los pagos que vencen (7:40 en México)
+client_payments_daily_job:
+  cron: "40 13 * * *"
+  class: "ClientPayments::DailyJob"
+  queue: scheduled_jobs
+  description: "Client payment reminders (Plan-Organizador-Sectores F2)"
+
+# Vencimientos del cliente (e.firma, CSD…): avisos 60, 30 y 7 días antes y el día (7:45 en México)
+client_deadlines_daily_job:
+  cron: "45 13 * * *"
+  class: "ClientDeadlines::DailyJob"
+  queue: scheduled_jobs
+  description: "Client certificate and deadline reminders (e.firma, CSD)"
+
+# Limpieza de cuentas sin confirmar (2026-12-04): solo las registradas desde fuera donde nadie confirmó su correo;
+# aviso por correo al día 5 y se borran al día 7. Ver Accounts::UnconfirmedCleanupJob.
+accounts_unconfirmed_cleanup:
+  cron: "40 3 * * *"
+  class: "Accounts::UnconfirmedCleanupJob"
+  queue: scheduled_jobs
+  description: "Warn (day 5) and delete (day 7) self-signup accounts whose users never confirmed their email"
+

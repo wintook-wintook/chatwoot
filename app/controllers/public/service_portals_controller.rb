@@ -6,6 +6,8 @@ class Public::ServicePortalsController < PublicController
   layout 'public_document'
 
   before_action :set_ticket
+  # Plan-Organizador-Sectores §8 — con «Portal de servicio» apagada, la liga lleva al reporte (ahí también se califica).
+  before_action :portal_off_to_report
   around_action :use_account_locale
 
   def show
@@ -34,6 +36,12 @@ class Public::ServicePortalsController < PublicController
   def set_ticket
     @ticket = CaseTicket.includes(:account, :contact, :assignee).find_by!(report_token: params[:token])
     @account = @ticket.account
+  end
+
+  def portal_off_to_report
+    return if @account.capability?(:portals) || action_name == 'rate'
+
+    redirect_to public_service_report_path(params[:token])
   end
 
   def valid_rating?

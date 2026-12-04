@@ -9,7 +9,8 @@
 #     closed_at) dentro del rango: «qué se terminó en el período».
 # Cumplimiento: una orden terminada es «a tiempo» si se terminó a más tardar el día
 # de su última visita (programada, reprogramada o realizada); «tarde» si después;
-# «sin visita» si nunca se agendó. Retrabajo = se reabrió alguna vez (reopen_count).
+# «sin visita» si nunca se agendó. Retrabajo = se reabrió alguna vez (reopen_count) o, en el taller, el equipo
+# regresó en garantía (metadata warranty_of, Plan-Servicio-Taller-Equipos T8).
 # Plan-Trabajo-Campo R5: arreglada a la primera = una sola visita y sin retrabajo;
 # revisita = más de una visita; CSAT = calificación del cliente desde su portal.
 class V2::Reports::Cases::WorkOrderBuilder < V2::Reports::Cases::BaseBuilder
@@ -64,7 +65,7 @@ class V2::Reports::Cases::WorkOrderBuilder < V2::Reports::Cases::BaseBuilder
       timing: timing_of(finished_at, last_visit_at),
       estimated: ticket.estimated_hours,
       actual: ticket.actual_hours,
-      rework: ticket.reopen_count.to_i.positive?,
+      rework: ticket.reopen_count.to_i.positive? || ticket.warranty_of_id.present?, # taller: regresó en garantía
       billable: ticket.billable,
       materials: materials_total.to_f
     }

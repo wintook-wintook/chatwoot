@@ -50,6 +50,42 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
     # rubocop:enable Rails/I18nLocaleTexts
   end
 
+  # Módulos de Kontrolya: licencia (sin fecha o hasta), prueba (con días) o sin licencia (Kontrolya::Modules).
+  def set_module
+    Kontrolya::Modules.new(requested_resource).set!(params[:module_key], params[:module_status],
+                                                    days: params[:module_days].presence&.to_i, until_date: module_until)
+    # rubocop:disable Rails/I18nLocaleTexts
+    redirect_back(fallback_location: [namespace, requested_resource], notice: 'Módulo actualizado')
+    # rubocop:enable Rails/I18nLocaleTexts
+  rescue ArgumentError => e
+    redirect_back(fallback_location: [namespace, requested_resource], alert: e.message)
+  end
+
+  # Código de activación de un solo uso para esta cuenta (se muestra una vez).
+  def module_code
+    key = params[:module_key].to_s
+    code = Kontrolya::Modules.new(requested_resource).generate_code!(key, until_date: module_until)
+    flash[:module_code] = code
+    flash[:module_name] = Kontrolya::Modules::CATALOG.dig(key, 'name')
+    redirect_back(fallback_location: [namespace, requested_resource])
+  rescue ArgumentError => e
+    redirect_back(fallback_location: [namespace, requested_resource], alert: e.message)
+  end
+
+  # Una parte suelta de un módulo: «como el módulo» (sin elección) o apagada. El cliente solo prende o apaga módulos
+  # (2026-12-03); esto es para el caso raro de un cliente que pida quitar solo una parte.
+  def set_capability
+    key = params[:capability].to_s
+    raise ArgumentError, 'Esa parte no se puede apagar' unless Kontrolya::Capabilities.switchable_keys.include?(key)
+
+    store_capability(requested_resource, key, params[:capability_value] == 'off' ? false : nil)
+    # rubocop:disable Rails/I18nLocaleTexts
+    redirect_back(fallback_location: [namespace, requested_resource], notice: 'Parte del módulo actualizada')
+    # rubocop:enable Rails/I18nLocaleTexts
+  rescue ArgumentError => e
+    redirect_back(fallback_location: [namespace, requested_resource], alert: e.message)
+  end
+
   def reset_cache
     requested_resource.reset_cache_keys
     # rubocop:disable Rails/I18nLocaleTexts
@@ -64,5 +100,17 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
     # rubocop:disable Rails/I18nLocaleTexts
     redirect_back(fallback_location: [namespace, requested_resource], notice: 'Account deletion is in progress.')
     # rubocop:enable Rails/I18nLocaleTexts
+  end
+
+  private
+
+  def module_until = params[:module_until].present? ? Date.parse(params[:module_until]) : nil
+
+  def store_capability(account, key, value)
+    attrs = account.custom_attributes.to_h
+    kontrolya = attrs[Kontrolya::Capabilities::KEY].to_h
+    overrides = kontrolya['capabilities'].to_h.except(key)
+    overrides[key] = value unless value.nil?
+    account.update!(custom_attributes: attrs.merge(Kontrolya::Capabilities::KEY => kontrolya.merge('capabilities' => overrides)))
   end
 end

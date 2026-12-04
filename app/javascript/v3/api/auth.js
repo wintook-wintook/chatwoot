@@ -5,6 +5,7 @@ import {
 } from 'dashboard/store/utils/api';
 import wootAPI from './apiClient';
 import { getLoginRedirectURL } from '../helpers/AuthHelper';
+import { systemLocale } from 'shared/helpers/systemLocale';
 
 export const login = async ({
   ssoAccountId,
@@ -35,6 +36,7 @@ export const register = async creds => {
       email: creds.email,
       password: creds.password,
       h_captcha_client_response: creds.hCaptchaClientResponse,
+      locale: systemLocale(), // el idioma del sistema operativo; si no, español
     });
     setAuthCredentials(response);
     return response.data;

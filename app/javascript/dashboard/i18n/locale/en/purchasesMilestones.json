@@ -1,0 +1,65 @@
+{
+  "PURCHASES": {
+    "TITLE": "Supplier orders",
+    "HINT": "What you order from suppliers to fulfill this sale. Marking «Arrived» notifies the customer and creates the delivery task for the owner.",
+    "LOADING": "Loading…",
+    "LOAD_ERROR": "Could not load the orders.",
+    "SAVE_ERROR": "Could not save.",
+    "SOLD": "Sold (before taxes)",
+    "NO_QUOTE": "No won quote",
+    "COST": "Orders cost",
+    "MARGIN": "Margin",
+    "EMPTY": "No supplier orders yet.",
+    "NO_SUPPLIER": "No supplier",
+    "EXPECTED": "arrives {date}",
+    "DELIVERY_TASK": "Task: {title}",
+    "STATUS": {
+      "ordered": "Ordered",
+      "arrived": "Arrived",
+      "cancelled": "Cancelled"
+    },
+    "ARRIVED": "Arrived",
+    "ARRIVED_DONE": "Done: the customer was notified and the delivery task was created.",
+    "CANCEL": "Cancel",
+    "REMOVE": "Remove",
+    "DESCRIPTION": "What is ordered",
+    "QUANTITY": "Quantity",
+    "SUPPLIER": "Supplier",
+    "UNIT_COST": "Unit cost",
+    "EXPECTED_ON": "Expected arrival date",
+    "ADD": "Add order",
+    "LINE": "{quantity} × {description}"
+  },
+  "QUOTE_MILESTONES": {
+    "TITLE": "Payment schedule",
+    "HINT": "Down payment, progress payments and final payment. When each one is due the customer gets the quote link and it goes to Collections.",
+    "LOADING": "Loading…",
+    "LOAD_ERROR": "Could not load the payment schedule.",
+    "SAVE_ERROR": "Could not save.",
+    "SAVED": "Payment schedule saved.",
+    "EMPTY": "No payment schedule: charged in full.",
+    "LABEL": "Payment (e.g. Down payment)",
+    "AMOUNT": "Amount",
+    "TEMPLATES": {
+      "half": "50 / 50",
+      "three": "Down 30 / progress 40 / final 30"
+    },
+    "DUE_KINDS": {
+      "on_accept": "On acceptance",
+      "on_date": "On a date",
+      "manual": "By progress"
+    },
+    "STATUS": {
+      "pending": "Pending",
+      "due": "Due",
+      "paid": "Paid"
+    },
+    "DUE_NOW": "Charge now",
+    "DUE_DONE": "Done: the customer was notified and it went to Collections.",
+    "PAY": "Paid",
+    "PAID_DONE": "Payment recorded.",
+    "DIFFERENCE": "{amount} left to reach the quote total.",
+    "ADD": "Add payment",
+    "SAVE": "Save schedule"
+  }
+}

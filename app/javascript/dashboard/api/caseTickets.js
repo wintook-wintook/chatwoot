@@ -108,6 +108,26 @@ class CaseTicketsAPI extends ApiClient {
     return axios.delete(`${this.url}/${ticketId}/conversations/${displayId}`);
   }
 
+  // Casos del mismo contacto (no cerrados) a los que se puede mover una conversación.
+  getConversationMoveTargets(ticketId) {
+    return axios.get(`${this.url}/${ticketId}/conversations/move_targets`);
+  }
+
+  // Pasa la conversación (principal o adicional) a otro caso, en una sola petición.
+  moveConversation(ticketId, displayId, targetCaseId) {
+    return axios.post(
+      `${this.url}/${ticketId}/conversations/${displayId}/move`,
+      { target_case_id: targetCaseId }
+    );
+  }
+
+  // La adicional pasa a principal; la principal de antes queda como adicional.
+  makePrimaryConversation(ticketId, displayId) {
+    return axios.post(
+      `${this.url}/${ticketId}/conversations/${displayId}/primary`
+    );
+  }
+
   getProjectChildren(projectId) {
     return axios.get(`${this.url}/${projectId}/project_children`);
   }

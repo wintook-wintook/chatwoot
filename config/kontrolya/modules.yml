@@ -1,0 +1,28 @@
+# Módulos de Kontrolya (2026-12-03): la capa comercial. Un módulo junta capacidades exclusivas de ciertos giros y es lo
+# que se vende aparte del plan base (lo general de capabilities.yml va incluido para todos). Una capacidad de un módulo
+# solo puede prenderse si el módulo está activo o en prueba (Kontrolya::Modules). 2026-12-03: el cliente solo ve
+# módulos; al prender uno se prende todo lo que trae (sus capacidades son el mapa interno de qué opciones dependen
+# de él). Una parte suelta solo la apaga Kontrolya desde el súper administrador.
+#
+#   name / about   lo que ve el cliente en Ajustes › Tu empresa › Módulos
+#   capabilities   las que trae (claves de capabilities.yml)
+#   for            para quién (texto)
+#   trial_days     días de la prueba que el cliente activa solo (una vez por módulo)
+workshop:
+  name: Taller
+  about: Recepción de equipos con medidor, garantías y promesa de entrega, refacciones y agenda del taller.
+  for: Talleres, servicio técnico y flotillas
+  capabilities: [equipment, workshop, workshop_internal]
+  trial_days: 30
+route_sales:
+  name: Venta en ruta y reparto
+  about: Ruta del vendedor, pedidos, repartos con la liga del chofer y liquidación, y control de viáticos.
+  for: Distribuidoras y comercializadoras
+  capabilities: [route_sales, travel_expenses]
+  trial_days: 30
+accounting_office:
+  name: Despacho contable
+  about: Obligaciones de cada cliente, sus pagos y vencimientos, y pedirle sus documentos del mes.
+  for: Contadores y despachos
+  capabilities: [obligations, client_documents]
+  trial_days: 30

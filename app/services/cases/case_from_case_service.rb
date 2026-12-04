@@ -50,6 +50,7 @@ class Cases::CaseFromCaseService
 
   def validate!
     raise Error, 'Esta clase de caso no está activa en esta cuenta' unless @account.feature_enabled?(@config[:flag])
+    raise Error, 'Proyectos está apagado para esta cuenta' if @target == 'project' && !@account.capability?(:projects)
     raise Error, @config[:type_error] unless target_type?
     raise Error, @config[:origin_error] unless allowed_origin?
   end

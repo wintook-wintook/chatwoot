@@ -8,7 +8,7 @@
 <script>
 import { mapGetters } from 'vuex';
 import CaseTypesAPI from 'dashboard/api/caseTypes';
-import { enabledCaseClasses } from 'dashboard/helper/caseClasses';
+import { classFlagOn, enabledCaseClasses } from 'dashboard/helper/caseClasses';
 
 const T = 'CASE_TICKETS.TYPES.CHANGE_CLASS';
 
@@ -25,14 +25,13 @@ export default {
   computed: {
     ...mapGetters({
       accountId: 'getCurrentAccountId',
-      isFeatureEnabledonAccount: 'accounts/isFeatureEnabledonAccount',
     }),
     current() {
       return this.type.case_class || 'support';
     },
     options() {
       return enabledCaseClasses(flag =>
-        this.isFeatureEnabledonAccount(this.accountId, flag)
+        classFlagOn(this.$store.getters, this.accountId, flag)
       ).filter(c => c.key !== this.current);
     },
     count() {

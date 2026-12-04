@@ -1,6 +1,8 @@
 <!--
   Plan-Trabajo-Campo R2 — «Mi ruta»: las visitas del día del técnico, en orden
   de hora, con su estado y acceso directo a cómo llegar, llamar o WhatsApp.
+  Las reparte quien coordina en Servicio › Agendar rutas; desde ahí, «Ver su ruta» abre esta pantalla con
+  ?user=<id>&day=YYYY-MM-DD para ver el día de ese técnico tal como lo ve él.
 -->
 <script>
 import FieldVisitsAPI from 'dashboard/api/fieldVisits';
@@ -21,9 +23,16 @@ const STATE_COLORS = {
 export default {
   name: 'FieldRoute',
   data() {
-    return { day: new Date(), visits: [], loading: true };
+    const day = this.$route.query.day
+      ? new Date(`${this.$route.query.day}T12:00:00`)
+      : new Date();
+    return { day, visits: [], loading: true, user: null };
   },
   computed: {
+    // La ruta de otro técnico (abierta desde Agendar rutas).
+    otherUser() {
+      return this.user && !this.user.own ? this.user : null;
+    },
     dayLabel() {
       if (isoDay(this.day) === isoDay(new Date()))
         return this.$t('FIELD.TODAY');
@@ -41,8 +50,12 @@ export default {
     async fetch() {
       this.loading = true;
       try {
-        const { data } = await FieldVisitsAPI.route(isoDay(this.day));
+        const { data } = await FieldVisitsAPI.route(
+          isoDay(this.day),
+          this.$route.query.user
+        );
         this.visits = data.visits || [];
+        this.user = data.user || null;
       } catch {
         this.visits = [];
       } finally {
@@ -88,6 +101,21 @@ export default {
 
 <template>
   <div class="flex flex-col gap-3">
+    <div
+      v-if="otherUser"
+      class="flex flex-wrap items-center justify-between gap-2 p-2 text-sm rounded-lg bg-woot-50 text-woot-800"
+    >
+      <span>{{ $t('FIELD.ROUTE_OF', { name: otherUser.name }) }}</span>
+      <router-link
+        :to="{
+          name: 'gestorTickets_dispatch',
+          query: { day: $route.query.day },
+        }"
+        class="font-semibold"
+      >
+        {{ $t('FIELD.BACK_TO_SCHEDULE') }}
+      </router-link>
+    </div>
     <div class="flex items-center justify-between">
       <woot-button
         size="small"
@@ -111,7 +139,10 @@ export default {
       {{ $t('FIELD.LOADING') }}
     </p>
     <p v-else-if="!visits.length" class="py-8 text-center text-slate-500">
-      {{ $t('FIELD.EMPTY') }}
+      {{ otherUser ? $t('FIELD.EMPTY_OTHER') : $t('FIELD.EMPTY') }}
+      <span v-if="!otherUser" class="block mt-1 text-xs">
+        {{ $t('FIELD.WHO_ASSIGNS') }}
+      </span>
     </p>
     <article
       v-for="visit in visits"

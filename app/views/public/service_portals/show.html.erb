@@ -3,21 +3,30 @@
 <% day = ->(time) { time&.in_time_zone&.strftime('%d/%m/%Y') } %>
 <% hour = ->(time) { time&.in_time_zone&.strftime('%H:%M') } %>
 <% done = @ticket.completed_for_portal? %>
+<%= render 'public/shared/portal_back', contact: @ticket.contact %>
 <article class="p-6 bg-white shadow-sm rounded-xl">
   <p class="m-0 text-xs font-semibold tracking-wide uppercase text-slate-500"><%= t('field_portal.title') %></p>
   <h1 class="m-0 text-2xl font-bold"><%= @ticket.folio %> · <%= @ticket.title %></h1>
   <p class="inline-block px-2 py-0.5 mt-2 text-sm rounded-full <%= done ? 'bg-green-100 text-green-800' : 'bg-indigo-50 text-indigo-700' %>">
-    <%= t("field_portal.states.#{done ? (@ticket.status == 'cancelled' ? 'cancelled' : 'done') : (@on_my_way_at && @on_my_way_at > 12.hours.ago ? 'on_the_way' : (@visit ? 'scheduled' : 'pending'))}") %>
+    <% if @ticket.workshop? && @ticket.current_stage_column %>
+      <%= @ticket.current_stage_column.label %>
+    <% elsif !@ticket.work_order? %>
+      <%= t("field_portal.states.#{done ? (@ticket.status == 'cancelled' ? 'cancelled' : 'done') : 'in_progress'}") %>
+    <% else %>
+      <%= t("field_portal.states.#{done ? (@ticket.status == 'cancelled' ? 'cancelled' : 'done') : (@on_my_way_at && @on_my_way_at > 12.hours.ago ? 'on_the_way' : (@visit ? 'scheduled' : 'pending'))}") %>
+    <% end %>
   </p>
   <dl class="grid grid-cols-1 gap-1 mt-3 text-sm sm:grid-cols-2">
     <% if @ticket.work_address.present? %>
       <div class="sm:col-span-2"><dt class="inline text-slate-500"><%= t('public_reports.address') %>:</dt> <dd class="inline m-0"><%= @ticket.work_address %></dd></div>
     <% end %>
-    <% if @ticket.customer_asset %>
+    <% if @ticket.customer_asset && !@ticket.workshop? %>
       <div class="sm:col-span-2"><dt class="inline text-slate-500"><%= t('public_reports.asset') %>:</dt> <dd class="inline m-0"><%= @ticket.customer_asset.name %></dd></div>
     <% end %>
   </dl>
 </article>
+
+<%= render 'public/service_portals/workshop', ticket: @ticket if @ticket.workshop? %>
 
 <% if @visit && !done %>
   <section class="p-4 mt-4 bg-white shadow-sm rounded-xl">
@@ -54,11 +63,12 @@
       </div>
     <% end %>
   </section>
-<% elsif !done %>
+<% elsif !done && !@ticket.workshop? && @ticket.work_order? %>
   <p class="p-4 mt-4 text-sm bg-white shadow-sm rounded-xl text-slate-600"><%= t('field_portal.visit.not_scheduled') %></p>
 <% end %>
 
-<% if done || @ticket.report_sent_at %>
+<%# Soporte no tiene reporte de servicio ni visitas: su portal es para calificar (Plan-Organizador-Sectores F1.5). %>
+<% if @ticket.work_order? && (done || @ticket.report_sent_at) %>
   <a href="<%= public_service_report_path(@ticket.report_token) %>" class="flex items-center justify-between p-4 mt-4 text-sm bg-white shadow-sm rounded-xl hover:bg-slate-50">
     <span class="font-semibold"><%= t('field_portal.report') %></span><span class="text-indigo-600">→</span>
   </a>

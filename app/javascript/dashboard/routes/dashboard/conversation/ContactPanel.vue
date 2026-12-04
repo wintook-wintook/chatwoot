@@ -98,6 +98,7 @@ export default {
       showAiFollowUp: false,
       aiFollowUpLive: false, // hay un Seguimiento IA corriendo → botón verde
       customAgents: false, // la empresa tiene agentes a medida → se elige quién da el seguimiento
+      readyAgent: '', // el agente listo que la atiende (se hace a un lado al delegar)
       showIntegrationWarning: false,
     };
   },
@@ -342,6 +343,7 @@ export default {
         return;
       }
       this.customAgents = !!who.custom_agents;
+      this.readyAgent = (who.ready && who.ready.agent) || '';
       this.showAiFollowUp = true;
     },
     // «Vista anterior»: cierra el Seguimiento IA y abre el agente de seguimiento de siempre.
@@ -620,6 +622,7 @@ export default {
       :show="showAiFollowUp"
       :conversation-id="conversationId"
       :custom-agents="customAgents"
+      :ready-agent="readyAgent"
       @close="showAiFollowUp = false"
       @created="onAiFollowUpCreated"
       @legacy="openLegacyTracking"

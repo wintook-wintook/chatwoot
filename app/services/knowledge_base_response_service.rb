@@ -18,14 +18,17 @@ class KnowledgeBaseResponseService
   DEFAULTS = {
     'similarity_threshold' => 0.20,
     'max_results' => 3,
-    'max_context_chars' => 6000
+    # proyecto@predefinidas_que_contestan: 3 items x MAX_ITEM_CHARS.
+    'max_context_chars' => 10_500
   }.freeze
 
   # Configuración para modo Discourse
   MAX_RESULTS    = 3
   MAX_HISTORY    = 6
-  # Por item recuperado. 3 items x 2000 = el tope de max_context_chars (6000).
-  MAX_ITEM_CHARS = 2000
+  # Por item recuperado. proyecto@predefinidas_que_contestan: es lo mismo que se deja guardar
+  # en una respuesta predefinida (CannedResponse::MAX_AGENT_CHARS): lo que se guarda, el
+  # agente lo recibe completo. Antes 2000; las que ya pasan siguen con SectionFit.
+  MAX_ITEM_CHARS = 3500
   # Umbral para @buscar_predefinidas(GRUPO). El general (0.20) es deliberadamente
   # permisivo: sobre el corpus completo, traer algo flojo es mejor que no traer nada.
   # En un grupo pasa lo contrario. Un grupo es un corpus estrecho y hecho a proposito
@@ -57,12 +60,12 @@ class KnowledgeBaseResponseService
     name    = group.delete_prefix('!').strip
     return scope if name.blank?
 
-    # respuestas_predefinidas R4: si hay una CATEGORÍA con ese nombre, el grupo es la
-    # categoría (metadata.category del vector); si no, el prefijo del nombre, como siempre.
-    # Misma regla en KnowledgeBase::CannedGroup (amarradas por canned_group_spec).
-    if source_type == 'canned_response' && KnowledgeBase::CannedGroup.category?(account, name)
-      Rails.logger.info "[KBase] \u{1F5C2}\uFE0F Categoría #{negated ? 'excluida' : 'exigida'}: #{name}"
-      return KnowledgeBase::CannedGroup.by_category(scope, name, negated)
+    # proyecto@predefinidas_que_contestan: «General», «Ficha» u «Objeción» es la categoría
+    # fija; cualquier otro grupo, el principio del nombre. Misma regla en
+    # KnowledgeBase::CannedGroup (amarradas por canned_group_spec).
+    if source_type == 'canned_response' && (kind = KnowledgeBase::CannedGroup.kind_named(name))
+      Rails.logger.info "[KBase] \u{1F5C2}\uFE0F Tipo #{negated ? 'excluido' : 'exigido'}: #{kind}"
+      return KnowledgeBase::CannedGroup.by_kind(scope, kind, negated)
     end
 
     pattern = "#{ActiveRecord::Base.sanitize_sql_like(name)}%"
@@ -83,7 +86,9 @@ class KnowledgeBaseResponseService
 
   # `branch:` — rama ya decidida por el job (@ruta). Se recibe para no clasificar dos
   # veces y pagar dos llamadas al LLM en el mismo turno. `:auto` = clasificar aquí.
-  def initialize(message, tracking: nil, branch: :auto)
+  # welcome: la bienvenida apartada del turno (WelcomeMessage::Held); va al inicio de la respuesta.
+  def initialize(message, tracking: nil, branch: :auto, welcome: nil)
+    @welcome      = welcome
     @branch       = branch
     @route        = nil
     @message      = message
@@ -94,6 +99,8 @@ class KnowledgeBaseResponseService
   end
 
   def perform
+    return true if next_lookup_page
+
     directive = detect_directive
     unless directive
       Rails.logger.info '[KBase] ⏭️  Sin directiva kbase → skip'
@@ -219,16 +226,40 @@ class KnowledgeBaseResponseService
     enriched
   end
 
-  # Entrelaza en vez de concatenar: concatenadas, las MAX_RESULTS primeras salen todas de
-  # la primera consulta y la segunda no aporta nada. Alternando, ambas quedan representadas
-  # dentro del tope.
+  # Qué entra dentro del tope. Antes se entrelazaban las listas (1.º de cada consulta, luego
+  # 2.º…) para que todas quedaran representadas. 18/11/2026 (cuenta 1, conv 182): con la
+  # ficha de la carrera dividida en «Datos generales y costos» y «Plan de estudios… y
+  # titulación», «que precio tiene» trajo Apartar precio (0.425, de la pregunta sola), la
+  # parte de titulación (0.742) y Mensualidad (0.356): la parte de costos (0.721, 2.º lugar
+  # de las consultas con el tema) quedó fuera y el modelo inventó precio y beca.
+  #
+  # Ahora cada consulta tiene un lugar asegurado —su mejor resultado— solo si compite: a no
+  # más de REPRESENTATION_MARGIN del mejor del turno. El resto de los lugares se llena por
+  # parecido, venga de la consulta que venga. Se conserva lo que el entrelazado cuidaba (la
+  # pregunta sola gana cuando el tema heredado mete ruido, porque entonces su mejor resultado
+  # es alto) sin que un 0.425 le quite el lugar a un 0.721.
+  REPRESENTATION_MARGIN = 0.15
+
+  # Para los foros (Discourse), que no traen similitud: alternar sigue siendo la forma de
+  # que cada consulta quede representada.
   def interleave(lists)
     return [] if lists.empty?
 
     Array.new(lists.map(&:size).max.to_i) { |i| lists.pluck(i) }.flatten.compact
   end
 
-  # Recupera con TODAS las consultas del turno sobre el mismo scope, entrelaza y deduplica.
+  def pick_items(lists, max)
+    best = ->(item) { item.respond_to?(:neighbor_distance) && item.neighbor_distance ? 1 - item.neighbor_distance : 0.0 }
+    todos = lists.flatten
+    return [] if todos.empty?
+
+    tope = todos.map(&best).max
+    asegurados = lists.filter_map(&:first).select { |item| best.call(item) >= tope - REPRESENTATION_MARGIN }.uniq(&:id)
+    resto = todos.sort_by { |item| -best.call(item) }.uniq(&:id).reject { |item| asegurados.any? { |a| a.id == item.id } }
+    (asegurados + resto).first(max)
+  end
+
+  # Recupera con TODAS las consultas del turno sobre el mismo scope y elige (pick_items).
   # nil = ninguna consulta pudo embeberse (fallo de API); [] = se buscó y no hubo nada.
   def search_items(scope, threshold: nil)
     threshold ||= kbase_setting('similarity_threshold')
@@ -240,12 +271,12 @@ class KnowledgeBaseResponseService
     end
     return nil if lists.empty?
 
-    items = by_similarity(interleave(lists).uniq(&:id).first(kbase_setting('max_results')), lists)
+    items = by_similarity(pick_items(lists, kbase_setting('max_results').to_i), lists)
     ContactTrackings::EngineTrace.fragments(items) # proyecto@diagrama_agente_ia F0
     items
   end
 
-  # El entrelazado decide QUÉ entra (cada consulta queda representada); el orden en que se
+  # pick_items decide QUÉ entra; el orden en que se
   # le entregan al modelo es otro asunto: de la más parecida a la menos, con la mejor
   # similitud que tuvo cada item en cualquiera de las consultas. 11/11/2026 (cuenta 1128,
   # conv 205): CARRERA=Trabajo Social y «No me alcanza… ¿tiene un precio mejor?». La
@@ -301,7 +332,8 @@ class KnowledgeBaseResponseService
 
     @conversation.messages.where(message_type: %i[incoming outgoing])
                  .where('id < ?', @message.id).order(id: :desc).limit(4)
-                 .reverse.map { |m| "#{m.incoming? ? 'Cliente' : 'Asesor'}: #{m.content.to_s.truncate(120)}" }
+                 .select { |m| ContactTrackings::ContextLine.recent?(m, @message) }
+                 .reverse.map { |m| "#{m.incoming? ? 'Cliente' : 'Asesor'}: #{ContactTrackings::ContextLine.brief(m.content)}" }
                  .join("\n")
   rescue StandardError
     ''
@@ -472,13 +504,18 @@ class KnowledgeBaseResponseService
   end
 
   def perform_pgvector(question, source_type, group = nil)
-    items = search_items(grouped_items(source_type, group), threshold: group_threshold(group))
+    scope = grouped_items(source_type, group)
+    items = only_item_of_group(scope, group)
+    # proyecto@predefinidas_que_contestan: buscar y escoger (nil = apagada o falló la IA →
+    # la búsqueda de siempre).
+    items ||= select_items(scope, question) if selecting?(source_type)
+    items ||= search_items(scope, threshold: group_threshold(group))
     return false if items.nil?
 
     # proyecto@predefinidas_prompt — un guion en curso sigue aunque este mensaje no
     # encuentre nada: "el martes a las 10" no se parece a ninguna respuesta predefinida.
     prompt = canned_prompt_for(source_type, items)
-    if items.empty? && prompt.nil?
+    if items.empty? && prompt.nil? && !selection_none?
       Rails.logger.info "[KBase] ⚠️ Sin resultados en #{source_type}"
       return false
     end
@@ -487,6 +524,9 @@ class KnowledgeBaseResponseService
 
     reply_text = (canned_prompt_reply(question, prompt) if prompt)
     reply_text ||= generate_contextual_reply(question, pgvector_context(items, question)) if items.any?
+    # La IA no escogió ninguna: el agente lo dice (o contesta con lo que su Entrenamiento da
+    # por cierto) en vez de que el turno pase al conversacional sin saber que no había dato.
+    reply_text ||= generate_contextual_reply(question, selection_none_context) if selection_none?
     return false if reply_text.blank?
 
     source_tag = @account.knowledge_sources.find_by(source_type: source_type)&.name ||
@@ -495,8 +535,132 @@ class KnowledgeBaseResponseService
     true
   end
 
+  # 25/11/2026: con @buscar_predefinidas(GRUPO) la rama ya eligió el tema. Si el grupo deja UNA
+  # sola predefinida, es esa: el umbral de similitud (GROUP_SIMILARITY_THRESHOLD) dejaba fuera
+  # frases normales («si me gustó», «¿dónde están?») y la rama contestaba con otra cosa o con
+  # nada. Con dos o más, la búsqueda de siempre. Sin grupo o con grupo negado, nada cambia.
+  def only_item_of_group(scope, group)
+    return nil if group.blank? || group.start_with?('!')
+
+    unica = scope.limit(2).to_a
+    return nil unless unica.one?
+
+    Rails.logger.info "[KBase] 🗂️ Grupo #{group}: una sola predefinida → «#{unica.first.title}» sin umbral"
+    unica
+  end
+
   def pgvector_context(items, question)
-    items_context(items, question).truncate(kbase_setting('max_context_chars'))
+    context = items_context(items, question).truncate(kbase_setting('max_context_chars'))
+    @selection ? "#{KnowledgeBase::Selection::RULES}\n\n#{context}" : context
+  end
+
+  # ==============================================================================
+  # proyecto@predefinidas_que_contestan — BUSCAR Y ESCOGER (ver KnowledgeBase::Selection)
+  # ==============================================================================
+
+  # Solo respuestas predefinidas, y solo en las cuentas que la tienen prendida.
+  def selecting?(source_type)
+    source_type == 'canned_response' && KnowledgeBase::Selection.enabled?(@account, @conversation)
+  end
+
+  # Las escogidas, en el orden en que la IA las puso (la principal primero: es la que manda
+  # si trae prompt, ver canned_prompt_for). nil si la IA no contestó.
+  def select_items(scope, question)
+    subjects = topic_subjects
+    candidates = KnowledgeBase::Candidates.new(scope, queries: @search_texts, question: question, subjects: subjects,
+                                                      embed: method(:generate_embedding_openai)).call
+    selector = KnowledgeBase::Selector.new(@account, api_key: openai_api_key)
+    result = selector.call(question: question, candidates: candidates, conversation: recent_context_for_branch,
+                           subjects: subjects)
+    if result.nil?
+      Rails.logger.warn '[KBase] ⚠️ La selección falló → búsqueda de siempre'
+      return nil
+    end
+
+    @selection = result.merge(subjects: subjects, candidates: candidates)
+    trace_selection(selector.last_usage)
+    result[:chosen].map(&:item)
+  end
+
+  def selection_none?
+    @selection.present? && @selection[:none]
+  end
+
+  # Lo que recibe el modelo cuando no se escogió ninguna: qué falta y lo más cercano que sí
+  # existe (solo si se parece de verdad), para ofrecerlo.
+  NEARBY_SIMILARITY = 0.45
+
+  def selection_none_context
+    cercanas = @selection[:candidates].select { |c| c.similarity.to_f >= NEARBY_SIMILARITY }
+                                      .sort_by { |c| -c.similarity.to_f }.map { |c| c.item.title.to_s }
+    KnowledgeBase::Selection.none_context(@selection[:missing], cercanas)
+  end
+
+  # Los valores de las variables de texto libre (el sujeto en curso: PRODUCTO, SUCURSAL,
+  # CARRERA…). Como topic_values, pero también los que la pregunta ya nombra: aquí sirven
+  # para reconocer las fichas de ese sujeto, no para enriquecer la búsqueda.
+  def topic_subjects
+    return [] if @tracking.nil? || @conversation.nil?
+
+    definition = ContactTrackings::ConversationVariables.definition_for(@tracking)
+    return [] if definition.blank?
+
+    ContactTrackings::ConversationVariables.current(@tracking, @conversation, definition).filter_map do |nombre, valor|
+      var = definition.variable(nombre)
+      next unless var&.dig(:free) && valor.present?
+      next if var[:options].any? { |o| ContactTrackings::ConversationVariables.key(o) == ContactTrackings::ConversationVariables.key(valor) }
+
+      valor
+    end
+  rescue StandardError => e
+    Rails.logger.warn "[KBase] ⚠️ Sujeto en curso: #{e.message}"
+    []
+  end
+
+  # Para el probador (AgentTester::Trace): cuántas candidatas, cuáles se escogieron y por qué.
+  def trace_selection(usage)
+    chosen = @selection[:chosen]
+    ContactTrackings::EngineTrace.record('fragmentos', chosen.map do |c|
+      { 'titulo' => c.item.title.to_s.truncate(120), 'similitud' => c.similarity }.compact
+    end)
+    ContactTrackings::EngineTrace.record('seleccion', {
+      'candidatas' => @selection[:candidates].size,
+      # Para el entrenador del probador: ¿la que debía llegar estaba entre las candidatas?
+      'candidatas_titulos' => @selection[:candidates].map { |c| c.item.title.to_s.truncate(120) },
+      'sujeto' => @selection[:subjects].presence,
+      'escogidas' => chosen.map do |c|
+        { 'titulo' => c.item.title.to_s.truncate(120), 'tipo' => KnowledgeBase::Selection.item_kind(c.item),
+          'por' => c.via, 'por_que' => @selection[:reasons][c.item.id] }.compact
+      end,
+      'ninguna' => @selection[:none],
+      'falta' => @selection[:missing].presence,
+      'tokens' => usage&.values_at('prompt_tokens', 'completion_tokens')&.compact&.sum
+    }.compact)
+    Rails.logger.info "[KBase] 🎯 Selección: #{chosen.size} de #{@selection[:candidates].size} candidatas" \
+                      "#{" (ninguna: #{@selection[:missing]})" if @selection[:none]}"
+  end
+
+  # Ver KnowledgeBase::DataGuard. Una vez se le pide la respuesta sin los datos que no vio;
+  # si siguen, se quitan las oraciones que los traen.
+  DATA_RETRY = 'REVISIÓN: tu respuesta trae estos datos que NO aparecen en la información que tienes ni en tus ' \
+               'instrucciones: %<values>s. Reescribe la respuesta completa sin ellos. Si el cliente los necesita, ' \
+               'dilo como piden tus instrucciones para cuando no tienes el dato. Solo la respuesta, sin explicar.'
+
+  def guard_data(reply, messages)
+    seen = messages.pluck(:content).join("\n")
+    invented = KnowledgeBase::DataGuard.invented(reply, seen)
+    return reply if invented.empty?
+
+    Rails.logger.warn "[KBase] 🔢 Datos que no están en las fuentes: #{invented.join(', ')} → se pide de nuevo"
+    retry_messages = messages + [{ role: 'assistant', content: reply },
+                                 { role: 'user', content: format(DATA_RETRY, values: invented.join(', ')) }]
+    second = call_openai_simple(retry_messages, max_tokens: 800)&.strip
+    second = guard_links(strip_echoed_sources(second), messages) if second.present?
+    final = second.presence || reply
+    still = KnowledgeBase::DataGuard.invented(final, seen)
+    final = KnowledgeBase::DataGuard.strip(final, still) if still.any?
+    ContactTrackings::EngineTrace.record('datos_quitados', { 'inventados' => invented.first(5), 'quedaron' => still.first(5) })
+    final.presence
   end
 
   # SectionFit y no truncate: un item largo conserva las secciones que tienen que ver con
@@ -507,18 +671,10 @@ class KnowledgeBaseResponseService
   def items_context(items, question)
     items.map.with_index(1) do |i, n|
       contenido = staged_offers(i.content, i.title)
-      "#{n}. #{i.title}\n#{KnowledgeBase::SectionFit.call(contenido, question, MAX_ITEM_CHARS, title: i.title)}"
+      # proyecto@predefinidas_que_contestan: con la selección, cada una con su marca.
+      marca = @selection ? "[#{KnowledgeBase::Selection.label(i, @selection[:subjects])}] " : ''
+      "#{n}. #{marca}#{i.title}\n#{KnowledgeBase::SectionFit.call(contenido, question, MAX_ITEM_CHARS, title: i.title)}"
     end.join("\n\n")
-  end
-
-  # Ver KnowledgeBase::StagedOfferImages: la beca entregada lleva su imagen aunque el
-  # modelo no la haya escrito.
-  def staged_offer_images(reply, context)
-    definition = @tracking && ContactTrackings::ConversationVariables.definition_for(@tracking)
-    KnowledgeBase::StagedOfferImages.call(reply, context, definition)
-  rescue StandardError => e
-    Rails.logger.warn "[KBase] ⚠️ No se pudo revisar la imagen de la oferta: #{e.message}"
-    reply
   end
 
   # Ver KnowledgeBase::StagedOffers: con SIGUIENTE_OFERTA=PRIMERA_BECA el modelo no ve la
@@ -644,6 +800,8 @@ class KnowledgeBaseResponseService
   end
 
   def perform_sheet_faq(question, source)
+    return true if count_in_sheet(question, source)
+
     items = search_items(@account.knowledge_items.where(knowledge_source_id: source.id))
     return false if items.nil?
 
@@ -665,6 +823,24 @@ class KnowledgeBaseResponseService
     true
   end
 
+  # [OPCIONES] conteos (03/12/2026, conv. 72 de SSUSA): «¿cuántas unidades tienes?» no se parece a
+  # ninguna fila, la búsqueda no traía nada y el modelo contestaba el saludo. Con la opción, una
+  # pregunta de cuántos se cuenta en la hoja (como el modo Datos); si no se puede, sigue como siempre.
+  COUNT_RE = /\bcu[aá]nt[oa]s\b|\btotal\b/i
+
+  def count_in_sheet(question, source)
+    return false unless question.match?(COUNT_RE) && ContactTrackings::AgentOptions.on?(@tracking, 'conteos')
+
+    result = SheetQueryService.new(source, question, @account).perform
+    return false if result.blank?
+
+    # Es lo que hay en la hoja, no lo que está libre hoy (conv. 72: «24 unidades disponibles»).
+    contexto = "Resultado exacto a comunicar: #{result} (contado en la hoja; no dice cuántas están libres hoy, no digas «disponibles»)"
+    reply_text = generate_contextual_reply(question, contexto).presence || result
+    send_reply("#{with_branch_tag(reply_text)}\n\n_#{source.name}_")
+    true
+  end
+
   # ==============================================================================
   # proyecto@hoja_buscar — {{hoja_buscar:}} como FUENTE de la ruta (pieza 2, 26/09/2026)
   #   @ruta(asignacion: …): {{hoja_buscar: Unidades | economico=? | operador, placas, color}}
@@ -676,8 +852,8 @@ class KnowledgeBaseResponseService
   AGENT_STYLE_RULE = 'Responde solo lo que preguntó, con esa información. Respeta la longitud, el tono y la pregunta ' \
                      'final que piden tus instrucciones. No agregues cierres genéricos ("¿Hay algo más en lo que ' \
                      'le podamos ayudar?", "estamos aquí para ayudarle", "quedamos atentos").'
-  MAX_LOOKUP_ROWS = 20
-  NO_MATCH_RULE = 'Dilo con claridad y no inventes otra opción.'
+  MAX_LOOKUP_ROWS = ContactTrackings::SheetLookup::Pages::SIZE
+  NO_MATCH_RULE = 'Dilo con claridad y no inventes otra opción ni la tomes de mensajes anteriores.'
 
   def perform_sheet_lookup(question, inner)
     return false unless google_feature_enabled?
@@ -685,16 +861,52 @@ class KnowledgeBaseResponseService
     spec = ContactTrackings::SheetLookup.parse(inner)
     return false if spec.nil?
 
-    result = ContactTrackings::SheetLookup.new(@account, spec, conversation: @conversation, variables: lookup_variables).call
-    context = sheet_lookup_context(spec, result)
+    answer_sheet_lookup(question, inner, spec, run_sheet_lookup(spec))
+  end
+
+  def run_sheet_lookup(spec)
+    ContactTrackings::SheetLookup.new(@account, spec, conversation: @conversation, variables: lookup_variables,
+                                                      synonyms: ContactTrackings::SheetSynonyms.parse(@tracking&.complementary_prompt)).call
+  end
+
+  # offset: cuántas filas ya se le dieron (ver SheetLookup::Pages).
+  def answer_sheet_lookup(question, inner, spec, result, offset: 0)
+    context = sheet_lookup_context(spec, result, offset)
     return false if context.nil?
 
     reply_text = generate_contextual_reply(question, context)
     return false if reply_text.blank?
 
-    send_reply("#{with_branch_tag(reply_text)}\n\n_#{spec.sheet}_")
+    reply = send_reply("#{with_branch_tag(reply_text)}\n\n_#{spec.sheet}_")
+    remember_lookup_page(reply, inner, result, offset)
     follow_switch(result.switch, reply_text)
     true
+  end
+
+  # «¿Cuáles son las otras?» después de una búsqueda cortada: la misma búsqueda, la página
+  # siguiente, sin importar a qué rama lo mande el clasificador. Si al correrla otra vez
+  # cambian los criterios (nombró otra cosa), es una búsqueda nueva y sigue el camino normal.
+  def next_lookup_page
+    page = ContactTrackings::SheetLookup::Pages.pending(@tracking, @conversation, @message)
+    return false if page.nil? || !google_feature_enabled?
+
+    spec = ContactTrackings::SheetLookup.parse(page['directive'])
+    result = spec && run_sheet_lookup(spec)
+    return false unless result&.ok? && result.criteria == page['criteria'] && result.rows.size > page['shown']
+
+    @route = ContactTrackings::RouteMap.parse(@tracking.complementary_prompt).routes.find { |r| r.name == page['route'] }
+    Rails.logger.info "[KBase] 📄 Ver más de '#{page['route']}': desde la fila #{page['shown'] + 1} de #{result.rows.size}"
+    ContactTrackings::EngineTrace.record('ver_mas', { 'ruta' => page['route'], 'desde' => page['shown'] + 1, 'total' => result.rows.size })
+    answer_sheet_lookup(@message.content.strip, page['directive'], spec, result, offset: page['shown'])
+  end
+
+  def remember_lookup_page(reply, inner, result, offset)
+    return unless result.ok?
+
+    total = result.rows.size
+    ContactTrackings::SheetLookup::Pages.save(@tracking, @conversation, reply,
+                                              { 'route' => @route&.name, 'directive' => inner, 'criteria' => result.criteria,
+                                                'shown' => [offset + MAX_LOOKUP_ROWS, total].min, 'total' => total })
   end
 
   # El cliente cambió de valor (otra carrera) y la respuesta ya habla del nuevo, pero el
@@ -727,14 +939,47 @@ class KnowledgeBaseResponseService
     {}
   end
 
+  # La página siguiente: que no repita las que ya dio ni diga «algunas opciones».
+  def page_note(offset, total)
+    return '' if offset.zero?
+
+    hasta = [offset + MAX_LOOKUP_ROWS, total].min
+    ". Son las #{offset + 1} a #{hasta} de #{total}: las primeras #{offset} ya se las diste, no las repitas"
+  end
+
+  # Lo que quedó fuera: el cliente puede pedirlas (SheetLookup::Pages).
+  def more_note(restantes)
+    return '' unless restantes.positive?
+
+    "\n(y #{restantes} más: dile que hay #{restantes} más y pregúntale si quiere verlas)"
+  end
+
+  # Con «orden:», el modelo sabe que la primera fila es la más barata (o la mayor) de la hoja.
+  def order_note(spec)
+    order = spec.order
+    return '' if order.nil?
+
+    sentido = order.direction == 'menor' ? 'de menor a mayor' : 'de mayor a menor'
+    ", de toda la hoja y ordenados por #{order.column} #{sentido}"
+  end
+
   # nil = la hoja no respondió (no existe, columna mal escrita): sigue el conversacional.
-  def sheet_lookup_context(spec, result)
+  # 21/11/2026 (Seminuevos Valera): con 2 filas «entre 100 mil y 150 mil» el modelo contestó
+  # «no contamos con unidades en ese precio»: no sabía que esas filas SON lo que pidió.
+  def match_note(result, total)
+    criterios = result.criteria.to_a.grep_v(/\Aorden:/)
+    return '' if criterios.empty?
+
+    "\nEstas #{total} fila(s) cumplen lo que pidió el cliente (#{criterios.join('; ')}): dáselas; no digas que no hay."
+  end
+
+  def sheet_lookup_context(spec, result, offset = 0)
     case result.status
     when :ok
       filas = ContactTrackings::SheetLookup.describe(spec, result.rows)
-      extra = filas.size > MAX_LOOKUP_ROWS ? "\n(y #{filas.size - MAX_LOOKUP_ROWS} más)" : ''
-      "Datos exactos de la hoja «#{spec.sheet}» (úsalos tal cual; lo que no esté aquí no lo sabes):\n" \
-        "#{filas.first(MAX_LOOKUP_ROWS).join("\n")}#{extra}"
+      "Datos exactos de la hoja «#{spec.sheet}» (úsalos tal cual; lo que no esté aquí no lo sabes)" \
+        "#{order_note(spec)}#{page_note(offset, filas.size)}:\n#{filas.drop(offset).first(MAX_LOOKUP_ROWS).join("\n")}" \
+        "#{more_note(filas.size - offset - MAX_LOOKUP_ROWS)}#{match_note(result, filas.size)}"
     when :needs_value
       "Para responder falta saber «#{result.asked}». Pregúntaselo al cliente en una sola pregunta; no respondas nada más."
     when :no_match
@@ -778,11 +1023,12 @@ class KnowledgeBaseResponseService
       agent_context_block,
       ContactTrackings::AgentAttachments.hint(@tracking&.tracking_template),
       variables_rule,
-      branch_scope_rule.presence
+      branch_scope_rule.presence,
+      ContactTrackings::MediaNote.rule(ContactTrackings::MediaNote.with_marks(question, @message))
     ].compact_blank.join("\n\n")
 
     user_prompt = <<~USER.strip
-      El cliente #{first_name} preguntó: "#{question.truncate(300)}"
+      El cliente #{first_name} preguntó: "#{ContactTrackings::MediaNote.with_marks(question, @message).truncate(300)}"
 
       Información relevante:
       #{context}
@@ -799,15 +1045,14 @@ class KnowledgeBaseResponseService
       los pasos del vendedor). Los nombres de permisos, parámetros, campos y menús se
       citan textualmente como aparecen en la fuente.
 
-      #{agent_data_rule}Si la fuente no cubre exactamente lo que preguntaron, dilo de frente: explica
-      brevemente qué sí cubre la documentación, aclara que no tienes el procedimiento
-      exacto para su caso y #{missing_answer_step}. Una respuesta honesta que no
-      resuelve es mejor que una inventada que parece resolver.
+      #{agent_data_rule}#{missing_answer_rule}
     USER
     user_prompt = erp_user_prompt(first_name, question, erp_data) if erp_data
     user_prompt = canned_prompt_user_prompt(first_name, question, canned_prompt) if canned_prompt
     user_prompt = "#{user_prompt}\n\n#{variables_reminder}" if variables_reminder
     user_prompt = "#{conversation_turn_note}\n\n#{user_prompt}" if conversation_turn_note
+    media_note = ContactTrackings::MediaNote.turn_note(ContactTrackings::MediaNote.with_marks(question, @message))
+    user_prompt = "#{user_prompt}\n\n#{media_note}" if media_note
 
     history  = load_history
     messages = [{ role: 'system', content: system_prompt }]
@@ -824,9 +1069,8 @@ class KnowledgeBaseResponseService
 
     reply = strip_echoed_sources(reply)
     reply = guard_links(reply, messages)
+    reply = guard_data(reply, messages) if @selection && reply.present?
     return nil if reply.blank?
-
-    reply = staged_offer_images(reply, context)
 
     # Se revisa ANTES de guardar el historial: una respuesta que copió las instrucciones
     # no puede quedar ahí, porque el modelo la vería en el turno siguiente.
@@ -842,7 +1086,7 @@ class KnowledgeBaseResponseService
   # proyecto@erp_productos — el turno con los datos de una {{consulta:}} con "?".
   def erp_user_prompt(first_name, question, data)
     <<~USER.strip
-      El cliente #{first_name} preguntó: "#{question.truncate(300)}"
+      El cliente #{first_name} preguntó: "#{ContactTrackings::MediaNote.with_marks(question, @message).truncate(300)}"
 
       Datos exactos del sistema (#{data[:rows].size} resultado(s)):
       #{erp_rows_text(data)}
@@ -886,7 +1130,7 @@ class KnowledgeBaseResponseService
   # (información + instrucciones). Las reglas del agente siguen en el system.
   def canned_prompt_user_prompt(first_name, question, canned_prompt)
     <<~USER.strip
-      El cliente #{first_name} preguntó: "#{question.truncate(300)}"
+      El cliente #{first_name} preguntó: "#{ContactTrackings::MediaNote.with_marks(question, @message).truncate(300)}"
 
       #{canned_prompt.turn_block}
 
@@ -933,9 +1177,10 @@ class KnowledgeBaseResponseService
     "Contexto del negocio:\n#{context.truncate(MAX_AGENT_CONTEXT_CHARS)}"
   end
 
-  # Sin el dato: con Entrenamiento propio, lo que diga él (canal, asesor, nada); si no, el asesor.
-  def missing_answer_step
-    agent_system_prompt ? 'sigue lo que tus instrucciones digan para ese caso' : 'ofrece pasarlo con un asesor'
+  # Sin el dato: ver ContactTrackings::MissingAnswer (el motor no dicta la frase; manda a la
+  # sección [SIN INFORMACIÓN] del Entrenamiento y solo prohíbe inventar).
+  def missing_answer_rule
+    ContactTrackings::MissingAnswer.rule(agent_system_prompt)
   end
 
   # ==============================================================================
@@ -961,7 +1206,7 @@ class KnowledgeBaseResponseService
     answer  = ask_openai_with_history(question, result[:context], history)
     return false if answer.blank?
 
-    answer         = strip_echoed_sources(answer)
+    answer         = strip_echoed_sources(answer, bare_links: true)
     answer, footer = split_declared_source(answer, result[:sources], question)
     return false if answer.blank?
 
@@ -992,7 +1237,7 @@ class KnowledgeBaseResponseService
     answer  = ask_openai_with_history(question, result[:context], history)
     return false if answer.blank?
 
-    answer         = strip_echoed_sources(answer)
+    answer         = strip_echoed_sources(answer, bare_links: true)
     answer, footer = split_declared_source(answer, result[:sources], question)
     return false if answer.blank?
 
@@ -1205,9 +1450,16 @@ class KnowledgeBaseResponseService
   FIRST_TURN_NOTE = 'Contexto: es el primer mensaje de la conversación; el equipo todavía no ha escrito nada.'
   LATER_TURN_NOTE = 'Contexto: el equipo ya escribió antes en esta conversación; no es el primer mensaje.'
 
+  # Con la bienvenida combinada va SOLO su nota, sin «es el primer mensaje; el equipo todavía no
+  # ha escrito nada»: las dos juntas se contradicen (nadie escribió / tu mensaje lo empieza la
+  # bienvenida) y gpt-4o contestaba con la plantilla de «no contamos». Medido el 03/12/2026
+  # (Seminuevos Valera, «el kia forte 2021» como primer mensaje, la fila del Forte en primer
+  # lugar): «no contamos» en 24 de 55 con las dos notas y en 0 de 35 solo con la de bienvenida,
+  # que ya le dice que no se presente; no volvió a saludar en ninguna.
   def conversation_turn_note
     return @conversation_turn_note if defined?(@conversation_turn_note)
     return @conversation_turn_note = nil if agent_system_prompt.nil? || @conversation.nil?
+    return @conversation_turn_note = ContactTrackings::WelcomeMessage.model_note(@welcome.text) if @welcome&.pending?
 
     escribimos = @conversation.messages.where(message_type: :outgoing, private: false).exists?(id: ...@message.id)
     # La bienvenida de este mismo turno sale DESPUÉS del mensaje del cliente: sin esto el
@@ -1297,11 +1549,17 @@ class KnowledgeBaseResponseService
   # generando su propio link — a veces el equivocado — antes de que agreguemos el
   # nuestro. Lo quitamos del texto del modelo para mostrar un solo link, siempre
   # el que resuelve split_declared_source.
-  def strip_echoed_sources(text)
+  #
+  # Los renglones que son solo un link se quitan únicamente en las respuestas del foro
+  # (bare_links: true), que son las que llevan footer. En las demás (predefinidas, hojas)
+  # el link es parte de la información: «¿Tienes fotos?» perdía la liga del catálogo y
+  # «¿Dónde están?» la de Maps (Seminuevos Valera, 20/11/2026). Las ligas que el modelo
+  # inventó las sigue quitando guard_links.
+  def strip_echoed_sources(text, bare_links: false)
     text.split("\n").reject do |line|
       line.match?(/^\s*📚/) ||
         line.match?(/^\s*fuentes relacionadas:?\s*$/i) ||
-        line.match?(%r{^\s*[-*]?\s*https?://\S+\s*$}i)
+        (bare_links && line.match?(%r{^\s*[-*]?\s*https?://\S+\s*$}i))
     end.join("\n").gsub(/\n{3,}/, "\n\n").strip
   end
 
@@ -1449,6 +1707,9 @@ class KnowledgeBaseResponseService
   # sin fuente, y acá llegaba literal al cliente.
   def send_reply(text)
     text = ContactTrackings::ConversationVariables.settle(@tracking, @conversation, text) if @tracking
+    text = ContactTrackings::ReplyMarks.clean(@tracking, text) if @tracking
+    text = ContactTrackings::WelcomeMessage.combine(@welcome.take, text) if @welcome&.pending?
+    text = ContactTrackings::AgentAttachments.with_route_files(@tracking&.tracking_template, @route&.name, text, @conversation)
     content, attachments = ContactTrackings::AgentAttachments.resolve(@tracking&.tracking_template, text,
                                                                       conversation: @conversation)
     params = { content: content, private: false, ai_agent: ContactTrackings::AgentIdentity.for(@tracking&.tracking_template) }

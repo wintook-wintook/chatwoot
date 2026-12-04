@@ -6,8 +6,7 @@
     · «Explícame la semana» con IA (explica, no decide; usa solo estas cifras);
     · un bloque por pregunta: ventas, soporte, órdenes, proyectos, conversaciones
       (cifras de «Informes → Conversaciones») y personas;
-    · «Analizar conversaciones» con IA, a pedido (CalcGate: cuesta tokens; muestra
-      de 150 del período) — temas, clientes molestos, ventas que se escapan, quejas.
+    · el análisis de conversaciones con Dali tiene su pantalla en Informes (2026-11-30): aquí solo su liga.
   Una clase que la cuenta no usa no aparece. Período de calendario (como el resto
   de Números) con su comparación justa. Solo administradores y autorizados (el
   backend responde 403 a los demás). Vive en Casos y en Informes (`embedded`: el
@@ -36,12 +35,6 @@ import {
 } from 'dashboard/helper/caseFilters';
 import CalendarPeriodPicker from '../filters/CalendarPeriodPicker.vue';
 import KpiTile from '../commercial/metrics/KpiTile.vue';
-import CalcGate from '../commercial/metrics/CalcGate.vue';
-import {
-  filtersKey,
-  loadCalc,
-  saveCalc,
-} from 'dashboard/helper/caseMetricsCalc';
 
 const STATE_KEY = 'summary';
 const T = 'CASE_TICKETS.BUSINESS_SUMMARY';
@@ -55,7 +48,7 @@ const DEFAULT_TONE =
 
 export default {
   name: 'BusinessSummary',
-  components: { CalendarPeriodPicker, KpiTile, CalcGate },
+  components: { CalendarPeriodPicker, KpiTile },
   mixins: [caseMetricsPeriodMixin],
   props: {
     // Dentro de Informes: su marco ya pone el título.
@@ -69,10 +62,7 @@ export default {
       forbidden: false,
       story: null,
       storyLoading: false,
-      analysisEntry: null,
-      analysisLoading: false,
       // Cuántas conversaciones lee el análisis: 100 por omisión, de 10 a 150.
-      sampleSize: 100,
     };
   },
   computed: {
@@ -164,19 +154,6 @@ export default {
       );
       return this.delta(d, d && this.minutes(d.diff / 60));
     },
-    // Análisis con IA: vale para el período con que se hizo (misma llave, mismo día).
-    analysisKey() {
-      const r = this.filters();
-      return filtersKey({ from: r.from, to: r.to, sample: this.sampleSize });
-    },
-    analysis() {
-      return this.analysisEntry ? this.analysisEntry.data : null;
-    },
-    analysisChanged() {
-      return (
-        !!this.analysisEntry && this.analysisEntry.key !== this.analysisKey
-      );
-    },
     responseDelta() {
       const s = this.support;
       if (!s) return null;
@@ -190,7 +167,6 @@ export default {
   },
   mounted() {
     this.restorePeriod(loadCaseState(this.accountId, STATE_KEY));
-    this.analysisEntry = loadCalc(this.accountId, 'conversation_analysis');
     this.fetch();
   },
   methods: {
@@ -249,40 +225,6 @@ export default {
         this.storyLoading = false;
       }
     },
-    async analyze() {
-      this.analysisLoading = true;
-      try {
-        this.sampleSize = Math.min(
-          150,
-          Math.max(10, Number(this.sampleSize) || 100)
-        );
-        const { data } = await CaseReportsAPI.analyzeConversations(
-          this.filters(),
-          this.sampleSize
-        );
-        this.analysisEntry = saveCalc(
-          this.accountId,
-          'conversation_analysis',
-          this.analysisKey,
-          data.analysis
-        );
-      } catch (e) {
-        this.$emitter.emit('newToastMessage', {
-          message:
-            (e.response && e.response.data && e.response.data.error) ||
-            this.t('ANALYSIS.ERROR'),
-          type: 'error',
-        });
-      } finally {
-        this.analysisLoading = false;
-      }
-    },
-    openConversation(displayId) {
-      this.$router.push({
-        name: 'inbox_conversation',
-        params: { accountId: this.accountId, conversation_id: displayId },
-      });
-    },
     channelLabel(channel) {
       const key = `${T}.CHANNELS.${channel}`;
       return this.$te(key) ? this.$t(key) : channel;
@@ -332,14 +274,18 @@ export default {
       });
     },
     // Abre la Lista de la clase ya filtrada: todos, abiertos, el aviso de
-    // vencidos y, en promesas, «Solo comprometidas». Se deja en el estado que la
+    // vencidos, «Sin uso interno» (el resumen no cuenta lo de la propia empresa)
+    // y, en promesas, «Solo comprometidas»; en cierre vencido, «Sin compromiso»
+    // (las comprometidas ya van en promesas). Así la Lista da el mismo número. Se deja en el estado que la
     // Lista restaura al abrir (como si el dueño lo hubiera elegido ahí).
     openAttention(item) {
-      // Conversaciones sin atender: la vista de Chatwoot que ya las filtra.
+      // Conversaciones sin atender: la vista de Chatwoot que ya las filtra, en
+      // «Todas» (el aviso cuenta las de todo el equipo, no solo las mías).
       if (item.case_class === 'conversations') {
         this.$router.push({
           name: 'conversation_unattended',
           params: { accountId: this.accountId },
+          query: { assignee: 'all' },
         });
         return;
       }
@@ -355,7 +301,11 @@ export default {
         committed: item.key === 'promises_overdue',
         search: '',
         type: '',
-        fine: emptyFineFilters(),
+        fine: {
+          ...emptyFineFilters(),
+          internal_use: 'exclude',
+          commitment: item.key === 'close_overdue' ? 'no' : '',
+        },
         list,
       });
       this.$router.push({
@@ -827,127 +777,23 @@ export default {
               </div>
             </div>
 
-            <!-- Análisis con IA, a pedido -->
-            <CalcGate
-              :title="t('ANALYSIS.TITLE')"
-              :description="t('ANALYSIS.DESCRIPTION')"
-              :calculated-at="analysisEntry ? analysisEntry.at : null"
-              :loading="analysisLoading"
-              :filters-changed="analysisChanged"
-              @calculate="analyze"
+            <!-- El análisis con Dali tiene su pantalla en Informes (2026-11-30) -->
+            <router-link
+              :to="{
+                name: 'conversation_analysis',
+                params: { accountId: accountId },
+              }"
+              class="flex items-center gap-2 p-3 text-sm border rounded-lg border-woot-100 bg-woot-25 text-woot-700 hover:bg-woot-50 dark:bg-woot-900/20 dark:border-woot-800 dark:text-woot-200"
+              data-test="analysis-link"
             >
-              <template #controls>
-                <label
-                  class="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400"
-                >
-                  {{ t('ANALYSIS.SAMPLE_LABEL') }}
-                  <input
-                    v-model.number="sampleSize"
-                    type="number"
-                    min="10"
-                    max="150"
-                    step="10"
-                    class="!mb-0 !w-16 !h-7 !py-0 text-xs"
-                  />
-                </label>
-              </template>
-              <p
-                v-if="analysis && !analysis.sample_size"
-                class="m-0 text-sm text-slate-500 dark:text-slate-400"
-              >
-                {{ t('ANALYSIS.EMPTY') }}
-              </p>
-              <div v-else-if="analysis" class="flex flex-col gap-3">
-                <p class="m-0 text-xs text-slate-500 dark:text-slate-400">
-                  {{ t('ANALYSIS.SAMPLE', { count: analysis.sample_size }) }}
-                </p>
-                <div class="grid gap-3 md:grid-cols-2">
-                  <div
-                    v-for="part in ['topics', 'complaints']"
-                    :key="part"
-                    class="flex flex-col gap-1"
-                  >
-                    <p
-                      class="m-0 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400"
-                    >
-                      {{ t(`ANALYSIS.${part}`) }}
-                    </p>
-                    <p
-                      v-if="!analysis[part].length"
-                      class="m-0 text-sm text-slate-400"
-                    >
-                      —
-                    </p>
-                    <ul
-                      v-else
-                      class="p-0 m-0 text-sm list-none text-slate-700 dark:text-slate-200"
-                    >
-                      <li
-                        v-for="g in analysis[part]"
-                        :key="g.label"
-                        class="py-0.5"
-                      >
-                        <strong>{{ g.label }}</strong>
-                        <span
-                          v-if="g.count"
-                          class="text-slate-500 dark:text-slate-400"
-                        >
-                          · {{ t('ANALYSIS.COUNT', { count: g.count }) }}
-                        </span>
-                        <button
-                          v-for="id in g.examples"
-                          :key="id"
-                          type="button"
-                          class="ml-1 text-xs text-woot-600 dark:text-woot-300 hover:underline"
-                          @click="openConversation(id)"
-                        >
-                          {{ `#${id}` }}
-                        </button>
-                      </li>
-                    </ul>
-                  </div>
-                  <div
-                    v-for="part in ['lost_sales', 'upset']"
-                    :key="part"
-                    class="flex flex-col gap-1"
-                  >
-                    <p
-                      class="m-0 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400"
-                    >
-                      {{ t(`ANALYSIS.${part}`) }}
-                    </p>
-                    <p
-                      v-if="!analysis[part].length"
-                      class="m-0 text-sm text-slate-400"
-                    >
-                      —
-                    </p>
-                    <ul
-                      v-else
-                      class="p-0 m-0 text-sm list-none text-slate-700 dark:text-slate-200"
-                    >
-                      <li
-                        v-for="item in analysis[part]"
-                        :key="item.conversation"
-                        class="py-0.5"
-                      >
-                        <button
-                          type="button"
-                          class="font-mono text-xs font-semibold text-woot-600 dark:text-woot-300 hover:underline"
-                          @click="openConversation(item.conversation)"
-                        >
-                          {{ `#${item.conversation}` }}
-                        </button>
-                        {{ item.why }}
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-                <p class="m-0 text-[11px] text-slate-400 dark:text-slate-500">
-                  {{ t('ANALYSIS.DISCLAIMER') }}
-                </p>
-              </div>
-            </CalcGate>
+              <fluent-icon icon="wand" size="16" />
+              <span class="flex flex-col">
+                <span class="font-medium">{{ `${t('ANALYSIS.LINK')} →` }}</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">
+                  {{ t('ANALYSIS.LINK_HINT') }}
+                </span>
+              </span>
+            </router-link>
           </section>
 
           <!-- Personas -->

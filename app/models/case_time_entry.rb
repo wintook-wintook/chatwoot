@@ -45,6 +45,9 @@ class CaseTimeEntry < ApplicationRecord
   enum source: { timer: 0, manual: 1, visit: 2, report: 3 }
 
   before_validation :compute_minutes
+  # Plan-Organizador-Sectores F1.3 — cómo se cobra (included / billable / internal; BillableHours).
+  before_validation :default_billing, on: :create
+  validates :billing, inclusion: { in: BillableHours::KINDS }, allow_nil: true
   after_commit :refresh_actual_hours
 
   validates :started_at, presence: true
@@ -57,6 +60,13 @@ class CaseTimeEntry < ApplicationRecord
 
   def compute_minutes
     self.minutes = ((ended_at - started_at) / 60).round if ended_at && started_at && (minutes.nil? || will_save_change_to_ended_at?)
+  end
+
+  def default_billing
+    self.billing = BillableHours.normalize(billing)
+    return if billing || case_ticket.nil?
+
+    self.billing = BillableHours.default_for(case_ticket.account, case_ticket.contact_id, case_ticket.organization_id)
   end
 
   def ends_after_start

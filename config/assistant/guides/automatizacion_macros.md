@@ -4,14 +4,21 @@ title: Automatización y macros
 areas: [ai_agents, conversations]
 keywords: [automatizacion, automatizaciones, regla, reglas, regla de automatizacion, evento, condicion, condiciones, accion, acciones, asignar agente ia, agregar a campana, pausar seguimiento activo, cancelar seguimiento activo, macro, macros, ejecutar macro, crear macro, macro publica, macro privada, clonar regla, activar regla]
 pages: [ai_agents, conversation, automation, macros]
+sources:
+  - app/javascript/dashboard/routes/dashboard/settings/automation/*.vue
+  - app/javascript/dashboard/routes/dashboard/settings/automation/constants.js
+  - app/javascript/dashboard/routes/dashboard/settings/macros/*.vue
+  - app/javascript/dashboard/i18n/locale/es/automation.json
+  - app/javascript/dashboard/i18n/locale/es/macros.json
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 - Automatización: reglas que hacen algo solas cuando pasa algo en una conversación. Por ejemplo, cuando entra una conversación nueva por cierta bandeja, asignarle un agente IA, ponerle una etiqueta o inscribir al contacto en una campaña.
 - Macros: un conjunto de acciones guardadas que tú ejecutas con un clic en una conversación. Por ejemplo, poner una etiqueta, mandar un mensaje y resolver la conversación, todo de una vez.
 
 ## Dónde está
-- Agentes IA › Automatización: la lista de reglas con Nombre, Descripción, Activo y Creado en.
-- Agentes IA › Macros: la lista de macros con Nombre, Creado por, Última actualización por y Visibilidad.
+- Agentes IA › Automatización ([[automation]]): la lista de reglas con Nombre, Descripción, Activo y Creado en.
+- Agentes IA › Macros ([[macros]]): la lista de macros con Nombre, Creado por, Última actualización por y Visibilidad.
 - En la conversación, el panel de la derecha tiene la sección «Macros» para ejecutarlas.
 
 ## Cómo se hace
@@ -25,10 +32,11 @@ pages: [ai_agents, conversation, automation, macros]
 En cada regla también están Editar, Clonar y Eliminar.
 
 ### Acciones con agentes IA
-- «Asignar Agente IA»: le arranca un seguimiento al contacto con el agente que elijas. La lista muestra los agentes de la bandeja que pusiste en las condiciones. Si el contacto ya tiene un seguimiento activo en esa bandeja, no crea otro.
+- «Asignar Agente IA»: le arranca un seguimiento al contacto con el agente (a medida o listo) que elijas. La lista muestra los agentes de la bandeja que pusiste en las condiciones. Si el contacto ya tiene un seguimiento activo en esa bandeja, no crea otro.
 - «Agregar a campaña»: inscribe al contacto en una campaña de agentes IA.
 - «Pausar seguimiento activo» y «Cancelar seguimiento activo»: pausan o cancelan el seguimiento del contacto en la bandeja de las condiciones; sin bandeja en las condiciones, aplican a todos sus seguimientos activos.
-- También están «Asignar Caso» (le pone un tipo de caso a la conversación) y «Asignar tablero de conversación». Las demás son las de siempre, como «Asignar a un agente», «Agregar una etiqueta», «Enviar un mensaje» o «Resolver la conversación».
+- Los Agentes listos de atención (prospectos y clientes) no necesitan regla: atienden solos las bandejas que les marcas en su asistente (ver [[agentes_listos]]).
+- También están «Asignar Caso» (le pone un tipo de caso a la conversación; crea o reutiliza el caso ligado) y «Asignar tablero de conversación» (la pone en un embudo de contactos). Las demás son las de siempre, como «Asignar a un agente», «Agregar una etiqueta», «Enviar un mensaje» o «Resolver la conversación».
 
 ### Crear una macro
 1. Entra a Agentes IA › Macros y pulsa «Agregar una nueva macro».
@@ -42,7 +50,7 @@ En cada regla también están Editar, Clonar y Eliminar.
 2. Con el ícono de información ves la «Vista previa de la macro».
 3. Pulsa «Ejecutar». Sale el aviso «Macro ejecutada con éxito».
 
-## Dudas frecuentes
+## Preguntas frecuentes
 - ¿La regla corre sola en conversaciones viejas? No, solo cuando ocurre el evento después de crearla y mientras esté activa.
 - ¿Por qué no puedo borrar un agente IA? Si una automatización lo usa, quítalo primero de esa regla.
 - Antes, Automatización y Macros estaban en Ajustes; ahora están en Agentes IA.

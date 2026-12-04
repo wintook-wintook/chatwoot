@@ -1,0 +1,26 @@
+<%# Plan-Organizador-Sectores F1.6 — el esquema de pago de la cotización y cuál toca pagar %>
+<% milestones = quote.milestones.to_a %>
+<% if milestones.any? && quote.account.capability?(:milestones) %>
+  <% chip = { 'due' => 'bg-amber-100 text-amber-800', 'paid' => 'bg-green-100 text-green-800', 'pending' => 'bg-slate-100 text-slate-600' } %>
+  <section class="p-4 mt-4 bg-white shadow-sm rounded-xl" data-test="public-milestones">
+    <h2 class="m-0 mb-3 text-base font-semibold"><%= t('public_quotes.milestones.title') %></h2>
+    <ul class="m-0 p-0 list-none divide-y divide-slate-100">
+      <% milestones.each do |m| %>
+        <li class="flex items-center justify-between gap-3 py-2 text-sm">
+          <span>
+            <span class="font-medium"><%= m.label %></span>
+            <span class="text-slate-500">
+              · <%= m.due_kind == 'on_date' && m.due_on ? l(m.due_on, format: :long) : t("public_quotes.milestones.#{m.due_kind == 'on_accept' ? 'on_accept' : 'manual'}") %>
+            </span>
+          </span>
+          <span class="flex items-center gap-2">
+            <span class="font-semibold"><%= number_to_currency(m.amount, unit: '$') %></span>
+            <span class="px-2 py-0.5 text-xs rounded <%= chip[m.status] %>">
+              <%= t("public_quotes.milestones.#{m.due? ? 'due_now' : m.status}") %>
+            </span>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

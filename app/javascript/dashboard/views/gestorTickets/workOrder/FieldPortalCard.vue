@@ -1,15 +1,17 @@
 <!--
-  Plan-Trabajo-Campo R5 — en el reporte de servicio: el portal del cliente
-  (enlace, si confirmó la visita o pidió otra fecha, y su calificación) y el
+  Plan-Trabajo-Campo R5 — en el reporte de servicio: «Ligas para el cliente» — el seguimiento de esta orden (enlace,
+  si confirmó la visita o pidió otra fecha, y su calificación) y su Portal del cliente (Ajustes › Portales); y el
   técnico externo (enlace sin usuario que sirve hasta terminar la visita).
 -->
 <script>
 import { useAlert } from 'dashboard/composables';
 import ServiceReportsAPI from 'dashboard/api/serviceReports';
+import ClientPortalLinkCard from 'dashboard/components/clientPortal/ClientPortalLinkCard.vue';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
 
 export default {
   name: 'FieldPortalCard',
+  components: { ClientPortalLinkCard },
   props: {
     ticket: { type: Object, required: true },
     report: { type: Object, required: true },
@@ -20,6 +22,14 @@ export default {
     return { showForm: false, name: '', phone: '', busy: false };
   },
   computed: {
+    // De quién es el portal del cliente: su organización o, sin ella, su contacto.
+    portalOwner() {
+      if (this.ticket.organization_id)
+        return { organization_id: this.ticket.organization_id };
+      return this.ticket.contact_id
+        ? { contact_id: this.ticket.contact_id }
+        : null;
+    },
     response() {
       return this.report.visit_response;
     },
@@ -95,7 +105,7 @@ export default {
   <section
     class="grid gap-4 p-4 text-sm bg-white border rounded-lg md:grid-cols-2 dark:bg-slate-800 border-slate-75 dark:border-slate-700"
   >
-    <!-- Portal del cliente -->
+    <!-- Ligas para el cliente: el seguimiento de esta orden y su Portal del cliente -->
     <div class="flex flex-col gap-2">
       <div class="flex items-center justify-between gap-2">
         <h3
@@ -123,6 +133,15 @@ export default {
         </div>
       </div>
       <p class="m-0 text-xs text-slate-500">{{ $t('FIELD.PORTAL.HELP') }}</p>
+      <div
+        v-if="portalOwner"
+        class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-700"
+      >
+        <span class="text-xs text-slate-600 dark:text-slate-300">
+          {{ $t('FIELD.PORTAL.CLIENT') }}
+        </span>
+        <ClientPortalLinkCard :owner="portalOwner" compact />
+      </div>
       <p
         v-if="response && response.status === 'confirmed'"
         class="px-2 py-1 m-0 text-green-800 rounded bg-green-50 dark:bg-green-900/30 dark:text-green-200"

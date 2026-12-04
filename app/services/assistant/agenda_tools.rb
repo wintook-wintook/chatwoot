@@ -21,6 +21,8 @@ module Assistant::AgendaTools
     person = agenda_person(args['user_id'])
     return person if person.is_a?(Hash)
 
+    remember_team([person]) unless person == @user
+
     from, to = agenda_range(args)
     base = { person: person == @user ? 'tú' : person.name }
     return base.merge(my_day_like_page(from.to_date, person)) if page_day?(from, to)
@@ -30,19 +32,45 @@ module Assistant::AgendaTools
   end
 
   def tool_team_members(args)
-    users = @account.users.order(:name)
     q = args['query'].to_s.strip
-    if q.present?
-      like = "%#{ActiveRecord::Base.sanitize_sql_like(q)}%"
-      users = users.where('users.name ILIKE :q OR users.display_name ILIKE :q OR users.email ILIKE :q', q: like)
-    end
-    roles = @account.account_users.where(user_id: users.limit(TEAM_LIMIT).select(:id)).includes(:access_role).index_by(&:user_id)
-    { team_members: users.limit(TEAM_LIMIT).map { |u| team_ref(u, roles[u.id]) } }
+    return { team_members: team_refs(@account.users.order(:name).limit(TEAM_LIMIT).to_a) } if q.blank?
+
+    users = team_matches(q)
+    remember_team(users) if users.size <= 3
+    return { team_members: team_refs(users) } if users.any?
+
+    # «Llamar a jane»: si no es del equipo, casi siempre es un cliente. Sin esto el modelo
+    # se quedaba preguntando «¿es un contacto?».
+    { team_members: [], note: "«#{q}» no es del equipo: búscalo como cliente con search y sigue con lo que pidió." }
+  end
+
+  # Personas del equipo que se encontraron en este turno: van al historial («[Equipo: José Luis Pérez = user_id 12]»)
+  # para que «¿y la de hoy?» no lo vuelva a buscar (Assistant::History).
+  def team_now = @team_now.to_a.uniq
+
+  # Por palabras y sin acentos ni mayúsculas (2026-11-30): «jose luis» = «José Luis Pérez» = «Luis José».
+  # Primero las que tienen todas las palabras; si no hay, las que tienen alguna (Dali pregunta cuál).
+  def team_matches(query)
+    words = team_words(query)
+    people = team_index
+    found = people.select { |_u, text| words.all? { |w| text.include?(w) } }
+    found = people.select { |_u, text| words.any? { |w| text.include?(w) } } if found.empty?
+    found.first(TEAM_LIMIT).map(&:first)
+  end
+
+  # [usuario, «nombre apodo correo» sin acentos].
+  def team_index
+    @account.users.order(:name).map { |u| [u, team_words("#{u.name} #{u.display_name} #{u.email}").join(' ')] }
+  end
+
+  def team_refs(users)
+    roles = @account.account_users.where(user_id: users.map(&:id)).includes(:access_role).index_by(&:user_id)
+    users.map { |u| team_ref(u, roles[u.id]) }
   end
 
   # Solo las que siguen agendadas (las realizadas o «no asistió» ya no son pendientes del día).
   def my_meetings(range, person = @user)
-    @account.case_meetings.where(organizer_id: person.id, starts_at: range, status: :scheduled)
+    @account.case_meetings.for_user(person.id).where(starts_at: range, status: :scheduled)
             .order(:starts_at).limit(30).map { |m| meeting_ref(m) }
   end
 
@@ -85,10 +113,18 @@ module Assistant::AgendaTools
 
   # La persona de la agenda: quien pregunta, u otra del equipo si su rol ve la Agenda de todos.
   def agenda_person(user_id)
+    return { error: 'Tu rol no tiene la Agenda.' } unless @grant.allowed?(:agenda)
     return @user if user_id.blank? || user_id.to_i == @user.id
-    return { error: 'Solo puedes ver tu propia agenda: tu rol ve solo lo suyo en Agenda.' } if @grant.own?(:agenda)
+    return { error: 'Solo puedes ver tu propia agenda: tu rol ve solo lo suyo en Agenda.' } unless Assistant::Capabilities.team_view?(@grant)
 
     @account.users.find_by(id: user_id) || { error: 'No encontré a esa persona en tu equipo.' }
+  end
+
+  # Palabras sin acentos; las de 1–2 letras («de», «la») no cuentan.
+  def team_words(text) = I18n.transliterate(text.to_s.downcase).scan(/[a-z0-9@._-]{3,}/)
+
+  def remember_team(users)
+    (@team_now ||= []).concat(users.map { |u| { 'id' => u.id, 'name' => u.name } })
   end
 
   def team_ref(user, account_user)

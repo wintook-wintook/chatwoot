@@ -62,8 +62,8 @@ const RESERVED = {
   },
   correo: ({ contact }) => (contact || {}).email,
   telefono: ({ contact }) => (contact || {}).phone_number,
-  empresa: ({ contact }) =>
-    ((contact || {}).additional_attributes || {}).company_name,
+  // La organización del contacto (el campo «Empresa» del contacto ya no se usa).
+  empresa: ({ contact }) => ((contact || {}).organization || {}).name,
   agente: context => {
     const agente = agentOf(context);
     return agente.available_name || agente.name;

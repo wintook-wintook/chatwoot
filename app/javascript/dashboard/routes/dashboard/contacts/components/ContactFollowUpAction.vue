@@ -30,6 +30,7 @@ export default {
       live: false, // hay un Seguimiento IA corriendo → botón verde
       legacyChat: null, // conversación para el agente a medida
       customAgents: false, // la empresa tiene agentes a medida → se elige quién da el seguimiento
+      readyAgent: '', // el agente listo que la atiende (se hace a un lado al delegar)
     };
   },
   computed: {
@@ -94,6 +95,7 @@ export default {
         return;
       }
       this.customAgents = !!who.custom_agents;
+      this.readyAgent = (who.ready && who.ready.agent) || '';
       if (!this.conversations.length) {
         try {
           const { data } = await AiFollowUpsAPI.inboxes(this.contactId);
@@ -150,6 +152,7 @@ export default {
       :new-contact-id="conversations.length ? null : contactId"
       :inboxes="conversations.length ? null : inboxes"
       :custom-agents="customAgents"
+      :ready-agent="readyAgent"
       @close="showNew = false"
       @created="onCreated"
       @legacy="openLegacy"

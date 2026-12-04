@@ -99,6 +99,105 @@ RSpec.describe 'Case Conversations API' do
     end
   end
 
+  # «Mover a otro caso…» y «Hacer principal».
+  describe 'mover y hacer principal' do
+    let(:primary) { create(:conversation, account: account, contact: contact) }
+    let(:extra)   { create(:conversation, account: account, contact: contact) }
+    let(:newer)   { create(:conversation, account: account, contact: contact) }
+    let(:target)  { CaseTicket.create!(account: account, title: 'Otra falla', contact: contact, case_type: soporte) }
+    let(:base)    { "/api/v1/accounts/#{account.id}/case_tickets/#{ticket.id}/conversations" }
+
+    before do
+      ticket.update!(conversation: primary)
+      ticket.extra_conversation_links.create!(account: account, conversation: extra)
+      ticket.extra_conversation_links.create!(account: account, conversation: newer, created_at: 1.minute.from_now)
+    end
+
+    def move(conversation, target_id)
+      post "#{base}/#{conversation.display_id}/move", params: { target_case_id: target_id },
+                                                      headers: admin.create_new_auth_token, as: :json
+    end
+
+    it 'lista los casos del mismo contacto que no están cerrados' do
+      target
+      CaseTicket.create!(account: account, title: 'Cerrado', contact: contact, case_type: soporte, status: :closed)
+      CaseTicket.create!(account: account, title: 'Ajeno', contact: create(:contact, account: account), case_type: soporte)
+
+      get "#{base}/move_targets", headers: admin.create_new_auth_token, as: :json
+
+      expect(response.parsed_body['cases'].pluck('id')).to eq([target.id])
+    end
+
+    it 'mueve una adicional: en el destino sin principal queda como principal' do
+      move(extra, target.id)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body['primary']).to be(true)
+      expect(target.reload.conversation).to eq(extra)
+      expect(ticket.reload.extra_conversations).to eq([newer])
+      expect(ticket.conversation).to eq(primary)
+      expect(ticket.case_events.conversation_unlinked.last.payload).to include('moved_to' => target.folio)
+      expect(target.case_events.conversation_link.last.payload).to include('moved_from' => ticket.folio, 'extra' => false)
+    end
+
+    it 'mueve la principal: sube la adicional más antigua y en el destino con principal queda adicional' do
+      other = create(:conversation, account: account, contact: contact)
+      target.update!(conversation: other)
+
+      move(primary, target.id)
+
+      expect(response).to have_http_status(:ok)
+      expect(ticket.reload.conversation).to eq(extra)
+      expect(ticket.extra_conversations).to eq([newer])
+      expect(target.reload.conversation).to eq(other)
+      expect(target.extra_conversations).to eq([primary])
+    end
+
+    it 'mover la principal sin adicionales deja el caso sin principal' do
+      ticket.extra_conversation_links.destroy_all
+      move(primary, target.id)
+
+      expect(ticket.reload.conversation).to be_nil
+      expect(target.reload.conversation).to eq(primary)
+    end
+
+    it 'respeta la regla: no queda como principal de otro caso abierto de la misma clase' do
+      CaseTicket.create!(account: account, title: 'Tercero', contact: contact, case_type: soporte, conversation: extra)
+
+      move(extra, target.id)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to include('ya tiene el caso')
+      expect(ticket.reload.extra_conversations).to include(extra)
+    end
+
+    it 'no mueve a un caso de otro contacto, cerrado o que ya la tiene' do
+      foreign = CaseTicket.create!(account: account, title: 'Ajeno', contact: create(:contact, account: account), case_type: soporte)
+      move(extra, foreign.id)
+      expect(response).to have_http_status(:unprocessable_entity)
+
+      target.update!(status: :closed)
+      move(extra, target.id)
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(ticket.reload.extra_conversations).to include(extra)
+    end
+
+    it 'hace principal una adicional; la anterior queda como adicional' do
+      post "#{base}/#{newer.display_id}/primary", headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(ticket.reload.conversation).to eq(newer)
+      expect(ticket.extra_conversations).to contain_exactly(extra, primary)
+      expect(ticket.case_events.conversation_link.last.payload).to include('primary_changed' => true)
+    end
+
+    it 'la principal no se vuelve a hacer principal' do
+      post "#{base}/#{primary.display_id}/primary", headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+  end
+
   it 'no deja dos casos abiertos de la misma clase en una conversación' do
     conversation = create(:conversation, account: account, contact: contact)
     CaseTicket.create!(account: account, title: 'Otra falla', contact: contact, case_type: soporte,

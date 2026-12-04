@@ -1,0 +1,20 @@
+// Venta en ruta — service worker de la liga del chofer: guarda la página para abrirla aunque no haya señal.
+// Pide siempre primero a la red (así toma la versión nueva) y, si no hay, usa la guardada.
+const CACHE = 'kontrolya-chofer-v1';
+
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET' || req.mode !== 'navigate') return;
+  event.respondWith(
+    fetch(req)
+      .then(res => {
+        const copy = res.clone();
+        caches.open(CACHE).then(cache => cache.put(req, copy));
+        return res;
+      })
+      .catch(() => caches.match(req))
+  );
+});

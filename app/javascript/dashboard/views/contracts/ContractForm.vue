@@ -4,17 +4,24 @@
   cobra, plazo, si se renueva solo) y aparecen sus datos propios. Al ligar un producto
   se marca «Usar el precio del producto»: el precio sigue al del catálogo; sin la
   casilla, el contrato tiene su precio especial.
+  Plan-Organizador-Sectores F1.2 (capacidad «Lo incluido»): horas, casos o visitas por periodo; vacío = lo de su tipo.
 -->
 <script>
+import { localDateISO } from 'dashboard/helper/localDate';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import ContractsAPI from 'dashboard/api/contracts';
 import CatalogItemsAPI from 'dashboard/api/catalogItems';
 import CustomerAssetsAPI from 'dashboard/api/customerAssets';
 import OrganizationContactFields from 'dashboard/views/organizations/OrganizationContactFields.vue';
-import { STATUSES, UNITS } from './contractHelpers';
+import {
+  STATUSES,
+  UNITS,
+  INCLUDED_KINDS,
+  INCLUDED_PERIODS,
+} from './contractHelpers';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDateISO();
 const orNull = value => (value === '' || value === undefined ? null : value);
 
 export default {
@@ -40,7 +47,24 @@ export default {
     };
   },
   computed: {
-    ...mapGetters({ agents: 'agents/getAgents' }),
+    ...mapGetters({
+      agents: 'agents/getAgents',
+      hasCapability: 'accounts/hasCapability',
+    }),
+    includedOn() {
+      return this.hasCapability(this.$route.params.accountId, 'included');
+    },
+    includedKinds() {
+      return INCLUDED_KINDS;
+    },
+    includedPeriods() {
+      return INCLUDED_PERIODS;
+    },
+    // Lo que trae su tipo, para decir qué pasa si se deja vacío.
+    typeIncluded() {
+      const type = this.selectedType;
+      return (type && type.automation && type.automation.included) || null;
+    },
     isEdit() {
       return !!(this.contract && this.contract.id);
     },
@@ -82,7 +106,7 @@ export default {
       handler(open) {
         if (!open) return;
         this.form = this.contract
-          ? { ...this.blank(), ...this.contract }
+          ? { ...this.blank(), ...this.contract, ...this.ownIncluded() }
           : this.blank();
         this.contact = this.contract
           ? this.contract.links && this.contract.links.contact
@@ -100,8 +124,19 @@ export default {
     this.fetchCatalog();
   },
   methods: {
+    ownIncluded() {
+      const own = (this.contract && this.contract.own_included) || {};
+      return {
+        included_kind: own.kind || '',
+        included_amount: own.amount || '',
+        included_period: own.period || 'month',
+      };
+    },
     blank() {
       return {
+        included_kind: '',
+        included_amount: '',
+        included_period: 'month',
         contract_type_id: null,
         catalog_item_id: null,
         customer_asset_id: null,
@@ -196,6 +231,15 @@ export default {
         notes: form.notes,
         custom_attributes: form.custom_attributes,
       };
+      if (this.includedOn) {
+        data.included = form.included_kind
+          ? {
+              kind: form.included_kind,
+              amount: form.included_amount,
+              period: form.included_period,
+            }
+          : {};
+      }
       if (this.showAmounts) {
         data.price = orNull(form.price) || 0;
         data.price_from_catalog =
@@ -442,6 +486,64 @@ export default {
             </option>
           </select>
         </label>
+
+        <!-- F1.2 Lo incluido en la póliza -->
+        <div
+          v-if="includedOn"
+          class="p-3 mb-3 border rounded-lg border-slate-100 dark:border-slate-700"
+          data-test="contract-included"
+        >
+          <p class="m-0 text-sm font-medium text-slate-800 dark:text-slate-100">
+            {{ $t('CONTRACTS.INCLUDED.TITLE') }}
+          </p>
+          <p class="mb-2 text-xs text-slate-500 dark:text-slate-400">
+            {{
+              typeIncluded
+                ? $t('CONTRACTS.INCLUDED.FROM_TYPE', {
+                    amount: typeIncluded.amount,
+                    kind: $t(`CONTRACTS.INCLUDED.KINDS.${typeIncluded.kind}`),
+                    period: $t(
+                      `CONTRACTS.INCLUDED.PERIODS.${typeIncluded.period}`
+                    ),
+                  })
+                : $t('CONTRACTS.INCLUDED.CONTRACT_HINT')
+            }}
+          </p>
+          <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-3">
+            <label>
+              {{ $t('CONTRACTS.INCLUDED.KIND') }}
+              <select v-model="form.included_kind">
+                <option value="">
+                  {{
+                    typeIncluded
+                      ? $t('CONTRACTS.INCLUDED.SAME_AS_TYPE')
+                      : $t('CONTRACTS.INCLUDED.NONE')
+                  }}
+                </option>
+                <option v-for="k in includedKinds" :key="k" :value="k">
+                  {{ $t(`CONTRACTS.INCLUDED.KINDS.${k}`) }}
+                </option>
+              </select>
+            </label>
+            <label v-if="form.included_kind">
+              {{ $t('CONTRACTS.INCLUDED.AMOUNT') }}
+              <input
+                v-model.number="form.included_amount"
+                type="number"
+                min="0"
+                step="0.5"
+              />
+            </label>
+            <label v-if="form.included_kind">
+              {{ $t('CONTRACTS.INCLUDED.PERIOD_LABEL') }}
+              <select v-model="form.included_period">
+                <option v-for="p in includedPeriods" :key="p" :value="p">
+                  {{ $t(`CONTRACTS.INCLUDED.PERIODS.${p}`) }}
+                </option>
+              </select>
+            </label>
+          </div>
+        </div>
 
         <label>
           {{ $t('CONTRACTS.FORM.NOTES') }}

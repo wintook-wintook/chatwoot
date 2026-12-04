@@ -46,10 +46,14 @@ import { FEATURE_FLAGS } from 'dashboard/featureFlags'; // google_calendar
 import { backQuery } from 'dashboard/views/gestorTickets/backLink'; // Plan-Catalogo-Cotizaciones
 import { areaLevel, getUserAccess } from 'dashboard/helper/accessHelper';
 import QuickTaskModal from 'dashboard/views/gestorTickets/tasks/QuickTaskModal.vue'; // crear tarea desde el panel
+import OrganizationsAPI from 'dashboard/api/organizations';
+import OrganizationForm from 'dashboard/views/organizations/OrganizationForm.vue'; // «Convertirlo en prospecto»
+import { organizationAccess } from 'dashboard/views/organizations/organizationHelpers';
 
 export default {
   components: {
     QuickTaskModal,
+    OrganizationForm,
     ContactOwnerField,
     ContactOptOutField,
     ContactProspectScore,
@@ -113,6 +117,9 @@ export default {
       showConversationModal: false,
       showMergeModal: false,
       showTaskModal: false,
+      // Panel de la conversación: su organización (nombre) o «Convertirlo en prospecto»
+      organization: null,
+      showProspectForm: false,
       showDeleteModal: false,
       showNotesCrudModal: false, // proyecto@contacts_notes
       showCreateEventModal: false, // google_calendar
@@ -250,14 +257,18 @@ export default {
     additionalAttributes() {
       return this.contact.additional_attributes || {};
     },
-    // Empresa · ubicación, en una línea bajo el nombre (antes eran dos renglones).
-    subtitle() {
-      return [
-        this.additionalAttributes.company_name,
-        this.location || this.additionalAttributes.location,
-      ]
-        .filter(Boolean)
-        .join(' · ');
+    // Panel de la conversación: bajo el nombre va su organización (enlace) o, sin ella,
+    // «Convertirlo en prospecto»; el campo «Empresa» del contacto ya no se usa.
+    panelLocation() {
+      return this.location || this.additionalAttributes.location || '';
+    },
+    canConvertToProspect() {
+      return organizationAccess(this.currentUser, this.accountId).canEdit;
+    },
+    organizationLink() {
+      return this.organization
+        ? `/app/accounts/${this.accountId}/organizations/${this.organization.id}`
+        : '';
     },
     crmzeusContactId() {
       return (
@@ -330,6 +341,10 @@ export default {
     },
   },
   watch: {
+    'contact.organization_id': {
+      immediate: true,
+      handler: 'fetchOrganization',
+    },
     async contact() {
       this.initializeContactData(); // Sincronizador
       // const kanbanInfo = await this.$store.dispatch(
@@ -605,6 +620,28 @@ export default {
     openScheduleModal() {
       this.showScheduleModal = true;
     },
+    async fetchOrganization() {
+      const id = this.contact?.organization_id;
+      if (!id || this.isHeader) {
+        this.organization = null;
+        return;
+      }
+      if (this.contact.organization?.id === id) {
+        this.organization = this.contact.organization;
+        return;
+      }
+      try {
+        const { data } = await OrganizationsAPI.find(id);
+        this.organization = data.organization;
+      } catch {
+        this.organization = null;
+      }
+    },
+    // Ya convertido: se vuelve a pedir el contacto (trae su organization_id) y sale el nombre.
+    onProspectSaved() {
+      this.showProspectForm = false;
+      this.$store.dispatch('contacts/show', { id: this.contact.id });
+    },
   },
 };
 </script>
@@ -660,13 +697,31 @@ export default {
               @click="onPanelToggle"
             />
           </div>
-          <p
-            v-if="subtitle"
-            class="mb-0 text-xs truncate text-slate-500 dark:text-slate-400"
-            :title="subtitle"
+          <div
+            class="flex items-center min-w-0 gap-1 text-xs text-slate-500 dark:text-slate-400"
           >
-            {{ subtitle }}
-          </p>
+            <a
+              v-if="organization"
+              :href="organizationLink"
+              class="min-w-0 font-medium truncate text-woot-600 dark:text-woot-300 hover:underline"
+              :title="organization.name"
+              @click.prevent="$router.push(organizationLink)"
+            >
+              {{ organization.name }}
+            </a>
+            <button
+              v-else-if="contact.id && canConvertToProspect"
+              type="button"
+              class="flex-shrink-0 px-2 py-0 text-xs font-medium leading-5 border rounded-full border-woot-200 text-woot-600 hover:bg-woot-25 dark:border-woot-700 dark:text-woot-300 dark:hover:bg-woot-900/20"
+              @click="showProspectForm = true"
+            >
+              {{ $t('ORGANIZATIONS.CONTACT.CONVERT_SHORT') }}
+            </button>
+            <span v-if="panelLocation" class="min-w-0 truncate">
+              <template v-if="organization || canConvertToProspect">·</template>
+              {{ panelLocation }}
+            </span>
+          </div>
           <!-- Acciones, solo ícono: editar · tarea · cotizar · programar · ··· -->
           <div class="flex flex-wrap items-center gap-1 mt-1">
             <woot-button
@@ -756,12 +811,6 @@ export default {
           >
             {{ crmContact.name || contact.name }}
           </h2>
-          <span
-            v-if="additionalAttributes.company_name"
-            class="text-sm text-slate-600 dark:text-slate-300"
-          >
-            · {{ additionalAttributes.company_name }}
-          </span>
         </div>
         <div class="flex flex-wrap items-center gap-x-8 gap-y-1.5">
           <ContactInfoRow
@@ -893,6 +942,13 @@ export default {
     <NewConversationFromContacts
       :show="showNewConversationFromContacts"
       @cancel="showNewConversationFromContacts = false"
+    />
+    <OrganizationForm
+      v-if="showProspectForm"
+      :show="showProspectForm"
+      :contact="contact"
+      @close="showProspectForm = false"
+      @saved="onProspectSaved"
     />
     <QuickTaskModal
       v-if="showTaskModal"

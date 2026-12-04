@@ -29,8 +29,7 @@ export default {
         { key: 'CONVERSION', value: `${m.conversion_rate}%` },
         {
           key: 'AVG_DAYS',
-          value:
-            m.avg_days_to_customer === null ? '—' : m.avg_days_to_customer,
+          value: m.avg_days_to_customer === null ? '—' : m.avg_days_to_customer,
         },
       ];
     },
@@ -38,7 +37,9 @@ export default {
     maxMonthly() {
       return Math.max(
         1,
-        ...this.metrics.monthly.map(row => Math.max(row.prospects, row.customers))
+        ...this.metrics.monthly.map(row =>
+          Math.max(row.prospects, row.customers)
+        )
       );
     },
   },

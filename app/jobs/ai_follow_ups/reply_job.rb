@@ -12,6 +12,7 @@ class AiFollowUps::ReplyJob < ApplicationJob
 
     follow_up = AiFollowUp.active.find_by(conversation_id: message.conversation_id)
     return unless follow_up
+    return if TrackingCampaign.silences_conversation?(message.conversation_id) # campaña pausada a mano: lo atiende una persona
     return if newer_incoming?(message) || answered?(message)
 
     AiFollowUps::Runner.new(follow_up, trigger: :reply).call

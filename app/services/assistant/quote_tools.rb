@@ -14,6 +14,8 @@
 # montos (Access::Grant#quote_amounts_visible?) no los recibe en las cotizaciones ajenas.
 # Se incluye en Assistant::Tools.
 module Assistant::QuoteTools
+  include Assistant::QuoteChecks
+
   QUOTE_READ_TOOLS = %w[search_catalog list_quotes].freeze
   QUOTE_PROPOSAL_TOOLS = %w[propose_create_quote propose_send_quote].freeze
   CATALOG_LIMIT = 8
@@ -26,13 +28,14 @@ module Assistant::QuoteTools
   def tool_search_catalog(args)
     raise ArgumentError, 'No tienes acceso al Catálogo.' unless @grant.catalog_readable?
 
-    items = catalog_matches(catalog_stems(args['query'])).first(CATALOG_LIMIT)
-    { items: items.map { |i| { id: i.id, name: i.name, sku: i.sku, kind: i.kind, unit: i.unit, price: i.price.to_f } },
-      currency: quote_settings.default_currency }
+    scored = catalog_matches(catalog_stems(args['query'])).first(CATALOG_LIMIT)
+    result = { items: scored.map { |(item, _)| catalog_ref(item) }, currency: quote_settings.default_currency }
+    result[:note] = Assistant::QuoteChecks::CATALOG_CHOOSE if catalog_choice?(scored)
+    result
   end
 
   def tool_list_quotes(args)
-    scope = @grant.quotes(@account.quotes).includes(:contact).order(created_at: :desc)
+    scope = @grant.quotes(@account.quotes.not_orders).includes(:contact).order(created_at: :desc)
     scope = scope.where(contact_id: contacts.find(args['contact_id']).id) if args['contact_id'].present?
     scope = scope.where(contact_id: contacts.where(organization_id: args['organization_id']).select(:id)) if args['organization_id'].present?
     scope = scope.where(status: Quote::OPEN_STATUSES) if args['status'] == 'open'
@@ -42,21 +45,10 @@ module Assistant::QuoteTools
   # Partidas del modelo (o de la tarjeta) → las que se guardan. Las del catálogo toman su
   # nombre, unidad y precio (si no se dio otro); las libres necesitan descripción y precio.
   def quote_items(raw)
-    rows = Array(raw).first(MAX_ITEMS).map { |item| quote_item(item.to_h.stringify_keys) }
+    rows = Array(raw).first(MAX_ITEMS).map { |item| quote_item(role_item(item.to_h.stringify_keys)) }
     raise ArgumentError, 'La cotización necesita al menos una partida.' if rows.empty?
 
     rows
-  end
-
-  # { net:, tax:, total: } igual que Quote#recalculate! (descuento por partida).
-  def self.totals(items)
-    net = items.sum { |item| item_net(item) }
-    tax = items.sum { |item| (item_net(item) * item['tax_percent'].to_d / 100).round(2) }
-    { 'net' => net.to_f, 'tax' => tax.to_f, 'total' => (net + tax).to_f }
-  end
-
-  def self.item_net(item)
-    (item['quantity'].to_d * item['unit_price'].to_d * (1 - (item['discount_percent'].to_d / 100))).round(2)
   end
 
   # --- propuestas --------------------------------------------------------------------
@@ -64,6 +56,7 @@ module Assistant::QuoteTools
     raise ArgumentError, 'No tienes permiso para crear cotizaciones (Ventas).' unless @grant.writable?(:sales)
 
     contact = contacts.find(args['contact_id'])
+    quote_client!(contact)
     items = quote_items(args['items'])
     currency = args['currency'].to_s.upcase.presence || quote_settings.default_currency
     opportunity = quote_opportunity(contact, args['opportunity_id'])
@@ -94,23 +87,24 @@ module Assistant::QuoteTools
   end
 
   def quote_item(item)
-    catalog = @account.catalog_items.find_by(id: item['catalog_item_id']) if item['catalog_item_id'].present?
+    catalog = item_catalog(item)
     description = item['description'].presence || catalog&.name
     raise ArgumentError, 'Cada partida necesita descripción o un producto del catálogo.' if description.blank?
 
     { 'catalog_item_id' => catalog&.id, 'description' => description.to_s.first(500), 'kind' => catalog&.kind,
       'unit' => item['unit'].presence || catalog&.unit, 'quantity' => item_quantity(item),
       'unit_price' => item_price(item, catalog, description), 'discount_percent' => item['discount_percent'].to_f.clamp(0, 100),
-      'tax_percent' => quote_settings.default_tax_percent.to_f }
+      'tax_percent' => item_tax(catalog) }.merge(catalog_taxes(catalog))
+      .merge('components' => catalog ? catalog.quote_components(item_quantity(item)) : []) # el kit, desglosado
   end
 
   def catalog_matches(stems)
-    scored = @account.catalog_items.where(active: true).limit(CATALOG_SCAN).filter_map do |item|
+    scored = @account.catalog_items.sellable.limit(CATALOG_SCAN).filter_map do |item|
       text = GlobalSearch.normalize([item.name, item.sku, item.description].join(' '))
       hits = stems.count { |stem| text.include?(stem) }
       [item, hits] if hits.positive?
     end
-    scored.sort_by { |(item, hits)| [-hits, item.name] }.map(&:first)
+    scored.sort_by { |(item, hits)| [-hits, item.name] }
   end
 
   def catalog_stems(query)
@@ -120,8 +114,23 @@ module Assistant::QuoteTools
 
   def item_quantity(item) = [item['quantity'].to_f, 0.01].max
 
+  # El impuesto elegido y las retenciones del producto (Productos y servicios › Parámetros).
+  def catalog_taxes(catalog)
+    return { 'tax_rate_id' => nil, 'withholdings' => [], 'extra_taxes' => [] } unless catalog
+
+    { 'tax_rate_id' => catalog.effective_tax_rate&.id, 'withholdings' => catalog.quote_withholdings,
+      'extra_taxes' => catalog.quote_extra_taxes } # Migración CRM Zeus: IEPS…
+  end
+
+  # El impuesto del producto (Productos y servicios › Parámetros); sin producto, el de por omisión.
+  def item_tax(catalog) = (catalog ? catalog.quote_tax_percent : quote_settings.default_tax_percent).to_f
+
+  # Sin impuesto si el catálogo ya lo incluye. Si el modelo manda el precio de lista (con IVA) se toma como el del
+  # catálogo: si no, el IVA se sumaba dos veces ($550 → $638).
   def item_price(item, catalog, description)
-    price = item['unit_price'].presence || catalog&.price
+    price = item['unit_price'].presence
+    price = nil if catalog && price && price.to_d == catalog.price.to_d
+    price ||= catalog&.quote_unit_price
     raise ArgumentError, "Falta el precio de «#{description}»: pregúntaselo al usuario." if price.nil?
 
     price.to_f
@@ -136,9 +145,10 @@ module Assistant::QuoteTools
   end
 
   def quote_labels(contact, items, currency, opportunity, create_opportunity)
-    totals = Assistant::QuoteTools.totals(items)
+    withhold = Quotes::Withholdings.for_contact(contact)
+    totals = card_totals(items, withhold)
     opp = opportunity ? "#{opportunity.folio} · #{opportunity.title}" : (create_opportunity && I18n.t('assistant.quotes.new_opportunity'))
     { 'rows' => [['CLIENT', contact.name], ['OPPORTUNITY', opp]].select(&:last),
-      'items' => items, 'currency' => currency, 'totals' => totals }
+      'items' => items, 'currency' => currency, 'totals' => totals, 'apply_withholdings' => withhold }
   end
 end

@@ -17,6 +17,87 @@
 #To learn more, please read the Rails Internationalization guide
 #available at https://guides.rubyonrails.org/i18n.html.
 es:
+  # Venta en ruta y reparto
+  collections:
+    payments:
+      not_own: 'Esta factura viene de tu cartera (Excel): se cierra con el siguiente corte, no aquí.'
+      already_paid: 'Ya está pagada.'
+      bad_amount: 'Pon el monto que pagó.'
+      too_much: 'Es más de lo que debe (%{balance}).'
+  route_sales:
+    price_changed: "Precio de la visita distinto al del catálogo hoy: %{items}."
+    driver_link: "Hola %{name}, hoy tienes %{count} entregas. Tu reparto está en tu liga de siempre: %{url}"
+    errors:
+      no_internal_org: "Primero marca tu empresa en Ajustes › Tu empresa › Uso interno."
+      no_items: "Agrega al menos un producto al pedido."
+      not_cancellable: "Solo se cancela un pedido por surtir."
+      no_orders: "Elige pedidos por surtir."
+      no_driver: "El reparto no tiene chofer."
+      closed: "Ese reparto ya se liquidó."
+      bad_status: "Estado de entrega inválido."
+      driver_pending: "Hay %{n} entregas sin marcar y el chofer no ha reportado en la última media hora: pudo marcarlas sin señal y aún no llegan. Espera a que tenga señal o liquida de todos modos."
+      phone_taken: "Ese WhatsApp ya es de %{name}, contacto de un cliente. Usa otro número o quítalo de ese contacto."
+      not_internal_asset: "solo un equipo de tu empresa (uso interno) puede ser de reparto"
+    no_sale:
+      closed: "Cerrado"
+      has_stock: "Tiene producto"
+      not_there: "No estaba el encargado"
+      no_money: "Sin dinero"
+      other: "Otro"
+    driver:
+      app_name: "Mi reparto"
+      loading: "Cargando tu reparto…"
+      no_data: "Sin señal y aún no se guardó tu reparto en este celular. Ábrelo una vez con señal."
+      no_runs: "No tienes repartos abiertos por ahora."
+      online: "En línea"
+      offline: "Sin señal"
+      pending: "%{n} por enviar"
+      send_now: "Enviar ahora"
+      not_sent: "sin enviar"
+      run: "Reparto del %{date} · %{truck}"
+      saved_at: "Guardado en tu celular a las %{time}"
+      collected: "Cobrado $"
+      received_by: "¿Quién recibió?"
+      note: "Nota (qué faltó, por qué regresó)"
+      save: "Guardar entrega"
+      done: "Cobrado %{amount} (%{method})"
+      already: "Alguna entrega ya la había marcado la oficina; se quedó la de la oficina."
+      states:
+        pending: "Por entregar"
+        delivered: "Entregado"
+        partial: "Entrega parcial"
+        returned: "Devolución"
+      methods:
+        cash: "Efectivo"
+        transfer: "Transferencia"
+        credit: "A crédito"
+    public:
+      title: "Reparto"
+      settled: "Liquidado"
+      collected: "Cobrado $"
+      received_by: "¿Quién recibió?"
+      note: "Nota (qué faltó, por qué regresó)"
+      save: "Guardar entrega"
+      done: "Cobrado %{amount} (%{method})"
+      states:
+        pending: "Por entregar"
+        delivered: "Entregado"
+        partial: "Entrega parcial"
+        returned: "Devolución"
+      methods:
+        cash: "Efectivo"
+        transfer: "Transferencia"
+        credit: "A crédito"
+  # Control de viáticos
+  travel_expenses:
+    reject_reason: "Escribe por qué se rechaza."
+  # Plan-Organizador-Sectores §8 — capacidad apagada (RequiresCapability)
+  # Rol «Distribuidor» (2026-12-03): sus cotizaciones (Distributors)
+  distributors:
+    only_catalog: "Como distribuidor solo puedes cotizar productos del catálogo."
+    no_price: "«%{name}» no tiene precio en tu lista de precios."
+  capabilities:
+    turned_off: "«%{name}» está apagada: el Administrador prende su módulo en Ajustes › Tu empresa › Módulos."
   hello: "Hola mundo"
   messages:
     reset_password_success: '¡Genial! La solicitud de restablecimiento de contraseña ha sido exitosa. Revisa tu correo para ver las instrucciones.'
@@ -164,6 +245,40 @@ es:
     tags:
       before: 'Antes'
       after: 'Después'
+  workshop_portal:
+    title: 'Tu %{equipment} en el taller'
+    stage: 'Va en'
+    promised: 'Fecha promesa'
+    waiting_parts: 'Esperando refacción'
+    warranty_claim: 'Esta orden se atiende como garantía de un servicio anterior.'
+    reception: 'Cómo lo recibimos'
+    fault: 'Lo que nos dijiste'
+    meter: 'Lectura'
+    signed: 'Firmó de recibido: %{name}'
+  workshop:
+    equipment: 'equipo'
+    events:
+      received: 'Recibimos el equipo'
+      authorization: 'Diagnóstico y cotización para autorizar'
+      part_arrived: 'Llegó la refacción'
+      ready: 'Listo para entregar'
+    notices:
+      received: "Hola %{name}, recibimos tu %{equipment} %{identifier} en el taller. Tu folio es %{folio} y la fecha promesa es %{promised}. Aquí puedes ver en qué va: %{url}"
+      authorization: "Hola %{name}, ya tenemos el diagnóstico de tu %{equipment} %{identifier}. Revisa la cotización y autoriza lo que quieras que hagamos: %{quote_url}"
+      part_arrived: "Hola %{name}, ya llegó la refacción de tu %{equipment} %{identifier} (%{part}). Seguimos con la reparación. Aquí ves en qué va: %{url}"
+      ready: "Hola %{name}, tu %{equipment} %{identifier} está listo para entregar. Total: %{total}. Detalles aquí: %{url}"
+    notes:
+      sent: 'Aviso al cliente («%{event}»): %{text}'
+      template: 'Aviso al cliente con plantilla («%{event}»): %{text}'
+      pending: 'Aviso pendiente («%{event}»): la ventana de 24 h de WhatsApp está cerrada y el tipo de caso no tiene plantilla de avisos. Avísale a mano: %{text}'
+      no_conversation: 'Aviso pendiente («%{event}»): el cliente no tiene conversación para escribirle. %{text}'
+      internal: 'Uso interno («%{event}»): es un equipo de tu empresa, no se le avisa a un cliente.'
+    errors:
+      no_type: 'Activa el taller en Catálogos › Taller tipos equipo.'
+      no_contact: 'Elige el cliente o escribe su nombre.'
+      no_equipment: 'Elige el equipo o escribe su identificador.'
+      required_item: 'Falta «%{label}» en la hoja de recepción.'
+      lower_reading: 'La lectura (%{value}) es menor que la anterior (%{previous}). Revísala.'
   field:
     on_my_way_visit: "Hola %{name}, soy %{technician}. Voy en camino, llego aproximadamente a las %{eta}."
     on_my_way: "Hola %{name}, soy %{technician}. Voy en camino, llego aproximadamente a las %{eta}. Sigue tu servicio aquí: %{url}"
@@ -212,6 +327,26 @@ es:
       not_open: 'Ya no está abierta.'
   # Portal del cliente — tareas con el cliente (/cliente/:token)
   client_portal:
+    request:
+      title: 'Nueva solicitud'
+      hint: 'Cuéntanos qué necesitas y te damos seguimiento aquí mismo.'
+      type: 'Tipo'
+      subject: '¿Qué necesitas?'
+      details: 'Detalles (opcional)'
+      send: 'Enviar solicitud'
+      missing: 'Elige el tipo y escribe qué necesitas.'
+      created: 'Listo: tu solicitud %{folio} quedó registrada.'
+    quotes:
+      title: 'Tus cotizaciones'
+      open: 'Ver'
+    order_detail: 'Ver detalle'
+    help_center: '¿Tienes dudas? Mira el Centro de ayuda'
+    back_to_portal: '← Tu portal'
+    meters:
+      title: 'Tus equipos'
+      hint: 'Escribe los km u horas que marca hoy: así te avisamos cuando le toque servicio.'
+      last: 'última: %{value} %{unit} el %{date}'
+      save: 'Guardar'
     title: 'Tu portal'
     hello: 'Hola, %{name}'
     who_title: '¿Quién eres?'
@@ -334,6 +469,13 @@ es:
       not_found: 'Mantenimiento no encontrado'
       asset_not_found: 'Equipo no encontrado'
   # prospeccion V4 — baja desde el enlace de un correo del Agente IA
+  public_campaign_survey:
+    title: "Tu opinión nos importa"
+    body: "Contesta estas preguntas de %{name}. Toma menos de un minuto."
+    pick: "Elige"
+    send: "Enviar respuestas"
+    done_title: "¡Gracias por tu tiempo!"
+    done_body: "%{name} ya recibió tus respuestas."
   public_opt_out:
     title: "¿Ya no quieres recibir nuestros correos?"
     body: "Confirma y %{name} no volverá a escribirte."
@@ -354,6 +496,50 @@ es:
       someone: "Alguien del equipo"
   contact_trackings:
     opt_out_footer: "¿No quieres recibir más correos? Date de baja aquí: %{url}"
+  quote_formats:
+    copy: 'copia'
+    errors:
+      last: 'Debe quedar al menos un formato.'
+      logo: 'El logo debe ser PNG, JPG o WEBP de hasta 2 MB.'
+      not_found: 'Formato no encontrado'
+      formula: 'La columna «%{label}» tiene un error en su fórmula: %{error}'
+    import:
+      invalid: 'El archivo no es un formato de cotización exportado.'
+      too_big: 'El archivo pesa más de 4 MB.'
+      default_name: 'Formato importado'
+      suffix: 'importado'
+    quote_fields:
+      valid_until: 'Vigente hasta'
+      payment_term: 'Condición de pago'
+    page_of_html: 'Hoja %{page} de %{total}'
+    default_name: 'Formato principal'
+    client: 'Cliente'
+    bank: 'Datos para pago'
+    withholdings: 'Retenciones'
+    amount_in_words: 'Importe con letra'
+    client_signature: 'Nombre y firma de aceptación'
+    accepted_on: 'Aceptada el %{date}'
+    pdf_unavailable: 'El PDF no está disponible por ahora; usa Imprimir.'
+    company:
+      legal_name: 'Razón social'
+      tax_id: 'RFC'
+      address: 'Dirección'
+      phone: 'Tel.'
+      email: 'Correo'
+      website: 'Web'
+    client_fields:
+      name: 'Nombre'
+      organization: 'Empresa'
+      tax_id: 'RFC'
+      email: 'Correo'
+      phone: 'Tel.'
+    columns:
+      sku: 'Clave'
+      category: 'Categoría'
+      unit: 'Unidad'
+      amount: 'Importe'
+      tax: 'IVA'
+      price_with_tax: 'Precio c/IVA'
   public_quotes:
     title: 'Cotización'
     for: 'Para %{name}'
@@ -369,6 +555,9 @@ es:
     signature: 'Firma'
     accepted_by: 'Aceptada por %{name} el %{date}.'
     accepted_note: 'Aceptada por el cliente (%{name}) desde el enlace'
+    by_parts: 'Palomea lo que autorizas:'
+    by_parts_none: 'Palomea al menos una partida, o usa «No, gracias».'
+    not_authorized: 'No autorizó: %{items}'
     rejected_note: 'Rechazada por el cliente desde el enlace'
     expired_notice: 'Esta cotización ya venció. Pide a tu asesor una versión actualizada.'
     accept_title: '¿Te parece bien?'
@@ -385,7 +574,7 @@ es:
       quantity: 'Cantidad'
       price: 'Precio'
       discount: 'Desc.'
-      total: 'Importe'
+      total: 'Total'
     statuses:
       draft: 'Borrador'
       sent: 'Enviada'
@@ -412,10 +601,30 @@ es:
       opportunity_required: 'Tu empresa pide que toda cotización tenga oportunidad'
       no_sales_type: 'Crea primero un tipo de oportunidad en Ajustes › Casos y etapas'
       no_conversation: 'El cliente no tiene conversaciones; copia el enlace y envíaselo por otro medio'
+  general_conditions:
+    not_found: 'No se encontró la condición general.'
+    in_use: 'La usan cotizaciones: desactívala para que ya no se ofrezca.'
+  payment_terms:
+    not_found: 'No se encontró la condición de pago.'
+    in_use: 'La usan cotizaciones o clientes: desactívala para que ya no se ofrezca.'
+  catalog_parameters:
+    not_found: 'No se encontró en la lista.'
+    in_use: 'Está en uso: desactívalo para que ya no se ofrezca.'
+    default_tax: 'Es el impuesto por omisión: marca otro antes de borrarlo.'
+  kontrolya:
+    modules:
+      unknown: 'Ese módulo no existe'
+      trial_used: 'Ya probaste o ya tienes este módulo: pídelo a Kontrolya'
+      not_licensed: 'Ese módulo no tiene licencia: pruébalo o actívalo con un código'
+      bad_code: 'El código no es válido, ya se usó o es de otra cuenta'
   catalog_items:
     not_found: 'Producto o servicio no encontrado'
     import:
       no_file: 'Adjunta el archivo CSV del catálogo.'
+      invalid: 'La columna «%{column}» no se entiende: «%{value}»'
+      component_not_found: 'No se encontró el componente «%{value}» (por clave o nombre)'
+    image:
+      invalid: 'La foto debe ser PNG, JPG o WEBP de hasta 5 MB.'
   case_tasks:
     on_close:
       kept: 'Se conservó %{count} tarea(s) sin caso.'
@@ -428,6 +637,13 @@ es:
   assistant:
     unavailable: "No pude responder: revisa que la integración de OpenAI esté activa e intenta de nuevo."
     review_proposal: "Revisa la propuesta y confírmala."
+    roles:
+      administrator: 'Administrador'
+      supervisor: 'Supervisor'
+      seller: 'Vendedor'
+      technician: 'Técnico'
+      viewer: 'Consulta'
+      distributor: 'Distribuidor'
     capabilities:
       consult: 'Consultar: buscar clientes, organizaciones y casos; qué ha pasado con un cliente; qué tienes hoy o esta semana (p. ej. «¿qué tengo hoy?», «¿qué pasó con Acme?»).'
       record: 'Registrar (siempre con una tarjeta que confirmas): notas, tareas, citas en la agenda, mensajes programados y borradores (p. ej. «agéndame una llamada mañana a las 10»).'
@@ -435,27 +651,42 @@ es:
       delegate: 'Delegar a un agente IA para que le dé seguimiento a un cliente, y preguntar cómo va o pausarlo.'
       sales: 'Ventas: ¿cómo vamos contra la meta?, ranking de vendedores y clientes, qué oportunidades cierran o están vencidas o estancadas, y la salud del embudo (cifras sin IVA).'
       sales_own: 'Tus ventas: ¿cómo vas contra tu meta?, tus mejores clientes, qué oportunidades tuyas cierran o están vencidas o estancadas (cifras sin IVA).'
+      setup: 'Armar tu cuenta: los tipos de caso con sus etapas y los motivos de cierre según tu negocio (p. ej. «ayúdame a armar mis etapas, vendemos paneles solares»).'
       guide: 'Aprender a usar la plataforma: cómo se hace algo, dónde está cada cosa y para qué sirve (p. ej. «¿cómo creo un contrato?», «¿para qué sirve el embudo?»).'
       quotes: 'Cotizaciones: armarlas con los productos y precios del catálogo, mandárselas al cliente y ver las que tiene abiertas (p. ej. «cotízale a Mario 3 mantenimientos de minisplit»).'
-      reply: 'Contestar a tus clientes: qué conversaciones esperan respuesta, qué dijeron, y la respuesta lista en una tarjeta para mandarla (p. ej. «¿quién me escribió?», «dile a Mario que llega el jueves»).'
-      field: 'Trabajo en campo: tus visitas del día, cuál sigue, qué se le hizo la última vez al cliente, avisarle «voy en camino» y dictar el reporte de la visita (p. ej. «¿qué visitas tengo hoy?», «reporta la visita: cambié el capacitor»).'
+      reply: 'Contestar a tus clientes: qué conversaciones esperan respuesta, qué dijeron, y la respuesta lista en una tarjeta para mandarla; también llamarles por WhatsApp si la bandeja tiene llamadas (p. ej. «¿quién me escribió?», «dile a Mario que llega el jueves», «llámale a Mario»).'
+      field: 'Tus visitas: tus visitas del día, cuál sigue, qué se le hizo la última vez al cliente, avisarle «voy en camino» y dictar el reporte de la visita (p. ej. «¿qué visitas tengo hoy?», «reporta la visita: cambié el capacitor»).'
       nfc: 'Captar en la expo: el enlace NFC del evento para grabarlo en una etiqueta («acercar el celular») y cuántos se captaron (p. ej. «quiero grabar la etiqueta NFC de la expo para Ana»).'
       client_tasks: 'Tareas con el cliente: qué le falta a un cliente, quién tiene tareas vencidas y asignarle una tarea que trabaja en su portal (p. ej. «asígnale a Acme probar la facturación para el viernes»).'
       team_day: 'Tu equipo: el día de una persona del equipo (sus tareas, citas y atrasadas) y asignarle tareas (p. ej. «¿qué tiene hoy Ana?», «agrégale una tarea a mi compañero Luis»).'
+      business: 'Cómo va el negocio: lo que necesita tu atención hoy, ventas, cómo estamos atendiendo (sin atender, primera respuesta, SLA, satisfacción), órdenes y proyectos (p. ej. «¿cómo va el negocio?», «¿qué necesita mi atención hoy?»).'
+      analysis: 'Análisis de las conversaciones: de qué hablan tus clientes, quejas que se repiten, ventas que se escapan y clientes molestos, del período que digas (p. ej. «dame un análisis de las conversaciones», «¿de qué se quejan los clientes este mes?»).'
+      route_sales: 'Venta en ruta: tu ruta de hoy (qué clientes te faltan), levantar pedidos y registrar quién no compró (p. ej. «pedido para Abarrotes López: 10 cajas de agua», «López no compró, tenía producto»).'
+      team: 'Tu equipo completo: quién trae más pendientes vencidos, casos abiertos por persona y quién no ha reportado actividad hoy (p. ej. «¿cómo va el equipo?», «¿quién no ha reportado hoy?»).'
+      collections: 'Cobranza: cuánto nos deben y de cuándo, los clientes más vencidos y las promesas de pago de hoy (p. ej. «¿cuánto nos deben?», «¿qué promesas vencen hoy?»).'
+      contracts: 'Contratos: cuáles vencen pronto y qué pólizas se están quedando sin horas, casos o visitas (p. ej. «¿qué contratos vencen este mes?»).'
       limits: 'Lo que no hace: no le escribe al cliente sin tu confirmación (te deja una tarjeta, un borrador o un mensaje programado) ni hace acciones masivas.'
     quotes:
       new_opportunity: 'Se crea una oportunidad nueva'
     starters:
       today: '¿Qué tengo hoy?'
+      attention: '¿Qué necesita mi atención hoy?'
+      analysis: '¿De qué se quejan los clientes esta semana?'
       sales_month: '¿Cómo vamos este mes?'
       closing: '¿Qué oportunidades cierran esta semana?'
       how_to: '¿Cómo se usa la Agenda?'
       help: '¿En qué me puedes ayudar?'
     shortcuts:
       today: { label: 'Mi día', prompt: '¿Qué tengo hoy?' }
+      route_sales: { label: 'Ruta de hoy', prompt: '¿Qué clientes me faltan en mi ruta de hoy?' }
+      business: { label: 'Negocio', prompt: '¿Cómo va el negocio esta semana?' }
+      analysis: { label: 'Conversaciones', prompt: 'Dame un análisis de las conversaciones de esta semana' }
+      team: { label: 'Equipo', prompt: '¿Cómo va el equipo hoy?' }
+      collections: { label: 'Cobranza', prompt: '¿Cuánto nos deben y qué promesas de pago vencen hoy?' }
+      contracts: { label: 'Contratos', prompt: '¿Qué contratos vencen este mes?' }
       reply: { label: 'Sin responder', prompt: '¿Qué conversaciones tengo sin responder?' }
       quote: { label: 'Cotizar', prompt: 'Quiero hacer una cotización' }
-      route: { label: 'Visitas de hoy', prompt: '¿Qué visitas tengo hoy?' }
+      route: { label: 'Mis visitas', prompt: '¿Qué visitas tengo hoy?' }
       meeting: { label: 'Agendar', prompt: 'Quiero agendar una cita' }
       note: { label: 'Anotar', prompt: 'Quiero anotar algo de un cliente' }
       sales: { label: 'Ventas', prompt: '¿Cómo vamos este mes?' }
@@ -514,8 +745,108 @@ es:
     progress_note_title: 'Avance: %{title}'
     progress_not_open: 'Solo se reporta avance de una tarea pendiente'
     minutes_required: 'Indica el tiempo dedicado'
+  google_calendar_schedule:
+    agent_not_found: 'Ese agente no es de esta cuenta'
+    viewer_not_connected: 'Conecta tu Google Calendar para agendarle a un compañero'
+    agent_not_connected: 'Ese compañero no tiene Google Calendar conectado'
+    same_google: 'Ese compañero usa tu mismo Google: agéndalo para ti'
+    no_permission: 'Tu compañero no te dio permiso de hacer cambios en su calendario. Pídele que te lo dé en «Compartir mi calendario».'
+  google_calendar_delete:
+    linked_to_agenda_item: 'Este evento es una tarea agendada: cancélala para quitarlo del calendario'
+    no_permission: 'No tienes permiso para borrar en ese calendario'
+    google_error: 'Google no pudo borrar el evento. Inténtalo de nuevo.'
+    bot_note: '🗑️ %{name} eliminó la cita desde el calendario. El cliente no fue avisado.'
+  # diag/waba F1 — pestaña «Diagnóstico» de la bandeja de WhatsApp
+  whatsapp_health:
+    only_cloud: 'El diagnóstico es solo para bandejas de WhatsApp Cloud.'
+    reconnect:
+      other_number: 'En la ventana de Meta elegiste otro número (%{number}). Para reconectar esta bandeja elige su mismo número; para otro número crea una bandeja nueva.'
+    unknown: 'No se pudo revisar (%{check}). Inténtalo de nuevo.'
+    ago:
+      minutes: '%{count} min'
+      hours: '%{count} h'
+      days: '%{count} días'
+    quality:
+      green: 'alta'
+      yellow: 'media'
+      red: 'baja'
+    tiers:
+      tier_50: '50 conversaciones por día'
+      tier_250: '250 conversaciones por día'
+      tier_1k: '1 000 conversaciones por día'
+      tier_10k: '10 000 conversaciones por día'
+      tier_100k: '100 000 conversaciones por día'
+      tier_unlimited: 'sin límite'
+    errors:
+      window_24h: 'Pasaron más de 24 h desde el último mensaje del cliente: usa una plantilla.'
+      not_on_whatsapp: 'El número del cliente no tiene WhatsApp o no puede recibir el mensaje.'
+      payment: 'Problema de pago en la cuenta de WhatsApp Business.'
+      ecosystem: 'Meta frenó el envío para cuidar al cliente (demasiados mensajes de marketing).'
+      unsupported: 'Ese tipo de mensaje no está permitido.'
+      template: 'Problema con la plantilla (parámetros, pausada, rechazada o borrada): %{title}'
+      rate_limit: 'Demasiados envíos seguidos; se reintenta más lento.'
+      token: 'El permiso de Meta venció: reconecta la bandeja.'
+      blocked: 'La cuenta o el número está bloqueado por Meta.'
+      other: 'Meta respondió: %{title}'
+      no_title: 'sin detalle'
+    checks:
+      app:
+        ok: 'La app de Meta del sistema está bien configurada'
+        fail: 'La app de Meta del sistema está mal configurada (App ID o App Secret): «Reconectar con Meta» no funcionará hasta corregirla en Super Admin'
+        unknown: 'No se pudo revisar la app de Meta del sistema'
+      token:
+        ok: 'El permiso de Meta de esta bandeja está vigente'
+        warn: 'El permiso de Meta de esta bandeja necesita atención'
+        fail: 'El permiso de Meta de esta bandeja venció o fue revocado: no se reciben ni envían mensajes'
+        unknown: 'No se pudo revisar el permiso de Meta'
+        details:
+          no_app: 'No se pudo revisar cuándo vence: la app de Meta del sistema está mal configurada.'
+          permanent: 'Es permanente.'
+          expires: 'Vence el %{date}.'
+          scopes: 'Le faltan permisos: %{scopes}.'
+      webhook:
+        ok: 'Meta manda los mensajes a este sistema'
+        warn: 'Nuestra app está suscrita, pero no se pudo revisar a qué servidor manda Meta los mensajes'
+        fail: 'Meta no nos manda los mensajes que te escriben'
+        unknown: 'No se pudo revisar si Meta nos manda los mensajes'
+        details:
+          not_subscribed: 'La cuenta de WhatsApp Business no está suscrita a nuestra app.'
+          other_server: 'Meta los manda a otro servidor (%{host}). Corrige la URL del webhook en la app de Meta.'
+          unverified: 'Para revisarlo hace falta que la app de Meta del sistema esté bien configurada.'
+      last_incoming:
+        ok: 'Último mensaje recibido: hace %{ago}'
+        warn: 'Último mensaje recibido: hace %{ago}'
+        never: 'Esta bandeja nunca ha recibido mensajes'
+      number:
+        ok: 'Número conectado · calidad %{quality}'
+        warn: 'La calidad del número está en riesgo (%{quality}): Meta puede bajar su límite'
+        fail: 'El número no está listo para enviar (estado %{state}, calidad %{quality})'
+        unknown: 'No se pudo revisar el número'
+      display_name:
+        ok: 'Nombre visible aprobado: %{name}'
+        warn: 'Meta rechazó el nombre visible «%{name}»: los clientes ven el número en lugar del nombre'
+      limit:
+        ok: 'Límite de envío: %{tier}'
+        unknown: 'No se pudo consultar el límite de envío'
+      account:
+        ok: 'Cuenta de WhatsApp Business aprobada'
+        warn: 'La cuenta de WhatsApp Business está en revisión'
+        fail: 'Meta rechazó o restringió la cuenta de WhatsApp Business'
+        unknown: 'No se pudo revisar la cuenta de WhatsApp Business'
+      failed:
+        ok: 'Sin envíos fallidos en los últimos 7 días'
+        warn: '%{count} envíos fallidos en los últimos 7 días'
+        fail: 'Fallaron todos los envíos de los últimos 7 días (%{count})'
+      reauthorization:
+        ok: 'La bandeja no está marcada para reconexión'
+        fail: 'La bandeja está marcada para reconexión: Meta rechazó su permiso'
+      queue:
+        ok: 'Los envíos se están procesando'
+        warn: 'Los mensajes de WhatsApp van atrasados (%{minutes} min en cola)'
+        fail: 'Ningún proceso atiende la cola %{queues}: los mensajes de WhatsApp no avanzan'
   agenda_items:
     already_linked: 'Ese evento ya tiene una tarea agendada'
+    invalid_emails: 'Correo no válido en invitados: %{emails}'
     all_day: 'Un evento de todo el día no tiene hora: se queda solo en Google'
     untitled: 'Sin título'
   access_roles:
@@ -567,6 +898,15 @@ es:
       stage_ready: "Se terminaron las tareas de %{stage}: ¿pasar a %{next}?"
       stage_ready_doc: "Se terminaron las tareas de %{stage}: documenta para pasar a %{next}"
       rule_notice: "Regla «%{rule}»: %{title}"
+    task_recurrence_missed:
+      body: "%{assignee} · vencía el %{due} y sigue pendiente"
+    case_meeting_participant:
+      added: "Te agregaron a «%{title}»"
+      rescheduled: "Cambió la hora de «%{title}»"
+      cancelled: "Se canceló «%{title}»"
+      reminder: "Está por empezar «%{title}»"
+      declined: "%{name} no puede ir a «%{title}»"
+      removed: "Ya no participas en «%{title}»"
     notification_title:
       conversation_creation: "Una conversación (#%{display_id}) ha sido creada en %{inbox_name}"
       conversation_assignment: "Una conversación (#%{display_id}) te ha sido asignada"
@@ -584,6 +924,8 @@ es:
       case_stage_ready: "El caso %{folio} está listo para pasar de etapa"
       case_rule_notice: "Aviso de una regla en el caso %{folio}"
       client_task_update: "El cliente avanzó una tarea en el caso %{folio}"
+      case_meeting_participant: "Tarea agendada"
+      task_recurrence_missed: "No se hizo «%{title}»"
     calendar_event_reminder:
       body: "\"%{title}\" comienza en %{minutes} minutos"
       no_title: "Evento sin título"
@@ -821,6 +1163,9 @@ es:
       owner_not_found: 'No hay un usuario con el correo «%{value}»'
       contact_not_found: 'No se encontró el contacto «%{value}»'
       contact_elsewhere: 'El contacto «%{value}» ya es de otra organización: cámbialo desde su ficha'
+      invalid: 'La columna «%{column}» no se entiende: «%{value}»'
+      missing: 'No existe «%{value}» en «%{column}»: dalo de alta primero'
+      state_required: 'Para la ciudad hace falta la columna «estado»'
   # Plan-Contratos R1
   contracts:
     errors:

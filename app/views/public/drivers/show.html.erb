@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="<%= t('route_sales.driver.app_name') %>">
+  <title><%= t('route_sales.driver.app_name') %></title>
+  <%# Venta en ruta — la liga fija del chofer. Todo va en esta página (estilos y código) para que abra sin señal. %>
+  <style>
+    body { margin: 0; font-family: -apple-system, system-ui, sans-serif; background: #f1f5f9; color: #0f172a; }
+    header { position: sticky; top: 0; background: #fff; padding: 12px 16px; border-bottom: 1px solid #e2e8f0; z-index: 2; }
+    h1 { margin: 0; font-size: 18px; }
+    .bar { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; }
+    .pill { padding: 2px 8px; border-radius: 999px; font-size: 12px; }
+    .on { background: #dcfce7; color: #166534; } .off { background: #fee2e2; color: #991b1b; } .wait { background: #fef3c7; color: #92400e; }
+    main { padding: 12px; max-width: 640px; margin: 0 auto; }
+    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+    .muted { color: #64748b; font-size: 13px; } a { color: #4f46e5; }
+    .row { display: flex; justify-content: space-between; gap: 8px; }
+    select, input, button { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; }
+    button { background: #4f46e5; color: #fff; border: 0; font-weight: 600; }
+    button.light { background: #e0e7ff; color: #3730a3; width: auto; padding: 6px 12px; margin: 0; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    ul { margin: 6px 0 0 18px; padding: 0; font-size: 14px; color: #334155; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="title"><%= t('route_sales.driver.app_name') %></h1>
+    <div class="bar"><span id="net" class="pill"></span><span id="pend" class="pill wait" hidden></span>
+      <button id="send" class="light" type="button" hidden><%= t('route_sales.driver.send_now') %></button></div>
+  </header>
+  <main id="app"><p class="muted"><%= t('route_sales.driver.loading') %></p></main>
+  <script>
+    (function () {
+      var T = <%= raw t('route_sales.driver').to_json %>;
+      var URLS = { data: '<%= public_driver_data_path(params[:token]) %>', sync: '<%= public_driver_sync_path(params[:token]) %>' };
+      var KEY = 'kontrolya_chofer_<%= params[:token] %>';
+      var state = { data: null, queue: [] };
+      try { state = JSON.parse(localStorage.getItem(KEY)) || state; } catch (e) {}
+      function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+      function money(v) { return '$' + Number(v || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+      function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+      function queued(id) { return state.queue.filter(function (m) { return m.stop_id === id; })[0]; }
+
+      function bar() {
+        var net = document.getElementById('net');
+        net.textContent = navigator.onLine ? T.online : T.offline;
+        net.className = 'pill ' + (navigator.onLine ? 'on' : 'off');
+        var pend = document.getElementById('pend');
+        pend.hidden = !state.queue.length;
+        pend.textContent = T.pending.replace('%{n}', state.queue.length);
+        document.getElementById('send').hidden = !state.queue.length;
+      }
+
+      function stopCard(stop) {
+        var mark = queued(stop.id);
+        var status = mark ? mark.status : stop.status;
+        var html = '<div class="card"><div class="row"><div><div class="muted">' + (stop.position + 1) + ' · ' + esc(stop.folio) + '</div>' +
+          '<strong>' + esc(stop.client) + '</strong>';
+        if (stop.address) html += '<div><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(stop.address) + '">' + esc(stop.address) + '</a></div>';
+        if (stop.phone) html += '<div><a href="tel:' + esc(stop.phone) + '">' + esc(stop.phone) + '</a></div>';
+        html += '</div><div style="text-align:right"><strong>' + money(stop.total) + '</strong><div class="muted">' + esc(T.states[status]) +
+          (mark ? ' · ' + esc(T.not_sent) : '') + '</div></div></div><ul>';
+        (stop.items || []).forEach(function (i) { html += '<li>' + i.quantity + ' × ' + esc(i.description) + '</li>'; });
+        html += '</ul>';
+        if (status === 'pending') {
+          html += '<form data-stop="' + stop.id + '"><select name="status"><option value="delivered">' + esc(T.states.delivered) + '</option>' +
+            '<option value="partial">' + esc(T.states.partial) + '</option><option value="returned">' + esc(T.states.returned) + '</option></select>' +
+            '<div class="grid2"><input name="collected" type="number" step="0.01" min="0" value="' + stop.total + '" placeholder="' + esc(T.collected) + '">' +
+            '<select name="payment_method"><option value="cash">' + esc(T.methods.cash) + '</option><option value="transfer">' + esc(T.methods.transfer) +
+            '</option><option value="credit">' + esc(T.methods.credit) + '</option></select></div>' +
+            '<input name="received_by" placeholder="' + esc(T.received_by) + '"><input name="note" placeholder="' + esc(T.note) + '">' +
+            '<button type="submit">' + esc(T.save) + '</button></form>';
+        } else if (!mark) {
+          html += '<div class="muted">' + esc(T.done.replace('%{amount}', money(stop.collected)).replace('%{method}', stop.payment_method ? T.methods[stop.payment_method] : '—')) + '</div>';
+        }
+        return html + '</div>';
+      }
+
+      function render() {
+        bar();
+        var app = document.getElementById('app');
+        var d = state.data;
+        if (!d) { app.innerHTML = '<p class="muted">' + esc(navigator.onLine ? T.loading : T.no_data) + '</p>'; return; }
+        document.getElementById('title').textContent = d.driver;
+        if (!d.runs.length) { app.innerHTML = '<div class="card">' + esc(T.no_runs) + '</div>'; return; }
+        var html = '';
+        d.runs.forEach(function (run) {
+          html += '<p class="muted">' + esc(T.run.replace('%{date}', run.run_on).replace('%{truck}', run.truck || '—')) + '</p>';
+          run.stops.forEach(function (s) { html += stopCard(s); });
+        });
+        html += '<p class="muted">' + esc(T.saved_at.replace('%{time}', new Date(d.generated_at).toLocaleTimeString())) + '</p>';
+        app.innerHTML = html;
+      }
+
+      function load() {
+        if (!navigator.onLine) return render();
+        fetch(URLS.data, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw r; return r.json(); })
+          .then(function (data) { state.data = data; save(); render(); })
+          .catch(function () { render(); });
+      }
+
+      var syncing = false;
+      function sync() {
+        if (syncing || !navigator.onLine) return bar();
+        syncing = true;
+        var marks = state.queue.slice();
+        fetch(URLS.sync, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ marks: marks }) })
+          .then(function (r) { if (!r.ok) throw r; return r.json(); })
+          .then(function (res) {
+            var sent = (res.results || []).map(function (x) { return Number(x.stop_id); });
+            state.queue = state.queue.filter(function (m) { return sent.indexOf(Number(m.stop_id)) < 0; });
+            if ((res.results || []).some(function (x) { return x.result === 'already'; })) alert(T.already);
+            save(); syncing = false; load();
+          })
+          .catch(function () { syncing = false; bar(); });
+      }
+
+      document.getElementById('app').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var f = e.target;
+        state.queue.push({ stop_id: Number(f.dataset.stop), status: f.status.value, collected: f.collected.value,
+          payment_method: f.payment_method.value, received_by: f.received_by.value, note: f.note.value, marked_at: new Date().toISOString() });
+        save(); render(); sync();
+      });
+      document.getElementById('send').addEventListener('click', sync);
+      window.addEventListener('online', function () { sync(); load(); });
+      window.addEventListener('offline', bar);
+      setInterval(function () { if (state.queue.length) sync(); }, 20000);
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('<%= public_driver_sw_path %>', { scope: '/chofer/' }).catch(function () {});
+      render(); load(); sync();
+    })();
+  </script>
+</body>
+</html>

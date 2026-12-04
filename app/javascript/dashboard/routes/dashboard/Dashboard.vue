@@ -12,6 +12,7 @@ import AddLabelModal from 'dashboard/routes/dashboard/settings/labels/AddLabel.v
 import NotificationPanel from 'dashboard/routes/dashboard/notifications/components/NotificationPanel.vue';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import wootConstants from 'dashboard/constants/globals';
+import { shouldShowWelcome } from 'dashboard/views/academy/academyHelpers'; // primera vez → Bienvenida
 const CommandBar = () => import('./commands/commandbar.vue');
 
 export default {
@@ -47,8 +48,16 @@ export default {
     };
   },
   computed: {
+    // La cuenta abierta (para llevar a Bienvenida la primera vez en una cuenta nueva).
+    welcomeAccount() {
+      const id = Number(this.$route.params.accountId);
+      return id ? this.$store.getters['accounts/getAccount'](id) : null;
+    },
     currentRoute() {
       return ' ';
+    },
+    layoutTypes() {
+      return wootConstants.LAYOUT_TYPES;
     },
     isSidebarOpen() {
       const { show_secondary_sidebar: showSecondarySidebar } = this.uiSettings;
@@ -67,6 +76,12 @@ export default {
     },
   },
   watch: {
+    welcomeAccount: {
+      immediate: true,
+      handler(account) {
+        this.showWelcomeOnce(account);
+      },
+    },
     displayLayoutType() {
       const { LAYOUT_TYPES } = wootConstants;
       this.updateUISettings({
@@ -85,13 +100,27 @@ export default {
     this.handleResize();
     window.addEventListener('resize', this.handleResize);
     this.$emitter.on(BUS_EVENTS.TOGGLE_SIDEMENU, this.toggleSidebar);
+    this.$emitter.on(BUS_EVENTS.OPEN_SIDEMENU, this.openSidebar);
   },
   beforeDestroy() {
     window.removeEventListener('resize', this.handleResize);
     this.$emitter.off(BUS_EVENTS.TOGGLE_SIDEMENU, this.toggleSidebar);
+    this.$emitter.off(BUS_EVENTS.OPEN_SIDEMENU, this.openSidebar);
   },
 
   methods: {
+    // Una sola vez: Mi capacitación › Bienvenida (gracias, primeros pasos, cómo funciona y Dali).
+    showWelcomeOnce(account) {
+      if (!shouldShowWelcome({ uiSettings: this.uiSettings, account })) return;
+      // Se marca vista aunque ya esté en Mi capacitación: no vuelve a saltar.
+      this.updateUISettings({ welcome_seen: true });
+      if (this.$route.name === 'academy') return;
+      this.$router.push({
+        name: 'academy',
+        params: { accountId: account.id },
+        query: { tab: 'welcome' },
+      });
+    },
     handleResize() {
       const { SMALL_SCREEN_BREAKPOINT, LAYOUT_TYPES } = wootConstants;
       let throttled = false;
@@ -116,6 +145,13 @@ export default {
         show_secondary_sidebar: !this.isSidebarOpen,
         previously_used_sidebar_view: !this.isSidebarOpen,
       });
+    },
+    // En pantalla chica el menú se oculta solo: ahí no se fuerza.
+    openSidebar() {
+      if (this.isSidebarOpen) return;
+      if (this.displayLayoutType === wootConstants.LAYOUT_TYPES.EXPANDED)
+        return;
+      this.toggleSidebar();
     },
     openCreateAccountModal() {
       this.showAccountModal = false;
@@ -163,8 +199,28 @@ export default {
       @showAddLabelPopup="showAddLabelPopup"
     />
     <section
-      class="flex flex-col flex-1 h-full min-w-0 min-h-0 px-0 overflow-hidden"
+      class="relative flex flex-col flex-1 h-full min-w-0 min-h-0 px-0 overflow-hidden"
     >
+      <!-- Un solo botón para ocultar y volver a mostrar el menú, en todas las pantallas (antes cada una ponía su ☰
+           y en muchas faltaba: ocultabas el menú y ya no había cómo regresarlo). -->
+      <button
+        v-if="displayLayoutType !== layoutTypes.EXPANDED"
+        v-tooltip.right="
+          isSidebarOpen ? $t('SIDEBAR.HIDE_MENU') : $t('SIDEBAR.SHOW_MENU')
+        "
+        type="button"
+        class="absolute left-0 z-20 flex items-center justify-center w-5 h-12 !p-0 -translate-y-1/2 bg-white border border-l-0 rounded-r-lg shadow top-1/2 border-slate-200 text-slate-600 hover:text-woot-600 hover:bg-woot-25 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300"
+        :aria-label="
+          isSidebarOpen ? $t('SIDEBAR.HIDE_MENU') : $t('SIDEBAR.SHOW_MENU')
+        "
+        @click="toggleSidebar"
+      >
+        <fluent-icon
+          :icon="isSidebarOpen ? 'chevron-left' : 'chevron-right'"
+          size="16"
+          class="shrink-0"
+        />
+      </button>
       <!-- Dali siempre a la vista; la pantalla toma el alto que queda. -->
       <AssistantTopBar />
       <div class="flex flex-1 w-full min-h-0 overflow-hidden">

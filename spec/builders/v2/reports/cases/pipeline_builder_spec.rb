@@ -121,6 +121,27 @@ RSpec.describe V2::Reports::Cases::PipelineBuilder do
       end
     end
 
+    it 'comprometido por tipo: total, partido por fecha prometida sin contar doble, probable y %; sin Uso interno' do
+      travel_to today do
+        grande = CaseType.create!(account: account, name: 'Oportunidad Big', color: '#000000', case_class: :commercial)
+        opportunity(amount: 400, currency: 'MXN', committed: true, expected_close_at: Date.new(2026, 11, 20)) # esta semana
+        opportunity(amount: 600, currency: 'MXN', committed: true, expected_close_at: Date.new(2026, 11, 28)) # resto del mes
+        opportunity(amount: 90, currency: 'MXN', committed: true, expected_close_at: Date.new(2026, 11, 2)) # vencida
+        opportunity(amount: 5000, currency: 'MXN', committed: true, case_type: grande, expected_close_at: Date.new(2027, 1, 10))
+        propia = account.organizations.create!(name: 'Mi empresa', internal_use: true)
+        opportunity(amount: 9999, currency: 'MXN', committed: true, organization: propia, expected_close_at: Date.new(2026, 11, 20))
+        result = described_class.new(account: account, params: {}).build
+        rows = result[:committed_by_type].index_by { |r| [r[:case_type_name], r[:currency]] }
+
+        expect(rows[%w[Venta MXN]]).to include(open_count: 4, open_amount: 2090.0, committed_count: 3, committed_amount: 1090.0,
+                                               overdue: 90.0, this_week: 400.0, rest_of_month: 600.0, later: 0.0,
+                                               probable: 500.0, committed_percent: 52)
+        expect(rows[['Oportunidad Big', 'MXN']]).to include(committed_amount: 5000.0, later: 5000.0, committed_percent: 100)
+        expect(result[:committed_by_type].first[:case_type_name]).to eq('Oportunidad Big') # el más comprometido primero
+        expect(result[:summary][:commitments][:total]).to contain_exactly(include(currency: 'MXN', amount: 6090.0, count: 4))
+      end
+    end
+
     it 'en «Requieren atención» las promesas vencidas van primero' do
       travel_to today do
         opportunity(amount: 90, currency: 'MXN', committed: true, expected_close_at: Date.new(2026, 11, 2))

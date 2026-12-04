@@ -37,6 +37,7 @@ Rails.application.routes.draw do
   end
 
   get '/api', to: 'api#index'
+  get '/app_version', to: 'app_versions#show' # Dali y Mi ruta: ¿hay versión nueva? (2026-11-30)
   namespace :api, defaults: { format: 'json' } do
     namespace :v1 do
       # ----------------------------------
@@ -72,7 +73,15 @@ Rails.application.routes.draw do
             post :restore, on: :member
           end
           # Plan-Trabajo-Campo R4 — equipos del cliente y mantenimientos recurrentes
-          resources :customer_assets, only: [:index, :show, :create, :update]
+          resources :customer_assets, only: [:index, :show, :create, :update] do
+            get :lookup, on: :collection # Plan-Servicio-Taller-Equipos T1 — por su identificador (placas, serie)
+            get :list, on: :collection # Servicio › Equipos: los de todos los clientes
+          end
+          # Plan-Servicio-Taller-Equipos — tipos de equipo (Catálogos), «Activar taller» y recibir un equipo
+          resources :equipment_types, only: [:index, :create, :update, :destroy] do
+            post :setup, on: :collection
+          end
+          resources :workshop_receptions, only: [:create]
           resources :maintenance_plans, only: [:index, :create, :update, :destroy] do
             post :generate, on: :member
           end
@@ -115,8 +124,11 @@ Rails.application.routes.draw do
               get :change_preview
               post :change_contact
               get :template
+              get :export
               post :import
             end
+            # Migración CRM Zeus F2 — domicilio y consignatarios de la organización
+            resources :addresses, only: [:index, :create, :update, :destroy], controller: 'organization_addresses'
           end
           # Plan-Contratos R1 — servicios recurrentes del cliente
           resources :contract_types, only: [:index, :create, :update]
@@ -148,21 +160,113 @@ Rails.application.routes.draw do
             end
           end
           # Plan-Catalogo-Cotizaciones V1 — Ventas › Cotizaciones
+          # Cotizaciones › Formatos (y los datos de la empresa para el encabezado)
+          resources :quote_formats, only: [:index, :create, :update, :destroy] do
+            collection do
+              patch :company
+              post :company_logo
+              delete :company_logo, action: :remove_company_logo
+              post :preview
+              post :pdf_preview
+              post :import # (file) el .json que bajó «Exportar» (en esta u otra cuenta)
+            end
+            member do
+              post :duplicate
+              post :export # (settings, name, logo, company) → el .json del formato
+              post :logo
+              delete :logo, action: :remove_logo
+            end
+          end
+          # Catálogos › Condiciones de pago
+          resources :payment_terms, only: [:index, :create, :update, :destroy] do
+            post :presets, on: :collection
+          end
+          resources :general_conditions, only: [:index, :create, :update, :destroy] # Catálogos › Condiciones generales
           resources :quotes, only: [:index, :show, :create, :update, :destroy] do
             get :summary, on: :collection
+            # lo que la cotización nueva toma del cliente: retenciones (persona moral) y su condición de pago
+            get :withholdings_default, on: :collection
             member do
               post :transition
               post :new_version
               post :link_opportunity
               post :deliver
             end
+            # Plan-Organizador-Sectores F1.6 — cobro por hitos
+            resources :quote_milestones, only: [], path: 'milestones' do
+              collection do
+                get '', action: :index
+                put '', action: :update
+              end
+              member do
+                post :due
+                post :pay
+              end
+            end
           end
+          # CrmZeus O1 — organizaciones (clientes / prospectos), consignatarios y catálogos
+          namespace :crm do
+            resources :organizations, only: [:index, :show, :create, :update, :destroy] do
+              post :convert, on: :member
+              resources :consignees, only: [:index, :create, :update, :destroy]
+              # CrmZeus C1 — contactos de Wintook ligados (:id = contact_id)
+              resources :contacts, only: [:index, :create, :destroy], controller: 'organization_contacts' do
+                get :search, on: :collection
+              end
+            end
+            resource :catalogs, only: [:show]
+            resources :lookups, only: [:index, :create, :update, :destroy]
+            resources :sellers, only: [:index, :create, :update, :destroy]
+            resources :currencies, only: [:index, :create, :update, :destroy]
+            resources :payment_terms, only: [:index, :create, :update, :destroy]
+            resources :countries, only: [:index, :create, :update, :destroy]
+            resources :states, only: [:index, :create, :update, :destroy]
+            # CrmZeus A1 — artículos y sus catálogos
+            resources :articles, only: [:index, :show, :create, :update, :destroy] do
+              member do
+                post :catalog
+                post :image
+                delete :image
+              end
+            end
+            resources :article_lines, only: [:index, :create, :update, :destroy]
+            resources :units, only: [:index, :create, :update, :destroy]
+            resources :taxes, only: [:index, :create, :update, :destroy]
+            resources :warehouses, only: [:index, :create, :update, :destroy] # CrmZeus K0.1
+            resources :characteristics, only: [:index, :create, :update, :destroy] # CrmZeus K0.3
+            resources :cities, only: [:index, :create, :update, :destroy]
+            # CrmZeus Q1 — cotizaciones y series de folio por agente
+            resources :quotes, only: [:index, :new, :show, :create, :update] do
+              post :calculate, on: :collection
+              member do
+                post :status
+                post :duplicate
+              end
+            end
+            resources :quote_series, only: [:index, :create, :update, :destroy]
+            # CrmZeus Q3.1 — parámetros de la cuenta
+            resource :settings, only: [:show, :update]
+            # CrmZeus S1 — sincronización desde el ERP
+            get 'sync/catalogs', to: 'sync#catalogs'
+            put 'sync/catalogs/:section', to: 'sync#write_catalog'
+            post 'sync/unlink', to: 'sync#unlink'
+          end
+          # Productos y servicios › Parámetros: categorías, impuestos y unidades
+          get 'catalog_parameters', to: 'catalog_parameters#index'
+          post 'catalog_parameters/:list', to: 'catalog_parameters#create'
+          patch 'catalog_parameters/:list/:id', to: 'catalog_parameters#update'
+          delete 'catalog_parameters/:list/:id', to: 'catalog_parameters#destroy'
           # Plan-Catalogo-Cotizaciones C1 — Ventas › Catálogo
           resources :catalog_items, only: [:index, :create, :update] do
             collection do
               get :categories
               get :export
               post :import
+            end
+            member do
+              post :image
+              delete :image, action: :remove_image
+              post :catalog, action: :mark_catalogued # Migración CRM Zeus: «por catalogar» → catalogado
             end
           end
           resources :agent_bots, only: [:index, :create, :show, :update, :destroy] do
@@ -183,16 +287,32 @@ Rails.application.routes.draw do
               post :reauthorize_page
             end
           end
-          # proyecto@respuestas_predefinidas R3
-          resources :canned_response_categories, only: [:index, :create, :update, :destroy] do
-            get :suggestions, on: :collection
-          end
           resources :canned_responses, only: [:index, :create, :update, :destroy] do
             # proyecto@respuestas_predefinidas R1: meterlas a la fuente de datos (una o hasta 20)
             post :vectorize, on: :member
             post :vectorize, on: :collection, action: :vectorize_many
             post :destroy_many, on: :collection
-            post :assign_category, on: :collection
+            post :assign_kind, on: :collection # proyecto@predefinidas_que_contestan
+            # proyecto@arreglar_predefinidas
+            get :fix, on: :member, to: 'canned_response_fixes#latest', as: :latest_fix
+            post :fix, on: :member, to: 'canned_response_fixes#create_oversize'
+          end
+          resources :canned_response_fixes, only: [:index, :show, :create] do
+            collection do
+              post :resolve_preview
+              post :bulk_writing
+            end
+            member do
+              post :check
+              post :apply
+              post :discard
+              post :undo
+            end
+          end
+          # proyecto@auditoria_predefinidas
+          resource :canned_response_audit, only: [:show, :create] do
+            patch 'findings/:finding_id', action: :update_finding, as: :finding
+            post 'findings/:finding_id/keep', action: :keep, as: :keep_finding
           end
           # Sinónimos nativos (esquema legacy wintook; reemplaza al servicio WINTOOK_BOT)
           resources :palabras_sinonimos, only: [:index, :create, :update, :destroy]
@@ -216,6 +336,67 @@ Rails.application.routes.draw do
             end
             collection do
               post :initiate
+            end
+          end
+          # Probador de agentes (Agentes IA › Probador): motor 1.0 y 2.0, entrenador, lotes y bitácora
+          get 'agent_tester/agents', to: 'agent_tester#agents'
+          post 'agent_tester/agents/:template_id/testing', to: 'agent_tester#testing'
+          post 'agent_tester/sessions', to: 'agent_tester#start'
+          get 'agent_tester/sessions/:conversation_id', to: 'agent_tester#show'
+          post 'agent_tester/sessions/:conversation_id/say', to: 'agent_tester#say'
+          post 'agent_tester/sessions/:conversation_id/feedback', to: 'agent_tester#feedback'
+          post 'agent_tester/sessions/:conversation_id/save_case', to: 'agent_tester#save_case'
+          post 'agent_tester/apply', to: 'agent_tester#apply'
+          post 'agent_tester/fix_source', to: 'agent_tester#fix_source'
+          post 'agent_tester/fix_kind', to: 'agent_tester#fix_kind' # proyecto@predefinidas_que_contestan
+          post 'agent_tester/fix_start', to: 'agent_tester#fix_start'
+          post 'agent_tester/fix_purpose', to: 'agent_tester#fix_purpose' # «¿Qué hay aquí?» de una fuente
+          get 'agent_tester/logs', to: 'agent_tester#logs'
+          post 'agent_tester/logs/:id/retest', to: 'agent_tester#retest'
+          post 'agent_tester/sessions/:conversation_id/good', to: 'agent_tester#good' # revisión aparte de la prueba
+          get 'agent_tester/review', to: 'agent_tester_reviews#index'
+          get 'agent_tester/review/:conversation_id', to: 'agent_tester_reviews#show'
+          post 'agent_tester/logs/retest_group', to: 'agent_tester_reviews#retest_group'
+          post 'agent_tester/logs/:id/dismiss', to: 'agent_tester_reviews#dismiss'
+          post 'agent_tester/logs/:id/rediagnose', to: 'agent_tester_reviews#rediagnose'
+          get 'agent_tester/sessions/:conversation_id/history', to: 'agent_tester#history'
+          resources :agent_test_batches, only: [:index, :create, :update, :destroy] do
+            collection do
+              get 'runs(/:run_id)', action: :runs
+              post :run_corrections
+              post :import # proyecto@predefinidas_que_contestan
+              post :import_pila
+            end
+            member do
+              post :run
+              post :compare
+              post :cases, action: :add_case
+              patch 'cases/:case_id', action: :update_case
+              delete 'cases/:case_id', action: :remove_case
+            end
+          end
+          # Motor 2.0 de Agentes a medida (Plan-Motor-Agentes.md §11.11): su ficha, probador y versiones
+          resources :motor2_agents, only: [:show, :create, :update] do
+            collection do
+              get :options
+              post :test
+              get :convertible
+              post :convert
+              post :correct_message
+            end
+            member do
+              post :back_to_v1
+              get :readiness
+              post :activate
+              get :versions
+              post :restore
+            end
+            resources :tests, only: [:index, :create, :destroy], controller: 'motor2_tests' do
+              collection do
+                post :run
+                post :correct
+                post :fix_source
+              end
             end
           end
           resources :tracking_templates, only: [:index, :show, :create, :update, :destroy] do # proyecto@tracking_templates
@@ -293,15 +474,63 @@ Rails.application.routes.draw do
               post :cancel
             end
           end
-          # «Primeros pasos» (Inicio): qué ya hizo el usuario, revisado en vivo
-          resources :onboarding_steps, only: [:index]
           # Plantillas de seguimiento: la receta de un Seguimiento IA para volver a usarla
           resources :ai_follow_up_presets, only: [:index, :create, :update, :destroy]
+          # Cobranza: la cartera por cortes (Excel/CSV y, después, los sistemas administrativos) y su agente
+          resources :collections, only: [] do
+            collection do
+              get :overview
+              get :template
+              post :preview
+              get :imports
+              post :imports, action: :create_import
+              get :customers
+              post 'customers/create_pending', action: :create_pending
+              get 'customers/:id', action: :customer
+              post 'customers/:id/link', action: :link
+              post 'customers/:id/create', action: :create_customer
+              post 'customers/:id/ignore', action: :ignore
+              get :promises
+              get :claims
+              post 'claims/:id/review', action: :review_claim
+              post 'receivables/:id/pay', action: :pay
+            end
+          end
+          # Campaña con Vendedor IA (Motor 2.0): pantalla nueva; pausar/reanudar son los de tracking_campaigns
+          resources :motor2_campaigns, only: [:show, :create, :update] do
+            collection do
+              get :options
+              post :preview
+              post :preview_csv
+              post :test
+              post :test_email
+              post :cases
+              post :run_case
+            end
+            member do
+              post :list
+              get :check
+              post :launch
+              get :results
+              get :contacts
+              post :send_now
+              post :insights
+              post :follow_up
+              post :duplicate
+              post :simulate
+              get :test_run
+              post :test_run, action: :start_test_run
+              delete :test_run, action: :stop_test_run
+              post :copy, to: 'motor2_campaigns/copies#create' # «Redactar con Dali» (TrackingCampaigns::CopyWriter)
+            end
+            resources :files, only: [:index, :create, :update, :destroy], controller: 'motor2_campaigns/files'
+          end
           resources :tracking_campaigns, only: [:index, :show, :create, :update, :destroy] do
             get :entries, on: :member # proyecto@automatizacion_campanas: inscritos y omitidos
             post :launch, on: :member, to: 'tracking_campaigns/launches#create' # proyecto@automatizacion_campanas: poner en curso una Guardada
             post :pause, on: :member, to: 'tracking_campaigns/pauses#create' # pausar a mano
             post :resume, on: :member, to: 'tracking_campaigns/resumes#create' # proyecto@automatizacion_campanas: reanudar pausada
+            post :finish, on: :member, to: 'tracking_campaigns/finishes#create' # terminar a mano (conserva Resultados)
             post :hand_off, on: :member, to: 'tracking_campaigns/hand_offs#create' # prospeccion V6: entregar un interesado
             patch :handoff_settings, on: :member, to: 'tracking_campaigns/handoff_settings#update' # prospeccion P2: tablero, plazo y escalar
             post :subject_winner, on: :member, to: 'tracking_campaigns/subject_winners#create' # prospeccion P3: quedarse con un asunto
@@ -390,7 +619,8 @@ Rails.application.routes.draw do
           patch  'knowledge_base/sources/:id',      to: 'knowledge_base#update'
           delete 'knowledge_base/sources/:id',      to: 'knowledge_base#destroy'
           post   'knowledge_base/sources/:id/sync', to: 'knowledge_base#sync'
-          post   'knowledge_base/search',           to: 'knowledge_base#search'
+          patch  'knowledge_base/sources/:id/purpose', to: 'knowledge_base#purpose' # «¿Qué hay aquí?» (Motor2::SourceMap)
+          post   'knowledge_base/search', to: 'knowledge_base#search'
           post   'knowledge_base/discourse_categories', to: 'knowledge_base#discourse_categories'
           get    'knowledge_base/search_settings',  to: 'knowledge_base#search_settings'
           patch  'knowledge_base/search_settings',  to: 'knowledge_base#update_search_settings'
@@ -427,6 +657,7 @@ Rails.application.routes.draw do
               post :timer
               post :time_entries, action: :create_time_entry
               delete 'time_entries/:id', action: :destroy_time_entry
+              patch 'time_entries/:id', action: :update_time_entry # F1.3: cómo se cobra (billing)
               post :deliver
               post :external_link # Plan-Trabajo-Campo R5 — técnico externo
               delete :external_link, action: :revoke_external_link
@@ -464,7 +695,13 @@ Rails.application.routes.draw do
             # @tickets_cases — ligar (o crear) la conversación de un caso que no tiene
             resource :case_conversation, only: [:create], path: 'conversation'
             # Plan Actividad del caso — conversaciones ligadas (principal y adicionales) y la actividad
-            resources :case_conversations, only: [:index, :destroy], path: 'conversations'
+            resources :case_conversations, only: [:index, :destroy], path: 'conversations' do
+              get :move_targets, on: :collection # casos del mismo contacto a los que se puede mover
+              member do
+                post :move    # { target_case_id } — pasa la conversación a otro caso
+                post :primary # la adicional pasa a ser la principal
+              end
+            end
             resource :case_activity, only: [:show], path: 'activity'
             # @tickets_cases 2E — relaciones entre tickets
             resources :case_ticket_relations, only: [:index, :create, :destroy], path: 'relations'
@@ -479,6 +716,13 @@ Rails.application.routes.draw do
             end
             # Plan-Clase-Orden-de-Trabajo F2a — materiales de la orden
             resources :case_work_order_items, only: [:create, :update, :destroy], path: 'work_order_items'
+            # Plan-Servicio-Taller-Equipos — panel de taller, lecturas y refacciones pedidas
+            resource :case_workshop, only: [:show], path: 'workshop' do
+              post :reading
+            end
+            resources :part_orders, only: [:create, :update, :destroy]
+            # Plan-Organizador-Sectores F1.4 — pedidos al proveedor de una venta
+            resources :purchase_orders, only: [:index, :create, :update, :destroy]
             # Plan-Clase-Proyecto P2 — casos dentro del proyecto (crear o ligar / quitar)
             resources :case_project_children, only: [:index, :create, :destroy], path: 'project_children' do
               collection { get :timeline } # Plan-Clase-Proyecto P3 — línea de tiempo
@@ -505,6 +749,15 @@ Rails.application.routes.draw do
           resources :case_notices, only: [:index]
           # @tickets_cases — «Mi resumen» de la página Inicio
           resource :my_summary, only: [:show], controller: 'my_summary'
+          # Academia Kontrolya — «Mi capacitación» (Inicio): módulos, ejercicios y Cliente de práctica
+          resource :academy, only: [:show], controller: 'academy' do
+            post 'steps/:module_key/:step_key/start', action: :start
+            post 'steps/:module_key/:step_key/check', action: :check
+            post 'steps/:module_key/:step_key/confirm', action: :confirm
+            get 'guides/:key', action: :guide
+            post :practice, action: :create_practice
+            delete :practice, action: :destroy_practice
+          end
           # @tickets_cases — Bandeja de tareas: índice a nivel cuenta (no anidado bajo un ticket)
           resources :task_reports, only: [:index, :create] do # Reporte de cierre
             get :suggestion, on: :collection
@@ -532,15 +785,21 @@ Rails.application.routes.draw do
             post :schedule, on: :member # pasarla a la agenda
           end
           # Plan-Agenda — lo agendado desde el calendario: con caso o solo con su contacto.
+          resources :task_recurrences, only: [:index, :create, :update, :destroy] # Tareas que se repiten
           resources :agenda_items, only: [:index, :create, :update, :destroy] do
             get :cases, on: :collection
             get :tasks, on: :collection # tareas pendientes para «Reportar avance»
             post :to_task, on: :member # pasarla a tarea sin hora
+            post :decline, on: :member # participante: «No puedo ir»
+            get :busy, on: :collection # ¿los participantes ya tienen algo a esa hora?
           end
           resources :case_tasks, only: [:index], controller: 'case_tasks_index' do
             put :my_day_plan, on: :collection # Plan-Bandeja-Prioridad F2 — orden propio de «Mi día»
             post :my_day_ai, on: :collection  # Plan-Bandeja-Prioridad F4 — «Plan de mi día» con IA
           end
+          # Tareas con el cliente — «Esperando al cliente» en Mi día y «Recordarle»
+          get 'case_tasks/client_watch', to: 'client_task_watches#index'
+          post 'case_tasks/:id/remind_client', to: 'client_task_watches#remind'
           get 'case_tasks/:id/history', to: 'task_histories#show', as: :case_task_history # historial de la tarea
           # «Cómo habla tu empresa»: base común de Seguimiento IA y Agentes listos
           resource :ai_voice, only: [:show, :update], controller: 'ai_voice' do
@@ -549,11 +808,111 @@ Rails.application.routes.draw do
           # Agentes listos: puestos empaquetados que la empresa activa en sus bandejas
           resources :ready_agents, only: [:index, :create, :update, :destroy] do
             post :test, on: :collection # chat de prueba (no guarda ni manda nada)
+            post :matrix, on: :collection # «Atención a clientes»: probar los ejemplos sí/no de las áreas
+            get :metrics, on: :member # «Atención a prospectos»: cómo terminan, dónde se van y de qué anuncio vienen
+            post :suggest, on: :collection # ejemplos por área o preguntas para calificar, según «Tu negocio»
+          end
+          # Ajustes › Tu empresa: sector y capacidades (Plan-Organizador-Sectores)
+          resource :business_profile, only: [:show, :update] do
+            post :start_trial # Módulos: probar un módulo (Kontrolya::Modules)
+            post :toggle_module # prenderlo o apagarlo (con licencia)
+            post :redeem_code # activarlo con el código de Kontrolya
+          end
+          # Venta en ruta y reparto (capacidad :route_sales)
+          resource :fleet, only: [], controller: 'fleet' do
+            get '/', action: :index
+            post :trucks, action: :create_truck
+            patch 'trucks/:id', action: :update_truck
+            post 'assets/:id/delivery', action: :set_delivery
+            post :drivers, action: :create_driver
+            post 'drivers/:id/reset_link', action: :reset_link
+          end
+          resources :sales_routes, only: [:index, :create, :update, :destroy]
+          resource :route_day, only: [:show], controller: 'route_day' do
+            post :visits, action: :add_visit
+            post 'visits/:id/no_sale', action: :no_sale
+            post :orders, action: :order
+            get :catalog
+          end
+          resources :route_orders, only: [:index] do
+            post :cancel, on: :member
+          end
+          resources :delivery_runs, only: [:index, :create, :show] do
+            member do
+              patch 'stops/:stop_id', action: :update_stop
+              post :send_link
+              post :settle
+            end
+          end
+          resource :route_sales_report, only: [:show]
+          # Ventas › Control de viáticos (capacidad :travel_expenses)
+          resources :travel_expenses, only: [:index, :create, :update, :destroy] do
+            collection do
+              post :review
+              post :reimburse
+              get :people
+              get :balances
+              get :report
+              post :advances
+              post 'advances/:id/settle', action: :settle, as: :settle_advance
+            end
+          end
+          # Plan-Organizador-Sectores F2 — calendario de obligaciones y documentos que manda el cliente
+          resources :obligations, only: [:update] do
+            collection do
+              get :types
+              post :types, action: :create_type
+              patch 'types/:id', action: :update_type
+              delete 'types/:id', action: :destroy_type
+              post :presets, action: :add_presets
+              get :assignments
+              post :assignments, action: :create_assignments
+              patch 'assignments/:id', action: :update_assignment
+              delete 'assignments/:id', action: :destroy_assignment
+              get :board
+            end
+          end
+          resources :document_requests, only: [:index, :create, :update, :destroy] do
+            collection do
+              get :status
+              post :ask
+            end
+          end
+          # Plan-Organizador-Sectores F2 — pagos del cliente (con comprobante) y rentabilidad por cliente
+          resources :client_payments, only: [:index, :create, :update, :destroy] do
+            member do
+              post :confirm
+              post :return, action: :return_payment
+            end
+          end
+          # Vencimientos del cliente (e.firma, CSD…): va con Obligaciones
+          resources :client_deadlines, only: [:index, :create, :update, :destroy]
+          resources :profitability, only: [:index] do
+            patch :settings, on: :collection
+          end
+          # Ventas › Horas por cobrar (Plan-Organizador-Sectores F1.3)
+          resources :billable_hours, only: [:index] do
+            collection do
+              post :quote
+              patch :settings
+            end
+          end
+          # Informes › Calificaciones (Plan-Organizador-Sectores F1.5)
+          resources :case_ratings, only: [:index]
+          # Ajustes › Demostraciones: exportar / importar kits de demo (agentes, catálogo, bandejas) y limpiarlos
+          resources :demo_kits, only: [:index, :destroy] do
+            collection do
+              post :export
+              post :preview
+              post :import
+            end
+            post :clean, on: :member
           end
           resources :ready_agent_sessions, only: [:index] do
             member do
               patch :pause
               patch :resume
+              patch :cancel_follow_up # «no le escribas más»: alguien del equipo lo va a atender
             end
           end
           resources :case_types, only: [:index, :create, :update, :destroy] do
@@ -573,6 +932,9 @@ Rails.application.routes.draw do
           resources :case_sla_policies, only: [:index, :create, :update, :destroy] # @tickets_cases 2I
           resources :case_portals, only: [:index, :create, :update, :destroy] # @tickets_cases — User Portal
           resource  :case_setting, only: [:show, :update] # @tickets_cases — modo simple/ITIL
+          # Reglas de uso (N-REGLAS) — Mi resumen › Reglas de uso: cumplimiento y lo que hay que corregir.
+          get 'usage_rules_audit', to: 'usage_rules_audits#show'
+          get 'usage_rules_audit/items', to: 'usage_rules_audits#items'
           resources :case_outcome_reasons, only: [:index, :create, :update, :destroy] # Plan-Clase-Comercial F3
           resource  :case_folio_config, only: [:show, :update], controller: 'case_folio_configs'
           resource  :case_ai_config, only: [:show, :update], controller: 'case_ai_configs' # @tickets_cases 3A
@@ -586,6 +948,13 @@ Rails.application.routes.draw do
           # proyecto@waba_chatwoot
           namespace :whatsapp do
             resource :authorization, only: [:create]
+            # diag/waba F1 — pestaña «Diagnóstico» de la bandeja (id = inbox_id)
+            resources :health_checks, only: [:show] do
+              member do
+                post :run
+                post :subscribe
+              end
+            end
             # @waba_templates — gestión de plantillas (crear/submit/editar/borrar en Meta).
             resources :templates, only: [:index, :show, :create, :update, :destroy] do
               collection do
@@ -905,9 +1274,11 @@ Rails.application.routes.draw do
 
           namespace :google_calendar do
             resource :authorization, only: [:create, :destroy]
-            resources :events, only: [:index, :create, :update] do
+            resources :events, only: [:index, :create, :update, :destroy]
+            # fix/calendario_google — calendario de compañeros visto con la conexión de quien mira.
+            resources :coworkers, only: [:index] do
               collection do
-                get :agent_events
+                get :events
               end
             end
             resource :calendars, only: [:show, :update], controller: 'calendars' do
@@ -919,6 +1290,12 @@ Rails.application.routes.draw do
             end
             resource :availability, only: [:show], controller: 'availability'
             resource :sharing, only: [:create], controller: 'sharing'
+            # fix/calendario_google F3c — «Compartir mi calendario» (reglas de acceso de Google).
+            resources :sharing_rules, only: [:index, :update] do
+              collection do
+                put :share_email
+              end
+            end
           end
 
           resources :webhooks, only: [:index, :create, :update, :destroy]
@@ -1168,11 +1545,19 @@ Rails.application.routes.draw do
   # Plan-Catalogo-Cotizaciones V1 — la cotización que ve el cliente (enlace sin usuario).
   get  'cotizacion/:token',          to: 'public/quotes#show', as: :public_quote
   get  'reporte/:token',             to: 'public/service_reports#show', as: :public_service_report # Plan-Trabajo-Campo R1
+  get  'cotizacion/:token/pdf',      to: 'public/quotes#pdf', as: :public_quote_pdf # Cotizaciones › Formatos
   post 'cotizacion/:token/aceptar',  to: 'public/quotes#accept', as: :public_quote_accept
+  # CrmZeus Q4.1 — la cotización de CrmZeus que ve el cliente por su enlace (solo ver e imprimir).
+  get  'cotizacion-crm/:token',      to: 'public/crm_quotes#show', as: :public_crm_quote
   post 'cotizacion/:token/rechazar', to: 'public/quotes#reject', as: :public_quote_reject
   # prospeccion V4 — baja desde el enlace de un correo del Agente IA (GET confirma, POST da de baja)
   get  'baja/:token', to: 'public/opt_outs#show', as: :public_opt_out
   post 'baja/:token', to: 'public/opt_outs#create'
+  # Campaña con Vendedor IA — clic en una liga de un correo de campaña (TrackingCampaigns::ClickLink)
+  get 'c/:token', to: 'public/campaign_clicks#show', as: :public_campaign_click
+  # Campaña con IA — Encuesta por correo (TrackingCampaigns::SurveyLink): GET las preguntas, POST las guarda
+  get  'encuesta/:token', to: 'public/campaign_surveys#show', as: :public_campaign_survey
+  post 'encuesta/:token', to: 'public/campaign_surveys#create'
 
   # Plan-Trabajo-Campo R5 — portal del cliente de su orden y visita del técnico externo.
   get  'servicio/:token', to: 'public/service_portals#show', as: :public_service_portal
@@ -1180,8 +1565,19 @@ Rails.application.routes.draw do
   get  'cliente/:token',                 to: 'public/client_portals#show',   as: :public_client_portal
   post 'cliente/:token/quien',           to: 'public/client_portals#person', as: :public_client_portal_person
   post 'cliente/:token/tareas/:task_id', to: 'public/client_portals#task',   as: :public_client_portal_task
+  post 'cliente/:token/lectura/:asset_id', to: 'public/client_portals#reading', as: :public_client_portal_reading # Plan-Servicio-Taller-Equipos T6
+  post 'cliente/:token/solicitud', to: 'public/client_portals#request_case', as: :public_client_portal_request # Ajustes › Portales
+  post 'cliente/:token/pagos/:payment_id', to: 'public/client_portals#payment', as: :public_client_portal_payment # Plan-Organizador-Sectores F2
   post 'servicio/:token/visita',     to: 'public/service_portals#visit', as: :public_service_portal_visit
   post 'servicio/:token/calificar',  to: 'public/service_portals#rate',  as: :public_service_portal_rate
+  # Venta en ruta: la liga del chofer (sin usuario) para marcar entregas y cobros
+  # La liga fija del chofer: funciona sin señal (guarda su reparto en el celular y manda lo marcado después)
+  get  'chofer/sw.js',             to: 'public/drivers#service_worker', as: :public_driver_sw
+  get  'chofer/:token',            to: 'public/drivers#show',  as: :public_driver
+  get  'chofer/:token/datos',      to: 'public/drivers#data',  as: :public_driver_data
+  post 'chofer/:token/enviar',     to: 'public/drivers#sync',  as: :public_driver_sync
+  get  'reparto/:token', to: 'public/delivery_runs#show', as: :public_delivery_run
+  post 'reparto/:token/entregas/:stop_id', to: 'public/delivery_runs#update', as: :public_delivery_run_stop
   get  'tecnico/:token',             to: 'public/external_visits#show',   as: :public_external_visit
   post 'tecnico/:token/llegue',      to: 'public/external_visits#arrive', as: :public_external_visit_arrive
   post 'tecnico/:token/nota',        to: 'public/external_visits#log',    as: :public_external_visit_log
@@ -1254,6 +1650,9 @@ Rails.application.routes.draw do
       resources :accounts, only: [:index, :new, :create, :show, :edit, :update, :destroy] do
         post :seed, on: :member
         post :reset_cache, on: :member
+        post :set_module, on: :member # Módulos de Kontrolya
+        post :module_code, on: :member
+        post :set_capability, on: :member # una parte suelta de un módulo (el cliente solo ve módulos)
       end
       resources :users, only: [:index, :new, :create, :show, :edit, :update, :destroy] do
         delete :avatar, on: :member, action: :destroy_avatar
@@ -1274,6 +1673,7 @@ Rails.application.routes.draw do
       resource :instance_status, only: [:show]
       # Asistente (Dali) — preguntas que no supo contestar, de todas las empresas
       resources :assistant_guide_gaps, only: [:index, :update]
+      resources :motor2_reports, only: [:index, :update] # Motor 2.0: lo que el entrenador no pudo corregir
 
       resource :settings, only: [:show] do
         get :refresh, on: :collection

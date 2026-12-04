@@ -12,6 +12,7 @@ import WootSubmitButton from 'dashboard/components/buttons/FormSubmitButton.vue'
 import Auth from '../../../../api/auth';
 import wootConstants from 'dashboard/constants/globals';
 import ContactAPI from 'dashboard/api/contacts';
+import CatalogItemsAPI from 'dashboard/api/catalogItems'; // Distribuidor: las listas de precios
 
 const props = defineProps({
   id: {
@@ -57,6 +58,16 @@ const props = defineProps({
     type: Object,
     default: null,
   },
+  // Cotizaciones › Formatos — el teléfono de trabajo (sale con el vendedor en la cotización).
+  phone: {
+    type: String,
+    default: '',
+  },
+  // Distribuidor (2026-12-03): con qué lista de precios cotiza.
+  priceListId: {
+    type: Number,
+    default: null,
+  },
 });
 
 const emit = defineEmits(['close']);
@@ -76,7 +87,13 @@ const showContactDropdown = ref(false);
 const agentName = ref(props.name);
 const agentAvailability = ref(props.availability);
 // Plan-Roles-Permisos — un agente sin rol es Supervisor.
-const ACCESS_ROLE_KEYS = ['supervisor', 'seller', 'technician', 'viewer'];
+const ACCESS_ROLE_KEYS = [
+  'supervisor',
+  'seller',
+  'technician',
+  'viewer',
+  'distributor',
+];
 const initialRoleId = () => {
   if (props.customRoleId) return props.customRoleId;
   if (props.type === 'administrator') return 'administrator';
@@ -86,6 +103,22 @@ const selectedRoleId = ref(initialRoleId());
 const agentCredentials = ref({ email: props.email });
 const skills = ref((props.fieldProfile.skills || []).join(', '));
 const zone = ref(props.fieldProfile.zone || '');
+const phone = ref(props.phone || '');
+// Distribuidor: su lista de precios (vacía = la primera marcada «Para distribuidores»).
+const priceListId = ref(props.priceListId || '');
+const priceLists = ref([]);
+const isDistributorRole = computed(
+  () => selectedRoleId.value === 'access_distributor'
+);
+CatalogItemsAPI.parameters()
+  .then(({ data }) => {
+    const lists = (data.price_lists || []).filter(list => list.active);
+    const marked = lists.filter(list => list.for_distributors);
+    priceLists.value = marked.length ? marked : lists;
+  })
+  .catch(() => {
+    priceLists.value = [];
+  });
 
 const rules = {
   agentName: { required, minLength: minLength(1) },
@@ -187,6 +220,11 @@ const editAgent = async () => {
       name: agentName.value,
       availability: agentAvailability.value,
       agent_contact_id: agentContactId.value, // proyecto@user_contact
+      phone: phone.value.trim(), // Cotizaciones › Formatos
+      // Distribuidor: su lista de precios
+      ...(isDistributorRole.value
+        ? { price_list_id: priceListId.value || null }
+        : {}),
       // Plan-Trabajo-Campo R3
       field_profile: {
         skills: skills.value
@@ -252,6 +290,40 @@ const resetPassword = async () => {
           </select>
           <span v-if="v$.selectedRoleId.$error" class="message">
             {{ $t('AGENT_MGMT.EDIT.FORM.AGENT_TYPE.ERROR') }}
+          </span>
+        </label>
+      </div>
+
+      <!-- Distribuidor (2026-12-03): con qué lista de precios cotiza -->
+      <div v-if="isDistributorRole" class="w-full">
+        <label>
+          {{ $t('AGENT_MGMT.EDIT.FORM.PRICE_LIST.LABEL') }}
+          <select v-model="priceListId" data-test="agent-price-list">
+            <option value="">
+              {{ $t('AGENT_MGMT.EDIT.FORM.PRICE_LIST.DEFAULT') }}
+            </option>
+            <option v-for="list in priceLists" :key="list.id" :value="list.id">
+              {{ list.name }}
+            </option>
+          </select>
+          <span class="text-xs text-slate-500 dark:text-slate-400">
+            {{ $t('AGENT_MGMT.EDIT.FORM.PRICE_LIST.HINT') }}
+          </span>
+        </label>
+      </div>
+
+      <!-- Cotizaciones › Formatos — sale con el vendedor en la cotización -->
+      <div class="w-full">
+        <label>
+          {{ $t('AGENT_MGMT.EDIT.FORM.PHONE.LABEL') }}
+          <input
+            v-model="phone"
+            type="tel"
+            maxlength="30"
+            :placeholder="$t('AGENT_MGMT.EDIT.FORM.PHONE.PLACEHOLDER')"
+          />
+          <span class="text-xs text-slate-500 dark:text-slate-400">
+            {{ $t('AGENT_MGMT.EDIT.FORM.PHONE.HINT') }}
           </span>
         </label>
       </div>
@@ -325,7 +397,7 @@ const resetPassword = async () => {
           <input
             v-model="contactSearch"
             type="text"
-            placeholder="Buscar contacto por nombre o teléfono..."
+            :placeholder="$t('AGENT_MGMT.EDIT.FORM.CONTACT_SEARCH.PLACEHOLDER')"
             @input="onContactSearch"
           />
           <div

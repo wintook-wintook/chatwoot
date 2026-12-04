@@ -28,6 +28,8 @@ export default {
     inboxes: { type: Array, default: null },
     // La empresa tiene Agentes a medida: arriba se elige quién da el seguimiento.
     customAgents: { type: Boolean, default: false },
+    // El agente listo que atiende la conversación (2026-11-30): al delegar se hace a un lado y la retoma al terminar.
+    readyAgent: { type: String, default: '' },
   },
   // legacy: eligió «Un agente a medida» — el padre cierra esta y abre la de esos agentes (otro motor).
   emits: ['close', 'created', 'legacy'],
@@ -350,6 +352,14 @@ export default {
           class="p-2 m-0 text-sm rounded-md bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
         >
           {{ replaceNotice }}
+        </p>
+        <!-- Un solo dueño: el agente listo que la atiende se hace a un lado mientras dura el seguimiento -->
+        <p
+          v-if="readyAgent && !live"
+          class="p-2 m-0 text-sm rounded-md bg-woot-50 text-woot-800 dark:bg-woot-900/30 dark:text-woot-100"
+          data-test="follow-up-ready-agent"
+        >
+          {{ t('READY_AGENT', { name: readyAgent }) }}
         </p>
         <!-- Usar plantilla de seguimiento (o un ejemplo de arranque) -->
         <div class="flex flex-col gap-1 text-sm">

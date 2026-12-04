@@ -1,6 +1,7 @@
 # Plan-Trabajo-Campo R2 — portal del técnico (web para celular).
 #
 #   GET  /field_visits?day=YYYY-MM-DD   sus visitas del día (órdenes en campo, suyas, con visita)
+#                                        &user_id=  la de otro técnico, solo para quien reparte (Field::DispatchAccess)
 #   GET  /field_visits/history?from=&to=   «Mis trabajos»: sus órdenes terminadas en el periodo
 #   GET  /field_visits/:id              una orden para la pantalla de visita
 #   POST /field_visits/:id/on_my_way    { eta_minutes, tz }  «Voy en camino» al cliente por WhatsApp (hora en tz)
@@ -12,13 +13,19 @@
 # R5: arrive y finish aceptan `occurred_at` (la hora en que pasó, si el celular estaba sin señal).
 #
 # Todo pasa por los casos que el rol deja ver (el técnico: los suyos).
+# «Mis visitas» (index) es de todos los que tienen Agenda: sin «Trabajo en campo» solo salen las visitas a clientes de
+# la agenda (las del vendedor); con ella, además las órdenes de trabajo del técnico. Lo demás es de las órdenes.
 class Api::V1::Accounts::FieldVisitsController < Api::V1::Accounts::BaseController
+  include RequiresCapability
+  requires_capability :field, except: :index
   before_action :set_order, except: %i[index history]
   before_action :check_writable, except: %i[index history show]
 
   def index
     day = parse_day
-    render json: { day: day, visits: Field::Route.new(account_case_tickets, current_user, day, user_zone).visits }
+    user = route_user
+    render json: { day: day, user: { id: user.id, name: user.name, own: user == current_user },
+                   visits: Field::Route.new(route_orders, user, day, user_zone).visits, orders: field_on? }
   end
 
   def history
@@ -59,6 +66,19 @@ class Api::V1::Accounts::FieldVisitsController < Api::V1::Accounts::BaseControll
   end
 
   private
+
+  def field_on? = Current.account.capability?(:field)
+
+  # Sin «Trabajo en campo», ninguna orden: solo las visitas de la agenda.
+  def route_orders = field_on? ? account_case_tickets : account_case_tickets.none
+
+  # «Ver su ruta» desde la Agenda de técnicos: la de otro, solo si quien pide reparte el trabajo.
+  def route_user
+    return current_user if params[:user_id].blank? || params[:user_id].to_i == current_user.id
+    return current_user unless Field::DispatchAccess.allowed?(access_grant)
+
+    Current.account.users.find_by(id: params[:user_id]) || current_user
+  end
 
   def set_order
     @order = account_case_tickets.find(params[:id])

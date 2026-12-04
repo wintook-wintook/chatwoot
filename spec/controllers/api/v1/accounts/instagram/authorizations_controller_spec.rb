@@ -16,6 +16,7 @@ RSpec.describe 'Instagram Authorization API', type: :request do
 
     context 'when the channel_instagram feature is disabled' do
       it 'refuses to start the flow' do
+        account.disable_features!('channel_instagram') # de base desde 2026-12-03
         post "/api/v1/accounts/#{account.id}/instagram/authorization",
              headers: administrator.create_new_auth_token, as: :json
 

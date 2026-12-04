@@ -2,6 +2,9 @@
 
 # Portal del cliente — lo que ve una organización (o contacto) en su enlace:
 #   needs:    sus tareas pendientes («Lo que necesitamos de ti»), la más urgente primero
+#   quotes:   sus cotizaciones abiertas y las de los últimos 30 días, sin borradores ni canceladas (Ajustes › Portales)
+#   request_types: los tipos de caso públicos para «Nueva solicitud»
+#   help_center: el Centro de ayuda ligado
 #   cases:    casos y proyectos abiertos (y los cerrados en los últimos 30 días) con sus
 #             tareas visibles; en proyectos, avance, fases (la actual marcada), hitos y
 #             casos hijos
@@ -11,6 +14,54 @@ class ClientPortal::Snapshot
 
   def initialize(link)
     @link = link
+  end
+
+  def settings = @settings ||= CaseSetting.for_account(@link.account)
+
+  def quotes
+    return [] unless settings.client_portal_on?(:quotes)
+
+    @quotes ||= Quote.where(account_id: @link.account_id, contact_id: @link.people.select(:id))
+                     .where('status IN (:open) OR updated_at > :since', open: Quote.statuses.values_at('sent', 'postponed'), since: RECENT.ago)
+                     .where.not(status: %i[draft cancelled]).order(created_at: :desc).limit(CASE_LIMIT).to_a
+  end
+
+  def request_types
+    return [] unless settings.client_portal_on?(:requests)
+
+    @link.account.case_types.active.where(public: true).order(:position, :name).to_a
+  end
+
+  def help_center
+    id = settings.client_portal_effective['help_center_id']
+    id && @link.account.portals.find_by(id: id)
+  end
+
+  # Plan-Servicio-Taller-Equipos T6 — sus equipos con medidor (km u horas), para reportar la lectura.
+  def meter_assets
+    return [] unless settings.client_portal_on?(:equipment)
+
+    @meter_assets ||= CustomerAsset.active.where(contact_id: @link.people.select(:id))
+                                   .joins(:equipment_type).where.not(equipment_types: { meter_unit: [nil, ''] })
+                                   .includes(:equipment_type).order(:name).limit(CASE_LIMIT).to_a
+  end
+
+  # Plan-Organizador-Sectores F2 · C-PAGO-CLI — sus pagos por hacer, los que reportó y los confirmados del último mes.
+  def payments
+    return [] unless @link.account.capability?(:client_payments)
+
+    @payments ||= ClientPayment.for_client(@link.account, organization_id: @link.organization_id, contact_id: @link.contact_id)
+                               .where('status IN (:open) OR (status = :confirmed AND confirmed_at > :since)',
+                                      open: %w[pending reported], confirmed: 'confirmed', since: 1.month.ago)
+                               .includes(attachment_attachment: :blob).ordered.limit(CASE_LIMIT).to_a
+  end
+
+  # Vencimientos del cliente (e.firma, CSD…): solo para que los vea; los vencidos hace más de un mes ya no.
+  def deadlines
+    return [] unless @link.account.capability?(:client_deadlines) && @link.organization_id
+
+    @deadlines ||= ClientDeadline.where(account_id: @link.account_id, organization_id: @link.organization_id)
+                                 .where('expires_on >= ?', 1.month.ago.to_date).ordered.limit(CASE_LIMIT).to_a
   end
 
   def cases

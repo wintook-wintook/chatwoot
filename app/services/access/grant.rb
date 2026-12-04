@@ -29,6 +29,11 @@ class Access::Grant
     role.nil?
   end
 
+  # Distribuidor (2026-12-03): lo que puede hacer está en Distributors (lista blanca).
+  def distributor?
+    !admin? && role.key == 'distributor'
+  end
+
   def role_key
     admin? ? 'administrator' : role.key
   end
@@ -155,7 +160,7 @@ class Access::Grant
       role: role_key,
       areas: AccessRole::AREAS.index_with { |area| level(area) },
       actions: AccessRole::ACTIONS.index_with { |action| can?(action) }
-    }
+    }.merge(distributor? ? { price_list_id: Distributors.price_list_id(account_user) } : {})
   end
 
   private

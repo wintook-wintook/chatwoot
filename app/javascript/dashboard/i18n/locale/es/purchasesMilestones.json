@@ -1,0 +1,65 @@
+{
+  "PURCHASES": {
+    "TITLE": "Pedidos al proveedor",
+    "HINT": "Lo que pides al proveedor para cumplir esta venta. Al marcar «Llegó» le avisamos al cliente y queda la tarea de entregarlo al responsable.",
+    "LOADING": "Cargando…",
+    "LOAD_ERROR": "No se pudieron cargar los pedidos.",
+    "SAVE_ERROR": "No se pudo guardar.",
+    "SOLD": "Vendido (sin impuestos)",
+    "NO_QUOTE": "Sin cotización ganada",
+    "COST": "Costo de los pedidos",
+    "MARGIN": "Margen",
+    "EMPTY": "Aún no hay pedidos al proveedor.",
+    "NO_SUPPLIER": "Sin proveedor",
+    "EXPECTED": "llega {date}",
+    "DELIVERY_TASK": "Tarea: {title}",
+    "STATUS": {
+      "ordered": "Pedido",
+      "arrived": "Llegó",
+      "cancelled": "Cancelado"
+    },
+    "ARRIVED": "Llegó",
+    "ARRIVED_DONE": "Listo: le avisamos al cliente y quedó la tarea de entrega.",
+    "CANCEL": "Cancelar",
+    "REMOVE": "Quitar",
+    "DESCRIPTION": "Qué se pide",
+    "QUANTITY": "Cantidad",
+    "SUPPLIER": "Proveedor",
+    "UNIT_COST": "Costo unitario",
+    "EXPECTED_ON": "Fecha estimada de llegada",
+    "ADD": "Agregar pedido",
+    "LINE": "{quantity} × {description}"
+  },
+  "QUOTE_MILESTONES": {
+    "TITLE": "Esquema de cobro",
+    "HINT": "Anticipo, avances y finiquito. Al vencer cada pago le avisamos al cliente con la liga de su cotización y entra a Cobranza.",
+    "LOADING": "Cargando…",
+    "LOAD_ERROR": "No se pudo cargar el esquema de cobro.",
+    "SAVE_ERROR": "No se pudo guardar.",
+    "SAVED": "Esquema de cobro guardado.",
+    "EMPTY": "Sin esquema de cobro: se cobra completo.",
+    "LABEL": "Pago (p. ej. Anticipo)",
+    "AMOUNT": "Monto",
+    "TEMPLATES": {
+      "half": "50 / 50",
+      "three": "Anticipo 30 / avance 40 / finiquito 30"
+    },
+    "DUE_KINDS": {
+      "on_accept": "Al aceptar",
+      "on_date": "En una fecha",
+      "manual": "Según avance"
+    },
+    "STATUS": {
+      "pending": "Pendiente",
+      "due": "Por cobrar",
+      "paid": "Pagado"
+    },
+    "DUE_NOW": "Cobrar ahora",
+    "DUE_DONE": "Listo: le avisamos al cliente y entró a Cobranza.",
+    "PAY": "Pagado",
+    "PAID_DONE": "Pago registrado.",
+    "DIFFERENCE": "Faltan {amount} para llegar al total de la cotización.",
+    "ADD": "Agregar pago",
+    "SAVE": "Guardar esquema"
+  }
+}

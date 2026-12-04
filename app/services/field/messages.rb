@@ -34,9 +34,11 @@ class Field::Messages
                                                              title: @order.title, url: visit_url))
   end
 
-  # Plan-Trabajo-Campo R5 — portal del cliente de su orden (mismo token que el reporte).
+  # Plan-Trabajo-Campo R5 — portal del cliente de su orden (mismo token que el reporte). Con «Portal de servicio»
+  # apagada (Plan-Organizador-Sectores §8) es la liga del reporte, donde también se califica.
   def self.portal_url(order)
-    "#{ENV.fetch('FRONTEND_URL', '')}/servicio/#{order.ensure_report_token!}"
+    path = order.account.capability?(:portals) ? 'servicio' : 'reporte'
+    "#{ENV.fetch('FRONTEND_URL', '')}/#{path}/#{order.ensure_report_token!}"
   end
 
   private

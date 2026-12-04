@@ -12,6 +12,8 @@
 import { mapGetters } from 'vuex';
 import {
   BILLABLE_OPTIONS,
+  INTERNAL_USE_OPTIONS,
+  COMMITMENT_OPTIONS,
   FINE_FILTERS_BY_CLASS,
   activeFineKeys,
   availableDateFields,
@@ -93,6 +95,12 @@ export default {
     },
     billableOptions() {
       return BILLABLE_OPTIONS;
+    },
+    internalUseOptions() {
+      return INTERNAL_USE_OPTIONS;
+    },
+    commitmentOptions() {
+      return COMMITMENT_OPTIONS;
     },
     kinds() {
       return Object.keys(this.$t('CASE_TICKETS.TICKET_KIND'));
@@ -223,6 +231,10 @@ export default {
           return `${name}: ${this.$t(
             `CASE_TICKETS.FILTERS.BILLABLE.${v.billable}`
           )}`;
+        case 'internal_use':
+          return this.$t(`CASE_TICKETS.FILTERS.INTERNAL_USE.${v.internal_use}`);
+        case 'commitment':
+          return this.$t(`CASE_TICKETS.FILTERS.COMMITMENT.${v.commitment}`);
         default:
           return name;
       }
@@ -322,6 +334,46 @@ export default {
             <option value="">{{ $t('CASE_TICKETS.FILTERS.ANY') }}</option>
             <option v-for="o in billableOptions" :key="o" :value="o">
               {{ $t(`CASE_TICKETS.FILTERS.BILLABLE.${o}`) }}
+            </option>
+          </select>
+        </label>
+
+        <label
+          v-if="available.includes('commitment')"
+          class="flex flex-col gap-1"
+        >
+          <span class="text-xs text-slate-500 dark:text-slate-400">
+            {{ fieldLabel('commitment') }}
+          </span>
+          <select
+            :value="value.commitment"
+            class="text-sm"
+            @change="set('commitment', $event.target.value)"
+          >
+            <option value="">{{ $t('CASE_TICKETS.FILTERS.ANY') }}</option>
+            <option v-for="o in commitmentOptions" :key="o" :value="o">
+              {{ $t(`CASE_TICKETS.FILTERS.COMMITMENT.${o}`) }}
+            </option>
+          </select>
+        </label>
+
+        <label
+          v-if="available.includes('internal_use')"
+          class="flex flex-col gap-1"
+        >
+          <span class="text-xs text-slate-500 dark:text-slate-400">
+            {{ fieldLabel('internal_use') }}
+          </span>
+          <select
+            :value="value.internal_use"
+            class="text-sm"
+            @change="set('internal_use', $event.target.value)"
+          >
+            <option value="">
+              {{ $t('CASE_TICKETS.FILTERS.INTERNAL_USE.any') }}
+            </option>
+            <option v-for="o in internalUseOptions" :key="o" :value="o">
+              {{ $t(`CASE_TICKETS.FILTERS.INTERNAL_USE.${o}`) }}
             </option>
           </select>
         </label>

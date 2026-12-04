@@ -1,0 +1,123 @@
+<%# Cotizaciones › Formatos — el documento de la cotización con su formato (Quotes::Document: doc).
+    Lo usan la liga del cliente, la vista previa del diseñador y el PDF. Solo tablas y CSS sencillo, sin
+    variables CSS ni flex: así sale igual en el navegador y en wkhtmltopdf. %>
+<%= render 'quotes/styles', doc: doc %>
+<div class="qdoc">
+  <% doc.blocks.each do |block| %>
+    <% case block %>
+    <% when 'header' %>
+      <%= render 'quotes/header', doc: doc %>
+    <% when 'client' %>
+      <% client = doc.client_rows %>
+      <% if client.any? %>
+        <div class="q-block q-box" style="text-align: <%= doc.align('client') %>;">
+          <p class="q-label"><%= t('quote_formats.client') %></p>
+          <% client.each do |key, value| %>
+            <div><% unless key == 'name' %><span class="q-muted"><%= t("quote_formats.client_fields.#{key}") %>: </span><% end %><%= key == 'name' ? tag.strong(value) : value %></div>
+          <% end %>
+        </div>
+      <% end %>
+    <% when 'intro' %>
+      <% text = doc.text('intro') %>
+      <% if text.present? %><div class="q-block" style="text-align: <%= doc.align('intro') %>;"><p class="q-pre"><%= text %></p></div><% end %>
+    <% when 'items' %>
+      <% if doc.item_columns.any? %>
+      <div class="q-block">
+        <table class="q-items">
+          <thead>
+            <tr>
+              <% doc.item_columns.each do |key| %>
+                <th<% if key == 'image' %> style="width: 46px;"<% elsif key == 'description' %> style="width: 40%;"<% elsif doc.column_right?(key) %> class="q-right"<% end %>><%= doc.column_label(key) %></th>
+              <% end %>
+            </tr>
+          </thead>
+          <tbody>
+            <% doc.rows.each do |row| %>
+              <% item = row[:item] %>
+              <tr>
+                <% doc.item_columns.each do |key| %>
+                  <% case key
+                     when 'image' %><td><% if row[:image] %><img class="q-thumb" src="<%= row[:image] %>" alt="" /><% end %></td>
+                  <% when 'sku' %><td class="q-muted"><%= row[:sku] %></td>
+                  <% when 'description' %><td><%= item.description %><% if item.components.present? %><div class="q-muted" style="font-size: 0.85em;"><% item.components.each do |part| %><div>· <%= number_with_precision(part['quantity'], precision: 2, strip_insignificant_zeros: true) %> <%= part['unit'] %> <%= part['name'] %></div><% end %></div><% end %></td>
+                  <% when 'category' %><td class="q-muted"><%= row[:category] %></td>
+                  <% when 'quantity' %><td class="q-right"><%= number_with_precision(item.quantity, precision: 2, strip_insignificant_zeros: true) %></td>
+                  <% when 'unit' %><td><%= item.unit %></td>
+                  <% when 'price' %><td class="q-right"><%= doc.money(row[:unit_price]) %></td>
+                  <% when 'amount' %><td class="q-right"><%= doc.money(row[:gross]) %></td>
+                  <% when 'discount' %><td class="q-right"><%= item.discount_percent.positive? ? "#{number_with_precision(item.discount_percent, precision: 2, strip_insignificant_zeros: true)}%" : '—' %></td>
+                  <% when 'tax' %><td class="q-right"><%= "#{number_with_precision(item.all_tax_percent, precision: 2, strip_insignificant_zeros: true)}%" %></td>
+                  <% when 'total' %><td class="q-right"><%= doc.money(row[:amount]) %></td>
+                  <% else %><td class="q-right"><%= row[:custom][key] %></td>
+                  <% end %>
+                <% end %>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <% end %>
+    <% when 'totals' %>
+      <% totals = doc.totals %>
+      <div class="q-block">
+        <table>
+          <tr>
+            <td style="width: 55%; padding-right: 12px;">
+              <% if doc.option?('totals', 'amount_in_words') %>
+                <p class="q-label"><%= doc.total_label('amount_in_words') %></p>
+                <div class="q-small"><%= doc.amount_in_words %></div>
+              <% end %>
+            </td>
+            <td>
+              <table class="q-totals">
+                <tr><td class="q-muted"><%= doc.total_label('subtotal') %></td><td class="q-right"><%= doc.money(totals[:subtotal]) %></td></tr>
+                <% if totals[:discount].positive? %>
+                  <tr><td class="q-muted"><%= doc.total_label('discount') %></td><td class="q-right">−<%= doc.money(totals[:discount]) %></td></tr>
+                <% end %>
+                <% if totals[:tax].positive? %>
+                  <% if doc.option?('totals', 'tax_breakdown') %>
+                    <% totals[:taxes].each do |name, amount| %>
+                      <tr><td class="q-muted"><%= name %></td><td class="q-right"><%= doc.money(amount) %></td></tr>
+                    <% end %>
+                  <% else %>
+                    <tr><td class="q-muted"><%= doc.total_label('tax') %></td><td class="q-right"><%= doc.money(totals[:tax]) %></td></tr>
+                  <% end %>
+                <% end %>
+                <% if totals[:withheld].positive? %>
+                  <% if doc.option?('totals', 'withholdings') %>
+                    <% totals[:withholdings].each do |name, amount| %>
+                      <tr><td class="q-muted"><%= name %></td><td class="q-right">−<%= doc.money(amount) %></td></tr>
+                    <% end %>
+                  <% else %>
+                    <tr><td class="q-muted"><%= doc.total_label('withholdings') %></td><td class="q-right">−<%= doc.money(totals[:withheld]) %></td></tr>
+                  <% end %>
+                <% end %>
+                <tr class="q-grand"><td><%= doc.total_label('total') %></td><td class="q-right"><%= doc.money(totals[:total]) %></td></tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      </div>
+    <% when 'terms' %>
+      <% if doc.terms.present? %>
+        <div class="q-block" style="text-align: <%= doc.align('terms') %>;">
+          <p class="q-label"><%= t('public_quotes.terms') %></p>
+          <p class="q-pre q-small"><%= doc.terms %></p>
+        </div>
+      <% end %>
+    <% when 'bank' %>
+      <% text = doc.text('bank') %>
+      <% if text.present? %>
+        <div class="q-block q-box" style="text-align: <%= doc.align('bank') %>;">
+          <p class="q-label"><%= t('quote_formats.bank') %></p>
+          <p class="q-pre q-small"><%= text %></p>
+        </div>
+      <% end %>
+    <% when 'signatures' %>
+      <%= render 'quotes/signatures', doc: doc %>
+    <% when 'footer' %>
+      <% text = doc.text('footer') %>
+      <% if text.present? %><div class="q-block q-footer" style="text-align: <%= doc.align('footer') %>;"><p class="q-pre"><%= text %></p></div><% end %>
+    <% end %>
+  <% end %>
+</div>

@@ -55,6 +55,11 @@ class ServiceReportsAPI extends ApiClient {
     return axios.post(`${this.base(ticketId)}/time_entries`, payload);
   }
 
+  // F1.3 horas cobrables: { billing: 'included' | 'billable' | 'internal' | null }
+  updateTime(ticketId, id, payload) {
+    return axios.patch(`${this.base(ticketId)}/time_entries/${id}`, payload);
+  }
+
   removeTime(ticketId, id) {
     return axios.delete(`${this.base(ticketId)}/time_entries/${id}`);
   }

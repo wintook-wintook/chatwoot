@@ -54,7 +54,12 @@ class ContactTrackings::Assistant::EngineCatalog
     'confirmar_servicio' => ['actions', '@confirmar_servicio(requiere=pago)', nil],
     # proyecto@solicitudes (pieza 5): varios servicios en un mensaje, un caso y una agenda por cada uno.
     # (asignar=campo): ese campo del tipo de caso recibe la unidad apartada (observaciones SSUSA, 06/10/2026).
+    # Opciones (27/11/2026, todas opcionales; ver ServiceRequests::Options): datos=primero, sin_dato=pendiente,
+    # fecha=mes/dia, faltan=N, contacto=mismo (03/12/2026).
     'solicitudes' => ['actions', '@solicitudes(asignar=campo) -> @crear_ticket(tipo=…) -> @agendar_calendar(…) -> {{hoja_buscar: …}}', nil],
+    # 03/12/2026 (conv. 72 de SSUSA): el cliente pide una persona; avisa al equipo y la IA se calla
+    # en esa conversación hasta que se resuelva (ver ContactTrackings::AdvisorHandoff).
+    'pasar_asesor' => ['actions', '@pasar_asesor', nil],
     # proyecto@hoja_buscar: sus ejemplos salen de las hojas de la cuenta (ver #sheet_lookup_items).
     'hoja_buscar' => ['actions', '{{hoja_buscar: Hoja | columna=? | columna a regresar}}', nil],
     'adjunto' => ['actions', '{{nombre_del_archivo}}', nil],
@@ -66,7 +71,7 @@ class ContactTrackings::Assistant::EngineCatalog
   }.freeze
   GROUPS = %w[sources actions structure].freeze
   # Las que siempre están: son gramática del motor o dependen solo del Entrenamiento.
-  ALWAYS_READY = %w[estado_ticket ruta ruta_defecto etiqueta seccion contexto confirmar_servicio solicitudes].freeze
+  ALWAYS_READY = %w[estado_ticket ruta ruta_defecto etiqueta seccion contexto confirmar_servicio solicitudes pasar_asesor].freeze
   # Las que dependen del canal (@discourse: hook del inbox) o del agente (archivos).
   DEPENDS = %w[discourse adjunto].freeze
   MAX_ITEMS = 30

@@ -36,10 +36,13 @@ import datePicker from './datePicker.json';
 // Importar todos los archivos JSON de inglés
 import kanban from './kanban.json';
 import contracts from './contracts.json'; // Plan-Contratos R1
+import crmZeus from './crmZeus.json'; // CrmZeus
 import organizations from './organizations.json'; // Plan-Organizaciones O1
 import events from './events.json'; // Plan-Eventos E1
 
 import trackingTemplates from './trackingTemplates.json'; // proyecto@tracking_templates
+import motor2 from './motor2.json'; // Motor 2.0 de Agentes a medida
+import agentTester from './agentTester.json'; // Probador de agentes
 import knowledgeSources from './knowledgeSources.js'; // @knowledge_sources
 import contactTracking from './contactTracking.js'; // proyecto@contact_tracking
 import googleCalendar from './googleCalendar.js'; // proyecto@google_calendar
@@ -48,9 +51,20 @@ import assistant from './assistant.json'; // Asistente (Dali)
 import erp from './erp.json'; // @query_databases
 import bulkTrackingAssign from './bulkTrackingAssign.json'; // proyecto@bulk_tracking_assign
 import trackingCampaigns from './trackingCampaigns.json'; // @campanas_vendedor
+import campaigns2 from './campaigns2.json'; // Campaña con Vendedor IA (Motor 2.0)
+import collections from './collections.json'; // Cobranza
+import billableHours from './billableHours.json'; // Horas por cobrar (F1.3)
+import purchasesMilestones from './purchasesMilestones.json'; // Pedidos al proveedor y cobro por hitos (F1.4, F1.6)
+import caseRatings from './caseRatings.json'; // Calificaciones (F1.5)
+import obligations from './obligations.json'; // Obligaciones y documentos del cliente (F2)
+import travelExpenses from './travelExpenses.json'; // Control de viáticos
+import routeSales from './routeSales.json'; // Venta en ruta y reparto
+import clientPayments from './clientPayments.json'; // Pagos del cliente y rentabilidad (F2)
 import trackingAssistant from './trackingAssistant.json'; // proyecto@asistente_agentes_ia
 import whatsappCalls from './whatsappCalls.json'; // diag/llamadas_whatsapp
-import internalChat from './internalChat.json'; // feat/chat_interno
+import whatsappHealth from './whatsappHealth.json'; // diag/waba
+import internalChat from './internalChat.json';
+import academy from './academy.json'; // Academia Kontrolya // feat/chat_interno
 
 export default {
   ...advancedFilters,
@@ -93,6 +107,8 @@ export default {
   ...organizations,
   ...events,
   ...trackingTemplates, // proyecto@tracking_templates
+  ...motor2, // Motor 2.0 de Agentes a medida
+  ...agentTester, // Probador de agentes
   ...knowledgeSources, // @knowledge_sources
   ...contactTracking, // proyecto@contact_tracking
   ...googleCalendar, // proyecto@google_calendar
@@ -101,7 +117,19 @@ export default {
   ...erp, // @query_databases
   ...bulkTrackingAssign, // proyecto@bulk_tracking_assign
   ...trackingCampaigns, // @campanas_vendedor
+  ...campaigns2, // Campaña con Vendedor IA (Motor 2.0)
+  ...collections, // Cobranza
+  ...billableHours, // Horas por cobrar (F1.3)
+  ...purchasesMilestones, // Pedidos al proveedor y cobro por hitos (F1.4, F1.6)
+  ...caseRatings, // Calificaciones (F1.5)
+  ...obligations, // Obligaciones y documentos del cliente (F2)
+  ...travelExpenses, // Control de viáticos
+  ...routeSales, // Venta en ruta y reparto
+  ...clientPayments, // Pagos del cliente y rentabilidad (F2)
   ...trackingAssistant, // proyecto@asistente_agentes_ia
   ...whatsappCalls, // diag/llamadas_whatsapp
+  ...whatsappHealth, // diag/waba
   ...internalChat, // feat/chat_interno
+  ...crmZeus, // CrmZeus
+  ...academy, // Academia Kontrolya
 };

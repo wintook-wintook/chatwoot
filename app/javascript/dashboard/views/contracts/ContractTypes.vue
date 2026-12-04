@@ -3,13 +3,22 @@
   nombre, color, cada cuánto se cobra, plazo y renovación por omisión, y los datos
   propios que pide cada tipo («Número de cuenta», «Usuarios»…). No se borran: se
   desactivan.
+  Plan-Organizador-Sectores F1.1/F1.2 (con su capacidad prendida): días de aviso de renovación y qué se hace en
+  cada aviso (tarea, oportunidad con cotización, mandársela al cliente) y lo que incluye por omisión cada contrato.
 -->
 <script>
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import ContractTypesAPI from 'dashboard/api/contractTypes';
 import Spinner from 'shared/components/Spinner.vue';
-import { UNITS, contractAccess, everyLabel } from './contractHelpers';
+import {
+  UNITS,
+  contractAccess,
+  everyLabel,
+  INCLUDED_KINDS,
+  INCLUDED_PERIODS,
+  parseDays,
+} from './contractHelpers';
 
 const FIELD_TYPES = ['text', 'number', 'date'];
 
@@ -22,7 +31,28 @@ const blank = () => ({
   default_auto_renew: true,
   custom_fields: [],
   active: true,
+  renewal_days_text: '60, 30, 7',
+  renewal_task: true,
+  renewal_opportunity: true,
+  renewal_notify: true,
+  included_kind: '',
+  included_amount: '',
+  included_period: 'month',
 });
+
+// Lo de automation (API) a los campos del formulario.
+const fromAutomation = (automation = {}) => {
+  const included = automation.included || {};
+  return {
+    renewal_days_text: (automation.renewal_days || [60, 30, 7]).join(', '),
+    renewal_task: automation.renewal_task !== false,
+    renewal_opportunity: automation.renewal_opportunity !== false,
+    renewal_notify: automation.renewal_notify !== false,
+    included_kind: included.kind || '',
+    included_amount: included.amount || '',
+    included_period: included.period || 'month',
+  };
+};
 
 export default {
   name: 'ContractTypes',
@@ -31,7 +61,22 @@ export default {
     return { types: [], loading: true, form: null, saving: false };
   },
   computed: {
-    ...mapGetters({ currentUser: 'getCurrentUser' }),
+    ...mapGetters({
+      currentUser: 'getCurrentUser',
+      hasCapability: 'accounts/hasCapability',
+    }),
+    renewalsOn() {
+      return this.hasCapability(this.$route.params.accountId, 'renewals');
+    },
+    includedOn() {
+      return this.hasCapability(this.$route.params.accountId, 'included');
+    },
+    includedKinds() {
+      return INCLUDED_KINDS;
+    },
+    includedPeriods() {
+      return INCLUDED_PERIODS;
+    },
     isAdmin() {
       return contractAccess(this.currentUser, this.$route.params.accountId)
         .isAdmin;
@@ -50,6 +95,12 @@ export default {
     this.fetch();
   },
   methods: {
+    // «Sin plazo», «1 mes», «12 meses».
+    termLabel(months) {
+      if (!months) return this.$t('CONTRACTS.TYPES.NO_TERM');
+      if (Number(months) === 1) return this.$t('CONTRACTS.TYPES.MONTH_ONE');
+      return this.$t('CONTRACTS.TYPES.MONTHS', { n: months });
+    },
     everyLabel(type) {
       return everyLabel(
         this.$t.bind(this),
@@ -78,6 +129,7 @@ export default {
         ...type,
         default_term_months: type.default_term_months || '',
         custom_fields: (type.custom_fields || []).map(field => ({ ...field })),
+        ...fromAutomation(type.automation),
       };
     },
     addField() {
@@ -89,8 +141,28 @@ export default {
     async save() {
       if (!this.form.name.trim()) return;
       this.saving = true;
-      const { id, contracts_count: count, position, ...payload } = this.form;
+      const {
+        id,
+        contracts_count: count,
+        position,
+        automation: _saved,
+        renewal_days_text: daysText,
+        renewal_task: task,
+        renewal_opportunity: opportunity,
+        renewal_notify: notify,
+        included_kind: kind,
+        included_amount: amount,
+        included_period: period,
+        ...payload
+      } = this.form;
       payload.default_term_months = payload.default_term_months || null;
+      payload.automation = {
+        renewal_days: parseDays(daysText),
+        renewal_task: task,
+        renewal_opportunity: opportunity,
+        renewal_notify: notify,
+        included: kind ? { kind, amount, period } : {},
+      };
       payload.custom_fields = payload.custom_fields.filter(field =>
         field.label.trim()
       );
@@ -189,16 +261,12 @@ export default {
             </td>
             <td class="px-3 py-2">{{ everyLabel(type) }}</td>
             <td class="px-3 py-2">
-              {{
-                type.default_term_months
-                  ? $t('CONTRACTS.TYPES.MONTHS', {
-                      n: type.default_term_months,
-                    })
-                  : $t('CONTRACTS.TYPES.NO_TERM')
-              }}
+              {{ termLabel(type.default_term_months) }}
             </td>
             <td class="px-3 py-2 text-slate-600 dark:text-slate-300">
-              {{ type.custom_fields.map(field => field.label).join(', ') || '—' }}
+              {{
+                type.custom_fields.map(field => field.label).join(', ') || '—'
+              }}
             </td>
             <td class="px-3 py-2 text-right">{{ type.contracts_count }}</td>
             <td class="px-3 py-2">
@@ -266,11 +334,7 @@ export default {
             </label>
             <label>
               {{ $t('CONTRACTS.TYPES.FORM.TERM') }}
-              <input
-                v-model="form.default_term_months"
-                type="number"
-                min="1"
-              />
+              <input v-model="form.default_term_months" type="number" min="1" />
               <span class="text-xs text-slate-500 dark:text-slate-400">{{
                 $t('CONTRACTS.TYPES.FORM.TERM_HINT')
               }}</span>
@@ -285,9 +349,102 @@ export default {
             {{ $t('CONTRACTS.TYPES.FORM.AUTO_RENEW') }}
           </label>
 
+          <!-- F1.1 Renovaciones -->
+          <div
+            v-if="renewalsOn"
+            class="p-3 mt-3 border rounded-lg border-slate-100 dark:border-slate-700"
+            data-test="type-renewals"
+          >
+            <p
+              class="m-0 text-sm font-medium text-slate-800 dark:text-slate-100"
+            >
+              {{ $t('CONTRACTS.TYPES.FORM.RENEWALS') }}
+            </p>
+            <p class="mb-2 text-xs text-slate-500 dark:text-slate-400">
+              {{ $t('CONTRACTS.TYPES.FORM.RENEWALS_HINT') }}
+            </p>
+            <label>
+              {{ $t('CONTRACTS.TYPES.FORM.RENEWAL_DAYS') }}
+              <input
+                v-model="form.renewal_days_text"
+                type="text"
+                :placeholder="
+                  $t('CONTRACTS.TYPES.FORM.RENEWAL_DAYS_PLACEHOLDER')
+                "
+              />
+            </label>
+            <label class="flex items-center gap-2">
+              <input v-model="form.renewal_task" type="checkbox" class="!m-0" />
+              {{ $t('CONTRACTS.TYPES.FORM.RENEWAL_TASK') }}
+            </label>
+            <label class="flex items-center gap-2">
+              <input
+                v-model="form.renewal_opportunity"
+                type="checkbox"
+                class="!m-0"
+              />
+              {{ $t('CONTRACTS.TYPES.FORM.RENEWAL_OPPORTUNITY') }}
+            </label>
+            <label class="flex items-center gap-2">
+              <input
+                v-model="form.renewal_notify"
+                type="checkbox"
+                class="!m-0"
+                :disabled="!form.renewal_opportunity"
+              />
+              {{ $t('CONTRACTS.TYPES.FORM.RENEWAL_NOTIFY') }}
+            </label>
+          </div>
+
+          <!-- F1.2 Lo incluido -->
+          <div
+            v-if="includedOn"
+            class="p-3 mt-3 border rounded-lg border-slate-100 dark:border-slate-700"
+            data-test="type-included"
+          >
+            <p
+              class="m-0 text-sm font-medium text-slate-800 dark:text-slate-100"
+            >
+              {{ $t('CONTRACTS.INCLUDED.TITLE') }}
+            </p>
+            <p class="mb-2 text-xs text-slate-500 dark:text-slate-400">
+              {{ $t('CONTRACTS.INCLUDED.TYPE_HINT') }}
+            </p>
+            <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-3">
+              <label>
+                {{ $t('CONTRACTS.INCLUDED.KIND') }}
+                <select v-model="form.included_kind">
+                  <option value="">{{ $t('CONTRACTS.INCLUDED.NONE') }}</option>
+                  <option v-for="k in includedKinds" :key="k" :value="k">
+                    {{ $t(`CONTRACTS.INCLUDED.KINDS.${k}`) }}
+                  </option>
+                </select>
+              </label>
+              <label v-if="form.included_kind">
+                {{ $t('CONTRACTS.INCLUDED.AMOUNT') }}
+                <input
+                  v-model.number="form.included_amount"
+                  type="number"
+                  min="0"
+                  step="0.5"
+                />
+              </label>
+              <label v-if="form.included_kind">
+                {{ $t('CONTRACTS.INCLUDED.PERIOD_LABEL') }}
+                <select v-model="form.included_period">
+                  <option v-for="p in includedPeriods" :key="p" :value="p">
+                    {{ $t(`CONTRACTS.INCLUDED.PERIODS.${p}`) }}
+                  </option>
+                </select>
+              </label>
+            </div>
+          </div>
+
           <!-- Datos propios del tipo -->
           <div class="mt-3">
-            <p class="m-0 text-sm font-medium text-slate-800 dark:text-slate-100">
+            <p
+              class="m-0 text-sm font-medium text-slate-800 dark:text-slate-100"
+            >
               {{ $t('CONTRACTS.TYPES.FORM.FIELDS') }}
             </p>
             <p class="mb-2 text-xs text-slate-500 dark:text-slate-400">

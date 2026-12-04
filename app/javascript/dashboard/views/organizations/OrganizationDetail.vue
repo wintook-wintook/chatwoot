@@ -2,8 +2,15 @@
   Plan-Organizaciones O1 — página de la organización: sus datos, los contactos ligados
   (agregar / quitar), el cambio de etapa (Marcar como cliente / Regresar a prospecto: solo
   cambia la etapa, lo demás queda igual) y la bitácora de quién lo cambió.
+  Reacomodo 2026-12-01 (como la página del contacto): a la izquierda los datos y el portal; a la derecha 5 pestañas
+  por área (como el menú), cada una con sus sub-pestañas (en la dirección: ?tab=grupo&sub=parte):
+    Contactos (N) · Ventas (Oportunidades, Cotizaciones, Contratos) · Servicio (Casos, Equipos, Tareas) ·
+    Obligaciones (Obligaciones y documentos, Pagos del cliente, Vencimientos; solo con su capacidad) · Bitácora.
+  ?tab= con una parte (p. ej. ?tab=deadlines) también abre su grupo.
 -->
 <script>
+import { getUserAccess, isDistributor } from 'dashboard/helper/accessHelper';
+import InternalUseTag from './InternalUseTag.vue';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import OrganizationsAPI from 'dashboard/api/organizations';
@@ -12,22 +19,61 @@ import ContactPicker from 'dashboard/views/gestorTickets/ContactPicker.vue';
 import OrganizationForm from './OrganizationForm.vue';
 import OrganizationActivity from './OrganizationActivity.vue';
 import ContactTasksTab from 'dashboard/routes/dashboard/contacts/components/ContactTasksTab.vue';
+import OrganizationAddresses from './OrganizationAddresses.vue'; // domicilio y consignatarios (CRM Zeus)
 import ClientPortalLinkCard from 'dashboard/components/clientPortal/ClientPortalLinkCard.vue'; // portal del cliente
+import ClientObligationsCard from 'dashboard/views/obligations/ClientObligationsCard.vue'; // Plan-Organizador-Sectores F2
+import ClientPaymentsCard from 'dashboard/views/clientPayments/ClientPaymentsCard.vue'; // F2 · Pagos del cliente
+import ClientDeadlinesPanel from 'dashboard/views/clientDeadlines/ClientDeadlinesPanel.vue'; // Vencimientos del cliente
 import {
   formatDate,
   organizationAccess,
   stageChipClass,
 } from './organizationHelpers';
+import {
+  visibleGroups,
+  activeGroupFor,
+  activeTabFor,
+  queryFor,
+} from 'dashboard/helper/groupedTabs';
+
+// Lo de sus contactos (OrganizationActivity), cada uno como sub-pestaña.
+const ACTIVITY_TABS = [
+  'opportunities',
+  'cases',
+  'quotes',
+  'contracts',
+  'assets',
+];
+// Las pestañas por área y sus partes (sub-pestañas), en orden.
+const GROUPS = [
+  { key: 'contacts', subs: [] },
+  { key: 'addresses', subs: [] }, // Migración CRM Zeus F3
+  { key: 'sales', subs: ['opportunities', 'quotes', 'contracts'] },
+  { key: 'service', subs: ['cases', 'assets', 'tasks'] },
+  { key: 'compliance', subs: ['obligations', 'payments', 'deadlines'] },
+  { key: 'history', subs: [] },
+];
+// La capacidad de cada parte de Obligaciones.
+const SUB_CAPABILITIES = {
+  obligations: ['obligations', 'client_documents'],
+  payments: ['client_payments'],
+  deadlines: ['client_deadlines'],
+};
 
 export default {
   name: 'OrganizationDetail',
   components: {
+    InternalUseTag,
     Spinner,
     ContactPicker,
     OrganizationForm,
     OrganizationActivity,
     ContactTasksTab,
     ClientPortalLinkCard,
+    OrganizationAddresses,
+    ClientObligationsCard,
+    ClientPaymentsCard,
+    ClientDeadlinesPanel,
   },
   data() {
     return {
@@ -36,10 +82,73 @@ export default {
       showForm: false,
       picked: null,
       busy: false,
+      summary: null,
+      // Confirmación de «Convertir a cliente» / «Regresar a prospecto»
+      confirmStage: false,
     };
   },
   computed: {
-    ...mapGetters({ currentUser: 'getCurrentUser' }),
+    // Rol «Distribuidor» (2026-12-03): sin convertir a cliente, importar/exportar ni condiciones de crédito
+    // (el servidor también lo cumple: Distributors).
+    distributor() {
+      return isDistributor(
+        getUserAccess(
+          this.$store.getters.getCurrentUser,
+          this.$store.getters.getCurrentAccountId
+        )
+      );
+    },
+    ...mapGetters({
+      currentUser: 'getCurrentUser',
+      accountId: 'getCurrentAccountId',
+      hasCapability: 'accounts/hasCapability',
+    }),
+    // Las áreas con sus partes; Obligaciones solo con lo que tenga prendido (sin nada, no sale).
+    groups() {
+      return visibleGroups(
+        GROUPS,
+        sub =>
+          !SUB_CAPABILITIES[sub] ||
+          SUB_CAPABILITIES[sub].some(key =>
+            this.hasCapability(this.accountId, key)
+          )
+      );
+    },
+    tabs() {
+      return this.groups.map(group => ({
+        key: group.key,
+        name:
+          group.key === 'contacts'
+            ? this.$t('ORGANIZATIONS.CONTACTS', {
+                count: this.organization
+                  ? this.organization.contacts.length
+                  : 0,
+              })
+            : this.$t(`ORGANIZATIONS.DETAIL_GROUPS.${group.key}`),
+      }));
+    },
+    activeGroup() {
+      return activeGroupFor(this.groups, this.$route.query);
+    },
+    activeTab() {
+      return activeTabFor(this.activeGroup, this.$route.query);
+    },
+    activeTabIndex() {
+      return this.groups.indexOf(this.activeGroup);
+    },
+    subTabs() {
+      return this.activeGroup.subs.map(key => ({
+        key,
+        name: this.$t(`ORGANIZATIONS.DETAIL_TABS.${key}`),
+        count:
+          this.summary && ACTIVITY_TABS.includes(key)
+            ? (this.summary[key] || []).length
+            : null,
+      }));
+    },
+    isActivityTab() {
+      return ACTIVITY_TABS.includes(this.activeTab);
+    },
     access() {
       return organizationAccess(this.currentUser, this.$route.params.accountId);
     },
@@ -52,12 +161,40 @@ export default {
     rows() {
       const org = this.organization;
       return [
+        { key: 'LEGAL_NAME', value: org.legal_name },
+        { key: 'KEY', value: org.key },
         { key: 'TAX_ID', value: org.tax_id },
-        { key: 'INDUSTRY', value: org.industry },
+        {
+          key: 'STATUS',
+          value:
+            org.status && org.status !== 'active'
+              ? this.$t(`CRM_ZEUS.STATUS.${org.status.toUpperCase()}`)
+              : null,
+        },
+        { key: 'INDUSTRY', value: org.industry_name },
+        {
+          key: 'CUSTOMER_TYPE',
+          value: org.customer_type && org.customer_type.name,
+        },
+        { key: 'RATING', value: org.rating && org.rating.name },
+        { key: 'ZONE', value: org.zone && org.zone.name },
+        { key: 'COLLECTOR', value: org.collector && org.collector.name },
+        {
+          key: 'CREDIT_LIMIT',
+          value: Number(org.credit_limit)
+            ? Number(org.credit_limit).toLocaleString()
+            : null,
+        },
+        { key: 'EMAIL', value: org.email },
         { key: 'WEBSITE', value: org.website },
         { key: 'EMAIL_DOMAIN', value: org.email_domain },
         { key: 'PHONE', value: org.phone_number },
-        { key: 'ADDRESS', value: org.address },
+        {
+          key: 'ADDRESS',
+          value:
+            ((org.addresses || []).find(a => a.is_primary) || {})
+              .full_address || org.address,
+        },
         { key: 'OWNER', value: org.owner && org.owner.name },
         { key: 'PROSPECT_SINCE', value: formatDate(org.became_prospect_at) },
         { key: 'CUSTOMER_SINCE', value: formatDate(org.became_customer_at) },
@@ -76,6 +213,19 @@ export default {
     this.fetch();
   },
   methods: {
+    openTab(index) {
+      const { key } = this.groups[index];
+      if (key === this.activeGroup.key) return;
+      this.$router.replace({
+        query: queryFor(this.groups, key, this.$route.query),
+      });
+    },
+    openSub(key) {
+      if (key === this.activeTab) return;
+      this.$router.replace({
+        query: queryFor(this.groups, key, this.$route.query),
+      });
+    },
     stageChipClass,
     formatDate,
     async fetch() {
@@ -87,6 +237,16 @@ export default {
         this.organization = null;
       } finally {
         this.loading = false;
+      }
+      this.fetchSummary();
+    },
+    // Lo de sus contactos, una vez: los números de las sub-pestañas y cada lista (OrganizationActivity).
+    async fetchSummary() {
+      try {
+        const { data } = await OrganizationsAPI.summary(this.organizationId);
+        this.summary = data;
+      } catch {
+        this.summary = null;
       }
     },
     async run(request) {
@@ -103,7 +263,9 @@ export default {
         this.busy = false;
       }
     },
+    // Se confirma antes de cambiar la etapa (queda en la bitácora).
     changeStage() {
+      this.confirmStage = false;
       const stage = this.isCustomer ? 'prospect' : 'customer';
       this.run(() => OrganizationsAPI.changeStage(this.organizationId, stage));
     },
@@ -231,6 +393,7 @@ export default {
             >
               {{ $t(`ORGANIZATIONS.STAGES.${organization.stage}`) }}
             </span>
+            <InternalUseTag v-if="organization.internal_use" />
           </h1>
           <p class="m-0 text-sm text-slate-600 dark:text-slate-300">
             {{ $t(`ORGANIZATIONS.KINDS.${organization.kind}`) }}
@@ -238,16 +401,17 @@ export default {
         </div>
         <div v-if="access.canEdit" class="flex items-center gap-2">
           <woot-button
+            v-if="!distributor"
             size="small"
             :color-scheme="isCustomer ? 'secondary' : 'success'"
             :variant="isCustomer ? 'smooth' : 'solid'"
             :is-loading="busy"
-            @click="changeStage"
+            @click="confirmStage = true"
           >
             {{
               isCustomer
                 ? $t('ORGANIZATIONS.BACK_TO_PROSPECT')
-                : $t('ORGANIZATIONS.MARK_CUSTOMER')
+                : $t('ORGANIZATIONS.CONVERT_CUSTOMER')
             }}
           </woot-button>
           <woot-button
@@ -271,10 +435,12 @@ export default {
         </div>
       </header>
 
-      <div class="flex flex-col flex-1 min-h-0 overflow-y-auto md:flex-row">
+      <div
+        class="flex flex-col flex-1 min-h-0 overflow-y-auto md:overflow-hidden md:flex-row"
+      >
         <!-- Datos -->
         <aside
-          class="flex-shrink-0 p-4 border-b md:w-80 md:border-b-0 ltr:md:border-r rtl:md:border-l border-slate-50 dark:border-slate-800/50"
+          class="flex-shrink-0 p-4 border-b md:w-80 md:overflow-y-auto md:border-b-0 ltr:md:border-r rtl:md:border-l border-slate-50 dark:border-slate-800/50"
         >
           <h3
             class="mb-2 text-xs font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400"
@@ -297,101 +463,158 @@ export default {
               </dd>
             </div>
           </dl>
+          <!-- Portal del cliente: su enlace para ver casos y trabajar sus tareas -->
+          <div class="mt-4">
+            <ClientPortalLinkCard
+              :owner="{ organization_id: organizationId }"
+              :can-edit="access.canEdit"
+            />
+          </div>
         </aside>
 
-        <main class="flex flex-col flex-1 min-w-0 gap-6 p-4">
-          <!-- Portal del cliente: su enlace para ver casos y trabajar sus tareas -->
-          <ClientPortalLinkCard
-            :owner="{ organization_id: organizationId }"
-            :can-edit="access.canEdit"
-          />
-          <!-- Contactos ligados -->
-          <section>
-            <h3
-              class="mb-2 text-xs font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400"
-            >
-              {{
-                $t('ORGANIZATIONS.CONTACTS', {
-                  count: organization.contacts.length,
-                })
-              }}
-            </h3>
-            <p
-              v-if="!organization.contacts.length"
-              class="m-0 mb-2 text-sm text-slate-500"
-            >
-              {{ $t('ORGANIZATIONS.NO_CONTACTS') }}
-            </p>
-            <ul class="flex flex-col gap-1 p-0 m-0 mb-3 list-none">
-              <li
-                v-for="contact in organization.contacts"
-                :key="contact.id"
-                class="flex items-center gap-2 px-3 py-2 text-sm rounded-md bg-slate-25 dark:bg-slate-800"
+        <main class="flex flex-col flex-1 min-w-0 min-h-0">
+          <woot-tabs :index="activeTabIndex" class="px-4" @change="openTab">
+            <woot-tabs-item
+              v-for="tab in tabs"
+              :key="tab.key"
+              :name="tab.name"
+              :show-badge="false"
+            />
+          </woot-tabs>
+          <div class="flex-1 p-4 md:overflow-y-auto">
+            <!-- Las partes del área -->
+            <nav v-if="subTabs.length > 1" class="flex flex-wrap gap-1 mb-3">
+              <button
+                v-for="item in subTabs"
+                :key="item.key"
+                type="button"
+                class="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md"
+                :class="
+                  activeTab === item.key
+                    ? 'bg-woot-50 text-woot-700 font-semibold dark:bg-woot-800 dark:text-woot-100'
+                    : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
+                "
+                :data-test="`org-sub-${item.key}`"
+                @click="openSub(item.key)"
               >
-                <button
-                  type="button"
-                  class="p-0 font-medium text-left text-woot-600 dark:text-woot-300 hover:underline"
-                  @click="openContact(contact)"
+                {{ item.name }}
+                <span v-if="item.count !== null" class="text-xs opacity-70">
+                  {{ item.count }}
+                </span>
+              </button>
+            </nav>
+            <!-- Domicilio y consignatarios (Migración CRM Zeus F3) -->
+            <OrganizationAddresses
+              v-if="activeTab === 'addresses'"
+              :organization-id="organizationId"
+              :can-edit="access.canEdit"
+            />
+            <!-- Contactos ligados -->
+            <section v-if="activeTab === 'contacts'">
+              <p
+                v-if="!organization.contacts.length"
+                class="m-0 mb-2 text-sm text-slate-500"
+              >
+                {{ $t('ORGANIZATIONS.NO_CONTACTS') }}
+              </p>
+              <ul class="flex flex-col gap-1 p-0 m-0 mb-3 list-none">
+                <li
+                  v-for="contact in organization.contacts"
+                  :key="contact.id"
+                  class="flex items-center gap-2 px-3 py-2 text-sm rounded-md bg-slate-25 dark:bg-slate-800"
                 >
-                  {{ contact.name }}
-                </button>
-                <span class="text-xs text-slate-500 truncate">
-                  {{ contact.email || contact.phone_number }}
-                </span>
-                <woot-button
-                  v-if="access.canEdit"
-                  class="ml-auto"
-                  size="tiny"
-                  variant="clear"
-                  color-scheme="secondary"
-                  icon="dismiss"
-                  :title="$t('ORGANIZATIONS.REMOVE_CONTACT')"
-                  @click="removeContact(contact)"
-                />
-              </li>
-            </ul>
-            <div v-if="access.canEdit" class="max-w-md">
-              <span class="text-xs text-slate-500">
-                {{ $t('ORGANIZATIONS.ADD_CONTACT') }}
-              </span>
-              <ContactPicker v-model="picked" />
-            </div>
-          </section>
-
-          <!-- Plan-Organizaciones O2 — lo de todos sus contactos -->
-          <OrganizationActivity :organization-id="organizationId" />
-
-          <!-- Plan-Agenda — sus tareas, con caso o sin él -->
-          <section>
-            <h3
-              class="mb-2 text-xs font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400"
-            >
-              {{ $t('ORGANIZATIONS.TASKS_TITLE') }}
-            </h3>
-            <ContactTasksTab :organization-id="organizationId" />
-          </section>
-
-          <!-- Bitácora -->
-          <section v-if="organization.events.length">
-            <h3
-              class="mb-2 text-xs font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400"
-            >
-              {{ $t('ORGANIZATIONS.HISTORY') }}
-            </h3>
-            <ul class="flex flex-col gap-1 p-0 m-0 text-sm list-none">
-              <li
-                v-for="event in organization.events"
-                :key="event.id"
-                class="text-slate-600 dark:text-slate-300"
-              >
+                  <button
+                    type="button"
+                    class="p-0 font-medium text-left text-woot-600 dark:text-woot-300 hover:underline"
+                    @click="openContact(contact)"
+                  >
+                    {{ contact.name }}
+                  </button>
+                  <span class="text-xs text-slate-500 truncate">
+                    {{ contact.email || contact.phone_number }}
+                  </span>
+                  <woot-button
+                    v-if="access.canEdit"
+                    class="ml-auto"
+                    size="tiny"
+                    variant="clear"
+                    color-scheme="secondary"
+                    icon="dismiss"
+                    :title="$t('ORGANIZATIONS.REMOVE_CONTACT')"
+                    @click="removeContact(contact)"
+                  />
+                </li>
+              </ul>
+              <div v-if="access.canEdit" class="max-w-md">
                 <span class="text-xs text-slate-500">
-                  {{ formatDate(event.created_at) }}
+                  {{ $t('ORGANIZATIONS.ADD_CONTACT') }}
                 </span>
-                · {{ eventText(event) }}
-                <template v-if="event.user"> · {{ event.user.name }} </template>
-              </li>
-            </ul>
-          </section>
+                <ContactPicker v-model="picked" />
+              </div>
+            </section>
+
+            <!-- Plan-Organizaciones O2 — lo de todos sus contactos, una parte por pestaña -->
+            <OrganizationActivity
+              v-else-if="isActivityTab"
+              :organization-id="organizationId"
+              :section="activeTab"
+              :preloaded="summary"
+            />
+
+            <!-- Plan-Agenda — sus tareas, con caso o sin él -->
+            <ContactTasksTab
+              v-else-if="activeTab === 'tasks'"
+              :organization-id="organizationId"
+            />
+
+            <!-- Plan-Organizador-Sectores F2 — obligaciones y documentos que manda -->
+            <ClientObligationsCard
+              v-else-if="activeTab === 'obligations'"
+              :organization-id="organizationId"
+              :contacts="organization.contacts"
+              :can-edit="access.canEdit"
+            />
+
+            <!-- Pagos que tiene que hacer (con su comprobante en el portal) -->
+            <ClientPaymentsCard
+              v-else-if="activeTab === 'payments'"
+              :organization-id="organizationId"
+              :contacts="organization.contacts"
+              :can-edit="access.canEdit"
+            />
+
+            <!-- Vencimientos del cliente: e.firma, CSD… -->
+            <ClientDeadlinesPanel
+              v-else-if="activeTab === 'deadlines'"
+              :organization-id="organizationId"
+              :can-edit="access.canEdit"
+            />
+
+            <!-- Bitácora -->
+            <section v-else-if="activeTab === 'history'">
+              <p
+                v-if="!organization.events.length"
+                class="m-0 text-sm text-slate-500"
+              >
+                {{ $t('ORGANIZATIONS.ACTIVITY.EMPTY') }}
+              </p>
+              <ul class="flex flex-col gap-1 p-0 m-0 text-sm list-none">
+                <li
+                  v-for="event in organization.events"
+                  :key="event.id"
+                  class="text-slate-600 dark:text-slate-300"
+                >
+                  <span class="text-xs text-slate-500">
+                    {{ formatDate(event.created_at) }}
+                  </span>
+                  · {{ eventText(event) }}
+                  <template v-if="event.user">
+                    · {{ event.user.name }}
+                  </template>
+                </li>
+              </ul>
+            </section>
+          </div>
         </main>
       </div>
 
@@ -401,6 +624,43 @@ export default {
         @close="showForm = false"
         @saved="onSaved"
       />
+      <woot-modal
+        v-if="confirmStage"
+        show
+        :on-close="() => (confirmStage = false)"
+      >
+        <woot-modal-header
+          :header-title="
+            isCustomer
+              ? $t('ORGANIZATIONS.BACK_TO_PROSPECT')
+              : $t('ORGANIZATIONS.CONVERT_CUSTOMER')
+          "
+          :header-content="
+            $t(
+              isCustomer
+                ? 'ORGANIZATIONS.STAGE_CONFIRM.TO_PROSPECT'
+                : 'ORGANIZATIONS.STAGE_CONFIRM.TO_CUSTOMER',
+              { name: organization.name }
+            )
+          "
+        />
+        <div class="flex justify-end gap-2 px-8 pb-6">
+          <woot-button variant="clear" @click="confirmStage = false">
+            {{ $t('ORGANIZATIONS.STAGE_CONFIRM.CANCEL') }}
+          </woot-button>
+          <woot-button
+            :color-scheme="isCustomer ? 'primary' : 'success'"
+            :is-loading="busy"
+            @click="changeStage"
+          >
+            {{
+              isCustomer
+                ? $t('ORGANIZATIONS.STAGE_CONFIRM.YES_PROSPECT')
+                : $t('ORGANIZATIONS.STAGE_CONFIRM.YES_CUSTOMER')
+            }}
+          </woot-button>
+        </div>
+      </woot-modal>
     </template>
   </div>
 </template>
