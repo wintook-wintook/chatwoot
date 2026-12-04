@@ -13,11 +13,11 @@ RSpec.describe 'Access Roles API' do
     AccessRole.for_account(account).find { |role| role.key == 'seller' }
   end
 
-  it 'lista los 4 roles con cuántos agentes los usan (sin rol = Supervisor)' do
+  it 'lista los 5 roles con cuántos agentes los usan (sin rol = Supervisor)' do
     agent
     get url, headers: admin.create_new_auth_token, as: :json
     roles = response.parsed_body['access_roles']
-    expect(roles.pluck('key')).to eq(%w[supervisor seller technician viewer])
+    expect(roles.pluck('key')).to eq(%w[supervisor seller technician viewer distributor])
     expect(roles.first['agents_count']).to eq(1)
     expect(roles.first['customized']).to be(false)
   end

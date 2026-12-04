@@ -30,8 +30,10 @@ RSpec.describe 'Knowledge Base API — fuente CONTPAQi', type: :request do
   end
 
   it 'no le pide la feature de Google, que no usa' do
-    # El alta de Docs/Sheets exige google_calendar; esta fuente no depende de Google.
-    expect(account.feature_enabled?('google_calendar')).to be(false)
+    # El alta de Docs/Sheets exige google_calendar; esta fuente no depende de Google (viene prendida de base desde
+    # 2026-12-03, así que se apaga para probarlo).
+    account.disable_features!('google_calendar')
+    expect(account.reload.feature_enabled?('google_calendar')).to be(false)
     post_source
     expect(response).to have_http_status(:created)
   end

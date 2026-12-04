@@ -128,7 +128,11 @@ class Api::V1::Accounts::Motor2CampaignsController < Api::V1::Accounts::BaseCont
     render json: campaign_json(copy)
   end
 
-  def duplicate = render(json: campaign_json(copy_of(@campaign, name: "#{@campaign.name} (copia)")))
+  # Duplicar, con otro canal si llega inbox_id (TrackingCampaigns::DuplicateInbox).
+  def duplicate
+    inbox, error = TrackingCampaigns::DuplicateInbox.call(@campaign, params[:inbox_id])
+    error ? render_error(error) : render(json: campaign_json(copy_of(@campaign, name: "#{@campaign.name} (copia)", inbox_id: inbox&.id)))
+  end
 
   def simulate
     contact = Current.account.contacts.find_by(id: params[:contact_id]) ||
@@ -204,18 +208,14 @@ class Api::V1::Accounts::Motor2CampaignsController < Api::V1::Accounts::BaseCont
                                          audience: params[:audience]&.permit!.to_h, attend: params[:attend]&.permit!.to_h)
   end
 
-  def render_form(result)
-    return render_error(result[:error]) if result[:error]
-
-    render json: campaign_json(result[:campaign])
-  end
+  def render_form(result) = result[:error] ? render_error(result[:error]) : render(json: campaign_json(result[:campaign]))
 
   def render_error(message) = render(json: { error: message }, status: :unprocessable_entity)
 
-  def copy_of(campaign, name:, audience: nil)
+  def copy_of(campaign, name:, audience: nil, inbox_id: campaign.inbox_id)
     copy = Current.account.tracking_campaigns.create!(
       campaign.slice(*COPY_FIELDS)
-              .merge(name: name.first(120), status: 'saved', user: current_user, scheduled_for: Time.current,
+              .merge(name: name.first(120), inbox_id: inbox_id, status: 'saved', user: current_user, scheduled_for: Time.current,
                      audience: audience || campaign.audience, brief: campaign.brief.to_h.except('insights'))
     )
     copy_files(campaign, copy)

@@ -54,7 +54,8 @@ class Sales::Insights
     { seller: seller_name(ids), open_count: open.count, open_value: money_rows(open), stages: stage_counts(open),
       committed_overdue: deal_rows(open.where.not(committed_at: nil).where(expected_close_at: ...today)),
       close_overdue: deal_rows(open.where(committed_at: nil).where(expected_close_at: ...today)),
-      without_close_date: open.where(expected_close_at: nil).count, stale: stale_block(ids) }
+      without_close_date: open.where(expected_close_at: nil).count, stale: stale_block(ids),
+      committed_by_type: committed_by_type(open) }
   end
 
   # ── Ranking por vendedor o cliente ─────────────────────────────────────────────

@@ -1,155 +1,66 @@
-# Proyecto: DEV0001
-# class ScheduledMessagesDeliveryJob < ApplicationJob
-#     queue_as :scheduled_messages
-    
-#     def perform
-#       ScheduledMessage.pending.find_each do |scheduled_message|
-#         begin
-#           scheduled_message.deliver!
-#         rescue => e
-#           Rails.logger.error "Error al entregar el mensaje programado ID #{scheduled_message.id}: #{e.message}"
-#         end
-#       end
-#     end
-#   end
+# frozen_string_literal: true
 
-  # app/jobs/scheduled_messages_delivery_job.rb
-# class ScheduledMessagesDeliveryJob < ApplicationJob
-#   queue_as :scheduled_messages
-  
-#   def perform
-#     Rails.logger.info "Ejecutando ScheduledMessagesDeliveryJob"
-    
-#     pending_messages = ScheduledMessage.pending
-#     Rails.logger.info "Encontrados #{pending_messages.count} mensajes pendientes"
-    
-#     pending_messages.find_each do |scheduled_message|
-#       begin
-#         Rails.logger.info "Procesando mensaje programado ID: #{scheduled_message.id}"
-#         scheduled_message.deliver!
-#       rescue => e
-#         Rails.logger.error "Error al entregar el mensaje programado ID #{scheduled_message.id}: #{e.message}"
-#         Rails.logger.error e.backtrace.join("\n") if e.backtrace
-#       end
-#     end
-    
-#     Rails.logger.info "ScheduledMessagesDeliveryJob completado"
-#   end
-# end
-
-# app/jobs/scheduled_messages_delivery_job.rb
-# class ScheduledMessagesDeliveryJob < ApplicationJob
-#   queue_as :low  # Usamos la misma cola que otros jobs similares en Chatwoot
-
-#   def perform
-#     # Similar al enfoque utilizado en ReopenSnoozedConversationsJob
-#     ScheduledMessage.where(sent: false)
-#                    .where(scheduled_at: 3.days.ago..Time.current)
-#                    .find_each(batch_size: 100) do |scheduled_message|
-#       begin
-#         Rails.logger.info "Procesando mensaje programado ID: #{scheduled_message.id}"
-#         scheduled_message.deliver!
-#       rescue => e
-#         Rails.logger.error "Error al entregar el mensaje programado ID #{scheduled_message.id}: #{e.message}"
-#       end
-#     end
-#   end
-# end
-
-# 21/08/2025
-# 📁 ARCHIVO 3: app/jobs/scheduled_messages_delivery_job.rb
+# Mensajes programados — cada minuto entrega los vencidos de los últimos 3 días.
+#
+# 2026-12-04 (antes de subir a productivo): cada mensaje se **aparta** antes de mandarlo (UPDATE … WHERE sent =
+# false). Si dos corridas se enciman (cola atrasada), solo la que lo apartó lo manda: el cliente nunca recibe el
+# mismo mensaje dos veces. Si la entrega falla, se suelta para reintentarlo en la siguiente corrida.
 class ScheduledMessagesDeliveryJob < ApplicationJob
   queue_as :low
 
+  WINDOW = 3.days
+
   def perform
-    Rails.logger.info "Iniciando ScheduledMessagesDeliveryJob"
-    
-    # Obtener mensajes pendientes con validación adicional
-    pending_messages = ScheduledMessage.where(sent: false)
-                                     .where(scheduled_at: 3.days.ago..Time.current)
-                                     .includes(:conversation, :user, :account)
-    
-    Rails.logger.info "Encontrados #{pending_messages.count} mensajes pendientes"
-    
-    success_count = 0
-    error_count = 0
-    
-    pending_messages.find_each(batch_size: 100) do |scheduled_message|
-      begin
-        Rails.logger.info "Procesando mensaje programado ID: #{scheduled_message.id} (Tipo: #{scheduled_message.is_template? ? 'Template' : 'Regular'})"
-        
-        # Validaciones adicionales antes del envío
-        unless valid_for_delivery?(scheduled_message)
-          Rails.logger.warn "Mensaje programado ID #{scheduled_message.id} no es válido para entrega"
-          next
-        end
-        
-        result = scheduled_message.deliver!
-        
-        if result
-          success_count += 1
-          Rails.logger.info "✅ Mensaje programado ID #{scheduled_message.id} entregado exitosamente"
-        else
-          error_count += 1
-          Rails.logger.error "❌ Falló la entrega del mensaje programado ID #{scheduled_message.id}"
-        end
-        
-      rescue => e
-        error_count += 1
-        Rails.logger.error "❌ Error al procesar mensaje programado ID #{scheduled_message.id}: #{e.message}"
-        Rails.logger.error e.backtrace.join("\n") if e.backtrace
-      end
-    end
-    
-    Rails.logger.info "ScheduledMessagesDeliveryJob completado. Éxitos: #{success_count}, Errores: #{error_count}"
+    ScheduledMessage.where(sent: false, scheduled_at: WINDOW.ago..Time.current)
+                    .includes(:conversation, :user, :account)
+                    .find_each(batch_size: 100) { |scheduled_message| deliver_one(scheduled_message) }
   end
-  
+
   private
-  
+
+  def deliver_one(scheduled_message)
+    return unless valid_for_delivery?(scheduled_message)
+    return unless claim(scheduled_message)
+
+    release(scheduled_message) unless scheduled_message.deliver!
+  rescue StandardError => e
+    release(scheduled_message)
+    Rails.logger.error("[ScheduledMessages] ID #{scheduled_message.id}: #{e.class}: #{e.message}")
+  end
+
+  # true solo para la corrida que lo apartó.
+  def claim(scheduled_message)
+    ScheduledMessage.where(id: scheduled_message.id, sent: false).update_all(sent: true) == 1 # rubocop:disable Rails/SkipsModelValidations
+  end
+
+  def release(scheduled_message)
+    ScheduledMessage.where(id: scheduled_message.id, sent_at: nil).update_all(sent: false) # rubocop:disable Rails/SkipsModelValidations
+  end
+
   def valid_for_delivery?(scheduled_message)
-    # Verificar que la conversación existe y está activa
-    unless scheduled_message.conversation&.present?
-      Rails.logger.error "Conversación no encontrada para mensaje programado ID #{scheduled_message.id}"
-      return false
-    end
-    
-    # Verificar que el usuario existe
-    unless scheduled_message.user&.present?
-      Rails.logger.error "Usuario no encontrado para mensaje programado ID #{scheduled_message.id}"
-      return false
-    end
-    
-    # Verificar que la cuenta existe
-    unless scheduled_message.account&.present?
-      Rails.logger.error "Cuenta no encontrada para mensaje programado ID #{scheduled_message.id}"
-      return false
-    end
-    
-    # Verificación específica para plantillas
-    if scheduled_message.is_template?
-      unless scheduled_message.template_name.present? && 
-             scheduled_message.template_language.present? &&
-             scheduled_message.template_category.present?
-        Rails.logger.error "Plantilla incompleta para mensaje programado ID #{scheduled_message.id}"
-        return false
-      end
-      
-      # Verificar que el inbox soporta plantillas (WhatsApp)
-      inbox = scheduled_message.conversation.inbox
-      unless supports_templates?(inbox)
-        Rails.logger.error "El inbox ID #{inbox&.id} no soporta plantillas para mensaje programado ID #{scheduled_message.id}"
-        return false
-      end
-    end
-    
+    missing = %i[conversation user account].find { |assoc| scheduled_message.public_send(assoc).blank? }
+    return log_invalid(scheduled_message, "sin #{missing}") if missing
+    return true unless scheduled_message.is_template?
+    return log_invalid(scheduled_message, 'plantilla incompleta') unless complete_template?(scheduled_message)
+    return log_invalid(scheduled_message, 'la bandeja no soporta plantillas') unless supports_templates?(scheduled_message.conversation.inbox)
+
     true
   end
-  
+
+  def complete_template?(scheduled_message)
+    scheduled_message.template_name.present? && scheduled_message.template_language.present? &&
+      scheduled_message.template_category.present?
+  end
+
+  # Canal de WhatsApp Business.
   def supports_templates?(inbox)
     return false unless inbox
-    
-    # Verificar si es un canal WhatsApp Business
-    inbox.channel_type == 'Channel::Whatsapp' || 
-    inbox.additional_attributes&.dig('provider_config', 'api_key').present?
+
+    inbox.channel_type == 'Channel::Whatsapp' || inbox.additional_attributes&.dig('provider_config', 'api_key').present?
+  end
+
+  def log_invalid(scheduled_message, why)
+    Rails.logger.warn("[ScheduledMessages] ID #{scheduled_message.id} no se entrega: #{why}")
+    false
   end
 end

@@ -10,8 +10,12 @@
 class Quotes::Document
   include Quotes::DocumentColumns
   include Quotes::DocumentPages
+  include Quotes::DocumentSignatures
+  include Quotes::DocumentVariables
 
-  VARIABLES = %w[cliente empresa_cliente folio vendedor vendedor_telefono vendedor_correo vigencia condicion_pago empresa].freeze
+  # Las que se pueden escribir en los textos ({{total_letra}}…): Quotes::DocumentVariables.
+  VARIABLES = %w[cliente empresa_cliente folio vendedor vendedor_telefono vendedor_correo vigencia condicion_pago empresa
+                 total total_letra moneda moneda_nombre].freeze
   LOGO_SIZES = { 'small' => 40, 'medium' => 64, 'large' => 96 }.freeze
   LOGO_WIDTHS = { 'third' => 33, 'half' => 50, 'two_thirds' => 67, 'full' => 100 }.freeze # % de la hoja
   LOGO_MAX_HEIGHT = { 'full' => 220 }.tap { |h| h.default = 180 }.freeze
@@ -120,7 +124,8 @@ class Quotes::Document
     end
   end
 
-  def amount_in_words = Quotes::AmountInWords.call(totals[:total], @quote.currency)
+  # El total con letra (renglón de Totales y {{total_letra}}); las monedas que no conoce, con el texto del catálogo.
+  def amount_in_words = Quotes::AmountInWords.call(totals[:total], @quote.currency, words: currency_record&.amount_in_words)
 
   # Condiciones. Si el formato trae las suyas, mandan esas (en la cotización se bloquean);
   # si no, la condición general elegida (Catálogos › Condiciones generales) y después el texto libre de la cotización,
@@ -177,13 +182,6 @@ class Quotes::Document
 
     values = variables
     text.gsub(/\{\{\s*(\w+)\s*\}\}/) { values.fetch(Regexp.last_match(1), '').to_s }
-  end
-
-  def variables
-    { 'cliente' => @quote.contact&.name, 'empresa_cliente' => (@quote.organization || @quote.contact&.organization)&.name,
-      'folio' => folio, 'vendedor' => seller['name'], 'vendedor_telefono' => seller['phone'], 'vendedor_correo' => seller['email'],
-      'vigencia' => @quote.valid_until&.strftime('%d/%m/%Y'), 'condicion_pago' => @quote.payment_term_name,
-      'empresa' => company['legal_name'] }
   end
 
   def seller

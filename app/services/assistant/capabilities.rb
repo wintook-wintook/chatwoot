@@ -12,7 +12,7 @@ module Assistant::Capabilities
   # account/user: para lo que depende de la cuenta (quién ve Mi negocio). `role`: su rol, para contestar
   # «Como Supervisor te ayudo con…».
   def for(grant, account: nil, user: nil)
-    keys = %w[consult record] + work_keys(grant)
+    keys = base_keys(grant) + work_keys(grant)
     keys << (grant.own?(:sales) ? 'sales_own' : 'sales') if grant.allowed?(:sales)
     keys << 'quotes' if grant.writable?(:sales)
     keys.concat(route_keys(grant, account))
@@ -32,20 +32,31 @@ module Assistant::Capabilities
       'team' => team_view?(grant), 'collections' => grant.admin?, 'contracts' => contracts_view?(grant) }.select { |_k, v| v }.keys
   end
 
-  # Venta en ruta: «Ruta de hoy» y levantar pedidos, para quien ve Ventas y con la capacidad prendida.
-  def route_keys(grant, account) = account&.capability?(:route_sales) && grant.allowed?(:sales) ? %w[route_sales] : []
+  # Venta en ruta: «Ruta de hoy» y levantar pedidos, para quien ve Ventas (no el Distribuidor) y con la capacidad prendida.
+  def route_keys(grant, account)
+    account&.capability?(:route_sales) && grant.allowed?(:sales) && !grant.distributor? ? %w[route_sales] : []
+  end
+
+  # «Qué tienes hoy» y anotar/agendar: solo con la Agenda, con Clientes o con casos (2026-12-04: no al rol Consulta).
+  def base_keys(grant)
+    keys = []
+    keys << 'consult' if grant.allowed?(:agenda) || grant.case_area_allowed?
+    keys << 'record' if grant.writable?(:agenda) || grant.case_area_allowed? || grant.writable?(:clients)
+    keys
+  end
 
   # Ve la Agenda de todos (igual que «Día de:»).
   def team_view?(grant) = grant.admin? || (grant.allowed?(:agenda) && !grant.own?(:agenda))
 
-  def contracts_view?(grant) = grant.admin? || grant.allowed?(:clients) || grant.allowed?(:sales)
+  # El Distribuidor no tiene Contratos (en su pantalla está escondido).
+  def contracts_view?(grant) = grant.admin? || (!grant.distributor? && (grant.allowed?(:clients) || grant.allowed?(:sales)))
 
   # Casos, contestar, delegar y campo, según el rol.
   def work_keys(grant)
     keys = []
     keys << 'cases' if grant.case_area_allowed?
     keys << 'reply' if grant.writable?(:conversations)
-    keys << 'delegate'
+    keys << 'delegate' if grant.allowed?(:conversations)
     keys.concat(agenda_keys(grant))
     keys << 'client_tasks' if grant.case_area_allowed?
     keys << 'nfc' if grant.allowed?(:campaigns)
@@ -61,7 +72,8 @@ module Assistant::Capabilities
 
   # Las preguntas de ejemplo del saludo (plática nueva con «+»): quien dirige ve primero lo que necesita atención.
   def starters(grant, account: nil, user: nil)
-    list = [I18n.t('assistant.starters.today')]
+    list = []
+    list << I18n.t('assistant.starters.today') if grant.allowed?(:agenda) || grant.case_area_allowed?
     manager = manager_keys(grant, account, user)
     list << I18n.t('assistant.starters.attention') if manager.include?('business')
     list << I18n.t('assistant.starters.analysis') if manager.include?('analysis')
@@ -71,14 +83,17 @@ module Assistant::Capabilities
     list
   end
 
+  # Los de trabajo diario: contestar, cotizar, ruta del día, agendar, anotar y ventas, según lo que puede escribir.
+  def work_shortcuts(grant)
+    { 'reply' => grant.writable?(:conversations), 'quote' => grant.writable?(:sales), 'route' => grant.allowed?(:agenda),
+      'meeting' => grant.writable?(:agenda) || grant.case_area_allowed?,
+      'note' => grant.writable?(:clients) || grant.case_area_allowed?, 'sales' => grant.allowed?(:sales) }.select { |_k, v| v }.keys
+  end
+
   # Los botones rápidos de la app (arriba de donde se escribe): los de quien dirige van después de «Mi día».
   def shortcuts(grant, account: nil, user: nil)
-    keys = %w[today] + route_keys(grant, account) + manager_keys(grant, account, user)
-    keys << 'reply' if grant.writable?(:conversations)
-    keys << 'quote' if grant.writable?(:sales)
-    keys << 'route' if grant.allowed?(:agenda)
-    keys.push('meeting', 'note')
-    keys << 'sales' if grant.allowed?(:sales)
+    keys = (base_keys(grant).include?('consult') ? %w[today] : []) +
+           route_keys(grant, account) + manager_keys(grant, account, user) + work_shortcuts(grant)
     keys.map { |k| { key: k, label: I18n.t("assistant.shortcuts.#{k}.label"), prompt: I18n.t("assistant.shortcuts.#{k}.prompt") } }
   end
 end

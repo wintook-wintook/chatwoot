@@ -22,10 +22,17 @@ import {
   canDispatch,
   canSeeArea,
   getUserAccess,
+  seesAllBudget,
+  seesOwnBudget,
+  distributorBlocked,
 } from 'dashboard/helper/accessHelper';
 
 // Ítems con `accessCheck`: permisos que no son un área completa.
-const ACCESS_CHECKS = { dispatch: canDispatch };
+const ACCESS_CHECKS = {
+  dispatch: canDispatch,
+  budgetAll: seesAllBudget,
+  budgetOwn: seesOwnBudget,
+};
 
 export default {
   components: {
@@ -79,7 +86,8 @@ export default {
     // Acordeón del menú secundario: `toState` del único grupo colapsable
     // abierto (null = todos plegados).
     return {
-      openGroup: null,
+      // Grupos plegables abiertos (varios a la vez).
+      openGroup: [],
       caseSettingsRequested: false, // @tickets_cases
       // Grupo de bandejas abierto (acordeón): '' = aún no elige → el primero;
       // null = todos cerrados.
@@ -96,17 +104,20 @@ export default {
       handler: 'openGroupOfCurrentInbox',
     },
     inboxes: 'openGroupOfCurrentInbox',
-    // Menú v2: al estar en una pantalla de un grupo plegable, el grupo se abre.
+    // Menú v2: al estar en una pantalla de un grupo plegable, el grupo se abre. En una que no es de ningún
+    // grupo (Catálogos › Productos y servicios, arriba) se abre el grupo marcado defaultOpen (Ventas).
     '$route.name': {
       immediate: true,
       handler(name) {
         const items = (this.menuConfig && this.menuConfig.menuItems) || [];
-        const group = items.find(
-          item =>
-            item.collapsible &&
-            (item.children || []).some(child => child.toStateName === name)
-        );
-        if (group) this.openGroup = group.toState;
+        const group =
+          items.find(
+            item =>
+              item.collapsible &&
+              (item.children || []).some(child => child.toStateName === name)
+          ) || items.find(item => item.collapsible && item.defaultOpen);
+        if (group && !this.openGroup.includes(group.toState))
+          this.openGroup = [...this.openGroup, group.toState];
       },
     },
     menuConfig: {
@@ -540,13 +551,21 @@ export default {
       if (item.showOnlyOnCloud) {
         return this.isOnChatwootCloud;
       }
-      // Ítem de otra área (p. ej. Inicio › Presupuesto es de Ventas): solo si el rol la ve.
+      // Ítem de otra área (p. ej. Inicio › Reportes es de Agenda): solo si el rol la ve.
       if (
         item.area &&
         !canSeeArea(getUserAccess(this.currentUser, this.accountId), item.area)
       ) {
         return false;
       }
+      // Distribuidor: lo que no abre no sale en el menú.
+      if (
+        distributorBlocked(
+          getUserAccess(this.currentUser, this.accountId),
+          item.toStateName
+        )
+      )
+        return false;
       // Permiso que no es un área completa (p. ej. Despacho).
       if (
         item.accessCheck &&
@@ -582,7 +601,10 @@ export default {
       if (inbox) this.openInboxGroup = inboxGroupFor(inbox);
     },
     onToggleGroup(groupId) {
-      this.openGroup = groupId;
+      if (!groupId) return;
+      this.openGroup = this.openGroup.includes(groupId)
+        ? this.openGroup.filter(id => id !== groupId)
+        : [...this.openGroup, groupId];
     },
     showAddLabelPopup() {
       this.$emit('addLabel');

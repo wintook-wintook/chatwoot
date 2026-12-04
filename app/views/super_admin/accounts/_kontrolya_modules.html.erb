@@ -1,0 +1,73 @@
+<%# Módulos de Kontrolya (config/kontrolya/modules.yml): licencia (sin fecha o hasta), prueba o sin licencia; y códigos
+    de activación de un solo uso para que el Administrador de la cuenta los active. %>
+<% modules = Kontrolya::Modules.new(page.resource) %>
+<section class="main-content__body">
+  <hr/>
+  <h2>Módulos</h2>
+  <% if flash[:module_code].present? %>
+    <p style="padding:8px;background:#fff7e6;border:1px solid #f5c26b">
+      Código para «<%= flash[:module_name] %>»: <strong style="font-size:1.2em"><%= flash[:module_code] %></strong>
+      — cópialo ahora, no se vuelve a mostrar. Es de un solo uso y solo para esta cuenta.
+    </p>
+  <% end %>
+  <% if modules.legacy? %>
+    <p>Cuenta de antes: tiene todos los módulos (sin registrar). Al cambiar uno, se registran los que usa.</p>
+  <% end %>
+  <table>
+    <thead><tr><th>Módulo</th><th>Licencia</th><th>Cambiar licencia</th><th>Código de activación</th></tr></thead>
+    <tbody>
+      <% Kontrolya::Modules::CATALOG.each do |key, mod| %>
+        <% until_date = modules.until_date(key) %>
+        <tr>
+          <td><strong><%= mod['name'] %></strong><br><small><%= Array(mod['capabilities']).join(', ') %></small></td>
+          <td>
+            <%= { 'active' => (until_date ? "Licencia hasta #{until_date}" : 'Licencia'), 'trial' => "Prueba hasta #{until_date}",
+                  'expired' => "Vencida (#{until_date})", 'off' => 'Sin licencia' }[modules.state(key)] %>
+            <% if modules.licensed?(key) && !modules.enabled?(key) %><br><small>Apagado por la cuenta</small><% end %>
+          </td>
+          <td>
+            <%= form_with url: set_module_super_admin_account_path(page.resource), method: :post, local: true do %>
+              <%= hidden_field_tag :module_key, key %>
+              <%= select_tag :module_status, options_for_select([['Licencia', 'active'], ['Prueba', 'trial'], ['Sin licencia', 'off']], modules.licensed?(key) ? modules.state(key) : 'off') %>
+              <%= date_field_tag :module_until, until_date, title: 'Licencia hasta (vacío = sin vencimiento)' %>
+              <%= number_field_tag :module_days, mod['trial_days'], min: 1, max: 365, style: 'width:5rem', title: 'Días de prueba' %>
+              <%= submit_tag 'Guardar' %>
+            <% end %>
+          </td>
+          <td>
+            <%= form_with url: module_code_super_admin_account_path(page.resource), method: :post, local: true do %>
+              <%= hidden_field_tag :module_key, key %>
+              <%= date_field_tag :module_until, nil, title: 'Hasta (vacío = sin vencimiento)' %>
+              <%= submit_tag 'Generar código' %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <%# El cliente solo prende o apaga módulos (2026-12-03). Aquí Kontrolya apaga una parte suelta si un cliente lo pide;
+      las cuentas de antes conservan las partes que habían apagado. %>
+  <% caps = Kontrolya::Capabilities.new(page.resource) %>
+  <h3>Partes de los módulos</h3>
+  <table>
+    <thead><tr><th>Parte</th><th>Módulo</th><th>Ahora</th><th>Cambiar</th></tr></thead>
+    <tbody>
+      <% Kontrolya::Capabilities.switchable_keys.each do |key| %>
+        <% off = caps.overrides[key] == false %>
+        <tr>
+          <td><%= Kontrolya::Capabilities::CATALOG.dig(key, 'name') %></td>
+          <td><%= Kontrolya::Modules::CATALOG.dig(Kontrolya::Modules.module_of(key).to_s, 'name') %></td>
+          <td><%= caps.on?(key) ? 'Prendida' : 'Apagada' %><%= ' (apagada a mano)' if off %></td>
+          <td>
+            <%= form_with url: set_capability_super_admin_account_path(page.resource), method: :post, local: true do %>
+              <%= hidden_field_tag :capability, key %>
+              <%= select_tag :capability_value, options_for_select([['Como el módulo', 'module'], ['Apagada', 'off']], off ? 'off' : 'module') %>
+              <%= submit_tag 'Guardar' %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>

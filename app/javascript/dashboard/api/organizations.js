@@ -73,6 +73,11 @@ class OrganizationsAPI extends ApiClient {
     return axios.get(`${this.url}/template`, { responseType: 'blob' });
   }
 
+  // Las de la pestaña y búsqueda actuales, con las columnas que acepta importCsv.
+  exportCsv(params) {
+    return axios.get(`${this.url}/export`, { params, responseType: 'blob' });
+  }
+
   importCsv(file) {
     const data = new FormData();
     data.append('file', file);

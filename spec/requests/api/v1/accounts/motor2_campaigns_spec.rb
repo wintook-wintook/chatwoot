@@ -87,6 +87,26 @@ RSpec.describe 'Motor2 campaigns API' do
     expect(copy.tracking_template.customer_display_name).to eq('Beto')
   end
 
+  it 'duplica cambiando de canal: lo del canal anterior queda guardado y la bandeja debe servir' do
+    campaign = create_campaign
+    post "#{api}/#{campaign.id}/duplicate", params: { inbox_id: wa_inbox.id }, headers: headers, as: :json
+    expect(response).to have_http_status(:ok), response.body
+    copy = TrackingCampaign.find(response.parsed_body['id'])
+    expect(copy).to have_attributes(inbox_id: wa_inbox.id, status: 'saved', email_subject: 'Hola {{contacto}}')
+    expect(copy.touches['emails'].first['body']).to include('mira') # los correos quedan guardados
+    expect(campaign.reload.inbox_id).to eq(email_inbox.id) # la original no cambia
+
+    post "#{api}/#{campaign.id}/duplicate", headers: headers, as: :json
+    expect(TrackingCampaign.find(response.parsed_body['id']).inbox_id).to eq(email_inbox.id) # sin inbox_id: el mismo
+
+    post "#{api}/#{campaign.id}/duplicate", params: { inbox_id: create(:inbox, account: account).id }, headers: headers, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+
+    campaign.update!(audience: campaign.audience.merge('source' => { 'type' => 'list' }))
+    post "#{api}/#{campaign.id}/duplicate", params: { inbox_id: wa_inbox.id }, headers: headers, as: :json
+    expect(response.parsed_body['error']).to include('solo se puede mandar por correo')
+  end
+
   it 'se guarda en cualquier momento, aun sin canal; la revisión lo pide y no deja lanzar' do
     post api, params: { name: 'A medias', brief: { kind: 'offer' } }, headers: headers, as: :json
     expect(response).to have_http_status(:ok)
@@ -261,7 +281,7 @@ RSpec.describe 'Motor2 campaigns API' do
   describe 'correo profesional: bandeja limpia, dominio y calentamiento' do
     def quarantined(campaign)
       account.contacts.create!(name: 'Fría', email: 'fria@ejemplo.com', list_quarantine: true,
-                               additional_attributes: { 'company_name' => 'Grúas del Norte' }).tap do |c|
+                               additional_attributes: { 'list_company' => 'Grúas del Norte' }).tap do |c|
         campaign.update!(status: 'running', scheduled_for: 1.minute.ago)
         TrackingCampaigns::Enroll.new(campaign, c, source: 'batch', agent: admin).call
       end

@@ -14,7 +14,7 @@ module Quotes::FormatSettings
       'brand' => brand(raw['brand']), 'blocks' => blocks(raw['blocks']),
       'header' => header(raw['header']), 'client' => { 'fields' => pick(raw.dig('client', 'fields'), QuoteFormat::CLIENT_FIELDS) },
       'items' => items(raw['items']), 'totals' => totals(raw['totals']),
-      'signatures' => flags(raw['signatures'], %w[seller client]), 'pages' => Quotes::PageSettings.clean(raw['pages'])
+      'signatures' => Quotes::SignatureSettings.clean(raw['signatures']), 'pages' => Quotes::PageSettings.clean(raw['pages'])
     }.merge(texts(raw)).transform_values { |value| value.is_a?(Hash) ? value.compact : value }.compact_blank
   end
 

@@ -11,7 +11,7 @@ class Api::V1::Accounts::Crm::LookupsController < Api::V1::Accounts::Crm::Catalo
 
   # El catálogo (kind) se fija al crear: cambiarlo dejaría organizaciones apuntando al equivocado.
   def record_params
-    fields = %i[name is_default position active]
+    fields = %i[name is_default position active for_distributors] # for_distributors: solo listas de precios
     params.require(:lookup).permit(*(@record ? fields : [:kind, *fields]))
   end
 

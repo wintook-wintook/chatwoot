@@ -14,23 +14,23 @@ const mountProfile = section =>
   });
 
 describe('BusinessProfile — pestañas', () => {
-  it('abre en Datos, con todas las pestañas y el Asistente al final', () => {
+  it('abre en General, con todas las pestañas y el Asistente al final', () => {
     const wrapper = mountProfile();
     expect(wrapper.vm.sections.map(s => s.key)).toEqual([
-      'datos',
-      'marca',
-      'sector',
-      'capacidades',
+      'general',
+      'modulos',
       'voz',
       'interno',
       'asistente',
     ]);
-    expect(wrapper.vm.accountPart).toBe('data');
+    expect(wrapper.vm.accountPart).toBe('general');
   });
 
-  it('Marca y Asistente muestran su parte de la configuración de la cuenta', () => {
-    expect(mountProfile('marca').vm.accountPart).toBe('brand');
+  it('General junta Cuenta y Logo y colores; las ligas viejas (Datos, Marca, Capacidades) abren General', () => {
+    expect(mountProfile('datos').vm.section).toBe('general');
+    expect(mountProfile('marca').vm.section).toBe('general');
+    expect(mountProfile('capacidades').vm.section).toBe('general');
     expect(mountProfile('asistente').vm.accountPart).toBe('assistant');
-    expect(mountProfile('capacidades').vm.accountPart).toBe('');
+    expect(mountProfile('modulos').vm.accountPart).toBe('');
   });
 });

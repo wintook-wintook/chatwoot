@@ -93,9 +93,7 @@ export default {
       contact: {
         name: '',
         email: '',
-        additional_attributes : {
-          company_name: ''
-        }
+        additional_attributes : {}
       },
       showEmailExistsModal: false,
       isProcessing: false,
@@ -110,7 +108,7 @@ export default {
     }),
     // ← Mensaje dinámico para el modal
     emailExistsMessage() {
-      return `El correo electrónico ${this.contact.email} del contacto ${this.contact.name} ya existe en la organización ${this.contact.additional_attributes.company_name}.`;
+      return `El correo electrónico ${this.contact.email} del contacto ${this.contact.name} ya existe.`;
     },
     // emailExistsMessage() {
     //   return `El correo electrónico `;

@@ -12,11 +12,11 @@
 import { VeTable } from 'vue-easytable';
 import { useAlert } from 'dashboard/composables';
 import TrackingCampaignsAPI from 'dashboard/api/trackingCampaigns';
-import Motor2CampaignsAPI from 'dashboard/api/motor2Campaigns';
 import CampaignForm from 'dashboard/components/contacts/BulkTrackingAssign/CampaignForm.vue';
 import TableFooter from 'dashboard/components/widgets/TableFooter.vue';
 import CampaignLaunchModal from './CampaignLaunchModal.vue';
 import CampaignKindPicker from 'dashboard/views/campaigns2/CampaignKindPicker.vue';
+import DuplicateCampaignModal from 'dashboard/views/campaigns2/DuplicateCampaignModal.vue';
 import { progressPct, sortCampaigns, sortFromParams } from './campaignsTable';
 
 const STATUS_COLOR = {
@@ -32,11 +32,14 @@ export default {
     CampaignForm,
     CampaignLaunchModal,
     CampaignKindPicker,
+    DuplicateCampaignModal,
     TableFooter,
     VeTable,
   },
   data() {
     return {
+      // Duplicar una 2.0: id de la campaña mientras se elige el canal de la copia
+      duplicateId: null,
       // Campaña con Vendedor IA: el modal «¿Qué campaña?» (1.0 o 2.0)
       showEngineChoice: false,
       campaigns: [],
@@ -547,14 +550,14 @@ export default {
         query: step === 'review' ? { step: 'review' } : {},
       });
     },
-    // Duplicar una 2.0: copia Guardada con su motor y se abre para editarla.
-    async duplicateMotor2(campaign) {
-      try {
-        const { data } = await Motor2CampaignsAPI.duplicate(campaign.id);
-        this.openMotor2(data, 'edit');
-      } catch (error) {
-        useAlert(this.$t('TRACKING_CAMPAIGNS_VIEW.DUPLICATE_ERROR'));
-      }
+    // Duplicar una 2.0: primero se elige el canal de la copia (DuplicateCampaignModal); la copia nace
+    // Guardada y se abre para editarla.
+    duplicateMotor2(campaign) {
+      this.duplicateId = campaign.id;
+    },
+    duplicatedMotor2(copy) {
+      this.duplicateId = null;
+      this.openMotor2(copy, 'edit');
     },
     closeLaunch() {
       this.campaignToLaunch = null;
@@ -1001,6 +1004,12 @@ export default {
         <CampaignKindPicker @pick="newMotor2Kind" />
       </div>
     </woot-modal>
+    <DuplicateCampaignModal
+      v-if="duplicateId"
+      :campaign-id="duplicateId"
+      @close="duplicateId = null"
+      @done="duplicatedMotor2"
+    />
   </div>
 </template>
 

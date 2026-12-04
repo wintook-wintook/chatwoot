@@ -6,7 +6,7 @@ category: Agentes IA
 keywords: [objeciones, objeciones de la oferta, relevo de la campana, vendedor de campana, campanas, campana con vendedor ia, toca la puerta, relevo, le interesa, invitar, invitacion a evento, confirmar asistencia, ofrecer, promocion, reactivar, renovar, encuesta de satisfaccion, oferta de ejemplo, probar]
 pages: [ready_agents, ai_agents]
 sources: [app/javascript/dashboard/views/readyAgents/CampaignSellerModal.vue, app/services/motor2/functions/campaign_seller.rb, app/javascript/dashboard/views/campaigns2/CampaignFiles.vue]
-reviewed: 2026-12-02
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 El agente que atiende las respuestas de tus Campañas con Vendedor IA: despierta el interés con la oferta de la campaña, resuelve las primeras dudas y pasa al interesado a quien sigue. El proceso completo de una campaña por correo está en [[campana_correo_vendedor_ia]].

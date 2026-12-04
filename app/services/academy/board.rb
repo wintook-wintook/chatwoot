@@ -153,7 +153,7 @@ class Academy::Board
   def module_json(mod)
     steps = mod.steps.map { |step| step_json(mod, step, rows[[mod.key, step.key]]) }
     done = steps.count { |s| s[:status] == 'done' }
-    { key: mod.key, title: mod.title, summary: mod.summary, steps: steps, done: done, total: steps.size,
+    { key: mod.key, tab: mod.tab, title: mod.title, summary: mod.summary, steps: steps, done: done, total: steps.size,
       status: module_status(done, steps) }
   end
 

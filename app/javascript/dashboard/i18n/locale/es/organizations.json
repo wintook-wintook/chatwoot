@@ -17,6 +17,14 @@
     "EDIT": "Editar",
     "MARK_CUSTOMER": "Marcar como cliente",
     "BACK_TO_PROSPECT": "Regresar a prospecto",
+    "CONVERT_CUSTOMER": "Convertir a cliente",
+    "STAGE_CONFIRM": {
+      "TO_CUSTOMER": "¿Convertir a «{name}» en cliente? Quedará en la bitácora con tu nombre.",
+      "TO_PROSPECT": "¿Regresar a «{name}» a prospecto? Quedará en la bitácora con tu nombre.",
+      "YES_CUSTOMER": "Sí, convertir",
+      "YES_PROSPECT": "Sí, regresar",
+      "CANCEL": "Cancelar"
+    },
     "DATA": "Datos",
     "CONTACTS": "Contactos ({count})",
     "NO_CONTACTS": "Todavía no tiene contactos ligados.",
@@ -117,6 +125,7 @@
       "TITLE": "Organización",
       "NONE": "Sin organización: es un contacto.",
       "CONVERT": "Convertir en prospecto",
+      "CONVERT_SHORT": "Convertirlo en prospecto",
       "LINK_EXISTING": "Ligar a una organización existente",
       "SEARCH": "Buscar organización",
       "UNLINK": "Quitar de la organización",
@@ -176,9 +185,11 @@
         "customer_on_quote_accepted": "cotización aceptada"
       }
     },
+    "EXPORT": "Exportar",
+    "EXPORT_ERROR": "No se pudo exportar.",
     "TEMPLATE": "Plantilla CSV",
     "IMPORT": "Importar",
-    "IMPORT_HELP": "Columnas: id, nombre, tipo (empresa o publico_en_general), etapa (prospecto o cliente), rfc, giro, sitio_web, dominio_correo, telefono, direccion, responsable (correo), notas, contactos (correos o teléfonos separados por «;»). Se busca por id, RFC o nombre: si existe se actualiza.",
+    "IMPORT_HELP": "Las columnas de «Exportar» o de la plantilla: id, nombre, clave, tipo (empresa o publico_en_general), etapa (prospecto o cliente), estatus (activo, credito_suspendido, ventas_suspendidas, moroso, baja), razón social, rfc, tipo_cliente, calificacion, giro, origen, zona (por nombre; se crean si no existen), teléfono y correos, el domicilio principal por partes (calle … ciudad, estado, pais), responsable (correo), cobrador, condicion_pago y moneda (deben existir), limite_credito, cobra_impuestos y retiene_impuestos (si/no), notas y contactos (correos o teléfonos separados por «;»). Con id se actualiza esa; sin id se busca por RFC o nombre. Lo vacío deja lo que tenía.",
     "IMPORT_DONE": "Importación lista: {created} nuevas y {updated} actualizadas",
     "IMPORT_ERRORS": "{count} filas con error. Primera: renglón {line}, {error}",
     "ASSISTANT": {

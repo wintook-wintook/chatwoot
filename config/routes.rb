@@ -124,6 +124,7 @@ Rails.application.routes.draw do
               get :change_preview
               post :change_contact
               get :template
+              get :export
               post :import
             end
             # Migración CRM Zeus F2 — domicilio y consignatarios de la organización
@@ -812,7 +813,11 @@ Rails.application.routes.draw do
             post :suggest, on: :collection # ejemplos por área o preguntas para calificar, según «Tu negocio»
           end
           # Ajustes › Tu empresa: sector y capacidades (Plan-Organizador-Sectores)
-          resource :business_profile, only: [:show, :update]
+          resource :business_profile, only: [:show, :update] do
+            post :start_trial # Módulos: probar un módulo (Kontrolya::Modules)
+            post :toggle_module # prenderlo o apagarlo (con licencia)
+            post :redeem_code # activarlo con el código de Kontrolya
+          end
           # Venta en ruta y reparto (capacidad :route_sales)
           resource :fleet, only: [], controller: 'fleet' do
             get '/', action: :index
@@ -1645,6 +1650,9 @@ Rails.application.routes.draw do
       resources :accounts, only: [:index, :new, :create, :show, :edit, :update, :destroy] do
         post :seed, on: :member
         post :reset_cache, on: :member
+        post :set_module, on: :member # Módulos de Kontrolya
+        post :module_code, on: :member
+        post :set_capability, on: :member # una parte suelta de un módulo (el cliente solo ve módulos)
       end
       resources :users, only: [:index, :new, :create, :show, :edit, :update, :destroy] do
         delete :avatar, on: :member, action: :destroy_avatar

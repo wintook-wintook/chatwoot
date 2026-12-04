@@ -5,8 +5,8 @@ areas: [sales, ai_agents]
 category: Ventas
 keywords: [cobranza, cobrar, cartera, cuentas por cobrar, saldo, saldos, vencido, vencidas, facturas vencidas, antiguedad de saldos, subir cartera, excel de cobranza, plantilla de cartera, corte, promesa de pago, promesas, ya pague, comprobante de pago, validar comprobante, aclaracion, factura mal, agente de cobranza, cobrar solo, recordatorio de pago, datos para pagar, clabe, por ligar, ligar cliente, estado de cuenta, resumen de saldo, cobrador, microsip, aspel, contpaqi, sistema administrativo, hitos, anticipo, pagos de cotizacion, cobro por hitos, registrar pago, abono, marcar pagado, credito de ruta, pedido a credito, cobrar credito del chofer]
 pages: [collections, ready_agents, organizations, contacts]
-sources: [app/javascript/dashboard/views/collections/*.vue, app/controllers/api/v1/accounts/collections_controller.rb, app/services/receivables/*.rb, app/services/motor2/functions/collections.rb, app/services/motor2/skills/collections.rb, app/javascript/dashboard/views/readyAgents/CollectionsAgentModal.vue, app/services/quotes/milestone_receivable.rb]
-reviewed: 2026-11-23
+sources: [app/javascript/dashboard/views/collections/*.vue, app/controllers/api/v1/accounts/collections_controller.rb, app/services/receivables/*.rb, app/services/motor2/functions/collections.rb, app/services/motor2/skills/collections.rb, app/javascript/dashboard/views/readyAgents/CollectionsAgentModal.vue, app/services/quotes/milestone_receivable.rb, app/services/receivables/payments.rb, app/javascript/dashboard/i18n/locale/es/collections.json]
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 Cobranza junta tu cartera por cobrar y un agente de IA que le cobra a cada cliente: le recuerda su pago, le da el resumen de lo que debe y los datos para pagar, registra si promete pagar o si ya pagó, y pasa al cobrador lo que necesita una persona.
@@ -14,7 +14,8 @@ Cobranza junta tu cartera por cobrar y un agente de IA que le cobra a cada clien
 - Cada corte reemplaza al anterior: la factura que ya no viene, o viene en 0, se toma como pagada; si bajó su saldo, es un abono.
 
 ## Dónde está
-- La cartera: Ventas › Cobranza (solo administradores), con las pestañas Tablero, Subir la cartera, Clientes, Promesas de pago, Comprobantes y Cortes.
+- La cartera: Ventas › Cobranza ([[collections]], solo administradores), con las pestañas Tablero, Subir la cartera, Clientes, Promesas de pago, Comprobantes y Cortes. Viene para todas las cuentas (no es un módulo).
+- El Tablero muestra Por cobrar, Vencido, Cobrado (30 días), Clientes con saldo, Comprobantes por validar, Promesas vigentes, Clientes por ligar y la Antigüedad de saldos. Si aún no activas el agente, te lo recuerda con «Ir a Agentes listos».
 - El agente: Agentes IA › Agentes listos › Cobranza.
 
 ## Cómo se hace
@@ -27,8 +28,10 @@ Cobranza junta tu cartera por cobrar y un agente de IA que le cobra a cada clien
 
 ### Ligar a los clientes
 - Al aplicar el corte, cada cliente se busca solo en Kontrolya por su WhatsApp, su correo o el RFC de su organización.
-- Los que no se encuentran quedan «Por ligar» (pestaña Clientes): «Crear» los da de alta como organización (cliente, con su RFC) y contacto con los datos de la cartera; «Ligar» los une a un contacto que ya tienes; «Ignorar» hace que no se les cobre. «Crear los N por ligar» los crea todos de una vez.
+- En la pestaña Clientes filtras «Con saldo», «Por ligar», «Ignorados» o «Todos» y buscas en «Buscar cliente, RFC o clave». Al abrir un cliente ves sus facturas, sus promesas, «Abrir su conversación» y sus pagos.
+- Los que no se encuentran quedan «Por ligar»: «Crear» los da de alta como organización (cliente, con su RFC) y contacto con los datos de la cartera; «Ligar» los une a un contacto que ya tienes; «Ignorar» hace que no se les cobre. «Crear los N por ligar» los crea todos de una vez.
 - Mientras un cliente no esté ligado, el agente no le cobra.
+- Lo que debe una organización de uso interno (tu propia empresa) no cuenta en las cifras del Tablero: no es cartera.
 
 ### Activar el agente de Cobranza
 En Agentes listos › Cobranza › «Activar». Pestañas:

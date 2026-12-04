@@ -45,11 +45,13 @@ field:
   name: Servicio en campo
   about: "Para técnicos: órdenes de trabajo con visita al cliente, «Agendar visitas» para repartir su día, «Mis trabajos» y reporte con firma. Las visitas a clientes de la agenda (vendedores) y «Mis visitas» funcionan sin esta capacidad."
   status: ready
+  general: true # 2026-12-03: de base (era el módulo «Servicio en campo»); las visitas de los técnicos son parte de Servicio
 maintenance:
   code: C-MANT
   name: Mantenimientos programados
   about: Mantenimientos que se repiten por fecha o por uso del equipo.
   status: ready
+  general: true # 2026-12-03: de base, en Servicio con soporte, órdenes de trabajo y proyectos
 contracts:
   code: C-CONTR
   name: Contratos y pólizas
@@ -73,6 +75,7 @@ portals:
   name: Portal de servicio
   about: La liga donde el cliente sigue su orden, ve el reporte y califica.
   status: ready
+  general: true # 2026-12-03: de base; la usan las visitas, el taller y «Calificar al cerrar»
 time:
   code: C-TIEMPO
   name: Tiempo dedicado
@@ -84,6 +87,7 @@ projects:
   name: Proyectos
   about: "Trabajos de una sola vez por fases (una auditoría, una constitución de empresa, una obra), con fecha objetivo, presupuesto y avance."
   status: ready
+  general: true # 2026-12-03: de base para todos (antes en el módulo Servicios profesionales)
   flag: case_project
 events:
   code: C-EVENT
@@ -138,6 +142,7 @@ included:
   name: Lo incluido en la póliza
   about: "Cuántas horas, consultas o visitas trae el contrato o la iguala; se descuentan solas, con saldo y aviso al llegar al 80 %."
   status: ready
+  general: true # 2026-12-03: de base (era del módulo Servicios profesionales)
   depends: [contracts]
   sectors: [S2, S6]
 billable_hours:
@@ -145,6 +150,7 @@ billable_hours:
   name: Horas cobrables
   about: "Las horas que van fuera de la iguala o del contrato, con tarifa por cliente, estimadas contra reales y reporte para facturarlas."
   status: ready
+  general: true # 2026-12-03: de base; solo aparece donde hay tarifa por hora o póliza con horas (BillableHours.applies_to?)
   depends: [time, quotes]
   sectors: [S2, S7]
 purchases:

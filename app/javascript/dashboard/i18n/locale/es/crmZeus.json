@@ -204,6 +204,8 @@
         "MAIN": "Principal"
       },
       "IS_DEFAULT": "Predeterminado (se propone en las altas)",
+      "FOR_DISTRIBUTORS": "Para distribuidores (cotizan con esta lista)",
+      "DISTRIBUTORS_BADGE": "Distribuidores",
       "ACTIVE": "Activo",
       "SELLER_USER": "Agente de Wintook",
       "NO_USER": "Sin agente",

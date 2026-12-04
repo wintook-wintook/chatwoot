@@ -14,6 +14,6 @@ module DateRangeHelper
     return datetime if datetime.is_a?(DateTime)
     return datetime.to_datetime if datetime.is_a?(Time) || datetime.is_a?(Date)
 
-    DateTime.strptime(datetime, '%s')
+    DateTime.strptime(datetime.to_s, '%s') # 2026-12-04: en un POST con JSON las fechas llegan como número
   end
 end

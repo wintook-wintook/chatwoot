@@ -19,7 +19,7 @@ const mountForm = props =>
   });
 
 describe('OrganizationForm', () => {
-  it('desde un contacto con empresa escrita propone Empresa con su dominio', () => {
+  it('el campo «Empresa» del contacto ya no se usa: propone Público en general con su nombre', () => {
     const wrapper = mountForm({
       contact: {
         id: 1,
@@ -29,9 +29,8 @@ describe('OrganizationForm', () => {
       },
     });
     expect(wrapper.vm.form).toMatchObject({
-      name: 'Acme SA',
-      kind: 'company',
-      email_domain: 'acme.mx',
+      name: 'Luis',
+      kind: 'general_public',
     });
   });
 

@@ -2,17 +2,18 @@
 #
 # Table name: crm_lookups
 #
-#  id            :bigint           not null, primary key
-#  active        :boolean          default(TRUE), not null
-#  erp_synced_at :datetime
-#  is_default    :boolean          default(FALSE), not null
-#  kind          :integer          not null
-#  name          :string(100)      not null
-#  position      :integer          default(0), not null
-#  created_at    :datetime         not null
-#  updated_at    :datetime         not null
-#  account_id    :bigint           not null
-#  erp_id        :string
+#  id               :bigint           not null, primary key
+#  active           :boolean          default(TRUE), not null
+#  erp_synced_at    :datetime
+#  for_distributors :boolean          default(FALSE), not null
+#  is_default       :boolean          default(FALSE), not null
+#  kind             :integer          not null
+#  name             :string(100)      not null
+#  position         :integer          default(0), not null
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#  account_id       :bigint           not null
+#  erp_id           :string
 #
 # Indexes
 #

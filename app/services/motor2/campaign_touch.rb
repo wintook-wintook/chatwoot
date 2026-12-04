@@ -75,8 +75,7 @@ module Motor2::CampaignTouch
 
   def fill_contact(body, contact)
     first = contact&.name.to_s.strip.split(/\s+/).first.to_s
-    attrs = contact&.additional_attributes || {}
-    company = (attrs['company_name'].presence || attrs['company'].presence).to_s.strip
+    company = contact&.organization&.name.to_s.strip # {{empresa}}: su organización
     body.gsub(/\{\{\s*contacto\s*\}\}/i, first).gsub(/\{\{\s*empresa\s*\}\}/i, company).gsub(/[ \t]+([,.;:!?])/, '\1')
   end
 end

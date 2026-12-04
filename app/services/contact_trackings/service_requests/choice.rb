@@ -17,6 +17,8 @@
 # ================================================================================
 
 class ContactTrackings::ServiceRequests::Choice
+  include ContactTrackings::ServiceRequests::UnitKind
+
   # «1A», «1a», «1 A»; con espacio solo mayúscula: «el 2 a las 16» no es «2A».
   CODE_RE = /\b(\d{1,2})(?:([aAbBcC])|\s+([ABC]))\b/
   YES_RE = /\A\W*(s[ií]|ok|va|vale|claro|dale|de acuerdo|ap[aá]rta\w*|todos?|perfecto|adelante|confirm\w*|listo|sale|
@@ -50,6 +52,7 @@ class ContactTrackings::ServiceRequests::Choice
   # Aparta UNA opción. Devuelve [caso, tarea, oferta].
   def hold(caso, oferta)
     cancel_previous(caso) # al mover (F4): la tarea anterior se cancela al apartar la nueva
+    take_unit_kind(caso, oferta)
     slot = { slot: Time.zone.parse(oferta['slot']), end_time: Time.zone.parse(oferta['end_time']),
              calendar_integration_id: oferta['cal_id'], google_calendar_id: oferta['gcal'], all_day: oferta['all_day'] }
     tarea = ContactTrackings::ServiceMeeting.hold!(ticket: caso, slot: slot, title: caso.title, timezone: @timezone)
@@ -65,10 +68,22 @@ class ContactTrackings::ServiceRequests::Choice
   def read(abiertos, con_oferta)
     texto = @message.content.to_s
     codigos = texto.scan(CODE_RE).map { |num, letra, mayuscula| "#{num}#{letra || mayuscula}".upcase }
+    codigos = [single_letter(abiertos, con_oferta, texto)].compact if codigos.empty?
     return Pick.new(action: :elegir, general: false, codes: codigos) if codigos.any?
 
     interpreter(abiertos, con_oferta).call ||
       Pick.new(action: texto.match?(YES_RE) ? :elegir : :otra, general: true, codes: [])
+  end
+
+  # 04/12/2026 (conv. 232 local): «a» sola, con un solo servicio con opciones, la IA la tomaba como
+  # duda y repetía «¿Cuál horario prefieres?». Una letra sola («a», «la B», «opción c») es esa opción.
+  LETTER_RE = /\A\W*(?:la\s+|opci[oó]n\s+|op\.?\s+)?([abc])\W*\z/i
+
+  def single_letter(abiertos, con_oferta, texto)
+    letra = texto[LETTER_RE, 1]
+    return nil if letra.nil? || !con_oferta.one?
+
+    "#{abiertos.index(con_oferta.first) + 1}#{letra.upcase}"
   end
 
   def interpreter(abiertos, con_oferta)
@@ -137,6 +152,11 @@ class ContactTrackings::ServiceRequests::Choice
     oferta && [caso, oferta]
   end
 
+  def registro
+    @registro ||= ContactTrackings::ServiceRequests::Registry.new(tracking: @tracking, message: @message, escalation: solicitudes_route&.escalation,
+                                                                  timezone: @timezone)
+  end
+
   # @solicitudes(asignar=unidad): la unidad apartada (TP-111) va a ese campo del caso.
   def assigned_unit(caso, oferta)
     clave = caso.metadata[ContactTrackings::ServiceRequests::Fields::ASSIGNED_KEY]
@@ -160,8 +180,6 @@ class ContactTrackings::ServiceRequests::Choice
   def capture_data(casos)
     return if casos.empty? || !extra_text?
 
-    registro = ContactTrackings::ServiceRequests::Registry.new(tracking: @tracking, message: @message, escalation: solicitudes_route&.escalation,
-                                                               timezone: @timezone)
     casos.each { |caso| registro.complete!(caso) }
   end
 

@@ -1118,7 +1118,7 @@
     "CAMPAIGN": {
       "SUBTITLE": "Toca la puerta en tus campañas: la campaña manda el primer mensaje y él sigue cuando contestan. Despierta el interés, resuelve las primeras dudas y pasa al interesado a quien sigue.",
       "NAME_PLACEHOLDER": "p. ej. Ana – campañas",
-      "WHERE_USED": "No atiende bandejas: lo eliges en la pantalla de campañas, en «¿Qué?».",
+      "WHERE_USED": "No atiende bandejas: se usa dentro de una campaña, en su paso «Cómo atiende».",
       "STEPS": {
         "agent": "El agente",
         "business": "Tu empresa",

@@ -4,14 +4,14 @@ title: Venta en ruta y reparto (rutas, pedidos, repartos y liquidación)
 areas: [sales]
 keywords: [venta en ruta, preventa, ruta, rutas, ruta de hoy, mi ruta de venta, visitar clientes, levantar pedido, pedido, pedidos, no compro, reparto, repartos, armar reparto, entregar, entrega, entrega parcial, devolucion, cobro contra entrega, cobrar, efectivo, transferencia, a credito, liquidar, liquidacion, faltante, sobrante, chofer, choferes, camion, camiones, flotilla, vehiculo de reparto, liga del chofer, liga fija, cambiar liga, sin senal, mala senal, sin internet, por enviar, enviar ahora, ultimo reporte, efectividad, distribuidora]
 pages: [route_today, route_orders, delivery_runs, route_fleet, sales_routes, route_sales_report]
-sources: [app/javascript/dashboard/views/routeSales/*.vue, app/services/route_sales/*.rb, app/controllers/api/v1/accounts/route_day_controller.rb, app/controllers/api/v1/accounts/delivery_runs_controller.rb, app/controllers/public/delivery_runs_controller.rb, app/views/public/delivery_runs/show.html.erb, app/controllers/public/drivers_controller.rb, app/views/public/drivers/show.html.erb, app/services/route_sales/driver_link.rb]
-reviewed: 2026-12-01
+sources: [app/javascript/dashboard/views/routeSales/*.vue, app/services/route_sales/*.rb, app/controllers/api/v1/accounts/route_day_controller.rb, app/controllers/api/v1/accounts/delivery_runs_controller.rb, app/controllers/public/delivery_runs_controller.rb, app/views/public/delivery_runs/show.html.erb, app/controllers/public/drivers_controller.rb, app/views/public/drivers/show.html.erb, app/services/route_sales/driver_link.rb, app/javascript/dashboard/i18n/locale/es/routeSales.json, config/kontrolya/modules.yml]
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 Para distribuidoras: el vendedor visita a los clientes de su ruta del día y levanta el pedido; después el camión sale con los pedidos, el chofer marca entregas y cobros desde su celular y, al regresar, se liquida.
 
 ## Dónde está
-Todo es la capacidad «Venta en ruta y reparto» (Ajustes › Tu empresa › Capacidades); al apagarla se ocultan todas sus opciones y no se borra nada.
+Todo es el módulo «Venta en ruta y reparto» (Ajustes › Tu empresa › Módulos, [[business_modules]]), que también trae el Control de viáticos ([[viaticos]]); al apagarlo se ocultan todas sus opciones y no se borra nada.
 - Catálogos › «Rutas y flotilla» ([[route_fleet]]), en pestañas: «Rutas» ([[sales_routes]]: cada ruta con su vendedor, días y clientes en orden), «Camiones» y «Choferes» de tu empresa.
 - Ventas › «Venta en ruta»: se abre con sus tres opciones, en el orden del día:
   - «Ruta de hoy» ([[route_today]]): el día del vendedor (también el botón «Ruta de hoy» en la app de Dali).
@@ -31,7 +31,8 @@ Todo es la capacidad «Venta en ruta y reparto» (Ajustes › Tu empresa › Cap
 2. Busca y agrega a sus clientes; ordénalos con las flechas (es el orden de la visita).
 
 ### El vendedor: Ruta de hoy
-1. Ventas › Venta en ruta › Ruta de hoy (o el botón en la app de Dali): sus clientes del día en orden, con dirección (abre Maps) y teléfono.
+1. Ventas › Venta en ruta › Ruta de hoy (o el botón en la app de Dali): sus clientes del día en orden, con dirección (abre Maps) y teléfono. Arriba dice «Te faltan N de M clientes» y cada cliente sale «Por visitar», «Con pedido» o «No compró». Con la fecha de arriba ves otro día; quien ve todo Ventas elige además el vendedor (o «La mía»). Si no sale nadie, revisa que la ruta tenga vendedor y ese día marcado.
+   «Registrar gasto» (si tienes Control de viáticos) te lleva a capturar un gasto del camino.
 2. «Levantar pedido»: busca productos del catálogo, pon cantidades y «Guardar pedido» (con el precio e impuestos del catálogo).
    El pedido se guarda primero en el celular y se manda solo: con mala señal o sin señal a ratos sale «Sin señal · 3 por enviar» y se envía en cuanto regresa la señal (o con «Enviar ahora»). Mientras, se ve como «sin enviar» y sin folio; nunca se duplica. Se respeta el precio con el que se levantó; si cambió en el catálogo mientras, queda anotado en el pedido.
    Sin señal busca en el catálogo guardado en el celular y muestra el día que se guardó la última vez que hubo señal (hay que abrir Ruta de hoy al menos una vez con señal).
@@ -56,7 +57,8 @@ Todo es la capacidad «Venta en ruta y reparto» (Ajustes › Tu empresa › Cap
 ## Reglas y límites
 - El vendedor ve su ruta y sus pedidos; quien ve todo Ventas (Supervisor, Administrador) ve todo, arma repartos y liquida.
 - Un pedido se cancela solo mientras está «Por surtir».
-- La liga del chofer muestra solo sus repartos abiertos; deja de servir con «Cambiar liga» o si se apaga la capacidad.
+- La liga del chofer muestra solo sus repartos abiertos; deja de servir con «Cambiar liga» o si se apaga el módulo.
 - Los pedidos de ruta no salen en Ventas › Cotizaciones: van en Ventas › Venta en ruta › Pedidos.
 - Sin señal no funciona Dali (necesita internet): se usa la pantalla Ruta de hoy. Ruta de hoy necesita haberse abierto antes con señal; la liga del chofer abre aunque no haya señal desde la mañana.
-- Aún no se lleva inventario en el camión (autoventa) ni lista de precios por cliente.
+- El pedido toma el precio del producto en el catálogo (el de su lista predeterminada, «Precio de lista»). Aún no se lleva inventario en el camión (autoventa) ni lista de precios por cliente.
+- Una ruta sin vendedor no sale en ninguna Ruta de hoy.

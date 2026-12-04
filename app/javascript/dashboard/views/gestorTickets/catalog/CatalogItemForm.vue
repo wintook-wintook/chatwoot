@@ -11,7 +11,6 @@ import { useAlert } from 'dashboard/composables';
 import CatalogItemsAPI from 'dashboard/api/catalogItems';
 import CatalogPicker from './CatalogPicker.vue';
 
-const KINDS = ['service', 'product', 'part'];
 const STATUSES = [
   'active',
   'purchases_suspended',
@@ -19,7 +18,7 @@ const STATUSES = [
   'suspended',
   'inactive',
 ];
-const TABS = ['GENERAL', 'PRICES', 'PURCHASE', 'KIT'];
+const TABS = ['GENERAL', 'TAXES', 'PURCHASE', 'KIT'];
 // Lo que llega del servidor y no se manda de regreso (se calcula allá o va por su lado).
 const READ_ONLY = [
   'category',
@@ -49,7 +48,7 @@ export default {
     defaultCurrency: { type: String, default: 'MXN' },
     showCost: { type: Boolean, default: true },
   },
-  emits: ['close', 'saved'],
+  emits: ['close', 'saved', 'goPriceLists'],
   data() {
     // image: la foto que eligió (se sube al guardar); dropImage: quitar la que tenía.
     return {
@@ -64,9 +63,6 @@ export default {
     isEdit() {
       return !!(this.item && this.item.id);
     },
-    kinds() {
-      return KINDS;
-    },
     statuses() {
       return STATUSES;
     },
@@ -76,9 +72,31 @@ export default {
     uncatalogued() {
       return this.isEdit && this.item.catalog_status === 'uncatalogued';
     },
+    // Como CRM Zeus: un renglón por precio (lista · precio · moneda); un precio por lista.
     priceLists() {
       return (this.params.price_lists || []).filter(
-        list => list.active || this.form.prices[list.id]
+        list => list.active || this.usedPriceLists.includes(list.id)
+      );
+    },
+    // La lista predeterminada: su precio y moneda son los del producto (como CRM Zeus).
+    defaultListId() {
+      const list = (this.params.price_lists || []).find(
+        row => row.is_default && row.active
+      );
+      return list ? list.id : null;
+    },
+    defaultRow() {
+      return this.form.prices.find(row => this.isDefaultRow(row)) || null;
+    },
+    defaultPrice() {
+      return this.defaultRow ? this.defaultRow.price : '';
+    },
+    usedPriceLists() {
+      return this.form.prices.map(row => row.price_list_id);
+    },
+    allListsUsed() {
+      return this.priceLists.every(list =>
+        this.usedPriceLists.includes(list.id)
       );
     },
     // Monedas del catálogo con clave ISO: las activas y la que ya tiene el producto.
@@ -150,17 +168,10 @@ export default {
   },
   methods: {
     fromItem(item) {
-      const prices = {};
-      const priceCurrencies = {};
-      (item.prices || []).forEach(row => {
-        prices[row.price_list_id] = row.price;
-        priceCurrencies[row.price_list_id] = row.currency_id || null;
-      });
       return {
         ...this.blank(),
         ...item,
-        prices,
-        priceCurrencies,
+        prices: this.withDefaultRow(item),
         extra_tax_rate_ids: item.extra_tax_rate_ids || [],
         components: (item.components || []).map(row => ({
           component_id: row.catalog_item_id,
@@ -179,9 +190,6 @@ export default {
       const byCode = usable.find(row => row.iso_code === this.defaultCurrency);
       const chosen = usable.find(row => row.is_default) || byCode || usable[0];
       return chosen ? chosen.id : null;
-    },
-    currencyLabel(option) {
-      return `${option.iso_code} · ${option.name}`;
     },
     addComponent(product) {
       if (product.is_kit) {
@@ -218,6 +226,7 @@ export default {
     payloadOf(form) {
       const payload = { ...form };
       READ_ONLY.forEach(key => delete payload[key]);
+      delete payload.kind; // lo pone el servidor según «Inventariable»
       if (!this.showCost) delete payload.cost;
       payload.components = form.is_kit
         ? form.components.map(row => ({
@@ -227,18 +236,63 @@ export default {
             units_editable: row.units_editable,
           }))
         : [];
-      payload.prices = (this.params.price_lists || [])
+      const main = form.prices.find(row => this.isDefaultRow(row));
+      if (main) {
+        payload.price = main.price;
+        payload.currency_id = main.currency_id;
+      }
+      payload.prices = form.prices
         .filter(
-          list => form.prices[list.id] !== '' && form.prices[list.id] != null
+          row => row.price_list_id && row.price !== '' && row.price != null
         )
-        .map(list => ({
-          price_list_id: list.id,
-          price: form.prices[list.id],
-          currency_id: form.priceCurrencies[list.id] || null,
+        .map(row => ({
+          price_list_id: row.price_list_id,
+          price: row.price,
+          currency_id: row.currency_id || null,
         }));
-      delete payload.priceCurrencies;
       delete payload.currency; // el código lo pone el servidor con la moneda elegida
       return payload;
+    },
+    isDefaultRow(row) {
+      return !!this.defaultListId && row.price_list_id === this.defaultListId;
+    },
+    // Al dar de alta: el renglón de la lista predeterminada con la moneda predeterminada.
+    defaultPriceRows(price = '', currencyId = this.defaultCurrencyId()) {
+      const list = (this.params.price_lists || []).find(
+        row => row.is_default && row.active
+      );
+      return list
+        ? [{ price_list_id: list.id, price, currency_id: currencyId }]
+        : [];
+    },
+    // Al editar: la predeterminada primero, con la moneda del producto (si no tenía renglón, con su precio).
+    withDefaultRow(item) {
+      const rows = (item.prices || []).map(row => ({
+        price_list_id: row.price_list_id,
+        price: row.price,
+        currency_id: row.currency_id || null,
+      }));
+      const fallback = this.defaultPriceRows(item.price, item.currency_id);
+      const index = rows.findIndex(row => this.isDefaultRow(row));
+      if (index < 0) return [...fallback, ...rows];
+      const [main] = rows.splice(index, 1);
+      return [
+        { ...main, currency_id: main.currency_id || item.currency_id },
+        ...rows,
+      ];
+    },
+    addPrice() {
+      const free = this.priceLists.find(
+        list => !this.usedPriceLists.includes(list.id)
+      );
+      this.form.prices.push({
+        price_list_id: free ? free.id : '',
+        price: '',
+        currency_id: null,
+      });
+    },
+    removePrice(index) {
+      this.form.prices.splice(index, 1);
     },
     pickImage(event) {
       const [file] = event.target.files || [];
@@ -261,7 +315,6 @@ export default {
       return {
         name: '',
         sku: '',
-        kind: 'service',
         catalog_category_id: null,
         catalog_unit_id: null,
         tax_rate_id: null,
@@ -272,7 +325,6 @@ export default {
         currency: this.defaultCurrency,
         // Migración CRM Zeus: la moneda del catálogo de monedas (la predeterminada al crear).
         currency_id: this.defaultCurrencyId(),
-        priceCurrencies: {},
         cost: '',
         duration_minutes: '',
         description: '',
@@ -281,8 +333,10 @@ export default {
         suspension_reason: '',
         notes: '',
         extra_tax_rate_ids: [],
-        prices: {},
-        is_stockable: true,
+        // Al dar de alta se propone la lista predeterminada (como CRM Zeus).
+        prices: this.defaultPriceRows(),
+        // Inventariable sustituye a «Tipo»: marcado = producto, sin marcar = servicio (el servidor pone el tipo).
+        is_stockable: false,
         purchase_unit: '',
         purchase_unit_content: 1,
         unit_weight: 0,
@@ -296,6 +350,11 @@ export default {
     },
     async save() {
       if (!this.form.name.trim()) return;
+      if (this.defaultRow && `${this.defaultRow.price ?? ''}` === '') {
+        this.tab = 'GENERAL';
+        useAlert(this.$t('CATALOG.ZEUS.DEFAULT_PRICE_REQUIRED'));
+        return;
+      }
       this.saving = true;
       // La categoría y la unidad van por su lista (el texto lo arma el servidor).
       const payload = this.payloadOf(this.form);
@@ -377,17 +436,56 @@ export default {
             <label>
               {{ $t('CATALOG.FORM.SKU') }}
               <input v-model="form.sku" type="text" />
-              <span class="text-xs text-slate-500 dark:text-slate-400">{{
-                $t('CATALOG.FORM.SKU_HINT')
-              }}</span>
             </label>
           </div>
-          <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-3">
+          <label>
+            {{ $t('CATALOG.FORM.DESCRIPTION') }}
+            <textarea v-model="form.description" rows="3" />
+          </label>
+          <!-- Inventariable y, si es servicio, su duración en el mismo renglón -->
+          <div class="flex flex-wrap items-start gap-x-6 gap-y-2 mb-4">
+            <label class="flex items-start flex-1 min-w-0 gap-2 mb-0">
+              <input
+                v-model="form.is_stockable"
+                type="checkbox"
+                class="m-0 mt-1"
+              />
+              <span>
+                {{ $t('CATALOG.ZEUS.IS_STOCKABLE') }}
+                <span class="block text-xs text-slate-500 dark:text-slate-400">
+                  {{ $t('CATALOG.ZEUS.IS_STOCKABLE_HINT') }}
+                </span>
+              </span>
+            </label>
+            <label
+              v-if="!form.is_stockable"
+              v-tooltip="$t('CATALOG.FORM.DURATION_HINT')"
+              class="flex items-center flex-shrink-0 gap-2 mb-0"
+            >
+              {{ $t('CATALOG.FORM.DURATION_SHORT') }}
+              <input
+                v-model="form.duration_minutes"
+                type="number"
+                min="5"
+                max="720"
+                step="5"
+                class="!mb-0 !w-20"
+              />
+            </label>
+          </div>
+          <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             <label>
-              {{ $t('CATALOG.FORM.KIND') }}
-              <select v-model="form.kind">
-                <option v-for="kind in kinds" :key="kind" :value="kind">
-                  {{ $t(`CATALOG.KINDS.${kind}`) }}
+              {{ $t('CATALOG.FORM.UNIT') }}
+              <select v-model="form.catalog_unit_id">
+                <option :value="null">
+                  {{ $t('CATALOG.FORM_EXTRA.UNIT_NONE') }}
+                </option>
+                <option
+                  v-for="option in unitOptions"
+                  :key="option.id"
+                  :value="option.id"
+                >
+                  {{ option.name }} ({{ option.abbreviation }})
                 </option>
               </select>
             </label>
@@ -406,75 +504,125 @@ export default {
                 </option>
               </select>
             </label>
-            <label>
-              {{ $t('CATALOG.FORM.UNIT') }}
-              <select v-model="form.catalog_unit_id">
-                <option :value="null">
-                  {{ $t('CATALOG.FORM_EXTRA.UNIT_NONE') }}
-                </option>
-                <option
-                  v-for="option in unitOptions"
-                  :key="option.id"
-                  :value="option.id"
-                >
-                  {{ option.name }} ({{ option.abbreviation }})
-                </option>
-              </select>
-            </label>
           </div>
           <p v-if="manageable" class="mb-2 -mt-2 text-xs text-slate-500">
             {{ $t('CATALOG.FORM_EXTRA.MANAGE') }}
           </p>
-          <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-3">
-            <label>
-              {{ $t('CATALOG.ZEUS.STATUS') }}
-              <select v-model="form.status">
-                <option v-for="key in statuses" :key="key" :value="key">
-                  {{ $t(`CATALOG.ZEUS.STATUSES.${key}`) }}
+          <div class="flex flex-col gap-1 mb-4">
+            <span>{{ $t('CATALOG.ZEUS.PRICE_LISTS') }}</span>
+            <p
+              v-if="!form.prices.length"
+              class="mb-0 text-xs text-slate-500 dark:text-slate-400"
+            >
+              {{ $t('CATALOG.ZEUS.NO_PRICES') }}
+            </p>
+            <div
+              v-for="(row, index) in form.prices"
+              :key="index"
+              class="grid items-center grid-cols-[2fr_1fr_6rem_auto] gap-2"
+            >
+              <select
+                v-model="row.price_list_id"
+                class="!mb-0"
+                :disabled="isDefaultRow(row)"
+              >
+                <option value="" disabled>
+                  {{ $t('CATALOG.ZEUS.PICK_LIST') }}
+                </option>
+                <option
+                  v-for="list in priceLists"
+                  :key="list.id"
+                  :value="list.id"
+                  :disabled="
+                    list.id !== row.price_list_id &&
+                    usedPriceLists.includes(list.id)
+                  "
+                >
+                  {{ list.name }}
                 </option>
               </select>
-            </label>
-            <template v-if="form.status !== 'active'">
-              <label>
-                {{ $t('CATALOG.ZEUS.SUSPENDED_ON') }}
-                <input v-model="form.suspended_on" type="date" />
-              </label>
-              <label>
-                {{ $t('CATALOG.ZEUS.SUSPENSION_REASON') }}
-                <input
-                  v-model="form.suspension_reason"
-                  type="text"
-                  maxlength="250"
-                />
-              </label>
-            </template>
+              <input
+                v-model="row.price"
+                type="number"
+                min="0"
+                step="0.01"
+                class="!mb-0 text-right"
+                :placeholder="isDefaultRow(row) ? '' : defaultPrice"
+              />
+              <select
+                v-model="row.currency_id"
+                v-tooltip="$t('CATALOG.ZEUS.PRICE_CURRENCY')"
+                class="!mb-0"
+              >
+                <option v-if="!isDefaultRow(row)" :value="null">
+                  {{ $t('CATALOG.ZEUS.PRICE_CURRENCY_SAME') }}
+                </option>
+                <option
+                  v-for="option in currencyOptions"
+                  :key="option.id"
+                  :value="option.id"
+                >
+                  {{ option.iso_code }}
+                </option>
+              </select>
+              <woot-button
+                v-if="!isDefaultRow(row)"
+                type="button"
+                size="tiny"
+                variant="clear"
+                color-scheme="alert"
+                icon="dismiss"
+                :title="$t('CATALOG.ZEUS.REMOVE_PRICE')"
+                @click="removePrice(index)"
+              />
+              <span v-else class="w-6" />
+            </div>
+            <div class="flex flex-wrap items-center gap-3 mt-1">
+              <woot-button
+                type="button"
+                size="small"
+                variant="smooth"
+                color-scheme="secondary"
+                icon="add"
+                :disabled="allListsUsed"
+                @click="addPrice"
+              >
+                {{ $t('CATALOG.ZEUS.ADD_PRICE') }}
+              </woot-button>
+              <span
+                v-if="allListsUsed"
+                class="text-xs text-slate-500 dark:text-slate-400"
+              >
+                {{
+                  priceLists.length
+                    ? $t('CATALOG.ZEUS.ALL_LISTS_USED')
+                    : $t('CATALOG.ZEUS.PRICE_LISTS_NONE')
+                }}
+                <button
+                  type="button"
+                  class="p-0 text-woot-600 hover:underline"
+                  @click="$emit('goPriceLists')"
+                >
+                  {{ $t('CATALOG.ZEUS.GO_TO_LISTS') }}
+                </button>
+              </span>
+            </div>
+            <span class="text-xs text-slate-500 dark:text-slate-400">
+              {{ $t('CATALOG.ZEUS.PRICE_LISTS_HINT') }}
+            </span>
           </div>
-          <p class="mb-3 -mt-2 text-xs text-slate-500">
-            {{ $t('CATALOG.ZEUS.STATUS_HINT') }}
-          </p>
-          <label v-if="form.kind === 'service'" class="block sm:w-1/3">
-            {{ $t('CATALOG.FORM.DURATION') }}
+          <label class="flex items-start gap-2 mb-4">
             <input
-              v-model="form.duration_minutes"
-              type="number"
-              min="5"
-              max="720"
-              step="5"
+              v-model="form.price_includes_tax"
+              type="checkbox"
+              class="m-0 mt-1"
             />
-            <span class="text-xs text-slate-500 dark:text-slate-400">{{
-              $t('CATALOG.FORM.DURATION_HINT')
-            }}</span>
-          </label>
-          <label>
-            {{ $t('CATALOG.FORM.DESCRIPTION') }}
-            <textarea v-model="form.description" rows="3" />
-          </label>
-          <label>
-            {{ $t('CATALOG.ZEUS.NOTES') }}
-            <textarea v-model="form.notes" rows="2" />
-            <span class="text-xs text-slate-500 dark:text-slate-400">{{
-              $t('CATALOG.ZEUS.NOTES_HINT')
-            }}</span>
+            <span>
+              {{ $t('CATALOG.FORM_EXTRA.PRICE_INCLUDES_TAX') }}
+              <span class="block text-xs text-slate-500 dark:text-slate-400">
+                {{ $t('CATALOG.FORM_EXTRA.PRICE_INCLUDES_TAX_HINT') }}
+              </span>
+            </span>
           </label>
           <div class="flex flex-col gap-1">
             <span>{{ $t('CATALOG.FORM.IMAGE') }}</span>
@@ -505,33 +653,42 @@ export default {
               $t('CATALOG.FORM.IMAGE_HINT')
             }}</span>
           </div>
-        </div>
-        <div v-show="tab === 'PRICES'">
           <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-3">
             <label>
-              {{ $t('CATALOG.FORM.PRICE') }}
-              <input v-model="form.price" type="number" min="0" step="0.01" />
-            </label>
-            <label>
-              {{ $t('CATALOG.FORM.CURRENCY') }}
-              <select v-model="form.currency_id">
-                <option
-                  v-for="option in currencyOptions"
-                  :key="option.id"
-                  :value="option.id"
-                >
-                  {{ currencyLabel(option) }}
+              {{ $t('CATALOG.ZEUS.STATUS') }}
+              <select v-model="form.status">
+                <option v-for="key in statuses" :key="key" :value="key">
+                  {{ $t(`CATALOG.ZEUS.STATUSES.${key}`) }}
                 </option>
               </select>
             </label>
-            <label v-if="showCost">
-              {{ $t('CATALOG.FORM.COST') }}
-              <input v-model="form.cost" type="number" min="0" step="0.01" />
-              <span class="text-xs text-slate-500 dark:text-slate-400">{{
-                $t('CATALOG.FORM.COST_HINT')
-              }}</span>
-            </label>
+            <template v-if="form.status !== 'active'">
+              <label>
+                {{ $t('CATALOG.ZEUS.SUSPENDED_ON') }}
+                <input v-model="form.suspended_on" type="date" />
+              </label>
+              <label>
+                {{ $t('CATALOG.ZEUS.SUSPENSION_REASON') }}
+                <input
+                  v-model="form.suspension_reason"
+                  type="text"
+                  maxlength="250"
+                />
+              </label>
+            </template>
           </div>
+          <p class="mb-3 -mt-2 text-xs text-slate-500">
+            {{ $t('CATALOG.ZEUS.STATUS_HINT') }}
+          </p>
+          <label>
+            {{ $t('CATALOG.ZEUS.NOTES') }}
+            <textarea v-model="form.notes" rows="2" />
+            <span class="text-xs text-slate-500 dark:text-slate-400">{{
+              $t('CATALOG.ZEUS.NOTES_HINT')
+            }}</span>
+          </label>
+        </div>
+        <div v-show="tab === 'TAXES'">
           <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-3">
             <label>
               {{ $t('CATALOG.FORM_EXTRA.TAX') }}
@@ -552,19 +709,27 @@ export default {
                 </option>
               </select>
             </label>
-            <label class="flex items-start gap-2 sm:col-span-2 sm:pt-6">
-              <input
-                v-model="form.price_includes_tax"
-                type="checkbox"
-                class="m-0 mt-1"
-              />
-              <span>
-                {{ $t('CATALOG.FORM_EXTRA.PRICE_INCLUDES_TAX') }}
-                <span class="block text-xs text-slate-500 dark:text-slate-400">
-                  {{ $t('CATALOG.FORM_EXTRA.PRICE_INCLUDES_TAX_HINT') }}
-                </span>
-              </span>
-            </label>
+          </div>
+          <div v-if="extraTaxOptions.length" class="flex flex-col gap-1 mb-4">
+            <span>{{ $t('CATALOG.ZEUS.EXTRA_TAXES') }}</span>
+            <div class="flex flex-wrap gap-x-4 gap-y-1">
+              <label
+                v-for="option in extraTaxOptions"
+                :key="option.id"
+                class="flex items-center gap-1 mb-0 text-sm"
+              >
+                <input
+                  v-model="form.extra_tax_rate_ids"
+                  type="checkbox"
+                  class="m-0"
+                  :value="option.id"
+                />
+                {{ option.name }}
+              </label>
+            </div>
+            <span class="text-xs text-slate-500 dark:text-slate-400">
+              {{ $t('CATALOG.ZEUS.EXTRA_TAXES_HINT') }}
+            </span>
           </div>
           <div
             v-if="withholdingOptions.length"
@@ -602,84 +767,14 @@ export default {
               $t('CATALOG.FORM_EXTRA.SAT_CODE_HINT')
             }}</span>
           </label>
-          <div v-if="extraTaxOptions.length" class="flex flex-col gap-1 mb-4">
-            <span>{{ $t('CATALOG.ZEUS.EXTRA_TAXES') }}</span>
-            <div class="flex flex-wrap gap-x-4 gap-y-1">
-              <label
-                v-for="option in extraTaxOptions"
-                :key="option.id"
-                class="flex items-center gap-1 mb-0 text-sm"
-              >
-                <input
-                  v-model="form.extra_tax_rate_ids"
-                  type="checkbox"
-                  class="m-0"
-                  :value="option.id"
-                />
-                {{ option.name }}
-              </label>
-            </div>
-            <span class="text-xs text-slate-500 dark:text-slate-400">
-              {{ $t('CATALOG.ZEUS.EXTRA_TAXES_HINT') }}
-            </span>
-          </div>
-          <div class="flex flex-col gap-1 mb-4">
-            <span>{{ $t('CATALOG.ZEUS.PRICE_LISTS') }}</span>
-            <p v-if="!priceLists.length" class="mb-0 text-xs text-slate-500">
-              {{ $t('CATALOG.ZEUS.PRICE_LISTS_NONE') }}
-            </p>
-            <div v-else class="grid grid-cols-1 gap-x-4 sm:grid-cols-3">
-              <label v-for="list in priceLists" :key="list.id">
-                {{ list.name }}
-                <span class="flex gap-1">
-                  <input
-                    v-model="form.prices[list.id]"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    class="flex-1 min-w-0"
-                    :placeholder="form.price"
-                  />
-                  <select
-                    v-model="form.priceCurrencies[list.id]"
-                    v-tooltip="$t('CATALOG.ZEUS.PRICE_CURRENCY')"
-                    class="!w-24"
-                  >
-                    <option :value="null">
-                      {{ $t('CATALOG.ZEUS.PRICE_CURRENCY_SAME') }}
-                    </option>
-                    <option
-                      v-for="option in currencyOptions"
-                      :key="option.id"
-                      :value="option.id"
-                    >
-                      {{ option.iso_code }}
-                    </option>
-                  </select>
-                </span>
-              </label>
-            </div>
-            <span
-              v-if="priceLists.length"
-              class="text-xs text-slate-500 dark:text-slate-400"
-            >
-              {{ $t('CATALOG.ZEUS.PRICE_LISTS_HINT') }}
-            </span>
-          </div>
         </div>
         <div v-show="tab === 'PURCHASE'">
-          <label class="flex items-start gap-2">
-            <input
-              v-model="form.is_stockable"
-              type="checkbox"
-              class="m-0 mt-1"
-            />
-            <span>
-              {{ $t('CATALOG.ZEUS.IS_STOCKABLE') }}
-              <span class="block text-xs text-slate-500 dark:text-slate-400">
-                {{ $t('CATALOG.ZEUS.IS_STOCKABLE_HINT') }}
-              </span>
-            </span>
+          <label v-if="showCost" class="block mb-4 sm:w-1/3">
+            {{ $t('CATALOG.FORM.COST') }}
+            <input v-model="form.cost" type="number" min="0" step="0.01" />
+            <span class="text-xs text-slate-500 dark:text-slate-400">{{
+              $t('CATALOG.FORM.COST_HINT')
+            }}</span>
           </label>
           <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-3">
             <label>

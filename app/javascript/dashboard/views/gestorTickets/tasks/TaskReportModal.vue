@@ -29,6 +29,7 @@ export default {
       minutes: null,
       minutesRequired: true,
       billing: null, // F1.3 horas cobrables
+      billable: false, // a este cliente se le cobra por hora (si no, no se pregunta)
       saving: false,
       // Cita (item.askAttendance): ¿se realizó o el cliente no asistió?
       attendance: 'held',
@@ -63,6 +64,7 @@ export default {
           id: id || (ids && ids[0]),
         });
         this.minutesRequired = data.required;
+        this.billable = !!data.billable;
         if (data.billable) this.billing = data.billing || null;
         // Para varias a la vez se captura el total, no lo de una.
         if (!ids && this.minutes === null) this.minutes = data.minutes || null;
@@ -178,7 +180,7 @@ export default {
         />
       </label>
       <TimeSpentField v-model="minutes" :required="minutesRequired" />
-      <BillingChoice v-if="minutes" v-model="billing" />
+      <BillingChoice v-if="minutes" v-model="billing" :available="billable" />
       <p
         v-if="item && item.ids && item.ids.length > 1"
         class="m-0 -mt-2 text-xs text-slate-500 dark:text-slate-400"

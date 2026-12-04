@@ -18,16 +18,34 @@ module ContactTrackings::ServiceRequests::RelatedUnits
   # ── Observación SSUSA 1: lo pedido no está en la hoja ────────────────────────
   # Se busca otra vez sin los filtros de texto («tipo=?») y con los de números («peso_max_t>=?»):
   # las unidades que aguantan lo pedido, ofrecidas como «lo más parecido».
+  # 03/12/2026 (conv. 72): con el «orden:» de la directiva («peso_max_t menor»); antes se perdía y un
+  # contenedor de 5 t salía con el low boy de 60 t como opción A (el primero de la hoja).
   def related_spec
     filtros = @spec.filters.reject { |filtro| filtro.ask? && !filtro.numeric? }
     return nil if filtros.empty? || filtros.size == @spec.filters.size
 
-    ContactTrackings::SheetLookup::Spec.new(sheet: @spec.sheet, filters: filtros, returns: @spec.returns)
+    ContactTrackings::SheetLookup::Spec.new(sheet: @spec.sheet, filters: filtros, returns: @spec.returns, order: @spec.order)
   end
 
   def related_note(datos)
     tipo = datos['equipment_type'].presence
+    return own_note(tipo) if tipo && own_note(tipo)
+
     tipo ? "no tengo #{tipo}; lo más parecido que tengo:" : 'estas unidades aguantan la carga:'
+  end
+
+  # 03/12/2026 (conv. 72): el texto fijo «no tengo torton; lo más parecido…» no decía qué maneja
+  # este canal, y lo que el agente explica en su Entrenamiento no se lee en este camino. Con una
+  # sección [SIN EQUIPO] en el prompt, ese texto va en su lugar ({equipo} = lo que pidió):
+  #   [SIN EQUIPO]
+  #   No manejo {equipo}: con este canal agendo remolques (planas, camas bajas, low boy y góndola). Para tu carga me sirve:
+  NO_EQUIPMENT_RE = /^[ \t]*\[[ \t]*SIN EQUIPO[ \t]*\][ \t]*\n(.*?)(?=^[ \t]*\[[^\]\n]+\]|\z)/mi
+
+  def own_note(tipo)
+    texto = @tracking&.complementary_prompt.to_s[NO_EQUIPMENT_RE, 1].to_s.strip
+    return nil if texto.blank?
+
+    texto.gsub(/\{\s*equipo\s*\}/i, tipo).squish.truncate(300)
   end
 
   # 27/11/2026 (conv. 204): sin horario en lo más parecido, el bloque decía solo «a las 11:00 no

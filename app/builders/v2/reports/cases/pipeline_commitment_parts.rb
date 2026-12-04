@@ -19,6 +19,7 @@ module V2::Reports::Cases::PipelineCommitmentParts
   def commitments
     today = Time.zone.today
     {
+      total: money_rows(committed_open), # 2026-12-04: todo lo comprometido abierto, sea cual sea la fecha
       this_week: money_rows(committed_open.where(expected_close_at: today.all_week)),
       this_month: money_rows(committed_open.where(expected_close_at: today.all_month)),
       overdue: money_rows(committed_open.where(expected_close_at: ...today)),

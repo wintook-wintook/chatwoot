@@ -67,6 +67,7 @@ RSpec.describe Instagram::ReadinessService do
     end
 
     it 'reports the flag as missing when the account does not have it' do
+      account.disable_features!('channel_instagram') # de base desde 2026-12-03
       service = described_class.new(account: account)
 
       expect(service).not_to be_ready

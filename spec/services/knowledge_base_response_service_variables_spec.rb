@@ -56,6 +56,19 @@ RSpec.describe KnowledgeBaseResponseService do
     expect(ultimo_mensaje(tracking_con('Agente de admisiones.'))).to start_with(described_class::FIRST_TURN_NOTE)
   end
 
+  it 'con la bienvenida combinada, solo va la nota de la bienvenida (sin «primer mensaje»)' do
+    bienvenida = ContactTrackings::WelcomeMessage::Held.new('Hola, Ana. Gracias por tu interés. ¿Qué auto estás buscando?')
+    described_class.new(message, tracking: tracking_con('Agente de ventas.'), branch: nil, welcome: bienvenida)
+                   .send(:generate_contextual_reply, message.content, 'auto: Forte')
+    body = nil
+    expect(a_request(:post, chat_url).with { |r| body = JSON.parse(r.body) }).to have_been_made
+    enviado = body['messages'].last['content']
+
+    expect(enviado).to start_with(ContactTrackings::WelcomeMessage.model_note(bienvenida.text))
+    expect(enviado).not_to include(described_class::FIRST_TURN_NOTE)
+    expect(enviado).not_to include(described_class::LATER_TURN_NOTE)
+  end
+
   it 'si el equipo ya escribió, le dice que no es el primer mensaje' do
     create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :outgoing,
                      content: 'Sí, buen día. Soy Danielle.', created_at: 1.minute.ago)

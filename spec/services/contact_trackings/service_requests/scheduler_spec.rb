@@ -124,4 +124,28 @@ RSpec.describe ContactTrackings::ServiceRequests::Scheduler do
       expect(plan.note).to eq('no tengo grúa; y lo más parecido: a las 11:00 no hay, ni más tarde ese día')
     end
   end
+
+  describe '03/12/2026 (conv. 72 de SSUSA)' do
+    let(:con_orden) do
+      ContactTrackings::RouteMap::Route.new(name: 's', escalation: '@solicitudes -> @agendar_calendar -> {{hoja_buscar: Equipos | ' \
+                                                                   'tipo~?; peso_max_t>=? | Calendar_ID | orden: peso_max_t menor}}')
+    end
+
+    it 'lo más parecido conserva el «orden:» de la directiva (antes salía el low boy de 60 t primero)' do
+      agenda = described_class.new(tracking: tracking, route: con_orden, timezone: tz)
+
+      expect(agenda.send(:related_spec).order.to_h.slice(:column, :direction)).to eq(column: 'peso_max_t', direction: 'menor')
+    end
+
+    it 'con [SIN EQUIPO] en el prompt, ese texto dice lo que no hay ({equipo} = lo pedido); sin ella, el de siempre' do
+      tracking.update!(complementary_prompt: "[SIN EQUIPO]\nNo manejo {equipo}: con este canal agendo remolques. Para tu carga me sirve:\n\n[ROL]\nx")
+      agenda = described_class.new(tracking: tracking, route: con_orden, timezone: tz)
+
+      expect(agenda.send(:related_note, { 'equipment_type' => 'torton' }))
+        .to eq('No manejo torton: con este canal agendo remolques. Para tu carga me sirve:')
+      tracking.update!(complementary_prompt: '[ROL]\nx')
+      expect(described_class.new(tracking: tracking, route: con_orden, timezone: tz).send(:related_note, { 'equipment_type' => 'torton' }))
+        .to eq('no tengo torton; lo más parecido que tengo:')
+    end
+  end
 end

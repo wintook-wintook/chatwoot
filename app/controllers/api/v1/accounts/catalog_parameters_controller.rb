@@ -61,8 +61,9 @@ class Api::V1::Accounts::CatalogParametersController < Api::V1::Accounts::BaseCo
 
   # Migración CRM Zeus: las listas de precios (se dan de alta en la pestaña «Listas de precios»).
   def price_lists_json(account)
-    CrmLookup.where(account_id: account.id, kind: :price_list).order(:position, :name)
-             .map { |l| { id: l.id, name: l.name, active: l.active, is_default: l.is_default } }
+    lists = CrmLookup.where(account_id: account.id, kind: :price_list).order(:position, :name)
+    lists = lists.where(id: Distributors.price_list_id(Current.account_user)) if access_grant.distributor? # solo la suya
+    lists.map { |l| { id: l.id, name: l.name, active: l.active, is_default: l.is_default, for_distributors: l.for_distributors } }
   end
 
   def zeus_lists(account) = { price_lists: price_lists_json(account), currencies: currencies_json(account) }

@@ -7,12 +7,14 @@
 <script>
 import { useAlert } from 'dashboard/composables';
 import GeneralConditionsAPI from 'dashboard/api/generalConditions';
+import VariableChips from '../quotes/VariableChips.vue';
 
 const T = 'GENERAL_CONDITIONS';
 const blank = () => ({ id: null, title: '', body: '', active: true });
 
 export default {
   name: 'GeneralConditions',
+  components: { VariableChips },
   props: {
     // Dentro de Catálogos › Condiciones de venta (SalesConditions): sin su título ni el botón del menú.
     embedded: { type: Boolean, default: false },
@@ -28,11 +30,6 @@ export default {
       original: '', // el formulario al abrirlo, para saber si hay cambios sin guardar
       fullscreen: false,
     };
-  },
-  computed: {
-    variablesText() {
-      return this.variables.map(v => `{{${v}}}`).join(' ');
-    },
   },
   mounted() {
     this.load();
@@ -261,15 +258,19 @@ export default {
         <label class="flex flex-col flex-1 min-h-0 text-sm">
           {{ t('CONTENT') }}
           <textarea
+            id="general-condition-body"
             v-model="form.body"
             maxlength="20000"
             class="!mb-1 resize-y"
             :class="fullscreen ? 'flex-1 min-h-[12rem]' : 'h-[60vh]'"
           />
           <span class="text-xs text-slate-500">
-            {{ t('VARIABLES', { list: variablesText }) }}
-            · {{ t('LENGTH', { n: form.body.length.toLocaleString() }) }}
+            {{ t('LENGTH', { n: form.body.length.toLocaleString() }) }}
           </span>
+          <VariableChips
+            :variables="variables"
+            target="general-condition-body"
+          />
         </label>
         <p v-if="form.id" class="m-0 text-xs text-slate-500">
           {{ t('EDIT_HINT') }}

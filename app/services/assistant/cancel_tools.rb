@@ -28,9 +28,15 @@ module Assistant::CancelTools
   end
 
   # La tarea o tarea agendada, entre lo que el usuario ve (su caso, o suya si no tiene caso).
-  def cancel_target(kind, id)
+  # writing: para cambiarla (cancelar, convertir, reportar avance) hay que poder escribir en el área de su caso.
+  def cancel_target(kind, id, writing: true)
     scope = kind == 'meeting' ? @account.case_meetings : @account.case_tasks
     owner = kind == 'meeting' ? :organizer_id : :assignee_id
-    scope.where(case_ticket_id: cases.select(:id)).or(scope.where(:case_ticket_id => nil, owner => @user.id)).find(id)
+    item = scope.where(case_ticket_id: cases.select(:id)).or(scope.where(:case_ticket_id => nil, owner => @user.id)).find(id)
+    if writing && item.case_ticket && !@grant.case_writable?(item.case_ticket)
+      raise ArgumentError, 'No tienes permiso para cambiar las tareas de ese caso.'
+    end
+
+    item
   end
 end

@@ -64,4 +64,12 @@ RSpec.describe ContactTrackings::ServiceRequests::Interpreter do
     account.hooks.destroy_all
     expect(leer('sí')).to be_nil
   end
+
+  it 'cada opción va con el tipo de su unidad, para notar «tortón 20 hrs» (03/12/2026, conv. 72)' do
+    caso.update!(metadata: caso.metadata.merge('oferta' => caso.metadata['oferta'].map { |o| o.merge('unidad' => 'Low boy · 60 t') }))
+    responde(accion: 'otra', general: false, codigos: [])
+
+    expect(leer('Torton compa 20 hrs').action).to eq(:otra)
+    expect(a_request(:post, chat_url).with { |req| req.body.include?('(unidad TP-46: Low boy · 60 t)') }).to have_been_made
+  end
 end

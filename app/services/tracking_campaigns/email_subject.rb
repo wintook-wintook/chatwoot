@@ -40,9 +40,9 @@ class TrackingCampaigns::EmailSubject
     @contact&.name.to_s.strip.split(/\s+/).first.to_s
   end
 
+  # {{empresa}}: la organización del contacto.
   def company
-    attrs = @contact&.additional_attributes || {}
-    (attrs['company_name'].presence || attrs['company'].presence).to_s.strip
+    @contact&.organization&.name.to_s.strip
   end
 
   # «Hola , una idea» → «Hola, una idea» · «, una idea» → «Una idea»

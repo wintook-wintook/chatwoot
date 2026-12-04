@@ -30,15 +30,21 @@ module Assistant::QuoteRunner
   private
 
   def build_assistant_quote(contact, items, payload)
-    opportunity = payload['opportunity_id'].present? ? @tools.cases.commercial.find(payload['opportunity_id']) : nil
     quote = Quotes::Builder.new(@account, @user).create!(
-      { contact_id: contact.id, currency: payload['currency'].presence, notes: payload['notes'].presence, opportunity: opportunity },
-      create_opportunity: ActiveModel::Type::Boolean.new.cast(payload['create_opportunity'])
+      assistant_quote_attrs(contact, payload), create_opportunity: ActiveModel::Type::Boolean.new.cast(payload['create_opportunity'])
     )
     items.each_with_index do |item, index|
+      item = Distributors.item_attrs(@account, quote.price_list_id, item).stringify_keys if @grant.distributor? # su precio
       quote.items.create!(item.compact.merge('account_id' => @account.id, 'position' => index))
     end
     quote.recalculate!
     quote
+  end
+
+  def assistant_quote_attrs(contact, payload)
+    opportunity = payload['opportunity_id'].present? ? @tools.cases.commercial.find(payload['opportunity_id']) : nil
+    attrs = { contact_id: contact.id, currency: payload['currency'].presence, notes: payload['notes'].presence, opportunity: opportunity }
+    attrs[:price_list_id] = Distributors.price_list_id(@grant.account_user) if @grant.distributor? # su lista
+    attrs
   end
 end

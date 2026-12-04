@@ -175,7 +175,9 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength -- devel
     attrs = custom_attributes.to_h
     return if attrs.key?(Kontrolya::Capabilities::KEY)
 
-    self.custom_attributes = attrs.merge(Kontrolya::Capabilities::KEY => { 'sector' => Kontrolya::Capabilities::STARTER_SECTOR })
+    # Módulos (Kontrolya::Modules): una cuenta nueva los trae todos prendidos (el Administrador apaga los que no usa).
+    self.custom_attributes = attrs.merge(Kontrolya::Capabilities::KEY => { 'sector' => Kontrolya::Capabilities::STARTER_SECTOR,
+                                                                           'modules' => {} })
   end
 
   def administrators

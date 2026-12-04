@@ -12,14 +12,23 @@ module Quotes::DocumentPages
   MARGIN_TOP = 14 # mm, sin encabezado por hoja (como siempre)
   MARGIN_BOTTOM = 16
   LINE_MM = 5 # una línea de texto chico en el pie, con su espacio
-  SIGNATURES_MM = 24 # las líneas de firma con nombre y empresa
+  SIGNATURES_MM = 14 # la línea de firma y su espacio, sin los renglones de abajo (Quotes::DocumentSignatures)
   SIGNATURE_IMAGE_MM = 16 # la imagen de la firma del cliente (56 px)
   PX_TO_MM = 0.265 # wkhtmltopdf a 96 dpi
 
   def paged? = @paged ? true : false
   def pages = config['pages']
-  def page_header = paged? ? pages['header'] : 'first'
-  def page_footer = paged? ? pages['footer'] : 'end'
+  # Con el bloque Encabezado o Pie apagado no sale en ninguna hoja (el renglón corto de page_and_end y el número de
+  # hoja son opciones aparte de las hojas: esos sí).
+  def page_header = paged? && @format.block_on?('header') ? pages['header'] : 'first'
+
+  def page_footer
+    return 'end' unless paged?
+    return 'end' if %w[all last].include?(pages['footer']) && !@format.block_on?('footer')
+
+    pages['footer']
+  end
+
   def page_signatures = paged? ? pages['signatures'] : 'in_place'
   def page_numbers? = paged? && pages['page_numbers'] ? true : false
   def repeat_table_header? = pages['repeat_table_header'] ? true : false
@@ -62,7 +71,8 @@ module Quotes::DocumentPages
   def signatures_mm
     return 0 unless signatures_in_region?
 
-    SIGNATURES_MM + (client_signature? && @quote.accepted_signature.present? ? SIGNATURE_IMAGE_MM : 0)
+    above = signature_space_mm || (client_signature? && @quote.accepted_signature.present? ? SIGNATURE_IMAGE_MM : 0)
+    SIGNATURES_MM + (signature_lines_count * LINE_MM) + above
   end
 
   def footer_lines

@@ -5,14 +5,14 @@ areas: [sales]
 keywords: [embudo, contacto nuevo, primera conversacion, cliente que vuelve a escribir, por que no entra, salir del embudo, sale del embudo, embudo de contactos, prospecto, prospectos, tablero de conversaciones, kanban, columna, tarjeta, mover tarjeta, convertir, convertido, descartar, descartado, frio, sin respuesta, dias sin respuesta, ia mueve, movimiento automatico, bandejas, criterio, metricas del embudo, interesado, cita, embudo por defecto, etapa por defecto, posicion, tipo de columna, agregar columna, eliminar embudo, mas antiguas, quitar del embudo, meter al embudo]
 pages: [contact_funnel, conversation, opportunities, contact_funnels]
 sources: [app/javascript/dashboard/views/kanbanBoard.vue, app/javascript/dashboard/components/kanban/**/*.vue, app/javascript/dashboard/components/settings/KanbanProcesses/*.vue, app/javascript/dashboard/components/settings/KanbanTypeProcesses/*.vue, app/javascript/dashboard/routes/dashboard/settings/kanban/*.vue, app/javascript/dashboard/routes/dashboard/conversation/ConversationAction.vue, app/services/kanban/*.rb, app/jobs/kanban/*.rb, app/models/concerns/kanban_funnel_trackable.rb, app/controllers/api/v1/accounts/conversations/kanban_controller.rb]
-reviewed: 2026-11-25
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 El Embudo de contactos es la antesala de la oportunidad: muestra las conversaciones con prospectos como tarjetas en columnas, desde que llegan hasta que se convierten en oportunidad o se descartan. La propia conversación mueve su tarjeta según lo que pasa (reglas e inteligencia artificial).
 
 ## Dónde está
 - Ventas › Embudo de contactos: el tablero. Arriba eliges qué embudo ver en «Embudo», cuántos días ver en «Convertidas y descartadas:» y tienes «Actualizar» y «Métricas». Al abrir, se muestra el embudo marcado como por defecto.
-- Ajustes › Embudos de contactos: crear y configurar los embudos y sus columnas (administrador).
+- Ajustes › Embudos de contactos ([[contact_funnels]], justo debajo de Bandejas de entrada): crear y configurar los embudos y sus columnas (administrador).
 - En la conversación, en «Acciones de la conversación» › «Embudo de contactos»: meter o sacar esa conversación de un embudo a mano.
 
 ## Cómo se hace
@@ -27,7 +27,7 @@ El Embudo de contactos es la antesala de la oportunidad: muestra las conversacio
 8. Si una columna se queda vieja, usa «Actualizar conversaciones» al pie de la columna o «Actualizar» arriba.
 
 ### Cómo se mueven solas (columnas que trae un embudo nuevo)
-1. Nuevo: llega un contacto nuevo (su primera conversación) por una de las bandejas del embudo. Si el contacto ya había escrito antes (un cliente o alguien conocido), su conversación nueva no entra al embudo.
+1. Nuevo: llega un contacto nuevo (su primera conversación) por una de las bandejas del embudo. Si el contacto ya había escrito antes (un cliente o alguien conocido), su conversación nueva no entra al embudo. Tampoco entran los contactos de una organización de uso interno (tu propia empresa: tus empleados no son prospectos).
 2. En contacto: se le contesta por primera vez (agente o IA).
 3. Interesado: se le pone la etiqueta «interesado» (la etiqueta se crea sola con el embudo).
 4. Cita: se agenda una cita.
@@ -73,7 +73,7 @@ Las tarjetas solo avanzan, nunca regresan solas. Si el embudo tiene «La IA muev
 8. Si quieres, marca «Establecer como etapa por defecto» y pulsa «Crear» o «Actualizar». Para quitar una columna usa «Eliminar».
 
 ## Límites
-- Solo entran solos los contactos nuevos (su primera conversación) y solo en embudos con «Movimiento automático». Si una bandeja está en varios embudos, el contacto entra al más antiguo.
+- Solo entran solos los contactos nuevos (su primera conversación), que no sean de una organización de uso interno, y solo en embudos con «Movimiento automático». Si una bandeja está en varios embudos, el contacto entra al más antiguo.
 - En el tablero ves las mismas conversaciones que en Conversaciones: las de tus bandejas y, si tu rol tiene Conversaciones en «Solo lo suyo», solo las tuyas.
 - Una tarjeta convertida ya no se mueve sola; a mano sí se puede arrastrar.
 - Una descartada solo sale sola si se crea su caso o si el cliente vuelve a escribir.

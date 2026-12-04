@@ -2,6 +2,9 @@
 #
 #   Quotes::AmountInWords.call(1953.33, 'MXN') → 'MIL NOVECIENTOS CINCUENTA Y TRES PESOS 33/100 M.N.'
 #   Quotes::AmountInWords.call(10, 'USD')      → 'DIEZ DÓLARES 00/100 USD'
+#   Quotes::AmountInWords.call(5, 'GTQ', words: 'QUETZALES/GTQ') → 'CINCO QUETZALES 00/100 GTQ'
+# words: el texto del catálogo de Monedas («PESOS/M.N.»: la moneda en plural y el final), solo para las que no
+# están en CURRENCIES.
 module Quotes::AmountInWords
   UNITS = %w[CERO UN DOS TRES CUATRO CINCO SEIS SIETE OCHO NUEVE DIEZ ONCE DOCE TRECE CATORCE QUINCE DIECISÉIS
              DIECISIETE DIECIOCHO DIECINUEVE VEINTE VEINTIÚN VEINTIDÓS VEINTITRÉS VEINTICUATRO VEINTICINCO VEINTISÉIS
@@ -13,14 +16,20 @@ module Quotes::AmountInWords
 
   module_function
 
-  def call(amount, currency = 'MXN')
+  def call(amount, currency = 'MXN', words: nil)
     amount = amount.to_d.round(2)
     integer = amount.to_i
     cents = ((amount - integer) * 100).round.to_i
-    one, many, suffix = CURRENCIES.fetch(currency.to_s.upcase) { [currency, currency, currency] }
+    one, many, suffix = CURRENCIES.fetch(currency.to_s.upcase) { catalog_words(words, currency) }
     unit = integer == 1 ? one : many
     unit = "DE #{unit}" if integer.positive? && (integer % 1_000_000).zero?
     "#{words(integer)} #{unit} #{format('%02d', cents)}/100 #{suffix}".squish
+  end
+
+  def catalog_words(text, currency)
+    many, suffix = text.to_s.split('/', 2).map { |part| part.to_s.squish.upcase.presence }
+    many ||= currency
+    [many, many, suffix || currency]
   end
 
   def words(number)

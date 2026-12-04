@@ -8,6 +8,7 @@
 import { useAlert } from 'dashboard/composables';
 import QuoteFormatsAPI from 'dashboard/api/quoteFormats';
 import Spinner from 'shared/components/Spinner.vue';
+import VariableChips from './VariableChips.vue';
 
 const clone = value => JSON.parse(JSON.stringify(value || {}));
 const COMPANY_FIELDS = [
@@ -22,6 +23,14 @@ const CLIENT_FIELDS = ['name', 'organization', 'tax_id', 'email', 'phone'];
 const SELLER_FIELDS = ['name', 'phone', 'email'];
 // Los de la cotización bajo el folio y la fecha (QuoteFormat::QUOTE_FIELDS).
 const QUOTE_FIELDS = ['valid_until', 'payment_term'];
+// Lo que dice cada firma bajo la línea (QuoteFormat::SELLER_SIGNATURE_FIELDS…).
+const SIGNATURE_OPTIONS = {
+  sellerFields: ['name', 'phone', 'email', 'company'],
+  clientNames: ['acceptance', 'contact', 'organization', 'both'],
+  clientFields: ['tax_id', 'phone', 'email'],
+  // Espacio para firmar arriba de las líneas (QuoteFormat::SIGNATURE_SPACES).
+  spaces: ['normal', 'small', 'medium', 'large', 'xlarge'],
+};
 const TEXT_BLOCKS = ['intro', 'terms', 'bank', 'footer'];
 // Columnas calculadas: ejemplos listos para agregar (la etiqueta sale de BLOCKS.items.PRESETS).
 const FORMULA_PRESETS = {
@@ -36,7 +45,7 @@ const LOGO_WIDTHS = { third: 800, half: 1200, two_thirds: 1600, full: 2000 };
 
 export default {
   name: 'QuoteFormats',
-  components: { Spinner },
+  components: { Spinner, VariableChips },
   data() {
     return {
       loading: true,
@@ -71,6 +80,7 @@ export default {
       clientFields: CLIENT_FIELDS,
       sellerFields: SELLER_FIELDS,
       quoteFields: QUOTE_FIELDS,
+      signatureOptions: SIGNATURE_OPTIONS,
       textBlocks: TEXT_BLOCKS,
       logoHeights: LOGO_HEIGHTS,
       logoWidths: Object.keys(LOGO_WIDTHS),
@@ -89,10 +99,8 @@ export default {
     fonts() {
       return (this.data && this.data.fonts) || [];
     },
-    variables() {
-      return ((this.data && this.data.variables) || [])
-        .map(v => `{{${v}}}`)
-        .join(' ');
+    variableNames() {
+      return (this.data && this.data.variables) || [];
     },
     blocks() {
       return (this.settings && this.settings.blocks) || [];
@@ -447,6 +455,18 @@ export default {
       return [3, 6.3, 9.6, 13]
         .map((y, i) => `M${lines[i * 2]} ${y}H${lines[i * 2 + 1]}`)
         .join('');
+    },
+    blockOn(key) {
+      const block = this.blocks.find(b => b.key === key);
+      return !!(block && block.on);
+    },
+    // Los textos de las firmas: hasta 3 renglones (el servidor recorta igual).
+    setSignatureText(key, value) {
+      this.setOption(
+        'signatures',
+        key,
+        value.split('\n').slice(0, 3).join('\n')
+      );
     },
     setOption(section, key, value) {
       this.$set(this.settings[section], key, value);
@@ -1246,24 +1266,122 @@ export default {
                     </div>
                   </template>
                   <template v-else-if="block.key === 'signatures'">
-                    <label
+                    <div
                       v-for="key in ['seller', 'client']"
                       :key="key"
-                      class="flex items-center gap-1 mb-0 text-sm"
+                      class="flex flex-col gap-1 p-2 rounded bg-slate-25 dark:bg-slate-900"
                     >
-                      <input
-                        type="checkbox"
-                        class="m-0"
-                        :checked="settings.signatures[key]"
+                      <label class="flex items-center gap-1 mb-0 text-sm">
+                        <input
+                          type="checkbox"
+                          class="m-0"
+                          :checked="settings.signatures[key]"
+                          @change="
+                            setOption('signatures', key, $event.target.checked)
+                          "
+                        />
+                        <span class="font-medium">
+                          {{ t(`BLOCKS.signatures.${key}`) }}
+                        </span>
+                      </label>
+                      <template v-if="settings.signatures[key]">
+                        <template v-if="key === 'client'">
+                          <span class="fmt-label">
+                            {{ t('BLOCKS.signatures.CLIENT_NAME') }}
+                          </span>
+                          <select
+                            :value="settings.signatures.client_name"
+                            class="!mb-0 text-sm"
+                            @change="
+                              setOption(
+                                'signatures',
+                                'client_name',
+                                $event.target.value
+                              )
+                            "
+                          >
+                            <option
+                              v-for="clientName in signatureOptions.clientNames"
+                              :key="clientName"
+                              :value="clientName"
+                            >
+                              {{
+                                t(
+                                  `BLOCKS.signatures.CLIENT_NAMES.${clientName}`
+                                )
+                              }}
+                            </option>
+                          </select>
+                        </template>
+                        <span class="fmt-label">
+                          {{ t('BLOCKS.signatures.LINES') }}
+                        </span>
+                        <div class="flex flex-wrap gap-x-3 gap-y-1">
+                          <label
+                            v-for="field in key === 'seller'
+                              ? signatureOptions.sellerFields
+                              : signatureOptions.clientFields"
+                            :key="field"
+                            class="flex items-center gap-1 mb-0 text-sm"
+                          >
+                            <input
+                              type="checkbox"
+                              class="m-0"
+                              :checked="
+                                has(['signatures', `${key}_fields`], field)
+                              "
+                              @change="
+                                toggleIn(['signatures', `${key}_fields`], field)
+                              "
+                            />
+                            {{ t(`BLOCKS.signatures.FIELDS.${key}.${field}`) }}
+                          </label>
+                        </div>
+                        <textarea
+                          :id="`fmt-sign-${key}`"
+                          :value="settings.signatures[`${key}_text`]"
+                          rows="2"
+                          class="!mb-0 text-sm"
+                          :placeholder="
+                            t(`BLOCKS.signatures.TEXT_PLACEHOLDER.${key}`)
+                          "
+                          @input="
+                            setSignatureText(`${key}_text`, $event.target.value)
+                          "
+                        />
+                        <VariableChips
+                          :variables="variableNames"
+                          :target="`fmt-sign-${key}`"
+                        />
+                      </template>
+                    </div>
+                    <label class="block">
+                      <span class="fmt-label">
+                        {{ t('BLOCKS.signatures.SPACE') }}
+                      </span>
+                      <select
+                        :value="settings.signatures.space || 'normal'"
+                        class="!mb-0 text-sm"
                         @change="
-                          setOption('signatures', key, $event.target.checked)
+                          setOption('signatures', 'space', $event.target.value)
                         "
-                      />
-                      {{ t(`BLOCKS.signatures.${key}`) }}
+                      >
+                        <option
+                          v-for="space in signatureOptions.spaces"
+                          :key="space"
+                          :value="space"
+                        >
+                          {{ t(`BLOCKS.signatures.SPACES.${space}`) }}
+                        </option>
+                      </select>
                     </label>
+                    <span class="fmt-hint">
+                      {{ t('BLOCKS.signatures.ACCEPTED_HINT') }}
+                    </span>
                   </template>
                   <template v-if="textBlocks.includes(block.key)">
                     <textarea
+                      :id="`fmt-text-${block.key}`"
                       :value="settings[block.key].text"
                       rows="4"
                       maxlength="20000"
@@ -1271,9 +1389,10 @@ export default {
                       :placeholder="t(`BLOCKS.${block.key}.PLACEHOLDER`)"
                       @input="setOption(block.key, 'text', $event.target.value)"
                     />
-                    <span class="fmt-hint">
-                      {{ t('VARIABLES', { list: variables }) }}
-                    </span>
+                    <VariableChips
+                      :variables="variableNames"
+                      :target="`fmt-text-${block.key}`"
+                    />
                   </template>
                 </div>
               </div>
@@ -1302,6 +1421,12 @@ export default {
                   </option>
                 </select>
               </label>
+              <p
+                v-if="!blockOn('header') && settings.pages.header !== 'first'"
+                class="fmt-hint !text-amber-700 dark:!text-amber-400"
+              >
+                {{ t('PAGES.HEADER_BLOCK_OFF') }}
+              </p>
               <div
                 v-if="settings.pages.header === 'reduced'"
                 class="flex flex-wrap gap-x-3 gap-y-1"
@@ -1361,9 +1486,19 @@ export default {
                   </option>
                 </select>
               </label>
+              <p
+                v-if="
+                  !blockOn('footer') &&
+                  ['all', 'last'].includes(settings.pages.footer)
+                "
+                class="fmt-hint !text-amber-700 dark:!text-amber-400"
+              >
+                {{ t('PAGES.FOOTER_BLOCK_OFF') }}
+              </p>
               <template v-if="settings.pages.footer === 'page_and_end'">
                 <p class="fmt-hint">{{ t('PAGES.PAGE_FOOTER_NOTE') }}</p>
                 <textarea
+                  id="fmt-page-footer-text"
                   :value="settings.pages.page_footer_text"
                   rows="2"
                   maxlength="300"
@@ -1377,6 +1512,10 @@ export default {
                   @input="
                     setOption('pages', 'page_footer_text', $event.target.value)
                   "
+                />
+                <VariableChips
+                  :variables="variableNames"
+                  target="fmt-page-footer-text"
                 />
                 <div class="flex flex-wrap gap-x-3 gap-y-1">
                   <label

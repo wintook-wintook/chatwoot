@@ -140,6 +140,10 @@ export default {
     // título, «Nueva tarea» ni las pestañas Mías / No asignadas / Todas, y sin
     // cambiar la pestaña que Agenda › Tareas recuerda.
     embedded: { type: Boolean, default: false },
+    // Inicio › Mi resumen › Tareas (2026-12-03): incrustada pero con sus pestañas (Mías · Que se repiten ·
+    // No asignadas · Todas; Mi día es otra pestaña de Mi resumen); startTab, la que abre (?view= de la dirección).
+    withTabs: { type: Boolean, default: false },
+    startTab: { type: String, default: '' },
   },
   data() {
     return {
@@ -242,7 +246,14 @@ export default {
         'agenda',
         TABS.map(f => f.key)
       );
-      return TABS.filter(f => allowed.includes(f.key));
+      return TABS.filter(
+        f => allowed.includes(f.key) && !(this.withTabs && f.key === 'my_day')
+      );
+    },
+    // Mi día en Mi resumen (sin pestañas): el buscador va al inicio del renglón de los filtros. En Tareas va
+    // pegado a las pestañas (los filtros ya llenan su renglón).
+    searchInFilters() {
+      return this.embedded && !this.withTabs;
     },
     activeQuickTabIndex() {
       const i = this.quickFilters.findIndex(f => f.key === this.quickFilter);
@@ -684,11 +695,11 @@ export default {
     // que este agente dejó puestos la última vez.
     this.restoreFilters();
     // «Mi resumen» → «Ver todo» abre directo en una pestaña (?tab=my_day).
-    const { tab } = this.$route.query || {};
-    if (this.embedded) this.quickFilter = 'my_day';
+    const tab = this.withTabs ? this.startTab : (this.$route.query || {}).tab;
+    if (this.embedded && !this.withTabs) this.quickFilter = 'my_day';
     else if (this.quickFilters.some(f => f.key === tab)) this.quickFilter = tab;
     if (!this.quickFilters.some(f => f.key === this.quickFilter)) {
-      this.quickFilter = 'my_day';
+      this.quickFilter = this.quickFilters[0]?.key || 'my_day';
     }
   },
   beforeDestroy() {
@@ -748,7 +759,10 @@ export default {
       // Incrustada en Mi resumen no cambia la pestaña que recuerda Agenda › Tareas.
       const saved = LocalStorage.get(this.prefsKey()) || {};
       LocalStorage.set(this.prefsKey(), {
-        quickFilter: this.embedded ? saved.quickFilter : this.quickFilter,
+        quickFilter:
+          this.embedded && !this.withTabs
+            ? saved.quickFilter
+            : this.quickFilter,
         sortBy: this.sortBy,
         sortOrder: this.sortOrder,
         tabs,
@@ -1453,11 +1467,12 @@ export default {
 
       <!-- Pestañas a la izquierda y el buscador a la derecha, en un renglón. -->
       <div
-        class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2"
-        :class="{ 'justify-end': embedded }"
+        v-if="!searchInFilters"
+        class="flex flex-wrap items-end gap-x-4 gap-y-2"
+        :class="withTabs ? 'justify-start' : 'justify-between'"
       >
         <woot-tabs
-          v-if="!embedded"
+          v-if="!embedded || withTabs"
           class="min-w-0"
           :index="activeQuickTabIndex"
           @change="onQuickTabChange"
@@ -1470,7 +1485,7 @@ export default {
             :show-badge="false"
           />
         </woot-tabs>
-        <div v-if="!isRecurring" class="relative w-full mb-1 sm:w-72">
+        <div v-if="!searchInFilters" class="relative w-full mb-1 sm:w-72">
           <fluent-icon
             icon="search"
             size="16"
@@ -1479,7 +1494,7 @@ export default {
           <input
             v-model="filters.q"
             type="text"
-            class="w-full pl-9 pr-9 !mb-0 text-sm"
+            class="w-full !pl-9 !pr-9 !mb-0 text-sm"
             :placeholder="$t('CASE_TICKETS.TASKS.INBOX.SEARCH_PLACEHOLDER')"
             @input="onSearchInput"
           />
@@ -1497,6 +1512,29 @@ export default {
       <!-- Filtros a todo lo ancho (el buscador subió al renglón de las pestañas). -->
       <div v-if="!isRecurring">
         <div class="flex flex-wrap items-center gap-2">
+          <!-- Mi día en Mi resumen (sin pestañas): el buscador va en el renglón de los filtros. -->
+          <div v-if="searchInFilters" class="relative w-full sm:w-64">
+            <fluent-icon
+              icon="search"
+              size="16"
+              class="absolute -translate-y-1/2 left-3 top-1/2 text-slate-400 dark:text-slate-500"
+            />
+            <input
+              v-model="filters.q"
+              type="text"
+              class="w-full !pl-9 !pr-9 !mb-0 text-sm"
+              :placeholder="$t('CASE_TICKETS.TASKS.INBOX.SEARCH_PLACEHOLDER')"
+              @input="onSearchInput"
+            />
+            <button
+              v-if="filters.q"
+              type="button"
+              class="absolute -translate-y-1/2 right-3 top-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              @click="clearSearch"
+            >
+              <fluent-icon icon="dismiss" size="14" />
+            </button>
+          </div>
           <!-- «Día de»: Administrador/Supervisor ven el «Mi día» de otra persona. -->
           <label
             v-if="isMyDay && canSeeOthersDay"
@@ -1645,7 +1683,7 @@ export default {
     </div>
 
     <!-- «Que se repiten»: la lista de tareas fijas, con su botón y Mías/Todas. -->
-    <RecurringTasks v-if="isRecurring" embedded />
+    <RecurringTasks v-if="isRecurring" embedded :search="filters.q" />
     <!-- Loading inicial -->
     <div
       v-else-if="isFetching && !tasks.length"

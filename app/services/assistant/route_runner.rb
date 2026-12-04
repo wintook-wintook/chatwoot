@@ -4,7 +4,7 @@
 # Se incluye en Assistant::Executor.
 module Assistant::RouteRunner
   def run_route_order(payload)
-    raise Assistant::Executor::Refused, 'Venta en ruta está apagada.' unless @account.capability?(:route_sales)
+    @tools.route_sales_ready! # módulo prendido y rol con Venta en ruta, también al confirmar
 
     contact = @tools.contacts.find(payload['contact_id'])
     visit = RouteSales::Day.new(@account, @user, Time.current.in_time_zone(@zone).to_date).visit_for(contact)
@@ -15,6 +15,7 @@ module Assistant::RouteRunner
   end
 
   def run_no_sale(payload)
+    @tools.route_sales_ready!
     contact = @tools.contacts.find(payload['contact_id'])
     visit = RouteSales::Day.new(@account, @user, Time.current.in_time_zone(@zone).to_date).visit_for(contact)
     visit.update!(status: 'no_sale', no_sale_reason: payload['reason']) unless visit.status == 'ordered'

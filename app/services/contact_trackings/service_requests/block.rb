@@ -40,7 +40,7 @@ class ContactTrackings::ServiceRequests::Block
     held ||= meeting_slot(caso)
     ofertas = Array(plan&.offers)
     lineas = [title(caso, datos), related(plan), unit_lines(plan, datos, ofertas.presence || [held].compact, route(datos)),
-              date_line(caso, datos), state_line(caso, plan), note_line(plan),
+              date_line(caso, datos), shared_contact_line(datos), state_line(caso, plan), note_line(plan),
               schedule_line(plan, ofertas, held, sync_failed), missing_line(missing)]
     lineas.compact_blank.join("\n")
   end
@@ -99,6 +99,13 @@ class ContactTrackings::ServiceRequests::Block
   def named_units(unidades, ofertas)
     nombres = ofertas.to_h { |oferta| [oferta['gcal'], oferta['calendar_name']] }
     unidades.map { |gcal, descripcion| "#{nombres[gcal] || 'Unidad'}: #{descripcion}" }.join("\n")
+  end
+
+  # @solicitudes(contacto=mismo): el contacto que se tomó de otro servicio, para que lo corrija si no es.
+  def shared_contact_line(datos)
+    return nil if datos['contacto_de'].blank? || datos['site_contact'].blank?
+
+    "Contacto en sitio: #{datos['site_contact']} (el mismo del caso #{datos['contacto_de']}; si es otro, dímelo)"
   end
 
   def date_line(caso, datos)

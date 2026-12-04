@@ -2,26 +2,34 @@
 key: academia
 title: Mi capacitación (lecciones y ejercicios)
 areas: []
-keywords: [capacitacion, mi capacitacion, academia, curso, cursos, aprender, aprender a usar, entrenamiento, ejercicio, ejercicios, leccion, lecciones, modulo, modulos, revisar ejercicio, hazlo, mi avance, avance, cliente de practica, practica, practicar, borrar mi practica, no me marca el ejercicio, no me cuenta, configura tu cuenta, configuracion inicial, configurar la cuenta, tu perfil, asi me sirve, indispensable, recomendado, deshacer]
-pages: [academy, conversations, contacts, account_settings, users, inboxes, profile]
+keywords: [bienvenida, gracias, tus primeros pasos, como funciona kontrolya, openai, clave de openai, dali lista, capacitacion, revisa los modulos, modulos de tu empresa, asi esta bien, mi capacitacion, academia, curso, cursos, aprender, aprender a usar, entrenamiento, ejercicio, ejercicios, leccion, lecciones, modulo, modulos, revisar ejercicio, hazlo, mi avance, avance, cliente de practica, practica, practicar, borrar mi practica, no me marca el ejercicio, no me cuenta, configura tu cuenta, configuracion inicial, configurar la cuenta, tu perfil, asi me sirve, indispensable, recomendado, deshacer]
+pages: [academy, conversations, contacts, account_settings, business_modules, users, inboxes, profile, openai_integration]
 sources:
   - config/academy/modules.yml
   - app/services/academy/*.rb
   - app/controllers/api/v1/accounts/academy_controller.rb
   - app/javascript/dashboard/views/academy/*.vue
-  - app/javascript/dashboard/views/gestorTickets/home/MySummary.vue
-reviewed: 2026-11-14
+reviewed: 2026-12-04
 ---
 ## Para qué sirve
 Para aprender Kontrolya haciendo. Cada módulo tiene lecciones cortas y ejercicios; la plataforma revisa sola si ya hiciste cada ejercicio, con lo que de verdad hay en la cuenta. No se palomea a mano.
 
 ## Dónde está
-- Inicio › Mi capacitación. Arriba ves cuántos pasos llevas de todos; abajo, tu Cliente de práctica y los módulos.
+- Inicio › Mi capacitación, con dos pestañas: «Bienvenida» y «Mi capacitación». Abre en «Mi capacitación»; la Bienvenida queda a un clic para volver a verla.
+- En Inicio › Mi resumen, arriba a la derecha, el botón «Mi capacitación · 13 de 30» dice cuántos pasos llevas y te trae aquí.
+- La primera vez que entras a una cuenta nueva (de 14 días o menos), Kontrolya te lleva sola a la Bienvenida; las demás veces entras a Mi resumen.
+- En la pestaña «Mi capacitación», arriba ves cuántos pasos llevas; abajo, tu Cliente de práctica y los módulos.
 - Ves los módulos de las áreas de tu rol: Conversaciones, Contactos y organizaciones, y Casos y seguimiento. El que dice «Sigue con» es el primero que no terminaste.
 - Los administradores ven primero «Configura tu cuenta»; todos ven «Tu perfil».
-- En Inicio › Mi resumen, el botón «Mi capacitación» con tu avance (por ejemplo «Mi capacitación 5/35») te trae aquí.
+- En el menú de Inicio, la opción «Mi capacitación» te trae aquí.
 
 ## Cómo se hace
+### La Bienvenida
+1. El gracias por elegir Kontrolya y qué tienes en un solo lugar.
+2. «Tus primeros pasos» (solo administradores; vale para toda la cuenta): el nombre y el logo de tu empresa, revisar los módulos (vienen apagados —Taller, Venta en ruta y reparto, y Despacho contable—; prende los que uses o «Así está bien»), dejar lista a Dali con la cuenta de OpenAI de tu empresa (Ajustes › Integraciones › OpenAI: pega tu clave de platform.openai.com; el consumo se cobra en tu cuenta de OpenAI), conectar WhatsApp e invitar a tu equipo. Al terminarlos dice «¡Listo! Tu cuenta ya funciona» y te lleva a «Configura tu cuenta» para afinar lo demás.
+3. «Dali, tu asistente» (todos): preguntarle algo a Dali e instalarla en tu celular.
+4. «Cómo funciona Kontrolya»: tarjetas cortas de Conversaciones, Clientes, Casos, Agenda y tareas, y Catálogo y cotizaciones; «Ver más» abre su guía.
+
 ### Una lección
 1. Abre el módulo y pulsa «Leer». Se abre el texto de la lección y queda como leída.
 2. Si quieres verla completa, «Ver en el Centro de ayuda».
@@ -33,8 +41,8 @@ Para aprender Kontrolya haciendo. Cada módulo tiene lecciones cortas y ejercici
 4. «¿Cómo?» le pregunta a Dali cómo se hace ese ejercicio.
 
 ### Configura tu cuenta (administradores)
-Lo que hay que dejar listo para que el equipo trabaje. Cada paso dice si es «Indispensable», «Recomendado» o «Cuando estés listo»:
-- Indispensable: el nombre y el logo de la empresa (Ajustes › Tu empresa, pestañas «Datos» y «Marca»), conectar WhatsApp, invitar a tu equipo, darle a cada quien su rol (Ajustes › Usuarios), elegir quién atiende cada bandeja y revisar tus tipos de caso y sus etapas.
+Lo que hay que dejar listo para que el equipo trabaje, después de «Tus primeros pasos» de la Bienvenida. Cada paso dice si es «Indispensable», «Recomendado» o «Cuando estés listo»:
+- Indispensable: darle a cada quien su rol (Ajustes › Usuarios), elegir quién atiende cada bandeja y revisar tus tipos de caso y sus etapas.
 - Recomendado: motivos de cierre, resultados de las tareas, respuestas predefinidas, plantillas de WhatsApp, horario de atención y productos con sus precios.
 - Cuando estés listo: el presupuesto de ventas, subir tus contactos, y las lecciones de Seguimiento IA y Agentes listos.
 
@@ -44,7 +52,7 @@ Lo que hay que dejar listo para que el equipo trabaje. Cada paso dice si es «In
 4. En «Revisa tus tipos de caso y sus etapas», «Hazlo con Dali» le pide a Dali que te los arme: te pregunta a qué se dedica tu negocio y te deja una tarjeta para confirmar (guía «Tipos de caso»).
 
 ### Tu perfil (todos)
-Tu foto, tu firma, conectar tu Google Calendar, instalar Dali en tu celular y preguntarle algo a Dali. Se marcan solos cuando ya están; la firma, Google y el celular se pueden saltar («No la necesito», «No uso Google», «No lo necesito»).
+Tu foto, tu firma y conectar tu Google Calendar (lo de Dali está en la Bienvenida). Se marcan solos cuando ya están; la firma y Google se pueden saltar («No la necesito», «No uso Google»).
 
 ### El Cliente de práctica
 1. En el módulo Contactos y organizaciones, el ejercicio «Crea tu Cliente de práctica» tiene el botón «Crear mi Cliente de práctica».
@@ -63,7 +71,7 @@ Tu foto, tu firma, conectar tu Google Calendar, instalar Dali en tu celular y pr
 - ¿Es obligatoria? No, es recomendada; puedes usar la plataforma sin terminarla.
 - «Dale a cada quien su rol» no se marca: hay compañeros que no son administradores con el rol de por omisión; elige el suyo en Ajustes › Usuarios o pulsa «Así me sirve».
 - «Elige quién atiende cada bandeja» no se marca: hay una bandeja sin agentes; agrégalos en la bandeja, pestaña de agentes.
-- ¿Dónde quedó «Primeros pasos»? Ahora es esta pantalla: el botón de Inicio dice «Mi capacitación».
+- ¿Dónde quedó «Primeros pasos»? Ahora es esta pantalla: en el menú de Inicio, «Mi capacitación».
 
 ## Quién puede
 Todos. Cada quien ve los módulos de las áreas de su rol y solo su propio avance. «Configura tu cuenta» solo lo ven los administradores, y su avance es de la cuenta.

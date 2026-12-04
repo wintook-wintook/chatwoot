@@ -19,8 +19,26 @@ module Assistant::QuoteChecks
 
   # `price` sin impuesto (lo que se cotiza) y, si el catálogo ya lo incluye, también `price_with_tax`.
   def catalog_ref(item)
+    return distributor_ref(item) if @grant.respond_to?(:distributor?) && @grant.distributor?
+
     ref = { id: item.id, name: item.name, sku: item.sku, kind: item.kind, unit: item.unit, price: item.quote_unit_price.to_f }
     item.price_includes_tax? ? ref.merge(price_with_tax: item.price.to_f) : ref
+  end
+
+  # Distribuidor (2026-12-04): la partida con SU precio desde que se propone (la tarjeta no enseña el general); lo que
+  # no es del catálogo o no está en su lista se rechaza aquí y no hasta confirmar. A los demás, tal cual.
+  def role_item(item)
+    return item unless @grant.respond_to?(:distributor?) && @grant.distributor?
+
+    item['catalog_item_id'] ||= item_catalog(item)&.id
+    Distributors.item_attrs(@account, Distributors.price_list_id(@grant.account_user), item).stringify_keys
+  end
+
+  # Distribuidor (2026-12-03): su precio (el de su lista); si el producto no está en su lista, sin precio.
+  def distributor_ref(item)
+    row = item.list_prices.find_by(price_list_id: Distributors.price_list_id(@grant.account_user))
+    { id: item.id, name: item.name, sku: item.sku, kind: item.kind, unit: item.unit,
+      price: (item.quote_unit_price(row.price).to_f if row), not_in_your_list: (true unless row) }.compact
   end
 
   def catalog_choice?(scored)

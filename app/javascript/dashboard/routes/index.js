@@ -1,4 +1,5 @@
 import { capabilityOffRoute } from '../helper/routeCapabilities';
+import { distributorBlocked, getUserAccess } from '../helper/accessHelper';
 import VueRouter from 'vue-router';
 
 import { frontendURL } from '../helper/URLHelper';
@@ -19,7 +20,7 @@ export const routesWithPermissions = buildPermissionsFromRouter(routes);
 // llevando a Conversaciones: solo cuenta la primera navegación.
 const LANDING_PAGES = {
   summary: { name: 'my_summary' },
-  my_day: { name: 'gestorTickets_tasks', query: { tab: 'my_day' } },
+  my_day: { name: 'my_summary', query: { tab: 'my_day' } },
   conversations: null,
 };
 
@@ -61,6 +62,12 @@ export const validateAuthenticateRoutePermission = (
 
   const landing = landingRoute(to, from, user);
   if (landing) return next(landing);
+
+  // Distribuidor (2026-12-03): lo que no le toca no se abre por liga.
+  const accountId = Number(to.params && to.params.accountId) || user.account_id;
+  if (distributorBlocked(getUserAccess(user, accountId), to.name)) {
+    return next(frontendURL(`accounts/${accountId}/start`));
+  }
 
   // Plan-Organizador-Sectores §8 — una capacidad apagada no se abre por liga.
   const off = capabilityOffRoute(to, getters['accounts/hasCapability']);

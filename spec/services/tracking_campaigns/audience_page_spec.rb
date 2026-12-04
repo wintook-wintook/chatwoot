@@ -10,7 +10,7 @@ RSpec.describe TrackingCampaigns::AudiencePage do
   let!(:contacts) do
     Array.new(5) { |i|
       create(:contact, account: account, name: "Cliente #{i}", email: "c#{i}@ejemplo.com",
-                       additional_attributes: { 'company_name' => "Empresa #{i}" })
+                       organization: account.organizations.create!(name: "Empresa #{i}"))
     } +
       [create(:contact, account: account, name: 'Sin correo', email: nil)]
   end

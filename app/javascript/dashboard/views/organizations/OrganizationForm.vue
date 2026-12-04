@@ -8,6 +8,7 @@
   direcciones) se manejan en la ficha, pestaña «Domicilios».
 -->
 <script>
+import { getUserAccess, isDistributor } from 'dashboard/helper/accessHelper';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import OrganizationsAPI from 'dashboard/api/organizations';
@@ -20,7 +21,7 @@ import {
   blankAddress,
   defaultId,
 } from 'dashboard/views/crmZeus/crmHelpers';
-import { KINDS, STAGES } from './organizationHelpers';
+import { KINDS } from './organizationHelpers';
 
 const TABS = ['general', 'address', 'admin', 'notes'];
 // Lo que se manda tal cual (vacío → null).
@@ -74,6 +75,16 @@ export default {
     };
   },
   computed: {
+    // Rol «Distribuidor» (2026-12-03): sin convertir a cliente, importar/exportar ni condiciones de crédito
+    // (el servidor también lo cumple: Distributors).
+    distributor() {
+      return isDistributor(
+        getUserAccess(
+          this.$store.getters.getCurrentUser,
+          this.$store.getters.getCurrentAccountId
+        )
+      );
+    },
     ...mapGetters({
       agents: 'agents/getAgents',
       accountId: 'getCurrentAccountId',
@@ -93,9 +104,6 @@ export default {
     },
     kinds() {
       return KINDS;
-    },
-    stages() {
-      return STAGES;
     },
     lookupKinds() {
       return LOOKUP_KINDS.filter(kind => kind !== 'collector');
@@ -129,7 +137,7 @@ export default {
       handler(open) {
         if (!open) return;
         this.tab = 'general';
-        this.stage = 'prospect';
+        this.stage = 'prospect'; // toda organización nueva nace como prospecto (no se pregunta)
         this.home = blankAddress();
         this.form = this.isEdit
           ? this.fromOrganization(this.organization)
@@ -217,20 +225,16 @@ export default {
         // Sin domicilio que mostrar.
       }
     },
-    // Su empresa escrita → Empresa; sin ella → Público en general con su nombre.
+    // Desde el contacto: Público en general con su nombre y teléfono; si es una empresa se cambia el tipo
+    // y el nombre (el campo «Empresa» del contacto ya no se usa).
     fromContact() {
       const form = this.blank();
       if (!this.contact) return form;
-      const company = (
-        (this.contact.additional_attributes || {}).company_name || ''
-      ).trim();
-      const domain = (this.contact.email || '').split('@')[1] || '';
       return {
         ...form,
-        name: company || this.contact.name || '',
-        kind: company ? 'company' : 'general_public',
-        email_domain: company ? domain : '',
-        phone_number: company ? '' : this.contact.phone_number || '',
+        name: this.contact.name || '',
+        kind: 'general_public',
+        phone_number: this.contact.phone_number || '',
       };
     },
     payload() {
@@ -399,14 +403,6 @@ export default {
             {{ $t('CRM_ZEUS.FIELDS.LEGAL_NAME') }}
             <input v-model="form.legal_name" type="text" maxlength="100" />
           </label>
-          <label v-if="!isEdit">
-            {{ $t('ORGANIZATIONS.FORM.STAGE') }}
-            <select v-model="stage">
-              <option v-for="key in stages" :key="key" :value="key">
-                {{ $t(`ORGANIZATIONS.STAGES.${key}`) }}
-              </option>
-            </select>
-          </label>
 
           <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             <label v-for="kind in lookupKinds" :key="kind">
@@ -425,7 +421,7 @@ export default {
                 </option>
               </select>
             </label>
-            <label>
+            <label v-if="!distributor">
               {{ $t('ORGANIZATIONS.FORM.SELLER') }}
               <select v-model="form.owner_id">
                 <option :value="null">
@@ -494,7 +490,7 @@ export default {
                 class="uppercase"
               />
             </label>
-            <label v-if="paymentTermOptions.length">
+            <label v-if="!distributor && paymentTermOptions.length">
               {{ $t('ORGANIZATIONS.FORM.PAYMENT_TERM') }}
               <select v-model="form.payment_term_id">
                 <option value="">
@@ -522,7 +518,7 @@ export default {
                 </option>
               </select>
             </label>
-            <label>
+            <label v-if="!distributor">
               {{ $t('CRM_ZEUS.FIELDS.CREDIT_LIMIT') }}
               <input
                 v-model.number="form.credit_limit"
@@ -532,7 +528,7 @@ export default {
                 class="text-right"
               />
             </label>
-            <label>
+            <label v-if="!distributor">
               {{ $t('CRM_ZEUS.FIELDS.CURRENCY') }}
               <select v-model="form.currency_id">
                 <option value="">—</option>
@@ -623,7 +619,7 @@ export default {
               </label>
             </div>
           </template>
-          <label v-if="billableHours">
+          <label v-if="billableHours && !distributor">
             {{ $t('ORGANIZATIONS.FORM.HOURLY_RATE') }}
             <input
               v-model="form.hourly_rate"

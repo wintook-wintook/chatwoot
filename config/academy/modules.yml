@@ -17,6 +17,7 @@
 #                      page:  a dónde lleva «Hazlo»; ask: o lo que se le pregunta a Dali
 #                      confirm: si se puede dar por hecho a mano, el texto del botón
 #                               (p. ej. «Así me sirve» para lo que ya trae valores de fábrica)
+#   tab: welcome    → va en la pestaña «Bienvenida» (sin tab: en «Mi capacitación»)
 #   audience: admin → solo lo ven los administradores
 #   shared: true    → el avance es de la cuenta: lo que hace o confirma un administrador vale para todos
 #
@@ -24,9 +25,12 @@
 # quién lo hizo (contactos, organizaciones) se hace sobre el Cliente de práctica de cada
 # usuario: así se sabe que fue él. rake academy:check y spec/services/academy revisan este archivo.
 modules:
-  - key: cuenta
-    title: Configura tu cuenta
-    summary: Lo que hay que dejar listo para que tu equipo trabaje. Se marca solo cuando ya está, aunque lo haya hecho otro administrador.
+  # Bienvenida (2026-12-04): su propia pestaña en Mi capacitación (tab: welcome). Los pasos se pasaron de
+  # «Configura tu cuenta» y «Tu perfil»; se revisan igual (Academy::Setup).
+  - key: bienvenida
+    tab: welcome
+    title: Tus primeros pasos
+    summary: Cinco cosas sencillas para que tu cuenta ya funcione. Se marcan solas cuando ya están, aunque lo haya hecho otro administrador.
     audience: admin
     shared: true
     steps:
@@ -34,7 +38,7 @@ modules:
         kind: setup
         level: required
         title: Pon el nombre y el logo de tu empresa
-        text: En Ajustes › Tu empresa revisa el nombre de la empresa (pestaña Datos) y sube su logo (pestaña Marca); sale en el menú.
+        text: En Ajustes › Tu empresa, pestaña «General», revisa el nombre de la empresa (en «Cuenta») y sube su logo (en «Logo y colores»); sale en el menú.
         page: account_settings
         check: company
         confirm: Así está bien
@@ -42,11 +46,20 @@ modules:
       - key: sector
         kind: setup
         level: required
-        title: Elige a qué se dedica tu empresa
-        text: En Ajustes › Tu empresa › «A qué se dedica» elige tu giro. Una cuenta nueva trae solo lo incluido para todos; al elegirlo se prende lo que más te sirve (taller, obligaciones, venta en ruta…) y después puedes prender más en Capacidades.
-        page: business_sector
+        title: Revisa los módulos de tu empresa
+        text: En Ajustes › Tu empresa › «Módulos» vienen apagados (taller, venta en ruta y reparto, y despacho contable). Prende los que tu empresa usa para que salgan en el menú; si no necesitas ninguno, márcalo con «Así está bien».
+        page: business_modules
         check: sector
-        hint: Todavía no eliges a qué se dedica tu empresa.
+        confirm: Así está bien
+        hint: Todavía no revisas los módulos.
+      - key: dali_lista
+        kind: setup
+        level: required
+        title: Deja lista a Dali con tu cuenta de OpenAI
+        text: Dali, los agentes y los seguimientos con IA usan la cuenta de OpenAI de tu empresa. En Ajustes › Integraciones › OpenAI pega tu clave (API key) de platform.openai.com; el consumo se cobra en tu cuenta de OpenAI.
+        page: openai_integration
+        check: dali_ready
+        hint: Todavía no hay una clave de OpenAI en Ajustes › Integraciones › OpenAI.
       - key: whatsapp
         kind: setup
         level: required
@@ -65,11 +78,41 @@ modules:
         check: team
         confirm: Trabajo solo
         hint: En la cuenta todavía solo estás tú.
+
+  - key: bienvenida_dali
+    tab: welcome
+    title: Dali, tu asistente
+    summary: Te explica cómo se usa Kontrolya y hace cosas por ti — agenda, busca un cliente, cotiza, te dice tu día. Está en el botón de Dali de cada pantalla y en tu celular.
+    steps:
+      - key: dali
+        kind: setup
+        level: required
+        title: Pregúntale algo a Dali
+        text: Dali te contesta cómo se usa Kontrolya y hace cosas por ti (agendar, buscar un cliente, cotizar).
+        ask: ¿Qué puedes hacer por mí?
+        check: dali
+        hint: Todavía no le has escrito a Dali.
+      - key: celular
+        kind: setup
+        level: recommended
+        title: Instala Dali en tu celular
+        text: En tu perfil, «Usar Dali en mi teléfono», escanea el código QR e instálalo; activa los avisos para que te lleguen.
+        page: profile
+        check: phone
+        confirm: No lo necesito
+        hint: Todavía no veo que uses Dali desde el celular (ni sus avisos activados).
+
+  - key: cuenta
+    title: Configura tu cuenta
+    summary: Lo que hay que dejar listo para que tu equipo trabaje. Se marca solo cuando ya está, aunque lo haya hecho otro administrador.
+    audience: admin
+    shared: true
+    steps:
       - key: roles
         kind: setup
         level: required
         title: Dale a cada quien su rol
-        text: En Ajustes › Usuarios elige el rol de cada compañero (Vendedor, Técnico, Supervisor…). El rol decide qué ve y qué puede hacer.
+        text: En Ajustes › Usuarios, con «Editar», elige el rol de cada compañero (Vendedor, Técnico / Soporte, Supervisor…). El rol decide qué ve y qué puede hacer.
         page: users
         check: roles
         confirm: Así me sirve
@@ -78,7 +121,7 @@ modules:
         kind: setup
         level: required
         title: Elige quién atiende cada bandeja
-        text: En Ajustes › Bandejas de entrada, en cada bandeja, pestaña de agentes, agrega a quienes contestan ahí.
+        text: En Ajustes › Bandejas de Entrada, en los «Ajustes» de cada bandeja, pestaña «Agentes», agrega a quienes contestan ahí.
         page: inboxes
         check: inbox_members
         hint: Hay bandejas sin nadie que las atienda.
@@ -132,7 +175,7 @@ modules:
         kind: setup
         level: recommended
         title: Pon tu horario de atención
-        text: En la bandeja, en «Horario de atención», marca los días y horas en que contestan. Fuera de horario el cliente recibe un aviso.
+        text: En Ajustes › Bandejas de Entrada, en los «Ajustes» de la bandeja, pestaña «Horario de atención», marca los días y horas en que contestan. Fuera de horario el cliente recibe un aviso.
         page: inboxes
         check: working_hours
         confirm: Atendemos todo el día
@@ -150,7 +193,7 @@ modules:
         kind: setup
         level: later
         title: Captura tu presupuesto de ventas
-        text: Cuánto esperas vender por mes y por vendedor, para comparar contra lo real.
+        text: En Ventas › Presupuesto, cuánto esperas vender por mes y por vendedor, para comparar contra lo real.
         page: budget
         check: budget
         confirm: No lo uso
@@ -189,7 +232,7 @@ modules:
         kind: setup
         level: recommended
         title: Pon tu firma
-        text: En tu perfil, «Firma de mensajes»; puedes agregarla a tus respuestas.
+        text: En tu perfil, «Firma de mensaje personal»; puedes agregarla a tus respuestas.
         page: profile
         check: signature
         confirm: No la necesito
@@ -198,28 +241,11 @@ modules:
         kind: setup
         level: recommended
         title: Conecta tu Google Calendar
-        text: En Agenda › Calendario, «Conectar cuenta de Google». Tus tareas agendadas salen también en tu Google Calendar.
+        text: En Inicio › Agenda, «Conectar cuenta de Google». Tus tareas agendadas salen también en tu Google Calendar.
         page: calendar
         check: google
         confirm: No uso Google
         hint: Todavía no conectas tu Google Calendar.
-      - key: celular
-        kind: setup
-        level: recommended
-        title: Instala Dali en tu celular
-        text: En tu perfil, «Usar Dali en mi teléfono», escanea el código QR e instálalo; activa los avisos para que te lleguen.
-        page: profile
-        check: phone
-        confirm: No lo necesito
-        hint: Todavía no veo que uses Dali desde el celular (ni sus avisos activados).
-      - key: dali
-        kind: setup
-        level: required
-        title: Pregúntale algo a Dali
-        text: Dali te contesta cómo se usa Kontrolya y hace cosas por ti (agendar, buscar un cliente, cotizar).
-        ask: ¿Qué puedes hacer por mí?
-        check: dali
-        hint: Todavía no le has escrito a Dali.
 
   - key: conversaciones
     title: Conversaciones

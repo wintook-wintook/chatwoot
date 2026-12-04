@@ -26,7 +26,7 @@ export default {
           redirect: to => ({
             name: 'business_profile',
             params: to.params,
-            query: { section: 'datos' },
+            query: { section: 'general' },
           }),
         },
       ],

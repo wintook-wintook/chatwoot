@@ -1,0 +1,47 @@
+# frozen_string_literal: true
+
+# Rol «Distribuidor» (2026-12-03). Vende como el vendedor pero más cerrado (lista blanca acordada con el usuario):
+#   - cotiza solo productos del catálogo, al precio de SU lista (la del usuario, o la primera marcada «Para
+#     distribuidores»); no cambia el precio, ni el formato, la condición de pago, la condición general ni a quién
+#     se le asigna; el descuento sí es libre. No ve el costo ni las otras listas.
+#   - no entra a Catálogos; en Clientes no convierte a cliente, no importa ni exporta, y no cambia la condición de
+#     pago, el límite de crédito, la tarifa ni el vendedor responsable.
+# El menú y las rutas los esconde el frontend (accessHelper `notDistributor`); aquí lo cumple el servidor y Dali.
+module Distributors
+  module_function
+
+  QUOTE_LOCKED = %i[quote_format_id payment_term_id general_condition_id price_list_id assignee_id].freeze
+  ORGANIZATION_LOCKED = %i[payment_term_id credit_limit hourly_rate owner_id currency_id].freeze
+
+  def lists(account) = CrmLookup.where(account_id: account.id, kind: :price_list, active: true)
+
+  # Su lista: la que le asignaron (si sigue activa) o la primera marcada «Para distribuidores».
+  def price_list_id(account_user)
+    available = lists(account_user.account)
+    id = account_user.price_list_id
+    return id if id && available.exists?(id: id)
+
+    available.where(for_distributors: true).order(:position, :name).pick(:id)
+  end
+
+  # Un renglón de su cotización: solo del catálogo y con el precio de su lista (el descuento lo pone él).
+  def item_attrs(account, list_id, attrs)
+    attrs = attrs.to_h.symbolize_keys
+    item = account.catalog_items.find_by(id: attrs[:catalog_item_id])
+    raise ArgumentError, I18n.t('distributors.only_catalog') unless item
+
+    row = list_id && item.list_prices.find_by(price_list_id: list_id)
+    raise ArgumentError, I18n.t('distributors.no_price', name: item.name) unless row
+
+    attrs.merge(unit_price: item.quote_unit_price(row.price))
+  end
+
+  # Lo que puede mandar de la cotización (lo bloqueado se ignora); al crearla, con su lista.
+  def quote_params(params, account_user, creating:)
+    allowed = params.to_h.symbolize_keys.except(*QUOTE_LOCKED)
+    (creating ? allowed.merge(price_list_id: price_list_id(account_user), assignee_id: account_user.user_id) : allowed)
+      .with_indifferent_access
+  end
+
+  def organization_params(params) = params.to_h.symbolize_keys.except(*ORGANIZATION_LOCKED)
+end

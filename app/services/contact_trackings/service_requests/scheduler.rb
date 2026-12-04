@@ -23,6 +23,7 @@
 
 class ContactTrackings::ServiceRequests::Scheduler
   include ContactTrackings::ServiceRequests::RelatedUnits
+  include ContactTrackings::ServiceRequests::SingleUnit
 
   MAX_OPTIONS = 3
   LETTERS = %w[A B C].freeze
@@ -96,7 +97,7 @@ class ContactTrackings::ServiceRequests::Scheduler
   # tiene apartadas u ofrecidas a esa hora (si no, los dos hiab salían en la TP-111).
   def offer(ticket, number, buscador, at, datos)
     ocupadas = @taken.calendars_between(at, at + duration(datos).minutes) + @excluded
-    libres = ocupadas.empty? ? buscador : slot_service(datos, excluir: ocupadas)
+    libres = free_finder(buscador, datos, ocupadas)
     exacto = libres&.slot_for(at)
     slots = exacto ? with_requested(exacto, buscador, at) : following(buscador, at)
     ofertas = described(slots.each_with_index.map { |slot, i| payload(slot, "#{number}#{LETTERS[i]}") })
@@ -174,6 +175,10 @@ class ContactTrackings::ServiceRequests::Scheduler
     agendas = free_agendas(calendarios.booking_calendars, excluir)
     return nil if agendas.empty?
 
+    availability(datos, agendas)
+  end
+
+  def availability(datos, agendas)
     ContactTrackings::AvailabilitySlotService.new(
       calendar_integration_ids: agendas.keys.map(&:to_i), timezone: @timezone, slot_duration: duration(datos),
       working_hours: @options&.all_day ? ContactTrackings::AvailabilitySlotService::ALL_DAY : working_hours,
@@ -193,7 +198,7 @@ class ContactTrackings::ServiceRequests::Scheduler
 
     filas = rows_by_calendar(resultado.rows)
     @units = filas.transform_values { |fila| describe_unit(fila) }.compact_blank
-    salida = ContactTrackings::SheetCalendars.narrow(@tracking, filas.keys.compact_blank)
+    salida = ContactTrackings::SheetCalendars.narrow(@tracking, filas.keys.compact_blank, in_order: @spec.order.present?)
     salida.status == :ok ? salida : nil
   end
 

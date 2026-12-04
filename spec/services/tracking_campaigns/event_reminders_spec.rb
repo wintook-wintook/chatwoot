@@ -26,6 +26,17 @@ RSpec.describe TrackingCampaigns::EventReminders do
                             attempt_count: 1, objective: 'Invitar', outcome: outcome, last_attempt_at: last_attempt_at)
   end
 
+  # 2026-12-04: se aparta antes de mandarlo; una corrida encimada que ya lo había cargado no le vuelve a escribir.
+  it 'dos corridas encimadas no le escriben dos veces' do
+    stale = tracking('Logrado: confirmó')
+    allow(Motor2::LateMessage).to receive(:deliver).and_return(true)
+    expect(described_class.run(campaign)).to eq(1)
+
+    expect(described_class.deliver(campaign, event, stale, 'day_before', pending: false)).to be(false)
+    expect(Motor2::LateMessage).to have_received(:deliver).once
+    expect(stale.reload.motor2_state['event_reminders']).to eq(['day_before'])
+  end
+
   it 'vienen prendidos y el que toca depende de cuánto falta' do
     expect(campaign.brief['reminders']).to include('day_before' => true, 'hour_before' => true)
     expect(described_class.due_kind(event)).to eq('day_before')

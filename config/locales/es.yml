@@ -92,8 +92,12 @@ es:
   travel_expenses:
     reject_reason: "Escribe por qué se rechaza."
   # Plan-Organizador-Sectores §8 — capacidad apagada (RequiresCapability)
+  # Rol «Distribuidor» (2026-12-03): sus cotizaciones (Distributors)
+  distributors:
+    only_catalog: "Como distribuidor solo puedes cotizar productos del catálogo."
+    no_price: "«%{name}» no tiene precio en tu lista de precios."
   capabilities:
-    turned_off: "«%{name}» está apagada en Ajustes › Tu empresa › Capacidades."
+    turned_off: "«%{name}» está apagada: el Administrador prende su módulo en Ajustes › Tu empresa › Módulos."
   hello: "Hola mundo"
   messages:
     reset_password_success: '¡Genial! La solicitud de restablecimiento de contraseña ha sido exitosa. Revisa tu correo para ver las instrucciones.'
@@ -607,10 +611,18 @@ es:
     not_found: 'No se encontró en la lista.'
     in_use: 'Está en uso: desactívalo para que ya no se ofrezca.'
     default_tax: 'Es el impuesto por omisión: marca otro antes de borrarlo.'
+  kontrolya:
+    modules:
+      unknown: 'Ese módulo no existe'
+      trial_used: 'Ya probaste o ya tienes este módulo: pídelo a Kontrolya'
+      not_licensed: 'Ese módulo no tiene licencia: pruébalo o actívalo con un código'
+      bad_code: 'El código no es válido, ya se usó o es de otra cuenta'
   catalog_items:
     not_found: 'Producto o servicio no encontrado'
     import:
       no_file: 'Adjunta el archivo CSV del catálogo.'
+      invalid: 'La columna «%{column}» no se entiende: «%{value}»'
+      component_not_found: 'No se encontró el componente «%{value}» (por clave o nombre)'
     image:
       invalid: 'La foto debe ser PNG, JPG o WEBP de hasta 5 MB.'
   case_tasks:
@@ -631,6 +643,7 @@ es:
       seller: 'Vendedor'
       technician: 'Técnico'
       viewer: 'Consulta'
+      distributor: 'Distribuidor'
     capabilities:
       consult: 'Consultar: buscar clientes, organizaciones y casos; qué ha pasado con un cliente; qué tienes hoy o esta semana (p. ej. «¿qué tengo hoy?», «¿qué pasó con Acme?»).'
       record: 'Registrar (siempre con una tarjeta que confirmas): notas, tareas, citas en la agenda, mensajes programados y borradores (p. ej. «agéndame una llamada mañana a las 10»).'
@@ -1150,6 +1163,9 @@ es:
       owner_not_found: 'No hay un usuario con el correo «%{value}»'
       contact_not_found: 'No se encontró el contacto «%{value}»'
       contact_elsewhere: 'El contacto «%{value}» ya es de otra organización: cámbialo desde su ficha'
+      invalid: 'La columna «%{column}» no se entiende: «%{value}»'
+      missing: 'No existe «%{value}» en «%{column}»: dalo de alta primero'
+      state_required: 'Para la ciudad hace falta la columna «estado»'
   # Plan-Contratos R1
   contracts:
     errors:

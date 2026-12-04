@@ -141,9 +141,10 @@ class Organization < ApplicationRecord
     where('organizations.name ILIKE :q OR organizations.tax_id ILIKE :q OR organizations.email_domain ILIKE :q', q: like)
   end
 
-  # Nueva desde un contacto: su empresa escrita o, sin ella, público en general con su nombre.
+  # Nueva desde un contacto: con el nombre de empresa que llegue en attrs[:name] (lista fría, cobranza) es empresa;
+  # sin él, público en general con el nombre del contacto. El campo «Empresa» del contacto ya no se usa.
   def self.build_for(contact, attrs = {})
-    company = contact.additional_attributes.to_h['company_name'].to_s.strip.presence
+    company = attrs[:name].to_s.strip.presence
     new({ account: contact.account, name: company || contact.name, kind: company ? :company : :general_public,
           email_domain: contact.email.to_s.split('@')[1] }.merge(attrs.compact))
   end

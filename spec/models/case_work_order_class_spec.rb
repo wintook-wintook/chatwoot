@@ -13,6 +13,7 @@ RSpec.describe 'Orden de trabajo — clase de caso', type: :request do
   let(:url)     { "/api/v1/accounts/#{account.id}/case_types" }
 
   it 'solo se ofrece con el flag de la cuenta' do
+    account.disable_features!('case_work_order') # de base desde 2026-12-03; Kontrolya puede quitarla
     params = { case_type: { name: 'Instalación', color: '#0d9488', case_class: 'work_order' } }
     post url, params: params, headers: admin.create_new_auth_token, as: :json
     expect(response).to have_http_status(:unprocessable_entity)

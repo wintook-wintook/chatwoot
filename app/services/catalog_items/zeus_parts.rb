@@ -10,11 +10,23 @@ module CatalogItems::ZeusParts
   module_function
 
   def save(item, raw)
+    take_default_price(item, raw)
     CatalogItem.transaction do
       raise ActiveRecord::Rollback unless item.save && sync_components(item, raw) && sync_prices(item, raw)
 
+      CatalogPriceLists.sync_item!(item)
       true
     end || false
+  end
+
+  # Como en CRM Zeus, el precio del producto es el de la lista predeterminada: el que llega en ese renglón (y su moneda).
+  def take_default_price(item, raw)
+    default_id = CatalogPriceLists.default_for(item.account).id
+    row = Array(raw[:prices]).find { |r| r[:price_list_id].to_i == default_id && r[:price].present? }
+    return unless row
+
+    item.price = row[:price]
+    item.currency_id = row[:currency_id] if row[:currency_id].present?
   end
 
   # Si no es kit, sin componentes; si es kit y llegan `components`, esos.

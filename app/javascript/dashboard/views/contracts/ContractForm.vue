@@ -7,6 +7,7 @@
   Plan-Organizador-Sectores F1.2 (capacidad «Lo incluido»): horas, casos o visitas por periodo; vacío = lo de su tipo.
 -->
 <script>
+import { localDateISO } from 'dashboard/helper/localDate';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import ContractsAPI from 'dashboard/api/contracts';
@@ -20,7 +21,7 @@ import {
   INCLUDED_PERIODS,
 } from './contractHelpers';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDateISO();
 const orNull = value => (value === '' || value === undefined ? null : value);
 
 export default {

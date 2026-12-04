@@ -480,7 +480,8 @@ RSpec.describe Motor2::Functions::Customers do
       stub_model(tool_call('identificar_empresa', { empresa: 'Abarrotes Luna', correo: 'mario@ferresol.mx' }), answer('Gracias.'))
       Motor2::ReplyJob.perform_now(create(:message, account: account, inbox: inbox, conversation: conv, message_type: :incoming,
                                                     content: 'de abarrotes luna', sender: other).id)
-      expect(other.reload.additional_attributes['company_name']).to eq('Abarrotes Luna')
+      expect(other.reload.organization).to be_nil # no se guarda en el contacto: queda en la nota
+      expect(other.additional_attributes).not_to have_key('company_name')
       expect(conv.messages.where(private: true).pluck(:content).join).to include('no está en Organizaciones', 'posible duplicado')
       expect(conv.reload.label_list).to include('empresa-no-encontrada', 'posible-duplicado')
     end

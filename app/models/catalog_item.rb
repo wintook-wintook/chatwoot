@@ -78,11 +78,15 @@ class CatalogItem < ApplicationRecord
   MAX_IMAGE = 5.megabytes
 
   enum kind: { product: 0, service: 1, part: 2 }
+  # Filtro de la lista por «Inventariable»: product = inventariables (también las refacciones), service = no.
+  scope :of_kind, ->(kind) { kinds.key?(kind.to_s) ? where(kind: kind.to_s == 'product' ? %w[product part] : kind) : all } # rubocop:disable Style/NestedTernaryOperator
 
   before_validation :normalize
+  after_update :update_contract_prices, if: -> { saved_change_to_price? || saved_change_to_currency? }
+  # Migración CRM Zeus: el precio es el de la lista predeterminada (CatalogPriceLists); su renglón queda al día.
+  after_save :sync_default_list_price, if: -> { saved_change_to_price? || saved_change_to_currency_id? }
   include CatalogItemParameters
   include CatalogItemZeus # Migración CRM Zeus: estatus, por catalogar, kits, listas de precios, impuestos adicionales
-  after_update :update_contract_prices, if: -> { saved_change_to_price? || saved_change_to_currency? }
 
   validates :name, presence: true, length: { maximum: 200 }
   validates :sku, uniqueness: { scope: :account_id }, allow_nil: true
@@ -116,6 +120,20 @@ class CatalogItem < ApplicationRecord
     self.name = name.to_s.strip
     %i[sku category unit].each { |field| self[field] = self[field].to_s.strip.presence }
     self.currency = currency.to_s.strip.upcase.presence || account_currency
+    sync_kind_and_stockable
+  end
+
+  # Como en CRM Zeus, lo que decide es «Inventariable» (el formulario ya no tiene «Tipo»): marcado = producto (las
+  # refacciones que ya había se quedan como refacción), sin marcar = servicio. Si solo llega el tipo (CSV, API, Dali),
+  # de él sale «Inventariable».
+  def sync_kind_and_stockable
+    if will_save_change_to_kind? && !will_save_change_to_is_stockable?
+      self.is_stockable = !service?
+    elsif !is_stockable?
+      self.kind = 'service'
+    elsif service?
+      self.kind = 'product'
+    end
   end
 
   # Los contratos que siguen el precio de este producto (Contract#fill_catalog_price).
@@ -133,4 +151,6 @@ class CatalogItem < ApplicationRecord
     errors.add(:image, 'debe ser PNG, JPG o WEBP') unless IMAGE_TYPES.include?(image.blob.content_type)
     errors.add(:image, 'debe pesar menos de 5 MB') if image.blob.byte_size > MAX_IMAGE
   end
+
+  def sync_default_list_price = CatalogPriceLists.sync_item!(self)
 end

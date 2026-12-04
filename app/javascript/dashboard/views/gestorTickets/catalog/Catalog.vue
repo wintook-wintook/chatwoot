@@ -3,9 +3,9 @@
   Un solo catálogo para las cotizaciones (Ventas) y los materiales de las
   órdenes (Servicio). Lo edita Ventas con «Todo»; el resto solo lo consulta.
   El costo solo se muestra con «Ver montos». No se borra: se desactiva.
-  Pestaña «Parámetros»: categorías, impuestos y unidades (CatalogParameters).
-  Migración CRM Zeus: pestaña «Listas de precios» (la de catálogos de Zeus, solo esa), filtro «Por catalogar»,
-  estatus y marca de kit en la lista.
+  Solo la lista de productos: los subcatálogos (categorías, unidades, impuestos, retenciones, listas de precios y
+  monedas) están en Catálogos › Catálogos para productos y servicios (ProductCatalogs). Migración CRM Zeus:
+  filtro «Por catalogar», estatus y marca de kit en la lista.
 -->
 <script>
 import { mapGetters } from 'vuex';
@@ -13,17 +13,21 @@ import { useAlert } from 'dashboard/composables';
 import CatalogItemsAPI from 'dashboard/api/catalogItems';
 import Spinner from 'shared/components/Spinner.vue';
 import CatalogItemForm from './CatalogItemForm.vue';
-import CatalogParameters from './CatalogParameters.vue';
-import CrmZeusCatalogs from 'dashboard/views/crmZeus/Catalogs.vue';
 import { formatMoney } from 'dashboard/helper/caseCommercial';
 import { canDo, getUserAccess } from 'dashboard/helper/accessHelper';
 
-const KINDS = ['service', 'product', 'part'];
-const TABS = ['items', 'parameters', 'price_lists', 'currencies'];
+// «Inventariable» (como CRM Zeus): product = inventariables (también las refacciones), service = no inventariables.
+const KINDS = ['product', 'service'];
+// Las pestañas viejas (?tab=parameters…) llevan a Catálogos para productos y servicios.
+const OLD_TABS = {
+  parameters: 'categories',
+  price_lists: 'price_list',
+  currencies: 'currencies',
+};
 
 export default {
   name: 'CatalogView',
-  components: { Spinner, CatalogItemForm, CatalogParameters, CrmZeusCatalogs },
+  components: { Spinner, CatalogItemForm },
   data() {
     return {
       items: [],
@@ -32,9 +36,7 @@ export default {
       perPage: 50,
       canEdit: false,
       loading: true,
-      tab: TABS.includes(this.$route.query.tab)
-        ? this.$route.query.tab
-        : 'items',
+      tab: 'items',
       uncataloguedCount: 0,
       params: { categories: [], taxes: [], units: [], can_edit: false },
       filters: {
@@ -56,16 +58,6 @@ export default {
     }),
     kinds() {
       return KINDS;
-    },
-    tabs() {
-      return TABS;
-    },
-    tabLabel() {
-      const zeus = {
-        price_lists: 'CATALOG.ZEUS.LIST_PRICE_TAB',
-        currencies: 'CATALOG.ZEUS.CURRENCY_TAB',
-      };
-      return key => this.$t(zeus[key] || `CATALOG.TABS.${key.toUpperCase()}`);
     },
     showCost() {
       return canDo(
@@ -95,17 +87,26 @@ export default {
     'filters.category_id': 'reload',
     'filters.active': 'reload',
     'filters.catalog_status': 'reload',
-    // Al regresar de «Listas de precios», el formulario necesita las listas nuevas.
-    tab(value, old) {
-      if (['price_lists', 'currencies'].includes(old)) this.fetchParams();
-    },
   },
   mounted() {
+    const section = OLD_TABS[this.$route.query.tab];
+    if (section) {
+      this.$router.replace({ name: 'product_catalogs', query: { section } });
+      return;
+    }
     this.$store.dispatch('caseTickets/fetchSettings');
     this.fetch();
     this.fetchParams();
   },
   methods: {
+    // Desde el producto: «Dar de alta otra lista» lleva a Catálogos para productos y servicios › Listas de precios.
+    goPriceLists() {
+      this.showForm = false;
+      this.$router.push({
+        name: 'product_catalogs',
+        query: { section: 'price_list' },
+      });
+    },
     reload() {
       this.page = 1;
       this.fetch();
@@ -141,10 +142,6 @@ export default {
       }
     },
     // Al cambiar una lista, los productos pueden traer otro texto de categoría o unidad.
-    onParams(data) {
-      this.params = data;
-      this.fetch();
-    },
     money(value, currency) {
       return value === null || value === undefined
         ? '—'
@@ -253,38 +250,6 @@ export default {
       </div>
     </header>
 
-    <woot-tabs
-      class="px-6 mb-3"
-      :index="tabs.indexOf(tab)"
-      @change="i => (tab = tabs[i])"
-    >
-      <woot-tabs-item
-        v-for="(key, i) in tabs"
-        :key="key"
-        :index="i"
-        :name="tabLabel(key)"
-        :show-badge="false"
-      />
-    </woot-tabs>
-
-    <div v-if="tab === 'parameters'" class="flex-1 px-6 pb-6 overflow-auto">
-      <CatalogParameters :params="params" @update:params="onParams" />
-    </div>
-    <!-- Migración CRM Zeus: las monedas (el mismo catálogo de CRM Zeus y de la organización) -->
-    <div v-if="tab === 'currencies'" class="flex-1 overflow-auto">
-      <CrmZeusCatalogs
-        :only="['currencies']"
-        :title="$t('CATALOG.ZEUS.CURRENCY_TAB')"
-      />
-    </div>
-    <!-- Migración CRM Zeus: las listas de precios (las mismas de CRM Zeus) -->
-    <div v-if="tab === 'price_lists'" class="flex-1 overflow-auto">
-      <CrmZeusCatalogs
-        :only="['price_list']"
-        :title="$t('CATALOG.ZEUS.LIST_PRICE_TAB')"
-      />
-    </div>
-
     <div
       v-if="tab === 'items'"
       class="flex flex-wrap items-center gap-2 px-6 pb-3"
@@ -297,9 +262,9 @@ export default {
         @input="onSearch"
       />
       <select v-model="filters.kind" class="!mb-0 w-44">
-        <option value="">{{ $t('CATALOG.ALL_KINDS') }}</option>
+        <option value="">{{ $t('CATALOG.STOCK.ALL') }}</option>
         <option v-for="kind in kinds" :key="kind" :value="kind">
-          {{ $t(`CATALOG.KINDS.${kind}`) }}
+          {{ $t(`CATALOG.STOCK.${kind}`) }}
         </option>
       </select>
       <select v-model="filters.category_id" class="!mb-0 w-48">
@@ -352,7 +317,7 @@ export default {
               {{ $t('CATALOG.COLUMNS.NAME') }}
             </th>
             <th class="px-3 py-2 font-medium">
-              {{ $t('CATALOG.COLUMNS.KIND') }}
+              {{ $t('CATALOG.STOCK.COLUMN') }}
             </th>
             <th class="px-3 py-2 font-medium">
               {{ $t('CATALOG.COLUMNS.CATEGORY') }}
@@ -401,7 +366,11 @@ export default {
               </span>
             </td>
             <td class="px-3 py-2 whitespace-nowrap">
-              {{ $t(`CATALOG.KINDS.${item.kind}`) }}
+              {{
+                item.kind === 'service'
+                  ? $t('CATALOG.STOCK.NO')
+                  : $t('CATALOG.STOCK.YES')
+              }}
             </td>
             <td class="px-3 py-2">{{ item.category || '—' }}</td>
             <td class="px-3 py-2">{{ item.unit || '—' }}</td>
@@ -455,6 +424,7 @@ export default {
       :show-cost="showCost"
       @close="showForm = false"
       @saved="onSaved"
+      @go-price-lists="goPriceLists"
     />
   </div>
 </template>

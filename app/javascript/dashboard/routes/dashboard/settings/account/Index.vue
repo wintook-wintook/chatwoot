@@ -1,7 +1,7 @@
 <!--
   Configuración de la cuenta: datos generales (nombre, idioma, dominio, correo de soporte, resolver solas, ID y
   versión), Marca (AccountBrandSettings) y Asistente (AccountAssistantSettings). Desde 2026-12-01 vive dentro de
-  Ajustes › Tu empresa, una parte por pestaña (`section`: data | brand | assistant); sin `section`, todo junto.
+  Ajustes › Tu empresa, una parte por pestaña (`section`: general = data + brand | assistant); sin `section`, todo junto.
 -->
 <script>
 import { useVuelidate } from '@vuelidate/core';
@@ -111,6 +111,7 @@ export default {
   },
   methods: {
     shows(part) {
+      if (this.section === 'general') return ['data', 'brand'].includes(part);
       return !this.section || this.section === part;
     },
     async initializeAccount() {
@@ -267,6 +268,15 @@ export default {
         </div>
       </div>
 
+      <woot-submit-button
+        class="button nice success button--fixed-top"
+        :button-text="$t('GENERAL_SETTINGS.SUBMIT')"
+        :loading="isUpdating"
+      />
+    </form>
+    <AccountBrandSettings v-if="!uiFlags.isFetchingItem && shows('brand')" />
+    <!-- ID de la cuenta y versión al final (2026-12-03: en General, después de Logo y colores). -->
+    <template v-if="!uiFlags.isFetchingItem && shows('data')">
       <div
         class="flex flex-row p-4 border-slate-25 dark:border-slate-700 text-black-900 dark:text-slate-300"
       >
@@ -297,14 +307,7 @@ export default {
           <div>{{ `Build ${globalConfig.gitSha}` }}</div>
         </div>
       </div>
-
-      <woot-submit-button
-        class="button nice success button--fixed-top"
-        :button-text="$t('GENERAL_SETTINGS.SUBMIT')"
-        :loading="isUpdating"
-      />
-    </form>
-    <AccountBrandSettings v-if="!uiFlags.isFetchingItem && shows('brand')" />
+    </template>
     <AccountAssistantSettings
       v-if="!uiFlags.isFetchingItem && shows('assistant')"
     />

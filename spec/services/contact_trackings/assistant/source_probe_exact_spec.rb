@@ -43,6 +43,7 @@ RSpec.describe ContactTrackings::Assistant::SourceProbeExact do
   end
 
   it 'sin Google activo, las hojas no se consultan' do
+    account.disable_features!('google_calendar') # de base desde 2026-12-03
     expect(probe.sheet_lookup('Precios | Producto=? | Precio', 'x')).to eq(kind: 'sheet_lookup', error: 'google_disabled')
   end
 

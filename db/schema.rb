@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_09_100500) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -68,11 +68,13 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_100500) do
     t.bigint "access_role_id"
     t.jsonb "field_profile", default: {}, null: false
     t.string "phone"
+    t.bigint "price_list_id"
     t.index ["access_role_id"], name: "index_account_users_on_access_role_id"
     t.index ["account_id", "user_id"], name: "uniq_user_id_per_account_id", unique: true
     t.index ["account_id"], name: "index_account_users_on_account_id"
     t.index ["agent_contact_id"], name: "index_account_users_on_agent_contact_id"
     t.index ["custom_role_id"], name: "index_account_users_on_custom_role_id"
+    t.index ["price_list_id"], name: "index_account_users_on_price_list_id"
     t.index ["user_id"], name: "index_account_users_on_user_id"
   end
 
@@ -571,6 +573,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_100500) do
     t.datetime "created_at", null: false
     t.bigint "case_task_id"
     t.index ["account_id", "created_at"], name: "index_case_events_on_account_id_and_created_at"
+    t.index ["account_id", "event_type"], name: "index_case_events_on_account_id_and_event_type"
     t.index ["case_task_id"], name: "index_case_events_on_case_task_id"
     t.index ["case_ticket_id", "event_type"], name: "index_case_events_on_case_ticket_id_and_event_type"
     t.index ["payload"], name: "index_case_events_on_payload", using: :gin
@@ -689,6 +692,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_100500) do
     t.index ["contact_id"], name: "index_case_meetings_on_contact_id"
     t.index ["google_event_id"], name: "index_case_meetings_on_google_event_id"
     t.index ["organization_id"], name: "index_case_meetings_on_organization_id"
+    t.index ["organizer_id", "starts_at"], name: "index_case_meetings_on_organizer_id_and_starts_at"
+    t.index ["starts_at"], name: "index_case_meetings_active_starts_at", where: "(status = ANY (ARRAY[0, 4]))"
     t.index ["task_recurrence_id"], name: "index_case_meetings_on_task_recurrence_id"
   end
 
@@ -836,6 +841,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_100500) do
     t.bigint "completed_by_contact_id"
     t.bigint "task_recurrence_id"
     t.index ["account_id", "priority"], name: "index_case_tasks_on_account_id_and_priority"
+    t.index ["account_id", "status", "due_at"], name: "index_case_tasks_on_account_id_and_status_and_due_at"
     t.index ["account_id"], name: "index_case_tasks_on_account_id"
     t.index ["assignee_id", "planned_on"], name: "index_case_tasks_on_assignee_id_and_planned_on"
     t.index ["assignee_id"], name: "index_case_tasks_on_assignee_id"
@@ -964,6 +970,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_100500) do
     t.index ["account_id", "case_type_id"], name: "index_case_tickets_on_account_id_and_case_type_id"
     t.index ["account_id", "committed_at"], name: "index_case_tickets_on_account_committed", where: "(committed_at IS NOT NULL)"
     t.index ["account_id", "contact_id"], name: "index_case_tickets_on_account_id_and_contact_id"
+    t.index ["account_id", "created_at"], name: "index_case_tickets_on_account_id_and_created_at"
     t.index ["account_id", "due_at"], name: "index_case_tickets_on_account_id_and_due_at"
     t.index ["account_id", "folio"], name: "index_case_tickets_on_account_and_folio", unique: true, where: "(folio IS NOT NULL)"
     t.index ["account_id", "outcome"], name: "index_case_tickets_on_account_id_and_outcome"
@@ -971,6 +978,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_100500) do
     t.index ["account_id", "status"], name: "index_case_tickets_on_account_id_and_status"
     t.index ["account_id", "ticket_kind"], name: "index_case_tickets_on_account_id_and_ticket_kind"
     t.index ["affected_service_id"], name: "index_case_tickets_on_affected_service_id"
+    t.index ["assignee_id", "status"], name: "index_case_tickets_on_assignee_id_and_status"
     t.index ["case_type_column_id"], name: "index_case_tickets_on_case_type_column_id"
     t.index ["category_id"], name: "index_case_tickets_on_category_id"
     t.index ["contact_id"], name: "index_case_tickets_on_contact_id"
@@ -987,6 +995,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_100500) do
     t.index ["project_due_on"], name: "index_case_tickets_on_project_due_on", where: "(project_due_on IS NOT NULL)"
     t.index ["report_token"], name: "index_case_tickets_on_report_token", unique: true
     t.index ["requester_id"], name: "index_case_tickets_on_requester_id"
+    t.index ["resolved_at"], name: "index_case_tickets_resolved_at_resolved", where: "(status = 6)"
+    t.index ["sla_status"], name: "index_case_tickets_sla_open", where: "((status <> ALL (ARRAY[6, 7, 8])) AND (sla_status = ANY (ARRAY[0, 1])))"
   end
 
   create_table "case_time_entries", force: :cascade do |t|
@@ -1594,6 +1604,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_100500) do
     t.index ["tracking_campaign_id", "prospect_stage"], name: "index_contact_trackings_on_campaign_and_prospect_stage"
     t.index ["tracking_campaign_id", "subject_variant"], name: "index_contact_trackings_on_campaign_and_subject_variant", where: "(subject_variant IS NOT NULL)"
     t.index ["tracking_campaign_id"], name: "index_contact_trackings_on_tracking_campaign_id"
+    t.index ["tracking_template_id", "created_at"], name: "index_contact_trackings_on_tracking_template_id_and_created_at"
   end
 
   create_table "contacts", id: :serial, force: :cascade do |t|
@@ -1866,13 +1877,13 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_100500) do
     t.bigint "characteristic_id", null: false
     t.string "name", limit: 20, null: false
     t.string "code", limit: 3
+    t.integer "position", default: 0, null: false
     t.string "erp_id"
     t.datetime "erp_synced_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "position", default: 0, null: false
-    t.index "characteristic_id, lower((name)::text)", name: "index_crm_characteristic_values_unique_name", unique: true
     t.index "characteristic_id, lower((code)::text)", name: "index_crm_characteristic_values_unique_code", unique: true, where: "(code IS NOT NULL)"
+    t.index "characteristic_id, lower((name)::text)", name: "index_crm_characteristic_values_unique_name", unique: true
     t.index ["characteristic_id", "erp_id"], name: "index_crm_characteristic_values_on_erp_id", unique: true, where: "(erp_id IS NOT NULL)"
   end
 
@@ -1941,6 +1952,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_100500) do
     t.datetime "updated_at", null: false
     t.string "erp_id"
     t.datetime "erp_synced_at"
+    t.boolean "for_distributors", default: false, null: false
     t.index "account_id, kind, lower((name)::text)", name: "index_crm_lookups_unique_name", unique: true
     t.index ["account_id", "kind", "erp_id"], name: "index_crm_lookups_on_erp_id", unique: true, where: "(erp_id IS NOT NULL)"
     t.index ["account_id"], name: "index_crm_lookups_on_account_id"
@@ -2763,6 +2775,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_100500) do
     t.datetime "created_at", null: false
     t.index ["account_id", "kanban_type_process_id", "created_at"], name: "index_kanban_moves_on_account_board_created"
     t.index ["conversation_id"], name: "index_kanban_moves_on_conversation_id"
+    t.index ["kanban_type_process_id", "created_at"], name: "index_kanban_moves_on_kanban_type_process_id_and_created_at"
   end
 
   create_table "kanban_processes", force: :cascade do |t|
@@ -3029,6 +3042,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_100500) do
     t.datetime "last_activity_at", default: -> { "CURRENT_TIMESTAMP" }
     t.jsonb "meta", default: {}
     t.index ["account_id"], name: "index_notifications_on_account_id"
+    t.index ["created_at"], name: "index_notifications_on_created_at"
     t.index ["last_activity_at"], name: "index_notifications_on_last_activity_at"
     t.index ["primary_actor_type", "primary_actor_id"], name: "uniq_primary_actor_per_account_notifications"
     t.index ["secondary_actor_type", "secondary_actor_id"], name: "uniq_secondary_actor_per_account_notifications"
@@ -3874,6 +3888,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_100500) do
     t.string "url", limit: 2000, null: false
     t.datetime "created_at", null: false
     t.index ["account_id"], name: "index_tracking_campaign_clicks_on_account_id"
+    t.index ["contact_tracking_id"], name: "index_tracking_campaign_clicks_on_contact_tracking_id"
     t.index ["tracking_campaign_id", "contact_id"], name: "index_campaign_clicks_on_campaign_and_contact"
     t.index ["tracking_campaign_id"], name: "index_tracking_campaign_clicks_on_tracking_campaign_id"
   end
@@ -3970,6 +3985,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_100500) do
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_tracking_deliveries_on_account_id"
     t.index ["contact_tracking_id"], name: "index_tracking_deliveries_on_contact_tracking_id"
+    t.index ["created_at"], name: "index_tracking_deliveries_on_created_at"
     t.index ["message_id"], name: "index_tracking_deliveries_on_message_id", unique: true
     t.index ["sent_at"], name: "index_tracking_deliveries_pending_confirmation", where: "((status)::text = 'sent'::text)"
     t.index ["source_id"], name: "index_tracking_deliveries_on_source_id"
@@ -4227,6 +4243,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_100500) do
   add_foreign_key "access_roles", "accounts"
   add_foreign_key "account_users", "access_roles", on_delete: :nullify
   add_foreign_key "account_users", "contacts", column: "agent_contact_id"
+  add_foreign_key "account_users", "crm_lookups", column: "price_list_id", on_delete: :nullify
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "agent_test_batches", "accounts"
@@ -4451,10 +4468,10 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_100500) do
   add_foreign_key "crm_quotes", "crm_organizations", column: "organization_id"
   add_foreign_key "crm_quotes", "crm_payment_terms", column: "payment_term_id", on_delete: :nullify
   add_foreign_key "crm_quotes", "crm_sellers", column: "seller_id", on_delete: :nullify
+  add_foreign_key "crm_quotes", "crm_warehouses", column: "warehouse_id"
   add_foreign_key "crm_quotes", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "crm_quotes", "users", column: "status_changed_by_id", on_delete: :nullify
   add_foreign_key "crm_quotes", "users", column: "updated_by_id", on_delete: :nullify
-  add_foreign_key "crm_quotes", "crm_warehouses", column: "warehouse_id"
   add_foreign_key "crm_sellers", "accounts"
   add_foreign_key "crm_sellers", "users", on_delete: :nullify
   add_foreign_key "crm_settings", "accounts"

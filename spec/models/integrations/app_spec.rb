@@ -55,6 +55,7 @@ RSpec.describe Integrations::App do
       let(:app_name) { 'linear' }
 
       it 'returns true if the linear integration feature is disabled' do
+        account.disable_features!('linear_integration') # de base desde 2026-12-03
         expect(app.active?(account)).to be false
       end
 

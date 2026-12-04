@@ -49,6 +49,26 @@ export const caseRecurrencePayload = (form, recurrence, ticketId, today) => ({
   ...recurrencePayload(recurrence),
 });
 
+// Al guardar: cuándo sale la primera (2026-12-03, observación de Mario: si la fecha es futura no se crea nada hoy y
+// parecía que no se había guardado). `rec`: la que regresa el servidor (generated_count, next_on).
+export const firstOutText = (rec, vm) => {
+  if (!rec) return '';
+  if (Number(rec.generated_count) > 0)
+    return vm.$t('RECURRING_TASKS.FIRST_TODAY');
+  if (!rec.next_on) return '';
+  const date = new Date(`${rec.next_on}T00:00`).toLocaleDateString(
+    vm.$i18n?.locale || 'es',
+    { weekday: 'long', day: 'numeric', month: 'short' }
+  );
+  return vm.$t('RECURRING_TASKS.FIRST_ON', { date });
+};
+
+// Se repite cada semana: el día sugerido sigue a la fecha (si solo hay uno elegido).
+export const weekdayFollowsDate = (recurrence, date) => {
+  if (!date || (recurrence.weekdays || []).length > 1) return recurrence;
+  return { ...recurrence, weekdays: [new Date(`${date}T00:00`).getDay()] };
+};
+
 // El texto corto para la lista y la confirmación. `vm`: el componente (su $t y $tc).
 export const describeRecurrence = (rec, vm) => {
   const t = (key, params) => vm.$t(key, params);

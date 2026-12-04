@@ -5,6 +5,7 @@
   importación CSV.
 -->
 <script>
+import { getUserAccess, isDistributor } from 'dashboard/helper/accessHelper';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import OrganizationsAPI from 'dashboard/api/organizations';
@@ -42,6 +43,16 @@ export default {
     };
   },
   computed: {
+    // Rol «Distribuidor» (2026-12-03): sin convertir a cliente, importar/exportar ni condiciones de crédito
+    // (el servidor también lo cumple: Distributors).
+    distributor() {
+      return isDistributor(
+        getUserAccess(
+          this.$store.getters.getCurrentUser,
+          this.$store.getters.getCurrentAccountId
+        )
+      );
+    },
     ...mapGetters({ currentUser: 'getCurrentUser' }),
     access() {
       return organizationAccess(this.currentUser, this.$route.params.accountId);
@@ -114,6 +125,19 @@ export default {
     },
     async downloadTemplate() {
       const { data } = await OrganizationsAPI.template();
+      this.saveCsv(data);
+    },
+    // Exportar: lo de la pestaña y búsqueda actuales (se corrige en Excel y se vuelve a importar).
+    async exportCsv() {
+      try {
+        const { q, stage, kind } = this.filters;
+        const { data } = await OrganizationsAPI.exportCsv({ q, stage, kind });
+        this.saveCsv(data);
+      } catch {
+        useAlert(this.$t('ORGANIZATIONS.EXPORT_ERROR'));
+      }
+    },
+    saveCsv(data) {
       const url = URL.createObjectURL(data);
       const link = document.createElement('a');
       link.href = url;
@@ -175,6 +199,7 @@ export default {
       </div>
       <div v-if="access.canEdit" class="flex flex-wrap items-center gap-2">
         <woot-button
+          v-if="!distributor"
           variant="smooth"
           color-scheme="secondary"
           size="small"
@@ -184,15 +209,27 @@ export default {
           {{ $t('ORGANIZATIONS.ASSISTANT.OPEN') }}
         </woot-button>
         <woot-button
+          v-if="!distributor"
           variant="smooth"
           color-scheme="secondary"
           size="small"
           icon="arrow-download"
+          @click="exportCsv"
+        >
+          {{ $t('ORGANIZATIONS.EXPORT') }}
+        </woot-button>
+        <woot-button
+          v-if="!distributor"
+          variant="smooth"
+          color-scheme="secondary"
+          size="small"
+          icon="document"
           @click="downloadTemplate"
         >
           {{ $t('ORGANIZATIONS.TEMPLATE') }}
         </woot-button>
         <label
+          v-if="!distributor"
           v-tooltip="$t('ORGANIZATIONS.IMPORT_HELP')"
           class="mb-0 cursor-pointer button smooth secondary small"
         >

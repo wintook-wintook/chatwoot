@@ -104,8 +104,9 @@ class Whatsapp::TemplateVariableResolver
     @contact&.phone_number
   end
 
+  # {{empresa}}: la organización del contacto.
   def company
-    @contact&.additional_attributes.to_h['company_name']
+    @contact&.organization&.name
   end
 
   def agent_name

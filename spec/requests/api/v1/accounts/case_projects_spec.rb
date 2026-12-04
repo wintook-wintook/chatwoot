@@ -21,6 +21,7 @@ RSpec.describe 'Case Tickets API — proyectos' do
   end
 
   it 'se ofrece con su flag, nace con sus fases, sin SLA ni portal, y el bot sí lo ve' do
+    account.disable_features!('case_project') # de base desde 2026-12-03; Kontrolya puede quitarla
     json(:post, "/api/v1/accounts/#{account.id}/case_types", case_type: { name: 'Obra', color: '#6366f1', case_class: 'project' })
     expect(response).to have_http_status(:unprocessable_entity)
     account.enable_features!('case_project')

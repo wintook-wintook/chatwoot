@@ -16,6 +16,7 @@
 #  agent_contact_id :bigint
 #  custom_role_id   :bigint
 #  inviter_id       :bigint
+#  price_list_id    :bigint
 #  user_id          :bigint
 #
 # Indexes
@@ -24,6 +25,7 @@
 #  index_account_users_on_account_id        (account_id)
 #  index_account_users_on_agent_contact_id  (agent_contact_id)
 #  index_account_users_on_custom_role_id    (custom_role_id)
+#  index_account_users_on_price_list_id     (price_list_id)
 #  index_account_users_on_user_id           (user_id)
 #  uniq_user_id_per_account_id              (account_id,user_id) UNIQUE
 #
@@ -31,6 +33,7 @@
 #
 #  fk_rails_...  (access_role_id => access_roles.id) ON DELETE => nullify
 #  fk_rails_...  (agent_contact_id => contacts.id)
+#  fk_rails_...  (price_list_id => crm_lookups.id) ON DELETE => nullify
 #
 
 class AccountUser < ApplicationRecord
@@ -45,6 +48,7 @@ class AccountUser < ApplicationRecord
   belongs_to :agent_contact, class_name: 'Contact', optional: true
   # Plan-Roles-Permisos — sin rol = Supervisor (ver Access::Grant)
   belongs_to :access_role, optional: true
+  belongs_to :price_list, class_name: 'CrmLookup', optional: true # Distribuidor: con qué lista cotiza (Distributors)
   # ================================================================================
 
   enum role: { agent: 0, administrator: 1 }

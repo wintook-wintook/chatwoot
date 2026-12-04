@@ -23,7 +23,8 @@ module Assistant::SalesToolDefinitions
        'Avance contra el presupuesto por vendedor y sus clientes, y las oportunidades abiertas que podrían cubrir lo que falta.',
        PERIOD.merge(seller: SELLER, currency: str('Moneda, p. ej. MXN'))),
     fn('pipeline_health',
-       'Salud del embudo: abierto y ponderado, por etapa, compromisos vencidos, cierres vencidos, sin fecha y estancadas.',
+       'Salud del embudo: abierto y ponderado, por etapa, compromisos vencidos, cierres vencidos, sin fecha, estancadas y ' \
+       'lo comprometido por el cliente por tipo de oportunidad (committed_by_type).',
        { seller: SELLER }),
     fn('sales_breakdown',
        'Ranking de lo ganado por vendedor o por cliente (monto, tratos, ticket promedio, tasa de cierre).',

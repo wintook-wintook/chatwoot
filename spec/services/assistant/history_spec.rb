@@ -72,6 +72,18 @@ RSpec.describe Assistant::History do
       expect(described_class.clean(text)).to eq('Pulsa «Llamar».')
     end
 
+    it 'quita la firma de solo nombre y fecha (2026-12-04)' do
+      expect(described_class.clean("Hoy no tienes tareas.\n\nMariana, 2026-12-04.")).to eq('Hoy no tienes tareas.')
+      expect(described_class.clean("Listo.\n\nMariana, viernes 04 de diciembre de 2026, 08:44.")).to eq('Listo.')
+      expect(described_class.clean("Sin visitas.\n\nJohn, 04 de diciembre de 2026.")).to eq('Sin visitas.')
+      expect(described_class.clean("No.\n\nMariana, hoy es viernes 04 de diciembre de 2026, 08:52.")).to eq('No.')
+    end
+
+    it 'no quita una línea final con fecha que es parte de la respuesta' do
+      text = "Tu próxima cita:\n- Revisión con Jane, 2026-12-05 a las 10:00"
+      expect(described_class.clean(text)).to eq(text)
+    end
+
     it 'no toca un texto normal' do
       expect(described_class.clean('Los datos de la conversación están en la ficha.')).to eq('Los datos de la conversación están en la ficha.')
     end

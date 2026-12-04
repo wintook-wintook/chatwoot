@@ -1,7 +1,8 @@
 <!--
   Plan-Organizador-Sectores §8 — «Esta parte está apagada»: se llega por una liga (WhatsApp, Dali, favoritos) a la
-  pantalla de una capacidad apagada en Ajustes › Tu empresa › Capacidades. El administrador ve su nombre y la
-  prende desde aquí; los demás, a quién pedírselo.
+  pantalla de algo apagado. 2026-12-03: el cliente solo maneja módulos. Si es de un módulo apagado, el
+  administrador va a Ajustes › Tu empresa › Módulos a prenderlo; si el módulo está prendido, la apagó Kontrolya
+  (súper administrador) y se le pide a Kontrolya. Los demás ven a quién pedírselo.
 -->
 <script>
 import { mapGetters } from 'vuex';
@@ -12,12 +13,19 @@ const T = 'BUSINESS_PROFILE.OFF';
 export default {
   name: 'CapabilityOff',
   data() {
-    return { name: '' };
+    return { name: '', moduleName: '', moduleOpen: false };
   },
   computed: {
     ...mapGetters({ currentRole: 'getCurrentRole' }),
     isAdmin() {
       return this.currentRole === 'administrator';
+    },
+    // De un módulo apagado: se prende el módulo; de un módulo prendido: la apagó Kontrolya.
+    message() {
+      if (!this.name) return this.t('GENERIC');
+      if (this.moduleName && !this.moduleOpen)
+        return this.t('NAMED', { name: this.name, module: this.moduleName });
+      return this.t('NAMED_KONTROLYA', { name: this.name });
     },
     accountId() {
       return Number(this.$route.params.accountId);
@@ -31,6 +39,9 @@ export default {
         c => c.key === this.$route.query.capability
       );
       this.name = cap ? cap.name : '';
+      const mod = cap && (data.modules || []).find(m => m.key === cap.module);
+      this.moduleName = mod ? mod.name : '';
+      this.moduleOpen = !!(cap && cap.module_open);
     } catch (e) {
       this.name = '';
     }
@@ -43,7 +54,7 @@ export default {
       this.$router.push({
         name: 'business_profile',
         params: { accountId: this.accountId },
-        query: { section: 'capacidades' },
+        query: { section: 'modulos' },
       });
     },
   },
@@ -61,9 +72,13 @@ export default {
         {{ t('TITLE') }}
       </h1>
       <p class="m-0 text-sm text-slate-600 dark:text-slate-300">
-        {{ name ? t('NAMED', { name }) : t('GENERIC') }}
+        {{ message }}
       </p>
-      <woot-button v-if="isAdmin" size="small" @click="turnOn">
+      <woot-button
+        v-if="isAdmin && moduleName && !moduleOpen"
+        size="small"
+        @click="turnOn"
+      >
         {{ t('TURN_ON') }}
       </woot-button>
       <p v-else class="m-0 text-xs text-slate-500">{{ t('ASK_ADMIN') }}</p>

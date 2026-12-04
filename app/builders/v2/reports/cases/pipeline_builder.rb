@@ -16,6 +16,7 @@
 class V2::Reports::Cases::PipelineBuilder < V2::Reports::Cases::BaseBuilder
   include V2::Reports::Cases::PipelineOpenParts
   include V2::Reports::Cases::PipelineCommitmentParts
+  include V2::Reports::Cases::PipelineCommittedByType # «Comprometido por tipo de oportunidad»
   SECONDS_PER_DAY = 86_400.0
   AMOUNT   = 'COALESCE(SUM(case_tickets.amount), 0)'
   WEIGHTED = 'COALESCE(SUM(case_tickets.amount * COALESCE(case_tickets.probability, 0) / 100.0), 0)'
@@ -35,6 +36,7 @@ class V2::Reports::Cases::PipelineBuilder < V2::Reports::Cases::BaseBuilder
       loss_reasons: loss_reasons,
       by_assignee: by_assignee,
       by_type: by_type,
+      committed_by_type: committed_by_type,
       forecast: forecast
     }
   end

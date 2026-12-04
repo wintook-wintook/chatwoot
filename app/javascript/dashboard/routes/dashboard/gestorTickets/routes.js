@@ -133,6 +133,15 @@ export const routes = [
     component: () =>
       import('../../../views/gestorTickets/catalog/SalesConditions.vue'),
   },
+  // Migración CRM Zeus — Catálogos › Catálogos para productos y servicios (categorías, unidades, impuestos,
+  // retenciones, listas de precios y monedas; antes eran pestañas de Productos y servicios).
+  {
+    path: frontendURL('accounts/:accountId/tickets/product-catalogs'),
+    name: 'product_catalogs',
+    meta: AGENT,
+    component: () =>
+      import('../../../views/gestorTickets/catalog/ProductCatalogs.vue'),
+  },
   // Migración CRM Zeus F3 — Catálogos › Organizaciones (listas, monedas y ubicaciones).
   {
     path: frontendURL('accounts/:accountId/tickets/organization-catalogs'),
@@ -147,10 +156,18 @@ export const routes = [
     meta: AGENT,
     component: () => import('../../../views/obligations/ObligationTypes.vue'),
   },
-  // Presupuesto de ventas — Inicio › Presupuesto: avance y captura.
+  // Presupuesto de ventas — Ventas › Presupuesto (Administrador y Supervisor: todo, avance y captura).
   {
     path: frontendURL('accounts/:accountId/tickets/budget'),
     name: 'gestorTickets_sales_budgets',
+    meta: AGENT,
+    component: () =>
+      import('../../../views/gestorTickets/salesBudgets/SalesBudgets.vue'),
+  },
+  // Inicio › Mi presupuesto (Vendedor, Técnico, Consulta): la misma pantalla; el servidor solo da lo suyo.
+  {
+    path: frontendURL('accounts/:accountId/tickets/my-budget'),
+    name: 'my_sales_budget',
     meta: AGENT,
     component: () =>
       import('../../../views/gestorTickets/salesBudgets/SalesBudgets.vue'),
@@ -197,7 +214,19 @@ export const routes = [
     path: frontendURL('accounts/:accountId/tickets/tasks'),
     name: 'gestorTickets_tasks',
     meta: { permissions: ['administrator', 'agent'] },
-    component: () => import('../../../views/gestorTickets/Tasks.vue'),
+    // 2026-12-03: las tareas viven en Inicio › Mi resumen: Mi día es su pestaña; las demás (mine, recurring…) van en
+    // la pestaña Tareas con ?view=.
+    redirect: to => {
+      const { tab, ...query } = to.query;
+      const view = tab && tab !== 'my_day' ? tab : null;
+      return {
+        name: 'my_summary',
+        params: to.params,
+        query: view
+          ? { ...query, tab: 'tasks', view }
+          : { ...query, tab: 'my_day' },
+      };
+    },
   },
   {
     path: frontendURL('accounts/:accountId/tickets/rules'),

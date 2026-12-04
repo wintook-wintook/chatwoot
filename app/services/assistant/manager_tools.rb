@@ -52,7 +52,8 @@ module Assistant::ManagerTools
 
     days = args['days'].to_i.positive? ? [args['days'].to_i, 120].min : 30
     today = @zone.today
-    active = @account.contracts.active.includes(:contact, :organization, :contract_type)
+    # Como la pantalla: con Clientes «solo lo suyo», solo los contratos de sus contactos (2026-12-04).
+    active = @account.contracts.active.where(contact_id: contacts.select(:id)).includes(:contact, :organization, :contract_type)
     ending = active.where(ends_on: today..(today + days)).order(:ends_on).limit(MANAGER_TOP * 3).map { |c| contract_row(c) }
     { ending_within_days: days, ending: ending, policies_running_out: policies_running_out(active),
       page: 'Clientes › Contratos' }

@@ -32,7 +32,6 @@ export default {
     },
     rows() {
       return [
-        { key: 'COMPANY', value: this.additional.company_name },
         { key: 'LOCATION', value: this.location },
         { key: 'CREATED_AT', value: formatDate(this.contact.created_at) },
         {

@@ -11,7 +11,8 @@
 #                      espera un poco (un solo mensaje de la campaña por día).
 #   nunca              los que dijeron que no, «no me escriban», se dieron de baja o ya atiende una persona (tienen outcome).
 #
-# Cada uno una sola vez por recordatorio (motor2_state['event_reminders']). En WhatsApp, pasadas 24 h desde su último
+# Cada uno una sola vez por recordatorio (motor2_state['event_reminders']): se aparta ANTES de mandarlo
+# (TrackingCampaigns::ReminderClaim), así dos corridas encimadas nunca le escriben dos veces. En WhatsApp, pasadas 24 h desde su último
 # mensaje solo sale con plantilla (Motor2::LateMessage); si no se puede y había confirmado, queda una nota en la
 # conversación para que alguien le escriba.
 module TrackingCampaigns::EventReminders
@@ -67,10 +68,12 @@ module TrackingCampaigns::EventReminders
   end
 
   def not_reminded(campaign, kind)
-    campaign.contact_trackings.where.not("COALESCE(motor2_state -> 'event_reminders', '[]'::jsonb) ? :kind", kind: kind)
+    campaign.contact_trackings.where.not(TrackingCampaigns::ReminderClaim::REMINDED_SQL, kind: kind)
   end
 
   def deliver(campaign, event, tracking, kind, pending:)
+    return false unless claim(tracking, kind)
+
     config = config(campaign)
     message = Motor2::LateMessage.deliver(tracking, text_for(campaign, event, tracking, kind, pending: pending),
                                           template: Settings.template_for(config, pending))
@@ -129,9 +132,14 @@ module TrackingCampaigns::EventReminders
     tracking.update_columns(scheduled_for: event.starts_at + 1.minute, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
   end
 
+  def claim(tracking, kind) = TrackingCampaigns::ReminderClaim.call(tracking, kind)
+
+  # Respaldo: si algo guardó motor2_state sin la marca, se vuelve a poner.
   def mark(tracking, kind)
     state = tracking.reload.motor2_state.to_h
-    done = (Array(state['event_reminders']) + [kind]).uniq
+    return if Array(state['event_reminders']).include?(kind)
+
+    done = Array(state['event_reminders']) + [kind]
     tracking.update_columns(motor2_state: state.merge('event_reminders' => done), updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
   end
 

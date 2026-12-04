@@ -1,6 +1,7 @@
 <!--
   Plan-Organizador-Sectores F1.3 — cómo se cobra un tiempo dedicado: entra en la póliza, cobrable o interno.
-  Solo con la capacidad «Horas cobrables». v-model: 'included' | 'billable' | 'internal' | null (null = por omisión:
+  Solo con la capacidad «Horas cobrables» y si a ese cliente se le cobra por hora (`available`, lo dice el servidor:
+  tarifa o póliza con horas; 2026-12-03). v-model: 'included' | 'billable' | 'internal' | null (null = por omisión:
   póliza si el cliente tiene horas incluidas en un contrato; si no, cobrable; sin cliente, interno).
 -->
 <script>
@@ -14,14 +15,19 @@ export default {
   props: {
     value: { type: String, default: null },
     compact: { type: Boolean, default: false },
+    // A este cliente se le cobra por hora (BillableHours.applies_to?): si no, no se pregunta.
+    available: { type: Boolean, default: true },
   },
   emits: ['input'],
   computed: {
     ...mapGetters({ accountId: 'getCurrentAccountId' }),
     enabled() {
-      return this.$store.getters['accounts/hasCapability'](
-        this.accountId,
-        'billable_hours'
+      return (
+        this.available &&
+        this.$store.getters['accounts/hasCapability'](
+          this.accountId,
+          'billable_hours'
+        )
       );
     },
     kinds() {

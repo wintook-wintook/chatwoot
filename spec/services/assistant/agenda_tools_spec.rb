@@ -102,7 +102,7 @@ RSpec.describe Assistant::AgendaTools do
   end
 
   it 'con Agenda en «solo lo suyo» no ve el día de otro' do
-    own = instance_double(Access::Grant, own?: true)
+    own = instance_double(Access::Grant, own?: true, allowed?: true, admin?: false)
     allow(own).to receive(:own?).with(:agenda).and_return(true)
     limited = Assistant::Tools.new(account: account, user: user, grant: own, zone: Time.zone)
     today = Time.zone.today.iso8601

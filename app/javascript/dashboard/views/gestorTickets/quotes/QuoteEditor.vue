@@ -25,6 +25,7 @@ import QuoteStatusChip from './QuoteStatusChip.vue';
 import QuoteOutcomeModal from './QuoteOutcomeModal.vue';
 import QuoteMilestones from './QuoteMilestones.vue'; // Plan-Organizador-Sectores F1.6
 import { formatMoney } from 'dashboard/helper/caseCommercial';
+import { getUserAccess, isDistributor } from 'dashboard/helper/accessHelper';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import { backKind, backPath, backQuery } from '../backLink';
 import OrganizationContactFields from 'dashboard/views/organizations/OrganizationContactFields.vue';
@@ -56,6 +57,7 @@ export default {
       showMore: false,
       prompt: null,
       taxes: [], // Productos y servicios › Parámetros: trasladados y retenciones
+      currencies: [], // Catálogos › Organizaciones › Monedas (con clave ISO)
       priceLists: [], // Migración CRM Zeus: las listas de precios
       formats: [], // Cotizaciones › Formatos
       paymentTerms: [], // Catálogos › Condiciones de pago
@@ -66,7 +68,18 @@ export default {
     ...mapGetters({
       agents: 'agents/getAgents',
       caseSettings: 'caseTickets/getCaseSettings',
+      currentUser: 'getCurrentUser',
+      currentAccountId: 'getCurrentAccountId',
     }),
+    // Rol «Distribuidor» (2026-12-03): cotiza con su lista; no cambia el precio, el formato, la condición de pago ni
+    // la general, ni agrega conceptos libres (el servidor también lo cumple: Distributors).
+    distributorAccess() {
+      const access = getUserAccess(this.currentUser, this.currentAccountId);
+      return isDistributor(access) ? access : null;
+    },
+    distributor() {
+      return !!this.distributorAccess;
+    },
     // Plan-Organizador-Sectores F1.6 — esquema de cobro (con la capacidad «Cobro por hitos»).
     showMilestones() {
       return (
@@ -168,6 +181,21 @@ export default {
     defaultTax() {
       return (this.caseSettings && this.caseSettings.default_tax_percent) || 0;
     },
+    // La moneda: las activas del catálogo (con clave) y la que ya trae la cotización aunque no esté ahí.
+    currencyOptions() {
+      const list = this.currencies.filter(c => c.iso_code && c.active);
+      const code = (this.form.currency || '').toUpperCase();
+      if (!code || list.some(c => c.iso_code === code)) return list;
+      return [...list, { id: `iso-${code}`, iso_code: code, name: '' }];
+    },
+    defaultCurrencyCode() {
+      const row = this.currencies.find(c => c.is_default && c.iso_code);
+      return (
+        (row && row.iso_code) ||
+        (this.caseSettings && this.caseSettings.default_currency) ||
+        'MXN'
+      );
+    },
     transferTaxes() {
       return this.taxes.filter(tax => tax.kind !== 'withholding');
     },
@@ -235,6 +263,14 @@ export default {
     },
   },
   watch: {
+    // Distribuidor: la cotización nueva nace con su lista (data() corre antes que los computed).
+    distributorAccess: {
+      immediate: true,
+      handler(access) {
+        if (access && !this.form.price_list_id)
+          this.form.price_list_id = access.price_list_id || '';
+      },
+    },
     quoteId: 'load',
     'form.organization': 'fetchWithholdingsDefault',
   },
@@ -263,7 +299,9 @@ export default {
         quote_format_id: '',
         payment_term_id: '',
         general_condition_id: '',
-        price_list_id: '',
+        price_list_id:
+          (this.distributorAccess && this.distributorAccess.price_list_id) ||
+          '',
       };
     },
     async fetchGeneralConditions() {
@@ -302,6 +340,7 @@ export default {
         const { data } = await CatalogItemsAPI.parameters();
         this.taxes = data.taxes || [];
         this.priceLists = data.price_lists || [];
+        this.currencies = data.currencies || [];
       } catch {
         this.taxes = []; // sin lista: «Imp. %» se escribe a mano
       }
@@ -938,7 +977,11 @@ export default {
           />
         </label>
         <!-- Catálogos › Condiciones de pago: la del cliente o la predeterminada al crearla -->
-        <label v-if="paymentTermOptions.length || form.payment_term_id">
+        <label
+          v-if="
+            !distributor && (paymentTermOptions.length || form.payment_term_id)
+          "
+        >
           {{ $t('QUOTES.EDITOR.PAYMENT_TERM') }}
           <select
             v-model="form.payment_term_id"
@@ -964,7 +1007,7 @@ export default {
             v-model="form.price_list_id"
             v-tooltip="$t('QUOTES.EDITOR.PRICE_LIST_HINT')"
             class="!mb-0"
-            :disabled="!editable"
+            :disabled="!editable || distributor"
             @change="changePriceList"
           >
             <option value="">
@@ -981,7 +1024,9 @@ export default {
           </select>
         </label>
         <!-- Cotizaciones › Formatos: cómo se ve (liga del cliente y PDF) -->
-        <label v-if="formats.length > 1 || form.quote_format_id">
+        <label
+          v-if="!distributor && (formats.length > 1 || form.quote_format_id)"
+        >
           {{ $t('QUOTES.EDITOR.FORMAT') }}
           <select
             v-model="form.quote_format_id"
@@ -1002,7 +1047,34 @@ export default {
         </label>
         <label>
           {{ $t('QUOTES.EDITOR.CURRENCY') }}
+          <select
+            v-if="currencies.length"
+            v-model="form.currency"
+            class="!mb-0"
+            :disabled="!editable"
+          >
+            <option value="">
+              {{
+                $t('QUOTES.EDITOR.CURRENCY_DEFAULT', {
+                  code: defaultCurrencyCode,
+                })
+              }}
+            </option>
+            <option
+              v-for="option in currencyOptions"
+              :key="option.id"
+              :value="option.iso_code"
+            >
+              {{
+                option.name
+                  ? `${option.iso_code} · ${option.name}`
+                  : option.iso_code
+              }}
+            </option>
+          </select>
+          <!-- Sin monedas en el catálogo: la clave a mano, como antes -->
           <input
+            v-else
             v-model="form.currency"
             type="text"
             maxlength="3"
@@ -1177,7 +1249,7 @@ export default {
                       min="0"
                       step="0.01"
                       class="!mb-0"
-                      :disabled="!editable"
+                      :disabled="!editable || distributor"
                     />
                     <span v-else class="leading-10">—</span>
                   </td>
@@ -1362,6 +1434,7 @@ export default {
         <div v-if="editable" class="mt-2 md:w-1/2">
           <CatalogPicker
             :filters="{ sellable: true }"
+            :allow-free="!distributor"
             @select="addCatalogItem"
             @free="addFreeItem"
           />
@@ -1407,7 +1480,10 @@ export default {
       >
         <div class="flex flex-col gap-2">
           <label
-            v-if="generalConditionOptions.length || form.general_condition_id"
+            v-if="
+              !distributor &&
+              (generalConditionOptions.length || form.general_condition_id)
+            "
           >
             {{ $t('QUOTES.EDITOR.GENERAL_CONDITION') }}
             <select

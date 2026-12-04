@@ -800,6 +800,8 @@ class KnowledgeBaseResponseService
   end
 
   def perform_sheet_faq(question, source)
+    return true if count_in_sheet(question, source)
+
     items = search_items(@account.knowledge_items.where(knowledge_source_id: source.id))
     return false if items.nil?
 
@@ -817,6 +819,24 @@ class KnowledgeBaseResponseService
     reply_text = generate_contextual_reply(question, context)
     return false if reply_text.blank?
 
+    send_reply("#{with_branch_tag(reply_text)}\n\n_#{source.name}_")
+    true
+  end
+
+  # [OPCIONES] conteos (03/12/2026, conv. 72 de SSUSA): «¿cuántas unidades tienes?» no se parece a
+  # ninguna fila, la búsqueda no traía nada y el modelo contestaba el saludo. Con la opción, una
+  # pregunta de cuántos se cuenta en la hoja (como el modo Datos); si no se puede, sigue como siempre.
+  COUNT_RE = /\bcu[aá]nt[oa]s\b|\btotal\b/i
+
+  def count_in_sheet(question, source)
+    return false unless question.match?(COUNT_RE) && ContactTrackings::AgentOptions.on?(@tracking, 'conteos')
+
+    result = SheetQueryService.new(source, question, @account).perform
+    return false if result.blank?
+
+    # Es lo que hay en la hoja, no lo que está libre hoy (conv. 72: «24 unidades disponibles»).
+    contexto = "Resultado exacto a comunicar: #{result} (contado en la hoja; no dice cuántas están libres hoy, no digas «disponibles»)"
+    reply_text = generate_contextual_reply(question, contexto).presence || result
     send_reply("#{with_branch_tag(reply_text)}\n\n_#{source.name}_")
     true
   end
@@ -1430,17 +1450,22 @@ class KnowledgeBaseResponseService
   FIRST_TURN_NOTE = 'Contexto: es el primer mensaje de la conversación; el equipo todavía no ha escrito nada.'
   LATER_TURN_NOTE = 'Contexto: el equipo ya escribió antes en esta conversación; no es el primer mensaje.'
 
+  # Con la bienvenida combinada va SOLO su nota, sin «es el primer mensaje; el equipo todavía no
+  # ha escrito nada»: las dos juntas se contradicen (nadie escribió / tu mensaje lo empieza la
+  # bienvenida) y gpt-4o contestaba con la plantilla de «no contamos». Medido el 03/12/2026
+  # (Seminuevos Valera, «el kia forte 2021» como primer mensaje, la fila del Forte en primer
+  # lugar): «no contamos» en 24 de 55 con las dos notas y en 0 de 35 solo con la de bienvenida,
+  # que ya le dice que no se presente; no volvió a saludar en ninguna.
   def conversation_turn_note
     return @conversation_turn_note if defined?(@conversation_turn_note)
     return @conversation_turn_note = nil if agent_system_prompt.nil? || @conversation.nil?
+    return @conversation_turn_note = ContactTrackings::WelcomeMessage.model_note(@welcome.text) if @welcome&.pending?
 
     escribimos = @conversation.messages.where(message_type: :outgoing, private: false).exists?(id: ...@message.id)
     # La bienvenida de este mismo turno sale DESPUÉS del mensaje del cliente: sin esto el
     # modelo creía que nadie había saludado y volvía a presentarse.
     escribimos ||= ContactTrackings::WelcomeMessage.sent?(@tracking, @conversation)
     @conversation_turn_note = escribimos ? LATER_TURN_NOTE : FIRST_TURN_NOTE
-    @conversation_turn_note = "#{@conversation_turn_note}\n#{ContactTrackings::WelcomeMessage.model_note(@welcome.text)}" if @welcome&.pending?
-    @conversation_turn_note
   end
 
   # La regla de [VARIABLES] va en el system prompt, lejos del final, y aquí el último mensaje
@@ -1682,6 +1707,7 @@ class KnowledgeBaseResponseService
   # sin fuente, y acá llegaba literal al cliente.
   def send_reply(text)
     text = ContactTrackings::ConversationVariables.settle(@tracking, @conversation, text) if @tracking
+    text = ContactTrackings::ReplyMarks.clean(@tracking, text) if @tracking
     text = ContactTrackings::WelcomeMessage.combine(@welcome.take, text) if @welcome&.pending?
     text = ContactTrackings::AgentAttachments.with_route_files(@tracking&.tracking_template, @route&.name, text, @conversation)
     content, attachments = ContactTrackings::AgentAttachments.resolve(@tracking&.tracking_template, text,

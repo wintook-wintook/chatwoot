@@ -35,15 +35,9 @@ technical_service:
   selectable: true
   capabilities:
     equipment: base
-    portals: base
-    field: optional
-    maintenance: optional
-    included: optional
-    billable_hours: optional
     workshop: optional
     workshop_internal: available
     travel_expenses: available
-    projects: available
 professional_services:
   code: S2
   name: Servicios profesionales
@@ -55,9 +49,6 @@ professional_services:
   capabilities:
     obligations: base
     client_documents: base
-    included: optional
-    billable_hours: optional
-    projects: available
 trading:
   code: S3
   name: Comercialización

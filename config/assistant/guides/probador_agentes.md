@@ -3,14 +3,18 @@ key: probador_agentes
 title: Probar agentes (probador)
 areas: [ai_agents]
 keywords: [probar agentes, en prueba, poner en prueba, modo prueba, probador, probar agente, probar mi agente, prueba del agente, contesta mal, error del agente, por que contesto, pulgar abajo, corregir respuesta, lote de pruebas, lotes, correr pruebas, bitacora, error del prompt, error del contenido, error del modelo, error del motor, reporte, canal de pruebas, motor 1.0, motor 2.0, busqueda nueva, busqueda de siempre, comparar busquedas, importar preguntas, pegar preguntas, pila del agente, empeoraron, mejoraron, cambiar categoria, agregar al inicio, datos inventados, revision, revisar respuestas, que debio responder, pulgar arriba, no es error, otro diagnostico, probar de nuevo, ver diagnostico al momento]
-pages: [ai_agents, trackings]
+pages: [agent_tester, ai_agents, ready_agents, canned_responses, knowledge_sources]
+sources:
+  - app/javascript/dashboard/views/agentTester/*.vue
+  - app/javascript/dashboard/i18n/locale/es/agentTester.json
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
-Para probar cualquier agente a medida (Motor 1.0 o 2.0) como si fueras el cliente, sin usar WhatsApp. Contesta el motor de verdad, igual que con un cliente, pero en un canal de pruebas: no sale nada a ningún lado. Quien prueba solo marca lo que estuvo mal y qué debió responder; quien entrena el agente revisa después la causa y la corrige.
+Para probar cualquier agente (a medida con Motor 1.0 o 2.0, o un agente listo) como si fueras el cliente, sin usar WhatsApp. Contesta el motor de verdad, igual que con un cliente, pero en un canal de pruebas: no sale nada a ningún lado. Quien prueba solo marca lo que estuvo mal y qué debió responder; quien entrena el agente revisa después la causa y la corrige.
 
 ## Dónde está
-Inicio › Probar agentes: lo ve cualquier usuario. Solo salen los agentes que están «En prueba»; si no hay ninguno, dice «No hay agentes en prueba por ahora».
-Quien puede cambiar agentes pone un agente en prueba en Agentes IA › Agentes, con el botón «Poner en prueba» de su renglón (sirve para agentes 1.0 y 2.0; en un 2.0 también está arriba en su ficha). Los agentes en prueba llevan la etiqueta «En prueba».
+Inicio › Probar agentes ([[agent_tester]]): lo ve cualquier usuario. La pantalla se llama «Probador de agentes» y tiene la pestaña «Probar». Solo salen los agentes que están «En prueba»; si no hay ninguno, dice «No hay agentes en prueba por ahora».
+Quien puede cambiar agentes pone un agente en prueba en Agentes IA › Agentes a medida, con el botón «Poner en prueba» de su renglón (sirve para agentes 1.0 y 2.0 y para los agentes listos, que también salen en esa lista; en un 2.0 también está arriba en su ficha). Los agentes en prueba llevan la etiqueta «En prueba».
 Quien puede cambiar agentes ve además las pestañas Revisión (con cuántas respuestas hay por revisar), Lotes de pruebas y Bitácora.
 
 ## Cómo se hace
@@ -38,7 +42,7 @@ Quien puede cambiar agentes ve además las pestañas Revisión (con cuántas res
    - 📚 Contenido: la fuente tenía el dato mal o no lo tenía. Te enseña lo que dice; si es una respuesta predefinida la corriges ahí mismo («Corregirla»); si no, en la fuente. Si el texto corregido pasa de 3,500 caracteres no se guarda: te lo dice y con «Abrirla para partirla con IA» la abres en Respuestas Predefinidas. Prueba de nuevo.
    - 🔎 Búsqueda: la respuesta con el dato existe pero no le llegó al agente. Con la búsqueda nueva te dice si ni siquiera estuvo entre las candidatas (ponle un nombre que diga de qué trata) o si estuvo y no se escogió (revisa su nombre y su categoría). «Agregar al inicio de la respuesta» le pone cómo lo pregunta el cliente; «Abrir la respuesta» la abre para editarla.
    - 🏷️ Categoría: llegó la respuesta de otro producto o una objeción usada como dato: su categoría (General, Ficha u Objeción) está mal. «Cambiar a «Ficha»» la corrige con un clic.
-   - 🧭 Dónde busca (agentes 2.0): el dato sí estaba en una de sus fuentes, pero buscó en otra porque lo que dice esa fuente en «¿Qué hay aquí?» no lo deja ver. Te propone cómo debe decir; «Cambiar «¿Qué hay aquí?»» lo guarda en Bases de conocimiento con un clic.
+   - 🧭 Dónde busca (agentes 2.0): el dato sí estaba en una de sus fuentes, pero buscó en otra porque lo que dice esa fuente en «¿Qué hay aquí?» no lo deja ver. Te propone cómo debe decir; «Cambiar «¿Qué hay aquí?»» lo guarda en Agentes IA › Base de Conocimiento con un clic.
    - 🧠 Modelo: la indicación y el dato estaban y el modelo no los siguió. Te dice dónde subir el modelo. Si la indicación que haría falta ya está escrita en el Entrenamiento, te lo dice en vez de pedirte que la agregues otra vez.
    - Si la respuesta trae un monto, porcentaje o código que no está en ninguna fuente, el entrenador lo trata como dato inventado: la causa es el contenido o la búsqueda, nunca el prompt.
    - 🔧 Motor: algo que el motor no hace o no cumplió. No lo puedes corregir tú: queda registrado y el equipo de Kontrolya lo revisa.
@@ -58,7 +62,7 @@ Quien puede cambiar agentes ve además las pestañas Revisión (con cuántas res
 - Corridas: cada lote corrido, con qué agente y con qué búsqueda, cuántas pasaron y, por prueba, qué contestó y por qué cumple o no. Arriba dice cuántas empeoraron (pasaban la vez anterior con el mismo agente) y cuántas mejoraron; cada prueba lleva «antes pasaba» o «antes fallaba».
 - Correcciones: cada 👎 con de quién fue el error. Los del motor muestran el estado de su reporte (nuevo, en revisión, corregido). Quien solo prueba ve aquí sus 👎 y cómo van (pendiente, probando, quedó, no es error), sin la causa.
 
-## Dudas frecuentes
+## Preguntas frecuentes
 - ¿Le llega algo al cliente? No: el probador usa su propio canal de pruebas («Probador de agentes»).
 - ¿Contesta igual que en real? Sí: es el mismo motor y, en el 1.0, el mismo modelo de la bandeja del agente.
 - ¿El probador cambia mi agente solo? No. Lo de prompt y contenido lo aplicas tú; en el 1.0 el Entrenamiento se edita en su pantalla de siempre.

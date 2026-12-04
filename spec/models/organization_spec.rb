@@ -25,13 +25,12 @@ RSpec.describe Organization do
     expect(org.tax_id).to be_nil
   end
 
-  it 'desde un contacto usa su empresa escrita o, sin ella, público en general con su nombre' do
-    con_empresa = create(:contact, account: account, name: 'Luis', email: 'luis@acme.mx',
-                                   additional_attributes: { 'company_name' => 'Acme SA' })
-    sin_empresa = create(:contact, account: account, name: 'Ana López')
-    expect(described_class.build_for(con_empresa)).to have_attributes(name: 'Acme SA', kind: 'company',
-                                                                      email_domain: 'acme.mx')
-    expect(described_class.build_for(sin_empresa)).to have_attributes(name: 'Ana López', kind: 'general_public')
+  it 'desde un contacto: con nombre de empresa es empresa; sin él, público en general (el campo «Empresa» ya no cuenta)' do
+    luis = create(:contact, account: account, name: 'Luis', email: 'luis@acme.mx',
+                            additional_attributes: { 'company_name' => 'Acme SA' })
+    expect(described_class.build_for(luis, name: 'Acme SA')).to have_attributes(name: 'Acme SA', kind: 'company',
+                                                                                email_domain: 'acme.mx')
+    expect(described_class.build_for(luis)).to have_attributes(name: 'Luis', kind: 'general_public')
   end
 
   it 'no repite RFC en la cuenta y no acepta contactos de otra cuenta' do

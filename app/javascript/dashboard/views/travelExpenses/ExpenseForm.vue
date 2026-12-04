@@ -5,6 +5,7 @@
 <script>
 import { useAlert } from 'dashboard/composables';
 import TravelExpensesAPI from 'dashboard/api/travelExpenses';
+import { localDateISO } from 'dashboard/helper/localDate';
 
 const T = 'TRAVEL_EXPENSES';
 export const CATEGORIES = [
@@ -17,7 +18,7 @@ export const CATEGORIES = [
   'other',
 ];
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDateISO();
 
 export default {
   name: 'ExpenseForm',

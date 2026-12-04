@@ -45,7 +45,7 @@ class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
 
     quote = Quote.transaction { build_quote(origin) }
     render json: { quote: quote_json(quote, full: true) }, status: :created
-  rescue ActiveRecord::RecordInvalid, Quotes::Builder::Error => e
+  rescue ActiveRecord::RecordInvalid, Quotes::Builder::Error, ArgumentError => e
     render_error(e.respond_to?(:record) ? e.record.errors.full_messages : e.message)
   end
 
@@ -56,8 +56,8 @@ class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
       @quote.recalculate!
     end
     render json: { quote: quote_json(@quote.reload, full: true) }
-  rescue ActiveRecord::RecordInvalid => e
-    render_error(e.record.errors.full_messages)
+  rescue ActiveRecord::RecordInvalid, ArgumentError => e # ArgumentError: renglón del distribuidor fuera de su lista
+    render_error(e.respond_to?(:record) ? e.record.errors.full_messages : e.message)
   end
 
   # ¿Se aplican retenciones a la cotización de este cliente? Solo si es persona moral (RFC de 12).
@@ -171,12 +171,19 @@ class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
   def replace_items(quote)
     quote.items.destroy_all
     Array(params[:items]).each_with_index do |raw, index|
-      attrs = raw.permit(*ITEM_FIELDS).to_h
-      attrs[:catalog_item_id] = Current.account.catalog_items.where(id: attrs[:catalog_item_id]).pick(:id)
-      # Migración CRM Zeus: la partida libre «Dar de alta en el catálogo» queda ligada a un producto por catalogar.
-      attrs[:catalog_item_id] ||= Quotes::CatalogExtras.uncatalogued_item(Current.account, attrs, current_user)&.id if raw[:add_to_catalog]
-      quote.items.create!(attrs.merge(account: Current.account, position: index))
+      quote.items.create!(item_attrs(quote, raw).merge(account: Current.account, position: index))
     end
+  end
+
+  # Distribuidor: solo del catálogo y al precio de su lista (Distributors).
+  def item_attrs(quote, raw)
+    attrs = raw.permit(*ITEM_FIELDS).to_h
+    return Distributors.item_attrs(Current.account, quote.price_list_id, attrs) if access_grant.distributor?
+
+    attrs[:catalog_item_id] = Current.account.catalog_items.where(id: attrs[:catalog_item_id]).pick(:id)
+    # Migración CRM Zeus: la partida libre «Dar de alta en el catálogo» queda ligada a un producto por catalogar.
+    attrs[:catalog_item_id] ||= Quotes::CatalogExtras.uncatalogued_item(Current.account, attrs, current_user)&.id if raw[:add_to_catalog]
+    attrs
   end
 
   LINK_FILTERS = %i[assignee_id contact_id opportunity_id origin_ticket_id organization_id].freeze
@@ -211,7 +218,13 @@ class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
     Quote.statuses.keys.index_with { |status| counts[status] || 0 }.merge('expired' => quotes.expired.count)
   end
 
+  # El distribuidor no cambia lo bloqueado (Distributors).
   def quote_params
+    permitted = permitted_quote_params
+    access_grant.distributor? ? Distributors.quote_params(permitted, Current.account_user, creating: action_name == 'create') : permitted
+  end
+
+  def permitted_quote_params
     params.require(:quote).permit(:contact_id, :organization_id, :assignee_id, :opportunity_id, :origin_ticket_id, :currency,
                                   :valid_until, :terms, :notes, :apply_withholdings, :quote_format_id, :payment_term_id,
                                   :general_condition_id, :price_list_id)

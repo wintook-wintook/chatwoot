@@ -204,6 +204,8 @@
         "MAIN": "Main"
       },
       "IS_DEFAULT": "Default (proposed for new records)",
+      "FOR_DISTRIBUTORS": "For distributors (they quote with this list)",
+      "DISTRIBUTORS_BADGE": "Distributors",
       "ACTIVE": "Active",
       "SELLER_USER": "Wintook agent",
       "NO_USER": "No agent",

@@ -183,4 +183,28 @@ RSpec.describe ContactTrackings::ServiceRequests::Choice do
       expect(registro).not_to have_received(:complete!)
     end
   end
+
+  it 'al apartar una unidad de otro tipo, el caso toma su tipo y guarda lo pedido (03/12/2026, conv. 72)' do
+    plana = caso('Plana 40 t', %w[1A])
+    plana.update!(metadata: plana.metadata.deep_merge('servicio' => { 'equipment_type' => 'plana' },
+                                                      'oferta' => [plana.metadata['oferta'].first.merge('unidad' => 'Plataforma plana · 40 t')]))
+
+    torton = caso('Torton', %w[2C])
+    oferta = torton.metadata['oferta'].first.merge('unidad' => 'Plataforma plana · 30 t · 14.63 m')
+    torton.update!(metadata: torton.metadata.deep_merge('servicio' => { 'equipment_type' => 'torton' }, 'oferta' => [oferta]))
+    elegir('2C y 1A')
+    expect(torton.reload.metadata['servicio'].slice('equipment_type', 'equipo_pedido', 'label'))
+      .to eq('equipment_type' => 'Plataforma plana', 'equipo_pedido' => 'torton', 'label' => 'Plataforma plana')
+    expect(torton.description).to include('Equipo pedido: torton')
+    expect(plana.reload.metadata['servicio']).not_to have_key('equipo_pedido')
+  end
+
+  it 'una letra sola, con un solo servicio con opciones, es esa opción (04/12/2026, conv. 232)' do
+    caso('Plana 40 t', %w[1A 1B 1C])
+    allow(ContactTrackings::ServiceRequests::Interpreter).to receive(:new)
+
+    expect(elegir('a')).to start_with('Listo, aparté tu horario:')
+    expect(ContactTrackings::ServiceMeeting).to have_received(:hold!).with(hash_including(slot: hash_including(google_calendar_id: 'g1A')))
+    expect(ContactTrackings::ServiceRequests::Interpreter).not_to have_received(:new)
+  end
 end

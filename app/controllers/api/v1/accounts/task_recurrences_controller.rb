@@ -3,6 +3,7 @@
 # Tareas que se repiten (TaskRecurrence). Cada usuario programa las suyas; con Agenda en «Todo» también las de su
 # equipo y las ve todas.
 #   GET    /task_recurrences?scope=mine|all
+#   GET    /task_recurrences?case_ticket_id=  las de ese caso (de quien sea), para el recuadro «Se repiten» del caso
 #   POST   /task_recurrences              { title, mode, every, unit, weekdays[], at_time, starts_on, ends_on, max_count, … }
 #   PATCH  /task_recurrences/:id          lo mismo, o { status: 'paused' | 'active' }
 #   DELETE /task_recurrences/:id          la termina (las tareas que ya creó se quedan)
@@ -10,9 +11,7 @@ class Api::V1::Accounts::TaskRecurrencesController < Api::V1::Accounts::BaseCont
   before_action :set_recurrence, only: %i[update destroy]
 
   def index
-    scope = Current.account.task_recurrences.where.not(status: 'ended')
-    scope = scope.for_user(current_user.id) unless params[:scope] == 'all' && see_all?
-    rows = scope.includes(:assignee, :user, :contact, :organization, :case_ticket).order(:next_on, :id).limit(300)
+    rows = listed.includes(:assignee, :user, :contact, :organization, :case_ticket).order(:next_on, :id).limit(300)
     render json: { task_recurrences: TaskRecurrences::Serializer.list(rows, current_user), see_all: see_all? }
   end
 
@@ -41,6 +40,14 @@ class Api::V1::Accounts::TaskRecurrencesController < Api::V1::Accounts::BaseCont
   end
 
   private
+
+  # Las de un caso (de quien sea, si ve el caso); si no, las suyas o, con «all» y permiso, todas.
+  def listed
+    scope = Current.account.task_recurrences.where.not(status: 'ended')
+    return scope.where(case_ticket_id: account_case_tickets.where(id: params[:case_ticket_id]).select(:id)) if params[:case_ticket_id].present?
+
+    params[:scope] == 'all' && see_all? ? scope : scope.for_user(current_user.id)
+  end
 
   def set_recurrence
     @recurrence = Current.account.task_recurrences.find(params[:id])

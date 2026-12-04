@@ -72,13 +72,14 @@ class Api::V1::Accounts::TaskReportsController < Api::V1::Accounts::BaseControll
     report
   end
 
-  # F1.3 horas cobrables: si la cuenta las usa y cómo se cobraría por omisión este tiempo.
+  # F1.3 horas cobrables: si a este cliente se le cobra por hora (si no, no se pregunta) y cómo por omisión.
   def billing_suggestion
-    return { billable: false } unless BillableHours.on?(Current.account)
+    client = suggestion_client
+    return { billable: false } unless BillableHours.applies_to?(Current.account, *client)
 
-    { billable: true, billing: BillableHours.default_for(Current.account, *suggestion_client) }
+    { billable: true, billing: BillableHours.default_for(Current.account, *client) }
   rescue ActiveRecord::RecordNotFound
-    { billable: true, billing: nil }
+    { billable: false, billing: nil }
   end
 
   def suggestion_client

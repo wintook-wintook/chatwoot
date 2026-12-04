@@ -21,26 +21,38 @@ class ContactTrackings::ServiceRequests::Status
     texto.match?(OWN_RE) && texto.match?(ABOUT_RE) && (texto.include?('?') || texto.match?(/no\s+entend/i))
   end
 
-  def initialize(message:, timezone:)
+  def initialize(message:, timezone:, conversation: nil)
     @message = message
     @timezone = timezone
+    @conversation = conversation || message&.conversation
   end
 
   def call
     return nil unless self.class.asked?(@message.content)
 
-    casos = ContactTrackings::ServiceRequests::Registry.open_cases(@message.conversation).to_a
+    casos = ContactTrackings::ServiceRequests::Registry.open_cases(@conversation).to_a
     return nil if casos.empty?
 
     total = casos.one? ? '1 servicio' : "#{casos.size} servicios"
     ["Tienes #{total}:", casos.map { |caso| line(caso) }.join("\n"), closing(casos)].compact.join("\n\n")
   end
 
+  # 03/12/2026 (conv. 72): «¿qué día quedó mi cita?» en la ruta de la agenda decía «no tengo ninguna
+  # cita agendada», porque esa agenda solo ve la cita del seguimiento y no las tareas de @solicitudes.
+  # Lo que ya tiene horario, para el ESTADO DE LA CITA que lee la IA. nil si no hay ninguno.
+  def self.booked_text(conversation, timezone)
+    casos = ContactTrackings::ServiceRequests::Registry.open_cases(conversation).select { |caso| caso.metadata['meeting_id'].present? }
+    return nil if casos.empty?
+
+    estado = new(message: nil, timezone: timezone, conversation: conversation)
+    "El contacto tiene estos servicios con horario: #{casos.map { |caso| estado.send(:line, caso) }.join('; ')}."
+  end
+
   private
 
   def line(caso)
     datos = caso.metadata[ContactTrackings::ServiceRequests::Registry::META_KEY].to_h
-    partes = [datos['label'].presence || caso.title, place(datos), when_text(datos), STATES[caso.metadata['estado']], unit(caso)]
+    partes = [datos['label'].presence || caso.title, place(datos), when_text(datos, caso), STATES[caso.metadata['estado']], unit(caso)]
     "#{number(caso)} #{partes.compact_blank.join(' · ')} (caso #{caso.folio.presence || caso.id})"
   end
 
@@ -74,16 +86,23 @@ class ContactTrackings::ServiceRequests::Status
     paradas.size > 1 ? "#{paradas.first} → #{paradas.last}" : paradas.first
   end
 
-  def when_text(datos)
-    return nil if datos['date'].blank?
+  # Con horario apartado, el de la tarea (pidió las 20:00 y apartó las 22:00: es a las 22:00).
+  def when_text(datos, caso = nil)
+    inicio = meeting_start(caso)
+    return nil if datos['date'].blank? && inicio.nil?
 
-    fecha = Date.iso8601(datos['date'])
+    fecha, hora = inicio ? [inicio.to_date, inicio.strftime('%H:%M')] : [Date.iso8601(datos['date']), datos['time']]
     dias = ContactTrackings::ServiceRequests::Turn::DAYS
     meses = ContactTrackings::ServiceRequests::Turn::MONTHS
-    "#{dias[fecha.wday]} #{fecha.day} #{meses[fecha.month - 1]}#{" #{datos['time']}" if datos['time']}"
+    "#{dias[fecha.wday]} #{fecha.day} #{meses[fecha.month - 1]}#{" #{hora}" if hora}"
+  end
+
+  def meeting_start(caso)
+    id = caso&.metadata&.dig('meeting_id')
+    id && CaseMeeting.find_by(id: id)&.starts_at&.in_time_zone(@timezone)
   end
 
   def number(caso)
-    ContactTrackings::ServiceRequests::Turn.number(caso, @message.conversation)
+    ContactTrackings::ServiceRequests::Turn.number(caso, @conversation)
   end
 end

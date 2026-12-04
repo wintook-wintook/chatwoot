@@ -66,6 +66,8 @@ module Assistant::CaseRunner
   end
 
   def run_create_contact(payload)
+    raise Assistant::Executor::Refused, 'No tienes permiso para crear contactos.' unless @grant.writable?(:clients)
+
     org = payload['organization_id'].present? ? @account.organizations.find(payload['organization_id']) : nil
     contact = @account.contacts.create!(name: payload['name'].to_s.strip, email: payload['email'].presence,
                                         phone_number: payload['phone'].presence, organization_id: org&.id,

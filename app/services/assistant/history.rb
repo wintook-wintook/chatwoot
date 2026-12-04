@@ -43,8 +43,11 @@ module Assistant::History
   # La firma corta de la última línea: «John, 2026-11-14, viendo: my_summary.» o
   # «John, sábado 14 de noviembre de 2026, 20:30. Estás viendo: mi resumen.»
   SIGNATURE = /\n+[^\n]{0,80}\b(?:viendo|pantalla)\s*:\s*[\p{L}_ ]{1,40}\.?[ \t]*\z/i
+  # 2026-12-04: también la de solo nombre y fecha: «Mariana, 2026-12-04.» o «John, viernes 04 de diciembre de 2026, 08:44.»
+  DATED_SIGNATURE = /\n+[ \t]*[\p{L} ]{2,40},\s*(?:\p{L}+,?\s+){0,3}
+                     (?:\d{4}-\d{2}-\d{2}|\d{1,2}\ de\ \p{L}+\ de\ \d{4})(?:,\s*\d{1,2}:\d{2})?\.?[ \t]*\z/ix
 
   def clean(text)
-    text.to_s.sub(ECHO, '').gsub(NOTE, '').strip.sub(SIGNATURE, '').strip
+    text.to_s.sub(ECHO, '').gsub(NOTE, '').strip.sub(SIGNATURE, '').strip.sub(DATED_SIGNATURE, '').strip
   end
 end

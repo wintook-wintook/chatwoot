@@ -1,5 +1,25 @@
 {
   "CAMPAIGNS2": {
+    "DUPLICATE_MODAL": {
+      "TITLE": "Duplicate campaign",
+      "ABOUT": "The copy starts Saved with its audience, sheet, files and pace. Choose its channel.",
+      "CHANNEL": "Which channel does the copy use?",
+      "WHATSAPP": "WhatsApp",
+      "EMAIL": "Email",
+      "INBOX": "Inbox",
+      "SAME": "Same channel",
+      "SWITCH_EMAIL": "Switching to email: you will need to write the subject and emails; the WhatsApp content stays saved in case you switch back.",
+      "SWITCH_WHATSAPP": "Switching to WhatsApp: you will need to pick the template for each touch; the emails stay saved in case you switch back.",
+      "LIST_EMAIL_ONLY": "This campaign uses an uploaded list: it can only go by email.",
+      "NO_INBOX": "There are no inboxes for this channel.",
+      "CONFIRM": "Duplicate",
+      "CANCEL": "Cancel",
+      "ERROR": "Could not duplicate the campaign."
+    },
+    "CHANNEL_SWITCH": {
+      "TO_EMAIL": "This campaign now goes by email: write the subject and the emails (or use «Write with Dali»). The WhatsApp content stays saved in case you switch back.",
+      "TO_WHATSAPP": "This campaign now goes by WhatsApp: pick the template for each touch. The emails stay saved in case you switch back."
+    },
     "BADGE": "AI Seller",
     "NEW_TITLE": "New campaign",
     "EDIT_TITLE": "Edit campaign",

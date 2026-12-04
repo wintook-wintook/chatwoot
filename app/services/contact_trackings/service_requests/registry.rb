@@ -15,6 +15,7 @@
 
 class ContactTrackings::ServiceRequests::Registry
   include ContactTrackings::ServiceRequests::RequestedDate
+  include ContactTrackings::ServiceRequests::SharedContact
 
   META_KEY = 'servicio'
   # Del más específico al más general: «camión con grúa tipo hiab» es un hiab (no una grúa ni
@@ -139,11 +140,12 @@ class ContactTrackings::ServiceRequests::Registry
   def same?(anterior, nuevo)
     return false if anterior.blank?
 
-    antes = key(anterior)
     ahora = key(nuevo)
-    return false unless antes.first == ahora.first && ahora.compact.size >= 2
+    return false unless ahora.compact.size >= 2
 
-    antes.drop(1).zip(ahora.drop(1)).all? { |viejo, nuevo_dato| viejo.nil? || viejo == nuevo_dato }
+    keys_of(anterior).any? do |antes|
+      antes.first == ahora.first && antes.drop(1).zip(ahora.drop(1)).all? { |viejo, nuevo_dato| viejo.nil? || viejo == nuevo_dato }
+    end
   end
 
   def key(datos)
@@ -152,6 +154,7 @@ class ContactTrackings::ServiceRequests::Registry
   end
 
   def create(datos)
+    datos = with_shared_contact(datos) if options.same_contact?
     ticket = Cases::OrchestratorService.new(account: @message.account, contact: @conversation.contact, conversation: @conversation)
                                        .create_from_ai(message: @message, tracking: @tracking, title: title(datos),
                                                        description: description(datos), priority: priority,
@@ -165,7 +168,7 @@ class ContactTrackings::ServiceRequests::Registry
   # El último dato gana, pero un dato que ahora no vino no borra el que ya estaba.
   def update(ticket, datos)
     anterior = ticket.metadata[META_KEY].to_h
-    combinado = merged_dates(anterior.merge(datos.reject { |_, valor| valor.blank? }), datos)
+    combinado = merged_service(anterior, without_requested_kind(anterior, datos))
     ticket.update!(metadata: ticket.metadata.merge(META_KEY => combinado), description: description(combinado),
                    title: title(combinado))
     retitle_meeting(ticket)
@@ -181,9 +184,7 @@ class ContactTrackings::ServiceRequests::Registry
 
   # Los campos particulares del tipo de caso (observación SSUSA 2), con lo que ya tenía.
   def store_fields(ticket, datos)
-    campos = ContactTrackings::ServiceRequests::Fields.new(account: @message.account, case_type_id: ticket.case_type_id,
-                                                           skip: ticket.metadata[ContactTrackings::ServiceRequests::Fields::ASSIGNED_KEY],
-                                                           unknown_pending: options.unknown_pending?)
+    campos = fields_for(ticket)
     return unless campos.any?
 
     resultado = campos.call(service_text: service_text(datos), message_text: field_message_text,
@@ -191,6 +192,7 @@ class ContactTrackings::ServiceRequests::Registry
                             asked: ticket.metadata[ContactTrackings::ServiceRequests::Fields::PENDING_KEY], customer_text: @text)
     ticket.update!(custom_attributes: ticket.custom_attributes.to_h.merge(resultado.found),
                    metadata: ticket.metadata.merge(ContactTrackings::ServiceRequests::Fields::PENDING_KEY => resultado.missing))
+    contact_to_service(ticket)
   end
 
   # @solicitudes(asignar=unidad): el campo del tipo de caso que recibe la unidad apartada
@@ -205,10 +207,6 @@ class ContactTrackings::ServiceRequests::Registry
   # solo con lo que el Extractor ya separó para él.
   def field_message_text
     @several ? '(el mensaje pide varios servicios: usa solo los datos de ESTE servicio)' : @text
-  end
-
-  def field_keys(ticket)
-    ticket.case_type&.case_type_fields&.map(&:key) || []
   end
 
   # La descripción del caso y la fecha ya resuelta (el campo «Fecha» la quiere como día exacto).
@@ -228,6 +226,7 @@ class ContactTrackings::ServiceRequests::Registry
 
   def what_lines(datos)
     { 'Equipo' => [datos['equipment_type'], (datos['capacity_t'] && "#{datos['capacity_t'].to_s.delete_suffix('.0')} t")].compact.join(' '),
+      'Equipo pedido' => datos['equipo_pedido'],
       'Ruta' => Array(datos['stops']).map { |p| "#{p['tipo']}: #{p['lugar']}" }.join(' → '),
       'Fecha' => [datos['date_text'], datos['time_text']].compact.join(' '), 'Duración' => datos['duration_text'] }
   end

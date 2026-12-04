@@ -171,4 +171,41 @@ RSpec.describe ContactTrackings::ServiceRequests::Registry do
       expect(caso.metadata['servicio']['date']).to eq('2026-12-03')
     end
   end
+
+  describe '03/12/2026 (conv. 72 de SSUSA)' do
+    def registrar_con(escalation, *servicios)
+      described_class.new(tracking: nil, message: mensaje, escalation: escalation, timezone: 'America/Mexico_City').register!(servicios)
+    end
+
+    let(:con_contacto) { '@solicitudes(contacto=mismo) -> @crear_ticket(tipo=Solicitud de transporte)' }
+
+    it 'con contacto=mismo, un servicio nuevo sin contacto toma el de otro abierto y lo dice' do
+      registrar_con(con_contacto, grua(site_contact: 'Benjamin 9381047968'))
+      torton = servicio.new(label: 'Torton', equipment_type: 'torton', stops: [{ 'lugar' => 'Ciudad del Carmen' }], folios: [])
+
+      nuevo = registrar_con(con_contacto, torton).first.ticket
+      expect(nuevo.metadata['servicio'].slice('site_contact', 'contacto_de'))
+        .to eq('site_contact' => 'Benjamin 9381047968',
+               'contacto_de' => CaseTicket.order(:id).first.folio.presence || CaseTicket.order(:id).first.id.to_s)
+      expect(nuevo.description).to include('Responsable en sitio: Benjamin 9381047968')
+    end
+
+    it 'sin la opción, como siempre: no toma el contacto de otro servicio' do
+      registrar(grua(site_contact: 'Benjamin 9381047968'))
+      torton = servicio.new(label: 'Torton', equipment_type: 'torton', stops: [{ 'lugar' => 'Ciudad del Carmen' }], folios: [])
+
+      expect(registrar(torton).first.ticket.metadata.dig('servicio', 'site_contact')).to be_nil
+    end
+
+    it 'un caso que apartó otra unidad se sigue reconociendo por el equipo que pidió, sin regresarle ese equipo' do
+      caso = registrar(grua).first.ticket
+      datos = caso.metadata['servicio'].merge('equipment_type' => 'Plataforma plana', 'equipo_pedido' => 'grúa', 'label' => 'Plataforma plana')
+      caso.update!(metadata: caso.metadata.merge('servicio' => datos))
+
+      entry = registrar(grua(notes: 'con maniobristas')).first
+      expect([entry.created, entry.ticket.id]).to eq([false, caso.id])
+      expect(entry.ticket.metadata['servicio'].slice('equipment_type',
+                                                     'notes')).to eq('equipment_type' => 'Plataforma plana', 'notes' => 'con maniobristas')
+    end
+  end
 end

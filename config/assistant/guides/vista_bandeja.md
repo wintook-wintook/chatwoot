@@ -9,7 +9,7 @@ sources:
   - app/javascript/dashboard/routes/dashboard/inbox/routes.js
   - app/javascript/dashboard/composables/commands/useInboxHotKeys.js
   - app/javascript/dashboard/i18n/locale/es/inbox.json
-reviewed: 2026-11-14
+reviewed: 2026-12-03
 ---
 ## Para qué sirve
 Junta en una sola lista tus avisos de conversaciones: cuando te asignan una, cuando te mencionan, cuando llega un mensaje nuevo en una tuya o en una donde participas, y otros. Al abrir un aviso ves su conversación al lado y la contestas ahí mismo.

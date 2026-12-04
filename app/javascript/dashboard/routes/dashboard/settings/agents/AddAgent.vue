@@ -6,6 +6,7 @@ import { useAlert } from 'dashboard/composables';
 import { useVuelidate } from '@vuelidate/core';
 import { required, email } from '@vuelidate/validators';
 import WootSubmitButton from 'dashboard/components/buttons/FormSubmitButton.vue';
+import CatalogItemsAPI from 'dashboard/api/catalogItems'; // Distribuidor: las listas de precios
 
 const emit = defineEmits(['close']);
 
@@ -14,7 +15,29 @@ const { t } = useI18n();
 
 const agentName = ref('');
 const agentEmail = ref('');
-const selectedRoleId = ref('agent');
+// Los mismos roles que al editar (2026-12-03: antes solo «Administrador» y «Agente» y había que editarlo después).
+const ACCESS_ROLE_KEYS = [
+  'supervisor',
+  'seller',
+  'technician',
+  'viewer',
+  'distributor',
+];
+const selectedRoleId = ref('access_supervisor');
+const priceListId = ref('');
+const priceLists = ref([]);
+const isDistributorRole = computed(
+  () => selectedRoleId.value === 'access_distributor'
+);
+CatalogItemsAPI.parameters()
+  .then(({ data }) => {
+    const lists = (data.price_lists || []).filter(list => list.active);
+    const marked = lists.filter(list => list.for_distributors);
+    priceLists.value = marked.length ? marked : lists;
+  })
+  .catch(() => {
+    priceLists.value = [];
+  });
 
 const rules = {
   agentName: { required },
@@ -38,11 +61,12 @@ const roles = computed(() => {
       name: 'administrator',
       label: t('AGENT_MGMT.AGENT_TYPES.ADMINISTRATOR'),
     },
-    {
-      id: 'agent',
-      name: 'agent',
-      label: t('AGENT_MGMT.AGENT_TYPES.AGENT'),
-    },
+    ...ACCESS_ROLE_KEYS.map(key => ({
+      id: `access_${key}`,
+      name: `access_${key}`,
+      accessRoleKey: key,
+      label: t(`ACCESS_ROLES.ROLES.${key.toUpperCase()}`),
+    })),
   ];
 
   const customRoles = getCustomRoles.value.map(role => ({
@@ -73,6 +97,11 @@ const addAgent = async () => {
 
     if (selectedRole.value.name.startsWith('custom_')) {
       payload.custom_role_id = selectedRole.value.id;
+    } else if (selectedRole.value.accessRoleKey) {
+      payload.role = 'agent';
+      payload.access_role_key = selectedRole.value.accessRoleKey;
+      if (isDistributorRole.value)
+        payload.price_list_id = priceListId.value || null;
     } else {
       payload.role = selectedRole.value.name;
     }
@@ -131,6 +160,24 @@ const addAgent = async () => {
           </select>
           <span v-if="v$.selectedRoleId.$error" class="message">
             {{ $t('AGENT_MGMT.ADD.FORM.AGENT_TYPE.ERROR') }}
+          </span>
+        </label>
+      </div>
+
+      <!-- Distribuidor: con qué lista de precios cotiza -->
+      <div v-if="isDistributorRole" class="w-full">
+        <label>
+          {{ $t('AGENT_MGMT.EDIT.FORM.PRICE_LIST.LABEL') }}
+          <select v-model="priceListId">
+            <option value="">
+              {{ $t('AGENT_MGMT.EDIT.FORM.PRICE_LIST.DEFAULT') }}
+            </option>
+            <option v-for="list in priceLists" :key="list.id" :value="list.id">
+              {{ list.name }}
+            </option>
+          </select>
+          <span class="text-xs text-slate-500 dark:text-slate-400">
+            {{ $t('AGENT_MGMT.EDIT.FORM.PRICE_LIST.HINT') }}
           </span>
         </label>
       </div>

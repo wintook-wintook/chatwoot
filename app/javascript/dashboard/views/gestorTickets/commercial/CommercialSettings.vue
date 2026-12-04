@@ -122,7 +122,7 @@ export default {
       </label>
       <!-- El impuesto por omisión ya es una lista: Productos y servicios › Parámetros -->
       <router-link
-        :to="{ name: 'gestorTickets_catalog', query: { tab: 'parameters' } }"
+        :to="{ name: 'product_catalogs', query: { section: 'transfer' } }"
         class="text-sm text-woot-600 hover:underline"
       >
         {{

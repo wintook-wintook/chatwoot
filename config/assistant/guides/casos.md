@@ -2,17 +2,17 @@
 key: casos
 title: Casos (lo común de Ventas y Servicio)
 areas: [sales, service]
-keywords: [caso, casos, folio, crear caso, nuevo caso, caso interno, ligar a un cliente, quitar de interno, ticket, responsable, equipo, vencimiento, vence, cambiar estado, cerrar caso, cancelar caso, reabrir, tareas pendientes, conversaciones del caso, ligar conversacion, agregar conversacion, mover conversacion, mover a otro caso, hacer principal, cambiar conversacion principal, nota, agendar, lista, tablero, dashboard, varios casos, tomar, siguiente paso, sin siguiente paso, agente, robot, sin agente, con agente, seguimiento ia, quien atiende, editar caso, copiar folio, filtros, vistas guardadas, guardar vista, buscar caso, mias, no asignadas, mostrar cerrados, casos relacionados, vincular caso, documentar cierre, escalar, sla vencido, categoria, servicio afectado, prioridad]
+keywords: [caso, casos, folio, crear caso, nuevo caso, caso interno, ligar a un cliente, quitar de interno, ticket, responsable, equipo, vencimiento, vence, cambiar estado, cerrar caso, cancelar caso, reabrir, tareas pendientes, conversaciones del caso, ligar conversacion, agregar conversacion, mover conversacion, mover a otro caso, hacer principal, cambiar conversacion principal, nota, agendar, lista, tablero, dashboard, varios casos, tomar, siguiente paso, sin siguiente paso, agente, robot, sin agente, con agente, seguimiento ia, quien atiende, editar caso, copiar folio, filtros, vistas guardadas, guardar vista, buscar caso, mias, no asignadas, mostrar cerrados, casos relacionados, uso interno, tareas que se repiten, pendientes, vincular caso, documentar cierre, escalar, sla vencido, categoria, servicio afectado, prioridad]
 pages: [cases, service_cases, opportunities, case, case_types, case_folio, case_module_settings]
-sources: [app/javascript/dashboard/views/gestorTickets/Index.vue, app/javascript/dashboard/views/gestorTickets/Kanban.vue, app/javascript/dashboard/views/gestorTickets/TicketDetail.vue, app/javascript/dashboard/views/gestorTickets/CaseTicketInternalModal.vue, app/javascript/dashboard/views/gestorTickets/AssignClientModal.vue, app/javascript/dashboard/views/gestorTickets/CaseRelations.vue, app/javascript/dashboard/views/gestorTickets/CaseClassSwitcher.vue, app/javascript/dashboard/views/gestorTickets/filters/*.vue, app/javascript/dashboard/views/gestorTickets/activity/*.vue, app/javascript/dashboard/views/gestorTickets/stage/*.vue, app/javascript/dashboard/views/gestorTickets/conversation/LinkConversationModal.vue, app/controllers/api/v1/accounts/case_conversations_controller.rb, app/javascript/dashboard/helper/caseFilters.js, app/controllers/api/v1/accounts/case_tickets_controller.rb]
-reviewed: 2026-12-02
+sources: [app/javascript/dashboard/views/gestorTickets/Index.vue, app/javascript/dashboard/views/gestorTickets/Kanban.vue, app/javascript/dashboard/views/gestorTickets/TicketDetail.vue, app/javascript/dashboard/views/gestorTickets/CaseTicketInternalModal.vue, app/javascript/dashboard/views/gestorTickets/AssignClientModal.vue, app/javascript/dashboard/views/gestorTickets/CaseRelations.vue, app/javascript/dashboard/views/gestorTickets/CaseClassSwitcher.vue, app/javascript/dashboard/views/gestorTickets/filters/*.vue, app/javascript/dashboard/views/gestorTickets/activity/*.vue, app/javascript/dashboard/views/gestorTickets/stage/*.vue, app/javascript/dashboard/views/gestorTickets/conversation/LinkConversationModal.vue, app/controllers/api/v1/accounts/case_conversations_controller.rb, app/controllers/concerns/case_conversation_moves.rb, app/javascript/dashboard/components/contacts/CaseTicket/TicketTasks.vue, app/javascript/dashboard/helper/caseFilters.js, app/controllers/api/v1/accounts/case_tickets_controller.rb]
+reviewed: 2026-12-04
 ---
 ## Para qué sirve
 Un caso es un trabajo con un cliente que empieza y termina: una oportunidad de venta (Ventas) o un caso de servicio, como un ticket de soporte, una orden de trabajo o un proyecto (Servicio). Cada caso junta su folio, su etapa, el responsable, las tareas, las conversaciones y todo lo que ha pasado. Lo propio de las oportunidades (monto, Ganada, Perdida, Posponer) está en la guía de oportunidades.
 
 ## Dónde está
 - Ventas › Oportunidades: los casos de venta.
-- Servicio › Casos: los de servicio; arriba eliges la clase (Soporte, Órdenes o Proyectos, según lo que tenga activo tu cuenta).
+- Servicio › Casos: los de servicio; arriba eliges la clase: Soporte, Proyectos y Órdenes (las tres de base).
 - En los dos eliges la forma de ver: Tablero (por etapas), Lista o Dashboard. Se recuerda la última que usaste, y también tus filtros.
 - Debajo eliges de quién: «Mías», «No asignadas» o «Todas» («Todos» en Soporte; «Míos», «No asignados», «Todos» en Proyectos).
 - El folio es el número del caso. Se arma solo con el prefijo del tipo de caso y un consecutivo; el administrador lo ajusta en Ajustes › Casos y etapas › Configuración de folio.
@@ -52,11 +52,12 @@ Un caso es un trabajo con un cliente que empieza y termina: una oportunidad de v
 4. El caso deja de ser interno: aparece en la ficha de la organización y del contacto, en su portal y en sus reportes, y queda en la actividad. Quien lo pidió sigue como solicitante. Se puede también con el caso cerrado.
 
 ### Trabajar dentro del caso
-1. Arriba están el folio (clic para «Copiar folio»), el cliente (clic para ver su ficha), el título, «Cambiar estado ▾», «Vence: …», «Equipo» y «Responsable». En soporte puede salir también «Escalar».
-2. Pestañas: Actividad (filtros Todo, Cliente, Notas, Tareas y Cambios), Pendientes (Tareas y Tareas agendadas), Conversación y Avance. Lo demás está en «Más ▾»: Notas, Casos relacionados, Cotizaciones (si el caso tiene contacto), Dali (si tu empresa activó la inteligencia artificial de casos) y, según la clase, Reporte de servicio o Proyecto y Casos del proyecto.
-3. A la altura de las pestañas: Nota, Tarea, Agendar y Mensaje para registrar algo sin cambiar de pestaña.
-4. Vencimiento: pulsa «Vence», elige fecha y hora y «Guardar» (o «Quitar fecha»). Si no fijas fecha, se usa la estimada por el SLA.
-5. Si otra persona tiene abierto el mismo caso, arriba sale «… también está en este caso».
+1. Arriba están el folio (clic para «Copiar folio»), el cliente: la organización y el contacto (clic para ver su ficha; si es de tu propia empresa, junto al nombre sale la etiqueta «Uso interno»), el título, «Cambiar estado ▾», «Vence: …», «Equipo» y «Responsable». En soporte puede salir también «Escalar».
+2. Pestañas: Actividad (filtros Todo, Cliente, Notas, Tareas y Cambios), Pendientes, Conversación y Avance; en una orden de taller también «Taller». Lo demás está en «Más ▾»: Notas, Casos relacionados, Cotizaciones (si el caso tiene contacto), Dali (si tu empresa activó la inteligencia artificial de casos) y, según la clase, Reporte de servicio (órdenes), Proyecto y Casos del proyecto (proyectos, ver [[proyectos]]) o Pedidos al proveedor (oportunidades).
+3. Pendientes tiene tres pestañas: «Tareas», «Tareas agendadas» y «Tareas que se repiten». Las tareas que se repiten van solo en la tercera (un renglón por cada una, con «Se repite», «Terminar» y su menú ⋮ para Reportar avance, Editar, Pausar o Reanudar, Eliminar y Ver historial), no en «Tareas». Ver [[tareas_que_se_repiten]].
+4. A la altura de las pestañas: Nota, Tarea, Agendar y Mensaje para registrar algo sin cambiar de pestaña.
+5. Vencimiento: pulsa «Vence», elige fecha y hora y «Guardar» (o «Quitar fecha»). Si no fijas fecha, se usa la estimada por el SLA.
+6. Si otra persona tiene abierto el mismo caso, arriba sale «… también está en este caso».
 
 ### Cambiar de etapa
 1. Pulsa «Cambiar estado ▾»: arriba dice «Ahora: …» y debajo las etapas a las que puede pasar.
@@ -87,7 +88,9 @@ Un caso es un trabajo con un cliente que empieza y termina: una oportunidad de v
 2. Escribe el «Motivo de la reapertura» (obligatorio) y pulsa «Reabrir caso». Queda en el historial y el SLA vuelve a contar desde cero.
 
 ### Ver de un vistazo cómo va cada caso (lista y tablero)
-1. «Siguiente paso» muestra la tarea o tarea agendada más próxima del caso; «Sin siguiente paso» (en amarillo) avisa que el caso no tiene nada pendiente.
+1. «Siguiente paso» muestra lo más próximo del caso: una tarea, una tarea agendada o una tarea que se repite («Se repite · fecha de la próxima»). Si no tiene ninguna pero un agente está contestando su conversación, dice «Agente · nombre» (un agente en pausa no cuenta).
+   - «Sin siguiente paso» (en amarillo) avisa que el caso no tiene nada de eso: agrega una tarea para darle continuidad.
+   - No aplica a los casos resueltos, en validación, cerrados o cancelados ni a las oportunidades pospuestas (ya tienen fecha de regreso): ahí sale «—».
 2. El robot junto al siguiente paso dice si un agente atiende la conversación del caso:
    - morado: un agente está contestando (Seguimiento IA o un agente de Agentes IA);
    - ámbar: hay agente, pero está en pausa (por ejemplo, porque la tomó una persona);
@@ -104,10 +107,11 @@ Un caso es un trabajo con un cliente que empieza y termina: una oportunidad de v
 - En el Tablero de Servicio, al soltar la tarjeta en otra columna puedes escribir una «Nota (qué hiciste)» y marcar «Avisar al cliente por su canal». Si ese paso cierra el caso, aparece «Ir a la ficha» para documentar el cierre ahí. Un caso cancelado ya no se mueve.
 - Si el cliente vuelve a escribir sobre un caso de servicio cerrado, puede reabrirse solo; el administrador lo define en Ajustes › Casos y etapas › Ajustes del módulo. Las oportunidades no se reabren solas: solo queda el aviso en su historial.
 - Al cerrar varios casos a la vez, las tareas agendadas a futuro no se cancelan: revísalas caso por caso.
-- Desde un caso de soporte puedes pulsar «Crear orden de trabajo» si tu empresa usa órdenes: toma el cliente, la conversación, el asunto y la descripción del caso.
+- Desde un caso de soporte (o una oportunidad ganada) puedes pulsar «Crear orden de trabajo» si tu empresa usa órdenes: toma el cliente, la conversación, el asunto y la descripción del caso. Desde una oportunidad ganada también sale «Crear proyecto».
+- ¿Dónde quedó el campo «Empresa» del contacto? Ya no se usa: la empresa del caso es la organización ligada al contacto.
 
 ## Quién puede
 - Ver y trabajar casos: según tu rol, en Ventas (oportunidades) y en Servicio (lo demás) puedes ver todo, solo lo tuyo, ver sin cambiar o nada. Con «Solo lo suyo» no sale «Todas».
 - Asignar a otra persona y tomar lo que no tiene dueño («No asignadas», «Tomar») dependen de los permisos de tu rol; sin «Asignar a otra persona», el caso que creas queda a tu nombre.
 - Reabrir: solo Administrador o Supervisor.
-- Tipos de caso, folio y reglas: solo el Administrador.
+- Tipos de caso (Catálogos › Casos y servicio), folio y reglas (Ajustes › Casos y etapas): solo el Administrador.

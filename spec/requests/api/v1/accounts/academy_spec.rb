@@ -58,7 +58,7 @@ RSpec.describe 'Academia (Mi capacitación)' do
     admin2 = create(:user, account: account, role: :administrator)
 
     get base, **as(agent)
-    expect(response.parsed_body['modules'].pluck('key')).not_to include('cuenta')
+    expect(response.parsed_body['modules'].pluck('key')).not_to include('cuenta', 'bienvenida')
     post "#{base}/steps/cuenta/etapas/confirm", **as(agent)
     expect(response).to have_http_status(:not_found)
 
@@ -66,7 +66,7 @@ RSpec.describe 'Academia (Mi capacitación)' do
     expect(response.parsed_body['step']).to include('status' => 'done', 'confirmed_by' => admin.name)
 
     get base, **as(admin2)
-    etapas = response.parsed_body['modules'].first['steps'].find { |s| s['key'] == 'etapas' }
+    etapas = response.parsed_body['modules'].find { |m| m['key'] == 'cuenta' }['steps'].find { |s| s['key'] == 'etapas' }
     expect(etapas).to include('status' => 'done', 'confirmed_by' => admin.name)
 
     post "#{base}/steps/cuenta/etapas/confirm", params: { undo: true }, **as(admin2)

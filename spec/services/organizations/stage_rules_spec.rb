@@ -27,7 +27,7 @@ RSpec.describe Organizations::StageRules do
   it 'una oportunidad nueva hace prospecto al contacto; ganarla lo pasa a cliente con motivo en la bitácora' do
     ticket = opportunity
     org = contact.reload.organization
-    expect(org).to have_attributes(name: 'Acme', stage: 'prospect', kind: 'company')
+    expect(org).to have_attributes(name: 'Luis', stage: 'prospect', kind: 'general_public') # la «Empresa» escrita ya no cuenta
     expect(ticket.reload.organization_id).to eq(org.id)
 
     ticket.update!(outcome: :won, outcome_at: Time.current)

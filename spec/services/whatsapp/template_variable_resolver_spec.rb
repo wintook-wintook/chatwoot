@@ -7,8 +7,12 @@ require 'rails_helper'
 describe Whatsapp::TemplateVariableResolver do
   fixture = JSON.parse(Rails.root.join('spec/fixtures/whatsapp_template_variables.json').read)
 
+  # {{empresa}} es la organización ligada (el campo «Empresa» del contacto ya no se usa).
   def contact_from(datos)
-    Contact.new(datos) if datos
+    return unless datos
+
+    organization = datos['organization'] && Organization.new(datos['organization'])
+    Contact.new(datos.except('organization')).tap { |c| c.organization = organization }
   end
 
   def agent_from(datos)

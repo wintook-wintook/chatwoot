@@ -302,6 +302,7 @@
     "GO_HOME": "Go to Home",
     "TITLE": "Quick actions",
     "NEW_TASK": "Task",
+    "CALENDAR": "Calendar",
     "REPORT_ACTIVITY": "Report activity",
     "SEARCH_SHORT": "Search",
     "SEARCH_CLIENT": "Search contacts, organizations and cases (Ctrl + K)",
@@ -328,7 +329,6 @@
       "FIELDS": {
         "email": "Email",
         "phone": "Phone",
-        "company": "Company",
         "city": "City",
         "identifier": "Identifier",
         "custom": "Attributes",
@@ -436,8 +436,10 @@
       "TASK_NO_DATE": "Task with no date",
       "MEETING": "Scheduled · {date}",
       "MEETING_OVERDUE": "Overdue scheduled · {date}",
+      "RECURRING": "Repeats · {date}",
+      "AGENT": "Agent · {name}",
       "NONE": "No next step",
-      "NONE_HINT": "No pending tasks and nothing scheduled: add a task to keep it moving."
+      "NONE_HINT": "No pending tasks, nothing scheduled, no repeating tasks and no agent answering its conversation: add a task to keep it moving."
     },
     "SECTION_TITLE": "Case",
     "SIDEBAR": {
@@ -664,6 +666,7 @@
       "JOURNEY": "Progress",
       "AI": "Dali",
       "MEETINGS": "Scheduled tasks",
+      "RECURRING": "Repeating tasks",
       "CONCEPTS": "Service report",
       "PROJECT": "Project",
       "PROJECT_CASES": "Project cases",
@@ -786,7 +789,7 @@
         "PLANNED_LABEL": "Planned for",
         "PLANNED_AFTER_DUE": "After the due date: it will be late.",
         "REPEATS": "Repeats",
-        "REPEATS_SAVED": "Done: it repeats {when}.",
+        "REPEATS_SAVED": "Done: it repeats {when}. {first}",
         "REPEATS_ERROR": "Could not schedule the task."
       },
       "INBOX": {
@@ -881,6 +884,29 @@
       "TOAST_COMPLETED_MEETINGS": "Task \"{task}\" completed · {count} scheduled task(s) cancelled",
       "MEETINGS_BEYOND_DUE": "{count} scheduled task(s) after the due date",
       "MILESTONE": "Milestone",
+      "RECURRING": {
+        "FINISH": "Finish",
+        "COLUMN": "Repeats",
+        "NEXT": "Next: {date}",
+        "NEXT_AFTER_DONE": "Next: {span} after finishing the current one",
+        "NO_NEXT": "Next: —",
+        "OUT_ON": "Comes out {date}",
+        "PAUSED": "Paused",
+        "PAUSE": "Pause",
+        "RESUME": "Resume",
+        "END_CONFIRM": "Delete «{title}»? It stops repeating; the tasks already created stay.",
+        "ERROR": "Could not change it.",
+        "FROM": "Repeats: {when}",
+        "FROM_ENDED": "Came from a task that used to repeat",
+        "EMPTY": "This case has no repeating tasks. Create one with «New task».",
+        "H_DUE": "Due {date}",
+        "H_PENDING": "Pending",
+        "H_CANCELLED": "Cancelled",
+        "H_ON_TIME": "Done on time ({date})",
+        "H_LATE": "Done late ({date})",
+        "H_EMPTY": "None has come out yet.",
+        "H_MISSED_HINT": "«Missed»: times it was due while the previous one was still pending; they do not pile up."
+      },
       "MILESTONE_LABEL": "This is a project milestone",
       "MILESTONE_HINT": "It counts toward the project progress.",
       "MY_DAY": {
@@ -2225,6 +2251,24 @@
           "TITLE": "By type",
           "NAME": "Type"
         },
+        "COMMITTED_BY_TYPE": {
+          "TITLE": "Committed by opportunity type",
+          "HELP": "What the customer already committed to pay, by the promised date, against what is open for each type. Click a type to see its committed opportunities.",
+          "EMPTY": "No open opportunities.",
+          "TYPE": "Type",
+          "OPEN": "Open",
+          "COMMITTED": "Committed",
+          "OVERDUE": "Overdue",
+          "THIS_WEEK": "This week",
+          "REST_OF_MONTH": "Rest of month",
+          "LATER": "Later",
+          "PROBABLE": "Probable",
+          "PROBABLE_HINT": "Not committed, weighted by its probability",
+          "PERCENT": "% comm.",
+          "TOTAL": "Total {currency}",
+          "NO_TYPE": "No type",
+          "OPEN_LIST": "See its committed opportunities"
+        },
         "FORECAST": {
           "TITLE": "Forecast by expected close month",
           "MONTH": "Month",
@@ -2286,6 +2330,8 @@
           "WHY": "Why",
           "CLOSE_OVERDUE": "Close overdue ({date})",
           "STALE_DAYS": "{days} days without moving",
+          "COMMITTED_TOTAL": "Total committed",
+          "COMMITTED_TOTAL_SUB": "{count} opportunities · {overdue} past their date",
           "COMMITTED_WEEK": "Committed this week",
           "COMMITTED_WEEK_SUB": "{count} the customer promised to pay this week",
           "COMMITTED_MONTH": "Committed this month",
@@ -2662,7 +2708,7 @@
         "INVALID": "«From» must be before «To»"
       },
       "NO_NEXT_STEP": "No next step",
-        "NO_NEXT_STEP_HINT": "Only open cases with no pending tasks and nothing scheduled",
+        "NO_NEXT_STEP_HINT": "Only open cases with no pending tasks, nothing scheduled, no repeating tasks and no agent answering",
         "AGENT_WITH": "With agent",
         "AGENT_WITH_HINT": "Only open cases whose conversation an agent is handling (AI follow-up or AI Agents)",
         "AGENT_NONE": "No agent",
@@ -3245,7 +3291,8 @@
     },
     "HOME": {
       "ONBOARDING": {
-        "BUTTON": "My training {done}/{total}"
+        "BUTTON": "My training · {done} of {total}",
+        "BUTTON_DONE": "My training"
       },
       "GREETING": {
         "MORNING": "Good morning, {name}",
@@ -3256,9 +3303,15 @@
       "BUSINESS_SUMMARY": "Business summary",
       "LOADING": "Loading your summary…",
       "TAB_SUMMARY": "Summary",
+      "WHO_ACCOUNT": "Account: {name}",
       "TAB_MY_DAY": "My day",
+      "TAB_TASKS": "Tasks",
       "TAB_NOTIFICATIONS": "Notifications",
-      "TAB_RULES": "Usage rules",
+      "TAB_RULES": "How I'm doing",
+      "STRIP": {
+        "CONVERSATIONS": "Waiting for your reply: {count}",
+        "CASES": "Cases that need something: {count}"
+      },
       "SEE_ALL": "See all",
       "MY_DAY": "Most urgent in My day",
       "MY_DAY_EMPTY": "No pending tasks. Nice!",
@@ -3366,6 +3419,8 @@
         "date": "Date",
         "payment_term": "Payment terms"
       },
+      "HEADER_BLOCK_OFF": "The Header block is off: it does not appear on any page.",
+      "FOOTER_BLOCK_OFF": "The Footer block is off: it does not appear on any page (the page number does, if checked).",
       "HEADER_HEIGHT": "Header height on each page",
       "HEIGHT_AUTO": "Automatic (from the logo and data)",
       "HEIGHT_MM": "{mm} mm",
@@ -3397,6 +3452,30 @@
     },
     "NO_PDF": "This server cannot generate PDFs yet: the customer will use Print. wkhtmltopdf must be installed.",
     "VARIABLES": "You can use: {list}",
+    "VARIABLES_INSERT": "Insert a field (click; it goes where the cursor is):",
+    "VARIABLE_GROUPS": {
+      "CLIENT": "Client",
+      "QUOTE": "Quote",
+      "AMOUNTS": "Amounts",
+      "SELLER": "Seller",
+      "COMPANY": "Company",
+      "OTHER": "Other"
+    },
+    "VARIABLE_HINTS": {
+      "cliente": "Contact name",
+      "empresa_cliente": "Client's company",
+      "folio": "Number, e.g. COT-0010",
+      "vigencia": "Valid until, e.g. 15/12/2026",
+      "condicion_pago": "Payment terms, e.g. Net 30",
+      "total": "Total with tax (minus withholdings), e.g. $1,953.33 MXN",
+      "total_letra": "Total in words, e.g. MIL NOVECIENTOS CINCUENTA Y TRES PESOS 33/100 M.N.",
+      "moneda": "Currency code, e.g. MXN",
+      "moneda_nombre": "Currency name (Catalogs › Organizations › Currencies), e.g. Peso mexicano",
+      "vendedor": "Seller name",
+      "vendedor_telefono": "Seller mobile (Settings › Users)",
+      "vendedor_correo": "Seller email",
+      "empresa": "Your company's legal name"
+    },
     "ALIGN": {
       "TITLE": "Alignment",
       "left": "Left",
@@ -3450,7 +3529,7 @@
         "OVERRIDE": "Change data only in this format (empty = company data)",
         "SHOW_NAME": "Show the company name (turn off if your logo or banner already includes it)",
         "SELLER": "Salesperson (next to the number)",
-        "SELLER_HINT": "The phone is the one set for the user in Settings › Agents.",
+        "SELLER_HINT": "The phone is the one set for the user in Settings › Users.",
         "QUOTE": "Quote details (under the number and date)",
         "QUOTE_HINT": "The payment term is the one chosen in the quote (Catalogs › Sales conditions); if it has none, it is not shown."
       },
@@ -3511,6 +3590,32 @@
         "PLACEHOLDER": "Bank: …\nAccount: …\nCLABE: …"
       },
       "signatures": {
+        "SPACE": "Space to sign (above the lines, the same for both)",
+        "SPACES": {
+          "normal": "Normal (as always)",
+          "small": "Small (1.5 cm)",
+          "medium": "Medium (2.5 cm)",
+          "large": "Large (3.5 cm)",
+          "xlarge": "Extra large (5 cm)"
+        },
+        "CLIENT_NAME": "Main name",
+        "CLIENT_NAMES": {
+          "acceptance": "«Signature of acceptance» (as always)",
+          "contact": "Contact name",
+          "organization": "Client name (company)",
+          "both": "Contact and company (two lines)"
+        },
+        "LINES": "Below the line",
+        "FIELDS": {
+          "seller": { "name": "Name", "phone": "Mobile", "email": "Email", "company": "Company" },
+          "client": { "tax_id": "Tax ID", "phone": "Phone", "email": "Email" }
+        },
+        "TEXT_PLACEHOLDER": {
+          "seller": "Custom text (up to 3 lines), e.g. Sales executive",
+          "client": "Custom text (up to 3 lines), e.g. Name, signature and stamp of the legal representative"
+        },
+        "TEXT_HINT": "You can use: {list}",
+        "ACCEPTED_HINT": "If the client accepts online, their signature and the name they typed appear (instead of the main name), with the date below. The seller's mobile is the one in Settings › Users.",
         "TITLE": "Signatures",
         "HINT": "Seller signature line and customer acceptance (with their signature if accepted online).",
         "seller": "Seller signature",
@@ -3571,7 +3676,7 @@
       "PRICE_CURRENCY_SAME": "Same",
       "FORM_TABS": {
         "GENERAL": "General",
-        "PRICES": "Prices and taxes",
+        "TAXES": "Taxes",
         "PURCHASE": "Purchasing and weight",
         "KIT": "Kit"
       },
@@ -3596,10 +3701,17 @@
       "EXTRA_TAXES": "Additional taxes",
       "EXTRA_TAXES_HINT": "Added to the main tax, all on the net amount (e.g. IEPS).",
       "PRICE_LISTS": "Price per list",
-      "PRICE_LISTS_HINT": "Empty = uses the sale price. Lists are created in the «Price lists» tab.",
-      "PRICE_LISTS_NONE": "There are no price lists. Create them in the «Price lists» tab.",
+      "NO_PRICES": "No list prices: it uses the sale price.",
+      "DEFAULT_PRICE_REQUIRED": "Enter the default list price: it is the product price.",
+      "ADD_PRICE": "Add price",
+      "PICK_LIST": "Choose the list",
+      "REMOVE_PRICE": "Remove this price",
+      "ALL_LISTS_USED": "It already uses every list.",
+      "GO_TO_LISTS": "Add another list",
+      "PRICE_LISTS_HINT": "The default list is the product price (used by quotes, contracts and Dali). The others are optional: without a price they use the default one. One price per list.",
+      "PRICE_LISTS_NONE": "There are no price lists.",
       "IS_STOCKABLE": "Stockable",
-      "IS_STOCKABLE_HINT": "Keeps stock in the warehouse. Services usually don't.",
+      "IS_STOCKABLE_HINT": "Check it for a product or spare part kept in stock. Unchecked, it is a service (it can have a duration).",
       "PURCHASE_UNIT": "Purchase unit",
       "PURCHASE_UNIT_HINT": "How you buy it from the supplier (box, roll…).",
       "PURCHASE_UNIT_CONTENT": "Purchase unit content",
@@ -3686,6 +3798,8 @@
     "SEARCH": "Search by name or code",
     "ALL_KINDS": "All types",
     "ALL_CATEGORIES": "All categories",
+    "PRODUCT_CATALOGS": {"TITLE": "Product and service catalogs", "DESCRIPTION": "The lists you pick in each product. Categories, units, taxes and withholdings are changed by whoever edits the catalog; price lists and currencies, by the Administrator.", "SECTIONS": {"categories": "Categories", "units": "Units of measure", "transfer": "Taxes", "withholding": "Withholdings", "price_list": "Price lists", "currencies": "Currencies"}},
+    "STOCK": {"ALL": "Stocked or not", "product": "Stocked", "service": "Not stocked", "COLUMN": "Stocked", "YES": "Yes", "NO": "—"},
     "ACTIVE": {
       "true": "Active",
       "false": "Inactive",
@@ -3723,6 +3837,7 @@
       "COST_HINT": "Optional. To see the margin; only visible with «See amounts».",
       "DURATION": "Duration (minutes)",
       "DURATION_HINT": "Optional. When «Customer service» books service appointments, the appointment takes this long in the calendar.",
+      "DURATION_SHORT": "Duration (min)",
       "IMAGE": "Photo (optional)",
       "IMAGE_REMOVE": "Remove photo",
       "IMAGE_HINT": "PNG, JPG or WEBP up to 5 MB. The Prospects agent sends it when it recommends this product.",
@@ -3735,7 +3850,7 @@
     "ERROR": "Could not save",
     "IMPORT_DONE": "Imported: {created} new, {updated} updated",
     "IMPORT_ERRORS": "{count} rows with errors (row {line}: {error})",
-    "IMPORT_HELP": "CSV with columns: clave, nombre, tipo, categoria (Category › Subcategory), unidad, precio, moneda, costo, descripcion, activo, impuesto, precio_con_impuesto (si/no), clave_sat, retenciones (Ret. IVA 10.67 %; Ret. ISR 10 %)",
+    "IMPORT_HELP": "CSV with the «Export» columns: clave, nombre, descripcion, inventariable (si/no), unidad, categoria, estatus, precio and moneda (default list), «precio <list>» for each other list, taxes, withholdings, clave_sat, costo, purchase and weight, componentes («KEY x2; OTHER x1»). Updated by key or name; empty cells keep the value.",
     "PICKER": {
       "PLACEHOLDER": "Search the catalog…",
       "EMPTY": "No results",
@@ -3884,6 +3999,7 @@
       "CONTACT_SEARCH": "Search customer by name, phone or email",
       "ASSIGNEE": "Assignee",
       "CURRENCY": "Currency",
+      "CURRENCY_DEFAULT": "Default ({code})",
       "VALID_UNTIL": "Valid until",
       "OPPORTUNITY": "Opportunity",
       "ORIGIN": "From",
@@ -4332,7 +4448,9 @@
     "TEXT_AFTER": "{every} {unit} after doing it",
     "STARTS": "Starts",
     "WEEKDAYS_REQUIRED": "Pick at least one weekday.",
-    "CREATED": "Done: it will repeat {text}",
+    "CREATED": "Done: it will repeat {text}. {first}",
+    "FIRST_TODAY": "The first one is already created (today).",
+    "FIRST_ON": "The first one comes out on {date}.",
     "MINE": "Mine",
     "ALL": "All",
     "NEW": "New recurring task",

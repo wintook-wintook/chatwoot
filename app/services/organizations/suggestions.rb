@@ -2,8 +2,7 @@
 # organizaciones agrupando a los que no tienen, sin aplicar nada (eso lo hace #apply con
 # lo que el usuario confirme).
 #
-#   - Por la empresa escrita del contacto (additional_attributes.company_name / company).
-#   - Sin empresa escrita, por el dominio de su correo (no los de correo gratuito).
+#   - Por el dominio de su correo (no los de correo gratuito). El campo «Empresa» del contacto ya no se usa.
 #   - Sin ninguna de las dos pero con contrato u oportunidad ganada: Público en general con
 #     su nombre (el cliente que es una persona).
 #
@@ -54,28 +53,16 @@ class Organizations::Suggestions
 
   private
 
-  def company_of(contact)
-    attrs = contact.additional_attributes.to_h
-    (attrs['company_name'].presence || attrs['company'].presence).to_s.squish.presence
-  end
-
   def domain_of(contact)
     domain = contact.email.to_s.split('@')[1].to_s.downcase.strip
     domain.presence unless FREE_DOMAINS.include?(domain)
   end
 
   def group_key(contact)
-    company = company_of(contact)
-    return [:company, normalize(company), company] if company
-
     domain = domain_of(contact)
     return [:domain, domain, domain] if domain
 
     [:person, contact.id, contact.name] if activity_contact_ids.include?(contact.id)
-  end
-
-  def normalize(name)
-    name.downcase.gsub(/[.,]/, ' ').gsub(/\b(s ?a|de|c ?v|s ?de ?r ?l|sapi|sc|inc|llc|ltd)\b/, ' ').squish
   end
 
   def suggestion(key, contacts)

@@ -51,6 +51,9 @@ class ContactTrackings::ServiceRequests::Turn
   # Casos que ya existían, con horarios nuevos (OtherUnit: «¿tienes otra?»).
   def replan(entries) = reply(entries, plans(entries))
 
+  # Con planes ya hechos (NamedUnit: los horarios de la unidad que nombró).
+  def show(entries, planes) = reply(entries, planes)
+
   def call
     return @resumen if (@resumen = ContactTrackings::ServiceRequests::Status.new(message: @message, timezone: @timezone).call)
 

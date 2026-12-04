@@ -113,7 +113,7 @@ class ContactTrackings::BulkAssignPreviewService
       name: contact.name,
       phone_number: contact.phone_number,
       email: contact.email,
-      company: contact.additional_attributes.to_h['company_name'].presence,
+      company: contact.organization&.name,
       bucket: bucket,
       reason: reason,
       excluded: @excluded_contact_ids.include?(contact.id)

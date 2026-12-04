@@ -87,4 +87,13 @@ RSpec.describe ContactTrackings::ServiceRequests::Extractor do
       expect(a_request(:post, chat_url).with { |req| req.body.include?('Glosario') }).to have_been_made.once
     end
   end
+
+  it '«20 hrs» que es la hora no queda también como duración (03/12/2026, conv. 72)' do
+    responde([{ ref: '1', etiqueta: 'Torton', equipo: { tipo: 'torton' }, hora: '20 hrs', duracion: '20 hrs' },
+              { ref: '2', etiqueta: 'Plana', equipo: { tipo: 'plana' }, hora: '08:00', duracion: 'jornada de 8 horas' },
+              { ref: '3', etiqueta: 'Plana', equipo: { tipo: 'plana' }, duracion: '8 hrs' }])
+
+    expect(extraer('Torton compa 20 hrs; una plana a las 8 por jornada de 8 horas; 8 hrs').map(&:duration_text))
+      .to eq([nil, 'jornada de 8 horas', nil])
+  end
 end

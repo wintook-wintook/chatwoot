@@ -21,6 +21,8 @@ export default {
   name: 'CatalogParameters',
   props: {
     params: { type: Object, required: true },
+    // Una sola sección (Catálogos para productos y servicios): categories · transfer · withholding · units.
+    only: { type: String, default: '' },
   },
   emits: ['update:params'],
   data() {
@@ -52,6 +54,9 @@ export default {
     },
   },
   methods: {
+    shows(section) {
+      return !this.only || this.only === section;
+    },
     t(key, values) {
       return this.$t(`CATALOG.PARAMS.${key}`, values);
     },
@@ -149,7 +154,7 @@ export default {
     </p>
 
     <!-- Categorías -->
-    <section class="param-box">
+    <section v-if="shows('categories')" class="param-box">
       <header class="flex items-start justify-between gap-2">
         <div>
           <h2 class="param-title">{{ t('CATEGORIES.TITLE') }}</h2>
@@ -364,7 +369,11 @@ export default {
     </section>
 
     <!-- Impuestos trasladados y retenciones (misma lista, por tipo) -->
-    <section v-for="group in taxGroups" :key="group.kind" class="param-box">
+    <section
+      v-for="group in taxGroups.filter(row => shows(row.kind))"
+      :key="group.kind"
+      class="param-box"
+    >
       <header class="flex items-start justify-between gap-2">
         <div>
           <h2 class="param-title">{{ t(`${group.key}.TITLE`) }}</h2>
@@ -522,7 +531,7 @@ export default {
     </section>
 
     <!-- Unidades de medida -->
-    <section class="param-box">
+    <section v-if="shows('units')" class="param-box">
       <header class="flex items-start justify-between gap-2">
         <div>
           <h2 class="param-title">{{ t('UNITS.TITLE') }}</h2>

@@ -42,6 +42,7 @@ export default {
       minutes: null,
       minutesRequired: true,
       billing: null, // F1.3 horas cobrables (null = por omisión, lo decide el servidor)
+      billable: false, // a este cliente se le cobra por hora (si no, no se pregunta)
       contact: null,
       organization: null,
       caseId: '',
@@ -71,8 +72,14 @@ export default {
     show(open) {
       if (open) this.reset();
     },
-    contact: 'loadCases',
-    organization: 'loadCases',
+    contact() {
+      this.loadCases();
+      this.loadBilling();
+    },
+    organization() {
+      this.loadCases();
+      this.loadBilling();
+    },
     caseId: 'loadTasks',
     // Al elegir la tarea, el tiempo que falta de lo estimado.
     taskId(id) {
@@ -93,6 +100,7 @@ export default {
       this.files = [];
       this.minutes = null;
       this.billing = null;
+      this.billable = false;
       this.contact = null;
       this.organization = null;
       this.taskId = '';
@@ -105,6 +113,27 @@ export default {
         this.outcomes = [];
       }
       if (this.task) this.suggestMinutes(this.task.id);
+    },
+    // ¿A este cliente se le cobra por hora? (tarifa o póliza con horas). Si no, no se pregunta cómo se cobra.
+    async loadBilling() {
+      if (!this.hasClient) {
+        this.billable = false;
+        return;
+      }
+      try {
+        const { data } = await TaskReportsAPI.suggestion(
+          { type: 'activity' },
+          {
+            contactId: this.contact?.id,
+            organizationId:
+              this.organization?.id || this.contact?.organization_id,
+          }
+        );
+        this.billable = !!data.billable;
+        this.billing = data.billable ? data.billing || null : null;
+      } catch {
+        this.billable = false;
+      }
     },
     // Lo estimado de la tarea menos lo ya reportado en sus avances.
     async suggestMinutes(taskId) {
@@ -296,7 +325,7 @@ export default {
         </label>
       </div>
       <TimeSpentField v-model="minutes" :required="minutesRequired" />
-      <BillingChoice v-if="minutes" v-model="billing" />
+      <BillingChoice v-if="minutes" v-model="billing" :available="billable" />
       <template v-if="!task">
         <OrganizationContactFields
           v-model="contact"

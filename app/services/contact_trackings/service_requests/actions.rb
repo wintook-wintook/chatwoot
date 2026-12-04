@@ -33,17 +33,24 @@ class ContactTrackings::ServiceRequests::Actions
   def call
     @casos = ContactTrackings::ServiceRequests::Registry.open_cases(@message.conversation).to_a
     return nil if @casos.empty?
-    return confirm if confirm_route? && with_state('apartado').any?
+    return confirm if confirming?
     return cancel if @texto.match?(CANCEL_RE)
     return other_unit if ContactTrackings::ServiceRequests::OtherUnit.asked?(@texto)
 
-    move if moving?
+    named_unit || (move if moving?)
   end
 
   # «el segundo es la misma grúa, ¿tienes otra?» (conv. 398): otra unidad para ese servicio.
   def other_unit
     numero = @texto.scan(REF_RE).flatten.compact.first&.to_i
     ContactTrackings::ServiceRequests::OtherUnit.new(tracking: @tracking, message: @message, timezone: @timezone, referenced: numero).call
+  end
+
+  # «¿el TP-05 no lo tienes disponible?» (conv. 72): esa unidad, o que no está en la hoja.
+  def named_unit
+    numero = @texto.scan(REF_RE).flatten.compact.first&.to_i
+    ContactTrackings::ServiceRequests::NamedUnit.new(tracking: @tracking, message: @message, timezone: @timezone, cases: @casos,
+                                                     branch: @branch).call(referenced: numero)
   end
 
   # «pásalo al martes», «muévelo a las 10»: el verbo y una fecha u hora nueva.
@@ -59,6 +66,38 @@ class ContactTrackings::ServiceRequests::Actions
 
   def with_state(*estados)
     @casos.select { |caso| estados.include?(caso.metadata['estado']) }
+  end
+
+  # 03/12/2026 (conv. 72 de SSUSA): «Vamos a cargar un barco en muelle 16 / Solo preséntate a
+  # las 18 hrs» eran datos de la grúa (servicio 3, sin horario), pero la ruta de confirmación
+  # dejó en firme el servicio 1 (apartado a las 22:00) y el muelle y la hora se perdieron.
+  # No es una confirmación de lo apartado si:
+  #   · nombra servicios por número y ninguno está apartado («el 3 a las 18»), o
+  #   · da una fecha u hora que no es la de ningún apartado.
+  # Entonces el turno sigue y esos datos completan el caso que los esperaba.
+  def confirming?
+    confirm_route? && with_state('apartado').any? && !other_data?
+  end
+
+  def other_data?
+    apartados = with_state('apartado')
+    return true if names_others?(apartados)
+    return false if new_date.date.blank? && new_date.time.blank?
+
+    apartados.none? { |caso| same_slot?(caso, new_date) }
+  end
+
+  def names_others?(apartados)
+    numeros = @texto.scan(REF_RE).flatten.compact.map(&:to_i)
+    numeros.any? && apartados.none? { |caso| numeros.include?(position(caso)) }
+  end
+
+  def same_slot?(caso, pedido)
+    inicio = meeting(caso)&.starts_at&.in_time_zone(@timezone)
+    return false if inicio.nil?
+
+    horas = [inicio.strftime('%H:%M'), caso.metadata.dig('servicio', 'time')].compact
+    [pedido.date.blank? || pedido.date == inicio.to_date, pedido.time.blank? || horas.include?(pedido.time)].all?
   end
 
   # ── confirmar ────────────────────────────────────────────────────────────────

@@ -17,6 +17,14 @@
     "EDIT": "Edit",
     "MARK_CUSTOMER": "Mark as customer",
     "BACK_TO_PROSPECT": "Back to prospect",
+    "CONVERT_CUSTOMER": "Convert to customer",
+    "STAGE_CONFIRM": {
+      "TO_CUSTOMER": "Convert «{name}» to a customer? It will be logged with your name.",
+      "TO_PROSPECT": "Move «{name}» back to prospect? It will be logged with your name.",
+      "YES_CUSTOMER": "Yes, convert",
+      "YES_PROSPECT": "Yes, move back",
+      "CANCEL": "Cancel"
+    },
     "DATA": "Details",
     "CONTACTS": "Contacts ({count})",
     "NO_CONTACTS": "No contacts linked yet.",
@@ -117,6 +125,7 @@
       "TITLE": "Organization",
       "NONE": "No organization: it is a contact.",
       "CONVERT": "Turn into prospect",
+      "CONVERT_SHORT": "Make it a prospect",
       "LINK_EXISTING": "Link to an existing organization",
       "SEARCH": "Search organization",
       "UNLINK": "Remove from the organization",
@@ -176,9 +185,11 @@
         "customer_on_quote_accepted": "quote accepted"
       }
     },
+    "EXPORT": "Export",
+    "EXPORT_ERROR": "Could not export.",
     "TEMPLATE": "CSV template",
     "IMPORT": "Import",
-    "IMPORT_HELP": "Columns: id, nombre, tipo (empresa or publico_en_general), etapa (prospecto or cliente), rfc, giro, sitio_web, dominio_correo, telefono, direccion, responsable (email), notas, contactos (emails or phones separated by «;»). Matched by id, tax ID or name: if it exists it is updated.",
+    "IMPORT_HELP": "Columns from «Export» or the template: id, nombre, clave, tipo, etapa, estatus, razon_social, rfc, catalog values by name (created if missing), phone and emails, the main address in parts (calle … ciudad, estado, pais), responsable (email), cobrador, condicion_pago and moneda (must exist), limite_credito, cobra_impuestos and retiene_impuestos (si/no), notas and contactos (emails or phones separated by «;»). With id that one is updated; otherwise it is matched by RFC or name. Empty cells keep what it had.",
     "IMPORT_DONE": "Import done: {created} new and {updated} updated",
     "IMPORT_ERRORS": "{count} rows with errors. First: line {line}, {error}",
     "ASSISTANT": {

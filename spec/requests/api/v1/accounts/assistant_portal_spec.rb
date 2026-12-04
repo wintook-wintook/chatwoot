@@ -11,8 +11,18 @@ RSpec.describe 'Assistant portal API' do
   it 'manda los botones rápidos según los permisos' do
     get base, headers: admin.create_new_auth_token, as: :json
     keys = response.parsed_body['shortcuts'].pluck('key')
-    expect(keys).to eq(%w[today reply quote route meeting note sales])
+    # Cuenta de antes (sin módulos guardados): tiene Venta en ruta; el Administrador ve lo de quien dirige.
+    expect(keys).to eq(%w[today route_sales business analysis team collections contracts reply quote route meeting note sales])
     expect(response.parsed_body['shortcuts'].first).to include('label' => I18n.t('assistant.shortcuts.today.label'))
+  end
+
+  it 'un vendedor ve sus contratos pero no lo de quien dirige ni, con el módulo apagado, Venta en ruta' do
+    Kontrolya::Modules.new(account).start_off!
+    seller = create(:user, account: account, role: :agent)
+    role = AccessRole.for_account(account).find { |r| r.key == 'seller' }
+    account.account_users.find_by(user: seller).update!(access_role: role)
+    get base, headers: seller.create_new_auth_token, as: :json
+    expect(response.parsed_body['shortcuts'].pluck('key')).to eq(%w[today contracts reply quote route meeting note sales])
   end
 
   describe 'dictado' do

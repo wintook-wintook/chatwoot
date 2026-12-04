@@ -154,6 +154,36 @@ RSpec.describe 'Task recurrences' do
       end
     end
 
+    # Observación de Mario (2026-12-03): con fecha futura, o un día que no coincide, no se crea nada hoy; el servidor
+    # regresa cuándo sale la primera (next_on) para decirlo al guardar.
+    it 'fecha futura o día que no coincide: no crea nada hoy y dice cuándo sale la primera' do
+      travel_to(monday.in_time_zone('America/Mexico_City').change(hour: 20)) do
+        friday = monday + 4
+        post api, params: { title: 'Revisar inventario', unit: 'week', weekdays: [4], starts_on: friday,
+                            time_zone: 'America/Mexico_City' }, headers: ana.create_new_auth_token, as: :json
+        body = response.parsed_body['task_recurrence']
+        expect(body).to include('generated_count' => 0, 'next_on' => (monday + 10).iso8601) # el jueves siguiente
+        expect(CaseTask.where(task_recurrence_id: body['id'])).to be_empty
+
+        post api, params: { title: 'Hoy sí', unit: 'week', weekdays: [1], starts_on: monday,
+                            time_zone: 'America/Mexico_City' }, headers: ana.create_new_auth_token, as: :json
+        expect(response.parsed_body['task_recurrence']).to include('generated_count' => 1)
+      end
+    end
+
+    it 'las de un caso se listan para quien ve el caso (de quien sea) y la tarea dice de qué serie salió' do
+      soporte = CaseType.create!(account: account, name: 'Soporte', color: '#3b82f6')
+      ticket = CaseTicket.create!(account: account, title: 'Grúa 12', contact: contact, case_type: soporte)
+      rec = recurrence(case_ticket: ticket, unit: 'week', weekdays: [1], starts_on: Date.current + 30)
+      recurrence(title: 'Otra sin caso')
+      get api, params: { case_ticket_id: ticket.id }, headers: beto.create_new_auth_token
+      expect(response.parsed_body['task_recurrences'].pluck('title')).to eq(['Llamar a Grúas'])
+
+      CaseTask.create!(account: account, case_ticket: ticket, title: 'Llamar a Grúas', task_recurrence: rec, assignee: ana)
+      get "/api/v1/accounts/#{account.id}/case_tickets/#{ticket.id}/tasks", headers: ana.create_new_auth_token
+      expect(response.parsed_body['case_tasks'].first['task_recurrence_id']).to eq(rec.id)
+    end
+
     it 'las estadísticas: a tiempo, tarde, pendientes y no hechas' do
       rec = recurrence(missed_count: 2)
       CaseTask.create!(account: account, title: 'a', task_recurrence: rec, due_at: 1.day.from_now, status: :done, assignee: ana)

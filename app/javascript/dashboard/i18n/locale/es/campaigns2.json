@@ -1,5 +1,25 @@
 {
   "CAMPAIGNS2": {
+    "DUPLICATE_MODAL": {
+      "TITLE": "Duplicar campaña",
+      "ABOUT": "La copia nace Guardada con su audiencia, ficha, archivos y ritmo. Elige por dónde sale.",
+      "CHANNEL": "¿Por dónde sale la copia?",
+      "WHATSAPP": "WhatsApp",
+      "EMAIL": "Correo",
+      "INBOX": "Bandeja",
+      "SAME": "Mismo canal",
+      "SWITCH_EMAIL": "Al pasar a correo tendrás que escribir el asunto y los correos; lo de WhatsApp queda guardado por si regresas.",
+      "SWITCH_WHATSAPP": "Al pasar a WhatsApp tendrás que elegir las plantillas de cada toque; los correos quedan guardados por si regresas.",
+      "LIST_EMAIL_ONLY": "Esta campaña usa una lista subida: solo puede salir por correo.",
+      "NO_INBOX": "No hay bandejas de este canal.",
+      "CONFIRM": "Duplicar",
+      "CANCEL": "Cancelar",
+      "ERROR": "No se pudo duplicar la campaña."
+    },
+    "CHANNEL_SWITCH": {
+      "TO_EMAIL": "Esta campaña ahora sale por correo: escribe el asunto y los correos (o usa «Redactar con Dali»). Lo de WhatsApp queda guardado por si regresas.",
+      "TO_WHATSAPP": "Esta campaña ahora sale por WhatsApp: elige la plantilla de cada toque. Los correos quedan guardados por si regresas."
+    },
     "BADGE": "Vendedor IA",
     "NEW_TITLE": "Nueva campaña",
     "EDIT_TITLE": "Modificar campaña",

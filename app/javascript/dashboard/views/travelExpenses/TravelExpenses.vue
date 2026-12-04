@@ -11,13 +11,14 @@
 import { useAlert } from 'dashboard/composables';
 import TravelExpensesAPI from 'dashboard/api/travelExpenses';
 import ExpenseForm from './ExpenseForm.vue';
+import { localDateISO } from 'dashboard/helper/localDate';
 
 const T = 'TRAVEL_EXPENSES';
 const monthStart = () => {
   const d = new Date();
-  return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().slice(0, 10);
+  return localDateISO(new Date(d.getFullYear(), d.getMonth(), 1));
 };
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDateISO();
 
 export default {
   name: 'TravelExpenses',

@@ -147,4 +147,27 @@ RSpec.describe KnowledgeBaseResponseService do
       end
     end
   end
+
+  describe '[OPCIONES] conteos (03/12/2026, conv. 72 de SSUSA)' do
+    let(:cuantos) do
+      create(:message, account: account, inbox: inbox, conversation: conversation, sender: contact, content: '¿Cuántas unidades tienes?')
+    end
+
+    def contar(prompt)
+      tracking = create(:contact_tracking, account: account, contact: contact, inbox: inbox, complementary_prompt: prompt)
+      allow(SheetQueryService).to receive(:new).and_return(instance_double(SheetQueryService, perform: '24'))
+      described_class.new(cuantos, tracking: tracking, branch: nil).tap { |s| allow(s).to receive(:search_items).and_return([]) }
+                     .send(:perform_sheet_faq, cuantos.content, source)
+    end
+
+    it 'con la opción, el número lo cuenta la hoja (antes: sin filas parecidas, el saludo)' do
+      expect(contar("Agente de grúas.\n\n[OPCIONES]\nconteos\n")).to be(true)
+      expect(SheetQueryService).to have_received(:new).with(source, '¿Cuántas unidades tienes?', account)
+    end
+
+    it 'sin la opción, como siempre: no cuenta' do
+      expect(contar('Agente de grúas.')).to be(false)
+      expect(SheetQueryService).not_to have_received(:new)
+    end
+  end
 end

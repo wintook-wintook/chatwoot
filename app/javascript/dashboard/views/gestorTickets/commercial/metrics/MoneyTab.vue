@@ -6,6 +6,8 @@
   / caseMetricsCalc) que marca ⚠ en cada franja, la lista «Requieren atención»
   (promesas vencidas primero, luego cierres vencidos, del reporte; + estancadas,
   si se calcularon) y el pronóstico por mes con su parte comprometida.
+  2026-12-04: «Comprometido total» (todo lo comprometido abierto) y el cuadro
+  «Comprometido por tipo de oportunidad» (CommittedByType).
 -->
 <script>
 import CaseReportsAPI from 'dashboard/api/caseReports';
@@ -17,13 +19,14 @@ import {
 } from 'dashboard/helper/caseMetricsCalc';
 import CommercialFunnel from '../CommercialFunnel.vue';
 import CalcGate from './CalcGate.vue';
+import CommittedByType from './CommittedByType.vue';
 import KpiTile from './KpiTile.vue';
 
 const THRESHOLDS = [7, 15, 30];
 
 export default {
   name: 'MoneyTab',
-  components: { CommercialFunnel, CalcGate, KpiTile },
+  components: { CommercialFunnel, CalcGate, KpiTile, CommittedByType },
   props: {
     report: { type: Object, required: true },
     baseFilters: { type: Object, required: true },
@@ -174,6 +177,16 @@ export default {
         :sub="$t('CASE_TICKETS.COMMERCIAL.METRICS.KPI.WEIGHTED_SUB')"
       />
       <KpiTile
+        :label="$t('CASE_TICKETS.COMMERCIAL.METRICS.MONEY.COMMITTED_TOTAL')"
+        :value="money(commitments.total)"
+        :sub="
+          $t('CASE_TICKETS.COMMERCIAL.METRICS.MONEY.COMMITTED_TOTAL_SUB', {
+            count: countOf(commitments.total),
+            overdue: countOf(commitments.overdue),
+          })
+        "
+      />
+      <KpiTile
         :label="$t('CASE_TICKETS.COMMERCIAL.METRICS.MONEY.COMMITTED_WEEK')"
         :value="money(commitments.this_week)"
         :sub="
@@ -204,6 +217,9 @@ export default {
         "
       />
     </div>
+
+    <!-- Comprometido por tipo de oportunidad -->
+    <CommittedByType :rows="report.committed_by_type || []" />
 
     <!-- El embudo (con sus propios filtros de moneda y cierre). -->
     <section

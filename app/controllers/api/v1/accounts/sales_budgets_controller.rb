@@ -9,8 +9,9 @@
 # DELETE /sales_budgets/client  { year, currency, user_id, organization_id | contact_id }
 # GET    /sales_budgets/report  { from: 'YYYY-MM', to: 'YYYY-MM', currency }
 #   Meta contra lo logrado (Sales::Actuals) por vendedor y sus clientes.
-# Capturar: Ventas en «Todo» (o administrador). Ver el avance: Ventas; con «solo lo
-# suyo», solo lo propio.
+# Capturar: Ventas en «Todo» (o administrador). Ver (2026-12-03): todos los usuarios; Administrador y quien
+# tiene Ventas en «Todo» o «Ver» (Supervisor) ven todo (Ventas › Presupuesto); los demás —Vendedor, Técnico,
+# Consulta— solo sus metas y su avance (Inicio › Mi presupuesto).
 # ================================================================================
 class Api::V1::Accounts::SalesBudgetsController < Api::V1::Accounts::BaseController
   before_action :check_view
@@ -49,9 +50,8 @@ class Api::V1::Accounts::SalesBudgetsController < Api::V1::Accounts::BaseControl
 
   private
 
-  def check_view
-    render_access_denied unless access_grant.allowed?(:sales)
-  end
+  # Todos lo ven; qué ve cada quien lo decide own_only?.
+  def check_view = true
 
   def check_capture
     render_access_denied unless can_capture?
@@ -62,7 +62,7 @@ class Api::V1::Accounts::SalesBudgetsController < Api::V1::Accounts::BaseControl
   end
 
   def own_only?
-    access_grant.own?(:sales)
+    %w[all view].exclude?(access_grant.level(:sales))
   end
 
   def budget_lines

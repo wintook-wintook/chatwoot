@@ -11,7 +11,7 @@
     "FORM": {
       "ERROR": "Por favor, corrige los errores del formulario",
       "GENERAL_SECTION": {
-        "TITLE": "Configuración general",
+        "TITLE": "Cuenta",
         "NOTE": ""
       },
       "ACCOUNT_ID": {
@@ -54,7 +54,7 @@
     "LIMITS_UPGRADE": "Tu cuenta ha excedido los límites de uso, por favor, actualiza tu plan para continuar usando Kontrolya",
     "OPEN_BILLING": "Abrir facturación",
     "BRAND": {
-      "TITLE": "Marca de la empresa",
+      "TITLE": "Logo y colores",
       "NOTE": "El logo aparece arriba del menú y el color es el tema de todo tu equipo. Cada quien puede elegir otro en su Perfil › Apariencia.",
       "LOGO": "Logo",
       "UPLOAD_LOGO": "Subir logo",

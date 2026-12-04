@@ -71,6 +71,53 @@ RSpec.describe 'Organizations API' do
     expect(contact.reload.organization).to eq(org)
   end
 
+  describe 'CSV con los campos de CRM Zeus' do
+    let!(:contado) { account.payment_terms.create!(name: 'Contado') }
+    let!(:usd) { account.crm_currencies.create!(name: 'Dólar', iso_code: 'USD') }
+    let!(:coahuila) do
+      account.crm_countries.create!(name: 'México', iso_code: 'MEX', is_default: true).states.create!(name: 'Coahuila', abbreviation: 'COA')
+    end
+
+    def import(csv)
+      file = Rack::Test::UploadedFile.new(StringIO.new(csv), 'text/csv', original_filename: 'organizaciones.csv')
+      post "#{base}/import", params: { file: file }, headers: admin.create_new_auth_token
+      response.parsed_body
+    end
+
+    it 'importa clave, estatus, catálogos (los crea), administración y el domicilio principal por partes' do
+      body = import('nombre,clave,estatus,tipo_cliente,giro,correo_facturas,calle,num_exterior,colonia,codigo_postal,ciudad,' \
+                    "estado,condicion_pago,moneda,limite_credito,cobra_impuestos,retiene_impuestos\n" \
+                    'Grúas SA,GRU1,credito_suspendido,Mayorista,Construcción,fact@gruas.mx,Juárez,120,Centro,27000,' \
+                    "Torreón,COA,Contado,usd,\"$50,000\",no,si\n" \
+                    "Mala,,raro,,,,,,,,,,Crédito 90,,,,\n")
+      expect(body).to include('created' => 1, 'updated' => 0)
+      expect(body['errors'].first).to include('line' => 3)
+      org = account.organizations.find_by(name: 'Grúas SA')
+      expect(org).to have_attributes(key: 'GRU1', status: 'credit_suspended', invoice_email: 'fact@gruas.mx',
+                                     payment_term: contado, currency: usd, credit_limit: 50_000, charge_taxes: false,
+                                     withholds_taxes: true)
+      expect([org.customer_type.name, org.industry.name]).to eq(%w[Mayorista Construcción])
+      home = org.addresses.find(&:is_primary)
+      expect(home).to have_attributes(street: 'Juárez', exterior_number: '120', neighborhood: 'Centro', postal_code: '27000')
+      expect(home.city).to have_attributes(name: 'Torreón', state: coahuila)
+    end
+
+    it 'exporta la pestaña con las mismas columnas y se vuelve a importar sin cambios' do
+      import("nombre,etapa,zona,calle,ciudad,estado,moneda\nAcme,cliente,Norte,Hidalgo 5,Saltillo,Coahuila,USD\n")
+      account.organizations.create!(name: 'Prospecto X')
+
+      get "#{base}/export", params: { stage: 'customer' }, headers: admin.create_new_auth_token
+      rows = CSV.parse(response.body.delete_prefix("\uFEFF"), headers: true)
+      expect(rows.headers).to eq(Organizations::CsvFields::COLUMNS)
+      expect(rows['nombre']).to eq(['Acme'])
+      expect(rows.first.to_h).to include('etapa' => 'cliente', 'zona' => 'Norte', 'calle' => 'Hidalgo 5', 'ciudad' => 'Saltillo',
+                                         'estado' => 'Coahuila', 'pais' => 'México', 'moneda' => 'USD', 'cobra_impuestos' => 'si')
+
+      expect(import(response.body.delete_prefix("\uFEFF"))).to include('created' => 0, 'updated' => 1, 'errors' => [])
+      expect(account.organizations.find_by(name: 'Acme').addresses.count).to eq(1)
+    end
+  end
+
   it 'métricas: totales, nuevos del periodo, conversión y días a cliente' do
     travel_to Time.zone.parse('2026-10-15 12:00') do
       account.organizations.create!(name: 'A', became_prospect_at: 10.days.ago)

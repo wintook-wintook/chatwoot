@@ -377,6 +377,20 @@ export default {
     isWhatsapp() {
       return /whatsapp/i.test(this.inbox?.channel_type || '');
     },
+    // Cambió de canal (al duplicar o al elegir otra bandeja): lo del otro canal queda guardado y falta lo de este.
+    channelSwitchKey() {
+      const touches = this.form.touches || {};
+      const hasTemplates = (touches.templates || []).some(Boolean);
+      const hasEmails =
+        !!this.form.email_subject ||
+        (touches.emails || []).some(
+          e => e && (e.body || (e.blocks || []).length)
+        );
+      if (this.isEmail && hasTemplates && !this.form.email_subject)
+        return 'TO_EMAIL';
+      if (this.isWhatsapp && hasEmails && !hasTemplates) return 'TO_WHATSAPP';
+      return '';
+    },
     isEmail() {
       return this.inbox?.channel_type === 'Channel::Email';
     },
@@ -1553,6 +1567,12 @@ export default {
                 {{ t('MESSAGES.CHANNEL_HINT') }}
               </span>
             </label>
+            <p
+              v-if="channelSwitchKey"
+              class="p-3 m-0 text-xs rounded-lg bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-200"
+            >
+              {{ t(`CHANNEL_SWITCH.${channelSwitchKey}`) }}
+            </p>
             <label class="block">
               <span class="field-label">{{ t('NAME') }}</span>
               <input
@@ -1613,6 +1633,12 @@ export default {
                 {{ t('MESSAGES.CHANNEL_HINT') }}
               </span>
             </label>
+            <p
+              v-if="channelSwitchKey"
+              class="p-3 m-0 text-xs rounded-lg bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-200"
+            >
+              {{ t(`CHANNEL_SWITCH.${channelSwitchKey}`) }}
+            </p>
             <span v-if="guided && audienceTypes.length > 1" class="field-label">
               {{ t(`${guideKey}.WHO`) }}
             </span>
@@ -1898,6 +1924,12 @@ export default {
 
           <!-- 4 · Mensajes -->
           <template v-if="step === 'messages'">
+            <p
+              v-if="channelSwitchKey"
+              class="p-3 m-0 text-xs rounded-lg bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-200"
+            >
+              {{ t(`CHANNEL_SWITCH.${channelSwitchKey}`) }}
+            </p>
             <p v-if="!inbox" class="m-0 text-xs text-slate-500">
               {{ t('MESSAGES.PICK_CHANNEL_FIRST') }}
             </p>

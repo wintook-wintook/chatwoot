@@ -110,7 +110,7 @@ class UsageRules::Audit
 
   def open_opportunities(user_id) = open_cases(user_id).of_class('commercial').where(postponed_until: nil)
 
-  def next_step_scope(user_id) = open_cases(user_id)
+  def next_step_scope(user_id) = Cases::NextSteps.applicable(open_cases(user_id))
   def next_step_failing(user_id, _value) = Cases::NextSteps.without_next_step(open_cases(user_id))
 
   def follow_up_agent_scope(user_id) = open_opportunities(user_id)

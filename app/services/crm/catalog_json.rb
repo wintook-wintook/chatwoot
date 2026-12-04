@@ -3,7 +3,7 @@ module Crm::CatalogJson
   module_function
 
   def lookup(item)
-    item.slice(:id, :kind, :name, :is_default, :position, :active)
+    item.slice(:id, :kind, :name, :is_default, :position, :active, :for_distributors)
   end
 
   def seller(item)

@@ -26,7 +26,6 @@ class GlobalSearch
                  ->(c) { [c.name, c.middle_name, c.last_name].compact_blank.join(' ') }],
       'email' => ['contacts.email', ->(c) { c.email }],
       'phone' => ['contacts.phone_number', ->(c) { c.phone_number }],
-      'company' => ["contacts.additional_attributes->>'company_name'", ->(c) { c.additional_attributes&.dig('company_name') }],
       'city' => ["concat_ws(' ', contacts.location, contacts.additional_attributes->>'city')",
                  ->(c) { [c.location, c.additional_attributes&.dig('city')].compact_blank.join(' ') }],
       'identifier' => ['contacts.identifier', ->(c) { c.identifier }],

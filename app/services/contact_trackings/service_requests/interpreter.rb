@@ -10,6 +10,8 @@
 #   ambigua   «sí pero más tarde», «el otro» → una pregunta con las opciones
 #   rechazo   «ninguna», «no me sirve» → pedir otro día u hora
 #   otra      pregunta, dato nuevo, hora que no está en las opciones → el motor sigue
+#             (03/12/2026, conv. 72) también si nombra otro TIPO de equipo («tortón 20 hrs») o
+#             reclama la unidad: cada opción va con su tipo para que la IA lo compare
 # Ruby valida los códigos: la IA no puede apartar algo que no se ofreció.
 #
 # nil = no se pudo (sin clave, error de la API, JSON roto): Choice usa sus patrones.
@@ -86,7 +88,9 @@ class ContactTrackings::ServiceRequests::Interpreter
   end
 
   def option_text(oferta)
-    unidad = oferta['calendar_name'].present? ? " (unidad #{oferta['calendar_name']})" : ''
+    # Con el tipo («TP-64: Low boy · 60 t»): sin él, «tortón 20 hrs» parecía elegir la de las 20 (conv. 72).
+    nombre = [oferta['calendar_name'], oferta['unidad']].compact_blank.join(': ')
+    unidad = nombre.present? ? " (unidad #{nombre})" : ''
     return "#{ContactTrackings::ServiceRequests::Turn.period_text(oferta, @timezone)}#{unidad}" if oferta['all_day']
 
     inicio = Time.zone.parse(oferta['slot']).in_time_zone(@timezone)
@@ -119,7 +123,9 @@ class ContactTrackings::ServiceRequests::Interpreter
     - "rechazo": no le sirve ninguna («ninguna», «no me sirve», «no puedo a esas horas»).
     - "otra": no responde a las opciones: hace una pregunta, da datos del servicio, pide una
       hora o un día concretos que NO están en las opciones («mejor el jueves a las 10»), cancela,
-      o pide otra unidad.
+      o pide otra unidad. También si nombra un TIPO de equipo distinto al de las opciones
+      («tortón 20 hrs», «eso se lo lleva un rabón», «mejor una grúa») o reclama la unidad
+      ofrecida («¿por qué un lowboy?»), aunque diga una hora que sí está en las opciones.
 
     Responde SOLO este JSON:
     {"accion": "elegir|ambigua|rechazo|otra", "general": false, "codigos": []}
