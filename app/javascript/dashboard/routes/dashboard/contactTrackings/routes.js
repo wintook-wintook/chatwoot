@@ -185,6 +185,19 @@ export const routes = [
     meta: { permissions: ['administrator', 'agent'] },
     component: () => import('../../../views/travelExpenses/TravelExpenses.vue'),
   },
+  // Plan-Venta-Unidades U1 — Ventas › Inventario de unidades y Catálogos › Tipos de unidad (capacidad unit_inventory)
+  {
+    path: frontendURL('accounts/:accountId/unit-inventory'),
+    name: 'unit_inventory',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/unitSales/UnitInventory.vue'),
+  },
+  {
+    path: frontendURL('accounts/:accountId/unit-types'),
+    name: 'unit_types',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/unitSales/UnitTypes.vue'),
+  },
   // «Esta parte está apagada» (Plan-Organizador-Sectores §8): liga a una capacidad apagada (helper/routeCapabilities).
   {
     path: frontendURL('accounts/:accountId/apagado'),

@@ -79,6 +79,7 @@ describe('Menú v2', () => {
       'QUOTES',
       'SALES_BUDGET',
       'ROUTE_SALES',
+      'UNIT_INVENTORY',
       'COLLECTIONS',
       'TRAVEL_EXPENSES',
       'BILLABLE_HOURS',
@@ -207,6 +208,7 @@ describe('Menú v2', () => {
           'SALES_CONDITIONS',
           'CONTRACT_TYPES',
           'ROUTE_FLEET',
+          'UNIT_TYPES',
         ],
       ],
       [

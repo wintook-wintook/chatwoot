@@ -19,6 +19,8 @@ export const ROUTE_CAPABILITIES = {
   route_orders: 'route_sales',
   delivery_runs: 'route_sales',
   route_sales_report: 'route_sales',
+  unit_inventory: 'unit_inventory',
+  unit_types: 'unit_inventory',
 };
 
 // La ruta a la que hay que mandar si la capacidad de `to` está apagada (o null).

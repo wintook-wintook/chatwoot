@@ -26,3 +26,9 @@ accounting_office:
   for: Contadores y despachos
   capabilities: [obligations, client_documents]
   trial_days: 30
+unit_sales:
+  name: Venta de unidades
+  about: Inventario de piezas únicas (autos, lotes, casas, maquinaria) con su tipo, campos, fotos y estado.
+  for: Seminuevos y agencias, lotificadoras, inmobiliarias y venta de maquinaria
+  capabilities: [unit_inventory]
+  trial_days: 30

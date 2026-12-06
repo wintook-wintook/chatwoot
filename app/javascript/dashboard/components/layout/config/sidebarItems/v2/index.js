@@ -97,6 +97,7 @@ const SALES_ROUTES = [
   'gestorTickets_quote_new',
   'gestorTickets_quote',
   'gestorTickets_sales_budgets', // Presupuesto (2026-12-03: de Inicio a Ventas)
+  'unit_inventory', // Plan-Venta-Unidades U1 — Inventario de unidades
 ];
 // Lo que define qué sabe y qué hace la IA, y las acciones que corren sin
 // escribirlas a mano (automatizaciones y macros): pasa de Ajustes a Agentes IA.
@@ -197,6 +198,7 @@ const CATALOG_GROUPS = [
       'sales_conditions',
       'contract_types',
       'route_fleet',
+      'unit_types',
     ],
   },
   {
@@ -288,6 +290,14 @@ const catalogItems = accountId => {
       capability: 'route_sales',
       toState: url('route-sales/fleet'),
       toStateName: 'route_fleet',
+    },
+    // Plan-Venta-Unidades U1 — tipos de unidad (Auto, Lote, Propiedad…) con sus campos.
+    {
+      icon: 'content-settings',
+      label: 'UNIT_TYPES',
+      capability: 'unit_inventory',
+      toState: url('unit-types'),
+      toStateName: 'unit_types',
     },
     // Las recetas del Seguimiento IA (antes pestaña de «Cómo habla tu empresa»).
     {
@@ -685,6 +695,14 @@ const ventas = accountId => {
           toState: frontendURL(`accounts/${accountId}/${path}`),
           toStateName: name,
         })),
+      },
+      // Plan-Venta-Unidades U1 — piezas únicas que se venden una vez (autos, lotes, casas).
+      {
+        icon: 'grid',
+        label: 'UNIT_INVENTORY',
+        capability: 'unit_inventory',
+        toState: frontendURL(`accounts/${accountId}/unit-inventory`),
+        toStateName: 'unit_inventory',
       },
       // Cobranza: la cartera (Excel o sistema administrativo) y su agente
       {

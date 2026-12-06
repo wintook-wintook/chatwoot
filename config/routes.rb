@@ -82,6 +82,19 @@ Rails.application.routes.draw do
             post :setup, on: :collection
           end
           resources :workshop_receptions, only: [:create]
+          # Plan-Venta-Unidades U1 — tipos de unidad (Catálogos) e Inventario de unidades (Ventas)
+          resources :unit_types, only: [:index, :create, :update, :destroy]
+          resources :inventory_units, only: [:index, :show, :create, :update, :destroy] do
+            collection do
+              get :export
+              post :import
+            end
+            member do
+              post :photos
+              delete 'photos/:photo_id', action: :remove_photo, as: :remove_photo
+              post 'photos/:photo_id/cover', action: :cover_photo, as: :cover_photo
+            end
+          end
           resources :maintenance_plans, only: [:index, :create, :update, :destroy] do
             post :generate, on: :member
           end

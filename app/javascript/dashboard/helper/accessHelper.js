@@ -98,6 +98,8 @@ export const DISTRIBUTOR_BLOCKED = [
   'obligation_types',
   'route_fleet',
   'workshop_equipment_types',
+  'unit_inventory',
+  'unit_types',
   'canned_list',
 ];
 export const isDistributor = access =>

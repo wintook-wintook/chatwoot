@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_10_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -2763,6 +2763,32 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
     t.jsonb "settings", default: {}
   end
 
+  create_table "inventory_units", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "unit_type_id", null: false
+    t.string "code"
+    t.string "title", default: "", null: false
+    t.string "custom_title"
+    t.integer "status", default: 0, null: false
+    t.decimal "price", precision: 14, scale: 2
+    t.string "currency", default: "MXN", null: false
+    t.jsonb "values", default: {}, null: false
+    t.text "description"
+    t.string "location"
+    t.string "map_url"
+    t.bigint "owner_contact_id"
+    t.bigint "cover_photo_id"
+    t.date "listed_on", null: false
+    t.date "sold_on"
+    t.bigint "created_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "code"], name: "index_inventory_units_on_account_id_and_code", unique: true, where: "((code IS NOT NULL) AND ((code)::text <> ''::text))"
+    t.index ["account_id", "status"], name: "index_inventory_units_on_account_id_and_status"
+    t.index ["owner_contact_id"], name: "index_inventory_units_on_owner_contact_id"
+    t.index ["unit_type_id"], name: "index_inventory_units_on_unit_type_id"
+  end
+
   create_table "kanban_moves", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "conversation_id", null: false
@@ -4128,6 +4154,22 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
     t.index ["user_id"], name: "index_travel_expenses_on_user_id"
   end
 
+  create_table "unit_types", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.string "plural"
+    t.string "identifier_label", default: "Clave", null: false
+    t.string "visit_label", default: "Visita", null: false
+    t.string "location_label", default: "Ubicación", null: false
+    t.jsonb "fields", default: [], null: false
+    t.string "preset"
+    t.integer "position", default: 0, null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_unit_types_on_account_id"
+  end
+
   create_table "user_calendar_integrations", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "account_id", null: false
@@ -4513,6 +4555,10 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
   add_foreign_key "events", "users", column: "owner_id", on_delete: :nullify
   add_foreign_key "general_conditions", "accounts"
   add_foreign_key "inboxes", "portals"
+  add_foreign_key "inventory_units", "accounts", on_delete: :cascade
+  add_foreign_key "inventory_units", "contacts", column: "owner_contact_id", on_delete: :nullify
+  add_foreign_key "inventory_units", "unit_types", on_delete: :restrict
+  add_foreign_key "inventory_units", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "kanban_processes", "accounts"
   add_foreign_key "kanban_processes", "kanban_type_processes"
   add_foreign_key "kanban_type_processes", "accounts"
@@ -4664,6 +4710,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
   add_foreign_key "tracking_test_cases", "tracking_templates"
   add_foreign_key "travel_advances", "accounts", on_delete: :cascade
   add_foreign_key "travel_expenses", "accounts", on_delete: :cascade
+  add_foreign_key "unit_types", "accounts", on_delete: :cascade
   add_foreign_key "user_calendar_integrations", "accounts"
   add_foreign_key "user_calendar_integrations", "users", on_delete: :cascade
   create_trigger("accounts_after_insert_row_tr", :generated => true, :compatibility => 1).

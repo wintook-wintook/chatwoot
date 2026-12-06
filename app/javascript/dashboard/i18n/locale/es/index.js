@@ -59,6 +59,7 @@ import caseRatings from './caseRatings.json'; // Calificaciones (F1.5)
 import obligations from './obligations.json'; // Obligaciones y documentos del cliente (F2)
 import travelExpenses from './travelExpenses.json'; // Control de viáticos
 import routeSales from './routeSales.json'; // Venta en ruta y reparto
+import unitSales from './unitSales.json'; // Venta de unidades
 import clientPayments from './clientPayments.json'; // Pagos del cliente y rentabilidad (F2)
 import trackingAssistant from './trackingAssistant.json'; // proyecto@asistente_agentes_ia
 import whatsappCalls from './whatsappCalls.json'; // diag/llamadas_whatsapp
@@ -125,6 +126,7 @@ export default {
   ...obligations, // Obligaciones y documentos del cliente (F2)
   ...travelExpenses, // Control de viáticos
   ...routeSales, // Venta en ruta y reparto
+  ...unitSales, // Venta de unidades
   ...clientPayments, // Pagos del cliente y rentabilidad (F2)
   ...trackingAssistant, // proyecto@asistente_agentes_ia
   ...whatsappCalls, // diag/llamadas_whatsapp

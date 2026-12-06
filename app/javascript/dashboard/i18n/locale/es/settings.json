@@ -413,6 +413,8 @@
     "ROUTE_ORDERS": "Pedidos",
     "DELIVERY_RUNS": "Repartos",
     "ROUTE_FLEET": "Rutas y flotilla",
+    "UNIT_INVENTORY": "Inventario de unidades",
+    "UNIT_TYPES": "Tipos de unidad",
     "SALES_ROUTES": "Rutas",
     "ROUTE_SALES_REPORT": "Venta en ruta",
     "CONVERSATION_ANALYSIS": "Análisis de conversaciones",
