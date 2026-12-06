@@ -1,12 +1,13 @@
 # Plan-Venta-Unidades U1 — Catálogos › Tipos de unidad (como Catálogos › Tipos de equipo).
 #
 #   GET    /unit_types              los tipos (con cuántas unidades), las plantillas y si puede editar
-#   POST   /unit_types              { unit_type: { name, plural, identifier_label, visit_label, location_label, fields: [] } }
+#   POST   /unit_types              { unit_type: { name, plural, identifier_label, visit_label, location_label, aliases: 'carros, coches',
+#                                       fields: [{ …, aliases: { 'Pick up' => 'troca, picop' } }] } }
 #   POST   /unit_types              { preset: 'car' } agrega una plantilla (UnitSales::Presets) tal cual
 #   PATCH  /unit_types/:id          ·  DELETE /unit_types/:id (con unidades: se desactiva)
 class Api::V1::Accounts::UnitTypesController < Api::V1::Accounts::BaseController
-  FIELDS = [:name, :plural, :identifier_label, :visit_label, :location_label, :active, :position,
-            { fields: [:key, :label, :type, :required, :title, { options: [] }] }].freeze
+  FIELDS = [:name, :plural, :identifier_label, :visit_label, :location_label, :active, :position, :aliases,
+            { fields: [:key, :label, :type, :required, :title, :prefix, :suffix, { options: [] }, { aliases: {} }] }].freeze
 
   include RequiresCapability
   requires_capability :unit_inventory
@@ -72,7 +73,7 @@ class Api::V1::Accounts::UnitTypesController < Api::V1::Accounts::BaseController
   end
 
   def type_json(type, units_count)
-    type.slice(:id, :name, :plural, :identifier_label, :visit_label, :location_label, :fields, :preset, :position, :active)
+    type.slice(:id, :name, :plural, :identifier_label, :visit_label, :location_label, :fields, :aliases, :preset, :position, :active)
         .merge(plural_name: type.plural_name, units_count: units_count)
   end
 end

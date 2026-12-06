@@ -4,6 +4,7 @@
 #
 #  id               :bigint           not null, primary key
 #  active           :boolean          default(TRUE), not null
+#  aliases          :jsonb            not null
 #  fields           :jsonb            not null
 #  identifier_label :string           default("Clave"), not null
 #  location_label   :string           default("Ubicación"), not null
@@ -31,6 +32,8 @@
 #   fields  [{ 'key' => 'year', 'label' => 'Año', 'type' => 'text|number|date|list', 'options' => [],
 #              'required' => false, 'title' => true, 'prefix' => 'Mz', 'suffix' => 'm²' }]
 #           title: entra al título que se arma solo, con su prefix / suffix («Mz 3», «160 m²»)
+#           aliases: «también le dicen» de cada valor { 'Pick up' => ['troca', 'picop'] } (U2: el agente los entiende)
+#   aliases ['carros', 'coches']  «también le dicen» al tipo (U2)
 class UnitType < ApplicationRecord
   FIELD_TYPES = %w[text number date list].freeze
   MAX_FIELDS = 40
@@ -43,6 +46,7 @@ class UnitType < ApplicationRecord
   validate :fields_are_valid
 
   before_validation :normalize_fields
+  before_validation :normalize_aliases
 
   scope :active, -> { where(active: true) }
   scope :ordered, -> { order(:position, :id) }
@@ -59,6 +63,9 @@ class UnitType < ApplicationRecord
 
   def number_keys = fields.select { |row| row['type'] == 'number' }.pluck('key')
 
+  # Cómo le puede decir el cliente al tipo: nombre, plural y «también le dicen».
+  def names = ([name, plural_name] + Array(aliases)).compact_blank.uniq
+
   private
 
   def normalize_fields
@@ -71,7 +78,24 @@ class UnitType < ApplicationRecord
 
     { 'key' => field_key(row, label), 'label' => label, 'type' => row['type'].to_s.presence_in(FIELD_TYPES) || 'text',
       'required' => boolean(row['required']), 'title' => boolean(row['title']), 'options' => options(row['options']),
-      'prefix' => short(row['prefix']), 'suffix' => short(row['suffix']) }.compact
+      'prefix' => short(row['prefix']), 'suffix' => short(row['suffix']), 'aliases' => value_aliases(row['aliases']) }.compact
+  end
+
+  # { 'Pick up' => ['troca', 'picop'] }; sin palabras, nil.
+  def value_aliases(raw)
+    list = raw.to_h.to_a.first(30).filter_map do |value, words|
+      words = words_list(words)
+      [value.to_s.squish.first(60), words] if value.present? && words.any?
+    end
+    list.to_h.presence
+  end
+
+  def words_list(words)
+    (words.is_a?(Array) ? words : words.to_s.split(',')).map { |w| w.to_s.squish.downcase.first(40) }.compact_blank.uniq.first(15)
+  end
+
+  def normalize_aliases
+    self.aliases = words_list(aliases).first(15)
   end
 
   def field_key(row, label)

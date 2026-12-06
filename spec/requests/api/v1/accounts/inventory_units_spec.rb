@@ -106,6 +106,16 @@ RSpec.describe 'Inventario de unidades' do
     expect(InventoryUnit.find_by(code: 'B2').title).to eq('Nissan 2020')
   end
 
+  it 'al editar el tipo guarda «antes / después» del título y «también le dicen» (del tipo y de sus valores)' do
+    fields = [{ label: 'Manzana', type: 'text', title: true, prefix: 'Mz' },
+              { label: 'Tipo', type: 'list', options: ['Pick up', 'SUV'], aliases: { 'Pick up' => 'troca, picop' } }]
+    post "#{api}/unit_types", params: { unit_type: { name: 'Auto', aliases: 'carros, coches', fields: fields } }, headers: headers, as: :json
+    type = UnitType.find(response.parsed_body.dig('unit_type', 'id'))
+    expect(type.aliases).to eq(%w[carros coches])
+    expect(type.field('manzana')).to include('prefix' => 'Mz')
+    expect(type.field('tipo')['aliases']).to eq('Pick up' => %w[troca picop])
+  end
+
   it 'un campo no puede llamarse como una columna de siempre' do
     post "#{api}/unit_types", params: { unit_type: { name: 'Casa', fields: [{ label: 'Precio', type: 'number' }] } }, headers: headers, as: :json
     expect(response).to have_http_status(:unprocessable_entity)

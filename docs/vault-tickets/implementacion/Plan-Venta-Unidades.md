@@ -122,7 +122,13 @@ Dali contesta, por ejemplo, «¿qué autos llevan más de 60 días?».
    - pantalla con filtros por los campos del tipo;
    - fotos, estado y carga por Excel o CSV;
    - el módulo «Venta de unidades».
-2. **U2 — El agente:**
+2. ✅ **U2 — El agente** (hecho 2026-12-06, rama `6dic`): habilidad `Motor2::Skills::Units` (buscar_unidades,
+   ver_mas_unidades, ver_unidad) con `UnitSales::AgentSearch`; en Atención a prospectos «En mi Inventario de unidades» o
+   «También ofrece…», tipos que ofrece, «Cómo ofrece» (cuántas, precio, fotos, si no hay; también para el Catálogo),
+   cita «Ver la unidad», archivo «cuando se hable de…» y «también le dicen» en Tipos de unidad. Probado en vivo con
+   OpenAI; se corrigió que la revisión «contestó sin buscar» borraba lo que sí encontró (también con `recomendar`).
+   Lo que decía antes el plan para la U2:
+
    - opción «En mi Inventario de unidades» en Atención a prospectos, con fuentes múltiples;
    - búsqueda con rangos, orden, «ver más» y familia;
    - recomendar con fotos;

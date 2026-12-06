@@ -22,6 +22,8 @@ import AgentVoice from './AgentVoice.vue';
 import AgentBusiness from './AgentBusiness.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
 import QuoteMode from './QuoteMode.vue';
+import UnitOffer from './UnitOffer.vue';
+import UnitTypesAPI from 'dashboard/api/unitTypes';
 
 const T = 'READY_AGENTS';
 // Las preguntas para calificar: una sola lista, en orden, que se hacen tal cual. Un agente nuevo
@@ -108,8 +110,15 @@ const blank = kind => ({
     appointment_services: false,
     // Tu negocio
     business_what: '',
-    // ¿Dónde están tus productos y precios? catalog | google_sheet:<id> | canned | none (paso «Qué sabe»).
+    // ¿Dónde están tus productos y precios? catalog | google_sheet:<id> | canned | none | units (paso «Qué sabe»).
     price_source: '',
+    // Plan-Venta-Unidades U2 — el Inventario además de otra fuente, qué tipos y «Cómo ofrece» (vacío = como siempre).
+    units_too: false,
+    unit_type_ids: [],
+    offer_count: '',
+    price_mode: '',
+    photos_mode: '',
+    no_match: '',
     business_who: '',
     business_coverage: '',
     business_why: '',
@@ -137,6 +146,7 @@ export default {
     SourceOrder,
     FollowUpPlan,
     QuoteMode,
+    UnitOffer,
     AgentVoice,
     WizardTabs,
     SubTabs,
@@ -169,6 +179,8 @@ export default {
       testing: false,
       step: 'agent',
       pendingFiles: [],
+      // Tipos de unidad activos (módulo «Venta de unidades»); vacío = sin Inventario.
+      unitTypes: [],
     };
   },
   computed: {
@@ -190,6 +202,11 @@ export default {
     },
     objectives() {
       return ['handoff', 'appointment', 'opportunity', 'collect'];
+    },
+    // «Ver la unidad» (prueba de manejo, recorrido) solo con el Inventario de unidades.
+    appointmentKinds() {
+      const kinds = ['llamada', 'videollamada', 'visita', 'oficina'];
+      return this.unitTypes.length ? [...kinds, 'unidad'] : kinds;
     },
     appointment() {
       return this.form.settings.objective === 'appointment';
@@ -229,8 +246,19 @@ export default {
           about: s.about,
           faq: s.sheet_mode === 'faq',
         }));
+      const units = this.unitTypes.length
+        ? [
+            {
+              value: 'units',
+              label: this.t('KNOWS.PRICES.units', {
+                types: this.unitTypes.map(u => u.plural_name).join(', '),
+              }),
+            },
+          ]
+        : [];
       return [
         ...options,
+        ...units,
         { value: 'canned', label: this.t('KNOWS.PRICES.canned') },
         { value: 'none', label: this.t('KNOWS.PRICES.none') },
       ];
@@ -269,6 +297,21 @@ export default {
       handler(open) {
         if (open) this.reset();
       },
+    },
+    // Al elegir «En mi Inventario de unidades» con las preguntas de ejemplo sin tocar, van las del tipo
+    // (auto: qué buscas, presupuesto, contado o crédito, auto a cuenta).
+    'form.settings.price_source'(value) {
+      if (value !== 'units' || !this.unitTypes.length) return;
+      const current = this.form.settings.question_list.map(q => q.text);
+      const examples = this.exampleQuestions().map(q => q.text);
+      const untouched =
+        !current.length || current.join('|') === examples.join('|');
+      const preset = this.unitTypes.find(u => u.preset)?.preset;
+      const key = `${T}.KNOWS.UNITS.QUESTIONS.${preset}`;
+      if (!untouched || !preset || !this.$te(key)) return;
+      this.form.settings.question_list = this.$t(key)
+        .split('|')
+        .map(text => ({ text }));
     },
   },
   methods: {
@@ -329,6 +372,27 @@ export default {
       this.pendingFiles = [];
       this.$store.dispatch('agents/get');
       this.$store.dispatch('teams/get');
+      this.loadUnitTypes();
+    },
+    // Con el módulo «Venta de unidades», sus tipos (para «En mi Inventario de unidades»).
+    async loadUnitTypes() {
+      const accountId = Number(this.$route.params.accountId);
+      const on =
+        this.kind === 'prospects' &&
+        this.$store.getters['accounts/hasCapability'](
+          accountId,
+          'unit_inventory'
+        );
+      if (!on) {
+        this.unitTypes = [];
+        return;
+      }
+      try {
+        const { data } = await UnitTypesAPI.list();
+        this.unitTypes = data.unit_types.filter(u => u.active);
+      } catch {
+        this.unitTypes = [];
+      }
     },
     go(step) {
       // Al crear, no se avanza sin nombre y bandeja; al editar se salta a cualquier paso.
@@ -704,6 +768,12 @@ export default {
                 {{ t('KNOWS.PRICES.SHEET_FAQ') }}
               </p>
             </fieldset>
+            <UnitOffer
+              v-if="kind === 'prospects'"
+              v-model="form.settings"
+              :unit-types="unitTypes"
+              :disabled="!answersDoubts"
+            />
             <p
               v-if="!answersDoubts"
               class="p-2 m-0 text-xs rounded-md bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
@@ -1007,16 +1077,7 @@ export default {
                     t('FIELDS.APPOINTMENT_KIND')
                   }}</span>
                   <select v-model="form.settings.appointment_kind">
-                    <option
-                      v-for="k in [
-                        'llamada',
-                        'videollamada',
-                        'visita',
-                        'oficina',
-                      ]"
-                      :key="k"
-                      :value="k"
-                    >
+                    <option v-for="k in appointmentKinds" :key="k" :value="k">
                       {{ t(`APPOINTMENT_KINDS.${k}`) }}
                     </option>
                   </select>

@@ -41,6 +41,8 @@ export const blankRule = () => ({
   first: false,
   tickets: [],
   attempts: [],
+  // Plan-Venta-Unidades U2 — «Cuando se hable de…» (Atención a prospectos): palabras separadas por coma.
+  topics: '',
 });
 
 // ¿WhatsApp lo acepta? Regresa la llave del error o null.
@@ -282,6 +284,15 @@ export default {
       >
         {{ t('ABOUT_MISSING') }}
       </span>
+      <input
+        v-if="kind === 'prospects'"
+        :value="rule(row.name).topics || ''"
+        type="text"
+        maxlength="200"
+        class="!mb-0 h-8 text-sm"
+        :placeholder="t('TOPICS_PLACEHOLDER')"
+        @input="setRule(row.name, 'topics', $event.target.value)"
+      />
       <div class="flex flex-wrap gap-x-3 gap-y-1">
         <label
           v-for="option in options"

@@ -12,6 +12,7 @@
 # Sin agenda legible pasa a una persona con el motivo. En el chat de prueba lee horarios reales pero no crea nada.
 #
 #   skills.appointments = { 'on' => true, 'kind' => 'visita', 'location' => 'Av. Juárez 10', 'when' => 'quiere conocer el plantel' }
+#   'label' (opcional, Plan-Venta-Unidades U2): cómo se llama la cita en las instrucciones («prueba de manejo»).
 # Una función (§11.14) puede dar con quién y cuánto dura: 'user_ids' (personas con Google
 # conectado; si no, las agendas de la ficha) y 'minutes'. Al agendar, la función hace lo suyo
 # (Motor2::Outcomes#booked: en «Atención a prospectos», etiqueta, nota y a quién se asigna).
@@ -50,7 +51,7 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
 
   def instructions
     <<~TEXT.strip
-      - CITAS (#{kind}): ofrécela cuando #{setting(:when).presence || 'el cliente quiera avanzar o la pida'}. Los horarios salen
+      - CITAS (#{setting(:label).presence || kind}): ofrécela cuando #{setting(:when).presence || 'el cliente quiera avanzar o la pida'}. Los horarios salen
         solo de ver_horarios; si dice un día sin número («el lunes»), usa la fecha de la lista de días y confírmasela completa.
         Si le diste horarios y dice que sí sin escoger, pregúntale cuál. Solo di que quedó agendada si agendar_cita regresó ok
         y confírmale lo que regrese (día, hora, con quién, dónde#{', total y duración' if services?}); pídele avisar con

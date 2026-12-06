@@ -84,7 +84,8 @@ class Motor2::Functions::Form
 
   def file_rule(raw)
     FILE_FLAGS.index_with { |f| ActiveModel::Type::Boolean.new.cast(raw[f]) || false }
-              .merge('about' => raw['about'].to_s.squish.first(200), 'tickets' => Array(raw['tickets']).map(&:to_s).first(10),
+              .merge('about' => raw['about'].to_s.squish.first(200), 'topics' => raw['topics'].to_s.squish.first(200),
+                     'tickets' => Array(raw['tickets']).map(&:to_s).first(10),
                      'attempts' => Array(raw['attempts']).map(&:to_i).select(&:positive?).first(10))
   end
 

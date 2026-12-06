@@ -19,7 +19,23 @@ const toRows = list =>
     prefix: row.prefix || '',
     suffix: row.suffix || '',
     options: (row.options || []).join(', '),
+    // «Pick up = troca, picop; SUV = camioneta»
+    aliases: Object.entries(row.aliases || {})
+      .map(([value, words]) => `${value} = ${[].concat(words).join(', ')}`)
+      .join('; '),
   }));
+
+// «Pick up = troca, picop; SUV = camioneta» → { 'Pick up': 'troca, picop', SUV: 'camioneta' }
+const parseAliases = text =>
+  Object.fromEntries(
+    text
+      .split(';')
+      .map(part => part.split('='))
+      .filter(
+        ([value, words]) => value && value.trim() && words && words.trim()
+      )
+      .map(([value, words]) => [value.trim(), words.trim()])
+  );
 
 export default {
   name: 'UnitTypeForm',
@@ -38,6 +54,7 @@ export default {
         visit_label: t.visit_label || '',
         location_label: t.location_label || '',
         active: t.active !== false,
+        aliases: (t.aliases || []).join(', '),
       },
       fields: toRows(t.fields),
       saving: false,
@@ -62,6 +79,7 @@ export default {
             .split(',')
             .map(o => o.trim())
             .filter(Boolean),
+          aliases: parseAliases(row.aliases || ''),
         }));
     },
     addField() {
@@ -74,6 +92,7 @@ export default {
         prefix: '',
         suffix: '',
         options: '',
+        aliases: '',
       });
     },
     async save() {
@@ -148,6 +167,14 @@ export default {
           <input v-model="form.active" type="checkbox" class="!m-0" />
           {{ t('ACTIVE') }}
         </label>
+        <label class="col-span-2">
+          {{ t('ALIASES') }}
+          <input
+            v-model="form.aliases"
+            type="text"
+            :placeholder="t('ALIASES_PLACEHOLDER')"
+          />
+        </label>
       </div>
 
       <section class="mt-2">
@@ -175,6 +202,13 @@ export default {
             type="text"
             class="!mb-0 w-48"
             :placeholder="t('OPTIONS')"
+          />
+          <input
+            v-if="row.type !== 'number' && row.type !== 'date'"
+            v-model="row.aliases"
+            type="text"
+            class="!mb-0 w-full"
+            :placeholder="t('VALUE_ALIASES')"
           />
           <label class="flex items-center gap-1 text-xs">
             <input v-model="row.title" type="checkbox" class="!m-0" />

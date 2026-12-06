@@ -31,6 +31,7 @@ class CreateUnitInventory < ActiveRecord::Migration[7.0]
       t.string :visit_label, null: false, default: 'Visita'
       t.string :location_label, null: false, default: 'Ubicación'
       t.jsonb :fields, null: false, default: []
+      t.jsonb :aliases, null: false, default: []
       t.string :preset
       t.integer :position, null: false, default: 0
       t.boolean :active, null: false, default: true

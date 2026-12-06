@@ -56,7 +56,10 @@
           "number": "Número",
           "date": "Fecha",
           "list": "Lista"
-        }
+        },
+        "ALIASES": "También le dicen",
+        "ALIASES_PLACEHOLDER": "carros, coches, vehículos (el cliente puede decirle así al tipo)",
+        "VALUE_ALIASES": "También le dicen (opcional): Pick up = troca, picop; SUV = camioneta"
       }
     },
     "INVENTORY": {

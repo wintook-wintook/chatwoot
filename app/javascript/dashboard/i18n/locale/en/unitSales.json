@@ -56,7 +56,10 @@
           "number": "Number",
           "date": "Date",
           "list": "List"
-        }
+        },
+        "ALIASES": "Also called",
+        "ALIASES_PLACEHOLDER": "cars, vehicles (how a customer may call this type)",
+        "VALUE_ALIASES": "Also called (optional): Pick up = truck, pickup; SUV = crossover"
       }
     },
     "INVENTORY": {

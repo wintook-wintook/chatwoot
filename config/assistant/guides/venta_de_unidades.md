@@ -2,7 +2,7 @@
 key: venta_de_unidades
 title: Venta de unidades (inventario de autos, lotes, casas o maquinaria)
 areas: [sales]
-keywords: [venta de unidades, inventario de unidades, inventario, unidades, unidad, autos, auto, seminuevos, carros, camionetas, lotes, lote, terrenos, terreno, casas, casa, departamentos, propiedades, propiedad, inmobiliaria, lotificadora, desarrollo, maquinaria, tipos de unidad, tipo de unidad, plantilla, disponible, apartado, apartada, vendido, vendida, no disponible, fotos, portada, consignacion, dueño, kilometraje, prueba de manejo, recorrido, importar inventario, exportar inventario, csv, excel, dias en inventario]
+keywords: [tambien le dicen, sinonimos, troca, agente de unidades, venta de unidades, inventario de unidades, inventario, unidades, unidad, autos, auto, seminuevos, carros, camionetas, lotes, lote, terrenos, terreno, casas, casa, departamentos, propiedades, propiedad, inmobiliaria, lotificadora, desarrollo, maquinaria, tipos de unidad, tipo de unidad, plantilla, disponible, apartado, apartada, vendido, vendida, no disponible, fotos, portada, consignacion, dueño, kilometraje, prueba de manejo, recorrido, importar inventario, exportar inventario, csv, excel, dias en inventario]
 pages: [unit_inventory, unit_types, business_modules]
 sources: [app/javascript/dashboard/views/unitSales/*.vue, app/controllers/api/v1/accounts/unit_types_controller.rb, app/controllers/api/v1/accounts/inventory_units_controller.rb, app/services/unit_sales/*.rb, app/models/inventory_unit.rb, app/models/unit_type.rb, app/javascript/dashboard/i18n/locale/es/unitSales.json, config/kontrolya/modules.yml]
 reviewed: 2026-12-06
@@ -21,7 +21,8 @@ Es el módulo «Venta de unidades» (Ajustes › Tu empresa › Módulos, [[busi
 2. Cada tipo tiene sus palabras: cómo se llama (Auto / Autos), su clave (Núm. de inventario, Manzana y lote), la visita (Prueba de manejo, Recorrido) y dónde está (Sucursal, Ubicación). Con «Editar» las cambias.
 3. Sus **campos** (Marca, Año, Kilometraje, m², Recámaras…) tienen tipo: **Número** (permite buscar por rangos: del 2020 para arriba, de 100 a 200 m²), **Lista** (opciones fijas, como Automática / Manual), **Texto** o **Fecha**. «Agregar campo» para los tuyos.
 4. «En el título»: los campos marcados arman solos el nombre de la unidad («Kia Forte 2021 Gris plata Automática», «Los Encinos Mz 3 Lote 14 160 m²»). «Antes» y «Después» ponen el texto que acompaña al valor («Mz», «m²»).
-5. Un campo no puede llamarse igual que las columnas de siempre (Clave, Título, Estado, Precio, Moneda, Liga mapa, Descripción ni el «dónde está» del tipo).
+5. «También le dicen»: cómo le puede decir el cliente al tipo (carros, coches) y, en cada campo de texto o lista, a sus valores («Pick up = troca, picop; SUV = camioneta»). El agente de Atención a prospectos los entiende. Las plantillas ya traen los más comunes.
+6. Un campo no puede llamarse igual que las columnas de siempre (Clave, Título, Estado, Precio, Moneda, Liga mapa, Descripción ni el «dónde está» del tipo).
 
 ### 2. Dar de alta unidades
 1. Ventas › Inventario de unidades › «Nueva unidad». Con varios tipos, eliges cuál.
@@ -42,11 +43,13 @@ Es el módulo «Venta de unidades» (Ajustes › Tu empresa › Módulos, [[busi
 - Al marcarla **Vendido**, guarda la fecha de venta; si la regresas a otro estado, se quita.
 - «Borrar unidad» solo para errores: si se vendió, márcala como vendida.
 
+## El agente de Atención a prospectos
+En el agente, paso «Qué sabe», elige «En mi Inventario de unidades» (o «También ofrece mi Inventario de unidades» si vendes además productos del Catálogo). Busca solo las disponibles como un vendedor: rangos, «el más barato», «ver más», sinónimos, lo más parecido si no hay lo exacto, y avisa si una ya se vendió. En «Cómo ofrece» decides cuántas opciones da, si da el precio, las fotos y qué hace si no hay. La cita puede ser «Ver la unidad» (la prueba de manejo o el recorrido). Detalle en [[agentes_atencion_prospectos]].
+
 ## Quién puede
 Ve el inventario quien tiene acceso a Ventas; da de alta, edita, importa y cambia tipos quien tiene Ventas en «Todo» (el Administrador siempre). Los distribuidores no lo ven.
 
 ## Lo que todavía no hace
-- El agente de Atención a prospectos aún no busca en este inventario (es lo siguiente: buscar como un vendedor, con rangos, «el más barato» y fotos).
 - Ligar la unidad a la oportunidad o a la visita, el apartado con depósito y vigencia, la ficha para mandar por WhatsApp, financiamiento y comisiones vienen después.
 - Las fotos no se cargan desde el CSV; se suben en cada unidad.
 

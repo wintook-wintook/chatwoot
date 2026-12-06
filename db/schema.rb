@@ -4162,6 +4162,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_100000) do
     t.string "visit_label", default: "Visita", null: false
     t.string "location_label", default: "Ubicación", null: false
     t.jsonb "fields", default: [], null: false
+    t.jsonb "aliases", default: [], null: false
     t.string "preset"
     t.integer "position", default: 0, null: false
     t.boolean "active", default: true, null: false

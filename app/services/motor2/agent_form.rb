@@ -8,7 +8,7 @@
 class Motor2::AgentForm
   COLUMNS = %w[name customer_display_name objective ai_context inbox_id email_signature retry_interval_value
                retry_interval_unit calendar_event_duration timezone].freeze
-  RULE_KEYS = %w[ask welcome attempts booking tickets].freeze
+  RULE_KEYS = %w[ask welcome attempts booking tickets topics].freeze
 
   DEFAULT_DIRECTION = { 'direction' => 'incoming' }.freeze
 
