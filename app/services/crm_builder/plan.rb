@@ -1,0 +1,101 @@
+# frozen_string_literal: true
+
+# Plan-Constructor-CRM K1 — el plano de la cuenta, limpio: solo las llaves que el constructor sabe aplicar, con topes.
+# Lo que Dali manda (actualizar_plano) se junta con lo que ya había (merge) y pasa por aquí.
+#
+#   business         { what, sells, clients, how_arrive }       lo que contó la empresa (textos)
+#   modules          { workshop: true, unit_sales: false … }    solo los de config/kontrolya/modules.yml
+#   case_types       [{ name, case_class, stages: [] }]         commercial | support | work_order | project; sin las etapas
+#                                                               fijas (cierre, en espera, resuelto…: van solas)
+#   reasons          { won: [], lost: [] }
+#   task_outcomes    ['Contestó', 'No contestó']
+#   unit_types       ['car', 'lot']                             plantillas de UnitSales::Presets
+#   equipment_types  ['vehicle']                                plantillas de Workshop::Presets
+#   agents           [{ kind, name, objective, price_source }]  prospects | customers (se crean apagados)
+#   working_hours    { days: [1..5], open: '09:00', close: '18:00' }   1 = lunes … 7 = domingo
+#   requests         ['facturación electrónica']                lo que pidió y no existe
+#   summary          cómo le explicó Dali el plan
+module CrmBuilder::Plan
+  CASE_CLASSES = %w[commercial support work_order project].freeze
+  AGENT_KINDS = %w[prospects customers].freeze
+  PRICE_SOURCES = %w[catalog canned none units].freeze
+  BUSINESS = %w[what sells clients how_arrive].freeze
+  TIME = /\A([01]?\d|2[0-3]):[0-5]\d\z/
+  MAX_TYPES = Cases::QuickSetup::MAX_TYPES
+  MAX_STAGES = Cases::QuickSetup::MAX_STAGES
+
+  module_function
+
+  def normalize(raw)
+    raw = raw.to_h.deep_stringify_keys
+    { 'business' => business(raw['business']), 'modules' => modules(raw['modules']), 'case_types' => case_types(raw['case_types']),
+      'reasons' => reasons(raw['reasons']), 'task_outcomes' => labels(raw['task_outcomes'], 8) }
+      .merge(types_and_more(raw))
+  end
+
+  def types_and_more(raw)
+    { 'unit_types' => presets(raw['unit_types'], UnitSales::Presets.all), 'equipment_types' => presets(raw['equipment_types'], Workshop::Presets.all),
+      'agents' => agents(raw['agents']), 'working_hours' => working_hours(raw['working_hours']),
+      'requests' => labels(raw['requests'], 20, 200), 'summary' => raw['summary'].to_s.strip.first(2000) }
+  end
+
+  # Lo que manda Dali sobre el plano de antes: las llaves que trae reemplazan (las listas completas); requests se suman.
+  def merge(current, changes)
+    changes = changes.to_h.deep_stringify_keys.slice(*normalize({}).keys)
+    current = current.to_h.deep_stringify_keys
+    merged = current.merge(changes.except('business', 'modules', 'requests'))
+    %w[business modules].each { |key| merged[key] = current[key].to_h.merge(changes[key].to_h) }
+    merged['requests'] = Array(current['requests']) + Array(changes['requests'])
+    normalize(merged)
+  end
+
+  # El plano de arranque: lo que la cuenta ya tiene (así el antes y el después salen de comparar).
+  def from_snapshot(snapshot)
+    normalize(snapshot.slice('modules', 'unit_types', 'equipment_types'))
+  end
+
+  def business(raw) = raw.to_h.slice(*BUSINESS).transform_values { |v| v.to_s.strip.first(500) }.compact_blank
+
+  def modules(raw) = raw.to_h.slice(*Kontrolya::Modules.keys).transform_values { |v| ActiveModel::Type::Boolean.new.cast(v) || false }
+
+  def case_types(raw)
+    list = Array(raw).filter_map do |row|
+      row = row.to_h
+      name = row['name'].to_s.squish.first(60)
+      next if name.blank?
+
+      { 'name' => name, 'case_class' => row['case_class'].to_s.presence_in(CASE_CLASSES) || 'commercial',
+        'stages' => labels(Array(row['stages']).grep_v(Cases::QuickSetup::FIXED_STAGE), MAX_STAGES) }
+    end
+    list.uniq { |row| row['name'].downcase }.first(MAX_TYPES)
+  end
+
+  def reasons(raw) = { 'won' => labels(raw.to_h['won'], 8), 'lost' => labels(raw.to_h['lost'], 8) }
+
+  def labels(list, max, size = 60) = Array(list).map { |l| l.to_s.squish.first(size) }.compact_blank.uniq(&:downcase).first(max)
+
+  def presets(list, all) = Array(list).map(&:to_s) & all.pluck('preset')
+
+  def agents(raw)
+    list = Array(raw).filter_map do |row|
+      row = row.to_h
+      kind = row['kind'].to_s.presence_in(AGENT_KINDS)
+      next unless kind
+
+      { 'kind' => kind, 'name' => row['name'].to_s.squish.first(60).presence || default_agent_name(kind),
+        'objective' => (row['objective'].to_s.presence_in(Motor2::Functions::Prospects::OBJECTIVES.keys) if kind == 'prospects'),
+        'price_source' => (row['price_source'].to_s.presence_in(PRICE_SOURCES) if kind == 'prospects') }.compact
+    end
+    list.uniq { |row| row['name'].downcase }.first(3)
+  end
+
+  def default_agent_name(kind) = kind == 'prospects' ? 'Atención a prospectos' : 'Atención a clientes'
+
+  def working_hours(raw)
+    raw = raw.to_h
+    days = Array(raw['days']).map(&:to_i).select { |d| d.between?(1, 7) }.uniq.sort
+    return nil unless days.any? && raw['open'].to_s.match?(TIME) && raw['close'].to_s.match?(TIME)
+
+    { 'days' => days, 'open' => raw['open'].to_s, 'close' => raw['close'].to_s }
+  end
+end

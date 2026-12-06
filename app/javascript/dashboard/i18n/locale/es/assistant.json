@@ -206,6 +206,10 @@
             "NAME": "Revisar y entrenar",
             "USE": "Entrenador, juez y pruebas del Probador de agentes; «Pasar a 2.0»"
           },
+          "builder": {
+            "NAME": "Construye tu Kontrolya",
+            "USE": "Dali arma la cuenta platicando (Constructor de CRM)"
+          },
           "canned_selector": {
             "NAME": "Escoger respuestas predefinidas",
             "USE": "La búsqueda nueva: escoge cuáles le llegan al agente"

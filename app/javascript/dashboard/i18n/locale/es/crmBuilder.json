@@ -1,0 +1,62 @@
+{
+  "CRM_BUILDER": {
+    "TITLE": "Construye tu Kontrolya con {name}",
+    "SUBTITLE": "Platícale a {name} de tu empresa: te propone cómo queda tu CRM y tú lo construyes. Cuando quieras cambiar algo, regresa aquí.",
+    "PLACEHOLDER": "Cuéntale a {name} de tu empresa…",
+    "SEND": "Enviar",
+    "THINKING": "{name} está pensando…",
+    "START": "Hola, quiero armar mi Kontrolya",
+    "STARTERS": {
+      "S1": "Hola, quiero armar mi Kontrolya",
+      "S2": "Quiero agregar algo a mi cuenta",
+      "S3": "¿Qué me recomiendas para mi giro?"
+    },
+    "NO_AI": "Para platicar con {name} conecta OpenAI en Ajustes › Tu empresa › Asistente.",
+    "RESET": "Empezar otra plática",
+    "RESET_CONFIRM": "¿Empezar otra plática? El plano regresa a lo que tiene tu cuenta (no se borra nada).",
+    "PLAN": "Así va quedando tu Kontrolya",
+    "PLAN_HINT": "Lo marcado «Nuevo» se crea al construir. Lo que ya tienes no se toca.",
+    "NEW": "Nuevo",
+    "HAVE": "Ya lo tienes",
+    "REMOVE": "Quitar",
+    "SECTIONS": {
+      "modules": "Módulos",
+      "case_types": "Tus procesos (etapas)",
+      "reasons": "Motivos de cierre",
+      "task_outcomes": "Resultados de una tarea",
+      "unit_types": "Lo que vendes una sola vez",
+      "equipment_types": "Equipos que recibes",
+      "agents": "Agentes de IA",
+      "working_hours": "Horario",
+      "requests": "Lo que pediste y todavía no tenemos"
+    },
+    "WON": "Se ganó por",
+    "LOST": "Se perdió por",
+    "AGENT_KINDS": {
+      "prospects": "Atención a prospectos",
+      "customers": "Atención a clientes"
+    },
+    "AGENT_OFF": "se crea apagado: elige su bandeja y préndelo en Agentes IA",
+    "DAYS": {
+      "D1": "lun",
+      "D2": "mar",
+      "D3": "mié",
+      "D4": "jue",
+      "D5": "vie",
+      "D6": "sáb",
+      "D7": "dom"
+    },
+    "EMPTY": "Todavía no hay plan. Platícale a {name} a qué te dedicas.",
+    "CHANGES": "Al construir",
+    "NO_CHANGES": "Nada por construir: tu cuenta ya es igual al plano.",
+    "BUILD": "Construir",
+    "BUILD_CONFIRM": "Se van a hacer {n} cambio(s). No se borra nada y puedes deshacerlo. ¿Construir?",
+    "BUILT": "¡Listo! Tu Kontrolya quedó construido.",
+    "SKIPPED": "No se pudo",
+    "LAST_BUILT": "Última construcción: {date}",
+    "UNDO": "Deshacer la última construcción",
+    "UNDO_CONFIRM": "¿Deshacer la última construcción? Lo que ya se usó no se borra: se desactiva o se archiva.",
+    "UNDONE": "Se deshizo la última construcción.",
+    "ERROR": "Algo falló. Intenta otra vez."
+  }
+}

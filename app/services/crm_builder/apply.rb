@@ -1,0 +1,134 @@
+# frozen_string_literal: true
+
+# Plan-Constructor-CRM K1 — «Construir»: aplica el plano con las piezas que ya existen y guarda lo que creó para poder
+# deshacerlo (CrmBuilder::Undo). Nunca borra: lo que sobra se queda; apagar un módulo solo lo oculta.
+#   módulos            Kontrolya::Modules#set_enabled!
+#   tipos de caso      Cases::QuickSetup (el de «Arma tu cuenta con Dali»)
+#   motivos / tareas   case_outcome_reasons / task_outcomes
+#   unidades / equipo  las plantillas de UnitSales::Presets y Workshop::Presets
+#   agentes            Motor2::Functions::Form, APAGADOS y sin bandeja (el Administrador elige su bandeja y los prende)
+#   horario            solo en las bandejas que aún no tienen
+#
+#   CrmBuilder::Apply.new(blueprint, user).call → el blueprint queda «built» con result y regresa el borrador nuevo
+class CrmBuilder::Apply
+  DAYS = 0..6 # working_hours.day_of_week: 0 = domingo
+
+  def initialize(blueprint, user)
+    @blueprint = blueprint
+    @account = blueprint.account
+    @user = user
+    @result = { 'modules' => {}, 'done' => [], 'skipped' => [] }
+  end
+
+  def call
+    changes = CrmBuilder::Diff.new(CrmBuilder::Snapshot.new(@account).call, @blueprint.data).changes
+    ActiveRecord::Base.transaction do
+      changes.group_by { |c| c['area'] }.each { |area, list| send("apply_#{area}", list) }
+      @blueprint.update!(status: 'built', built_at: Time.current, result: @result, user: @user)
+    end
+    next_draft
+  end
+
+  private
+
+  def apply_modules(list)
+    access = Kontrolya::Modules.new(@account)
+    list.each do |change|
+      @result['modules'][change['key']] = access.enabled?(change['key'])
+      access.set_enabled!(change['key'], change['action'] == 'on')
+      done(change)
+    rescue ArgumentError => e
+      skip(change, e.message)
+    end
+  end
+
+  def apply_case_types(list)
+    types = list.map { |c| { name: c['name'], case_class: c['case_class'], stages: c['stages'] } }
+    setup = Cases::QuickSetup.new(@account, types: types)
+    return list.each { |c| skip(c, setup.problems.join(' ')) } if setup.problems.any?
+
+    created = setup.call[:created]
+    @result['case_type_ids'] = @account.case_types.where(name: created).pluck(:id)
+    list.each { |c| done(c) }
+  end
+
+  def apply_reasons(list)
+    @result['reason_ids'] = list.map do |change|
+      scope = @account.case_outcome_reasons.where(outcome: change['outcome'])
+      done(change)
+      scope.create!(label: change['name'], position: scope.maximum(:position).to_i + 1).id
+    end
+  end
+
+  def apply_task_outcomes(list)
+    @result['task_outcome_ids'] = list.map do |change|
+      scope = @account.task_outcomes.where(purpose: :report)
+      done(change)
+      scope.create!(label: change['name'], position: scope.maximum(:position).to_i + 1).id
+    end
+  end
+
+  def apply_unit_types(list)
+    @result['unit_type_ids'] = list.map do |change|
+      done(change)
+      UnitType.create!(UnitSales::Presets.find(change['key']).merge('account_id' => @account.id, 'position' => next_position(UnitType))).id
+    end
+  end
+
+  def apply_equipment_types(list)
+    @result['equipment_type_ids'] = list.map do |change|
+      done(change)
+      EquipmentType.create!(Workshop::Presets.find(change['key']).merge('account_id' => @account.id, 'position' => next_position(EquipmentType))).id
+    end
+  end
+
+  def apply_agents(list)
+    @result['agent_ids'] = list.filter_map do |change|
+      settings = { 'objective' => change['objective'], 'price_source' => change['price_source'] }.compact
+      agent = Motor2::Functions::Form.new(@account, { kind: change['kind'], name: change['name'], display_name: change['name'],
+                                                      enabled: false, inbox_ids: [], settings: settings }, user: @user).save
+      next skip(change, agent.errors.full_messages.join(', ')) unless agent.persisted?
+
+      done(change)
+      agent.id
+    end
+  end
+
+  # Solo las bandejas sin horario; se guarda el de antes para deshacerlo.
+  def apply_working_hours(list)
+    change = list.first
+    rows = hour_rows(change['hours'])
+    @result['inbox_hours'] = @account.inboxes.where(working_hours_enabled: false).map do |inbox|
+      before = inbox.working_hours.map { |h| h.slice(*OutOfOffisable::OFFISABLE_ATTRS) }
+      inbox.update_working_hours(rows)
+      inbox.update!(working_hours_enabled: true)
+      { 'inbox_id' => inbox.id, 'before' => before }
+    end
+    done(change)
+  end
+
+  def hour_rows(hours)
+    open_h, open_m = hours['open'].split(':').map(&:to_i)
+    close_h, close_m = hours['close'].split(':').map(&:to_i)
+    times = { 'open_hour' => open_h, 'open_minutes' => open_m, 'close_hour' => close_h, 'close_minutes' => close_m }
+    closed = times.transform_values { nil }
+    DAYS.map do |day|
+      on = hours['days'].include?(day.zero? ? 7 : day)
+      { 'day_of_week' => day, 'closed_all_day' => !on, 'open_all_day' => false }.merge(on ? times : closed)
+    end
+  end
+
+  def next_position(model) = model.where(account_id: @account.id).maximum(:position).to_i + 1
+
+  def done(change) = @result['done'] << change['label']
+
+  def skip(change, why)
+    @result['skipped'] << "#{change['label']}: #{why}"
+    nil
+  end
+
+  # La plática sigue en un borrador nuevo con el mismo plano (para remodelar después).
+  def next_draft
+    AccountBlueprint.create!(account_id: @account.id, user: @user, data: @blueprint.data, messages: @blueprint.messages)
+  end
+end

@@ -5,8 +5,8 @@ el cliente elige de una lista, Dali platica con él como consultor, le propone c
 prendiendo módulos y haciendo las configuraciones de su giro. Si después tiene otra idea, regresa a la misma
 pantalla, se la dice a Dali y Dali lo remodela.
 
-**Estado:** plan, sin empezar. Va **después de la U1 de Venta de unidades** (decisión del usuario, 2026-12-06), que
-se hace ya pensada como pieza del constructor.
+**Estado (2026-12-06, rama `6dic`):** ✅ K1, K2 y K3 hechos; K4 con las piezas de hoy. El usuario pidió «no pares, si
+tienes dudas tú decide»: las decisiones están en «Hecho y decidido».
 
 ## La experiencia
 **Pantalla grande** (no el cuadro chico de Dali), en dos partes:
@@ -68,3 +68,47 @@ se hace ya pensada como pieza del constructor.
   - `Plan-Implementacion-Distribuidores.md` (la etapa 1, Arranque);
   - la Bienvenida de Mi capacitación;
   - las revisiones de `Academy::Setup` (qué le falta a la cuenta).
+
+## Hecho y decidido (2026-12-06)
+- **Pantalla:** Ajustes › «Construye tu Kontrolya con Dali» (ruta `constructor`, solo el Administrador): la plática a la
+  izquierda y «Así va quedando tu Kontrolya» a la derecha. Incluye:
+  - etiquetas «Nuevo» / «Ya lo tienes»;
+  - «Quitar» y prender o apagar módulos a mano;
+  - «Al construir» con la lista exacta, «Construir», «Deshacer la última construcción» y «Empezar otra plática».
+- **Plano:** tabla `account_blueprints` (migración `20261210110000`), con status draft / built / undone, la plática y el
+  `result` de lo que creó. Después de construir, la plática sigue en un borrador nuevo con el mismo plano (remodelar).
+- **Servicios** (`app/services/crm_builder/`):
+  - `Plan`: limpia y junta; quita las etapas fijas.
+  - `Snapshot`: cómo está hoy.
+  - `Diff`: el antes y el después; solo agrega, prende o apaga módulos y pone horario donde no hay.
+  - `Apply`: usa `Cases::QuickSetup`, `Kontrolya::Modules`, las plantillas de unidad y equipo y `Motor2::Functions::Form`.
+  - `Undo`: lo usado se retira o desactiva; los agentes siempre se archivan.
+  - `Chat` y `Tools`: `actualizar_plano` y `anotar_solicitud`.
+- **Piezas y recetas:** `config/kontrolya/builder_pieces.yml` (los giros quedan como recetas internas).
+- **Modelo:** `AiModels::BUILDER = 'gpt-4.1'` (sale en la tabla de modelos de Ajustes).
+- **Decisiones tomadas en el camino:**
+  - Dali **no construye**: solo el botón, después de ver «Al construir».
+  - **Agentes:** se crean **apagados y sin bandeja**, para no tocar lo que ya atiende. Al deshacer se **archivan** (borrarlos
+    chocaba con sus versiones).
+  - **Dali nunca apaga un módulo** que la cuenta ya tiene prendido; en las pruebas apagaba Venta en ruta y Despacho
+    contable de la cuenta 1. Apagar lo hace el Administrador en la pantalla.
+  - **Horario:** solo en las bandejas que aún no tienen.
+  - **Propuesta forzada:** después de 3 mensajes del cliente sin plano, el código obliga a proponer. En vivo seguía
+    preguntando y hacía varias preguntas por mensaje.
+  - **Solicitudes:** si dice «ya lo anoté» sin anotar, el código anota lo que pidió el cliente.
+  - **No hace** usuarios, vendedores, bandejas ni roles nuevos (los roles son fijos).
+- **Probado:**
+  - 8 specs nuevos;
+  - regresión de 494 (Dali, módulos, Mi capacitación, motor 2.0, inventario);
+  - en vivo con OpenAI: seminuevos con taller, y empresa de TI.
+
+## Pendiente
+- Probar la pantalla en el navegador.
+- Medir el costo de gpt-4.1 por plática.
+- Entrada desde Mi capacitación (Bienvenida) y desde la Implementación de distribuidores (etapa 1).
+- **Más piezas:**
+  - plantillas de seguimiento y de WhatsApp;
+  - catálogo inicial;
+  - presupuesto;
+  - plantilla de tareas por etapa.
+- Que una pieza nueva (cada módulo nuevo) se registre en `builder_pieces.yml` con su `Apply`.

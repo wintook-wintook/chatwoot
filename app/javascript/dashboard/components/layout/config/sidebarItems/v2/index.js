@@ -1132,6 +1132,7 @@ const ajustes = accountId => {
       ),
       QUOTE_FORMATS,
       'business_profile',
+      'crm_builder',
       'kanban_types_list',
       SUPPORT_PORTALS,
     ],
@@ -1143,6 +1144,14 @@ const ajustes = accountId => {
         toState: frontendURL(`accounts/${accountId}/settings/business`),
         toStateName: 'business_profile',
         activeRoutes: MERGED_SETTINGS,
+        meta: { permissions: ['administrator'] },
+      },
+      // Plan-Constructor-CRM — «Construye tu Kontrolya con Dali»: Dali arma la cuenta platicando.
+      {
+        icon: 'chat-multiple',
+        label: 'CRM_BUILDER',
+        toState: frontendURL(`accounts/${accountId}/constructor`),
+        toStateName: 'crm_builder',
         meta: { permissions: ['administrator'] },
       },
       ...afterInboxes(

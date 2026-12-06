@@ -206,6 +206,10 @@
             "NAME": "Review and training",
             "USE": "Agent tester trainer, judge and tests; «Move to 2.0»"
           },
+          "builder": {
+            "NAME": "Build your Kontrolya",
+            "USE": "Dali sets up the account by chatting (CRM builder)"
+          },
           "canned_selector": {
             "NAME": "Pick canned responses",
             "USE": "The new search: picks which ones reach the agent"

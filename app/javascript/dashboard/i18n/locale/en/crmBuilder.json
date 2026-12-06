@@ -1,0 +1,62 @@
+{
+  "CRM_BUILDER": {
+    "TITLE": "Build your Kontrolya with {name}",
+    "SUBTITLE": "Tell {name} about your company: it proposes how your CRM should look and you build it. Come back whenever you want to change something.",
+    "PLACEHOLDER": "Tell {name} about your company…",
+    "SEND": "Send",
+    "THINKING": "{name} is thinking…",
+    "START": "Hi, I want to set up my Kontrolya",
+    "STARTERS": {
+      "S1": "Hi, I want to set up my Kontrolya",
+      "S2": "I want to add something to my account",
+      "S3": "What do you recommend for my business?"
+    },
+    "NO_AI": "To chat with {name}, connect OpenAI in Settings › Your company › Assistant.",
+    "RESET": "Start another chat",
+    "RESET_CONFIRM": "Start another chat? The plan goes back to what your account has (nothing is deleted).",
+    "PLAN": "How your Kontrolya is shaping up",
+    "PLAN_HINT": "Items marked «New» are created when you build. What you already have is not touched.",
+    "NEW": "New",
+    "HAVE": "You have it",
+    "REMOVE": "Remove",
+    "SECTIONS": {
+      "modules": "Modules",
+      "case_types": "Your processes (stages)",
+      "reasons": "Close reasons",
+      "task_outcomes": "Task results",
+      "unit_types": "What you sell only once",
+      "equipment_types": "Equipment you receive",
+      "agents": "AI agents",
+      "working_hours": "Business hours",
+      "requests": "What you asked for and we don't have yet"
+    },
+    "WON": "Won because",
+    "LOST": "Lost because",
+    "AGENT_KINDS": {
+      "prospects": "Prospect care",
+      "customers": "Customer care"
+    },
+    "AGENT_OFF": "created off: choose its inbox and turn it on in AI agents",
+    "DAYS": {
+      "D1": "mon",
+      "D2": "tue",
+      "D3": "wed",
+      "D4": "thu",
+      "D5": "fri",
+      "D6": "sat",
+      "D7": "sun"
+    },
+    "EMPTY": "No plan yet. Tell {name} what your business does.",
+    "CHANGES": "When you build",
+    "NO_CHANGES": "Nothing to build: your account already matches the plan.",
+    "BUILD": "Build",
+    "BUILD_CONFIRM": "{n} change(s) will be made. Nothing is deleted and you can undo it. Build?",
+    "BUILT": "Done! Your Kontrolya is built.",
+    "SKIPPED": "Couldn't do",
+    "LAST_BUILT": "Last build: {date}",
+    "UNDO": "Undo the last build",
+    "UNDO_CONFIRM": "Undo the last build? What was already used isn't deleted: it is deactivated or archived.",
+    "UNDONE": "The last build was undone.",
+    "ERROR": "Something went wrong. Try again."
+  }
+}

@@ -185,6 +185,13 @@ export const routes = [
     meta: { permissions: ['administrator', 'agent'] },
     component: () => import('../../../views/travelExpenses/TravelExpenses.vue'),
   },
+  // Plan-Constructor-CRM — «Construye tu Kontrolya con Dali» (solo el Administrador)
+  {
+    path: frontendURL('accounts/:accountId/constructor'),
+    name: 'crm_builder',
+    meta: { permissions: ['administrator'] },
+    component: () => import('../../../views/crmBuilder/CrmBuilder.vue'),
+  },
   // Plan-Venta-Unidades U1 — Ventas › Inventario de unidades y Catálogos › Tipos de unidad (capacidad unit_inventory)
   {
     path: frontendURL('accounts/:accountId/unit-inventory'),

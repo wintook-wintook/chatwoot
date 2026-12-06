@@ -1,0 +1,42 @@
+# frozen_string_literal: true
+
+# Plan-Constructor-CRM K2 — las herramientas de Dali en modo Constructor (formato de OpenAI). Solo editan el plano.
+module CrmBuilder::Tools
+  STR = { type: 'string' }.freeze
+  LIST = { type: 'array', items: STR }.freeze
+
+  def self.fn(name, description, properties, required = [])
+    { type: 'function', function: { name: name, description: description,
+                                    parameters: { type: 'object', properties: properties, required: required } } }
+  end
+
+  PLAN = {
+    business: { type: 'object', description: 'Lo que contó de su empresa',
+                properties: { what: STR, sells: STR, clients: STR, how_arrive: { type: 'string', description: 'Cómo le llegan los clientes' } } },
+    modules: { type: 'object', description: 'Módulos a prender (true) o apagar (false)',
+               properties: Kontrolya::Modules.keys.index_with { { type: 'boolean' } } },
+    case_types: { type: 'array', description: 'Lista completa de sus formas de trabajar (reemplaza la anterior)',
+                  items: { type: 'object', required: %w[name case_class stages],
+                           properties: { name: STR, case_class: { type: 'string', enum: CrmBuilder::Plan::CASE_CLASSES },
+                                         stages: { type: 'array', items: STR, description: '3 a 6 etapas abiertas, en orden' } } } },
+    reasons: { type: 'object', properties: { won: LIST, lost: LIST } },
+    task_outcomes: LIST,
+    unit_types: { type: 'array', items: { type: 'string', enum: UnitSales::Presets.all.pluck('preset') } },
+    equipment_types: { type: 'array', items: { type: 'string', enum: Workshop::Presets.all.pluck('preset') } },
+    agents: { type: 'array',
+              items: { type: 'object', required: %w[kind],
+                       properties: { kind: { type: 'string', enum: CrmBuilder::Plan::AGENT_KINDS }, name: STR,
+                                     objective: { type: 'string', enum: Motor2::Functions::Prospects::OBJECTIVES.keys },
+                                     price_source: { type: 'string', enum: CrmBuilder::Plan::PRICE_SOURCES } } } },
+    working_hours: { type: 'object', properties: { days: { type: 'array', items: { type: 'integer' }, description: '1 = lunes … 7 = domingo' },
+                                                   open: { type: 'string', description: 'HH:MM' },
+                                                   close: { type: 'string', description: 'HH:MM' } } },
+    summary: { type: 'string', description: 'El plan en pocas líneas, como se lo explicaste' }
+  }.freeze
+
+  ALL = [
+    fn('actualizar_plano', 'Guarda en el plano lo que propones o lo que el cliente corrigió. Manda solo las partes que cambian ' \
+                           '(una lista va completa).', { cambios: { type: 'object', properties: PLAN } }, %w[cambios]),
+    fn('anotar_solicitud', 'Anota algo que el cliente pidió y Kontrolya todavía no tiene.', { texto: STR }, %w[texto])
+  ].freeze
+end

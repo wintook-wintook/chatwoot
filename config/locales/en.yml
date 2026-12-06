@@ -111,6 +111,10 @@ en:
     no_price: "«%{name}» has no price in your price list."
   capabilities:
     turned_off: "«%{name}» is turned off: the Administrator turns its module on in Settings › Your company › Modules."
+  crm_builder:
+    unavailable: "I couldn't answer right now. Check that the account has OpenAI connected (Settings › Your company › Assistant) and try again."
+    nothing_to_build: "Nothing to build: the plan already matches your account."
+    nothing_to_undo: "There is no build to undo."
   hello: "Hello world"
   messages:
     reset_password_success: Woot! Request for password reset is successful. Check your mail for instructions.

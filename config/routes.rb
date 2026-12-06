@@ -82,6 +82,14 @@ Rails.application.routes.draw do
             post :setup, on: :collection
           end
           resources :workshop_receptions, only: [:create]
+          # Plan-Constructor-CRM — «Construye tu Kontrolya con Dali»
+          resource :crm_builder, only: [:show], controller: 'crm_builder' do
+            post :messages
+            patch :plan
+            post :build
+            post :undo
+            post :reset
+          end
           # Plan-Venta-Unidades U1 — tipos de unidad (Catálogos) e Inventario de unidades (Ventas)
           resources :unit_types, only: [:index, :create, :update, :destroy]
           resources :inventory_units, only: [:index, :show, :create, :update, :destroy] do

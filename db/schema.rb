@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_10_100000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_10_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -51,6 +51,19 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_100000) do
     t.datetime "updated_at", precision: nil, null: false
     t.index ["owner_type", "owner_id"], name: "index_access_tokens_on_owner_type_and_owner_id"
     t.index ["token"], name: "index_access_tokens_on_token", unique: true
+  end
+
+  create_table "account_blueprints", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id"
+    t.string "status", default: "draft", null: false
+    t.jsonb "data", default: {}, null: false
+    t.jsonb "messages", default: [], null: false
+    t.jsonb "result", default: {}, null: false
+    t.datetime "built_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "status"], name: "index_account_blueprints_on_account_id_and_status"
   end
 
   create_table "account_users", force: :cascade do |t|
@@ -4284,6 +4297,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_100000) do
   end
 
   add_foreign_key "access_roles", "accounts"
+  add_foreign_key "account_blueprints", "accounts", on_delete: :cascade
+  add_foreign_key "account_blueprints", "users", on_delete: :nullify
   add_foreign_key "account_users", "access_roles", on_delete: :nullify
   add_foreign_key "account_users", "contacts", column: "agent_contact_id"
   add_foreign_key "account_users", "crm_lookups", column: "price_list_id", on_delete: :nullify
