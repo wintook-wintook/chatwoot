@@ -172,6 +172,14 @@ es:
       referral_phone: "Su teléfono"
       referral_note: "¿Qué necesita? (opcional)"
       referral_thanks: "¡Gracias por la recomendación! Lo contactaremos pronto."
+  ai_health:
+    dali:
+      no_credits: "No puedo contestar: la cuenta de OpenAI de tu empresa se quedó sin saldo. Recárgala en platform.openai.com › Billing (el aviso rojo de arriba dice cómo) y vuelvo a funcionar solo."
+      invalid_key: "No puedo contestar: la llave de OpenAI de tu empresa ya no sirve. El Administrador pega una nueva en Ajustes › Integraciones › OpenAI."
+      no_key: "No puedo contestar: tu empresa no tiene OpenAI conectado. El Administrador lo conecta en Ajustes › Integraciones › OpenAI."
+      trial_ended: "No puedo contestar: terminaron los días de Dali incluido. Para seguir, el Administrador conecta su llave de OpenAI en Ajustes › Integraciones › OpenAI."
+      daily_limit: "Por hoy ya se usó todo lo de Dali incluido. Mañana sigo, o conecta tu llave de OpenAI en Ajustes › Integraciones › OpenAI para no tener tope."
+      platform: "No puedo contestar por ahora: la IA incluida de Kontrolya tiene una falla. Ya nos llegó el aviso; si no se arregla pronto, conecta tu propia llave de OpenAI."
   crm_builder:
     unavailable: "No pude contestar ahorita. Revisa que la cuenta tenga conectado OpenAI (Ajustes › Tu empresa › Asistente) e intenta otra vez."
     nothing_to_build: "No hay nada que construir: el plano ya es igual a tu cuenta."

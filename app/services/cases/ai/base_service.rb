@@ -41,7 +41,7 @@ class Cases::Ai::BaseService
   # Devuelve el contenido (String) o el Hash parseado, o nil ante cualquier fallo.
   def chat(system:, user:, json: false, temperature: 0.2, max_tokens: 600)
     key = api_key
-    return nil if key.blank?
+    return nil if key.blank? || ai_blocked?
 
     body = {
       model: model,
@@ -132,6 +132,7 @@ class Cases::Ai::BaseService
     request.body             = body.to_json
 
     response = http.request(request)
+    ai_health(response)
     unless response.is_a?(Net::HTTPSuccess)
       Rails.logger.error("[Cases::Ai] OpenAI HTTP #{response.code}: #{response.body.to_s[0, 300]}")
       return nil
@@ -147,6 +148,29 @@ class Cases::Ai::BaseService
   rescue JSON::ParserError => e
     Rails.logger.error("[Cases::Ai] JSON parse error: #{e.message} — #{content.to_s[0, 200]}")
     nil
+  end
+
+  # Aviso rojo «la IA está detenida» (Kontrolya::AiHealth): lo deja la respuesta real de OpenAI, sin revisar aparte.
+  def ai_health(response) = Kontrolya::AiHealth.record(@account, response)
+
+  # Sin saldo o con la llave mala, no se llama a OpenAI durante la pausa.
+  def ai_blocked? = Kontrolya::AiHealth.blocked?(@account)
+
+  # Un agente o Dali quiso contestar y no hubo llave: por qué (sin conectar, terminaron los días, tope del día).
+  def ai_missing_key! = Kontrolya::AiHealth.missing_key!(@account)
+
+  # Lo que dice Dali (o el Constructor) cuando no pudo contestar: la causa del aviso rojo si la hay, si no `fallback`.
+  def ai_unavailable_text(fallback)
+    cause = Kontrolya::AiHealth.current(@account).to_h['cause']
+    cause ? I18n.t("ai_health.dali.#{cause}") : I18n.t(fallback)
+  end
+
+  # ¿No hay llave? (y deja la causa para el aviso)
+  def ai_key_missing?
+    return false if api_key.present?
+
+    ai_missing_key!
+    true
   end
 
   # Cuánto esperar a OpenAI; un servicio con mucho texto (p. ej. ConversationAnalyst) lo sube.

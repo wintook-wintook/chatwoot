@@ -23,7 +23,7 @@ class CrmBuilder::Chat < Cases::Ai::BaseService
     @blueprint.add_message('user', text)
     @requested = false
     @handoff = nil
-    content = run(messages) || I18n.t('crm_builder.unavailable')
+    content = run(messages) || ai_unavailable_text('crm_builder.unavailable')
     note_request(text, content)
     @blueprint.add_message('assistant', content, 'ask' => @handoff)
   end
@@ -131,12 +131,13 @@ class CrmBuilder::Chat < Cases::Ai::BaseService
   def already_requested?(text) = Array(@blueprint.data['requests']).any? { |old| CrmBuilder::Requests.same?(old, text) }
 
   def complete(messages, force: false)
-    key = api_key
-    return nil if key.blank?
+    return nil if ai_key_missing? || ai_blocked?
 
+    key = api_key
     body = { model: AiModels::BUILDER, messages: messages, tools: CrmBuilder::Tools::ALL, temperature: 0.3, max_tokens: MAX_TOKENS }
     body[:tool_choice] = { type: 'function', function: { name: 'actualizar_plano' } } if force
     response = http.request(request(key, body))
+    ai_health(response)
     return JSON.parse(response.body).dig('choices', 0, 'message') if response.is_a?(Net::HTTPSuccess)
 
     Rails.logger.error("[CrmBuilder] OpenAI HTTP #{response.code}: #{response.body.to_s[0, 300]}")

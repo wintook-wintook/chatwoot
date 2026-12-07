@@ -67,7 +67,7 @@ class Assistant::Chat < Cases::Ai::BaseService
   def run(messages)
     (MAX_ROUNDS + @tools.guide_rounds).times do
       message = complete(messages)
-      return I18n.t('assistant.unavailable') unless message
+      return ai_unavailable_text('assistant.unavailable') unless message
 
       calls = message['tool_calls']
       return message['content'] if calls.blank?
@@ -84,9 +84,9 @@ class Assistant::Chat < Cases::Ai::BaseService
   end
 
   def complete(messages)
-    key = api_key
-    return nil if key.blank?
+    return nil if ai_key_missing? || ai_blocked?
 
+    key = api_key
     body = { model: model, messages: messages, tools: Assistant::Tools.definitions, tool_choice: @tools.tool_choice,
              temperature: 0.2, max_tokens: @analysis ? ANALYSIS_TOKENS : MAX_TOKENS }
     raw = post_raw(key, body)
@@ -100,6 +100,7 @@ class Assistant::Chat < Cases::Ai::BaseService
 
   def post_raw(key, body)
     response = http_client.request(build_request(key, body))
+    ai_health(response)
     return JSON.parse(response.body) if response.is_a?(Net::HTTPSuccess)
 
     Rails.logger.error("[Assistant] OpenAI HTTP #{response.code}: #{response.body.to_s[0, 300]}")
@@ -135,7 +136,7 @@ class Assistant::Chat < Cases::Ai::BaseService
   def history_messages = Assistant::History.messages(@thread, HISTORY)
 
   def fallback(proposals)
-    proposals.any? ? I18n.t('assistant.review_proposal') : I18n.t('assistant.unavailable')
+    proposals.any? ? I18n.t('assistant.review_proposal') : ai_unavailable_text('assistant.unavailable')
   end
 
   # Lo fijo primero y lo que cambia (cuenta, usuario, permisos, hora, pantalla) al final: OpenAI

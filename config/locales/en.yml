@@ -185,6 +185,14 @@ en:
       referral_phone: "Their phone"
       referral_note: "What do they need? (optional)"
       referral_thanks: "Thanks for the recommendation! We will contact them soon."
+  ai_health:
+    dali:
+      no_credits: "I can't answer: your company's OpenAI account ran out of credit. Top it up at platform.openai.com › Billing (the red banner above shows how) and I'll work again on my own."
+      invalid_key: "I can't answer: your company's OpenAI key no longer works. The Administrator pastes a new one in Settings › Integrations › OpenAI."
+      no_key: "I can't answer: your company has no OpenAI connected. The Administrator connects it in Settings › Integrations › OpenAI."
+      trial_ended: "I can't answer: the included Dali days are over. To keep going, the Administrator connects an OpenAI key in Settings › Integrations › OpenAI."
+      daily_limit: "Today's included Dali usage is used up. I'll be back tomorrow, or connect your OpenAI key in Settings › Integrations › OpenAI to remove the limit."
+      platform: "I can't answer right now: Kontrolya's included AI has a problem. We've been notified; if it isn't fixed soon, connect your own OpenAI key."
   crm_builder:
     unavailable: "I couldn't answer right now. Check that the account has OpenAI connected (Settings › Your company › Assistant) and try again."
     nothing_to_build: "Nothing to build: the plan already matches your account."
