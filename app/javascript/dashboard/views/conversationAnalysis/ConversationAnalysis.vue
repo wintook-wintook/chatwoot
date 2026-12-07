@@ -114,6 +114,11 @@ export default {
         this.people = data.people || [];
         this.comparePlan = data.compare_plan || [];
         if (!this.manager) this.who = String(data.self_id);
+        // Desde Informes › Por usuario («Analizar con Dali»): ya con la persona elegida.
+        const asked = String(this.$route.query.user || '');
+        if (this.manager && this.people.some(p => String(p.id) === asked)) {
+          this.who = asked;
+        }
       } catch {
         this.people = [];
       }

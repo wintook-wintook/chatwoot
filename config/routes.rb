@@ -91,6 +91,7 @@ Rails.application.routes.draw do
             post :reset
           end
           # Informes › Análisis de conversaciones: equipo, una persona o comparar (Cases::Ai::ReviewAccess)
+          resource :attention_report, only: [:show] # Informes › Por usuario (Reports::AttentionByUser)
           resources :conversation_reviews, only: [:create] do
             get :options, on: :collection
           end

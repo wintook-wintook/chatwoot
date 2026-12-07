@@ -37,7 +37,7 @@ module V2::Reports::Cases::BusinessSummaryConversations
   end
 
   def conversations_in_range
-    scope = account.conversations
+    scope = account.conversations.where.not(inbox_id: Reports::AttentionRules.internal_inbox_ids(account))
     range ? scope.where(created_at: range) : scope
   end
 

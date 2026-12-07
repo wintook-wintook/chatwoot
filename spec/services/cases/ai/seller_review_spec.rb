@@ -14,6 +14,8 @@ RSpec.describe Cases::Ai::SellerReview do
   before do
     create(:message, conversation: mine, account: account, inbox: inbox, message_type: :incoming, content: '¿Cuánto cuesta?')
     create(:message, conversation: other, account: account, inbox: inbox, message_type: :incoming, content: 'Hola')
+    # Sus números salen de los tiempos medidos (Reports::AttentionByUser): 10 minutos a la primera respuesta.
+    ReportingEvent.create!(account: account, name: 'first_response', value: 600, user_id: juan.id, conversation: mine)
   end
 
   it 'evalúa solo las de la persona, limpia lo que contesta y trae sus números', :aggregate_failures do

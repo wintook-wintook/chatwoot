@@ -1,5 +1,43 @@
 {
   "REPORT": {
+    "DURATION": {
+      "SECONDS": "%{n} s",
+      "MINUTES": "%{n} min",
+      "HOURS": "%{n} h",
+      "HOURS_MINUTES": "%{h} h %{m} min",
+      "DAYS": "%{n} day | %{n} days"
+    },
+    "ATTENTION": {
+      "ON_TIME": "Answered in under 5 min",
+      "WITHIN_HOUR": "Answered in under 1 hour",
+      "OF_RESPONSES": "of %{n} team replies",
+      "AI": "Answered by AI",
+      "AI_DETAIL": "%{n} replies · takes %{time}",
+      "AI_NONE": "No AI agent replies",
+      "NOTE": "Times are typical: half of the replies were faster. First response is measured from the customer's first message; AI replies are counted apart and internal chat is excluded.",
+      "BUSINESS_HOURS_NOTE": "With «Business hours», inboxes without a schedule count Monday to Friday, 9 to 6.",
+      "BY_USER": {
+        "TITLE": "How each person attends",
+        "SUBTITLE": "Customer conversations, who is keeping them waiting and how fast each person replies. AI replies have their own row.",
+        "LAST_DAYS": "Last %{n} days",
+        "LOADING": "Calculating…",
+        "ERROR": "Could not load. Try again.",
+        "EMPTY": "Nobody handled customer conversations in this period.",
+        "PERSON": "Person",
+        "HANDLED": "Conversations",
+        "UNANSWERED": "Waiting now",
+        "FIRST_RESPONSE": "First response",
+        "REPLY_TIME": "Reply",
+        "ON_TIME": "Under 5 min",
+        "OPPORTUNITIES": "Opportunities",
+        "WON": "Won",
+        "ANALYZE": "Analyze with Dali",
+        "AI_ROW": "AI agents",
+        "AI_DETAIL": "%{n} replies · takes %{time}",
+        "TEAM": "Whole team",
+        "NOTE": "Typical times (half of the replies were faster), from the customer's message. «Waiting now»: open conversations where the customer awaits a reply."
+      }
+    },
     "HEADER": "Conversations",
     "LOADING_CHART": "Loading chart data...",
     "NO_ENOUGH_DATA": "We've not received enough data points to generate report, Please try again later.",
@@ -20,14 +58,14 @@
         "DESC": "( Total )"
       },
       "FIRST_RESPONSE_TIME": {
-        "NAME": "First Response Time",
-        "DESC": "( Avg )",
+        "NAME": "First response (typical)",
+        "DESC": "( Typical )",
         "INFO_TEXT": "Total number of conversations used for computation:",
         "TOOLTIP_TEXT": "First Response Time is %{metricValue} (based on %{conversationCount} conversations)"
       },
       "RESOLUTION_TIME": {
-        "NAME": "Resolution Time",
-        "DESC": "( Avg )",
+        "NAME": "Resolution (typical)",
+        "DESC": "( Typical )",
         "INFO_TEXT": "Total number of conversations used for computation:",
         "TOOLTIP_TEXT": "Resolution Time is %{metricValue} (based on %{conversationCount} conversations)"
       },

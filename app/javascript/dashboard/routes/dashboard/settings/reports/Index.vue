@@ -6,6 +6,7 @@ import ReportFilterSelector from './components/FilterSelector.vue';
 import { GROUP_BY_FILTER } from './constants';
 import { REPORTS_EVENTS } from '../../../../helper/AnalyticsHelper/events';
 import ReportContainer from './ReportContainer.vue';
+import AttentionSummary from './components/AttentionSummary.vue';
 
 const REPORTS_KEYS = {
   CONVERSATIONS: 'conversations_count',
@@ -22,6 +23,7 @@ export default {
   components: {
     ReportFilterSelector,
     ReportContainer,
+    AttentionSummary,
   },
   data() {
     return {
@@ -112,6 +114,7 @@ export default {
       show-group-by-filter
       @filterChange="onFilterChange"
     />
+    <AttentionSummary :business-hours="businessHours" />
     <ReportContainer :group-by="groupBy" />
   </div>
 </template>

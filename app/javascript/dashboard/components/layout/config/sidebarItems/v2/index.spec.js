@@ -176,8 +176,12 @@ describe('Menú v2', () => {
       'REPORTS_BY_INBOX',
       'REPORTS_BY_LABEL',
       'REPORTS_CSAT_V2',
-      'REPORTS_BOT',
     ]);
+    // Bot ya no sale; Por equipo, Por etiqueta y Satisfacción solo si la cuenta los usa.
+    const byState = name => grupo.children.find(c => c.toStateName === name);
+    expect(byState('team_reports').visibleGetter).toBe('getUsesTeamReports');
+    expect(byState('label_reports').visibleGetter).toBe('getUsesLabelReports');
+    expect(byState('csat_reports').visibleGetter).toBe('getUsesCsatReports');
     // El SLA de Chatwoot sale del menú, pero su pantalla sigue en Informes.
     expect(grupo.children.map(c => c.toStateName)).not.toContain('sla_reports');
     expect(menuFor(route('sla_reports')).parentNav).toBe('reports');

@@ -836,15 +836,16 @@ const centroDeAyuda = () => ({
 // orden del menú; llevan a la misma pantalla que su botón «Dashboard»), luego,
 // plegado, el detalle de conversaciones de Chatwoot con nombres claros. El SLA
 // de Chatwoot sale del menú (se confunde con el SLA de Servicio).
+// Informes (2026-12-07): sin «Bot» (medía el bot de Chatwoot, no los agentes de Kontrolya; su ruta sigue). Por equipo,
+// Por etiqueta y Satisfacción solo si la cuenta tiene equipos, etiquetas o la encuesta prendida en alguna bandeja.
 const REPORTS_GROUP = [
   ['account_overview_reports', 'REPORTS_LIVE'],
   ['conversation_reports', 'REPORTS_CONVERSATION'],
   ['agent_reports', 'REPORTS_BY_AGENT'],
-  ['team_reports', 'REPORTS_BY_TEAM'],
+  ['team_reports', 'REPORTS_BY_TEAM', 'getUsesTeamReports'],
   ['inbox_reports', 'REPORTS_BY_INBOX'],
-  ['label_reports', 'REPORTS_BY_LABEL'],
-  ['csat_reports', 'REPORTS_CSAT_V2'],
-  ['bot_reports', 'REPORTS_BOT'],
+  ['label_reports', 'REPORTS_BY_LABEL', 'getUsesLabelReports'],
+  ['csat_reports', 'REPORTS_CSAT_V2', 'getUsesCsatReports'],
 ];
 
 const informes = (accountId, route) => {
@@ -940,7 +941,7 @@ const informes = (accountId, route) => {
             toStateName: 'conversation_analysis',
           },
           ...REPORTS_GROUP.filter(([name]) => byName(name)).map(
-            ([name, label]) => {
+            ([name, label, visibleGetter]) => {
               const item = byName(name);
               return {
                 id: `report-${name}`,
@@ -948,6 +949,7 @@ const informes = (accountId, route) => {
                 icon: item.icon,
                 translate: true,
                 wrapLabel: true,
+                visibleGetter,
                 featureFlag: item.featureFlag,
                 toState: item.toState,
                 toStateName: name,

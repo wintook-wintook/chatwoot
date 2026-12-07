@@ -59,4 +59,31 @@ RSpec.describe Assistant::AnalysisTools do
     expect(analyst).not_to have_received(:analyze)
     expect(team).not_to have_received(:review)
   end
+
+  # 2026-12-07: «¿cuánto tardamos en contestar?» — Informes › Por usuario, sin IA.
+  describe 'attention_report' do
+    before do
+      create(:conversation, account: account, assignee: agent_user, last_activity_at: 1.day.ago, waiting_since: 2.hours.ago)
+      ReportingEvent.create!(account: account, name: 'first_response', value: 3 * 3600, user_id: agent_user.id, created_at: 1.day.ago)
+      ReportingEvent.create!(account: account, name: 'ai_reply_time', value: 4, created_at: 1.day.ago)
+    end
+
+    def attention(user, args = {}) = tools_for(user).call('attention_report', args)[:result]
+
+    it 'a quien dirige le da a todo el equipo, con los tiempos en texto y la IA aparte', :aggregate_failures do
+      result = attention(admin_user)
+      row = result[:people].find { |r| r[:user_id] == agent_user.id }
+      expect(row).to include(first_response_text: '3 h', unanswered: 1)
+      expect(result[:ai]).to include(responses: 1)
+      expect(result[:page]).to eq('Informes › Conversaciones › Por usuario')
+    end
+
+    it 'a los demás, solo sus números' do
+      allow(CaseSetting).to receive(:for_account).and_return(instance_double(CaseSetting, business_summary_visible_to?: false))
+      expect(attention(agent_user, 'person' => 'Laura')).to include(available: false)
+      result = attention(agent_user)
+      expect(result[:people].pluck(:user_id)).to eq([agent_user.id])
+      expect(result).not_to have_key(:ai)
+    end
+  end
 end

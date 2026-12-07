@@ -1,5 +1,43 @@
 {
   "REPORT": {
+    "DURATION": {
+      "SECONDS": "%{n} s",
+      "MINUTES": "%{n} min",
+      "HOURS": "%{n} h",
+      "HOURS_MINUTES": "%{h} h %{m} min",
+      "DAYS": "%{n} día | %{n} días"
+    },
+    "ATTENTION": {
+      "ON_TIME": "Contestadas en menos de 5 min",
+      "WITHIN_HOUR": "Contestadas en menos de 1 hora",
+      "OF_RESPONSES": "de %{n} respuestas del equipo",
+      "AI": "Contestó la IA",
+      "AI_DETAIL": "%{n} respuestas · tarda %{time}",
+      "AI_NONE": "Sin respuestas de agentes IA",
+      "NOTE": "Los tiempos son típicos: la mitad de las respuestas fueron más rápidas. La primera respuesta se mide desde que escribe el cliente; lo que contesta la IA va aparte y el chat interno no cuenta.",
+      "BUSINESS_HOURS_NOTE": "Con «Horas laborales», las bandejas sin horario cuentan de lunes a viernes de 9 a 6.",
+      "BY_USER": {
+        "TITLE": "Cómo atiende cada persona",
+        "SUBTITLE": "Conversaciones con clientes, quién los tiene esperando y qué tan rápido contesta. Lo de la IA va en su renglón.",
+        "LAST_DAYS": "Últimos %{n} días",
+        "LOADING": "Calculando…",
+        "ERROR": "No se pudo cargar. Intenta de nuevo.",
+        "EMPTY": "Nadie atendió conversaciones con clientes en el período.",
+        "PERSON": "Persona",
+        "HANDLED": "Conversaciones",
+        "UNANSWERED": "Esperando ahora",
+        "FIRST_RESPONSE": "Primera respuesta",
+        "REPLY_TIME": "Respuesta",
+        "ON_TIME": "En menos de 5 min",
+        "OPPORTUNITIES": "Oportunidades",
+        "WON": "Ganadas",
+        "ANALYZE": "Analizar con Dali",
+        "AI_ROW": "Agentes IA",
+        "AI_DETAIL": "%{n} respuestas · tarda %{time}",
+        "TEAM": "Todo el equipo",
+        "NOTE": "Tiempos típicos (la mitad de las respuestas fueron más rápidas), desde que escribe el cliente. «Esperando ahora»: conversaciones abiertas en que el cliente espera respuesta."
+      }
+    },
     "HEADER": "Conversaciones",
     "LOADING_CHART": "Cargando datos del gráfico...",
     "NO_ENOUGH_DATA": "No hemos recibido suficientes puntos de datos para generar el informe, por favor intente nuevamente más tarde.",
@@ -20,16 +58,16 @@
         "DESC": "( Total )"
       },
       "FIRST_RESPONSE_TIME": {
-        "NAME": "Tiempo de primera respuesta",
-        "DESC": "( Prom )",
-        "INFO_TEXT": "Número total de conversaciones utilizadas para el cálculo:",
-        "TOOLTIP_TEXT": "El tiempo de primera respuesta es %{metricValue} (basado en %{conversationCount} conversaciones)"
+        "NAME": "Primera respuesta (tiempo típico)",
+        "DESC": "( Típico )",
+        "INFO_TEXT": "Desde el primer mensaje del cliente. Conversaciones medidas:",
+        "TOOLTIP_TEXT": "Primera respuesta típica: %{metricValue} (de %{conversationCount} conversaciones)"
       },
       "RESOLUTION_TIME": {
-        "NAME": "Tiempo de resolución",
-        "DESC": "( Prom )",
-        "INFO_TEXT": "Número total de conversaciones utilizadas para el cálculo:",
-        "TOOLTIP_TEXT": "El tiempo de resolución es %{metricValue} (basado en %{conversationCount} conversaciones)"
+        "NAME": "Resolución (tiempo típico)",
+        "DESC": "( Típico )",
+        "INFO_TEXT": "Desde que el cliente volvió a escribir. Resoluciones medidas:",
+        "TOOLTIP_TEXT": "Resolución típica: %{metricValue} (de %{conversationCount} conversaciones)"
       },
       "RESOLUTION_COUNT": {
         "NAME": "Cantidad de resoluciones",
@@ -44,8 +82,8 @@
         "DESC": "( Total )"
       },
       "REPLY_TIME": {
-        "NAME": "Tiempo de espera del cliente",
-        "TOOLTIP_TEXT": "El tiempo de espera es %{metricValue} (basado en %{conversationCount} respuestas)"
+        "NAME": "Espera del cliente (tiempo típico)",
+        "TOOLTIP_TEXT": "Espera típica: %{metricValue} (de %{conversationCount} respuestas)"
       }
     },
     "DATE_RANGE_OPTIONS": {
