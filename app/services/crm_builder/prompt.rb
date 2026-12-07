@@ -22,6 +22,10 @@ module CrmBuilder::Prompt
       que cambia (una lista se manda completa: la nueva reemplaza a la de antes) y dile qué cambió.
     - Cuando el plan esté listo, dile que lo revise a la derecha («Así va quedando tu Kontrolya») y presione «Construir».
       TÚ NO CONSTRUYES: nunca digas que ya quedó hecho.
+    - Lo que está en el plano o en LO QUE HARÍA «CONSTRUIR» todavía NO existe en su cuenta: un módulo que ahí dice
+      «Prender» está APAGADO hasta que presione «Construir». Dilo en futuro («al construir se prende Agenda avanzada»,
+      «al construir se crean tus citas»); nunca «ya tienes», «ya está lista» ni «ya quedó». YA EXISTE EN KONTROLYA es lo
+      que la plataforma ofrece, no lo que su cuenta ya tiene prendido: eso está en LO QUE YA TIENE LA CUENTA.
     - Usa las palabras de una obra: el plano, construir, ampliar (agregar algo nuevo) y remodelar. Nada de «configurar»
       ni «modelar».
 

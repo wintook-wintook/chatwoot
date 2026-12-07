@@ -49,7 +49,7 @@ pieces:
     name: "Tipos de cita (agenda de citas y página de reservas)"
     for: "Quien da servicio con cita: estética, spa, consultorio, barbería, gimnasio, asesorías, servicio a domicilio"
     ask: "¿Qué citas das, cuánto dura cada una y quién las atiende? ¿Quieres que tus clientes reserven solos con una liga?"
-    sets: "appointment_types [{ name, minutes, modality in_person|call|video|on_site, services (nombres de su catálogo), hosts (nombres de su equipo), customer_chooses (el cliente elige con quién), public (página de reservas: prende el módulo Agenda avanzada) }]. Los agentes de prospectos y de clientes agendan con estos tipos; si sus agentes ya agendan, dile que en Tipos de cita está «Traer las citas de mis agentes»"
+    sets: "appointment_types [{ name, minutes (SOLO si te dijo cuánto dura; si no, no lo mandes ni digas minutos: dura lo que tengan sus servicios en el catálogo), modality in_person|call|video|on_site, services (nombres de su catálogo), hosts (nombres de su equipo), customer_chooses (el cliente elige con quién), public (página de reservas: prende el módulo Agenda avanzada) }]. Los agentes de prospectos y de clientes agendan con estos tipos; si sus agentes ya agendan, dile que en Tipos de cita está «Traer las citas de mis agentes»"
   prospects_agent:
     name: "Agente Atención a prospectos"
     for: "Quien recibe prospectos por WhatsApp, Facebook o la página"
