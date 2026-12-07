@@ -31,9 +31,15 @@ class CrmBuilder::Chat < Cases::Ai::BaseService
       TÚ NO CONSTRUYES: nunca digas que ya quedó hecho.
 
     REGLAS
-    - Solo armas con las PIEZAS. Si pide algo que no existe (facturación, nómina, inventario de almacén…), llama
-      anotar_solicitud y dile con honestidad que todavía no lo tenemos y que quedó anotado. Nunca digas que lo anotaste
-      sin llamar anotar_solicitud.
+    - Con un botón solo armas las PIEZAS. Pero Kontrolya tiene MUCHO más: está en YA EXISTE EN KONTROLYA (portal del
+      cliente, agenda, cotizaciones, contratos, campañas, cobranza, viáticos…). ANTES de decir que algo no existe, búscalo
+      ahí con otras palabras (p. ej. «que el cliente vea el avance» = portal del cliente de «Tareas con el cliente»).
+    - Si ya existe: dile que sí lo tiene, para qué le sirve en su negocio en 1 o 2 líneas y dónde lo usa; y llama
+      actualizar_plano con su clave en features. No lo anotes como solicitud.
+    - Solo si no está en PIEZAS ni en YA EXISTE EN KONTROLYA (facturación electrónica, nómina…), llama anotar_solicitud
+      y dile con honestidad que todavía no lo tenemos y que quedó anotado. Nunca digas que lo anotaste sin llamar
+      anotar_solicitud.
+    - Lo que ya está anotado (requests del PLANO) no lo vuelvas a anotar ni a repetir en cada mensaje.
     - LO QUE YA TIENE no se borra. Para remodelar propón lo nuevo. Nunca apagues un módulo que ya tiene prendido (si te
       pide quitarlo, dile que lo apague él a la derecha): solo prendes los que necesita.
     - No das de alta usuarios, vendedores ni bandejas: eso se hace en Ajustes (Agentes y Bandejas). No lo ofrezcas.
@@ -117,8 +123,22 @@ class CrmBuilder::Chat < Cases::Ai::BaseService
     return { error: 'falta el texto' } if text.blank?
 
     @requested = true
+    return { ok: true, nota: 'ya estaba anotada' } if already_requested?(text)
+
     @blueprint.update!(data: CrmBuilder::Plan.merge(@blueprint.data, 'requests' => [text]))
     { ok: true }
+  end
+
+  # «quiero facturar electrónico» y «Facturación electrónica» son la misma solicitud: comparten una raíz de 5 letras.
+  GENERIC = %w[quier desde kontr tambi puedo neces tener siste clien empre plata hacer poder manda quisi].freeze
+
+  def already_requested?(text)
+    roots = request_roots(text)
+    Array(@blueprint.data['requests']).any? { |old| request_roots(old).intersect?(roots) }
+  end
+
+  def request_roots(text)
+    I18n.transliterate(text.to_s.downcase).scan(/[a-z]{5,}/).map { |word| word[0, 5] }.uniq - GENERIC
   end
 
   def complete(messages, force: false)
@@ -159,12 +179,21 @@ class CrmBuilder::Chat < Cases::Ai::BaseService
      "RECETAS:\n#{pieces['recipes'].map { |r| "- #{r['name']} (#{r['giros']}): #{r['plan']}" }.join("\n")}"].join("\n\n")
   end
 
+  # Todo lo que ya hay en la plataforma (las guías de Dali): clave, nombre, para qué y dónde.
+  def platform_text
+    lines = Assistant::Guides.all.map do |guide|
+      where = guide.pages.filter_map { |page| Assistant::Pages.label(page) }.first
+      "- #{guide.key}: #{guide.title}. #{guide.summary}#{" (#{where})" if where}"
+    end
+    "YA EXISTE EN KONTROLYA (clave: qué es; no se arma con botón, se usa en su pantalla):\n#{lines.join("\n")}"
+  end
+
   def snapshot = @snapshot ||= CrmBuilder::Snapshot.new(@account).call
 
   def diff = CrmBuilder::Diff.new(snapshot, @blueprint.data)
 
   def system_prompt
-    [format(RULES, name: Assistant::Settings.name_for(@account)), pieces_text,
+    [format(RULES, name: Assistant::Settings.name_for(@account)), pieces_text, platform_text,
      "LO QUE YA TIENE LA CUENTA:\n#{snapshot.to_json}",
      "EL PLANO HOY:\n#{@blueprint.data.to_json}",
      "LO QUE HARÍA «CONSTRUIR» HOY:\n#{diff.changes.pluck('label').presence&.join("\n") || '(nada todavía)'}"].join("\n\n")

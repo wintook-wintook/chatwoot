@@ -31,12 +31,15 @@ module CrmBuilder::Tools
     working_hours: { type: 'object', properties: { days: { type: 'array', items: { type: 'integer' }, description: '1 = lunes … 7 = domingo' },
                                                    open: { type: 'string', description: 'HH:MM' },
                                                    close: { type: 'string', description: 'HH:MM' } } },
+    features: { type: 'array', items: STR,
+                description: 'Claves (key) de lo que YA EXISTE EN KONTROLYA y el cliente va a usar; se suman a las de antes' },
     summary: { type: 'string', description: 'El plan en pocas líneas, como se lo explicaste' }
   }.freeze
 
   ALL = [
     fn('actualizar_plano', 'Guarda en el plano lo que propones o lo que el cliente corrigió. Manda solo las partes que cambian ' \
                            '(una lista va completa).', { cambios: { type: 'object', properties: PLAN } }, %w[cambios]),
-    fn('anotar_solicitud', 'Anota algo que el cliente pidió y Kontrolya todavía no tiene.', { texto: STR }, %w[texto])
+    fn('anotar_solicitud', 'Anota algo que el cliente pidió y Kontrolya todavía no tiene (ni como pieza ni en YA EXISTE EN ' \
+                           'KONTROLYA).', { texto: STR }, %w[texto])
   ].freeze
 end

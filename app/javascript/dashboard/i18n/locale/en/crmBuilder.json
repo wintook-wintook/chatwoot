@@ -31,7 +31,8 @@
       "equipment_types": "Equipment you receive",
       "agents": "AI agents",
       "working_hours": "Business hours",
-      "requests": "What you asked for and we don't have yet"
+      "requests": "What you asked for and we don't have yet",
+      "features": "Already in Kontrolya (you'll use it)"
     },
     "WON": "Won because",
     "LOST": "Lost because",
@@ -60,6 +61,7 @@
     "UNDO": "Undo the last build",
     "UNDO_CONFIRM": "Undo the last build? What was already used isn't deleted: it is deactivated or archived.",
     "UNDONE": "The last build was undone.",
-    "ERROR": "Something went wrong. Try again."
+    "ERROR": "Something went wrong. Try again.",
+    "FEATURE_WHERE": "It's in {where}"
   }
 }

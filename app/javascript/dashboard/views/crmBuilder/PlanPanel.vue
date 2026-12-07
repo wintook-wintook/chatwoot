@@ -11,6 +11,7 @@ const WITH_ITEMS = [
   'equipment_types',
   'agents',
   'requests',
+  'features',
 ];
 
 export default {
@@ -109,6 +110,10 @@ export default {
       return (this.state.changes || []).find(
         c => c.area === 'modules' && c.key === key
       );
+    },
+    // Lo que ya existe en Kontrolya: su nombre y dónde se usa (state.features, del servidor).
+    featureInfo(key) {
+      return (this.state.features || {})[key] || { title: key };
     },
     agentLabel(agent) {
       return `${agent.name} · ${this.t(`AGENT_KINDS.${agent.kind}`)}`;
@@ -271,6 +276,33 @@ export default {
           type="button"
           class="text-xs text-slate-400 hover:text-red-600"
           @click="remove('agents', i)"
+        >
+          {{ t('REMOVE') }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Ya existe en Kontrolya (no se construye: se usa en su pantalla) -->
+    <div v-if="(plan.features || []).length">
+      <h3 class="m-0 mb-1 text-sm font-medium">{{ t('SECTIONS.features') }}</h3>
+      <div
+        v-for="(key, i) in plan.features"
+        :key="key"
+        class="flex items-start justify-between gap-2 text-sm"
+      >
+        <span>
+          {{ featureInfo(key).title }}
+          <span
+            v-if="featureInfo(key).where"
+            class="block text-xs text-slate-500"
+          >
+            {{ t('FEATURE_WHERE', { where: featureInfo(key).where }) }}
+          </span>
+        </span>
+        <button
+          type="button"
+          class="text-xs text-slate-400 hover:text-red-600"
+          @click="remove('features', i)"
         >
           {{ t('REMOVE') }}
         </button>

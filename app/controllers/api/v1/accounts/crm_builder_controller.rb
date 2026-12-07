@@ -73,7 +73,16 @@ class Api::V1::Accounts::CrmBuilderController < Api::V1::Accounts::BaseControlle
       last_built: last && built_json(last), modules: Kontrolya::Modules::CATALOG.transform_values { |m| m.slice('name', 'about') },
       presets: { unit_types: UnitSales::Presets.all.to_h { |p| [p['preset'], p['plural']] },
                  equipment_types: Workshop::Presets.all.to_h { |p| [p['preset'], p['plural']] } },
-      assistant_name: Assistant::Settings.name_for(Current.account), available: CrmBuilder::Chat.new(@draft).available? }
+      assistant_name: Assistant::Settings.name_for(Current.account), available: CrmBuilder::Chat.new(@draft).available?,
+      features: features_json }
+  end
+
+  # Lo que ya existe en Kontrolya y va a usar: nombre y dónde está (para «Ya existe en Kontrolya»).
+  def features_json
+    keys = Array(@draft.data['features'])
+    Assistant::Guides.all.select { |g| keys.include?(g.key) }.to_h do |guide|
+      [guide.key, { title: guide.title, where: guide.pages.filter_map { |page| Assistant::Pages.label(page) }.first }]
+    end
   end
 
   def built_json(blueprint)

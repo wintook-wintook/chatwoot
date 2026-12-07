@@ -14,6 +14,8 @@
 #   agents           [{ kind, name, objective, price_source }]  prospects | customers (se crean apagados)
 #   working_hours    { days: [1..5], open: '09:00', close: '18:00' }   1 = lunes … 7 = domingo
 #   requests         ['facturación electrónica']                lo que pidió y no existe
+#   features         ['tareas_cliente']                         lo que ya existe en Kontrolya y va a usar (claves de las
+#                                                               guías de Dali); no se construye: se usa en su pantalla
 #   summary          cómo le explicó Dali el plan
 module CrmBuilder::Plan
   CASE_CLASSES = %w[commercial support work_order project].freeze
@@ -36,16 +38,18 @@ module CrmBuilder::Plan
   def types_and_more(raw)
     { 'unit_types' => presets(raw['unit_types'], UnitSales::Presets.all), 'equipment_types' => presets(raw['equipment_types'], Workshop::Presets.all),
       'agents' => agents(raw['agents']), 'working_hours' => working_hours(raw['working_hours']),
-      'requests' => labels(raw['requests'], 20, 200), 'summary' => raw['summary'].to_s.strip.first(2000) }
+      'requests' => labels(raw['requests'], 20, 200), 'features' => features(raw['features']),
+      'summary' => raw['summary'].to_s.strip.first(2000) }
   end
 
-  # Lo que manda Dali sobre el plano de antes: las llaves que trae reemplazan (las listas completas); requests se suman.
+  # Lo que manda Dali sobre el plano de antes: las llaves que trae reemplazan (las listas completas); requests y
+  # features se suman.
   def merge(current, changes)
     changes = changes.to_h.deep_stringify_keys.slice(*normalize({}).keys)
     current = current.to_h.deep_stringify_keys
-    merged = current.merge(changes.except('business', 'modules', 'requests'))
+    merged = current.merge(changes.except('business', 'modules', 'requests', 'features'))
     %w[business modules].each { |key| merged[key] = current[key].to_h.merge(changes[key].to_h) }
-    merged['requests'] = Array(current['requests']) + Array(changes['requests'])
+    %w[requests features].each { |key| merged[key] = Array(current[key]) + Array(changes[key]) }
     normalize(merged)
   end
 
@@ -75,6 +79,9 @@ module CrmBuilder::Plan
   def labels(list, max, size = 60) = Array(list).map { |l| l.to_s.squish.first(size) }.compact_blank.uniq(&:downcase).first(max)
 
   def presets(list, all) = Array(list).map(&:to_s) & all.pluck('preset')
+
+  # Solo claves de guías que existen (lo que Dali dice que ya hay en Kontrolya), sin repetir.
+  def features(list) = (Array(list).map(&:to_s) & Assistant::Guides.all.map(&:key)).first(15)
 
   def agents(raw)
     list = Array(raw).filter_map do |row|

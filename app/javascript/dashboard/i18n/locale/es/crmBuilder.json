@@ -31,7 +31,8 @@
       "equipment_types": "Equipos que recibes",
       "agents": "Agentes de IA",
       "working_hours": "Horario",
-      "requests": "Lo que pediste y todavía no tenemos"
+      "requests": "Lo que pediste y todavía no tenemos",
+      "features": "Ya existe en Kontrolya (lo vas a usar)"
     },
     "WON": "Se ganó por",
     "LOST": "Se perdió por",
@@ -60,6 +61,7 @@
     "UNDO": "Deshacer la última construcción",
     "UNDO_CONFIRM": "¿Deshacer la última construcción? Lo que ya se usó no se borra: se desactiva o se archiva.",
     "UNDONE": "Se deshizo la última construcción.",
-    "ERROR": "Algo falló. Intenta otra vez."
+    "ERROR": "Algo falló. Intenta otra vez.",
+    "FEATURE_WHERE": "Está en {where}"
   }
 }
