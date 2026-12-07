@@ -4,6 +4,7 @@
 # Plan-Agenda — las tareas agendadas del calendario. Son las mismas de los casos
 # (CaseMeeting, siempre con hora); aquí pueden ir solo con su contacto.
 # GET    /agenda_items?start=&end=        mis tareas agendadas del rango
+# GET    /agenda_items/:id                una (la de un compañero, para editarla si se puede: AgendaEditPermission)
 # GET    /agenda_items/cases?contact_id=&organization_id=   casos abiertos para ligar
 # GET    /agenda_items/tasks?case_ticket_id= | contact_id=&organization_id=
 #        tareas pendientes para «Reportar avance»: las del caso o, sin caso, las rápidas del cliente
@@ -17,6 +18,7 @@ class Api::V1::Accounts::AgendaItemsController < Api::V1::Accounts::BaseControll
   include TaskReportGuard
   include MeetingParticipantsActions # participantes: «No puedo ir» y avisos
   include AttendeeEmailsParams # invitados por correo (F3 ventana del calendario)
+  include AgendaEditPermission # quién la cambia: responsable, Agenda en «Todo» o «Hacer cambios» en Google
 
   CASES_LIMIT = 50
   FROZEN_MSG = 'Ticket cerrado: no se puede modificar. Reábrelo si necesitas cambiarlo.'
@@ -32,6 +34,13 @@ class Api::V1::Accounts::AgendaItemsController < Api::V1::Accounts::BaseControll
                       .where.not(status: %i[cancelled rescheduled])
                       .includes(:contact, :organization, { participants: :user }, case_ticket: %i[contact organization])
     render json: { agenda_items: meetings.map { |m| item_json(m) } }
+  end
+
+  def show
+    meeting = Current.account.case_meetings.find(params[:id])
+    return render_access_denied unless agenda_visible?(meeting)
+
+    render json: { agenda_item: item_json(meeting, can_edit: agenda_editable?(meeting)) }
   end
 
   def cases
@@ -84,6 +93,7 @@ class Api::V1::Accounts::AgendaItemsController < Api::V1::Accounts::BaseControll
     if notifying_participants(@meeting) { @meeting.update(update_attrs) }
       sync_participants(@meeting)
       sync_meeting
+      AgendaItems::CoworkerCache.clear(@meeting)
       render json: { agenda_item: item_json(@meeting) }
     else
       render json: { error: @meeting.errors.full_messages }, status: :unprocessable_entity
@@ -103,6 +113,7 @@ class Api::V1::Accounts::AgendaItemsController < Api::V1::Accounts::BaseControll
   # Cancelar desde el calendario: con motivo, como en el caso.
   def cancel_item
     result = notifying_participants(@meeting) { run_cancellation(@meeting) }
+    AgendaItems::CoworkerCache.clear(@meeting)
     render json: { agenda_item: item_json(@meeting.reload), client_notice: result[:notice] }.compact if result
   end
 
@@ -112,9 +123,10 @@ class Api::V1::Accounts::AgendaItemsController < Api::V1::Accounts::BaseControll
     from..to
   end
 
+  # 2026-12-07 — «Ver» (o «Solo lo suyo» con la de otro) ya no escribe; ver AgendaEditPermission.
   def set_meeting
     @meeting = Current.account.case_meetings.find(params[:id])
-    render_access_denied if access_grant.own?(:agenda) && @meeting.organizer_id != current_user.id
+    render_access_denied unless agenda_editable?(@meeting)
   end
 
   def block_if_frozen
@@ -188,7 +200,7 @@ class Api::V1::Accounts::AgendaItemsController < Api::V1::Accounts::BaseControll
     end
   end
 
-  def item_json(meeting)
+  def item_json(meeting, can_edit: nil)
     { id: meeting.id, title: meeting.title, description: meeting.description, status: meeting.status,
       cancel_reason: meeting.cancel_reason, work_started: Cases::Cancellation.work_started?(meeting),
       series: meeting.case_meeting_series_id.present?,
@@ -196,7 +208,7 @@ class Api::V1::Accounts::AgendaItemsController < Api::V1::Accounts::BaseControll
       google_event_id: meeting.google_event_id, google_calendar_id: meeting.google_calendar_id,
       contact: ref(meeting.client_contact), organization: ref(meeting.client_organization),
       case_ticket: meeting.case_ticket && ref_case(meeting.case_ticket),
-      organizer: ref(meeting.organizer) }.merge(participation_json(meeting))
+      organizer: ref(meeting.organizer) }.merge(participation_json(meeting), agenda_item_extras(meeting, can_edit))
   end
 
   # Si la ve por ser participante (no responsable) y quiénes participan.

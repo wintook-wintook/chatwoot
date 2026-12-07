@@ -143,7 +143,11 @@ describe('CreateEventModal (agenda)', () => {
       });
     expect(isAgenda({ internal: true })).toBe(true);
     expect(isAgenda({ internal: true, form: { all_day: true } })).toBe(false);
-    expect(isAgenda({ internal: true, isGoogleEvent: true })).toBe(false);
+    // 2026-12-07 — un evento de Google interno se liga como tarea, salvo «solo en Google».
+    expect(isAgenda({ internal: true, isGoogleEvent: true })).toBe(true);
+    expect(
+      isAgenda({ internal: true, isGoogleEvent: true, googleOnly: true })
+    ).toBe(false);
     expect(
       computed.needsClient.call({
         agendaItem: null,

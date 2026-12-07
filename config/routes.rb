@@ -831,7 +831,7 @@ Rails.application.routes.draw do
           end
           # Plan-Agenda — lo agendado desde el calendario: con caso o solo con su contacto.
           resources :task_recurrences, only: [:index, :create, :update, :destroy] # Tareas que se repiten
-          resources :agenda_items, only: [:index, :create, :update, :destroy] do
+          resources :agenda_items, only: [:index, :show, :create, :update, :destroy] do
             get :cases, on: :collection
             get :tasks, on: :collection # tareas pendientes para «Reportar avance»
             post :to_task, on: :member # pasarla a tarea sin hora
@@ -1049,6 +1049,8 @@ Rails.application.routes.draw do
               resource :participants, only: [:show, :create, :update, :destroy]
               resource :direct_uploads, only: [:create]
               resource :draft_messages, only: [:show, :update, :destroy]
+              # Los casos ligados a la conversación (panel: «Mover a otro caso» y «Desligar del caso»)
+              resources :case_links, only: [:index]
             end
             member do
               post :mute
