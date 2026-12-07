@@ -122,7 +122,7 @@ RSpec.describe 'Case Reports API — Resumen del negocio' do
       expect(response.parsed_body['analysis']).to eq(
         'topics' => [{ 'label' => 'Precios', 'count' => 1, 'examples' => [convo.display_id] }],
         'upset' => [], 'lost_sales' => [{ 'conversation' => convo.display_id, 'why' => 'Preguntó precio' }],
-        'complaints' => [], 'sample_size' => 1
+        'complaints' => [], 'sample_size' => 1, 'focus' => 'sales'
       )
     end
   end

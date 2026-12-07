@@ -6,11 +6,16 @@ module Assistant::AnalysisToolDefinitions
   D = Assistant::ToolDefinitions
 
   ALL = [
-    D.fn('conversation_analysis', 'Analiza una muestra de las conversaciones con clientes del período: de qué hablan, ' \
-                                  'quejas que se repiten, ventas que se escapan y clientes molestos. Úsala con «dame un ' \
-                                  'análisis de las conversaciones», «¿de qué se quejan los clientes?», «¿qué ventas se ' \
-                                  'nos escapan?». Cuesta tokens: solo si lo piden. Sin fechas = últimos 7 días.',
+    D.fn('conversation_analysis', 'Analiza conversaciones con clientes del período. Sin persona: del equipo (de qué hablan, ' \
+                                  'quejas, ventas que se escapan, clientes molestos). Con person: evalúa a esa persona ' \
+                                  '(«analiza a Juan», «¿cómo vende Ana?»; «¿cómo voy?», «analiza mis conversaciones» = ' \
+                                  'person «yo»): semáforo por punto, qué hace bien, qué mejorar y ventas que se le escapan. ' \
+                                  'compare=true: compara a todo el equipo. focus: sales (por omisión), service (atención a ' \
+                                  'clientes) o support (soporte). Cuesta tokens: solo si lo piden. Sin fechas = últimos 7 días.',
          { from: D.str('Fecha inicial YYYY-MM-DD'), to: D.str('Fecha final YYYY-MM-DD'),
-           sample_size: D.int('Cuántas conversaciones leer (10 a 150, por omisión 100)') })
+           sample_size: D.int('Cuántas conversaciones leer (10 a 150, por omisión 100)'),
+           person: D.str('Nombre de la persona a evaluar, o «yo» para quien pregunta'),
+           compare: { type: 'boolean', description: 'true para comparar a todo el equipo' },
+           focus: { type: 'string', enum: %w[sales service support], description: 'Enfoque; por omisión sales' } })
   ].freeze
 end

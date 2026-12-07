@@ -90,6 +90,10 @@ Rails.application.routes.draw do
             post :undo
             post :reset
           end
+          # Informes › Análisis de conversaciones: equipo, una persona o comparar (Cases::Ai::ReviewAccess)
+          resources :conversation_reviews, only: [:create] do
+            get :options, on: :collection
+          end
           # Plan-Venta-Unidades U1 — tipos de unidad (Catálogos) e Inventario de unidades (Ventas)
           # Plan-Agenda-Citas — tipos de cita (base) y horarios por persona, recursos y reportes (Agenda avanzada)
           resources :appointment_types, only: [:index, :create, :update, :destroy] do

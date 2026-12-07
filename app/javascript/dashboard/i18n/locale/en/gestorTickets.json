@@ -3172,7 +3172,49 @@
         "NOT_YET": "Choose the period and click «Analyze».",
         "RUNNING": "Dali is reading the conversations… it may take up to a minute.",
         "LINK": "See the conversation analysis with Dali",
-        "LINK_HINT": "What your customers talk about, repeated complaints, missed sales and upset customers (Reports)."
+        "LINK_HINT": "What your customers talk about, repeated complaints, missed sales and upset customers (Reports).",
+        "WHO_LABEL": "User",
+        "WHO_TEAM": "Whole team",
+        "WHO_COMPARE": "Compare the team",
+        "WHO_SELF": "Your conversations",
+        "FOCUS_LABEL": "Focus",
+        "FOCUSES": {
+          "sales": "Sales",
+          "service": "Customer service",
+          "support": "Support"
+        },
+        "COMPARE_PLAN": "It will read, per person: {people}. Uses tokens: a single Dali read.",
+        "SELF_LINK": "Analyze your conversations with Dali",
+        "SELF_LINK_HINT": "How you are selling or serving: what you do well, what to improve and the sales slipping away.",
+        "REVIEW": {
+          "TITLE": "How {name} is doing",
+          "EMPTY": "No conversations in the period to analyze.",
+          "NO_DATA": "Not enough data in the sample.",
+          "SCORES": "Point by point",
+          "LEVELS": {
+            "green": "Does it well",
+            "yellow": "Sometimes",
+            "red": "Doesn't do it",
+            "none": "No data"
+          },
+          "STRENGTHS": "What they do well",
+          "IMPROVE": "What to improve",
+          "BETTER": "Could have said: «{text}»",
+          "TEAM": "What repeats across the team:",
+          "DETAIL": "See details",
+          "STRENGTH": "Strength:",
+          "TO_IMPROVE": "To improve:",
+          "MINUTES": "{count} min",
+          "HOURS": "{count} h",
+          "DAYS": "{count} days",
+          "STATS": {
+            "handled": "Conversations",
+            "unanswered": "Unanswered",
+            "first_reply_minutes": "First reply",
+            "opportunities": "Opportunities created",
+            "won": "Won"
+          }
+        }
       }
     },
     "ACTIVITY": {

@@ -3159,7 +3159,7 @@
       "ANALYSIS": {
         "TITLE": "Análisis de conversaciones con Dali",
         "SAMPLE_LABEL": "Conversaciones:",
-        "DESCRIPTION": "Lee una muestra de las conversaciones más recientes del período (100 por omisión; puedes elegir hasta 150) y encuentra de qué hablan, clientes molestos, ventas que se escapan y quejas que se repiten. Cuesta tokens: se hace a pedido.",
+        "DESCRIPTION": "Dali lee una muestra de las conversaciones del período. Del equipo: de qué hablan, quejas, ventas que se escapan y clientes molestos. De una persona: cómo va punto por punto, lo que hace bien y lo que puede mejorar. También puedes comparar al equipo. Cuesta tokens: se hace a pedido.",
         "SAMPLE": "Muestra analizada: {count} conversaciones",
         "EMPTY": "No hay conversaciones en el período para analizar.",
         "COUNT": "{count} conv.",
@@ -3183,7 +3183,49 @@
         "NOT_YET": "Elige el período y pulsa «Analizar».",
         "RUNNING": "Dali está leyendo las conversaciones… puede tardar hasta un minuto.",
         "LINK": "Ver el análisis de conversaciones con Dali",
-        "LINK_HINT": "De qué hablan tus clientes, quejas que se repiten, ventas que se escapan y clientes molestos (Informes)."
+        "LINK_HINT": "De qué hablan tus clientes, quejas que se repiten, ventas que se escapan y clientes molestos (Informes).",
+        "WHO_LABEL": "Usuario",
+        "WHO_TEAM": "Todo el equipo",
+        "WHO_COMPARE": "Comparar al equipo",
+        "WHO_SELF": "Tus conversaciones",
+        "FOCUS_LABEL": "Enfoque",
+        "FOCUSES": {
+          "sales": "Ventas",
+          "service": "Atención a clientes",
+          "support": "Soporte"
+        },
+        "COMPARE_PLAN": "Va a leer, por persona: {people}. Cuesta tokens: una sola lectura de Dali.",
+        "SELF_LINK": "Analiza tus conversaciones con Dali",
+        "SELF_LINK_HINT": "Cómo vas vendiendo o atendiendo: lo que haces bien, lo que puedes mejorar y las ventas que se te escapan.",
+        "REVIEW": {
+          "TITLE": "Cómo va {name}",
+          "EMPTY": "No tiene conversaciones en el período para analizar.",
+          "NO_DATA": "Sin datos en la muestra para verlo.",
+          "SCORES": "Punto por punto",
+          "LEVELS": {
+            "green": "Lo hace bien",
+            "yellow": "A veces",
+            "red": "No lo hace",
+            "none": "Sin datos"
+          },
+          "STRENGTHS": "Lo que hace bien",
+          "IMPROVE": "Lo que puede mejorar",
+          "BETTER": "Pudo decir: «{text}»",
+          "TEAM": "Lo que se repite en el equipo:",
+          "DETAIL": "Ver a detalle",
+          "STRENGTH": "Fortaleza:",
+          "TO_IMPROVE": "A mejorar:",
+          "MINUTES": "{count} min",
+          "HOURS": "{count} h",
+          "DAYS": "{count} días",
+          "STATS": {
+            "handled": "Conversaciones",
+            "unanswered": "Sin respuesta",
+            "first_reply_minutes": "Primera respuesta",
+            "opportunities": "Oportunidades creadas",
+            "won": "Ganadas"
+          }
+        }
       }
     },
     "ACTIVITY": {
