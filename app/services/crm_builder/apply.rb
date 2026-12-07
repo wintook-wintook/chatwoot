@@ -6,6 +6,7 @@
 #   tipos de caso      Cases::QuickSetup (el de «Arma tu cuenta con Dali»)
 #   motivos / tareas   case_outcome_reasons / task_outcomes
 #   unidades / equipo  las plantillas de UnitSales::Presets y Workshop::Presets
+#   tipos de cita      CrmBuilder::Appointments (servicios y quién atiende por nombre)
 #   agentes            Motor2::Functions::Form, APAGADOS y sin bandeja (el Administrador elige su bandeja y los prende)
 #   horario            solo en las bandejas que aún no tienen
 #
@@ -87,6 +88,16 @@ class CrmBuilder::Apply
     @result['survey_ids'] = list.map do |change|
       done(change)
       Surveys::Presets.create!(@account, change['key'], user: @user, with_trigger: true).id
+    end
+  end
+
+  # Lo que no encontró (un servicio o una persona escrita distinto) se avisa para que lo agregue en su pantalla.
+  def apply_appointment_types(list)
+    @result['appointment_type_ids'] = list.map do |change|
+      type, missing = CrmBuilder::Appointments.create!(@account, change)
+      done(change)
+      @result['skipped'] << "#{change['label']}: no encontré #{missing.join(', ')}; agrégalo en Tipos de cita" if missing.any?
+      type.id
     end
   end
 

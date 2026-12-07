@@ -45,6 +45,11 @@ pieces:
     for: "Saber cómo te califican tus clientes y no perder a los que se van (cualquier giro)"
     ask: "¿Te gustaría saber qué tan contentos quedan tus clientes después de atenderlos?"
     sets: "modules.surveys + surveys (service al cerrar casos, workshop al entregar en taller, visit al reportar visitas, purchase después de comprar, event después de un evento, renewal antes de renovar contratos, nps cada 3 meses, interview entrevista de diagnóstico)"
+  appointment_types:
+    name: "Tipos de cita (agenda de citas y página de reservas)"
+    for: "Quien da servicio con cita: estética, spa, consultorio, barbería, gimnasio, asesorías, servicio a domicilio"
+    ask: "¿Qué citas das, cuánto dura cada una y quién las atiende? ¿Quieres que tus clientes reserven solos con una liga?"
+    sets: "appointment_types [{ name, minutes, modality in_person|call|video|on_site, services (nombres de su catálogo), hosts (nombres de su equipo), customer_chooses (el cliente elige con quién), public (página de reservas: prende el módulo Agenda avanzada) }]. Los agentes de prospectos y de clientes agendan con estos tipos; si sus agentes ya agendan, dile que en Tipos de cita está «Traer las citas de mis agentes»"
   prospects_agent:
     name: "Agente Atención a prospectos"
     for: "Quien recibe prospectos por WhatsApp, Facebook o la página"
@@ -79,7 +84,7 @@ recipes:
     plan: "módulo Venta de unidades con su tipo; Comercial (cita de visita, apartado, cierre); agente de prospectos con el Inventario"
   - name: Servicios con cita
     giros: "estética, spa, consultorio, gimnasio"
-    plan: "agente de prospectos que agenda citas de servicio; Comercial sencillo"
+    plan: "tipos de cita con sus servicios y quién atiende (página de reservas si quieren que reserven solos); agente de prospectos que agenda con esos tipos; Comercial sencillo"
   - name: Proyectos y obra
     giros: "remodelación, construcción, eventos, instalaciones"
     plan: "Comercial (cotización) + Proyecto con fases"

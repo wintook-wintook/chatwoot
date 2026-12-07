@@ -57,10 +57,13 @@ export default {
         : '';
     },
   },
-  async mounted() {
+  watch: {
+    // Al guardar por primera vez llega su liga: el QR sale sin cerrar y volver a abrir.
+    publicUrl: 'makeQr',
+  },
+  mounted() {
     this.loadServices();
-    if (this.publicUrl)
-      this.qr = await QRCode.toDataURL(this.publicUrl, { width: 300 });
+    this.makeQr();
   },
   methods: {
     minutesText(n) {
@@ -68,6 +71,10 @@ export default {
     },
     t(key, params) {
       return this.$t(`APPOINTMENT_TYPES.${key}`, params);
+    },
+    async makeQr() {
+      if (this.publicUrl)
+        this.qr = await QRCode.toDataURL(this.publicUrl, { width: 300 });
     },
     // Solo los servicios que ya tiene el tipo (de 50 en 50, lo que da el catálogo por página).
     async loadServices() {

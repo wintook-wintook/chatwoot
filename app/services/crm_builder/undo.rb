@@ -22,6 +22,7 @@ class CrmBuilder::Undo
       types(UnitType, @result['unit_type_ids'], :inventory_units, 'tipo de unidad')
       types(EquipmentType, @result['equipment_type_ids'], :customer_assets, 'tipo de equipo')
       types(Survey, @result['survey_ids'], :survey_responses, 'encuesta')
+      types(AppointmentType, @result['appointment_type_ids'], :case_meetings, 'tipo de cita')
       agents
       working_hours
       @blueprint.update!(status: 'undone', result: @result.merge('undo' => @report))

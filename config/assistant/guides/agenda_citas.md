@@ -20,6 +20,8 @@ Catálogos › Casos y servicio › «Tipos de cita» ([[appointment_types]]). L
 4. Guarda y usa «Probar horarios» para ver los horarios libres con esas reglas.
 5. Los horarios salen del Google Calendar de cada persona si lo tiene conectado; si no, de su horario (Agenda avanzada) o de lunes a viernes de 9 a 18, sin empalmar con sus citas de Kontrolya.
 
+También te los arma Dali · Constructor (Inicio › Construye tu Kontrolya con Dali): dile qué citas das, cuánto duran, quién las atiende y si quieres que reserven solos; al presionar «Construir» quedan creados ([[constructor_crm]]).
+
 ### En tus agentes
 En el agente (Agentes IA › Agentes listos), en la parte de citas, elige «Agenda con un tipo de cita». Con un tipo, quién atiende, la duración, la modalidad y las reglas salen del tipo (los campos del agente ya no se usan); sin tipo, el agente agenda como siempre. «Traer las citas de mis agentes» (arriba de Tipos de cita) crea un tipo por cada agente que agenda, con lo que ya tenía, y se lo asigna.
 

@@ -10,7 +10,7 @@ class CrmBuilder::Snapshot
   def call
     { 'modules' => modules, 'case_types' => case_types, 'reasons' => reasons, 'task_outcomes' => task_outcomes,
       'unit_types' => presets(UnitType), 'equipment_types' => presets(EquipmentType), 'surveys' => presets(Survey), 'agents' => agents,
-      'inboxes' => inboxes }
+      'appointment_types' => CrmBuilder::Appointments.snapshot(@account), 'inboxes' => inboxes }
   end
 
   private

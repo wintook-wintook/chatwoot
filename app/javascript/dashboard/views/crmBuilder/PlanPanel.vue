@@ -20,6 +20,7 @@ const WITH_ITEMS = [
   'unit_types',
   'equipment_types',
   'surveys',
+  'appointment_types',
   'agents',
   'requests',
   'features',
@@ -66,9 +67,17 @@ export default {
       const fresh = key =>
         (this.plan[key] || []).filter(p => !(now[key] || []).includes(p))
           .length;
+      const haveTypes = (now.appointment_types || []).map(a =>
+        a.name.toLowerCase()
+      );
       return {
         unit_sales: !!fresh('unit_types'),
         workshop: !!fresh('equipment_types'),
+        surveys: !!fresh('surveys'),
+        // Un tipo de cita nuevo con página de reservas prende Agenda avanzada.
+        booking_pro: (this.plan.appointment_types || []).some(
+          a => a.public && !haveTypes.includes(a.name.toLowerCase())
+        ),
       };
     },
     accountId() {
@@ -145,6 +154,16 @@ export default {
     // Lo que ya existe en Kontrolya: su nombre y dónde se usa (state.features, del servidor).
     featureInfo(key) {
       return (this.state.features || {})[key] || { title: key };
+    },
+    appointmentLabel(type) {
+      const parts = [
+        type.services.length
+          ? this.t('BY_SERVICES')
+          : this.t('MINUTES', { n: type.minutes }),
+      ];
+      if (type.hosts.length) parts.push(type.hosts.join(', '));
+      if (type.public) parts.push(this.t('BOOKING_PAGE'));
+      return parts.join(' · ');
     },
     agentLabel(agent) {
       return `${agent.name} · ${this.t(`AGENT_KINDS.${agent.kind}`)}`;
@@ -327,6 +346,48 @@ export default {
           <fluent-icon icon="dismiss" size="10" />
         </button>
       </span>
+    </div>
+
+    <!-- Tipos de cita (con sus servicios y quién atiende) -->
+    <div v-if="(plan.appointment_types || []).length">
+      <h3 class="m-0 mb-1 text-sm font-medium">
+        {{ t('SECTIONS.appointment_types') }}
+      </h3>
+      <div
+        v-for="(type, i) in plan.appointment_types"
+        :key="type.name"
+        class="flex items-start justify-between gap-2 py-1 text-sm border-b border-slate-50 dark:border-slate-700"
+      >
+        <span class="flex-1 min-w-0">
+          <span class="font-medium">{{ type.name }}</span>
+          <span
+            class="ml-1 text-xs"
+            :class="
+              isNew('appointment_types', type.name)
+                ? 'text-green-700'
+                : 'text-slate-500'
+            "
+          >
+            {{ isNew('appointment_types', type.name) ? t('NEW') : t('HAVE') }}
+          </span>
+          <span class="block text-xs text-slate-500">
+            {{ appointmentLabel(type) }}
+          </span>
+          <span
+            v-if="type.services.length"
+            class="block text-xs text-slate-500"
+          >
+            {{ type.services.join(', ') }}
+          </span>
+        </span>
+        <button
+          type="button"
+          class="text-xs text-slate-400 hover:text-red-600"
+          @click="remove('appointment_types', i)"
+        >
+          {{ t('REMOVE') }}
+        </button>
+      </div>
     </div>
 
     <!-- Agentes -->

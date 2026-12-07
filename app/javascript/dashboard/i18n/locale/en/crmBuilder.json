@@ -33,7 +33,8 @@
       "working_hours": "Business hours",
       "requests": "What you asked for and we don't have yet",
       "features": "Already in Kontrolya (you'll use it)",
-      "surveys": "Customer surveys"
+      "surveys": "Customer surveys",
+      "appointment_types": "Your appointments"
     },
     "WON": "Won because",
     "LOST": "Lost because",
@@ -81,6 +82,9 @@
       "DONE_TEXT": "You can start using it. Your next steps are at the top of the plan.",
       "SKIPPED": "Could not do",
       "NEXT": "See my next steps"
-    }
+    },
+    "MINUTES": "{n} min",
+    "BOOKING_PAGE": "with booking page",
+    "BY_SERVICES": "lasts as its services"
   }
 }

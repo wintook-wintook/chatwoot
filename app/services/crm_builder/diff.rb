@@ -19,7 +19,7 @@ class CrmBuilder::Diff
   def changes
     @changes ||= modules + case_types + reasons + task_outcomes + type_presets('unit_types', UnitSales::Presets, 'unit_sales') +
                  type_presets('equipment_types', Workshop::Presets, 'workshop') + type_presets('surveys', Surveys::Presets, 'surveys') +
-                 agents + working_hours
+                 appointment_types + agents + working_hours
   end
 
   def kept
@@ -47,6 +47,7 @@ class CrmBuilder::Diff
     required['unit_sales'] = true if new_presets('unit_types').any?
     required['workshop'] = true if new_presets('equipment_types').any?
     required['surveys'] = true if new_presets('surveys').any?
+    required[CrmBuilder::Appointments::MODULE] = true if CrmBuilder::Appointments.requires_module?(@now, @plan)
     required
   end
 
@@ -90,6 +91,16 @@ class CrmBuilder::Diff
 
       word = PRESET_WORDS.fetch(key, 'Tipo de equipo')
       { 'area' => key, 'action' => 'add', 'key' => preset, 'label' => "#{word} «#{row['plural'] || row['name']}»" }
+    end
+  end
+
+  # Tipos de cita (Plan-Agenda-Citas): los de un nombre que ya tiene se quedan como están.
+  def appointment_types
+    fresh = CrmBuilder::Appointments.fresh(@now, @plan)
+    Array(@plan['appointment_types']).filter_map do |row|
+      next keep('appointment_types', row['name']) unless fresh.include?(row)
+
+      row.merge('area' => 'appointment_types', 'action' => 'add', 'label' => CrmBuilder::Appointments.label(row))
     end
   end
 

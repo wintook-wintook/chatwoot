@@ -29,6 +29,7 @@ Inicio › «Construye tu Kontrolya con Dali» ([[crm_builder]]), debajo de Mi c
 - Módulos: Taller, Venta en ruta y reparto, Despacho contable, Venta de unidades. Dali solo prende; apagar uno lo haces tú en la pantalla.
 - Tipos de unidad (autos, lotes, propiedades, maquinaria) y tipos de equipo del taller.
 - Encuestas para tus clientes (satisfacción al cerrar un caso, entrega en taller, visita, después de comprar o de un evento, antes de renovar, NPS, entrevista de diagnóstico), con su «cuándo se manda»; prende el módulo Encuestas ([[encuestas]]).
+- Tipos de cita: «Facial, 60 min, con Ana y Laura, que reserven solas» → el tipo con sus servicios del catálogo y quién atiende (por nombre); con página de reservas prende el módulo Agenda avanzada. Lo que no encuentre (un servicio o una persona escrita distinto) te lo avisa para que lo agregues en Tipos de cita ([[agenda_citas]]).
 - Agentes de IA de Atención a prospectos y Atención a clientes: se crean **apagados y sin bandeja**; después eliges su WhatsApp y los prendes en Agentes IA.
 - Horario de atención, solo en las bandejas que aún no tienen.
 

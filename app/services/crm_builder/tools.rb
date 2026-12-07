@@ -25,6 +25,13 @@ module CrmBuilder::Tools
     equipment_types: { type: 'array', items: { type: 'string', enum: Workshop::Presets.all.pluck('preset') } },
     surveys: { type: 'array', description: 'Encuestas para sus clientes (plantillas; prende el módulo Encuestas)',
                items: { type: 'string', enum: Surveys::Presets.all.pluck('preset') } },
+    appointment_types: { type: 'array', description: 'Tipos de cita (lista completa): con qué servicios de su catálogo y quién ' \
+                                                     'atiende, por nombre; public = página de reservas (prende Agenda avanzada)',
+                         items: { type: 'object', required: %w[name],
+                                  properties: { name: STR, minutes: { type: 'integer' },
+                                                modality: { type: 'string', enum: AppointmentType::MODALITIES },
+                                                services: LIST, hosts: LIST, customer_chooses: { type: 'boolean' },
+                                                public: { type: 'boolean' } } } },
     agents: { type: 'array',
               items: { type: 'object', required: %w[kind],
                        properties: { kind: { type: 'string', enum: CrmBuilder::Plan::AGENT_KINDS }, name: STR,
