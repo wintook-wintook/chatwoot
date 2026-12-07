@@ -41,10 +41,13 @@ class ClientPortal::Snapshot
   def meter_assets
     return [] unless settings.client_portal_on?(:equipment)
 
-    @meter_assets ||= CustomerAsset.active.where(contact_id: @link.people.select(:id))
+    @meter_assets ||= CustomerAsset.active.where(contact_id: @link.people.select(:id)).or(organization_assets)
                                    .joins(:equipment_type).where.not(equipment_types: { meter_unit: [nil, ''] })
                                    .includes(:equipment_type).order(:name).limit(CASE_LIMIT).to_a
   end
+
+  # Los de la organización del portal (también los sin contacto, 2026-12-07).
+  def organization_assets = CustomerAsset.where(organization_id: @link.organization_id.presence || 0)
 
   # Plan-Organizador-Sectores F2 · C-PAGO-CLI — sus pagos por hacer, los que reportó y los confirmados del último mes.
   def payments

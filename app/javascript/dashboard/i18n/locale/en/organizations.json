@@ -29,6 +29,9 @@
     "CONTACTS": "Contacts ({count})",
     "NO_CONTACTS": "No contacts linked yet.",
     "ADD_CONTACT": "Link a contact",
+    "PRIMARY": "Main",
+    "MAKE_PRIMARY": "Make main",
+    "PRIMARY_HINT": "The main contact receives notices about company-owned records without a contact",
     "REMOVE_CONTACT": "Remove from the organization",
     "HISTORY": "History",
     "TABS": {

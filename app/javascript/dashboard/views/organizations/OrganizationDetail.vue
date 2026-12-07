@@ -18,6 +18,7 @@ import Spinner from 'shared/components/Spinner.vue';
 import ContactPicker from 'dashboard/views/gestorTickets/ContactPicker.vue';
 import OrganizationForm from './OrganizationForm.vue';
 import OrganizationActivity from './OrganizationActivity.vue';
+import ContactAssetsTab from 'dashboard/routes/dashboard/contacts/components/ContactAssetsTab.vue'; // equipos, también sin contacto
 import ContactTasksTab from 'dashboard/routes/dashboard/contacts/components/ContactTasksTab.vue';
 import OrganizationAddresses from './OrganizationAddresses.vue'; // domicilio y consignatarios (CRM Zeus)
 import ClientPortalLinkCard from 'dashboard/components/clientPortal/ClientPortalLinkCard.vue'; // portal del cliente
@@ -71,6 +72,7 @@ export default {
     ContactPicker,
     OrganizationForm,
     OrganizationActivity,
+    ContactAssetsTab,
     ContactTasksTab,
     ClientPortalLinkCard,
     OrganizationAddresses,
@@ -277,6 +279,16 @@ export default {
         OrganizationsAPI.addContact(this.organizationId, contact.id)
       );
       this.picked = null;
+    },
+    // Su contacto principal: a él van los avisos de lo que es de la organización y no tiene contacto.
+    setPrimary(contact) {
+      const id =
+        this.organization.primary_contact_id === contact.id ? null : contact.id;
+      this.run(() =>
+        OrganizationsAPI.update(this.organizationId, {
+          primary_contact_id: id,
+        })
+      );
     },
     removeContact(contact) {
       // eslint-disable-next-line no-alert
@@ -538,6 +550,28 @@ export default {
                   <span class="text-xs text-slate-500 truncate">
                     {{ contact.email || contact.phone_number }}
                   </span>
+                  <button
+                    v-if="
+                      access.canEdit ||
+                      organization.primary_contact_id === contact.id
+                    "
+                    type="button"
+                    class="px-1.5 text-xs rounded"
+                    :class="
+                      organization.primary_contact_id === contact.id
+                        ? 'bg-woot-50 text-woot-700 dark:bg-woot-800 dark:text-woot-100'
+                        : 'text-slate-400 hover:text-woot-600'
+                    "
+                    :title="$t('ORGANIZATIONS.PRIMARY_HINT')"
+                    :disabled="!access.canEdit"
+                    @click="setPrimary(contact)"
+                  >
+                    {{
+                      organization.primary_contact_id === contact.id
+                        ? $t('ORGANIZATIONS.PRIMARY')
+                        : $t('ORGANIZATIONS.MAKE_PRIMARY')
+                    }}
+                  </button>
                   <woot-button
                     v-if="access.canEdit"
                     class="ml-auto"
@@ -557,6 +591,14 @@ export default {
                 <ContactPicker v-model="picked" />
               </div>
             </section>
+
+            <!-- Equipos (2026-12-07): los de sus contactos y los de la empresa; se agregan y editan aquí -->
+            <ContactAssetsTab
+              v-else-if="activeTab === 'assets'"
+              :organization-id="organizationId"
+              :contacts="organization.contacts"
+              :primary-contact-id="organization.primary_contact_id"
+            />
 
             <!-- Plan-Organizaciones O2 — lo de todos sus contactos, una parte por pestaña -->
             <OrganizationActivity

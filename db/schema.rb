@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_11_110000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_11_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1772,7 +1772,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_11_110000) do
 
   create_table "contracts", force: :cascade do |t|
     t.bigint "account_id", null: false
-    t.bigint "contact_id", null: false
+    t.bigint "contact_id"
     t.bigint "contract_type_id", null: false
     t.bigint "catalog_item_id"
     t.bigint "customer_asset_id"
@@ -1809,6 +1809,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_11_110000) do
     t.index ["contract_type_id"], name: "index_contracts_on_contract_type_id"
     t.index ["customer_asset_id"], name: "index_contracts_on_customer_asset_id"
     t.index ["organization_id"], name: "index_contracts_on_organization_id"
+    t.check_constraint "contact_id IS NOT NULL OR organization_id IS NOT NULL", name: "contracts_contact_or_organization"
   end
 
   create_table "conversation_participants", force: :cascade do |t|
@@ -2468,7 +2469,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_11_110000) do
 
   create_table "customer_assets", force: :cascade do |t|
     t.bigint "account_id", null: false
-    t.bigint "contact_id", null: false
+    t.bigint "contact_id"
     t.string "name", null: false
     t.string "brand"
     t.string "model"
@@ -2494,6 +2495,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_11_110000) do
     t.index ["contact_id"], name: "index_customer_assets_on_contact_id"
     t.index ["equipment_type_id"], name: "index_customer_assets_on_equipment_type_id"
     t.index ["organization_id"], name: "index_customer_assets_on_organization_id"
+    t.check_constraint "contact_id IS NOT NULL OR organization_id IS NOT NULL", name: "customer_assets_contact_or_organization"
   end
 
   create_table "dashboard_apps", force: :cascade do |t|
@@ -3259,6 +3261,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_11_110000) do
     t.bigint "collector_id"
     t.bigint "created_by_id"
     t.bigint "updated_by_id"
+    t.bigint "primary_contact_id"
     t.index "account_id, lower((key)::text)", name: "index_organizations_unique_key", unique: true, where: "(key IS NOT NULL)"
     t.index "account_id, lower((name)::text)", name: "index_organizations_unique_company_name", unique: true, where: "(kind = 0)"
     t.index ["account_id", "stage"], name: "index_organizations_on_account_id_and_stage"
@@ -3267,6 +3270,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_11_110000) do
     t.index ["account_id"], name: "index_organizations_on_account_id"
     t.index ["owner_id"], name: "index_organizations_on_owner_id"
     t.index ["payment_term_id"], name: "index_organizations_on_payment_term_id"
+    t.index ["primary_contact_id"], name: "index_organizations_on_primary_contact_id"
   end
 
   create_table "part_orders", force: :cascade do |t|
@@ -4647,7 +4651,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_11_110000) do
   add_foreign_key "contract_types", "accounts"
   add_foreign_key "contracts", "accounts"
   add_foreign_key "contracts", "catalog_items", on_delete: :nullify
-  add_foreign_key "contracts", "contacts", on_delete: :cascade
+  add_foreign_key "contracts", "contacts", on_delete: :nullify
   add_foreign_key "contracts", "contract_types"
   add_foreign_key "contracts", "customer_assets", on_delete: :nullify
   add_foreign_key "contracts", "organizations", on_delete: :nullify
@@ -4737,7 +4741,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_11_110000) do
   add_foreign_key "crm_units", "accounts"
   add_foreign_key "crm_warehouses", "accounts"
   add_foreign_key "customer_assets", "accounts"
-  add_foreign_key "customer_assets", "contacts", on_delete: :cascade
+  add_foreign_key "customer_assets", "contacts", on_delete: :nullify
   add_foreign_key "customer_assets", "equipment_types", on_delete: :nullify
   add_foreign_key "customer_assets", "organizations", on_delete: :nullify
   add_foreign_key "delivery_runs", "accounts", on_delete: :cascade
@@ -4798,6 +4802,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_11_110000) do
   add_foreign_key "organization_events", "organizations", on_delete: :cascade
   add_foreign_key "organization_events", "users", on_delete: :nullify
   add_foreign_key "organizations", "accounts"
+  add_foreign_key "organizations", "contacts", column: "primary_contact_id", on_delete: :nullify
   add_foreign_key "organizations", "crm_currencies", column: "currency_id", on_delete: :nullify
   add_foreign_key "organizations", "crm_lookups", column: "collector_id", on_delete: :nullify
   add_foreign_key "organizations", "crm_lookups", column: "customer_type_id", on_delete: :nullify

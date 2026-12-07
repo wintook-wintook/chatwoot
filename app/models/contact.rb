@@ -84,9 +84,12 @@ class Contact < ApplicationRecord # rubocop:disable Metrics/ClassLength -- ya pa
   after_update_commit :adopt_unlinked_records, if: -> { saved_change_to_organization_id?(from: nil) }
   # Plan-Catalogo-Cotizaciones. Síncrono: la FK de quotes (sin ON DELETE) frena el borrar si quedan.
   has_many :quotes, dependent: :destroy
-  has_many :customer_assets, dependent: :destroy_async # Plan-Trabajo-Campo R4
+  # Equipos y contratos (2026-12-07): al borrar el contacto, los que son de una organización se quedan en ella sin
+  # contacto (FK ON DELETE nullify); los que solo eran suyos se borran con él (ContactOwnedRecords).
+  has_many :customer_assets # rubocop:disable Rails/HasManyOrHasOneDependent
   has_many :maintenance_plans, dependent: :destroy_async # Plan-Trabajo-Campo R4
-  has_many :contracts, dependent: :destroy_async # Plan-Contratos R1
+  has_many :contracts # rubocop:disable Rails/HasManyOrHasOneDependent
+  include ContactOwnedRecords
   # Seguimiento IA y Agentes listos: la FK no deja borrar el contacto si quedan filas.
   has_many :ai_follow_ups, dependent: :destroy
   has_many :ready_agent_sessions, dependent: :destroy

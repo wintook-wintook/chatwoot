@@ -24,6 +24,11 @@ es:
       already_paid: 'Ya está pagada.'
       bad_amount: 'Pon el monto que pagó.'
       too_much: 'Es más de lo que debe (%{balance}).'
+  client_records:
+    errors:
+      primary_not_ours: "El contacto principal debe ser de la organización"
+      contact_not_ours: "Ese contacto no es de la organización del registro"
+      contact_or_organization: "Elige un contacto o una organización"
   route_sales:
     price_changed: "Precio de la visita distinto al del catálogo hoy: %{items}."
     driver_link: "Hola %{name}, hoy tienes %{count} entregas. Tu reparto está en tu liga de siempre: %{url}"

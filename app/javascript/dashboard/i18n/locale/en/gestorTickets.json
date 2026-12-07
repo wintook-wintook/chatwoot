@@ -4350,6 +4350,9 @@
       "month": "Months"
     },
     "ASSET": {
+      "CONTACT": "Contact",
+      "NO_CONTACT": "No contact (company-owned)",
+      "NO_CONTACT_TAG": "Company-owned",
       "NEW": "New equipment",
       "EDIT": "Edit equipment",
       "NAME": "Name",
@@ -4557,6 +4560,7 @@
       "FIND": "Search",
       "FOUND": "Belongs to {name}",
       "ORDERS": "{n} previous orders",
+      "WHO_BRINGS": "It belongs to {org} and has no contact: who brings it?",
       "NOT_FOUND": "Not registered: add it below.",
       "CUSTOMER": "Customer",
       "PICK_CONTACT": "Search customer…",

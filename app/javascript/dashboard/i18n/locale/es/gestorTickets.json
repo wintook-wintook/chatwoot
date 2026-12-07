@@ -4361,6 +4361,9 @@
       "month": "Meses"
     },
     "ASSET": {
+      "CONTACT": "Contacto",
+      "NO_CONTACT": "Sin contacto (de la empresa)",
+      "NO_CONTACT_TAG": "De la empresa",
       "NEW": "Nuevo equipo",
       "EDIT": "Editar equipo",
       "NAME": "Nombre",
@@ -4568,6 +4571,7 @@
       "FIND": "Buscar",
       "FOUND": "Es de {name}",
       "ORDERS": "{n} órdenes antes",
+      "WHO_BRINGS": "Es de {org} y no tiene contacto: ¿quién lo trae?",
       "NOT_FOUND": "No está registrado: dalo de alta abajo.",
       "CUSTOMER": "Cliente",
       "PICK_CONTACT": "Buscar cliente…",

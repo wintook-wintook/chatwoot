@@ -37,6 +37,11 @@ en:
       already_paid: 'It is already paid.'
       bad_amount: 'Enter the amount paid.'
       too_much: 'It is more than the balance (%{balance}).'
+  client_records:
+    errors:
+      primary_not_ours: "The main contact must belong to the organization"
+      contact_not_ours: "That contact does not belong to the record organization"
+      contact_or_organization: "Choose a contact or an organization"
   route_sales:
     price_changed: "Visit price differs from today's catalog price: %{items}."
     driver_link: "Hi %{name}, today you have %{count} deliveries. Your run is in your usual link: %{url}"
