@@ -18,6 +18,7 @@ import Spinner from 'shared/components/Spinner.vue';
 import ContactPicker from 'dashboard/views/gestorTickets/ContactPicker.vue';
 import OrganizationForm from './OrganizationForm.vue';
 import OrganizationActivity from './OrganizationActivity.vue';
+import ContactContractsTab from 'dashboard/routes/dashboard/contacts/components/ContactContractsTab.vue'; // contratos, también sin contacto
 import ContactAssetsTab from 'dashboard/routes/dashboard/contacts/components/ContactAssetsTab.vue'; // equipos, también sin contacto
 import ContactTasksTab from 'dashboard/routes/dashboard/contacts/components/ContactTasksTab.vue';
 import OrganizationAddresses from './OrganizationAddresses.vue'; // domicilio y consignatarios (CRM Zeus)
@@ -73,6 +74,7 @@ export default {
     OrganizationForm,
     OrganizationActivity,
     ContactAssetsTab,
+    ContactContractsTab,
     ContactTasksTab,
     ClientPortalLinkCard,
     OrganizationAddresses,
@@ -598,6 +600,12 @@ export default {
               :organization-id="organizationId"
               :contacts="organization.contacts"
               :primary-contact-id="organization.primary_contact_id"
+            />
+
+            <!-- Contratos (2026-12-07): los de sus contactos y los de la empresa; se dan de alta y editan aquí -->
+            <ContactContractsTab
+              v-else-if="activeTab === 'contracts'"
+              :organization-id="organizationId"
             />
 
             <!-- Plan-Organizaciones O2 — lo de todos sus contactos, una parte por pestaña -->

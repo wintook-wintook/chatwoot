@@ -5,6 +5,8 @@
   se marca «Usar el precio del producto»: el precio sigue al del catálogo; sin la
   casilla, el contrato tiene su precio especial.
   Plan-Organizador-Sectores F1.2 (capacidad «Lo incluido»): horas, casos o visitas por periodo; vacío = lo de su tipo.
+  2026-12-07: puede ser solo de la organización (sin contacto). Desde la organización (organizationId) y al editar
+  uno de una organización se elige o cambia su contacto, o «Sin contacto (de la empresa)».
 -->
 <script>
 import { localDateISO } from 'dashboard/helper/localDate';
@@ -13,6 +15,7 @@ import { useAlert } from 'dashboard/composables';
 import ContractsAPI from 'dashboard/api/contracts';
 import CatalogItemsAPI from 'dashboard/api/catalogItems';
 import CustomerAssetsAPI from 'dashboard/api/customerAssets';
+import OrganizationsAPI from 'dashboard/api/organizations';
 import OrganizationContactFields from 'dashboard/views/organizations/OrganizationContactFields.vue';
 import {
   STATUSES,
@@ -32,6 +35,8 @@ export default {
     contract: { type: Object, default: null },
     // Desde la pestaña del contacto: el cliente ya está elegido.
     contactId: { type: Number, default: null },
+    // Desde la pestaña de la organización: es de ella; el contacto se elige entre los suyos (o ninguno).
+    organizationId: { type: Number, default: null },
     types: { type: Array, default: () => [] },
     showAmounts: { type: Boolean, default: true },
   },
@@ -41,6 +46,9 @@ export default {
       form: this.blank(),
       contact: null,
       organization: null, // Plan-Organizaciones O2
+      // Los contactos de su organización para elegir (o ninguno) y el elegido ('' = sin contacto).
+      orgContacts: null,
+      contactPick: '',
       catalog: [],
       assets: [],
       saving: false,
@@ -89,12 +97,22 @@ export default {
     customFields() {
       return (this.selectedType && this.selectedType.custom_fields) || [];
     },
+    // La organización del contrato: la de la pestaña, la del que se edita o la elegida al darlo de alta.
+    ownerOrganizationId() {
+      if (this.organizationId) return this.organizationId;
+      if (this.isEdit) return this.contract.organization_id || null;
+      return (this.organization && this.organization.id) || null;
+    },
+    pickingContact() {
+      return !!this.orgContacts && !!this.ownerOrganizationId;
+    },
     chosenContactId() {
+      if (this.pickingContact) return this.contactPick || null;
       return this.contactId || (this.contact && this.contact.id) || null;
     },
     canSave() {
       return (
-        !!this.chosenContactId &&
+        !!(this.chosenContactId || this.ownerOrganizationId) &&
         !!this.form.contract_type_id &&
         !!(this.form.title || '').trim()
       );
@@ -112,12 +130,16 @@ export default {
           ? this.contract.links && this.contract.links.contact
           : null;
         this.organization = null;
+        this.contactPick = (this.contract && this.contract.contact_id) || '';
+        this.orgContacts = null;
         if (!this.contract && this.typeOptions.length === 1)
           this.chooseType(this.typeOptions[0].id);
+        this.fetchOrgContacts();
         this.fetchAssets();
       },
     },
     chosenContactId: 'fetchAssets',
+    ownerOrganizationId: 'fetchAssets',
   },
   mounted() {
     this.$store.dispatch('agents/get');
@@ -165,15 +187,29 @@ export default {
         this.catalog = [];
       }
     },
+    // Desde la organización o al editar uno de una organización: sus contactos para elegir.
+    async fetchOrgContacts() {
+      const id =
+        this.organizationId || (this.isEdit && this.ownerOrganizationId);
+      if (!id) return;
+      try {
+        const { data } = await OrganizationsAPI.find(id);
+        this.orgContacts = data.organization.contacts || [];
+      } catch {
+        this.orgContacts = null;
+      }
+    },
+    // Los equipos de su organización (también los sin contacto) o los del contacto.
     async fetchAssets() {
-      if (!this.chosenContactId) {
+      const orgId = this.ownerOrganizationId;
+      if (!orgId && !this.chosenContactId) {
         this.assets = [];
         return;
       }
       try {
-        const { data } = await CustomerAssetsAPI.forContact(
-          this.chosenContactId
-        );
+        const { data } = orgId
+          ? await CustomerAssetsAPI.forOrganization(orgId)
+          : await CustomerAssetsAPI.forContact(this.chosenContactId);
         this.assets = data.customer_assets || [];
       } catch {
         this.assets = [];
@@ -245,10 +281,13 @@ export default {
         data.price_from_catalog =
           !!form.catalog_item_id && form.price_from_catalog;
       }
-      if (this.isEdit) data.status = form.status;
-      else {
+      if (this.isEdit) {
+        data.status = form.status;
+        if (this.pickingContact) data.contact_id = this.contactPick || null;
+      } else {
         data.contact_id = this.chosenContactId;
-        if (this.organization) data.organization_id = this.organization.id;
+        if (this.ownerOrganizationId)
+          data.organization_id = this.ownerOrganizationId;
       }
       return data;
     },
@@ -298,10 +337,19 @@ export default {
         </p>
 
         <OrganizationContactFields
-          v-if="!contactId && !isEdit"
+          v-if="!contactId && !organizationId && !isEdit"
           v-model="contact"
           :organization.sync="organization"
         />
+        <label v-if="pickingContact">
+          {{ $t('CONTRACTS.FORM.CONTACT_PICK') }}
+          <select v-model="contactPick">
+            <option value="">{{ $t('CONTRACTS.FORM.NO_CONTACT') }}</option>
+            <option v-for="c in orgContacts" :key="c.id" :value="c.id">
+              {{ c.name }}
+            </option>
+          </select>
+        </label>
 
         <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
           <label>

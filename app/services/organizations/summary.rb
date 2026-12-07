@@ -34,7 +34,8 @@ class Organizations::Summary
 
   def contracts
     visible = @grant.contacts(@account.contacts).select(:id)
-    @account.contracts.where(organization_id: @organization.id, contact_id: visible).order(created_at: :desc).limit(LIMIT)
+    scope = @account.contracts.where(organization_id: @organization.id)
+    scope.where(contact_id: visible).or(scope.where(contact_id: nil)).order(created_at: :desc).limit(LIMIT)
   end
 
   def assets
