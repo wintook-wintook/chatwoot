@@ -452,6 +452,7 @@ describe('Menú v2', () => {
       'MY_SALES_BUDGET',
       'TASK_REPORTS',
       'ACADEMY',
+      'CRM_BUILDER',
       'AGENT_TESTER',
     ]);
     expect(
