@@ -529,6 +529,7 @@ const inicio = accountId => ({
     'notifications_index',
     'gestorTickets_business_summary',
     'academy',
+    'crm_builder',
     'agent_tester', // Probar agentes: para cualquier usuario
     // Lo que era Agenda (2026-12-03): reportes, mis visitas y el calendario (accesos de arriba).
     'gestorTickets_task_reports',
@@ -598,6 +599,15 @@ const inicio = accountId => ({
       featureFlag: FEATURE_FLAGS.CASE_MANAGEMENT,
       toState: frontendURL(`accounts/${accountId}/academy`),
       toStateName: 'academy',
+    },
+    // Plan-Constructor-CRM — «Construye tu Kontrolya con Dali», debajo de Mi capacitación (solo el Administrador: lo
+    // decide el meta de la ruta). Antes en Ajustes.
+    {
+      icon: 'wand',
+      label: 'CRM_BUILDER',
+      featureFlag: FEATURE_FLAGS.CASE_MANAGEMENT,
+      toState: frontendURL(`accounts/${accountId}/constructor`),
+      toStateName: 'crm_builder',
     },
     // Probar agentes (1.0 y 2.0): cualquier usuario prueba los agentes «En prueba».
     {
@@ -1132,7 +1142,6 @@ const ajustes = accountId => {
       ),
       QUOTE_FORMATS,
       'business_profile',
-      'crm_builder',
       'kanban_types_list',
       SUPPORT_PORTALS,
     ],
@@ -1144,14 +1153,6 @@ const ajustes = accountId => {
         toState: frontendURL(`accounts/${accountId}/settings/business`),
         toStateName: 'business_profile',
         activeRoutes: MERGED_SETTINGS,
-        meta: { permissions: ['administrator'] },
-      },
-      // Plan-Constructor-CRM — «Construye tu Kontrolya con Dali»: Dali arma la cuenta platicando.
-      {
-        icon: 'chat-multiple',
-        label: 'CRM_BUILDER',
-        toState: frontendURL(`accounts/${accountId}/constructor`),
-        toStateName: 'crm_builder',
         meta: { permissions: ['administrator'] },
       },
       ...afterInboxes(

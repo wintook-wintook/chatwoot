@@ -47,6 +47,13 @@ export default {
         !this.plan.working_hours
       );
     },
+    // Igual que CrmBuilder::Diff#required_modules: los tipos de unidad o de equipo necesitan su módulo prendido.
+    requiredModules() {
+      return {
+        unit_sales: !!(this.plan.unit_types || []).length,
+        workshop: !!(this.plan.equipment_types || []).length,
+      };
+    },
     moduleKeys() {
       return Object.keys(this.state.modules || {});
     },
@@ -80,6 +87,18 @@ export default {
         ...this.plan,
         reasons: { ...this.plan.reasons, [outcome]: list },
       });
+    },
+    moduleOn(key) {
+      return !!(
+        (this.plan.modules && this.plan.modules[key]) ||
+        this.requiredModules[key]
+      );
+    },
+    moduleTitle(key) {
+      const about = this.state.modules[key].about;
+      return this.requiredModules[key]
+        ? `${about} ${this.t('REQUIRED')}`
+        : about;
     },
     toggleModule(key) {
       const modules = { ...(this.plan.modules || {}) };
@@ -117,16 +136,19 @@ export default {
           type="button"
           class="px-3 py-1 text-xs border rounded-full"
           :class="
-            plan.modules && plan.modules[key]
+            moduleOn(key)
               ? 'bg-woot-500 text-white border-woot-500'
               : 'border-slate-200 text-slate-600 dark:border-slate-600 dark:text-slate-300'
           "
-          :title="state.modules[key].about"
+          :title="moduleTitle(key)"
           @click="toggleModule(key)"
         >
           {{ state.modules[key].name }}
           <span v-if="moduleChange(key)" class="ml-1 font-semibold">
-            · {{ t('NEW') }}
+            ·
+            {{
+              moduleChange(key).action === 'on' ? t('TURNS_ON') : t('TURNS_OFF')
+            }}
           </span>
         </button>
       </div>

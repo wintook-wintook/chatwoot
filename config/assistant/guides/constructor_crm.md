@@ -11,7 +11,7 @@ reviewed: 2026-12-06
 Para que tu Kontrolya quede a la medida de tu empresa platicando: le cuentas a Dali a qué te dedicas y cómo trabajas, te propone cómo quedaría tu CRM (tus procesos con sus etapas, motivos de cierre, módulos, agentes de IA y horario) y tú lo construyes con un botón. Si después cambia algo en tu empresa, regresas y lo remodelas.
 
 ## Dónde está
-Ajustes › «Construye tu Kontrolya con Dali» ([[crm_builder]]). Solo el Administrador. Necesita OpenAI conectado (Ajustes › Tu empresa › Asistente).
+Inicio › «Construye tu Kontrolya con Dali» ([[crm_builder]]), debajo de Mi capacitación; también desde la tarjeta «Arma tu Kontrolya platicando con Dali» de la pestaña Bienvenida. Solo el Administrador. Necesita OpenAI conectado (Ajustes › Tu empresa › Asistente).
 
 ## Cómo se hace
 1. A la izquierda platicas con Dali: te pregunta una cosa a la vez (a qué te dedicas, cómo te llegan los clientes, cómo vendes, por qué se te caen ventas, si recibes equipos o vendes piezas únicas, tu horario…).

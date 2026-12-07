@@ -47,6 +47,7 @@ export default {
     ...mapGetters({
       currentUser: 'getCurrentUser',
       getAccount: 'accounts/getAccount',
+      currentRole: 'getCurrentRole',
     }),
     accountId() {
       return this.$route.params.accountId;
@@ -67,6 +68,10 @@ export default {
     // Los primeros pasos de la cuenta (solo administradores): terminados → «¡Listo!».
     firstSteps() {
       return this.allModules.find(mod => mod.key === 'bienvenida') || null;
+    },
+    // Plan-Constructor-CRM — la tarjeta «Arma tu Kontrolya con Dali» (solo el Administrador, como la pantalla).
+    showBuilder() {
+      return this.onWelcome && this.currentRole === 'administrator';
     },
     firstName() {
       const name = (this.currentUser && this.currentUser.name) || '';
@@ -305,6 +310,28 @@ export default {
                 : t('WELCOME.INTRO_MEMBER')
             }}
           </p>
+        </div>
+        <!-- Bienvenida: arma tu Kontrolya platicando con Dali (Constructor de CRM) -->
+        <div
+          v-if="showBuilder"
+          class="flex flex-wrap items-center justify-between gap-3 p-4 mb-3 border rounded-lg bg-white border-slate-100 dark:bg-slate-800 dark:border-slate-700"
+        >
+          <div class="min-w-0">
+            <p
+              class="m-0 text-sm font-semibold text-slate-800 dark:text-slate-100"
+            >
+              {{ t('WELCOME.BUILDER_TITLE') }}
+            </p>
+            <p class="m-0 text-sm text-slate-600 dark:text-slate-300">
+              {{ t('WELCOME.BUILDER_TEXT') }}
+            </p>
+          </div>
+          <router-link
+            :to="{ name: 'crm_builder', params: { accountId } }"
+            class="px-3 py-2 text-sm font-medium text-white rounded-md bg-woot-500 hover:bg-woot-600"
+          >
+            {{ t('WELCOME.BUILDER_GO') }}
+          </router-link>
         </div>
         <div v-if="board && tabTotal" class="flex items-center gap-3">
           <div

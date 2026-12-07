@@ -70,7 +70,7 @@ tienes dudas tú decide»: las decisiones están en «Hecho y decidido».
   - las revisiones de `Academy::Setup` (qué le falta a la cuenta).
 
 ## Hecho y decidido (2026-12-06)
-- **Pantalla:** Ajustes › «Construye tu Kontrolya con Dali» (ruta `constructor`, solo el Administrador): la plática a la
+- **Pantalla:** Inicio › «Construye tu Kontrolya con Dali» (debajo de Mi capacitación; antes en Ajustes, se movió el 2026-12-07) (ruta `constructor`, solo el Administrador): la plática a la
   izquierda y «Así va quedando tu Kontrolya» a la derecha. Incluye:
   - etiquetas «Nuevo» / «Ya lo tienes»;
   - «Quitar» y prender o apagar módulos a mano;
@@ -105,7 +105,7 @@ tienes dudas tú decide»: las decisiones están en «Hecho y decidido».
 ## Pendiente
 - Probar la pantalla en el navegador.
 - Medir el costo de gpt-4.1 por plática.
-- Entrada desde Mi capacitación (Bienvenida) y desde la Implementación de distribuidores (etapa 1).
+- ✅ Entrada desde Mi capacitación (tarjeta en Bienvenida, 2026-12-07). Falta desde la Implementación de distribuidores (etapa 1).
 - **Más piezas:**
   - plantillas de seguimiento y de WhatsApp;
   - catálogo inicial;

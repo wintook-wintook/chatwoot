@@ -2,7 +2,7 @@
   Plan-Constructor-CRM — «Construye tu Kontrolya con Dali» (solo el Administrador). Izquierda, la plática: Dali pregunta
   como consultor y va armando el plano. Derecha, «Así va quedando tu Kontrolya»: el plano por secciones (Nuevo / Ya lo
   tienes), lo que haría «Construir», el botón Construir y «Deshacer la última construcción». Dali nunca construye: lo
-  hace el Administrador con el botón. Ruta: constructor.
+  hace el Administrador con el botón. Ruta: constructor (Inicio, debajo de Mi capacitación).
 -->
 <script>
 import { useAlert } from 'dashboard/composables';

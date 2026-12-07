@@ -18,6 +18,9 @@
     "PLAN_HINT": "Items marked «New» are created when you build. What you already have is not touched.",
     "NEW": "New",
     "HAVE": "You have it",
+    "TURNS_ON": "turns on",
+    "TURNS_OFF": "turns off",
+    "REQUIRED": "(It stays on while the plan has its unit or equipment types: remove them first.)",
     "REMOVE": "Remove",
     "SECTIONS": {
       "modules": "Modules",

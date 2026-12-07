@@ -18,6 +18,9 @@
     "PLAN_HINT": "Lo marcado «Nuevo» se crea al construir. Lo que ya tienes no se toca.",
     "NEW": "Nuevo",
     "HAVE": "Ya lo tienes",
+    "TURNS_ON": "se prende",
+    "TURNS_OFF": "se apaga",
+    "REQUIRED": "(No se apaga mientras el plano tenga sus tipos de unidad o de equipo: quítalos primero.)",
     "REMOVE": "Quitar",
     "SECTIONS": {
       "modules": "Módulos",

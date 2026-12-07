@@ -51,7 +51,7 @@
     "sales_routes": { "path": "route-sales/routes", "label": "Catálogos › Rutas y flotilla › Rutas" },
     "route_sales_report": { "path": "route-sales-report", "label": "Informes › Venta en ruta" },
     "unit_inventory": { "path": "unit-inventory", "label": "Ventas › Inventario de unidades" },
-    "crm_builder": { "path": "constructor", "label": "Ajustes › Construye tu Kontrolya con Dali" },
+    "crm_builder": { "path": "constructor", "label": "Inicio › Construye tu Kontrolya con Dali" },
     "unit_types": { "path": "unit-types", "label": "Catálogos › Tipos de unidad" },
 
     "service_cases": { "path": "tickets/support/list", "label": "Servicio › Casos" },
