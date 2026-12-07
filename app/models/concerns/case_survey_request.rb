@@ -19,7 +19,7 @@ module CaseSurveyRequest
     return unless @survey_status_changed
 
     @survey_status_changed = false
-    return if survey_requested_at || csat_rating || contact_id.nil?
+    return if survey_requested_at || csat_rating || notify_contact.nil?
 
     CaseSurveys::RequestJob.perform_later(id)
   end

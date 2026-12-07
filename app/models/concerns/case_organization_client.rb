@@ -5,6 +5,11 @@
 # una oportunidad). Se antepone (prepend) a las validaciones de CaseTicket; se incluye desde CaseSurveyRequest para no
 # tocar case_ticket.rb.
 module CaseOrganizationClient
+  # A quién avisarle: su contacto o, si es de la organización sin contacto, el contacto principal de ella.
+  def notify_contact
+    contact || (organization&.main_contact unless internal?)
+  end
+
   private
 
   def contact_or_requester_present

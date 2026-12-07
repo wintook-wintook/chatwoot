@@ -65,7 +65,7 @@ module Surveys::Triggers
   end
 
   def ticket_context(ticket)
-    { contact: ticket.contact, case_ticket: ticket, case_type_id: ticket.case_type_id, column_id: ticket.case_type_column_id,
+    { contact: ticket.notify_contact, case_ticket: ticket, case_type_id: ticket.case_type_id, column_id: ticket.case_type_column_id,
       evaluated_user: ticket.assignee }
   end
 

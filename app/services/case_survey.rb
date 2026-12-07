@@ -24,14 +24,14 @@ class CaseSurvey
   end
 
   def eligible?
-    @ticket.contact.present? && @ticket.account.capability?(:case_survey) && service? && status_ok? &&
+    @ticket.notify_contact.present? && @ticket.account.capability?(:case_survey) && service? && status_ok? &&
       @ticket.csat_rating.nil? && @ticket.survey_requested_at.nil? && asks_rating?
   end
 
   def call
     return :skipped unless eligible?
 
-    notice = CustomerNotice.new(@ticket.account, @ticket.contact, conversation: @ticket.conversation)
+    notice = CustomerNotice.new(@ticket.account, @ticket.notify_contact, conversation: @ticket.conversation)
     result = notice.deliver(message)
     result == :sent ? requested!(notice.used_conversation) : note!(result)
     result
