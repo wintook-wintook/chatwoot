@@ -22,6 +22,7 @@
     },
     "BADGE": "AI Seller",
     "NEW_TITLE": "New campaign",
+    "EDIT_TITLE": "Edit campaign",
     "VIEW_TITLE": "Campaign setup",
     "VIEW_BANNER": "Read only: this campaign already went out. This is how it was set up; to change something, duplicate it from Results.",
     "VIEW_ONLY": "This view is read only: nothing is saved.",

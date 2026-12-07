@@ -22,6 +22,7 @@
     },
     "BADGE": "Vendedor IA",
     "NEW_TITLE": "Nueva campaña",
+    "EDIT_TITLE": "Modificar campaña",
     "VIEW_TITLE": "Configuración de la campaña",
     "VIEW_BANNER": "Solo lectura: esta campaña ya salió. Aquí ves cómo quedó configurada; para cambiar algo, duplícala desde Resultados.",
     "VIEW_ONLY": "Esta vista es de solo lectura: no se guarda nada.",
