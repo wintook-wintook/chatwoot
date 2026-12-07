@@ -111,6 +111,7 @@ class Motor2::Prompt
     lines << "CLIENTE: #{contact_line(conversation&.contact)}"
     lines << Motor2::InboxHours.block(conversation.try(:inbox) || @config.inbox, @config.zone) if @config.function
     lines << AgentBase::ContactNote.block(conversation&.contact)
+    lines << Surveys::AgentNote.block(conversation&.contact) # Plan-Encuestas: solo con el módulo prendido
     lines.concat(@skills.map(&:memory))
     lines.compact_blank.join("\n")
   end

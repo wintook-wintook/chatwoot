@@ -6,6 +6,7 @@
 -->
 <script>
 import CampaignKnowledge from './CampaignKnowledge.vue';
+import SurveysAPI from 'dashboard/api/surveys';
 
 const MAX = 5;
 const TYPES = ['scale10', 'scale5', 'yesno', 'open'];
@@ -22,12 +23,25 @@ export default {
   },
   emits: ['update:brief'],
   data() {
-    return { types: TYPES, max: MAX };
+    return { types: TYPES, max: MAX, catalog: [] };
   },
   computed: {
     items() {
       return this.brief.survey_items || [];
     },
+    // Plan-Encuestas — con el módulo, las preguntas pueden salir de una encuesta del catálogo.
+    hasSurveys() {
+      return this.$store.getters['accounts/hasCapability'](
+        Number(this.$route.params.accountId),
+        'surveys'
+      );
+    },
+  },
+  mounted() {
+    if (!this.hasSurveys) return;
+    SurveysAPI.list().then(({ data }) => {
+      this.catalog = data.surveys.filter(s => s.active);
+    });
   },
   methods: {
     t(key, params) {
@@ -61,6 +75,23 @@ export default {
     remove(index) {
       this.setItems(this.items.filter((_item, i) => i !== index));
     },
+    // La encuesta del catálogo a las preguntas de la campaña: NPS → 0–10, satisfacción → 1–5, sí/no; lo demás, abierta
+    // (aquí «baja» es «menor a», en el catálogo «tanto o menos»: +1).
+    useCatalog(id) {
+      const survey = this.catalog.find(s => s.id === Number(id));
+      if (!survey) return;
+      const map = { nps: 'scale10', rating: 'scale5', yesno: 'yesno' };
+      const items = survey.questions.slice(0, MAX).map(q => {
+        const type = map[q.type] || 'open';
+        const low = DEFAULT_LOW[type] ? Number(q.low || 0) + 1 : null;
+        return { text: q.text, type, low };
+      });
+      this.$emit('update:brief', {
+        ...this.brief,
+        survey_items: items,
+        survey_id: survey.id,
+      });
+    },
     move(index, step) {
       const list = [...this.items];
       const to = index + step;
@@ -79,6 +110,18 @@ export default {
     >
       <p class="m-0 text-sm font-semibold">{{ t('QUESTIONS_TITLE') }}</p>
       <p class="m-0 text-xs text-slate-500">{{ t('QUESTIONS_HINT') }}</p>
+      <!-- Plan-Encuestas — tomar las preguntas de una encuesta del catálogo -->
+      <select
+        v-if="catalog.length"
+        class="!mb-0 !w-auto text-sm"
+        :value="brief.survey_id || ''"
+        @change="useCatalog($event.target.value)"
+      >
+        <option value="">{{ $t('SURVEYS.FROM_CATALOG') }}</option>
+        <option v-for="s in catalog" :key="s.id" :value="s.id">
+          {{ s.name }}
+        </option>
+      </select>
       <div
         v-for="(item, index) in items"
         :key="index"

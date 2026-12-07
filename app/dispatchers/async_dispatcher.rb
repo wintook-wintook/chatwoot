@@ -34,6 +34,7 @@ class AsyncDispatcher < BaseDispatcher
       ParticipationListener.instance,
       ReportingEventListener.instance,
       ServiceConfirmationListener.instance, # proyecto@hoja_buscar — etiqueta «pago_confirmado»
+      SurveyListener.instance, # Plan-Encuestas — encuestas al resolver la conversación
       WebhookListener.instance
     ]
   end

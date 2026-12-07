@@ -168,6 +168,13 @@ purchases:
   general: true
   depends: [quotes]
   sectors: [S3]
+surveys:
+  code: C-ENCUESTAS
+  name: Encuestas
+  about: Catálogo de encuestas (NPS, satisfacción, esfuerzo, abiertas), cuándo se mandan (casos, taller, visitas, eventos, contratos, conversaciones), liga y QR, entrevistas, un solo registro de respuestas, caso de recuperación por calificación baja, reseñas y referidos, resultados por persona y por tema.
+  status: ready
+  beta: true
+  sectors: [S1, S2, S3, S4, S5, S6, S7]
 case_survey:
   code: C-ENCUESTA-CASO
   name: Calificar al cerrar

@@ -225,7 +225,7 @@ describe('Menú v2', () => {
       ],
       [
         'CATALOG_GROUP_COMMUNICATION',
-        ['WHATSAPP_TEMPLATES', 'FOLLOW_UP_PRESETS'],
+        ['WHATSAPP_TEMPLATES', 'FOLLOW_UP_PRESETS', 'SURVEYS_CATALOG'],
       ],
       ['CATALOG_GROUP_DATA', ['LABELS', 'CUSTOM_ATTRIBUTES']],
     ]);
@@ -366,6 +366,7 @@ describe('Menú v2', () => {
       'CONTACTS',
       'CONTRACTS',
       'OBLIGATIONS',
+      'SURVEY_RESULTS',
     ]);
     // Plan-Organizador-Sectores F2 — solo con la capacidad (Secondary filtra); con su ícono.
     expect(clientes.menuItems[3]).toMatchObject({

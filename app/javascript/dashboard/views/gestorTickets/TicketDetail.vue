@@ -61,6 +61,7 @@ import StageAdvanceBanner from './stage/StageAdvanceBanner.vue';
 import PolicyBalanceBanner from './contracts/PolicyBalanceBanner.vue'; // F1.2 lo incluido
 import CaseStatusMenu from './stage/CaseStatusMenu.vue'; // «Cambiar estado ▾» (cabecera y Avance)
 import ClientPortalLinkCard from 'dashboard/components/clientPortal/ClientPortalLinkCard.vue'; // tareas con el cliente
+import SurveyOpinion from 'dashboard/components/surveys/SurveyOpinion.vue'; // Plan-Encuestas
 
 // Plan Actividad del caso (P3) — pestañas siempre a la vista; las demás, en «Más».
 // En este orden en la barra: Actividad, Pendientes, Conversación y Avance (fija).
@@ -78,6 +79,7 @@ export default {
   components: {
     InternalUseTag,
     ClientPortalLinkCard,
+    SurveyOpinion,
     CaseConversationActions,
     StageAdvanceBanner,
     PolicyBalanceBanner,
@@ -3261,6 +3263,13 @@ export default {
               </div>
             </div>
           </div>
+          <!-- Plan-Encuestas — la opinión del cliente de este caso; mandar o llenar una encuesta -->
+          <SurveyOpinion
+            v-if="ticket && ticket.contact_id"
+            class="p-4 mt-4 border rounded-lg border-slate-100 dark:border-slate-700"
+            :contact-id="ticket.contact_id"
+            :case-ticket-id="ticket.id"
+          />
         </div>
         <!-- /sidebar de datos -->
       </div>

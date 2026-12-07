@@ -7,6 +7,7 @@ module CaseSurveyRequest
   extend ActiveSupport::Concern
 
   included do
+    include SurveyTriggers # Plan-Encuestas — las encuestas del módulo al cerrar o al llegar a una etapa
     after_update -> { @survey_status_changed = true }, if: -> { saved_change_to_status? && CaseSurvey::STATUSES.include?(status) }
     after_commit :request_survey, on: :update
   end

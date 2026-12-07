@@ -82,6 +82,14 @@ class CrmBuilder::Apply
     end
   end
 
+  # Las encuestas con su «cuándo se manda» de la plantilla (Plan-Encuestas).
+  def apply_surveys(list)
+    @result['survey_ids'] = list.map do |change|
+      done(change)
+      Surveys::Presets.create!(@account, change['key'], user: @user, with_trigger: true).id
+    end
+  end
+
   def apply_agents(list)
     @result['agent_ids'] = list.filter_map do |change|
       settings = { 'objective' => change['objective'], 'price_source' => change['price_source'] }.compact

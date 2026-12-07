@@ -8,6 +8,7 @@
 #   y lo que ya tiene: #kept → [{ 'area' => 'case_types', 'label' => 'Ventas (ya lo tienes)' }]
 class CrmBuilder::Diff
   DAY_NAMES = %w[_ lun mar mié jue vie sáb dom].freeze
+  PRESET_WORDS = { 'unit_types' => 'Tipo de unidad', 'surveys' => 'Encuesta' }.freeze
 
   def initialize(snapshot, plan)
     @now = snapshot
@@ -17,7 +18,8 @@ class CrmBuilder::Diff
 
   def changes
     @changes ||= modules + case_types + reasons + task_outcomes + type_presets('unit_types', UnitSales::Presets, 'unit_sales') +
-                 type_presets('equipment_types', Workshop::Presets, 'workshop') + agents + working_hours
+                 type_presets('equipment_types', Workshop::Presets, 'workshop') + type_presets('surveys', Surveys::Presets, 'surveys') +
+                 agents + working_hours
   end
 
   def kept
@@ -44,6 +46,7 @@ class CrmBuilder::Diff
     required = {}
     required['unit_sales'] = true if new_presets('unit_types').any?
     required['workshop'] = true if new_presets('equipment_types').any?
+    required['surveys'] = true if new_presets('surveys').any?
     required
   end
 
@@ -85,7 +88,7 @@ class CrmBuilder::Diff
       row = presets.find(preset)
       next keep(key, row['plural'] || row['name']) if @now[key].to_a.include?(preset)
 
-      word = key == 'unit_types' ? 'Tipo de unidad' : 'Tipo de equipo'
+      word = PRESET_WORDS.fetch(key, 'Tipo de equipo')
       { 'area' => key, 'action' => 'add', 'key' => preset, 'label' => "#{word} «#{row['plural'] || row['name']}»" }
     end
   end

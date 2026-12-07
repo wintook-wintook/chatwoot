@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_10_110000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_11_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -3731,6 +3731,105 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_110000) do
     t.index ["account_id"], name: "index_sla_policies_on_account_id"
   end
 
+  create_table "survey_invitations", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "survey_id", null: false
+    t.bigint "survey_trigger_id"
+    t.bigint "contact_id"
+    t.bigint "organization_id"
+    t.bigint "case_ticket_id"
+    t.bigint "evaluated_user_id"
+    t.string "source_type"
+    t.bigint "source_id"
+    t.string "token", null: false
+    t.string "channel"
+    t.integer "status", default: 0, null: false
+    t.string "note"
+    t.datetime "send_at"
+    t.datetime "sent_at"
+    t.datetime "answered_at"
+    t.datetime "expires_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "contact_id", "created_at"], name: "index_survey_invitations_on_contact"
+    t.index ["account_id"], name: "index_survey_invitations_on_account_id"
+    t.index ["contact_id"], name: "index_survey_invitations_on_contact_id"
+    t.index ["source_type", "source_id", "survey_id"], name: "index_survey_invitations_on_source"
+    t.index ["status", "send_at"], name: "index_survey_invitations_on_status_and_send_at"
+    t.index ["survey_id"], name: "index_survey_invitations_on_survey_id"
+    t.index ["survey_trigger_id"], name: "index_survey_invitations_on_survey_trigger_id"
+    t.index ["token"], name: "index_survey_invitations_on_token", unique: true
+  end
+
+  create_table "survey_responses", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "survey_id"
+    t.bigint "survey_invitation_id"
+    t.bigint "contact_id"
+    t.bigint "organization_id"
+    t.bigint "case_ticket_id"
+    t.bigint "evaluated_user_id"
+    t.string "source_type"
+    t.bigint "source_id"
+    t.string "channel", null: false
+    t.jsonb "answers", default: {}, null: false
+    t.integer "nps"
+    t.decimal "csat", precision: 3, scale: 1
+    t.integer "ces"
+    t.string "band"
+    t.boolean "low", default: false, null: false
+    t.text "comment"
+    t.string "sentiment"
+    t.jsonb "themes", default: [], null: false
+    t.bigint "recovery_case_id"
+    t.string "legacy_key"
+    t.bigint "created_by_id"
+    t.datetime "answered_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "answered_at"], name: "index_survey_responses_on_account_id_and_answered_at"
+    t.index ["account_id", "contact_id", "answered_at"], name: "index_survey_responses_on_contact"
+    t.index ["account_id", "evaluated_user_id"], name: "index_survey_responses_on_evaluated"
+    t.index ["account_id", "organization_id"], name: "index_survey_responses_on_organization"
+    t.index ["account_id"], name: "index_survey_responses_on_account_id"
+    t.index ["contact_id"], name: "index_survey_responses_on_contact_id"
+    t.index ["created_by_id"], name: "index_survey_responses_on_created_by_id"
+    t.index ["legacy_key"], name: "index_survey_responses_on_legacy_key", unique: true, where: "(legacy_key IS NOT NULL)"
+    t.index ["survey_id"], name: "index_survey_responses_on_survey_id"
+    t.index ["survey_invitation_id"], name: "index_survey_responses_on_survey_invitation_id"
+  end
+
+  create_table "survey_triggers", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "survey_id", null: false
+    t.string "event", null: false
+    t.jsonb "conditions", default: {}, null: false
+    t.integer "delay_minutes", default: 0, null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "event", "active"], name: "index_survey_triggers_on_account_id_and_event_and_active"
+    t.index ["account_id"], name: "index_survey_triggers_on_account_id"
+    t.index ["survey_id"], name: "index_survey_triggers_on_survey_id"
+  end
+
+  create_table "surveys", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.text "description"
+    t.jsonb "questions", default: [], null: false
+    t.jsonb "settings", default: {}, null: false
+    t.string "preset"
+    t.string "public_token", null: false
+    t.boolean "active", default: true, null: false
+    t.bigint "created_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_surveys_on_account_id"
+    t.index ["created_by_id"], name: "index_surveys_on_created_by_id"
+    t.index ["public_token"], name: "index_surveys_on_public_token", unique: true
+  end
+
   create_table "taggings", id: :serial, force: :cascade do |t|
     t.integer "tag_id"
     t.string "taggable_type"
@@ -4673,6 +4772,19 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_10_110000) do
   add_foreign_key "scheduled_messages", "accounts"
   add_foreign_key "scheduled_messages", "conversations"
   add_foreign_key "scheduled_messages", "users", on_delete: :cascade
+  add_foreign_key "survey_invitations", "accounts", on_delete: :cascade
+  add_foreign_key "survey_invitations", "contacts", on_delete: :cascade
+  add_foreign_key "survey_invitations", "survey_triggers", on_delete: :nullify
+  add_foreign_key "survey_invitations", "surveys", on_delete: :cascade
+  add_foreign_key "survey_responses", "accounts", on_delete: :cascade
+  add_foreign_key "survey_responses", "contacts", on_delete: :nullify
+  add_foreign_key "survey_responses", "survey_invitations", on_delete: :nullify
+  add_foreign_key "survey_responses", "surveys", on_delete: :nullify
+  add_foreign_key "survey_responses", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "survey_triggers", "accounts", on_delete: :cascade
+  add_foreign_key "survey_triggers", "surveys", on_delete: :cascade
+  add_foreign_key "surveys", "accounts", on_delete: :cascade
+  add_foreign_key "surveys", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "task_outcomes", "accounts"
   add_foreign_key "task_recurrences", "accounts"
   add_foreign_key "task_recurrences", "case_tickets", on_delete: :cascade

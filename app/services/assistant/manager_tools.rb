@@ -14,7 +14,7 @@
 module Assistant::ManagerTools
   # Con el análisis de conversaciones (Assistant::AnalysisTools), que también es de quien dirige.
   MANAGER_READ_TOOLS = (%w[business_summary team_status collections_status contracts_due] +
-                        Assistant::AnalysisTools::ANALYSIS_READ_TOOLS).freeze
+                        Assistant::AnalysisTools::ANALYSIS_READ_TOOLS + Assistant::SurveyTools::SURVEY_READ_TOOLS).freeze
   MANAGER_TOP = 8
 
   def tool_business_summary(args)

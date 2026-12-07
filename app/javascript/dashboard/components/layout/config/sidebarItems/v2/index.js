@@ -219,7 +219,7 @@ const CATALOG_GROUPS = [
     key: 'communication',
     icon: 'chat-multiple',
     label: 'CATALOG_GROUP_COMMUNICATION',
-    items: ['whatsapp_templates_index', 'follow_up_presets'],
+    items: ['whatsapp_templates_index', 'follow_up_presets', 'surveys_catalog'],
   },
   {
     key: 'data',
@@ -290,6 +290,14 @@ const catalogItems = accountId => {
       capability: 'route_sales',
       toState: url('route-sales/fleet'),
       toStateName: 'route_fleet',
+    },
+    // Plan-Encuestas — las encuestas, cuándo se mandan y qué pasa con una calificación baja.
+    {
+      icon: 'clipboard',
+      label: 'SURVEYS_CATALOG',
+      capability: 'surveys',
+      toState: url('surveys'),
+      toStateName: 'surveys_catalog',
     },
     // Plan-Venta-Unidades U1 — tipos de unidad (Auto, Lote, Propiedad…) con sus campos.
     {
@@ -951,6 +959,7 @@ const clientes = accountId => {
       'contracts_list',
       'obligations_board',
       'client_payments', // Pagos del cliente: pestaña de Obligaciones
+      'survey_results', // Plan-Encuestas
     ],
     // Primero las organizaciones (prospectos y clientes), luego sus contactos.
     menuItems: [
@@ -983,6 +992,14 @@ const clientes = accountId => {
         toState: frontendURL(`accounts/${accountId}/tickets/obligations`),
         toStateName: 'obligations_board',
       },
+      // Plan-Encuestas — cómo te califican tus clientes (NPS, satisfacción, temas, por persona).
+      {
+        icon: 'emoji',
+        label: 'SURVEY_RESULTS',
+        capability: 'surveys',
+        toState: frontendURL(`accounts/${accountId}/survey-results`),
+        toStateName: 'survey_results',
+      },
     ],
   };
 };
@@ -1003,6 +1020,7 @@ const catalogos = accountId => ({
     'follow_up_presets',
     'route_fleet',
     'sales_routes',
+    'surveys_catalog',
   ],
   menuItems: catalogGroups(accountId),
 });

@@ -60,11 +60,14 @@ const SUB_CAPABILITIES = {
   deadlines: ['client_deadlines'],
 };
 
+import SurveyOpinion from 'dashboard/components/surveys/SurveyOpinion.vue'; // Plan-Encuestas
+
 export default {
   name: 'OrganizationDetail',
   components: {
     InternalUseTag,
     Spinner,
+    SurveyOpinion,
     ContactPicker,
     OrganizationForm,
     OrganizationActivity,
@@ -511,6 +514,8 @@ export default {
             />
             <!-- Contactos ligados -->
             <section v-if="activeTab === 'contacts'">
+              <!-- Plan-Encuestas — la opinión de los contactos de la organización -->
+              <SurveyOpinion class="mb-4" :organization-id="organization.id" />
               <p
                 v-if="!organization.contacts.length"
                 class="m-0 mb-2 text-sm text-slate-500"

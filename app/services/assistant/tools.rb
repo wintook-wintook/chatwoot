@@ -33,7 +33,7 @@ class Assistant::Tools
   include Assistant::CallTools # llamar por WhatsApp
   include Assistant::WorkshopTools # taller: equipos por identificador y órdenes
   # Calendario de obligaciones (S2), análisis de conversaciones (Informes) y lo de quien dirige.
-  include Assistant::ObligationTools, Assistant::AnalysisTools, Assistant::ManagerTools, Assistant::RouteTools # rubocop:disable Style/MixinGrouping
+  include Assistant::ObligationTools, Assistant::AnalysisTools, Assistant::ManagerTools, Assistant::RouteTools, Assistant::SurveyTools # rubocop:disable Style/MixinGrouping
 
   LIST_LIMIT = 6
   ACTIVITY_LINES = 15

@@ -19,6 +19,7 @@ const WITH_ITEMS = [
   'task_outcomes',
   'unit_types',
   'equipment_types',
+  'surveys',
   'agents',
   'requests',
   'features',
@@ -303,6 +304,7 @@ export default {
         'task_outcomes',
         'unit_types',
         'equipment_types',
+        'surveys',
         'requests',
       ]"
       v-show="(plan[area] || []).length"

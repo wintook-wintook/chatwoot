@@ -21,6 +21,7 @@ class CrmBuilder::Undo
       outcomes(@account.task_outcomes, @result['task_outcome_ids'], nil, 'resultado de tarea')
       types(UnitType, @result['unit_type_ids'], :inventory_units, 'tipo de unidad')
       types(EquipmentType, @result['equipment_type_ids'], :customer_assets, 'tipo de equipo')
+      types(Survey, @result['survey_ids'], :survey_responses, 'encuesta')
       agents
       working_hours
       @blueprint.update!(status: 'undone', result: @result.merge('undo' => @report))

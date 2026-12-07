@@ -32,3 +32,9 @@ unit_sales:
   for: Seminuevos y agencias, lotificadoras, inmobiliarias y venta de maquinaria
   capabilities: [unit_inventory]
   trial_days: 30
+surveys:
+  name: Encuestas
+  about: Encuestas de satisfacción, NPS y entrevistas conectadas a casos, taller, visitas, eventos, contratos y campañas; la calificación baja abre un caso de recuperación y los promotores dejan reseña o referido.
+  for: Cualquier empresa que quiera saber cómo la ven sus clientes y no perder a los que se van
+  capabilities: [surveys]
+  trial_days: 30

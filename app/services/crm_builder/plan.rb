@@ -11,6 +11,7 @@
 #   task_outcomes    ['Contestó', 'No contestó']
 #   unit_types       ['car', 'lot']                             plantillas de UnitSales::Presets
 #   equipment_types  ['vehicle']                                plantillas de Workshop::Presets
+#   surveys          ['service', 'nps']                         plantillas de Surveys::Presets (con su «cuándo se manda»)
 #   agents           [{ kind, name, objective, price_source }]  prospects | customers (se crean apagados)
 #   working_hours    { days: [1..5], open: '09:00', close: '18:00' }   1 = lunes … 7 = domingo
 #   requests         ['facturación electrónica']                lo que pidió y no existe
@@ -41,6 +42,7 @@ module CrmBuilder::Plan
 
   def types_and_more(raw)
     { 'unit_types' => presets(raw['unit_types'], UnitSales::Presets.all), 'equipment_types' => presets(raw['equipment_types'], Workshop::Presets.all),
+      'surveys' => presets(raw['surveys'], Surveys::Presets.all),
       'agents' => agents(raw['agents']), 'working_hours' => working_hours(raw['working_hours']),
       'requests' => labels(raw['requests'], 20, 200), 'features' => features(raw['features']),
       'summary' => raw['summary'].to_s.strip.first(2000) }
@@ -59,7 +61,7 @@ module CrmBuilder::Plan
 
   # El plano de arranque: lo que la cuenta ya tiene (así el antes y el después salen de comparar).
   def from_snapshot(snapshot)
-    normalize(snapshot.slice('modules', 'unit_types', 'equipment_types'))
+    normalize(snapshot.slice('modules', 'unit_types', 'equipment_types', 'surveys'))
   end
 
   def business(raw) = raw.to_h.slice(*BUSINESS).transform_values { |v| v.to_s.strip.first(500) }.compact_blank

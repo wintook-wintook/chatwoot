@@ -128,6 +128,7 @@ class Motor2::Functions::CampaignSellerOutcomes
 
   # Las respuestas en la nota; con una calificación baja, un caso para que alguien lo atienda.
   def survey_done
+    Surveys::Mirror.campaign(@tracking) # Plan-Encuestas — también sale en los resultados de Encuestas
     answers = survey_lines
     low = low_scores.any?
     note(["Contestó la encuesta#{' — calificación baja' if low}:", *answers].join("\n"))

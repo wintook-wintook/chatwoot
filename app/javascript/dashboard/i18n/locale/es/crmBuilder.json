@@ -32,7 +32,8 @@
       "agents": "Agentes de IA",
       "working_hours": "Horario",
       "requests": "Lo que pediste y todavía no tenemos",
-      "features": "Ya existe en Kontrolya (lo vas a usar)"
+      "features": "Ya existe en Kontrolya (lo vas a usar)",
+      "surveys": "Encuestas a tus clientes"
     },
     "WON": "Se ganó por",
     "LOST": "Se perdió por",

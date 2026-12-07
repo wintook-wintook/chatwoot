@@ -1,0 +1,39 @@
+---
+key: encuestas
+title: Encuestas y opinión de clientes
+areas: [clients, service, sales]
+keywords: [encuesta, encuestas, nps, satisfaccion, calificacion, calificar, opinion, opinion de clientes, que tan contentos, recomendacion, promotor, detractor, resena, reseña, google, referido, recomendar, qr, liga de encuesta, entrevista, diagnostico, calificacion baja, recuperar cliente, caso de recuperacion, como nos califican, temas, quejas, cansancio, cada cuanto]
+pages: [surveys_catalog, survey_results, contacts, case]
+sources: [app/models/survey*.rb, app/services/surveys/*.rb, app/controllers/api/v1/accounts/surveys_controller.rb, app/controllers/api/v1/accounts/survey_responses_controller.rb, app/controllers/public/surveys_controller.rb, app/javascript/dashboard/views/surveys/*.vue, app/javascript/dashboard/components/surveys/*.vue, app/javascript/dashboard/i18n/locale/es/surveys.json]
+reviewed: 2026-12-07
+---
+## Para qué sirve
+Saber cómo te califican tus clientes y no perder a los que se van. Mandas encuestas (recomendación NPS, satisfacción, qué tan fácil fue, sí/no, opciones, abiertas o «¿quién te atendió?») solas cuando pasa algo (cierras un caso, entregas en taller, reportas una visita, cierras un evento, va a vencer un contrato, resuelves una conversación), por liga o QR, o las llenas tú con el cliente (entrevista). Todas las respuestas quedan en la ficha del cliente y en Resultados. Es el módulo «Encuestas» (Ajustes › Tu empresa › Módulos).
+
+## Dónde está
+- Catálogos › Comunicación › «Encuestas» ([[surveys_catalog]]): tus encuestas, cuándo se mandan y qué pasa después.
+- Clientes › «Opinión de clientes» ([[survey_results]]): los resultados.
+- En la ficha del cliente, de su organización y del caso: el bloque «Opinión».
+
+## Cómo se hace
+1. En Catálogos › Encuestas pulsa «Nueva encuesta» y elige una plantilla (Recomendación NPS, Satisfacción del servicio, Entrega en taller, Visita del técnico o vendedor, Después de la compra, Después del evento, Antes de renovar, Entrevista de diagnóstico) o «En blanco».
+2. Pestaña «Preguntas»: agrega, quita y ordena; cada una con su tipo, si es obligatoria y desde cuánto cuenta como baja. «Solo si la anterior salió baja» sirve para preguntar «¿qué falló?» solo a quien calificó bajo.
+3. Pestaña «Cuándo se manda»: elige el momento (al resolver o cerrar un caso, cuando un caso llega a una etapa, al reportar una visita agendada, al cerrar un evento, días antes de que venza un contrato, al resolver una conversación), sus condiciones (tipo de caso, etapa, bandeja, días antes) y cuánto esperar. Sale sola por WhatsApp (si la conversación tiene abiertas sus 24 h) o por correo; si no se puede, queda «Por contestar» en la ficha del cliente para copiar su liga y mandarla a mano.
+4. Pestaña «Qué pasa después»: con calificación baja se abre un **caso de recuperación** (eliges el tipo de caso, para quién —quien lo atendió, el responsable del cliente o una persona fija— y el plazo en horas). Con un promotor (9–10 o 5 de 5) se le pide una **reseña** (pega la liga de Google) y que te **recomiende** con alguien (le llega una liga; quien recomienda entra como prospecto con el responsable de quien lo recomendó).
+5. Pestaña «Liga y QR»: la liga general y su QR para el mostrador, una expo o el ticket impreso; pide nombre y teléfono o correo y la respuesta cae en ese cliente (si no existe, se da de alta).
+6. Guarda.
+
+### Mandar o llenar una encuesta a mano
+En la ficha del cliente (o del caso), bloque «Opinión»: «Mandar encuesta» (ahora por WhatsApp o correo, o solo copiar la liga) o «Llenar con el cliente» (la contestas tú mientras platicas con él; queda como «Entrevista» y con tu nombre).
+
+### Para no cansar a los clientes
+Abajo de Catálogos › Encuestas (solo el Administrador lo cambia): máximo de encuestas por cliente en un periodo (de fábrica 2 en 30 días) y no mandar a quien tiene un caso abierto. Además, cada encuesta puede decir «no mandarla al mismo cliente antes de N días» (el NPS, cada 90) y un mismo caso o visita nunca la manda dos veces.
+
+## Resultados
+Clientes › Opinión de clientes: NPS (de -100 a 100: promotores menos detractores), satisfacción (1 a 5), facilidad (1 a 7), cuántos contestan y cuántas bajas; cómo va en 6 meses; por persona del equipo y por encuesta; «De qué hablan» (los temas de los comentarios, sacados con IA, con cuántos negativos); la recuperación (bajas, con caso, casos cerrados y clientes que después calificaron mejor) y los últimos comentarios. Quien no ve todo Clientes o Servicio solo ve las respuestas que lo califican a él. Dali también lo contesta: «¿cómo nos califican?», «¿qué técnico sale mejor calificado?», «¿de qué se quejan?».
+
+## Lo que conecta
+- La calificación de siempre al cerrar un caso (del portal del servicio) y las respuestas de las campañas de encuesta también salen en los resultados. Si una encuesta del módulo ya se manda al cerrar ese tipo de caso, la calificación de siempre ya no sale (no le llegan dos).
+- En una campaña de encuesta puedes tomar las preguntas de una encuesta del catálogo ([[campaigns2]]).
+- Los agentes de IA saben cómo calificó el cliente la última vez: si calificó bajo lo tratan con cuidado.
+- El Constructor puede armar encuestas por giro ([[crm_builder]]).

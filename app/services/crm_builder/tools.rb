@@ -23,6 +23,8 @@ module CrmBuilder::Tools
     task_outcomes: LIST,
     unit_types: { type: 'array', items: { type: 'string', enum: UnitSales::Presets.all.pluck('preset') } },
     equipment_types: { type: 'array', items: { type: 'string', enum: Workshop::Presets.all.pluck('preset') } },
+    surveys: { type: 'array', description: 'Encuestas para sus clientes (plantillas; prende el módulo Encuestas)',
+               items: { type: 'string', enum: Surveys::Presets.all.pluck('preset') } },
     agents: { type: 'array',
               items: { type: 'object', required: %w[kind],
                        properties: { kind: { type: 'string', enum: CrmBuilder::Plan::AGENT_KINDS }, name: STR,

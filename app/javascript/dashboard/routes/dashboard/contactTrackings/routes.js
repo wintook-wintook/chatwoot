@@ -205,6 +205,19 @@ export const routes = [
     meta: { permissions: ['administrator', 'agent'] },
     component: () => import('../../../views/unitSales/UnitTypes.vue'),
   },
+  // Plan-Encuestas — Catálogos › Encuestas y Clientes › Opinión de clientes (módulo surveys)
+  {
+    path: frontendURL('accounts/:accountId/surveys'),
+    name: 'surveys_catalog',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/surveys/SurveyCatalog.vue'),
+  },
+  {
+    path: frontendURL('accounts/:accountId/survey-results'),
+    name: 'survey_results',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/surveys/SurveyResults.vue'),
+  },
   // «Esta parte está apagada» (Plan-Organizador-Sectores §8): liga a una capacidad apagada (helper/routeCapabilities).
   {
     path: frontendURL('accounts/:accountId/apagado'),

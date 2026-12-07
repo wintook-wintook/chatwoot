@@ -40,7 +40,8 @@ class CaseSurvey
   private
 
   # El tipo de caso la pide y no es de tu propia empresa («Uso interno»: no se le pide calificar).
-  def asks_rating? = type_asks? && @ticket.account.internal_org_ids.exclude?(@ticket.organization_id)
+  # Plan-Encuestas: si una encuesta del módulo ya se manda al cerrar este caso, esta no (no le llegan dos).
+  def asks_rating? = type_asks? && @ticket.account.internal_org_ids.exclude?(@ticket.organization_id) && !Surveys::Triggers.covers?(@ticket)
 
   # Soporte (o sin tipo) y Orden de trabajo; comercial y proyecto no.
   def service?

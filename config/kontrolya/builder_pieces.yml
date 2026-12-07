@@ -40,6 +40,11 @@ pieces:
     for: "Lo que se vende una sola vez (autos seminuevos, lotes, casas, maquinaria)"
     ask: "¿Lo que vendes es único, como autos, terrenos o casas?"
     sets: "modules.unit_sales + unit_types (car, lot, property, machinery)"
+  surveys:
+    name: "Módulo Encuestas"
+    for: "Saber cómo te califican tus clientes y no perder a los que se van (cualquier giro)"
+    ask: "¿Te gustaría saber qué tan contentos quedan tus clientes después de atenderlos?"
+    sets: "modules.surveys + surveys (service al cerrar casos, workshop al entregar en taller, visit al reportar visitas, purchase después de comprar, event después de un evento, renewal antes de renovar contratos, nps cada 3 meses, interview entrevista de diagnóstico)"
   prospects_agent:
     name: "Agente Atención a prospectos"
     for: "Quien recibe prospectos por WhatsApp, Facebook o la página"
