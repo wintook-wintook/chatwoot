@@ -129,11 +129,12 @@ export default {
     stageColor(index) {
       return STAGE_COLORS[index % STAGE_COLORS.length];
     },
+    // Prendido: lo pide una pieza, el plano o ya lo tiene (salvo que lo haya apagado aquí a mano).
     moduleOn(key) {
-      return !!(
-        (this.plan.modules && this.plan.modules[key]) ||
-        this.requiredModules[key]
-      );
+      if (this.requiredModules[key]) return true;
+      if ((this.plan.modules_off || []).includes(key)) return false;
+      const now = (this.state.snapshot && this.state.snapshot.modules) || {};
+      return !!((this.plan.modules && this.plan.modules[key]) || now[key]);
     },
     moduleTitle(key) {
       const about = this.state.modules[key].about;
@@ -141,10 +142,13 @@ export default {
         ? `${about} ${this.t('REQUIRED')}`
         : about;
     },
+    // Apagarlo a mano queda anotado (modules_off): es lo único que «Construir» apaga.
     toggleModule(key) {
-      const modules = { ...(this.plan.modules || {}) };
-      modules[key] = !modules[key];
-      this.$emit('save', { ...this.plan, modules });
+      const on = !this.moduleOn(key);
+      const modules = { ...(this.plan.modules || {}), [key]: on };
+      const off = (this.plan.modules_off || []).filter(k => k !== key);
+      if (!on) off.push(key);
+      this.$emit('save', { ...this.plan, modules, modules_off: off });
     },
     moduleChange(key) {
       return (this.state.changes || []).find(

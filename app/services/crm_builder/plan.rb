@@ -5,6 +5,8 @@
 #
 #   business         { what, sells, clients, how_arrive }       lo que contó la empresa (textos)
 #   modules          { workshop: true, unit_sales: false … }    solo los de config/kontrolya/modules.yml
+#   modules_off      ['workshop']                               los que el Administrador apagó a mano en el plano: lo
+#                                                               único que «Construir» apaga (2026-12-07)
 #   case_types       [{ name, case_class, stages: [] }]         commercial | support | work_order | project; sin las etapas
 #                                                               fijas (cierre, en espera, resuelto…: van solas)
 #   reasons          { won: [], lost: [] }
@@ -37,7 +39,8 @@ module CrmBuilder::Plan
   def normalize(raw)
     raw = raw.to_h.deep_stringify_keys
     { 'business' => business(raw['business']), 'modules' => modules(raw['modules']), 'case_types' => case_types(raw['case_types']),
-      'reasons' => reasons(raw['reasons']), 'task_outcomes' => labels(raw['task_outcomes'], 8) }
+      'reasons' => reasons(raw['reasons']), 'task_outcomes' => labels(raw['task_outcomes'], 8),
+      'modules_off' => Array(raw['modules_off']).map(&:to_s) & Kontrolya::Modules.keys }
       .merge(types_and_more(raw))
   end
 

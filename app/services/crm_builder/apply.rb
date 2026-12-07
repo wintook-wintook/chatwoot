@@ -147,7 +147,17 @@ class CrmBuilder::Apply
   end
 
   # La plática sigue en un borrador nuevo con el mismo plano (para remodelar después).
+  # Con los módulos como quedaron (un módulo que prendió una pieza, p. ej. Agenda avanzada, ya no sale «Apagar» al
+  # volver a construir) y un mensaje de que ya se construyó (antes la plática seguía en «presiona Construir»).
   def next_draft
-    AccountBlueprint.create!(account_id: @account.id, user: @user, data: @blueprint.data, messages: @blueprint.messages)
+    data = @blueprint.data.merge('modules' => @blueprint.data['modules'].to_h.merge(CrmBuilder::Snapshot.new(@account.reload).call['modules']))
+    AccountBlueprint.create!(account_id: @account.id, user: @user, data: data, messages: @blueprint.messages + [built_message])
+  end
+
+  def built_message
+    lines = @result['done'].map { |line| "• #{line}" }
+    lines += @result['skipped'].map { |line| "• No se pudo: #{line}" }
+    { 'role' => 'assistant', 'at' => Time.current.iso8601,
+      'content' => "¡Listo, ya quedó construido!\n#{lines.join("\n")}\n¿Qué más agregamos a tu Kontrolya?" }
   end
 end

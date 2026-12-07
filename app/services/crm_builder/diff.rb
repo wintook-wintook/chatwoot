@@ -29,15 +29,23 @@ class CrmBuilder::Diff
 
   private
 
+  # Prende los que pide el plano o una pieza; apaga solo los que el Administrador apagó a mano en el plano (un módulo
+  # que se prendió después en Ajustes no se apaga solo porque el plano es de antes).
   def modules
     names = Kontrolya::Modules::CATALOG
-    wanted = @plan['modules'].to_h.merge(required_modules)
-    wanted.filter_map do |key, on|
+    wanted_modules.filter_map do |key, on|
       next if @now['modules'].to_h[key] == on
 
       { 'area' => 'modules', 'action' => on ? 'on' : 'off', 'key' => key,
         'label' => "#{on ? 'Prender' : 'Apagar'} el módulo #{names.dig(key, 'name')}" }
     end
+  end
+
+  def wanted_modules
+    required = required_modules
+    wanted = @plan['modules'].to_h.select { |_, on| on }.merge(required)
+    Array(@plan['modules_off']).each { |key| wanted[key] = false unless required[key] }
+    wanted
   end
 
   # Las plantillas de unidad o de equipo NUEVAS necesitan su módulo prendido (las que la cuenta ya tiene no: si apagó el
