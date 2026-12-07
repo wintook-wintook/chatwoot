@@ -119,6 +119,9 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
 
     @contact.destroy!
     head :ok
+  rescue ActiveRecord::RecordNotDestroyed
+    # Lo suyo pasa a su empresa; si es el único contacto y tiene cotizaciones o mantenimientos, no se borra (2026-12-07).
+    render_error({ message: @contact.errors.full_messages.to_sentence }, :unprocessable_entity)
   end
 
   def avatar

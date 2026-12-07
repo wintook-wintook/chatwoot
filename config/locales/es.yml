@@ -28,6 +28,7 @@ es:
     errors:
       primary_not_ours: "El contacto principal debe ser de la organización"
       contact_not_ours: "Ese contacto no es de la organización del registro"
+      last_contact: "Es el único contacto de %{organization} y tiene cotizaciones o mantenimientos: da de alta otro contacto de la organización antes de borrarlo"
       contact_or_organization: "Elige un contacto o una organización"
   route_sales:
     price_changed: "Precio de la visita distinto al del catálogo hoy: %{items}."

@@ -71,7 +71,7 @@ Una organización es la empresa (o el público en general) detrás de tus contac
 3. «Ventas» › «Contratos»: «Nuevo contrato» con el mismo «Contacto» (o sin contacto); al editarlo también se cambia.
 4. «Servicio» › «Casos» › «Nuevo caso» y «Ventas» › «Oportunidades» › «Nueva oportunidad»: la ventana llega con la organización puesta; el contacto es opcional. Sin contacto, el caso es de la organización (no interno) y en el caso sale «Ligar contacto» para ponérselo después (solo uno de la organización).
 5. En la organización se ve y se edita todo (lo de sus contactos y lo de la empresa); en la ficha de un contacto solo lo suyo.
-6. Si borras un contacto, sus equipos y contratos de la organización se quedan en ella sin contacto; los que solo eran suyos se borran con él.
+6. Si borras un contacto, todo lo suyo pasa a su empresa: casos, tareas, tareas agendadas, equipos y contratos se quedan en la organización sin contacto, y sus cotizaciones y mantenimientos pasan al contacto principal (o al que platicó más reciente). Si es el único contacto de la organización y tiene cotizaciones o mantenimientos, no se deja borrar: primero da de alta otro contacto. Un contacto sin organización se borra con lo suyo, como siempre.
 
 ### Cambiar a un contacto de organización
 1. En la ficha del contacto, bloque «Organización», pulsa «Cambiar de organización».
