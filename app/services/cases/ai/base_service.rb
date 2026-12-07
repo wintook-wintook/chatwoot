@@ -27,9 +27,9 @@ class Cases::Ai::BaseService
     @account = account
   end
 
-  # ¿La cuenta puede usar IA? (hay key configurada)
+  # ¿La cuenta puede usar IA? (su key, o la de Kontrolya en sus días incluidos y bajo el tope; no gasta un uso)
   def available?
-    api_key.present?
+    Kontrolya::AiTrial.available?(@account)
   end
 
   protected
@@ -44,13 +44,13 @@ class Cases::Ai::BaseService
     return nil if key.blank?
 
     body = {
-      model:       model,
-      messages:    [
+      model: model,
+      messages: [
         { role: 'system', content: system },
         { role: 'user',   content: user }
       ],
       temperature: temperature,
-      max_tokens:  max_tokens
+      max_tokens: max_tokens
     }
     body[:response_format] = { type: 'json_object' } if json
 
@@ -89,7 +89,7 @@ class Cases::Ai::BaseService
   # Embeddings en lote (una sola llamada). Recibe un array de textos y devuelve un
   # array de vectores en el MISMO orden (la API conserva el orden por `index`), o
   # nil ante cualquier fallo.
-  def embed_batch(texts)
+  def embed_batch(texts) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
     key = api_key
     return nil if key.blank? || texts.blank?
 
@@ -110,7 +110,7 @@ class Cases::Ai::BaseService
     data = JSON.parse(response.body)['data']
     return nil if data.blank?
 
-    data.sort_by { |d| d['index'] }.map { |d| d['embedding'] }
+    data.sort_by { |d| d['index'] }.map { |d| d['embedding'] } # rubocop:disable Rails/Pluck
   rescue StandardError => e
     Rails.logger.error("[Cases::Ai] batch embedding error: #{e.message}")
     nil
@@ -118,7 +118,7 @@ class Cases::Ai::BaseService
 
   private
 
-  def post(key, body)
+  def post(key, body) # rubocop:disable Metrics/AbcSize
     require 'net/http'
 
     uri               = URI(API_URL)
@@ -158,9 +158,11 @@ class Cases::Ai::BaseService
     ENV.fetch('OPENAI_GPT_MODEL', DEFAULT_MODEL)
   end
 
-  # Cada cuenta usa su propia integración OpenAI (sin fallback a ENV global, multi-tenant).
+  # Cada cuenta usa su propia integración OpenAI (sin fallback a ENV global, multi-tenant). La cuenta recién registrada
+  # usa la de Kontrolya en sus días incluidos (Kontrolya::AiTrial); se lee una vez por servicio = un uso del tope diario.
   def api_key
-    hook = @account.hooks.find_by(app_id: 'openai', status: 'enabled')
-    hook&.settings&.dig('api_key').presence
+    return @api_key if defined?(@api_key)
+
+    @api_key = Kontrolya::AiTrial.key_for(@account)
   end
 end

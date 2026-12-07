@@ -152,7 +152,7 @@ class ContactTrackings::AttachmentText
   def pdf
     return nil if @blob.byte_size > MAX_PDF_BYTES
 
-    api_key = @attachment.account.hooks.find_by(app_id: 'openai', status: 'enabled')&.settings&.dig('api_key').presence
+    api_key = Kontrolya::AiTrial.key_for(@attachment.account)
     return nil if api_key.blank?
 
     respuesta = HTTParty.post('https://api.openai.com/v1/chat/completions',

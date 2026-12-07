@@ -138,7 +138,7 @@ class TrackingCampaigns::ProspectClassifier
   end
 
   def ask(model)
-    api_key = @message.account.hooks.find_by(app_id: 'openai', status: 'enabled')&.settings&.dig('api_key').presence
+    api_key = Kontrolya::AiTrial.key_for(@message.account)
     return if api_key.blank?
 
     raw = JSON.parse(post_json(api_key, model)).dig('choices', 0, 'message', 'content').to_s

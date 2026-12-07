@@ -1674,6 +1674,7 @@ Rails.application.routes.draw do
         post :set_module, on: :member # Módulos de Kontrolya
         post :module_code, on: :member
         post :set_capability, on: :member # una parte suelta de un módulo (el cliente solo ve módulos)
+        post :set_ai_trial, on: :member # Dali incluido: hasta cuándo usa la llave de Kontrolya
       end
       resources :users, only: [:index, :new, :create, :show, :edit, :update, :destroy] do
         delete :avatar, on: :member, action: :destroy_avatar

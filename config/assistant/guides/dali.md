@@ -101,6 +101,7 @@ Su alcance, por área (con un ejemplo de cómo pedirlo):
   - un caso cerrado ya no recibe notas ni tareas.
 - Si no sabe algo de cómo se usa la plataforma, te lo dice y anota la pregunta para que la documenten.
 - Necesita la integración de OpenAI activa; sin ella el panel avisa «Activa la integración de OpenAI para usar el asistente».
+- **Dali incluido:** una cuenta que se registra trae los primeros días (15, salvo que Kontrolya diga otra cosa) la IA de Kontrolya en todo (Dali, agentes listos, IA de casos, Seguimiento IA, campañas) sin conectar su OpenAI, con un tope de usos al día: si se llega, la IA se pausa hasta el día siguiente. La pestaña Bienvenida de [[academy]] dice cuántos días quedan. Al terminar, o desde antes, el Administrador conecta su cuenta en Ajustes › Integraciones › OpenAI; en cuanto la conecta, se usa siempre la suya. Las cuentas de antes no traen días incluidos. Los Agentes a medida siempre usan la cuenta de OpenAI de la empresa.
 
 ## Dudas frecuentes
 - ¿Qué puedes hacer? ¿Cuál es tu alcance? Lo de «Qué puede hacer»: consultar, registrar, contestar a tus clientes con tu confirmación, vender (cotizaciones y metas), dar servicio (casos y tareas), trabajo en campo y explicar la plataforma, en la computadora y en el teléfono; siempre dentro de lo que tu rol permite.

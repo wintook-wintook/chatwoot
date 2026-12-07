@@ -52,7 +52,7 @@ class TrackingCampaigns::Motor2Check
 
   # Sin OpenAI en la cuenta el vendedor no puede contestar (ni escribir los toques sin texto).
   def ai
-    return nil if @campaign.account.hooks.exists?(app_id: 'openai', status: 'enabled')
+    return nil if Kontrolya::AiTrial.available?(@campaign.account)
 
     item(:ai, 'error', 'La cuenta no tiene la integración de OpenAI: el vendedor no podría contestar. Actívala en Integraciones.')
   end
