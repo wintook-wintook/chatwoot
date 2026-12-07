@@ -19,6 +19,10 @@
 #   summary          cómo le explicó Dali el plan
 module CrmBuilder::Plan
   CASE_CLASSES = %w[commercial support work_order project].freeze
+  # Las etapas de espera y de resultado que agrega Cases::QuickSetup por clase (de la plantilla de cada clase; medido el
+  # 2026-12-07). Solo para la vista de tablero de la pantalla.
+  FIXED_LABELS = { 'commercial' => %w[Pospuesta Ganada Perdida Cancelada], 'support' => ['En espera', 'Resuelto', 'Cerrado'],
+                   'work_order' => %w[Pausada Terminada Cerrada Cancelada], 'project' => %w[Pausado Entrega Cerrado Cancelado] }.freeze
   AGENT_KINDS = %w[prospects customers].freeze
   PRICE_SOURCES = %w[catalog canned none units].freeze
   BUSINESS = %w[what sells clients how_arrive].freeze

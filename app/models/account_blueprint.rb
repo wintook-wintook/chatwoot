@@ -28,7 +28,8 @@
 #             archived (una plática que se dejó: al regresar después de STALE_AFTER, o con «Empezar otra plática»)
 #   data      el plano (CrmBuilder::Plan): business, modules, case_types, reasons, task_outcomes, unit_types,
 #             equipment_types, agents, working_hours, requests, summary
-#   messages  la plática con Dali [{ role, content, at }] (máx. MAX_MESSAGES)
+#   messages  la plática con Dali [{ role, content, at, ask? }] (máx. MAX_MESSAGES); ask = la pregunta que se le pasó a
+#             Dali, el asistente (no es de construir)
 #   result    lo que creó «Construir» (CrmBuilder::Apply), para deshacerlo (CrmBuilder::Undo)
 class AccountBlueprint < ApplicationRecord
   STATUSES = %w[draft built undone archived].freeze
@@ -70,8 +71,9 @@ class AccountBlueprint < ApplicationRecord
 
   def self.last_built(account) = built.where(account_id: account.id).order(built_at: :desc).first
 
-  def add_message(role, content)
-    entry = { 'role' => role.to_s, 'content' => content.to_s.first(4000), 'at' => Time.current.iso8601 }
+  # extra: p. ej. { 'ask' => '¿cuánto vendí?' } cuando el Constructor le pasa la pregunta a Dali, el asistente.
+  def add_message(role, content, extra = {})
+    entry = { 'role' => role.to_s, 'content' => content.to_s.first(4000), 'at' => Time.current.iso8601 }.merge(extra.compact)
     update!(messages: (Array(messages) + [entry]).last(MAX_MESSAGES))
     entry
   end

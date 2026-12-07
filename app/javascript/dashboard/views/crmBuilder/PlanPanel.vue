@@ -4,6 +4,16 @@
   hará «Construir», el botón y lo de la última construcción con «Deshacer».
 -->
 <script>
+// Los mismos colores que pone Cases::QuickSetup a las etapas.
+const STAGE_COLORS = [
+  '#3b82f6',
+  '#8b5cf6',
+  '#06b6d4',
+  '#f59e0b',
+  '#10b981',
+  '#ef4444',
+];
+
 const WITH_ITEMS = [
   'case_types',
   'task_outcomes',
@@ -60,6 +70,14 @@ export default {
         workshop: !!fresh('equipment_types'),
       };
     },
+    accountId() {
+      return this.$route.params.accountId;
+    },
+    // «Tus siguientes 3 pasos»: después de construir y mientras falte alguno.
+    pendingSteps() {
+      const steps = this.state.next_steps || [];
+      return steps.length > 0 && steps.some(step => !step.done);
+    },
     moduleKeys() {
       return Object.keys(this.state.modules || {});
     },
@@ -93,6 +111,13 @@ export default {
         ...this.plan,
         reasons: { ...this.plan.reasons, [outcome]: list },
       });
+    },
+    // Las de espera y resultado que agrega la clase (Ganada, Perdida…), para la vista de tablero.
+    fixedStages(type) {
+      return (this.state.fixed_stages || {})[type.case_class] || [];
+    },
+    stageColor(index) {
+      return STAGE_COLORS[index % STAGE_COLORS.length];
     },
     moduleOn(key) {
       return !!(
@@ -136,9 +161,36 @@ export default {
       <p class="m-0 text-xs text-slate-500">{{ t('PLAN_HINT') }}</p>
     </div>
 
+    <!-- Después de construir: lo que falta para que ya le sirva -->
+    <div
+      v-if="pendingSteps"
+      class="p-3 border rounded-lg bg-woot-25 border-woot-100 dark:bg-woot-900/20 dark:border-woot-800"
+    >
+      <h3 class="m-0 mb-1 text-sm font-semibold">
+        {{ t('NEXT_STEPS.TITLE') }}
+      </h3>
+      <router-link
+        v-for="step in state.next_steps"
+        :key="step.key"
+        :to="`/app/accounts/${accountId}/${step.path}`"
+        class="flex items-start gap-2 py-1 text-sm text-slate-700 dark:text-slate-200 hover:text-woot-600"
+      >
+        <fluent-icon
+          :icon="step.done ? 'checkmark-circle' : 'arrow-right'"
+          size="16"
+          class="flex-shrink-0 mt-0.5"
+          :class="step.done ? 'text-green-600' : 'text-woot-500'"
+        />
+        <span :class="step.done ? 'line-through text-slate-400' : ''">
+          {{ t(`NEXT_STEPS.${step.key}`) }}
+        </span>
+      </router-link>
+    </div>
+
     <!-- Módulos -->
     <div>
-      <h3 class="m-0 mb-1 text-sm font-medium">{{ t('SECTIONS.modules') }}</h3>
+      <h3 class="m-0 text-sm font-medium">{{ t('SECTIONS.modules') }}</h3>
+      <p class="m-0 mb-1 text-xs text-slate-500">{{ t('MODULES_HINT') }}</p>
       <div class="flex flex-wrap gap-2">
         <button
           v-for="key in moduleKeys"
@@ -178,7 +230,7 @@ export default {
         :key="type.name"
         class="flex items-start justify-between gap-2 py-1 text-sm border-b border-slate-50 dark:border-slate-700"
       >
-        <span>
+        <span class="flex-1 min-w-0">
           <span class="font-medium">{{ type.name }}</span>
           <span
             class="ml-1 text-xs"
@@ -190,8 +242,23 @@ export default {
           >
             {{ isNew('case_types', type.name) ? t('NEW') : t('HAVE') }}
           </span>
-          <span class="block text-xs text-slate-500">
-            {{ type.stages.join(' → ') }}
+          <!-- Así se verá su tablero: las etapas del avance y, en gris, las de espera y resultado que van solas -->
+          <span class="flex max-w-full gap-1 pb-1 mt-1 overflow-x-auto">
+            <span
+              v-for="(stage, n) in type.stages"
+              :key="`s${n}`"
+              class="flex-shrink-0 px-2 py-1 text-xs border-t-2 rounded bg-slate-50 dark:bg-slate-700 min-w-[5.5rem]"
+              :style="{ borderTopColor: stageColor(n) }"
+            >
+              {{ stage }}
+            </span>
+            <span
+              v-for="stage in fixedStages(type)"
+              :key="`f${stage}`"
+              class="flex-shrink-0 px-2 py-1 text-xs rounded text-slate-400 bg-slate-25 dark:bg-slate-800 min-w-[5rem]"
+            >
+              {{ stage }}
+            </span>
           </span>
         </span>
         <button

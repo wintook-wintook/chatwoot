@@ -3,15 +3,20 @@
   como consultor y va armando el plano. Derecha, «Así va quedando tu Kontrolya»: el plano por secciones (Nuevo / Ya lo
   tienes), lo que haría «Construir», el botón Construir y «Deshacer la última construcción». Dali nunca construye: lo
   hace el Administrador con el botón. Ruta: constructor (Inicio, debajo de Mi capacitación).
+  2026-12-07: es «Dali · Constructor». Si Dali, el asistente, le pasa algo de construir, llega en ?pedir= y se manda solo;
+  lo que no es de construir (message.ask) se le pasa al asistente: se abre su panel con la pregunta. Al construir, los
+  bloques se van marcando uno por uno (BuildProgress).
 -->
 <script>
 import { useAlert } from 'dashboard/composables';
 import CrmBuilderAPI from 'dashboard/api/crmBuilder';
+import { toggleAssistant } from 'dashboard/helper/assistantState';
 import PlanPanel from './PlanPanel.vue';
+import BuildProgress from './BuildProgress.vue';
 
 export default {
   name: 'CrmBuilder',
-  components: { PlanPanel },
+  components: { PlanPanel, BuildProgress },
   data() {
     return {
       state: null,
@@ -19,6 +24,7 @@ export default {
       sending: false,
       building: false,
       lastResult: null,
+      progress: null,
     };
   },
   computed: {
@@ -32,6 +38,12 @@ export default {
       return ['S1', 'S2', 'S3'].map(k => this.t(`STARTERS.${k}`));
     },
   },
+  watch: {
+    // Dali, el asistente, abrió el Constructor con un pedido estando ya aquí.
+    '$route.query.pedir'(text) {
+      if (text && this.state) this.takeRequest();
+    },
+  },
   mounted() {
     this.load();
   },
@@ -43,6 +55,20 @@ export default {
       const { data } = await CrmBuilderAPI.show();
       this.state = data;
       this.scroll();
+      this.takeRequest();
+    },
+    // El pedido que mandó Dali, el asistente (?pedir=): se manda solo y se quita de la dirección.
+    takeRequest() {
+      const text = this.$route.query.pedir;
+      if (!text) return;
+      this.$router.replace({ query: {} });
+      if (this.state.available) this.send(String(text));
+      else this.draft = String(text);
+    },
+    // Lo que no es de construir: se abre Dali, el asistente, con la pregunta ya escrita.
+    askAssistant(question) {
+      toggleAssistant(true);
+      setTimeout(() => this.$emitter.emit('assistant:ask', question), 400);
     },
     async send(text) {
       const content = (text || this.draft).trim();
@@ -57,6 +83,8 @@ export default {
       try {
         const { data } = await CrmBuilderAPI.send(content);
         this.state = data;
+        const last = data.messages[data.messages.length - 1];
+        if (last && last.ask) this.askAssistant(last.ask);
       } catch (error) {
         useAlert(error?.response?.data?.error || this.t('ERROR'));
       } finally {
@@ -83,7 +111,7 @@ export default {
         const { data } = await CrmBuilderAPI.build();
         this.state = data;
         this.lastResult = { kind: 'built', ...data.built };
-        useAlert(this.t('BUILT'));
+        this.progress = data.built;
         this.$store.dispatch('accounts/get');
       } catch (error) {
         useAlert(error?.response?.data?.error || this.t('ERROR'));
@@ -162,10 +190,16 @@ export default {
       v-if="state"
       class="grid flex-1 min-h-0 gap-4 px-6 pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
     >
-      <!-- La plática -->
+      <!-- La plática con Dali · Constructor -->
       <section
         class="flex flex-col min-h-0 bg-white border rounded-lg border-slate-100 dark:bg-slate-800 dark:border-slate-700"
       >
+        <div
+          class="flex items-center gap-2 px-4 py-2 text-sm font-medium border-b border-slate-100 text-woot-700 dark:border-slate-700 dark:text-woot-300"
+        >
+          <fluent-icon icon="wand" size="16" />
+          {{ t('BUILDER_NAME', { name }) }}
+        </div>
         <div ref="chat" class="flex flex-col flex-1 gap-3 p-4 overflow-y-auto">
           <p
             v-if="!state.available"
@@ -184,6 +218,15 @@ export default {
             "
           >
             {{ message.content }}
+            <button
+              v-if="message.ask"
+              type="button"
+              class="flex items-center gap-1 mt-2 text-xs font-medium text-woot-600 hover:underline dark:text-woot-300"
+              @click="askAssistant(message.ask)"
+            >
+              <fluent-icon icon="chat-multiple" size="12" />
+              {{ t('ASK_ASSISTANT', { name }) }}
+            </button>
           </div>
           <p v-if="sending" class="m-0 text-xs text-slate-500">
             {{ t('THINKING', { name }) }}
@@ -236,5 +279,13 @@ export default {
         @undo="undo"
       />
     </div>
+
+    <!-- Construyendo: los bloques se van marcando -->
+    <BuildProgress
+      v-if="progress"
+      :result="progress"
+      :name="name"
+      @close="progress = null"
+    />
   </div>
 </template>

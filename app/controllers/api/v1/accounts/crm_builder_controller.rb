@@ -72,11 +72,17 @@ class Api::V1::Accounts::CrmBuilderController < Api::V1::Accounts::BaseControlle
     current = diff
     last = AccountBlueprint.last_built(Current.account)
     { plan: @draft.data, messages: @draft.messages, snapshot: snapshot, changes: current.changes, kept: current.kept,
-      last_built: last && built_json(last), modules: Kontrolya::Modules::CATALOG.transform_values { |m| m.slice('name', 'about') },
+      last_built: last && built_json(last), next_steps: last && CrmBuilder::NextSteps.new(Current.account).call,
+      assistant_name: Assistant::Settings.name_for(Current.account), available: CrmBuilder::Chat.new(@draft).available? }
+      .merge(catalogs)
+  end
+
+  # Los nombres para pintar el plano: módulos, plantillas, lo que ya existe y las etapas fijas de cada clase.
+  def catalogs
+    { modules: Kontrolya::Modules::CATALOG.transform_values { |m| m.slice('name', 'about') },
       presets: { unit_types: UnitSales::Presets.all.to_h { |p| [p['preset'], p['plural']] },
                  equipment_types: Workshop::Presets.all.to_h { |p| [p['preset'], p['plural']] } },
-      assistant_name: Assistant::Settings.name_for(Current.account), available: CrmBuilder::Chat.new(@draft).available?,
-      features: features_json }
+      features: features_json, fixed_stages: CrmBuilder::Plan::FIXED_LABELS }
   end
 
   # Lo que ya existe en Kontrolya y va a usar: nombre y dónde está (para «Ya existe en Kontrolya»).

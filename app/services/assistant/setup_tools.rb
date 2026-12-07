@@ -5,8 +5,20 @@
 # Assistant::Tools; lo confirmado lo hace Assistant::SetupRunner.
 module Assistant::SetupTools
   SETUP_PROPOSAL_TOOLS = %w[propose_account_setup].freeze
+  NAVIGATION_TOOLS = %w[open_page open_builder].freeze # abren una pantalla (Assistant::Tools#call)
   CLASS_NAMES = { 'commercial' => 'ventas', 'support' => 'servicio', 'work_order' => 'orden de trabajo',
                   'project' => 'proyecto' }.freeze
+
+  # Lo de armar o cambiar la cuenta lo hace Dali · Constructor: se abre su pantalla con el pedido ya escrito (la pantalla
+  # lo manda sola). Solo administradores.
+  def open_builder(args)
+    return { result: { error: 'Armar o cambiar la cuenta lo hace un administrador, en «Construye tu Kontrolya con Dali».' } } unless @grant.admin?
+
+    text = args['pedido'].to_s.squish.first(500)
+    path = "/app/accounts/#{@account.id}/constructor"
+    path += "?pedir=#{ERB::Util.url_encode(text)}" if text.present?
+    { result: { ok: true, opened: 'Constructor', nota: 'Di en una línea que te abriste el Constructor con su pedido.' }, navigate: path }
+  end
 
   def prepare_account_setup(args)
     raise ArgumentError, 'Armar los tipos de caso y sus etapas lo hace un administrador de la cuenta.' unless @grant.admin?

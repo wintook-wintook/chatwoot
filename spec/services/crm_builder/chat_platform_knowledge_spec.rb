@@ -28,4 +28,13 @@ RSpec.describe CrmBuilder::Chat do
     chat.send(:add_request, 'Nómina')
     expect(blueprint.reload.data['requests']).to eq(['quiero facturar electrónico desde aquí', 'Nómina'])
   end
+
+  it 'lo del día a día se lo pasa a Dali, el asistente: el mensaje lleva la pregunta' do
+    allow(chat).to receive(:run) do
+      chat.send(:hand_off, '¿cuánto vendí este mes?')
+      'Eso te lo contesta Dali, tu asistente: ya te lo abrí a un lado.'
+    end
+    chat.reply('¿cuánto vendí este mes?')
+    expect(blueprint.reload.messages.last).to include('role' => 'assistant', 'ask' => '¿cuánto vendí este mes?')
+  end
 end

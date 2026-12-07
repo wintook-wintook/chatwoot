@@ -63,7 +63,7 @@ class Assistant::Tools
   def call(name, args)
     args = (args || {}).stringify_keys
     return sales_tool(name, args) if SALES_TOOLS.include?(name)
-    return open_page(args) if name == 'open_page'
+    return public_send(name, args) if NAVIGATION_TOOLS.include?(name)
     return { result: public_send("tool_#{name}", args) } if READ_TOOLS.include?(name)
     return proposal(name.delete_prefix('propose_'), args) if PROPOSAL_TOOLS.include?(name)
 

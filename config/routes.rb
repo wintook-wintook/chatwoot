@@ -1696,6 +1696,7 @@ Rails.application.routes.draw do
       # Asistente (Dali) — preguntas que no supo contestar, de todas las empresas
       resources :assistant_guide_gaps, only: [:index, :update]
       resources :motor2_reports, only: [:index, :update] # Motor 2.0: lo que el entrenador no pudo corregir
+      resources :crm_builder_reports, only: [:index] # Constructor: lo que piden y no tenemos
 
       resource :settings, only: [:show] do
         get :refresh, on: :collection

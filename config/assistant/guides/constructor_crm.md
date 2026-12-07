@@ -2,7 +2,7 @@
 key: constructor_crm
 title: Construye tu Kontrolya con Dali (Constructor de CRM)
 areas: [settings]
-keywords: [construye tu kontrolya, constructor, constructor de crm, armar mi cuenta, armar mi crm, configurar mi cuenta, a la medida, personalizar, mi giro, para mi giro, que me recomiendas, remodelar, cambiar mi cuenta, deshacer construccion, plano, empezar, primeros pasos, modulos para mi empresa, procesos, etapas, motivos de cierre]
+keywords: [construye tu kontrolya, constructor, constructor de crm, armar mi cuenta, armar mi crm, configurar mi cuenta, a la medida, personalizar, mi giro, para mi giro, que me recomiendas, remodelar, cambiar mi cuenta, deshacer construccion, plano, empezar, primeros pasos, modulos para mi empresa, ampliar mi kontrolya, remodelar mi kontrolya, dali constructor]
 pages: [crm_builder, business_modules]
 sources: [app/javascript/dashboard/views/crmBuilder/*.vue, app/controllers/api/v1/accounts/crm_builder_controller.rb, app/services/crm_builder/*.rb, config/kontrolya/builder_pieces.yml, app/javascript/dashboard/i18n/locale/es/crmBuilder.json]
 reviewed: 2026-12-07
@@ -14,10 +14,11 @@ Para que tu Kontrolya quede a la medida de tu empresa platicando: le cuentas a D
 Inicio › «Construye tu Kontrolya con Dali» ([[crm_builder]]), debajo de Mi capacitación; también desde la tarjeta «Arma tu Kontrolya platicando con Dali» de la pestaña Bienvenida. Solo el Administrador. Necesita OpenAI conectado (Ajustes › Tu empresa › Asistente).
 
 ## Cómo se hace
+0. Ahí Dali está en modo **«Dali · Constructor»**: solo construye. Si le preguntas algo del día a día («¿cuánto vendí?», «¿cómo registro un pago?»), te abre a un lado a Dali, tu asistente, con la pregunta ya escrita. Y al revés: si al asistente le pides armar o cambiar algo («quiero un proceso de garantías»), te abre el Constructor con tu pedido.
 1. A la izquierda platicas con Dali: te pregunta una cosa a la vez (a qué te dedicas, cómo te llegan los clientes, cómo vendes, por qué se te caen ventas, si recibes equipos o vendes piezas únicas, tu horario…).
-2. Con pocas respuestas te propone el plan y a la derecha, en «Así va quedando tu Kontrolya», lo ves por secciones. Lo marcado «Nuevo» se crea al construir; lo que ya tienes dice «Ya lo tienes» y no se toca.
+2. Con pocas respuestas te propone el plan y a la derecha, en «Así va quedando tu Kontrolya», lo ves por secciones; cada proceso se ve como su tablero (sus etapas y, en gris, las de espera y resultado que van solas). Lo marcado «Nuevo» se crea al construir; lo que ya tienes dice «Ya lo tienes» y no se toca. En Módulos, naranja = queda prendido.
 3. Corrige platicando («la cotización la hace mi socio», «no tenemos taller») o a mano: «Quitar» en cada cosa, y los módulos se prenden o apagan con un clic.
-4. Abajo, «Al construir» dice exactamente qué se va a hacer. Presiona «Construir» y confirma.
+4. Abajo, «Al construir» dice exactamente qué se va a hacer. Presiona «Construir» y confirma: verás cómo se va construyendo bloque por bloque. Después, arriba del plano salen «Tus siguientes 3 pasos» (conectar tu WhatsApp y prender tu agente, invitar a tu equipo, cargar tus clientes); se marcan solos cuando ya están.
 5. ¿No te gustó? «Deshacer la última construcción»: se quita lo que se creó; lo que ya se usó no se borra (un proceso con casos se retira, un motivo usado se desactiva) y los agentes se archivan.
 6. «Empezar de nuevo» (arriba a la derecha): si no te gustó lo que llevas, se descarta el plano y empiezas otra plática; tu cuenta no cambia y lo que ya construiste se queda. La plática anterior se guarda.
 7. Si regresas después de 7 días sin platicar, empieza solo una plática nueva con tu cuenta como está hoy.

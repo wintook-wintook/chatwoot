@@ -41,6 +41,8 @@ module CrmBuilder::Tools
                            '(una lista va completa).', { cambios: { type: 'object', properties: PLAN } }, %w[cambios]),
     fn('ver_guia', 'Lee la guía completa de algo de YA EXISTE EN KONTROLYA para explicar cómo empezar a usarlo o dónde se ' \
                    'quita algo.', { clave: { type: 'string', description: 'La clave de la guía (p. ej. tareas_cliente)' } }, %w[clave]),
+    fn('pasar_a_asistente', 'Pasa a Dali, el asistente del día a día, una pregunta que no es de construir (cifras, cómo hacer ' \
+                            'algo, sus clientes o casos).', { pregunta: STR }, %w[pregunta]),
     fn('anotar_solicitud', 'Anota algo que el cliente pidió y Kontrolya todavía no tiene (ni como pieza ni en YA EXISTE EN ' \
                            'KONTROLYA).', { texto: STR }, %w[texto])
   ].freeze

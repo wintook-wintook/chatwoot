@@ -63,6 +63,23 @@
     "UNDONE": "Se deshizo la última construcción.",
     "ERROR": "Algo falló. Intenta otra vez.",
     "FEATURE_WHERE": "Está en {where}",
-    "RESET_HINT": "Descarta lo que llevas en el plano y empieza otra plática; lo que ya construiste se queda"
+    "RESET_HINT": "Descarta lo que llevas en el plano y empieza otra plática; lo que ya construiste se queda",
+    "BUILDER_NAME": "{name} · Constructor",
+    "ASK_ASSISTANT": "Preguntarle a {name}, tu asistente",
+    "MODULES_HINT": "Naranja = queda prendido. Dale clic para cambiarlo.",
+    "NEXT_STEPS": {
+      "TITLE": "Tus siguientes 3 pasos para que tu Kontrolya ya te sirva",
+      "agent": "Conecta tu WhatsApp y prende tu agente de IA",
+      "team": "Invita a tu equipo",
+      "clients": "Carga tus clientes"
+    },
+    "PROGRESS": {
+      "TITLE": "{name} está construyendo tu Kontrolya…",
+      "WORKING": "Construyendo…",
+      "DONE_TITLE": "¡Listo! Tu Kontrolya quedó construido",
+      "DONE_TEXT": "Ya puedes usarlo. Arriba del plano tienes tus siguientes pasos.",
+      "SKIPPED": "No se pudo",
+      "NEXT": "Ver mis siguientes pasos"
+    }
   }
 }

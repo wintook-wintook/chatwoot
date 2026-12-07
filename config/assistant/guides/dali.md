@@ -12,7 +12,7 @@ sources:
   - app/javascript/dashboard/routes/dashboard/settings/account/AccountAssistantSettings.vue
   - app/javascript/dashboard/routes/dashboard/settings/profile/DaliOnPhone.vue
   - app/javascript/dashboard/routes/dashboard/settings/businessProfile/BusinessProfile.vue
-reviewed: 2026-12-04
+reviewed: 2026-12-07
 ---
 ## Para qué sirve
 El asistente (se llama Dali, o el nombre que le puso tu empresa) es el ayudante de quien trabaja en la plataforma: le pides las cosas con tus palabras, escritas o dictadas, y él consulta, registra y te deja listo lo que hay que hacer.
@@ -46,7 +46,7 @@ Su alcance, por área (con un ejemplo de cómo pedirlo):
 - Venta en ruta (si tu empresa la usa y tienes Ventas): tu ruta de hoy, levantar un pedido y registrar quién no compró, con su tarjeta. «Pedido para Abarrotes López: 10 cajas de agua», «López no compró, tenía producto».
 - Taller (si tu empresa lo usa): buscar un equipo por placas, número económico o serie (dueño, su orden abierta y lo que le hicimos) y las órdenes abiertas, esperando refacción o listas para entregar. «¿Qué le hicimos al ABC-123?»
 - Captar en la expo (si tienes acceso a Campañas): el enlace NFC de un evento para grabarlo en una etiqueta desde el teléfono y cuántos se captaron. «Quiero grabar la etiqueta NFC de la expo para Ana.»
-- Armar tu cuenta (solo administradores): te pregunta a qué se dedica tu negocio y propone los tipos de caso con sus etapas y los motivos de venta ganada y perdida; al confirmar los crea (solo agrega, no cambia los que ya tienes). «Ayúdame a armar mis etapas, vendemos paneles solares.»
+- Armar o ampliar tu cuenta (solo administradores): eso lo hace Dali · Constructor; el asistente te abre «Construye tu Kontrolya con Dali» ([[crm_builder]]) con tu pedido ya escrito. «Ayúdame a armar mis etapas, vendemos paneles solares.»
 - Llamar por WhatsApp: «llámale a Mario», «márcale al cliente de este caso». Te deja la tarjeta «Llamar por WhatsApp» con el cliente, su teléfono y la bandeja; al confirmar, la llamada sale de tu navegador con el mismo cuadro del botón «Llamar» y hablas tú (Dali no habla en la llamada). Si el cliente no ha permitido llamadas, se le manda la solicitud. Solo en bandejas de WhatsApp con llamadas salientes y si eres de esa bandeja o administrador.
 - Ayuda de uso: explicar cómo se hace algo, dónde está y para qué sirve. Cada pantalla que menciona sale como liga: haz clic para ir. «¿Cómo creo un contrato?»
 - Borradores: redacta un mensaje para que lo copies. En Plantillas de WhatsApp, «Crear con Dali» arma la plantilla completa.
@@ -101,6 +101,7 @@ Su alcance, por área (con un ejemplo de cómo pedirlo):
   - un caso cerrado ya no recibe notas ni tareas.
 - Si no sabe algo de cómo se usa la plataforma, te lo dice y anota la pregunta para que la documenten.
 - Necesita la integración de OpenAI activa; sin ella el panel avisa «Activa la integración de OpenAI para usar el asistente».
+- **Dos Dali, un nombre:** Dali, tu asistente (este panel) te ayuda en el día a día; Dali · Constructor (Inicio › [[crm_builder]]) arma y amplía tu Kontrolya. Si al asistente le pides armar o cambiar algo de la cuenta (un proceso, etapas, módulos, un agente, el portal), te abre el Constructor con tu pedido ya escrito; solo el Administrador.
 - **Dali incluido:** una cuenta que se registra trae los primeros días (15, salvo que Kontrolya diga otra cosa) la IA de Kontrolya en todo (Dali, agentes listos, IA de casos, Seguimiento IA, campañas) sin conectar su OpenAI, con un tope de usos al día: si se llega, la IA se pausa hasta el día siguiente. La pestaña Bienvenida de [[academy]] dice cuántos días quedan. Al terminar, o desde antes, el Administrador conecta su cuenta en Ajustes › Integraciones › OpenAI; en cuanto la conecta, se usa siempre la suya. Las cuentas de antes no traen días incluidos. Los Agentes a medida siempre usan la cuenta de OpenAI de la empresa.
 
 ## Dudas frecuentes

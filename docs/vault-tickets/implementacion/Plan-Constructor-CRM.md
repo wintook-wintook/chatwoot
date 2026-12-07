@@ -102,7 +102,24 @@ tienes dudas tú decide»: las decisiones están en «Hecho y decidido».
   - regresión de 494 (Dali, módulos, Mi capacitación, motor 2.0, inventario);
   - en vivo con OpenAI: seminuevos con taller, y empresa de TI.
 
-## Pendiente
+## Hecho 2026-12-07 (propuesta de mejora, etapa 1)
+- **Dos Dali, un nombre:** la pantalla dice «Dali · Constructor». El asistente ya no arma la cuenta (`propose_account_setup`
+  se quitó de sus herramientas): con `open_builder` abre el Constructor con el pedido (`?pedir=`, se manda solo). El
+  Constructor, con `pasar_a_asistente`, abre a Dali asistente con la pregunta (lo del día a día).
+- **Solo agrega:** quitar o apagar lo guía a mano (dónde); `ver_guia` para explicar cómo empezar lo que ya existe.
+- **Ya existe en Kontrolya:** el prompt lleva las 70 guías; lo que existe va al plano como `features`.
+- **Construcción por bloques** (BuildProgress), **vista de tablero** de cada proceso (con las etapas fijas por clase,
+  `CrmBuilder::Plan::FIXED_LABELS`) y **«Tus siguientes 3 pasos»** (`CrmBuilder::NextSteps`).
+- **«Empezar de nuevo»** arriba a la derecha; a los 7 días sin platicar empieza otra plática (la anterior: `archived`).
+- **Súper Administrador › «Constructor · lo que piden»** (`CrmBuilder::Report`): lo que piden y no tenemos junto por tema
+  y por cuenta, lo que piden que ya existía y cuántas cuentas platican, construyen y en cuántos días.
+
+## Pendiente (de la propuesta de mejora)
+- Etapa 1 restante: tarjetas de giro para arrancar en un clic; hablarle por voz.
+- Etapa 2: sugerencias según el uso («Revisé tu Kontrolya»); historial de construcciones con deshacer cada una.
+- Etapa 3: más piezas; datos de ejemplo según el plano; modificar y quitar con confirmación.
+
+## Pendiente (de antes)
 - Probar la pantalla en el navegador.
 - Medir el costo de gpt-4.1 por plática.
 - ✅ Entrada desde Mi capacitación (tarjeta en Bienvenida, 2026-12-07). Falta desde la Implementación de distribuidores (etapa 1).
