@@ -573,7 +573,7 @@ es:
       attended: "🤝 %{seller} atendió al interesado: el Agente IA deja de contestar en esta conversación."
       someone: "Alguien del equipo"
   contact_trackings:
-    opt_out_footer: "¿No quieres recibir más correos? Date de baja aquí: %{url}"
+    opt_out_footer: "¿No quieres recibir más correos? [Darse de baja](%{url})"
   quote_formats:
     copy: 'copia'
     errors:
@@ -1083,6 +1083,7 @@ es:
           reply_with_name: "%{assignee_name} de %{inbox_name} <reply+%{reply_email}>"
           friendly_name: "%{sender_name} de %{business_name} <%{from_email}>"
           professional_name: "%{business_name} <%{from_email}>"
+        attachment_link: "Archivo adjunto: %{name}"
       channel_email:
         header:
           reply_with_name: "%{assignee_name} de %{inbox_name} <%{from_email}>"

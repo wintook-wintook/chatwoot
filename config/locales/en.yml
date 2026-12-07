@@ -588,7 +588,7 @@ en:
       attended: "🤝 %{seller} attended the interested prospect: the AI Agent stops replying in this conversation."
       someone: "Someone on the team"
   contact_trackings:
-    opt_out_footer: "Don't want more emails? Unsubscribe here: %{url}"
+    opt_out_footer: "Don't want more emails? [Unsubscribe](%{url})"
   quote_formats:
     copy: 'copy'
     errors:
@@ -1098,6 +1098,7 @@ en:
           reply_with_name: "%{assignee_name} from %{inbox_name} <reply+%{reply_email}>"
           friendly_name: "%{sender_name} from %{business_name} <%{from_email}>"
           professional_name: "%{business_name} <%{from_email}>"
+        attachment_link: "Attachment: %{name}"
       channel_email:
         header:
           reply_with_name: "%{assignee_name} from %{inbox_name} <%{from_email}>"

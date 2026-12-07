@@ -1,5 +1,6 @@
 class ConversationReplyMailer < ApplicationMailer
   include ConversationReplyMailerHelper
+  include ConversationReplyMailerAttachments
   default from: ENV.fetch('MAILER_SENDER_EMAIL', 'Chatwoot <accounts@chatwoot.com>')
   layout :choose_layout
 
@@ -26,6 +27,7 @@ class ConversationReplyMailer < ApplicationMailer
     @messages = @messages.reject { |m| m.template? && !m.input_csat? }
     return false if @messages.count.zero?
 
+    attach_message_files(@messages)
     prepare_mail(false)
   end
 
@@ -34,8 +36,8 @@ class ConversationReplyMailer < ApplicationMailer
 
     init_conversation_attributes(message.conversation)
     @message = message
-#new code
     @previous_message = @conversation.messages.chat.where.not(id: message).last
+    attach_message_files([message])
     reply_mail_object = prepare_mail(true)
     message.update(source_id: reply_mail_object.message_id)
   end
@@ -85,7 +87,7 @@ class ConversationReplyMailer < ApplicationMailer
   end
 
   def sender_name(sender_email)
-    if @inbox.friendly?
+    if @inbox.friendly? && custom_sender_name.present?
       I18n.t('conversations.reply.email.header.friendly_name', sender_name: custom_sender_name, business_name: business_name,
                                                                from_email: sender_email)
     else
@@ -97,9 +99,16 @@ class ConversationReplyMailer < ApplicationMailer
     @message || @conversation.messages.outgoing.last
   end
 
+  # Un Agente IA (ContactTrackings::AgentIdentity) firma con su nombre («Andrés de Marketing»), no con el usuario con
+  # que se guarda; sin nombre, sale solo el negocio.
   def custom_sender_name
-    current_message&.sender&.available_name || @agent&.available_name || 'Notifications'
+    message = current_message
+    return message.sender_name if ai_agent_message?(message)
+
+    message&.sender&.available_name || @agent&.available_name || 'Notifications'
   end
+
+  def ai_agent_message?(message) = message.present? && message.content_attributes.to_h.with_indifferent_access[:ai_agent].present?
 
   def business_name
     @inbox.business_name || @inbox.name

@@ -148,7 +148,7 @@ RSpec.describe 'Motor2 campaigns API' do
     allow(ENV).to receive(:fetch).with('FRONTEND_URL', '').and_return('https://app.kontrolya.test')
     text = Motor2::CampaignTouch.text(tracking)
     expect(text).to start_with('Hola Cliente,').and include('https://app.kontrolya.test/c/')
-    token = text[%r{/c/(\S+)}, 1]
+    token = text[%r{/c/([^)\s]+)}, 1] # la liga va con texto: [ejemplo.com/promo](…/c/token)
 
     get "/c/#{token}"
     expect(response).to redirect_to('https://ejemplo.com/promo')

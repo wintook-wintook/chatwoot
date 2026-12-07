@@ -44,6 +44,7 @@ import RenewDue from './RenewDue.vue';
 import RenewPay from './RenewPay.vue';
 import FollowUpPlan from 'dashboard/views/readyAgents/FollowUpPlan.vue';
 import { fillTemplate, sampleValues, signatureOf } from './campaignFlow';
+import readOnly from './readOnly';
 
 // En «Revisar»: probar la campaña completa, no solo al vendedor.
 const TEST_TABS = ['cases', 'simulate', 'chat', 'real'];
@@ -165,6 +166,7 @@ const localInput = value => {
 
 export default {
   name: 'CampaignWizard',
+  directives: { readOnly },
   components: {
     WizardTabs,
     EmailPreview,
@@ -217,7 +219,7 @@ export default {
       checkError: false,
       checkErrorText: '', // la causa que dio el servidor (al guardar o al revisar)
       touchDefaultsFrom: null, // { from: 'agent' | 'campaign', name }: de dónde salieron los toques de inicio
-      testTo: '', // «Enviar prueba a:» (por omisión, el correo de quien la arma)
+      testTo: '', // «Enviar prueba a:» vacío = al correo de quien la arma (TrackingCampaigns::TestEmail)
       loadFailed: false, // editando, no se pudo traer la campaña: no se guarda (crearía otra)
       touchTab: 1,
       messageTab: 'touches', // sub-pestaña de «Mensajes»
@@ -246,6 +248,28 @@ export default {
     }),
     currentUserEmail() {
       return this.currentUser?.email || '';
+    },
+    // ?view=1: ver cómo quedó una campaña que ya salió (solo lectura: nada se guarda).
+    viewOnly() {
+      return String((this.$route.query || {}).view || '') === '1';
+    },
+    pageTitle() {
+      if (this.viewOnly) return this.t('VIEW_TITLE');
+      return this.campaignId ? this.t('EDIT_TITLE') : this.t('NEW_TITLE');
+    },
+    // «Así llega»: el remitente como lo arma ConversationReplyMailer (agente de «Cómo atiende» + negocio de la bandeja).
+    emailFrom() {
+      const inbox = this.form.inbox_id
+        ? this.$store.getters['inboxes/getInbox'](this.form.inbox_id) || {}
+        : {};
+      const business = inbox.business_name || inbox.name || '';
+      const agent = ((this.form.attend || {}).display_name || '').trim();
+      const professional = inbox.sender_name_type === 'professional';
+      const from =
+        professional || !agent
+          ? business
+          : this.t('EMAIL.FROM_FRIENDLY', { agent, business });
+      return { from, professional };
     },
     checkErrorMessage() {
       const base = this.t('REVIEW.CHECK_ERROR');
@@ -664,13 +688,6 @@ export default {
     },
   },
   watch: {
-    // «Enviar prueba a:» viene lleno con el correo de quien la arma (se puede cambiar).
-    currentUserEmail: {
-      immediate: true,
-      handler(email) {
-        if (!this.testTo && email) this.testTo = email;
-      },
-    },
     'form.touches.attempts'(n) {
       const count = Number(n) || 1;
       this.form.touches.templates = this.form.touches.templates.slice(0, count);
@@ -799,7 +816,7 @@ export default {
     go(step) {
       this.step = step;
       if (step === 'audience' || step === 'due') this.loadPreview();
-      if (step === 'review') this.saveAndCheck();
+      if (step === 'review' && !this.viewOnly) this.saveAndCheck();
     },
     next() {
       const i = this.steps.indexOf(this.step);
@@ -838,6 +855,15 @@ export default {
     },
     leave() {
       this.$router.push({ name: 'contact_trackings_campaigns' });
+    },
+    // Viendo una campaña que ya salió, «Volver» regresa a sus resultados.
+    goBack() {
+      if (this.viewOnly && this.campaignId) {
+        this.$router.push({
+          name: 'campaigns2_detail',
+          params: { campaignId: this.campaignId },
+        });
+      } else this.leave();
     },
     // Creó o editó el evento sin salir: recarga los eventos y deja elegido ese.
     async onEventSaved(event) {
@@ -992,8 +1018,8 @@ export default {
     },
     async load(id) {
       const { data } = await Motor2CampaignsAPI.show(id);
-      // Solo se modifica Guardada: una en curso o terminada abre su tablero.
-      if (data.status !== 'saved') {
+      // Solo se modifica Guardada: una en curso o terminada abre su tablero (o se ve, sin guardar, con ?view=1).
+      if (data.status !== 'saved' && !this.viewOnly) {
         this.$router.replace({
           name: 'campaigns2_detail',
           params: { campaignId: data.id },
@@ -1146,6 +1172,10 @@ export default {
     // Se guarda en cualquier momento (aunque falte el canal): lo que falte lo marca «Revisar y lanzar».
     // Editando (la dirección trae su número) siempre se modifica esa; si no se pudo cargar, no se guarda una copia.
     async save() {
+      if (this.viewOnly) {
+        useAlert(this.t('VIEW_ONLY'));
+        return false;
+      }
       if (this.loadFailed) {
         useAlert(this.t('LOAD_ERROR'));
         return false;
@@ -1360,7 +1390,7 @@ export default {
             <h1
               class="m-0 text-xl font-bold text-slate-800 dark:text-slate-100"
             >
-              {{ campaignId ? t('EDIT_TITLE') : t('NEW_TITLE') }}
+              {{ pageTitle }}
             </h1>
             <template v-if="!showKindPicker && !loading">
               <span
@@ -1372,6 +1402,7 @@ export default {
                 v-model="form.name"
                 v-tooltip.bottom="t('NAME')"
                 type="text"
+                :disabled="viewOnly"
                 maxlength="120"
                 :aria-label="t('NAME')"
                 class="!mb-0 !py-1 !w-[28rem] max-w-full !text-base font-semibold"
@@ -1394,14 +1425,20 @@ export default {
         variant="smooth"
         color-scheme="secondary"
         icon="chevron-left"
-        @click="$router.push({ name: 'contact_trackings_campaigns' })"
+        @click="goBack"
       >
-        {{ t('BACK') }}
+        {{ viewOnly ? t('VIEW_BACK') : t('BACK') }}
       </woot-button>
     </div>
 
     <p v-if="loading" class="text-sm text-slate-500">{{ t('LOADING') }}</p>
     <template v-else>
+      <p
+        v-if="viewOnly"
+        class="p-3 m-0 mb-2 text-sm rounded-lg shrink-0 bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-200"
+      >
+        {{ t('VIEW_BANNER') }}
+      </p>
       <WizardTabs
         :steps="steps"
         :current="step"
@@ -1409,6 +1446,7 @@ export default {
         @go="go"
       />
       <div
+        v-read-only="viewOnly"
         class="grid flex-1 min-h-0 grid-cols-1 gap-6 pt-3 overflow-y-auto md:grid-cols-5 md:overflow-hidden"
       >
         <!-- Izquierda: el paso (Invitar: a lo ancho donde no hace falta la vista previa) -->
@@ -1951,6 +1989,7 @@ export default {
                     ? 'border-woot-500 text-woot-700 dark:text-woot-300 font-medium'
                     : 'border-transparent text-slate-600 dark:text-slate-300'
                 "
+                data-view-ok
                 @click="messageTab = tab"
               >
                 {{
@@ -2022,6 +2061,21 @@ export default {
               />
 
               <template v-if="isEmail">
+                <div
+                  v-if="emailFrom.from"
+                  class="p-2 text-xs rounded-lg bg-slate-50 dark:bg-slate-800"
+                >
+                  <p class="m-0 font-medium text-slate-700 dark:text-slate-200">
+                    {{ t('EMAIL.FROM_PREVIEW', { from: emailFrom.from }) }}
+                  </p>
+                  <p class="m-0 text-slate-500">
+                    {{
+                      emailFrom.professional
+                        ? t('EMAIL.FROM_PROFESSIONAL_HINT')
+                        : t('EMAIL.FROM_HINT')
+                    }}
+                  </p>
+                </div>
                 <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <label class="block">
                     <span class="field-label">{{ t('EMAIL.SUBJECT') }}</span>
@@ -2053,6 +2107,7 @@ export default {
                         ? 'border-woot-500 text-woot-700'
                         : 'border-slate-200 dark:border-slate-600 text-slate-600'
                     "
+                    data-view-ok
                     @click="touchTab = n"
                   >
                     {{
@@ -2101,7 +2156,7 @@ export default {
                       type="email"
                       class="!mb-0 !w-64 h-8 text-sm"
                       :class="{ '!border-red-400': testToInvalid }"
-                      :placeholder="currentUserEmail"
+                      :placeholder="t('EMAIL.TEST_TO_PLACEHOLDER')"
                     />
                   </label>
                   <woot-button
@@ -2118,6 +2173,9 @@ export default {
                     {{ t('EMAIL.TEST_TO_INVALID') }}
                   </span>
                 </div>
+                <p class="m-0 text-xs text-slate-500">
+                  {{ t('EMAIL.TEST_TO_HINT', { email: currentUserEmail }) }}
+                </p>
               </template>
             </template>
 
@@ -2562,7 +2620,10 @@ export default {
                 {{ t('REVIEW.RETRY') }}
               </button>
             </p>
-            <p v-else-if="!checks.length" class="m-0 text-xs text-slate-500">
+            <p
+              v-else-if="!checks.length && !viewOnly"
+              class="m-0 text-xs text-slate-500"
+            >
               {{ t('REVIEW.CHECKING') }}
             </p>
           </template>
@@ -2643,6 +2704,7 @@ export default {
                       ? 'border-woot-500 text-woot-700'
                       : 'border-slate-200 text-slate-600 dark:border-slate-600 dark:text-slate-300'
                   "
+                  data-view-ok
                   @click="moreTest = key"
                 >
                   {{ t(`TEST_TABS.${key}`) }}
@@ -2691,7 +2753,12 @@ export default {
       <div
         class="flex flex-wrap justify-end gap-2 pt-3 mt-2 border-t shrink-0 border-slate-100 dark:border-slate-700"
       >
-        <woot-button variant="clear" :is-loading="saving" @click="saveDraft">
+        <woot-button
+          v-if="!viewOnly"
+          variant="clear"
+          :is-loading="saving"
+          @click="saveDraft"
+        >
           {{ t('SAVE_DRAFT') }}
         </woot-button>
         <woot-button
@@ -2706,7 +2773,7 @@ export default {
           {{ t('NEXT') }}
         </woot-button>
         <woot-button
-          v-else
+          v-else-if="!viewOnly"
           icon="send"
           :is-loading="saving"
           :disabled="!!errors.length || !checks.length || !!scheduleProblem"
