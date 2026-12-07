@@ -28,7 +28,11 @@ export default {
     types() {
       return (this.data && this.data.appointment_types) || [];
     },
+    // Módulo «Agenda avanzada»: lo dice la cuenta (y el servidor lo vuelve a revisar al guardar).
     pro() {
+      const accountId = this.$route.params.accountId;
+      const has = this.$store.getters['accounts/hasCapability'];
+      if (has && accountId) return has(Number(accountId), 'booking_pro');
       return !!(this.data && this.data.pro);
     },
     canEdit() {
