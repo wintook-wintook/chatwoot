@@ -107,6 +107,7 @@ es:
     public:
       title: "Reserva tu cita"
       pick_service: "¿Qué servicio quieres?"
+      search_service: "Busca tu servicio…"
       pick_person: "¿Con quién?"
       anyone: "Con quien esté libre"
       pick_time: "Elige tu horario"

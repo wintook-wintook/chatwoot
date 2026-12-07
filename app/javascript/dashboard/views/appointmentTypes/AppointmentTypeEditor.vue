@@ -11,6 +11,7 @@ import { useAlert } from 'dashboard/composables';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import AppointmentTypesAPI from 'dashboard/api/appointmentTypes';
 import CatalogItemsAPI from 'dashboard/api/catalogItems';
+import ServicePicker from './ServicePicker.vue';
 
 const clone = value => JSON.parse(JSON.stringify(value));
 const RULES = [
@@ -24,6 +25,7 @@ const RULES = [
 
 export default {
   name: 'AppointmentTypeEditor',
+  components: { ServicePicker },
   props: {
     type: { type: Object, required: true },
     pro: { type: Boolean, default: false },
@@ -56,17 +58,48 @@ export default {
     },
   },
   async mounted() {
-    CatalogItemsAPI.search({ per_page: 200 })
-      .then(({ data }) => {
-        this.services = data.catalog_items || [];
-      })
-      .catch(() => {});
+    this.loadServices();
     if (this.publicUrl)
       this.qr = await QRCode.toDataURL(this.publicUrl, { width: 300 });
   },
   methods: {
+    minutesText(n) {
+      return `${n} min`;
+    },
     t(key, params) {
       return this.$t(`APPOINTMENT_TYPES.${key}`, params);
+    },
+    // Solo los servicios que ya tiene el tipo (de 50 en 50, lo que da el catálogo por página).
+    async loadServices() {
+      const ids = this.draft.catalog_item_ids;
+      const chunks = [];
+      for (let i = 0; i < ids.length; i += 50)
+        chunks.push(ids.slice(i, i + 50));
+      try {
+        const pages = await Promise.all(
+          chunks.map(chunk =>
+            CatalogItemsAPI.search({ ids: chunk.join(','), active: 'all' })
+          )
+        );
+        this.services = pages.flatMap(({ data }) => data.catalog_items || []);
+      } catch {
+        this.services = [];
+      }
+    },
+    addService(item) {
+      if (this.draft.catalog_item_ids.includes(item.id)) return;
+      this.services.push(item);
+      this.draft.catalog_item_ids.push(item.id);
+    },
+    removeService(id) {
+      this.toggleId(this.draft.catalog_item_ids, id);
+      this.draft.hosts.forEach(h => {
+        const index = h.catalog_item_ids.indexOf(id);
+        if (index > -1) h.catalog_item_ids.splice(index, 1);
+      });
+    },
+    service(id) {
+      return this.services.find(s => s.id === id) || { id, name: '' };
     },
     serviceName(id) {
       const item = this.services.find(s => s.id === id);
@@ -201,27 +234,58 @@ export default {
           </label>
         </section>
 
-        <!-- Servicios del catálogo -->
-        <section v-if="services.length">
-          <h3 class="m-0 mb-1 text-sm font-semibold">
+        <!-- Servicios del catálogo: se buscan y se agregan (como «Agregar contacto» de la organización) -->
+        <section class="flex flex-col gap-2">
+          <h3 class="m-0 text-sm font-semibold">
             {{ t('FIELDS.SERVICES') }}
           </h3>
-          <div class="flex flex-wrap gap-1">
-            <button
-              v-for="item in services"
-              :key="item.id"
-              type="button"
-              class="px-2 py-1 text-xs border rounded-full"
-              :class="
-                draft.catalog_item_ids.includes(item.id)
-                  ? 'bg-woot-500 text-white border-woot-500'
-                  : 'border-slate-200'
-              "
-              @click="toggleId(draft.catalog_item_ids, item.id)"
+          <ul
+            v-if="draft.catalog_item_ids.length"
+            class="m-0 p-0 list-none flex flex-col gap-1"
+          >
+            <li
+              v-for="id in draft.catalog_item_ids"
+              :key="id"
+              class="flex items-center gap-2 px-2 py-1 text-sm border rounded-md border-slate-100 dark:border-slate-700"
             >
-              {{ item.name }}
-            </button>
-          </div>
+              <span
+                class="flex-1 min-w-0 truncate text-slate-800 dark:text-slate-100"
+              >
+                {{ service(id).name }}
+              </span>
+              <span
+                v-if="service(id).duration_minutes"
+                class="text-xs text-slate-500"
+              >
+                {{ minutesText(service(id).duration_minutes) }}
+              </span>
+              <span
+                v-else-if="draft.duration_mode === 'services'"
+                class="text-xs text-amber-700"
+              >
+                {{ t('FIELDS.NO_DURATION') }}
+              </span>
+              <woot-button
+                v-if="canEdit"
+                size="tiny"
+                variant="clear"
+                color-scheme="secondary"
+                icon="dismiss"
+                type="button"
+                @click="removeService(id)"
+              />
+            </li>
+          </ul>
+          <p v-else class="m-0 text-xs text-slate-500">
+            {{ t('FIELDS.SERVICES_EMPTY') }}
+          </p>
+          <ServicePicker
+            v-if="canEdit"
+            :exclude="draft.catalog_item_ids"
+            :placeholder="t('FIELDS.SERVICES_SEARCH')"
+            :empty-text="t('FIELDS.SERVICES_NONE')"
+            @pick="addService"
+          />
         </section>
 
         <!-- Quién atiende -->

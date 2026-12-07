@@ -120,6 +120,7 @@ en:
     public:
       title: "Book your appointment"
       pick_service: "Which service?"
+      search_service: "Search your service…"
       pick_person: "With whom?"
       anyone: "Whoever is free"
       pick_time: "Pick your time"

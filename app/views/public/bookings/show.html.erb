@@ -21,12 +21,19 @@
     <%= form_with url: request.path, method: :get, local: true, class: 'mt-5 flex flex-col gap-3' do %>
       <% if @services.any? %>
         <span class="font-medium"><%= t('booking.public.pick_service') %></span>
+        <%# Muchos servicios: un buscador que filtra la lista (los elegidos siempre se ven) %>
+        <% if @services.size > 8 %>
+          <input type="text" placeholder="<%= t('booking.public.search_service') %>" class="px-3 py-2 border rounded-md border-slate-300"
+                 oninput="var q=this.value.toLowerCase();document.querySelectorAll('[data-service]').forEach(function(l){l.style.display=(!q||l.dataset.service.indexOf(q)>-1||l.querySelector('input').checked)?'':'none'})">
+        <% end %>
+        <div class="flex flex-col gap-2 overflow-y-auto max-h-72">
         <% @services.each do |item| %>
-          <label class="flex items-center gap-2">
+          <label class="flex items-center gap-2" data-service="<%= item.name.downcase %>">
             <input type="checkbox" name="services[]" value="<%= item.id %>" <%= 'checked' if Array(params[:services]).map(&:to_i).include?(item.id) %> onchange="this.form.submit()">
             <%= item.name %><% if item.duration_minutes %> · <%= item.duration_minutes %> min<% end %>
           </label>
         <% end %>
+        </div>
       <% end %>
       <% if @type.customer_chooses && @type.hosts.size > 1 %>
         <label class="flex flex-col gap-1">

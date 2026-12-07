@@ -14,7 +14,7 @@ Configurar **una sola vez** cómo se agenda cada cita de tu empresa (consulta, l
 Catálogos › Casos y servicio › «Tipos de cita» ([[appointment_types]]). Lo cambia el Administrador o quien tiene la Agenda en «Todo».
 
 ## Cómo se hace
-1. «Nuevo tipo de cita»: nombre, duración (fija o según los servicios que elija el cliente), modalidad, lugar o liga, color y los servicios del catálogo que entran.
+1. «Nuevo tipo de cita»: nombre, duración (fija o según los servicios que elija el cliente), modalidad, lugar o liga, color y los servicios del catálogo que entran: en «Servicios del catálogo» escribe parte del nombre, elige el servicio de la lista y queda agregado (con su duración; la ✕ lo quita). Solo salen servicios, no productos. En la página de reservas, si el tipo tiene más de 8 servicios, el cliente tiene un buscador.
 2. «Quién atiende»: marca a las personas. «Si hay varias personas»: el primero que esté libre, por turnos (al que lleva menos citas) o siempre la misma. «El cliente puede elegir con quién»: si lo marcas, el agente y la página de reservas le dejan escoger.
 3. Recordatorio antes de la cita y la política (cancelaciones, retrasos).
 4. Guarda y usa «Probar horarios» para ver los horarios libres con esas reglas.
