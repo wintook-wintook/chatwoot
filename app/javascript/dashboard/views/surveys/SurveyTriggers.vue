@@ -5,6 +5,7 @@
 <script>
 /* eslint-disable vue/no-mutating-props -- edita en su lugar la lista (copia) que es de SurveyEditor */
 import { mapGetters } from 'vuex';
+import AppointmentTypesAPI from 'dashboard/api/appointmentTypes';
 
 export default {
   name: 'SurveyTriggers',
@@ -14,8 +15,18 @@ export default {
     caseTypes: { type: Array, default: () => [] },
     canEdit: { type: Boolean, default: false },
   },
+  data() {
+    return { appointmentTypes: [] };
+  },
   computed: {
     ...mapGetters({ inboxes: 'inboxes/getInboxes' }),
+  },
+  mounted() {
+    AppointmentTypesAPI.list()
+      .then(({ data }) => {
+        this.appointmentTypes = data.appointment_types;
+      })
+      .catch(() => {});
   },
   methods: {
     t(key, params) {
@@ -143,6 +154,22 @@ export default {
             <option value="">{{ t('WHEN.ANY') }}</option>
             <option v-for="inbox in inboxes" :key="inbox.id" :value="inbox.id">
               {{ inbox.name }}
+            </option>
+          </select>
+        </label>
+        <label v-if="trigger.event === 'appointment_held'" class="text-xs">
+          {{ t('WHEN.APPOINTMENT_TYPE') }}
+          <select
+            :value="trigger.conditions.appointment_type_id || ''"
+            class="!mb-0"
+            :disabled="!canEdit"
+            @change="
+              setCondition(trigger, 'appointment_type_id', $event.target.value)
+            "
+          >
+            <option value="">{{ t('WHEN.ANY') }}</option>
+            <option v-for="at in appointmentTypes" :key="at.id" :value="at.id">
+              {{ at.name }}
             </option>
           </select>
         </label>

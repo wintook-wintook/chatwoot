@@ -89,6 +89,7 @@ export default {
       >
         <input
           v-model="draft.name"
+          type="text"
           class="!mb-0 text-lg font-semibold"
           :placeholder="t('FIELDS.NAME')"
           :disabled="!canEdit"

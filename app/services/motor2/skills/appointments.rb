@@ -24,6 +24,7 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
   include Motor2::Skills::ServiceCart
   include Motor2::Skills::AppointmentList
   include Motor2::Skills::AppointmentChanges
+  include Motor2::Skills::AppointmentBooking # Plan-Agenda-Citas: con tipo de cita
 
   DAYS = %w[domingo lunes martes miércoles jueves viernes sábado].freeze
   MONTHS = %w[enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre].freeze
@@ -118,8 +119,9 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
   def now = Time.current.in_time_zone(zone)
 
   def service
-    @service ||= ContactTrackings::AvailabilitySlotService.new(calendar_integration_ids: integration_ids, timezone: zone.tzinfo.name,
-                                                               slot_duration: minutes, working_hours: working_hours)
+    @service ||= booking_filter(ContactTrackings::AvailabilitySlotService.new(calendar_integration_ids: integration_ids,
+                                                                              timezone: zone.tzinfo.name, slot_duration: minutes,
+                                                                              working_hours: working_hours))
   end
 
   def working_hours
@@ -229,6 +231,7 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
                                        client: { contact: contact, organization: contact&.organization },
                                        attrs: meeting_attrs(slot, notes, contact)).call
     remember('meeting_id' => created.id, 'services' => chosen_names, 'for' => @for_whom)
+    booking_extras(created)
     created
   end
 

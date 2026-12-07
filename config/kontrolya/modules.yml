@@ -38,3 +38,9 @@ surveys:
   for: Cualquier empresa que quiera saber cómo la ven sus clientes y no perder a los que se van
   capabilities: [surveys]
   trial_days: 30
+booking_pro:
+  name: Agenda avanzada
+  about: Horario por persona con vacaciones, quién hace qué servicio, reglas (tiempo entre citas, anticipación, topes), cabinas o consultorios que no se empalman, página pública de reservas, confirmación, faltas y lista de espera, anticipo y reportes de ocupación.
+  for: Estéticas, barberías, consultorios, talleres, despachos y escuelas que viven de su agenda
+  capabilities: [booking_pro]
+  trial_days: 30

@@ -205,6 +205,14 @@ export const routes = [
     meta: { permissions: ['administrator', 'agent'] },
     component: () => import('../../../views/unitSales/UnitTypes.vue'),
   },
+  // Plan-Agenda-Citas — Catálogos › Tipos de cita (base; horarios, recursos y reportes del módulo Agenda avanzada)
+  {
+    path: frontendURL('accounts/:accountId/appointment-types'),
+    name: 'appointment_types',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () =>
+      import('../../../views/appointmentTypes/AppointmentTypes.vue'),
+  },
   // Plan-Encuestas — Catálogos › Encuestas y Clientes › Opinión de clientes (módulo surveys)
   {
     path: frontendURL('accounts/:accountId/surveys'),

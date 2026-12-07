@@ -50,7 +50,7 @@ class Api::V1::Accounts::SurveysController < Api::V1::Accounts::BaseController
   # La lista completa de cuándo se manda: los que no vienen se borran.
   def triggers
     rows = Array(params[:triggers]).map do |t|
-      t.permit(:id, :event, :delay_minutes, :active, conditions: %i[case_type_id column_id days_before inbox_id])
+      t.permit(:id, :event, :delay_minutes, :active, conditions: %i[case_type_id column_id days_before inbox_id appointment_type_id])
     end
     SurveyTrigger.transaction do
       keep = rows.filter_map { |row| save_trigger(row).id }

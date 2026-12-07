@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_11_100000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_11_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -320,6 +320,45 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_11_100000) do
     t.index ["sla_policy_id"], name: "index_applied_slas_on_sla_policy_id"
   end
 
+  create_table "appointment_type_hosts", force: :cascade do |t|
+    t.bigint "appointment_type_id", null: false
+    t.bigint "user_id", null: false
+    t.jsonb "catalog_item_ids", default: [], null: false
+    t.integer "weight", default: 1, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["appointment_type_id", "user_id"], name: "index_appointment_type_hosts_unique", unique: true
+    t.index ["appointment_type_id"], name: "index_appointment_type_hosts_on_appointment_type_id"
+    t.index ["user_id"], name: "index_appointment_type_hosts_on_user_id"
+  end
+
+  create_table "appointment_types", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.text "description"
+    t.string "color"
+    t.boolean "active", default: true, null: false
+    t.string "duration_mode", default: "fixed", null: false
+    t.integer "minutes", default: 60, null: false
+    t.jsonb "catalog_item_ids", default: [], null: false
+    t.string "modality", default: "in_person", null: false
+    t.string "location"
+    t.string "assignment", default: "any", null: false
+    t.boolean "customer_chooses", default: false, null: false
+    t.text "policy"
+    t.jsonb "reminder", default: {}, null: false
+    t.jsonb "rules", default: {}, null: false
+    t.jsonb "deposit", default: {}, null: false
+    t.jsonb "resource_ids", default: [], null: false
+    t.string "public_token", null: false
+    t.boolean "public", default: false, null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_appointment_types_on_account_id"
+    t.index ["public_token"], name: "index_appointment_types_on_public_token", unique: true
+  end
+
   create_table "articles", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "portal_id", null: false
@@ -424,6 +463,46 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_11_100000) do
     t.datetime "updated_at", precision: nil, null: false
     t.boolean "active", default: true, null: false
     t.index ["account_id"], name: "index_automation_rules_on_account_id"
+  end
+
+  create_table "booking_resources", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.string "kind"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_booking_resources_on_account_id"
+  end
+
+  create_table "booking_schedules", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id"
+    t.bigint "booking_resource_id"
+    t.jsonb "weekly", default: {}, null: false
+    t.jsonb "exceptions", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "user_id"], name: "index_booking_schedules_user", unique: true, where: "(user_id IS NOT NULL)"
+    t.index ["account_id"], name: "index_booking_schedules_on_account_id"
+    t.index ["user_id"], name: "index_booking_schedules_on_user_id"
+  end
+
+  create_table "booking_waitlist_entries", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "appointment_type_id", null: false
+    t.bigint "contact_id", null: false
+    t.bigint "user_id"
+    t.date "from_date"
+    t.date "to_date"
+    t.string "note"
+    t.integer "status", default: 0, null: false
+    t.datetime "offered_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_booking_waitlist_entries_on_account_id"
+    t.index ["appointment_type_id"], name: "index_booking_waitlist_entries_on_appointment_type_id"
+    t.index ["contact_id"], name: "index_booking_waitlist_entries_on_contact_id"
   end
 
   create_table "calls", force: :cascade do |t|
@@ -696,8 +775,18 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_11_100000) do
     t.string "cancel_reason"
     t.datetime "participants_reminded_at"
     t.bigint "task_recurrence_id"
+    t.bigint "appointment_type_id"
+    t.string "booking_source"
+    t.bigint "booking_resource_id"
+    t.string "deposit_status"
+    t.decimal "deposit_amount", precision: 12, scale: 2
+    t.string "confirmation_status"
+    t.datetime "confirmation_requested_at"
+    t.datetime "no_show_at"
     t.index ["account_id", "starts_at"], name: "index_case_meetings_on_account_id_and_starts_at"
     t.index ["account_id", "starts_at"], name: "index_case_meetings_on_visits", where: "is_visit"
+    t.index ["appointment_type_id"], name: "index_case_meetings_on_appointment_type_id"
+    t.index ["booking_resource_id"], name: "index_case_meetings_on_booking_resource_id"
     t.index ["case_meeting_series_id"], name: "index_case_meetings_on_series_id"
     t.index ["case_task_id"], name: "index_case_meetings_on_case_task_id"
     t.index ["case_ticket_id", "sequence"], name: "index_case_meetings_on_case_ticket_id_and_sequence"
@@ -4425,10 +4514,19 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_11_100000) do
   add_foreign_key "ai_follow_ups", "contacts"
   add_foreign_key "ai_follow_ups", "conversations"
   add_foreign_key "ai_follow_ups", "users", column: "created_by_id"
+  add_foreign_key "appointment_type_hosts", "appointment_types", on_delete: :cascade
+  add_foreign_key "appointment_type_hosts", "users", on_delete: :cascade
+  add_foreign_key "appointment_types", "accounts", on_delete: :cascade
   add_foreign_key "assistant_guide_gaps", "accounts", on_delete: :cascade
   add_foreign_key "assistant_guide_gaps", "users", on_delete: :nullify
   add_foreign_key "assistant_threads", "accounts", on_delete: :cascade
   add_foreign_key "assistant_threads", "users", on_delete: :cascade
+  add_foreign_key "booking_resources", "accounts", on_delete: :cascade
+  add_foreign_key "booking_schedules", "accounts", on_delete: :cascade
+  add_foreign_key "booking_schedules", "users", on_delete: :cascade
+  add_foreign_key "booking_waitlist_entries", "accounts", on_delete: :cascade
+  add_foreign_key "booking_waitlist_entries", "appointment_types", on_delete: :cascade
+  add_foreign_key "booking_waitlist_entries", "contacts", on_delete: :cascade
   add_foreign_key "canned_response_audits", "accounts"
   add_foreign_key "canned_response_findings", "accounts"
   add_foreign_key "canned_response_findings", "canned_responses", column: "other_canned_response_id", on_delete: :cascade

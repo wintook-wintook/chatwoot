@@ -4,7 +4,8 @@
 # sus etapas y los motivos de cierre (Cases::QuickSetup). Solo administradores. Se incluye en
 # Assistant::Tools; lo confirmado lo hace Assistant::SetupRunner.
 module Assistant::SetupTools
-  SETUP_PROPOSAL_TOOLS = %w[propose_account_setup].freeze
+  include Assistant::BookingTools # Plan-Agenda-Citas: agendar con tipo de cita (va con lo de armar la agenda de la cuenta)
+  SETUP_PROPOSAL_TOOLS = %w[propose_account_setup propose_booking].freeze # propose_booking: Assistant::BookingTools
   NAVIGATION_TOOLS = %w[open_page open_builder].freeze # abren una pantalla (Assistant::Tools#call)
   CLASS_NAMES = { 'commercial' => 'ventas', 'support' => 'servicio', 'work_order' => 'orden de trabajo',
                   'project' => 'proyecto' }.freeze

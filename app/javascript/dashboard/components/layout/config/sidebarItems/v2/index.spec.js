@@ -221,6 +221,7 @@ describe('Menú v2', () => {
           'TICKET_TASK_OUTCOMES',
           'EQUIPMENT_TYPES',
           'OBLIGATION_TYPES',
+          'APPOINTMENT_TYPES',
         ],
       ],
       [

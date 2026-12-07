@@ -101,6 +101,7 @@ export const DISTRIBUTOR_BLOCKED = [
   'unit_inventory',
   'unit_types',
   'surveys_catalog', // Plan-Encuestas
+  'appointment_types', // Plan-Agenda-Citas
   'survey_results',
   'canned_list',
 ];

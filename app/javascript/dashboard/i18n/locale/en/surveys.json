@@ -59,7 +59,8 @@
       "visit_done": "Al reportar una visita agendada",
       "event_attended": "Al cerrar un evento, a quien asistió",
       "contract_renewal": "Antes de que venza un contrato",
-      "conversation_resolved": "Al resolver una conversación"
+      "conversation_resolved": "Al resolver una conversación",
+      "appointment_held": "When an appointment of a type is marked as held"
     },
     "WHEN": {
       "HINT": "Se manda sola por WhatsApp (con la ventana de 24 h abierta) o por correo; si no se puede, queda pendiente para mandarla a mano. También la puedes mandar desde la ficha del cliente.",
@@ -70,7 +71,8 @@
       "DAYS_BEFORE": "Días antes de vencer",
       "INBOX": "Bandeja",
       "DELAY": "Esperar (minutos)",
-      "NONE": "Solo se manda a mano o por su liga."
+      "NONE": "Solo se manda a mano o por su liga.",
+      "APPOINTMENT_TYPE": "Appointment type"
     },
     "AFTER": {
       "LOW_TITLE": "Calificación baja",

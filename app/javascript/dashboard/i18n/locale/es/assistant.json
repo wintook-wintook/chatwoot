@@ -173,6 +173,7 @@
       "PRESET_NAME": "Nombre de la plantilla",
       "save_follow_up_preset": "Guardar plantilla",
       "account_setup": "Armar tu cuenta",
+      "booking": "Agendar la cita",
       "whatsapp_call": "Llamar por WhatsApp",
       "CALL_HINT": "Al confirmar, la llamada sale de tu navegador y hablas tú (permite el micrófono). Si el cliente no ha permitido llamadas, se le manda la solicitud por WhatsApp."
     },

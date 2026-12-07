@@ -6,7 +6,7 @@ category: Agentes IA
 keywords: [atencion a prospectos, su cuenta, armar la cuenta, cuanto llevo, agregar a la cuenta, citas de servicio, duracion del servicio, varias citas, cita para otra persona, prospectos, calificar, preguntas para calificar, temperatura, caliente, tibio, frio, objeciones, esta caro, datos obligatorios, agendar cita, cita, horarios, reconectar google, cotizar, cotizacion, seguimiento, recordatorios, plantillas, 24 horas, tu empresa, que sabe, productos y precios, catalogo, inventario de unidades, autos, lotes, casas, seminuevos, cuantas opciones, da el precio, fotos, si no hay lo que busca, cuando se hable de, financiamiento, prueba de manejo, descartar, pasar a una persona, ya es cliente, bienvenida, anuncios, como le va]
 pages: [ready_agents, ai_agents]
 sources: [app/javascript/dashboard/views/readyAgents/ReadyAgentModal.vue, app/javascript/dashboard/views/readyAgents/UnitOffer.vue, app/services/motor2/functions/prospects.rb, app/services/motor2/functions/prospect_units.rb, app/services/motor2/skills/units.rb]
-reviewed: 2026-12-06
+reviewed: 2026-12-07
 ---
 ## Para qué sirve
 El agente que atiende a la gente nueva que escribe (de anuncios, la página o campañas): contesta dudas, califica con tus preguntas, marca la temperatura, recomienda productos, cotiza, agenda citas y pasa al vendedor.
@@ -65,3 +65,6 @@ Agentes IA › Agentes listos: «Editar» en el agente (o crea uno nuevo). Lo co
 
 ### Si quien escribe ya es cliente
 Si en la misma bandeja tienes un agente de «Atención a clientes», quien ya es cliente va con él. Si no, con «Solo atiende prospectos» marcado (así viene), a quien ya es cliente (su organización está en etapa Cliente o ya tiene una oportunidad ganada o un caso de servicio) no le hace preguntas: le contesta «Te comunico con Ana, en un momento te escribe» (fuera de horario, «te escribe en cuanto abramos»), se lo asigna a su responsable fijo (o a quien elegiste para clientes sin responsable) y deja una nota.
+
+## Citas con un tipo de cita
+En la parte de citas puedes elegir «Agenda con un tipo de cita» (Catálogos › Tipos de cita): quién atiende, la duración, la modalidad y las reglas salen del tipo y se configuran una sola vez para todos tus agentes ([[agenda_citas]]). Sin tipo, usa sus campos de siempre.

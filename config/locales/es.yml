@@ -98,6 +98,29 @@ es:
     no_price: "«%{name}» no tiene precio en tu lista de precios."
   capabilities:
     turned_off: "«%{name}» está apagada: el Administrador prende su módulo en Ajustes › Tu empresa › Módulos."
+  booking:
+    confirm: "Hola %{name}. Te recordamos tu cita de %{type} el %{when} con %{company}. ¿Nos confirmas que vienes? Si necesitas cambiarla, dinos."
+    deposit_expired: "Tu cita de %{type} del %{when} se canceló porque no recibimos el anticipo. Si aún la quieres, escríbenos y la volvemos a agendar."
+    no_show: "Hola %{name}, te esperamos en tu cita de %{type}. ¿Quieres agendar otra fecha? Aquí eliges el horario: %{url}"
+    waitlist: "Hola %{name}, se liberó un horario para %{type}: %{when}. Si lo quieres, apártalo aquí: %{url}"
+    deposit: "Para apartar tu cita se pide un anticipo de %{amount}. %{instructions}"
+    public:
+      title: "Reserva tu cita"
+      pick_service: "¿Qué servicio quieres?"
+      pick_person: "¿Con quién?"
+      anyone: "Con quien esté libre"
+      pick_time: "Elige tu horario"
+      no_slots: "No hay horarios libres en estos días. Déjanos tus datos y te avisamos cuando se libere uno."
+      waitlist: "Avísenme cuando haya lugar"
+      name: "Tu nombre"
+      phone: "Tu teléfono"
+      email: "Tu correo (opcional)"
+      book: "Reservar"
+      booked: "¡Listo! Tu cita quedó para el %{when}."
+      waiting: "Listo, te avisamos cuando se libere un horario."
+      taken: "Ese horario se acaba de ocupar. Elige otro."
+      more: "Ver más horarios"
+      pay: "Pagar el anticipo"
   surveys:
     errors:
       no_questions: "La encuesta necesita al menos una pregunta."

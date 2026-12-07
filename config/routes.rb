@@ -91,6 +91,18 @@ Rails.application.routes.draw do
             post :reset
           end
           # Plan-Venta-Unidades U1 — tipos de unidad (Catálogos) e Inventario de unidades (Ventas)
+          # Plan-Agenda-Citas — tipos de cita (base) y horarios por persona, recursos y reportes (Agenda avanzada)
+          resources :appointment_types, only: [:index, :create, :update, :destroy] do
+            collection do
+              post :import
+              put :schedules
+              put :resources
+              get :report
+              post :book
+              post :mark
+            end
+            member { get :slots }
+          end
           # Plan-Encuestas — catálogo, disparadores, respuestas, mandar a mano y resultados (módulo surveys)
           resources :surveys, only: [:index, :create, :update, :destroy] do
             collection { match :settings, via: %i[get patch] }
@@ -1588,6 +1600,10 @@ Rails.application.routes.draw do
   # Campaña con Vendedor IA — clic en una liga de un correo de campaña (TrackingCampaigns::ClickLink)
   get 'c/:token', to: 'public/campaign_clicks#show', as: :public_campaign_click
   # Campaña con IA — Encuesta por correo (TrackingCampaigns::SurveyLink): GET las preguntas, POST las guarda
+  # Plan-Agenda-Citas (Agenda avanzada) — la página pública de reservas de un tipo de cita
+  get  'reservar/:token', to: 'public/bookings#show', as: :public_booking
+  post 'reservar/:token', to: 'public/bookings#create'
+  post 'reservar/:token/espera', to: 'public/bookings#waitlist'
   # Plan-Encuestas — donde el cliente contesta (su liga, la liga general / QR y el referido de un promotor)
   get  'opinion/e/:public_token', to: 'public/surveys#general', as: :public_survey_general
   post 'opinion/e/:public_token', to: 'public/surveys#answer_general'

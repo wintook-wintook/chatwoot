@@ -88,7 +88,12 @@ export default {
   <div class="flex flex-col gap-4">
     <label class="text-sm">
       {{ t('FIELDS.DESCRIPTION') }}
-      <input v-model="draft.description" class="!mb-0" :disabled="!canEdit" />
+      <input
+        v-model="draft.description"
+        type="text"
+        class="!mb-0"
+        :disabled="!canEdit"
+      />
     </label>
     <label class="text-sm">
       {{ t('FIELDS.INTRO') }}
@@ -152,6 +157,7 @@ export default {
       </div>
       <input
         v-model="question.text"
+        type="text"
         class="!mb-0"
         :placeholder="t('Q.TEXT')"
         :disabled="!canEdit"

@@ -10,6 +10,7 @@
 -->
 <script>
 import ReplyWait from './ReplyWait.vue';
+import AppointmentTypePicker from './AppointmentTypePicker.vue'; // Plan-Agenda-Citas
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import ReadyAgentsAPI from 'dashboard/api/readyAgents';
@@ -101,6 +102,8 @@ const blank = kind => ({
     client_user_id: '',
     client_team_id: '',
     only_prospects: true,
+    // Plan-Agenda-Citas: con un tipo de cita, lo de abajo sale del tipo ('' = sus campos de siempre).
+    appointment_type_id: '',
     // Citas: con quién (Google conectado), duración, tipo y lugar o liga.
     appointment_user_ids: [],
     appointment_minutes: '30',
@@ -141,6 +144,7 @@ const blank = kind => ({
 export default {
   name: 'ReadyAgentModal',
   components: {
+    AppointmentTypePicker,
     ReplyWait,
     AgentFiles,
     SourceOrder,
@@ -286,7 +290,11 @@ export default {
       return !!(this.form.name.trim() && this.form.inbox_ids.length);
     },
     canSave() {
-      if (this.appointment && !this.form.settings.appointment_user_ids.length)
+      if (
+        this.appointment &&
+        !this.form.settings.appointment_type_id &&
+        !this.form.settings.appointment_user_ids.length
+      )
         return false;
       return this.form.name.trim() && this.form.inbox_ids.length;
     },
@@ -1032,9 +1040,15 @@ export default {
               v-if="appointment"
               class="flex flex-col gap-2 p-3 rounded-lg bg-slate-25 dark:bg-slate-800"
             >
-              <span class="field-label !mb-0">{{
-                t('FIELDS.APPOINTMENT_USERS')
-              }}</span>
+              <!-- Plan-Agenda-Citas: el tipo de cita de la cuenta (vacío = los campos de abajo) -->
+              <AppointmentTypePicker
+                v-model="form.settings.appointment_type_id"
+              />
+              <span
+                v-if="!form.settings.appointment_type_id"
+                class="field-label !mb-0"
+                >{{ t('FIELDS.APPOINTMENT_USERS') }}</span
+              >
               <p
                 v-if="!calendarUsers.length"
                 class="m-0 text-xs text-amber-700"

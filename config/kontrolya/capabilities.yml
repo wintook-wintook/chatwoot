@@ -168,6 +168,13 @@ purchases:
   general: true
   depends: [quotes]
   sectors: [S3]
+booking_pro:
+  code: C-AGENDA-PRO
+  name: Agenda avanzada
+  about: Horario por persona y excepciones, quién hace qué servicio, reglas de agenda, recursos, página pública de reservas, confirmación y faltas, lista de espera, anticipo y reportes de ocupación.
+  status: ready
+  beta: true
+  sectors: [S1, S2, S3, S5, S6, S7]
 surveys:
   code: C-ENCUESTAS
   name: Encuestas

@@ -127,11 +127,21 @@ class Motor2::Functions::Form
     data['voice_mode'] = settings['voice_mode'].to_s.presence_in(%w[company own]) || 'company' if settings.key?('voice_mode')
   end
 
+  # Plan-Agenda-Citas: «Agenda citas» con un tipo de cita (Booking::AgentSettings). Vacío = sus campos de siempre.
+  def booking(data, settings)
+    return unless settings.key?('appointment_type_id')
+
+    id = settings['appointment_type_id'].to_s.presence&.to_i
+    id = nil unless id && AppointmentType.exists?(account_id: @account.id, id: id)
+    data['booking'] = { 'appointment_type_id' => id }.compact
+  end
+
   def assign_settings(kind)
     settings = Motor2::Sanitizer.plain(@params['settings'])
     data = @template.motor2.to_h.deep_dup
     data['answers'] = Motor2::Functions.klass(kind).sanitize(settings)
     texts(data, settings)
+    booking(data, settings)
     @template.motor2 = data
     minutes = data.dig('answers', 'appointment_minutes').to_i
     @template.calendar_event_duration = minutes if minutes.positive?

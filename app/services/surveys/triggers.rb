@@ -60,6 +60,7 @@ module Surveys::Triggers
     when 'event_attended' then { contact: record.contact }
     when 'contract_renewal' then { contact: record.contact, evaluated_user: record.try(:assignee) }
     when 'conversation_resolved' then conversation_context(record)
+    when 'appointment_held' then { contact: record.contact, evaluated_user: record.organizer, appointment_type_id: record.appointment_type_id }
     end
   end
 

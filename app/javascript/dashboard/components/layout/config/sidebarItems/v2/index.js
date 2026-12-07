@@ -213,6 +213,7 @@ const CATALOG_GROUPS = [
       'gestorTickets_task_outcomes',
       'workshop_equipment_types',
       'obligation_types',
+      'appointment_types',
     ],
   },
   {
@@ -290,6 +291,13 @@ const catalogItems = accountId => {
       capability: 'route_sales',
       toState: url('route-sales/fleet'),
       toStateName: 'route_fleet',
+    },
+    // Plan-Agenda-Citas — cómo se agenda cada cita (agentes, Dali, Agenda y página de reservas).
+    {
+      icon: 'calendar',
+      label: 'APPOINTMENT_TYPES',
+      toState: url('appointment-types'),
+      toStateName: 'appointment_types',
     },
     // Plan-Encuestas — las encuestas, cuándo se mandan y qué pasa con una calificación baja.
     {
@@ -1021,6 +1029,7 @@ const catalogos = accountId => ({
     'route_fleet',
     'sales_routes',
     'surveys_catalog',
+    'appointment_types',
   ],
   menuItems: catalogGroups(accountId),
 });

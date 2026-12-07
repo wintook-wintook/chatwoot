@@ -1,0 +1,37 @@
+---
+key: agenda_citas
+title: Tipos de cita y Agenda avanzada (reservas)
+areas: [agenda, settings]
+keywords: [tipo de cita, tipos de cita, citas, agendar, agenda, reservas, reservar, pagina de reservas, liga de reservas, qr de reservas, quien atiende, por turnos, elegir con quien, duracion de la cita, horario del equipo, horario por persona, vacaciones, dias festivos, cabina, sillon, consultorio, recursos, tiempo entre citas, anticipacion, tope de citas, confirmar cita, falta, no llego, lista de espera, anticipo, deposito, ocupacion, agenda avanzada, traer las citas de mis agentes]
+pages: [appointment_types, ready_agents]
+sources: [app/models/appointment_type*.rb, app/models/booking_*.rb, app/services/booking/*.rb, app/controllers/api/v1/accounts/appointment_types_controller.rb, app/controllers/public/bookings_controller.rb, app/javascript/dashboard/views/appointmentTypes/*.vue, app/javascript/dashboard/views/readyAgents/AppointmentTypePicker.vue, app/javascript/dashboard/i18n/locale/es/appointmentTypes.json]
+reviewed: 2026-12-07
+---
+## Para qué sirve
+Configurar **una sola vez** cómo se agenda cada cita de tu empresa (consulta, limpieza facial, visita de valuación, demo…): cuánto dura, si es en tu sucursal, por llamada, videollamada o a domicilio, quién atiende y cómo se reparte. Tus agentes de IA, Dali y la Agenda usan las mismas reglas. Con el módulo **«Agenda avanzada»** además: horario de cada persona con vacaciones, quién hace qué servicio, reglas, cabinas o consultorios, página pública de reservas, confirmación, faltas, lista de espera, anticipo y reportes.
+
+## Dónde está
+Catálogos › Casos y servicio › «Tipos de cita» ([[appointment_types]]). Lo cambia el Administrador o quien tiene la Agenda en «Todo».
+
+## Cómo se hace
+1. «Nuevo tipo de cita»: nombre, duración (fija o según los servicios que elija el cliente), modalidad, lugar o liga, color y los servicios del catálogo que entran.
+2. «Quién atiende»: marca a las personas. «Si hay varias personas»: el primero que esté libre, por turnos (al que lleva menos citas) o siempre la misma. «El cliente puede elegir con quién»: si lo marcas, el agente y la página de reservas le dejan escoger.
+3. Recordatorio antes de la cita y la política (cancelaciones, retrasos).
+4. Guarda y usa «Probar horarios» para ver los horarios libres con esas reglas.
+5. Los horarios salen del Google Calendar de cada persona si lo tiene conectado; si no, de su horario (Agenda avanzada) o de lunes a viernes de 9 a 18, sin empalmar con sus citas de Kontrolya.
+
+### En tus agentes
+En el agente (Agentes IA › Agentes listos), en la parte de citas, elige «Agenda con un tipo de cita». Con un tipo, quién atiende, la duración, la modalidad y las reglas salen del tipo (los campos del agente ya no se usan); sin tipo, el agente agenda como siempre. «Traer las citas de mis agentes» (arriba de Tipos de cita) crea un tipo por cada agente que agenda, con lo que ya tenía, y se lo asigna.
+
+### Con Dali
+Pídele «agéndale a Mario una limpieza facial»: busca los horarios de ese tipo y te deja la tarjeta para confirmar.
+
+## Agenda avanzada (módulo)
+- **Horarios del equipo:** los tramos de cada día por persona y sus vacaciones o días especiales.
+- **En cada tipo:** cuántos minutos libres antes y después, anticipación mínima, hasta cuántos días adelante, tope de citas por persona al día, cada cuántos minutos salen los horarios, pedir que confirme un día antes y, si falta, ofrecerle otra fecha.
+- **Quién hace qué:** en «Quién atiende», los servicios que hace cada persona y su peso en el reparto.
+- **Cabinas y recursos:** cabinas, sillones o consultorios; si el tipo los necesita, dos citas no se empalman en el mismo.
+- **Anticipo:** monto fijo o porcentaje, liga de pago e instrucciones; la cita queda con «anticipo pendiente» y, si pones horas, se cancela sola si no se paga.
+- **Página de reservas:** marca «Sale en la página pública de reservas» y comparte su liga o su QR: el cliente elige servicio, con quién (si lo dejas) y horario, deja su nombre y teléfono y queda agendado. Si no hay lugar, puede anotarse en la **lista de espera**: cuando alguien cancela, se le avisa.
+- **Reportes:** citas, faltas, canceladas, anticipos pendientes; por persona (citas, horas y ocupación contra su horario), por tipo y de dónde salieron (agente, página, Dali, Agenda).
+- Con el módulo Encuestas puedes mandar una encuesta «Cuando una cita de un tipo se marca como hecha» ([[encuestas]]).

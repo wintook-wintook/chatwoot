@@ -101,6 +101,7 @@ export default {
       <label class="text-sm">
         {{ t('AFTER.REVIEW_URL') }}
         <input
+          type="text"
           :value="promoter.review_url"
           class="!mb-0"
           :placeholder="t('AFTER.REVIEW_PLACEHOLDER')"
