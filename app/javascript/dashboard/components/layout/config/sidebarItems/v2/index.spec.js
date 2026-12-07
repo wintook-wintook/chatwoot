@@ -144,7 +144,6 @@ describe('Menú v2', () => {
       'BUSINESS_SUMMARY',
       'SALES_DASHBOARD',
       'SERVICE_DASHBOARD',
-      'CONVERSATION_ANALYSIS',
       'ROUTE_SALES_REPORT',
       'CASE_RATINGS',
       'PROFITABILITY',
@@ -154,21 +153,22 @@ describe('Menú v2', () => {
     ]);
     expect(menuFor(route('organizations_dashboard')).parentNav).toBe('reports');
     // Plan-Organizador-Sectores F1.5 — Calificaciones solo con la capacidad «Calificar al cerrar».
-    expect(informes.menuItems[5].capability).toBe('case_survey');
-    // Análisis de conversaciones: los mismos que ven Mi negocio.
-    expect(informes.menuItems[3]).toMatchObject({
-      toStateName: 'conversation_analysis',
-      visibleGetter: 'caseTickets/getCanViewBusinessSummary',
-    });
+    expect(informes.menuItems[4].capability).toBe('case_survey');
     expect(menuFor(route('conversation_analysis')).parentNav).toBe('reports');
     expect(menuFor(route('case_ratings')).parentNav).toBe('reports');
     expect(informes.menuItems[1].toState).toContain(
       'tickets/commercial/metrics'
     );
     expect(informes.menuItems[2].toState).toContain('tickets/support/metrics');
-    const grupo = informes.menuItems[9];
+    const grupo = informes.menuItems[8];
     expect(grupo.collapsible).toBe(true);
+    // Análisis de conversaciones: primero del grupo Conversaciones; los mismos que ven Mi negocio.
+    expect(grupo.children[0]).toMatchObject({
+      toStateName: 'conversation_analysis',
+      visibleGetter: 'caseTickets/getCanViewBusinessSummary',
+    });
     expect(grupo.children.map(c => c.label)).toEqual([
+      'CONVERSATION_ANALYSIS',
       'REPORTS_LIVE',
       'REPORTS_CONVERSATION',
       'REPORTS_BY_AGENT',

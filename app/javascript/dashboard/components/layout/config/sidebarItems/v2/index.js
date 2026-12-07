@@ -879,14 +879,6 @@ const informes = (accountId, route) => {
         CLASS_VIEW_ROUTES.metrics,
         'SERVICE_DASHBOARD'
       ),
-      // Lo que Dali encuentra en las conversaciones (antes al final de Mi negocio): los mismos que ven Mi negocio.
-      {
-        icon: 'wand',
-        label: 'CONVERSATION_ANALYSIS',
-        visibleGetter: 'caseTickets/getCanViewBusinessSummary',
-        toState: frontendURL(`accounts/${accountId}/conversation-analysis`),
-        toStateName: 'conversation_analysis',
-      },
       // Venta en ruta: efectividad por vendedor y repartos por chofer.
       {
         icon: 'location',
@@ -935,20 +927,34 @@ const informes = (accountId, route) => {
         collapsible: true,
         toState: 'reports_group_conversations',
         toStateName: 'account_overview_reports',
-        children: REPORTS_GROUP.filter(([name]) => byName(name)).map(
-          ([name, label]) => {
-            const item = byName(name);
-            return {
-              id: `report-${name}`,
-              label,
-              icon: item.icon,
-              translate: true,
-              featureFlag: item.featureFlag,
-              toState: item.toState,
-              toStateName: name,
-            };
-          }
-        ),
+        children: [
+          // Lo que Dali encuentra en las conversaciones, primero del grupo: los mismos que ven Mi negocio.
+          {
+            id: 'report-conversation_analysis',
+            label: 'CONVERSATION_ANALYSIS',
+            icon: 'wand',
+            translate: true,
+            wrapLabel: true,
+            visibleGetter: 'caseTickets/getCanViewBusinessSummary',
+            toState: frontendURL(`accounts/${accountId}/conversation-analysis`),
+            toStateName: 'conversation_analysis',
+          },
+          ...REPORTS_GROUP.filter(([name]) => byName(name)).map(
+            ([name, label]) => {
+              const item = byName(name);
+              return {
+                id: `report-${name}`,
+                label,
+                icon: item.icon,
+                translate: true,
+                wrapLabel: true,
+                featureFlag: item.featureFlag,
+                toState: item.toState,
+                toStateName: name,
+              };
+            }
+          ),
+        ],
       },
     ].filter(Boolean),
   };

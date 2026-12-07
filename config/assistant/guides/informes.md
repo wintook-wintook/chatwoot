@@ -20,7 +20,7 @@ sources:
   - app/policies/report_policy.rb
   - app/models/case_setting.rb
   - app/javascript/dashboard/components/layout/config/sidebarItems/v2/index.js
-reviewed: 2026-12-03
+reviewed: 2026-12-07
 ---
 ## Para qué sirve
 Informes junta en un solo menú la foto del negocio, los dashboards de cada área y el detalle de cómo se atienden las conversaciones.
@@ -30,13 +30,12 @@ En el menú Informes, en este orden:
 - Resumen del negocio: la foto de toda la empresa. Es la misma pantalla que Inicio › Mi negocio.
 - Dashboard de ventas: cómo van las oportunidades (es el mismo «Dashboard» de Ventas › Oportunidades).
 - Dashboard de servicio: los casos de servicio (el mismo «Dashboard» de Servicio › Casos). Abre la última clase de servicio que usaste (Soporte, si no has usado otra).
-- Análisis de conversaciones ([[conversation_analysis]]): Dali lee una muestra de conversaciones y te dice de qué hablan, quejas, ventas que se escapan y clientes molestos (detalle abajo).
 - Venta en ruta ([[route_sales_report]], solo con el módulo «Venta en ruta y reparto»): efectividad por vendedor y repartos por chofer. Detalle en la guía [[venta_en_ruta]].
 - Calificaciones ([[case_ratings]]): lo que calificaron los clientes al cerrar sus casos. Detalle en la guía [[calificaciones]].
 - Rentabilidad ([[profitability]]): lo que te deja cada cliente, ingreso contra horas por costo. Detalle en la guía [[rentabilidad]].
 - Dashboard de clientes: prospectos y clientes.
 - Dashboard de campañas: los seguimientos de los Agentes IA (el mismo de Campañas › Dashboard).
-- Conversaciones (se despliega): En vivo, Conversaciones, Por usuario, Por equipo, Por bandeja, Por etiqueta, Satisfacción (CSAT) y Bot.
+- Conversaciones (se despliega): primero Análisis de conversaciones ([[conversation_analysis]]: Dali lee una muestra de conversaciones y te dice de qué hablan, quejas, ventas que se escapan y clientes molestos; detalle abajo), luego En vivo, Conversaciones, Por usuario, Por equipo, Por bandeja, Por etiqueta, Satisfacción (CSAT) y Bot.
 Al pulsar Informes en el menú principal se abre En vivo. Los dashboards de ventas y de servicio solo salen si tu empresa usa casos; Bot, solo si la cuenta tiene el bot activado; Análisis de conversaciones, a quien ve Mi negocio.
 
 ## Qué contesta cada uno
@@ -66,11 +65,11 @@ Al pulsar Informes en el menú principal se abre En vivo. Los dashboards de vent
 4. «Explícame la semana»: Dali te cuenta cómo va el negocio en tres partes, «Va bien», «Preocupa» y «Hoy haría», solo con las cifras de la pantalla. «Volver a explicar» lo rehace.
 5. Bloques por área, solo de las clases de caso que usa tu empresa: «Ventas · ¿cuánto vendimos y cuánto entra?» (Vendido, Tasa de cierre, Entra esta semana, Entra este mes, En juego), «Soporte · ¿estamos atendiendo bien?» (Casos abiertos, SLA vencido, Primera respuesta, Satisfacción), «Órdenes de trabajo · ¿cumplimos en campo?» (Órdenes abiertas, Visitas vencidas, Terminadas a tiempo, Esperando conformidad) y «Proyectos · ¿van a tiempo?» (Proyectos abiertos, Atrasados, En riesgo, Sobre presupuesto). «Ver los números →» abre el dashboard de esa área.
 6. «Conversaciones · ¿cómo estamos atendiendo por chat?» (si la cuenta tiene bandejas): Conversaciones nuevas, Sin atender ahora, Primera respuesta, Tiempo de resolución, Satisfacción, «Por canal» y «¿De qué hablan? (etiquetas más usadas)».
-7. «Ver el análisis de conversaciones con Dali →»: lleva a Informes › Análisis de conversaciones (abajo).
+7. «Ver el análisis de conversaciones con Dali →»: lleva a Informes › Conversaciones › Análisis de conversaciones (abajo).
 8. Al final: «¿Quién está vendiendo?» (los que más ganaron) y «¿Quién tiene más cosas vencidas?».
 
 ### Análisis de conversaciones con Dali
-1. Entra a Informes › «Análisis de conversaciones» ([[conversation_analysis]]). Lo ven los administradores, Supervisor, Consulta y a quienes autoricen para Mi negocio.
+1. Entra a Informes › Conversaciones › «Análisis de conversaciones» (el primero del grupo) ([[conversation_analysis]]). Lo ven los administradores, Supervisor, Consulta y a quienes autoricen para Mi negocio.
 2. Elige el «Período» («Últimos 7 días», «Últimos 30 días», «Este mes» o «Mes pasado») y cuántas conversaciones lee («Conversaciones:», 100 por omisión, de 10 a 150).
 3. Pulsa «Analizar». Dali lee la muestra (puede tardar hasta un minuto) y te da cuatro recuadros: «¿De qué nos están hablando?», «Quejas que se repiten», «Ventas que se escapan (sin oportunidad)» y «Clientes molestos». Cada #número abre su conversación.
 4. Cuesta tokens, por eso es a pedido. Si cambias el período o la muestra te avisa; «Analizar de nuevo» lo rehace.
