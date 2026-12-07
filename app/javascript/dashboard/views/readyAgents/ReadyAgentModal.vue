@@ -10,6 +10,7 @@
 -->
 <script>
 import ReplyWait from './ReplyWait.vue';
+import AppointmentTypePicker from './AppointmentTypePicker.vue'; // Plan-Agenda-Citas
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import ReadyAgentsAPI from 'dashboard/api/readyAgents';
@@ -22,6 +23,9 @@ import AgentVoice from './AgentVoice.vue';
 import AgentBusiness from './AgentBusiness.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
 import QuoteMode from './QuoteMode.vue';
+import TemplateEye from './TemplateEye.vue';
+import UnitOffer from './UnitOffer.vue';
+import UnitTypesAPI from 'dashboard/api/unitTypes';
 
 const T = 'READY_AGENTS';
 // Las preguntas para calificar: una sola lista, en orden, que se hacen tal cual. Un agente nuevo
@@ -99,6 +103,8 @@ const blank = kind => ({
     client_user_id: '',
     client_team_id: '',
     only_prospects: true,
+    // Plan-Agenda-Citas: con un tipo de cita, lo de abajo sale del tipo ('' = sus campos de siempre).
+    appointment_type_id: '',
     // Citas: con quién (Google conectado), duración, tipo y lugar o liga.
     appointment_user_ids: [],
     appointment_minutes: '30',
@@ -108,8 +114,15 @@ const blank = kind => ({
     appointment_services: false,
     // Tu negocio
     business_what: '',
-    // ¿Dónde están tus productos y precios? catalog | google_sheet:<id> | canned | none (paso «Qué sabe»).
+    // ¿Dónde están tus productos y precios? catalog | google_sheet:<id> | canned | none | units (paso «Qué sabe»).
     price_source: '',
+    // Plan-Venta-Unidades U2 — el Inventario además de otra fuente, qué tipos y «Cómo ofrece» (vacío = como siempre).
+    units_too: false,
+    unit_type_ids: [],
+    offer_count: '',
+    price_mode: '',
+    photos_mode: '',
+    no_match: '',
     business_who: '',
     business_coverage: '',
     business_why: '',
@@ -132,11 +145,14 @@ const blank = kind => ({
 export default {
   name: 'ReadyAgentModal',
   components: {
+    AppointmentTypePicker,
     ReplyWait,
     AgentFiles,
     SourceOrder,
     FollowUpPlan,
     QuoteMode,
+    TemplateEye,
+    UnitOffer,
     AgentVoice,
     WizardTabs,
     SubTabs,
@@ -169,6 +185,8 @@ export default {
       testing: false,
       step: 'agent',
       pendingFiles: [],
+      // Tipos de unidad activos (módulo «Venta de unidades»); vacío = sin Inventario.
+      unitTypes: [],
     };
   },
   computed: {
@@ -190,6 +208,11 @@ export default {
     },
     objectives() {
       return ['handoff', 'appointment', 'opportunity', 'collect'];
+    },
+    // «Ver la unidad» (prueba de manejo, recorrido) solo con el Inventario de unidades.
+    appointmentKinds() {
+      const kinds = ['llamada', 'videollamada', 'visita', 'oficina'];
+      return this.unitTypes.length ? [...kinds, 'unidad'] : kinds;
     },
     appointment() {
       return this.form.settings.objective === 'appointment';
@@ -229,8 +252,19 @@ export default {
           about: s.about,
           faq: s.sheet_mode === 'faq',
         }));
+      const units = this.unitTypes.length
+        ? [
+            {
+              value: 'units',
+              label: this.t('KNOWS.PRICES.units', {
+                types: this.unitTypes.map(u => u.plural_name).join(', '),
+              }),
+            },
+          ]
+        : [];
       return [
         ...options,
+        ...units,
         { value: 'canned', label: this.t('KNOWS.PRICES.canned') },
         { value: 'none', label: this.t('KNOWS.PRICES.none') },
       ];
@@ -258,7 +292,11 @@ export default {
       return !!(this.form.name.trim() && this.form.inbox_ids.length);
     },
     canSave() {
-      if (this.appointment && !this.form.settings.appointment_user_ids.length)
+      if (
+        this.appointment &&
+        !this.form.settings.appointment_type_id &&
+        !this.form.settings.appointment_user_ids.length
+      )
         return false;
       return this.form.name.trim() && this.form.inbox_ids.length;
     },
@@ -269,6 +307,21 @@ export default {
       handler(open) {
         if (open) this.reset();
       },
+    },
+    // Al elegir «En mi Inventario de unidades» con las preguntas de ejemplo sin tocar, van las del tipo
+    // (auto: qué buscas, presupuesto, contado o crédito, auto a cuenta).
+    'form.settings.price_source'(value) {
+      if (value !== 'units' || !this.unitTypes.length) return;
+      const current = this.form.settings.question_list.map(q => q.text);
+      const examples = this.exampleQuestions().map(q => q.text);
+      const untouched =
+        !current.length || current.join('|') === examples.join('|');
+      const preset = this.unitTypes.find(u => u.preset)?.preset;
+      const key = `${T}.KNOWS.UNITS.QUESTIONS.${preset}`;
+      if (!untouched || !preset || !this.$te(key)) return;
+      this.form.settings.question_list = this.$t(key)
+        .split('|')
+        .map(text => ({ text }));
     },
   },
   methods: {
@@ -329,6 +382,27 @@ export default {
       this.pendingFiles = [];
       this.$store.dispatch('agents/get');
       this.$store.dispatch('teams/get');
+      this.loadUnitTypes();
+    },
+    // Con el módulo «Venta de unidades», sus tipos (para «En mi Inventario de unidades»).
+    async loadUnitTypes() {
+      const accountId = Number(this.$route.params.accountId);
+      const on =
+        this.kind === 'prospects' &&
+        this.$store.getters['accounts/hasCapability'](
+          accountId,
+          'unit_inventory'
+        );
+      if (!on) {
+        this.unitTypes = [];
+        return;
+      }
+      try {
+        const { data } = await UnitTypesAPI.list();
+        this.unitTypes = data.unit_types.filter(u => u.active);
+      } catch {
+        this.unitTypes = [];
+      }
     },
     go(step) {
       // Al crear, no se avanza sin nombre y bandeja; al editar se salta a cualquier paso.
@@ -704,6 +778,12 @@ export default {
                 {{ t('KNOWS.PRICES.SHEET_FAQ') }}
               </p>
             </fieldset>
+            <UnitOffer
+              v-if="kind === 'prospects'"
+              v-model="form.settings"
+              :unit-types="unitTypes"
+              :disabled="!answersDoubts"
+            />
             <p
               v-if="!answersDoubts"
               class="p-2 m-0 text-xs rounded-md bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
@@ -962,9 +1042,15 @@ export default {
               v-if="appointment"
               class="flex flex-col gap-2 p-3 rounded-lg bg-slate-25 dark:bg-slate-800"
             >
-              <span class="field-label !mb-0">{{
-                t('FIELDS.APPOINTMENT_USERS')
-              }}</span>
+              <!-- Plan-Agenda-Citas: el tipo de cita de la cuenta (vacío = los campos de abajo) -->
+              <AppointmentTypePicker
+                v-model="form.settings.appointment_type_id"
+              />
+              <span
+                v-if="!form.settings.appointment_type_id"
+                class="field-label !mb-0"
+                >{{ t('FIELDS.APPOINTMENT_USERS') }}</span
+              >
               <p
                 v-if="!calendarUsers.length"
                 class="m-0 text-xs text-amber-700"
@@ -1007,16 +1093,7 @@ export default {
                     t('FIELDS.APPOINTMENT_KIND')
                   }}</span>
                   <select v-model="form.settings.appointment_kind">
-                    <option
-                      v-for="k in [
-                        'llamada',
-                        'videollamada',
-                        'visita',
-                        'oficina',
-                      ]"
-                      :key="k"
-                      :value="k"
-                    >
+                    <option v-for="k in appointmentKinds" :key="k" :value="k">
                       {{ t(`APPOINTMENT_KINDS.${k}`) }}
                     </option>
                   </select>
@@ -1063,12 +1140,22 @@ export default {
                 <span class="field-label">{{
                   t('FIELDS.APPOINTMENT_NOTICE_TEMPLATE')
                 }}</span>
-                <select v-model="form.settings.appointment_notice.template">
-                  <option value="">{{ t('FIELDS.NO_TEMPLATE') }}</option>
-                  <option v-for="tpl in waTemplates" :key="tpl" :value="tpl">
-                    {{ tpl }}
-                  </option>
-                </select>
+                <span class="flex items-center gap-2">
+                  <select
+                    v-model="form.settings.appointment_notice.template"
+                    class="!mb-0"
+                  >
+                    <option value="">{{ t('FIELDS.NO_TEMPLATE') }}</option>
+                    <option v-for="tpl in waTemplates" :key="tpl" :value="tpl">
+                      {{ tpl }}
+                    </option>
+                  </select>
+                  <TemplateEye
+                    v-if="form.settings.appointment_notice.template"
+                    :key="form.settings.appointment_notice.template"
+                    :name="form.settings.appointment_notice.template"
+                  />
+                </span>
               </label>
             </div>
             <div class="grid grid-cols-2 gap-3">

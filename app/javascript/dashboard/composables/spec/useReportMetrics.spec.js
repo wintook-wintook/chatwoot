@@ -4,8 +4,11 @@ import { useMapGetter } from 'dashboard/composables/store';
 import { summary, botSummary } from './fixtures/reportFixtures';
 
 vi.mock('dashboard/composables/store');
-vi.mock('@chatwoot/utils', () => ({
-  formatTime: vi.fn(time => `formatted_${time}`),
+vi.mock('dashboard/composables/useI18n', () => ({
+  useI18n: () => ({
+    t: (key, values) => `${key}:${JSON.stringify(values)}`,
+    tc: (key, n, values) => `${key}:${n}:${JSON.stringify(values)}`,
+  }),
 }));
 
 describe('useReportMetrics', () => {
@@ -42,6 +45,17 @@ describe('useReportMetrics', () => {
 
     expect(displayMetric('conversations_count')).toBe('5,000');
     expect(displayMetric('incoming_messages_count')).toBe('5');
+  });
+
+  it('shows times in minutes, hours or days (typical time)', () => {
+    useMapGetter.mockReturnValue(
+      ref({ ...summary, reply_time: 90, avg_first_response_time: 0 })
+    );
+    const { displayMetric, isAverageMetricType } = useReportMetrics();
+
+    expect(displayMetric('reply_time')).toBe('REPORT.DURATION.MINUTES:{"n":2}');
+    expect(displayMetric('avg_first_response_time')).toBe('--');
+    expect(isAverageMetricType('ai_reply_time')).toBe(true);
   });
 
   it('displays the metric for bot', () => {

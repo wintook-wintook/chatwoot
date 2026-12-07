@@ -5,6 +5,7 @@
 #   'google_sheet:12'  en una hoja de Google conectada (mejor en modo «Datos»: se busca exacto)
 #   'canned'           en las respuestas predefinidas
 #   'none'             no da precios: un asesor se los da
+# Atención a prospectos además: 'units' (el Inventario de unidades) y cómo ofrece (Motor2::Functions::ProspectUnits).
 # La fuente elegida entra sola a las del agente (extra_sources) y el prompt dice que los precios se
 # buscan SOLO ahí. Los agentes de antes con «Lo que vendo y sus precios están en mi Catálogo»
 # (business_use_catalog) quedan en 'catalog'. Lo incluye Motor2::Functions::Prospects.
@@ -24,8 +25,15 @@ module Motor2::Functions::ProspectPrices
     key == 'catalog' || key.start_with?('google_sheet:') ? [key] : []
   end
 
-  # La línea de «EL NEGOCIO» sobre productos y precios.
+  # La línea de «EL NEGOCIO» sobre productos y precios; Atención a prospectos le agrega las suyas
+  # (Motor2::Functions::ProspectUnits: el Inventario de unidades y si da el precio).
   def price_line
+    [source_line, *extra_price_lines].compact.join("\n")
+  end
+
+  def extra_price_lines = []
+
+  def source_line
     case price_source
     when 'none' then '- Precios: NO los das. Si pregunta un precio, dile que un asesor se lo da y sigue con lo tuyo.'
     when 'canned' then '- Productos y precios: búscalos con buscar_en_fuentes en las respuestas predefinidas.'

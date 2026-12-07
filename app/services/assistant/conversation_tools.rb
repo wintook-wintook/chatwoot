@@ -3,7 +3,8 @@
 # Asistente (Dali) — contestar las conversaciones con clientes platicando.
 #
 #   my_conversations(filter)          → las abiertas asignadas al usuario; por omisión las que
-#                                       esperan respuesta (waiting_since), la que más lleva primero
+#                                       esperan respuesta (waiting_since), la que más lleva primero.
+#                                       whose: all / unassigned → las de todos (Assistant::TeamConversations)
 #   read_conversation(conversation_id) → los últimos mensajes, si se puede escribir libre y, si
 #                                       no (ventana de 24 h de WhatsApp cerrada), las plantillas
 #   propose_reply                     → tarjeta con el texto (editable) o la plantilla llena; al
@@ -14,6 +15,7 @@
 # permiso de escribir en Conversaciones. Se incluye en Assistant::Tools.
 module Assistant::ConversationTools
   include Assistant::ReplyTarget # no contestarle a la conversación equivocada
+  include Assistant::TeamConversations # «todas las abiertas» y «las sin asignar» (2026-12-07)
 
   CONVERSATION_READ_TOOLS = %w[my_conversations read_conversation].freeze
   CONVERSATION_PROPOSAL_TOOLS = %w[propose_reply].freeze
@@ -24,6 +26,8 @@ module Assistant::ConversationTools
   # Por omisión, además, lo pendiente del usuario: menciones, chat interno y (a quien reparte)
   # las sin asignar (Assistant::PendingTools).
   def tool_my_conversations(args)
+    return team_conversations(args) if team_request?(args)
+
     scope = customer_conversations.open.where(assignee_id: @user.id)
     scope = scope.where.not(waiting_since: nil) unless args['filter'] == 'open'
     rows = scope.includes(:contact, :inbox).order(Arel.sql('waiting_since ASC NULLS LAST'), last_activity_at: :desc)

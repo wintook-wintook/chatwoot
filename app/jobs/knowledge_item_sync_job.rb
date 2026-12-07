@@ -197,7 +197,6 @@ class KnowledgeItemSyncJob < ApplicationJob
 
   # Cada cuenta usa su propia integración OpenAI (sin fallback a ENV global, multi-tenant).
   def openai_api_key(account)
-    hook = account.hooks.find_by(app_id: 'openai', status: 'enabled')
-    hook&.settings&.dig('api_key').presence
+    Kontrolya::AiTrial.key_for(account, count: false)
   end
 end

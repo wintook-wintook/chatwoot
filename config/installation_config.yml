@@ -321,3 +321,21 @@
   display_title: 'Captain App URL'
   description: 'The App URL for Captain'
 ## ----- End of Captain Configs ----- ##
+## ----- Kontrolya: Dali incluido al registrarse (2026-12-07) ----- ##
+# Las cuentas que se registran usan la llave de OpenAI de Kontrolya en todo (Dali, agentes listos, IA de casos…)
+# mientras no conecten la suya, durante KONTROLYA_AI_TRIAL_DAYS días desde el registro y con un tope diario.
+# Ver Kontrolya::AiTrial. Se edita en Súper Administrador › Configuración › «Dali incluido».
+- name: KONTROLYA_AI_TRIAL_KEY
+  value:
+  display_title: 'Llave de OpenAI de Kontrolya'
+  description: 'La usan las cuentas recién registradas mientras no conectan la suya. Se guarda cifrada; déjalo vacío para no cambiarla.'
+  type: secret
+- name: KONTROLYA_AI_TRIAL_DAYS
+  value: 15
+  display_title: 'Días incluidos desde el registro'
+  description: 'Cuentan desde que se registra la cuenta, la use o no. Solo aplica a las cuentas que se registren con la llave ya puesta; las de antes usan su propia llave.'
+- name: KONTROLYA_AI_TRIAL_DAILY_LIMIT
+  value: 300
+  display_title: 'Tope diario por cuenta'
+  description: 'Usos de IA por día (una respuesta de un agente o de Dali cuenta como uno). Al llegar, la IA se pausa hasta el día siguiente.'
+## ----- End of Kontrolya AI trial ----- ##

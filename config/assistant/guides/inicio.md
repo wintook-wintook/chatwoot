@@ -2,7 +2,7 @@
 key: inicio
 title: Inicio, Mi resumen y notificaciones
 areas: []
-keywords: [como voy, esperan tu respuesta, casos que piden algo, mi semana, inicio, mi resumen, mi presupuesto, quien soy, con quien entre, reportes, mis visitas, agenda, calendario, resumen, pantalla de inicio, que tengo hoy, mi dia, notificaciones, avisos, avisos importantes, enterado, no leidas, marcar todo como hecho, ver todo, mi negocio, resumen del negocio, presupuesto, mi capacitacion, capacitacion, probar agentes, probador, logo, mi semana, mis casos, mis conversaciones, esperan tu respuesta, agenda de hoy, lo mas urgente, sla en riesgo, listos para pasar de etapa, promesas de pago, periodo, explicame la semana, al iniciar sesion]
+keywords: [como voy, analiza tus conversaciones, como voy con mis conversaciones, esperan tu respuesta, casos que piden algo, mi semana, inicio, mi resumen, mi presupuesto, quien soy, con quien entre, reportes, mis visitas, agenda, calendario, resumen, pantalla de inicio, que tengo hoy, mi dia, notificaciones, avisos, avisos importantes, enterado, no leidas, marcar todo como hecho, ver todo, mi negocio, resumen del negocio, presupuesto, mi capacitacion, capacitacion, probar agentes, probador, logo, mi semana, mis casos, mis conversaciones, esperan tu respuesta, agenda de hoy, lo mas urgente, sla en riesgo, listos para pasar de etapa, promesas de pago, periodo, explicame la semana, al iniciar sesion]
 pages: [my_summary, my_day, tasks, notifications, my_summary_rules, calendar, field_route, business_summary, my_budget, budget, task_reports, academy, agent_tester, profile, business_summary_access]
 sources:
   - app/javascript/dashboard/views/gestorTickets/home/MySummary.vue
@@ -37,7 +37,8 @@ Inicio es tu punto de partida: te dice qué tienes que hacer hoy, qué te avisar
 ### Cómo voy
 1. Pulsa la pestaña «Cómo voy».
 2. Arriba, «Mi semana»: casos resueltos, tareas hechas y ventas ganadas de lunes a hoy, contra los mismos días de la semana pasada («semana pasada: N»). «ventas ganadas» solo sale si hay alguna. Solo cuenta lo tuyo.
-3. Abajo, las Reglas de uso: cómo vas tú (o el equipo, si tu rol lo deja ver). Detalle en la guía [[reglas_de_uso]].
+3. Luego, «Analiza tus conversaciones con Dali»: abre Informes › Conversaciones › Análisis de conversaciones ([[conversation_analysis]]) con tus propias conversaciones: tus números, lo que haces bien, lo que puedes mejorar (con el mensaje que pudiste escribir) y las ventas que se te escapan. Detalle en la guía [[informes]].
+4. Abajo, las Reglas de uso: cómo vas tú (o el equipo, si tu rol lo deja ver). Detalle en la guía [[reglas_de_uso]].
 
 ### Revisar notificaciones
 1. Pulsa la pestaña «Notificaciones» (muestra cuántas tienes sin leer).

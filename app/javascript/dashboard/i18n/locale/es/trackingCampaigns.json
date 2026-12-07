@@ -73,7 +73,7 @@
       "ENDS_SOON": "Termina pronto ({date}): después de esa fecha ya no sale ningún envío."
     },
     "DUPLICATE": "Duplicar",
-    "NOT_LAUNCHED_TEST": "Aún no se ha lanzado; la prueba real es aparte.",
+    "NOT_LAUNCHED_TEST": "Aún no se ha lanzado; la prueba real es aparte (por eso no hay «Pausar»). La prueba se termina en la campaña, en «Prueba real».",
     "DUPLICATE_CAMPAIGN": "Duplicar campaña «{name}»",
     "DUPLICATE_NAME": "{name} (copia)",
     "DUPLICATE_HINT": "Es una copia: revisa las fechas y la audiencia. Al guardarla queda Guardada y no envía nada hasta que la pongas en curso.",
@@ -90,6 +90,8 @@
     "PAUSE": "Pausar campaña",
     "PAUSE_CONFIRM": "No entrarán contactos nuevos, los envíos pendientes se detienen y el Agente IA deja de contestar en las conversaciones de la campaña: los mensajes que lleguen los atiende tu equipo. Puedes reanudarla cuando quieras. ¿Pausar la campaña",
     "PAUSE_YES": "Sí, pausar",
+    "PAUSE_SHORT": "Pausar",
+    "RESUME_SHORT": "Reanudar",
     "PAUSE_SUCCESS": "Campaña pausada.",
     "PAUSE_ERROR": "No se pudo pausar la campaña.",
     "PAUSED_MANUAL_BANNER": "Campaña pausada: no entran contactos nuevos, no salen envíos y el Agente IA no contesta en sus conversaciones.",
@@ -103,8 +105,9 @@
       "classic": "Clásicas (Motor 1.0)"
     },
     "FINISH": "Terminar campaña",
-    "FINISH_CONFIRM": "Queda Terminada y ya no se puede reanudar: no entran contactos nuevos y los mensajes que faltaban por salir se cancelan. La IA sigue contestando a quien ya está platicando y los Resultados se conservan. ¿Terminar la campaña",
+    "FINISH_CONFIRM": "Queda Terminada y ya no se puede reanudar: no entran contactos nuevos y los mensajes que faltaban por salir se cancelan. La IA sigue contestando a quien ya está platicando (salvo que marques la casilla de abajo) y los Resultados se conservan. ¿Terminar la campaña",
     "FINISH_YES": "Sí, terminar",
+    "FINISH_STOP_AI": "Terminar y que la IA deje de contestar: los mensajes que lleguen en sus conversaciones los atiende tu equipo.",
     "FINISH_SUCCESS": "Campaña terminada: {count} mensajes pendientes cancelados.",
     "FINISH_ERROR": "No se pudo terminar la campaña."
   },

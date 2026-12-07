@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_11_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -51,6 +51,19 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
     t.datetime "updated_at", precision: nil, null: false
     t.index ["owner_type", "owner_id"], name: "index_access_tokens_on_owner_type_and_owner_id"
     t.index ["token"], name: "index_access_tokens_on_token", unique: true
+  end
+
+  create_table "account_blueprints", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id"
+    t.string "status", default: "draft", null: false
+    t.jsonb "data", default: {}, null: false
+    t.jsonb "messages", default: [], null: false
+    t.jsonb "result", default: {}, null: false
+    t.datetime "built_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "status"], name: "index_account_blueprints_on_account_id_and_status"
   end
 
   create_table "account_users", force: :cascade do |t|
@@ -307,6 +320,45 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
     t.index ["sla_policy_id"], name: "index_applied_slas_on_sla_policy_id"
   end
 
+  create_table "appointment_type_hosts", force: :cascade do |t|
+    t.bigint "appointment_type_id", null: false
+    t.bigint "user_id", null: false
+    t.jsonb "catalog_item_ids", default: [], null: false
+    t.integer "weight", default: 1, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["appointment_type_id", "user_id"], name: "index_appointment_type_hosts_unique", unique: true
+    t.index ["appointment_type_id"], name: "index_appointment_type_hosts_on_appointment_type_id"
+    t.index ["user_id"], name: "index_appointment_type_hosts_on_user_id"
+  end
+
+  create_table "appointment_types", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.text "description"
+    t.string "color"
+    t.boolean "active", default: true, null: false
+    t.string "duration_mode", default: "fixed", null: false
+    t.integer "minutes", default: 60, null: false
+    t.jsonb "catalog_item_ids", default: [], null: false
+    t.string "modality", default: "in_person", null: false
+    t.string "location"
+    t.string "assignment", default: "any", null: false
+    t.boolean "customer_chooses", default: false, null: false
+    t.text "policy"
+    t.jsonb "reminder", default: {}, null: false
+    t.jsonb "rules", default: {}, null: false
+    t.jsonb "deposit", default: {}, null: false
+    t.jsonb "resource_ids", default: [], null: false
+    t.string "public_token", null: false
+    t.boolean "public", default: false, null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_appointment_types_on_account_id"
+    t.index ["public_token"], name: "index_appointment_types_on_public_token", unique: true
+  end
+
   create_table "articles", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "portal_id", null: false
@@ -411,6 +463,46 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
     t.datetime "updated_at", precision: nil, null: false
     t.boolean "active", default: true, null: false
     t.index ["account_id"], name: "index_automation_rules_on_account_id"
+  end
+
+  create_table "booking_resources", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.string "kind"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_booking_resources_on_account_id"
+  end
+
+  create_table "booking_schedules", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id"
+    t.bigint "booking_resource_id"
+    t.jsonb "weekly", default: {}, null: false
+    t.jsonb "exceptions", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "user_id"], name: "index_booking_schedules_user", unique: true, where: "(user_id IS NOT NULL)"
+    t.index ["account_id"], name: "index_booking_schedules_on_account_id"
+    t.index ["user_id"], name: "index_booking_schedules_on_user_id"
+  end
+
+  create_table "booking_waitlist_entries", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "appointment_type_id", null: false
+    t.bigint "contact_id", null: false
+    t.bigint "user_id"
+    t.date "from_date"
+    t.date "to_date"
+    t.string "note"
+    t.integer "status", default: 0, null: false
+    t.datetime "offered_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_booking_waitlist_entries_on_account_id"
+    t.index ["appointment_type_id"], name: "index_booking_waitlist_entries_on_appointment_type_id"
+    t.index ["contact_id"], name: "index_booking_waitlist_entries_on_contact_id"
   end
 
   create_table "calls", force: :cascade do |t|
@@ -683,8 +775,18 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
     t.string "cancel_reason"
     t.datetime "participants_reminded_at"
     t.bigint "task_recurrence_id"
+    t.bigint "appointment_type_id"
+    t.string "booking_source"
+    t.bigint "booking_resource_id"
+    t.string "deposit_status"
+    t.decimal "deposit_amount", precision: 12, scale: 2
+    t.string "confirmation_status"
+    t.datetime "confirmation_requested_at"
+    t.datetime "no_show_at"
     t.index ["account_id", "starts_at"], name: "index_case_meetings_on_account_id_and_starts_at"
     t.index ["account_id", "starts_at"], name: "index_case_meetings_on_visits", where: "is_visit"
+    t.index ["appointment_type_id"], name: "index_case_meetings_on_appointment_type_id"
+    t.index ["booking_resource_id"], name: "index_case_meetings_on_booking_resource_id"
     t.index ["case_meeting_series_id"], name: "index_case_meetings_on_series_id"
     t.index ["case_task_id"], name: "index_case_meetings_on_case_task_id"
     t.index ["case_ticket_id", "sequence"], name: "index_case_meetings_on_case_ticket_id_and_sequence"
@@ -1670,7 +1772,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
 
   create_table "contracts", force: :cascade do |t|
     t.bigint "account_id", null: false
-    t.bigint "contact_id", null: false
+    t.bigint "contact_id"
     t.bigint "contract_type_id", null: false
     t.bigint "catalog_item_id"
     t.bigint "customer_asset_id"
@@ -1707,6 +1809,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
     t.index ["contract_type_id"], name: "index_contracts_on_contract_type_id"
     t.index ["customer_asset_id"], name: "index_contracts_on_customer_asset_id"
     t.index ["organization_id"], name: "index_contracts_on_organization_id"
+    t.check_constraint "contact_id IS NOT NULL OR organization_id IS NOT NULL", name: "contracts_contact_or_organization"
   end
 
   create_table "conversation_participants", force: :cascade do |t|
@@ -2366,7 +2469,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
 
   create_table "customer_assets", force: :cascade do |t|
     t.bigint "account_id", null: false
-    t.bigint "contact_id", null: false
+    t.bigint "contact_id"
     t.string "name", null: false
     t.string "brand"
     t.string "model"
@@ -2392,6 +2495,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
     t.index ["contact_id"], name: "index_customer_assets_on_contact_id"
     t.index ["equipment_type_id"], name: "index_customer_assets_on_equipment_type_id"
     t.index ["organization_id"], name: "index_customer_assets_on_organization_id"
+    t.check_constraint "contact_id IS NOT NULL OR organization_id IS NOT NULL", name: "customer_assets_contact_or_organization"
   end
 
   create_table "dashboard_apps", force: :cascade do |t|
@@ -2763,6 +2867,32 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
     t.jsonb "settings", default: {}
   end
 
+  create_table "inventory_units", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "unit_type_id", null: false
+    t.string "code"
+    t.string "title", default: "", null: false
+    t.string "custom_title"
+    t.integer "status", default: 0, null: false
+    t.decimal "price", precision: 14, scale: 2
+    t.string "currency", default: "MXN", null: false
+    t.jsonb "values", default: {}, null: false
+    t.text "description"
+    t.string "location"
+    t.string "map_url"
+    t.bigint "owner_contact_id"
+    t.bigint "cover_photo_id"
+    t.date "listed_on", null: false
+    t.date "sold_on"
+    t.bigint "created_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "code"], name: "index_inventory_units_on_account_id_and_code", unique: true, where: "((code IS NOT NULL) AND ((code)::text <> ''::text))"
+    t.index ["account_id", "status"], name: "index_inventory_units_on_account_id_and_status"
+    t.index ["owner_contact_id"], name: "index_inventory_units_on_owner_contact_id"
+    t.index ["unit_type_id"], name: "index_inventory_units_on_unit_type_id"
+  end
+
   create_table "kanban_moves", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "conversation_id", null: false
@@ -3131,6 +3261,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
     t.bigint "collector_id"
     t.bigint "created_by_id"
     t.bigint "updated_by_id"
+    t.bigint "primary_contact_id"
     t.index "account_id, lower((key)::text)", name: "index_organizations_unique_key", unique: true, where: "(key IS NOT NULL)"
     t.index "account_id, lower((name)::text)", name: "index_organizations_unique_company_name", unique: true, where: "(kind = 0)"
     t.index ["account_id", "stage"], name: "index_organizations_on_account_id_and_stage"
@@ -3139,6 +3270,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
     t.index ["account_id"], name: "index_organizations_on_account_id"
     t.index ["owner_id"], name: "index_organizations_on_owner_id"
     t.index ["payment_term_id"], name: "index_organizations_on_payment_term_id"
+    t.index ["primary_contact_id"], name: "index_organizations_on_primary_contact_id"
   end
 
   create_table "part_orders", force: :cascade do |t|
@@ -3692,6 +3824,105 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
     t.index ["account_id"], name: "index_sla_policies_on_account_id"
   end
 
+  create_table "survey_invitations", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "survey_id", null: false
+    t.bigint "survey_trigger_id"
+    t.bigint "contact_id"
+    t.bigint "organization_id"
+    t.bigint "case_ticket_id"
+    t.bigint "evaluated_user_id"
+    t.string "source_type"
+    t.bigint "source_id"
+    t.string "token", null: false
+    t.string "channel"
+    t.integer "status", default: 0, null: false
+    t.string "note"
+    t.datetime "send_at"
+    t.datetime "sent_at"
+    t.datetime "answered_at"
+    t.datetime "expires_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "contact_id", "created_at"], name: "index_survey_invitations_on_contact"
+    t.index ["account_id"], name: "index_survey_invitations_on_account_id"
+    t.index ["contact_id"], name: "index_survey_invitations_on_contact_id"
+    t.index ["source_type", "source_id", "survey_id"], name: "index_survey_invitations_on_source"
+    t.index ["status", "send_at"], name: "index_survey_invitations_on_status_and_send_at"
+    t.index ["survey_id"], name: "index_survey_invitations_on_survey_id"
+    t.index ["survey_trigger_id"], name: "index_survey_invitations_on_survey_trigger_id"
+    t.index ["token"], name: "index_survey_invitations_on_token", unique: true
+  end
+
+  create_table "survey_responses", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "survey_id"
+    t.bigint "survey_invitation_id"
+    t.bigint "contact_id"
+    t.bigint "organization_id"
+    t.bigint "case_ticket_id"
+    t.bigint "evaluated_user_id"
+    t.string "source_type"
+    t.bigint "source_id"
+    t.string "channel", null: false
+    t.jsonb "answers", default: {}, null: false
+    t.integer "nps"
+    t.decimal "csat", precision: 3, scale: 1
+    t.integer "ces"
+    t.string "band"
+    t.boolean "low", default: false, null: false
+    t.text "comment"
+    t.string "sentiment"
+    t.jsonb "themes", default: [], null: false
+    t.bigint "recovery_case_id"
+    t.string "legacy_key"
+    t.bigint "created_by_id"
+    t.datetime "answered_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "answered_at"], name: "index_survey_responses_on_account_id_and_answered_at"
+    t.index ["account_id", "contact_id", "answered_at"], name: "index_survey_responses_on_contact"
+    t.index ["account_id", "evaluated_user_id"], name: "index_survey_responses_on_evaluated"
+    t.index ["account_id", "organization_id"], name: "index_survey_responses_on_organization"
+    t.index ["account_id"], name: "index_survey_responses_on_account_id"
+    t.index ["contact_id"], name: "index_survey_responses_on_contact_id"
+    t.index ["created_by_id"], name: "index_survey_responses_on_created_by_id"
+    t.index ["legacy_key"], name: "index_survey_responses_on_legacy_key", unique: true, where: "(legacy_key IS NOT NULL)"
+    t.index ["survey_id"], name: "index_survey_responses_on_survey_id"
+    t.index ["survey_invitation_id"], name: "index_survey_responses_on_survey_invitation_id"
+  end
+
+  create_table "survey_triggers", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "survey_id", null: false
+    t.string "event", null: false
+    t.jsonb "conditions", default: {}, null: false
+    t.integer "delay_minutes", default: 0, null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "event", "active"], name: "index_survey_triggers_on_account_id_and_event_and_active"
+    t.index ["account_id"], name: "index_survey_triggers_on_account_id"
+    t.index ["survey_id"], name: "index_survey_triggers_on_survey_id"
+  end
+
+  create_table "surveys", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.text "description"
+    t.jsonb "questions", default: [], null: false
+    t.jsonb "settings", default: {}, null: false
+    t.string "preset"
+    t.string "public_token", null: false
+    t.boolean "active", default: true, null: false
+    t.bigint "created_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_surveys_on_account_id"
+    t.index ["created_by_id"], name: "index_surveys_on_created_by_id"
+    t.index ["public_token"], name: "index_surveys_on_public_token", unique: true
+  end
+
   create_table "taggings", id: :serial, force: :cascade do |t|
     t.integer "tag_id"
     t.string "taggable_type"
@@ -4128,6 +4359,23 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
     t.index ["user_id"], name: "index_travel_expenses_on_user_id"
   end
 
+  create_table "unit_types", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.string "plural"
+    t.string "identifier_label", default: "Clave", null: false
+    t.string "visit_label", default: "Visita", null: false
+    t.string "location_label", default: "Ubicación", null: false
+    t.jsonb "fields", default: [], null: false
+    t.jsonb "aliases", default: [], null: false
+    t.string "preset"
+    t.integer "position", default: 0, null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_unit_types_on_account_id"
+  end
+
   create_table "user_calendar_integrations", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "account_id", null: false
@@ -4241,6 +4489,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
   end
 
   add_foreign_key "access_roles", "accounts"
+  add_foreign_key "account_blueprints", "accounts", on_delete: :cascade
+  add_foreign_key "account_blueprints", "users", on_delete: :nullify
   add_foreign_key "account_users", "access_roles", on_delete: :nullify
   add_foreign_key "account_users", "contacts", column: "agent_contact_id"
   add_foreign_key "account_users", "crm_lookups", column: "price_list_id", on_delete: :nullify
@@ -4268,10 +4518,19 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
   add_foreign_key "ai_follow_ups", "contacts"
   add_foreign_key "ai_follow_ups", "conversations"
   add_foreign_key "ai_follow_ups", "users", column: "created_by_id"
+  add_foreign_key "appointment_type_hosts", "appointment_types", on_delete: :cascade
+  add_foreign_key "appointment_type_hosts", "users", on_delete: :cascade
+  add_foreign_key "appointment_types", "accounts", on_delete: :cascade
   add_foreign_key "assistant_guide_gaps", "accounts", on_delete: :cascade
   add_foreign_key "assistant_guide_gaps", "users", on_delete: :nullify
   add_foreign_key "assistant_threads", "accounts", on_delete: :cascade
   add_foreign_key "assistant_threads", "users", on_delete: :cascade
+  add_foreign_key "booking_resources", "accounts", on_delete: :cascade
+  add_foreign_key "booking_schedules", "accounts", on_delete: :cascade
+  add_foreign_key "booking_schedules", "users", on_delete: :cascade
+  add_foreign_key "booking_waitlist_entries", "accounts", on_delete: :cascade
+  add_foreign_key "booking_waitlist_entries", "appointment_types", on_delete: :cascade
+  add_foreign_key "booking_waitlist_entries", "contacts", on_delete: :cascade
   add_foreign_key "canned_response_audits", "accounts"
   add_foreign_key "canned_response_findings", "accounts"
   add_foreign_key "canned_response_findings", "canned_responses", column: "other_canned_response_id", on_delete: :cascade
@@ -4392,7 +4651,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
   add_foreign_key "contract_types", "accounts"
   add_foreign_key "contracts", "accounts"
   add_foreign_key "contracts", "catalog_items", on_delete: :nullify
-  add_foreign_key "contracts", "contacts", on_delete: :cascade
+  add_foreign_key "contracts", "contacts", on_delete: :nullify
   add_foreign_key "contracts", "contract_types"
   add_foreign_key "contracts", "customer_assets", on_delete: :nullify
   add_foreign_key "contracts", "organizations", on_delete: :nullify
@@ -4482,7 +4741,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
   add_foreign_key "crm_units", "accounts"
   add_foreign_key "crm_warehouses", "accounts"
   add_foreign_key "customer_assets", "accounts"
-  add_foreign_key "customer_assets", "contacts", on_delete: :cascade
+  add_foreign_key "customer_assets", "contacts", on_delete: :nullify
   add_foreign_key "customer_assets", "equipment_types", on_delete: :nullify
   add_foreign_key "customer_assets", "organizations", on_delete: :nullify
   add_foreign_key "delivery_runs", "accounts", on_delete: :cascade
@@ -4513,6 +4772,10 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
   add_foreign_key "events", "users", column: "owner_id", on_delete: :nullify
   add_foreign_key "general_conditions", "accounts"
   add_foreign_key "inboxes", "portals"
+  add_foreign_key "inventory_units", "accounts", on_delete: :cascade
+  add_foreign_key "inventory_units", "contacts", column: "owner_contact_id", on_delete: :nullify
+  add_foreign_key "inventory_units", "unit_types", on_delete: :restrict
+  add_foreign_key "inventory_units", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "kanban_processes", "accounts"
   add_foreign_key "kanban_processes", "kanban_type_processes"
   add_foreign_key "kanban_type_processes", "accounts"
@@ -4539,6 +4802,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
   add_foreign_key "organization_events", "organizations", on_delete: :cascade
   add_foreign_key "organization_events", "users", on_delete: :nullify
   add_foreign_key "organizations", "accounts"
+  add_foreign_key "organizations", "contacts", column: "primary_contact_id", on_delete: :nullify
   add_foreign_key "organizations", "crm_currencies", column: "currency_id", on_delete: :nullify
   add_foreign_key "organizations", "crm_lookups", column: "collector_id", on_delete: :nullify
   add_foreign_key "organizations", "crm_lookups", column: "customer_type_id", on_delete: :nullify
@@ -4611,6 +4875,19 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
   add_foreign_key "scheduled_messages", "accounts"
   add_foreign_key "scheduled_messages", "conversations"
   add_foreign_key "scheduled_messages", "users", on_delete: :cascade
+  add_foreign_key "survey_invitations", "accounts", on_delete: :cascade
+  add_foreign_key "survey_invitations", "contacts", on_delete: :cascade
+  add_foreign_key "survey_invitations", "survey_triggers", on_delete: :nullify
+  add_foreign_key "survey_invitations", "surveys", on_delete: :cascade
+  add_foreign_key "survey_responses", "accounts", on_delete: :cascade
+  add_foreign_key "survey_responses", "contacts", on_delete: :nullify
+  add_foreign_key "survey_responses", "survey_invitations", on_delete: :nullify
+  add_foreign_key "survey_responses", "surveys", on_delete: :nullify
+  add_foreign_key "survey_responses", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "survey_triggers", "accounts", on_delete: :cascade
+  add_foreign_key "survey_triggers", "surveys", on_delete: :cascade
+  add_foreign_key "surveys", "accounts", on_delete: :cascade
+  add_foreign_key "surveys", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "task_outcomes", "accounts"
   add_foreign_key "task_recurrences", "accounts"
   add_foreign_key "task_recurrences", "case_tickets", on_delete: :cascade
@@ -4664,6 +4941,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_09_140000) do
   add_foreign_key "tracking_test_cases", "tracking_templates"
   add_foreign_key "travel_advances", "accounts", on_delete: :cascade
   add_foreign_key "travel_expenses", "accounts", on_delete: :cascade
+  add_foreign_key "unit_types", "accounts", on_delete: :cascade
   add_foreign_key "user_calendar_integrations", "accounts"
   add_foreign_key "user_calendar_integrations", "users", on_delete: :cascade
   create_trigger("accounts_after_insert_row_tr", :generated => true, :compatibility => 1).

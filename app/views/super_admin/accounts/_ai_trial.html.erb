@@ -1,0 +1,26 @@
+<%# Dali incluido al registrarse (Kontrolya::AiTrial): si la cuenta usa la llave de OpenAI de Kontrolya y hasta cuándo. %>
+<% account = page.resource %>
+<% trial = Kontrolya::AiTrial.status(account) %>
+<% ends = Kontrolya::AiTrial.trial_until(account) %>
+<section class="main-content__body">
+  <hr/>
+  <h2>Dali incluido (llave de OpenAI de Kontrolya)</h2>
+  <p>
+    <% case trial[:source] %>
+    <% when 'own' %>
+      Usa su propia cuenta de OpenAI.
+    <% when 'trial' %>
+      Usa la de Kontrolya hasta el <strong><%= trial[:until] %></strong> (quedan <%= trial[:days_left] %> días).
+      Hoy lleva <%= trial[:used_today] %> de <%= trial[:limit] %> usos<%= trial[:paused] ? ': pausada hasta mañana' : '' %>.
+    <% else %>
+      <%= ends ? "Sus días terminaron el #{ends.to_date}." : 'No tiene días incluidos (cuenta de antes o creada aquí).' %>
+      <%= Kontrolya::AiTrial.platform_key.blank? ? 'Además falta poner la llave en Configuración.' : '' %>
+    <% end %>
+  </p>
+  <%= form_with url: set_ai_trial_super_admin_account_path(account), method: :post, local: true do %>
+    <%= label_tag :ai_trial_until, 'Usa la llave de Kontrolya hasta' %>
+    <%= date_field_tag :ai_trial_until, ends&.to_date %>
+    <%= submit_tag 'Guardar' %>
+    <small>Vacío = ya no la usa. Para darle más días, pon una fecha más adelante.</small>
+  <% end %>
+</section>

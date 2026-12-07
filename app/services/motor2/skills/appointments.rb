@@ -12,6 +12,7 @@
 # Sin agenda legible pasa a una persona con el motivo. En el chat de prueba lee horarios reales pero no crea nada.
 #
 #   skills.appointments = { 'on' => true, 'kind' => 'visita', 'location' => 'Av. Juárez 10', 'when' => 'quiere conocer el plantel' }
+#   'label' (opcional, Plan-Venta-Unidades U2): cómo se llama la cita en las instrucciones («prueba de manejo»).
 # Una función (§11.14) puede dar con quién y cuánto dura: 'user_ids' (personas con Google
 # conectado; si no, las agendas de la ficha) y 'minutes'. Al agendar, la función hace lo suyo
 # (Motor2::Outcomes#booked: en «Atención a prospectos», etiqueta, nota y a quién se asigna).
@@ -23,6 +24,7 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
   include Motor2::Skills::ServiceCart
   include Motor2::Skills::AppointmentList
   include Motor2::Skills::AppointmentChanges
+  include Motor2::Skills::AppointmentBooking # Plan-Agenda-Citas: con tipo de cita
 
   DAYS = %w[domingo lunes martes miércoles jueves viernes sábado].freeze
   MONTHS = %w[enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre].freeze
@@ -50,7 +52,7 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
 
   def instructions
     <<~TEXT.strip
-      - CITAS (#{kind}): ofrécela cuando #{setting(:when).presence || 'el cliente quiera avanzar o la pida'}. Los horarios salen
+      - CITAS (#{setting(:label).presence || kind}): ofrécela cuando #{setting(:when).presence || 'el cliente quiera avanzar o la pida'}. Los horarios salen
         solo de ver_horarios; si dice un día sin número («el lunes»), usa la fecha de la lista de días y confírmasela completa.
         Si le diste horarios y dice que sí sin escoger, pregúntale cuál. Solo di que quedó agendada si agendar_cita regresó ok
         y confírmale lo que regrese (día, hora, con quién, dónde#{', total y duración' if services?}); pídele avisar con
@@ -117,8 +119,9 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
   def now = Time.current.in_time_zone(zone)
 
   def service
-    @service ||= ContactTrackings::AvailabilitySlotService.new(calendar_integration_ids: integration_ids, timezone: zone.tzinfo.name,
-                                                               slot_duration: minutes, working_hours: working_hours)
+    @service ||= booking_filter(ContactTrackings::AvailabilitySlotService.new(calendar_integration_ids: integration_ids,
+                                                                              timezone: zone.tzinfo.name, slot_duration: minutes,
+                                                                              working_hours: working_hours))
   end
 
   def working_hours
@@ -228,6 +231,7 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
                                        client: { contact: contact, organization: contact&.organization },
                                        attrs: meeting_attrs(slot, notes, contact)).call
     remember('meeting_id' => created.id, 'services' => chosen_names, 'for' => @for_whom)
+    booking_extras(created)
     created
   end
 

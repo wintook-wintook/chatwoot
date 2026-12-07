@@ -47,6 +47,6 @@ class Api::V1::Accounts::CannedResponseAuditsController < Api::V1::Accounts::Bas
   end
 
   def openai_key?
-    Current.account.hooks.exists?(app_id: 'openai', status: 'enabled')
+    Kontrolya::AiTrial.available?(Current.account)
   end
 end

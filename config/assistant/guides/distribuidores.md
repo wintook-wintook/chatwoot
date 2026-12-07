@@ -2,10 +2,10 @@
 key: distribuidores
 title: Distribuidores (rol y su lista de precios)
 areas: [sales, clients, settings]
-keywords: [distribuidor, distribuidores, rol distribuidor, revendedor, mayorista, precio distribuidor, lista de precios del distribuidor, para distribuidores, que puede hacer un distribuidor, que ve un distribuidor, cotizacion del distribuidor, descuento distribuidor, no puede cambiar precio]
+keywords: [distribuidor, distribuidores, rol distribuidor, revendedor, mayorista, precio distribuidor, lista de precios del distribuidor, para distribuidores, que puede hacer un distribuidor, que ve un distribuidor, cotizacion del distribuidor, descuento distribuidor, no puede cambiar precio, distribuidor no encuentra productos, no le salen productos, no busca productos]
 pages: [roles, users, quotes, organizations, product_catalogs, my_summary]
 sources: [app/services/distributors.rb, app/models/access_role.rb, app/controllers/concerns/distributor_organization_rules.rb, app/controllers/api/v1/accounts/quotes_controller.rb, app/javascript/dashboard/helper/accessHelper.js, app/javascript/dashboard/routes/dashboard/settings/agents/EditAgent.vue, app/javascript/dashboard/views/gestorTickets/quotes/QuoteEditor.vue, app/javascript/dashboard/views/crmZeus/Catalogs.vue]
-reviewed: 2026-12-04
+reviewed: 2026-12-07
 ---
 ## Para qué sirve
 - Dar acceso a quien vende tus productos por fuera (un distribuidor): como un vendedor, pero más cerrado y cotizando con **su** lista de precios.
@@ -38,6 +38,8 @@ reviewed: 2026-12-04
 
 ## Preguntas frecuentes
 - ¿Puedo tener varios distribuidores con precios distintos? Sí: marca varias listas «Para distribuidores» y a cada uno elígele la suya en su usuario.
-- ¿Por qué no le sale un producto al cotizar? No tiene precio en su lista: agrégaselo en el producto (precio de esa lista).
+- ¿Por qué no le sale un producto al cotizar? Hay dos causas y el buscador de la cotización le dice cuál:
+  - «No tienes lista de precios asignada»: no le eligieron lista en su usuario y ninguna lista está marcada «Para distribuidores». Elígele una en Ajustes › Usuarios › Editar, o marca una lista.
+  - «Ese producto existe, pero no tiene precio en tu lista»: agrégale al producto el precio de esa lista.
 - ¿Puede dar descuento? Sí, libre, por renglón.
 - ¿Quién convierte a cliente a sus prospectos? Tú o un Supervisor, desde la organización («Convertir a cliente»).

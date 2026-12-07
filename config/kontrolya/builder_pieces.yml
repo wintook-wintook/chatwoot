@@ -1,0 +1,93 @@
+# Plan-Constructor-CRM — las piezas con las que Dali arma el Kontrolya de una empresa (CrmBuilder::Pieces). Dali SOLO
+# arma con lo que está aquí: si el cliente pide algo que no existe, lo anota como solicitud. Regla: cada módulo nuevo
+# nace como pieza (con «para quién», «qué preguntar» y «qué configura»).
+#
+#   pieces   key: { name, for, ask, sets }   ask = qué preguntarle para decidir; sets = qué llave del plano llena
+#   recipes  el punto de partida por giro (antes «sectores»): Dali arranca de la más parecida y ajusta
+pieces:
+  case_types:
+    name: "Tipos de caso y sus etapas"
+    for: "Todas. Cada forma de trabajar que tiene la empresa (vender, dar soporte, una orden de trabajo, un proyecto)"
+    ask: "¿Qué vendes y cómo es tu proceso de venta? ¿Das servicio o soporte después de vender? ¿Haces trabajos u órdenes con un técnico? ¿Proyectos con fases?"
+    sets: "case_types (name, case_class commercial|support|work_order|project, stages: 3 a 6 etapas abiertas; las de ganado, perdido, cerrado y en espera se agregan solas)"
+  reasons:
+    name: "Motivos de cierre"
+    for: "Todas las que venden"
+    ask: "¿Por qué te compran normalmente? ¿Por qué se te caen las ventas?"
+    sets: "reasons.won / reasons.lost (3 a 6 cada uno)"
+  task_outcomes:
+    name: "Resultados de una tarea"
+    for: "Equipos que hacen llamadas, visitas o seguimiento"
+    ask: "Cuando alguien hace una llamada o visita, ¿qué puede pasar? (contestó, no contestó, agendó…)"
+    sets: "task_outcomes (3 a 6)"
+  workshop:
+    name: "Módulo Taller"
+    for: "Talleres y servicio técnico que reciben equipos (autos, motos, celulares, cómputo, maquinaria)"
+    ask: "¿Recibes equipos de tus clientes para repararlos o darles servicio?"
+    sets: "modules.workshop + equipment_types (vehicle, machinery, computer)"
+  route_sales:
+    name: "Módulo Venta en ruta y reparto"
+    for: "Distribuidoras con vendedores que visitan una ruta y camiones que reparten"
+    ask: "¿Tus vendedores salen a visitar clientes en ruta? ¿Repartes con camiones?"
+    sets: "modules.route_sales"
+  accounting_office:
+    name: "Módulo Despacho contable"
+    for: "Contadores y despachos con obligaciones mensuales por cliente"
+    ask: "¿Llevas obligaciones o trámites mensuales de tus clientes (contabilidad, nómina, impuestos)?"
+    sets: "modules.accounting_office"
+  unit_sales:
+    name: "Módulo Venta de unidades"
+    for: "Lo que se vende una sola vez (autos seminuevos, lotes, casas, maquinaria)"
+    ask: "¿Lo que vendes es único, como autos, terrenos o casas?"
+    sets: "modules.unit_sales + unit_types (car, lot, property, machinery)"
+  surveys:
+    name: "Módulo Encuestas"
+    for: "Saber cómo te califican tus clientes y no perder a los que se van (cualquier giro)"
+    ask: "¿Te gustaría saber qué tan contentos quedan tus clientes después de atenderlos?"
+    sets: "modules.surveys + surveys (service al cerrar casos, workshop al entregar en taller, visit al reportar visitas, purchase después de comprar, event después de un evento, renewal antes de renovar contratos, nps cada 3 meses, interview entrevista de diagnóstico)"
+  appointment_types:
+    name: "Tipos de cita (agenda de citas y página de reservas)"
+    for: "Quien da servicio con cita: estética, spa, consultorio, barbería, gimnasio, asesorías, servicio a domicilio"
+    ask: "¿Qué citas das, cuánto dura cada una y quién las atiende? ¿Quieres que tus clientes reserven solos con una liga?"
+    sets: "appointment_types [{ name, minutes (SOLO si te dijo cuánto dura; si no, no lo mandes ni digas minutos: dura lo que tengan sus servicios en el catálogo), modality in_person|call|video|on_site, services (nombres de su catálogo), hosts (nombres de su equipo), customer_chooses (el cliente elige con quién), public (página de reservas: prende el módulo Agenda avanzada) }]. Los agentes de prospectos y de clientes agendan con estos tipos; si sus agentes ya agendan, dile que en Tipos de cita está «Traer las citas de mis agentes»"
+  prospects_agent:
+    name: "Agente Atención a prospectos"
+    for: "Quien recibe prospectos por WhatsApp, Facebook o la página"
+    ask: "¿Te escriben personas interesadas en comprar? ¿Quieres que la IA las atienda, las califique y agende o te las pase?"
+    sets: "agents (kind prospects; objective handoff|appointment|opportunity|collect; price_source catalog|canned|none|units)"
+  customers_agent:
+    name: "Agente Atención a clientes"
+    for: "Quien ya tiene clientes que escriben por soporte, compras o pagos"
+    ask: "¿Tus clientes te escriben para soporte, pedidos o facturas?"
+    sets: "agents (kind customers)"
+  working_hours:
+    name: "Horario de atención"
+    for: "Todas"
+    ask: "¿En qué días y horario atienden?"
+    sets: "working_hours (days 1=lunes … 7=domingo, open HH:MM, close HH:MM); se pone a las bandejas que aún no tienen horario"
+
+recipes:
+  - name: Servicio técnico / empresa de TI
+    giros: "soporte de cómputo, redes, cámaras, alarmas, internet, servicio en campo"
+    plan: "Comercial (venta de equipo o pólizas) + Soporte; Taller si reciben equipos; agentes de prospectos y clientes"
+  - name: Taller
+    giros: "mecánico, motos, celulares, electrodomésticos, maquinaria"
+    plan: "módulo Taller con su tipo de equipo; Comercial (cotizaciones); agente de clientes (¿cómo va mi equipo?)"
+  - name: Servicios profesionales
+    giros: "contadores, despachos legales, consultoría, agencias de marketing"
+    plan: "Comercial + Proyecto; contadores con el módulo Despacho contable"
+  - name: Comercialización
+    giros: "distribuidoras, mayoristas, fabricantes que venden a empresas"
+    plan: "Comercial con cotizaciones; Venta en ruta si tienen vendedores en ruta y reparto"
+  - name: Venta de unidades
+    giros: "seminuevos, agencias, lotificadoras, inmobiliarias, maquinaria"
+    plan: "módulo Venta de unidades con su tipo; Comercial (cita de visita, apartado, cierre); agente de prospectos con el Inventario"
+  - name: Servicios con cita
+    giros: "estética, spa, consultorio, gimnasio"
+    plan: "tipos de cita con sus servicios y quién atiende (página de reservas si quieren que reserven solos); agente de prospectos que agenda con esos tipos; Comercial sencillo"
+  - name: Proyectos y obra
+    giros: "remodelación, construcción, eventos, instalaciones"
+    plan: "Comercial (cotización) + Proyecto con fases"
+  - name: Educación
+    giros: "escuelas, cursos, academias"
+    plan: "Comercial (inscripción) + agente de prospectos con preguntas de la carrera o curso"

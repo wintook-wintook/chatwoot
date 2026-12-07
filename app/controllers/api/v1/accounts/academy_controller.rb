@@ -13,8 +13,9 @@ class Api::V1::Accounts::AcademyController < Api::V1::Accounts::BaseController
     render json: { error: e.message }, status: :not_found
   end
 
+  # ai_trial: Dali incluido (Kontrolya::AiTrial) para el aviso de días en la Bienvenida.
   def show
-    render json: board.call
+    render json: board_json
   end
 
   def start
@@ -39,15 +40,17 @@ class Api::V1::Accounts::AcademyController < Api::V1::Accounts::BaseController
 
   def create_practice
     Academy::Practice.new(Current.account, current_user).create!
-    render json: board.call
+    render json: board_json
   end
 
   def destroy_practice
     Academy::Practice.new(Current.account, current_user).destroy!
-    render json: board.call
+    render json: board_json
   end
 
   private
+
+  def board_json = board.call.merge(ai_trial: Kontrolya::AiTrial.status(Current.account))
 
   def board
     @board ||= Academy::Board.new(account: Current.account, user: current_user, grant: access_grant)

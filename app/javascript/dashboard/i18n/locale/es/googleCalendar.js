@@ -169,7 +169,7 @@ export default {
         SAVE: 'Guardar',
       },
       TITLE: 'Compañeros',
-      HINT: 'Palomea a un compañero para ver su agenda: lo que te compartió en Google y, si tu rol ve la Agenda de todos, sus tareas agendadas de Kontrolya.',
+      HINT: 'Palomea a un compañero para ver su agenda: lo que te compartió en Google, sus tareas agendadas donde tú participas y, si tu rol ve la Agenda de todos, todas sus tareas agendadas de Kontrolya.',
       EMPTY: 'No hay más agentes en esta cuenta.',
       CONNECT_FIRST:
         'Conecta tu Google Calendar para ver la agenda de tus compañeros.',
@@ -189,6 +189,9 @@ export default {
         // 2026-12-02 — sin Google compartido, pero se ven sus tareas agendadas de Kontrolya.
         KONTROLYA_ONLY: 'Solo Kontrolya',
         VIEWER_NOT_CONNECTED: 'Conecta tu Google',
+        // 2026-12-07 — su Google no se ve, pero sí sus tareas agendadas donde participas.
+        SHARED_ONLY: 'Solo tareas contigo',
+        GOOGLE_PART: 'Google: {what}',
       },
       NONE_HELP: 'Pídele que comparta su calendario de Google con {email}.',
       BUSY: 'Ocupado',
@@ -205,6 +208,12 @@ export default {
         CLIENT: 'Cliente',
         DESCRIPTION: 'Descripción',
         FROM_KONTROLYA: 'Tarea agendada en Kontrolya.',
+        // 2026-12-07 — editar la tarea agendada del compañero (responsable, Agenda en «Todo» o «Hacer cambios»).
+        CAN_EDIT_ITEM:
+          'Puedes cambiar esta tarea agendada: mover la fecha y la hora, el título o la descripción.',
+        EDIT: 'Editar',
+        MEETING_URL: 'Liga de la reunión',
+        GUESTS: 'Invitados',
         CLOSE: 'Cerrar',
       },
     },
@@ -262,6 +271,11 @@ export default {
       NOT_CONNECTED:
         'Sin Google conectado: lo que agendes queda solo en Kontrolya.',
       LEGEND_NO_TASK: 'Borde punteado: evento sin tarea',
+      // 2026-12-07 — un evento de Google marcado «Interno» se liga como tarea (con los del equipo);
+      // esta casilla lo deja solo en Google.
+      GOOGLE_ONLY: 'Dejarlo solo en Google, sin tarea agendada',
+      HELD_PREFIX: 'Realizada',
+      NO_SHOW_PREFIX: 'No asistió',
     },
     // feat/ventana_evento_calendario F2 — un solo buscador de participantes.
     PEOPLE: {
@@ -301,6 +315,20 @@ export default {
       CLOSE: 'Cerrar',
       CANCEL_ITEM: 'Cancelar tarea agendada',
       CANCEL_ITEM_DONE: 'Tarea agendada cancelada',
+      // 2026-12-07 — concluir desde la Agenda con el reporte de cierre.
+      CONCLUDE: 'Concluir',
+      CONCLUDE_DONE: 'Tarea agendada concluida',
+      CONCLUDE_NO_SHOW_DONE: 'Tarea agendada concluida: el cliente no asistió',
+      CONCLUDE_FAILED:
+        'El reporte se guardó, pero no se pudo concluir la tarea agendada ({reason}). Vuelve a darle «Concluir»: ya no se te pedirá el reporte.',
+      CONCLUDE_FAILED_REASON: 'error del servidor',
+      CLOSED_HELD: 'Ya se concluyó (realizada): solo lectura.',
+      CLOSED_NO_SHOW: 'Ya se concluyó (el cliente no asistió): solo lectura.',
+      LOAD_ERROR: 'No se pudo abrir la tarea agendada.',
+      SHOW_FULL_DESCRIPTION: 'Ver descripción completa',
+      SHOW_LESS_DESCRIPTION: 'Ver menos',
+      MEETING_URL: 'Liga de la reunión',
+      GUESTS: 'Invitados',
     },
     // fix/calendario_eliminar F3
     DELETE_EVENT: {

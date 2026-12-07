@@ -24,6 +24,12 @@ es:
       already_paid: 'Ya está pagada.'
       bad_amount: 'Pon el monto que pagó.'
       too_much: 'Es más de lo que debe (%{balance}).'
+  client_records:
+    errors:
+      primary_not_ours: "El contacto principal debe ser de la organización"
+      contact_not_ours: "Ese contacto no es de la organización del registro"
+      last_contact: "Es el único contacto de %{organization} y tiene cotizaciones o mantenimientos: da de alta otro contacto de la organización antes de borrarlo"
+      contact_or_organization: "Elige un contacto o una organización"
   route_sales:
     price_changed: "Precio de la visita distinto al del catálogo hoy: %{items}."
     driver_link: "Hola %{name}, hoy tienes %{count} entregas. Tu reparto está en tu liga de siempre: %{url}"
@@ -98,6 +104,86 @@ es:
     no_price: "«%{name}» no tiene precio en tu lista de precios."
   capabilities:
     turned_off: "«%{name}» está apagada: el Administrador prende su módulo en Ajustes › Tu empresa › Módulos."
+  booking:
+    confirm: "Hola %{name}. Te recordamos tu cita de %{type} el %{when} con %{company}. ¿Nos confirmas que vienes? Si necesitas cambiarla, dinos."
+    deposit_expired: "Tu cita de %{type} del %{when} se canceló porque no recibimos el anticipo. Si aún la quieres, escríbenos y la volvemos a agendar."
+    no_show: "Hola %{name}, te esperamos en tu cita de %{type}. ¿Quieres agendar otra fecha? Aquí eliges el horario: %{url}"
+    waitlist: "Hola %{name}, se liberó un horario para %{type}: %{when}. Si lo quieres, apártalo aquí: %{url}"
+    deposit: "Para apartar tu cita se pide un anticipo de %{amount}. %{instructions}"
+    public:
+      title: "Reserva tu cita"
+      pick_service: "¿Qué servicio quieres?"
+      search_service: "Busca tu servicio…"
+      pick_person: "¿Con quién?"
+      anyone: "Con quien esté libre"
+      pick_time: "Elige tu horario"
+      no_slots: "No hay horarios libres en estos días. Déjanos tus datos y te avisamos cuando se libere uno."
+      waitlist: "Avísenme cuando haya lugar"
+      name: "Tu nombre"
+      phone: "Tu teléfono"
+      email: "Tu correo (opcional)"
+      book: "Reservar"
+      booked: "¡Listo! Tu cita quedó para el %{when}."
+      waiting: "Listo, te avisamos cuando se libere un horario."
+      taken: "Ese horario se acaba de ocupar. Elige otro."
+      more: "Ver más horarios"
+      pay: "Pagar el anticipo"
+  surveys:
+    errors:
+      no_questions: "La encuesta necesita al menos una pregunta."
+      closed: "Esta encuesta ya se contestó o ya venció. ¡Gracias!"
+      missing: "Falta contestar: %{questions}"
+    legacy:
+      case: "Calificación al cerrar el caso"
+      tracking: "Encuesta de campaña"
+      other: "Encuesta"
+      case_question: "¿Cómo calificas el servicio?"
+      comment: "Comentario"
+    invite:
+      intro: "En %{company} queremos saber cómo te atendimos. Son menos de 1 minuto."
+      text: "Hola %{name}. %{intro}\n%{url}"
+    promoter:
+      subject: "¡Gracias por tu calificación!"
+      thanks: "¡Muchas gracias, %{name}! Nos da mucho gusto que te haya gustado."
+      review: "¿Nos ayudas con una reseña? Nos sirve muchísimo: %{url}"
+      referral: "Si conoces a alguien a quien le sirva lo que hacemos, recomiéndanos aquí: %{url}"
+    referral_note: "Recomendado por %{name}. %{note}"
+    public:
+      title: "Tu opinión"
+      send: "Enviar"
+      thanks: "¡Gracias por tu opinión!"
+      closed: "Esta encuesta ya se contestó o ya venció. ¡Gracias!"
+      optional: "(opcional)"
+      answer_yes: "Sí"
+      answer_no: "No"
+      pick: "Elige una opción"
+      staff_pick: "Elige a quien te atendió"
+      nps_low: "Nada probable"
+      nps_high: "Muy probable"
+      ces_low: "Muy difícil"
+      ces_high: "Muy fácil"
+      name: "Tu nombre"
+      phone: "Tu teléfono o correo"
+      who: "¿Quién eres?"
+      referral_title: "Recomienda a alguien"
+      referral_intro: "%{name} nos recomendó contigo. Déjanos tus datos y te contactamos."
+      referral_for: "¿A quién nos recomiendas? Déjanos sus datos y lo contactamos de tu parte."
+      referral_name: "Nombre de tu recomendado"
+      referral_phone: "Su teléfono"
+      referral_note: "¿Qué necesita? (opcional)"
+      referral_thanks: "¡Gracias por la recomendación! Lo contactaremos pronto."
+  ai_health:
+    dali:
+      no_credits: "No puedo contestar: la cuenta de OpenAI de tu empresa se quedó sin saldo. Recárgala en platform.openai.com › Billing (el aviso rojo de arriba dice cómo) y vuelvo a funcionar solo."
+      invalid_key: "No puedo contestar: la llave de OpenAI de tu empresa ya no sirve. El Administrador pega una nueva en Ajustes › Integraciones › OpenAI."
+      no_key: "No puedo contestar: tu empresa no tiene OpenAI conectado. El Administrador lo conecta en Ajustes › Integraciones › OpenAI."
+      trial_ended: "No puedo contestar: terminaron los días de Dali incluido. Para seguir, el Administrador conecta su llave de OpenAI en Ajustes › Integraciones › OpenAI."
+      daily_limit: "Por hoy ya se usó todo lo de Dali incluido. Mañana sigo, o conecta tu llave de OpenAI en Ajustes › Integraciones › OpenAI para no tener tope."
+      platform: "No puedo contestar por ahora: la IA incluida de Kontrolya tiene una falla. Ya nos llegó el aviso; si no se arregla pronto, conecta tu propia llave de OpenAI."
+  crm_builder:
+    unavailable: "No pude contestar ahorita. Revisa que la cuenta tenga conectado OpenAI (Ajustes › Tu empresa › Asistente) e intenta otra vez."
+    nothing_to_build: "No hay nada que construir: el plano ya es igual a tu cuenta."
+    nothing_to_undo: "No hay una construcción que deshacer."
   hello: "Hola mundo"
   messages:
     reset_password_success: '¡Genial! La solicitud de restablecimiento de contraseña ha sido exitosa. Revisa tu correo para ver las instrucciones.'
@@ -495,7 +581,7 @@ es:
       attended: "🤝 %{seller} atendió al interesado: el Agente IA deja de contestar en esta conversación."
       someone: "Alguien del equipo"
   contact_trackings:
-    opt_out_footer: "¿No quieres recibir más correos? Date de baja aquí: %{url}"
+    opt_out_footer: "¿No quieres recibir más correos? [Darse de baja](%{url})"
   quote_formats:
     copy: 'copia'
     errors:
@@ -660,7 +746,8 @@ es:
       client_tasks: 'Tareas con el cliente: qué le falta a un cliente, quién tiene tareas vencidas y asignarle una tarea que trabaja en su portal (p. ej. «asígnale a Acme probar la facturación para el viernes»).'
       team_day: 'Tu equipo: el día de una persona del equipo (sus tareas, citas y atrasadas) y asignarle tareas (p. ej. «¿qué tiene hoy Ana?», «agrégale una tarea a mi compañero Luis»).'
       business: 'Cómo va el negocio: lo que necesita tu atención hoy, ventas, cómo estamos atendiendo (sin atender, primera respuesta, SLA, satisfacción), órdenes y proyectos (p. ej. «¿cómo va el negocio?», «¿qué necesita mi atención hoy?»).'
-      analysis: 'Análisis de las conversaciones: de qué hablan tus clientes, quejas que se repiten, ventas que se escapan y clientes molestos, del período que digas (p. ej. «dame un análisis de las conversaciones», «¿de qué se quejan los clientes este mes?»).'
+      analysis: 'Análisis de las conversaciones: de qué hablan tus clientes, quejas que se repiten, ventas que se escapan y clientes molestos, del período que digas; y cuánto tarda cada quien en contestar y quién tiene clientes esperando (p. ej. «dame un análisis de las conversaciones», «¿cuánto tardamos en contestar?», «¿quién deja más clientes sin respuesta?»).'
+      my_analysis: 'Analizar tus propias conversaciones: cómo vas vendiendo o atendiendo, lo que haces bien, lo que puedes mejorar, las ventas que se te escapan y cuánto tardas en contestar (p. ej. «¿cómo voy?», «¿cuánto tardo en contestar?»).'
       route_sales: 'Venta en ruta: tu ruta de hoy (qué clientes te faltan), levantar pedidos y registrar quién no compró (p. ej. «pedido para Abarrotes López: 10 cajas de agua», «López no compró, tenía producto»).'
       team: 'Tu equipo completo: quién trae más pendientes vencidos, casos abiertos por persona y quién no ha reportado actividad hoy (p. ej. «¿cómo va el equipo?», «¿quién no ha reportado hoy?»).'
       collections: 'Cobranza: cuánto nos deben y de cuándo, los clientes más vencidos y las promesas de pago de hoy (p. ej. «¿cuánto nos deben?», «¿qué promesas vencen hoy?»).'
@@ -1005,6 +1092,7 @@ es:
           reply_with_name: "%{assignee_name} de %{inbox_name} <reply+%{reply_email}>"
           friendly_name: "%{sender_name} de %{business_name} <%{from_email}>"
           professional_name: "%{business_name} <%{from_email}>"
+        attachment_link: "Archivo adjunto: %{name}"
       channel_email:
         header:
           reply_with_name: "%{assignee_name} de %{inbox_name} <%{from_email}>"

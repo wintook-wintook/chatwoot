@@ -379,6 +379,7 @@
       "NO": "Cancel"
     },
     "ASSIGN_CLIENT": {
+      "CONTACT_BUTTON": "Link contact",
       "BUTTON": "Link to a client",
       "TITLE": "Link to a client · {folio}",
       "HINT": "The case stops being internal: it shows in the organization and contact records, their portal and their reports. Whoever asked for it stays as requester.",
@@ -2745,6 +2746,7 @@
       "CONTACT_OPTIONAL": "Contact (optional)",
       "CONTACT_PLACEHOLDER": "Search by name, email or phone",
       "CONTACT_REQUIRED": "An opportunity needs a contact.",
+      "ORGANIZATION_ONLY_HINT": "Without a contact it belongs to the organization; link a contact later.",
       "CONTACT_INTERNAL_HINT": "Without a contact it is created as an internal case.",
       "CHANGE_CONTACT": "Change contact",
       "NO_CONTACTS": "No results",
@@ -3170,10 +3172,55 @@
         "NOT_YET": "Choose the period and click «Analyze».",
         "RUNNING": "Dali is reading the conversations… it may take up to a minute.",
         "LINK": "See the conversation analysis with Dali",
-        "LINK_HINT": "What your customers talk about, repeated complaints, missed sales and upset customers (Reports)."
+        "LINK_HINT": "What your customers talk about, repeated complaints, missed sales and upset customers (Reports).",
+        "WHO_LABEL": "User",
+        "WHO_TEAM": "Whole team",
+        "WHO_COMPARE": "Compare the team",
+        "WHO_SELF": "Your conversations",
+        "FOCUS_LABEL": "Focus",
+        "FOCUSES": {
+          "sales": "Sales",
+          "service": "Customer service",
+          "support": "Support"
+        },
+        "COMPARE_PLAN": "It will read, per person: {people}. Uses tokens: a single Dali read.",
+        "SELF_LINK": "Analyze your conversations with Dali",
+        "SELF_LINK_HINT": "How you are selling or serving: what you do well, what to improve and the sales slipping away.",
+        "REVIEW": {
+          "TITLE": "How {name} is doing",
+          "EMPTY": "No conversations in the period to analyze.",
+          "NO_DATA": "Not enough data in the sample.",
+          "SCORES": "Point by point",
+          "LEVELS": {
+            "green": "Does it well",
+            "yellow": "Sometimes",
+            "red": "Doesn't do it",
+            "none": "No data"
+          },
+          "STRENGTHS": "What they do well",
+          "IMPROVE": "What to improve",
+          "BETTER": "Could have said: «{text}»",
+          "TEAM": "What repeats across the team:",
+          "DETAIL": "See details",
+          "STRENGTH": "Strength:",
+          "TO_IMPROVE": "To improve:",
+          "MINUTES": "{count} min",
+          "HOURS": "{count} h",
+          "DAYS": "{count} days",
+          "STATS": {
+            "handled": "Conversations",
+            "unanswered": "Unanswered",
+            "first_reply_minutes": "First reply",
+            "opportunities": "Opportunities created",
+            "won": "Won"
+          }
+        }
       }
     },
     "ACTIVITY": {
+      "UNLINK_PRIMARY_CONFIRM": "Remove conversation #{id} from the case? It is the main one: the oldest additional conversation becomes the main one; if there is none, the case stays without a main conversation until you link another. The conversation is not deleted.",
+      "UNLINKED_PROMOTED": "Conversation removed from the case. The main one is now #{id}.",
+      "UNLINKED_NO_PRIMARY": "Conversation removed from the case. The case has no main conversation now: link another one whenever you want.",
       "NEXT": "Next",
       "REGISTER": "Log",
       "REGISTER_ACTIONS": {
@@ -3854,7 +3901,11 @@
     "PICKER": {
       "PLACEHOLDER": "Search the catalog…",
       "EMPTY": "No results",
-      "FREE": "Use «{text}» without catalog"
+      "FREE": "Use «{text}» without catalog",
+      "DISTRIBUTOR": {
+        "NO_LIST": "You have no price list assigned, so no products show up. Ask the Administrator to assign one (Settings › Users) or to mark a list «For distributors».",
+        "NOT_IN_LIST": "That product exists but has no price in your price list. Ask the Administrator to add it."
+      }
     }
   },
   "SALES_CONDITIONS": {
@@ -4350,6 +4401,9 @@
       "month": "Months"
     },
     "ASSET": {
+      "CONTACT": "Contact",
+      "NO_CONTACT": "No contact (company-owned)",
+      "NO_CONTACT_TAG": "Company-owned",
       "NEW": "New equipment",
       "EDIT": "Edit equipment",
       "NAME": "Name",
@@ -4557,6 +4611,7 @@
       "FIND": "Search",
       "FOUND": "Belongs to {name}",
       "ORDERS": "{n} previous orders",
+      "WHO_BRINGS": "It belongs to {org} and has no contact: who brings it?",
       "NOT_FOUND": "Not registered: add it below.",
       "CUSTOMER": "Customer",
       "PICK_CONTACT": "Search customer…",

@@ -20,6 +20,7 @@ module Assistant::GuideTools
   # «¿Cómo va el caso?» o «¿cómo está Mario?» no entran (el verbo no es «yo hago»).
   HOW_TO = /
     \b(?:c[oó]mo|d[oó]nde)\s+(?:puedo|podemos|se|le|lo|la|los|las|me|hago|hacemos|\p{L}{2,}o)\b |
+    \bd[oó]nde\s+(?:est[aá]n?|queda|quedan|qued[oó]|veo|vemos|encuentro|hay|aparece|aparecen)\b |
     \bpara\s+qu[eé]\s+sirve |
     \b(?:se\s+pued\p{L}*|puedo|podemos|es\s+posible|hay\s+(?:forma|manera|modo|opci[oó]n))\b |
     \bpor\s+qu[eé]\s+no\s+(?:me\s+)?(?:deja|puedo|sale|aparece|veo)

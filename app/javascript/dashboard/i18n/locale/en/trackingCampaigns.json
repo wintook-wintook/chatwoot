@@ -73,7 +73,7 @@
       "ENDS_SOON": "It ends soon ({date}): after that date nothing else is sent."
     },
     "DUPLICATE": "Duplicate",
-    "NOT_LAUNCHED_TEST": "Not launched yet; the real test is separate.",
+    "NOT_LAUNCHED_TEST": "Not launched yet; the real test is separate (that is why there is no “Pause”). The test is ended in the campaign, under “Real test”.",
     "DUPLICATE_CAMPAIGN": "Duplicate campaign “{name}”",
     "DUPLICATE_NAME": "{name} (copy)",
     "DUPLICATE_HINT": "This is a copy: check the dates and audience. Once saved it stays Saved and sends nothing until you start it.",
@@ -90,6 +90,8 @@
     "PAUSE": "Pause campaign",
     "PAUSE_CONFIRM": "No new contacts will enter, pending messages stop and the AI Agent stops answering in the campaign conversations: your team handles any incoming messages. You can resume it anytime. Pause the campaign",
     "PAUSE_YES": "Yes, pause",
+    "PAUSE_SHORT": "Pause",
+    "RESUME_SHORT": "Resume",
     "PAUSE_SUCCESS": "Campaign paused.",
     "PAUSE_ERROR": "The campaign could not be paused.",
     "PAUSED_MANUAL_BANNER": "Campaign paused: no new contacts enter, no messages go out and the AI Agent does not answer in its conversations.",
@@ -103,8 +105,9 @@
       "classic": "Classic (Engine 1.0)"
     },
     "FINISH": "End campaign",
-    "FINISH_CONFIRM": "It will be Finished and cannot be resumed: no new contacts come in and the pending messages are cancelled. The AI keeps replying to whoever is already chatting and the Results are kept. End the campaign",
+    "FINISH_CONFIRM": "It will be Finished and cannot be resumed: no new contacts come in and the pending messages are cancelled. The AI keeps replying to whoever is already chatting (unless you tick the box below) and the Results are kept. End the campaign",
     "FINISH_YES": "Yes, end it",
+    "FINISH_STOP_AI": "End it and stop the AI from replying: messages that arrive in its conversations are handled by your team.",
     "FINISH_SUCCESS": "Campaign ended: {count} pending messages cancelled.",
     "FINISH_ERROR": "Could not end the campaign."
   },

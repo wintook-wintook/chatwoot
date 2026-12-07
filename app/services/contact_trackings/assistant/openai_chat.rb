@@ -37,7 +37,7 @@ class ContactTrackings::Assistant::OpenaiChat
   end
 
   def api_key
-    @api_key ||= @account.hooks.find_by(app_id: 'openai', status: 'enabled')&.settings&.dig('api_key').presence
+    @api_key ||= Kontrolya::AiTrial.key_for(@account)
   end
 
   # max_tokens: para quien necesite más salida que un Entrenamiento (BriefMerger).

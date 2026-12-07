@@ -12,6 +12,7 @@ import WizardTabs from './WizardTabs.vue';
 import AgentBusiness from './AgentBusiness.vue';
 import AgentVoice from './AgentVoice.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
+import TemplateEye from './TemplateEye.vue';
 import ReadyAgentChat from './ReadyAgentChat.vue';
 
 const STEPS = [
@@ -68,6 +69,7 @@ export default {
     AgentVoice,
     FollowUpPlan,
     ReadyAgentChat,
+    TemplateEye,
   },
   props: {
     show: { type: Boolean, default: false },
@@ -278,15 +280,24 @@ export default {
               </p>
               <label v-for="s in stages" :key="s" class="block">
                 <span class="field-label">{{ c(`STAGES.${s}`) }}</span>
-                <select
-                  :value="form.settings.templates[s] || ''"
-                  @change="setTemplate(s, $event.target.value)"
-                >
-                  <option value="">{{ c('NO_TEMPLATE') }}</option>
-                  <option v-for="tpl in waTemplates" :key="tpl" :value="tpl">
-                    {{ tpl }}
-                  </option>
-                </select>
+                <span class="flex items-center gap-2">
+                  <select
+                    :value="form.settings.templates[s] || ''"
+                    class="!mb-0"
+                    @change="setTemplate(s, $event.target.value)"
+                  >
+                    <option value="">{{ c('NO_TEMPLATE') }}</option>
+                    <option v-for="tpl in waTemplates" :key="tpl" :value="tpl">
+                      {{ tpl }}
+                    </option>
+                  </select>
+                  <TemplateEye
+                    v-if="form.settings.templates[s]"
+                    :key="form.settings.templates[s]"
+                    :name="form.settings.templates[s]"
+                    :inbox-id="inbox ? inbox.id : null"
+                  />
+                </span>
               </label>
               <p class="m-0 text-xs text-amber-700">
                 {{ c('NO_TEMPLATE_HINT') }}

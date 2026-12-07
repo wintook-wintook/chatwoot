@@ -82,6 +82,55 @@ Rails.application.routes.draw do
             post :setup, on: :collection
           end
           resources :workshop_receptions, only: [:create]
+          # Plan-Constructor-CRM — «Construye tu Kontrolya con Dali»
+          resource :crm_builder, only: [:show], controller: 'crm_builder' do
+            post :messages
+            patch :plan
+            post :build
+            post :undo
+            post :reset
+          end
+          # Informes › Análisis de conversaciones: equipo, una persona o comparar (Cases::Ai::ReviewAccess)
+          resource :attention_report, only: [:show] # Informes › Por usuario (Reports::AttentionByUser)
+          resources :conversation_reviews, only: [:create] do
+            get :options, on: :collection
+          end
+          # Plan-Venta-Unidades U1 — tipos de unidad (Catálogos) e Inventario de unidades (Ventas)
+          # Plan-Agenda-Citas — tipos de cita (base) y horarios por persona, recursos y reportes (Agenda avanzada)
+          resources :appointment_types, only: [:index, :create, :update, :destroy] do
+            collection do
+              post :import
+              put :schedules
+              put :resources
+              get :report
+              post :book
+              post :mark
+            end
+            member { get :slots }
+          end
+          # Plan-Encuestas — catálogo, disparadores, respuestas, mandar a mano y resultados (módulo surveys)
+          resources :surveys, only: [:index, :create, :update, :destroy] do
+            collection { match :settings, via: %i[get patch] }
+            member { put :triggers }
+          end
+          resources :survey_responses, only: [:index, :create] do
+            collection do
+              post :invite
+              get :results
+            end
+          end
+          resources :unit_types, only: [:index, :create, :update, :destroy]
+          resources :inventory_units, only: [:index, :show, :create, :update, :destroy] do
+            collection do
+              get :export
+              post :import
+            end
+            member do
+              post :photos
+              delete 'photos/:photo_id', action: :remove_photo, as: :remove_photo
+              post 'photos/:photo_id/cover', action: :cover_photo, as: :cover_photo
+            end
+          end
           resources :maintenance_plans, only: [:index, :create, :update, :destroy] do
             post :generate, on: :member
           end
@@ -116,6 +165,7 @@ Rails.application.routes.draw do
               post :change_stage
               post :add_contact
               post :remove_contact
+              post :case_tickets, to: 'organization_case_tickets#create' # un caso solo de la organización (2026-12-07)
             end
             collection do
               get :suggestions
@@ -786,7 +836,7 @@ Rails.application.routes.draw do
           end
           # Plan-Agenda — lo agendado desde el calendario: con caso o solo con su contacto.
           resources :task_recurrences, only: [:index, :create, :update, :destroy] # Tareas que se repiten
-          resources :agenda_items, only: [:index, :create, :update, :destroy] do
+          resources :agenda_items, only: [:index, :show, :create, :update, :destroy] do
             get :cases, on: :collection
             get :tasks, on: :collection # tareas pendientes para «Reportar avance»
             post :to_task, on: :member # pasarla a tarea sin hora
@@ -1004,6 +1054,8 @@ Rails.application.routes.draw do
               resource :participants, only: [:show, :create, :update, :destroy]
               resource :direct_uploads, only: [:create]
               resource :draft_messages, only: [:show, :update, :destroy]
+              # Los casos ligados a la conversación (panel: «Mover a otro caso» y «Desligar del caso»)
+              resources :case_links, only: [:index]
             end
             member do
               post :mute
@@ -1556,6 +1608,17 @@ Rails.application.routes.draw do
   # Campaña con Vendedor IA — clic en una liga de un correo de campaña (TrackingCampaigns::ClickLink)
   get 'c/:token', to: 'public/campaign_clicks#show', as: :public_campaign_click
   # Campaña con IA — Encuesta por correo (TrackingCampaigns::SurveyLink): GET las preguntas, POST las guarda
+  # Plan-Agenda-Citas (Agenda avanzada) — la página pública de reservas de un tipo de cita
+  get  'reservar/:token', to: 'public/bookings#show', as: :public_booking
+  post 'reservar/:token', to: 'public/bookings#create'
+  post 'reservar/:token/espera', to: 'public/bookings#waitlist'
+  # Plan-Encuestas — donde el cliente contesta (su liga, la liga general / QR y el referido de un promotor)
+  get  'opinion/e/:public_token', to: 'public/surveys#general', as: :public_survey_general
+  post 'opinion/e/:public_token', to: 'public/surveys#answer_general'
+  get  'opinion/r/:token', to: 'public/surveys#referral', as: :public_survey_referral
+  post 'opinion/r/:token', to: 'public/surveys#refer'
+  get  'opinion/:token', to: 'public/surveys#show', as: :public_survey
+  post 'opinion/:token', to: 'public/surveys#create'
   get  'encuesta/:token', to: 'public/campaign_surveys#show', as: :public_campaign_survey
   post 'encuesta/:token', to: 'public/campaign_surveys#create'
 
@@ -1653,6 +1716,7 @@ Rails.application.routes.draw do
         post :set_module, on: :member # Módulos de Kontrolya
         post :module_code, on: :member
         post :set_capability, on: :member # una parte suelta de un módulo (el cliente solo ve módulos)
+        post :set_ai_trial, on: :member # Dali incluido: hasta cuándo usa la llave de Kontrolya
       end
       resources :users, only: [:index, :new, :create, :show, :edit, :update, :destroy] do
         delete :avatar, on: :member, action: :destroy_avatar
@@ -1674,6 +1738,7 @@ Rails.application.routes.draw do
       # Asistente (Dali) — preguntas que no supo contestar, de todas las empresas
       resources :assistant_guide_gaps, only: [:index, :update]
       resources :motor2_reports, only: [:index, :update] # Motor 2.0: lo que el entrenador no pudo corregir
+      resources :crm_builder_reports, only: [:index] # Constructor: lo que piden y no tenemos
 
       resource :settings, only: [:show] do
         get :refresh, on: :collection

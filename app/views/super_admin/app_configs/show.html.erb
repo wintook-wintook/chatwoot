@@ -20,6 +20,10 @@
               { selected: ActiveModel::Type::Boolean.new.cast(@app_config[key]) },
               class: "mt-2 border border-slate-100 p-1 rounded-md" 
             %>
+          <% elsif @installation_configs[key]&.dig('type') == 'secret' %>
+            <%# Kontrolya: la llave no se vuelve a mostrar; vacío = no cambiar %>
+            <%= form.password_field "app_config[#{key}]", value: nil, autocomplete: 'off',
+                  placeholder: @app_config[key].present? ? '•••••••• (guardada; escribe otra para cambiarla)' : 'sk-…' %>
           <% elsif @installation_configs[key]&.dig('type') == 'code' %>
             <%= form.text_area "app_config[#{key}]", 
                 value: @app_config[key], 

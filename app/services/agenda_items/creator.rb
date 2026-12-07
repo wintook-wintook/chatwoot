@@ -28,6 +28,7 @@ class AgendaItems::Creator
     add_participants(meeting)
     AgendaItems::Linker.meeting_added(meeting, @user)
     Cases::MeetingSyncJob.perform_later(meeting.id, 'create')
+    AgendaItems::CoworkerCache.clear(meeting)
     meeting
   end
 
@@ -43,6 +44,10 @@ class AgendaItems::Creator
     add_participants(meeting)
     AgendaItems::Linker.meeting_added(meeting, @user)
     AgendaItems::EventLineJob.perform_later(meeting.id)
+    # 2026-12-07 — sus participantes también quedan invitados en Google (solo los invitados: el título y la
+    # descripción, p. ej. los de Calendly, no se tocan).
+    AgendaItems::InviteParticipantsJob.perform_later(meeting.id, @user.id) if @participant_ids.present?
+    AgendaItems::CoworkerCache.clear(meeting)
     meeting
   end
 

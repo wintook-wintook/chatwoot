@@ -69,6 +69,8 @@ class Event < ApplicationRecord
       attendees.confirmed.find_each { |attendee| attendee.change_status!(:no_show, user) }
       update!(status: :closed, closed_at: Time.current)
     end
+    # Plan-Encuestas — al cerrar el evento, a quien asistió le llegan las encuestas «después del evento».
+    attendees.attended.find_each { |attendee| Surveys::Triggers.fire(:event_attended, attendee) }
   end
 
   def reopen!

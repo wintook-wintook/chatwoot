@@ -67,13 +67,16 @@ class Cases::CaseFromCaseService
 
   def create_case
     attrs = { case_type_id: @case_type.id, title: @origin.title, description: @origin.description }
-    if @origin.contact
+    # Del mismo cliente: su contacto y su organización (o solo la organización, 2026-12-07).
+    if @origin.contact || client_organization?(@origin)
       Cases::OrchestratorService.new(account: @account, contact: @origin.contact, conversation: @origin.conversation)
-                                .create_for_manual(**attrs)
+                                .create_for_manual(**attrs, organization: @origin.organization)
     else
       Cases::OrchestratorService.new(account: @account).create_internal(requester: @actor, **attrs)
     end
   end
+
+  def client_organization?(ticket) = ticket.organization_id.present? && !ticket.internal?
 
   def log_related(ticket, other)
     ticket.case_events.create!(

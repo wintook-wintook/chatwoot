@@ -8,7 +8,7 @@ module Motor2::Skills
   # Áreas va primero: decide qué toca en el mensaje (y si se busca) antes que las demás.
   ALL = [
     Motor2::Skills::Areas, Motor2::Skills::Identity, Motor2::Skills::Campaign, Motor2::Skills::Knowledge, Motor2::Skills::Data,
-    Motor2::Skills::Qualify, Motor2::Skills::Recommend, Motor2::Skills::Quote, Motor2::Skills::Offers,
+    Motor2::Skills::Qualify, Motor2::Skills::Recommend, Motor2::Skills::Units, Motor2::Skills::Quote, Motor2::Skills::Offers,
     Motor2::Skills::Appointments, Motor2::Skills::Goal, Motor2::Skills::Tickets, Motor2::Skills::Workshop, Motor2::Skills::PolicyBalance,
     Motor2::Skills::Files,
     Motor2::Skills::Collections,
@@ -26,6 +26,7 @@ module Motor2::Skills
     'campaign' => 'despierta el interés en la oferta de la campaña y pasa el relevo a quien sigue',
     'identity' => 'sabe de qué empresa es el cliente (o se lo pregunta una vez) y lo que ya se sabe de él',
     'recommend' => 'recomienda 2 o 3 productos del Catálogo, con su precio y su foto, según lo que busca',
+    'units' => 'busca en el Inventario de unidades (autos, lotes, casas) con rangos, orden y fotos, y recuerda lo que ofreció',
     'quote' => 'arma la cotización con precios del Catálogo (borrador para el vendedor o se la manda)',
     'goal' => 'lleva la plática hacia la meta de la empresa (agendar la cita o cotizar) sin presionar',
     'workshop' => 'dice cómo va su equipo en el taller, agenda su entrada, anota su kilometraje y revisa la garantía',

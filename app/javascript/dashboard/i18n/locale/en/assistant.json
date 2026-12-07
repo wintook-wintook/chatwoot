@@ -173,6 +173,7 @@
       "PRESET_NAME": "Template name",
       "save_follow_up_preset": "Save template",
       "account_setup": "Set up your account",
+      "booking": "Book the appointment",
       "whatsapp_call": "WhatsApp call",
       "CALL_HINT": "When you confirm, the call starts from your browser and you talk (allow the microphone). If the client has not allowed calls, the request is sent by WhatsApp."
     },
@@ -205,6 +206,10 @@
           "review": {
             "NAME": "Review and training",
             "USE": "Agent tester trainer, judge and tests; «Move to 2.0»"
+          },
+          "builder": {
+            "NAME": "Build your Kontrolya",
+            "USE": "Dali sets up the account by chatting (CRM builder)"
           },
           "canned_selector": {
             "NAME": "Pick canned responses",
@@ -740,7 +745,8 @@
       "llamada": "Call",
       "videollamada": "Video call",
       "visita": "Visit",
-      "oficina": "At our office"
+      "oficina": "At our office",
+      "unidad": "See the unit (test drive, tour…)"
     },
     "SECTIONS": {
       "BUSINESS": "Your business",
@@ -859,7 +865,29 @@
         "QUESTION": "Where are your products and prices?",
         "canned": "In my canned responses",
         "none": "I don't give prices: an advisor does",
+        "units": "In my Unit inventory ({types})",
         "SHEET_FAQ": "This sheet is in «FAQ» mode. For exact prices, switch it to «Data» mode in Settings › Knowledge bases."
+      },
+      "UNITS": {
+        "TOO": "Also offers my Unit inventory ({types})",
+        "TYPES": "Which types does it offer? (none checked: all)",
+        "HINT": "Searches only available units, understands ranges («2020 and up»), «the cheapest», «show more» and the «also called» words from Unit types.",
+        "QUESTIONS": {"car": "What car are you looking for (make, model or type)?|What's your approximate budget?|Would you pay cash or finance it?|Do you have a car to trade in?", "lot": "What do you want the lot for (home, investment, business)?|What size are you looking for?|What's your approximate budget?|Would you pay cash or in installments?", "property": "What are you looking for: house, apartment or store, and in which area?|How many bedrooms do you need?|What's your approximate budget?|Would you pay cash or with a mortgage?", "machinery": "What equipment do you need and for what job?|What's your approximate budget?|When do you need it?"}
+      },
+      "OFFER": {
+        "TITLE": "How it offers",
+        "COUNT": "How many options at a time?",
+        "PRICE": "Does it give the price?",
+        "PRICE_always": "Always",
+        "PRICE_asked": "Only if asked",
+        "PRICE_advisor": "No, an advisor does",
+        "PHOTOS": "Photos",
+        "PHOTOS_cover": "The main photo when offering",
+        "PHOTOS_ask": "Only if asked",
+        "PHOTOS_none": "No photos",
+        "NO_MATCH": "If there's nothing that matches",
+        "NO_MATCH_similar": "Offers the closest ones",
+        "NO_MATCH_advisor": "Hands it to an advisor"
       }
     },
     "FOLLOW_UP": {
@@ -1229,9 +1257,13 @@
       "EMAIL_SIGNATURE_PLACEHOLDER": "Ana López · Sales\nGrúas del Norte · 81 1234 5678"
     },
     "FILES": {
+      "REPLACE": "Replace file",
+      "REPLACED": "File replaced: its description and when it is sent did not change.",
+      "CAMPAIGN_COPY": "These files are copied to every new campaign; in a campaign that already exists, change them in the campaign (What you offer › Images and files).",
       "HINT": "Upload images or files the agent can send (product photos, flyer, catalog, map…). Give each one a description: the agent can't see the image, so that's how it knows when it helps and doesn't make up what it shows.",
       "FIRST_MESSAGE": "The image in the campaign's first message goes in the WhatsApp template (Settings › WhatsApp templates, image header). Here go the ones it sends afterwards.",
       "ABOUT_PLACEHOLDER": "What it is (e.g. photo of the Basic package with its price)",
+      "TOPICS_PLACEHOLDER": "When they talk about… (optional, e.g. financing, credit, down payment): sent automatically, once",
       "ABOUT_MISSING": "Without a description the agent doesn't know when to send it.",
       "WHEN": {
         "interest": "When they show interest",
@@ -1256,6 +1288,9 @@
     },
     "TEMPLATE_EYE": {
       "SHOW": "See how the template looks",
+      "BUTTON": "View",
+      "LOADING": "Looking for the template…",
+      "NOT_FOUND": "This template was not found in your WhatsApp inboxes: it may have been deleted or not synced yet. Check it in Settings › Inboxes › Templates.",
       "HIDE": "Close"
     },
     "AGENT_VOICE": {

@@ -32,6 +32,8 @@ export default {
     calendars: { type: Array, default: () => [] },
     // fix/calendario_google — compañeros palomeados: [{ agent_id, name, access, events }].
     coworkerEvents: { type: Array, default: () => [] },
+    // 2026-12-07 — compañeros que me dieron «Hacer cambios» en Google: puedo mover sus tareas.
+    schedulableAgentIds: { type: Array, default: () => [] },
   },
   emits: [
     'rangeChanged',
@@ -161,6 +163,9 @@ export default {
     coworkerEvents() {
       this.syncEvents();
     },
+    schedulableAgentIds() {
+      this.syncEvents();
+    },
   },
   methods: {
     // Cada evento se pinta con el color de SU calendario (igual que Google y que el
@@ -177,10 +182,28 @@ export default {
     itemTitle(title, item) {
       const client = item && (item.contact || item.organization);
       // Agenda: la ve por ser participante (otro es el responsable).
-      const own = item?.participating
+      let own = item?.participating
         ? `${this.$t('AGENDA_PARTICIPANTS.PARTICIPATING')} · ${title}`
         : title;
+      // 2026-12-07 — concluida: se dice cómo terminó.
+      const prefix = { held: 'HELD_PREFIX', no_show: 'NO_SHOW_PREFIX' }[
+        item?.status
+      ];
+      if (prefix) {
+        own = `${this.$t(`GOOGLE_CALENDAR.AGENDA_LINK.${prefix}`)} · ${own}`;
+      }
       return client ? `${own} · ${client.name}` : own;
+    },
+    // 2026-12-07 — solo se arrastra lo que se puede cambiar: sigue agendada y soy responsable,
+    // tengo la Agenda en «Todo» (can_edit) o el responsable me dio «Hacer cambios» en Google.
+    itemEditable(item) {
+      if (!item || item.status !== 'scheduled') return false;
+      const organizerId = item.organizer && item.organizer.id;
+      return !!item.can_edit || this.schedulableAgentIds.includes(organizerId);
+    },
+    itemClasses(item) {
+      const map = { held: 'fc-item-held', no_show: 'fc-item-no-show' };
+      return item && map[item.status] ? [map[item.status]] : [];
     },
     // Lo que no vino en la lista de Google: sin Google conectado, o sin evento allá.
     addLocalItems(api) {
@@ -195,6 +218,8 @@ export default {
             end: new Date(item.end),
             backgroundColor: LOCAL_COLOR,
             borderColor: LOCAL_COLOR,
+            classNames: this.itemClasses(item),
+            editable: this.itemEditable(item),
             extendedProps: {
               calendarId: item.google_calendar_id || 'primary',
               description: item.description || '',
@@ -220,13 +245,16 @@ export default {
         const calId = e.calendarId || 'primary';
         const color = this.calendarColor(calId) || fallbackColor(e.id);
         const agendaItem = byGoogleId[e.id] || null;
+        let classNames = agendaItem || !e.start?.dateTime ? [] : ['fc-no-task'];
+        if (agendaItem) classNames = this.itemClasses(agendaItem);
         api.addEvent({
           id: e.id,
           title: this.itemTitle(
             e.summary || this.$t('GOOGLE_CALENDAR.EVENTS.ALL_DAY'),
             agendaItem
           ),
-          classNames: agendaItem || !e.start?.dateTime ? [] : ['fc-no-task'],
+          classNames,
+          ...(agendaItem ? { editable: this.itemEditable(agendaItem) } : {}),
           start: e.start?.dateTime || e.start?.date,
           end: e.end?.dateTime || e.end?.date,
           allDay: !e.start?.dateTime,
@@ -306,6 +334,10 @@ export default {
                 guests: e.guests || 0,
                 agendaItem: e.agenda_item || null,
                 canSchedule: !!row.can_schedule,
+                // 2026-12-07 — liga, invitados y si puedo editar su tarea agendada.
+                meetingUrl: e.meeting_url || '',
+                attendeeEmails: e.attendee_emails || [],
+                canEditItem: !!(e.agenda_item && e.agenda_item.can_edit),
               },
             },
           });
@@ -382,6 +414,18 @@ export default {
   cursor: pointer;
   opacity: 0.85;
   border-style: dashed;
+}
+
+/* 2026-12-07 — tarea agendada concluida: más tenue y con su marca a la izquierda. */
+.fc-wrapper .fc-event.fc-item-held,
+.fc-wrapper .fc-event.fc-item-no-show {
+  opacity: 0.6;
+  border-left: 4px solid theme('colors.green.500') !important;
+  cursor: pointer;
+}
+
+.fc-wrapper .fc-event.fc-item-no-show {
+  border-left-color: theme('colors.amber.500') !important;
 }
 
 /* Plan-Agenda — evento de Google que aún no tiene tarea. */

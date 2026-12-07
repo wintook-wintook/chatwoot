@@ -6,7 +6,10 @@ RSpec.describe V2::Reports::Conversations::MetricBuilder, type: :model do
   let(:account) { create(:account) }
   let(:params) { { since: '2023-01-01', until: '2024-01-01' } }
   let(:count_builder_instance) { instance_double(V2::Reports::Timeseries::CountReportBuilder, aggregate_value: 42) }
-  let(:avg_builder_instance) { instance_double(V2::Reports::Timeseries::AverageReportBuilder, aggregate_value: 42) }
+  let(:attention) { { responses_count: 3, on_time_pct: 67, within_hour_pct: 100, ai_responses_count: 1, ai_reply_time: 5.0 } }
+  let(:avg_builder_instance) do
+    instance_double(V2::Reports::Timeseries::AverageReportBuilder, aggregate_value: 42, attention: attention)
+  end
 
   before do
     allow(V2::Reports::Timeseries::CountReportBuilder).to receive(:new).and_return(count_builder_instance)
@@ -25,7 +28,7 @@ RSpec.describe V2::Reports::Conversations::MetricBuilder, type: :model do
           avg_resolution_time: 42,
           resolutions_count: 42,
           reply_time: 42
-        }
+        }.merge(attention)
       )
     end
 

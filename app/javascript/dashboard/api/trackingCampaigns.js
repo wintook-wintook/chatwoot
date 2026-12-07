@@ -35,8 +35,9 @@ class TrackingCampaignsAPI extends ApiClient {
   }
 
   // Botón «Terminar campaña»: Terminada sin vuelta; cancela lo que faltaba por salir y conserva Resultados.
-  finish(id) {
-    return axios.post(`${this.url}/${id}/finish`);
+  // stopAi: «Terminar y que la IA deje de contestar» en sus conversaciones.
+  finish(id, { stopAi = false } = {}) {
+    return axios.post(`${this.url}/${id}/finish`, { stop_ai: stopAi });
   }
 
   // proyecto@automatizacion_campanas — reanuda una campaña pausada (por error de Meta o a mano).

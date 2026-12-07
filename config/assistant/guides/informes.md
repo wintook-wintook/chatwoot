@@ -2,7 +2,7 @@
 key: informes
 title: Informes y dashboards
 areas: [reports]
-keywords: [informe, rentabilidad, venta en ruta, efectividad por vendedor, repartos por chofer, calificaciones, informes, reporte, reportes, dashboard, dashboards, metricas, estadisticas, resumen del negocio, mi negocio, dashboard de ventas, dashboard de servicio, dashboard de clientes, dashboard de campanas, en vivo, por usuario, por agente, por equipo, por bandeja, por etiqueta, csat, satisfaccion, encuesta, calificacion, bot, tiempo de respuesta, tiempo de primera respuesta, tiempo de resolucion, tiempo de espera del cliente, resoluciones, transferencias, notificaciones, descargar, descargar informe, csv, exportar informe, horas laborales, agrupar por, duracion, periodo, rango de fechas, trafico de conversaciones, mapa de calor, desatendidas, no asignadas, estado del usuario, explicame la semana, analisis de conversaciones, lo que necesita tu atencion, quien esta vendiendo, metricas de soporte, metricas de ordenes, metricas de proyectos, sla vencidos, cumplimiento sla]
+keywords: [informe, tiempo tipico, mediana, contestadas a tiempo, menos de 5 minutos, contesto la ia, esperando ahora, cuanto tardamos en contestar, quien deja clientes sin respuesta, como atiende cada persona, primera respuesta dias, rentabilidad, venta en ruta, efectividad por vendedor, repartos por chofer, calificaciones, informes, reporte, reportes, dashboard, dashboards, metricas, estadisticas, resumen del negocio, mi negocio, dashboard de ventas, dashboard de servicio, dashboard de clientes, dashboard de campanas, en vivo, por usuario, por agente, por equipo, por bandeja, por etiqueta, csat, satisfaccion, encuesta, calificacion, bot, tiempo de respuesta, tiempo de primera respuesta, tiempo de resolucion, tiempo de espera del cliente, resoluciones, transferencias, notificaciones, descargar, descargar informe, csv, exportar informe, horas laborales, agrupar por, duracion, periodo, rango de fechas, trafico de conversaciones, mapa de calor, desatendidas, no asignadas, estado del usuario, explicame la semana, analisis de conversaciones, analisis por usuario, analisis por vendedor, como voy, como vende, evaluar vendedor, comparar vendedores, comparar al equipo, retroalimentacion, lo que necesita tu atencion, quien esta vendiendo, metricas de soporte, metricas de ordenes, metricas de proyectos, sla vencidos, cumplimiento sla]
 pages: [conversation_analysis, profitability, route_sales_report, case_ratings, reports, reports_live, reports_conversations, reports_agents, reports_inboxes, reports_labels, reports_teams, reports_bot, reports_csat, business_summary_report, business_summary, business_summary_access, service_dashboard, pipeline, clients_dashboard, my_summary]
 sources:
   - app/javascript/dashboard/routes/dashboard/settings/reports/*.vue
@@ -20,7 +20,10 @@ sources:
   - app/policies/report_policy.rb
   - app/models/case_setting.rb
   - app/javascript/dashboard/components/layout/config/sidebarItems/v2/index.js
-reviewed: 2026-12-03
+  - app/services/reports/attention_rules.rb
+  - app/services/reports/attention_by_user.rb
+  - app/services/reports/typical.rb
+reviewed: 2026-12-07
 ---
 ## Para qué sirve
 Informes junta en un solo menú la foto del negocio, los dashboards de cada área y el detalle de cómo se atienden las conversaciones.
@@ -30,14 +33,13 @@ En el menú Informes, en este orden:
 - Resumen del negocio: la foto de toda la empresa. Es la misma pantalla que Inicio › Mi negocio.
 - Dashboard de ventas: cómo van las oportunidades (es el mismo «Dashboard» de Ventas › Oportunidades).
 - Dashboard de servicio: los casos de servicio (el mismo «Dashboard» de Servicio › Casos). Abre la última clase de servicio que usaste (Soporte, si no has usado otra).
-- Análisis de conversaciones ([[conversation_analysis]]): Dali lee una muestra de conversaciones y te dice de qué hablan, quejas, ventas que se escapan y clientes molestos (detalle abajo).
 - Venta en ruta ([[route_sales_report]], solo con el módulo «Venta en ruta y reparto»): efectividad por vendedor y repartos por chofer. Detalle en la guía [[venta_en_ruta]].
 - Calificaciones ([[case_ratings]]): lo que calificaron los clientes al cerrar sus casos. Detalle en la guía [[calificaciones]].
 - Rentabilidad ([[profitability]]): lo que te deja cada cliente, ingreso contra horas por costo. Detalle en la guía [[rentabilidad]].
 - Dashboard de clientes: prospectos y clientes.
 - Dashboard de campañas: los seguimientos de los Agentes IA (el mismo de Campañas › Dashboard).
-- Conversaciones (se despliega): En vivo, Conversaciones, Por usuario, Por equipo, Por bandeja, Por etiqueta, Satisfacción (CSAT) y Bot.
-Al pulsar Informes en el menú principal se abre En vivo. Los dashboards de ventas y de servicio solo salen si tu empresa usa casos; Bot, solo si la cuenta tiene el bot activado; Análisis de conversaciones, a quien ve Mi negocio.
+- Conversaciones (se despliega): primero Análisis de conversaciones ([[conversation_analysis]]: Dali lee una muestra de conversaciones y te dice de qué hablan, quejas, ventas que se escapan y clientes molestos; detalle abajo), luego En vivo, Conversaciones, Por usuario, Por equipo, Por bandeja, Por etiqueta y Satisfacción (CSAT).
+Al pulsar Informes en el menú principal se abre En vivo. Los dashboards de ventas y de servicio solo salen si tu empresa usa casos; Análisis de conversaciones, a quien ve Mi negocio; Por equipo, solo si la cuenta tiene equipos; Por etiqueta, solo si tiene etiquetas; Satisfacción (CSAT), solo si alguna bandeja manda la encuesta. «Bot» ya no sale en el menú: medía el bot de Chatwoot, no los agentes de IA de Kontrolya (lo que contestan los agentes de IA sale en Conversaciones y Por usuario).
 
 ## Qué contesta cada uno
 - Resumen del negocio: lo que necesita atención hoy y cómo van ventas, soporte, órdenes, proyectos y conversaciones en el período. Detalle abajo.
@@ -66,15 +68,21 @@ Al pulsar Informes en el menú principal se abre En vivo. Los dashboards de vent
 4. «Explícame la semana»: Dali te cuenta cómo va el negocio en tres partes, «Va bien», «Preocupa» y «Hoy haría», solo con las cifras de la pantalla. «Volver a explicar» lo rehace.
 5. Bloques por área, solo de las clases de caso que usa tu empresa: «Ventas · ¿cuánto vendimos y cuánto entra?» (Vendido, Tasa de cierre, Entra esta semana, Entra este mes, En juego), «Soporte · ¿estamos atendiendo bien?» (Casos abiertos, SLA vencido, Primera respuesta, Satisfacción), «Órdenes de trabajo · ¿cumplimos en campo?» (Órdenes abiertas, Visitas vencidas, Terminadas a tiempo, Esperando conformidad) y «Proyectos · ¿van a tiempo?» (Proyectos abiertos, Atrasados, En riesgo, Sobre presupuesto). «Ver los números →» abre el dashboard de esa área.
 6. «Conversaciones · ¿cómo estamos atendiendo por chat?» (si la cuenta tiene bandejas): Conversaciones nuevas, Sin atender ahora, Primera respuesta, Tiempo de resolución, Satisfacción, «Por canal» y «¿De qué hablan? (etiquetas más usadas)».
-7. «Ver el análisis de conversaciones con Dali →»: lleva a Informes › Análisis de conversaciones (abajo).
+7. «Ver el análisis de conversaciones con Dali →»: lleva a Informes › Conversaciones › Análisis de conversaciones (abajo).
 8. Al final: «¿Quién está vendiendo?» (los que más ganaron) y «¿Quién tiene más cosas vencidas?».
 
 ### Análisis de conversaciones con Dali
-1. Entra a Informes › «Análisis de conversaciones» ([[conversation_analysis]]). Lo ven los administradores, Supervisor, Consulta y a quienes autoricen para Mi negocio.
-2. Elige el «Período» («Últimos 7 días», «Últimos 30 días», «Este mes» o «Mes pasado») y cuántas conversaciones lee («Conversaciones:», 100 por omisión, de 10 a 150).
-3. Pulsa «Analizar». Dali lee la muestra (puede tardar hasta un minuto) y te da cuatro recuadros: «¿De qué nos están hablando?», «Quejas que se repiten», «Ventas que se escapan (sin oportunidad)» y «Clientes molestos». Cada #número abre su conversación.
-4. Cuesta tokens, por eso es a pedido. Si cambias el período o la muestra te avisa; «Analizar de nuevo» lo rehace.
-5. También se lo puedes pedir a Dali: «dame un análisis de las conversaciones», «¿de qué se quejan los clientes este mes?»: te contesta con el informe.
+1. Entra a Informes › Conversaciones › «Análisis de conversaciones» (el primero del grupo) ([[conversation_analysis]]). Quien ve Mi negocio (administradores, Supervisor, Consulta y a quienes autoricen) analiza al equipo o a cualquier persona; los demás entran desde Inicio › Mi resumen › «Cómo voy» › «Analiza tus conversaciones con Dali» y solo ven las suyas.
+2. Elige el «Usuario»: «Todo el equipo», «Comparar al equipo» o una persona (quien no ve Mi negocio no elige: ve «Tus conversaciones»).
+3. Elige el «Enfoque»: «Ventas» (por omisión), «Atención a clientes» o «Soporte»; cambia lo que Dali revisa.
+4. Elige el «Período» («Últimos 7 días», «Últimos 30 días», «Este mes» o «Mes pasado») y cuántas conversaciones lee («Conversaciones:», 100 por omisión, de 10 a 150) y pulsa «Analizar» (puede tardar hasta un minuto).
+5. Lo que sale:
+   - **Todo el equipo:** «¿De qué nos están hablando?», «Quejas que se repiten», «Ventas que se escapan (sin oportunidad)» y «Clientes molestos».
+   - **Una persona:** sus números (conversaciones, sin respuesta, primera respuesta, oportunidades creadas y ganadas; salen del sistema, sin IA), «Punto por punto» con semáforo (verde lo hace bien, amarillo a veces, rojo no lo hace), «Lo que hace bien», «Lo que puede mejorar» con «Pudo decir: …» (el mensaje que pudo escribirle al cliente), sus ventas que se escapan y clientes molestos.
+   - **Comparar al equipo:** una tarjeta por persona (hasta 8, las que más conversaciones tuvieron) con sus números, el semáforo, su «Fortaleza» y lo que tiene «A mejorar», y arriba lo que se repite en todo el equipo. Antes de analizar te dice cuántas conversaciones de cada quien va a leer. «Ver a detalle» analiza a esa persona.
+   - Puntos de Ventas: contesta rápido, pregunta qué necesita, pide el siguiente paso (cotización, cita, pago), maneja objeciones de precio y da seguimiento. Atención a clientes: rapidez, resuelve, explica claro, tono y seguimiento. Soporte: entiende el problema, resuelve, escala a tiempo, pasos claros y tono.
+6. Cada #número abre su conversación. Solo lee conversaciones con clientes (no el chat interno del equipo). Cuesta tokens, por eso es a pedido; si cambias algo te avisa y «Analizar de nuevo» lo rehace.
+7. También se lo puedes pedir a Dali: «dame un análisis de las conversaciones», «analiza a Juan», «¿cómo vende Ana este mes?», «compara a mis vendedores», «¿cómo voy?» o «analiza mis conversaciones». Contesta con los mismos permisos: quien no ve Mi negocio solo puede pedir el suyo.
 
 ### Usar el Dashboard de servicio
 1. Entra a Informes › Dashboard de servicio. Arriba eliges la clase (Soporte, Órdenes o Proyectos) y el tipo de caso («Todos los tipos»).
@@ -95,9 +103,24 @@ Al pulsar Informes en el menú principal se abre En vivo. Los dashboards de vent
 1. En Por usuario, Por equipo, Por bandeja y Por etiqueta elige primero a quién ver: «Seleccionar usuario», «Seleccionar equipo», «Seleccionar bandeja de entrada» o «Seleccionar etiqueta» (sale el primero de la lista ya elegido). Conversaciones es de toda la cuenta.
 2. Elige el periodo («Duración»): «Últimos 7 días» (el que sale primero), «Últimos 30 días», «Últimos 3 meses», «Últimos 6 meses», «Último año» o «Rango de fechas personalizado» (elige las fechas en «Seleccionar rango de fechas» y pulsa «Aplicar»).
 3. «Agrupar por» (Día, Semana, Mes o Año, según el periodo) cambia cómo se dibujan las gráficas. Con «Últimos 7 días» no sale: va por día.
-4. «Horas laborales» encendido cuenta los tiempos solo dentro del horario de atención.
-5. Ves «Conversaciones», «Mensajes recibidos», «Mensajes enviados», «Tiempo de primera respuesta», «Tiempo de resolución», «Cantidad de resoluciones» y «Tiempo de espera del cliente», cada uno con su gráfica y su cambio contra el periodo anterior. Los tiempos son promedios.
-6. El botón verde de arriba baja un archivo CSV del periodo: «Descargar informes de usuarios» (en Conversaciones y Por usuario), «Descargar informes del equipo», «Descargar informes de bandejas de entrada» o «Descargar informes de etiquetas». Trae a todos (todos los usuarios, equipos…), no solo al que elegiste.
+4. «Horas laborales» encendido cuenta los tiempos solo dentro del horario de atención de la bandeja; las bandejas sin horario cuentan de lunes a viernes de 9 a 6.
+5. Arriba de las gráficas (Conversaciones, Por usuario, Por equipo, Por bandeja y Por etiqueta): «Contestadas en menos de 5 min» y «Contestadas en menos de 1 hora» (por ciento de las respuestas del equipo; verde 80 % o más, amarillo 50 a 79 %, rojo menos) y «Contestó la IA» (cuántas respuestas dieron los agentes de IA y cuánto tardan; no sale al ver a un usuario).
+6. Ves «Conversaciones», «Mensajes recibidos», «Mensajes enviados», «Primera respuesta (tiempo típico)», «Resolución (tiempo típico)», «Cantidad de resoluciones» y «Espera del cliente (tiempo típico)», cada uno con su gráfica y su cambio contra el periodo anterior. Los tiempos salen en s, min, h o días.
+7. Cómo se miden (desde 2026-12-07):
+   - Tiempo típico: la mitad de las respuestas fueron más rápidas (la mediana). Ya no es promedio: una sola conversación que tardó semanas no descompone el número.
+   - Primera respuesta: desde el primer mensaje del cliente. Si la conversación la empezamos nosotros (campaña, aviso, reporte de servicio, reparto) no cuenta como primera respuesta; cuando el cliente contesta, lo que tardemos cuenta como espera del cliente.
+   - Lo que contestan los agentes de IA va aparte («Contestó la IA»): ya no se le cuenta a la persona con cuyo usuario se guardan sus mensajes.
+   - Resolución: desde que el cliente volvió a escribir, no desde que se creó la conversación (en WhatsApp la misma se reabre por meses).
+   - El chat interno del equipo no cuenta en ningún informe de conversaciones (ni en En vivo).
+8. El botón verde de arriba baja un archivo CSV del periodo: «Descargar informes de usuarios» (en Conversaciones y Por usuario), «Descargar informes del equipo», «Descargar informes de bandejas de entrada» o «Descargar informes de etiquetas». Trae a todos (todos los usuarios, equipos…), no solo al que elegiste.
+
+### Ver cómo atiende cada persona (Por usuario)
+1. Entra a Informes › Conversaciones › Por usuario. Arriba sale «Cómo atiende cada persona»: una tabla de todo el equipo. Elige «Últimos 7/30/90 días» y, si quieres, «Horas laborales».
+2. Columnas: «Persona», «Conversaciones» (con clientes, con movimiento en el periodo), «Esperando ahora» (sus conversaciones abiertas en que el cliente espera respuesta; en rojo si hay), «Primera respuesta» y «Respuesta» (tiempos típicos), «En menos de 5 min» (por ciento de sus respuestas, con color), «Oportunidades» y «Ganadas».
+3. El renglón «Agentes IA» trae lo que contestó la IA (cuántas respuestas y cuánto tarda); abajo, «Todo el equipo» con los totales.
+4. «Analizar con Dali» (si ves Mi negocio) abre el Análisis de conversaciones con esa persona ya elegida.
+5. Abajo siguen las gráficas de una persona («Seleccionar usuario»), como antes.
+Son los mismos números que usa el análisis por usuario y los que contesta Dali («¿cuánto tardamos en contestar?»).
 
 ### Ver Satisfacción (CSAT)
 1. Entra a Informes › Conversaciones › Satisfacción (CSAT).
@@ -107,7 +130,7 @@ Al pulsar Informes en el menú principal se abre En vivo. Los dashboards de vent
 5. «Descargar informes de CSAT» baja un CSV con los filtros puestos.
 
 ### Ver el Bot
-1. Entra a Informes › Conversaciones › Bot. Filtra por periodo y «Agrupar por».
+1. Ya no sale en el menú (medía el bot de Chatwoot). Si alguien llega a la pantalla, filtra por periodo y «Agrupar por».
 2. Ves «N.º de conversaciones» (las que atendió el bot), «Total de respuestas», «Tasa de resolución» (las que resolvió solo) y «Tasa de transferencia» (las que pasó a una persona), y las gráficas «Cantidad de resoluciones» y «Cantidad de transferencias».
 
 ### Pedir una cifra rápida
@@ -124,6 +147,9 @@ Al pulsar Informes en el menú principal se abre En vivo. Los dashboards de vent
 - No veo el Resumen del negocio: lo ven el Administrador y los roles con Informes; a alguien más se le da en Ajustes › Casos y etapas › Resumen del negocio: acceso (esa persona lo ve en Inicio › Mi negocio). Sin acceso sale «No tienes acceso al Resumen del negocio. Pídeselo a un administrador.».
 - ¿Por qué no sale el bloque de Órdenes o Proyectos? El Resumen solo muestra las clases de caso que tu empresa usa (que tienen al menos un tipo de caso).
 - La gráfica dice «No hemos recibido suficientes puntos de datos…»: no hay datos en ese periodo; prueba uno más largo.
+- ¿Por qué antes la primera respuesta decía días? Se medía desde que se creó la conversación, aunque el cliente nunca hubiera escrito, y era promedio. Desde 2026-12-07 se mide desde el mensaje del cliente, es el tiempo típico y la IA va aparte; los últimos 90 días se recalcularon con la regla nueva.
+- ¿Por qué cambió el número de conversaciones? Ya no cuenta el chat interno del equipo.
+- No veo Por equipo, Por etiqueta o Satisfacción: salen solo si la cuenta tiene equipos, etiquetas o la encuesta de satisfacción prendida en alguna bandeja.
 - Lo que se hizo en cada tarea no está aquí: está en Inicio › Reportes.
 - Tus avisos están en Inicio › Mi resumen, pestaña «Notificaciones».
 

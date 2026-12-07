@@ -6,6 +6,7 @@
 <script>
 import CustomAttributes from 'dashboard/routes/dashboard/conversation/customAttributes/CustomAttributes.vue';
 import ContactOrganization from './ContactOrganization.vue';
+import SurveyOpinion from 'dashboard/components/surveys/SurveyOpinion.vue'; // Plan-Encuestas
 
 const formatDate = unix =>
   unix
@@ -18,7 +19,7 @@ const formatDate = unix =>
 
 export default {
   name: 'ContactDataColumn',
-  components: { CustomAttributes, ContactOrganization },
+  components: { CustomAttributes, ContactOrganization, SurveyOpinion },
   props: {
     contact: { type: Object, required: true },
   },
@@ -48,6 +49,8 @@ export default {
 <template>
   <div class="flex flex-col gap-6 p-4">
     <ContactOrganization :contact="contact" />
+    <!-- Plan-Encuestas — lo que ha contestado; mandar o llenar una encuesta (módulo Encuestas) -->
+    <SurveyOpinion :contact-id="contact.id" />
     <section>
       <h3
         class="mb-2 text-xs font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400"

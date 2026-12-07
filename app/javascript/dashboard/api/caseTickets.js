@@ -19,6 +19,17 @@ class CaseTicketsAPI extends ApiClient {
     return axios.get(this.url, { params });
   }
 
+  // Un caso solo de la organización, sin contacto (2026-12-07).
+  createForOrganization(organizationId, payload) {
+    return axios.post(
+      this.url.replace(
+        /case_tickets$/,
+        `organizations/${organizationId}/case_tickets`
+      ),
+      payload
+    );
+  }
+
   getEvents(ticketId) {
     return axios.get(`${this.url}/${ticketId}/case_events`);
   }

@@ -8,7 +8,12 @@ class V2::Reports::Conversations::MetricBuilder < V2::Reports::Conversations::Ba
       avg_resolution_time: count('avg_resolution_time'),
       resolutions_count: count('resolutions_count'),
       reply_time: count('reply_time')
-    }
+    }.merge(attention)
+  end
+
+  # Informes (2026-12-07): por ciento contestadas a tiempo y lo que contestó la IA.
+  def attention
+    V2::Reports::Timeseries::AverageReportBuilder.new(account, builder_params('reply_time')).attention
   end
 
   def bot_summary

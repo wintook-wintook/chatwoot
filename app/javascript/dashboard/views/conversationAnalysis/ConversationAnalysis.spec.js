@@ -21,3 +21,23 @@ describe('periodRange', () => {
     ]);
   });
 });
+
+// «Usuario»: todo el equipo, comparar o una persona (con el enfoque).
+describe('reviewPayload', () => {
+  it('manda el modo según lo elegido', async () => {
+    const { reviewPayload } = await import('./ConversationAnalysis.vue');
+    expect(reviewPayload('team', 'sales')).toEqual({
+      mode: 'team',
+      focus: 'sales',
+    });
+    expect(reviewPayload('compare', 'support')).toEqual({
+      mode: 'compare',
+      focus: 'support',
+    });
+    expect(reviewPayload('12', 'service')).toEqual({
+      mode: 'user',
+      user_id: 12,
+      focus: 'service',
+    });
+  });
+});

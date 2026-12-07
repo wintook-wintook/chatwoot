@@ -1,0 +1,139 @@
+# frozen_string_literal: true
+
+# Plan-Constructor-CRM K3 — el antes y el después: lo que «Construir» haría con este plano sobre la cuenta de hoy.
+# Nunca borra: solo agrega, prende o apaga módulos (apagar solo oculta) y pone horario donde no hay.
+#
+#   CrmBuilder::Diff.new(snapshot, plan).changes
+#   → [{ 'area' => 'modules', 'action' => 'on', 'key' => 'workshop', 'label' => 'Prender el módulo Taller' }, …]
+#   y lo que ya tiene: #kept → [{ 'area' => 'case_types', 'label' => 'Ventas (ya lo tienes)' }]
+class CrmBuilder::Diff
+  DAY_NAMES = %w[_ lun mar mié jue vie sáb dom].freeze
+  PRESET_WORDS = { 'unit_types' => 'Tipo de unidad', 'surveys' => 'Encuesta' }.freeze
+
+  def initialize(snapshot, plan)
+    @now = snapshot
+    @plan = plan
+    @kept = []
+  end
+
+  def changes
+    @changes ||= modules + case_types + reasons + task_outcomes + type_presets('unit_types', UnitSales::Presets, 'unit_sales') +
+                 type_presets('equipment_types', Workshop::Presets, 'workshop') + type_presets('surveys', Surveys::Presets, 'surveys') +
+                 appointment_types + agents + working_hours
+  end
+
+  def kept
+    changes
+    @kept
+  end
+
+  private
+
+  # Prende los que pide el plano o una pieza; apaga solo los que el Administrador apagó a mano en el plano (un módulo
+  # que se prendió después en Ajustes no se apaga solo porque el plano es de antes).
+  def modules
+    names = Kontrolya::Modules::CATALOG
+    wanted_modules.filter_map do |key, on|
+      next if @now['modules'].to_h[key] == on
+
+      { 'area' => 'modules', 'action' => on ? 'on' : 'off', 'key' => key,
+        'label' => "#{on ? 'Prender' : 'Apagar'} el módulo #{names.dig(key, 'name')}" }
+    end
+  end
+
+  def wanted_modules
+    required = required_modules
+    wanted = @plan['modules'].to_h.select { |_, on| on }.merge(required)
+    Array(@plan['modules_off']).each { |key| wanted[key] = false unless required[key] }
+    wanted
+  end
+
+  # Las plantillas de unidad o de equipo NUEVAS necesitan su módulo prendido (las que la cuenta ya tiene no: si apagó el
+  # módulo, se queda apagado).
+  def required_modules
+    required = {}
+    required['unit_sales'] = true if new_presets('unit_types').any?
+    required['workshop'] = true if new_presets('equipment_types').any?
+    required['surveys'] = true if new_presets('surveys').any?
+    required[CrmBuilder::Appointments::MODULE] = true if CrmBuilder::Appointments.requires_module?(@now, @plan)
+    required
+  end
+
+  def new_presets(key) = Array(@plan[key]) - @now[key].to_a
+
+  def case_types
+    have = @now['case_types'].to_a.map { |t| t['name'].downcase }
+    Array(@plan['case_types']).filter_map do |type|
+      next keep('case_types', type['name']) if have.include?(type['name'].downcase)
+
+      { 'area' => 'case_types', 'action' => 'add', 'name' => type['name'], 'case_class' => type['case_class'],
+        'stages' => type['stages'], 'label' => "Tipo de caso «#{type['name']}»: #{type['stages'].join(' → ')}" }
+    end
+  end
+
+  def reasons
+    %w[won lost].flat_map do |outcome|
+      have = @now.dig('reasons', outcome).to_a.map(&:downcase)
+      word = outcome == 'won' ? 'ganó' : 'perdió'
+      @plan.dig('reasons', outcome).to_a.filter_map do |label|
+        next keep('reasons', label) if have.include?(label.downcase)
+
+        { 'area' => 'reasons', 'action' => 'add', 'outcome' => outcome, 'name' => label, 'label' => "Motivo por el que se #{word}: «#{label}»" }
+      end
+    end
+  end
+
+  def task_outcomes
+    have = @now['task_outcomes'].to_a.map(&:downcase)
+    Array(@plan['task_outcomes']).filter_map do |label|
+      next keep('task_outcomes', label) if have.include?(label.downcase)
+
+      { 'area' => 'task_outcomes', 'action' => 'add', 'name' => label, 'label' => "Resultado de tarea «#{label}»" }
+    end
+  end
+
+  def type_presets(key, presets, _module_key)
+    Array(@plan[key]).filter_map do |preset|
+      row = presets.find(preset)
+      next keep(key, row['plural'] || row['name']) if @now[key].to_a.include?(preset)
+
+      word = PRESET_WORDS.fetch(key, 'Tipo de equipo')
+      { 'area' => key, 'action' => 'add', 'key' => preset, 'label' => "#{word} «#{row['plural'] || row['name']}»" }
+    end
+  end
+
+  # Tipos de cita (Plan-Agenda-Citas): los de un nombre que ya tiene se quedan como están.
+  def appointment_types
+    fresh = CrmBuilder::Appointments.fresh(@now, @plan)
+    Array(@plan['appointment_types']).filter_map do |row|
+      next keep('appointment_types', row['name']) unless fresh.include?(row)
+
+      row.merge('area' => 'appointment_types', 'action' => 'add', 'label' => CrmBuilder::Appointments.label(row))
+    end
+  end
+
+  def agents
+    have = @now['agents'].to_a.map { |a| a['name'].downcase }
+    Array(@plan['agents']).filter_map do |agent|
+      next keep('agents', agent['name']) if have.include?(agent['name'].downcase)
+
+      kind = agent['kind'] == 'prospects' ? 'Atención a prospectos' : 'Atención a clientes'
+      agent.merge('area' => 'agents', 'action' => 'add', 'label' => "Agente «#{agent['name']}» (#{kind}), apagado hasta que elijas su bandeja")
+    end
+  end
+
+  def working_hours
+    hours = @plan['working_hours']
+    without = @now.dig('inboxes', 'total').to_i - @now.dig('inboxes', 'with_hours').to_i
+    return [] unless hours && without.positive?
+
+    days = hours['days'].map { |d| DAY_NAMES[d] }.join(', ')
+    [{ 'area' => 'working_hours', 'action' => 'set', 'hours' => hours,
+       'label' => "Horario #{days} de #{hours['open']} a #{hours['close']} en #{without} bandeja(s) sin horario" }]
+  end
+
+  def keep(area, name)
+    @kept << { 'area' => area, 'label' => name }
+    nil
+  end
+end

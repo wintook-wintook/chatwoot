@@ -17,7 +17,7 @@ sources:
   - app/services/cases/meetings/participants.rb
   - app/javascript/dashboard/views/gestorTickets/home/MySummary.vue
   - app/javascript/dashboard/components/contacts/CaseTicket/TicketTasks.vue
-reviewed: 2026-12-03
+reviewed: 2026-12-07
 ---
 ## Para qué sirve
 La Agenda junta todo lo que tienes que hacer: tareas (con fecha, sin hora) y tareas agendadas (con hora: llamadas, reuniones, visitas), y lo que ya se hizo, con su reporte.
@@ -72,7 +72,8 @@ La Agenda junta todo lo que tienes que hacer: tareas (con fecha, sin hora) y tar
 2. Escribe «Qué se hizo», el Tiempo dedicado, el Resultado y, si quieres, evidencia (hasta 5 archivos).
 3. Pulsa «Concluir». El reporte queda en Inicio › Reportes, en la ficha del cliente y, si tiene caso, en su actividad; el tiempo suma a las horas del caso.
 4. El tiempo que te propone es lo estimado de la tarea menos lo que ya reportaste en sus avances.
-5. También puedes concluirla desde «Editar»: elige el estado «Concluida» y guarda; el formulario se cierra y aparece el reporte de cierre. Si cierras el reporte sin mandarlo, el formulario regresa con lo que escribiste.
+5. También puedes concluirla desde «Editar» (en Tareas o en las tareas del caso): elige el estado «Concluida» y guarda; el formulario se cierra y aparece el reporte de cierre. Si cierras el reporte sin mandarlo, el formulario regresa con lo que escribiste. El reporte de cierre siempre sale encima de cualquier ventana o panel abierto.
+Una tarea agendada también se concluye desde la Agenda: ábrela y pulsa «Concluir» (ver [[calendario_google]]).
 6. Si el reporte se mandó pero la tarea no se pudo concluir (por ejemplo, se cayó la conexión), vuelve a pulsar «Completar»: ya no te pide el reporte, usa el que mandaste. Si lo vuelves a llenar, se reemplaza el anterior; nunca quedan dos.
 
 ### Reportar avance de una tarea (sin completarla)

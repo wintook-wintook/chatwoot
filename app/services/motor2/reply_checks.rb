@@ -74,7 +74,9 @@ module Motor2::ReplyChecks
   SEARCH_FIRST = 'El cliente preguntó algo y contestaste sin buscar. Si es sobre la empresa o lo que vende, búscalo con ' \
                  'buscar_en_fuentes antes de contestar y, si no sale, no lo afirmes (sigue CÓMO PLATICAS). Si no tiene que ' \
                  'ver con el negocio, no busques: sigue la regla de «fuera de tema». Luego la pregunta pendiente.'
-  SEARCH_TOOLS = %w[buscar_en_fuentes buscar_en_catalogo].freeze
+  # 2026-12-06: también recomendar (Catálogo) y las del Inventario de unidades: ya buscaron (antes la revisión pedía
+  # buscar otra vez y la respuesta nueva perdía las opciones que sí había encontrado).
+  SEARCH_TOOLS = %w[buscar_en_fuentes buscar_en_catalogo recomendar buscar_unidades ver_mas_unidades ver_unidad].freeze
   # Ya contestó con otra cosa (el estado de su caso, el archivo que pidió, la liga o la información de la campaña): no
   # hace falta buscar.
   ANSWERED_BY = %w[estado_caso enviar_archivo mandar_liga enviar_informacion reenviar_informacion].freeze

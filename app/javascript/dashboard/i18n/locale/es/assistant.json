@@ -173,6 +173,7 @@
       "PRESET_NAME": "Nombre de la plantilla",
       "save_follow_up_preset": "Guardar plantilla",
       "account_setup": "Armar tu cuenta",
+      "booking": "Agendar la cita",
       "whatsapp_call": "Llamar por WhatsApp",
       "CALL_HINT": "Al confirmar, la llamada sale de tu navegador y hablas tú (permite el micrófono). Si el cliente no ha permitido llamadas, se le manda la solicitud por WhatsApp."
     },
@@ -205,6 +206,10 @@
           "review": {
             "NAME": "Revisar y entrenar",
             "USE": "Entrenador, juez y pruebas del Probador de agentes; «Pasar a 2.0»"
+          },
+          "builder": {
+            "NAME": "Construye tu Kontrolya",
+            "USE": "Dali arma la cuenta platicando (Constructor de CRM)"
           },
           "canned_selector": {
             "NAME": "Escoger respuestas predefinidas",
@@ -740,7 +745,8 @@
       "llamada": "Llamada",
       "videollamada": "Videollamada",
       "visita": "Visita al cliente",
-      "oficina": "En nuestra oficina"
+      "oficina": "En nuestra oficina",
+      "unidad": "Ver la unidad (prueba de manejo, recorrido…)"
     },
     "SECTIONS": {
       "BUSINESS": "Tu negocio",
@@ -859,7 +865,29 @@
         "QUESTION": "¿Dónde están tus productos y precios?",
         "canned": "En mis respuestas predefinidas",
         "none": "No doy precios: un asesor los da",
+        "units": "En mi Inventario de unidades ({types})",
         "SHEET_FAQ": "Esta hoja está en modo «Preguntas frecuentes». Para que los precios salgan exactos, pásala a modo «Datos» en Ajustes › Bases de conocimiento."
+      },
+      "UNITS": {
+        "TOO": "También ofrece mi Inventario de unidades ({types})",
+        "TYPES": "¿Qué tipos ofrece? (sin marcar: todos)",
+        "HINT": "Busca solo las disponibles, entiende rangos («del 2020 para arriba»), «el más barato», «ver más» y lo que en Tipos de unidad dice «también le dicen».",
+        "QUESTIONS": {"car": "¿Qué auto buscas (marca, modelo o tipo)?|¿Cuál es tu presupuesto aproximado?|¿Lo pagarías de contado o con crédito?|¿Tienes un auto para dejar a cuenta?", "lot": "¿Para qué quieres el terreno (casa, inversión, negocio)?|¿Qué tamaño buscas?|¿Cuál es tu presupuesto aproximado?|¿Lo pagarías de contado o a plazos?", "property": "¿Qué buscas: casa, departamento o local, y en qué zona?|¿Cuántas recámaras necesitas?|¿Cuál es tu presupuesto aproximado?|¿Lo pagarías de contado o con crédito?", "machinery": "¿Qué equipo buscas y para qué trabajo?|¿Cuál es tu presupuesto aproximado?|¿Para cuándo lo necesitas?"}
+      },
+      "OFFER": {
+        "TITLE": "Cómo ofrece",
+        "COUNT": "¿Cuántas opciones le propone a la vez?",
+        "PRICE": "¿Da el precio?",
+        "PRICE_always": "Siempre",
+        "PRICE_asked": "Solo si lo pregunta",
+        "PRICE_advisor": "No, lo da un asesor",
+        "PHOTOS": "Fotos",
+        "PHOTOS_cover": "La foto principal al ofrecer",
+        "PHOTOS_ask": "Solo si las pide",
+        "PHOTOS_none": "No manda fotos",
+        "NO_MATCH": "Si no hay lo que busca",
+        "NO_MATCH_similar": "Le ofrece lo más parecido",
+        "NO_MATCH_advisor": "Lo pasa a un asesor"
       }
     },
     "FOLLOW_UP": {
@@ -1229,9 +1257,13 @@
       "EMAIL_SIGNATURE_PLACEHOLDER": "Ana López · Ventas\nGrúas del Norte · 81 1234 5678"
     },
     "FILES": {
+      "REPLACE": "Reemplazar archivo",
+      "REPLACED": "Archivo reemplazado: su descripción y cuándo se manda no cambiaron.",
+      "CAMPAIGN_COPY": "Estos archivos se copian a cada campaña nueva; en una campaña ya creada se cambian en la campaña (Qué ofreces › Imágenes y archivos).",
       "HINT": "Sube imágenes o archivos que el agente pueda mandar (fotos del producto, flyer, catálogo, mapa…). Ponle a cada uno una descripción: el agente no ve la imagen, con eso sabe cuándo sirve y no inventa lo que trae.",
       "FIRST_MESSAGE": "La imagen del primer mensaje de la campaña va en la plantilla de WhatsApp (Ajustes › Plantillas de WhatsApp, encabezado con imagen). Aquí van las que manda después.",
       "ABOUT_PLACEHOLDER": "Qué es (p. ej. foto del paquete Básico con su precio)",
+      "TOPICS_PLACEHOLDER": "Cuando se hable de… (opcional, p. ej. financiamiento, crédito, enganche): se manda solo, una vez",
       "ABOUT_MISSING": "Sin descripción el agente no sabe cuándo mandarla.",
       "WHEN": {
         "interest": "Cuando muestre interés",
@@ -1256,6 +1288,9 @@
     },
     "TEMPLATE_EYE": {
       "SHOW": "Ver cómo se ve la plantilla",
+      "BUTTON": "Ver",
+      "LOADING": "Buscando la plantilla…",
+      "NOT_FOUND": "No encontré esta plantilla en tus bandejas de WhatsApp: puede que la hayan borrado o que aún no esté sincronizada. Revísala en Ajustes › Bandejas › Plantillas.",
       "HIDE": "Cerrar"
     },
     "AGENT_VOICE": {

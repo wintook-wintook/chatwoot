@@ -7,6 +7,7 @@ import NetworkNotification from './components/NetworkNotification.vue';
 import CaseToastNotification from './components/CaseToastNotification.vue';
 import UpdateBanner from './components/app/UpdateBanner.vue';
 import UpgradeBanner from './components/app/UpgradeBanner.vue';
+import AiHealthBanner from './components/app/AiHealthBanner.vue';
 import PaymentPendingBanner from './components/app/PaymentPendingBanner.vue';
 import PendingEmailVerificationBanner from './components/app/PendingEmailVerificationBanner.vue';
 import vueActionCable from './helper/actionCable';
@@ -39,6 +40,7 @@ export default {
     PaymentPendingBanner,
     WootSnackbarBox,
     UpgradeBanner,
+    AiHealthBanner,
     PendingEmailVerificationBanner,
     Webphone,
     WhatsappCallWidget,
@@ -56,7 +58,6 @@ export default {
       getAccount: 'accounts/getAccount',
       isRTL: 'accounts/isRTL',
       currentUser: 'getCurrentUser',
-      globalConfig: 'globalConfig/get',
       authUIFlags: 'getAuthUIFlags',
       accountUIFlags: 'accounts/getUIFlags',
       currentAccountId: 'getCurrentAccountId',
@@ -179,6 +180,7 @@ export default {
       <PendingEmailVerificationBanner v-if="hideOnOnboardingView" />
       <PaymentPendingBanner v-if="hideOnOnboardingView" />
       <UpgradeBanner />
+      <AiHealthBanner />
     </template>
     <transition name="fade" mode="out-in">
       <router-view />

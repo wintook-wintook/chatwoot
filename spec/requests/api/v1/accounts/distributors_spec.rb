@@ -59,6 +59,19 @@ RSpec.describe 'Distribuidor' do
     expect(response).to have_http_status(:unauthorized).or have_http_status(:forbidden)
   end
 
+  it 'si no encuentra nada le dice por qué: el producto no está en su lista, o no tiene lista' do
+    get "#{base}/catalog_items", params: { q: 'Filtro' }, headers: headers
+    expect(response.parsed_body['catalog_items']).to be_empty
+    expect(response.parsed_body.dig('meta', 'distributor_note')).to eq('not_in_list')
+
+    list.update!(for_distributors: false)
+    get "#{base}/catalog_items", params: { q: 'Bomba' }, headers: headers
+    expect(response.parsed_body.dig('meta', 'distributor_note')).to eq('no_list')
+
+    get "#{base}/catalog_items", params: { q: 'Bomba' }, headers: admin.create_new_auth_token
+    expect(response.parsed_body['meta']).not_to have_key('distributor_note')
+  end
+
   it 'en Clientes: no convierte a cliente, no exporta, no cambia crédito; lo que crea queda suyo y como prospecto' do
     post "#{base}/organizations", params: { organization: { name: 'Ferretería Sur', credit_limit: 5000 }, stage: 'customer' },
                                   headers: headers, as: :json

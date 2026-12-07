@@ -1,0 +1,90 @@
+{
+  "CRM_BUILDER": {
+    "TITLE": "Construye tu Kontrolya con {name}",
+    "SUBTITLE": "Platícale a {name} de tu empresa: te propone cómo queda tu CRM y tú lo construyes. Cuando quieras cambiar algo, regresa aquí.",
+    "PLACEHOLDER": "Cuéntale a {name} de tu empresa…",
+    "SEND": "Enviar",
+    "THINKING": "{name} está pensando…",
+    "START": "Hola, quiero armar mi Kontrolya",
+    "STARTERS": {
+      "S1": "Hola, quiero armar mi Kontrolya",
+      "S2": "Quiero agregar algo a mi cuenta",
+      "S3": "¿Qué me recomiendas para mi giro?"
+    },
+    "NO_AI": "Para platicar con {name} conecta OpenAI en Ajustes › Tu empresa › Asistente.",
+    "RESET": "Empezar de nuevo",
+    "RESET_CONFIRM": "¿Empezar de nuevo? Se descarta lo que llevas en el plano y empiezas una plática nueva. Tu cuenta no cambia: lo que ya construiste se queda.",
+    "PLAN": "Así va quedando tu Kontrolya",
+    "PLAN_HINT": "Lo marcado «Nuevo» se crea al construir. Lo que ya tienes no se toca.",
+    "NEW": "Nuevo",
+    "HAVE": "Ya lo tienes",
+    "TURNS_ON": "se prende",
+    "TURNS_OFF": "se apaga",
+    "REQUIRED": "(No se apaga mientras el plano tenga sus tipos de unidad o de equipo: quítalos primero.)",
+    "REMOVE": "Quitar",
+    "SECTIONS": {
+      "modules": "Módulos",
+      "case_types": "Tus procesos (etapas)",
+      "reasons": "Motivos de cierre",
+      "task_outcomes": "Resultados de una tarea",
+      "unit_types": "Lo que vendes una sola vez",
+      "equipment_types": "Equipos que recibes",
+      "agents": "Agentes de IA",
+      "working_hours": "Horario",
+      "requests": "Lo que pediste y todavía no tenemos",
+      "features": "Ya existe en Kontrolya (lo vas a usar)",
+      "surveys": "Encuestas a tus clientes",
+      "appointment_types": "Tus citas"
+    },
+    "WON": "Se ganó por",
+    "LOST": "Se perdió por",
+    "AGENT_KINDS": {
+      "prospects": "Atención a prospectos",
+      "customers": "Atención a clientes"
+    },
+    "AGENT_OFF": "se crea apagado: elige su bandeja y préndelo en Agentes IA",
+    "DAYS": {
+      "D1": "lun",
+      "D2": "mar",
+      "D3": "mié",
+      "D4": "jue",
+      "D5": "vie",
+      "D6": "sáb",
+      "D7": "dom"
+    },
+    "EMPTY": "Todavía no hay plan. Platícale a {name} a qué te dedicas.",
+    "CHANGES": "Al construir",
+    "NO_CHANGES": "Nada por construir: tu cuenta ya es igual al plano.",
+    "BUILD": "Construir",
+    "BUILD_CONFIRM": "Se van a hacer {n} cambio(s). No se borra nada y puedes deshacerlo. ¿Construir?",
+    "BUILT": "¡Listo! Tu Kontrolya quedó construido.",
+    "SKIPPED": "No se pudo",
+    "LAST_BUILT": "Última construcción: {date}",
+    "UNDO": "Deshacer la última construcción",
+    "UNDO_CONFIRM": "¿Deshacer la última construcción? Lo que ya se usó no se borra: se desactiva o se archiva.",
+    "UNDONE": "Se deshizo la última construcción.",
+    "ERROR": "Algo falló. Intenta otra vez.",
+    "FEATURE_WHERE": "Está en {where}",
+    "RESET_HINT": "Descarta lo que llevas en el plano y empieza otra plática; lo que ya construiste se queda",
+    "BUILDER_NAME": "{name} · Constructor",
+    "ASK_ASSISTANT": "Preguntarle a {name}, tu asistente",
+    "MODULES_HINT": "Naranja = queda prendido. Dale clic para cambiarlo.",
+    "NEXT_STEPS": {
+      "TITLE": "Tus siguientes 3 pasos para que tu Kontrolya ya te sirva",
+      "agent": "Conecta tu WhatsApp y prende tu agente de IA",
+      "team": "Invita a tu equipo",
+      "clients": "Carga tus clientes"
+    },
+    "PROGRESS": {
+      "TITLE": "{name} está construyendo tu Kontrolya…",
+      "WORKING": "Construyendo…",
+      "DONE_TITLE": "¡Listo! Tu Kontrolya quedó construido",
+      "DONE_TEXT": "Ya puedes usarlo. Arriba del plano tienes tus siguientes pasos.",
+      "SKIPPED": "No se pudo",
+      "NEXT": "Ver mis siguientes pasos"
+    },
+    "MINUTES": "{n} min",
+    "BOOKING_PAGE": "con página de reservas",
+    "BY_SERVICES": "dura lo de sus servicios"
+  }
+}

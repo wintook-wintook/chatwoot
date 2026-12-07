@@ -166,8 +166,9 @@ describe V2::Reports::Timeseries::AverageReportBuilder do
 
   describe '#aggregate_value' do
     context 'when there is no filter applied' do
+      # 2026-12-07: el tiempo típico (mediana de 80, 93 y 100), no el promedio.
       it 'returns the correct average value' do
-        expect(subject.aggregate_value).to eq 91.0
+        expect(subject.aggregate_value).to eq 93.0
       end
     end
   end

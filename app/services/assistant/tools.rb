@@ -33,13 +33,13 @@ class Assistant::Tools
   include Assistant::CallTools # llamar por WhatsApp
   include Assistant::WorkshopTools # taller: equipos por identificador y órdenes
   # Calendario de obligaciones (S2), análisis de conversaciones (Informes) y lo de quien dirige.
-  include Assistant::ObligationTools, Assistant::AnalysisTools, Assistant::ManagerTools, Assistant::RouteTools # rubocop:disable Style/MixinGrouping
+  include Assistant::ObligationTools, Assistant::AnalysisTools, Assistant::ManagerTools, Assistant::RouteTools, Assistant::SurveyTools # rubocop:disable Style/MixinGrouping
 
   LIST_LIMIT = 6
   ACTIVITY_LINES = 15
 
   READ_TOOLS = %w[search get_case get_contact my_agenda team_members open_page list_agents tracking_status
-                  list_case_types case_options search_guides read_guide report_gap].freeze +
+                  list_case_types case_options search_guides read_guide report_gap booking_slots].freeze +
                QUOTE_READ_TOOLS + CONVERSATION_READ_TOOLS + FIELD_READ_TOOLS + EVENT_READ_TOOLS + ROUTE_READ_TOOLS + CLIENT_TASK_READ_TOOLS +
                FOLLOW_UP_PRESET_READ_TOOLS + PROGRESS_READ_TOOLS + WORKSHOP_READ_TOOLS + OBLIGATION_READ_TOOLS + MANAGER_READ_TOOLS
   PROPOSAL_TOOLS = %w[propose_note propose_task propose_meeting propose_scheduled_message propose_draft
@@ -63,7 +63,7 @@ class Assistant::Tools
   def call(name, args)
     args = (args || {}).stringify_keys
     return sales_tool(name, args) if SALES_TOOLS.include?(name)
-    return open_page(args) if name == 'open_page'
+    return public_send(name, args) if NAVIGATION_TOOLS.include?(name)
     return { result: public_send("tool_#{name}", args) } if READ_TOOLS.include?(name)
     return proposal(name.delete_prefix('propose_'), args) if PROPOSAL_TOOLS.include?(name)
 

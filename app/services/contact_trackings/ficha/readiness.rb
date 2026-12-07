@@ -65,7 +65,7 @@ class ContactTrackings::Ficha::Readiness
   def item(key, status, label, fix = nil) = { key: key, status: status, label: label, fix: fix }
 
   def openai
-    return item('openai', 'ok', 'OpenAI activo') if @account.hooks.exists?(app_id: 'openai', status: 'enabled')
+    return item('openai', 'ok', 'OpenAI activo') if Kontrolya::AiTrial.available?(@account)
 
     item('openai', 'error', 'Falta activar OpenAI: sin eso el agente no puede contestar', 'integrations')
   end

@@ -63,6 +63,9 @@ export default {
       insightsLoading: false,
       busy: false,
       confirmFinish: false,
+      // «Terminar y que la IA deje de contestar» (casilla de la confirmación).
+      stopAi: false,
+      confirmPause: false,
       confirmSendNow: false,
     };
   },
@@ -72,6 +75,10 @@ export default {
     },
     campaign() {
       return this.data?.campaign || {};
+    },
+    // Terminada con «Terminar y que la IA deje de contestar».
+    aiOff() {
+      return !!(this.campaign.brief || {}).ai_off;
     },
     funnel() {
       return this.data?.funnel || {};
@@ -261,7 +268,13 @@ export default {
         params: { campaignId: copy.id },
       });
     },
-    async pauseOrResume() {
+    // Pausar pide confirmación (como en la lista); reanudar no.
+    pauseOrResume() {
+      if (this.campaign.status === 'paused') this.doPauseOrResume();
+      else this.confirmPause = true;
+    },
+    async doPauseOrResume() {
+      this.confirmPause = false;
       this.busy = true;
       try {
         if (this.campaign.status === 'paused')
@@ -279,7 +292,10 @@ export default {
       this.confirmFinish = false;
       this.busy = true;
       try {
-        const { data } = await TrackingCampaignsAPI.finish(this.id);
+        const { data } = await TrackingCampaignsAPI.finish(this.id, {
+          stopAi: this.stopAi,
+        });
+        this.stopAi = false;
         useAlert(
           this.$t('TRACKING_CAMPAIGNS_VIEW.FINISH_SUCCESS', {
             count: data.cancelled,
@@ -397,6 +413,21 @@ export default {
           {{ t('EDIT') }}
         </woot-button>
         <woot-button
+          v-if="campaign.status && campaign.status !== 'saved'"
+          variant="smooth"
+          color-scheme="secondary"
+          icon="eye-show-outline"
+          @click="
+            $router.push({
+              name: 'campaigns2_edit',
+              params: { campaignId: id },
+              query: { view: 1 },
+            })
+          "
+        >
+          {{ t('VIEW_CONFIG') }}
+        </woot-button>
+        <woot-button
           v-if="['running', 'draft', 'paused'].includes(campaign.status)"
           variant="smooth"
           :icon="campaign.status === 'paused' ? 'play' : 'pause'"
@@ -413,7 +444,10 @@ export default {
           color-scheme="alert"
           icon="dismiss-circle"
           :is-loading="busy"
-          @click="confirmFinish = true"
+          @click="
+            stopAi = false;
+            confirmFinish = true;
+          "
         >
           {{ t('FINISH') }}
         </woot-button>
@@ -440,6 +474,12 @@ export default {
         class="p-3 mb-3 text-sm rounded-md text-amber-800 bg-amber-50 dark:bg-amber-900/20"
       >
         {{ t('PAUSED_REASON', { reason: campaign.paused_reason }) }}
+      </p>
+      <p
+        v-if="campaign.status === 'finished' && aiOff"
+        class="p-3 mb-3 text-sm rounded-md text-slate-700 bg-slate-50 dark:text-slate-200 dark:bg-slate-800"
+      >
+        {{ t('AI_OFF_BANNER') }}
       </p>
 
       <!-- En espera: SendGate los corrió (horario, tope del día, otra campaña hace menos de 24 h) -->
@@ -913,6 +953,21 @@ export default {
       :message="$t('TRACKING_CAMPAIGNS_VIEW.FINISH_CONFIRM')"
       :message-value="campaign ? ` «${campaign.name}»?` : ''"
       :confirm-text="$t('TRACKING_CAMPAIGNS_VIEW.FINISH_YES')"
+      :reject-text="$t('TRACKING_CAMPAIGNS_VIEW.DELETE_NO')"
+    >
+      <label class="flex items-start gap-2 text-sm">
+        <input v-model="stopAi" type="checkbox" class="!m-0 mt-0.5" />
+        <span>{{ $t('TRACKING_CAMPAIGNS_VIEW.FINISH_STOP_AI') }}</span>
+      </label>
+    </woot-delete-modal>
+    <woot-delete-modal
+      :show="confirmPause"
+      :on-close="() => (confirmPause = false)"
+      :on-confirm="doPauseOrResume"
+      :title="$t('TRACKING_CAMPAIGNS_VIEW.PAUSE')"
+      :message="$t('TRACKING_CAMPAIGNS_VIEW.PAUSE_CONFIRM')"
+      :message-value="campaign ? ` «${campaign.name}»?` : ''"
+      :confirm-text="$t('TRACKING_CAMPAIGNS_VIEW.PAUSE_YES')"
       :reject-text="$t('TRACKING_CAMPAIGNS_VIEW.DELETE_NO')"
     />
     <woot-delete-modal

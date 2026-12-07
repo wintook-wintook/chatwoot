@@ -72,6 +72,7 @@ class Motor2::Functions::CampaignSellerOutcomes
     contract = @tracking.contract
     owner = contract.assignee || @tracking.tracking_campaign&.user
     CaseTask.create!(account: contract.account, requester: owner, assignee: owner, contact: contract.contact,
+                     organization_id: contract.organization_id,
                      title: "Verificar pago: #{contract.title}".first(255), due_at: 1.day.from_now,
                      description: "El cliente dice que ya pagó (campaña #{@tracking.tracking_campaign&.name}): #{text}".first(2000))
   rescue ActiveRecord::RecordInvalid => e
@@ -128,6 +129,7 @@ class Motor2::Functions::CampaignSellerOutcomes
 
   # Las respuestas en la nota; con una calificación baja, un caso para que alguien lo atienda.
   def survey_done
+    Surveys::Mirror.campaign(@tracking) # Plan-Encuestas — también sale en los resultados de Encuestas
     answers = survey_lines
     low = low_scores.any?
     note(["Contestó la encuesta#{' — calificación baja' if low}:", *answers].join("\n"))
