@@ -6,7 +6,7 @@ category: Agentes IA
 keywords: [objeciones, objeciones de la oferta, relevo de la campana, vendedor de campana, campanas, campana con vendedor ia, toca la puerta, relevo, le interesa, invitar, invitacion a evento, confirmar asistencia, ofrecer, promocion, reactivar, renovar, encuesta de satisfaccion, oferta de ejemplo, probar]
 pages: [ready_agents, ai_agents]
 sources: [app/javascript/dashboard/views/readyAgents/CampaignSellerModal.vue, app/services/motor2/functions/campaign_seller.rb, app/javascript/dashboard/views/campaigns2/CampaignFiles.vue]
-reviewed: 2026-12-03
+reviewed: 2026-12-07
 ---
 ## Para qué sirve
 El agente que atiende las respuestas de tus Campañas con Vendedor IA: despierta el interés con la oferta de la campaña, resuelve las primeras dudas y pasa al interesado a quien sigue. El proceso completo de una campaña por correo está en [[campana_correo_vendedor_ia]].
@@ -16,7 +16,8 @@ Agentes IA › Agentes listos: «Editar» en el agente (o crea uno nuevo). Lo co
 
 ## Cómo se hace
 ### Vendedor de campaña
-- Las Campañas con Vendedor IA ya no usan este agente: cada campaña arma cómo atiende en su paso «Cómo atiende» (ver [[campanas_eventos]]). Este agente se queda en Agentes listos para otro uso que viene.
+- Cada Campaña con Vendedor IA arma su propio vendedor en su paso «Cómo atiende» (ver [[campanas_eventos]]), pero una campaña NUEVA empieza con lo que tengas aquí: su nombre, firma y fuentes, en cuántas horas le escribe alguien al interesado, el seguimiento corto, cotizar, cuánto espera antes de contestar, y los toques y su intervalo (si el intervalo está en minutos, en la campaña se sube a horas). Si no tienes este agente, toma lo de la última campaña. Lo que cambies aquí no cambia las campañas que ya creaste: esas se cambian en la campaña.
+- Sus «Imágenes y archivos» se copian a cada campaña nueva con su descripción y cuándo se mandan (los de «En el toque N» van sin el toque: en la campaña los archivos no van por toque). En una campaña ya creada se cambian en la campaña (paso de la oferta › «Imágenes y archivos de esta campaña»). «Duplicar» una campaña copia los de esa campaña, no los de aquí.
 - Pasos del asistente (pestañas arriba): El agente · Tu empresa · Qué sabe · Cómo platica y el relevo (con tus Indicaciones abajo) · Seguimiento · Cotizaciones · Imágenes y archivos. Ya no lleva «Qué ofreces» ni «Canal y toques»: eso va en cada campaña.
 - El vendedor solo se configura: ya no trae oferta de ejemplo ni chat de prueba. Se prueba en la campaña, con su oferta de verdad: en «Revisar y lanzar», «Simular la campaña», «Chatear con el vendedor» o «Prueba real» (ver [[campanas_eventos]]).
 - En «El agente» va la firma de sus correos. En «Cómo platica» eliges con quién agenda citas (los calendarios), que usan las campañas con meta «Agendar cita». Las plantillas de WhatsApp para el seguimiento pasadas las 24 h y el aviso de cita salen de todas tus bandejas de WhatsApp; la revisión de cada campaña avisa si una no está aprobada en la bandeja de esa campaña. «Archivos generales»: los que sirven para cualquier campaña (catálogo, presentación de la empresa, lista de precios); se pueden ligar a cualquiera de los 6 toques. Las imágenes de una oferta van en la campaña (paso «Oferta»); si la campaña y el vendedor tienen un archivo con el mismo nombre, gana el de la campaña. «Desde el primer envío» hace que un archivo general vaya con el primer toque (en correo, adjunto al primer correo; en WhatsApp solo si ese toque no sale como plantilla). Para quitar uno, el botón «Quitar» de su renglón (pide confirmar y avisa si no se pudo). En la campaña, los toques y su intervalo de este vendedor vienen de inicio en «Si no contesta» (se pueden cambiar ahí).

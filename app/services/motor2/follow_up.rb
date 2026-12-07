@@ -94,10 +94,12 @@ module Motor2::FollowUp
       !person_wrote_after?(conversation, message_id)
   end
 
-  # Vivo, esperando ESE mensaje y sin la campaña pausada (a mano o por rebotes: tampoco salen los recordatorios).
+  # Vivo, esperando ESE mensaje y sin la campaña pausada (a mano o por rebotes: tampoco salen los recordatorios) ni
+  # terminada con la IA apagada.
   def waiting_on?(tracking, message_id)
+    campaign = tracking&.tracking_campaign
     tracking&.status == 'active' && tracking.motor2_state.to_h['follow_up_message'] == message_id &&
-      tracking.tracking_campaign&.status != 'paused'
+      campaign&.status != 'paused' && !campaign&.ai_off?
   end
 
   def person_wrote_after?(conversation, message_id)

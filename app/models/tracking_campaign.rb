@@ -145,19 +145,18 @@ class TrackingCampaign < ApplicationRecord
   # La pausa por un error de Meta (paused_reason) solo frena los envíos: la plática sigue.
   LIVE_TRACKING_STATUSES = %w[active scheduled pending paused].freeze
 
+  # Pausada a mano, o terminada con «Terminar y que la IA deje de contestar» (brief.ai_off).
   def silenced?
-    status == 'paused' && paused_reason.blank?
+    (status == 'paused' && paused_reason.blank?) || ai_off?
   end
 
-  # ¿La conversación tiene un seguimiento vivo de una campaña pausada a mano? Lo pregunta
-  # Message#analyze_for_active_trackings antes de pasarle el mensaje a cualquier IA.
-  def self.silences_conversation?(conversation_id)
-    return false if conversation_id.blank?
-
-    ContactTracking.where(conversation_id: conversation_id, status: LIVE_TRACKING_STATUSES)
-                   .joins(:tracking_campaign)
-                   .exists?(tracking_campaigns: { status: 'paused', paused_reason: [nil, ''] })
+  def ai_off?
+    status == 'finished' && ActiveModel::Type::Boolean.new.cast(brief.to_h['ai_off']) == true
   end
+
+  # ¿La conversación tiene un seguimiento de una campaña que calla a la IA (TrackingCampaigns::Silence)? Lo pregunta
+  # Message#analyze_for_active_trackings antes de pasarle el mensaje a cualquier IA (y Motor2::ReplyJob otra vez).
+  def self.silences_conversation?(conversation_id) = TrackingCampaigns::Silence.conversation?(conversation_id)
 
   def continuous?
     mode == 'continuous'

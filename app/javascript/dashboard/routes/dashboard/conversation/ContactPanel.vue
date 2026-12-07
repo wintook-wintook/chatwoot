@@ -351,6 +351,11 @@ export default {
       this.showAiFollowUp = false;
       this.handleTrackingClick();
     },
+    // «Agente IA › Sin agente» (ConversationAction): los renglones del Seguimiento IA y del agente listo, al día.
+    reloadAiRows() {
+      this.$refs.aiFollowUpStatus?.load();
+      this.$refs.readyAgentStatus?.load();
+    },
     onAiFollowUpCreated(followUp) {
       this.showAiFollowUp = false;
       this.$refs.aiFollowUpStatus?.set(followUp);
@@ -469,7 +474,11 @@ export default {
         :conversation-id="conversationId"
         @change="aiFollowUpLive = $event"
       />
-      <ReadyAgentStatus class="mt-1.5" :conversation-id="conversationId" />
+      <ReadyAgentStatus
+        ref="readyAgentStatus"
+        class="mt-1.5"
+        :conversation-id="conversationId"
+      />
     </div>
     <!-- ============================================================ -->
     <!-- FIN: Botón Programar Seguimiento + Ticket                    -->
@@ -505,6 +514,8 @@ export default {
               <ConversationAction
                 :conversation-id="conversationId"
                 :inbox-id="inboxId"
+                @delegateAi="openAiFollowUp"
+                @aiChanged="reloadAiRows"
               />
             </AccordionItem>
           </div>

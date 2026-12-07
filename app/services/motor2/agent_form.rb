@@ -8,7 +8,9 @@
 class Motor2::AgentForm
   COLUMNS = %w[name customer_display_name objective ai_context inbox_id email_signature retry_interval_value
                retry_interval_unit calendar_event_duration timezone].freeze
-  RULE_KEYS = %w[ask welcome attempts booking tickets topics].freeze
+  # Las mismas que guarda el asistente de cada función (Motor2::Functions::Form#file_rule): si faltara alguna, guardar
+  # desde la página del agente la borraría (first, interest y confirm del Vendedor de campaña; about de todos).
+  RULE_KEYS = %w[ask welcome attempts booking tickets topics first interest confirm about].freeze
 
   DEFAULT_DIRECTION = { 'direction' => 'incoming' }.freeze
 
@@ -69,12 +71,14 @@ class Motor2::AgentForm
     UserCalendarIntegration.where(account_id: @account.id, id: Array(@params['calendar_integration_ids'])).pluck(:id)
   end
 
-  # La misma regla por archivo que la ficha 1.0 ({ nombre => { ask, welcome, attempts, booking, tickets } }).
+  # La misma regla por archivo que la ficha 1.0 ({ nombre => { ask, welcome, attempts, booking, tickets } }) más las
+  # de los agentes listos (first, interest, confirm, about, topics).
   def file_rules
     Motor2::Sanitizer.plain(@params['file_rules']).transform_values do |rule|
       rule = Motor2::Sanitizer.plain(rule).slice(*RULE_KEYS)
       rule['attempts'] = Array(rule['attempts']).map(&:to_i).select(&:positive?)
       rule['tickets'] = Array(rule['tickets']).map(&:to_s)
+      rule['about'] = rule['about'].to_s.squish.first(200) if rule.key?('about')
       rule
     end
   end

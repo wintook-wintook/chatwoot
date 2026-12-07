@@ -1257,6 +1257,9 @@
       "EMAIL_SIGNATURE_PLACEHOLDER": "Ana López · Sales\nGrúas del Norte · 81 1234 5678"
     },
     "FILES": {
+      "REPLACE": "Replace file",
+      "REPLACED": "File replaced: its description and when it is sent did not change.",
+      "CAMPAIGN_COPY": "These files are copied to every new campaign; in a campaign that already exists, change them in the campaign (What you offer › Images and files).",
       "HINT": "Upload images or files the agent can send (product photos, flyer, catalog, map…). Give each one a description: the agent can't see the image, so that's how it knows when it helps and doesn't make up what it shows.",
       "FIRST_MESSAGE": "The image in the campaign's first message goes in the WhatsApp template (Settings › WhatsApp templates, image header). Here go the ones it sends afterwards.",
       "ABOUT_PLACEHOLDER": "What it is (e.g. photo of the Basic package with its price)",
@@ -1285,6 +1288,9 @@
     },
     "TEMPLATE_EYE": {
       "SHOW": "See how the template looks",
+      "BUTTON": "View",
+      "LOADING": "Looking for the template…",
+      "NOT_FOUND": "This template was not found in your WhatsApp inboxes: it may have been deleted or not synced yet. Check it in Settings › Inboxes › Templates.",
       "HIDE": "Close"
     },
     "AGENT_VOICE": {

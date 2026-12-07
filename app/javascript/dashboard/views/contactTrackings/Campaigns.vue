@@ -73,6 +73,8 @@ export default {
       // Pausar / reanudar desde la fila
       campaignToPause: null,
       campaignToFinish: null,
+      // «Terminar y que la IA deje de contestar» (casilla de la confirmación).
+      finishStopAi: false,
       finishingId: null,
       pausingId: null,
       resumingId: null,
@@ -261,7 +263,7 @@ export default {
           key: 'actions',
           title: this.$t('TRACKING_CAMPAIGNS_VIEW.COL.ACTIONS'),
           align: 'left',
-          width: 230,
+          width: 300,
           renderBodyCell: ({ row }) => (
             <div
               class="flex items-center gap-1.5 whitespace-nowrap"
@@ -286,7 +288,9 @@ export default {
                   isLoading={this.pausingId === row.id}
                   title={this.$t('TRACKING_CAMPAIGNS_VIEW.PAUSE')}
                   onClick={() => this.openPause(row)}
-                />
+                >
+                  {this.$t('TRACKING_CAMPAIGNS_VIEW.PAUSE_SHORT')}
+                </woot-button>
               )}
               {row.status === 'paused' && (
                 <woot-button
@@ -297,7 +301,9 @@ export default {
                   isLoading={this.resumingId === row.id}
                   title={this.$t('TRACKING_CAMPAIGNS_VIEW.RESUME')}
                   onClick={() => this.resumeCampaign(row)}
-                />
+                >
+                  {this.$t('TRACKING_CAMPAIGNS_VIEW.RESUME_SHORT')}
+                </woot-button>
               )}
               {['saved', 'draft', 'running', 'paused'].includes(row.status) && (
                 <woot-button
@@ -663,6 +669,7 @@ export default {
       }
     },
     openFinish(campaign) {
+      this.finishStopAi = false;
       this.campaignToFinish = campaign;
     },
     // Terminar a mano: Terminada sin vuelta, cancela lo pendiente y conserva los Resultados.
@@ -672,7 +679,9 @@ export default {
       this.campaignToFinish = null;
       this.finishingId = campaign.id;
       try {
-        const { data } = await TrackingCampaignsAPI.finish(campaign.id);
+        const { data } = await TrackingCampaignsAPI.finish(campaign.id, {
+          stopAi: this.finishStopAi,
+        });
         useAlert(
           this.$t('TRACKING_CAMPAIGNS_VIEW.FINISH_SUCCESS', {
             count: data.cancelled,
@@ -985,7 +994,12 @@ export default {
       :message-value="campaignToFinish ? ` «${campaignToFinish.name}»?` : ''"
       :confirm-text="$t('TRACKING_CAMPAIGNS_VIEW.FINISH_YES')"
       :reject-text="$t('TRACKING_CAMPAIGNS_VIEW.DELETE_NO')"
-    />
+    >
+      <label class="flex items-start gap-2 text-sm">
+        <input v-model="finishStopAi" type="checkbox" class="!m-0 mt-0.5" />
+        <span>{{ $t('TRACKING_CAMPAIGNS_VIEW.FINISH_STOP_AI') }}</span>
+      </label>
+    </woot-delete-modal>
     <CampaignLaunchModal
       :campaign="campaignToLaunch"
       @close="closeLaunch"

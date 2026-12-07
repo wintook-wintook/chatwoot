@@ -65,10 +65,10 @@ Un caso es un trabajo con un cliente que empieza y termina: una oportunidad de v
 3. Si el caso tiene tareas agendadas a futuro, puedes marcar «Cancelarlas y avisar al cliente» (no se puede deshacer).
 
 ### Varias conversaciones en un caso
-1. Pulsa «Conversaciones N ▾». Ves las ligadas; la «principal» es a la que se responde y la que reabre el caso. No se quita con la ✕, pero sí se puede cambiar o mover (pasos 5 y 6).
+1. Pulsa «Conversaciones N ▾». Ves las ligadas; la «principal» es a la que se responde y la que reabre el caso. También se puede quitar, cambiar o mover (pasos 4 a 6).
 2. Pulsa «Ligar conversación» (o «Agregar conversación» si ya hay una).
 3. Elige una conversación del contacto o una bandeja con «Usar bandeja»: si ya hay una conversación abierta ahí se usa esa; si no, se crea. En WhatsApp el primer mensaje debe ser una plantilla aprobada.
-4. Para quitar una adicional, pulsa la ✕ («Quitar del caso») junto a ella (la conversación no se borra). Un punto naranja avisa que el contacto tiene conversaciones sin ligar.
+4. Para quitar una conversación, pulsa la ✕ («Quitar del caso») junto a ella (la conversación no se borra). Si quitas la principal, la adicional más antigua pasa a principal; si no hay, el caso se queda sin conversación principal hasta que ligues otra. También se hace desde la conversación: «Acciones de la conversación» › «Casos» › «Desligar del caso». Un punto naranja avisa que el contacto tiene conversaciones sin ligar.
 5. Para que una adicional sea la principal, pulsa la estrella («Hacer principal») junto a ella y confirma. La principal de antes queda como adicional.
 6. Para pasar una conversación (principal o adicional) a otro caso del mismo contacto, pulsa las flechas («Mover a otro caso…») y elige el caso con «Mover aquí». Si ese caso no tiene principal, queda como principal; si ya tiene, como adicional. Si moviste la principal, sube la adicional más antigua (o el caso se queda sin principal). No se puede si la conversación ya es la principal de otro caso abierto de la misma clase. Los dos casos lo anotan en su actividad.
 

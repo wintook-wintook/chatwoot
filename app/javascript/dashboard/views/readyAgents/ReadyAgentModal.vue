@@ -23,6 +23,7 @@ import AgentVoice from './AgentVoice.vue';
 import AgentBusiness from './AgentBusiness.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
 import QuoteMode from './QuoteMode.vue';
+import TemplateEye from './TemplateEye.vue';
 import UnitOffer from './UnitOffer.vue';
 import UnitTypesAPI from 'dashboard/api/unitTypes';
 
@@ -150,6 +151,7 @@ export default {
     SourceOrder,
     FollowUpPlan,
     QuoteMode,
+    TemplateEye,
     UnitOffer,
     AgentVoice,
     WizardTabs,
@@ -1138,12 +1140,22 @@ export default {
                 <span class="field-label">{{
                   t('FIELDS.APPOINTMENT_NOTICE_TEMPLATE')
                 }}</span>
-                <select v-model="form.settings.appointment_notice.template">
-                  <option value="">{{ t('FIELDS.NO_TEMPLATE') }}</option>
-                  <option v-for="tpl in waTemplates" :key="tpl" :value="tpl">
-                    {{ tpl }}
-                  </option>
-                </select>
+                <span class="flex items-center gap-2">
+                  <select
+                    v-model="form.settings.appointment_notice.template"
+                    class="!mb-0"
+                  >
+                    <option value="">{{ t('FIELDS.NO_TEMPLATE') }}</option>
+                    <option v-for="tpl in waTemplates" :key="tpl" :value="tpl">
+                      {{ tpl }}
+                    </option>
+                  </select>
+                  <TemplateEye
+                    v-if="form.settings.appointment_notice.template"
+                    :key="form.settings.appointment_notice.template"
+                    :name="form.settings.appointment_notice.template"
+                  />
+                </span>
               </label>
             </div>
             <div class="grid grid-cols-2 gap-3">

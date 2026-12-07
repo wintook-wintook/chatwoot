@@ -11,9 +11,7 @@ class Motor2::ReplyJob < ApplicationJob
     message = Message.find_by(id: message_id)
     return unless message&.incoming?
 
-    return unless last_unanswered?(message)
-    # Un solo dueño: mientras corre un Seguimiento en la conversación, el agente listo no contesta (Motor2::YieldToFollowUp).
-    return if AiFollowUp.live_for?(message.conversation_id)
+    return unless last_unanswered?(message) && free?(message.conversation_id)
 
     tracking = Motor2.tracking_for(message) || start(message)
     return hand_to_v1(message) unless tracking
@@ -22,6 +20,13 @@ class Motor2::ReplyJob < ApplicationJob
   end
 
   private
+
+  # Nadie más tiene la palabra:
+  #   - se pausó la campaña (o se terminó con la IA apagada) mientras el mensaje esperaba en la cola: no se contesta;
+  #   - un solo dueño: mientras corre un Seguimiento en la conversación, el agente listo no contesta (Motor2::YieldToFollowUp).
+  def free?(conversation_id)
+    !TrackingCampaign.silences_conversation?(conversation_id) && !AiFollowUp.live_for?(conversation_id)
+  end
 
   # Mientras esperaba, una automatización le dio un agente 1.0 a la conversación: contesta ese.
   def hand_to_v1(message)

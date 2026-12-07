@@ -11,7 +11,7 @@
 #   GET    motor2_campaigns/:motor2_campaign_id/files
 #   POST   motor2_campaigns/:motor2_campaign_id/files          { file, about } (multipart) | { catalog_item_id } (Ofrecer:
 #          la foto del producto del Catálogo, sin volver a subirla; va «cuando muestre interés»)
-#   PATCH  motor2_campaigns/:motor2_campaign_id/files/:id      { rules }
+#   PATCH  motor2_campaigns/:motor2_campaign_id/files/:id      { rules } | { file } (multipart: «Reemplazar archivo»)
 #   DELETE motor2_campaigns/:motor2_campaign_id/files/:id
 class Api::V1::Accounts::Motor2Campaigns::FilesController < Api::V1::Accounts::BaseController
   MAX_FILES = 10
@@ -34,6 +34,8 @@ class Api::V1::Accounts::Motor2Campaigns::FilesController < Api::V1::Accounts::B
   end
 
   def update
+    return replace_file if params[:file].present?
+
     @file.update!(rules: rules(params.require(:rules).permit(:about, :first, :interest, :ask, :confirm).to_h))
     render json: file_json(@file)
   end
@@ -75,6 +77,12 @@ class Api::V1::Accounts::Motor2Campaigns::FilesController < Api::V1::Accounts::B
                                rules: rules('about' => "Foto de #{item.name}", 'interest' => true))
     file.file.attach(item.image.blob)
     file
+  end
+
+  # «Reemplazar archivo»: otro archivo en el mismo lugar; su descripción y cuándo va se quedan.
+  def replace_file
+    @file.file.attach(params[:file])
+    @file.save ? render(json: file_json(@file.reload)) : render_error(@file.errors.full_messages.to_sentence)
   end
 
   def render_error(message) = render(json: { error: message }, status: :unprocessable_entity)

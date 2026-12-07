@@ -7,7 +7,10 @@
   v-model = reglas por nombre: { foto-paquete: { about, ask, interest, confirm, welcome, booking, first,
   tickets: [], attempts: [] } }. first = «Desde el primer envío»: va con el primer toque (en correo, adjunto al
   primer correo; ContactTrackings::AttemptFiles).
-  «Quitar» pide confirmación y avisa si no se pudo. (Motor2::Functions::Form#assign_files, Motor2::Skills::Files).
+  «Quitar» pide confirmación y avisa si no se pudo. «Reemplazar archivo» sube otro con el mismo nombre: su descripción y
+  su regla (van por nombre) se quedan. (Motor2::Functions::Form#assign_files, Motor2::Skills::Files).
+  Vendedor de campaña: estos archivos se copian a cada campaña nueva (TrackingCampaigns::SellerFiles); en una campaña
+  ya creada se cambian en la campaña.
   WhatsApp: imagen JPG/PNG hasta 5 MB, video o audio hasta 16 MB, documento hasta 100 MB.
 -->
 <script>
@@ -70,7 +73,13 @@ export default {
   },
   emits: ['input', 'pending'],
   data() {
-    return { saved: [], pending: [], uploading: false, accept: ACCEPT };
+    return {
+      saved: [],
+      pending: [],
+      uploading: false,
+      replacing: null,
+      accept: ACCEPT,
+    };
   },
   computed: {
     options() {
@@ -198,6 +207,49 @@ export default {
         this.load();
       }
     },
+    // Otro archivo con el mismo nombre: la descripción y la regla (por nombre) no se tocan.
+    async replace(row, event) {
+      const [file] = Array.from(event.target.files || []);
+      event.target.value = '';
+      if (!file) return;
+      const problem = fileProblem(file);
+      if (problem) {
+        useAlert(this.t(problem, { name: file.name }));
+        return;
+      }
+      if (row.pending) {
+        this.pending = this.pending.map(p =>
+          p.name === row.name
+            ? {
+                ...p,
+                file,
+                preview: file.type.startsWith('image/')
+                  ? URL.createObjectURL(file)
+                  : null,
+              }
+            : p
+        );
+        this.$emit(
+          'pending',
+          this.pending.map(({ name, file: f }) => ({ name, file: f }))
+        );
+        return;
+      }
+      this.replacing = row.name;
+      try {
+        await AiAgentAttachmentsAPI.replace(this.agentId, row.id, file);
+        useAlert(this.t('REPLACED'));
+      } catch (e) {
+        useAlert(
+          e.response?.data?.message ||
+            e.response?.data?.error ||
+            this.t('UPLOAD_ERROR')
+        );
+      } finally {
+        this.replacing = null;
+        this.load();
+      }
+    },
     async remove(row) {
       // eslint-disable-next-line no-alert
       if (!window.confirm(this.t('REMOVE_CONFIRM', { name: row.name }))) return;
@@ -236,6 +288,12 @@ export default {
     >
       {{ t('FIRST_MESSAGE') }}
     </p>
+    <p
+      v-if="kind === 'campaign_seller'"
+      class="p-2 m-0 text-xs rounded-md text-amber-800 bg-amber-50 dark:text-amber-200 dark:bg-amber-900/20"
+    >
+      {{ t('CAMPAIGN_COPY') }}
+    </p>
     <p class="m-0 text-xs text-slate-500">{{ t('HINT') }}</p>
     <div
       v-for="row in rows"
@@ -261,6 +319,19 @@ export default {
             {{ row.pending ? t('PENDING') : row.filename }}
           </span>
         </span>
+        <label
+          class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium border rounded-md cursor-pointer shrink-0 text-slate-700 border-slate-200 hover:bg-slate-50 dark:text-slate-200 dark:border-slate-600 dark:hover:bg-slate-800"
+        >
+          <fluent-icon icon="arrow-swap" size="12" />
+          {{ replacing === row.name ? t('UPLOADING') : t('REPLACE') }}
+          <input
+            type="file"
+            class="hidden"
+            :accept="accept"
+            :disabled="replacing === row.name"
+            @change="replace(row, $event)"
+          />
+        </label>
         <button
           type="button"
           class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-red-700 border border-red-200 rounded-md shrink-0 hover:bg-red-50 dark:text-red-400 dark:border-red-800 dark:hover:bg-red-900/30"

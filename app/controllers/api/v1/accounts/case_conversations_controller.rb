@@ -8,7 +8,9 @@
 #        { inbox_id }         → usa la conversación abierta del contacto en esa
 #                               bandeja o crea una nueva ahí
 # GET    …/case_tickets/:case_ticket_id/conversations      → ligadas y sin ligar
-# DELETE …/case_tickets/:case_ticket_id/conversations/:id  → quita una adicional
+# DELETE …/case_tickets/:case_ticket_id/conversations/:id  → la desliga: una adicional se quita; la principal se suelta
+#                                                            y sube la adicional más antigua (o el caso queda sin
+#                                                            principal, como al moverla). → { promoted_display_id }
 # GET    …/conversations/move_targets                       → casos del mismo contacto (no cerrados)
 # POST   …/conversations/:id/move { target_case_id }        → la pasa a otro caso (principal o adicional)
 # POST   …/conversations/:id/primary                        → la adicional pasa a principal
@@ -55,12 +57,13 @@ class Api::V1::Accounts::CaseConversationsController < Api::V1::Accounts::BaseCo
   end
 
   def destroy
-    link = @ticket.extra_conversation_links.joins(:conversation).find_by(conversations: { display_id: params[:id] })
-    return render_error('Solo se pueden quitar las conversaciones adicionales') unless link
+    conversation = linked_conversation
+    return render_error('Esa conversación no está ligada a este caso') unless conversation
 
-    link.destroy!
-    log!(:conversation_unlinked, link.conversation)
-    head :ok
+    promoted = ActiveRecord::Base.transaction { unlink!(conversation) }
+    render json: { promoted_display_id: promoted&.display_id }
+  rescue ActiveRecord::RecordInvalid => e
+    render_error(e.record.errors.full_messages.to_sentence)
   end
 
   def move_targets

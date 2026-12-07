@@ -10,7 +10,7 @@ sources:
   - app/models/tracking_template.rb
   - app/services/motor2/inbox_router.rb
   - app/services/motor2/functions/*.rb
-reviewed: 2026-12-06
+reviewed: 2026-12-07
 ---
 ## Para qué sirve
 Los agentes listos vienen armados por nosotros. Cada función (por ejemplo «Atención a prospectos») trae su asistente: contestas sus preguntas paso a paso, le pones nombre, eliges en qué bandejas atiende y listo. Desde ese momento contesta solo en esas bandejas, sin automatizaciones.
@@ -36,6 +36,9 @@ Cada agente tiene su guía con todo lo que hace: [[agentes_atencion_prospectos]]
 5. Pulsa «Guardar». Si quedó «Prendido», empieza a atender en esas bandejas. Los cambios que guardes los toma desde el siguiente mensaje.
 6. Para cambiarlo, el lápiz de su renglón (o ábrelo desde la lista de agentes): se abre el mismo asistente y puedes saltar a cualquier paso y guardar.
 
+### Ver cómo se ve una plantilla de WhatsApp
+Junto a cada plantilla que eliges (seguimiento corto, aviso de cita, cotización, después de pasarlo, los avisos de Cobranza y, en las campañas, Recordatorio de cita, Último aviso y Recordatorios del evento) está el botón «Ver»: muestra cómo le llega en el teléfono. Si la plantilla ya no está en tus bandejas de WhatsApp (se borró o no se ha sincronizado), «Ver» lo dice.
+
 ### Imágenes y archivos (los tres agentes listos)
 - En el paso «Imágenes y archivos» subes lo que el agente puede mandar: fotos del producto, flyer, catálogo o temario en PDF, mapa, instructivo…
 - A cada uno ponle una descripción («foto del paquete Básico con su precio», «mapa para llegar al evento»). El agente no ve lo que hay dentro de la imagen: con la descripción sabe cuándo sirve y no inventa lo que trae.
@@ -48,12 +51,14 @@ Cada agente tiene su guía con todo lo que hace: [[agentes_atencion_prospectos]]
 - Manda máximo 2 por mensaje y no repite uno, salvo que se lo pidan otra vez. Nunca dice «te mando la foto» si no la manda: el sistema lo revisa.
 - WhatsApp acepta imagen JPG o PNG hasta 5 MB, video hasta 16 MB y PDF hasta 100 MB; si el archivo no cumple, no se sube y te dice por qué. En un toque, el archivo solo sale si la ventana de 24 horas está abierta.
 - En un agente nuevo, los archivos se suben al guardarlo. En el chat de prueba ves «📎 Mandó: …» cuando manda uno.
+- «Reemplazar archivo» (en su renglón) sube otro archivo en su lugar: se quedan su nombre, su descripción y cuándo se manda.
+- En el Vendedor de campaña, estos archivos se copian a cada campaña nueva; en una campaña ya creada se cambian en la campaña (ver [[agentes_vendedor_campana]]).
 
 ### Cómo habla tu empresa (lo general de todos los agentes)
 En Agentes IA › «Cómo habla tu empresa» ([[company_voice]]; también en Ajustes › Tu empresa, pestaña «Cómo habla tu empresa»; solo el Administrador) llenas lo que aplica a todos: quiénes somos, tono, cómo firmar, quién es quién (por ejemplo «los distribuidores son socios: se les pregunta por sus prospectos»), qué decir fuera de horario, lo que nunca deben hacer y palabras propias. Abajo, en «Datos del negocio», van los datos fijos de la empresa para todos los agentes: qué vendes, a quién, dónde das servicio, por qué elegirlos, precios/pagos/tiempos y otros datos (horario, dirección, teléfono…). Lo que pongas en «Tu negocio» de un agente manda sobre esto. Lo toman el Seguimiento IA y todos los Agentes listos; lo particular de cada uno manda (por ejemplo, el tono que elegiste en el agente). «Probar» arma un mensaje de ejemplo sin guardar ni enviar. Los Agentes a medida no lo usan: tienen su propio entrenamiento.
 
 ### Pausar o reanudar en una conversación
-En el panel de la conversación sale el nombre del agente y «atendiendo», con «Pausar». Pausado ya no contesta en esa conversación; «Reanudar» lo regresa. Si tiene programado un recordatorio o una plantilla, sale «Próximo recordatorio» o «Próxima plantilla» con «No escribirle» para cancelarlo. Si una persona del equipo le escribe al cliente, el agente se hace a un lado solo en esa conversación. En la lista de conversaciones, Conversaciones › Agentes de IA muestra lo que están atendiendo (ver [[conversaciones]]).
+En el panel de la conversación sale el nombre del agente y «atendiendo», con «Pausar». Pausado ya no contesta en esa conversación; «Reanudar» lo regresa. «Pausar» sirve también cuando todavía no le escribe (pendiente o programado); si el agente ya terminó con esa plática, te avisa que no hay nada que pausar. También se pausa desde el campo «Agente IA» › «Sin agente» (ver [[conversaciones]]). Si tiene programado un recordatorio o una plantilla, sale «Próximo recordatorio» o «Próxima plantilla» con «No escribirle» para cancelarlo. Si una persona del equipo le escribe al cliente, el agente se hace a un lado solo en esa conversación. En la lista de conversaciones, Conversaciones › Agentes de IA muestra lo que están atendiendo (ver [[conversaciones]]).
 
 ### Apagar o cambiar un agente
 En su tarjeta: «Apagar» o «Prender» (no cambia su configuración), el lápiz para cambiar lo que contestaste y el bote para borrarlo. Si ya atendió pláticas o lo usa una campaña, en vez de borrarse se archiva: deja de atender y sale de las listas.

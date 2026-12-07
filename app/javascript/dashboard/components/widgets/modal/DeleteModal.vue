@@ -26,6 +26,10 @@ export default {
       :header-content="message"
       :header-content-value="messageValue"
     />
+    <!-- Algo más que preguntar antes de confirmar (p. ej. una casilla); vacío, no ocupa lugar. -->
+    <div v-if="$slots.default" class="px-8 pt-4">
+      <slot />
+    </div>
     <div class="flex items-center justify-end gap-2 p-8">
       <woot-button variant="clear" class="action-button" @click="onClose">
         {{ rejectText }}

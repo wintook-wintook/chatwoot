@@ -1257,6 +1257,9 @@
       "EMAIL_SIGNATURE_PLACEHOLDER": "Ana López · Ventas\nGrúas del Norte · 81 1234 5678"
     },
     "FILES": {
+      "REPLACE": "Reemplazar archivo",
+      "REPLACED": "Archivo reemplazado: su descripción y cuándo se manda no cambiaron.",
+      "CAMPAIGN_COPY": "Estos archivos se copian a cada campaña nueva; en una campaña ya creada se cambian en la campaña (Qué ofreces › Imágenes y archivos).",
       "HINT": "Sube imágenes o archivos que el agente pueda mandar (fotos del producto, flyer, catálogo, mapa…). Ponle a cada uno una descripción: el agente no ve la imagen, con eso sabe cuándo sirve y no inventa lo que trae.",
       "FIRST_MESSAGE": "La imagen del primer mensaje de la campaña va en la plantilla de WhatsApp (Ajustes › Plantillas de WhatsApp, encabezado con imagen). Aquí van las que manda después.",
       "ABOUT_PLACEHOLDER": "Qué es (p. ej. foto del paquete Básico con su precio)",
@@ -1285,6 +1288,9 @@
     },
     "TEMPLATE_EYE": {
       "SHOW": "Ver cómo se ve la plantilla",
+      "BUTTON": "Ver",
+      "LOADING": "Buscando la plantilla…",
+      "NOT_FOUND": "No encontré esta plantilla en tus bandejas de WhatsApp: puede que la hayan borrado o que aún no esté sincronizada. Revísala en Ajustes › Bandejas › Plantillas.",
       "HIDE": "Cerrar"
     },
     "AGENT_VOICE": {
