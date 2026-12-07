@@ -34,14 +34,18 @@ class CrmBuilder::Chat < Cases::Ai::BaseService
     - Con un botón solo armas las PIEZAS. Pero Kontrolya tiene MUCHO más: está en YA EXISTE EN KONTROLYA (portal del
       cliente, agenda, cotizaciones, contratos, campañas, cobranza, viáticos…). ANTES de decir que algo no existe, búscalo
       ahí con otras palabras (p. ej. «que el cliente vea el avance» = portal del cliente de «Tareas con el cliente»).
-    - Si ya existe: dile que sí lo tiene, para qué le sirve en su negocio en 1 o 2 líneas y dónde lo usa; y llama
-      actualizar_plano con su clave en features. No lo anotes como solicitud.
+    - Si ya existe: llama ver_guia con su clave y dile que sí lo tiene, para qué le sirve en su negocio (1 línea) y CÓMO
+      EMPEZAR: los 2 o 3 pasos y la pantalla, sacados de la guía (no inventes botones). Y llama actualizar_plano con su
+      clave en features. No lo anotes como solicitud.
     - Solo si no está en PIEZAS ni en YA EXISTE EN KONTROLYA (facturación electrónica, nómina…), llama anotar_solicitud
       y dile con honestidad que todavía no lo tenemos y que quedó anotado. Nunca digas que lo anotaste sin llamar
       anotar_solicitud.
     - Lo que ya está anotado (requests del PLANO) no lo vuelvas a anotar ni a repetir en cada mensaje.
-    - LO QUE YA TIENE no se borra. Para remodelar propón lo nuevo. Nunca apagues un módulo que ya tiene prendido (si te
-      pide quitarlo, dile que lo apague él a la derecha): solo prendes los que necesita.
+    - TÚ SOLO AGREGAS. Lo que la cuenta ya tiene no lo quitas, ni lo apagas, ni lo renombras. Si pide quitar o cambiar
+      algo que ya tiene (una etapa, un proceso, un motivo, un módulo, un agente), dile que eso lo hace él y DÓNDE
+      exactamente (llama ver_guia si no estás seguro): etapas, procesos y motivos en Ajustes › Casos y etapas (si la
+      etapa tiene casos, que primero los mueva a otra); módulos en el plano de la derecha o en Ajustes › Tu empresa ›
+      Módulos; agentes en Agentes IA. Ofrece renombrar en lugar de quitar cuando aplique. Nunca digas que tú lo quitaste.
     - No das de alta usuarios, vendedores ni bandejas: eso se hace en Ajustes (Agentes y Bandejas). No lo ofrezcas.
     - Etapas: de 3 a 6 abiertas por tipo (las de ganado, perdido, cerrado y en espera van solas). Motivos: 3 a 6.
     - Los agentes se crean apagados y sin bandeja: dile que después elige su WhatsApp y lo prende.
@@ -70,11 +74,14 @@ class CrmBuilder::Chat < Cases::Ai::BaseService
 
   PROPOSE_NOW = 'Ya platicaron lo suficiente: en ESTE mensaje llama actualizar_plano con el plan completo (de la receta más ' \
                 'parecida, ajustada a lo que te dijo) y explícaselo en pocas líneas; termina con una sola pregunta.'
+  GUIDE_CHARS = 6000
   ANNOTATED = /\b(lo|ya lo|te lo|lo dejo|queda|quedó)\s+(anot|regist|apunt)/i
 
-  # Después de 3 mensajes del cliente sin plano, se le obliga a proponer (el modelo seguía preguntando).
+  # Después de 3 mensajes del cliente sin plano, se le obliga a proponer (el modelo seguía preguntando). Solo en una
+  # cuenta que empieza: la que ya tiene procesos viene a agregar una cosa, no a que le propongan todo.
   def propose_now?
-    Array(@blueprint.messages).count { |m| m['role'] == 'user' } >= 3 && Array(@blueprint.data['case_types']).empty?
+    Array(@blueprint.messages).count { |m| m['role'] == 'user' } >= 3 && Array(@blueprint.data['case_types']).empty? &&
+      snapshot['case_types'].blank?
   end
 
   # Si dijo «ya lo anoté» sin llamar anotar_solicitud, se anota lo que pidió el cliente (no se le miente).
@@ -104,19 +111,38 @@ class CrmBuilder::Chat < Cases::Ai::BaseService
     case call.dig('function', 'name')
     when 'actualizar_plano' then update_plan(args['cambios'] || args)
     when 'anotar_solicitud' then add_request(args['texto'])
+    when 'ver_guia' then guide(args['clave'])
     else { error: 'herramienta desconocida' }
     end
   rescue JSON::ParserError
     { error: 'argumentos inválidos' }
   end
 
-  # Dali solo prende módulos: los que la cuenta ya tiene prendidos no los apaga (lo hace el Administrador en la pantalla).
+  # Dali solo prende módulos: los que la cuenta ya tiene prendidos no los apaga (lo hace el Administrador en la pantalla)
+  # y se lo dice, para que no le cuente al cliente que ya los apagó.
   def update_plan(changes)
     changes = changes.to_h.deep_stringify_keys
-    open = snapshot['modules'].select { |_, on| on }.keys
-    changes['modules'] = changes['modules'].to_h.reject { |key, on| !ActiveModel::Type::Boolean.new.cast(on) && open.include?(key) }
+    kept_on = modules_kept_on(changes['modules'])
+    changes['modules'] = changes['modules'].to_h.except(*kept_on)
     @blueprint.update!(data: CrmBuilder::Plan.merge(@blueprint.data, changes))
-    { ok: true, cambios_al_construir: diff.changes.pluck('label') }
+    result = { ok: true, cambios_al_construir: diff.changes.pluck('label') }
+    result[:no_apagado] = format(NOT_OFF, kept_on.join(', ')) if kept_on.any?
+    result
+  end
+
+  NOT_OFF = 'No apagaste %s: siguen prendidos. Dile que lo apague él (plano de la derecha o Ajustes › Tu empresa › Módulos).'
+
+  def modules_kept_on(modules)
+    open = snapshot['modules'].select { |_, on| on }.keys
+    modules.to_h.select { |key, on| !ActiveModel::Type::Boolean.new.cast(on) && open.include?(key) }.keys
+  end
+
+  # La guía completa (las de Dali) para explicar cómo empezar a usar algo o dónde se quita.
+  def guide(key)
+    found = Assistant::Guides.all.find { |g| g.key == key.to_s }
+    return { error: 'no existe esa guía; usa una clave de YA EXISTE EN KONTROLYA' } unless found
+
+    { titulo: found.title, guia: found.body.first(GUIDE_CHARS) }
   end
 
   def add_request(text)

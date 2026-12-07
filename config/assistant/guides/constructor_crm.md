@@ -5,10 +5,10 @@ areas: [settings]
 keywords: [construye tu kontrolya, constructor, constructor de crm, armar mi cuenta, armar mi crm, configurar mi cuenta, a la medida, personalizar, mi giro, para mi giro, que me recomiendas, remodelar, cambiar mi cuenta, deshacer construccion, plano, empezar, primeros pasos, modulos para mi empresa, procesos, etapas, motivos de cierre]
 pages: [crm_builder, business_modules]
 sources: [app/javascript/dashboard/views/crmBuilder/*.vue, app/controllers/api/v1/accounts/crm_builder_controller.rb, app/services/crm_builder/*.rb, config/kontrolya/builder_pieces.yml, app/javascript/dashboard/i18n/locale/es/crmBuilder.json]
-reviewed: 2026-12-06
+reviewed: 2026-12-07
 ---
 ## Para qué sirve
-Para que tu Kontrolya quede a la medida de tu empresa platicando: le cuentas a Dali a qué te dedicas y cómo trabajas, te propone cómo quedaría tu CRM (tus procesos con sus etapas, motivos de cierre, módulos, agentes de IA y horario) y tú lo construyes con un botón. Si después cambia algo en tu empresa, regresas y lo remodelas.
+Para que tu Kontrolya quede a la medida de tu empresa platicando: le cuentas a Dali a qué te dedicas y cómo trabajas, te propone cómo quedaría tu CRM (tus procesos con sus etapas, motivos de cierre, módulos, agentes de IA y horario) y tú lo construyes con un botón. Se usa sobre todo al empezar; conforme avanzas regresas a agregar lo que vas necesitando (por ejemplo, a los meses: «ahora quiero que mis clientes vean el avance» y Dali te dice que ya lo tienes y cómo empezar).
 
 ## Dónde está
 Inicio › «Construye tu Kontrolya con Dali» ([[crm_builder]]), debajo de Mi capacitación; también desde la tarjeta «Arma tu Kontrolya platicando con Dali» de la pestaña Bienvenida. Solo el Administrador. Necesita OpenAI conectado (Ajustes › Tu empresa › Asistente).
@@ -19,7 +19,8 @@ Inicio › «Construye tu Kontrolya con Dali» ([[crm_builder]]), debajo de Mi c
 3. Corrige platicando («la cotización la hace mi socio», «no tenemos taller») o a mano: «Quitar» en cada cosa, y los módulos se prenden o apagan con un clic.
 4. Abajo, «Al construir» dice exactamente qué se va a hacer. Presiona «Construir» y confirma.
 5. ¿No te gustó? «Deshacer la última construcción»: se quita lo que se creó; lo que ya se usó no se borra (un proceso con casos se retira, un motivo usado se desactiva) y los agentes se archivan.
-6. «Empezar otra plática» borra la plática y el plano regresa a lo que tiene tu cuenta (no borra nada de la cuenta).
+6. «Empezar de nuevo» (arriba a la derecha): si no te gustó lo que llevas, se descarta el plano y empiezas otra plática; tu cuenta no cambia y lo que ya construiste se queda. La plática anterior se guarda.
+7. Si regresas después de 7 días sin platicar, empieza solo una plática nueva con tu cuenta como está hoy.
 
 ## Qué arma
 - Procesos (tipos de caso) con sus etapas; las de ganado, perdido, cerrado y en espera van solas.
@@ -30,5 +31,7 @@ Inicio › «Construye tu Kontrolya con Dali» ([[crm_builder]]), debajo de Mi c
 - Horario de atención, solo en las bandejas que aún no tienen.
 
 ## Lo que no hace
+- **Dali solo agrega.** No quita, apaga ni renombra lo que ya tienes: si se lo pides, te dice dónde hacerlo tú (etapas, procesos y motivos en Ajustes › Casos y etapas, moviendo antes los casos de una etapa que quieras quitar; módulos en el plano o en Ajustes › Tu empresa › Módulos; agentes en Agentes IA).
+- Lo que ya existe en Kontrolya pero no se arma con el botón (portal del cliente, cotizaciones en PDF, Mis visitas, campañas…) sale en «Ya existe en Kontrolya (lo vas a usar)» y Dali te dice los pasos para empezar a usarlo.
 - No da de alta usuarios, vendedores ni bandejas (eso es en Ajustes › Agentes y Bandejas).
 - Lo que pides y Kontrolya todavía no tiene (por ejemplo, facturación) queda anotado en «Lo que pediste y todavía no tenemos»: así sabemos qué construir.

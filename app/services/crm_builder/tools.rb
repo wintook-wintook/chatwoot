@@ -39,6 +39,8 @@ module CrmBuilder::Tools
   ALL = [
     fn('actualizar_plano', 'Guarda en el plano lo que propones o lo que el cliente corrigió. Manda solo las partes que cambian ' \
                            '(una lista va completa).', { cambios: { type: 'object', properties: PLAN } }, %w[cambios]),
+    fn('ver_guia', 'Lee la guía completa de algo de YA EXISTE EN KONTROLYA para explicar cómo empezar a usarlo o dónde se ' \
+                   'quita algo.', { clave: { type: 'string', description: 'La clave de la guía (p. ej. tareas_cliente)' } }, %w[clave]),
     fn('anotar_solicitud', 'Anota algo que el cliente pidió y Kontrolya todavía no tiene (ni como pieza ni en YA EXISTE EN ' \
                            'KONTROLYA).', { texto: STR }, %w[texto])
   ].freeze

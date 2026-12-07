@@ -12,8 +12,8 @@
       "S3": "¿Qué me recomiendas para mi giro?"
     },
     "NO_AI": "Para platicar con {name} conecta OpenAI en Ajustes › Tu empresa › Asistente.",
-    "RESET": "Empezar otra plática",
-    "RESET_CONFIRM": "¿Empezar otra plática? El plano regresa a lo que tiene tu cuenta (no se borra nada).",
+    "RESET": "Empezar de nuevo",
+    "RESET_CONFIRM": "¿Empezar de nuevo? Se descarta lo que llevas en el plano y empiezas una plática nueva. Tu cuenta no cambia: lo que ya construiste se queda.",
     "PLAN": "Así va quedando tu Kontrolya",
     "PLAN_HINT": "Lo marcado «Nuevo» se crea al construir. Lo que ya tienes no se toca.",
     "NEW": "Nuevo",
@@ -62,6 +62,7 @@
     "UNDO_CONFIRM": "¿Deshacer la última construcción? Lo que ya se usó no se borra: se desactiva o se archiva.",
     "UNDONE": "Se deshizo la última construcción.",
     "ERROR": "Algo falló. Intenta otra vez.",
-    "FEATURE_WHERE": "Está en {where}"
+    "FEATURE_WHERE": "Está en {where}",
+    "RESET_HINT": "Descarta lo que llevas en el plano y empieza otra plática; lo que ya construiste se queda"
   }
 }

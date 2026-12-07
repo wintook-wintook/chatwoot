@@ -5,7 +5,7 @@
 #   PATCH /crm_builder/plan       { plan }     cambios a mano desde la pantalla (quitar algo, prender o apagar un módulo)
 #   POST  /crm_builder/build      aplica el plano (CrmBuilder::Apply) y regresa lo que hizo
 #   POST  /crm_builder/undo       deshace la última construcción (CrmBuilder::Undo)
-#   POST  /crm_builder/reset      empieza otra plática (el plano vuelve a lo que tiene la cuenta)
+#   POST  /crm_builder/reset      empieza otra plática (la de antes se guarda; el plano vuelve a lo que tiene la cuenta)
 class Api::V1::Accounts::CrmBuilderController < Api::V1::Accounts::BaseController
   MAX_CONTENT = 2000
 
@@ -47,8 +47,10 @@ class Api::V1::Accounts::CrmBuilderController < Api::V1::Accounts::BaseControlle
     render json: state.merge(undone: report)
   end
 
+  # La plática anterior se guarda (archived); la nueva arranca con lo que la cuenta tiene hoy.
   def reset
-    @draft.update!(messages: [], data: CrmBuilder::Plan.from_snapshot(snapshot))
+    @draft.archive!
+    @draft = AccountBlueprint.fresh(Current.account, current_user)
     render json: state
   end
 

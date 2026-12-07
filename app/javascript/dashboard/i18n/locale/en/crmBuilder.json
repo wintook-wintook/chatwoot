@@ -12,8 +12,8 @@
       "S3": "What do you recommend for my business?"
     },
     "NO_AI": "To chat with {name}, connect OpenAI in Settings › Your company › Assistant.",
-    "RESET": "Start another chat",
-    "RESET_CONFIRM": "Start another chat? The plan goes back to what your account has (nothing is deleted).",
+    "RESET": "Start over",
+    "RESET_CONFIRM": "Start over? What you have in the plan is discarded and a new chat starts. Your account doesn't change: what you already built stays.",
     "PLAN": "How your Kontrolya is shaping up",
     "PLAN_HINT": "Items marked «New» are created when you build. What you already have is not touched.",
     "NEW": "New",
@@ -62,6 +62,7 @@
     "UNDO_CONFIRM": "Undo the last build? What was already used isn't deleted: it is deactivated or archived.",
     "UNDONE": "The last build was undone.",
     "ERROR": "Something went wrong. Try again.",
-    "FEATURE_WHERE": "It's in {where}"
+    "FEATURE_WHERE": "It's in {where}",
+    "RESET_HINT": "Discards the current plan and starts another chat; what you already built stays"
   }
 }

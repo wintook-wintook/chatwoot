@@ -24,14 +24,16 @@
 #
 # Plan-Constructor-CRM K1 — el plano de la cuenta («Construye tu Kontrolya con Dali»).
 #
-#   status    draft (el que Dali va editando; uno por cuenta) · built (ya se construyó) · undone (se deshizo)
+#   status    draft (el que Dali va editando; uno por cuenta) · built (ya se construyó) · undone (se deshizo) ·
+#             archived (una plática que se dejó: al regresar después de STALE_AFTER, o con «Empezar otra plática»)
 #   data      el plano (CrmBuilder::Plan): business, modules, case_types, reasons, task_outcomes, unit_types,
 #             equipment_types, agents, working_hours, requests, summary
 #   messages  la plática con Dali [{ role, content, at }] (máx. MAX_MESSAGES)
 #   result    lo que creó «Construir» (CrmBuilder::Apply), para deshacerlo (CrmBuilder::Undo)
 class AccountBlueprint < ApplicationRecord
-  STATUSES = %w[draft built undone].freeze
+  STATUSES = %w[draft built undone archived].freeze
   MAX_MESSAGES = 80
+  STALE_AFTER = 7.days
 
   belongs_to :account
   belongs_to :user, optional: true
@@ -40,10 +42,30 @@ class AccountBlueprint < ApplicationRecord
 
   scope :built, -> { where(status: 'built') }
 
-  # El borrador de la cuenta; si no hay, uno nuevo que arranca con lo que la cuenta ya tiene.
+  # El borrador de la cuenta; si no hay, uno nuevo que arranca con lo que la cuenta ya tiene. Si regresa después de
+  # STALE_AFTER sin platicar, la plática vieja se guarda (archived) y empieza otra con la cuenta como está hoy.
   def self.draft_for(account, user)
-    where(account_id: account.id, status: 'draft').order(:id).last ||
-      create!(account_id: account.id, user: user, data: CrmBuilder::Plan.from_snapshot(CrmBuilder::Snapshot.new(account).call))
+    draft = where(account_id: account.id, status: 'draft').order(:id).last
+    return draft if draft && !draft.stale?
+
+    draft&.archive!
+    fresh(account, user)
+  end
+
+  def self.fresh(account, user)
+    create!(account_id: account.id, user: user, data: CrmBuilder::Plan.from_snapshot(CrmBuilder::Snapshot.new(account).call))
+  end
+
+  def stale?
+    last = Array(messages).last&.dig('at')
+    last.present? && Time.zone.parse(last) < STALE_AFTER.ago
+  rescue ArgumentError
+    false
+  end
+
+  # Se guarda la plática (no se borra) y deja de ser el borrador.
+  def archive!
+    messages.blank? ? destroy! : update!(status: 'archived')
   end
 
   def self.last_built(account) = built.where(account_id: account.id).order(built_at: :desc).first

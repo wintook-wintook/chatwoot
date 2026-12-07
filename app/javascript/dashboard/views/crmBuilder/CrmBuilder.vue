@@ -134,13 +134,28 @@ export default {
   <div
     class="flex flex-col flex-1 w-full h-full overflow-hidden bg-slate-25 dark:bg-slate-900"
   >
-    <header class="px-6 pt-5 pb-3">
-      <h1 class="m-0 text-xl font-bold text-slate-800 dark:text-slate-100">
-        {{ t('TITLE', { name }) }}
-      </h1>
-      <p class="m-0 text-sm text-slate-600 dark:text-slate-300">
-        {{ t('SUBTITLE', { name }) }}
-      </p>
+    <header
+      class="flex flex-wrap items-start justify-between gap-3 px-6 pt-5 pb-3"
+    >
+      <div class="min-w-0">
+        <h1 class="m-0 text-xl font-bold text-slate-800 dark:text-slate-100">
+          {{ t('TITLE', { name }) }}
+        </h1>
+        <p class="m-0 text-sm text-slate-600 dark:text-slate-300">
+          {{ t('SUBTITLE', { name }) }}
+        </p>
+      </div>
+      <!-- «Empezar de nuevo»: lo que lleva no le gustó; la plática se guarda y el plano vuelve a como está su cuenta -->
+      <woot-button
+        v-if="state"
+        variant="smooth"
+        color-scheme="secondary"
+        icon="arrow-rotate-counter-clockwise"
+        :title="t('RESET_HINT')"
+        @click="reset"
+      >
+        {{ t('RESET') }}
+      </woot-button>
     </header>
 
     <div
@@ -208,14 +223,6 @@ export default {
             {{ t('SEND') }}
           </woot-button>
         </form>
-        <button
-          v-if="messages.length"
-          type="button"
-          class="self-start px-3 pb-2 text-xs text-slate-500 hover:underline"
-          @click="reset"
-        >
-          {{ t('RESET') }}
-        </button>
       </section>
 
       <!-- Así va quedando -->
