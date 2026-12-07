@@ -35,11 +35,15 @@ export default {
       });
       return map;
     },
+    // En la plantilla no va «?.»: el webpack del servidor no lo entiende ahí (la pantalla no abría).
+    hasReasons() {
+      const reasons = this.plan.reasons || {};
+      return !!((reasons.won || []).length || (reasons.lost || []).length);
+    },
     isEmpty() {
       return (
         !WITH_ITEMS.some(key => (this.plan[key] || []).length) &&
-        !(this.plan.reasons?.won || []).length &&
-        !(this.plan.reasons?.lost || []).length &&
+        !this.hasReasons &&
         !this.plan.working_hours
       );
     },
@@ -169,11 +173,7 @@ export default {
     </div>
 
     <!-- Motivos -->
-    <div
-      v-if="
-        (plan.reasons?.won || []).length || (plan.reasons?.lost || []).length
-      "
-    >
+    <div v-if="hasReasons">
       <h3 class="m-0 mb-1 text-sm font-medium">{{ t('SECTIONS.reasons') }}</h3>
       <div v-for="outcome in ['won', 'lost']" :key="outcome" class="text-sm">
         <span class="text-xs text-slate-500">
