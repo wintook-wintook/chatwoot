@@ -1008,6 +1008,17 @@ export default {
     // backend: el ticket solo trae nombre y correo, no el resto de sus datos.
     openContactPanel() {
       const id = this.ticket?.contact_id;
+      // Solo de la organización (sin contacto): abre su ficha.
+      if (!id && this.ticket?.organization_id) {
+        this.$router.push({
+          name: 'organization_detail',
+          params: {
+            accountId: this.$route.params.accountId,
+            organizationId: this.ticket.organization_id,
+          },
+        });
+        return;
+      }
       if (!id) return;
       this.$store.dispatch('contacts/show', { id });
       this.showContactPanel = true;
@@ -2483,6 +2494,18 @@ export default {
               </span>
             </button>
             <InternalUseTag v-if="internalOrg" class="flex-shrink-0" />
+            <!-- Caso de la organización sin contacto: ligarle con quién se trata -->
+            <woot-button
+              v-if="!ticket.contact_id && !ticket.is_internal"
+              size="tiny"
+              variant="smooth"
+              color-scheme="primary"
+              icon="person-add"
+              class="flex-shrink-0"
+              @click="showAssignClient = true"
+            >
+              {{ $t('CASE_TICKETS.ASSIGN_CLIENT.CONTACT_BUTTON') }}
+            </woot-button>
           </div>
           <span
             v-else-if="ticket.is_internal"

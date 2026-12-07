@@ -379,6 +379,7 @@
       "NO": "Cancelar"
     },
     "ASSIGN_CLIENT": {
+      "CONTACT_BUTTON": "Ligar contacto",
       "BUTTON": "Ligar a un cliente",
       "TITLE": "Ligar a un cliente · {folio}",
       "HINT": "El caso deja de ser interno: queda en la ficha de la organización y del contacto, en su portal y en sus reportes. Quien lo pidió sigue como solicitante.",
@@ -2756,6 +2757,7 @@
       "CONTACT_OPTIONAL": "Contacto (opcional)",
       "CONTACT_PLACEHOLDER": "Busca por nombre, correo o teléfono",
       "CONTACT_REQUIRED": "Una oportunidad necesita un contacto.",
+      "ORGANIZATION_ONLY_HINT": "Sin contacto queda como caso de la organización; el contacto se liga después.",
       "CONTACT_INTERNAL_HINT": "Sin contacto se crea como caso interno.",
       "CHANGE_CONTACT": "Cambiar contacto",
       "NO_CONTACTS": "Sin resultados",

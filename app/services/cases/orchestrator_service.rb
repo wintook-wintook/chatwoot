@@ -56,7 +56,7 @@ class Cases::OrchestratorService
   def create_for_manual(title:, priority: nil, case_type_id: nil, description: nil,
                         ticket_kind: nil, impact: nil, urgency: nil,
                         affected_service_id: nil, category_id: nil, custom_attributes: {},
-                        assignee_id: nil, team_id: nil, commercial: {}, work_order: {}, project: {})
+                        assignee_id: nil, team_id: nil, commercial: {}, work_order: {}, project: {}, organization: nil)
     # @tickets_cases — asignación manual al crear (opcional). Resueltos dentro de
     # la cuenta. Si el agente asignó a mano, gana sobre las reglas (skip_assignment).
     assignee = @account.users.find_by(id: assignee_id) if assignee_id.present?
@@ -65,6 +65,7 @@ class Cases::OrchestratorService
     attrs = {
       account: @account,
       contact: @contact,
+      organization: organization, # 2026-12-07 — sin contacto, el caso es de la organización (con contacto, la suya)
       conversation: @conversation,
       case_type: resolve_case_type(case_type_id),
       origin: :manual,

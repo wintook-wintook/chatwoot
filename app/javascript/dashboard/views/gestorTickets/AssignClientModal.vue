@@ -3,6 +3,7 @@
   organización. Deja de ser interno: aparece en la ficha de la organización y del contacto,
   en su portal y en sus reportes. Quien lo pidió se queda como solicitante.
   Emite `assigned` con el caso ya actualizado.
+  2026-12-07: también a un caso de la organización sin contacto: llega con su organización elegida.
 -->
 <script>
 import CaseTicketsAPI from 'dashboard/api/caseTickets';
@@ -17,7 +18,12 @@ export default {
   },
   emits: ['close', 'assigned'],
   data() {
-    return { contact: null, organization: null, isSaving: false };
+    const t = this.ticket;
+    const own =
+      t.organization_id && !t.is_internal
+        ? { id: t.organization_id, name: t.organization_name }
+        : null;
+    return { contact: null, organization: own, isSaving: false };
   },
   methods: {
     async submit() {

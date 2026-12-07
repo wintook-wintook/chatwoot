@@ -379,6 +379,7 @@
       "NO": "Cancel"
     },
     "ASSIGN_CLIENT": {
+      "CONTACT_BUTTON": "Link contact",
       "BUTTON": "Link to a client",
       "TITLE": "Link to a client · {folio}",
       "HINT": "The case stops being internal: it shows in the organization and contact records, their portal and their reports. Whoever asked for it stays as requester.",
@@ -2745,6 +2746,7 @@
       "CONTACT_OPTIONAL": "Contact (optional)",
       "CONTACT_PLACEHOLDER": "Search by name, email or phone",
       "CONTACT_REQUIRED": "An opportunity needs a contact.",
+      "ORGANIZATION_ONLY_HINT": "Without a contact it belongs to the organization; link a contact later.",
       "CONTACT_INTERNAL_HINT": "Without a contact it is created as an internal case.",
       "CHANGE_CONTACT": "Change contact",
       "NO_CONTACTS": "No results",

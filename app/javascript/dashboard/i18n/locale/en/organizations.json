@@ -32,6 +32,8 @@
     "PRIMARY": "Main",
     "MAKE_PRIMARY": "Make main",
     "PRIMARY_HINT": "The main contact receives notices about company-owned records without a contact",
+    "NEW_CASE": "New case",
+    "NEW_OPPORTUNITY": "New opportunity",
     "REMOVE_CONTACT": "Remove from the organization",
     "HISTORY": "History",
     "TABS": {

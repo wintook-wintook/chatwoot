@@ -160,6 +160,7 @@ Rails.application.routes.draw do
               post :change_stage
               post :add_contact
               post :remove_contact
+              post :case_tickets, to: 'organization_case_tickets#create' # un caso solo de la organización (2026-12-07)
             end
             collection do
               get :suggestions

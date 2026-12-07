@@ -18,6 +18,7 @@ import Spinner from 'shared/components/Spinner.vue';
 import ContactPicker from 'dashboard/views/gestorTickets/ContactPicker.vue';
 import OrganizationForm from './OrganizationForm.vue';
 import OrganizationActivity from './OrganizationActivity.vue';
+import CaseTicketInternalModal from 'dashboard/views/gestorTickets/CaseTicketInternalModal.vue'; // casos de la organización
 import ContactContractsTab from 'dashboard/routes/dashboard/contacts/components/ContactContractsTab.vue'; // contratos, también sin contacto
 import ContactAssetsTab from 'dashboard/routes/dashboard/contacts/components/ContactAssetsTab.vue'; // equipos, también sin contacto
 import ContactTasksTab from 'dashboard/routes/dashboard/contacts/components/ContactTasksTab.vue';
@@ -75,6 +76,7 @@ export default {
     OrganizationActivity,
     ContactAssetsTab,
     ContactContractsTab,
+    CaseTicketInternalModal,
     ContactTasksTab,
     ClientPortalLinkCard,
     OrganizationAddresses,
@@ -87,6 +89,8 @@ export default {
       organization: null,
       loading: true,
       showForm: false,
+      // Alta de un caso de la organización: '' cualquiera, 'commercial' oportunidad; null cerrado.
+      newCaseClass: null,
       picked: null,
       busy: false,
       summary: null,
@@ -291,6 +295,10 @@ export default {
           primary_contact_id: id,
         })
       );
+    },
+    onCaseCreated() {
+      this.newCaseClass = null;
+      this.fetchSummary();
     },
     removeContact(contact) {
       // eslint-disable-next-line no-alert
@@ -606,6 +614,38 @@ export default {
             <ContactContractsTab
               v-else-if="activeTab === 'contracts'"
               :organization-id="organizationId"
+            />
+
+            <!-- Casos y oportunidades de la organización: con o sin contacto (2026-12-07) -->
+            <div
+              v-if="['cases', 'opportunities'].includes(activeTab)"
+              class="flex justify-end mb-2"
+            >
+              <woot-button
+                size="small"
+                icon="add"
+                @click="
+                  newCaseClass =
+                    activeTab === 'opportunities' ? 'commercial' : ''
+                "
+              >
+                {{
+                  activeTab === 'opportunities'
+                    ? $t('ORGANIZATIONS.NEW_OPPORTUNITY')
+                    : $t('ORGANIZATIONS.NEW_CASE')
+                }}
+              </woot-button>
+            </div>
+            <CaseTicketInternalModal
+              v-if="newCaseClass !== null"
+              show
+              :case-class="newCaseClass"
+              :preset-organization="{
+                id: organization.id,
+                name: organization.name,
+              }"
+              @created="onCaseCreated"
+              @close="newCaseClass = null"
             />
 
             <!-- Plan-Organizaciones O2 — lo de todos sus contactos, una parte por pestaña -->

@@ -81,9 +81,9 @@ class Api::V1::Accounts::CaseTicketRelationsController < Api::V1::Accounts::Base
   # Igual que los casos de un proyecto: con contacto, a su nombre; sin él, interno.
   def new_child(case_type)
     attrs = { case_type_id: case_type.id, title: params[:title].presence || @ticket.title }
-    if @ticket.contact
+    if @ticket.contact || (@ticket.organization_id && !@ticket.internal?) # o solo de la organización (2026-12-07)
       Cases::OrchestratorService.new(account: Current.account, contact: @ticket.contact,
-                                     conversation: @ticket.conversation).create_for_manual(**attrs)
+                                     conversation: @ticket.conversation).create_for_manual(**attrs, organization: @ticket.organization)
     else
       Cases::OrchestratorService.new(account: Current.account).create_internal(requester: current_user, **attrs)
     end
