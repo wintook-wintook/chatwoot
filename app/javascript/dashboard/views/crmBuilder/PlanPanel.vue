@@ -48,11 +48,16 @@ export default {
         !this.plan.working_hours
       );
     },
-    // Igual que CrmBuilder::Diff#required_modules: los tipos de unidad o de equipo necesitan su módulo prendido.
+    // Igual que CrmBuilder::Diff#required_modules: los tipos de unidad o de equipo NUEVOS necesitan su módulo prendido
+    // (los que la cuenta ya tiene no).
     requiredModules() {
+      const now = this.state.snapshot || {};
+      const fresh = key =>
+        (this.plan[key] || []).filter(p => !(now[key] || []).includes(p))
+          .length;
       return {
-        unit_sales: !!(this.plan.unit_types || []).length,
-        workshop: !!(this.plan.equipment_types || []).length,
+        unit_sales: !!fresh('unit_types'),
+        workshop: !!fresh('equipment_types'),
       };
     },
     moduleKeys() {

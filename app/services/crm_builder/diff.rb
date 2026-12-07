@@ -38,13 +38,16 @@ class CrmBuilder::Diff
     end
   end
 
-  # Las plantillas de unidad o de equipo necesitan su módulo prendido.
+  # Las plantillas de unidad o de equipo NUEVAS necesitan su módulo prendido (las que la cuenta ya tiene no: si apagó el
+  # módulo, se queda apagado).
   def required_modules
     required = {}
-    required['unit_sales'] = true if Array(@plan['unit_types']).any?
-    required['workshop'] = true if Array(@plan['equipment_types']).any?
+    required['unit_sales'] = true if new_presets('unit_types').any?
+    required['workshop'] = true if new_presets('equipment_types').any?
     required
   end
+
+  def new_presets(key) = Array(@plan[key]) - @now[key].to_a
 
   def case_types
     have = @now['case_types'].to_a.map { |t| t['name'].downcase }
