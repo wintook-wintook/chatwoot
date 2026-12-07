@@ -3187,6 +3187,9 @@
       }
     },
     "ACTIVITY": {
+      "UNLINK_PRIMARY_CONFIRM": "¿Quitar la conversación #{id} del caso? Es la principal: la adicional más antigua pasa a principal; si no hay, el caso se queda sin conversación principal hasta que ligues otra. La conversación no se borra.",
+      "UNLINKED_PROMOTED": "Conversación quitada del caso. Ahora la principal es la #{id}.",
+      "UNLINKED_NO_PRIMARY": "Conversación quitada del caso. El caso se quedó sin conversación principal: liga otra cuando quieras.",
       "NEXT": "Sigue",
       "REGISTER": "Registrar",
       "REGISTER_ACTIONS": {
@@ -3867,7 +3870,11 @@
     "PICKER": {
       "PLACEHOLDER": "Buscar en el catálogo…",
       "EMPTY": "Sin resultados",
-      "FREE": "Usar «{text}» sin catálogo"
+      "FREE": "Usar «{text}» sin catálogo",
+      "DISTRIBUTOR": {
+        "NO_LIST": "No tienes lista de precios asignada, por eso no te salen productos. Pide al Administrador que te asigne una (Ajustes › Usuarios) o que marque una lista «Para distribuidores».",
+        "NOT_IN_LIST": "Ese producto existe, pero no tiene precio en tu lista de precios. Pide al Administrador que se lo ponga."
+      }
     }
   },
   "SALES_CONDITIONS": {

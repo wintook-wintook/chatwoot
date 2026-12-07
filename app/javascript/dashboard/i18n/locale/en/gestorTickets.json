@@ -3176,6 +3176,9 @@
       }
     },
     "ACTIVITY": {
+      "UNLINK_PRIMARY_CONFIRM": "Remove conversation #{id} from the case? It is the main one: the oldest additional conversation becomes the main one; if there is none, the case stays without a main conversation until you link another. The conversation is not deleted.",
+      "UNLINKED_PROMOTED": "Conversation removed from the case. The main one is now #{id}.",
+      "UNLINKED_NO_PRIMARY": "Conversation removed from the case. The case has no main conversation now: link another one whenever you want.",
       "NEXT": "Next",
       "REGISTER": "Log",
       "REGISTER_ACTIONS": {
@@ -3856,7 +3859,11 @@
     "PICKER": {
       "PLACEHOLDER": "Search the catalog…",
       "EMPTY": "No results",
-      "FREE": "Use «{text}» without catalog"
+      "FREE": "Use «{text}» without catalog",
+      "DISTRIBUTOR": {
+        "NO_LIST": "You have no price list assigned, so no products show up. Ask the Administrator to assign one (Settings › Users) or to mark a list «For distributors».",
+        "NOT_IN_LIST": "That product exists but has no price in your price list. Ask the Administrator to add it."
+      }
     }
   },
   "SALES_CONDITIONS": {
