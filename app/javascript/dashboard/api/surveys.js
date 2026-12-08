@@ -66,6 +66,14 @@ class SurveysAPI extends ApiClient {
     );
   }
 
+  // 2026-12-08: el diagnóstico con IA de todo lo que ha contestado un cliente (Surveys::ContactDiagnosis).
+  diagnose(contactId) {
+    return axios.post(
+      `${this.url.replace(/surveys$/, 'survey_responses')}/diagnosis`,
+      { contact_id: contactId }
+    );
+  }
+
   results(params) {
     return axios.get(
       `${this.url.replace(/surveys$/, 'survey_responses')}/results`,

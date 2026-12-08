@@ -540,6 +540,7 @@
   "CONTACT_PAGE": {
     "BACK": "Regresar",
     "TABS": {
+      "SURVEYS": "Encuestas",
       "SUMMARY": "Resumen",
       "CONVERSATIONS": "Conversaciones",
       "CASES": "Casos",

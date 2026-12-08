@@ -1,5 +1,27 @@
 {
   "SURVEYS": {
+    "CONTACT_TAB": {
+      "TITLE": "Surveys answered",
+      "COUNT": "{n} response(s)",
+      "ANALYZE": "Analyze with Dali",
+      "ANALYZE_AGAIN": "Analyze again",
+      "ANALYZE_HINT": "Press «Analyze with Dali» for a diagnosis of everything they answered: how they feel about you, what they like, what bothers them and what to do.",
+      "ERROR": "The diagnosis could not be made.",
+      "MADE": "Diagnosis of {date} with {n} response(s)",
+      "NEW_SINCE": "There are {n} new response(s): analyze again",
+      "LIKES": "What they like",
+      "DISLIKES": "What bothers them",
+      "TREND": "How it has changed",
+      "ACTIONS": "What to do",
+      "YES": "Yes",
+      "NO": "No",
+      "STATUS": {
+        "happy": "Happy",
+        "neutral": "Neutral",
+        "at_risk": "At risk",
+        "upset": "Upset"
+      }
+    },
     "TITLE": "Surveys",
     "SUBTITLE": "The surveys you send to your customers, when they go out on their own and what happens with a low rating.",
     "NEW": "New survey",

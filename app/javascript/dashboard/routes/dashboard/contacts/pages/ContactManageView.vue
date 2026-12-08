@@ -26,6 +26,7 @@ import ContactAssetsTab from '../components/ContactAssetsTab.vue';
 import ContactQuotesTab from '../components/ContactQuotesTab.vue';
 import ContactContractsTab from '../components/ContactContractsTab.vue'; // Plan-Contratos R1
 import ContactEventsTab from '../components/ContactEventsTab.vue'; // Plan-Eventos E1
+import ContactSurveysTab from '../components/ContactSurveysTab.vue'; // Plan-Encuestas (2026-12-08)
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import {
   visibleGroups,
@@ -42,6 +43,8 @@ const GROUPS = [
   { key: 'sales', subs: ['quotes', 'contracts', 'events'] },
   { key: 'service', subs: ['cases', 'assets', 'tasks'] },
   { key: 'notes', subs: [] },
+  // Plan-Encuestas (2026-12-08): lo que ha contestado, con el diagnóstico de Dali (solo con el módulo Encuestas).
+  { key: 'surveys', subs: [] },
 ];
 
 export default {
@@ -61,6 +64,7 @@ export default {
     ContactQuotesTab,
     ContactContractsTab,
     ContactEventsTab,
+    ContactSurveysTab,
   },
   // Si se llegó desde otra pantalla de la app, «Regresar» vuelve ahí (con sus
   // filtros); abierto directo (enlace, pestaña nueva) va a la lista de contactos.
@@ -91,9 +95,15 @@ export default {
       );
     },
     // Las áreas con sus partes (sin case_management no salen las de casos; un área vacía no sale).
+    hasSurveys() {
+      return this.$store.getters['accounts/hasCapability'](
+        this.accountId,
+        'surveys'
+      );
+    },
     groups() {
       return visibleGroups(
-        GROUPS,
+        GROUPS.filter(group => group.key !== 'surveys' || this.hasSurveys),
         key => this.hasCases || !CASE_TABS.includes(key)
       );
     },
@@ -271,6 +281,10 @@ export default {
             />
             <ContactEventsTab
               v-else-if="activeTab === 'events'"
+              :contact-id="numericContactId"
+            />
+            <ContactSurveysTab
+              v-else-if="activeTab === 'surveys'"
               :contact-id="numericContactId"
             />
             <ContactNotes v-else :contact-id="numericContactId" />
