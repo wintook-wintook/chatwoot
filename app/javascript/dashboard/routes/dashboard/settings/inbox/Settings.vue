@@ -26,6 +26,8 @@ import WhatsappReauthorize from './channels/whatsapp/Reauthorize.vue'; // diag/w
 import { FEATURE_FLAGS } from '../../../../featureFlags';
 import SenderNameExamplePreview from './components/SenderNameExamplePreview.vue';
 
+const SHOW_AGENT_BOT_TAB = false;
+
 export default {
   components: {
     BotConfiguration,
@@ -207,7 +209,11 @@ export default {
         ];
       }
 
+      // «Configuración del bot» (Agent Bot externo de Chatwoot) oculta (2026-12-08): Kontrolya no lo usa (sus agentes de IA
+      // van por otro camino) y elegir uno deja las conversaciones en «Pendiente», fuera de la asignación automática y del
+      // escalamiento. SHOW_AGENT_BOT_TAB = true para volver a mostrarla.
       if (
+        SHOW_AGENT_BOT_TAB &&
         this.isFeatureEnabledonAccount(
           this.accountId,
           FEATURE_FLAGS.AGENT_BOTS
