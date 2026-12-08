@@ -5,6 +5,7 @@
 // El perfil trae, por cuenta: { role, areas: { sales: 'own', … }, actions: { … } }.
 // Niveles: none (no entra) · own (solo lo suyo) · view (ve todo, no cambia) · all.
 import { getCurrentAccount } from './permissionsHelper';
+import { isInternalChat } from './internalChat';
 
 // Entrada del menú principal (key) → área del rol. Inicio no tiene área: siempre se ve.
 export const PRIMARY_AREAS = {
@@ -40,6 +41,30 @@ export const seesOnlyOwn = (access, area) => areaLevel(access, area) === 'own';
 
 export const canDo = (access, action) =>
   access.role === 'administrator' || access.actions[action] !== false;
+
+// «Solo lo suyo» y «Todo» cambian; «Ve todo (sin cambiar)» solo mira.
+export const canWriteArea = (access, area) =>
+  ['own', 'all'].includes(areaLevel(access, area));
+
+// Contestar, resolver, etiquetar o asignar una conversación (AccessAreaGuard). Los chats de «Interno» no son de
+// clientes: ahí siempre escribe (sus participantes los cuida el servidor).
+export const canWriteConversation = (access, chat) =>
+  isInternalChat(chat) || canWriteArea(access, 'conversations');
+
+// A quién puede dejarle una conversación (Access::Grant#assignment_allowed?): con «Asignar a otra persona», a
+// cualquiera; sin ella, solo a sí mismo y si puede tomarla (es suya o no tiene dueño y puede tomar no asignadas).
+export const assignableAgentsFor = (
+  access,
+  agents,
+  userId,
+  currentAssigneeId
+) => {
+  if (canDo(access, 'reassign')) return agents;
+  const canTake = currentAssigneeId
+    ? currentAssigneeId === userId
+    : canDo(access, 'take_unassigned');
+  return canTake ? agents.filter(agent => agent.id === userId) : [];
+};
 
 // Servicio › Despacho: asigna a otra persona y ve todo Servicio o Ventas
 // (igual que FieldDispatchController#check_dispatcher).

@@ -2,15 +2,17 @@
 
 # Rol «Distribuidor» (2026-12-03). Vende como el vendedor pero más cerrado (lista blanca acordada con el usuario):
 #   - cotiza solo productos del catálogo, al precio de SU lista (la del usuario, o la primera marcada «Para
-#     distribuidores»); no cambia el precio, ni el formato, la condición de pago, la condición general ni a quién
-#     se le asigna; el descuento sí es libre. No ve el costo ni las otras listas.
+#     distribuidores»); no cambia el precio, la condición de pago, la condición general ni a quién se le asigna;
+#     el descuento sí es libre. No ve el costo ni las otras listas.
+#   - el formato sí lo elige (2026-12-08); en las cotizaciones de un distribuidor la variable «costo» de las
+#     columnas calculadas sale «—» (quote?), para que ningún formato le enseñe el costo.
 #   - no entra a Catálogos; en Clientes no convierte a cliente, no importa ni exporta, y no cambia la condición de
 #     pago, el límite de crédito, la tarifa ni el vendedor responsable.
 # El menú y las rutas los esconde el frontend (accessHelper `notDistributor`); aquí lo cumple el servidor y Dali.
 module Distributors
   module_function
 
-  QUOTE_LOCKED = %i[quote_format_id payment_term_id general_condition_id price_list_id assignee_id].freeze
+  QUOTE_LOCKED = %i[payment_term_id general_condition_id price_list_id assignee_id].freeze
   ORGANIZATION_LOCKED = %i[payment_term_id credit_limit hourly_rate owner_id currency_id].freeze
 
   def lists(account) = CrmLookup.where(account_id: account.id, kind: :price_list, active: true)
@@ -45,6 +47,14 @@ module Distributors
     allowed = params.to_h.symbolize_keys.except(*QUOTE_LOCKED)
     (creating ? allowed.merge(price_list_id: price_list_id(account_user), assignee_id: account_user.user_id) : allowed)
       .with_indifferent_access
+  end
+
+  # ¿La cotización es de un distribuidor (su vendedor tiene ese rol en la cuenta)?
+  def quote?(quote)
+    return false unless quote.assignee_id
+
+    AccountUser.joins(:access_role)
+               .exists?(account_id: quote.account_id, user_id: quote.assignee_id, access_roles: { key: 'distributor' })
   end
 
   def organization_params(params) = params.to_h.symbolize_keys.except(*ORGANIZATION_LOCKED)

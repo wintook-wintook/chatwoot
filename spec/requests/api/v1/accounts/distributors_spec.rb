@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 # Rol «Distribuidor» (2026-12-03): como el vendedor pero más cerrado. Cotiza con su lista de precios (sin cambiar el
-# precio, el formato ni la condición de pago; descuento libre), no entra a Catálogos y en Clientes no convierte a
+# precio ni la condición de pago; descuento libre; el formato sí lo elige desde 2026-12-08), no entra a Catálogos y en Clientes no convierte a
 # cliente, no importa/exporta ni cambia crédito o responsable.
 RSpec.describe 'Distribuidor' do
   let(:account) { create(:account) }
@@ -96,5 +96,27 @@ RSpec.describe 'Distribuidor' do
                            headers: headers, as: :json
     expect(response).to have_http_status(:created)
     expect(Quote.find(response.parsed_body.dig('quote', 'id')).items.order(:position).pluck(:unit_price)).to eq([800, 600])
+  end
+
+  it 'elige el formato de su cotización, pero ningún formato le enseña el costo' do
+    item.update!(cost: 300)
+    settings = { blocks: [{ key: 'items', on: true }],
+                 items: { custom_columns: [{ label: 'Margen', formula: '(precio - costo) * cantidad', format: 'money', decimals: 0 },
+                                           { label: 'Desc. %', formula: 'descuento', format: 'percent', decimals: 1 }] } }
+    format = account.quote_formats.create!(name: 'Con margen', settings: settings)
+    post "#{base}/quotes", params: { quote: { contact_id: contact.id, quote_format_id: format.id },
+                                     items: [{ catalog_item_id: item.id, description: 'Bomba', quantity: 3, discount_percent: 10 }] },
+                           headers: headers, as: :json
+    expect(response).to have_http_status(:created)
+    quote = Quote.find(response.parsed_body.dig('quote', 'id'))
+    expect(quote.quote_format_id).to eq(format.id)
+
+    html = ApplicationController.render(partial: 'quotes/document', locals: { doc: Quotes::Document.new(quote.reload) })
+    expect(html).to include('Margen', 'Desc. %', '10.0%')
+    expect(html).not_to include('$1,500 MXN') # (800 - 300) × 3: el costo no se cuela por la fórmula
+
+    quote.update!(assignee: admin) # la de un vendedor sí lo calcula
+    html = ApplicationController.render(partial: 'quotes/document', locals: { doc: Quotes::Document.new(quote.reload) })
+    expect(html).to include('$1,500 MXN')
   end
 end

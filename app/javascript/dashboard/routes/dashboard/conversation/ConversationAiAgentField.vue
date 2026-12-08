@@ -21,6 +21,7 @@ export default {
   name: 'ConversationAiAgentField',
   props: {
     conversationId: { type: [Number, String], required: true },
+    readOnly: { type: Boolean, default: false }, // el rol solo ve la conversación
   },
   emits: ['delegate', 'changed'],
   data() {
@@ -124,6 +125,7 @@ export default {
       {{ t('NONE') }}
     </p>
     <select
+      v-if="!readOnly"
       :value="choice"
       class="!mb-0 mt-1.5 h-8 text-sm"
       :disabled="busy"

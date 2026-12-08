@@ -1,6 +1,10 @@
 <script>
 import { mapGetters } from 'vuex';
 import { internalDisplay } from 'dashboard/helper/internalChat'; // feat/chat_interno
+import {
+  getUserAccess,
+  canWriteConversation,
+} from 'dashboard/helper/accessHelper';
 import { getLastMessage } from 'dashboard/helper/conversationHelper';
 import Thumbnail from '../Thumbnail.vue';
 import MessagePreview from './MessagePreview.vue';
@@ -84,10 +88,21 @@ export default {
       inboxesList: 'inboxes/getInboxes',
       activeInbox: 'getSelectedInbox',
       accountId: 'getCurrentAccountId',
+      currentUser: 'getCurrentUser',
       callInfo: 'webphone/getCallInfo',
     }),
     bulkActionCheck() {
-      return !this.hideThumbnail && !this.hovered && !this.selected;
+      return !this.hideThumbnail && !this.showCheckbox;
+    },
+    // Plan-Roles-Permisos — con Conversaciones en «Ve todo (sin cambiar)» no se selecciona para el lote.
+    canChange() {
+      return canWriteConversation(
+        getUserAccess(this.currentUser, this.accountId),
+        this.chat
+      );
+    },
+    showCheckbox() {
+      return (this.hovered && this.canChange) || this.selected;
     },
     chatMetadata() {
       return this.chat.meta || {};
@@ -271,7 +286,7 @@ export default {
     @click="onCardClick"
     @contextmenu="openContextMenu($event)"
   >
-    <label v-if="hovered || selected" class="checkbox-wrapper" @click.stop>
+    <label v-if="showCheckbox" class="checkbox-wrapper" @click.stop>
       <input
         :value="selected"
         :checked="selected"
@@ -402,6 +417,8 @@ export default {
         :priority="chat.priority"
         :chat-id="chat.id"
         :has-unread-messages="hasUnread"
+        :read-only="!canChange"
+        :assignee-id="assignee.id || null"
         @updateConversation="onUpdateConversation"
         @assignAgent="onAssignAgent"
         @assignLabel="onAssignLabel"

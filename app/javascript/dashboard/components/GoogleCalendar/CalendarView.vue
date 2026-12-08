@@ -182,16 +182,9 @@ export default {
     itemTitle(title, item) {
       const client = item && (item.contact || item.organization);
       // Agenda: la ve por ser participante (otro es el responsable).
-      let own = item?.participating
+      const own = item?.participating
         ? `${this.$t('AGENDA_PARTICIPANTS.PARTICIPATING')} · ${title}`
         : title;
-      // 2026-12-07 — concluida: se dice cómo terminó.
-      const prefix = { held: 'HELD_PREFIX', no_show: 'NO_SHOW_PREFIX' }[
-        item?.status
-      ];
-      if (prefix) {
-        own = `${this.$t(`GOOGLE_CALENDAR.AGENDA_LINK.${prefix}`)} · ${own}`;
-      }
       return client ? `${own} · ${client.name}` : own;
     },
     // 2026-12-07 — solo se arrastra lo que se puede cambiar: sigue agendada y soy responsable,
@@ -201,15 +194,18 @@ export default {
       const organizerId = item.organizer && item.organizer.id;
       return !!item.can_edit || this.schedulableAgentIds.includes(organizerId);
     },
-    itemClasses(item) {
-      const map = { held: 'fc-item-held', no_show: 'fc-item-no-show' };
-      return item && map[item.status] ? [map[item.status]] : [];
+    // 2026-12-08 — concluida (realizada o no asistió): ya no sale en el calendario, ni su
+    // evento de Google (p. ej. el que dejó Calendly). Sigue en el caso y en sus reportes.
+    itemConcluded(item) {
+      return !!item && ['held', 'no_show'].includes(item.status);
     },
     // Lo que no vino en la lista de Google: sin Google conectado, o sin evento allá.
     addLocalItems(api) {
       const shown = new Set(this.events.map(e => e.id));
       this.agendaItems
-        .filter(item => !shown.has(item.google_event_id))
+        .filter(
+          item => !shown.has(item.google_event_id) && !this.itemConcluded(item)
+        )
         .forEach(item => {
           api.addEvent({
             id: `agenda-${item.id}`,
@@ -218,7 +214,6 @@ export default {
             end: new Date(item.end),
             backgroundColor: LOCAL_COLOR,
             borderColor: LOCAL_COLOR,
-            classNames: this.itemClasses(item),
             editable: this.itemEditable(item),
             extendedProps: {
               calendarId: item.google_calendar_id || 'primary',
@@ -245,8 +240,9 @@ export default {
         const calId = e.calendarId || 'primary';
         const color = this.calendarColor(calId) || fallbackColor(e.id);
         const agendaItem = byGoogleId[e.id] || null;
-        let classNames = agendaItem || !e.start?.dateTime ? [] : ['fc-no-task'];
-        if (agendaItem) classNames = this.itemClasses(agendaItem);
+        if (this.itemConcluded(agendaItem)) return;
+        const classNames =
+          agendaItem || !e.start?.dateTime ? [] : ['fc-no-task'];
         api.addEvent({
           id: e.id,
           title: this.itemTitle(
@@ -414,18 +410,6 @@ export default {
   cursor: pointer;
   opacity: 0.85;
   border-style: dashed;
-}
-
-/* 2026-12-07 — tarea agendada concluida: más tenue y con su marca a la izquierda. */
-.fc-wrapper .fc-event.fc-item-held,
-.fc-wrapper .fc-event.fc-item-no-show {
-  opacity: 0.6;
-  border-left: 4px solid theme('colors.green.500') !important;
-  cursor: pointer;
-}
-
-.fc-wrapper .fc-event.fc-item-no-show {
-  border-left-color: theme('colors.amber.500') !important;
 }
 
 /* Plan-Agenda — evento de Google que aún no tiene tarea. */
