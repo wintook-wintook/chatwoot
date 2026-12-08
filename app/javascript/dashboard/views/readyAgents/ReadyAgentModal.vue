@@ -222,6 +222,13 @@ export default {
         s => !this.form.sources.includes(s.key) && s.empty
       );
     },
+    // Debajo del título: qué es el modo rápido o «todos los ajustes» (al crear).
+    quickHeader() {
+      if (this.agent) return this.t('MODAL_SUBTITLE');
+      return `${this.t('MODAL_SUBTITLE')} ${
+        this.quick ? this.t('QUICK.ON') : this.t('QUICK.OFF')
+      }`;
+    },
     // Sin nadie a quien pasarlo (persona o equipo) no se guarda: el prospecto calificado se quedaba sin dueño.
     hasHandoff() {
       return !!(
@@ -702,14 +709,28 @@ export default {
 <template>
   <woot-modal :show="show" size="large" :on-close="() => $emit('close')">
     <div class="flex flex-col h-[85vh] min-h-0">
-      <woot-modal-header
-        :header-title="
-          agent
-            ? t('EDIT_TITLE', { name: agent.name })
-            : t('NEW_TITLE', { title })
-        "
-        :header-content="t('MODAL_SUBTITLE')"
-      />
+      <!-- 2026-12-08: el botón de modo rápido va en el encabezado, a la derecha del título (no entre las pestañas). -->
+      <div class="flex items-start justify-between gap-3 pr-14">
+        <woot-modal-header
+          class="flex-1 min-w-0"
+          :header-title="
+            agent
+              ? t('EDIT_TITLE', { name: agent.name })
+              : t('NEW_TITLE', { title })
+          "
+          :header-content="quickHeader"
+        />
+        <woot-button
+          v-if="!agent"
+          class="mt-8 shrink-0"
+          size="small"
+          variant="smooth"
+          data-test="quick-mode"
+          @click="toggleQuick"
+        >
+          {{ quick ? t('QUICK.SHOW_ALL') : t('QUICK.BACK') }}
+        </woot-button>
+      </div>
       <WizardTabs
         class="px-4 md:px-8"
         :steps="steps"
@@ -717,20 +738,6 @@ export default {
         :labels="stepLabels"
         @go="go"
       />
-      <p
-        v-if="!agent"
-        class="flex flex-wrap items-center gap-2 px-4 m-0 mb-2 text-xs md:px-8 text-slate-500"
-        data-test="quick-mode"
-      >
-        {{ quick ? t('QUICK.ON') : t('QUICK.OFF') }}
-        <button
-          type="button"
-          class="font-medium text-woot-600 hover:underline"
-          @click="toggleQuick"
-        >
-          {{ quick ? t('QUICK.SHOW_ALL') : t('QUICK.BACK') }}
-        </button>
-      </p>
       <div
         class="grid flex-1 min-h-0 grid-cols-1 gap-5 px-4 pb-4 overflow-y-auto md:px-8 md:grid-cols-2 md:grid-rows-1 md:overflow-hidden"
       >

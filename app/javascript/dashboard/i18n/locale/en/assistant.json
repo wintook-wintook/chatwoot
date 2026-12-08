@@ -516,8 +516,8 @@
       "HINT_NO_QUOTE": "What they ask for is noted and handed to your advisor for the price or the quote."
     },
     "QUICK": {
-      "ON": "Quick mode: only the essentials. The rest (sources, how it talks, follow-up, quotes) keeps the recommended values.",
-      "OFF": "All settings.",
+      "ON": "Quick mode: only the essentials; the rest keeps the recommended values.",
+      "OFF": "Showing all settings.",
       "SHOW_ALL": "Show all settings",
       "BACK": "Back to quick mode"
     },

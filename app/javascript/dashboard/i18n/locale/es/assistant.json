@@ -516,8 +516,8 @@
       "HINT_NO_QUOTE": "Lo que pida queda anotado y lo pasa a tu asesor para que le dé el precio o la cotización."
     },
     "QUICK": {
-      "ON": "Modo rápido: solo lo esencial. Lo demás (fuentes, cómo platica, seguimiento, cotizaciones) queda con los valores recomendados.",
-      "OFF": "Todos los ajustes.",
+      "ON": "Modo rápido: solo lo esencial; lo demás queda con los valores recomendados.",
+      "OFF": "Viendo todos los ajustes.",
       "SHOW_ALL": "Ver todos los ajustes",
       "BACK": "Volver al modo rápido"
     },
