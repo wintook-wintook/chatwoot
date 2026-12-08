@@ -192,6 +192,12 @@ export default {
               {{ t('WAITING', { time: waited(item) }) }}
             </span>
             <span
+              v-if="item.level"
+              class="px-1.5 text-[11px] rounded bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
+            >
+              {{ t(item.level >= 2 ? 'ESCALATED' : 'WARNED') }}
+            </span>
+            <span
               v-if="item.never"
               class="px-1.5 text-[11px] rounded bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300"
             >

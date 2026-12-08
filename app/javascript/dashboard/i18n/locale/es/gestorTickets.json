@@ -3186,6 +3186,8 @@
           "NO_ASSIGNEE": "sin asignar",
           "WAITING": "espera desde hace {time}",
           "NEVER": "Nunca le han contestado",
+          "ESCALATED": "Escalada",
+          "WARNED": "Se avisó",
           "MORE": "y {count} más: míralas todas en Conversaciones"
         },
         "TITLE": "Análisis de conversaciones con Dali",

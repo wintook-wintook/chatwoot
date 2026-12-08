@@ -48,4 +48,29 @@ RSpec.describe Conversation, '.unattended' do
     say(:outgoing, 10.minutes.ago, additional_attributes: { campaign_id: 3 })
     expect(unattended?).to be(false)
   end
+
+  describe 'la IA la entregó a una persona' do
+    def hand_off(at)
+      conversation.update!(additional_attributes: conversation.additional_attributes.merge('handoff_at' => at.utc.iso8601))
+    end
+
+    it '«te paso con un asesor» no la atiende: espera a una persona desde la entrega' do
+      say(:incoming, 20.minutes.ago)
+      say(:outgoing, 15.minutes.ago, content_attributes: { ai_agent: { name: 'Ana' } })
+      hand_off(15.minutes.ago)
+
+      expect(unattended?).to be(true)
+      waiting = described_class.where(id: conversation.id)
+                               .pick(Arel.sql(Reports::AttentionRules::WAITING_FROM_SQL))
+      expect(waiting).to be_within(2.seconds).of(15.minutes.ago)
+    end
+
+    it 'en cuanto contesta una persona queda atendida' do
+      say(:incoming, 20.minutes.ago)
+      hand_off(15.minutes.ago)
+      say(:outgoing, 5.minutes.ago)
+
+      expect(unattended?).to be(false)
+    end
+  end
 end

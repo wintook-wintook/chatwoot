@@ -240,6 +240,11 @@ class ActionCableConnector extends BaseActionCableConnector {
         key: 'AGENDA_PARTICIPANTS.TOAST',
         icon: 'calendar-clock',
       },
+      // Escalamiento por bandeja — el cliente espera respuesta (el texto es su título).
+      conversation_escalation: {
+        key: 'AGENDA_PARTICIPANTS.TOAST',
+        icon: 'alert',
+      },
       // Tareas con el cliente — avanzó, comentó o completó en su portal.
       client_task_update: {
         key: 'CASE_TICKETS.TASKS.INBOX.TOAST_CLIENT_TASK',

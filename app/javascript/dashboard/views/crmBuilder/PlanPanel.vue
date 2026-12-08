@@ -57,7 +57,8 @@ export default {
       return (
         !WITH_ITEMS.some(key => (this.plan[key] || []).length) &&
         !this.hasReasons &&
-        !this.plan.working_hours
+        !this.plan.working_hours &&
+        !this.plan.escalation
       );
     },
     // Igual que CrmBuilder::Diff#required_modules: los tipos de unidad o de equipo NUEVOS necesitan su módulo prendido
@@ -90,6 +91,14 @@ export default {
     },
     moduleKeys() {
       return Object.keys(this.state.modules || {});
+    },
+    escalation() {
+      const times = this.plan.escalation;
+      if (!times) return '';
+      return this.t('ESCALATION_TEXT', {
+        one: times.level1_minutes,
+        two: times.level2_minutes,
+      });
     },
     hours() {
       const hours = this.plan.working_hours;
@@ -454,6 +463,14 @@ export default {
         {{ t('SECTIONS.working_hours') }}
       </h3>
       <p class="m-0 text-sm">{{ hours }}</p>
+    </div>
+
+    <!-- Escalamiento (2026-12-08) -->
+    <div v-if="escalation">
+      <h3 class="m-0 mb-1 text-sm font-medium">
+        {{ t('SECTIONS.escalation') }}
+      </h3>
+      <p class="m-0 text-sm">{{ escalation }}</p>
     </div>
 
     <!-- Construir -->

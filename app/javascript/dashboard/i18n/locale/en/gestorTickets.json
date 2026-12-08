@@ -3175,6 +3175,8 @@
           "NO_ASSIGNEE": "unassigned",
           "WAITING": "waiting for {time}",
           "NEVER": "Never replied",
+          "ESCALATED": "Escalated",
+          "WARNED": "Notified",
           "MORE": "and {count} more: see them all in Conversations"
         },
         "TITLE": "Conversation analysis with Dali",

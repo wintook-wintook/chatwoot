@@ -1265,6 +1265,7 @@ Rails.application.routes.draw do
             delete :avatar, on: :member
             # diag/llamadas_whatsapp (F6): la pestaña «Llamadas»
             resource :whatsapp_call_settings, only: [:show, :update], module: :inboxes
+            resource :escalation_settings, only: [:show, :update], module: :inboxes # escalamiento (2026-12-08)
             # feat/plantillas_whatsapp_mejoras: el archivo de una plantilla en la conversación (guardado o subido)
             resource :whatsapp_template_header, only: [:show, :create], module: :inboxes
           end

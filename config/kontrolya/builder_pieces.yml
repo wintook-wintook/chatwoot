@@ -65,6 +65,11 @@ pieces:
     for: "Todas"
     ask: "¿En qué días y horario atienden?"
     sets: "working_hours (days 1=lunes … 7=domingo, open HH:MM, close HH:MM); se pone a las bandejas que aún no tienen horario"
+  escalation:
+    name: "Escalamiento de conversaciones sin respuesta"
+    for: "Todas las que atienden clientes por WhatsApp, chat o correo"
+    ask: "Si un cliente escribe y nadie le contesta, ¿a los cuántos minutos quieres que se avise y a los cuántos que te llegue a ti?"
+    sets: "escalation (level1_minutes, level2_minutes; sugerido 15 y 45); se pone en las bandejas que no lo tienen y lo escalado va a quien construye"
 
 recipes:
   - name: Servicio técnico / empresa de TI

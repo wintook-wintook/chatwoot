@@ -126,6 +126,29 @@ class CrmBuilder::Apply
     done(change)
   end
 
+  # Las bandejas sin escalamiento; lo escalado va a quien construye si es de la bandeja (si no, no la vería), si no a un
+  # administrador de la bandeja o a otro de sus miembros. Se guarda lo de antes para deshacerlo.
+  def apply_escalation(list)
+    change = list.first
+    @result['inbox_escalation'] = @account.inboxes.where.not(channel_type: 'Channel::Internal').filter_map do |inbox|
+      before = Conversations::Escalation::Settings.for(inbox)
+      target = escalation_target(inbox)
+      next if before['enabled'] || target.nil?
+
+      error = Conversations::Escalation::Settings.save(inbox, change['times'].merge('enabled' => true, 'target_type' => 'user',
+                                                                                    'target_id' => target, 'reassign' => true))
+      { 'inbox_id' => inbox.id, 'before' => before } unless error
+    end
+    done(change)
+  end
+
+  def escalation_target(inbox)
+    ids = inbox.inbox_members.pluck(:user_id)
+    return @user.id if ids.include?(@user.id)
+
+    @account.account_users.where(user_id: ids, role: :administrator).pick(:user_id) || ids.first
+  end
+
   def hour_rows(hours)
     open_h, open_m = hours['open'].split(':').map(&:to_i)
     close_h, close_m = hours['close'].split(':').map(&:to_i)

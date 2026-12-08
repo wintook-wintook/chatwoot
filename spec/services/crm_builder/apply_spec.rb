@@ -60,4 +60,19 @@ RSpec.describe CrmBuilder::Apply do
     expect(account.inboxes.first.reload.working_hours_enabled).to be(false)
     expect(blueprint.reload.status).to eq('undone')
   end
+
+  it 'escalamiento: lo pone en las bandejas que no lo tienen, lo escalado va a quien construye, y se deshace' do
+    inbox = account.inboxes.first
+    create(:inbox_member, inbox: inbox, user: admin)
+    blueprint.update!(data: CrmBuilder::Plan.merge(blueprint.data, 'escalation' => { 'level1_minutes' => 10, 'level2_minutes' => 30 }))
+    expect(changes.find { |c| c['area'] == 'escalation' }['label']).to include('1 bandeja(s)', '10 min', '30 min')
+
+    described_class.new(blueprint, admin).call
+    expect(Conversations::Escalation::Settings.for(inbox.reload))
+      .to include('enabled' => true, 'level1_minutes' => 10, 'level2_minutes' => 30, 'target_id' => admin.id)
+    expect(changes.pluck('area')).not_to include('escalation')
+
+    CrmBuilder::Undo.new(blueprint.reload).call
+    expect(Conversations::Escalation::Settings.for(inbox.reload)['enabled']).to be(false)
+  end
 end

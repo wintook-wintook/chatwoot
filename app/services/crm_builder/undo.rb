@@ -25,6 +25,7 @@ class CrmBuilder::Undo
       types(AppointmentType, @result['appointment_type_ids'], :case_meetings, 'tipo de cita')
       agents
       working_hours
+      escalation
       @blueprint.update!(status: 'undone', result: @result.merge('undo' => @report))
     end
     @report
@@ -94,6 +95,16 @@ class CrmBuilder::Undo
       inbox.update_working_hours(row['before'])
       inbox.update!(working_hours_enabled: false)
       @report['undone'] << "horario de «#{inbox.name}»"
+    end
+  end
+
+  def escalation
+    Array(@result['inbox_escalation']).each do |row|
+      inbox = @account.inboxes.find_by(id: row['inbox_id'])
+      next unless inbox
+
+      inbox.update!(auto_assignment_config: inbox.auto_assignment_config.to_h.merge('escalation' => row['before']))
+      @report['undone'] << "escalamiento de «#{inbox.name}»"
     end
   end
 end

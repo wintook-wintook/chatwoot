@@ -44,6 +44,9 @@ class CrmBuilder::Snapshot
 
   def inboxes
     list = @account.inboxes.to_a
-    { 'total' => list.size, 'with_hours' => list.count(&:working_hours_enabled) }
+    # Escalamiento: las que atienden clientes y tienen a alguien a quien escalar.
+    outside = list.reject { |inbox| inbox.channel_type == 'Channel::Internal' || inbox.inbox_members.none? }
+    { 'total' => list.size, 'with_hours' => list.count(&:working_hours_enabled),
+      'without_escalation' => outside.count { |inbox| !Conversations::Escalation::Settings.for(inbox)['enabled'] } }
   end
 end

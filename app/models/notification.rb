@@ -26,7 +26,7 @@
 #  uniq_secondary_actor_per_account_notifications  (secondary_actor_type,secondary_actor_id)
 #
 
-class Notification < ApplicationRecord
+class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength -- tipos propios de Kontrolya (casos, agenda, escalamiento)
   include MessageFormatHelper
   belongs_to :account
   belongs_to :user
@@ -66,7 +66,10 @@ class Notification < ApplicationRecord
     # Agenda — participantes de una tarea agendada (actor: la CaseMeeting): te agregaron, cambió la hora, se canceló,
     # está por empezar o (al responsable) alguien no puede ir. meta: { kind, title, when }. Solo campanita + toast.
     case_meeting_participant: 18,
-    task_recurrence_missed: 19 # Tareas que se repiten: la anterior sigue pendiente (actor: TaskRecurrence). Campanita + toast
+    task_recurrence_missed: 19, # Tareas que se repiten: la anterior sigue pendiente (actor: TaskRecurrence). Campanita + toast
+    # Escalamiento por bandeja (actor: la conversación; meta: Conversations::Escalation::Texts). Campanita, toast y push
+    # siempre (aunque no lo pida en su perfil).
+    conversation_escalation: 20
   }.freeze
 
   enum notification_type: NOTIFICATION_TYPES
@@ -139,6 +142,7 @@ class Notification < ApplicationRecord
     }
 
     return TaskRecurrences::Notifier.title(meta) if task_recurrence_missed?
+    return Conversations::Escalation::Texts.title(meta, conversation.display_id) if conversation_escalation?
 
     i18n_key = notification_title_map[notification_type]
     return '' unless i18n_key
@@ -187,6 +191,7 @@ class Notification < ApplicationRecord
     when 'case_meeting_participant'
       [meta&.dig('when'), meta&.dig('note')].compact_blank.join(' · ')
     when 'task_recurrence_missed' then TaskRecurrences::Notifier.body(meta)
+    when 'conversation_escalation' then Conversations::Escalation::Texts.body(meta)
     else
       ''
     end
@@ -221,7 +226,7 @@ class Notification < ApplicationRecord
   end
 
   def process_notification_delivery
-    Notification::PushNotificationJob.perform_later(self) if user_subscribed_to_notification?('push')
+    Notification::PushNotificationJob.perform_later(self) if conversation_escalation? || user_subscribed_to_notification?('push')
 
     # Should we do something about the case where user subscribed to both push and email ?
     # In future, we could probably add condition here to enqueue the job for 30 seconds later

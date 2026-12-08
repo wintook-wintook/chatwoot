@@ -29,6 +29,7 @@
     "TURNS_OFF": "se apaga",
     "REQUIRED": "(No se apaga mientras el plano tenga sus tipos de unidad o de equipo: quítalos primero.)",
     "REMOVE": "Quitar",
+    "ESCALATION_TEXT": "Si nadie contesta: aviso al responsable a los {one} min y te llega a ti a los {two} min",
     "SECTIONS": {
       "modules": "Módulos",
       "case_types": "Tus procesos (etapas)",
@@ -38,6 +39,7 @@
       "equipment_types": "Equipos que recibes",
       "agents": "Agentes de IA",
       "working_hours": "Horario",
+      "escalation": "Escalamiento",
       "requests": "Lo que pediste y todavía no tenemos",
       "features": "Ya existe en Kontrolya (lo vas a usar)",
       "surveys": "Encuestas a tus clientes",

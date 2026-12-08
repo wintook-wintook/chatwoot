@@ -6,7 +6,7 @@
 #
 #   Reports::UnattendedList.new(account, assignee_id: nil).call
 #   → { total:, never:, groups: [{ key: 'day'|'hour'|'five'|'new', count:, items: [{ id, contact, inbox, assignee,
-#        waiting_from, never }] }] }
+#        waiting_from, never, level }] }] }   level: escalamiento de este ciclo (0, 1 aviso, 2 escalada)
 class Reports::UnattendedList
   # Más de 1 día, más de 1 hora, más de 5 minutos, menos de 5 minutos (recién llegó).
   GROUPS = [['day', 1.day], ['hour', 1.hour], ['five', 5.minutes], ['new', 0]].freeze
@@ -44,7 +44,14 @@ class Reports::UnattendedList
   end
 
   def item(row)
+    from = row.waiting_from || row.created_at
     { id: row.display_id, contact: row.contact&.name, inbox: row.inbox&.name, assignee: row.assignee&.available_name,
-      waiting_from: row.waiting_from || row.created_at, never: !row.ever_replied }
+      waiting_from: from, never: !row.ever_replied, level: escalation_level(row, from) }
+  end
+
+  # Nivel de escalamiento de este ciclo de espera (Conversations::Escalation::Runner): 0, 1 aviso, 2 escalada.
+  def escalation_level(row, from)
+    state = row.additional_attributes.to_h['escalation'].to_h
+    state['from'] == from.utc.iso8601 ? state['level'].to_i : 0
   end
 end

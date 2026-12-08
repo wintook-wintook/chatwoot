@@ -14,6 +14,9 @@
 #   público que le mandamos: una persona, un agente de IA o bot, o desde el teléfono. No cuentan las notas privadas, las
 #   respuestas automáticas de una automatización ni los mensajes de campaña. Antes se tomaba de first_reply_created_at /
 #   waiting_since, que se quedaban puestas (p. ej. si antes salió un mensaje de automatización o de bot).
+# - Entrega de la IA a una persona (2026-12-08): conversations.additional_attributes['handoff_at'] (Motor2::HandoffAssign).
+#   Desde ese momento el cliente espera a una PERSONA: «te paso con un asesor» no lo atiende. Queda desatendida desde la
+#   entrega hasta que conteste alguien que no sea IA.
 module Reports::AttentionRules
   AI_NAMES = { 'first_response' => 'ai_first_response', 'reply_time' => 'ai_reply_time' }.freeze
   RESPONSE_NAMES = %w[first_response reply_time].freeze
@@ -23,15 +26,30 @@ module Reports::AttentionRules
     AND COALESCE(rm.content_attributes::text, '') NOT LIKE '%automation_rule_id%'
     AND (rm.additional_attributes ->> 'campaign_id') IS NULL
   SQL
-  # Conversation.unattended: algún mensaje del cliente (message_type 0 = incoming) sin una respuesta después.
-  AWAITING_REPLY_SQL = <<~SQL.squish.freeze
-    EXISTS (SELECT 1 FROM messages cm WHERE cm.conversation_id = conversations.id AND cm.message_type = 0
-      AND NOT EXISTS (SELECT 1 FROM messages rm WHERE #{REPLY_SQL} AND rm.created_at >= cm.created_at))
+  # Una respuesta de una persona: además, no de un agente de IA (ai_message? en SQL; content_attributes es texto JSON).
+  HUMAN_REPLY_SQL = <<~SQL.squish.freeze
+    #{REPLY_SQL} AND COALESCE(rm.content_attributes::text, '') NOT LIKE '%ai_agent%'
+    AND COALESCE(rm.content_attributes::text, '') NOT LIKE '%sentiment_auto_reply%'
+    AND COALESCE(rm.content_attributes::text, '') NOT LIKE '%ai_follow_up_id%'
   SQL
-  # Desde cuándo espera: su primer mensaje después de la última respuesta.
+  HANDOFF_AT_SQL = "NULLIF(conversations.additional_attributes ->> 'handoff_at', '')::timestamp"
+  # La IA la entregó a una persona y ninguna persona ha contestado desde entonces.
+  HANDOFF_PENDING_SQL = <<~SQL.squish.freeze
+    (#{HANDOFF_AT_SQL} IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM messages rm WHERE #{HUMAN_REPLY_SQL} AND rm.created_at >= #{HANDOFF_AT_SQL}))
+  SQL
+  # Conversation.unattended: algún mensaje del cliente (message_type 0 = incoming) sin una respuesta después, o la IA la
+  # entregó y ninguna persona ha contestado.
+  AWAITING_REPLY_SQL = <<~SQL.squish.freeze
+    (EXISTS (SELECT 1 FROM messages cm WHERE cm.conversation_id = conversations.id AND cm.message_type = 0
+      AND NOT EXISTS (SELECT 1 FROM messages rm WHERE #{REPLY_SQL} AND rm.created_at >= cm.created_at))
+     OR #{HANDOFF_PENDING_SQL})
+  SQL
+  # Desde cuándo espera: su primer mensaje después de la última respuesta, o la entrega a una persona (lo que sea antes).
   WAITING_FROM_SQL = <<~SQL.squish.freeze
-    (SELECT MIN(cm.created_at) FROM messages cm WHERE cm.conversation_id = conversations.id AND cm.message_type = 0
-      AND cm.created_at > COALESCE((SELECT MAX(rm.created_at) FROM messages rm WHERE #{REPLY_SQL}), '-infinity'))
+    LEAST((SELECT MIN(cm.created_at) FROM messages cm WHERE cm.conversation_id = conversations.id AND cm.message_type = 0
+      AND cm.created_at > COALESCE((SELECT MAX(rm.created_at) FROM messages rm WHERE #{REPLY_SQL}), '-infinity')),
+      CASE WHEN #{HANDOFF_PENDING_SQL} THEN #{HANDOFF_AT_SQL} END)
   SQL
   # ¿Alguna vez le contestamos?
   EVER_REPLIED_SQL = "EXISTS (SELECT 1 FROM messages rm WHERE #{REPLY_SQL})".freeze

@@ -12,7 +12,9 @@
 # Enfoque Ventas por omisión (o Atención a clientes / Soporte). Permisos de Cases::Ai::ReviewAccess: quien ve Mi
 # negocio, cualquiera; los demás, solo sus propias conversaciones. Cuesta tokens: solo cuando lo piden.
 module Assistant::AnalysisTools
-  ANALYSIS_READ_TOOLS = %w[conversation_analysis attention_report].freeze
+  include Assistant::WaitingTools
+  # waiting_conversations: Assistant::WaitingTools (quién espera respuesta y lo escalado).
+  ANALYSIS_READ_TOOLS = %w[conversation_analysis attention_report waiting_conversations].freeze
   ATTENTION_DEFAULT_DAYS = 30
   ANALYSIS_DEFAULT_DAYS = 7
 

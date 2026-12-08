@@ -192,6 +192,13 @@ class Inbox < ApplicationRecord
   # Tope por persona (2026-12-08): con «Límite de asignación automática», quien ya tiene ese número de conversaciones
   # abiertas de esta bandeja no entra al reparto por turnos. Estaba solo en enterprise/ (Enterprise::Inbox, que si está
   # cargado hace lo mismo encima): así funciona aunque la parte Enterprise esté apagada (DISABLE_ENTERPRISE).
+  # El escalamiento vive en auto_assignment_config['escalation'] (Conversations::Escalation::Settings): guardar el tope u
+  # otro ajuste de la asignación desde la pestaña «Agentes» no lo borra.
+  def auto_assignment_config=(value)
+    kept = (self[:auto_assignment_config] || {}).slice('escalation')
+    super(kept.merge(value.to_h.stringify_keys))
+  end
+
   def member_ids_with_assignment_capacity
     limit = auto_assignment_config.to_h['max_assignment_limit'].to_i
     return members.ids unless limit.positive?

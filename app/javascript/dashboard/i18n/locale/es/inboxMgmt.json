@@ -624,6 +624,7 @@
       }
     },
     "TABS": {
+      "ESCALATION": "Escalamiento",
       "SETTINGS": "Ajustes",
       "COLLABORATORS": "Agentes",
       "CONFIGURATION": "Configuración",
@@ -701,6 +702,40 @@
       "SELECT_PLACEHOLDER": "Selecciona el centro de ayuda",
       "REMOVE": "Quitar centro de ayuda",
       "SUB_TEXT": "Vincula un centro de ayuda a la bandeja"
+    },
+    "ESCALATION": {
+      "TITLE": "Escalamiento",
+      "BADGE": "Escalamiento: {one} / {two} min",
+      "SUBTITLE": "Cuando un cliente espera respuesta y nadie le contesta: primero se avisa al responsable y, si sigue sin respuesta, se escala a quien elijas.",
+      "LOADING": "Cargando…",
+      "LOAD_ERROR": "No se pudo cargar el escalamiento.",
+      "SAVE_ERROR": "No se pudo guardar.",
+      "SAVED": "Escalamiento guardado.",
+      "ENABLED": "Escalar las conversaciones sin respuesta de esta bandeja",
+      "MINUTES": "Minutos sin respuesta",
+      "LEVEL1": {
+        "TITLE": "Nivel 1 · Aviso",
+        "WHO": "Se avisa al responsable de la conversación. Si no tiene, a su equipo o a los de la bandeja."
+      },
+      "LEVEL2": {
+        "TITLE": "Nivel 2 · Escalar",
+        "TARGET": "Quién atiende lo escalado",
+        "PERSON": "Persona",
+        "TEAM": "Equipo",
+        "CHOOSE": "— Elige —",
+        "ONLY_MEMBERS": "Solo personas de esta bandeja (para que puedan ver la conversación).",
+        "REASSIGN": "Además, asignarle la conversación",
+        "FIXED_OWNER": "Si el cliente tiene responsable fijo, solo se avisa: no se reasigna."
+      },
+      "HOW": {
+        "FROM": "Cuenta desde el primer mensaje del cliente sin respuesta, o desde que el agente de IA lo pasó a una persona. Se reinicia cuando le contestan.",
+        "HOURS_ON": "Solo cuenta el tiempo dentro del horario de atención de esta bandeja.",
+        "HOURS_OFF": "Cuenta las 24 horas (esta bandeja no tiene horario de atención).",
+        "AI": "Si lo atiende un agente de IA y no contesta en 5 minutos, se avisa ya en el nivel 1 (algo falló).",
+        "NOTICE": "El aviso llega a la campanita y como aviso en el teléfono (quien active los avisos en Dali), y queda una línea en la conversación."
+      },
+      "SAVE": "Guardar",
+      "DEFAULTS": "Usar los tiempos sugeridos ({one} y {two} min)"
     },
     "AUTO_ASSIGNMENT": {
       "MAX_ASSIGNMENT_LIMIT": "Límite de asignación automática",
