@@ -10,9 +10,21 @@
 #   a la persona con cuyo usuario se guarda el mensaje.
 # - Resolución: desde que el cliente volvió a escribir después de la resolución anterior, no desde que se creó.
 # - El chat interno del equipo no es atención a clientes: no se mide.
+# - Desatendida (2026-12-08): el cliente escribió y nadie le contestó después. Cuenta como respuesta cualquier mensaje
+#   público que le mandamos: una persona, un agente de IA o bot, o desde el teléfono. No cuentan las notas privadas, las
+#   respuestas automáticas de una automatización ni los mensajes de campaña. Antes se tomaba de first_reply_created_at /
+#   waiting_since, que se quedaban puestas (p. ej. si antes salió un mensaje de automatización o de bot).
 module Reports::AttentionRules
   AI_NAMES = { 'first_response' => 'ai_first_response', 'reply_time' => 'ai_reply_time' }.freeze
   RESPONSE_NAMES = %w[first_response reply_time].freeze
+  # Conversation.unattended: algún mensaje del cliente sin un mensaje nuestro después (message_type 0 = incoming, 1 = outgoing).
+  AWAITING_REPLY_SQL = <<~SQL.squish.freeze
+    EXISTS (SELECT 1 FROM messages cm WHERE cm.conversation_id = conversations.id AND cm.message_type = 0
+      AND NOT EXISTS (SELECT 1 FROM messages rm WHERE rm.conversation_id = conversations.id AND rm.message_type = 1
+        AND rm.private = FALSE AND rm.created_at >= cm.created_at
+        AND COALESCE(rm.content_attributes::text, '') NOT LIKE '%automation_rule_id%'
+        AND (rm.additional_attributes ->> 'campaign_id') IS NULL))
+  SQL
 
   module_function
 

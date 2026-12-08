@@ -23,7 +23,7 @@ sources:
   - app/services/reports/attention_rules.rb
   - app/services/reports/attention_by_user.rb
   - app/services/reports/typical.rb
-reviewed: 2026-12-07
+reviewed: 2026-12-08
 ---
 ## Para qué sirve
 Informes junta en un solo menú la foto del negocio, los dashboards de cada área y el detalle de cómo se atienden las conversaciones.
@@ -95,6 +95,7 @@ Al pulsar Informes en el menú principal se abre En vivo. Los dashboards de vent
 ### Ver En vivo
 1. Entra a Informes › Conversaciones › En vivo. No tiene filtros: es el momento actual.
 2. «Conversaciones abiertas»: Abiertas, Desatendidas, No asignadas y Pendientes.
+   - «Desatendidas»: abiertas donde el cliente escribió y nadie le contestó después. Cuenta como respuesta cualquier mensaje que le mandamos: una persona, un agente de IA o bot, o desde el teléfono. No cuentan las notas privadas, las respuestas automáticas de una automatización ni los mensajes de campaña. Si el cliente vuelve a escribir, vuelve a quedar desatendida. Es la misma regla del filtro «Desatendidas» en Conversaciones. Una conversación que empezamos nosotros y el cliente no ha contestado no está desatendida.
 3. «Estado del usuario»: cuántos están En línea, Ocupado y Desconectado.
 4. «Tráfico de conversaciones»: un mapa por día y hora de los últimos 7 días. «Descargar informe» baja ese tráfico en un archivo.
 5. «Conversaciones por usuarios»: cada usuario con sus conversaciones abiertas y desatendidas, y su estado.
