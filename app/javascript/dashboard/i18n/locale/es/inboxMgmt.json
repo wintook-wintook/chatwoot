@@ -705,7 +705,7 @@
     "AUTO_ASSIGNMENT": {
       "MAX_ASSIGNMENT_LIMIT": "Límite de asignación automática",
       "MAX_ASSIGNMENT_LIMIT_RANGE_ERROR": "Escribe un valor mayor que 0",
-      "MAX_ASSIGNMENT_LIMIT_SUB_TEXT": "Limita cuántas conversaciones de esta bandeja se le pueden asignar automáticamente a un agente"
+      "MAX_ASSIGNMENT_LIMIT_SUB_TEXT": "Cuántas conversaciones abiertas de esta bandeja puede tener cada persona para seguir recibiendo por turnos. Al llegar al tope ya no le toca hasta que resuelva alguna. Vacío = sin tope"
     },
     "FACEBOOK_REAUTHORIZE": {
       "TITLE": "Volver a autorizar",

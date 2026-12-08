@@ -189,8 +189,15 @@ class Inbox < ApplicationRecord
     end
   end
 
+  # Tope por persona (2026-12-08): con «Límite de asignación automática», quien ya tiene ese número de conversaciones
+  # abiertas de esta bandeja no entra al reparto por turnos. Estaba solo en enterprise/ (Enterprise::Inbox, que si está
+  # cargado hace lo mismo encima): así funciona aunque la parte Enterprise esté apagada (DISABLE_ENTERPRISE).
   def member_ids_with_assignment_capacity
-    members.ids
+    limit = auto_assignment_config.to_h['max_assignment_limit'].to_i
+    return members.ids unless limit.positive?
+
+    full = conversations.open.where.not(assignee_id: nil).group(:assignee_id).having('COUNT(*) >= ?', limit).count.keys
+    members.ids - full
   end
 
   private
@@ -208,7 +215,10 @@ class Inbox < ApplicationRecord
   end
 
   def ensure_valid_max_assignment_limit
-    # overridden in enterprise/app/models/enterprise/inbox.rb
+    limit = auto_assignment_config.to_h['max_assignment_limit']
+    return if limit.blank? || limit.to_i.positive?
+
+    errors.add(:auto_assignment_config, 'el límite de asignación debe ser mayor que 0')
   end
 
   def delete_round_robin_agents

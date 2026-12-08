@@ -5,7 +5,7 @@ areas: [settings]
 keywords: [bandeja, bandejas, bandeja de entrada, canal, canales, agregar canal, otro canal, nuevo canal, agregar bandeja, conectar whatsapp, whatsapp, whatsapp cloud, unoapi, twilio, correo, email, sitio web, chat del sitio, widget, telegram, messenger, instagram, tiktok, line, sms, canal api, horario de atencion, saludo, encuesta de satisfaccion, csat, formulario previo al chat, eliminar bandeja, integracion, integraciones, webhook, api, token de acceso, crm, crm administrativo, kontrolya crm, erp, contpaqi, sistema administrativo, conectar con otro sistema, openai, panel de aplicaciones, dialogflow, traductor, equipo, equipos, crear equipo, asignacion automatica, quien atiende, diagnostico, diagnostico de whatsapp, whatsapp no recibe, whatsapp no envia, reconectar, reconectar con meta, permiso de meta, token vencido, suscribir, copiar diagnostico, error de meta, mensaje fallido, llamadas]
 pages: [settings, inboxes, integrations, teams, profile, account_settings]
 sources: [app/javascript/dashboard/routes/dashboard/settings/inbox/**/*.vue, app/javascript/dashboard/routes/dashboard/settings/integrations/**/*.vue, app/javascript/dashboard/routes/dashboard/settings/teams/**/*.vue, config/integration/apps.yml, config/features.yml, app/javascript/dashboard/i18n/locale/es/inboxMgmt.json, app/javascript/dashboard/i18n/locale/es/integrations.json, app/javascript/dashboard/i18n/locale/es/teamsSettings.json, app/javascript/dashboard/i18n/locale/es/whatsappHealth.json, app/controllers/api/v1/accounts/whatsapp/health_checks_controller.rb]
-reviewed: 2026-12-03
+reviewed: 2026-12-08
 ---
 ## Para qué sirve
 - Una bandeja de entrada es donde llegan y se atienden las conversaciones de un canal: un número de WhatsApp, un correo, el chat del sitio web, una red social, etc. Cada canal conectado es una bandeja.
@@ -32,7 +32,7 @@ Ajustes › Bandejas de Entrada, Ajustes › Integraciones y Ajustes › Equipos
 ### Cambiar los ajustes de una bandeja
 En Ajustes › Bandejas de Entrada pulsa «Ajustes» de la bandeja. Tiene estas pestañas (algunas solo en ciertos canales):
 - «Ajustes»: imagen y «Nombre de la bandeja», el saludo del canal («Activar el saludo del canal»), la «Activar encuesta de satisfacción (CSAT)», el «Centro de ayuda» ligado a la bandeja y, en el chat del sitio web, colores, bienvenida y «Tiempo de respuesta». Guarda con «Guardar».
-- «Agentes»: quién atiende, «Activar la asignación automática» (reparte solas las conversaciones nuevas) y «Permitir que el agente borre mensajes».
+- «Agentes»: quién atiende, «Activar la asignación automática» (reparte solas las conversaciones nuevas, por turnos entre los que están en línea) y «Permitir que el agente borre mensajes». Con la asignación automática prendida sale «Límite de asignación automática»: cuántas conversaciones abiertas de esa bandeja puede tener cada persona para seguir recibiendo por turnos; al llegar al tope ya no le toca hasta que resuelva alguna (vacío = sin tope). Pulsa «Actualizar» abajo del campo para guardarlo. El tope no impide asignar a mano ni al responsable fijo del contacto.
 - «Horario de atención»: «Activar el horario de atención en esta bandeja», el «Mensaje para visitantes fuera de horario», la zona horaria y el horario de la semana. Guarda con «Guardar el horario de atención».
 - «Formulario previo al chat» y «Diseño del widget»: solo en el chat del sitio web.
 - «Configuración»: los datos técnicos del canal (por ejemplo, en WhatsApp, el «Token de verificación del webhook» y «Cambiar API Key»).
