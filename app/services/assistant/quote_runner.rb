@@ -34,7 +34,7 @@ module Assistant::QuoteRunner
       assistant_quote_attrs(contact, payload), create_opportunity: ActiveModel::Type::Boolean.new.cast(payload['create_opportunity'])
     )
     items.each_with_index do |item, index|
-      item = Distributors.item_attrs(@account, quote.price_list_id, item).stringify_keys if @grant.distributor? # su precio
+      item = Distributors.item_attrs(@account, quote.price_list_id, item, grant: @grant).stringify_keys if @grant.distributor? # su precio
       quote.items.create!(item.compact.merge('account_id' => @account.id, 'position' => index))
     end
     quote.recalculate!

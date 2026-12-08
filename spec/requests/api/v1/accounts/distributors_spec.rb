@@ -85,4 +85,16 @@ RSpec.describe 'Distribuidor' do
     patch "#{base}/organizations/#{org.id}", params: { organization: { credit_limit: 9000, notes: 'ok' } }, headers: headers, as: :json
     expect(org.reload).to have_attributes(credit_limit: 0, notes: 'ok')
   end
+
+  it 'precio variable: el distribuidor sí le pone su precio; al fijo, el de su lista' do
+    variable = account.catalog_items.create!(name: 'Instalación', price: 500, kind: :service, variable_price: true)
+    CatalogItemPrice.create!(account: account, catalog_item: variable, price_list_id: list.id, price: 450)
+    post "#{base}/quotes", params: { quote: { contact_id: contact.id },
+                                     items: [{ catalog_item_id: item.id, description: 'Bomba', quantity: 1, unit_price: 1 },
+                                             { catalog_item_id: variable.id, description: 'Instalación', quantity: 1,
+                                               unit_price: 600 }] },
+                           headers: headers, as: :json
+    expect(response).to have_http_status(:created)
+    expect(Quote.find(response.parsed_body.dig('quote', 'id')).items.order(:position).pluck(:unit_price)).to eq([800, 600])
+  end
 end

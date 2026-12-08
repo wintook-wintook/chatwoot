@@ -3856,6 +3856,11 @@
         "SAT_CODE": "SAT code"
       }
     },
+    "VARIABLE_PRICE": {
+      "YES": "Variable price",
+      "NO": "Fixed price",
+      "TOGGLE": "Click to switch between fixed and variable price"
+    },
     "FORM_EXTRA": {
       "CATEGORY_NONE": "No category",
       "UNIT_NONE": "No unit",
@@ -3863,6 +3868,8 @@
       "TAX_DEFAULT": "Default ({name})",
       "PRICE_INCLUDES_TAX": "Price already includes tax",
       "PRICE_INCLUDES_TAX_HINT": "When quoting, the tax is separated so the total is this price.",
+      "VARIABLE_PRICE": "Variable price",
+      "VARIABLE_PRICE_HINT": "Sellers can change its price on a quote. Unchecked, only roles with «Change prices» (Administrator, Supervisor) can.",
       "SAT_CODE": "SAT product or service code",
       "SAT_CODE_HINT": "Optional. For invoicing.",
       "WITHHOLDINGS": "Withholdings",
@@ -4071,6 +4078,8 @@
       "WON": "Won"
     },
     "EDITOR": {
+      "PRICE_LOCKED": "Fixed catalog price: only roles with «Change prices» can change it.",
+      "PRICE_FIXED": "🔒 Fixed price",
       "PRICE_LIST": "Price list",
       "PRICE_LIST_NONE": "Sale price (no list)",
       "PRICE_LIST_HINT": "When changed, catalog items take that list's price.",

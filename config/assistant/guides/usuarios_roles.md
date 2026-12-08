@@ -5,7 +5,7 @@ areas: [settings]
 keywords: [usuario, usuarios, agregar usuario, dar de alta, invitar, eliminar usuario, borrar usuario, rol, roles, permisos, administrador, supervisor, vendedor, tecnico, consulta, solo lo suyo, no entra, ve todo, reasignar, tomar no asignadas, borrar, exportar, ver montos, restaurar como venia, modificado, habilidades, zona de trabajo, disponibilidad, contacto whatsapp del usuario, verificacion pendiente, restablecer contrasena, contrasena, telefono de trabajo, telefono del vendedor, viaticos, capturista, aprobador, capturar viaticos, aprobar viaticos, presupuesto, mi presupuesto, cinco roles, 5 roles]
 pages: [settings, users, roles, profile, budget, my_budget, travel_expenses]
 sources: [app/javascript/dashboard/routes/dashboard/settings/agents/*.vue, app/javascript/dashboard/routes/dashboard/settings/accessRoles/*.vue, app/javascript/dashboard/i18n/locale/es/agentMgmt.json, app/models/access_role.rb, app/controllers/api/v1/accounts/access_roles_controller.rb, app/controllers/api/v1/accounts/agents_controller.rb, app/policies/user_policy.rb]
-reviewed: 2026-12-03
+reviewed: 2026-12-08
 ---
 ## Para qué sirve
 - Ajustes › Usuarios: las personas de tu equipo que entran a la plataforma. Aquí se dan de alta, se les cambia el rol o se eliminan.
@@ -49,7 +49,7 @@ Ajustes › Usuarios y Ajustes › Roles. Ajustes solo lo ve el Administrador.
 - Ve todo (sin cambiar): mira todo pero no modifica.
 - Todo: ve y cambia todo.
 - Campañas, Agentes IA e Informes no tienen «Solo lo suyo». Ajustes siempre es «No entra» para los roles (no se puede cambiar): solo el Administrador entra.
-- Acciones: «Asignar a otra persona», «Tomar lo que no tiene dueño (ve «No asignadas»)», «Borrar», «Exportar», «Ver montos», «Capturar viáticos a nombre de otros» (el capturista del Control de viáticos) y «Aprobar y reembolsar viáticos» (el aprobador: aprueba, reembolsa y da anticipos). Las dos de viáticos sirven con el módulo «Venta en ruta y reparto» (guía viaticos).
+- Acciones: «Asignar a otra persona», «Tomar lo que no tiene dueño (ve «No asignadas»)», «Borrar», «Exportar», «Ver montos», «Cambiar precios en la cotización (sin esto, solo los de «Precio variable»)» (de inicio solo el Supervisor; el Administrador siempre; ver cotizaciones), «Capturar viáticos a nombre de otros» (el capturista del Control de viáticos) y «Aprobar y reembolsar viáticos» (el aprobador: aprueba, reembolsa y da anticipos). Las dos de viáticos sirven con el módulo «Venta en ruta y reparto» (guía viaticos).
 
 ## Cómo vienen los roles
 - Administrador: entra a todo, ve todo y puede hacer todo. No se edita.

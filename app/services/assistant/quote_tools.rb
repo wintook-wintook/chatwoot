@@ -127,9 +127,9 @@ module Assistant::QuoteTools
 
   # Sin impuesto si el catálogo ya lo incluye. Si el modelo manda el precio de lista (con IVA) se toma como el del
   # catálogo: si no, el IVA se sumaba dos veces ($550 → $638).
+  # Precio fijo (Quotes::PriceGuard): si no puede cambiarlo, Dali se lo dice al usuario.
   def item_price(item, catalog, description)
-    price = item['unit_price'].presence
-    price = nil if catalog && price && price.to_d == catalog.price.to_d
+    price = Quotes::PriceGuard.requested(@grant, catalog, item['unit_price'].presence)
     price ||= catalog&.quote_unit_price
     raise ArgumentError, "Falta el precio de «#{description}»: pregúntaselo al usuario." if price.nil?
 

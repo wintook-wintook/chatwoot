@@ -99,6 +99,18 @@ export default {
     this.fetchParams();
   },
   methods: {
+    // Precio variable desde la lista (Quotes::PriceGuard).
+    async toggleVariable(item) {
+      if (!this.canEdit) return;
+      try {
+        const { data } = await CatalogItemsAPI.update(item.id, {
+          catalog_item: { variable_price: !item.variable_price },
+        });
+        item.variable_price = data.catalog_item.variable_price;
+      } catch {
+        useAlert(this.$t('CATALOG.ERROR'));
+      }
+    },
     // Desde el producto: «Dar de alta otra lista» lleva a Catálogos para productos y servicios › Listas de precios.
     goPriceLists() {
       this.showForm = false;
@@ -376,6 +388,26 @@ export default {
             <td class="px-3 py-2">{{ item.unit || '—' }}</td>
             <td class="px-3 py-2 text-right whitespace-nowrap">
               {{ money(item.price, item.currency) }}
+              <!-- Precio variable: un clic lo cambia (quien edita el catálogo) -->
+              <button
+                type="button"
+                class="block ml-auto mt-0.5 px-1.5 text-[11px] rounded"
+                :class="
+                  item.variable_price
+                    ? 'bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-300'
+                    : 'bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-300'
+                "
+                :disabled="!canEdit"
+                :title="canEdit ? $t('CATALOG.VARIABLE_PRICE.TOGGLE') : ''"
+                data-test="catalog-variable-toggle"
+                @click.stop="toggleVariable(item)"
+              >
+                {{
+                  item.variable_price
+                    ? $t('CATALOG.VARIABLE_PRICE.YES')
+                    : $t('CATALOG.VARIABLE_PRICE.NO')
+                }}
+              </button>
             </td>
             <td v-if="showCost" class="px-3 py-2 text-right whitespace-nowrap">
               {{ money(item.cost, item.currency) }}

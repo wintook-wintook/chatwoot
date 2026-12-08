@@ -65,8 +65,13 @@ class Quotes::Serializer
             unit: item.unit, quantity: item.quantity.to_f, unit_price: item.unit_price.to_f,
             discount_percent: item.discount_percent.to_f, tax_percent: item.tax_percent.to_f, total: item.total.to_f,
             tax_rate_id: item.tax_rate_id, withholdings: item.withholdings,
-            extra_taxes: item.extra_taxes, components: item.components } # Migración CRM Zeus: IEPS… y kit desglosado
+            extra_taxes: item.extra_taxes, components: item.components, # Migración CRM Zeus: IEPS… y kit desglosado
+            price_locked: price_locked?(item) } # precio fijo para quien mira (Quotes::PriceGuard)
     amounts? ? row : row.merge(unit_price: nil, total: nil)
+  end
+
+  def price_locked?(item)
+    !!@grant && item.catalog_item.present? && !Quotes::PriceGuard.can_change?(@grant, item.catalog_item)
   end
 
   def ticket_ref(ticket)

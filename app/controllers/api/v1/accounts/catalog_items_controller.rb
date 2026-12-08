@@ -140,7 +140,8 @@ class Api::V1::Accounts::CatalogItemsController < Api::V1::Accounts::BaseControl
   def item_params
     permitted = params.require(:catalog_item).permit(:name, :sku, :kind, :category, :unit, :price, :currency, :description, :active,
                                                      :catalog_category_id, :catalog_unit_id, :tax_rate_id, :price_includes_tax, :sat_code,
-                                                     :duration_minutes, *ZEUS_FIELDS, withholding_rate_ids: [], extra_tax_rate_ids: [])
+                                                     :duration_minutes, :variable_price, *ZEUS_FIELDS,
+                                                     withholding_rate_ids: [], extra_tax_rate_ids: [])
     permitted[:cost] = params[:catalog_item][:cost] if access_grant.can?(:see_amounts) && params[:catalog_item].key?(:cost)
     permitted
   end
@@ -173,6 +174,7 @@ class Api::V1::Accounts::CatalogItemsController < Api::V1::Accounts::BaseControl
   def parameters_json(item)
     { catalog_category_id: item.catalog_category_id, catalog_unit_id: item.catalog_unit_id, tax_rate_id: item.tax_rate_id,
       price_includes_tax: item.price_includes_tax, sat_code: item.sat_code, tax_name: item.effective_tax_rate&.name,
+      variable_price: item.variable_price,
       tax_percent: item.quote_tax_percent.to_f, quote_price: item.quote_unit_price.to_f,
       withholding_rate_ids: item.withholding_rate_ids, withholdings: item.quote_withholdings }
   end

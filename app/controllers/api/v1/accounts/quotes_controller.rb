@@ -168,22 +168,12 @@ class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
     quote
   end
 
+  # Distribuidor, alta en el catálogo y precio fijo: Quotes::ItemAttrs (antes de borrar: respeta los precios que había).
   def replace_items(quote)
+    clean = Quotes::ItemAttrs.new(quote, grant: access_grant, user: current_user)
+    rows = Array(params[:items]).map { |raw| clean.call(raw.permit(*ITEM_FIELDS).to_h, add_to_catalog: raw[:add_to_catalog]) }
     quote.items.destroy_all
-    Array(params[:items]).each_with_index do |raw, index|
-      quote.items.create!(item_attrs(quote, raw).merge(account: Current.account, position: index))
-    end
-  end
-
-  # Distribuidor: solo del catálogo y al precio de su lista (Distributors).
-  def item_attrs(quote, raw)
-    attrs = raw.permit(*ITEM_FIELDS).to_h
-    return Distributors.item_attrs(Current.account, quote.price_list_id, attrs) if access_grant.distributor?
-
-    attrs[:catalog_item_id] = Current.account.catalog_items.where(id: attrs[:catalog_item_id]).pick(:id)
-    # Migración CRM Zeus: la partida libre «Dar de alta en el catálogo» queda ligada a un producto por catalogar.
-    attrs[:catalog_item_id] ||= Quotes::CatalogExtras.uncatalogued_item(Current.account, attrs, current_user)&.id if raw[:add_to_catalog]
-    attrs
+    rows.each_with_index { |attrs, index| quote.items.create!(attrs.merge(account: Current.account, position: index)) }
   end
 
   LINK_FILTERS = %i[assignee_id contact_id opportunity_id origin_ticket_id organization_id].freeze

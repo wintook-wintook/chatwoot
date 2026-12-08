@@ -24,14 +24,18 @@ module Distributors
     available.where(for_distributors: true).order(:position, :name).pick(:id)
   end
 
-  # Un renglón de su cotización: solo del catálogo y con el precio de su lista (el descuento lo pone él).
-  def item_attrs(account, list_id, attrs)
+  # Un renglón de su cotización: solo del catálogo y con el precio de su lista (el descuento lo pone él). Si puede
+  # cambiar el precio de ese producto («Precio variable» o «Cambiar precios» en su rol: Quotes::PriceGuard, con su
+  # grant) se queda el precio que escribió.
+  def item_attrs(account, list_id, attrs, grant: nil)
     attrs = attrs.to_h.symbolize_keys
     item = account.catalog_items.find_by(id: attrs[:catalog_item_id])
     raise ArgumentError, I18n.t('distributors.only_catalog') unless item
 
     row = list_id && item.list_prices.find_by(price_list_id: list_id)
     raise ArgumentError, I18n.t('distributors.no_price', name: item.name) unless row
+
+    return attrs if grant && attrs[:unit_price].present? && Quotes::PriceGuard.can_change?(grant, item)
 
     attrs.merge(unit_price: item.quote_unit_price(row.price))
   end

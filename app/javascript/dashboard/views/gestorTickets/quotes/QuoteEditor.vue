@@ -25,7 +25,11 @@ import QuoteStatusChip from './QuoteStatusChip.vue';
 import QuoteOutcomeModal from './QuoteOutcomeModal.vue';
 import QuoteMilestones from './QuoteMilestones.vue'; // Plan-Organizador-Sectores F1.6
 import { formatMoney } from 'dashboard/helper/caseCommercial';
-import { getUserAccess, isDistributor } from 'dashboard/helper/accessHelper';
+import {
+  canDo,
+  getUserAccess,
+  isDistributor,
+} from 'dashboard/helper/accessHelper';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import { backKind, backPath, backQuery } from '../backLink';
 import OrganizationContactFields from 'dashboard/views/organizations/OrganizationContactFields.vue';
@@ -79,6 +83,14 @@ export default {
     },
     distributor() {
       return !!this.distributorAccess;
+    },
+    // Precio variable (2026-12-08): con «Cambiar precios» en su rol cambia cualquier precio; sin él, solo los productos
+    // con «Precio variable» (Quotes::PriceGuard; el servidor también lo cumple).
+    canChangePrices() {
+      return canDo(
+        getUserAccess(this.currentUser, this.currentAccountId),
+        'change_prices'
+      );
     },
     // Plan-Organizador-Sectores F1.6 — esquema de cobro (con la capacidad «Cobro por hitos»).
     showMilestones() {
@@ -489,6 +501,7 @@ export default {
     },
     addCatalogItem(item) {
       this.items.push({
+        price_locked: !this.canChangePrices && !item.variable_price,
         catalog_item_id: item.id,
         description: item.name,
         kind: item.kind,
@@ -1249,8 +1262,21 @@ export default {
                       min="0"
                       step="0.01"
                       class="!mb-0"
-                      :disabled="!editable || distributor"
+                      :class="{ 'cursor-not-allowed': item.price_locked }"
+                      :disabled="!editable || item.price_locked"
+                      :title="
+                        item.price_locked
+                          ? $t('QUOTES.EDITOR.PRICE_LOCKED')
+                          : ''
+                      "
+                      data-test="quote-item-price"
                     />
+                    <span
+                      v-if="item.price_locked && editable"
+                      class="block text-[10px] leading-tight text-slate-500 dark:text-slate-400"
+                    >
+                      {{ $t('QUOTES.EDITOR.PRICE_FIXED') }}
+                    </span>
                     <span v-else class="leading-10">—</span>
                   </td>
                   <td class="px-1 py-1">
