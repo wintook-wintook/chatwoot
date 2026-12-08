@@ -111,4 +111,14 @@ RSpec.describe 'Distribuidor' do
     html = ApplicationController.render(partial: 'quotes/document', locals: { doc: Quotes::Document.new(quote.reload) })
     expect(html).to include('$1,500 MXN')
   end
+
+  it 'su cotización siempre usa la lista de su cuenta, también al editar una que traía otra' do
+    quote = account.quotes.create!(contact: contact, assignee: distributor, currency: 'MXN', price_list_id: nil)
+    patch "#{base}/quotes/#{quote.id}", params: { quote: { price_list_id: nil, notes: 'x' },
+                                                  items: [{ catalog_item_id: item.id, description: 'Bomba', quantity: 1 }] },
+                                        headers: headers, as: :json
+    expect(response).to have_http_status(:ok)
+    expect(quote.reload.price_list_id).to eq(list.id)
+    expect(quote.items.sole.unit_price).to eq(800)
+  end
 end

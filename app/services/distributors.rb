@@ -46,11 +46,11 @@ module Distributors
     (row ? row.price : item.price).to_d
   end
 
-  # Lo que puede mandar de la cotización (lo bloqueado se ignora); al crearla, con su lista.
+  # Lo que puede mandar de la cotización (lo bloqueado se ignora). Su lista SIEMPRE es la configurada en su cuenta
+  # (2026-12-08: también al editar una que traía otra o ninguna); al crearla, además, queda como responsable.
   def quote_params(params, account_user, creating:)
-    allowed = params.to_h.symbolize_keys.except(*QUOTE_LOCKED)
-    (creating ? allowed.merge(price_list_id: price_list_id(account_user), assignee_id: account_user.user_id) : allowed)
-      .with_indifferent_access
+    allowed = params.to_h.symbolize_keys.except(*QUOTE_LOCKED).merge(price_list_id: price_list_id(account_user))
+    (creating ? allowed.merge(assignee_id: account_user.user_id) : allowed).with_indifferent_access
   end
 
   # ¿La cotización es de un distribuidor (su vendedor tiene ese rol en la cuenta)?

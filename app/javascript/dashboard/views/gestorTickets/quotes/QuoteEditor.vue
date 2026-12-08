@@ -446,7 +446,11 @@ export default {
         quote_format_id: quote.quote_format_id || '',
         payment_term_id: quote.payment_term_id || '',
         general_condition_id: quote.general_condition_id || '',
-        price_list_id: quote.price_list_id || '',
+        // Distribuidor: siempre la lista de su cuenta (el servidor también la pone al guardar).
+        price_list_id:
+          (this.distributorAccess && this.distributorAccess.price_list_id) ||
+          quote.price_list_id ||
+          '',
       };
       this.items = (quote.items || []).map(item => ({
         ...item,
@@ -454,6 +458,13 @@ export default {
         extra_taxes: item.extra_taxes || [],
         components: item.components || [],
       }));
+      // Distribuidor con una cotización que traía otra lista (o ninguna): las partidas toman los precios de la suya.
+      if (
+        this.distributor &&
+        this.editable &&
+        Number(this.form.price_list_id) !== Number(quote.price_list_id)
+      )
+        this.changePriceList();
       if (quote.contact && !this.opportunityLocked)
         this.fetchOpenOpportunities(quote.contact.id);
     },
