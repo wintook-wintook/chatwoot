@@ -9,7 +9,11 @@ const mountModal = props =>
       $t: x => x,
       $te: () => false,
       $store: {
-        getters: { 'agents/getAgents': [], 'teams/getTeams': [] },
+        getters: {
+          'agents/getAgents': [],
+          'teams/getTeams': [],
+          getCurrentUserID: 7,
+        },
         dispatch: vi.fn(),
       },
     },
@@ -95,12 +99,53 @@ describe('ReadyAgentModal · asistente paso a paso', () => {
 
     vm.form.name = 'Ana – Facebook';
     vm.toggleInbox(3);
+    // 2026-12-08: al crear, modo rápido (nombre y bandejas → qué le pregunta → a quién se lo pasa).
+    expect(vm.steps).toEqual(['agent', 'questions', 'qualify']);
     vm.next();
-    expect(vm.step).toBe('business');
+    expect(vm.step).toBe('questions');
     vm.back();
     expect(vm.step).toBe('agent');
+    vm.go('qualify');
+    expect(vm.isLast).toBe(true);
+    vm.toggleQuick(); // «Ver todos los ajustes»
+    vm.go('agent');
+    vm.next();
+    expect(vm.step).toBe('business');
     vm.go('files'); // el último: probar y guardar ya no es un paso (el chat siempre está a la derecha)
     expect(vm.isLast).toBe(true);
+  });
+
+  it('nuevo: el prospecto calificado se le pasa a quien lo crea y sin nadie no se guarda', () => {
+    const { vm } = mountModal({ inboxes: [{ id: 3, name: 'WhatsApp' }] });
+    vm.form.name = 'Ana';
+    vm.toggleInbox(3);
+    expect(vm.form.settings.handoff_user_id).toBe(7);
+    expect(vm.canSave).toBeTruthy();
+    vm.form.settings.handoff_user_id = '';
+    expect(vm.hasHandoff).toBe(false);
+    expect(vm.canSave).toBe(false);
+    vm.form.settings.handoff_team_id = 4;
+    expect(vm.canSave).toBeTruthy();
+  });
+
+  it('«Qué sabe»: las fuentes de soporte y las vacías van aparte', () => {
+    const { vm } = mountModal({
+      sources: [
+        { key: 'canned_response', name: 'Predefinidas', kind: 'canned' },
+        { key: 'google_doc:1', name: 'Precios', kind: 'google_doc' },
+        { key: 'discourse:2', name: 'Foro', kind: 'discourse' },
+        {
+          key: 'google_sheet:3',
+          name: 'Autos',
+          kind: 'google_sheet',
+          empty: true,
+        },
+      ],
+    });
+    expect(vm.mainSources.map(s => s.key)).toEqual(['google_doc:1']);
+    expect(vm.supportSources.map(s => s.key)).toEqual(['discourse:2']);
+    expect(vm.emptySources.map(s => s.key)).toEqual(['google_sheet:3']);
+    expect(vm.priceOptions.map(o => o.value)).not.toContain('google_sheet:3');
   });
 
   it('al editar se puede saltar a cualquier paso', () => {
@@ -130,6 +175,7 @@ describe('ReadyAgentModal · asistente paso a paso', () => {
 describe('ReadyAgentModal · cómo platica', () => {
   it('nuevo: vienen las recomendadas y se mandan con las respuestas', () => {
     const { vm } = mountModal();
+    vm.toggleQuick(); // todos los ajustes
     expect(vm.steps).toContain('talk');
     const { settings } = vm.payload();
     expect(settings).toMatchObject({

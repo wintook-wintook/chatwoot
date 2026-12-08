@@ -139,11 +139,24 @@ class Motor2::Functions::Form
   def assign_settings(kind)
     settings = Motor2::Sanitizer.plain(@params['settings'])
     data = @template.motor2.to_h.deep_dup
-    data['answers'] = Motor2::Functions.klass(kind).sanitize(settings)
+    data['answers'] = someone_receives(kind, Motor2::Functions.klass(kind).sanitize(settings))
     texts(data, settings)
     booking(data, settings)
     @template.motor2 = data
     minutes = data.dig('answers', 'appointment_minutes').to_i
     @template.calendar_event_duration = minutes if minutes.positive?
+  end
+
+  # «Atención a prospectos» (2026-12-08): el prospecto calificado (y el cliente sin responsable) nunca se queda sin dueño.
+  # Sin persona ni equipo, a quien guarda el agente (también los que arma el Constructor).
+  HANDOFF_PAIRS = [%w[handoff_user_id handoff_team_id], %w[client_user_id client_team_id]].freeze
+
+  def someone_receives(kind, answers)
+    return answers unless kind == Motor2::Functions::Prospects::KEY && @user
+
+    HANDOFF_PAIRS.each do |user_key, team_key|
+      answers[user_key] = @user.id if answers[user_key].blank? && answers[team_key].blank?
+    end
+    answers
   end
 end

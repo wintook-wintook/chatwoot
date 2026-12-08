@@ -6,7 +6,8 @@
 #
 #   memoria: state['recomendados'] = [ids]  (no se le recomienda dos veces lo mismo)
 #   skills.recommend (Plan-Venta-Unidades U2, sin contestar como siempre): 'count' (cuántas, 3), 'price' (always | asked |
-#   advisor) y 'photos' (cover | ask | none).
+#   advisor), 'photos' (cover | ask | none) y 'no_match' (similar | advisor): si no hay lo que busca, lo más parecido (sin el
+#   presupuesto y con menos palabras) o lo pasa a un asesor (2026-12-08; antes solo lo usaba el Inventario de unidades).
 class Motor2::Skills::Recommend < Motor2::Skills::Base
   MAX = 3
   BUDGET_SLACK = 1.1 # hasta 10 % arriba de su presupuesto
@@ -29,9 +30,23 @@ class Motor2::Skills::Recommend < Motor2::Skills::Base
   end
 
   def call(_name, args)
-    items = options(args['lo_que_busca'].to_s, args['presupuesto'].to_f)
-    return { opciones: [], nota: 'No hay opciones en el Catálogo para eso: no inventes; sigue con la plática.' } if items.empty?
+    wanted = args['lo_que_busca'].to_s
+    items = options(wanted, args['presupuesto'].to_f)
+    return offer(items) if items.any?
+    return { opciones: [], nota: ADVISOR_NOTE } if setting(:no_match) == 'advisor'
 
+    similar = similar_options(wanted)
+    return { opciones: [], nota: NOTHING_NOTE } if similar.empty?
+
+    offer(similar).merge(nota: 'No hay exacto lo que pidió: dile que no lo tienes tal cual y que estas son lo más parecido.')
+  end
+
+  ADVISOR_NOTE = 'No hay en el Catálogo lo que busca: no inventes; dile que un asesor le busca opciones y pásalo con pasar_a_humano.'
+  NOTHING_NOTE = 'No hay en el Catálogo nada parecido: no inventes; pregúntale si le sirve algo distinto y sigue con la plática.'
+
+  private
+
+  def offer(items)
     remember(items)
     rows = items.map { |item| row(item) }
     @turn.seen << rows.to_json # sus precios cuentan como vistos (Motor2::Runner#unsourced?)
@@ -39,7 +54,14 @@ class Motor2::Skills::Recommend < Motor2::Skills::Base
     { opciones: rows }
   end
 
-  private
+  # Lo más parecido: sin presupuesto y, si tampoco, con la palabra más larga de lo que pidió.
+  def similar_options(wanted)
+    items = options(wanted, 0)
+    return items if items.any?
+
+    word = wanted.split(/\s+/).max_by(&:length).to_s
+    word.length >= 4 ? options(word, 0) : []
+  end
 
   # Por palabras (Motor2::CatalogSearch) y, si dijo presupuesto, que le alcance; sin repetir lo ya recomendado.
   def options(wanted, budget)

@@ -1,0 +1,109 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+# «Atención a prospectos» — lo que salió del análisis del 2026-12-08: frases que conectan bien con la pregunta, sin
+# repetir «me faltan N», la pregunta en minúscula después de coma, el recordatorio que no copia la pregunta, siempre
+# alguien a quien pasarlo, lo más parecido del Catálogo, horarios repartidos y las fuentes vacías aparte.
+RSpec.describe Motor2::Functions::Prospects do
+  let(:account) { create(:account) }
+  let(:admin) { create(:user, account: account, role: :administrator, name: 'John') }
+  let(:inbox) { create(:inbox, account: account) }
+
+  def save_agent(answers)
+    Motor2::Functions::Form.new(account, { kind: 'prospects', name: "Prospectos #{SecureRandom.hex(3)}", enabled: false,
+                                           inbox_ids: [], settings: answers }, user: admin).save
+  end
+
+  describe 'cómo conecta la pregunta pendiente (Motor2::QuestionGuard)' do
+    let(:guard) do
+      Class.new do
+        include Motor2::QuestionGuard
+        public :bridged?, :lower_after_comma
+      end.new
+    end
+
+    it 'una frase que introduce la pregunta ya conecta: no se parte ni se le agrega otra', :aggregate_failures do
+      expect(guard.bridged?('No tengo el precio aquí. Para empezar, ¿qué negocio tienes?')).to be true
+      expect(guard.bridged?('Claro, te cuento, ¿qué negocio tienes?')).to be true
+      expect(guard.bridged?('No tengo el precio aquí. ¿Qué negocio tienes?')).to be false
+    end
+
+    it 'al descartar o pasarlo, la despedida no sigue con la pregunta de la lista ni con «Si te parece, seguimos»' do
+      flow_guard = Class.new do
+        include Motor2::QuestionGuard
+        public :without_flow_question
+
+        def qualify_skill = Struct.new(:questions).new([{ ask: '¿Qué tipo de negocio tienes?' }])
+      end.new
+      text = 'Este canal es para atender clientes. Si te parece, seguimos. ¿Qué tipo de negocio tienes?'
+      expect(flow_guard.without_flow_question(text)).to eq('Este canal es para atender clientes.')
+    end
+
+    it 'no repite el agradecimiento del mensaje anterior (salvo con su nombre)', :aggregate_failures do
+      before = [{ role: 'assistant', content: 'Perfecto, gracias por compartirlo. ¿Qué usas hoy?' }]
+      polish = Class.new do
+        include Motor2::QuestionGuard
+        public :without_repeated_thanks
+      end.new
+      expect(polish.without_repeated_thanks(before, 'Gracias por compartirlo. ¿Para cuándo?')).to eq('¿Para cuándo?')
+      expect(polish.without_repeated_thanks(before, 'Gracias, Roberto. Te escriben hoy.')).to eq('Gracias, Roberto. Te escriben hoy.')
+    end
+
+    it 'la pregunta después de coma va en minúscula; los nombres en medio no se tocan' do
+      expect(guard.lower_after_comma('Hola, Sofía, ¿Qué tipo de negocio tienes?')).to eq('Hola, Sofía, ¿qué tipo de negocio tienes?')
+      expect(guard.lower_after_comma('Listo. ¿Qué día te queda?')).to eq('Listo. ¿Qué día te queda?')
+    end
+  end
+
+  it 'no repite cuántas preguntas faltan si ya lo dijo en su mensaje anterior' do
+    flow = Class.new { include Motor2::Skills::QualifyFlow }.new
+    flow.instance_variable_set(:@last_agent, 'Entiendo. Para avanzar, solo me faltan 2 preguntas. ¿Qué buscas?')
+    expect(flow.send(:counted_bridge?, 2)).to be false
+    flow.instance_variable_set(:@last_agent, 'Hola, ¿qué buscas?')
+    expect(flow.send(:counted_bridge?, 2)).to be true
+  end
+
+  it 'nadie a quien pasarlo: se le pasa a quien guarda el agente (también al cliente sin responsable)' do
+    agent = save_agent({ 'question_list' => ['¿Qué buscas?'] })
+    expect(agent.motor2['answers']).to include('handoff_user_id' => admin.id, 'client_user_id' => admin.id)
+    team = create(:team, account: account)
+    agent = save_agent({ 'handoff_team_id' => team.id, 'client_user_id' => admin.id })
+    expect(agent.motor2['answers']).not_to have_key('handoff_user_id')
+  end
+
+  describe 'Catálogo: si no hay lo que busca (Motor2::Skills::Recommend)' do
+    let(:turn) { instance_double(Motor2::Runner, state: Motor2::State.new({}), seen: [], evidence: [], trace: Motor2::Trace.new) }
+
+    before { account.catalog_items.create!(name: 'Corte de dama', kind: :service, price: 300, currency: 'MXN') }
+
+    def recommend(no_match)
+      agent = save_agent({ 'price_source' => 'catalog', 'no_match' => no_match })
+      allow(turn).to receive(:config).and_return(Motor2::Config.new(agent))
+      allow(turn).to receive(:attach_blob)
+      Motor2::Skills::Recommend.new(turn)
+    end
+
+    it 'lo más parecido (sin el presupuesto) o pasarlo a un asesor', :aggregate_failures do
+      result = recommend('similar').call('recomendar', { 'lo_que_busca' => 'corte', 'presupuesto' => 50 })
+      expect(result[:opciones].pluck(:nombre)).to eq(['Corte de dama'])
+      expect(result[:nota]).to include('lo más parecido')
+      result = recommend('advisor').call('recomendar', { 'lo_que_busca' => 'corte', 'presupuesto' => 50 })
+      expect(result).to include(opciones: [])
+      expect(result[:nota]).to include('pasar_a_humano')
+    end
+  end
+
+  it 'los horarios de la cita se ofrecen repartidos (Motor2::SlotSpread)' do
+    start = Time.zone.parse('2026-12-09 09:00')
+    list = (0..10).map { |i| { slot: start + (i * 30).minutes } } + [{ slot: start + 1.day }]
+    expect(Motor2::SlotSpread.call(list, 3).pluck(:slot)).to eq([start, start + 2.hours, start + 4.hours])
+    expect(Motor2::SlotSpread.call(list.first(2), 3).size).to eq(2)
+  end
+
+  it 'las fuentes sin contenido salen marcadas (Motor2::SourceMap)' do
+    sheet = account.knowledge_sources.create!(name: 'Autos', source_type: 'google_sheet', status: 'active')
+    entry = Motor2::SourceMap.new(account).entries(["google_sheet:#{sheet.id}"]).first
+    expect(entry).to include(empty: true)
+  end
+end

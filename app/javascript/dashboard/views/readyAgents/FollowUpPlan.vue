@@ -8,6 +8,12 @@
 import TemplateEye from './TemplateEye.vue';
 
 const NUDGE_HOURS = [2, 20];
+// 2026-12-08 (solo «Atención a prospectos»): las plantillas que sirven para retomar una plática van primero; las demás
+// (eventos, contratos, encuestas…) quedan en «Otras plantillas». Por el nombre de la plantilla.
+const FOLLOW_NAME =
+  /seguim|toque|record|retom|pendient|sigues|contacto|follow|nudge|reminder/i;
+const NOT_FOLLOW = /event|contrat|encuesta|survey|cita|pago|factura|cumple/i;
+const isFollow = name => FOLLOW_NAME.test(name) && !NOT_FOLLOW.test(name);
 
 export default {
   name: 'FollowUpPlan',
@@ -24,6 +30,20 @@ export default {
   },
   emits: ['input'],
   computed: {
+    grouped() {
+      return this.kind === 'prospects';
+    },
+    // Las que se enseñan a la vista: con prospectos, las de seguimiento y las ya elegidas.
+    shownTemplates() {
+      if (!this.grouped) return this.templates;
+      return this.templates.filter(
+        name => isFollow(name) || this.value.templates.includes(name)
+      );
+    },
+    otherTemplates() {
+      if (!this.grouped) return [];
+      return this.templates.filter(name => !this.shownTemplates.includes(name));
+    },
     quoteLine() {
       const q = this.quote;
       if (!q || !q.mode || q.mode === 'off' || q.follow === false) return '';
@@ -96,8 +116,14 @@ export default {
     </fieldset>
     <fieldset v-if="templates.length" class="flex flex-col gap-1">
       <legend class="field-label">{{ t('TEMPLATES') }}</legend>
+      <span
+        v-if="grouped && shownTemplates.length"
+        class="text-xs text-slate-500"
+      >
+        {{ t('TEMPLATES_FOLLOW') }}
+      </span>
       <label
-        v-for="name in templates"
+        v-for="name in shownTemplates"
         :key="name"
         class="flex items-center gap-2 text-sm"
       >
@@ -110,6 +136,25 @@ export default {
         {{ name }}
         <TemplateEye :name="name" />
       </label>
+      <details v-if="otherTemplates.length" class="text-xs text-slate-600">
+        <summary class="cursor-pointer">
+          {{ t('TEMPLATES_OTHER', { n: otherTemplates.length }) }}
+        </summary>
+        <label
+          v-for="name in otherTemplates"
+          :key="name"
+          class="flex items-center gap-2 mt-1 text-sm"
+        >
+          <input
+            type="checkbox"
+            class="!m-0"
+            :checked="value.templates.includes(name)"
+            @change="toggle(name)"
+          />
+          {{ name }}
+          <TemplateEye :name="name" />
+        </label>
+      </details>
       <label
         v-if="value.templates.length"
         class="flex items-center gap-2 text-sm"

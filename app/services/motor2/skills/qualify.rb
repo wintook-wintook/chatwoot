@@ -79,20 +79,55 @@ class Motor2::Skills::Qualify < Motor2::Skills::Base
 
   def turn_note
     return handoff_note if must_handoff?
+    return attempt_note if @turn.respond_to?(:attempt?) && @turn.attempt?
 
-    notes = []
-    if @just_asked && detour?
-      notes << "En vez de contestar tu pregunta #{@just_asked[:number]} («#{@just_asked[:ask]}»), el cliente preguntó o pidió " \
-               'otra cosa: atiéndelo y vuelve a hacerla. NO guardes lo que preguntó como respuesta.'
-    elsif @just_asked
-      notes << "Le preguntaste #{@just_asked[:number]}. «#{@just_asked[:ask]}». ¿Su último mensaje contesta EXACTAMENTE eso? Si sí, " \
-               "guárdalo YA con guardar_respuesta numero #{@just_asked[:number]}. Si contesta otra cosa (p. ej. le preguntas para " \
-               'cuándo y dice para qué), guarda eso en la pregunta que sí contesta y vuelve a hacer esta.'
-    end
+    notes = [just_asked_note, done_note]
     ask = required_question
     notes << bridge_note if ask
     notes << "Termina tu mensaje con la pregunta pendiente, tal cual: «#{ask}» (salvo que lo califiques, descartes o pases)." if ask
     notes.compact.join("\n")
+  end
+
+  # 2026-12-08: con todas sus respuestas, el modelo inventaba otra («¿tu negocio ya está en operación?») para
+  # revisar «está calificado cuando»: ya no se pregunta nada más para calificarlo.
+  def done_note
+    return nil if questions.empty? || pending_now.any?
+
+    'Ya tienes TODAS sus respuestas: no hagas ninguna otra pregunta para calificarlo (ni para confirmar lo de «está ' \
+      "calificado cuando»: decide con lo que ya dijo). Si le faltan DATOS OBLIGATORIOS, pídelos. Si califica: #{next_step}"
+  end
+
+  # Con citas, los horarios salen de ver_horarios (nunca inventados) y agendar_cita ya lo califica.
+  def next_step
+    if config.skill_on?(:appointments)
+      'llama ver_horarios y ofrécele 2 o 3 de los que regrese, tal cual (NUNCA inventes horarios); no llames prospecto_calificado.'
+    else
+      'llama prospecto_calificado y despídete con el siguiente paso.'
+    end
+  end
+
+  def just_asked_note
+    return nil unless @just_asked
+
+    if detour?
+      "En vez de contestar tu pregunta #{@just_asked[:number]} («#{@just_asked[:ask]}»), el cliente preguntó o pidió " \
+        'otra cosa: atiéndelo y vuelve a hacerla. NO guardes lo que preguntó como respuesta.'
+    else
+      "Le preguntaste #{@just_asked[:number]}. «#{@just_asked[:ask]}». ¿Su último mensaje contesta EXACTAMENTE eso? Si sí, " \
+        "guárdalo YA con guardar_respuesta numero #{@just_asked[:number]}. Si contesta otra cosa (p. ej. le preguntas para " \
+        'cuándo y dice para qué), guarda eso en la pregunta que sí contesta y vuelve a hacer esta.'
+    end
+  end
+
+  # Recordatorio (no contestó): retomar con otras palabras, sin copiar la pregunta ni volver a saludar. 2026-12-08:
+  # el recordatorio de las 2 h salía idéntico al primer mensaje.
+  def attempt_note
+    ask = pending_now.first&.dig(:ask)
+    return nil unless ask
+
+    "No contestó tu pregunta «#{ask}». Escribe un recordatorio corto y amable que la retome con OTRAS palabras " \
+      '(p. ej. «¿Sigues por ahí? Te preguntaba…» o «Cuando puedas, cuéntame…»). No la copies tal cual, no vuelvas a ' \
+      'saludar ni repitas lo que ya le dijiste.'
   end
 
   # Sin pregunta si toca pasarlo, o si la bienvenida ya pregunta y el cliente solo saludó.

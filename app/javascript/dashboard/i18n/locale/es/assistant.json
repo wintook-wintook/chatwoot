@@ -481,6 +481,12 @@
     }
   },
   "READY_AGENTS": {
+    "QUICK": {
+      "ON": "Modo rápido: solo lo esencial. Lo demás (fuentes, cómo platica, seguimiento, cotizaciones) queda con los valores recomendados.",
+      "OFF": "Todos los ajustes.",
+      "SHOW_ALL": "Ver todos los ajustes",
+      "BACK": "Volver al modo rápido"
+    },
     "FOLLOW_UP_AGENT": {
       "TITLE": "Seguimiento",
       "SUMMARY": "Le da seguimiento a un cliente hasta lograr un objetivo: reactivar, cerrar una cotización, pedir documentos… Insiste las veces que digas y usa plantilla de WhatsApp cuando pasan 24 horas.",
@@ -504,6 +510,8 @@
       "NUDGES_0": "Ninguno",
       "RECOMMENDED": "(recomendado)",
       "TEMPLATES": "Después de 24 h (solo con plantilla aprobada), le manda estas, una por vez:",
+      "TEMPLATES_FOLLOW": "Las que sirven para retomar la plática:",
+      "TEMPLATES_OTHER": "Otras plantillas ({n}): eventos, contratos, encuestas… casi nunca sirven aquí",
       "EVERY": "Una cada",
       "DAYS": "días",
       "NO_TEMPLATES": "Después de 24 h WhatsApp solo deja escribir con plantilla aprobada; tu bandeja no tiene (o el agente no tiene bandeja de WhatsApp).",
@@ -611,6 +619,9 @@
     "CANCEL": "Cancelar",
     "SAVE": "Guardar",
     "FIELDS": {
+      "CHOOSE_PERSON": "— Elige a quién —",
+      "HANDOFF_REQUIRED": "Elige a una persona o a un equipo: si no, el prospecto calificado se queda sin nadie que lo atienda.",
+      "HANDOFF_MISSING": "Falta elegir a quién le pasa los prospectos (Al calificar)",
       "NAME": "Nombre del agente (para tu equipo)",
       "NAME_PLACEHOLDER": "Ej. Ana – Facebook",
       "TONE": "Tono",
@@ -856,6 +867,8 @@
       "OFF": "Está apagado: no atenderá sus bandejas hasta que lo prendas (sí se puede usar en campañas y automatizaciones)."
     },
     "KNOWS": {
+      "GROUP_SUPPORT": "Fuentes de soporte ({n}): casi nunca sirven para atender prospectos",
+      "GROUP_EMPTY": "Sin contenido todavía ({n}): llénalas en Ajustes › Bases de conocimiento",
       "CANNED": "Respuestas predefinidas (siempre)",
       "NO_CANNED": "Todavía no hay respuestas predefinidas: agrégalas en Catálogos › Respuestas predefinidas.",
       "NO_OTHERS": "No hay otras fuentes conectadas. Puedes agregar hojas, documentos o un foro en Ajustes › Bases de conocimiento.",
@@ -902,7 +915,7 @@
     },
     "QUESTIONS_LIST": {
       "SUGGEST": "Sugerir preguntas para mi negocio",
-      "SUGGEST_HINT": "Con lo que pusiste en «Tu negocio». Las cambias como quieras.",
+      "SUGGEST_HINT": "Con lo que pusiste en «Tu empresa». Las cambias como quieras.",
       "SUGGEST_ERROR": "No se pudieron sugerir ahora; intenta de nuevo.",
       "SMART": "No pregunta lo que el prospecto ya dijo (aunque lo haya dicho de pasada). Para una pregunta que solo aplica a veces, agrega al final la condición entre corchetes, p. ej. «¿Cuántos empleados tienen? [solo si es empresa]».",
       "NUMBER": "{n}.",

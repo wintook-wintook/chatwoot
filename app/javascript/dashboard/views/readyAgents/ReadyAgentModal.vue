@@ -69,6 +69,11 @@ const STEPS = [
   'quote',
   'files',
 ];
+// 2026-12-08: al crear, «modo rápido»: solo lo esencial (nombre y bandejas, qué le pregunta y a quién se lo pasa); lo
+// demás queda con los valores recomendados y se abre con «Ver todos los ajustes».
+const QUICK_STEPS = ['agent', 'questions', 'qualify'];
+// Fuentes de soporte (foro, CONTPAQ): casi nunca sirven para atender prospectos; van aparte.
+const SUPPORT_KINDS = ['discourse', 'contpaq_support'];
 const blank = kind => ({
   kind,
   name: '',
@@ -187,10 +192,43 @@ export default {
       pendingFiles: [],
       // Tipos de unidad activos (módulo «Venta de unidades»); vacío = sin Inventario.
       unitTypes: [],
+      quick: false,
     };
   },
   computed: {
-    ...mapGetters({ agents: 'agents/getAgents', teams: 'teams/getTeams' }),
+    ...mapGetters({
+      agents: 'agents/getAgents',
+      teams: 'teams/getTeams',
+      currentUserId: 'getCurrentUserID',
+    }),
+    // Lo que se marca en «Qué sabe»: las que sirven (con contenido y no de soporte) a la vista; las de soporte y las
+    // vacías, aparte (si ya estaban marcadas, se quedan a la vista).
+    mainSources() {
+      return this.otherSources.filter(
+        s =>
+          this.form.sources.includes(s.key) ||
+          (!s.empty && !SUPPORT_KINDS.includes(s.kind))
+      );
+    },
+    supportSources() {
+      return this.otherSources.filter(
+        s =>
+          !this.form.sources.includes(s.key) &&
+          !s.empty &&
+          SUPPORT_KINDS.includes(s.kind)
+      );
+    },
+    emptySources() {
+      return this.otherSources.filter(
+        s => !this.form.sources.includes(s.key) && s.empty
+      );
+    },
+    // Sin nadie a quien pasarlo (persona o equipo) no se guarda: el prospecto calificado se quedaba sin dueño.
+    hasHandoff() {
+      return !!(
+        this.form.settings.handoff_user_id || this.form.settings.handoff_team_id
+      );
+    },
     hasCatalog() {
       return this.sources.some(s => s.key === 'catalog');
     },
@@ -246,6 +284,7 @@ export default {
     priceOptions() {
       const options = this.sources
         .filter(s => s.kind === 'catalog' || s.kind === 'google_sheet')
+        .filter(s => !s.empty || s.key === this.form.settings.price_source)
         .map(s => ({
           value: s.key,
           label: s.name,
@@ -276,16 +315,16 @@ export default {
       return !!(picked && picked.faq);
     },
     steps() {
-      return STEPS;
+      return this.quick ? QUICK_STEPS : STEPS;
     },
     stepLabels() {
       return Object.fromEntries(STEPS.map(s => [s, this.t(`STEPS.${s}`)]));
     },
     stepIndex() {
-      return STEPS.indexOf(this.step);
+      return this.steps.indexOf(this.step);
     },
     isLast() {
-      return this.stepIndex === STEPS.length - 1;
+      return this.stepIndex === this.steps.length - 1;
     },
     // Paso 1 completo: nombre y al menos una bandeja.
     agentReady() {
@@ -298,10 +337,18 @@ export default {
         !this.form.settings.appointment_user_ids.length
       )
         return false;
+      if (!this.hasHandoff) return false;
       return this.form.name.trim() && this.form.inbox_ids.length;
     },
   },
   watch: {
+    // Cada paso empieza arriba (se quedaba en la altura del paso anterior).
+    step() {
+      this.$nextTick(() => {
+        if (this.$refs.stepForm) this.$refs.stepForm.scrollTop = 0;
+      });
+      if (this.quick && this.step === 'qualify') this.subTab = 'after';
+    },
     show: {
       immediate: true,
       handler(open) {
@@ -368,6 +415,9 @@ export default {
               ...base.settings,
               question_list: this.exampleQuestions(),
               price_source: this.priceSourceOf({}),
+              // Quien lo crea recibe a los calificados y a los clientes sin responsable (lo puede cambiar).
+              handoff_user_id: this.currentUserId || '',
+              client_user_id: this.currentUserId || '',
               // Nuevo: con Catálogo, borrador para el vendedor (recomendado).
               quote: {
                 mode: this.hasCatalog ? 'draft' : 'off',
@@ -379,6 +429,8 @@ export default {
       this.chatState = {};
       this.draft = '';
       this.step = 'agent';
+      this.quick = !this.agent;
+      this.subTab = 'when';
       this.pendingFiles = [];
       this.$store.dispatch('agents/get');
       this.$store.dispatch('teams/get');
@@ -410,10 +462,15 @@ export default {
       this.step = step;
     },
     next() {
-      if (!this.isLast) this.go(STEPS[this.stepIndex + 1]);
+      if (!this.isLast) this.go(this.steps[this.stepIndex + 1]);
     },
     back() {
-      if (this.stepIndex > 0) this.step = STEPS[this.stepIndex - 1];
+      if (this.stepIndex > 0) this.step = this.steps[this.stepIndex - 1];
+    },
+    // «Ver todos los ajustes» / «Volver al modo rápido» (solo al crear).
+    toggleQuick() {
+      this.quick = !this.quick;
+      if (!this.steps.includes(this.step)) this.step = 'agent';
     },
     // «No encontró» y «fuera de tema» solo aplican si contesta dudas.
     ruleOff(rule) {
@@ -656,17 +713,34 @@ export default {
         :labels="stepLabels"
         @go="go"
       />
+      <p
+        v-if="!agent"
+        class="flex flex-wrap items-center gap-2 px-4 m-0 mb-2 text-xs md:px-8 text-slate-500"
+        data-test="quick-mode"
+      >
+        {{ quick ? t('QUICK.ON') : t('QUICK.OFF') }}
+        <button
+          type="button"
+          class="font-medium text-woot-600 hover:underline"
+          @click="toggleQuick"
+        >
+          {{ quick ? t('QUICK.SHOW_ALL') : t('QUICK.BACK') }}
+        </button>
+      </p>
       <div
         class="grid flex-1 min-h-0 grid-cols-1 gap-5 px-4 pb-4 overflow-y-auto md:px-8 md:grid-cols-2 md:grid-rows-1 md:overflow-hidden"
       >
         <!-- El asistente: un paso a la vez -->
         <form
+          ref="stepForm"
           class="ready-form flex flex-col gap-2.5 overflow-y-auto !p-0 !pr-1 !self-stretch"
           @submit.prevent="isLast || agent ? save() : next()"
         >
           <!-- Los pasos: al editar se puede saltar a cualquiera -->
           <p class="m-0 text-xs text-slate-500">
-            {{ t(`STEP_HINTS.${step}`) }}
+            {{
+              t(`STEP_HINTS.${quick && step === 'qualify' ? 'after' : step}`)
+            }}
           </p>
 
           <!-- 1 · El agente y sus bandejas -->
@@ -803,7 +877,7 @@ export default {
               {{ t('KNOWS.NO_OTHERS') }}
             </p>
             <label
-              v-for="src in otherSources"
+              v-for="src in mainSources"
               :key="src.key"
               class="flex items-start gap-2 p-2 border rounded-md cursor-pointer border-slate-100 dark:border-slate-700"
             >
@@ -821,6 +895,37 @@ export default {
                 }}</span>
               </span>
             </label>
+            <details
+              v-for="group in [
+                { key: 'SUPPORT', list: supportSources },
+                { key: 'EMPTY', list: emptySources },
+              ].filter(g => g.list.length)"
+              :key="group.key"
+              class="text-xs text-slate-600 dark:text-slate-300"
+            >
+              <summary class="cursor-pointer">
+                {{ t(`KNOWS.GROUP_${group.key}`, { n: group.list.length }) }}
+              </summary>
+              <label
+                v-for="src in group.list"
+                :key="src.key"
+                class="flex items-start gap-2 p-2 mt-1 border rounded-md cursor-pointer border-slate-100 dark:border-slate-700"
+              >
+                <input
+                  type="checkbox"
+                  class="!m-0 mt-0.5 shrink-0"
+                  :checked="form.sources.includes(src.key)"
+                  :disabled="!answersDoubts || group.key === 'EMPTY'"
+                  @change="toggleSource(src.key)"
+                />
+                <span class="text-sm">
+                  <span class="block font-medium">{{ src.name }}</span>
+                  <span class="block text-xs text-slate-500">{{
+                    src.about
+                  }}</span>
+                </span>
+              </label>
+            </details>
             <SourceOrder v-model="form.sources" :sources="sources" />
             <p class="m-0 text-xs text-slate-500">
               {{ t('KNOWS.WHERE_HINT') }}
@@ -956,7 +1061,7 @@ export default {
 
           <!-- 6 · Cuándo califica y cuándo no -->
           <SubTabs
-            v-if="step === 'qualify'"
+            v-if="step === 'qualify' && !quick"
             v-model="subTab"
             :tabs="[
               { key: 'when', label: t('SUBTABS.WHEN') },
@@ -1162,7 +1267,7 @@ export default {
               <label class="block">
                 <span class="field-label">{{ t('FIELDS.HANDOFF_USER') }}</span>
                 <select v-model="form.settings.handoff_user_id">
-                  <option value="">{{ t('FIELDS.NOBODY') }}</option>
+                  <option value="">{{ t('FIELDS.CHOOSE_PERSON') }}</option>
                   <option v-for="a in agents" :key="a.id" :value="a.id">
                     {{ a.name }}
                   </option>
@@ -1178,6 +1283,13 @@ export default {
                 </select>
               </label>
             </div>
+            <p
+              v-if="!hasHandoff"
+              class="p-2 m-0 text-xs rounded-md bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-200"
+              data-test="handoff-required"
+            >
+              {{ t('FIELDS.HANDOFF_REQUIRED') }}
+            </p>
             <label class="block">
               <span class="field-label">{{ t('FIELDS.ATTEND_HOURS') }}</span>
               <select v-model.number="form.settings.attend_hours">
@@ -1439,7 +1551,15 @@ export default {
           </form>
         </div>
       </div>
-      <div class="flex justify-end gap-2 px-8 pb-6">
+      <div class="flex items-center justify-end gap-2 px-8 pb-6">
+        <button
+          v-if="!hasHandoff && form.name.trim()"
+          type="button"
+          class="mr-auto text-xs text-left text-red-600 hover:underline"
+          @click="go('qualify')"
+        >
+          {{ t('FIELDS.HANDOFF_MISSING') }}
+        </button>
         <woot-button variant="clear" type="button" @click="$emit('close')">
           {{ t('CANCEL') }}
         </woot-button>
