@@ -71,8 +71,8 @@ export default {
       currentUser: 'getCurrentUser',
       currentAccountId: 'getCurrentAccountId',
     }),
-    // Rol «Distribuidor» (2026-12-03): cotiza con su lista; no cambia el precio, el formato, la condición de pago ni
-    // la general, ni agrega conceptos libres (el servidor también lo cumple: Distributors).
+    // Rol «Distribuidor» (2026-12-03): cotiza con su lista; no cambia el precio, la condición de pago ni la general,
+    // ni agrega conceptos libres (el servidor también lo cumple: Distributors). El formato sí lo elige (2026-12-08).
     distributorAccess() {
       const access = getUserAccess(this.currentUser, this.currentAccountId);
       return isDistributor(access) ? access : null;
@@ -1024,9 +1024,7 @@ export default {
           </select>
         </label>
         <!-- Cotizaciones › Formatos: cómo se ve (liga del cliente y PDF) -->
-        <label
-          v-if="!distributor && (formats.length > 1 || form.quote_format_id)"
-        >
+        <label v-if="formats.length > 1 || form.quote_format_id">
           {{ $t('QUOTES.EDITOR.FORMAT') }}
           <select
             v-model="form.quote_format_id"

@@ -5,6 +5,8 @@ import {
   canDo,
   canSeeArea,
   getUserAccess,
+  canWriteConversation,
+  assignableAgentsFor,
 } from '../accessHelper';
 import { getSidebarItemsV2 } from 'dashboard/components/layout/config/sidebarItems/v2';
 
@@ -80,5 +82,44 @@ describe('accessHelper (Plan-Roles-Permisos)', () => {
     expect(
       areaForRoute({ name: 'my_summary', params: {} }, secondaryMenu)
     ).toBe(null);
+  });
+
+  it('con Conversaciones en «Ve todo (sin cambiar)» no escribe (salvo en Interno)', () => {
+    const viewer = {
+      role: 'seller',
+      areas: { conversations: 'view' },
+      actions: {},
+    };
+    const chat = { id: 1, additional_attributes: {} };
+    const internal = {
+      id: 2,
+      additional_attributes: { internal: { kind: 'team' } },
+    };
+    expect(canWriteConversation(viewer, chat)).toBe(false);
+    expect(canWriteConversation(viewer, internal)).toBe(true);
+    const own = { ...viewer, areas: { conversations: 'own' } };
+    expect(canWriteConversation(own, chat)).toBe(true);
+    expect(canWriteConversation({ role: 'administrator' }, chat)).toBe(true);
+  });
+
+  it('sin «Asignar a otra persona» solo se asigna a sí mismo', () => {
+    const agents = [{ id: null }, { id: 7 }, { id: 9 }];
+    const agentRole = {
+      role: 'seller',
+      areas: {},
+      actions: { reassign: false, take_unassigned: true },
+    };
+    expect(assignableAgentsFor(agentRole, agents, 7, null)).toEqual([
+      { id: 7 },
+    ]);
+    expect(assignableAgentsFor(agentRole, agents, 7, 7)).toEqual([{ id: 7 }]);
+    expect(assignableAgentsFor(agentRole, agents, 7, 9)).toEqual([]);
+    const noTake = {
+      ...agentRole,
+      actions: { reassign: false, take_unassigned: false },
+    };
+    expect(assignableAgentsFor(noTake, agents, 7, null)).toEqual([]);
+    const boss = { ...agentRole, actions: { reassign: true } };
+    expect(assignableAgentsFor(boss, agents, 7, 9)).toEqual(agents);
   });
 });
