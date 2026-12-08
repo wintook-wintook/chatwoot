@@ -86,6 +86,15 @@ export default {
         params: { accountId: this.$route.params.accountId },
       });
     },
+    // El Vendedor de campaña ya no sale aquí: se arma y cambia dentro de cada campaña (2026-12-08).
+    // En su lugar va la tarjeta «Seguimiento» (orden del grid). ?edit=<id> de uno de ellos todavía lo abre.
+    shownCatalog() {
+      return this.catalog.filter(e => e.kind !== 'campaign_seller');
+    },
+    followUpOrder() {
+      const i = this.catalog.findIndex(e => e.kind === 'campaign_seller');
+      return i < 0 ? this.catalog.length * 2 : i * 2 - 1;
+    },
     agentsOf(kind) {
       return this.agents.filter(a => a.kind === kind);
     },
@@ -210,8 +219,9 @@ export default {
     <p v-if="loading" class="text-sm text-slate-500">{{ t('LOADING') }}</p>
     <div v-else class="grid gap-4 md:grid-cols-2">
       <section
-        v-for="entry in catalog"
+        v-for="entry in shownCatalog()"
         :key="entry.kind"
+        :style="{ order: catalog.indexOf(entry) * 2 }"
         class="flex flex-col gap-3 p-4 border rounded-xl border-slate-100 dark:border-slate-700"
         :class="
           entry.available
@@ -308,6 +318,7 @@ export default {
       <!-- Seguimiento: el Seguimiento IA como agente listo, con sus plantillas (los tipos de seguimiento) -->
       <section
         class="flex flex-col gap-3 p-4 bg-white border rounded-xl border-slate-100 dark:border-slate-700 dark:bg-slate-900"
+        :style="{ order: followUpOrder() }"
         data-test="ready-agent-follow-up"
       >
         <div>
