@@ -1302,7 +1302,7 @@ export default {
         />
 
         <!-- Oportunidad: a qué venta del embudo suma esta cotización -->
-        <div class="md:col-span-2">
+        <div>
           <label class="mb-1">{{ $t('QUOTES.EDITOR.OPPORTUNITY') }}</label>
           <div v-if="opportunityLocked" class="flex items-center h-10 text-sm">
             <router-link
@@ -1352,6 +1352,25 @@ export default {
           </div>
         </div>
 
+        <!-- Retenciones: se marca según «Retiene impuestos» de la organización (2026-12-08); debajo de la moneda -->
+        <label
+          class="flex items-start gap-2 text-sm md:pt-6"
+          data-test="quote-apply-withholdings"
+        >
+          <input
+            v-model="form.apply_withholdings"
+            type="checkbox"
+            class="m-0 mt-1"
+            :disabled="!editable"
+          />
+          <span>
+            {{ $t('QUOTES.EDITOR.APPLY_WITHHOLDINGS') }}
+            <span class="block text-xs text-slate-500 dark:text-slate-400">
+              {{ $t('QUOTES.EDITOR.APPLY_WITHHOLDINGS_HINT') }}
+            </span>
+          </span>
+        </label>
+
         <!-- De qué caso sale (trabajo adicional de una orden, etc.) -->
         <div class="flex flex-col gap-1 text-sm md:col-span-2">
           <div v-if="quote && quote.origin_ticket">
@@ -1376,20 +1395,6 @@ export default {
         >
           {{ $t('QUOTES.EDITOR.ITEMS') }}
         </h2>
-        <label class="flex items-start gap-2 mb-3 text-sm">
-          <input
-            v-model="form.apply_withholdings"
-            type="checkbox"
-            class="m-0 mt-1"
-            :disabled="!editable"
-          />
-          <span>
-            {{ $t('QUOTES.EDITOR.APPLY_WITHHOLDINGS') }}
-            <span class="block text-xs text-slate-500 dark:text-slate-400">
-              {{ $t('QUOTES.EDITOR.APPLY_WITHHOLDINGS_HINT') }}
-            </span>
-          </span>
-        </label>
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead>

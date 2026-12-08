@@ -100,7 +100,7 @@ En la pestaña «Compra y peso»: el «Costo» (opcional; solo con «Ver montos�
 ## Dudas frecuentes
 - ¿Cómo lo uso en una cotización? En las partidas escribe en «Buscar en el catálogo…» y elige el producto: llega con su nombre, unidad, precio e impuesto, que puedes ajustar en esa cotización. Ver la guía Cotizaciones.
 - ¿Dónde cambio el IVA de las cotizaciones? En Catálogos › Catálogos para productos y servicios › «Impuestos»: el marcado es el de por omisión. Ya no está en Parámetros de ventas.
-- ¿Cuándo se aplican las retenciones? Solo cuando el cliente es persona moral (el RFC de su organización tiene 12 caracteres). En la cotización se puede cambiar con «Aplicar retenciones».
+- ¿Cuándo se aplican las retenciones? Cuando la organización del cliente tiene marcado «Retiene impuestos» en su ficha. En la cotización se puede cambiar con «Aplicar retenciones».
 - Las cotizaciones y contratos que ya existen no cambian al mover una lista: guardan su propio impuesto y unidad.
 - ¿Y en un contrato? En el contrato elige el producto en «Del catálogo (opcional)» y marca «Usar el precio del producto». Desmárcala para darle a ese cliente un precio especial.
 - ¿Puedo cotizar algo que no está en el catálogo? Sí: en la cotización, ⋮ junto a la búsqueda › «Nuevo no catalogado». Queda en el catálogo como «No catalogado» y después se convierte a catalogado.

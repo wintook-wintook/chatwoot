@@ -4134,7 +4134,7 @@
       "WITHHOLDING_REMOVE": "Remove withholding",
       "WITHHOLDING_TOTAL": "Withholdings",
       "APPLY_WITHHOLDINGS": "Apply withholdings",
-      "APPLY_WITHHOLDINGS_HINT": "Only for company customers: checked automatically when the organization RFC has 12 characters.",
+      "APPLY_WITHHOLDINGS_HINT": "Checked automatically when the customer organization has «Withholds taxes» (in its profile).",
       "TOTAL": "Total",
       "GENERAL_CONDITION": "General condition",
       "GENERAL_CONDITION_NONE": "No general condition",

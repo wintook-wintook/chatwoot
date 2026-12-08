@@ -4145,7 +4145,7 @@
       "WITHHOLDING_REMOVE": "Quitar retención",
       "WITHHOLDING_TOTAL": "Retenciones",
       "APPLY_WITHHOLDINGS": "Aplicar retenciones",
-      "APPLY_WITHHOLDINGS_HINT": "Solo a clientes persona moral: se marca sola si el RFC de su organización tiene 12 caracteres.",
+      "APPLY_WITHHOLDINGS_HINT": "Se marca sola si la organización del cliente tiene «Retiene impuestos» (en su ficha).",
       "TOTAL": "Total",
       "GENERAL_CONDITION": "Condición general",
       "GENERAL_CONDITION_NONE": "Sin condición general",
