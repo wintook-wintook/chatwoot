@@ -45,11 +45,12 @@ class Api::V1::Accounts::AgendaItemsController < Api::V1::Accounts::BaseControll
 
   def cases
     filters = { contact_id: params[:contact_id], organization_id: params[:organization_id] }.compact_blank
-    return render json: { cases: [] } if filters.empty?
-
     open_cases = account_case_tickets.where.not(status: CaseTicket::CLOSED_STATUSES)
-    scope = filters.map { |field, value| open_cases.where(field => value) }.reduce(:or)
-    render json: { cases: scope.order(created_at: :desc).limit(CASES_LIMIT).map { |t| ref_case(t) } }
+    # ?q= busca entre todos los casos abiertos (ligar una tarea sin caso; Cases::TextSearch).
+    scope = if params[:q].present? then Cases::TextSearch.call(open_cases, params[:q])
+            elsif filters.any? then filters.map { |field, value| open_cases.where(field => value) }.reduce(:or)
+            end
+    render json: { cases: scope ? scope.order(created_at: :desc).limit(CASES_LIMIT).map { |t| ref_case(t) } : [] }
   end
 
   def tasks

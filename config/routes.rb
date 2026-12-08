@@ -834,6 +834,7 @@ Rails.application.routes.draw do
           resources :quick_tasks, only: [:create, :update, :destroy] do
             post :cancel, on: :member # con motivo
             post :schedule, on: :member # pasarla a la agenda
+            post :link_case, on: :member # ligarla a un caso abierto (2026-12-08)
           end
           # Plan-Agenda — lo agendado desde el calendario: con caso o solo con su contacto.
           resources :task_recurrences, only: [:index, :create, :update, :destroy] # Tareas que se repiten

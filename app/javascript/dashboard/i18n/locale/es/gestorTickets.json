@@ -833,6 +833,18 @@
         "NEW_TITLE": "Nueva tarea",
         "EDIT_TITLE": "Editar tarea",
         "VIEW_TITLE": "Ver tarea",
+        "LINK_CASE": {
+          "BUTTON": "Ligar a un caso",
+          "CHANGE": "Cambiar",
+          "REMOVE": "Quitar",
+          "NONE": "Sin caso",
+          "PICKED": "Se ligará a {folio} · {title}",
+          "SEARCH": "Busca por folio, título o cliente…",
+          "LOADING": "Buscando…",
+          "EMPTY": "No hay casos abiertos con eso.",
+          "HINT": "Escribe para buscar entre los casos abiertos.",
+          "NOTE": "Al guardar, la tarea pasa a ese caso: se ve en sus tareas y en su actividad."
+        },
         "TITLE_LABEL": "Título",
         "DESCRIPTION_LABEL": "Descripción (opcional)",
         "DESCRIPTION_PLACEHOLDER": "Detalle de lo que hay que hacer...",
