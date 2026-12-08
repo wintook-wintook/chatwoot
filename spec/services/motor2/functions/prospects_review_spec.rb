@@ -181,4 +181,31 @@ RSpec.describe Motor2::Functions::Prospects do
       expect(hold.state).to include('quote_asked' => true)
     end
   end
+
+  describe 'después de 24 h (Motor2::FollowUpLater)' do
+    let(:plan) { { nudges: 2, templates: [], template_days: 2, later: 2 } }
+    let(:message) { instance_double(Message, id: 7, created_at: Time.zone.parse('2026-12-08 10:00')) }
+
+    def tracking_on(type) = instance_double(ContactTracking, id: 3, inbox: Inbox.new(channel_type: type), tracking_campaign: nil)
+
+    it 'en el chat de la página le escribe con sus palabras cada 2 días y después cierra', :aggregate_failures do
+      tracking = tracking_on('Channel::WebWidget')
+      expect(Motor2::FollowUpLater.later?(tracking, plan)).to be true
+      expect(Motor2::FollowUpLater.later_times(message, plan, tracking)).to eq([message.created_at + 2.days, message.created_at + 4.days])
+      expect { Motor2::FollowUpLater.later_step(tracking, message, 0, plan) }
+        .to have_enqueued_job(Motor2::FollowUpJob).with(3, 7, Motor2::FollowUpLater::LATER_STEP).at(message.created_at + 2.days)
+      expect { Motor2::FollowUpLater.later_step(tracking, message, 2, plan) }
+        .to have_enqueued_job(Motor2::FollowUpJob).with(3, 7, Motor2::FollowUp::END_STEP).at(message.created_at + 6.days)
+    end
+
+    it 'en WhatsApp, Facebook o Instagram no escribe libre después de 24 h' do
+      %w[Channel::Whatsapp Channel::FacebookPage Channel::Instagram].each do |type|
+        expect(Motor2::FollowUpLater.later?(tracking_on(type), plan)).to be false
+      end
+    end
+
+    it 'sin elegirlo (agentes de antes) todo sigue igual' do
+      expect(Motor2::FollowUpLater.later?(tracking_on('Channel::WebWidget'), plan.merge(later: 0))).to be false
+    end
+  end
 end

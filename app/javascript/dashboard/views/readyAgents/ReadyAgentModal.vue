@@ -241,6 +241,12 @@ export default {
     hasCatalog() {
       return this.sources.some(s => s.key === 'catalog');
     },
+    // Las bandejas donde atiende (Seguimiento › Después de 24 h, por canal).
+    selectedInboxes() {
+      return this.inboxes
+        .filter(i => this.form.inbox_ids.includes(i.id))
+        .map(i => ({ id: i.id, name: i.name, channel_type: i.channel_type }));
+    },
     // Las plantillas aprobadas de su primera bandeja de WhatsApp (para después de las 24 h).
     waTemplates() {
       const inbox = this.inboxes.find(
@@ -1111,6 +1117,7 @@ export default {
                 v-model="form.settings.follow_up"
                 :templates="waTemplates"
                 :quote="form.settings.quote"
+                :inboxes="selectedInboxes"
                 kind="prospects"
               />
             </section>

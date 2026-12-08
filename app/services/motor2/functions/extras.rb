@@ -32,7 +32,10 @@ module Motor2::Functions::Extras
 
     { 'nudges' => raw['nudges'].to_i.clamp(0, Motor2::FollowUp::NUDGE_HOURS.size),
       'templates' => Array(raw['templates']).map { |t| t.to_s.strip.first(200) }.compact_blank.first(5),
-      'template_days' => raw['template_days'].to_i.clamp(1, 7) }
+      'template_days' => raw['template_days'].to_i.clamp(1, 7),
+      # Después de 24 h, cuántos seguimientos más (Motor2::FollowUp: en WhatsApp con plantilla; en chat, Telegram o correo,
+      # con sus palabras). Sin él, como antes (solo plantillas de WhatsApp).
+      'later' => (raw['later'].to_i.clamp(0, Motor2::FollowUpLater::MAX_LATER) if raw.key?('later')) }.compact
   end
 
   def self.notice(raw)
@@ -56,7 +59,7 @@ module Motor2::Functions::Extras
   def follow_up
     saved = answer(:follow_up).to_h
     { nudges: saved['nudges'].to_i.clamp(0, Motor2::FollowUp::NUDGE_HOURS.size), templates: Array(saved['templates']),
-      template_days: saved['template_days'].to_i.clamp(1, 7) }
+      template_days: saved['template_days'].to_i.clamp(1, 7), later: saved['later'].to_i.clamp(0, Motor2::FollowUpLater::MAX_LATER) }
   end
 
   def appointment_notice

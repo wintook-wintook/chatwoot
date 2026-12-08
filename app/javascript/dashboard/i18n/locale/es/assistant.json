@@ -481,6 +481,21 @@
     }
   },
   "READY_AGENTS": {
+    "LATER_FOLLOW": {
+      "TITLE": "Después de 24 h",
+      "MORE": "seguimientos más",
+      "EVERY": "uno cada",
+      "DAYS": "días",
+      "WHATSAPP": "En WhatsApp ({inbox}) solo se puede con plantilla aprobada, una por seguimiento:",
+      "SLOT": "Seguimiento {n}:",
+      "NO_TEMPLATE": "— Sin plantilla (no sale) —",
+      "SLOT_HINT": "Primero salen las que sirven para retomar la plática. Si un seguimiento no tiene plantilla, en WhatsApp no sale.",
+      "NO_TEMPLATES": "Tu WhatsApp no tiene plantillas aprobadas para retomar la plática.",
+      "CREATE": "Crear plantilla con Dali",
+      "FREE": "En {inboxes} se puede escribir libre: el agente le escribe con sus palabras, retomando lo que quedó pendiente (sin plantilla).",
+      "META": "En {inboxes} Meta no deja escribir después de 24 h: ahí termina el seguimiento.",
+      "NO_INBOX": "Elige primero sus bandejas (paso «El agente»)."
+    },
     "FOLLOW_STAGES": {
       "NOTE": "Hay un seguimiento por etapa y solo corre el de la etapa en que está el cliente: al avanzar (lo calificas, le mandas la cotización, agenda cita o lo pasas al vendedor), el anterior se detiene. Nunca le llegan dos a la vez.",
       "CHAT": "1. Si deja de contestar a media plática",
@@ -550,6 +565,8 @@
     "OFF": "Apagado",
     "NO_INBOXES": "Sin bandeja",
     "FOLLOW_PLAN": {
+      "LATER_ROW": "seguimiento {n}: plantilla {name} (WhatsApp) o con sus palabras (chat, Telegram, correo)",
+      "LATER_ROW_FREE": "seguimiento {n}: le escribe con sus palabras retomando lo pendiente (en WhatsApp solo con plantilla)",
       "INTRO": "Si deja de contestar a media plática, el mismo agente lo vuelve a buscar. Esto es lo que va a pasar:",
       "NUDGES": "Recordatorios dentro de las 24 h (WhatsApp deja escribir libre)",
       "NUDGES_2": "2: a las 2 h y a las 20 h de su último mensaje",

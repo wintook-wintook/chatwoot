@@ -481,6 +481,21 @@
     }
   },
   "READY_AGENTS": {
+    "LATER_FOLLOW": {
+      "TITLE": "After 24 h",
+      "MORE": "more follow-ups",
+      "EVERY": "one every",
+      "DAYS": "days",
+      "WHATSAPP": "On WhatsApp ({inbox}) only with an approved template, one per follow-up:",
+      "SLOT": "Follow-up {n}:",
+      "NO_TEMPLATE": "— No template (not sent) —",
+      "SLOT_HINT": "Templates to resume the chat come first. A follow-up without template is not sent on WhatsApp.",
+      "NO_TEMPLATES": "Your WhatsApp has no approved templates to resume the chat.",
+      "CREATE": "Create a template with Dali",
+      "FREE": "In {inboxes} free text is allowed: the agent writes in its own words, resuming what was pending (no template).",
+      "META": "In {inboxes} Meta does not allow writing after 24 h: the follow-up ends there.",
+      "NO_INBOX": "Choose its inboxes first («The agent» step)."
+    },
     "FOLLOW_STAGES": {
       "NOTE": "There is one follow-up per stage and only the current stage's runs: when the customer moves on (qualified, quote sent, appointment booked or handed to the seller), the previous one stops. They never get two at once.",
       "CHAT": "1. If they stop replying mid-chat",
@@ -550,6 +565,8 @@
     "OFF": "Off",
     "NO_INBOXES": "No inbox",
     "FOLLOW_PLAN": {
+      "LATER_ROW": "follow-up {n}: template {name} (WhatsApp) or in its own words (chat, Telegram, email)",
+      "LATER_ROW_FREE": "follow-up {n}: writes in its own words resuming what was pending (on WhatsApp only with template)",
       "INTRO": "If they stop answering mid-conversation, the same agent reaches out again. This is what will happen:",
       "NUDGES": "Reminders within 24 h (WhatsApp allows free text)",
       "NUDGES_2": "2: 2 h and 20 h after their last message",

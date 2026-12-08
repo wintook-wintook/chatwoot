@@ -6,6 +6,7 @@
 -->
 <script>
 import TemplateEye from './TemplateEye.vue';
+import LaterFollowUp from './LaterFollowUp.vue';
 
 const NUDGE_HOURS = [2, 20];
 // 2026-12-08 (solo «Atención a prospectos»): las plantillas que sirven para retomar una plática van primero; las demás
@@ -17,7 +18,7 @@ const isFollow = name => FOLLOW_NAME.test(name) && !NOT_FOLLOW.test(name);
 
 export default {
   name: 'FollowUpPlan',
-  components: { TemplateEye },
+  components: { TemplateEye, LaterFollowUp },
   model: { prop: 'value', event: 'input' },
   props: {
     value: { type: Object, required: true },
@@ -27,6 +28,8 @@ export default {
     kind: { type: String, default: 'prospects' },
     // Lo de la pestaña Cotizaciones ({ mode, follow, follow_days, template }): su seguimiento va aparte.
     quote: { type: Object, default: null },
+    // Atención a prospectos (2026-12-08): las bandejas donde atiende, para «Después de 24 h» por canal (LaterFollowUp).
+    inboxes: { type: Array, default: () => [] },
   },
   emits: ['input'],
   computed: {
@@ -60,6 +63,22 @@ export default {
             ? this.t(`NUDGE.${this.kind}`) + this.t('LAST_IN_WINDOW')
             : this.t(`NUDGE.${this.kind}`),
       }));
+      if (this.grouped) {
+        // Prospectos: «Después de 24 h», uno por seguimiento (plantilla en WhatsApp; sus palabras en chat o correo).
+        for (let i = 0; i < Number(this.value.later || 0); i += 1) {
+          const name = this.value.templates[i];
+          rows.push({
+            when: this.t('AT_DAY', {
+              n: (this.value.template_days || 2) * (i + 1),
+            }),
+            what: name
+              ? this.t('LATER_ROW', { n: i + 1, name })
+              : this.t('LATER_ROW_FREE', { n: i + 1 }),
+          });
+        }
+        rows.push({ when: this.t('AFTER'), what: this.t(`END.${this.kind}`) });
+        return rows;
+      }
       this.value.templates.forEach((name, i) => {
         rows.push({
           when: this.t('AT_DAY', { n: 1 + this.value.template_days * (i + 1) }),
@@ -114,7 +133,15 @@ export default {
         </span>
       </label>
     </fieldset>
-    <fieldset v-if="templates.length" class="flex flex-col gap-1">
+    <!-- Prospectos (2026-12-08): después de 24 h por canal, hasta 3 seguimientos -->
+    <LaterFollowUp
+      v-if="grouped"
+      :value="value"
+      :templates="templates"
+      :inboxes="inboxes"
+      @input="v => $emit('input', v)"
+    />
+    <fieldset v-else-if="templates.length" class="flex flex-col gap-1">
       <legend class="field-label">{{ t('TEMPLATES') }}</legend>
       <span
         v-if="grouped && shownTemplates.length"
@@ -175,7 +202,7 @@ export default {
     <p v-else class="m-0 text-xs text-slate-500">{{ t('NO_TEMPLATES') }}</p>
     <!-- WhatsApp sin plantilla elegida: pasadas 24 h ya no se le puede escribir (Motor2::FollowUp.after_window). -->
     <p
-      v-if="templates.length && !value.templates.length"
+      v-if="!grouped && templates.length && !value.templates.length"
       class="m-0 text-xs text-amber-700"
     >
       {{ t('NO_TEMPLATE_PICKED') }}
