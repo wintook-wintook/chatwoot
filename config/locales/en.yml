@@ -142,6 +142,9 @@ en:
       more: "More times"
       pay: "Pay the deposit"
   surveys:
+    diagnosis:
+      no_ai: "The diagnosis needs AI: connect OpenAI in Integrations."
+      failed: "The diagnosis could not be made. Try again in a moment."
     errors:
       no_questions: "The survey needs at least one question."
       closed: "This survey was already answered or expired. Thank you!"

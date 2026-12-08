@@ -481,6 +481,77 @@
     }
   },
   "READY_AGENTS": {
+    "LATER_FOLLOW": {
+      "TITLE": "After 24 h",
+      "MORE": "more follow-ups",
+      "EVERY": "one every",
+      "DAYS": "days",
+      "WHATSAPP": "On WhatsApp ({inbox}) only with an approved template, one per follow-up:",
+      "SLOT": "Follow-up {n}:",
+      "NO_TEMPLATE": "— No template (not sent) —",
+      "SLOT_HINT": "Templates to resume the chat come first. A follow-up without template is not sent on WhatsApp.",
+      "NO_TEMPLATES": "Your WhatsApp has no approved templates to resume the chat.",
+      "CREATE": "Create a template with Dali",
+      "FREE": "In {inboxes} free text is allowed: the agent writes in its own words, resuming what was pending (no template).",
+      "META": "In {inboxes} Meta does not allow writing after 24 h: the follow-up ends there.",
+      "NO_INBOX": "Choose its inboxes first («The agent» step)."
+    },
+    "FOLLOW_STAGES": {
+      "NOTE_CUSTOMERS": "There is one follow-up per stage and only the current stage's runs: when the customer moves on (quote sent, appointment booked or handed to the team), the previous one stops. They never get two at once.",
+      "GO_QUOTE": "Turn them on in Quotes",
+      "TEAM": "3. When handed to the team and if they book an appointment",
+      "NOTE": "There is one follow-up per stage and only the current stage's runs: when the customer moves on (qualified, quote sent, appointment booked or handed to the seller), the previous one stops. They never get two at once.",
+      "CHAT": "1. If they stop replying mid-chat",
+      "QUOTE": "2. After sending the quote",
+      "QUOTE_OFF": "This agent does not send quotes.",
+      "GO_PRICES": "Turn them on in Prices and quote",
+      "APPOINTMENT": "3. If they book an appointment",
+      "APPOINTMENT_OFF": "Only if «Book an appointment» is chosen in «When qualified».",
+      "SELLER": "4. When handed to the seller"
+    },
+    "PRICE_QUOTE": {
+      "FOLLOW_LINE": "If no reply, asks about it after {days} days.",
+      "FOLLOW_LINE_OFF": "Does not ask about the quote.",
+      "FOLLOW_EDIT": "Change it in Follow-up",
+      "AFTER": {"TITLE": "If they ask for the quote before finishing your questions…", "YES": "First asks your questions (meanwhile gives prices and builds the quote) and then sends it; if they ask again, sends it right away", "NO": "Builds it right away, even if questions are missing"},
+      "HINT_AFTER": "Even if they come straight to a product, it first asks your questions; once answered, it sends the quote, which qualifies them as hot («interesado» and #cotizacion) and hands them to the seller. First it asks for the required data from «When qualified».",
+      "NO_DOUBTS": "You chose not to answer questions («How it talks»): it only asks and qualifies, so it gives no prices and no quotes. What they ask for is noted for your advisor.",
+      "SOURCE": "Where are your prices?",
+      "FLOW": "How does it handle prices?",
+      "RECOMMENDED": "(recommended)",
+      "FLOWS": {
+        "quote": "Gives the price and builds the quote: «Shall I add it to your quote?», shows the list with the total and sends it when asked",
+        "asked": "Gives the price only when asked and builds the quote the same way",
+        "advisor": "No prices: gathers what they want and drafts the quote for your advisor to review and send",
+        "none": "No prices and no quote: notes what they want and hands over to your advisor",
+        "quote_NO_QUOTE": "Gives the price from your sources; your advisor makes the formal quote",
+        "asked_NO_QUOTE": "Gives the price only when asked; your advisor makes the formal quote",
+        "advisor_NO_QUOTE": "No prices: notes what they want and hands over to your advisor",
+        "none_NO_QUOTE": "No prices and no quote: notes what they want and hands over to your advisor"
+      },
+      "ONLY_CATALOG": "Building the quote in the chat only works with your Catalog prices (products, price and tax).",
+      "NO_CATALOG": "To build quotes in the chat, add your products with price in Sales › Catalog.",
+      "SHEET_FAQ": "This sheet is in «FAQ» mode. For exact prices, switch it to «Data» in Settings › Knowledge bases.",
+      "WHEN_ASKED": "When they ask for the quote…",
+      "SEND": {
+        "draft": "Your seller reviews and sends it (gets a note)",
+        "send": "Sends it right away in the chat (Catalog prices only, no discounts) and notifies the seller"
+      },
+      "FOLLOW": "If no reply, asks about it after",
+      "DAYS": "days",
+      "DAYS_DRAFT": "days after the seller sends it",
+      "TEMPLATE": "Template to ask about the quote after 24 h",
+      "NO_TEMPLATE_OPTION": "No template",
+      "TEMPLATE_WARN": "Without a template, after 24 h it cannot ask (WhatsApp does not allow it): the seller is notified to write.",
+      "HINT_QUOTING": "If they ask for the quote, it builds it right away and that qualifies them as hot: tagged «interesado» and #cotizacion and handed to the seller. First it asks for the required data from «When qualified».",
+      "HINT_NO_QUOTE": "What they ask for is noted and handed to your advisor for the price or the quote."
+    },
+    "QUICK": {
+      "ON": "Quick mode: only the essentials; the rest keeps the recommended values.",
+      "OFF": "Showing all settings.",
+      "SHOW_ALL": "Show all settings",
+      "BACK": "Back to quick mode"
+    },
     "FOLLOW_UP_AGENT": {
       "TITLE": "Follow-up",
       "SUMMARY": "Follows up with a customer until a goal is reached: reactivate, close a quote, ask for documents… It insists as many times as you say and uses a WhatsApp template after 24 hours.",
@@ -497,6 +568,8 @@
     "OFF": "Off",
     "NO_INBOXES": "No inbox",
     "FOLLOW_PLAN": {
+      "LATER_ROW": "follow-up {n}: template {name} (WhatsApp) or in its own words (chat, Telegram, email)",
+      "LATER_ROW_FREE": "follow-up {n}: writes in its own words resuming what was pending (on WhatsApp only with template)",
       "INTRO": "If they stop answering mid-conversation, the same agent reaches out again. This is what will happen:",
       "NUDGES": "Reminders within 24 h (WhatsApp allows free text)",
       "NUDGES_2": "2: 2 h and 20 h after their last message",
@@ -504,6 +577,8 @@
       "NUDGES_0": "None",
       "RECOMMENDED": "(recommended)",
       "TEMPLATES": "After 24 h (approved templates only), sends these, one at a time:",
+      "TEMPLATES_FOLLOW": "The ones that help resume the chat:",
+      "TEMPLATES_OTHER": "Other templates ({n}): events, contracts, surveys… rarely useful here",
       "EVERY": "One every",
       "DAYS": "days",
       "NO_TEMPLATES": "After 24 h WhatsApp only allows approved templates; your inbox has none (or the agent has no WhatsApp inbox).",
@@ -611,6 +686,9 @@
     "CANCEL": "Cancel",
     "SAVE": "Save",
     "FIELDS": {
+      "CHOOSE_PERSON": "— Choose who —",
+      "HANDOFF_REQUIRED": "Choose a person or a team: otherwise the qualified lead is left with nobody to attend it.",
+      "HANDOFF_MISSING": "Choose who receives the leads (When qualified)",
       "NAME": "Agent name (for your team)",
       "NAME_PLACEHOLDER": "E.g. Ana – Facebook",
       "TONE": "Tone",
@@ -821,6 +899,7 @@
     "BACK": "Back",
     "NEXT": "Next",
     "STEPS": {
+      "prices": "Prices and quote",
       "NUMBERED": "{n}. {step}",
       "follow": "Follow-up",
       "agent": "The agent",
@@ -837,9 +916,10 @@
       "files": "Images and files"
     },
     "STEP_HINTS": {
+      "prices": "Giving a price starts a quote: where your prices are, how it gives them, who sends the quote and how it offers products.",
       "agent": "Give it a name for your team, the name the customer sees and the inboxes where it answers whoever writes.",
       "business": "Business details and how it talks: your company's or customized for this agent.",
-      "knows": "Where it looks up what it is asked. Canned responses are always on; tick the other sources this agent uses.",
+      "knows": "Where it looks for answers (prices are in «Prices and quote»). Canned responses always go; check the other sources this agent uses.",
       "questions": "The questions it asks to qualify the lead, exactly as written and in this order (change it with ↑ ↓), one per message. Some examples come in: remove them, edit them or add your own.",
       "talk": "Its voice (How your company talks), welcome, what it does when they ask something, it finds no answer or they ask for a person, and your free-text instructions (below).",
       "qualify": "When it qualifies or discards, what it does when qualified (who gets it, appointments, quotes) and frequent objections.",
@@ -848,7 +928,7 @@
       "instructions": "Anything else it should know or do (optional). If it contradicts the above, this wins.",
       "test": "Try it in the chat on the right as if you were a lead and save it if you like it.",
       "files": "The images and files it sends and when. Test in the chat on the right and save.",
-      "follow": "If they stop answering: reminders, templates and the timeline of what will happen.",
+      "follow": "What happens next, by stage: if they stop replying mid-chat, after the quote, if they book an appointment and when handed to the seller.",
       "quote": "If they ask for a quote it builds it right away and that qualifies them (hot); first it asks for the required data."
     },
     "STEP_TEST": {
@@ -856,6 +936,8 @@
       "OFF": "It is off: it won't answer its inboxes until you turn it on (it can still be used in campaigns and automations)."
     },
     "KNOWS": {
+      "GROUP_SUPPORT": "Support sources ({n}): rarely useful for leads",
+      "GROUP_EMPTY": "No content yet ({n}): fill them in Settings › Knowledge bases",
       "CANNED": "Canned responses (always)",
       "NO_CANNED": "No canned responses yet: add them in Catalogs › Canned responses.",
       "NO_OTHERS": "No other sources connected. You can add sheets, documents or a forum in Settings › Knowledge bases.",
@@ -941,6 +1023,7 @@
       }
     },
     "CUSTOMERS": {
+      "HANDOFF_MISSING": "Choose who receives what has no area (How it talks)",
       "SUBTITLE": "Serves your customers: gives technical support, quotes, books appointments and handles admin matters. Answers from your sources and, when needed, opens a case or hands it to your team.",
       "SUBTITLE_WORKSHOP": "Serves your customers: gives technical support, quotes, books appointments, handles admin matters and tells them how their equipment is going in the workshop. Answers from your sources and, when needed, opens a case or hands it to your team.",
       "NAME_PLACEHOLDER": "e.g. WhatsApp customers",
@@ -1319,6 +1402,8 @@
       "EDIT_COMPANY": "Change them in «How your company talks» ↗"
     },
     "COLLECTIONS": {
+      "COLLECTOR_REQUIRED": "Choose a collector or a team: what needs a person (disputes, agreements, upset customers) goes to them.",
+      "COLLECTOR_MISSING": "Choose the collector (The agent)",
       "EDIT_TITLE": "Collections: {name}",
       "SUBTITLE": "Writes to customers with a balance (from your receivables in Sales › Collections), gives the summary and payment details, records payment promises and proofs, and hands off what needs a person.",
       "STEPS": {

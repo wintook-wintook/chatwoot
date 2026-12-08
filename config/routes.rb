@@ -116,6 +116,7 @@ Rails.application.routes.draw do
           resources :survey_responses, only: [:index, :create] do
             collection do
               post :invite
+              post :diagnosis
               get :results
             end
           end

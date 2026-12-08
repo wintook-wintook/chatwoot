@@ -149,6 +149,7 @@ Son los mismos números que usa el análisis por usuario y los que contesta Dali
 - La gráfica dice «No hemos recibido suficientes puntos de datos…»: no hay datos en ese periodo; prueba uno más largo.
 - ¿Por qué antes la primera respuesta decía días? Se medía desde que se creó la conversación, aunque el cliente nunca hubiera escrito, y era promedio. Desde 2026-12-07 se mide desde el mensaje del cliente, es el tiempo típico y la IA va aparte; los últimos 90 días se recalcularon con la regla nueva.
 - ¿Por qué cambió el número de conversaciones? Ya no cuenta el chat interno del equipo.
+- ¿En vivo no cuadra con el chat? Desde 2026-12-08 sí: «Abiertas» y «No asignadas» de En vivo son las mismas que «Todas» y «No asignadas» del chat (para quien ve todas las bandejas). El chat interno ya no se cuenta en esas pestañas: tiene su sección «Chat interno» (y sale en Menciones si te mencionan).
 - No veo Por equipo, Por etiqueta o Satisfacción: salen solo si la cuenta tiene equipos, etiquetas o la encuesta de satisfacción prendida en alguna bandeja.
 - Lo que se hizo en cada tarea no está aquí: está en Inicio › Reportes.
 - Tus avisos están en Inicio › Mi resumen, pestaña «Notificaciones».

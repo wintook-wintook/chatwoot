@@ -481,6 +481,77 @@
     }
   },
   "READY_AGENTS": {
+    "LATER_FOLLOW": {
+      "TITLE": "Después de 24 h",
+      "MORE": "seguimientos más",
+      "EVERY": "uno cada",
+      "DAYS": "días",
+      "WHATSAPP": "En WhatsApp ({inbox}) solo se puede con plantilla aprobada, una por seguimiento:",
+      "SLOT": "Seguimiento {n}:",
+      "NO_TEMPLATE": "— Sin plantilla (no sale) —",
+      "SLOT_HINT": "Primero salen las que sirven para retomar la plática. Si un seguimiento no tiene plantilla, en WhatsApp no sale.",
+      "NO_TEMPLATES": "Tu WhatsApp no tiene plantillas aprobadas para retomar la plática.",
+      "CREATE": "Crear plantilla con Dali",
+      "FREE": "En {inboxes} se puede escribir libre: el agente le escribe con sus palabras, retomando lo que quedó pendiente (sin plantilla).",
+      "META": "En {inboxes} Meta no deja escribir después de 24 h: ahí termina el seguimiento.",
+      "NO_INBOX": "Elige primero sus bandejas (paso «El agente»)."
+    },
+    "FOLLOW_STAGES": {
+      "NOTE_CUSTOMERS": "Hay un seguimiento por etapa y solo corre el de la etapa en que está el cliente: al avanzar (le mandas la cotización, agenda cita o lo pasas al equipo), el anterior se detiene. Nunca le llegan dos a la vez.",
+      "GO_QUOTE": "Prenderlas en Cotizaciones",
+      "TEAM": "3. Al pasarlo al equipo y si agenda cita",
+      "NOTE": "Hay un seguimiento por etapa y solo corre el de la etapa en que está el cliente: al avanzar (lo calificas, le mandas la cotización, agenda cita o lo pasas al vendedor), el anterior se detiene. Nunca le llegan dos a la vez.",
+      "CHAT": "1. Si deja de contestar a media plática",
+      "QUOTE": "2. Después de mandarle su cotización",
+      "QUOTE_OFF": "Este agente no manda cotizaciones.",
+      "GO_PRICES": "Prenderlas en Precios y cotización",
+      "APPOINTMENT": "3. Si agenda cita",
+      "APPOINTMENT_OFF": "Solo si en «Al calificar» eliges «Agendarle una cita».",
+      "SELLER": "4. Al pasarlo al vendedor"
+    },
+    "PRICE_QUOTE": {
+      "FOLLOW_LINE": "Si no contesta, le pregunta por ella a los {days} días.",
+      "FOLLOW_LINE_OFF": "No le pregunta por la cotización.",
+      "FOLLOW_EDIT": "Cambiarlo en Seguimiento",
+      "AFTER": {"TITLE": "Si pide su cotización antes de terminar tus preguntas…", "YES": "Primero le hace tus preguntas (mientras le da precios y va armando su cotización) y después se la manda; si la vuelve a pedir, se la manda ya", "NO": "Se la arma en ese momento, aunque falten preguntas"},
+      "HINT_AFTER": "Aunque llegue directo a un producto, primero le hace tus preguntas; cuando las contesta, le manda su cotización y eso lo califica como caliente («interesado» y #cotizacion) y pasa al vendedor. Antes le pide los datos obligatorios de «Al calificar».",
+      "NO_DOUBTS": "Elegiste que no conteste dudas (paso «Cómo platica»): solo pregunta y califica, así que no da precios ni cotiza. Lo que pida queda anotado para tu asesor.",
+      "SOURCE": "¿De dónde salen tus precios?",
+      "FLOW": "¿Cómo maneja los precios?",
+      "RECOMMENDED": "(recomendado)",
+      "FLOWS": {
+        "quote": "Da el precio y va armando su cotización: «¿Te lo agrego a tu cotización?», le enseña la lista con el total y, cuando la quiere, se la manda",
+        "asked": "Da el precio solo si lo pregunta y va armando su cotización igual",
+        "advisor": "No da precios: junta lo que quiere y arma la cotización para que tu asesor la revise y la mande",
+        "none": "No da precios ni cotiza: anota lo que quiere y lo pasa a tu asesor",
+        "quote_NO_QUOTE": "Da el precio de tus fuentes; la cotización formal la arma tu asesor",
+        "asked_NO_QUOTE": "Da el precio solo si lo pregunta; la cotización formal la arma tu asesor",
+        "advisor_NO_QUOTE": "No da precios: anota lo que quiere y lo pasa a tu asesor",
+        "none_NO_QUOTE": "No da precios ni cotiza: anota lo que quiere y lo pasa a tu asesor"
+      },
+      "ONLY_CATALOG": "Armar la cotización en el chat solo se puede con los precios de tu Catálogo (ahí están los productos, el precio y el IVA).",
+      "NO_CATALOG": "Para que arme la cotización en el chat, da de alta tus productos con precio en Ventas › Catálogo.",
+      "SHEET_FAQ": "Esta hoja está en modo «Preguntas frecuentes». Para que los precios salgan exactos, pásala a modo «Datos» en Ajustes › Bases de conocimiento.",
+      "WHEN_ASKED": "Cuando pide su cotización…",
+      "SEND": {
+        "draft": "La revisa tu vendedor y él se la manda (le avisa con una nota)",
+        "send": "Se la manda directo por el chat (solo precios del Catálogo, sin descuentos) y le avisa al vendedor"
+      },
+      "FOLLOW": "Si no contesta, le pregunta por ella a los",
+      "DAYS": "días",
+      "DAYS_DRAFT": "días de que el vendedor la manda",
+      "TEMPLATE": "Plantilla para preguntarle por la cotización si ya pasaron 24 h",
+      "NO_TEMPLATE_OPTION": "Sin plantilla",
+      "TEMPLATE_WARN": "Sin plantilla, si ya pasaron 24 h desde su último mensaje no se le podrá preguntar (WhatsApp no deja): se le avisa al vendedor para que le escriba.",
+      "HINT_QUOTING": "Si pide su cotización la arma en ese momento (aunque no haya terminado tus preguntas) y eso lo califica como caliente: queda «interesado» con la etiqueta #cotizacion y pasa al vendedor. Antes le pide los datos obligatorios de «Al calificar».",
+      "HINT_NO_QUOTE": "Lo que pida queda anotado y lo pasa a tu asesor para que le dé el precio o la cotización."
+    },
+    "QUICK": {
+      "ON": "Modo rápido: solo lo esencial; lo demás queda con los valores recomendados.",
+      "OFF": "Viendo todos los ajustes.",
+      "SHOW_ALL": "Ver todos los ajustes",
+      "BACK": "Volver al modo rápido"
+    },
     "FOLLOW_UP_AGENT": {
       "TITLE": "Seguimiento",
       "SUMMARY": "Le da seguimiento a un cliente hasta lograr un objetivo: reactivar, cerrar una cotización, pedir documentos… Insiste las veces que digas y usa plantilla de WhatsApp cuando pasan 24 horas.",
@@ -497,6 +568,8 @@
     "OFF": "Apagado",
     "NO_INBOXES": "Sin bandeja",
     "FOLLOW_PLAN": {
+      "LATER_ROW": "seguimiento {n}: plantilla {name} (WhatsApp) o con sus palabras (chat, Telegram, correo)",
+      "LATER_ROW_FREE": "seguimiento {n}: le escribe con sus palabras retomando lo pendiente (en WhatsApp solo con plantilla)",
       "INTRO": "Si deja de contestar a media plática, el mismo agente lo vuelve a buscar. Esto es lo que va a pasar:",
       "NUDGES": "Recordatorios dentro de las 24 h (WhatsApp deja escribir libre)",
       "NUDGES_2": "2: a las 2 h y a las 20 h de su último mensaje",
@@ -504,6 +577,8 @@
       "NUDGES_0": "Ninguno",
       "RECOMMENDED": "(recomendado)",
       "TEMPLATES": "Después de 24 h (solo con plantilla aprobada), le manda estas, una por vez:",
+      "TEMPLATES_FOLLOW": "Las que sirven para retomar la plática:",
+      "TEMPLATES_OTHER": "Otras plantillas ({n}): eventos, contratos, encuestas… casi nunca sirven aquí",
       "EVERY": "Una cada",
       "DAYS": "días",
       "NO_TEMPLATES": "Después de 24 h WhatsApp solo deja escribir con plantilla aprobada; tu bandeja no tiene (o el agente no tiene bandeja de WhatsApp).",
@@ -611,6 +686,9 @@
     "CANCEL": "Cancelar",
     "SAVE": "Guardar",
     "FIELDS": {
+      "CHOOSE_PERSON": "— Elige a quién —",
+      "HANDOFF_REQUIRED": "Elige a una persona o a un equipo: si no, el prospecto calificado se queda sin nadie que lo atienda.",
+      "HANDOFF_MISSING": "Falta elegir a quién le pasa los prospectos (Al calificar)",
       "NAME": "Nombre del agente (para tu equipo)",
       "NAME_PLACEHOLDER": "Ej. Ana – Facebook",
       "TONE": "Tono",
@@ -821,6 +899,7 @@
     "BACK": "Atrás",
     "NEXT": "Siguiente",
     "STEPS": {
+      "prices": "Precios y cotización",
       "NUMBERED": "{n}. {step}",
       "follow": "Seguimiento",
       "agent": "El agente",
@@ -837,9 +916,10 @@
       "files": "Imágenes y archivos"
     },
     "STEP_HINTS": {
+      "prices": "Dar un precio es empezar su cotización: de dónde salen tus precios, cómo los da, quién le manda la cotización y cómo le ofrece productos.",
       "agent": "Ponle un nombre para tu equipo, el nombre que verá el cliente y las bandejas donde va a atender a quien escriba.",
       "business": "Datos del negocio y cómo habla: los de tu empresa o personalizados para este agente.",
-      "knows": "Dónde busca lo que le preguntan. Las respuestas predefinidas van siempre; marca las demás fuentes que use este agente.",
+      "knows": "Dónde busca lo que le preguntan (los precios van en «Precios y cotización»). Las respuestas predefinidas van siempre; marca las demás fuentes que use este agente.",
       "questions": "Las preguntas que hace para calificarlo, tal cual las escribas y en este orden (cámbialo con ↑ ↓), una por mensaje. Vienen unas de ejemplo: quítalas, cámbialas o agrega las tuyas.",
       "talk": "Su voz (Cómo habla tu empresa), la bienvenida, qué hace cuando pregunta algo, no encuentra la respuesta o pide una persona, y tus indicaciones en texto libre (abajo).",
       "qualify": "Cuándo califica y cuándo se descarta, qué hace al calificarlo (a quién se lo pasa, citas, cotizaciones) y las objeciones frecuentes.",
@@ -848,7 +928,7 @@
       "instructions": "Algo más que deba saber o hacer (opcional). Si contradice lo anterior, gana esto.",
       "test": "Prueba en el chat de la derecha como si fueras un prospecto y, si te gusta, guarda.",
       "files": "Las imágenes y archivos que manda y cuándo. Prueba en el chat de la derecha y guarda.",
-      "follow": "Si deja de contestar: los recordatorios, las plantillas y la línea de tiempo de lo que va a pasar.",
+      "follow": "Lo que pasa después, por etapa: si deja de contestar a media plática, después de su cotización, si agenda cita y al pasarlo al vendedor.",
       "quote": "Si pide una cotización la arma en ese momento y eso lo califica (caliente); antes le pide los datos obligatorios."
     },
     "STEP_TEST": {
@@ -856,6 +936,8 @@
       "OFF": "Está apagado: no atenderá sus bandejas hasta que lo prendas (sí se puede usar en campañas y automatizaciones)."
     },
     "KNOWS": {
+      "GROUP_SUPPORT": "Fuentes de soporte ({n}): casi nunca sirven para atender prospectos",
+      "GROUP_EMPTY": "Sin contenido todavía ({n}): llénalas en Ajustes › Bases de conocimiento",
       "CANNED": "Respuestas predefinidas (siempre)",
       "NO_CANNED": "Todavía no hay respuestas predefinidas: agrégalas en Catálogos › Respuestas predefinidas.",
       "NO_OTHERS": "No hay otras fuentes conectadas. Puedes agregar hojas, documentos o un foro en Ajustes › Bases de conocimiento.",
@@ -902,7 +984,7 @@
     },
     "QUESTIONS_LIST": {
       "SUGGEST": "Sugerir preguntas para mi negocio",
-      "SUGGEST_HINT": "Con lo que pusiste en «Tu negocio». Las cambias como quieras.",
+      "SUGGEST_HINT": "Con lo que pusiste en «Tu empresa». Las cambias como quieras.",
       "SUGGEST_ERROR": "No se pudieron sugerir ahora; intenta de nuevo.",
       "SMART": "No pregunta lo que el prospecto ya dijo (aunque lo haya dicho de pasada). Para una pregunta que solo aplica a veces, agrega al final la condición entre corchetes, p. ej. «¿Cuántos empleados tienen? [solo si es empresa]».",
       "NUMBER": "{n}.",
@@ -941,6 +1023,7 @@
       }
     },
     "CUSTOMERS": {
+      "HANDOFF_MISSING": "Falta elegir a quién le pasa lo que no tiene área (Cómo platica)",
       "SUBTITLE": "Atiende a tus clientes: da soporte técnico, cotiza, agenda citas y resuelve temas administrativos. Contesta con tus fuentes y, si hace falta, levanta su caso o lo pasa a tu equipo.",
       "SUBTITLE_WORKSHOP": "Atiende a tus clientes: da soporte técnico, cotiza, agenda citas, resuelve temas administrativos y les dice cómo va su equipo en el taller. Contesta con tus fuentes y, si hace falta, levanta su caso o lo pasa a tu equipo.",
       "NAME_PLACEHOLDER": "p. ej. Clientes WhatsApp",
@@ -1319,6 +1402,8 @@
       "EDIT_COMPANY": "Cambiarlos en «Cómo habla tu empresa» ↗"
     },
     "COLLECTIONS": {
+      "COLLECTOR_REQUIRED": "Elige a un cobrador o un equipo: a él le pasa lo que pide una persona (aclaraciones, convenios, clientes molestos).",
+      "COLLECTOR_MISSING": "Falta elegir el cobrador (El agente)",
       "EDIT_TITLE": "Cobranza: {name}",
       "SUBTITLE": "Le escribe a tus clientes con saldo (de tu cartera en Ventas › Cobranza), les da el resumen y los datos para pagar, registra promesas de pago y comprobantes, y pasa al cobrador lo que necesita una persona.",
       "STEPS": {

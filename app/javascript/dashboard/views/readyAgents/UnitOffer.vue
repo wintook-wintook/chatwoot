@@ -2,6 +2,8 @@
   Plan-Venta-Unidades U2 — «Atención a prospectos» › Qué sabe: el Inventario de unidades (además de otra fuente y qué
   tipos ofrece) y «Cómo ofrece» (cuántas opciones, si da el precio, fotos y si no hay lo que busca), que sirve también
   al Catálogo. Sin contestar, el agente sigue como siempre (Motor2::Functions::ProspectUnits).
+  2026-12-08: «Cómo ofrece» solo sale si ofrece del Catálogo o del Inventario (con predefinidas, una hoja o «no doy
+  precios» no hace nada); «Si no hay lo que busca» también lo usa el Catálogo (Motor2::Skills::Recommend).
   v-model = form.settings (offer_count, price_mode, photos_mode, no_match, units_too, unit_type_ids).
 -->
 <script>
@@ -17,6 +19,8 @@ export default {
     // Los tipos de unidad activos (con el módulo prendido); vacío = sin Inventario.
     unitTypes: { type: Array, default: () => [] },
     disabled: { type: Boolean, default: false },
+    // En «Precios y cotización» si da el precio lo decide esa elección: aquí no se pregunta (2026-12-08).
+    showPrice: { type: Boolean, default: true },
   },
   emits: ['input'],
   data() {
@@ -39,6 +43,10 @@ export default {
         (this.value.price_source === 'units' ||
           (this.canAddUnits && this.value.units_too))
       );
+    },
+    // Ofrece productos concretos: del Catálogo o del Inventario de unidades.
+    offers() {
+      return this.value.price_source === 'catalog' || this.unitsOn;
     },
     typeIds() {
       return (this.value.unit_type_ids || []).map(Number);
@@ -103,6 +111,7 @@ export default {
     </div>
 
     <fieldset
+      v-if="offers"
       class="grid grid-cols-2 gap-2 p-2 m-0 border rounded-md border-slate-100 dark:border-slate-700"
       :disabled="disabled"
     >
@@ -123,7 +132,7 @@ export default {
           </option>
         </select>
       </label>
-      <label class="text-xs">
+      <label v-if="showPrice" class="text-xs">
         {{ t('OFFER.PRICE') }}
         <select
           :value="value.price_mode || 'always'"

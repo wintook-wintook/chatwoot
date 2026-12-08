@@ -6,6 +6,8 @@
 #   POST /survey_responses   { survey_id, contact_id, case_ticket_id?, answers: { key => valor } }   entrevista: la llena el equipo
 #   POST /survey_responses/invite   { survey_id, contact_id, case_ticket_id?, send: true|false } → la liga (y la manda)
 #   GET  /survey_responses/results?from=&to=&survey_id=&user_id=   Surveys::Report (quien no ve todo: solo lo que lo califica)
+#   POST /survey_responses/diagnosis { contact_id }   Surveys::ContactDiagnosis (2026-12-08): el diagnóstico con IA del cliente;
+#        en el index con contact_id va el último guardado (diagnosis)
 class Api::V1::Accounts::SurveyResponsesController < Api::V1::Accounts::BaseController
   PER_PAGE = 30
   SEES_ALL = %w[all view].freeze
@@ -16,7 +18,19 @@ class Api::V1::Accounts::SurveyResponsesController < Api::V1::Accounts::BaseCont
 
   def index
     list = filtered.recent.includes(:survey, :evaluated_user, :created_by).page(params[:page]).per(PER_PAGE)
-    render json: { responses: list.map { |r| response_json(r) }, total: list.total_count, pending: pending_invitations }
+    render json: { responses: list.map { |r| response_json(r) }, total: list.total_count, pending: pending_invitations,
+                   diagnosis: stored_diagnosis, questions: survey_questions(list) }
+  end
+
+  def diagnosis
+    contact = Current.account.contacts.find(params[:contact_id])
+    service = Surveys::ContactDiagnosis.new(account: Current.account)
+    return render json: { error: I18n.t('surveys.diagnosis.no_ai') }, status: :unprocessable_entity unless service.available?
+
+    result = service.call(contact)
+    return render json: { error: I18n.t('surveys.diagnosis.failed') }, status: :unprocessable_entity unless result
+
+    render json: { diagnosis: result }
   end
 
   def create
@@ -64,6 +78,16 @@ class Api::V1::Accounts::SurveyResponsesController < Api::V1::Accounts::BaseCont
   def own(scope) = scope.where(evaluated_user_id: current_user.id).or(scope.where(created_by_id: current_user.id))
 
   # Lo que se mandó y no ha contestado (para copiar su liga y mandarla a mano).
+  def stored_diagnosis
+    contact = params[:contact_id].present? && Current.account.contacts.find_by(id: params[:contact_id])
+    contact ? Surveys::ContactDiagnosis.new(account: Current.account).stored(contact) : nil
+  end
+
+  # Las opciones de las preguntas de opción (para enseñar el texto de lo que eligió): { survey_id => { key => pregunta } }.
+  def survey_questions(list)
+    list.filter_map(&:survey).uniq.to_h { |s| [s.id, s.questions.index_by { |q| q['key'] }] }
+  end
+
   def pending_invitations
     return [] if params[:contact_id].blank?
 

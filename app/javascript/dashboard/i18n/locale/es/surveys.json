@@ -1,5 +1,27 @@
 {
   "SURVEYS": {
+    "CONTACT_TAB": {
+      "TITLE": "Encuestas que ha contestado",
+      "COUNT": "{n} respuesta(s)",
+      "ANALYZE": "Analizar con Dali",
+      "ANALYZE_AGAIN": "Analizar de nuevo",
+      "ANALYZE_HINT": "Pulsa «Analizar con Dali» para un diagnóstico de todo lo que ha contestado: cómo está con ustedes, qué le gusta, qué le molesta y qué hacer.",
+      "ERROR": "No se pudo hacer el diagnóstico.",
+      "MADE": "Diagnóstico del {date} con {n} respuesta(s)",
+      "NEW_SINCE": "Hay {n} respuesta(s) nueva(s): analiza de nuevo",
+      "LIKES": "Lo que le gusta",
+      "DISLIKES": "Lo que le molesta",
+      "TREND": "Cómo ha cambiado",
+      "ACTIONS": "Qué hacer",
+      "YES": "Sí",
+      "NO": "No",
+      "STATUS": {
+        "happy": "Contento",
+        "neutral": "Neutral",
+        "at_risk": "En riesgo",
+        "upset": "Molesto"
+      }
+    },
     "TITLE": "Encuestas",
     "SUBTITLE": "Las encuestas que mandas a tus clientes, cuándo se mandan solas y qué pasa con una calificación baja.",
     "NEW": "Nueva encuesta",

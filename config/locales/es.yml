@@ -129,6 +129,9 @@ es:
       more: "Ver más horarios"
       pay: "Pagar el anticipo"
   surveys:
+    diagnosis:
+      no_ai: "Para el diagnóstico hace falta la IA: conecta OpenAI en Integraciones."
+      failed: "No se pudo hacer el diagnóstico. Intenta de nuevo en un momento."
     errors:
       no_questions: "La encuesta necesita al menos una pregunta."
       closed: "Esta encuesta ya se contestó o ya venció. ¡Gracias!"

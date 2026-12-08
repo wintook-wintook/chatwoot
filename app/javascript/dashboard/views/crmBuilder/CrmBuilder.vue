@@ -25,6 +25,8 @@ export default {
       building: false,
       lastResult: null,
       progress: null,
+      // La pregunta antes de Construir / Deshacer / Empezar de nuevo (ventana de Kontrolya, no la del navegador).
+      confirm: { title: '', description: '', yes: '' },
     };
   },
   computed: {
@@ -101,11 +103,8 @@ export default {
       }
     },
     async build() {
-      const question = this.t('BUILD_CONFIRM', {
-        n: this.state.changes.length,
-      });
-      // eslint-disable-next-line no-alert
-      if (!window.confirm(question)) return;
+      if (!(await this.askConfirm('BUILD', { n: this.state.changes.length })))
+        return;
       this.building = true;
       try {
         const { data } = await CrmBuilderAPI.build();
@@ -120,9 +119,7 @@ export default {
       }
     },
     async undo() {
-      const question = this.t('UNDO_CONFIRM');
-      // eslint-disable-next-line no-alert
-      if (!window.confirm(question)) return;
+      if (!(await this.askConfirm('UNDO'))) return;
       this.building = true;
       try {
         const { data } = await CrmBuilderAPI.undo();
@@ -141,12 +138,19 @@ export default {
       }
     },
     async reset() {
-      const question = this.t('RESET_CONFIRM');
-      // eslint-disable-next-line no-alert
-      if (!window.confirm(question)) return;
+      if (!(await this.askConfirm('RESET'))) return;
       const { data } = await CrmBuilderAPI.reset();
       this.state = data;
       this.lastResult = null;
+    },
+    // 2026-12-08: antes era window.confirm (el aviso del navegador); ahora la ventana de confirmar de Kontrolya.
+    askConfirm(kind, params = {}) {
+      this.confirm = {
+        title: this.t(`${kind}_TITLE`),
+        description: this.t(`${kind}_CONFIRM`, params),
+        yes: this.t(`${kind}_YES`),
+      };
+      return this.$refs.confirmModal.showConfirmation();
     },
     scroll() {
       this.$nextTick(() => {
@@ -286,6 +290,14 @@ export default {
       :result="progress"
       :name="name"
       @close="progress = null"
+    />
+
+    <woot-confirm-modal
+      ref="confirmModal"
+      :title="confirm.title"
+      :description="confirm.description"
+      :confirm-label="confirm.yes"
+      :cancel-label="t('CONFIRM_NO')"
     />
   </div>
 </template>

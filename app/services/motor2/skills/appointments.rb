@@ -133,10 +133,10 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
 
   def slots(from)
     exact = exact_slot(from)
-    list = (exact ? [exact] : service.call(from: parse(from))).reject { |s| test_taken(s) }
+    list = (exact ? [exact] : Motor2::SlotSpread.candidates(service, parse(from))).reject { |s| test_taken(s) }
     return none_free if list.empty?
 
-    rows = list.first(OFFER).map { |s| slot_row(s) }
+    rows = (exact ? list : Motor2::SlotSpread.call(list, OFFER)).first(OFFER).map { |s| slot_row(s) }
     offered!(rows)
     sourced({ horarios: rows, duracion_minutos: minutes, servicios: services_detail, total: services_total,
               nota: exact ? 'Ese horario está libre.' : nil }.compact)
