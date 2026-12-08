@@ -17,7 +17,11 @@ module Motor2::Functions::ProspectPriceFlow
   PRICE_FLOWS = %w[quote asked advisor none].freeze
   PRICE_BY_FLOW = { 'quote' => 'always', 'asked' => 'asked', 'advisor' => 'advisor', 'none' => 'advisor' }.freeze
 
+  # Con «No contesta dudas» (Cómo platica) no da precios ni cotiza: su trabajo es solo preguntar y calificar (2026-12-08:
+  # si no, prometía «el precio lo reviso y te confirmo» y tenía a la mano la cotización).
   def price_flow
+    return 'none' unless answers_doubts?
+
     flow = answer(:price_flow).to_s.presence_in(PRICE_FLOWS)
     flow = 'none' if flow && price_source == 'none'
     flow
@@ -45,6 +49,10 @@ module Motor2::Functions::ProspectPriceFlow
   def effective_price_mode
     price_flow ? PRICE_BY_FLOW[price_flow] : answer(:price_mode).presence_in(Motor2::Functions::ProspectUnits::PRICE_MODES)
   end
+
+  # Si la pide antes de terminar las preguntas: primero las preguntas (recomendado) o en cuanto la pide. Sin elegir
+  # (agentes de antes), en cuanto la pide.
+  def quote_after_questions? = price_flow.present? && answer(:quote).to_h['after_questions'] != false
 
   # En el chat se dice «tu cotización» (Motor2::Skills::QuoteCart; los demás agentes siguen con «tu cuenta»).
   def cart_word = price_flow ? 'cotización' : 'cuenta'

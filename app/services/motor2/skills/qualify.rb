@@ -98,7 +98,11 @@ class Motor2::Skills::Qualify < Motor2::Skills::Base
   end
 
   # Con citas, los horarios salen de ver_horarios (nunca inventados) y agendar_cita ya lo califica.
+  def quote_asked? = (state['quote_held'] || state['quote_asked']).present? && config.skill_on?(:quote)
+
   def next_step
+    return 'te pidió su cotización: mándasela ahora con cotizar y despídete con el siguiente paso.' if quote_asked?
+
     if config.skill_on?(:appointments)
       'llama ver_horarios y ofrécele 2 o 3 de los que regrese, tal cual (NUNCA inventes horarios); no llames prospecto_calificado.'
     else

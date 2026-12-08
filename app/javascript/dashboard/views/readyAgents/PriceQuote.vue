@@ -66,7 +66,8 @@ export default {
       return this.value.price_source === 'catalog' && this.hasCatalog;
     },
     flows() {
-      if (this.value.price_source === 'none') return ['none'];
+      // «No contesta dudas» (Cómo platica): solo pregunta y califica, no da precios ni cotiza.
+      if (this.disabled || this.value.price_source === 'none') return ['none'];
       return this.builds
         ? ['quote', 'asked', 'advisor', 'none']
         : ['quote', 'asked', 'none'];
@@ -79,6 +80,13 @@ export default {
     },
   },
   watch: {
+    disabled: {
+      immediate: true,
+      handler(off) {
+        if (off && this.value.price_flow !== 'none')
+          this.emit({ price_flow: 'none' });
+      },
+    },
     // Si cambia la fuente, la elección se vuelve a acomodar (p. ej. sin Catálogo ya no arma la cotización).
     'value.price_source'() {
       const flow = this.flows.includes(this.value.price_flow)
@@ -169,8 +177,11 @@ export default {
           </span>
         </span>
       </label>
+      <p v-if="disabled" class="m-0 text-xs text-amber-700">
+        {{ t('NO_DOUBTS') }}
+      </p>
       <p
-        v-if="!builds && value.price_source !== 'none'"
+        v-else-if="!builds && value.price_source !== 'none'"
         class="m-0 text-xs text-slate-500"
       >
         {{ hasCatalog ? t('ONLY_CATALOG') : t('NO_CATALOG') }}
@@ -200,6 +211,36 @@ export default {
         <span>
           {{ t(`SEND.${mode}`) }}
           <span v-if="mode === 'draft'" class="text-xs text-woot-600">
+            {{ t('RECOMMENDED') }}
+          </span>
+        </span>
+      </label>
+    </fieldset>
+
+    <fieldset
+      v-if="quoting"
+      class="flex flex-col gap-1 p-2 m-0 border rounded-md border-slate-100 dark:border-slate-700"
+      data-test="quote-when"
+    >
+      <legend
+        class="px-1 text-xs font-medium text-slate-600 dark:text-slate-300"
+      >
+        {{ t('AFTER.TITLE') }}
+      </legend>
+      <label
+        v-for="after in [true, false]"
+        :key="String(after)"
+        class="flex items-start gap-2 text-sm cursor-pointer"
+      >
+        <input
+          type="radio"
+          class="!m-0 mt-1 shrink-0"
+          :checked="(quote.after_questions !== false) === after"
+          @change="setQuote('after_questions', after)"
+        />
+        <span>
+          {{ t(after ? 'AFTER.YES' : 'AFTER.NO') }}
+          <span v-if="after" class="text-xs text-woot-600">
             {{ t('RECOMMENDED') }}
           </span>
         </span>
@@ -264,7 +305,11 @@ export default {
       </p>
     </template>
     <p class="m-0 text-xs text-slate-500">
-      {{ quoting ? t('HINT_QUOTING') : t('HINT_NO_QUOTE') }}
+      {{
+        quoting
+          ? t(quote.after_questions === false ? 'HINT_QUOTING' : 'HINT_AFTER')
+          : t('HINT_NO_QUOTE')
+      }}
     </p>
   </div>
 </template>

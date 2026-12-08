@@ -14,6 +14,7 @@
 #
 #   memoria: state['quote'] = { 'id', 'folio' }
 class Motor2::Skills::Quote < Motor2::Skills::Base
+  include Motor2::Skills::QuoteHold
   include Motor2::Skills::QuoteCart
 
   ITEM = { type: 'object', properties: { producto: STR, cantidad: { type: 'number' } }, required: %w[producto] }.freeze
@@ -53,7 +54,10 @@ class Motor2::Skills::Quote < Motor2::Skills::Base
     kept.join(' ').strip
   end
 
-  def prepare(history) = cart_prepare(history)
+  def prepare(history)
+    note_quote_asked(history)
+    cart_prepare(history)
+  end
 
   def cart_shown_without_breakdown?(reply)
     cart? && reply.to_s.exclude?('Subtotal') && trace.tools.any? { |t| CART_TOOLS.include?(t['name']) && t['ok'] } && cart_items.any?
@@ -75,8 +79,8 @@ class Motor2::Skills::Quote < Motor2::Skills::Base
   private
 
   def quote_call(args)
-    data = missing_contact
-    return { error: "Antes de cotizar pídele su #{data.join(' y ')} (en una pregunta) y guárdalo con actualizar_contacto." } if data.any?
+    early = before_quote
+    return early if early
 
     items, missing = quote_items(Array(args['partidas']).first(MAX_ITEMS))
     return { error: "No están en el Catálogo: #{missing.join(', ')}. Pregúntale qué producto es o pásalo al vendedor." } if missing.any?
@@ -86,6 +90,8 @@ class Motor2::Skills::Quote < Motor2::Skills::Base
     created(existing_quote ? rebuild(existing_quote, items) : build(items, args['notas']))
   end
 
+  # Atención a prospectos con «después de tus preguntas»: aunque llegue directo a un producto, primero se le hacen las
+  # preguntas (mientras, precios y su cotización en el chat). Si la vuelve a pedir, ya se le manda (como «pide una persona»).
   # Las partidas que dijo o, sin partidas, las de su cuenta.
   def quote_items(rows) = rows.empty? && cart? ? [cart_items, []] : items_for(rows)
 

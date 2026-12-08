@@ -128,9 +128,57 @@ RSpec.describe Motor2::Functions::Prospects do
       expect(sheet.prompt).to include('Cotización formal: no la armas tú')
     end
 
+    it 'con «No contesta dudas» no da precios ni cotiza, aunque haya elegido otra cosa' do
+      quiet = function('doubts' => 'defer', 'price_source' => 'catalog', 'price_flow' => 'quote', 'quote' => { 'mode' => 'send' })
+      expect([quiet.price_flow, quiet.quote_mode, quiet.effective_price_mode]).to eq(%w[none off advisor])
+    end
+
+    it 'si pide la cotización antes de terminar las preguntas, primero las preguntas (salvo que lo elija así)', :aggregate_failures do
+      expect(function('price_source' => 'catalog', 'price_flow' => 'quote', 'quote' => { 'mode' => 'draft' }).quote_after_questions?)
+        .to be true
+      expect(function('price_source' => 'catalog', 'price_flow' => 'quote',
+                      'quote' => { 'mode' => 'draft', 'after_questions' => false }).quote_after_questions?).to be false
+      expect(function('price_source' => 'catalog', 'quote' => { 'mode' => 'draft' }).quote_after_questions?).to be false
+    end
+
     it 'los agentes de antes (sin la elección) siguen como estaban' do
       old = function('price_source' => 'catalog', 'price_mode' => 'advisor', 'quote' => { 'mode' => 'send', 'cart' => true })
       expect([old.quote_mode, old.quote_cart?, old.effective_price_mode, old.cart_word]).to eq(['send', true, 'advisor', 'cuenta'])
+    end
+  end
+
+  describe 'la cotización espera a las preguntas (Motor2::Skills::QuoteHold)' do
+    let(:hold) do
+      Class.new do
+        include Motor2::Skills::QuoteHold
+        public :hold_quote?, :note_quote_asked
+
+        attr_accessor :state, :turn, :function
+
+        def missing_contact = []
+      end.new
+    end
+    let(:flow) { instance_double(Motor2::Skills::Qualify, pending_now: [{ ask: '¿Para cuándo?' }]) }
+
+    before do
+      hold.state = {}
+      hold.function = instance_double(described_class, quote_after_questions?: true)
+    end
+
+    def say(text) = hold.instance_variable_set(:@turn, instance_double(Motor2::Runner, last_customer: text, qualify_skill: flow))
+
+    it 'la detiene mientras falten preguntas y la deja salir si la vuelve a pedir', :aggregate_failures do
+      say('mándame la cotización')
+      expect(hold.hold_quote?).to be true
+      hold.send(:hold_quote)
+      expect(hold.hold_quote?).to be true # mismo mensaje
+      say('no quiero contestar, solo mándame la cotización')
+      expect(hold.hold_quote?).to be false
+    end
+
+    it 'recuerda que la pidió para mandarla al terminar las preguntas' do
+      hold.note_quote_asked([{ role: 'user', content: 'Quiero cotización del corte' }])
+      expect(hold.state).to include('quote_asked' => true)
     end
   end
 end

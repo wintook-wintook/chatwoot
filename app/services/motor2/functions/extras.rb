@@ -48,7 +48,9 @@ module Motor2::Functions::Extras
 
     { 'mode' => raw['mode'].to_s.presence_in(QUOTE_MODES) || 'off', 'follow' => raw['follow'].to_s != 'false',
       'follow_days' => raw['follow_days'].to_i.clamp(1, 15), 'template' => raw['template'].to_s.strip.first(200).presence,
-      'cart' => ActiveModel::Type::Boolean.new.cast(raw['cart']) || false }.compact
+      'cart' => ActiveModel::Type::Boolean.new.cast(raw['cart']) || false,
+      # Atención a prospectos (2026-12-08): primero sus preguntas, después la cotización (Motor2::Skills::Quote#hold_quote).
+      'after_questions' => (ActiveModel::Type::Boolean.new.cast(raw['after_questions']) if raw.key?('after_questions')) }.compact
   end
 
   def follow_up

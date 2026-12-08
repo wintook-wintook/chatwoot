@@ -482,6 +482,9 @@
   },
   "READY_AGENTS": {
     "PRICE_QUOTE": {
+      "AFTER": {"TITLE": "Si pide su cotización antes de terminar tus preguntas…", "YES": "Primero le hace tus preguntas (mientras le da precios y va armando su cotización) y después se la manda; si la vuelve a pedir, se la manda ya", "NO": "Se la arma en ese momento, aunque falten preguntas"},
+      "HINT_AFTER": "Aunque llegue directo a un producto, primero le hace tus preguntas; cuando las contesta, le manda su cotización y eso lo califica como caliente («interesado» y #cotizacion) y pasa al vendedor. Antes le pide los datos obligatorios de «Al calificar».",
+      "NO_DOUBTS": "Elegiste que no conteste dudas (paso «Cómo platica»): solo pregunta y califica, así que no da precios ni cotiza. Lo que pida queda anotado para tu asesor.",
       "SOURCE": "¿De dónde salen tus precios?",
       "FLOW": "¿Cómo maneja los precios?",
       "RECOMMENDED": "(recomendado)",

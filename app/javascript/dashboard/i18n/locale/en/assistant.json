@@ -482,6 +482,9 @@
   },
   "READY_AGENTS": {
     "PRICE_QUOTE": {
+      "AFTER": {"TITLE": "If they ask for the quote before finishing your questions…", "YES": "First asks your questions (meanwhile gives prices and builds the quote) and then sends it; if they ask again, sends it right away", "NO": "Builds it right away, even if questions are missing"},
+      "HINT_AFTER": "Even if they come straight to a product, it first asks your questions; once answered, it sends the quote, which qualifies them as hot («interesado» and #cotizacion) and hands them to the seller. First it asks for the required data from «When qualified».",
+      "NO_DOUBTS": "You chose not to answer questions («How it talks»): it only asks and qualifies, so it gives no prices and no quotes. What they ask for is noted for your advisor.",
       "SOURCE": "Where are your prices?",
       "FLOW": "How does it handle prices?",
       "RECOMMENDED": "(recommended)",
