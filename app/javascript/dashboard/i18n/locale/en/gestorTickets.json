@@ -3856,11 +3856,6 @@
         "SAT_CODE": "SAT code"
       }
     },
-    "VARIABLE_PRICE": {
-      "YES": "Variable price",
-      "NO": "Fixed price",
-      "TOGGLE": "Click to switch between fixed and variable price"
-    },
     "FORM_EXTRA": {
       "CATEGORY_NONE": "No category",
       "UNIT_NONE": "No unit",

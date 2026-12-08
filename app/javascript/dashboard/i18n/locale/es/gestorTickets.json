@@ -3867,11 +3867,6 @@
         "SAT_CODE": "Clave SAT"
       }
     },
-    "VARIABLE_PRICE": {
-      "YES": "Precio variable",
-      "NO": "Precio fijo",
-      "TOGGLE": "Clic para cambiar entre precio fijo y variable"
-    },
     "FORM_EXTRA": {
       "CATEGORY_NONE": "Sin categoría",
       "UNIT_NONE": "Sin unidad",
