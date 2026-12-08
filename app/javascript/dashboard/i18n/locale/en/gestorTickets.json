@@ -4073,6 +4073,18 @@
       "WON": "Won"
     },
     "EDITOR": {
+      "USE_CATALOG": "🔗 Replace with a product",
+      "CANCEL_PICK": "Cancel",
+      "FREE_CAPTURE": "Free entry",
+      "FREE_DESCRIPTION": "What are you quoting? (not in the catalog)",
+      "FREE_TO_CATALOG": "Send to «to catalog»",
+      "FREE_TO_CATALOG_HINT": "Created in the catalog as «To catalog» so it gets completed for next time.",
+      "FREE_ONLY_HERE": "Only in this quote (don't catalog)",
+      "FREE_ONLY_HERE_HINT": "Not saved to the catalog.",
+      "FREE_ADD": "Add line",
+      "FREE_LABEL_CATALOG": "Free entry · to catalog",
+      "FREE_LABEL_HERE": "Free entry · not cataloged",
+      "USE_CATALOG_PRICE": "«{name}» has a fixed price: the price changed from {before} to {after}.",
       "PRICE_LOCKED": "Fixed catalog price: only roles with «Change prices» can change it.",
       "PRICE_FIXED": "🔒 Fixed price",
       "PRICE_LIST": "Price list",

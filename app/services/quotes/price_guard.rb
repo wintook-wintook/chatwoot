@@ -9,7 +9,8 @@
 module Quotes::PriceGuard
   module_function
 
-  def can_change?(grant, item) = item.nil? || item.variable_price? || grant.can?(:change_prices)
+  # «Por catalogar» (una captura libre que se mandó al catálogo) sigue como partida libre: su precio se puede cambiar.
+  def can_change?(grant, item) = item.nil? || item.variable_price? || item.uncatalogued? || grant.can?(:change_prices)
 
   def fixed_price(item, price_list_id) = item.quote_unit_price(item.price_in(price_list_id)).to_d.round(2)
 

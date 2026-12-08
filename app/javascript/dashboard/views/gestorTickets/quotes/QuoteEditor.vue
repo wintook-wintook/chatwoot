@@ -55,6 +55,7 @@ export default {
       loading: !!this.quoteId,
       saving: false,
       form: this.blankForm(),
+      freeForm: null, // «Captura libre»: { text, catalog }
       items: [],
       openOpportunities: [],
       outcomeStatus: null,
@@ -501,16 +502,23 @@ export default {
     },
     addCatalogItem(item) {
       this.items.push({
-        price_locked: !this.canChangePrices && !item.variable_price,
-        catalog_item_id: item.id,
-        description: item.name,
-        kind: item.kind,
-        unit: item.unit,
+        ...this.catalogFields(item),
         quantity: 1,
         // Productos y servicios › Parámetros: su impuesto y, si el precio ya lo incluye, sin él.
         // Migración CRM Zeus: el de la lista de precios de la cotización, si tiene.
         unit_price: this.listPrice(item),
         discount_percent: 0,
+      });
+      if (!this.form.currency) this.form.currency = item.currency;
+    },
+    // Lo que una partida toma de su producto del catálogo.
+    catalogFields(item) {
+      return {
+        price_locked: !this.canChangePrices && !item.variable_price,
+        catalog_item_id: item.id,
+        description: item.name,
+        kind: item.kind,
+        unit: item.unit,
         tax_percent: item.tax_percent ?? this.defaultTax,
         tax_rate_id:
           item.tax_rate_id || (this.defaultRate && this.defaultRate.id),
@@ -518,8 +526,50 @@ export default {
         extra_taxes: item.extra_taxes || [],
         // El kit sale desglosado: sus componentes sin precio (el precio es el del kit).
         components: item.is_kit ? item.components || [] : [],
+        add_to_catalog: false,
+      };
+    },
+    // Captura libre (2026-12-08): por botón; ahí se decide si va a «por catalogar».
+    openFreeForm() {
+      this.freeForm = { text: '', catalog: false };
+      this.$nextTick(() => this.$refs.freeText && this.$refs.freeText.focus());
+    },
+    addFreeFromForm() {
+      const text = this.freeForm && this.freeForm.text.trim();
+      if (!text) return;
+      this.addFreeItem(text, this.freeForm.catalog);
+      this.freeForm = null;
+    },
+    // Partida libre: sin producto, o con uno «por catalogar» que salió de una captura libre.
+    isFreeLine(item) {
+      return !item.catalog_item_id || !!item.uncatalogued;
+    },
+    freeLabel(item) {
+      return item.add_to_catalog || item.uncatalogued
+        ? this.$t('QUOTES.EDITOR.FREE_LABEL_CATALOG')
+        : this.$t('QUOTES.EDITOR.FREE_LABEL_HERE');
+    },
+    // «Cambiar por producto»: la partida libre pasa a ser un producto del catálogo. Se quedan la cantidad y el descuento; el
+    // precio que tenía se queda si puede cambiarlo (permiso o precio variable), si no toma el del producto y se avisa.
+    useCatalogFor(line, product) {
+      const fields = this.catalogFields(product);
+      const before = Number(line.unit_price) || 0;
+      const keep = !fields.price_locked && before > 0;
+      const price = keep ? before : this.listPrice(product);
+      Object.assign(line, fields, {
+        unit_price: price,
+        uncatalogued: false,
+        picking: false,
       });
-      if (!this.form.currency) this.form.currency = item.currency;
+      if (!keep && before > 0 && Number(price) !== before) {
+        useAlert(
+          this.$t('QUOTES.EDITOR.USE_CATALOG_PRICE', {
+            name: product.name,
+            before: this.money(before),
+            after: this.money(price),
+          })
+        );
+      }
     },
     listPrice(item) {
       const listId = Number(this.form.price_list_id);
@@ -574,7 +624,7 @@ export default {
       });
       this.$set(part, 'picking', false);
     },
-    addFreeItem(text) {
+    addFreeItem(text, toCatalog = false) {
       this.items.push({
         catalog_item_id: null,
         description: text,
@@ -590,7 +640,7 @@ export default {
         withholdings: [],
         extra_taxes: [],
         components: [],
-        add_to_catalog: false, // Migración CRM Zeus: «por catalogar»
+        add_to_catalog: toCatalog, // Migración CRM Zeus: «por catalogar» (se elige en «Captura libre»)
       });
     },
     lineTotal(item) {
@@ -1222,19 +1272,45 @@ export default {
                       type="text"
                       class="!mb-0"
                       :disabled="!editable"
+                      data-test="quote-item-description"
                     />
-                    <!-- Migración CRM Zeus: la partida libre se puede dar de alta «por catalogar» -->
-                    <label
-                      v-if="editable && !item.catalog_item_id && !item.id"
-                      class="flex items-center gap-1 mt-1 mb-0 text-xs text-slate-500"
+                    <!-- Captura libre (sin producto, o «por catalogar»): qué se decidió y «Cambiar por producto» -->
+                    <div
+                      v-if="isFreeLine(item)"
+                      class="flex flex-wrap items-center gap-2 mt-1 text-xs"
                     >
-                      <input
-                        v-model="item.add_to_catalog"
-                        type="checkbox"
-                        class="m-0"
-                      />
-                      {{ $t('QUOTES.EDITOR.ADD_TO_CATALOG') }}
-                    </label>
+                      <span
+                        class="px-1.5 rounded bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
+                      >
+                        {{ freeLabel(item) }}
+                      </span>
+                      <button
+                        v-if="editable && !item.picking"
+                        type="button"
+                        class="text-woot-600 hover:underline"
+                        data-test="quote-item-use-catalog"
+                        @click="$set(item, 'picking', true)"
+                      >
+                        {{ $t('QUOTES.EDITOR.USE_CATALOG') }}
+                      </button>
+                      <div
+                        v-if="item.picking"
+                        class="flex items-center w-full gap-2"
+                      >
+                        <CatalogPicker
+                          :allow-free="false"
+                          :filters="{ sellable: true }"
+                          @select="product => useCatalogFor(item, product)"
+                        />
+                        <button
+                          type="button"
+                          class="text-slate-500 hover:underline"
+                          @click="$set(item, 'picking', false)"
+                        >
+                          {{ $t('QUOTES.EDITOR.CANCEL_PICK') }}
+                        </button>
+                      </div>
+                    </div>
                   </td>
                   <td class="px-1 py-1">
                     <input
@@ -1458,12 +1534,89 @@ export default {
           </table>
         </div>
         <div v-if="editable" class="mt-2 md:w-1/2">
-          <CatalogPicker
-            :filters="{ sellable: true }"
-            :allow-free="!distributor"
-            @select="addCatalogItem"
-            @free="addFreeItem"
-          />
+          <!-- 1. Buscar un producto del catálogo · 2. «Captura libre» (y ahí se decide si va a «por catalogar») -->
+          <div class="flex items-start gap-2">
+            <CatalogPicker
+              :filters="{ sellable: true }"
+              :allow-free="false"
+              @select="addCatalogItem"
+            />
+            <woot-button
+              v-if="!distributor && !freeForm"
+              size="small"
+              variant="smooth"
+              color-scheme="secondary"
+              icon="edit"
+              class="flex-shrink-0"
+              data-test="quote-free-capture"
+              @click="openFreeForm"
+            >
+              {{ $t('QUOTES.EDITOR.FREE_CAPTURE') }}
+            </woot-button>
+          </div>
+          <div
+            v-if="freeForm"
+            class="flex flex-col gap-2 p-3 mt-2 rounded-lg bg-slate-50 dark:bg-slate-800"
+            data-test="quote-free-form"
+          >
+            <label class="text-xs text-slate-600 dark:text-slate-300">
+              {{ $t('QUOTES.EDITOR.FREE_DESCRIPTION') }}
+              <input
+                ref="freeText"
+                v-model="freeForm.text"
+                type="text"
+                class="!mb-0"
+                data-test="quote-free-text"
+                @keydown.enter.prevent="addFreeFromForm"
+              />
+            </label>
+            <label class="flex items-start gap-2 text-sm">
+              <input
+                v-model="freeForm.catalog"
+                type="radio"
+                :value="true"
+                class="m-0 mt-1"
+              />
+              <span>
+                {{ $t('QUOTES.EDITOR.FREE_TO_CATALOG') }}
+                <span class="block text-xs text-slate-500">
+                  {{ $t('QUOTES.EDITOR.FREE_TO_CATALOG_HINT') }}
+                </span>
+              </span>
+            </label>
+            <label class="flex items-start gap-2 text-sm">
+              <input
+                v-model="freeForm.catalog"
+                type="radio"
+                :value="false"
+                class="m-0 mt-1"
+              />
+              <span>
+                {{ $t('QUOTES.EDITOR.FREE_ONLY_HERE') }}
+                <span class="block text-xs text-slate-500">
+                  {{ $t('QUOTES.EDITOR.FREE_ONLY_HERE_HINT') }}
+                </span>
+              </span>
+            </label>
+            <div class="flex gap-2">
+              <woot-button
+                size="small"
+                :disabled="!freeForm.text.trim()"
+                data-test="quote-free-add"
+                @click="addFreeFromForm"
+              >
+                {{ $t('QUOTES.EDITOR.FREE_ADD') }}
+              </woot-button>
+              <woot-button
+                size="small"
+                variant="clear"
+                color-scheme="secondary"
+                @click="freeForm = null"
+              >
+                {{ $t('QUOTES.EDITOR.CANCEL_PICK') }}
+              </woot-button>
+            </div>
+          </div>
         </div>
         <dl
           v-if="!amountsHidden"

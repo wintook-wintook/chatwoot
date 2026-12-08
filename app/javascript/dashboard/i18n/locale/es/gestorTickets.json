@@ -4084,6 +4084,18 @@
       "WON": "Ganadas"
     },
     "EDITOR": {
+      "USE_CATALOG": "🔗 Cambiar por producto",
+      "CANCEL_PICK": "Cancelar",
+      "FREE_CAPTURE": "Captura libre",
+      "FREE_DESCRIPTION": "¿Qué vas a cotizar? (no está en el catálogo)",
+      "FREE_TO_CATALOG": "Mandarlo a «por catalogar»",
+      "FREE_TO_CATALOG_HINT": "Se crea en el catálogo como «Por catalogar» para que lo completen y quede para la próxima.",
+      "FREE_ONLY_HERE": "Solo en esta cotización (no catalogar)",
+      "FREE_ONLY_HERE_HINT": "No se guarda en el catálogo.",
+      "FREE_ADD": "Agregar partida",
+      "FREE_LABEL_CATALOG": "Captura libre · por catalogar",
+      "FREE_LABEL_HERE": "Captura libre · no catalogada",
+      "USE_CATALOG_PRICE": "«{name}» tiene precio fijo: el precio cambió de {before} a {after}.",
       "PRICE_LOCKED": "Precio fijo del catálogo: solo quien tiene «Cambiar precios» en su rol puede cambiarlo.",
       "PRICE_FIXED": "🔒 Precio fijo",
       "PRICE_LIST": "Lista de precios",
