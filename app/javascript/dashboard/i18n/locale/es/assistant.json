@@ -481,7 +481,20 @@
     }
   },
   "READY_AGENTS": {
+    "FOLLOW_STAGES": {
+      "NOTE": "Hay un seguimiento por etapa y solo corre el de la etapa en que está el cliente: al avanzar (lo calificas, le mandas la cotización, agenda cita o lo pasas al vendedor), el anterior se detiene. Nunca le llegan dos a la vez.",
+      "CHAT": "1. Si deja de contestar a media plática",
+      "QUOTE": "2. Después de mandarle su cotización",
+      "QUOTE_OFF": "Este agente no manda cotizaciones.",
+      "GO_PRICES": "Prenderlas en Precios y cotización",
+      "APPOINTMENT": "3. Si agenda cita",
+      "APPOINTMENT_OFF": "Solo si en «Al calificar» eliges «Agendarle una cita».",
+      "SELLER": "4. Al pasarlo al vendedor"
+    },
     "PRICE_QUOTE": {
+      "FOLLOW_LINE": "Si no contesta, le pregunta por ella a los {days} días.",
+      "FOLLOW_LINE_OFF": "No le pregunta por la cotización.",
+      "FOLLOW_EDIT": "Cambiarlo en Seguimiento",
       "AFTER": {"TITLE": "Si pide su cotización antes de terminar tus preguntas…", "YES": "Primero le hace tus preguntas (mientras le da precios y va armando su cotización) y después se la manda; si la vuelve a pedir, se la manda ya", "NO": "Se la arma en ese momento, aunque falten preguntas"},
       "HINT_AFTER": "Aunque llegue directo a un producto, primero le hace tus preguntas; cuando las contesta, le manda su cotización y eso lo califica como caliente («interesado» y #cotizacion) y pasa al vendedor. Antes le pide los datos obligatorios de «Al calificar».",
       "NO_DOUBTS": "Elegiste que no conteste dudas (paso «Cómo platica»): solo pregunta y califica, así que no da precios ni cotiza. Lo que pida queda anotado para tu asesor.",
@@ -895,7 +908,7 @@
       "instructions": "Algo más que deba saber o hacer (opcional). Si contradice lo anterior, gana esto.",
       "test": "Prueba en el chat de la derecha como si fueras un prospecto y, si te gusta, guarda.",
       "files": "Las imágenes y archivos que manda y cuándo. Prueba en el chat de la derecha y guarda.",
-      "follow": "Si deja de contestar: los recordatorios, las plantillas y la línea de tiempo de lo que va a pasar.",
+      "follow": "Lo que pasa después, por etapa: si deja de contestar a media plática, después de su cotización, si agenda cita y al pasarlo al vendedor.",
       "quote": "Si pide una cotización la arma en ese momento y eso lo califica (caliente); antes le pide los datos obligatorios."
     },
     "STEP_TEST": {

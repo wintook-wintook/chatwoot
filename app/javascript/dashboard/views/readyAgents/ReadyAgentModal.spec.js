@@ -111,7 +111,9 @@ describe('ReadyAgentModal · asistente paso a paso', () => {
     vm.go('agent');
     vm.next();
     expect(vm.step).toBe('business');
-    vm.go('files'); // el último: probar y guardar ya no es un paso (el chat siempre está a la derecha)
+    vm.next(); // después de «Tu empresa», lo principal: qué le pregunta
+    expect(vm.step).toBe('questions');
+    vm.go('prices'); // «Precios y cotización» va al último
     expect(vm.isLast).toBe(true);
   });
 

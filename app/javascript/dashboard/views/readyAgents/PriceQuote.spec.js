@@ -66,4 +66,22 @@ describe('PriceQuote', () => {
     expect(wrapper.vm.flows).toEqual(['quote', 'asked', 'none']);
     expect(wrapper.find('[data-test="quote-follow"]').exists()).toBe(false);
   });
+
+  it('con cotización enseña su seguimiento en una línea y lleva a Seguimiento', async () => {
+    const wrapper = shallowMount(PriceQuote, {
+      propsData: {
+        value: {
+          price_source: 'catalog',
+          price_flow: 'quote',
+          quote: { mode: 'draft', follow_days: 5 },
+        },
+        hasCatalog: true,
+      },
+      mocks: { $t: (key, p) => `${key}${p ? JSON.stringify(p) : ''}` },
+    });
+    const line = wrapper.find('[data-test="quote-follow-line"]');
+    expect(line.text()).toContain('{"days":5}');
+    await line.find('button').trigger('click');
+    expect(wrapper.emitted().goFollow).toBeTruthy();
+  });
 });

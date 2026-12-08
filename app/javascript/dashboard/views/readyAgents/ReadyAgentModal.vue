@@ -23,6 +23,7 @@ import AgentVoice from './AgentVoice.vue';
 import AgentBusiness from './AgentBusiness.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
 import PriceQuote, { flowOf, settingsFor } from './PriceQuote.vue';
+import QuoteFollow from './QuoteFollow.vue';
 import TemplateEye from './TemplateEye.vue';
 import UnitTypesAPI from 'dashboard/api/unitTypes';
 
@@ -57,17 +58,18 @@ const LEGACY = {
   off_topic: { discard: 'redirect' },
 };
 const CONTACT_FIELDS = ['name', 'email', 'company', 'city'];
+// 2026-12-08 (orden que pidió el usuario): después de «Tu empresa», «Qué le preguntas» (lo principal del agente);
+// «Precios y cotización» (antes «Cotizaciones» y lo de precios de «Qué sabe») al último.
 const STEPS = [
   'agent',
   'business',
-  'knows',
-  // 2026-12-08: «Precios y cotización» (antes «Cotizaciones» y lo de precios de «Qué sabe»).
-  'prices',
   'questions',
+  'knows',
   'talk',
   'qualify',
   'follow',
   'files',
+  'prices',
 ];
 // 2026-12-08: al crear, «modo rápido»: solo lo esencial (nombre y bandejas, qué le pregunta y a quién se lo pasa); lo
 // demás queda con los valores recomendados y se abre con «Ver todos los ajustes».
@@ -156,6 +158,7 @@ export default {
     SourceOrder,
     FollowUpPlan,
     PriceQuote,
+    QuoteFollow,
     TemplateEye,
     AgentVoice,
     WizardTabs,
@@ -1085,20 +1088,126 @@ export default {
               :price-options="priceOptions"
               :unit-types="unitTypes"
               :has-catalog="hasCatalog"
-              :templates="waTemplates"
               :disabled="!answersDoubts"
               :sheet-faq="priceSheetFaq"
+              @goFollow="go('follow')"
             />
           </template>
 
           <!-- Seguimiento: si deja de contestar (Motor2::FollowUp), con su línea de tiempo -->
+          <!-- Seguimiento por etapa (2026-12-08): solo corre el de la etapa en que está el cliente; al avanzar, el anterior
+               se detiene (Motor2::FollowUp, QuoteFollowUpJob, AppointmentNotice, AttendClock). -->
           <template v-if="step === 'follow'">
-            <FollowUpPlan
-              v-model="form.settings.follow_up"
-              :templates="waTemplates"
-              :quote="form.settings.quote"
-              kind="prospects"
-            />
+            <p
+              class="p-2 m-0 text-xs rounded-md bg-woot-25 text-woot-800 dark:bg-woot-900/30 dark:text-woot-100"
+            >
+              {{ t('FOLLOW_STAGES.NOTE') }}
+            </p>
+            <section class="flex flex-col gap-2" data-test="follow-stage-chat">
+              <h4 class="m-0 text-sm font-semibold">
+                {{ t('FOLLOW_STAGES.CHAT') }}
+              </h4>
+              <FollowUpPlan
+                v-model="form.settings.follow_up"
+                :templates="waTemplates"
+                :quote="form.settings.quote"
+                kind="prospects"
+              />
+            </section>
+            <section class="flex flex-col gap-2" data-test="follow-stage-quote">
+              <h4 class="m-0 text-sm font-semibold">
+                {{ t('FOLLOW_STAGES.QUOTE') }}
+              </h4>
+              <QuoteFollow
+                v-if="form.settings.quote && form.settings.quote.mode !== 'off'"
+                v-model="form.settings.quote"
+                :templates="waTemplates"
+              />
+              <p v-else class="m-0 text-xs text-slate-500">
+                {{ t('FOLLOW_STAGES.QUOTE_OFF') }}
+                <button
+                  type="button"
+                  class="font-medium text-woot-600 hover:underline"
+                  @click="go('prices')"
+                >
+                  {{ t('FOLLOW_STAGES.GO_PRICES') }}
+                </button>
+              </p>
+            </section>
+            <section
+              class="flex flex-col gap-2"
+              data-test="follow-stage-appointment"
+            >
+              <h4 class="m-0 text-sm font-semibold">
+                {{ t('FOLLOW_STAGES.APPOINTMENT') }}
+              </h4>
+              <template v-if="appointment">
+                <label class="flex items-start gap-2 text-sm">
+                  <input
+                    v-model="form.settings.appointment_notice.on"
+                    type="checkbox"
+                    class="!m-0 mt-1"
+                  />
+                  {{ t('FIELDS.APPOINTMENT_NOTICE') }}
+                </label>
+                <label
+                  v-if="
+                    form.settings.appointment_notice.on && waTemplates.length
+                  "
+                  class="block"
+                >
+                  <span class="field-label">{{
+                    t('FIELDS.APPOINTMENT_NOTICE_TEMPLATE')
+                  }}</span>
+                  <span class="flex items-center gap-2">
+                    <select
+                      v-model="form.settings.appointment_notice.template"
+                      class="!mb-0"
+                    >
+                      <option value="">{{ t('FIELDS.NO_TEMPLATE') }}</option>
+                      <option
+                        v-for="tpl in waTemplates"
+                        :key="tpl"
+                        :value="tpl"
+                      >
+                        {{ tpl }}
+                      </option>
+                    </select>
+                    <TemplateEye
+                      v-if="form.settings.appointment_notice.template"
+                      :key="form.settings.appointment_notice.template"
+                      :name="form.settings.appointment_notice.template"
+                    />
+                  </span>
+                </label>
+              </template>
+              <p v-else class="m-0 text-xs text-slate-500">
+                {{ t('FOLLOW_STAGES.APPOINTMENT_OFF') }}
+              </p>
+            </section>
+            <section
+              class="flex flex-col gap-2"
+              data-test="follow-stage-seller"
+            >
+              <h4 class="m-0 text-sm font-semibold">
+                {{ t('FOLLOW_STAGES.SELLER') }}
+              </h4>
+              <label class="block">
+                <span class="field-label">{{ t('FIELDS.ATTEND_HOURS') }}</span>
+                <select v-model.number="form.settings.attend_hours">
+                  <option v-for="h in [0, 1, 2, 4, 8]" :key="h" :value="h">
+                    {{
+                      h
+                        ? t('FIELDS.ATTEND_HOURS_N', { n: h })
+                        : t('FIELDS.ATTEND_OFF')
+                    }}
+                  </option>
+                </select>
+                <span class="block mt-1 text-xs text-slate-500">{{
+                  t('FIELDS.ATTEND_HINT')
+                }}</span>
+              </label>
+            </section>
           </template>
 
           <template v-if="step === 'qualify' && subTab === 'after'">
@@ -1198,38 +1307,6 @@ export default {
                   </span>
                 </span>
               </label>
-              <label class="flex items-start gap-2 text-sm">
-                <input
-                  v-model="form.settings.appointment_notice.on"
-                  type="checkbox"
-                  class="!m-0 mt-1"
-                />
-                {{ t('FIELDS.APPOINTMENT_NOTICE') }}
-              </label>
-              <label
-                v-if="form.settings.appointment_notice.on && waTemplates.length"
-                class="block"
-              >
-                <span class="field-label">{{
-                  t('FIELDS.APPOINTMENT_NOTICE_TEMPLATE')
-                }}</span>
-                <span class="flex items-center gap-2">
-                  <select
-                    v-model="form.settings.appointment_notice.template"
-                    class="!mb-0"
-                  >
-                    <option value="">{{ t('FIELDS.NO_TEMPLATE') }}</option>
-                    <option v-for="tpl in waTemplates" :key="tpl" :value="tpl">
-                      {{ tpl }}
-                    </option>
-                  </select>
-                  <TemplateEye
-                    v-if="form.settings.appointment_notice.template"
-                    :key="form.settings.appointment_notice.template"
-                    :name="form.settings.appointment_notice.template"
-                  />
-                </span>
-              </label>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <label class="block">
@@ -1258,21 +1335,6 @@ export default {
             >
               {{ t('FIELDS.HANDOFF_REQUIRED') }}
             </p>
-            <label class="block">
-              <span class="field-label">{{ t('FIELDS.ATTEND_HOURS') }}</span>
-              <select v-model.number="form.settings.attend_hours">
-                <option v-for="h in [0, 1, 2, 4, 8]" :key="h" :value="h">
-                  {{
-                    h
-                      ? t('FIELDS.ATTEND_HOURS_N', { n: h })
-                      : t('FIELDS.ATTEND_OFF')
-                  }}
-                </option>
-              </select>
-              <span class="block mt-1 text-xs text-slate-500">{{
-                t('FIELDS.ATTEND_HINT')
-              }}</span>
-            </label>
             <span class="field-label">{{ t('FIELDS.REQUIRED_CONTACT') }}</span>
             <div class="flex flex-wrap gap-1.5">
               <button

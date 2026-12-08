@@ -8,7 +8,6 @@
 -->
 <script>
 import UnitOffer from './UnitOffer.vue';
-import TemplateEye from './TemplateEye.vue';
 
 export const PRICE_BY_FLOW = {
   quote: 'always',
@@ -46,7 +45,7 @@ export const flowOf = settings => {
 
 export default {
   name: 'PriceQuote',
-  components: { UnitOffer, TemplateEye },
+  components: { UnitOffer },
   model: { prop: 'value', event: 'input' },
   props: {
     value: { type: Object, required: true },
@@ -54,12 +53,11 @@ export default {
     priceOptions: { type: Array, default: () => [] },
     unitTypes: { type: Array, default: () => [] },
     hasCatalog: { type: Boolean, default: false },
-    templates: { type: Array, default: () => [] },
     // No contesta dudas («Cómo platica»): no busca precios en ninguna fuente.
     disabled: { type: Boolean, default: false },
     sheetFaq: { type: Boolean, default: false },
   },
-  emits: ['input'],
+  emits: ['input', 'goFollow'],
   computed: {
     // Armar la cotización solo con los precios del Catálogo.
     builds() {
@@ -255,55 +253,25 @@ export default {
       @input="v => emit(v)"
     />
 
-    <label
+    <!-- 2026-12-08: el seguimiento de la cotización se configura en la pestaña Seguimiento (con los demás) -->
+    <p
       v-if="quoting"
-      class="flex flex-wrap items-center gap-2 text-xs text-slate-700 dark:text-slate-200"
-      data-test="quote-follow"
+      class="flex flex-wrap items-center gap-1 m-0 text-xs text-slate-600"
+      data-test="quote-follow-line"
     >
-      <input
-        type="checkbox"
-        class="!m-0"
-        :checked="quote.follow !== false"
-        @change="setQuote('follow', $event.target.checked)"
-      />
-      {{ t('FOLLOW') }}
-      <select
-        class="!mb-0 !w-20"
-        :value="quote.follow_days || 3"
-        :disabled="quote.follow === false"
-        @change="setQuote('follow_days', Number($event.target.value))"
+      {{
+        quote.follow === false
+          ? t('FOLLOW_LINE_OFF')
+          : t('FOLLOW_LINE', { days: quote.follow_days || 3 })
+      }}
+      <button
+        type="button"
+        class="font-medium text-woot-600 hover:underline"
+        @click="$emit('goFollow')"
       >
-        <option v-for="d in [1, 2, 3, 5, 7]" :key="d" :value="d">
-          {{ d }}
-        </option>
-      </select>
-      {{ t(quote.mode === 'draft' ? 'DAYS_DRAFT' : 'DAYS') }}
-    </label>
-    <template v-if="quoting && quote.follow !== false">
-      <label class="block">
-        <span
-          class="block mb-1 text-xs font-medium text-slate-600 dark:text-slate-300"
-        >
-          {{ t('TEMPLATE') }}
-        </span>
-        <select
-          class="!mb-0"
-          :value="quote.template || ''"
-          @change="setQuote('template', $event.target.value)"
-        >
-          <option value="">{{ t('NO_TEMPLATE_OPTION') }}</option>
-          <option v-for="name in templates" :key="name" :value="name">
-            {{ name }}
-          </option>
-        </select>
-      </label>
-      <p v-if="!quote.template" class="m-0 text-xs text-amber-700">
-        {{ t('TEMPLATE_WARN') }}
-      </p>
-      <p v-else class="flex items-center gap-1 m-0 text-xs text-slate-500">
-        <TemplateEye :key="quote.template" :name="quote.template" />
-      </p>
-    </template>
+        {{ t('FOLLOW_EDIT') }}
+      </button>
+    </p>
     <p class="m-0 text-xs text-slate-500">
       {{
         quoting

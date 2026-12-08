@@ -481,7 +481,20 @@
     }
   },
   "READY_AGENTS": {
+    "FOLLOW_STAGES": {
+      "NOTE": "There is one follow-up per stage and only the current stage's runs: when the customer moves on (qualified, quote sent, appointment booked or handed to the seller), the previous one stops. They never get two at once.",
+      "CHAT": "1. If they stop replying mid-chat",
+      "QUOTE": "2. After sending the quote",
+      "QUOTE_OFF": "This agent does not send quotes.",
+      "GO_PRICES": "Turn them on in Prices and quote",
+      "APPOINTMENT": "3. If they book an appointment",
+      "APPOINTMENT_OFF": "Only if «Book an appointment» is chosen in «When qualified».",
+      "SELLER": "4. When handed to the seller"
+    },
     "PRICE_QUOTE": {
+      "FOLLOW_LINE": "If no reply, asks about it after {days} days.",
+      "FOLLOW_LINE_OFF": "Does not ask about the quote.",
+      "FOLLOW_EDIT": "Change it in Follow-up",
       "AFTER": {"TITLE": "If they ask for the quote before finishing your questions…", "YES": "First asks your questions (meanwhile gives prices and builds the quote) and then sends it; if they ask again, sends it right away", "NO": "Builds it right away, even if questions are missing"},
       "HINT_AFTER": "Even if they come straight to a product, it first asks your questions; once answered, it sends the quote, which qualifies them as hot («interesado» and #cotizacion) and hands them to the seller. First it asks for the required data from «When qualified».",
       "NO_DOUBTS": "You chose not to answer questions («How it talks»): it only asks and qualifies, so it gives no prices and no quotes. What they ask for is noted for your advisor.",
@@ -895,7 +908,7 @@
       "instructions": "Anything else it should know or do (optional). If it contradicts the above, this wins.",
       "test": "Try it in the chat on the right as if you were a lead and save it if you like it.",
       "files": "The images and files it sends and when. Test in the chat on the right and save.",
-      "follow": "If they stop answering: reminders, templates and the timeline of what will happen.",
+      "follow": "What happens next, by stage: if they stop replying mid-chat, after the quote, if they book an appointment and when handed to the seller.",
       "quote": "If they ask for a quote it builds it right away and that qualifies them (hot); first it asks for the required data."
     },
     "STEP_TEST": {
