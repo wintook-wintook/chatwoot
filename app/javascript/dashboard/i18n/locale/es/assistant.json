@@ -481,6 +481,37 @@
     }
   },
   "READY_AGENTS": {
+    "PRICE_QUOTE": {
+      "SOURCE": "¿De dónde salen tus precios?",
+      "FLOW": "¿Cómo maneja los precios?",
+      "RECOMMENDED": "(recomendado)",
+      "FLOWS": {
+        "quote": "Da el precio y va armando su cotización: «¿Te lo agrego a tu cotización?», le enseña la lista con el total y, cuando la quiere, se la manda",
+        "asked": "Da el precio solo si lo pregunta y va armando su cotización igual",
+        "advisor": "No da precios: junta lo que quiere y arma la cotización para que tu asesor la revise y la mande",
+        "none": "No da precios ni cotiza: anota lo que quiere y lo pasa a tu asesor",
+        "quote_NO_QUOTE": "Da el precio de tus fuentes; la cotización formal la arma tu asesor",
+        "asked_NO_QUOTE": "Da el precio solo si lo pregunta; la cotización formal la arma tu asesor",
+        "advisor_NO_QUOTE": "No da precios: anota lo que quiere y lo pasa a tu asesor",
+        "none_NO_QUOTE": "No da precios ni cotiza: anota lo que quiere y lo pasa a tu asesor"
+      },
+      "ONLY_CATALOG": "Armar la cotización en el chat solo se puede con los precios de tu Catálogo (ahí están los productos, el precio y el IVA).",
+      "NO_CATALOG": "Para que arme la cotización en el chat, da de alta tus productos con precio en Ventas › Catálogo.",
+      "SHEET_FAQ": "Esta hoja está en modo «Preguntas frecuentes». Para que los precios salgan exactos, pásala a modo «Datos» en Ajustes › Bases de conocimiento.",
+      "WHEN_ASKED": "Cuando pide su cotización…",
+      "SEND": {
+        "draft": "La revisa tu vendedor y él se la manda (le avisa con una nota)",
+        "send": "Se la manda directo por el chat (solo precios del Catálogo, sin descuentos) y le avisa al vendedor"
+      },
+      "FOLLOW": "Si no contesta, le pregunta por ella a los",
+      "DAYS": "días",
+      "DAYS_DRAFT": "días de que el vendedor la manda",
+      "TEMPLATE": "Plantilla para preguntarle por la cotización si ya pasaron 24 h",
+      "NO_TEMPLATE_OPTION": "Sin plantilla",
+      "TEMPLATE_WARN": "Sin plantilla, si ya pasaron 24 h desde su último mensaje no se le podrá preguntar (WhatsApp no deja): se le avisa al vendedor para que le escriba.",
+      "HINT_QUOTING": "Si pide su cotización la arma en ese momento (aunque no haya terminado tus preguntas) y eso lo califica como caliente: queda «interesado» con la etiqueta #cotizacion y pasa al vendedor. Antes le pide los datos obligatorios de «Al calificar».",
+      "HINT_NO_QUOTE": "Lo que pida queda anotado y lo pasa a tu asesor para que le dé el precio o la cotización."
+    },
     "QUICK": {
       "ON": "Modo rápido: solo lo esencial. Lo demás (fuentes, cómo platica, seguimiento, cotizaciones) queda con los valores recomendados.",
       "OFF": "Todos los ajustes.",
@@ -832,6 +863,7 @@
     "BACK": "Atrás",
     "NEXT": "Siguiente",
     "STEPS": {
+      "prices": "Precios y cotización",
       "NUMBERED": "{n}. {step}",
       "follow": "Seguimiento",
       "agent": "El agente",
@@ -848,9 +880,10 @@
       "files": "Imágenes y archivos"
     },
     "STEP_HINTS": {
+      "prices": "Dar un precio es empezar su cotización: de dónde salen tus precios, cómo los da, quién le manda la cotización y cómo le ofrece productos.",
       "agent": "Ponle un nombre para tu equipo, el nombre que verá el cliente y las bandejas donde va a atender a quien escriba.",
       "business": "Datos del negocio y cómo habla: los de tu empresa o personalizados para este agente.",
-      "knows": "Dónde busca lo que le preguntan. Las respuestas predefinidas van siempre; marca las demás fuentes que use este agente.",
+      "knows": "Dónde busca lo que le preguntan (los precios van en «Precios y cotización»). Las respuestas predefinidas van siempre; marca las demás fuentes que use este agente.",
       "questions": "Las preguntas que hace para calificarlo, tal cual las escribas y en este orden (cámbialo con ↑ ↓), una por mensaje. Vienen unas de ejemplo: quítalas, cámbialas o agrega las tuyas.",
       "talk": "Su voz (Cómo habla tu empresa), la bienvenida, qué hace cuando pregunta algo, no encuentra la respuesta o pide una persona, y tus indicaciones en texto libre (abajo).",
       "qualify": "Cuándo califica y cuándo se descarta, qué hace al calificarlo (a quién se lo pasa, citas, cotizaciones) y las objeciones frecuentes.",

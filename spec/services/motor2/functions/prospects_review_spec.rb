@@ -106,4 +106,31 @@ RSpec.describe Motor2::Functions::Prospects do
     entry = Motor2::SourceMap.new(account).entries(["google_sheet:#{sheet.id}"]).first
     expect(entry).to include(empty: true)
   end
+
+  describe 'Precios y cotización (Motor2::Functions::ProspectPriceFlow)' do
+    before { account.catalog_items.create!(name: 'Licencia', kind: :service, price: 500, currency: 'MXN') }
+
+    def function(answers) = Motor2::Config.new(save_agent(answers)).function
+
+    it 'una sola elección decide precio, cotización y «tu cotización»', :aggregate_failures do
+      quote = function('price_source' => 'catalog', 'price_flow' => 'quote', 'quote' => { 'mode' => 'send' })
+      expect([quote.quote_mode, quote.quote_cart?, quote.effective_price_mode, quote.cart_word])
+        .to eq(['send', true, 'always', 'cotización'])
+      advisor = function('price_source' => 'catalog', 'price_flow' => 'advisor', 'quote' => { 'mode' => 'send' })
+      expect([advisor.quote_mode, advisor.quote_cart?, advisor.effective_price_mode]).to eq(['draft', false, 'advisor'])
+      none = function('price_source' => 'catalog', 'price_flow' => 'none', 'quote' => { 'mode' => 'send', 'cart' => true })
+      expect([none.quote_mode, none.quote_cart?]).to eq(['off', false])
+    end
+
+    it 'con precios fuera del Catálogo da el precio, pero la cotización formal la hace el asesor', :aggregate_failures do
+      sheet = function('price_source' => 'canned', 'price_flow' => 'quote', 'quote' => { 'mode' => 'draft' })
+      expect([sheet.quote_mode, sheet.effective_price_mode]).to eq(%w[off always])
+      expect(sheet.prompt).to include('Cotización formal: no la armas tú')
+    end
+
+    it 'los agentes de antes (sin la elección) siguen como estaban' do
+      old = function('price_source' => 'catalog', 'price_mode' => 'advisor', 'quote' => { 'mode' => 'send', 'cart' => true })
+      expect([old.quote_mode, old.quote_cart?, old.effective_price_mode, old.cart_word]).to eq(['send', true, 'advisor', 'cuenta'])
+    end
+  end
 end

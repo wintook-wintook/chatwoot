@@ -22,9 +22,8 @@ import SubTabs from './SubTabs.vue';
 import AgentVoice from './AgentVoice.vue';
 import AgentBusiness from './AgentBusiness.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
-import QuoteMode from './QuoteMode.vue';
+import PriceQuote, { flowOf, settingsFor } from './PriceQuote.vue';
 import TemplateEye from './TemplateEye.vue';
-import UnitOffer from './UnitOffer.vue';
 import UnitTypesAPI from 'dashboard/api/unitTypes';
 
 const T = 'READY_AGENTS';
@@ -62,11 +61,12 @@ const STEPS = [
   'agent',
   'business',
   'knows',
+  // 2026-12-08: «Precios y cotización» (antes «Cotizaciones» y lo de precios de «Qué sabe»).
+  'prices',
   'questions',
   'talk',
   'qualify',
   'follow',
-  'quote',
   'files',
 ];
 // 2026-12-08: al crear, «modo rápido»: solo lo esencial (nombre y bandejas, qué le pregunta y a quién se lo pasa); lo
@@ -155,9 +155,8 @@ export default {
     AgentFiles,
     SourceOrder,
     FollowUpPlan,
-    QuoteMode,
+    PriceQuote,
     TemplateEye,
-    UnitOffer,
     AgentVoice,
     WizardTabs,
     SubTabs,
@@ -425,6 +424,11 @@ export default {
               },
             },
           };
+      // Precios y cotización: la elección de cómo maneja los precios, con lo que eso implica (PriceQuote).
+      this.form.settings = settingsFor(
+        { ...this.form.settings, price_flow: flowOf(this.form.settings) },
+        this.form.settings.price_source === 'catalog' && this.hasCatalog
+      );
       this.chat = [];
       this.chatState = {};
       this.draft = '';
@@ -814,50 +818,6 @@ export default {
 
           <!-- 3 · Qué sabe: sus fuentes y qué hay en cada una -->
           <template v-if="step === 'knows'">
-            <fieldset
-              class="flex flex-col gap-1 p-2 m-0 border rounded-md border-slate-100 dark:border-slate-700"
-              :disabled="!answersDoubts"
-              :class="{ 'opacity-50': !answersDoubts }"
-            >
-              <legend
-                class="px-1 text-xs font-medium text-slate-600 dark:text-slate-300"
-              >
-                {{ t('KNOWS.PRICES.QUESTION') }}
-              </legend>
-              <label
-                v-for="option in priceOptions"
-                :key="option.value"
-                class="flex items-start gap-2 text-sm cursor-pointer text-slate-700 dark:text-slate-200"
-              >
-                <input
-                  v-model="form.settings.price_source"
-                  type="radio"
-                  class="!m-0 mt-1 shrink-0"
-                  :value="option.value"
-                />
-                <span>
-                  {{ option.label }}
-                  <span
-                    v-if="option.about"
-                    class="block text-xs text-slate-500"
-                  >
-                    {{ option.about }}
-                  </span>
-                </span>
-              </label>
-              <p
-                v-if="priceSheetFaq"
-                class="m-0 text-xs text-amber-700 dark:text-amber-400"
-              >
-                {{ t('KNOWS.PRICES.SHEET_FAQ') }}
-              </p>
-            </fieldset>
-            <UnitOffer
-              v-if="kind === 'prospects'"
-              v-model="form.settings"
-              :unit-types="unitTypes"
-              :disabled="!answersDoubts"
-            />
             <p
               v-if="!answersDoubts"
               class="p-2 m-0 text-xs rounded-md bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
@@ -1111,16 +1071,17 @@ export default {
           </template>
 
           <!-- 7 · Qué hacer al calificar y a quién -->
-          <!-- Cotizaciones: la arma cuando la pide (en cualquier momento) y eso lo califica (Motor2::Skills::Quote) -->
-          <template v-if="step === 'quote'">
-            <QuoteMode
-              v-model="form.settings.quote"
+          <!-- Precios y cotización: de dónde salen, cómo los da y la cotización (Motor2::Functions::ProspectPriceFlow) -->
+          <template v-if="step === 'prices'">
+            <PriceQuote
+              v-model="form.settings"
+              :price-options="priceOptions"
+              :unit-types="unitTypes"
               :has-catalog="hasCatalog"
               :templates="waTemplates"
+              :disabled="!answersDoubts"
+              :sheet-faq="priceSheetFaq"
             />
-            <p class="m-0 text-xs text-slate-500">
-              {{ t('QUOTE.PROSPECTS_HINT') }}
-            </p>
           </template>
 
           <!-- Seguimiento: si deja de contestar (Motor2::FollowUp), con su línea de tiempo -->

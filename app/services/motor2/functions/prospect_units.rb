@@ -22,7 +22,7 @@ module Motor2::Functions::ProspectUnits
   # Cómo ofrece: solo lo que la empresa contestó.
   def offer_settings
     { 'count' => answer(:offer_count).to_i.positive? ? answer(:offer_count).to_i.clamp(1, 5) : nil,
-      'price' => answer(:price_mode).presence_in(PRICE_MODES), 'photos' => answer(:photos_mode).presence_in(PHOTO_MODES),
+      'price' => effective_price_mode, 'photos' => answer(:photos_mode).presence_in(PHOTO_MODES),
       'no_match' => answer(:no_match).presence_in(NO_MATCH) }.compact
   end
 
@@ -59,7 +59,7 @@ module Motor2::Functions::ProspectUnits
   end
 
   def extra_price_lines
-    [units_line, price_mode_line].compact
+    [units_line, price_mode_line, quote_flow_line].compact
   end
 
   private
@@ -73,7 +73,7 @@ module Motor2::Functions::ProspectUnits
   end
 
   def price_mode_line
-    case answer(:price_mode)
+    case effective_price_mode
     when 'advisor' then '- Precios: NO los das; si pregunta un precio, dile que un asesor se lo da y sigue con lo tuyo.'
     when 'asked' then '- Precios: dalos solo si el cliente los pregunta.'
     end

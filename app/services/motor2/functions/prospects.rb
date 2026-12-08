@@ -24,6 +24,8 @@
 #   offer_count / price_mode / photos_mode / no_match   cuántas opciones a la vez (3), si da el precio (always | asked |
 #                                         advisor), fotos (cover | ask | none) y si no hay lo que busca (similar | advisor);
 #                                         sirven al Catálogo y al Inventario; sin contestar, como siempre
+#   price_flow                            Precios y cotización: quote | asked | advisor | none (Motor2::Functions::ProspectPriceFlow;
+#                                         manda sobre price_mode, quote.mode y quote.cart)
 #   doubts / not_found / off_topic        «Cómo platica» (Motor2::Functions::ProspectRules)
 #   follow_up { nudges 0-2, templates [], template_days }   si deja de contestar (Motor2::FollowUp)
 #   appointment_notice { on, template }   recordatorio de la cita y «¿otro horario?» si no llegó (Motor2::AppointmentNotice)
@@ -35,6 +37,7 @@ class Motor2::Functions::Prospects
   include Motor2::Functions::ProspectPrices
   include Motor2::Functions::ProspectUnits
   include Motor2::Functions::ProspectExtras
+  include Motor2::Functions::ProspectPriceFlow # al final: manda sobre quote_mode / quote_cart? de Extras
   KEY = 'prospects'
   OBJECTIVES = {
     'handoff' => 'pasárselo a una persona del equipo para que lo atienda',
@@ -70,7 +73,7 @@ class Motor2::Functions::Prospects
   MAX_QUESTIONS = 10
   TEXTS = %w[objective tone questions qualified_when discard_when hot_when appointment_kind appointment_location price_source
              business_what business_who business_coverage business_why business_practical
-             offer_count price_mode photos_mode no_match].freeze
+             offer_count price_mode photos_mode no_match price_flow].freeze
   IDS = %w[handoff_user_id handoff_team_id client_user_id client_team_id case_type_id appointment_minutes].freeze
   BOOLEANS = %w[only_prospects business_use_catalog appointment_services units_too].freeze
 

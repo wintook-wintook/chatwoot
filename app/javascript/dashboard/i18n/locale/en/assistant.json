@@ -481,6 +481,37 @@
     }
   },
   "READY_AGENTS": {
+    "PRICE_QUOTE": {
+      "SOURCE": "Where are your prices?",
+      "FLOW": "How does it handle prices?",
+      "RECOMMENDED": "(recommended)",
+      "FLOWS": {
+        "quote": "Gives the price and builds the quote: «Shall I add it to your quote?», shows the list with the total and sends it when asked",
+        "asked": "Gives the price only when asked and builds the quote the same way",
+        "advisor": "No prices: gathers what they want and drafts the quote for your advisor to review and send",
+        "none": "No prices and no quote: notes what they want and hands over to your advisor",
+        "quote_NO_QUOTE": "Gives the price from your sources; your advisor makes the formal quote",
+        "asked_NO_QUOTE": "Gives the price only when asked; your advisor makes the formal quote",
+        "advisor_NO_QUOTE": "No prices: notes what they want and hands over to your advisor",
+        "none_NO_QUOTE": "No prices and no quote: notes what they want and hands over to your advisor"
+      },
+      "ONLY_CATALOG": "Building the quote in the chat only works with your Catalog prices (products, price and tax).",
+      "NO_CATALOG": "To build quotes in the chat, add your products with price in Sales › Catalog.",
+      "SHEET_FAQ": "This sheet is in «FAQ» mode. For exact prices, switch it to «Data» in Settings › Knowledge bases.",
+      "WHEN_ASKED": "When they ask for the quote…",
+      "SEND": {
+        "draft": "Your seller reviews and sends it (gets a note)",
+        "send": "Sends it right away in the chat (Catalog prices only, no discounts) and notifies the seller"
+      },
+      "FOLLOW": "If no reply, asks about it after",
+      "DAYS": "days",
+      "DAYS_DRAFT": "days after the seller sends it",
+      "TEMPLATE": "Template to ask about the quote after 24 h",
+      "NO_TEMPLATE_OPTION": "No template",
+      "TEMPLATE_WARN": "Without a template, after 24 h it cannot ask (WhatsApp does not allow it): the seller is notified to write.",
+      "HINT_QUOTING": "If they ask for the quote, it builds it right away and that qualifies them as hot: tagged «interesado» and #cotizacion and handed to the seller. First it asks for the required data from «When qualified».",
+      "HINT_NO_QUOTE": "What they ask for is noted and handed to your advisor for the price or the quote."
+    },
     "QUICK": {
       "ON": "Quick mode: only the essentials. The rest (sources, how it talks, follow-up, quotes) keeps the recommended values.",
       "OFF": "All settings.",
@@ -832,6 +863,7 @@
     "BACK": "Back",
     "NEXT": "Next",
     "STEPS": {
+      "prices": "Prices and quote",
       "NUMBERED": "{n}. {step}",
       "follow": "Follow-up",
       "agent": "The agent",
@@ -848,9 +880,10 @@
       "files": "Images and files"
     },
     "STEP_HINTS": {
+      "prices": "Giving a price starts a quote: where your prices are, how it gives them, who sends the quote and how it offers products.",
       "agent": "Give it a name for your team, the name the customer sees and the inboxes where it answers whoever writes.",
       "business": "Business details and how it talks: your company's or customized for this agent.",
-      "knows": "Where it looks up what it is asked. Canned responses are always on; tick the other sources this agent uses.",
+      "knows": "Where it looks for answers (prices are in «Prices and quote»). Canned responses always go; check the other sources this agent uses.",
       "questions": "The questions it asks to qualify the lead, exactly as written and in this order (change it with ↑ ↓), one per message. Some examples come in: remove them, edit them or add your own.",
       "talk": "Its voice (How your company talks), welcome, what it does when they ask something, it finds no answer or they ask for a person, and your free-text instructions (below).",
       "qualify": "When it qualifies or discards, what it does when qualified (who gets it, appointments, quotes) and frequent objections.",

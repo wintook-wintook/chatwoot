@@ -34,7 +34,23 @@ class Motor2::Skills::Quote < Motor2::Skills::Base
     return reply unless cart_shown_without_breakdown?(reply)
 
     question = reply[/¿[^¿?]*\?\s*\z/]
-    [reply.sub(/¿[^¿?]*\?\s*\z/, '').strip, cart_text(cart_items), question].compact_blank.join("\n\n")
+    body, bridge = split_bridge(reply.sub(/¿[^¿?]*\?\s*\z/, '').strip)
+    [without_amounts(body), cart_text(cart_items), bridge, question].compact_blank.join("\n\n")
+  end
+
+  BRIDGE_LINE = /\A(Para avanzar|Si te parece|Ya casi|Para ayudarte|Y para darte|Solo me falta)/i
+
+  # 2026-12-08: la frase para retomar va después de la lista, junto a la pregunta (salía en medio).
+  def split_bridge(text)
+    parts = text.split(/\n{2,}/)
+    bridge = parts.last.to_s.strip.match?(BRIDGE_LINE) ? parts.pop : nil
+    [parts.join("\n\n"), bridge]
+  end
+
+  # Su propio resumen con montos sobra: la lista del sistema ya los trae (salía dos veces).
+  def without_amounts(text)
+    kept = text.split(/(?<=[.!])\s+/).grep_v(Motor2::Runner::MONEY)
+    kept.join(' ').strip
   end
 
   def prepare(history) = cart_prepare(history)

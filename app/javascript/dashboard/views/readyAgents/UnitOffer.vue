@@ -19,6 +19,8 @@ export default {
     // Los tipos de unidad activos (con el módulo prendido); vacío = sin Inventario.
     unitTypes: { type: Array, default: () => [] },
     disabled: { type: Boolean, default: false },
+    // En «Precios y cotización» si da el precio lo decide esa elección: aquí no se pregunta (2026-12-08).
+    showPrice: { type: Boolean, default: true },
   },
   emits: ['input'],
   data() {
@@ -130,7 +132,7 @@ export default {
           </option>
         </select>
       </label>
-      <label class="text-xs">
+      <label v-if="showPrice" class="text-xs">
         {{ t('OFFER.PRICE') }}
         <select
           :value="value.price_mode || 'always'"

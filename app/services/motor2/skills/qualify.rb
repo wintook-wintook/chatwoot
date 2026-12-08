@@ -84,7 +84,7 @@ class Motor2::Skills::Qualify < Motor2::Skills::Base
     notes = [just_asked_note, done_note]
     ask = required_question
     notes << bridge_note if ask
-    notes << "Termina tu mensaje con la pregunta pendiente, tal cual: «#{ask}» (salvo que lo califiques, descartes o pases)." if ask
+    notes << "Termina tu mensaje con la pregunta pendiente, tal cual: «#{ask}» (salvo que lo califiques, descartes o pases).#{cart_turn}" if ask
     notes.compact.join("\n")
   end
 
@@ -104,6 +104,15 @@ class Motor2::Skills::Qualify < Motor2::Skills::Base
     else
       'llama prospecto_calificado y despídete con el siguiente paso.'
     end
+  end
+
+  # Precios y cotización: si en este mensaje le das un precio, la pregunta es ofrecerle agregarlo (la de calificar, después).
+  def cart_turn
+    function = config.function
+    return '' unless function.respond_to?(:quote_cart?) && function.quote_cart? && function.respond_to?(:cart_word)
+
+    " Excepción: si en este mensaje le das el precio de algo que no tiene en su #{function.cart_word}, termina con " \
+      "«¿Te lo agrego a tu #{function.cart_word}?» en lugar de la pregunta pendiente (esa va en el siguiente mensaje)."
   end
 
   def just_asked_note
