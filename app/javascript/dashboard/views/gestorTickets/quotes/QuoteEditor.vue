@@ -57,7 +57,6 @@ export default {
       form: this.blankForm(),
       freeMode: false, // «Captura libre» prendida (si no, buscar producto)
       freeText: '',
-      freeCatalog: false, // «Mandar a por catalogar»
       items: [],
       openOpportunities: [],
       outcomeStatus: null,
@@ -535,7 +534,6 @@ export default {
     toggleFree() {
       this.freeMode = !this.freeMode;
       this.freeText = '';
-      this.freeCatalog = false;
       if (this.freeMode)
         this.$nextTick(
           () => this.$refs.freeText && this.$refs.freeText.focus()
@@ -545,7 +543,7 @@ export default {
     addFreeFromForm() {
       const text = this.freeText.trim();
       if (!text) return;
-      this.addFreeItem(text, this.freeCatalog);
+      this.addFreeItem(text);
       this.freeText = '';
     },
     // Partida libre: sin producto, o con uno «por catalogar» que salió de una captura libre.
@@ -1548,7 +1546,7 @@ export default {
           </table>
         </div>
         <!-- Siempre «Buscar producto». «Captura libre» se prende con el botón (queda prendido para capturar varias) y
-             se apaga para volver a buscar productos; ahí se elige si va a «por catalogar» o solo en esta cotización. -->
+             se apaga para volver a buscar productos. El vendedor no decide si se cataloga (sin opciones). -->
         <div v-if="editable" class="mt-2 md:w-2/3">
           <div class="flex items-start gap-2">
             <CatalogPicker
@@ -1567,26 +1565,6 @@ export default {
                 data-test="quote-free-text"
                 @keydown.enter.prevent="addFreeFromForm"
               />
-              <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-                <label class="flex items-center gap-1 m-0">
-                  <input
-                    v-model="freeCatalog"
-                    type="radio"
-                    :value="false"
-                    class="m-0"
-                  />
-                  {{ $t('QUOTES.EDITOR.FREE_ONLY_HERE') }}
-                </label>
-                <label class="flex items-center gap-1 m-0">
-                  <input
-                    v-model="freeCatalog"
-                    type="radio"
-                    :value="true"
-                    class="m-0"
-                  />
-                  {{ $t('QUOTES.EDITOR.FREE_TO_CATALOG') }}
-                </label>
-              </div>
             </div>
             <woot-button
               v-if="freeMode"
