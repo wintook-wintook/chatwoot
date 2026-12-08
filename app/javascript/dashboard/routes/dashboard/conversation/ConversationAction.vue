@@ -47,6 +47,12 @@
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import { useAgentsList } from 'dashboard/composables/useAgentsList';
+import {
+  getUserAccess,
+  canWriteConversation,
+  canDo,
+  assignableAgentsFor,
+} from 'dashboard/helper/accessHelper';
 import messageAPI from 'dashboard/api/inbox/message';
 import ContactDetailsItem from './ContactDetailsItem.vue';
 import MultiselectDropdown from 'shared/components/ui/MultiselectDropdown.vue';
@@ -117,6 +123,7 @@ export default {
     ...mapGetters({
       currentChat: 'getSelectedChat',
       currentUser: 'getCurrentUser',
+      currentAccountId: 'getCurrentAccountId',
       teams: 'teams/getTeams',
       // ✅ USAR kanbanTypeProcesses para los tipos de proceso Kanban
       kanbanTypeProcesses: 'kanbanTypeProcesses/getKanbanTypeProcesses',
@@ -372,7 +379,28 @@ export default {
       },
     },
 
+    // Plan-Roles-Permisos — con Conversaciones en «Ve todo (sin cambiar)» solo se ve; sin «Asignar a otra
+    // persona» solo se puede tomar para sí (el servidor contesta 403 a lo demás).
+    access() {
+      return getUserAccess(this.currentUser, this.currentAccountId);
+    },
+    readOnly() {
+      return !canWriteConversation(this.access, this.currentChat);
+    },
+    canReassign() {
+      return canDo(this.access, 'reassign');
+    },
+    assigneeOptions() {
+      const assigneeId = this.currentChat?.meta?.assignee?.id || null;
+      return assignableAgentsFor(
+        this.access,
+        this.agentsList,
+        this.currentUser.id,
+        assigneeId
+      );
+    },
     showSelfAssign() {
+      if (this.readOnly || !this.assigneeOptions.length) return false;
       if (!this.assignedAgent) {
         return true;
       }
@@ -729,6 +757,7 @@ export default {
 
     onClickAssignAgent(selectedItem) {
       if (this.assignedAgent && this.assignedAgent.id === selectedItem.id) {
+        if (!this.canReassign) return; // sin «Asignar a otra persona» no la puede soltar
         this.assignedAgent = null;
       } else {
         this.assignedAgent = selectedItem;
@@ -787,7 +816,7 @@ export default {
         "
         :no-search-result="$t('CONVERSATION.KANBAN.NOT_FOUND')"
         :input-placeholder="$t('CONVERSATION.KANBAN.SEARCH')"
-        :disabled="loadingKanbanTypes"
+        :disabled="loadingKanbanTypes || readOnly"
         @click="onClickAssignKanbanType"
       />
     </div>
@@ -811,8 +840,9 @@ export default {
         </template>
       </ContactDetailsItem>
       <MultiselectDropdown
-        :options="agentsList"
+        :options="assigneeOptions"
         :selected-item="assignedAgent"
+        :disabled="readOnly || !assigneeOptions.length"
         :multiselector-title="$t('AGENT_MGMT.MULTI_SELECTOR.TITLE.AGENT')"
         :multiselector-placeholder="$t('AGENT_MGMT.MULTI_SELECTOR.PLACEHOLDER')"
         :no-search-result="
@@ -828,6 +858,7 @@ export default {
          cambia desde aquí («Sin agente» / «Pasar a Seguimiento IA»). -->
     <ConversationAiAgentField
       :conversation-id="conversationId"
+      :read-only="readOnly"
       @delegate="$emit('delegateAi')"
       @changed="$emit('aiChanged')"
     />
@@ -841,6 +872,7 @@ export default {
       <MultiselectDropdown
         :options="teamsList"
         :selected-item="assignedTeam"
+        :disabled="readOnly"
         :multiselector-title="$t('AGENT_MGMT.MULTI_SELECTOR.TITLE.TEAM')"
         :multiselector-placeholder="$t('AGENT_MGMT.MULTI_SELECTOR.PLACEHOLDER')"
         :no-search-result="
@@ -857,6 +889,7 @@ export default {
       <MultiselectDropdown
         :options="priorityOptions"
         :selected-item="assignedPriority"
+        :disabled="readOnly"
         :multiselector-title="$t('CONVERSATION.PRIORITY.TITLE')"
         :multiselector-placeholder="
           $t('CONVERSATION.PRIORITY.CHANGE_PRIORITY.SELECT_PLACEHOLDER')
@@ -888,6 +921,9 @@ export default {
       compact
       :title="$t('CONVERSATION_SIDEBAR.ACCORDION.CONVERSATION_LABELS')"
     />
-    <ConversationLabels :conversation-id="conversationId" />
+    <ConversationLabels
+      :conversation-id="conversationId"
+      :read-only="readOnly"
+    />
   </div>
 </template>

@@ -30,7 +30,8 @@ reviewed: 2026-12-07
 - **Clientes:** solo sus organizaciones y contactos; crear prospectos (quedan suyos) y editar nombre, teléfonos, correo y dirección; ver su historial.
 
 ## Reglas y límites
-- **En la cotización no puede:** cambiar el precio (es el de su lista), agregar conceptos libres, cambiar el formato, la condición de pago ni la condición general, ni ver el costo o las otras listas. Si un producto no tiene precio en su lista, no lo puede cotizar.
+- **En la cotización no puede:** cambiar el precio (es el de su lista), agregar conceptos libres, cambiar la condición de pago ni la condición general, ni ver el costo o las otras listas. Si un producto no tiene precio en su lista, no lo puede cotizar.
+- **El formato sí lo elige:** en «Formato» escoge con cuál sale su cotización (el PDF y el enlace). Si el formato tiene una columna calculada con el costo (p. ej. un margen), en sus cotizaciones esa columna sale «—».
 - **No entra a Catálogos**, ni a Servicio, Campañas, Agentes IA, Informes o Ajustes. En Ventas no ve el embudo de contactos, Ruta de hoy, viáticos, cobranza, horas por cobrar ni el presupuesto de todos. En Inicio no ve Mi negocio, Reportes ni Probar agentes.
 - **En Clientes no puede:** convertir un prospecto en cliente, importar o exportar, ni cambiar la condición de pago, el límite de crédito, la moneda, la tarifa por hora o el vendedor responsable. No ve contratos ni obligaciones.
 - No ve lo de otros vendedores o distribuidores. Tú (Administrador) ves todo lo suyo.

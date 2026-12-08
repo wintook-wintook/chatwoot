@@ -4,6 +4,10 @@ import {
   getSortedAgentsByAvailability,
   getAgentsByUpdatedPresence,
 } from 'dashboard/helper/agentHelper.js';
+import {
+  getUserAccess,
+  assignableAgentsFor,
+} from 'dashboard/helper/accessHelper';
 import MenuItem from './menuItem.vue';
 import MenuItemWithSubmenu from './menuItemWithSubmenu.vue';
 import wootConstants from 'dashboard/constants/globals';
@@ -33,6 +37,15 @@ export default {
     },
     priority: {
       type: String,
+      default: null,
+    },
+    // Plan-Roles-Permisos — «Ve todo (sin cambiar)»: solo «Marcar como no leída».
+    readOnly: {
+      type: Boolean,
+      default: false,
+    },
+    assigneeId: {
+      type: Number,
       default: null,
     },
   },
@@ -131,7 +144,16 @@ export default {
       );
       return filteredAgents;
     },
+    // Sin «Asignar a otra persona», solo a sí mismo (y sin «Ninguno»).
     assignableAgents() {
+      return assignableAgentsFor(
+        getUserAccess(this.currentUser, this.currentAccountId),
+        this.allAssignableAgents,
+        this.currentUser.id,
+        this.assigneeId
+      );
+    },
+    allAssignableAgents() {
       return [
         {
           confirmed: true,
@@ -194,67 +216,70 @@ export default {
       variant="icon"
       @click="$emit('markAsUnread')"
     />
-    <template v-for="option in statusMenuConfig">
-      <MenuItem
-        v-if="show(option.key)"
-        :key="option.key"
-        :option="option"
-        variant="icon"
-        @click="toggleStatus(option.key, null)"
-      />
-    </template>
-    <MenuItem
-      v-if="showSnooze"
-      :option="snoozeOption"
-      variant="icon"
-      @click="snoozeConversation()"
-    />
-
-    <MenuItemWithSubmenu :option="priorityConfig">
-      <MenuItem
-        v-for="(option, i) in priorityConfig.options"
-        :key="i"
-        :option="option"
-        @click="assignPriority(option.key)"
-      />
-    </MenuItemWithSubmenu>
-    <MenuItemWithSubmenu
-      :option="labelMenuConfig"
-      :sub-menu-available="!!labels.length"
-    >
-      <MenuItem
-        v-for="label in labels"
-        :key="label.id"
-        :option="generateMenuLabelConfig(label, 'label')"
-        variant="label"
-        @click="$emit('assignLabel', label)"
-      />
-    </MenuItemWithSubmenu>
-    <MenuItemWithSubmenu
-      :option="agentMenuConfig"
-      :sub-menu-available="!!assignableAgents.length"
-    >
-      <AgentLoadingPlaceholder v-if="assignableAgentsUiFlags.isFetching" />
-      <template v-else>
+    <template v-if="!readOnly">
+      <template v-for="option in statusMenuConfig">
         <MenuItem
-          v-for="agent in assignableAgents"
-          :key="agent.id"
-          :option="generateMenuLabelConfig(agent, 'agent')"
-          variant="agent"
-          @click="$emit('assignAgent', agent)"
+          v-if="show(option.key)"
+          :key="option.key"
+          :option="option"
+          variant="icon"
+          @click="toggleStatus(option.key, null)"
         />
       </template>
-    </MenuItemWithSubmenu>
-    <MenuItemWithSubmenu
-      :option="teamMenuConfig"
-      :sub-menu-available="!!teams.length"
-    >
       <MenuItem
-        v-for="team in teams"
-        :key="team.id"
-        :option="generateMenuLabelConfig(team, 'team')"
-        @click="$emit('assignTeam', team)"
+        v-if="showSnooze"
+        :option="snoozeOption"
+        variant="icon"
+        @click="snoozeConversation()"
       />
-    </MenuItemWithSubmenu>
+
+      <MenuItemWithSubmenu :option="priorityConfig">
+        <MenuItem
+          v-for="(option, i) in priorityConfig.options"
+          :key="i"
+          :option="option"
+          @click="assignPriority(option.key)"
+        />
+      </MenuItemWithSubmenu>
+      <MenuItemWithSubmenu
+        :option="labelMenuConfig"
+        :sub-menu-available="!!labels.length"
+      >
+        <MenuItem
+          v-for="label in labels"
+          :key="label.id"
+          :option="generateMenuLabelConfig(label, 'label')"
+          variant="label"
+          @click="$emit('assignLabel', label)"
+        />
+      </MenuItemWithSubmenu>
+      <MenuItemWithSubmenu
+        v-if="assignableAgents.length"
+        :option="agentMenuConfig"
+        :sub-menu-available="!!assignableAgents.length"
+      >
+        <AgentLoadingPlaceholder v-if="assignableAgentsUiFlags.isFetching" />
+        <template v-else>
+          <MenuItem
+            v-for="agent in assignableAgents"
+            :key="agent.id"
+            :option="generateMenuLabelConfig(agent, 'agent')"
+            variant="agent"
+            @click="$emit('assignAgent', agent)"
+          />
+        </template>
+      </MenuItemWithSubmenu>
+      <MenuItemWithSubmenu
+        :option="teamMenuConfig"
+        :sub-menu-available="!!teams.length"
+      >
+        <MenuItem
+          v-for="team in teams"
+          :key="team.id"
+          :option="generateMenuLabelConfig(team, 'team')"
+          @click="$emit('assignTeam', team)"
+        />
+      </MenuItemWithSubmenu>
+    </template>
   </div>
 </template>

@@ -1,5 +1,6 @@
 {
   "CONVERSATION": {
+    "READ_ONLY": "Your role only lets you view this conversation (no replies or changes).",
     "SCHEDULE_MESSAGE": {
       "TEMPLATES": "Templates",
       "TEMPLATE_SELECTED": "Template selected",

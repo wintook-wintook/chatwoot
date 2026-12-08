@@ -1,5 +1,6 @@
 {
   "CONVERSATION": {
+    "READ_ONLY": "Tu rol solo te deja ver esta conversación (sin contestar ni cambiarla).",
     "SCHEDULE_MESSAGE": {      
       "TEMPLATES": "Plantillas",
       "TEMPLATE_SELECTED": "Plantilla seleccionada",
