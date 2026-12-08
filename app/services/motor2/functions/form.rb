@@ -149,12 +149,14 @@ class Motor2::Functions::Form
 
   # «Atención a prospectos» (2026-12-08): el prospecto calificado (y el cliente sin responsable) nunca se queda sin dueño.
   # Sin persona ni equipo, a quien guarda el agente (también los que arma el Constructor).
-  HANDOFF_PAIRS = [%w[handoff_user_id handoff_team_id], %w[client_user_id client_team_id]].freeze
+  # Atención a clientes (2026-12-08): a quién va lo que no tiene área (o si el área no dice), igual.
+  HANDOFF_PAIRS = { Motor2::Functions::Prospects::KEY => [%w[handoff_user_id handoff_team_id], %w[client_user_id client_team_id]],
+                    Motor2::Functions::Customers::KEY => [%w[user_id team_id]] }.freeze
 
   def someone_receives(kind, answers)
-    return answers unless kind == Motor2::Functions::Prospects::KEY && @user
+    return answers unless HANDOFF_PAIRS.key?(kind) && @user
 
-    HANDOFF_PAIRS.each do |user_key, team_key|
+    HANDOFF_PAIRS[kind].each do |user_key, team_key|
       answers[user_key] = @user.id if answers[user_key].blank? && answers[team_key].blank?
     end
     answers

@@ -497,6 +497,9 @@
       "NO_INBOX": "Elige primero sus bandejas (paso «El agente»)."
     },
     "FOLLOW_STAGES": {
+      "NOTE_CUSTOMERS": "Hay un seguimiento por etapa y solo corre el de la etapa en que está el cliente: al avanzar (le mandas la cotización, agenda cita o lo pasas al equipo), el anterior se detiene. Nunca le llegan dos a la vez.",
+      "GO_QUOTE": "Prenderlas en Cotizaciones",
+      "TEAM": "3. Al pasarlo al equipo y si agenda cita",
       "NOTE": "Hay un seguimiento por etapa y solo corre el de la etapa en que está el cliente: al avanzar (lo calificas, le mandas la cotización, agenda cita o lo pasas al vendedor), el anterior se detiene. Nunca le llegan dos a la vez.",
       "CHAT": "1. Si deja de contestar a media plática",
       "QUOTE": "2. Después de mandarle su cotización",
@@ -1020,6 +1023,7 @@
       }
     },
     "CUSTOMERS": {
+      "HANDOFF_MISSING": "Falta elegir a quién le pasa lo que no tiene área (Cómo platica)",
       "SUBTITLE": "Atiende a tus clientes: da soporte técnico, cotiza, agenda citas y resuelve temas administrativos. Contesta con tus fuentes y, si hace falta, levanta su caso o lo pasa a tu equipo.",
       "SUBTITLE_WORKSHOP": "Atiende a tus clientes: da soporte técnico, cotiza, agenda citas, resuelve temas administrativos y les dice cómo va su equipo en el taller. Contesta con tus fuentes y, si hace falta, levanta su caso o lo pasa a tu equipo.",
       "NAME_PLACEHOLDER": "p. ej. Clientes WhatsApp",

@@ -497,6 +497,9 @@
       "NO_INBOX": "Choose its inboxes first («The agent» step)."
     },
     "FOLLOW_STAGES": {
+      "NOTE_CUSTOMERS": "There is one follow-up per stage and only the current stage's runs: when the customer moves on (quote sent, appointment booked or handed to the team), the previous one stops. They never get two at once.",
+      "GO_QUOTE": "Turn them on in Quotes",
+      "TEAM": "3. When handed to the team and if they book an appointment",
       "NOTE": "There is one follow-up per stage and only the current stage's runs: when the customer moves on (qualified, quote sent, appointment booked or handed to the seller), the previous one stops. They never get two at once.",
       "CHAT": "1. If they stop replying mid-chat",
       "QUOTE": "2. After sending the quote",
@@ -1020,6 +1023,7 @@
       }
     },
     "CUSTOMERS": {
+      "HANDOFF_MISSING": "Choose who receives what has no area (How it talks)",
       "SUBTITLE": "Serves your customers: gives technical support, quotes, books appointments and handles admin matters. Answers from your sources and, when needed, opens a case or hands it to your team.",
       "SUBTITLE_WORKSHOP": "Serves your customers: gives technical support, quotes, books appointments, handles admin matters and tells them how their equipment is going in the workshop. Answers from your sources and, when needed, opens a case or hands it to your team.",
       "NAME_PLACEHOLDER": "e.g. WhatsApp customers",

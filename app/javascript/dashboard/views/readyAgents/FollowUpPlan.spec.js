@@ -28,7 +28,7 @@ describe('FollowUpPlan', () => {
   });
 
   it('los demás agentes ven todas como antes', () => {
-    const { vm } = mountPlan({ kind: 'customers' });
+    const { vm } = mountPlan({ kind: 'campaign_seller' });
     expect(vm.shownTemplates).toHaveLength(4);
     expect(vm.otherTemplates).toEqual([]);
   });

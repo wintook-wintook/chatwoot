@@ -33,8 +33,9 @@ export default {
   },
   emits: ['input'],
   computed: {
+    // Atención a prospectos y (2026-12-08) Atención a clientes: plantillas agrupadas y «Después de 24 h» por canal.
     grouped() {
-      return this.kind === 'prospects';
+      return ['prospects', 'customers'].includes(this.kind);
     },
     // Las que se enseñan a la vista: con prospectos, las de seguimiento y las ya elegidas.
     shownTemplates() {
