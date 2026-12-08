@@ -47,6 +47,19 @@ RSpec.describe ConversationReplyMailer do
     expect(mail.html_part.decoded).not_to include('click here')
   end
 
+  it 'la imagen a la vista no pasa de 480 px de ancho' do
+    msg = with_flyer(message)
+    msg.attachments.first.file.blob.update!(metadata: { 'width' => 1189, 'height' => 1323, 'analyzed' => true })
+    html = described_class.email_reply(msg).deliver_now.html_part.decoded
+    expect(html).to include('width="480"').and include('width: 480px; max-width: 100%')
+  end
+
+  it 'una imagen chica se queda en su tamaño' do
+    msg = with_flyer(message)
+    msg.attachments.first.file.blob.update!(metadata: { 'width' => 200, 'analyzed' => true })
+    expect(described_class.email_reply(msg).deliver_now.html_part.decoded).to include('width="200"')
+  end
+
   it 'lo que pasa del tope queda como liga' do
     stub_const('ConversationReplyMailerAttachments::MAX_ATTACHMENTS_BYTES', 10)
     mail = described_class.email_reply(with_flyer(message)).deliver_now

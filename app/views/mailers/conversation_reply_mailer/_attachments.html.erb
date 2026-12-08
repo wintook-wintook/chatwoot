@@ -2,7 +2,7 @@
 <% message.attachments.each do |attachment| %>
   <% file = @attached_files.to_h[attachment.id] %>
   <% if file && file[:inline] %>
-    <p><img src="<%= file[:inline] %>" alt="<%= file[:name] %>" style="max-width: 100%; height: auto;"></p>
+    <p><img src="<%= file[:inline] %>" alt="<%= file[:name] %>" width="<%= file[:width] %>" style="display: block; width: <%= file[:width] %>px; max-width: 100%; height: auto; border: 0;"></p>
   <% elsif file.nil? %>
     <p><a href="<%= attachment.file_url %>" target="_blank"><%= I18n.t('conversations.reply.email.attachment_link', name: (attachment.file.attached? && attachment.file.filename.to_s.presence) || attachment.file_type) %></a></p>
   <% end %>
