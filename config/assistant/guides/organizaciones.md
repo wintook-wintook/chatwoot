@@ -2,7 +2,7 @@
 key: organizaciones
 title: Organizaciones, prospectos y clientes
 areas: [clients]
-keywords: [organizacion, portal del cliente, eliminar organizacion, responsable de la organizacion, al enviar una cotizacion, al aceptarse una cotizacion, organizaciones, empresa, prospecto, prospectos, cliente, marcar como cliente, convertir a cliente, regresar a prospecto, publico en general, rfc, razon social, convertir en prospecto, ligar contacto, quitar de la organizacion, cambiar de organizacion, sustituto, agrupar contactos, importar organizaciones, csv, prospectos y clientes automaticos, bitacora, etapa, tarifa por hora, tarifa del cliente, clave, nombre comercial, uso cfdi, forma de pago sat, correo de facturacion, limite de credito, moneda, estatus, suspendida, morosa, baja, tipo de cliente, calificacion, zona, origen, cobrador, vendedor, respetar vendedor, domicilio, domicilios, consignatario, consignatarios, para facturar, catalogos de organizaciones, condicion de pago, exportar organizaciones, plantilla csv, empresa del contacto]
+keywords: [organizacion, portal del cliente, eliminar organizacion, responsable de la organizacion, al enviar una cotizacion, al aceptarse una cotizacion, organizaciones, empresa, prospecto, prospectos, cliente, marcar como cliente, convertir a cliente, regresar a prospecto, publico en general, rfc, razon social, convertir en prospecto, ligar contacto, quitar de la organizacion, cambiar de organizacion, sustituto, contacto principal, sin contacto, de la empresa, equipos de la organizacion, contratos de la organizacion, casos de la organizacion, agrupar contactos, importar organizaciones, csv, prospectos y clientes automaticos, bitacora, etapa, tarifa por hora, tarifa del cliente, clave, nombre comercial, uso cfdi, forma de pago sat, correo de facturacion, limite de credito, moneda, estatus, suspendida, morosa, baja, tipo de cliente, calificacion, zona, origen, cobrador, vendedor, respetar vendedor, domicilio, domicilios, consignatario, consignatarios, para facturar, catalogos de organizaciones, condicion de pago, exportar organizaciones, plantilla csv, empresa del contacto]
 pages: [organizations, organization, contact, commercial_settings, clients_dashboard, organization_catalogs, sales_conditions, business_modules, billable_hours]
 sources:
   - app/javascript/dashboard/views/organizations/*.vue
@@ -16,7 +16,7 @@ sources:
   - app/services/organizations/csv_fields.rb
   - app/services/organizations/*.rb
   - app/controllers/api/v1/accounts/organization_addresses_controller.rb
-reviewed: 2026-12-03
+reviewed: 2026-12-07
 ---
 ## Para qué sirve
 Una organización es la empresa (o el público en general) detrás de tus contactos. Tiene etapa, Prospecto o Cliente, y tipo: «Empresa» (se le factura, con RFC) o «Público en general» (sin factura). Cada contacto pertenece a una sola organización; sin ella es solo un contacto.
@@ -61,11 +61,23 @@ Una organización es la empresa (o el público en general) detrás de tus contac
 2. Para quitarlo pulsa la «x» («Quitar de la organización») junto a su nombre. Lo suyo que ya está en la organización se queda ahí.
 3. Desde la ficha del contacto también puedes usar «Quitar de la organización» en el bloque «Organización».
 
+### Contacto principal
+1. En la pestaña «Contactos», junto a cada contacto sale «Hacer principal»; púlsalo y queda marcado «Principal» (vuelve a pulsarlo para quitarlo).
+2. El contacto principal recibe los avisos de lo que es de la empresa y no tiene contacto (equipo listo, renovaciones, encuestas, recordatorios). Si no hay principal, se le avisa al contacto que platicó más reciente; si la organización no tiene contactos, no se avisa.
+
+### Lo de la empresa: equipos, contratos y casos sin contacto
+1. Lo que das de alta desde la organización es de la empresa y puede no tener contacto; lo que das de alta desde un contacto queda con él y con su organización.
+2. «Servicio» › «Equipos»: «Nuevo equipo» con «Contacto»: uno de sus contactos o «Sin contacto (de la empresa)». Con el lápiz se edita y se cambia o quita el contacto. Ahí mismo salen sus mantenimientos.
+3. «Ventas» › «Contratos»: «Nuevo contrato» con el mismo «Contacto» (o sin contacto); al editarlo también se cambia.
+4. «Servicio» › «Casos» › «Nuevo caso» y «Ventas» › «Oportunidades» › «Nueva oportunidad»: la ventana llega con la organización puesta; el contacto es opcional. Sin contacto, el caso es de la organización (no interno) y en el caso sale «Ligar contacto» para ponérselo después (solo uno de la organización).
+5. En la organización se ve y se edita todo (lo de sus contactos y lo de la empresa); en la ficha de un contacto solo lo suyo.
+6. Si borras un contacto, todo lo suyo pasa a su empresa: casos, tareas, tareas agendadas, equipos y contratos se quedan en la organización sin contacto, y sus cotizaciones y mantenimientos pasan al contacto principal (o al que platicó más reciente). Si es el único contacto de la organización y tiene cotizaciones o mantenimientos, no se deja borrar: primero da de alta otro contacto. Un contacto sin organización se borra con lo suyo, como siempre.
+
 ### Cambiar a un contacto de organización
 1. En la ficha del contacto, bloque «Organización», pulsa «Cambiar de organización».
 2. «1. ¿A qué organización se va?»: elige la nueva, o «A ninguna (se queda sin organización)».
 3. «2. ¿Pasar también lo suyo?»: te dice cuántas oportunidades y casos, cotizaciones, contratos, equipos, mantenimientos y tareas tiene. Elige «Sí, pasar todo a la nueva» (estaba en la equivocada) o «No, que todo se quede» (se cambió de empresa).
-4. Si se queda: en «3. ¿Quién queda … en lugar de …?» elige un contacto o «+ Dar de alta uno nuevo» (Nombre, Correo, Teléfono). Esa persona queda como contacto de lo que sigue vivo (casos y oportunidades abiertos, cotizaciones sin decidir, contratos, equipos, mantenimientos); lo cerrado se queda con quien lo atendió.
+4. Si se queda: en «3. ¿Quién queda … en lugar de …?» elige un contacto o «+ Dar de alta uno nuevo» (Nombre, Correo, Teléfono). Esa persona queda como contacto de lo que sigue vivo (casos y oportunidades abiertos, cotizaciones sin decidir, contratos, mantenimientos); los equipos se quedan en la empresa sin contacto, y lo cerrado se queda con quien lo atendió.
 5. Pulsa «Cambiar de organización».
 
 ### Agrupar los contactos que ya tenías

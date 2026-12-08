@@ -14,7 +14,7 @@ class TrackingCampaigns::Motor2Check
 
   # Cada parte por separado: si una truena, sale como aviso (con la causa en el log) y la revisión sigue.
   PARTS = %i[seller ai offer knowledge appointment audience channel list_items domain_items touch_items plan_whatsapp_flow
-             plan_seller_templates plan_cost relay window plan_capacity reminders].freeze
+             plan_seller_templates plan_cost relay window validity plan_capacity reminders].freeze
 
   def call
     @call ||= PARTS.flat_map { |part| Array.wrap(safely(part)) }.compact
@@ -52,7 +52,7 @@ class TrackingCampaigns::Motor2Check
 
   # Sin OpenAI en la cuenta el vendedor no puede contestar (ni escribir los toques sin texto).
   def ai
-    return nil if @campaign.account.hooks.exists?(app_id: 'openai', status: 'enabled')
+    return nil if Kontrolya::AiTrial.available?(@campaign.account)
 
     item(:ai, 'error', 'La cuenta no tiene la integración de OpenAI: el vendedor no podría contestar. Actívala en Integraciones.')
   end
@@ -86,11 +86,17 @@ class TrackingCampaigns::Motor2Check
   def invite
     event = @campaign.account.events.find_by(id: @brief['event_id'])
     return item(:offer, 'error', 'Elige el evento al que invitas.') unless event
-    return item(:offer, 'error', "El evento «#{event.name}» ya pasó.") if event.starts_at && event.starts_at < today_start
-    return item(:offer, 'warning', "El evento «#{event.name}» ya empezó hoy.") if event.starts_at && event.starts_at < Time.current
 
-    item(:offer, 'ok', "Invita a «#{event.name}».")
+    problem = dates.event(event)
+    problem ? item(:offer, *problem) : item(:offer, 'ok', "Invita a «#{event.name}».")
   end
+
+  # Fechas (TrackingCampaigns::Motor2DateCheck): el evento, la vigencia de la promoción y la ventana.
+  def dates = @dates ||= TrackingCampaigns::Motor2DateCheck.new(@campaign)
+
+  def validity = (found = dates.validity) && item(*found)
+
+  def window = item(*dates.window)
 
   # Invitar: los recordatorios (EventReminders.check); Ofrecer y Reactivar con vigencia: el «Último aviso» (LastCall.check).
   def reminders
@@ -98,11 +104,6 @@ class TrackingCampaigns::Motor2Check
 
     last_call = TrackingCampaigns::LastCall.check(@campaign)
     last_call && item(:last_call, *last_call)
-  end
-
-  # Un evento de hoy todavía se puede invitar (hora de México).
-  def today_start
-    Time.current.in_time_zone('America/Mexico_City').beginning_of_day
   end
 
   def audience
@@ -238,18 +239,6 @@ class TrackingCampaigns::Motor2Check
 
     item(:relay, 'error', 'La bandeja no tiene agente que atienda y no hay persona o equipo: los interesados quedarían sin nadie.')
   end
-
-  def window
-    return item(:window, 'error', 'La fecha de fin ya pasó.') if @campaign.ends_at && @campaign.ends_at <= Time.current
-
-    start = @campaign.scheduled_for
-    return item(:window, 'error', 'La fecha de fin es antes del inicio.') if ends_before_start?
-
-    text = start && start > Time.current ? "Empieza el #{I18n.l(start, format: :short)}." : 'Empieza en cuanto la lances.'
-    item(:window, 'ok', text)
-  end
-
-  def ends_before_start? = @campaign.scheduled_for && @campaign.ends_at && @campaign.ends_at <= @campaign.scheduled_for
 
   def attempts = (@touches['attempts'].presence || 1).to_i
 end

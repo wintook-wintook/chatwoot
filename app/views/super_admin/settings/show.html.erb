@@ -77,6 +77,21 @@
         </button>
       <% end %>
     </div>
+    <%# Kontrolya — Dali incluido al registrarse (Kontrolya::AiTrial) %>
+    <div class="flex p-4 border border-solid border-slate-100 rounded-lg mt-4 items-start md:items-center shadow-sm flex-col md:flex-row">
+      <div class="flex flex-col flex-grow gap-1">
+        <h2 class="h-5 leading-5 text-slate-900 text-sm font-medium">Dali incluido al registrarse</h2>
+        <p class="text-slate-600 m-0 text-sm">
+          Las cuentas que se registran usan la llave de OpenAI de Kontrolya en todo (Dali, agentes, IA de casos) por
+          <%= Kontrolya::AiTrial.days %> días desde el registro, con tope de <%= Kontrolya::AiTrial.daily_limit %> usos al día,
+          mientras no conecten la suya.
+          <strong><%= Kontrolya::AiTrial.platform_key.present? ? 'Llave puesta.' : 'Sin llave: no está funcionando.' %></strong>
+        </p>
+      </div>
+      <a href="/super_admin/app_config?config=ai_trial" class="flex mt-4 md:mt-0 gap-1 items-center h-9 hover:bg-slate-100 border border-solid border-slate-100 rounded text-slate-700 font-medium p-2">
+        Configurar
+      </a>
+    </div>
     <div class="mt-10 py-4">
       <h3 class="h-5 leading-5 text-slate-900 font-medium text-base">Features</h3>
     </div>

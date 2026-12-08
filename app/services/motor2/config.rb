@@ -113,7 +113,9 @@ class Motor2::Config
 
   def skill(key)
     base = function ? function.skills[key.to_s].to_h : {}
-    base.merge(@data.dig('skills', key.to_s).to_h.reject { |_, v| v.nil? || v == '' })
+    merged = base.merge(@data.dig('skills', key.to_s).to_h.reject { |_, v| v.nil? || v == '' })
+    # Plan-Agenda-Citas: con un tipo de cita, las citas salen del tipo (sin tipo, como siempre).
+    key.to_s == 'appointments' ? Booking::AgentSettings.apply(@data, merged, account) : merged
   end
 
   # Pasar a una persona viene prendida: un agente sin salida a una persona se atora.

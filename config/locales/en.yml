@@ -37,6 +37,12 @@ en:
       already_paid: 'It is already paid.'
       bad_amount: 'Enter the amount paid.'
       too_much: 'It is more than the balance (%{balance}).'
+  client_records:
+    errors:
+      primary_not_ours: "The main contact must belong to the organization"
+      contact_not_ours: "That contact does not belong to the record organization"
+      last_contact: "It is the only contact of %{organization} and has quotes or maintenance plans: add another contact to the organization before deleting it"
+      contact_or_organization: "Choose a contact or an organization"
   route_sales:
     price_changed: "Visit price differs from today's catalog price: %{items}."
     driver_link: "Hi %{name}, today you have %{count} deliveries. Your run is in your usual link: %{url}"
@@ -111,6 +117,89 @@ en:
     no_price: "«%{name}» has no price in your price list."
   capabilities:
     turned_off: "«%{name}» is turned off: the Administrator turns its module on in Settings › Your company › Modules."
+  booking:
+    confirm: "Hi %{name}. A reminder of your %{type} appointment on %{when} with %{company}. Can you confirm you are coming? If you need to change it, let us know."
+    deposit_expired: "Your %{type} appointment on %{when} was cancelled because we did not receive the deposit. Write to us if you still want it."
+    no_show: "Hi %{name}, we were waiting for you at your %{type} appointment. Want another date? Pick it here: %{url}"
+    waitlist: "Hi %{name}, a slot opened for %{type}: %{when}. If you want it, book it here: %{url}"
+    deposit: "A deposit of %{amount} is required to hold your appointment. %{instructions}"
+    public:
+      title: "Book your appointment"
+      pick_service: "Which service?"
+      search_service: "Search your service…"
+      pick_person: "With whom?"
+      anyone: "Whoever is free"
+      pick_time: "Pick your time"
+      no_slots: "No free times in the next days. Leave your details and we will let you know when one opens."
+      waitlist: "Let me know when there is a spot"
+      name: "Your name"
+      phone: "Your phone"
+      email: "Your email (optional)"
+      book: "Book"
+      booked: "Done! Your appointment is on %{when}."
+      waiting: "Done, we will let you know when a slot opens."
+      taken: "That time was just taken. Pick another one."
+      more: "More times"
+      pay: "Pay the deposit"
+  surveys:
+    diagnosis:
+      no_ai: "The diagnosis needs AI: connect OpenAI in Integrations."
+      failed: "The diagnosis could not be made. Try again in a moment."
+    errors:
+      no_questions: "The survey needs at least one question."
+      closed: "This survey was already answered or expired. Thank you!"
+      missing: "Please answer: %{questions}"
+    legacy:
+      case: "Rating when the case closed"
+      tracking: "Campaign survey"
+      other: "Survey"
+      case_question: "How do you rate the service?"
+      comment: "Comment"
+    invite:
+      intro: "At %{company} we want to know how we did. It takes less than a minute."
+      text: "Hi %{name}. %{intro}\n%{url}"
+    promoter:
+      subject: "Thanks for your rating!"
+      thanks: "Thank you, %{name}! We are glad you liked it."
+      review: "Could you leave us a review? It helps a lot: %{url}"
+      referral: "If you know someone who could use what we do, recommend us here: %{url}"
+    referral_note: "Referred by %{name}. %{note}"
+    public:
+      title: "Your opinion"
+      send: "Send"
+      thanks: "Thanks for your opinion!"
+      closed: "This survey was already answered or expired. Thank you!"
+      optional: "(optional)"
+      answer_yes: "Yes"
+      answer_no: "No"
+      pick: "Pick one"
+      staff_pick: "Pick who helped you"
+      nps_low: "Not likely"
+      nps_high: "Very likely"
+      ces_low: "Very hard"
+      ces_high: "Very easy"
+      name: "Your name"
+      phone: "Your phone or email"
+      who: "Who are you?"
+      referral_title: "Recommend someone"
+      referral_intro: "%{name} recommended us to you. Leave your details and we will contact you."
+      referral_for: "Who do you recommend? Leave their details and we will contact them on your behalf."
+      referral_name: "Their name"
+      referral_phone: "Their phone"
+      referral_note: "What do they need? (optional)"
+      referral_thanks: "Thanks for the recommendation! We will contact them soon."
+  ai_health:
+    dali:
+      no_credits: "I can't answer: your company's OpenAI account ran out of credit. Top it up at platform.openai.com › Billing (the red banner above shows how) and I'll work again on my own."
+      invalid_key: "I can't answer: your company's OpenAI key no longer works. The Administrator pastes a new one in Settings › Integrations › OpenAI."
+      no_key: "I can't answer: your company has no OpenAI connected. The Administrator connects it in Settings › Integrations › OpenAI."
+      trial_ended: "I can't answer: the included Dali days are over. To keep going, the Administrator connects an OpenAI key in Settings › Integrations › OpenAI."
+      daily_limit: "Today's included Dali usage is used up. I'll be back tomorrow, or connect your OpenAI key in Settings › Integrations › OpenAI to remove the limit."
+      platform: "I can't answer right now: Kontrolya's included AI has a problem. We've been notified; if it isn't fixed soon, connect your own OpenAI key."
+  crm_builder:
+    unavailable: "I couldn't answer right now. Check that the account has OpenAI connected (Settings › Your company › Assistant) and try again."
+    nothing_to_build: "Nothing to build: the plan already matches your account."
+    nothing_to_undo: "There is no build to undo."
   hello: "Hello world"
   messages:
     reset_password_success: Woot! Request for password reset is successful. Check your mail for instructions.
@@ -510,7 +599,7 @@ en:
       attended: "🤝 %{seller} attended the interested prospect: the AI Agent stops replying in this conversation."
       someone: "Someone on the team"
   contact_trackings:
-    opt_out_footer: "Don't want more emails? Unsubscribe here: %{url}"
+    opt_out_footer: "Don't want more emails? [Unsubscribe](%{url})"
   quote_formats:
     copy: 'copy'
     errors:
@@ -675,7 +764,8 @@ en:
       client_tasks: 'Customer tasks: what a customer still has to do, who has overdue tasks, and assigning a task they work in their portal (e.g. “assign Acme testing the invoicing for Friday”).'
       team_day: 'Your team: a teammate''s day (their tasks, meetings and overdue items) and assigning them tasks (e.g. “what does Ana have today?”, “add a task for my teammate Luis”).'
       business: 'How the business is doing: what needs your attention today, sales, how we are serving (unattended, first response, SLA, satisfaction), work orders and projects.'
-      analysis: 'Conversation analysis: what your customers talk about, repeated complaints, missed sales and upset customers, for the period you say.'
+      analysis: 'Conversation analysis: what your customers talk about, repeated complaints, missed sales and upset customers, for the period you say; and how long each person takes to reply and who has customers waiting.'
+      my_analysis: 'Analyze your own conversations: how you are selling or serving, what you do well, what to improve and the sales slipping away and how long you take to reply (e.g. «how am I doing?», «analyze my conversations this month»).'
       route_sales: 'Route sales: your route today (which customers are left), take orders and record who did not buy.'
       team: 'Your whole team: who has the most overdue tasks, open cases per person and who has not reported activity today.'
       collections: 'Collections: how much we are owed and how old, the most overdue customers and today''s payment promises.'
@@ -1020,6 +1110,7 @@ en:
           reply_with_name: "%{assignee_name} from %{inbox_name} <reply+%{reply_email}>"
           friendly_name: "%{sender_name} from %{business_name} <%{from_email}>"
           professional_name: "%{business_name} <%{from_email}>"
+        attachment_link: "Attachment: %{name}"
       channel_email:
         header:
           reply_with_name: "%{assignee_name} from %{inbox_name} <%{from_email}>"

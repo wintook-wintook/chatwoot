@@ -1,0 +1,88 @@
+<%# Plan-Encuestas — la encuesta que contesta el cliente (Public::SurveysController): su liga o la liga general / QR %>
+<% content_for :title, @survey.name %>
+<% content_for :hide_print, true %>
+<div class="p-6 mt-6 bg-white border rounded-xl border-slate-200">
+  <% if @done %>
+    <h1 class="mt-1 text-xl font-semibold"><%= t('surveys.public.thanks') %></h1>
+    <p class="mt-2 text-slate-600"><%= @survey.setting(:thanks) %></p>
+  <% elsif @closed %>
+    <h1 class="mt-1 text-xl font-semibold"><%= t('surveys.public.closed') %></h1>
+  <% else %>
+    <h1 class="mt-1 text-xl font-semibold"><%= @survey.name %></h1>
+    <% if @survey.setting(:intro).present? %><p class="mt-2 text-slate-600"><%= @survey.setting(:intro) %></p><% end %>
+    <% if @error %><p class="p-3 mt-3 text-sm rounded-md bg-amber-50 text-amber-800"><%= @error %></p><% end %>
+    <% url = @general ? public_survey_general_path(params[:public_token]) : public_survey_path(params[:token]) %>
+    <%= form_with url: url, method: :post, local: true, class: 'mt-5 flex flex-col gap-6', id: 'survey-form' do %>
+      <% if @general %>
+        <fieldset class="flex flex-col gap-2">
+          <legend class="mb-1 font-medium"><%= t('surveys.public.who') %></legend>
+          <input name="name" value="<%= params[:name] %>" placeholder="<%= t('surveys.public.name') %>" maxlength="120" class="px-3 py-2 border rounded-md border-slate-300">
+          <input name="reach" value="<%= params[:reach] %>" placeholder="<%= t('surveys.public.phone') %>" maxlength="120" class="px-3 py-2 border rounded-md border-slate-300">
+        </fieldset>
+      <% end %>
+      <% @survey.questions.each do |q| %>
+        <% given = params.dig(:answers, q['key']).to_s %>
+        <div class="flex flex-col gap-2 survey-q" data-key="<%= q['key'] %>"
+             <% if q['show_if'] %>data-show-key="<%= q['show_if']['key'] %>" data-show-below="<%= q['show_if']['below'] %>" style="display:none"<% end %>>
+          <span class="font-medium"><%= q['text'] %> <% unless q['required'] %><span class="text-sm font-normal text-slate-400"><%= t('surveys.public.optional') %></span><% end %></span>
+          <% case q['type'] %>
+          <% when 'nps', 'ces', 'rating' %>
+            <% range = Surveys::Questions::RANGES[q['type']] %>
+            <div class="flex flex-wrap gap-1">
+              <% range.each do |n| %>
+                <label class="cursor-pointer">
+                  <input type="radio" name="answers[<%= q['key'] %>]" value="<%= n %>" class="sr-only peer" <%= 'checked' if given == n.to_s %>>
+                  <span class="flex items-center justify-center <%= q['type'] == 'rating' ? 'w-12 h-12 text-2xl' : 'w-9 h-10 text-sm' %> border rounded-md border-slate-300 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600">
+                    <%= q['type'] == 'rating' ? %w[😞 🙁 😐 🙂 😄][n - 1] : n %>
+                  </span>
+                </label>
+              <% end %>
+            </div>
+            <% if q['type'] != 'rating' %>
+              <div class="flex justify-between text-xs text-slate-400">
+                <span><%= t("surveys.public.#{q['type']}_low") %></span><span><%= t("surveys.public.#{q['type']}_high") %></span>
+              </div>
+            <% end %>
+          <% when 'yesno' %>
+            <div class="flex gap-2">
+              <% [['yes', t('surveys.public.answer_yes')], ['no', t('surveys.public.answer_no')]].each do |value, label| %>
+                <label class="cursor-pointer">
+                  <input type="radio" name="answers[<%= q['key'] %>]" value="<%= value %>" class="sr-only peer" <%= 'checked' if given == value %>>
+                  <span class="px-5 py-2 border rounded-md border-slate-300 peer-checked:bg-indigo-600 peer-checked:text-white"><%= label %></span>
+                </label>
+              <% end %>
+            </div>
+          <% when 'choice' %>
+            <div class="flex flex-col gap-1">
+              <% q['options'].each do |option| %>
+                <label class="flex items-center gap-2"><input type="radio" name="answers[<%= q['key'] %>]" value="<%= option %>" <%= 'checked' if given == option %>> <%= option %></label>
+              <% end %>
+            </div>
+          <% when 'staff' %>
+            <select name="answers[<%= q['key'] %>]" class="px-3 py-2 border rounded-md border-slate-300">
+              <option value=""><%= t('surveys.public.staff_pick') %></option>
+              <% @staff.each do |id, name| %><option value="<%= id %>" <%= 'selected' if given == id.to_s %>><%= name %></option><% end %>
+            </select>
+          <% else %>
+            <textarea name="answers[<%= q['key'] %>]" rows="3" maxlength="2000" class="px-3 py-2 border rounded-md border-slate-300"><%= given %></textarea>
+          <% end %>
+        </div>
+      <% end %>
+      <button type="submit" class="self-start px-5 py-2 font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700"><%= t('surveys.public.send') %></button>
+    <% end %>
+    <script>
+      // «¿Qué falló?» solo sale si la calificación de la que depende quedó abajo de su límite (show_if).
+      (function () {
+        var form = document.getElementById('survey-form');
+        function refresh() {
+          form.querySelectorAll('.survey-q[data-show-key]').forEach(function (el) {
+            var picked = form.querySelector('input[name="answers[' + el.dataset.showKey + ']"]:checked');
+            el.style.display = picked && Number(picked.value) < Number(el.dataset.showBelow) ? '' : 'none';
+          });
+        }
+        form.addEventListener('change', refresh);
+        refresh();
+      })();
+    </script>
+  <% end %>
+</div>

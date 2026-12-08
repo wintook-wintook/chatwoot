@@ -18,7 +18,14 @@ export default {
   },
   emits: ['select', 'free'],
   data() {
-    return { query: '', results: [], open: false, loading: false, timer: null };
+    return {
+      query: '',
+      results: [],
+      note: '',
+      open: false,
+      loading: false,
+      timer: null,
+    };
   },
   methods: {
     onInput() {
@@ -39,8 +46,11 @@ export default {
           q: term,
         });
         this.results = data.catalog_items || [];
+        // Distribuidor sin resultados: sin lista de precios o el producto no está en su lista.
+        this.note = (data.meta && data.meta.distributor_note) || '';
       } catch {
         this.results = [];
+        this.note = '';
       } finally {
         this.loading = false;
       }
@@ -109,7 +119,11 @@ export default {
         v-if="!loading && !results.length"
         class="px-3 py-2 text-sm text-slate-500"
       >
-        {{ $t('CATALOG.PICKER.EMPTY') }}
+        {{
+          note
+            ? $t(`CATALOG.PICKER.DISTRIBUTOR.${note.toUpperCase()}`)
+            : $t('CATALOG.PICKER.EMPTY')
+        }}
       </li>
       <li v-if="allowFree">
         <button

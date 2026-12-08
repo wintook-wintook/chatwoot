@@ -32,6 +32,8 @@ export default {
     calendars: { type: Array, default: () => [] },
     // fix/calendario_google — compañeros palomeados: [{ agent_id, name, access, events }].
     coworkerEvents: { type: Array, default: () => [] },
+    // 2026-12-07 — compañeros que me dieron «Hacer cambios» en Google: puedo mover sus tareas.
+    schedulableAgentIds: { type: Array, default: () => [] },
   },
   emits: [
     'rangeChanged',
@@ -161,6 +163,9 @@ export default {
     coworkerEvents() {
       this.syncEvents();
     },
+    schedulableAgentIds() {
+      this.syncEvents();
+    },
   },
   methods: {
     // Cada evento se pinta con el color de SU calendario (igual que Google y que el
@@ -182,11 +187,25 @@ export default {
         : title;
       return client ? `${own} · ${client.name}` : own;
     },
+    // 2026-12-07 — solo se arrastra lo que se puede cambiar: sigue agendada y soy responsable,
+    // tengo la Agenda en «Todo» (can_edit) o el responsable me dio «Hacer cambios» en Google.
+    itemEditable(item) {
+      if (!item || item.status !== 'scheduled') return false;
+      const organizerId = item.organizer && item.organizer.id;
+      return !!item.can_edit || this.schedulableAgentIds.includes(organizerId);
+    },
+    // 2026-12-08 — concluida (realizada o no asistió): ya no sale en el calendario, ni su
+    // evento de Google (p. ej. el que dejó Calendly). Sigue en el caso y en sus reportes.
+    itemConcluded(item) {
+      return !!item && ['held', 'no_show'].includes(item.status);
+    },
     // Lo que no vino en la lista de Google: sin Google conectado, o sin evento allá.
     addLocalItems(api) {
       const shown = new Set(this.events.map(e => e.id));
       this.agendaItems
-        .filter(item => !shown.has(item.google_event_id))
+        .filter(
+          item => !shown.has(item.google_event_id) && !this.itemConcluded(item)
+        )
         .forEach(item => {
           api.addEvent({
             id: `agenda-${item.id}`,
@@ -195,6 +214,7 @@ export default {
             end: new Date(item.end),
             backgroundColor: LOCAL_COLOR,
             borderColor: LOCAL_COLOR,
+            editable: this.itemEditable(item),
             extendedProps: {
               calendarId: item.google_calendar_id || 'primary',
               description: item.description || '',
@@ -220,13 +240,17 @@ export default {
         const calId = e.calendarId || 'primary';
         const color = this.calendarColor(calId) || fallbackColor(e.id);
         const agendaItem = byGoogleId[e.id] || null;
+        if (this.itemConcluded(agendaItem)) return;
+        const classNames =
+          agendaItem || !e.start?.dateTime ? [] : ['fc-no-task'];
         api.addEvent({
           id: e.id,
           title: this.itemTitle(
             e.summary || this.$t('GOOGLE_CALENDAR.EVENTS.ALL_DAY'),
             agendaItem
           ),
-          classNames: agendaItem || !e.start?.dateTime ? [] : ['fc-no-task'],
+          classNames,
+          ...(agendaItem ? { editable: this.itemEditable(agendaItem) } : {}),
           start: e.start?.dateTime || e.start?.date,
           end: e.end?.dateTime || e.end?.date,
           allDay: !e.start?.dateTime,
@@ -306,6 +330,10 @@ export default {
                 guests: e.guests || 0,
                 agendaItem: e.agenda_item || null,
                 canSchedule: !!row.can_schedule,
+                // 2026-12-07 — liga, invitados y si puedo editar su tarea agendada.
+                meetingUrl: e.meeting_url || '',
+                attendeeEmails: e.attendee_emails || [],
+                canEditItem: !!(e.agenda_item && e.agenda_item.can_edit),
               },
             },
           });

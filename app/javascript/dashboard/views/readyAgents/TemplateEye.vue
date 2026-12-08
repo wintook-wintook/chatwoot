@@ -1,7 +1,10 @@
 <!--
-  Agentes listos — el ojo junto al nombre de una plantilla de WhatsApp: al darle clic muestra cómo se ve en el
-  teléfono (campaigns2/PhonePreview). Busca la plantilla por nombre en las bandejas de WhatsApp del store
-  (inboxes/getWhatsAppTemplates); si no la encuentra, no sale el ojo. Se usa en FollowUpPlan y AfterHandoff.
+  Agentes listos y campañas — el botón «Ver» junto a una plantilla de WhatsApp: al darle clic muestra cómo se ve en
+  el teléfono (campaigns2/PhonePreview). Busca la plantilla por nombre en las bandejas de WhatsApp del store
+  (inboxes/getWhatsAppTemplates; con inboxId, primero en esa). Si el store aún no tiene las bandejas, las carga; si
+  aun así no la encuentra, el botón sigue y dice que no se encontró (no desaparece). Se usa en FollowUpPlan,
+  AfterHandoff, QuoteMode, ReadyAgentModal, CollectionsAgentModal y en las campañas (AppointmentReminder, LastCall,
+  EventReminders).
 -->
 <script>
 import PhonePreview from 'dashboard/views/campaigns2/PhonePreview.vue';
@@ -29,23 +32,36 @@ export default {
   components: { PhonePreview },
   props: {
     name: { type: String, required: true },
+    inboxId: { type: [Number, String], default: null },
   },
   data() {
-    return { open: false };
+    return { open: false, loading: false };
   },
   computed: {
     template() {
-      const inboxes = this.$store.getters['inboxes/getInboxes'] || [];
-      const found = inboxes
-        .filter(i => String(i.channel_type).includes('Whatsapp'))
+      const inboxes = (this.$store.getters['inboxes/getInboxes'] || []).filter(
+        i => String(i.channel_type).includes('Whatsapp')
+      );
+      const own = inboxes.filter(i => Number(i.id) === Number(this.inboxId));
+      const found = [...own, ...inboxes]
         .flatMap(i => this.$store.getters['inboxes/getWhatsAppTemplates'](i.id))
         .find(t => t.name === this.name);
       return previewOf(found);
     },
   },
   methods: {
-    toggle() {
+    async toggle() {
       this.open = !this.open;
+      if (!this.open || this.template || this.loading) return;
+      // No está en el store: se vuelven a pedir las bandejas (traen sus plantillas).
+      this.loading = true;
+      try {
+        await this.$store.dispatch('inboxes/get');
+      } catch (_e) {
+        // sin red: se queda el aviso de «no se encontró»
+      } finally {
+        this.loading = false;
+      }
     },
   },
 };
@@ -54,17 +70,16 @@ export default {
 <template>
   <span class="relative inline-flex">
     <button
-      v-if="template"
       type="button"
-      class="inline-flex items-center px-1 text-slate-500 hover:text-woot-600"
+      class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium border rounded-md shrink-0 text-woot-600 border-slate-200 hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-800"
       :title="$t('READY_AGENTS.TEMPLATE_EYE.SHOW')"
-      :aria-label="$t('READY_AGENTS.TEMPLATE_EYE.SHOW')"
       @click.prevent.stop="toggle"
     >
-      <fluent-icon icon="eye-show" size="14" />
+      <fluent-icon icon="eye-show" size="12" />
+      {{ $t('READY_AGENTS.TEMPLATE_EYE.BUTTON') }}
     </button>
     <div
-      v-if="template && open"
+      v-if="open"
       class="absolute left-0 z-20 p-2 mt-1 bg-white border rounded-lg shadow-lg top-full w-72 dark:bg-slate-900 border-slate-100 dark:border-slate-700"
       @click.stop
     >
@@ -78,7 +93,14 @@ export default {
           {{ $t('READY_AGENTS.TEMPLATE_EYE.HIDE') }}
         </button>
       </div>
-      <PhonePreview :template="template" />
+      <PhonePreview v-if="template" :template="template" />
+      <p v-else class="m-0 text-xs text-slate-500">
+        {{
+          loading
+            ? $t('READY_AGENTS.TEMPLATE_EYE.LOADING')
+            : $t('READY_AGENTS.TEMPLATE_EYE.NOT_FOUND')
+        }}
+      </p>
     </div>
   </span>
 </template>

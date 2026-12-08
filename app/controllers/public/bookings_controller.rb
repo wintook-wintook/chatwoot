@@ -1,0 +1,75 @@
+# frozen_string_literal: true
+
+# Plan-Agenda-Citas (módulo Agenda avanzada) — la página pública de reservas de un tipo de cita, sin usuario:
+#   GET  /reservar/:token?services[]=&user_id=&from=     servicios, con quién (si el tipo deja elegir) y los horarios
+#   POST /reservar/:token                                  { starts_at, services[], user_id, name, phone, email } → reserva
+#   POST /reservar/:token/espera                           { name, phone, email, from_date } → lista de espera
+# Solo con el módulo prendido y el tipo marcado «Sale en la página de reservas».
+class Public::BookingsController < PublicController
+  layout 'public_document'
+
+  before_action :set_type
+  around_action :use_account_locale
+
+  def show
+    load_slots
+  end
+
+  def create
+    contact = public_contact
+    return fail_with(I18n.t('booking.public.name')) unless contact
+
+    @meeting = engine.book(starts_at: Time.zone.parse(params[:starts_at].to_s), contact: contact, services: services,
+                           user_id: chosen_user, source: 'public')
+    render :show
+  rescue Booking::Engine::Unavailable, ArgumentError
+    fail_with(I18n.t('booking.public.taken'))
+  end
+
+  def waitlist
+    contact = public_contact
+    Booking::Waitlist.new(@type).add(contact, from_date: (Date.parse(params[:from_date].to_s) rescue nil), user_id: chosen_user) if contact # rubocop:disable Style/RescueModifier
+    @waiting = contact.present?
+    load_slots
+    render :show
+  end
+
+  private
+
+  def set_type
+    @type = AppointmentType.active.includes(:account, :hosts).find_by!(public_token: params[:token].to_s, public: true)
+    @account = @type.account
+    raise ActiveRecord::RecordNotFound unless @account.capability?(:booking_pro)
+
+    @zone = Booking::Engine.zone(@account)
+  end
+
+  def engine = @engine ||= Booking::Engine.new(@type)
+
+  # Por su teléfono o correo (Surveys::PublicContact); si no existe, se da de alta.
+  def public_contact
+    contact = Surveys::PublicContact.new(@account).find_or_create(name: params[:name], reach: params[:phone].presence || params[:email])
+    contact&.update(email: params[:email].strip.downcase) if params[:email].present? && contact&.email.blank?
+    contact
+  end
+
+  def services = Array(params[:services]).map(&:to_i) & @type.catalog_item_ids
+
+  def chosen_user = @type.customer_chooses ? params[:user_id].presence&.to_i : nil
+
+  def load_slots
+    from = params[:from].present? ? @zone.parse(params[:from].to_s) : Time.current
+    @services = CatalogItem.where(account_id: @account.id, id: @type.catalog_item_ids).order(:name)
+    @slots = engine.slots(from: from || Time.current, services: services, user_id: chosen_user, limit: 9)
+  end
+
+  def fail_with(message)
+    @error = message
+    load_slots
+    render :show
+  end
+
+  def use_account_locale(&)
+    I18n.with_locale(@account&.locale.presence || I18n.default_locale, &)
+  end
+end

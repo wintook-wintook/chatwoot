@@ -1,0 +1,161 @@
+{
+  "APPOINTMENT_TYPES": {
+    "TITLE": "Appointment types",
+    "SUBTITLE": "Set up once how each appointment is booked: agents, Dali and the Agenda use the same rules.",
+    "TABS": {
+      "TYPES": "Tipos de cita",
+      "TEAM": "Horarios del equipo",
+      "RESOURCES": "Cabinas y recursos",
+      "REPORT": "Reportes"
+    },
+    "PRO": "Agenda avanzada",
+    "PRO_HINT": "Esto es del módulo «Agenda avanzada» (Ajustes › Tu empresa › Módulos).",
+    "NEW": "New appointment type",
+    "IMPORT": "Bring my agents' appointments",
+    "IMPORTED": "Se crearon: {names}",
+    "IMPORTED_NONE": "No había agentes con citas por traer.",
+    "EMPTY": "No appointment types yet.",
+    "EDIT": "Edit",
+    "DELETE": "Remove",
+    "DELETE_CONFIRM": "¿Quitar este tipo de cita? Si ya tiene citas, solo se desactiva.",
+    "SAVE": "Save",
+    "SAVED": "Guardado",
+    "CANCEL": "Cancel",
+    "CLOSE": "Close",
+    "ERROR": "No se pudo. Intenta otra vez.",
+    "INACTIVE": "Desactivado",
+    "LOADING": "Cargando…",
+    "MIN": "{n} min",
+    "HOSTS": "Hosts: {n}",
+    "FIELDS": {
+      "NAME": "Nombre",
+      "DESCRIPTION": "Descripción (sale en la página de reservas)",
+      "COLOR": "Color",
+      "ACTIVE": "Activo",
+      "DURATION_MODE": "Duración",
+      "MINUTES": "Minutos",
+      "SERVICES": "Servicios del catálogo",
+      "SERVICES_SEARCH": "Buscar un servicio del catálogo para agregarlo…",
+      "SERVICES_NONE": "No hay servicios con ese nombre",
+      "SERVICES_EMPTY": "Sin servicios: la cita dura lo que pongas arriba.",
+      "NO_DURATION": "sin duración en el catálogo",
+      "MODALITY": "Modalidad",
+      "LOCATION": "Lugar o liga",
+      "ASSIGNMENT": "Si hay varias personas",
+      "CUSTOMER_CHOOSES": "El cliente puede elegir con quién",
+      "POLICY": "Política (cancelaciones, retrasos…)",
+      "REMINDER": "Recordatorio antes de la cita",
+      "REMINDER_HOURS": "Horas antes",
+      "HOSTS": "Quién atiende",
+      "HOST_SERVICES": "Solo estos servicios",
+      "WEIGHT": "Peso en el reparto"
+    },
+    "DURATION_MODES": {
+      "fixed": "Fija",
+      "services": "Según los servicios que elija"
+    },
+    "MODALITIES": {
+      "in_person": "En la sucursal",
+      "call": "Llamada",
+      "video": "Videollamada",
+      "on_site": "A domicilio"
+    },
+    "ASSIGNMENTS": {
+      "any": "El primero que esté libre",
+      "round_robin": "Por turnos (al que lleva menos citas)",
+      "fixed": "Siempre la misma persona"
+    },
+    "RULES": {
+      "TITLE": "Reglas",
+      "BUFFER_BEFORE": "Minutos libres antes",
+      "BUFFER_AFTER": "Minutos libres después",
+      "MIN_NOTICE": "Anticipación mínima (minutos)",
+      "MAX_DAYS": "Hasta cuántos días adelante",
+      "MAX_PER_DAY": "Tope de citas por persona al día",
+      "STEP": "Horarios cada (minutos)",
+      "CONFIRM": "Pedir que confirme un día antes",
+      "NO_SHOW": "Si falta, ofrecerle otra fecha"
+    },
+    "DEPOSIT": {
+      "TITLE": "Anticipo",
+      "ON": "Pedir anticipo para apartar",
+      "MODE": "Cómo",
+      "MODES": {
+        "amount": "Monto fijo",
+        "percent": "Porcentaje de los servicios"
+      },
+      "VALUE": "Monto o porcentaje",
+      "URL": "Liga de pago",
+      "INSTRUCTIONS": "Instrucciones (cuenta, referencia…)",
+      "HOLD": "Cancelar si no paga en (horas)"
+    },
+    "RESOURCES_FIELD": "Necesita (no se empalman)",
+    "PUBLIC": {
+      "TITLE": "Página de reservas",
+      "ON": "Sale en la página pública de reservas",
+      "COPY": "Copiar liga",
+      "COPIED": "Liga copiada",
+      "DOWNLOAD": "Descargar QR"
+    },
+    "TRY": {
+      "TITLE": "Probar horarios",
+      "BUTTON": "Ver horarios libres",
+      "EMPTY": "No hay horarios libres en los próximos días con estas reglas.",
+      "WITH": "con {name}"
+    },
+    "TEAM": {
+      "HINT": "El horario de cada persona: las citas solo caen dentro. Sin horario, se usa su Google o de lunes a viernes de 9 a 18.",
+      "DAYS": {
+        "1": "Lunes",
+        "2": "Martes",
+        "3": "Miércoles",
+        "4": "Jueves",
+        "5": "Viernes",
+        "6": "Sábado",
+        "7": "Domingo"
+      },
+      "OFF": "No trabaja",
+      "ADD_RANGE": "+ tramo",
+      "EXCEPTIONS": "Vacaciones y días especiales",
+      "ADD_EXCEPTION": "Agregar",
+      "FROM": "Desde",
+      "TO": "Hasta",
+      "NOTE": "Motivo",
+      "PERSON": "Persona"
+    },
+    "RESOURCES": {
+      "HINT": "Cabinas, sillones, consultorios o vehículos. Una cita que los necesita no se empalma con otra.",
+      "ADD": "Agregar recurso",
+      "NAME": "Nombre",
+      "KIND": "Tipo (cabina, sillón…)"
+    },
+    "REPORT": {
+      "TOTAL": "Citas",
+      "NO_SHOW": "Faltas",
+      "CANCELLED": "Canceladas",
+      "DEPOSITS": "Anticipos pendientes",
+      "BY_PERSON": "Por persona",
+      "BY_TYPE": "Por tipo de cita",
+      "BY_SOURCE": "De dónde salieron",
+      "PERSON": "Persona",
+      "MEETINGS": "Citas",
+      "HOURS": "Horas",
+      "OCCUPANCY": "Ocupación",
+      "SOURCES": {
+        "agent": "Agente de IA",
+        "public": "Página de reservas",
+        "dali": "Dali",
+        "agenda": "Agenda"
+      },
+      "PENDING": "To mark (upcoming)",
+      "PAID": "Paid ${amount}",
+      "CONFIRMED": "Confirmed"
+    },
+    "PICKER": {
+      "LABEL": "Book with an appointment type",
+      "NONE": "No type (uses the fields below)",
+      "HINT_ON": "Quién atiende, la duración ({minutes} min), la modalidad y las reglas salen del tipo de cita.",
+      "HINT_OFF": "Con un tipo de cita configuras las citas una sola vez para todos tus agentes (Catálogos › Tipos de cita)."
+    }
+  }
+}

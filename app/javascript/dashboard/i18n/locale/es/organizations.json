@@ -29,6 +29,11 @@
     "CONTACTS": "Contactos ({count})",
     "NO_CONTACTS": "Todavía no tiene contactos ligados.",
     "ADD_CONTACT": "Ligar un contacto",
+    "PRIMARY": "Principal",
+    "MAKE_PRIMARY": "Hacer principal",
+    "PRIMARY_HINT": "El contacto principal recibe los avisos de lo que es de la empresa y no tiene contacto (equipo listo, renovaciones, encuestas)",
+    "NEW_CASE": "Nuevo caso",
+    "NEW_OPPORTUNITY": "Nueva oportunidad",
     "REMOVE_CONTACT": "Quitar de la organización",
     "HISTORY": "Bitácora",
     "TABS": {

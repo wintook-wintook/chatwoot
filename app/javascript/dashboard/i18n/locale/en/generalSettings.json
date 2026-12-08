@@ -192,5 +192,50 @@
   "COMMON": {
     "OR": "Or",
     "CLICK_HERE": "click here"
+  },
+  "AI_HEALTH": {
+    "STOPPED": "⚠ AI agents and Dali are stopped: {cause}.",
+    "SINCE": "Since {day} {time}.",
+    "TODAY": "today",
+    "UNANSWERED": "{count} customer conversations are waiting for a reply.",
+    "WHAT_TO_DO": "What to do",
+    "OPEN_BILLING": "Top up in OpenAI",
+    "OPEN_INTEGRATION": "Go to Integrations › OpenAI",
+    "CLOSE": "Close",
+    "AUTO_CLEAR": "This banner clears on its own as soon as the AI answers again (at most 10 minutes after fixing it, with the next message).",
+    "CAUSES": {
+      "NO_CREDITS": "your OpenAI account ran out of credit",
+      "INVALID_KEY": "the OpenAI key no longer works",
+      "NO_KEY": "no OpenAI is connected",
+      "TRIAL_ENDED": "the included Dali days are over",
+      "DAILY_LIMIT": "today's included Dali limit was reached",
+      "PLATFORM": "Kontrolya's included AI has a problem"
+    },
+    "STEPS": {
+      "NO_CREDITS": {
+        "ADMIN": "1. Sign in to OpenAI (platform.openai.com) with the account that owns the key.\n2. In Billing add credit or a payment method (auto-recharge is recommended).\n3. Done: agents and Dali come back on their own.",
+        "TEAM": "The company's OpenAI account ran out of credit. Tell the Administrator; meanwhile, answer the conversations yourself."
+      },
+      "INVALID_KEY": {
+        "ADMIN": "1. In OpenAI (platform.openai.com › API keys) create a new key.\n2. In Kontrolya go to Integrations › OpenAI and paste it.\n3. Agents and Dali come back once saved.",
+        "TEAM": "The company's OpenAI key no longer works. Tell the Administrator; meanwhile, answer the conversations yourself."
+      },
+      "NO_KEY": {
+        "ADMIN": "1. Get a key in OpenAI (platform.openai.com › API keys).\n2. In Kontrolya go to Integrations › OpenAI and paste it.\n3. Agents and Dali start answering once saved.",
+        "TEAM": "The company has no OpenAI connected. Tell the Administrator; meanwhile, answer the conversations yourself."
+      },
+      "TRIAL_ENDED": {
+        "ADMIN": "The AI days included with Kontrolya are over.\n1. Get a key in OpenAI (platform.openai.com › API keys).\n2. Paste it in Integrations › OpenAI.\n3. Agents and Dali continue with your key.",
+        "TEAM": "The included AI days are over. Tell the Administrator; meanwhile, answer the conversations yourself."
+      },
+      "DAILY_LIMIT": {
+        "ADMIN": "Today's included Dali usage is used up. It comes back tomorrow.\nTo remove the limit: get an OpenAI key and paste it in Integrations › OpenAI.",
+        "TEAM": "Today's included AI is used up; it comes back tomorrow. Meanwhile, answer the conversations yourself."
+      },
+      "PLATFORM": {
+        "ADMIN": "Kontrolya's included AI has a problem and we've been notified; it's not your account.\nIf you need it now, connect your own OpenAI key in Integrations › OpenAI.",
+        "TEAM": "Kontrolya's included AI has a problem and it's been reported. Meanwhile, answer the conversations yourself."
+      }
+    }
   }
 }

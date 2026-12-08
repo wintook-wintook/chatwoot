@@ -14,6 +14,7 @@ import GreetingsEditor from 'shared/components/GreetingsEditor.vue';
 import ConfigurationPage from './settingsPage/ConfigurationPage.vue';
 import QuestionsPage from './settingsPage/QuestionsPage.vue';
 import CollaboratorsPage from './settingsPage/CollaboratorsPage.vue';
+import EscalationPage from './settingsPage/EscalationPage.vue'; // escalamiento (2026-12-08)
 import MicrosoftReauthorize from './channels/microsoft/Reauthorize.vue';
 import TiktokReauthorize from './channels/tiktok/Reauthorize.vue';
 import WidgetBuilder from './WidgetBuilder.vue';
@@ -25,10 +26,14 @@ import WhatsappReauthorize from './channels/whatsapp/Reauthorize.vue'; // diag/w
 import { FEATURE_FLAGS } from '../../../../featureFlags';
 import SenderNameExamplePreview from './components/SenderNameExamplePreview.vue';
 
+const SHOW_AGENT_BOT_TAB = false;
+const SHOW_QUESTIONS_TAB = false;
+
 export default {
   components: {
     BotConfiguration,
     CollaboratorsPage,
+    EscalationPage,
     ConfigurationPage,
     QuestionsPage,
     FacebookReauthorize,
@@ -117,6 +122,10 @@ export default {
           key: 'businesshours',
           name: this.$t('INBOX_MGMT.TABS.BUSINESS_HOURS'),
         },
+        {
+          key: 'escalation',
+          name: this.$t('INBOX_MGMT.TABS.ESCALATION'),
+        },
       ];
 
       if (this.isAWebWidgetInbox) {
@@ -174,7 +183,9 @@ export default {
         ];
       }
 
-      if (this.isAWhatsAppChannel) {
+      // «Preguntas de Calificación (Beta)» oculta (2026-12-08): ahora las hace el agente «Atención a prospectos» (Qué le
+      // preguntas). SHOW_QUESTIONS_TAB = true para volver a mostrarla.
+      if (SHOW_QUESTIONS_TAB && this.isAWhatsAppChannel) {
         visibleToAllChannelTabs = [
           ...visibleToAllChannelTabs,
           {
@@ -201,7 +212,11 @@ export default {
         ];
       }
 
+      // «Configuración del bot» (Agent Bot externo de Chatwoot) oculta (2026-12-08): Kontrolya no lo usa (sus agentes de IA
+      // van por otro camino) y elegir uno deja las conversaciones en «Pendiente», fuera de la asignación automática y del
+      // escalamiento. SHOW_AGENT_BOT_TAB = true para volver a mostrarla.
       if (
+        SHOW_AGENT_BOT_TAB &&
         this.isFeatureEnabledonAccount(
           this.accountId,
           FEATURE_FLAGS.AGENT_BOTS
@@ -260,11 +275,7 @@ export default {
       return this.$t('INBOX_MGMT.ADD.CHANNEL_NAME.PLACEHOLDER');
     },
     textAreaChannels() {
-      if (
-        this.isATwilioChannel ||
-        this.isATwitterInbox ||
-        this.isAMetaInbox
-      )
+      if (this.isATwilioChannel || this.isATwitterInbox || this.isAMetaInbox)
         return true;
       return false;
     },
@@ -885,6 +896,9 @@ export default {
 
     <div v-if="selectedTabKey === 'collaborators'" class="mx-8">
       <CollaboratorsPage :inbox="inbox" />
+    </div>
+    <div v-if="selectedTabKey === 'escalation'">
+      <EscalationPage :inbox="inbox" />
     </div>
     <div v-if="selectedTabKey === 'configuration'">
       <ConfigurationPage :inbox="inbox" />

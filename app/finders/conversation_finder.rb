@@ -109,9 +109,20 @@ class ConversationFinder
     @conversations = current_account.conversations.where(inbox_id: @inbox_ids)
     # feat/chat_interno (plan v2): de «Interno» solo las conversaciones donde participa.
     @conversations = InternalChannel::Access.scope(@conversations, current_user, current_account)
+    without_internal_chat
     filter_by_conversation_type if params[:conversation_type]
     # Plan-Roles-Permisos — «solo lo suyo»: las suyas (y las sin asignar si puede tomarlas).
     @conversations = Access::Grant.for(Current.account_user).conversations(@conversations)
+  end
+
+  # 2026-12-08: el chat interno tiene su propia sección («Chat interno»); en las demás vistas (Todas, Mías, No asignadas,
+  # equipos, etiquetas…) no se lista ni se cuenta: inflaba «No asignadas» y «Todas» y no cuadraba con Informes › En vivo.
+  # En Menciones sí sale (te pueden mencionar en el chat interno).
+  def without_internal_chat
+    return if params[:inbox_id].present? || params[:conversation_type] == 'mention'
+
+    ids = InternalChannel::Access.internal_inbox_ids(current_account)
+    @conversations = @conversations.where.not(inbox_id: ids) if ids.any?
   end
 
   def filter_by_assignee_type

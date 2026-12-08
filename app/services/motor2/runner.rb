@@ -141,6 +141,7 @@ class Motor2::Runner < Cases::Ai::BaseService
     body = { model: AiModels::AGENTS, messages: messages, temperature: 0.4,
              max_tokens: MAX_TOKENS, tools: tool_definitions, tool_choice: 'auto' }
     response = http.request(request(body))
+    ai_health(response)
     return JSON.parse(response.body).dig('choices', 0, 'message') if response.is_a?(Net::HTTPSuccess)
 
     @error = "OpenAI HTTP #{response.code}: #{response.body.to_s[0, 200]}"
@@ -245,3 +246,5 @@ class Motor2::Runner < Cases::Ai::BaseService
     kept
   end
 end
+
+Motor2::Runner.prepend(Motor2::AiGuard) # aviso rojo «la IA está detenida»

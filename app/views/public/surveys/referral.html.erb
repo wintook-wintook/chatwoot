@@ -1,0 +1,18 @@
+<%# Plan-Encuestas — el referido de un promotor (Public::SurveysController#referral): deja los datos de a quién recomienda %>
+<% content_for :title, t('surveys.public.referral_title') %>
+<% content_for :hide_print, true %>
+<div class="p-6 mt-6 bg-white border rounded-xl border-slate-200">
+  <% if @done %>
+    <h1 class="mt-1 text-xl font-semibold"><%= t('surveys.public.referral_thanks') %></h1>
+  <% else %>
+    <h1 class="mt-1 text-xl font-semibold"><%= t('surveys.public.referral_title') %></h1>
+    <p class="mt-2 text-slate-600"><%= t('surveys.public.referral_for') %></p>
+    <% if @error %><p class="p-3 mt-3 text-sm rounded-md bg-amber-50 text-amber-800"><%= @error %></p><% end %>
+    <%= form_with url: public_survey_referral_path(params[:token]), method: :post, local: true, class: 'mt-5 flex flex-col gap-3' do %>
+      <input name="name" required maxlength="120" placeholder="<%= t('surveys.public.referral_name') %>" class="px-3 py-2 border rounded-md border-slate-300">
+      <input name="reach" required maxlength="120" placeholder="<%= t('surveys.public.referral_phone') %>" class="px-3 py-2 border rounded-md border-slate-300">
+      <textarea name="note" rows="2" maxlength="300" placeholder="<%= t('surveys.public.referral_note') %>" class="px-3 py-2 border rounded-md border-slate-300"></textarea>
+      <button type="submit" class="self-start px-5 py-2 font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700"><%= t('surveys.public.send') %></button>
+    <% end %>
+  <% end %>
+</div>

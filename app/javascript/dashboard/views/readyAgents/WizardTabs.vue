@@ -21,8 +21,9 @@ export default {
 </script>
 
 <template>
+  <!-- 2026-12-08: mb-2 — el texto de ayuda del paso se encimaba con la línea de las pestañas. -->
   <woot-tabs
-    class="shrink-0"
+    class="shrink-0 mb-2"
     :index="index"
     :border="false"
     @change="i => $emit('go', steps[i])"

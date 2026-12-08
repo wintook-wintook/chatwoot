@@ -83,11 +83,19 @@ class TrackingCampaigns::Motor2Form
   def list_source? = @params.dig(:audience, :source, :type).to_s == 'list'
 
   def window(brief)
-    { scheduled_for: time(@params[:scheduled_for]) || Time.current, ends_at: time(@params[:ends_at]) || event_start(brief) || offer_end(brief),
+    starts = time(@params[:scheduled_for]) || Time.current
+    { scheduled_for: starts, ends_at: ends_at(brief, starts),
       entry_delay_minutes: @params[:entry_delay_minutes].to_i.clamp(0, 10_080),
       respect_working_hours: ActiveModel::Type::Boolean.new.cast(@params.fetch(:respect_working_hours, true)),
       daily_cap: @params[:daily_cap].presence&.to_i&.clamp(1, 10_000),
       stop_when_not_interested: true, stop_when_wrong_person: true, retry_not_now: true }
+  end
+
+  # El borrador se guarda siempre: un fin que ya pasó o que queda antes del inicio (el evento ya empezó, la promoción
+  # venció) no se guarda —no pasaría la validación de la campaña— y «Revisar y lanzar» lo marca en rojo (Motor2Check).
+  def ends_at(brief, starts)
+    value = time(@params[:ends_at]) || event_start(brief) || offer_end(brief)
+    value if value && value > starts
   end
 
   # Invitar: el evento al que se invita es el de la campaña. El estado de asistentes solo cuenta si la audiencia son

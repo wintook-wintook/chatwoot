@@ -8,6 +8,7 @@
 -->
 <script>
 import ReplyWait from './ReplyWait.vue';
+import AppointmentTypePicker from './AppointmentTypePicker.vue'; // Plan-Agenda-Citas
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import ReadyAgentsAPI from 'dashboard/api/readyAgents';
@@ -71,6 +72,7 @@ const blank = () => ({
     relay: 'agent',
     user_id: '',
     team_id: '',
+    appointment_type_id: '', // Plan-Agenda-Citas
     appointment_user_ids: [],
     appointment_minutes: '30',
     price_source: '',
@@ -93,6 +95,7 @@ const blank = () => ({
 export default {
   name: 'CampaignSellerModal',
   components: {
+    AppointmentTypePicker,
     ReplyWait,
     AgentFiles,
     SourceOrder,
@@ -508,6 +511,10 @@ export default {
                 </select>
               </label>
             </div>
+            <!-- Plan-Agenda-Citas: el tipo de cita de la cuenta pone duración, modalidad y reglas -->
+            <AppointmentTypePicker
+              v-model="form.settings.appointment_type_id"
+            />
             <span class="field-label">{{ t('FIELDS.APPOINTMENT_USERS') }}</span>
             <p class="m-0 text-xs text-slate-500">
               {{ c('APPOINTMENT_HINT') }}

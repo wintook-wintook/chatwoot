@@ -17,6 +17,9 @@ class SuperAdmin::AppConfigsController < SuperAdmin::ApplicationController
   def create
     params['app_config'].each do |key, value|
       next unless @allowed_configs.include?(key)
+      next if SECRET_CONFIGS.include?(key) && value.blank?
+
+      value = Kontrolya::AiTrial.encrypt(value) if key == Kontrolya::AiTrial::KEY
 
       i = InstallationConfig.where(name: key).first_or_create(value: value, locked: false)
       i.value = value
@@ -48,8 +51,12 @@ class SuperAdmin::AppConfigsController < SuperAdmin::ApplicationController
     # proyecto@waba_chatwoot
     'whatsapp_embedded' => %w[WHATSAPP_EMBEDDED_FACEBOOK_APP_ID WHATSAPP_EMBEDDED_FACEBOOK_APP_SECRET
                               WHATSAPP_EMBEDDED_FACEBOOK_CONFIG_ID WHATSAPP_EMBEDDED_FACEBOOK_API_VERSION
-                              WABA_EMBEDDED_SIGNUP]
+                              WABA_EMBEDDED_SIGNUP],
+    # Dali incluido al registrarse (Kontrolya::AiTrial): la llave de Kontrolya, los días y el tope diario.
+    'ai_trial' => [Kontrolya::AiTrial::KEY, Kontrolya::AiTrial::DAYS, Kontrolya::AiTrial::LIMIT]
   }.freeze
+  # Llaves que no se vuelven a mostrar: vacío = no cambiar; se guardan cifradas.
+  SECRET_CONFIGS = [Kontrolya::AiTrial::KEY].freeze
   GENERAL_CONFIGS = %w[ENABLE_ACCOUNT_SIGNUP FIREBASE_PROJECT_ID FIREBASE_CREDENTIALS].freeze
 
   def allowed_configs

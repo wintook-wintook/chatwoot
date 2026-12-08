@@ -11,7 +11,7 @@
 #   Qué hace:    contacts.opted_out_at / opted_out_source; cancela sus seguimientos activos.
 #                Es por contacto y vale en todos los canales: ninguna campaña lo vuelve a
 #                inscribir (TrackingCampaigns::Enroll → 'opted_out').
-#   El enlace va firmado (signed_id, propósito :opt_out): no se puede adivinar ni alterar.
+#   El enlace va firmado (token corto con HMAC, propósito opt_out): no se puede adivinar ni alterar.
 # ================================================================================
 #   Etiqueta:    al contacto le queda «baja» (se ve en el contacto y en sus conversaciones); al quitar la baja, se quita.
 module ContactTrackings::OptOut
@@ -83,13 +83,21 @@ module ContactTrackings::OptOut
     text.match?(ONLY_WORD) || text.match?(HARD) || text.match?(NOTHING)
   end
 
-  def token(contact)
-    contact.signed_id(purpose: :opt_out)
-  end
+  # Token corto «<id del contacto>-<firma de 12>» (HMAC con secret_key_base, propósito opt_out): no se puede adivinar ni
+  # alterar. contact_for acepta también el signed_id largo de los correos que salieron antes.
+  SHORT_TOKEN = /\A(\d+)-(\h{12})\z/
+
+  def token(contact) = "#{contact.id}-#{token_digest(contact.id)}"
 
   def contact_for(token)
-    Contact.find_signed(token.to_s, purpose: :opt_out)
+    match = SHORT_TOKEN.match(token.to_s)
+    return Contact.find_signed(token.to_s, purpose: :opt_out) unless match
+    return unless ActiveSupport::SecurityUtils.secure_compare(match[2], token_digest(match[1]))
+
+    Contact.find_by(id: match[1])
   end
+
+  def token_digest(id) = OpenSSL::HMAC.hexdigest('SHA256', Rails.application.secret_key_base, "opt_out:#{id}").first(12)
 
   def url(contact)
     host = ENV.fetch('FRONTEND_URL', '').chomp('/')

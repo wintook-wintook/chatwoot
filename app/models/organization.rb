@@ -86,6 +86,9 @@ class Organization < ApplicationRecord
   # Catálogos › Condiciones de pago: la que toman sus cotizaciones nuevas (PaymentTerm.for_client).
   belongs_to :payment_term, optional: true
   has_many :contacts, dependent: :nullify
+  # Su contacto principal (2026-12-07): a él van los avisos de lo que es de la organización y no tiene contacto.
+  belongs_to :primary_contact, class_name: 'Contact', optional: true
+  validate :primary_contact_is_ours, if: :will_save_change_to_primary_contact_id?
   has_many :events, class_name: 'OrganizationEvent', dependent: :destroy
   has_many :client_deadlines, dependent: :destroy # Vencimientos del cliente (e.firma, CSD…)
 
@@ -187,7 +190,20 @@ class Organization < ApplicationRecord
     )
   end
 
+  # A quién avisarle por la organización: su contacto principal o, si no hay, el que platicó más reciente.
+  def main_contact
+    return primary_contact if primary_contact && primary_contact.organization_id == id
+
+    contacts.order(Arel.sql('last_activity_at DESC NULLS LAST'), :id).first
+  end
+
   private
+
+  def primary_contact_is_ours
+    return if primary_contact.nil? || primary_contact.organization_id == id
+
+    errors.add(:primary_contact_id, I18n.t('client_records.errors.primary_not_ours'))
+  end
 
   def normalize
     self.name = name.to_s.strip

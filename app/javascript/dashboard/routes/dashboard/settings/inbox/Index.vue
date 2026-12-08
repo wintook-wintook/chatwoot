@@ -22,6 +22,10 @@ import { INBOX_TYPES } from 'shared/mixins/inboxMixin';
 const getters = useStoreGetters();
 const store = useStore();
 const { t } = useI18n();
+// Escalamiento de la bandeja (auto_assignment_config.escalation) o {}.
+const escalationOf = inbox =>
+  (inbox.auto_assignment_config && inbox.auto_assignment_config.escalation) ||
+  {};
 const { isAdmin } = useAdmin();
 
 // feat/chat_interno_pulido — «Ordenar en el menú» (antes «Ordenar bandejas» en el menú de
@@ -289,6 +293,19 @@ const openDelete = inbox => {
                     :channel-type="inbox.channel_type"
                     :medium="inbox.medium"
                   />
+                  <!-- Escalamiento por bandeja (2026-12-08): de un vistazo qué canal está cubierto -->
+                  <span
+                    v-if="escalationOf(inbox).enabled"
+                    class="inline-block mt-1 px-1.5 text-[11px] rounded bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
+                    data-test="inbox-escalation-badge"
+                  >
+                    {{
+                      t('INBOX_MGMT.ESCALATION.BADGE', {
+                        one: escalationOf(inbox).level1_minutes,
+                        two: escalationOf(inbox).level2_minutes,
+                      })
+                    }}
+                  </span>
                 </div>
               </div>
             </td>

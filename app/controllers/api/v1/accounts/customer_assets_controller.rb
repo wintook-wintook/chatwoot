@@ -3,6 +3,8 @@
 #   GET    /customer_assets?contact_id= | ?organization_id=   (los activos; &all=true también los dados de baja)
 #   GET    /customer_assets/:id           con su historial de órdenes
 #   POST   /customer_assets               PATCH /customer_assets/:id
+#          desde la organización sin contact_id: el equipo es de la empresa (2026-12-07); al editar se cambia o quita el
+#          contacto, solo por uno de esa organización
 #   GET    /customer_assets/lookup?identifier=ABC-123   el equipo con ese identificador (Plan-Servicio-Taller-Equipos T1)
 #   GET    /customer_assets/list?q=&equipment_type_id=&page=   Servicio › Equipos: los de todos los clientes, con su dueño,
 #                                                          última lectura y la orden abierta
@@ -19,7 +21,8 @@ class Api::V1::Accounts::CustomerAssetsController < Api::V1::Accounts::BaseContr
   def list
     scope = list_scope
     page = [params[:page].to_i, 1].max
-    assets = scope.includes(:contact, :equipment_type).order(updated_at: :desc).offset((page - 1) * LIST_PER_PAGE).limit(LIST_PER_PAGE).to_a
+    assets = scope.includes(:contact, :organization,
+                            :equipment_type).order(updated_at: :desc).offset((page - 1) * LIST_PER_PAGE).limit(LIST_PER_PAGE).to_a
     open = open_orders(assets.map(&:id))
     @internal_costs = internal_costs(assets)
     render json: { customer_assets: assets.map { |a| list_json(a, open[a.id]) }, total: scope.count, per_page: LIST_PER_PAGE }
@@ -30,8 +33,7 @@ class Api::V1::Accounts::CustomerAssetsController < Api::V1::Accounts::BaseContr
     asset = CustomerAsset.find_by_identifier(Current.account, params[:identifier])
     return render(json: { customer_asset: nil }) unless asset
 
-    render json: { customer_asset: asset_json(asset, asset.case_tickets.count).merge(contact_name: asset.contact&.name,
-                                                                                     contact_phone: asset.contact&.phone_number) }
+    render json: { customer_asset: asset_json(asset, asset.case_tickets.count).merge(contact_phone: asset.contact&.phone_number) }
   end
 
   def index
@@ -52,7 +54,10 @@ class Api::V1::Accounts::CustomerAssetsController < Api::V1::Accounts::BaseContr
   end
 
   def update
-    @asset.update(asset_params.except(:contact_id)) ? render(json: { customer_asset: asset_json(@asset, 0) }) : render_errors(@asset)
+    attrs = asset_params.except(:contact_id, :organization_id)
+    return render_errors_text(I18n.t('client_records.errors.contact_not_ours')) unless contact_change(attrs)
+
+    @asset.update(attrs) ? render(json: { customer_asset: asset_json(@asset, 0) }) : render_errors(@asset)
   end
 
   private
@@ -76,9 +81,9 @@ class Api::V1::Accounts::CustomerAssetsController < Api::V1::Accounts::BaseContr
 
     q = "%#{ActiveRecord::Base.sanitize_sql_like(params[:q].to_s.strip)}%"
     key = CustomerAsset.identifier_key(params[:q])
-    scope.left_joins(:contact).where(
+    scope.left_joins(:contact, :organization).where(
       'customer_assets.name ILIKE :q OR customer_assets.brand ILIKE :q OR customer_assets.model ILIKE :q OR ' \
-      'customer_assets.serial ILIKE :q OR contacts.name ILIKE :q OR customer_assets.identifier_key LIKE :key',
+      'customer_assets.serial ILIKE :q OR contacts.name ILIKE :q OR organizations.name ILIKE :q OR customer_assets.identifier_key LIKE :key',
       q: q, key: "%#{key}%"
     )
   end
@@ -89,8 +94,7 @@ class Api::V1::Accounts::CustomerAssetsController < Api::V1::Accounts::BaseContr
   end
 
   def list_json(asset, order)
-    asset_json(asset, 0).merge(contact_name: asset.contact&.name,
-                               open_order: order && { id: order.id, folio: order.folio, stage: order.current_stage_column&.label },
+    asset_json(asset, 0).merge(open_order: order && { id: order.id, folio: order.folio, stage: order.current_stage_column&.label },
                                internal_use: internal_ids.include?(asset.organization_id), internal_cost: @internal_costs&.dig(asset.id))
   end
 
@@ -120,6 +124,14 @@ class Api::V1::Accounts::CustomerAssetsController < Api::V1::Accounts::BaseContr
     render json: { error: I18n.t('maintenance_plans.errors.asset_not_found') }, status: :not_found
   end
 
+  # Cambiar el contacto: a uno de la organización del equipo, o «ninguno» si el equipo es de una organización.
+  def contact_change(attrs)
+    return true unless params[:customer_asset]&.key?(:contact_id)
+
+    change = ClientRecords::ContactChange.new(@asset, params[:customer_asset][:contact_id]).call
+    change && attrs.merge!(change)
+  end
+
   def asset_params
     data = params.require(:customer_asset).permit(*FIELDS)
     if data[:equipment_type_id].present?
@@ -127,6 +139,8 @@ class Api::V1::Accounts::CustomerAssetsController < Api::V1::Accounts::BaseContr
     end
     data
   end
+
+  def render_errors_text(text) = render(json: { error: text }, status: :unprocessable_entity)
 
   def render_errors(record)
     render json: { error: record.errors.full_messages.join(', ') }, status: :unprocessable_entity
@@ -137,18 +151,21 @@ class Api::V1::Accounts::CustomerAssetsController < Api::V1::Accounts::BaseContr
     assets = Current.account.customer_assets
     return assets.where(organization_id: params[:organization_id]) if params[:organization_id].present?
 
-    assets.where(contact_id: params[:contact_id])
+    params[:contact_id].present? ? assets.where(contact_id: params[:contact_id]) : assets.none
   end
 
   def asset_json(asset, orders_count)
-    { id: asset.id, contact_id: asset.contact_id, organization_id: asset.organization_id, name: asset.name, brand: asset.brand, model: asset.model,
-      serial: asset.serial, location: asset.location, installed_on: asset.installed_on,
+    asset.slice(:id, :contact_id, :organization_id, :name, :brand, :model, :serial, :location, :installed_on).symbolize_keys.merge(
       warranty_until: asset.warranty_until, under_warranty: asset.under_warranty?, notes: asset.notes,
       active: asset.active, orders_count: orders_count, equipment_type_id: asset.equipment_type_id,
       equipment_type: asset.equipment_type&.name, identifier: asset.identifier, fields: asset.fields,
       meter_value: asset.meter_value&.to_f, meter_unit: asset.equipment_type&.meter_unit, meter_read_at: asset.meter_read_at,
-      display_name: asset.display_name }
+      display_name: asset.display_name
+    ).merge(owner_json(asset))
   end
+
+  # De quién es: el contacto y la organización (sin contacto cuando es de la empresa).
+  def owner_json(asset) = { contact_name: asset.contact&.name, organization_name: asset.organization&.name }
 
   def history_json(order)
     { id: order.id, folio: order.folio, title: order.title, status: order.status, created_at: order.created_at,

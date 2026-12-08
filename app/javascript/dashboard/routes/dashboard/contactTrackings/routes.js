@@ -185,6 +185,47 @@ export const routes = [
     meta: { permissions: ['administrator', 'agent'] },
     component: () => import('../../../views/travelExpenses/TravelExpenses.vue'),
   },
+  // Plan-Constructor-CRM — «Construye tu Kontrolya con Dali» (solo el Administrador)
+  {
+    path: frontendURL('accounts/:accountId/constructor'),
+    name: 'crm_builder',
+    meta: { permissions: ['administrator'] },
+    component: () => import('../../../views/crmBuilder/CrmBuilder.vue'),
+  },
+  // Plan-Venta-Unidades U1 — Ventas › Inventario de unidades y Catálogos › Tipos de unidad (capacidad unit_inventory)
+  {
+    path: frontendURL('accounts/:accountId/unit-inventory'),
+    name: 'unit_inventory',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/unitSales/UnitInventory.vue'),
+  },
+  {
+    path: frontendURL('accounts/:accountId/unit-types'),
+    name: 'unit_types',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/unitSales/UnitTypes.vue'),
+  },
+  // Plan-Agenda-Citas — Catálogos › Tipos de cita (base; horarios, recursos y reportes del módulo Agenda avanzada)
+  {
+    path: frontendURL('accounts/:accountId/appointment-types'),
+    name: 'appointment_types',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () =>
+      import('../../../views/appointmentTypes/AppointmentTypes.vue'),
+  },
+  // Plan-Encuestas — Catálogos › Encuestas y Clientes › Opinión de clientes (módulo surveys)
+  {
+    path: frontendURL('accounts/:accountId/surveys'),
+    name: 'surveys_catalog',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/surveys/SurveyCatalog.vue'),
+  },
+  {
+    path: frontendURL('accounts/:accountId/survey-results'),
+    name: 'survey_results',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/surveys/SurveyResults.vue'),
+  },
   // «Esta parte está apagada» (Plan-Organizador-Sectores §8): liga a una capacidad apagada (helper/routeCapabilities).
   {
     path: frontendURL('accounts/:accountId/apagado'),

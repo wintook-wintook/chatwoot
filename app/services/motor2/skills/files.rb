@@ -9,20 +9,26 @@
 # campaña: 'interest' (al mostrar interés, en el relevo) y 'confirm' (al confirmar el evento).
 # El modelo no ve la imagen: solo su descripción ('about'), así sabe cuándo sirve y no inventa lo que trae.
 # Nunca se manda dos veces el mismo archivo salvo que el cliente lo vuelva a pedir; máximo MAX_PER_MESSAGE.
+# 'topics' (Plan-Venta-Unidades U2, «cuando se hable de…»): «financiamiento, crédito, enganche»; si el último mensaje del
+# cliente trae una de esas palabras, el código lo manda una vez por plática (la imagen de la caja de Seminuevos Valera).
 class Motor2::Skills::Files < Motor2::Skills::Base
   MAX_PER_MESSAGE = 2
 
   def self.key = 'files'
 
-  def on? = askable.any?
+  def on? = askable.any? || topic_rules.any?
 
   def tools
+    return [] if askable.empty?
+
     [fn('enviar_archivo', "Manda un archivo al cliente cuando lo pida o le sirva: #{catalog_text}.",
         { nombre: { type: 'string', enum: askable }, reenviar: { type: 'boolean', description: 'Solo si pide que se lo mandes otra vez' } },
         %w[nombre])]
   end
 
   def instructions
+    return '' if askable.empty?
+
     '- Archivos: mándalos con enviar_archivo (no escribas «te envío la foto» sin usarla). No ves lo que hay dentro: ' \
       'de un archivo di solo lo que dice su descripción. Máximo 2 por mensaje.'
   end
@@ -61,7 +67,29 @@ class Motor2::Skills::Files < Motor2::Skills::Base
     template.file_rules.select { |_name, rule| yield(rule.to_h) }.keys
   end
 
+  # «Cuando se hable de…»: los que traen una palabra de su tema en el último mensaje del cliente, una vez por plática.
+  def prepare(history)
+    return if @turn.attempt? || topic_rules.empty? # en un recordatorio no: el cliente no acaba de escribir
+
+    text = " #{UnitSales::AgentSearch.plain(history.reverse.find { |m| m[:role].to_s == 'user' }&.dig(:content))} "
+    topic_names(text).each { |name| @turn.attach(name) unless full? }
+  end
+
   private
+
+  # Los que su tema sale en el texto y aún no se le mandan.
+  def topic_names(text)
+    ids = config.attachments.where(name: topic_rules.keys).pluck(:name, :id).to_h
+    topic_rules.select { |name, words| state.files_sent.exclude?(ids[name]) && words.any? { |w| text.include?(" #{w} ") } }.keys
+  end
+
+  # { nombre => ['financiamiento', 'credito'] } de los archivos subidos con tema.
+  def topic_rules
+    @topic_rules ||= config.file_rules.filter_map do |name, rule|
+      words = rule.to_h['topics'].to_s.split(',').map { |w| UnitSales::AgentSearch.plain(w) }.compact_blank
+      [name, words] if words.any?
+    end.to_h.slice(*config.attachments.pluck(:name))
+  end
 
   def askable
     @askable ||= self.class.with_rule(config, 'ask', config.attachments)

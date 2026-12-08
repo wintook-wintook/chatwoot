@@ -195,6 +195,7 @@ export default {
             <td class="px-3 py-2">{{ detail(asset) }}</td>
             <td class="px-3 py-2">
               <router-link
+                v-if="asset.contact_id"
                 :to="{
                   name: 'contact_profile_dashboard',
                   params: { contactId: asset.contact_id },
@@ -202,6 +203,17 @@ export default {
                 class="text-woot-600"
               >
                 {{ asset.contact_name }}
+              </router-link>
+              <!-- De la empresa, sin contacto -->
+              <router-link
+                v-else-if="asset.organization_id"
+                :to="{
+                  name: 'organization_detail',
+                  params: { organizationId: asset.organization_id },
+                }"
+                class="text-woot-600"
+              >
+                {{ asset.organization_name }}
               </router-link>
               <InternalUseTag v-if="asset.internal_use" class="ml-1" />
             </td>

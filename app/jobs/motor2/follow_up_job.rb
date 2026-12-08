@@ -19,7 +19,12 @@ class Motor2::FollowUpJob < ApplicationJob
     return Motor2::FollowUp.after_window(tracking, message, plan) unless Motor2::LateMessage.window_open?(tracking.conversation)
 
     nudge(tracking)
-    Motor2::FollowUp.next_step(tracking, message, step + 1, plan) if plan
+    return unless plan
+
+    later = step - Motor2::FollowUpLater::LATER_STEP # los de después de 24 h van aparte (Motor2::FollowUpLater)
+    return Motor2::FollowUpLater.later_step(tracking, message, later + 1, plan) unless later.negative?
+
+    Motor2::FollowUp.next_step(tracking, message, step + 1, plan)
   end
 
   private

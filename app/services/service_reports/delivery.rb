@@ -27,13 +27,13 @@ class ServiceReports::Delivery
 
   def target_conversation
     return @ticket.conversation if @ticket.conversation
-    return if @ticket.contact_id.nil?
+    return if @ticket.notify_contact.nil? # sin contacto, el principal de su organización (2026-12-07)
 
-    @ticket.account.conversations.where(contact_id: @ticket.contact_id).order(last_activity_at: :desc).first
+    @ticket.account.conversations.where(contact_id: @ticket.notify_contact.id).order(last_activity_at: :desc).first
   end
 
   def content
-    I18n.t('service_reports.delivery_message', name: @ticket.contact&.name.to_s.split.first || '',
+    I18n.t('service_reports.delivery_message', name: @ticket.notify_contact&.name.to_s.split.first || '',
                                                folio: @ticket.folio, url: self.class.public_url(@ticket))
   end
 end

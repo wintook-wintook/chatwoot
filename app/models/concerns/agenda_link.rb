@@ -13,7 +13,7 @@ module AgendaLink
   end
 
   def client_contact
-    case_ticket ? case_ticket.contact : contact
+    case_ticket ? case_ticket.notify_contact : contact # sin contacto, el principal de su organización (2026-12-07)
   end
 
   def client_organization

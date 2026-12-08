@@ -126,7 +126,7 @@ class V2::ReportBuilder
   end
 
   def live_conversations
-    @open_conversations = scope.conversations.where(account_id: @account.id).open
+    @open_conversations = scope.conversations.where(account_id: @account.id).where.not(inbox_id: internal_inbox_ids).open
     metric = {
       open: @open_conversations.count,
       unattended: @open_conversations.unattended.count

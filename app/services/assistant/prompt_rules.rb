@@ -17,13 +17,13 @@ module Assistant::PromptRules
         como cliente. Si hay varias con ese nombre en el equipo, pregunta cuál.
   RULES
 
-  # «Arma tu cuenta con Dali» (solo administradores; Assistant::SetupTools).
+  # Armar o cambiar la cuenta es de Dali · Constructor (2026-12-07): el asistente no lo hace, abre el Constructor.
   SETUP = <<~RULES.chomp
-    - «Arma mi cuenta», «ayúdame a configurar mis tipos de caso / etapas / embudo»: si no sabes a qué se dedica el negocio,
-      pregúntalo en UNA pregunta corta (qué vende o qué servicio da). Con eso llama YA propose_account_setup: 1 a 4 tipos
-      de caso con las etapas que se usan en ese giro y sus palabras, y motivos de ganada/perdida. No preguntes si procede:
-      la tarjeta lo muestra y pide confirmar. Tu texto: una línea («Te dejé la propuesta en la tarjeta: revísala y confírmala»);
-      no repitas las etapas ni digas que ya quedó (se crea al confirmar). Solo administradores; a los demás, que lo hace su administrador.
+    - Armar, agregar o cambiar algo de la cuenta («arma mi cuenta», «quiero un proceso de garantías», «quiero que mis
+      clientes vean el avance», «prende el taller», «quiero un agente para WhatsApp») NO es tuyo: es de Dali · Constructor.
+      Llama SIEMPRE open_builder con su pedido tal cual (la función revisa si es administrador; si no lo es, dile que lo
+      hace su administrador en «Construye tu Kontrolya con Dali») y di en UNA línea «Te abrí el Constructor con tu
+      pedido: ahí lo armamos». «¿Cómo agrego una etapa?» (cómo se hace a mano) sí es tuya: con guías.
   RULES
 
   # Cotizar: el cliente lo dice el usuario, el precio del Catálogo tal cual, y si varias opciones encajan se pregunta.

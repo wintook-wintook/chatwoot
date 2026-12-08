@@ -39,9 +39,9 @@ class ClientTasks::Notifier
 
   def customer_conversation
     return @ticket.conversation if @ticket.conversation
-    return if @ticket.contact_id.nil?
+    return if @ticket.notify_contact.nil? # sin contacto, el principal de su organización (2026-12-07)
 
-    @ticket.account.conversations.where(contact_id: @ticket.contact_id).order(last_activity_at: :desc).first
+    @ticket.account.conversations.where(contact_id: @ticket.notify_contact.id).order(last_activity_at: :desc).first
   end
 
   # Quien escribe: el usuario que lo hizo o, en los recordatorios, el responsable del caso.
@@ -52,7 +52,7 @@ class ClientTasks::Notifier
   def text(kind, link)
     I18n.with_locale(@ticket.account.locale.presence || I18n.default_locale) do
       due = @task.due_at && I18n.t('client_portal.notify.due', date: @task.due_at.in_time_zone.strftime('%d/%m/%Y'))
-      I18n.t("client_portal.notify.#{kind}", name: @ticket.contact&.name.to_s.split.first.to_s, title: @task.title,
+      I18n.t("client_portal.notify.#{kind}", name: @ticket.notify_contact&.name.to_s.split.first.to_s, title: @task.title,
                                              due: due.to_s, url: link.url)
     end
   end
