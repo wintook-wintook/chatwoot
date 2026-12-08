@@ -8,6 +8,7 @@
   2026-12-07: «Usuario» (todo el equipo, comparar al equipo o una persona) y «Enfoque» (Ventas, Atención a clientes,
   Soporte). Quien no ve Mi negocio entra desde Mi resumen y solo analiza sus propias conversaciones
   (Cases::Ai::ReviewAccess).
+  2026-12-08: «Sin atender ahora» (UnattendedNow) arriba del resultado: al momento, sin IA, sigue a «Usuario».
 -->
 <script>
 import ConversationReviewsAPI from 'dashboard/api/conversationReviews';
@@ -19,6 +20,7 @@ import {
 import AnalysisResult from './AnalysisResult.vue';
 import SellerReview from './SellerReview.vue';
 import TeamReview from './TeamReview.vue';
+import UnattendedNow from './UnattendedNow.vue';
 
 const T = 'CASE_TICKETS.BUSINESS_SUMMARY.ANALYSIS';
 const CALC = 'conversation_analysis';
@@ -50,7 +52,7 @@ export default {
   name: 'ConversationAnalysis',
   PERIODS,
   FOCUSES,
-  components: { AnalysisResult, SellerReview, TeamReview },
+  components: { AnalysisResult, SellerReview, TeamReview, UnattendedNow },
   data() {
     return {
       period: '7d',
@@ -251,6 +253,8 @@ export default {
           {{ t('COMPARE_PLAN', { people: planText }) }}
         </p>
       </div>
+
+      <UnattendedNow :account-id="accountId" :who="who" />
 
       <SellerReview
         v-if="entry && entry.data && mode === 'user'"

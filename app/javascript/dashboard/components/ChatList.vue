@@ -533,6 +533,11 @@ export default {
   mounted() {
     this.$store.dispatch('setChatListFilters', this.conversationFilters);
     this.setFiltersFromUISettings();
+    // ?status=open|pending|… (p. ej. desde Informes › En vivo) manda sobre el estado guardado.
+    const wantedStatus = this.$route?.query?.status;
+    if (Object.values(wootConstants.STATUS_TYPE).includes(wantedStatus)) {
+      this.activeStatus = wantedStatus;
+    }
     this.$store.dispatch('setChatStatusFilter', this.activeStatus);
     this.$store.dispatch('setChatSortFilter', this.activeSortBy);
     this.resetAndFetchData();

@@ -3169,6 +3169,27 @@
         "line": "LINE"
       },
       "ANALYSIS": {
+        "UNATTENDED": {
+          "TITLE": "Sin atender ahora",
+          "HINT": "Abiertas donde el cliente escribió y nadie le ha contestado (la respuesta de un agente de IA sí cuenta). Al momento, sin IA.",
+          "TOTAL": "{count} conversaciones",
+          "NEVER_TOTAL": "{count} nunca contestadas",
+          "NONE": "Nadie está esperando respuesta. 👍",
+          "SEE_ALL": "Ver todas en Conversaciones",
+          "RELOAD": "Actualizar",
+          "GROUPS": {
+            "day": "Más de 1 día esperando",
+            "hour": "Más de 1 hora esperando",
+            "five": "Más de 5 minutos esperando",
+            "new": "Recién llegadas (menos de 5 min)"
+          },
+          "NO_ASSIGNEE": "sin asignar",
+          "WAITING": "espera desde hace {time}",
+          "NEVER": "Nunca le han contestado",
+          "ESCALATED": "Escalada",
+          "WARNED": "Se avisó",
+          "MORE": "y {count} más: míralas todas en Conversaciones"
+        },
         "TITLE": "Análisis de conversaciones con Dali",
         "SAMPLE_LABEL": "Conversaciones:",
         "DESCRIPTION": "Dali lee una muestra de las conversaciones del período. Del equipo: de qué hablan, quejas, ventas que se escapan y clientes molestos. De una persona: cómo va punto por punto, lo que hace bien y lo que puede mejorar. También puedes comparar al equipo. Cuesta tokens: se hace a pedido.",

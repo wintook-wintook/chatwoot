@@ -102,7 +102,8 @@ class Conversation < ApplicationRecord
   scope :unassigned, -> { where(assignee_id: nil) }
   scope :assigned, -> { where.not(assignee_id: nil) }
   scope :assigned_to, ->(agent) { where(assignee_id: agent.id) }
-  scope :unattended, -> { where(first_reply_created_at: nil).or(where.not(waiting_since: nil)) }
+  # Desatendida (2026-12-08): el cliente escribió y nadie le contestó después (Reports::AttentionRules::AWAITING_REPLY_SQL).
+  scope :unattended, -> { where(Reports::AttentionRules::AWAITING_REPLY_SQL) }
   scope :resolvable, lambda { |auto_resolve_duration|
     return none if auto_resolve_duration.to_i.zero?
 

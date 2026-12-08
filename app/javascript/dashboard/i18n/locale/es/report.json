@@ -513,7 +513,8 @@
       "OPEN": "Abiertas",
       "UNATTENDED": "Desatendidas",
       "UNASSIGNED": "No asignadas",
-      "PENDING": "Pendientes"
+      "PENDING": "Pendientes",
+      "SEE": "Ver estas conversaciones"
     },
     "CONVERSATION_HEATMAP": {
       "HEADER": "Tráfico de conversaciones",

@@ -2,7 +2,7 @@
 key: informes
 title: Informes y dashboards
 areas: [reports]
-keywords: [informe, tiempo tipico, mediana, contestadas a tiempo, menos de 5 minutos, contesto la ia, esperando ahora, cuanto tardamos en contestar, quien deja clientes sin respuesta, como atiende cada persona, primera respuesta dias, rentabilidad, venta en ruta, efectividad por vendedor, repartos por chofer, calificaciones, informes, reporte, reportes, dashboard, dashboards, metricas, estadisticas, resumen del negocio, mi negocio, dashboard de ventas, dashboard de servicio, dashboard de clientes, dashboard de campanas, en vivo, por usuario, por agente, por equipo, por bandeja, por etiqueta, csat, satisfaccion, encuesta, calificacion, bot, tiempo de respuesta, tiempo de primera respuesta, tiempo de resolucion, tiempo de espera del cliente, resoluciones, transferencias, notificaciones, descargar, descargar informe, csv, exportar informe, horas laborales, agrupar por, duracion, periodo, rango de fechas, trafico de conversaciones, mapa de calor, desatendidas, no asignadas, estado del usuario, explicame la semana, analisis de conversaciones, analisis por usuario, analisis por vendedor, como voy, como vende, evaluar vendedor, comparar vendedores, comparar al equipo, retroalimentacion, lo que necesita tu atencion, quien esta vendiendo, metricas de soporte, metricas de ordenes, metricas de proyectos, sla vencidos, cumplimiento sla]
+keywords: [sin atender ahora, nunca le han contestado, cuanto lleva esperando, informe, tiempo tipico, mediana, contestadas a tiempo, menos de 5 minutos, contesto la ia, esperando ahora, cuanto tardamos en contestar, quien deja clientes sin respuesta, como atiende cada persona, primera respuesta dias, rentabilidad, venta en ruta, efectividad por vendedor, repartos por chofer, calificaciones, informes, reporte, reportes, dashboard, dashboards, metricas, estadisticas, resumen del negocio, mi negocio, dashboard de ventas, dashboard de servicio, dashboard de clientes, dashboard de campanas, en vivo, por usuario, por agente, por equipo, por bandeja, por etiqueta, csat, satisfaccion, encuesta, calificacion, bot, tiempo de respuesta, tiempo de primera respuesta, tiempo de resolucion, tiempo de espera del cliente, resoluciones, transferencias, notificaciones, descargar, descargar informe, csv, exportar informe, horas laborales, agrupar por, duracion, periodo, rango de fechas, trafico de conversaciones, mapa de calor, desatendidas, no asignadas, estado del usuario, explicame la semana, analisis de conversaciones, analisis por usuario, analisis por vendedor, como voy, como vende, evaluar vendedor, comparar vendedores, comparar al equipo, retroalimentacion, lo que necesita tu atencion, quien esta vendiendo, metricas de soporte, metricas de ordenes, metricas de proyectos, sla vencidos, cumplimiento sla]
 pages: [conversation_analysis, profitability, route_sales_report, case_ratings, reports, reports_live, reports_conversations, reports_agents, reports_inboxes, reports_labels, reports_teams, reports_bot, reports_csat, business_summary_report, business_summary, business_summary_access, service_dashboard, pipeline, clients_dashboard, my_summary]
 sources:
   - app/javascript/dashboard/routes/dashboard/settings/reports/*.vue
@@ -23,7 +23,7 @@ sources:
   - app/services/reports/attention_rules.rb
   - app/services/reports/attention_by_user.rb
   - app/services/reports/typical.rb
-reviewed: 2026-12-07
+reviewed: 2026-12-08
 ---
 ## Para qué sirve
 Informes junta en un solo menú la foto del negocio, los dashboards de cada área y el detalle de cómo se atienden las conversaciones.
@@ -73,6 +73,7 @@ Al pulsar Informes en el menú principal se abre En vivo. Los dashboards de vent
 
 ### Análisis de conversaciones con Dali
 1. Entra a Informes › Conversaciones › «Análisis de conversaciones» (el primero del grupo) ([[conversation_analysis]]). Quien ve Mi negocio (administradores, Supervisor, Consulta y a quienes autoricen) analiza al equipo o a cualquier persona; los demás entran desde Inicio › Mi resumen › «Cómo voy» › «Analiza tus conversaciones con Dali» y solo ven las suyas.
+   - Arriba, sin pulsar nada, está «Sin atender ahora»: las conversaciones abiertas donde el cliente escribió y nadie le ha contestado (la respuesta de un agente de IA sí cuenta), agrupadas en «Más de 1 día esperando», «Más de 1 hora esperando», «Más de 5 minutos esperando» y «Recién llegadas (menos de 5 min)» (esta última cerrada; ábrela con un clic en su título). Cada una trae #número (abre la conversación), cliente, bandeja, responsable, cuánto lleva esperando, «Se avisó» o «Escalada» si la bandeja tiene escalamiento ([[bandejas_integraciones]]) y, si nunca ha tenido respuesta, «Nunca le han contestado». Es al momento y sin IA (no cuesta tokens); «Actualizar» lo vuelve a leer y «Ver todas en Conversaciones» abre la vista «No atendidas». Sigue al «Usuario»: con una persona, solo las suyas; quien no ve Mi negocio solo ve las suyas.
 2. Elige el «Usuario»: «Todo el equipo», «Comparar al equipo» o una persona (quien no ve Mi negocio no elige: ve «Tus conversaciones»).
 3. Elige el «Enfoque»: «Ventas» (por omisión), «Atención a clientes» o «Soporte»; cambia lo que Dali revisa.
 4. Elige el «Período» («Últimos 7 días», «Últimos 30 días», «Este mes» o «Mes pasado») y cuántas conversaciones lee («Conversaciones:», 100 por omisión, de 10 a 150) y pulsa «Analizar» (puede tardar hasta un minuto).
@@ -94,7 +95,8 @@ Al pulsar Informes en el menú principal se abre En vivo. Los dashboards de vent
 
 ### Ver En vivo
 1. Entra a Informes › Conversaciones › En vivo. No tiene filtros: es el momento actual.
-2. «Conversaciones abiertas»: Abiertas, Desatendidas, No asignadas y Pendientes.
+2. «Conversaciones abiertas»: Abiertas, Desatendidas, No asignadas y Pendientes. Cada número es una liga: te lleva a Conversaciones con ese filtro ya puesto, en la pestaña «Todas» (Desatendidas → la vista «No atendidas» con las abiertas; Abiertas y Pendientes → todas con ese estado; No asignadas → la pestaña «No asignadas» con las abiertas).
+   - «Desatendidas»: abiertas donde el cliente escribió y nadie le contestó después, o donde el agente de IA lo pasó a una persona y ninguna persona le ha contestado («te paso con un asesor» no cuenta como respuesta). Cuenta como respuesta cualquier mensaje que le mandamos: una persona, un agente de IA o bot, o desde el teléfono. No cuentan las notas privadas, las respuestas automáticas de una automatización ni los mensajes de campaña. Si el cliente vuelve a escribir, vuelve a quedar desatendida. Es la misma regla del filtro «Desatendidas» en Conversaciones. Una conversación que empezamos nosotros y el cliente no ha contestado no está desatendida.
 3. «Estado del usuario»: cuántos están En línea, Ocupado y Desconectado.
 4. «Tráfico de conversaciones»: un mapa por día y hora de los últimos 7 días. «Descargar informe» baja ese tráfico en un archivo.
 5. «Conversaciones por usuarios»: cada usuario con sus conversaciones abiertas y desatendidas, y su estado.

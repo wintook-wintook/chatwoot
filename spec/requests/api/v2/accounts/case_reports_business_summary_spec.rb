@@ -90,6 +90,7 @@ RSpec.describe 'Case Reports API — Resumen del negocio' do
     it 'trae los números de Chatwoot y avisa de las conversaciones sin atender' do
       convo = create(:conversation, account: account, inbox: inbox, contact: contact)
       convo.update_labels(%w[precio])
+      create(:message, message_type: 'incoming', account: account, inbox: inbox, conversation: convo) # sin contestar
       summary_as(admin)
       block = response.parsed_body['conversations']
 

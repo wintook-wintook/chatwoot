@@ -2,10 +2,10 @@
 key: bandejas_integraciones
 title: Bandejas, integraciones y equipos
 areas: [settings]
-keywords: [bandeja, bandejas, bandeja de entrada, canal, canales, agregar canal, otro canal, nuevo canal, agregar bandeja, conectar whatsapp, whatsapp, whatsapp cloud, unoapi, twilio, correo, email, sitio web, chat del sitio, widget, telegram, messenger, instagram, tiktok, line, sms, canal api, horario de atencion, saludo, encuesta de satisfaccion, csat, formulario previo al chat, eliminar bandeja, integracion, integraciones, webhook, api, token de acceso, crm, crm administrativo, kontrolya crm, erp, contpaqi, sistema administrativo, conectar con otro sistema, openai, panel de aplicaciones, dialogflow, traductor, equipo, equipos, crear equipo, asignacion automatica, quien atiende, diagnostico, diagnostico de whatsapp, whatsapp no recibe, whatsapp no envia, reconectar, reconectar con meta, permiso de meta, token vencido, suscribir, copiar diagnostico, error de meta, mensaje fallido, llamadas]
+keywords: [escalamiento, escalar, escalada, nivel 1, nivel 2, quien atiende lo escalado, cliente sin respuesta, nadie le contesta, bandeja, bandejas, bandeja de entrada, canal, canales, agregar canal, otro canal, nuevo canal, agregar bandeja, conectar whatsapp, whatsapp, whatsapp cloud, unoapi, twilio, correo, email, sitio web, chat del sitio, widget, telegram, messenger, instagram, tiktok, line, sms, canal api, horario de atencion, saludo, encuesta de satisfaccion, csat, formulario previo al chat, eliminar bandeja, integracion, integraciones, webhook, api, token de acceso, crm, crm administrativo, kontrolya crm, erp, contpaqi, sistema administrativo, conectar con otro sistema, openai, panel de aplicaciones, dialogflow, traductor, equipo, equipos, crear equipo, asignacion automatica, quien atiende, diagnostico, diagnostico de whatsapp, whatsapp no recibe, whatsapp no envia, reconectar, reconectar con meta, permiso de meta, token vencido, suscribir, copiar diagnostico, error de meta, mensaje fallido, llamadas]
 pages: [settings, inboxes, integrations, teams, profile, account_settings]
 sources: [app/javascript/dashboard/routes/dashboard/settings/inbox/**/*.vue, app/javascript/dashboard/routes/dashboard/settings/integrations/**/*.vue, app/javascript/dashboard/routes/dashboard/settings/teams/**/*.vue, config/integration/apps.yml, config/features.yml, app/javascript/dashboard/i18n/locale/es/inboxMgmt.json, app/javascript/dashboard/i18n/locale/es/integrations.json, app/javascript/dashboard/i18n/locale/es/teamsSettings.json, app/javascript/dashboard/i18n/locale/es/whatsappHealth.json, app/controllers/api/v1/accounts/whatsapp/health_checks_controller.rb]
-reviewed: 2026-12-03
+reviewed: 2026-12-08
 ---
 ## Para qué sirve
 - Una bandeja de entrada es donde llegan y se atienden las conversaciones de un canal: un número de WhatsApp, un correo, el chat del sitio web, una red social, etc. Cada canal conectado es una bandeja.
@@ -32,13 +32,28 @@ Ajustes › Bandejas de Entrada, Ajustes › Integraciones y Ajustes › Equipos
 ### Cambiar los ajustes de una bandeja
 En Ajustes › Bandejas de Entrada pulsa «Ajustes» de la bandeja. Tiene estas pestañas (algunas solo en ciertos canales):
 - «Ajustes»: imagen y «Nombre de la bandeja», el saludo del canal («Activar el saludo del canal»), la «Activar encuesta de satisfacción (CSAT)», el «Centro de ayuda» ligado a la bandeja y, en el chat del sitio web, colores, bienvenida y «Tiempo de respuesta». Guarda con «Guardar».
-- «Agentes»: quién atiende, «Activar la asignación automática» (reparte solas las conversaciones nuevas) y «Permitir que el agente borre mensajes».
+- «Agentes»: quién atiende, «Activar la asignación automática» (reparte solas las conversaciones nuevas, por turnos entre los que están en línea) y «Permitir que el agente borre mensajes». Con la asignación automática prendida sale «Límite de asignación automática»: cuántas conversaciones abiertas de esa bandeja puede tener cada persona para seguir recibiendo por turnos; al llegar al tope ya no le toca hasta que resuelva alguna (vacío = sin tope). Pulsa «Actualizar» abajo del campo para guardarlo. El tope no impide asignar a mano ni al responsable fijo del contacto.
+- «Escalamiento»: qué pasa cuando un cliente espera respuesta y nadie le contesta (ver «Escalar las conversaciones sin respuesta» abajo).
 - «Horario de atención»: «Activar el horario de atención en esta bandeja», el «Mensaje para visitantes fuera de horario», la zona horaria y el horario de la semana. Guarda con «Guardar el horario de atención».
 - «Formulario previo al chat» y «Diseño del widget»: solo en el chat del sitio web.
 - «Configuración»: los datos técnicos del canal (por ejemplo, en WhatsApp, el «Token de verificación del webhook» y «Cambiar API Key»).
 - «Diagnóstico» (solo WhatsApp Cloud): revisa con Meta por qué la bandeja no recibe o no envía (ver abajo).
-- «Preguntas de Calificación (Beta)» (solo WhatsApp) y «Llamadas» (solo WhatsApp Cloud, si tu cuenta tiene las llamadas activadas).
+- «Llamadas» (solo WhatsApp Cloud, si tu cuenta tiene las llamadas activadas). Las preguntas para calificar a un prospecto ya no van en la bandeja: las hace el agente «Atención a prospectos» (Agentes IA › Agentes listos › «Qué le preguntas»).
 Si un administrador también quiere ver todas las bandejas, debe agregarse a cada una.
+
+### Escalar las conversaciones sin respuesta
+1. En Ajustes › Bandejas de Entrada abre la bandeja y entra a la pestaña «Escalamiento» (solo administradores). Cada bandeja (cada canal) lleva el suyo.
+2. Marca «Escalar las conversaciones sin respuesta de esta bandeja».
+3. «Nivel 1 · Aviso»: los minutos sin respuesta para avisar al responsable de la conversación (si no tiene, a su equipo o a los de la bandeja).
+4. «Nivel 2 · Escalar»: los minutos para escalar y «Quién atiende lo escalado»: una «Persona» (solo de esta bandeja, para que pueda ver la conversación) o un «Equipo». Con «Además, asignarle la conversación» se le asigna; si el cliente tiene responsable fijo solo se avisa, no se reasigna.
+5. Pulsa «Guardar». «Usar los tiempos sugeridos» pone 15 y 45 minutos (en correo, 4 h y 24 h). En la lista de bandejas sale la marca «Escalamiento: 15 / 45 min» en las que lo tienen.
+Cómo funciona:
+- Cuenta desde el primer mensaje del cliente sin respuesta, o desde que el agente de IA lo pasó a una persona (su «te paso con un asesor» no cuenta como respuesta). Se reinicia cuando alguien le contesta (la respuesta de un agente de IA sí cuenta). Si el cliente vuelve a escribir, empieza de nuevo.
+- Si la bandeja tiene «Horario de atención», solo cuenta el tiempo dentro del horario; si no, las 24 horas.
+- Si lo atiende un agente de IA y no contesta en 5 minutos, se avisa ya en el nivel 1 («La IA no ha contestado…»): algo falló.
+- Cada nivel avisa una sola vez por espera. Solo cuenta lo que empezó a esperar después de prenderlo (no avisa de golpe de las conversaciones viejas). Se revisa cada 5 minutos, sin IA.
+- El aviso llega a la campanita (con aviso en pantalla) y como aviso en el teléfono a quien activó los avisos en Dali («Activar avisos en este teléfono» en /dali), aunque no lo haya pedido en su perfil; al tocarlo se abre la conversación. Quien atiende lo escalado debe activar los avisos en su teléfono. En la conversación queda una línea («Lleva 47 min esperando respuesta: se escaló a Luis y se le asignó») que no cuenta como respuesta, y la escalada lleva la etiqueta «escalada».
+- Lo que está esperando y su nivel («Se avisó», «Escalada») se ve en Informes › Análisis de conversaciones › «Sin atender ahora». A Dali: «¿quién está esperando respuesta?», «¿qué se escaló hoy?».
 
 ### Revisar por qué WhatsApp no recibe o no envía (Diagnóstico)
 1. En Ajustes › Bandejas de Entrada pulsa «Ajustes» de la bandeja de WhatsApp Cloud y abre la pestaña «Diagnóstico».

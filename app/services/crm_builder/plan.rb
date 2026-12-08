@@ -17,6 +17,8 @@
 #   appointment_types [{ name, minutes, modality, services, hosts, customer_chooses, public }]   CrmBuilder::Appointments
 #   agents           [{ kind, name, objective, price_source }]  prospects | customers (se crean apagados)
 #   working_hours    { days: [1..5], open: '09:00', close: '18:00' }   1 = lunes … 7 = domingo
+#   escalation       { level1_minutes: 15, level2_minutes: 45 }  escalamiento en las bandejas que no lo tienen (2026-12-08;
+#                                                               Conversations::Escalation); lo escalado va a quien construye
 #   requests         ['facturación electrónica']                lo que pidió y no existe
 #   features         ['tareas_cliente']                         lo que ya existe en Kontrolya y va a usar (claves de las
 #                                                               guías de Dali); no se construye: se usa en su pantalla
@@ -48,6 +50,7 @@ module CrmBuilder::Plan
     { 'unit_types' => presets(raw['unit_types'], UnitSales::Presets.all), 'equipment_types' => presets(raw['equipment_types'], Workshop::Presets.all),
       'surveys' => presets(raw['surveys'], Surveys::Presets.all), 'appointment_types' => CrmBuilder::Appointments.normalize(raw['appointment_types']),
       'agents' => agents(raw['agents']), 'working_hours' => working_hours(raw['working_hours']),
+      'escalation' => escalation(raw['escalation']),
       'requests' => labels(raw['requests'], 20, 200), 'features' => features(raw['features']),
       'summary' => raw['summary'].to_s.strip.first(2000) }
   end
@@ -107,6 +110,15 @@ module CrmBuilder::Plan
   end
 
   def default_agent_name(kind) = kind == 'prospects' ? 'Atención a prospectos' : 'Atención a clientes'
+
+  def escalation(raw)
+    return nil if raw.blank?
+
+    one, two = raw.to_h.values_at('level1_minutes', 'level2_minutes').map(&:to_i)
+    one = 15 unless one.between?(1, Conversations::Escalation::Settings::MAX_MINUTES)
+    two = [one * 3, 45].max unless two > one && two <= Conversations::Escalation::Settings::MAX_MINUTES
+    { 'level1_minutes' => one, 'level2_minutes' => two }
+  end
 
   def working_hours(raw)
     raw = raw.to_h

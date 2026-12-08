@@ -23,6 +23,12 @@ module Assistant::AnalysisToolDefinitions
                              'contestar?», «¿quién deja más clientes sin respuesta?», «¿qué tan rápido contesta Ana?». Sin ' \
                              'fechas = últimos 30 días. Es barato: úsalo antes que conversation_analysis para preguntas de tiempos.',
          { from: D.str('Fecha inicial YYYY-MM-DD'), to: D.str('Fecha final YYYY-MM-DD'),
-           person: D.str('Nombre de una persona, o «yo» para quien pregunta') })
+           person: D.str('Nombre de una persona, o «yo» para quien pregunta') }),
+    D.fn('waiting_conversations', 'Al momento, sin IA: quién está esperando respuesta ahora (conversaciones abiertas donde el ' \
+                                  'cliente escribió o la IA lo pasó a una persona y nadie le ha contestado), agrupadas por ' \
+                                  'cuánto lleva esperando, y lo que se escaló (escalamiento por bandeja) en los últimos días. ' \
+                                  '«¿Quién está esperando respuesta?», «¿qué se escaló hoy?», «¿tengo clientes sin contestar?».',
+         { person: D.str('Nombre de una persona, o «yo» para quien pregunta'),
+           days: D.int('Días hacia atrás para lo escalado (por omisión 1 = hoy)') })
   ].freeze
 end

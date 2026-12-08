@@ -19,7 +19,7 @@ class CrmBuilder::Diff
   def changes
     @changes ||= modules + case_types + reasons + task_outcomes + type_presets('unit_types', UnitSales::Presets, 'unit_sales') +
                  type_presets('equipment_types', Workshop::Presets, 'workshop') + type_presets('surveys', Surveys::Presets, 'surveys') +
-                 appointment_types + agents + working_hours
+                 appointment_types + agents + working_hours + escalation
   end
 
   def kept
@@ -130,6 +130,16 @@ class CrmBuilder::Diff
     days = hours['days'].map { |d| DAY_NAMES[d] }.join(', ')
     [{ 'area' => 'working_hours', 'action' => 'set', 'hours' => hours,
        'label' => "Horario #{days} de #{hours['open']} a #{hours['close']} en #{without} bandeja(s) sin horario" }]
+  end
+
+  def escalation
+    times = @plan['escalation']
+    without = @now.dig('inboxes', 'without_escalation').to_i
+    return [] unless times && without.positive?
+
+    [{ 'area' => 'escalation', 'action' => 'set', 'times' => times,
+       'label' => "Escalamiento en #{without} bandeja(s): aviso al responsable a los #{times['level1_minutes']} min y se te " \
+                  "escala a los #{times['level2_minutes']} min (si no eres de la bandeja, a un administrador de ella)" }]
   end
 
   def keep(area, name)

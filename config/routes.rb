@@ -94,6 +94,7 @@ Rails.application.routes.draw do
           resource :attention_report, only: [:show] # Informes › Por usuario (Reports::AttentionByUser)
           resources :conversation_reviews, only: [:create] do
             get :options, on: :collection
+            get :unattended, on: :collection # «Sin atender ahora» (2026-12-08)
           end
           # Plan-Venta-Unidades U1 — tipos de unidad (Catálogos) e Inventario de unidades (Ventas)
           # Plan-Agenda-Citas — tipos de cita (base) y horarios por persona, recursos y reportes (Agenda avanzada)
@@ -1264,6 +1265,7 @@ Rails.application.routes.draw do
             delete :avatar, on: :member
             # diag/llamadas_whatsapp (F6): la pestaña «Llamadas»
             resource :whatsapp_call_settings, only: [:show, :update], module: :inboxes
+            resource :escalation_settings, only: [:show, :update], module: :inboxes # escalamiento (2026-12-08)
             # feat/plantillas_whatsapp_mejoras: el archivo de una plantilla en la conversación (guardado o subido)
             resource :whatsapp_template_header, only: [:show, :create], module: :inboxes
           end

@@ -513,7 +513,8 @@
       "OPEN": "Open",
       "UNATTENDED": "Unattended",
       "UNASSIGNED": "Unassigned",
-      "PENDING": "Pending"
+      "PENDING": "Pending",
+      "SEE": "See these conversations"
     },
     "CONVERSATION_HEATMAP": {
       "HEADER": "Conversation Traffic",

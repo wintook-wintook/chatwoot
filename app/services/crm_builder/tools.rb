@@ -40,6 +40,10 @@ module CrmBuilder::Tools
     working_hours: { type: 'object', properties: { days: { type: 'array', items: { type: 'integer' }, description: '1 = lunes … 7 = domingo' },
                                                    open: { type: 'string', description: 'HH:MM' },
                                                    close: { type: 'string', description: 'HH:MM' } } },
+    escalation: { type: 'object', description: 'Escalamiento si el cliente lo quiere: cuando nadie contesta, aviso al responsable ' \
+                                               'y luego se escala a quien construye',
+                  properties: { level1_minutes: { type: 'integer', description: 'Minutos sin respuesta para avisar (15)' },
+                                level2_minutes: { type: 'integer', description: 'Minutos para escalar (45)' } } },
     features: { type: 'array', items: STR,
                 description: 'Claves (key) de lo que YA EXISTE EN KONTROLYA y el cliente va a usar; se suman a las de antes' },
     summary: { type: 'string', description: 'El plan en pocas líneas, como se lo explicaste' }
