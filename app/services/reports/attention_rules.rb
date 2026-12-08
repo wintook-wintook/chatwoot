@@ -17,14 +17,24 @@
 module Reports::AttentionRules
   AI_NAMES = { 'first_response' => 'ai_first_response', 'reply_time' => 'ai_reply_time' }.freeze
   RESPONSE_NAMES = %w[first_response reply_time].freeze
-  # Conversation.unattended: algún mensaje del cliente sin un mensaje nuestro después (message_type 0 = incoming, 1 = outgoing).
+  # Un mensaje `rm` que cuenta como respuesta al cliente (message_type 1 = outgoing): público, sin automatización ni campaña.
+  REPLY_SQL = <<~SQL.squish.freeze
+    rm.conversation_id = conversations.id AND rm.message_type = 1 AND rm.private = FALSE
+    AND COALESCE(rm.content_attributes::text, '') NOT LIKE '%automation_rule_id%'
+    AND (rm.additional_attributes ->> 'campaign_id') IS NULL
+  SQL
+  # Conversation.unattended: algún mensaje del cliente (message_type 0 = incoming) sin una respuesta después.
   AWAITING_REPLY_SQL = <<~SQL.squish.freeze
     EXISTS (SELECT 1 FROM messages cm WHERE cm.conversation_id = conversations.id AND cm.message_type = 0
-      AND NOT EXISTS (SELECT 1 FROM messages rm WHERE rm.conversation_id = conversations.id AND rm.message_type = 1
-        AND rm.private = FALSE AND rm.created_at >= cm.created_at
-        AND COALESCE(rm.content_attributes::text, '') NOT LIKE '%automation_rule_id%'
-        AND (rm.additional_attributes ->> 'campaign_id') IS NULL))
+      AND NOT EXISTS (SELECT 1 FROM messages rm WHERE #{REPLY_SQL} AND rm.created_at >= cm.created_at))
   SQL
+  # Desde cuándo espera: su primer mensaje después de la última respuesta.
+  WAITING_FROM_SQL = <<~SQL.squish.freeze
+    (SELECT MIN(cm.created_at) FROM messages cm WHERE cm.conversation_id = conversations.id AND cm.message_type = 0
+      AND cm.created_at > COALESCE((SELECT MAX(rm.created_at) FROM messages rm WHERE #{REPLY_SQL}), '-infinity'))
+  SQL
+  # ¿Alguna vez le contestamos?
+  EVER_REPLIED_SQL = "EXISTS (SELECT 1 FROM messages rm WHERE #{REPLY_SQL})".freeze
 
   module_function
 

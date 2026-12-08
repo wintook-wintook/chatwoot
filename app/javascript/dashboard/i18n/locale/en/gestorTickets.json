@@ -3158,6 +3158,25 @@
         "line": "LINE"
       },
       "ANALYSIS": {
+        "UNATTENDED": {
+          "TITLE": "Waiting for a reply now",
+          "HINT": "Open conversations where the customer wrote and nobody has replied (an AI agent reply counts). Live, no AI.",
+          "TOTAL": "{count} conversations",
+          "NEVER_TOTAL": "{count} never replied",
+          "NONE": "Nobody is waiting for a reply. 👍",
+          "SEE_ALL": "See all in Conversations",
+          "RELOAD": "Refresh",
+          "GROUPS": {
+            "day": "Waiting more than 1 day",
+            "hour": "Waiting more than 1 hour",
+            "five": "Waiting more than 5 minutes",
+            "new": "Just arrived (under 5 min)"
+          },
+          "NO_ASSIGNEE": "unassigned",
+          "WAITING": "waiting for {time}",
+          "NEVER": "Never replied",
+          "MORE": "and {count} more: see them all in Conversations"
+        },
         "TITLE": "Conversation analysis with Dali",
         "SAMPLE_LABEL": "Conversations:",
         "DESCRIPTION": "Reads a sample of the most recent conversations in the period (100 by default; you can choose up to 150) and finds topics, upset customers, missed sales and repeated complaints. Costs tokens: on demand.",

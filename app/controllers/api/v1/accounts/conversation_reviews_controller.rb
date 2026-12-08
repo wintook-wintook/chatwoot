@@ -5,6 +5,8 @@
 # conversaciones (Cases::Ai::ReviewAccess). Cuesta tokens: solo a pedido.
 #
 #   GET  conversation_reviews/options  → { manager:, people: [{ id, name }], self_id:, compare_plan: [{ name, count }] }
+#   GET  conversation_reviews/unattended { user_id } → «Sin atender ahora» (Reports::UnattendedList), al momento y sin IA.
+#        Quien no ve Mi negocio solo ve las suyas.
 #   POST conversation_reviews { mode: team|user|compare, user_id, focus, from, to, sample_size } → { analysis: … }
 class Api::V1::Accounts::ConversationReviewsController < Api::V1::Accounts::BaseController
   def options
@@ -12,6 +14,12 @@ class Api::V1::Accounts::ConversationReviewsController < Api::V1::Accounts::Base
     plan = access.manager? ? Cases::Ai::TeamReview.new(account: Current.account).plan(range: range, limit: limit) : []
     render json: { manager: access.manager?, people: access.people, self_id: current_user.id,
                    compare_plan: plan.map { |user, count| { name: user.available_name, count: count } } }
+  end
+
+  def unattended
+    access = Cases::Ai::ReviewAccess.new(Current.account, current_user)
+    assignee_id = access.manager? ? params[:user_id].presence&.to_i : current_user.id
+    render json: Reports::UnattendedList.new(Current.account, assignee_id: assignee_id).call
   end
 
   def create

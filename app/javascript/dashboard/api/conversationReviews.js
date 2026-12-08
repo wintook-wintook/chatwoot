@@ -12,6 +12,11 @@ class ConversationReviewsAPI extends ApiClient {
     return axios.get(`${this.url}/options`, { params });
   }
 
+  // «Sin atender ahora»: { user_id } opcional.
+  unattended(params = {}) {
+    return axios.get(`${this.url}/unattended`, { params });
+  }
+
   run(payload) {
     return axios.post(this.url, payload);
   }

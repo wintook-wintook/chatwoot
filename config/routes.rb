@@ -94,6 +94,7 @@ Rails.application.routes.draw do
           resource :attention_report, only: [:show] # Informes › Por usuario (Reports::AttentionByUser)
           resources :conversation_reviews, only: [:create] do
             get :options, on: :collection
+            get :unattended, on: :collection # «Sin atender ahora» (2026-12-08)
           end
           # Plan-Venta-Unidades U1 — tipos de unidad (Catálogos) e Inventario de unidades (Ventas)
           # Plan-Agenda-Citas — tipos de cita (base) y horarios por persona, recursos y reportes (Agenda avanzada)
