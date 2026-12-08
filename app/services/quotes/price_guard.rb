@@ -40,11 +40,11 @@ module Quotes::PriceGuard
 
   # Dali: el precio que pidió para un producto, o nil para usar el del catálogo (el de lista con IVA cuenta como el del
   # catálogo: si no, el IVA se sumaba dos veces). Error si es otro y no puede cambiarlo.
-  def requested(grant, item, price)
+  def requested(grant, item, price, quote: nil)
     return price unless item && price
     return nil if price.to_d == item.price.to_d
 
-    check!(grant, item, grant_list_id(grant), price)
+    check!(grant, item, grant_list_id(grant), price, { quote: quote })
     price
   end
 

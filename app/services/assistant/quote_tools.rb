@@ -14,6 +14,7 @@
 # montos (Access::Grant#quote_amounts_visible?) no los recibe en las cotizaciones ajenas.
 # Se incluye en Assistant::Tools.
 module Assistant::QuoteTools
+  include Assistant::QuoteCurrency
   include Assistant::QuoteChecks
 
   QUOTE_READ_TOOLS = %w[search_catalog list_quotes].freeze
@@ -44,8 +45,13 @@ module Assistant::QuoteTools
 
   # Partidas del modelo (o de la tarjeta) → las que se guardan. Las del catálogo toman su
   # nombre, unidad y precio (si no se dio otro); las libres necesitan descripción y precio.
-  def quote_items(raw)
-    rows = Array(raw).first(MAX_ITEMS).map { |item| quote_item(role_item(item.to_h.stringify_keys)) }
+  # currency: la de la cotización (Assistant::QuoteCurrency convierte las del catálogo en otra moneda).
+  def quote_items(raw, currency = nil)
+    draft = quote_draft(currency)
+    rows = Array(raw).first(MAX_ITEMS).map do |item|
+      source = role_item(item.to_h.stringify_keys)
+      in_currency(quote_item(source, draft), source, draft)
+    end
     raise ArgumentError, 'La cotización necesita al menos una partida.' if rows.empty?
 
     rows
@@ -57,8 +63,8 @@ module Assistant::QuoteTools
 
     contact = contacts.find(args['contact_id'])
     quote_client!(contact)
-    items = quote_items(args['items'])
     currency = args['currency'].to_s.upcase.presence || quote_settings.default_currency
+    items = quote_items(args['items'], currency)
     opportunity = quote_opportunity(contact, args['opportunity_id'])
     payload = { 'contact_id' => contact.id, 'items' => items, 'currency' => currency, 'notes' => args['notes'].to_s,
                 'opportunity_id' => opportunity&.id, 'create_opportunity' => opportunity.nil? && quote_settings.quotes_require_opportunity }
@@ -86,14 +92,14 @@ module Assistant::QuoteTools
     ref.merge(net_total: quote.net_total.to_f, total: quote.total.to_f, currency: quote.currency)
   end
 
-  def quote_item(item)
+  def quote_item(item, draft = nil)
     catalog = item_catalog(item)
     description = item['description'].presence || catalog&.name
     raise ArgumentError, 'Cada partida necesita descripción o un producto del catálogo.' if description.blank?
 
     { 'catalog_item_id' => catalog&.id, 'description' => description.to_s.first(500), 'kind' => catalog&.kind,
       'unit' => item['unit'].presence || catalog&.unit, 'quantity' => item_quantity(item),
-      'unit_price' => item_price(item, catalog, description), 'discount_percent' => item['discount_percent'].to_f.clamp(0, 100),
+      'unit_price' => item_price(item, catalog, description, draft), 'discount_percent' => item['discount_percent'].to_f.clamp(0, 100),
       'tax_percent' => item_tax(catalog) }.merge(catalog_taxes(catalog))
       .merge('components' => catalog ? catalog.quote_components(item_quantity(item)) : []) # el kit, desglosado
   end
@@ -124,17 +130,6 @@ module Assistant::QuoteTools
 
   # El impuesto del producto (Productos y servicios › Parámetros); sin producto, el de por omisión.
   def item_tax(catalog) = (catalog ? catalog.quote_tax_percent : quote_settings.default_tax_percent).to_f
-
-  # Sin impuesto si el catálogo ya lo incluye. Si el modelo manda el precio de lista (con IVA) se toma como el del
-  # catálogo: si no, el IVA se sumaba dos veces ($550 → $638).
-  # Precio fijo (Quotes::PriceGuard): si no puede cambiarlo, Dali se lo dice al usuario.
-  def item_price(item, catalog, description)
-    price = Quotes::PriceGuard.requested(@grant, catalog, item['unit_price'].presence)
-    price ||= catalog&.quote_unit_price
-    raise ArgumentError, "Falta el precio de «#{description}»: pregúntaselo al usuario." if price.nil?
-
-    price.to_f
-  end
 
   # La oportunidad abierta que se pidió o, si no, la más reciente abierta del cliente.
   def quote_opportunity(contact, id)

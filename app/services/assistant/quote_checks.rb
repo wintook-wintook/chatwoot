@@ -32,6 +32,7 @@ module Assistant::QuoteChecks
 
     item['catalog_item_id'] ||= item_catalog(item)&.id
     Distributors.item_attrs(@account, Distributors.price_list_id(@grant.account_user), item).stringify_keys
+                .merge('_from_list' => true) # su precio de lista; Assistant::QuoteCurrency lo convierte
   end
 
   # Distribuidor: su precio (el de su lista; si el producto no está en ella, el de venta del catálogo).

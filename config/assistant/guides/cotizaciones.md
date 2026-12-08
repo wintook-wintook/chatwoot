@@ -56,6 +56,7 @@ Una cotización es la propuesta con precios que le mandas al cliente. Puede ir s
 2. Dali busca al cliente y cada producto en el Catálogo y toma su precio sin IVA (si el precio del Catálogo ya incluye el IVA, se lo separa: el total queda igual al de lista). Lo que no esté en el catálogo lo pone como partida libre; si no le dijiste el precio, te lo pregunta.
    - Si no le dices para quién es, te lo pregunta (no escoge un cliente por su cuenta). Si hay varios con ese nombre te los enlista; si no existe, te ofrece darlo de alta.
    - Si lo que pediste encaja con varios productos («2 cortes» → de dama y de caballero), te pregunta cuál o cuántos de cada uno.
+   - Si le pides la cotización en otra moneda («cotízale en dólares…»), los productos del catálogo con precio en otra moneda entran convertidos con el tipo de cambio del catálogo de Monedas (y la cotización lo guarda). Un precio que tú le des lo toma ya en la moneda de la cotización. Si falta el tipo de cambio, te dice cuál falta para que lo capturen en Catálogo › Monedas.
 3. Te muestra la tarjeta «Nueva cotización»: cliente, oportunidad a la que se liga (la abierta más reciente del cliente, o una nueva si la empresa exige oportunidad), cada partida con Cantidad y Precio sin IVA que puedes cambiar o quitar, y Subtotal sin IVA, IVA y Total.
 4. Pulsa «Confirmar»: se crea en Borrador con el impuesto, la vigencia y el folio de la empresa. «Ver» la abre.
 5. Después te pregunta «¿Se la mando?». Si dices que sí, sale la tarjeta «Enviar cotización»; al confirmar se manda como con «Enviar al cliente».
