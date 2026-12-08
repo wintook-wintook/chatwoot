@@ -31,8 +31,13 @@ module Quotes::PriceGuard
     return price unless item && price
     return nil if price.to_d == item.price.to_d
 
-    check!(grant, item, nil, price)
+    check!(grant, item, grant_list_id(grant), price)
     price
+  end
+
+  # El distribuidor cotiza con su lista: su precio es el «fijo» (Distributors).
+  def grant_list_id(grant)
+    grant.respond_to?(:distributor?) && grant.distributor? ? Distributors.price_list_id(grant.account_user) : nil
   end
 
   def message(item) = "«#{item.name}» tiene precio fijo: solo quien tiene «Cambiar precios» puede cambiarle el precio."

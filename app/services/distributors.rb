@@ -2,7 +2,8 @@
 
 # Rol «Distribuidor» (2026-12-03). Vende como el vendedor pero más cerrado (lista blanca acordada con el usuario):
 #   - cotiza solo productos del catálogo, al precio de SU lista (la del usuario, o la primera marcada «Para
-#     distribuidores»); no cambia el precio, la condición de pago, la condición general ni a quién se le asigna;
+#     distribuidores»); desde 2026-12-08 busca todo el catálogo: lo que no está en su lista va al precio de venta del
+#     catálogo (o $0 si no tiene); no cambia el precio, la condición de pago, la condición general ni a quién se le asigna;
 #     el descuento sí es libre. No ve el costo ni las otras listas.
 #   - el formato sí lo elige (2026-12-08); en las cotizaciones de un distribuidor la variable «costo» de las
 #     columnas calculadas sale «—» (quote?), para que ningún formato le enseñe el costo.
@@ -34,12 +35,15 @@ module Distributors
     item = account.catalog_items.find_by(id: attrs[:catalog_item_id])
     raise ArgumentError, I18n.t('distributors.only_catalog') unless item
 
-    row = list_id && item.list_prices.find_by(price_list_id: list_id)
-    raise ArgumentError, I18n.t('distributors.no_price', name: item.name) unless row
-
     return attrs if grant && attrs[:unit_price].present? && Quotes::PriceGuard.can_change?(grant, item)
 
-    attrs.merge(unit_price: item.quote_unit_price(row.price))
+    attrs.merge(unit_price: item.quote_unit_price(list_price(item, list_id)))
+  end
+
+  # El precio de su lista o, si el producto no está en ella (o no tiene lista), el de venta del catálogo (0 si no hay).
+  def list_price(item, list_id)
+    row = list_id && item.list_prices.find_by(price_list_id: list_id)
+    (row ? row.price : item.price).to_d
   end
 
   # Lo que puede mandar de la cotización (lo bloqueado se ignora); al crearla, con su lista.

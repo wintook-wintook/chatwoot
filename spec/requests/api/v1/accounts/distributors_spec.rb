@@ -44,32 +44,24 @@ RSpec.describe 'Distribuidor' do
     patch "#{base}/quotes/#{quote.id}", params: { quote: { notes: 'x' }, items: [{ description: 'Libre', quantity: 1, unit_price: 5 }] },
                                         headers: headers, as: :json
     expect(response).to have_http_status(:unprocessable_entity)
-    patch "#{base}/quotes/#{quote.id}", params: { quote: { notes: 'x' }, items: [{ catalog_item_id: other.id, quantity: 1 }] },
-                                        headers: headers, as: :json
-    expect(response).to have_http_status(:unprocessable_entity)
-    expect(response.parsed_body.to_s).to include('Filtro')
   end
 
-  it 'en el catálogo solo ve los de su lista, con su precio y sin costo; no lo puede editar' do
+  it 'en el catálogo ve todo: su precio de lista o, si no está en su lista, el de venta; sin costo; no lo edita' do
     get "#{base}/catalog_items", headers: headers, as: :json
-    rows = response.parsed_body['catalog_items']
-    expect(rows.pluck('name')).to eq(['Bomba 1 HP'])
-    expect(rows.first).to include('price' => 800.0, 'cost' => nil)
+    rows = response.parsed_body['catalog_items'].index_by { |r| r['name'] }
+    expect(rows.keys).to contain_exactly('Bomba 1 HP', 'Filtro')
+    expect(rows['Bomba 1 HP']).to include('price' => 800.0, 'cost' => nil)
+    expect(rows['Filtro']).to include('price' => 300.0, 'quote_price' => 300.0)
     patch "#{base}/catalog_items/#{item.id}", params: { catalog_item: { price: 1 } }, headers: headers, as: :json
     expect(response).to have_http_status(:unauthorized).or have_http_status(:forbidden)
   end
 
-  it 'si no encuentra nada le dice por qué: el producto no está en su lista, o no tiene lista' do
-    get "#{base}/catalog_items", params: { q: 'Filtro' }, headers: headers
-    expect(response.parsed_body['catalog_items']).to be_empty
-    expect(response.parsed_body.dig('meta', 'distributor_note')).to eq('not_in_list')
-
-    list.update!(for_distributors: false)
-    get "#{base}/catalog_items", params: { q: 'Bomba' }, headers: headers
-    expect(response.parsed_body.dig('meta', 'distributor_note')).to eq('no_list')
-
-    get "#{base}/catalog_items", params: { q: 'Bomba' }, headers: admin.create_new_auth_token
-    expect(response.parsed_body['meta']).not_to have_key('distributor_note')
+  it 'cotiza un producto que no está en su lista al precio de venta (y sin lista, también)' do
+    post "#{base}/quotes", params: { quote: { contact_id: contact.id },
+                                     items: [{ catalog_item_id: other.id, description: 'Filtro', quantity: 1, unit_price: 1 }] },
+                           headers: headers, as: :json
+    expect(response).to have_http_status(:created)
+    expect(Quote.find(response.parsed_body.dig('quote', 'id')).items.pick(:unit_price)).to eq(300)
   end
 
   it 'en Clientes: no convierte a cliente, no exporta, no cambia crédito; lo que crea queda suyo y como prospecto' do

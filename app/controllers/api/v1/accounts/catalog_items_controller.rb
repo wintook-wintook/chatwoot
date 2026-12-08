@@ -31,7 +31,7 @@ class Api::V1::Accounts::CatalogItemsController < Api::V1::Accounts::BaseControl
     render json: {
       catalog_items: items.offset((page - 1) * PER_PAGE).limit(PER_PAGE).map { |item| item_json(item) },
       meta: { count: count, page: page, per_page: PER_PAGE, can_edit: access_grant.catalog_writable?,
-              uncatalogued: catalog.uncatalogued.count, distributor_note: (distributor_note if count.zero?) }.compact
+              uncatalogued: catalog.uncatalogued.count }
     }
   end
 
@@ -95,11 +95,8 @@ class Api::V1::Accounts::CatalogItemsController < Api::V1::Accounts::BaseControl
     Current.account.catalog_items
   end
 
-  def filtered
-    items = unlisted
-    items = items.where(id: CatalogItemPrice.where(price_list_id: distributor_list_id).select(:catalog_item_id)) if distributor?
-    items
-  end
+  # El distribuidor busca TODO el catálogo (2026-12-08): lo que no está en su lista sale con el precio de venta (o $0).
+  def filtered = unlisted
 
   def unlisted
     items = catalog.search(params[:q]).of_kind(params[:kind])
@@ -115,20 +112,13 @@ class Api::V1::Accounts::CatalogItemsController < Api::V1::Accounts::BaseControl
   def distributor? = access_grant.distributor?
 
   # Si el distribuidor no encuentra nada, el porqué: no tiene lista de precios, o lo que busca no tiene precio en ella.
-  def distributor_note
-    return unless distributor?
-    return 'no_list' unless distributor_list_id
-
-    'not_in_list' if params[:q].present? && unlisted.exists?
-  end
-
   def distributor_list_id = (@distributor_list_id ||= Distributors.price_list_id(Current.account_user))
 
+  # Su precio: el de su lista o, si el producto no está en ella, el de venta del catálogo (Distributors.list_price).
   def for_distributor(json, item)
-    row = item.list_prices.find_by(price_list_id: distributor_list_id)
-    price = row ? item.quote_unit_price(row.price).to_f : 0
+    base = Distributors.list_price(item, distributor_list_id)
     mine = json['prices'].to_a.select { |p| p[:price_list_id] == distributor_list_id }
-    json.merge(price: row&.price.to_f, cost: nil, quote_price: price).merge('prices' => mine)
+    json.merge(price: base.to_f, cost: nil, quote_price: item.quote_unit_price(base).to_f).merge('prices' => mine)
   end
 
   def set_item
