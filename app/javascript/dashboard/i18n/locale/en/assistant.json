@@ -1402,6 +1402,8 @@
       "EDIT_COMPANY": "Change them in «How your company talks» ↗"
     },
     "COLLECTIONS": {
+      "COLLECTOR_REQUIRED": "Choose a collector or a team: what needs a person (disputes, agreements, upset customers) goes to them.",
+      "COLLECTOR_MISSING": "Choose the collector (The agent)",
       "EDIT_TITLE": "Collections: {name}",
       "SUBTITLE": "Writes to customers with a balance (from your receivables in Sales › Collections), gives the summary and payment details, records payment promises and proofs, and hands off what needs a person.",
       "STEPS": {

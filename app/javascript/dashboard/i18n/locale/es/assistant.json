@@ -1402,6 +1402,8 @@
       "EDIT_COMPANY": "Cambiarlos en «Cómo habla tu empresa» ↗"
     },
     "COLLECTIONS": {
+      "COLLECTOR_REQUIRED": "Elige a un cobrador o un equipo: a él le pasa lo que pide una persona (aclaraciones, convenios, clientes molestos).",
+      "COLLECTOR_MISSING": "Falta elegir el cobrador (El agente)",
       "EDIT_TITLE": "Cobranza: {name}",
       "SUBTITLE": "Le escribe a tus clientes con saldo (de tu cartera en Ventas › Cobranza), les da el resumen y los datos para pagar, registra promesas de pago y comprobantes, y pasa al cobrador lo que necesita una persona.",
       "STEPS": {

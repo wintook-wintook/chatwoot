@@ -151,7 +151,9 @@ class Motor2::Functions::Form
   # Sin persona ni equipo, a quien guarda el agente (también los que arma el Constructor).
   # Atención a clientes (2026-12-08): a quién va lo que no tiene área (o si el área no dice), igual.
   HANDOFF_PAIRS = { Motor2::Functions::Prospects::KEY => [%w[handoff_user_id handoff_team_id], %w[client_user_id client_team_id]],
-                    Motor2::Functions::Customers::KEY => [%w[user_id team_id]] }.freeze
+                    Motor2::Functions::Customers::KEY => [%w[user_id team_id]],
+                    # Cobranza: el cobrador por omisión (si la cartera no trae cobrador para ese cliente).
+                    Motor2::Functions::Collections::KEY => [%w[user_id team_id]] }.freeze
 
   def someone_receives(kind, answers)
     return answers unless HANDOFF_PAIRS.key?(kind) && @user
