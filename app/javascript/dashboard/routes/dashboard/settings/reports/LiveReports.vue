@@ -41,15 +41,17 @@ export default {
       });
       return metric;
     },
+    // Cada número lleva a Conversaciones con su filtro (2026-12-08): Desatendidas → «No atendidas»;
+    // las demás → todas, con su estado (abiertas / pendientes) o la pestaña «Sin asignar».
     conversationMetrics() {
-      let metric = {};
-      Object.keys(this.accountConversationMetric).forEach(key => {
-        const metricName = this.$t(
+      return Object.keys(this.accountConversationMetric).map(key => ({
+        key,
+        name: this.$t(
           `OVERVIEW_REPORTS.ACCOUNT_CONVERSATIONS.${OVERVIEW_METRICS[key]}`
-        );
-        metric[metricName] = this.accountConversationMetric[key];
-      });
-      return metric;
+        ),
+        value: this.accountConversationMetric[key],
+        to: this.metricRoute(key),
+      }));
     },
   },
   mounted() {
@@ -61,6 +63,25 @@ export default {
     });
   },
   methods: {
+    metricRoute(key) {
+      const params = { accountId: this.$route.params.accountId };
+      const routes = {
+        open: { name: 'home', query: { assignee: 'all', status: 'open' } },
+        unattended: {
+          name: 'conversation_unattended',
+          query: { assignee: 'all', status: 'open' },
+        },
+        unassigned: {
+          name: 'home',
+          query: { assignee: 'unassigned', status: 'open' },
+        },
+        pending: {
+          name: 'home',
+          query: { assignee: 'all', status: 'pending' },
+        },
+      };
+      return routes[key] ? { ...routes[key], params } : null;
+    },
     fetchAllData() {
       this.fetchAccountConversationMetric();
       this.fetchAgentConversationMetric();
@@ -132,16 +153,27 @@ export default {
             $t('OVERVIEW_REPORTS.ACCOUNT_CONVERSATIONS.LOADING_MESSAGE')
           "
         >
-          <div
-            v-for="(metric, name, index) in conversationMetrics"
-            :key="index"
+          <component
+            :is="metric.to ? 'router-link' : 'div'"
+            v-for="metric in conversationMetrics"
+            :key="metric.key"
+            :to="metric.to"
+            :title="
+              metric.to ? $t('OVERVIEW_REPORTS.ACCOUNT_CONVERSATIONS.SEE') : ''
+            "
+            :data-test="`live-metric-${metric.key}`"
             class="flex-1 min-w-0 metric-content"
+            :class="
+              metric.to
+                ? 'rounded-lg cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 hover:no-underline'
+                : ''
+            "
           >
             <h3 class="heading">
-              {{ name }}
+              {{ metric.name }}
             </h3>
-            <p class="metric">{{ metric }}</p>
-          </div>
+            <p class="metric">{{ metric.value }}</p>
+          </component>
         </MetricCard>
       </div>
       <div class="flex-1 w-full max-w-full md:w-[35%] md:max-w-[35%]">

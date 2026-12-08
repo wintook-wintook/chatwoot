@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 # Rol «Distribuidor» (2026-12-03): como el vendedor pero más cerrado. Cotiza con su lista de precios (sin cambiar el
-# precio, el formato ni la condición de pago; descuento libre), no entra a Catálogos y en Clientes no convierte a
+# precio ni la condición de pago; descuento libre; el formato sí lo elige desde 2026-12-08), no entra a Catálogos y en Clientes no convierte a
 # cliente, no importa/exporta ni cambia crédito o responsable.
 RSpec.describe 'Distribuidor' do
   let(:account) { create(:account) }
@@ -59,6 +59,19 @@ RSpec.describe 'Distribuidor' do
     expect(response).to have_http_status(:unauthorized).or have_http_status(:forbidden)
   end
 
+  it 'si no encuentra nada le dice por qué: el producto no está en su lista, o no tiene lista' do
+    get "#{base}/catalog_items", params: { q: 'Filtro' }, headers: headers
+    expect(response.parsed_body['catalog_items']).to be_empty
+    expect(response.parsed_body.dig('meta', 'distributor_note')).to eq('not_in_list')
+
+    list.update!(for_distributors: false)
+    get "#{base}/catalog_items", params: { q: 'Bomba' }, headers: headers
+    expect(response.parsed_body.dig('meta', 'distributor_note')).to eq('no_list')
+
+    get "#{base}/catalog_items", params: { q: 'Bomba' }, headers: admin.create_new_auth_token
+    expect(response.parsed_body['meta']).not_to have_key('distributor_note')
+  end
+
   it 'en Clientes: no convierte a cliente, no exporta, no cambia crédito; lo que crea queda suyo y como prospecto' do
     post "#{base}/organizations", params: { organization: { name: 'Ferretería Sur', credit_limit: 5000 }, stage: 'customer' },
                                   headers: headers, as: :json
@@ -71,5 +84,27 @@ RSpec.describe 'Distribuidor' do
     expect(response).to have_http_status(:unauthorized).or have_http_status(:forbidden)
     patch "#{base}/organizations/#{org.id}", params: { organization: { credit_limit: 9000, notes: 'ok' } }, headers: headers, as: :json
     expect(org.reload).to have_attributes(credit_limit: 0, notes: 'ok')
+  end
+
+  it 'elige el formato de su cotización, pero ningún formato le enseña el costo' do
+    item.update!(cost: 300)
+    settings = { blocks: [{ key: 'items', on: true }],
+                 items: { custom_columns: [{ label: 'Margen', formula: '(precio - costo) * cantidad', format: 'money', decimals: 0 },
+                                           { label: 'Desc. %', formula: 'descuento', format: 'percent', decimals: 1 }] } }
+    format = account.quote_formats.create!(name: 'Con margen', settings: settings)
+    post "#{base}/quotes", params: { quote: { contact_id: contact.id, quote_format_id: format.id },
+                                     items: [{ catalog_item_id: item.id, description: 'Bomba', quantity: 3, discount_percent: 10 }] },
+                           headers: headers, as: :json
+    expect(response).to have_http_status(:created)
+    quote = Quote.find(response.parsed_body.dig('quote', 'id'))
+    expect(quote.quote_format_id).to eq(format.id)
+
+    html = ApplicationController.render(partial: 'quotes/document', locals: { doc: Quotes::Document.new(quote.reload) })
+    expect(html).to include('Margen', 'Desc. %', '10.0%')
+    expect(html).not_to include('$1,500 MXN') # (800 - 300) × 3: el costo no se cuela por la fórmula
+
+    quote.update!(assignee: admin) # la de un vendedor sí lo calcula
+    html = ApplicationController.render(partial: 'quotes/document', locals: { doc: Quotes::Document.new(quote.reload) })
+    expect(html).to include('$1,500 MXN')
   end
 end

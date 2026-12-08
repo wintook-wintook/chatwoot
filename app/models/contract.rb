@@ -59,8 +59,10 @@ class Contract < ApplicationRecord
   STATES = %w[active renewal_due overdue ended suspended cancelled].freeze
 
   belongs_to :account
-  belongs_to :contact
+  # Sin contacto cuando es de la organización (se dio de alta desde ella); siempre tiene uno de los dos.
+  belongs_to :contact, optional: true
   include OrganizationLinked # Plan-Organizaciones O2
+  include ContactOrOrganization
   # Plan-Organizaciones O3 — contrato nuevo → cliente (si la regla está encendida).
   after_create_commit -> { Organizations::StageRules.call(:customer_on_contract, self) }
   belongs_to :contract_type
@@ -202,7 +204,7 @@ class Contract < ApplicationRecord
   end
 
   def asset_and_assignee
-    errors.add(:customer_asset, 'no es del cliente') if customer_asset && customer_asset.contact_id != contact_id
+    errors.add(:customer_asset, 'no es del cliente') if customer_asset && !customer_asset.owned_by?(contact_id, organization_id)
     errors.add(:assignee, 'no es de la cuenta') if assignee && !account.users.exists?(assignee.id)
   end
 end

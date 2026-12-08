@@ -49,6 +49,7 @@ module FieldPortal
     raise ActiveRecord::RecordInvalid, self unless rateable? && (1..5).cover?(rating.to_i)
 
     update!(csat_rating: rating.to_i, csat_comment: comment.presence, csat_at: Time.current)
+    Surveys::Mirror.case_rating(self) # Plan-Encuestas — también sale en los resultados de Encuestas
     portal_note!(I18n.t('field_portal.notes.rated', rating: rating.to_i, comment: comment.presence || '—'))
   end
 

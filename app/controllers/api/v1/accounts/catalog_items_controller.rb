@@ -27,10 +27,11 @@ class Api::V1::Accounts::CatalogItemsController < Api::V1::Accounts::BaseControl
     CatalogParameters.ensure!(Current.account)
     items = filtered.ordered
     page = [params[:page].to_i, 1].max
+    count = items.count
     render json: {
       catalog_items: items.offset((page - 1) * PER_PAGE).limit(PER_PAGE).map { |item| item_json(item) },
-      meta: { count: items.count, page: page, per_page: PER_PAGE, can_edit: access_grant.catalog_writable?,
-              uncatalogued: catalog.uncatalogued.count }
+      meta: { count: count, page: page, per_page: PER_PAGE, can_edit: access_grant.catalog_writable?,
+              uncatalogued: catalog.uncatalogued.count, distributor_note: (distributor_note if count.zero?) }.compact
     }
   end
 
@@ -95,9 +96,14 @@ class Api::V1::Accounts::CatalogItemsController < Api::V1::Accounts::BaseControl
   end
 
   def filtered
+    items = unlisted
+    items = items.where(id: CatalogItemPrice.where(price_list_id: distributor_list_id).select(:catalog_item_id)) if distributor?
+    items
+  end
+
+  def unlisted
     items = catalog.search(params[:q]).of_kind(params[:kind])
     items = by_ids(by_category(items)).zeus_filtered(params[:catalog_status], params[:sellable])
-    items = items.where(id: CatalogItemPrice.where(price_list_id: distributor_list_id).select(:catalog_item_id)) if distributor?
     case params[:active].to_s
     when 'all' then items
     when 'false' then items.where(active: false)
@@ -107,6 +113,15 @@ class Api::V1::Accounts::CatalogItemsController < Api::V1::Accounts::BaseControl
 
   # Distribuidor (2026-12-03): solo los productos de su lista, con su precio, sin costo ni las otras listas.
   def distributor? = access_grant.distributor?
+
+  # Si el distribuidor no encuentra nada, el porqué: no tiene lista de precios, o lo que busca no tiene precio en ella.
+  def distributor_note
+    return unless distributor?
+    return 'no_list' unless distributor_list_id
+
+    'not_in_list' if params[:q].present? && unlisted.exists?
+  end
+
   def distributor_list_id = (@distributor_list_id ||= Distributors.price_list_id(Current.account_user))
 
   def for_distributor(json, item)

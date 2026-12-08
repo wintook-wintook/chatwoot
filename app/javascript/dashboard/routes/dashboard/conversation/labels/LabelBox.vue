@@ -14,6 +14,10 @@ export default {
     LabelDropdown,
     AddLabel,
   },
+  props: {
+    // Plan-Roles-Permisos — con Conversaciones en «Ve todo (sin cambiar)» las etiquetas solo se ven.
+    readOnly: { type: Boolean, default: false },
+  },
   setup() {
     const { isAdmin } = useAdmin();
 
@@ -89,13 +93,13 @@ export default {
         class="label-wrap"
         @keyup.esc="closeDropdownLabel"
       >
-        <AddLabel @add="toggleLabels" />
+        <AddLabel v-if="!readOnly" @add="toggleLabels" />
         <woot-label
           v-for="label in activeLabels"
           :key="label.id"
           :title="label.title"
           :description="label.description"
-          show-close
+          :show-close="!readOnly"
           :color="label.color"
           variant="smooth"
           class="max-w-[calc(100%-0.5rem)]"
@@ -108,7 +112,7 @@ export default {
             class="dropdown-pane"
           >
             <LabelDropdown
-              v-if="showSearchDropdownLabel"
+              v-if="showSearchDropdownLabel && !readOnly"
               :account-labels="accountLabels"
               :selected-labels="savedLabels"
               :allow-creation="isAdmin"

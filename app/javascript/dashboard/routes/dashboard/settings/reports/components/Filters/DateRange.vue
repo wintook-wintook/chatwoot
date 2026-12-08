@@ -5,17 +5,26 @@ const EVENT_NAME = 'on-range-change';
 
 export default {
   name: 'ReportFiltersDateRange',
+  // Informes (2026-12-07): los nombres se traducen al pintar (computed); en data() salían en inglés si el idioma
+  // todavía no cargaba («Last 7 days»).
   data() {
-    const translatedOptions = Object.values(DATE_RANGE_OPTIONS).map(option => ({
-      ...option,
-      name: this.$t(option.translationKey),
-    }));
-
-    return {
-      // relies on translations, need to move it to constants
-      selectedOption: translatedOptions[0],
-      options: translatedOptions,
-    };
+    return { selectedId: Object.values(DATE_RANGE_OPTIONS)[0].id };
+  },
+  computed: {
+    options() {
+      return Object.values(DATE_RANGE_OPTIONS).map(option => ({
+        ...option,
+        name: this.$t(option.translationKey),
+      }));
+    },
+    selectedOption: {
+      get() {
+        return this.options.find(o => o.id === this.selectedId);
+      },
+      set(option) {
+        this.selectedId = option?.id;
+      },
+    },
   },
   methods: {
     updateRange(selectedRange) {

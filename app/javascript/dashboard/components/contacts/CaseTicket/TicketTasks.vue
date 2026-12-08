@@ -131,6 +131,7 @@ export default {
       // Modal de alta/edición
       showModal: false,
       editingId: null,
+      reportFromForm: false, // el reporte de cierre se pidió desde el formulario
       viewing: false, // modal en modo lectura (ticket cerrado)
       form: {
         title: '',
@@ -1251,10 +1252,10 @@ export default {
     },
     async submitForm(reported = false) {
       const title = this.form.title.trim();
-      if (!title || this.isSaving) return;
+      if (!title || this.isSaving) return false;
       if (this.repeats && !this.isEditing) {
         this.createRecurring(title);
-        return;
+        return false;
       }
       // Concluirla desde el formulario también pide el reporte.
       const editing = this.tasks.find(t => t.id === this.editingId);
@@ -1262,15 +1263,22 @@ export default {
         editing &&
         editing.status !== 'done' &&
         editing.report_required !== false;
-      if (this.form.status === 'done' && concludes && !reported) {
-        this.askReport({ type: 'task', id: editing.id, title }, () =>
-          this.submitForm(true)
-        );
-        return;
-      }
+      // La confirmación de «sin responsable» vive dentro del formulario: va antes del reporte,
+      // que se pide con el formulario ya cerrado.
       if (this.needsAssigneeConfirm(editing?.assignee_id, !!editing)) {
         this.askUnassigned = true;
-        return;
+        return false;
+      }
+      if (this.form.status === 'done' && concludes && !reported) {
+        // 2026-12-07 — como en Tareas: se cierra el formulario para que el reporte quede a la
+        // vista; lo escrito se queda para guardar al mandarlo. Si se cancela, vuelve a abrirse.
+        this.showModal = false;
+        this.reportFromForm = true;
+        this.askReport({ type: 'task', id: editing.id, title }, () => {
+          this.reportFromForm = false;
+          return this.submitForm(true);
+        });
+        return false;
       }
       const payload = {
         title,
@@ -1319,9 +1327,25 @@ export default {
         }
         this.showModal = false;
         this.$emit('saved');
+      } catch (error) {
+        if (!reported) throw error;
+        // El reporte ya se mandó pero no se pudo concluir: vuelve el formulario con lo escrito.
+        this.showModal = true;
+        useAlert(
+          error?.response?.data?.error ||
+            this.$t('CASE_TICKETS.TASKS.COMPLETE_ERROR')
+        );
+        return false;
       } finally {
         this.isSaving = false;
       }
+      return true;
+    },
+    // Cerrar el reporte sin mandarlo: si venía del formulario, el formulario regresa.
+    closeReport() {
+      this.cancelReport();
+      if (this.reportFromForm && this.editingId) this.showModal = true;
+      this.reportFromForm = false;
     },
     // Etiqueta del estado (como la tabla de tickets muestra el estado del ticket).
     statusLabel(status) {
@@ -2216,7 +2240,7 @@ export default {
     />
     <TaskReportModal
       :item="reportItem"
-      @close="cancelReport"
+      @close="closeReport"
       @reported="onReported"
     />
     <TaskHistoryModal

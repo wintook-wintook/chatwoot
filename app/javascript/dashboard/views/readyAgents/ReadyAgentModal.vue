@@ -10,6 +10,7 @@
 -->
 <script>
 import ReplyWait from './ReplyWait.vue';
+import AppointmentTypePicker from './AppointmentTypePicker.vue'; // Plan-Agenda-Citas
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import ReadyAgentsAPI from 'dashboard/api/readyAgents';
@@ -21,7 +22,10 @@ import SubTabs from './SubTabs.vue';
 import AgentVoice from './AgentVoice.vue';
 import AgentBusiness from './AgentBusiness.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
-import QuoteMode from './QuoteMode.vue';
+import PriceQuote, { flowOf, settingsFor } from './PriceQuote.vue';
+import QuoteFollow from './QuoteFollow.vue';
+import TemplateEye from './TemplateEye.vue';
+import UnitTypesAPI from 'dashboard/api/unitTypes';
 
 const T = 'READY_AGENTS';
 // Las preguntas para calificar: una sola lista, en orden, que se hacen tal cual. Un agente nuevo
@@ -54,17 +58,24 @@ const LEGACY = {
   off_topic: { discard: 'redirect' },
 };
 const CONTACT_FIELDS = ['name', 'email', 'company', 'city'];
+// 2026-12-08 (orden que pidió el usuario): después de «Tu empresa», «Qué le preguntas» (lo principal del agente);
+// «Precios y cotización» (antes «Cotizaciones» y lo de precios de «Qué sabe») al último.
 const STEPS = [
   'agent',
   'business',
-  'knows',
   'questions',
+  'knows',
   'talk',
   'qualify',
   'follow',
-  'quote',
   'files',
+  'prices',
 ];
+// 2026-12-08: al crear, «modo rápido»: solo lo esencial (nombre y bandejas, qué le pregunta y a quién se lo pasa); lo
+// demás queda con los valores recomendados y se abre con «Ver todos los ajustes».
+const QUICK_STEPS = ['agent', 'questions', 'qualify'];
+// Fuentes de soporte (foro, CONTPAQ): casi nunca sirven para atender prospectos; van aparte.
+const SUPPORT_KINDS = ['discourse', 'contpaq_support'];
 const blank = kind => ({
   kind,
   name: '',
@@ -99,6 +110,8 @@ const blank = kind => ({
     client_user_id: '',
     client_team_id: '',
     only_prospects: true,
+    // Plan-Agenda-Citas: con un tipo de cita, lo de abajo sale del tipo ('' = sus campos de siempre).
+    appointment_type_id: '',
     // Citas: con quién (Google conectado), duración, tipo y lugar o liga.
     appointment_user_ids: [],
     appointment_minutes: '30',
@@ -108,8 +121,15 @@ const blank = kind => ({
     appointment_services: false,
     // Tu negocio
     business_what: '',
-    // ¿Dónde están tus productos y precios? catalog | google_sheet:<id> | canned | none (paso «Qué sabe»).
+    // ¿Dónde están tus productos y precios? catalog | google_sheet:<id> | canned | none | units (paso «Qué sabe»).
     price_source: '',
+    // Plan-Venta-Unidades U2 — el Inventario además de otra fuente, qué tipos y «Cómo ofrece» (vacío = como siempre).
+    units_too: false,
+    unit_type_ids: [],
+    offer_count: '',
+    price_mode: '',
+    photos_mode: '',
+    no_match: '',
     business_who: '',
     business_coverage: '',
     business_why: '',
@@ -132,11 +152,14 @@ const blank = kind => ({
 export default {
   name: 'ReadyAgentModal',
   components: {
+    AppointmentTypePicker,
     ReplyWait,
     AgentFiles,
     SourceOrder,
     FollowUpPlan,
-    QuoteMode,
+    PriceQuote,
+    QuoteFollow,
+    TemplateEye,
     AgentVoice,
     WizardTabs,
     SubTabs,
@@ -169,12 +192,60 @@ export default {
       testing: false,
       step: 'agent',
       pendingFiles: [],
+      // Tipos de unidad activos (módulo «Venta de unidades»); vacío = sin Inventario.
+      unitTypes: [],
+      quick: false,
     };
   },
   computed: {
-    ...mapGetters({ agents: 'agents/getAgents', teams: 'teams/getTeams' }),
+    ...mapGetters({
+      agents: 'agents/getAgents',
+      teams: 'teams/getTeams',
+      currentUserId: 'getCurrentUserID',
+    }),
+    // Lo que se marca en «Qué sabe»: las que sirven (con contenido y no de soporte) a la vista; las de soporte y las
+    // vacías, aparte (si ya estaban marcadas, se quedan a la vista).
+    mainSources() {
+      return this.otherSources.filter(
+        s =>
+          this.form.sources.includes(s.key) ||
+          (!s.empty && !SUPPORT_KINDS.includes(s.kind))
+      );
+    },
+    supportSources() {
+      return this.otherSources.filter(
+        s =>
+          !this.form.sources.includes(s.key) &&
+          !s.empty &&
+          SUPPORT_KINDS.includes(s.kind)
+      );
+    },
+    emptySources() {
+      return this.otherSources.filter(
+        s => !this.form.sources.includes(s.key) && s.empty
+      );
+    },
+    // Debajo del título: qué es el modo rápido o «todos los ajustes» (al crear).
+    quickHeader() {
+      if (this.agent) return this.t('MODAL_SUBTITLE');
+      return `${this.t('MODAL_SUBTITLE')} ${
+        this.quick ? this.t('QUICK.ON') : this.t('QUICK.OFF')
+      }`;
+    },
+    // Sin nadie a quien pasarlo (persona o equipo) no se guarda: el prospecto calificado se quedaba sin dueño.
+    hasHandoff() {
+      return !!(
+        this.form.settings.handoff_user_id || this.form.settings.handoff_team_id
+      );
+    },
     hasCatalog() {
       return this.sources.some(s => s.key === 'catalog');
+    },
+    // Las bandejas donde atiende (Seguimiento › Después de 24 h, por canal).
+    selectedInboxes() {
+      return this.inboxes
+        .filter(i => this.form.inbox_ids.includes(i.id))
+        .map(i => ({ id: i.id, name: i.name, channel_type: i.channel_type }));
     },
     // Las plantillas aprobadas de su primera bandeja de WhatsApp (para después de las 24 h).
     waTemplates() {
@@ -190,6 +261,11 @@ export default {
     },
     objectives() {
       return ['handoff', 'appointment', 'opportunity', 'collect'];
+    },
+    // «Ver la unidad» (prueba de manejo, recorrido) solo con el Inventario de unidades.
+    appointmentKinds() {
+      const kinds = ['llamada', 'videollamada', 'visita', 'oficina'];
+      return this.unitTypes.length ? [...kinds, 'unidad'] : kinds;
     },
     appointment() {
       return this.form.settings.objective === 'appointment';
@@ -223,14 +299,26 @@ export default {
     priceOptions() {
       const options = this.sources
         .filter(s => s.kind === 'catalog' || s.kind === 'google_sheet')
+        .filter(s => !s.empty || s.key === this.form.settings.price_source)
         .map(s => ({
           value: s.key,
           label: s.name,
           about: s.about,
           faq: s.sheet_mode === 'faq',
         }));
+      const units = this.unitTypes.length
+        ? [
+            {
+              value: 'units',
+              label: this.t('KNOWS.PRICES.units', {
+                types: this.unitTypes.map(u => u.plural_name).join(', '),
+              }),
+            },
+          ]
+        : [];
       return [
         ...options,
+        ...units,
         { value: 'canned', label: this.t('KNOWS.PRICES.canned') },
         { value: 'none', label: this.t('KNOWS.PRICES.none') },
       ];
@@ -242,33 +330,60 @@ export default {
       return !!(picked && picked.faq);
     },
     steps() {
-      return STEPS;
+      return this.quick ? QUICK_STEPS : STEPS;
     },
     stepLabels() {
       return Object.fromEntries(STEPS.map(s => [s, this.t(`STEPS.${s}`)]));
     },
     stepIndex() {
-      return STEPS.indexOf(this.step);
+      return this.steps.indexOf(this.step);
     },
     isLast() {
-      return this.stepIndex === STEPS.length - 1;
+      return this.stepIndex === this.steps.length - 1;
     },
     // Paso 1 completo: nombre y al menos una bandeja.
     agentReady() {
       return !!(this.form.name.trim() && this.form.inbox_ids.length);
     },
     canSave() {
-      if (this.appointment && !this.form.settings.appointment_user_ids.length)
+      if (
+        this.appointment &&
+        !this.form.settings.appointment_type_id &&
+        !this.form.settings.appointment_user_ids.length
+      )
         return false;
+      if (!this.hasHandoff) return false;
       return this.form.name.trim() && this.form.inbox_ids.length;
     },
   },
   watch: {
+    // Cada paso empieza arriba (se quedaba en la altura del paso anterior).
+    step() {
+      this.$nextTick(() => {
+        if (this.$refs.stepForm) this.$refs.stepForm.scrollTop = 0;
+      });
+      if (this.quick && this.step === 'qualify') this.subTab = 'after';
+    },
     show: {
       immediate: true,
       handler(open) {
         if (open) this.reset();
       },
+    },
+    // Al elegir «En mi Inventario de unidades» con las preguntas de ejemplo sin tocar, van las del tipo
+    // (auto: qué buscas, presupuesto, contado o crédito, auto a cuenta).
+    'form.settings.price_source'(value) {
+      if (value !== 'units' || !this.unitTypes.length) return;
+      const current = this.form.settings.question_list.map(q => q.text);
+      const examples = this.exampleQuestions().map(q => q.text);
+      const untouched =
+        !current.length || current.join('|') === examples.join('|');
+      const preset = this.unitTypes.find(u => u.preset)?.preset;
+      const key = `${T}.KNOWS.UNITS.QUESTIONS.${preset}`;
+      if (!untouched || !preset || !this.$te(key)) return;
+      this.form.settings.question_list = this.$t(key)
+        .split('|')
+        .map(text => ({ text }));
     },
   },
   methods: {
@@ -315,6 +430,9 @@ export default {
               ...base.settings,
               question_list: this.exampleQuestions(),
               price_source: this.priceSourceOf({}),
+              // Quien lo crea recibe a los calificados y a los clientes sin responsable (lo puede cambiar).
+              handoff_user_id: this.currentUserId || '',
+              client_user_id: this.currentUserId || '',
               // Nuevo: con Catálogo, borrador para el vendedor (recomendado).
               quote: {
                 mode: this.hasCatalog ? 'draft' : 'off',
@@ -322,13 +440,41 @@ export default {
               },
             },
           };
+      // Precios y cotización: la elección de cómo maneja los precios, con lo que eso implica (PriceQuote).
+      this.form.settings = settingsFor(
+        { ...this.form.settings, price_flow: flowOf(this.form.settings) },
+        this.form.settings.price_source === 'catalog' && this.hasCatalog
+      );
       this.chat = [];
       this.chatState = {};
       this.draft = '';
       this.step = 'agent';
+      this.quick = !this.agent;
+      this.subTab = 'when';
       this.pendingFiles = [];
       this.$store.dispatch('agents/get');
       this.$store.dispatch('teams/get');
+      this.loadUnitTypes();
+    },
+    // Con el módulo «Venta de unidades», sus tipos (para «En mi Inventario de unidades»).
+    async loadUnitTypes() {
+      const accountId = Number(this.$route.params.accountId);
+      const on =
+        this.kind === 'prospects' &&
+        this.$store.getters['accounts/hasCapability'](
+          accountId,
+          'unit_inventory'
+        );
+      if (!on) {
+        this.unitTypes = [];
+        return;
+      }
+      try {
+        const { data } = await UnitTypesAPI.list();
+        this.unitTypes = data.unit_types.filter(u => u.active);
+      } catch {
+        this.unitTypes = [];
+      }
     },
     go(step) {
       // Al crear, no se avanza sin nombre y bandeja; al editar se salta a cualquier paso.
@@ -336,10 +482,15 @@ export default {
       this.step = step;
     },
     next() {
-      if (!this.isLast) this.go(STEPS[this.stepIndex + 1]);
+      if (!this.isLast) this.go(this.steps[this.stepIndex + 1]);
     },
     back() {
-      if (this.stepIndex > 0) this.step = STEPS[this.stepIndex - 1];
+      if (this.stepIndex > 0) this.step = this.steps[this.stepIndex - 1];
+    },
+    // «Ver todos los ajustes» / «Volver al modo rápido» (solo al crear).
+    toggleQuick() {
+      this.quick = !this.quick;
+      if (!this.steps.includes(this.step)) this.step = 'agent';
     },
     // «No encontró» y «fuera de tema» solo aplican si contesta dudas.
     ruleOff(rule) {
@@ -567,14 +718,28 @@ export default {
 <template>
   <woot-modal :show="show" size="large" :on-close="() => $emit('close')">
     <div class="flex flex-col h-[85vh] min-h-0">
-      <woot-modal-header
-        :header-title="
-          agent
-            ? t('EDIT_TITLE', { name: agent.name })
-            : t('NEW_TITLE', { title })
-        "
-        :header-content="t('MODAL_SUBTITLE')"
-      />
+      <!-- 2026-12-08: el botón de modo rápido va en el encabezado, a la derecha del título (no entre las pestañas). -->
+      <div class="flex items-start justify-between gap-3 pr-14">
+        <woot-modal-header
+          class="flex-1 min-w-0"
+          :header-title="
+            agent
+              ? t('EDIT_TITLE', { name: agent.name })
+              : t('NEW_TITLE', { title })
+          "
+          :header-content="quickHeader"
+        />
+        <woot-button
+          v-if="!agent"
+          class="mt-8 shrink-0"
+          size="small"
+          variant="smooth"
+          data-test="quick-mode"
+          @click="toggleQuick"
+        >
+          {{ quick ? t('QUICK.SHOW_ALL') : t('QUICK.BACK') }}
+        </woot-button>
+      </div>
       <WizardTabs
         class="px-4 md:px-8"
         :steps="steps"
@@ -587,12 +752,15 @@ export default {
       >
         <!-- El asistente: un paso a la vez -->
         <form
+          ref="stepForm"
           class="ready-form flex flex-col gap-2.5 overflow-y-auto !p-0 !pr-1 !self-stretch"
           @submit.prevent="isLast || agent ? save() : next()"
         >
           <!-- Los pasos: al editar se puede saltar a cualquiera -->
           <p class="m-0 text-xs text-slate-500">
-            {{ t(`STEP_HINTS.${step}`) }}
+            {{
+              t(`STEP_HINTS.${quick && step === 'qualify' ? 'after' : step}`)
+            }}
           </p>
 
           <!-- 1 · El agente y sus bandejas -->
@@ -666,44 +834,6 @@ export default {
 
           <!-- 3 · Qué sabe: sus fuentes y qué hay en cada una -->
           <template v-if="step === 'knows'">
-            <fieldset
-              class="flex flex-col gap-1 p-2 m-0 border rounded-md border-slate-100 dark:border-slate-700"
-              :disabled="!answersDoubts"
-              :class="{ 'opacity-50': !answersDoubts }"
-            >
-              <legend
-                class="px-1 text-xs font-medium text-slate-600 dark:text-slate-300"
-              >
-                {{ t('KNOWS.PRICES.QUESTION') }}
-              </legend>
-              <label
-                v-for="option in priceOptions"
-                :key="option.value"
-                class="flex items-start gap-2 text-sm cursor-pointer text-slate-700 dark:text-slate-200"
-              >
-                <input
-                  v-model="form.settings.price_source"
-                  type="radio"
-                  class="!m-0 mt-1 shrink-0"
-                  :value="option.value"
-                />
-                <span>
-                  {{ option.label }}
-                  <span
-                    v-if="option.about"
-                    class="block text-xs text-slate-500"
-                  >
-                    {{ option.about }}
-                  </span>
-                </span>
-              </label>
-              <p
-                v-if="priceSheetFaq"
-                class="m-0 text-xs text-amber-700 dark:text-amber-400"
-              >
-                {{ t('KNOWS.PRICES.SHEET_FAQ') }}
-              </p>
-            </fieldset>
             <p
               v-if="!answersDoubts"
               class="p-2 m-0 text-xs rounded-md bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
@@ -723,7 +853,7 @@ export default {
               {{ t('KNOWS.NO_OTHERS') }}
             </p>
             <label
-              v-for="src in otherSources"
+              v-for="src in mainSources"
               :key="src.key"
               class="flex items-start gap-2 p-2 border rounded-md cursor-pointer border-slate-100 dark:border-slate-700"
             >
@@ -741,6 +871,37 @@ export default {
                 }}</span>
               </span>
             </label>
+            <details
+              v-for="group in [
+                { key: 'SUPPORT', list: supportSources },
+                { key: 'EMPTY', list: emptySources },
+              ].filter(g => g.list.length)"
+              :key="group.key"
+              class="text-xs text-slate-600 dark:text-slate-300"
+            >
+              <summary class="cursor-pointer">
+                {{ t(`KNOWS.GROUP_${group.key}`, { n: group.list.length }) }}
+              </summary>
+              <label
+                v-for="src in group.list"
+                :key="src.key"
+                class="flex items-start gap-2 p-2 mt-1 border rounded-md cursor-pointer border-slate-100 dark:border-slate-700"
+              >
+                <input
+                  type="checkbox"
+                  class="!m-0 mt-0.5 shrink-0"
+                  :checked="form.sources.includes(src.key)"
+                  :disabled="!answersDoubts || group.key === 'EMPTY'"
+                  @change="toggleSource(src.key)"
+                />
+                <span class="text-sm">
+                  <span class="block font-medium">{{ src.name }}</span>
+                  <span class="block text-xs text-slate-500">{{
+                    src.about
+                  }}</span>
+                </span>
+              </label>
+            </details>
             <SourceOrder v-model="form.sources" :sources="sources" />
             <p class="m-0 text-xs text-slate-500">
               {{ t('KNOWS.WHERE_HINT') }}
@@ -876,7 +1037,7 @@ export default {
 
           <!-- 6 · Cuándo califica y cuándo no -->
           <SubTabs
-            v-if="step === 'qualify'"
+            v-if="step === 'qualify' && !quick"
             v-model="subTab"
             :tabs="[
               { key: 'when', label: t('SUBTABS.WHEN') },
@@ -926,26 +1087,134 @@ export default {
           </template>
 
           <!-- 7 · Qué hacer al calificar y a quién -->
-          <!-- Cotizaciones: la arma cuando la pide (en cualquier momento) y eso lo califica (Motor2::Skills::Quote) -->
-          <template v-if="step === 'quote'">
-            <QuoteMode
-              v-model="form.settings.quote"
+          <!-- Precios y cotización: de dónde salen, cómo los da y la cotización (Motor2::Functions::ProspectPriceFlow) -->
+          <template v-if="step === 'prices'">
+            <PriceQuote
+              v-model="form.settings"
+              :price-options="priceOptions"
+              :unit-types="unitTypes"
               :has-catalog="hasCatalog"
-              :templates="waTemplates"
+              :disabled="!answersDoubts"
+              :sheet-faq="priceSheetFaq"
+              @goFollow="go('follow')"
             />
-            <p class="m-0 text-xs text-slate-500">
-              {{ t('QUOTE.PROSPECTS_HINT') }}
-            </p>
           </template>
 
           <!-- Seguimiento: si deja de contestar (Motor2::FollowUp), con su línea de tiempo -->
+          <!-- Seguimiento por etapa (2026-12-08): solo corre el de la etapa en que está el cliente; al avanzar, el anterior
+               se detiene (Motor2::FollowUp, QuoteFollowUpJob, AppointmentNotice, AttendClock). -->
           <template v-if="step === 'follow'">
-            <FollowUpPlan
-              v-model="form.settings.follow_up"
-              :templates="waTemplates"
-              :quote="form.settings.quote"
-              kind="prospects"
-            />
+            <p
+              class="p-2 m-0 text-xs rounded-md bg-woot-25 text-woot-800 dark:bg-woot-900/30 dark:text-woot-100"
+            >
+              {{ t('FOLLOW_STAGES.NOTE') }}
+            </p>
+            <section class="flex flex-col gap-2" data-test="follow-stage-chat">
+              <h4 class="m-0 text-sm font-semibold">
+                {{ t('FOLLOW_STAGES.CHAT') }}
+              </h4>
+              <FollowUpPlan
+                v-model="form.settings.follow_up"
+                :templates="waTemplates"
+                :quote="form.settings.quote"
+                :inboxes="selectedInboxes"
+                kind="prospects"
+              />
+            </section>
+            <section class="flex flex-col gap-2" data-test="follow-stage-quote">
+              <h4 class="m-0 text-sm font-semibold">
+                {{ t('FOLLOW_STAGES.QUOTE') }}
+              </h4>
+              <QuoteFollow
+                v-if="form.settings.quote && form.settings.quote.mode !== 'off'"
+                v-model="form.settings.quote"
+                :templates="waTemplates"
+              />
+              <p v-else class="m-0 text-xs text-slate-500">
+                {{ t('FOLLOW_STAGES.QUOTE_OFF') }}
+                <button
+                  type="button"
+                  class="font-medium text-woot-600 hover:underline"
+                  @click="go('prices')"
+                >
+                  {{ t('FOLLOW_STAGES.GO_PRICES') }}
+                </button>
+              </p>
+            </section>
+            <section
+              class="flex flex-col gap-2"
+              data-test="follow-stage-appointment"
+            >
+              <h4 class="m-0 text-sm font-semibold">
+                {{ t('FOLLOW_STAGES.APPOINTMENT') }}
+              </h4>
+              <template v-if="appointment">
+                <label class="flex items-start gap-2 text-sm">
+                  <input
+                    v-model="form.settings.appointment_notice.on"
+                    type="checkbox"
+                    class="!m-0 mt-1"
+                  />
+                  {{ t('FIELDS.APPOINTMENT_NOTICE') }}
+                </label>
+                <label
+                  v-if="
+                    form.settings.appointment_notice.on && waTemplates.length
+                  "
+                  class="block"
+                >
+                  <span class="field-label">{{
+                    t('FIELDS.APPOINTMENT_NOTICE_TEMPLATE')
+                  }}</span>
+                  <span class="flex items-center gap-2">
+                    <select
+                      v-model="form.settings.appointment_notice.template"
+                      class="!mb-0"
+                    >
+                      <option value="">{{ t('FIELDS.NO_TEMPLATE') }}</option>
+                      <option
+                        v-for="tpl in waTemplates"
+                        :key="tpl"
+                        :value="tpl"
+                      >
+                        {{ tpl }}
+                      </option>
+                    </select>
+                    <TemplateEye
+                      v-if="form.settings.appointment_notice.template"
+                      :key="form.settings.appointment_notice.template"
+                      :name="form.settings.appointment_notice.template"
+                    />
+                  </span>
+                </label>
+              </template>
+              <p v-else class="m-0 text-xs text-slate-500">
+                {{ t('FOLLOW_STAGES.APPOINTMENT_OFF') }}
+              </p>
+            </section>
+            <section
+              class="flex flex-col gap-2"
+              data-test="follow-stage-seller"
+            >
+              <h4 class="m-0 text-sm font-semibold">
+                {{ t('FOLLOW_STAGES.SELLER') }}
+              </h4>
+              <label class="block">
+                <span class="field-label">{{ t('FIELDS.ATTEND_HOURS') }}</span>
+                <select v-model.number="form.settings.attend_hours">
+                  <option v-for="h in [0, 1, 2, 4, 8]" :key="h" :value="h">
+                    {{
+                      h
+                        ? t('FIELDS.ATTEND_HOURS_N', { n: h })
+                        : t('FIELDS.ATTEND_OFF')
+                    }}
+                  </option>
+                </select>
+                <span class="block mt-1 text-xs text-slate-500">{{
+                  t('FIELDS.ATTEND_HINT')
+                }}</span>
+              </label>
+            </section>
           </template>
 
           <template v-if="step === 'qualify' && subTab === 'after'">
@@ -962,9 +1231,15 @@ export default {
               v-if="appointment"
               class="flex flex-col gap-2 p-3 rounded-lg bg-slate-25 dark:bg-slate-800"
             >
-              <span class="field-label !mb-0">{{
-                t('FIELDS.APPOINTMENT_USERS')
-              }}</span>
+              <!-- Plan-Agenda-Citas: el tipo de cita de la cuenta (vacío = los campos de abajo) -->
+              <AppointmentTypePicker
+                v-model="form.settings.appointment_type_id"
+              />
+              <span
+                v-if="!form.settings.appointment_type_id"
+                class="field-label !mb-0"
+                >{{ t('FIELDS.APPOINTMENT_USERS') }}</span
+              >
               <p
                 v-if="!calendarUsers.length"
                 class="m-0 text-xs text-amber-700"
@@ -1007,16 +1282,7 @@ export default {
                     t('FIELDS.APPOINTMENT_KIND')
                   }}</span>
                   <select v-model="form.settings.appointment_kind">
-                    <option
-                      v-for="k in [
-                        'llamada',
-                        'videollamada',
-                        'visita',
-                        'oficina',
-                      ]"
-                      :key="k"
-                      :value="k"
-                    >
+                    <option v-for="k in appointmentKinds" :key="k" :value="k">
                       {{ t(`APPOINTMENT_KINDS.${k}`) }}
                     </option>
                   </select>
@@ -1048,34 +1314,12 @@ export default {
                   </span>
                 </span>
               </label>
-              <label class="flex items-start gap-2 text-sm">
-                <input
-                  v-model="form.settings.appointment_notice.on"
-                  type="checkbox"
-                  class="!m-0 mt-1"
-                />
-                {{ t('FIELDS.APPOINTMENT_NOTICE') }}
-              </label>
-              <label
-                v-if="form.settings.appointment_notice.on && waTemplates.length"
-                class="block"
-              >
-                <span class="field-label">{{
-                  t('FIELDS.APPOINTMENT_NOTICE_TEMPLATE')
-                }}</span>
-                <select v-model="form.settings.appointment_notice.template">
-                  <option value="">{{ t('FIELDS.NO_TEMPLATE') }}</option>
-                  <option v-for="tpl in waTemplates" :key="tpl" :value="tpl">
-                    {{ tpl }}
-                  </option>
-                </select>
-              </label>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <label class="block">
                 <span class="field-label">{{ t('FIELDS.HANDOFF_USER') }}</span>
                 <select v-model="form.settings.handoff_user_id">
-                  <option value="">{{ t('FIELDS.NOBODY') }}</option>
+                  <option value="">{{ t('FIELDS.CHOOSE_PERSON') }}</option>
                   <option v-for="a in agents" :key="a.id" :value="a.id">
                     {{ a.name }}
                   </option>
@@ -1091,21 +1335,13 @@ export default {
                 </select>
               </label>
             </div>
-            <label class="block">
-              <span class="field-label">{{ t('FIELDS.ATTEND_HOURS') }}</span>
-              <select v-model.number="form.settings.attend_hours">
-                <option v-for="h in [0, 1, 2, 4, 8]" :key="h" :value="h">
-                  {{
-                    h
-                      ? t('FIELDS.ATTEND_HOURS_N', { n: h })
-                      : t('FIELDS.ATTEND_OFF')
-                  }}
-                </option>
-              </select>
-              <span class="block mt-1 text-xs text-slate-500">{{
-                t('FIELDS.ATTEND_HINT')
-              }}</span>
-            </label>
+            <p
+              v-if="!hasHandoff"
+              class="p-2 m-0 text-xs rounded-md bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-200"
+              data-test="handoff-required"
+            >
+              {{ t('FIELDS.HANDOFF_REQUIRED') }}
+            </p>
             <span class="field-label">{{ t('FIELDS.REQUIRED_CONTACT') }}</span>
             <div class="flex flex-wrap gap-1.5">
               <button
@@ -1352,7 +1588,15 @@ export default {
           </form>
         </div>
       </div>
-      <div class="flex justify-end gap-2 px-8 pb-6">
+      <div class="flex items-center justify-end gap-2 px-8 pb-6">
+        <button
+          v-if="!hasHandoff && form.name.trim()"
+          type="button"
+          class="mr-auto text-xs text-left text-red-600 hover:underline"
+          @click="go('qualify')"
+        >
+          {{ t('FIELDS.HANDOFF_MISSING') }}
+        </button>
         <woot-button variant="clear" type="button" @click="$emit('close')">
           {{ t('CANCEL') }}
         </woot-button>

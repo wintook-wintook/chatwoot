@@ -12,6 +12,7 @@ import WizardTabs from './WizardTabs.vue';
 import AgentBusiness from './AgentBusiness.vue';
 import AgentVoice from './AgentVoice.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
+import TemplateEye from './TemplateEye.vue';
 import ReadyAgentChat from './ReadyAgentChat.vue';
 
 const STEPS = [
@@ -24,6 +25,9 @@ const STEPS = [
   'follow',
   'test',
 ];
+// 2026-12-08 (lo de Atención a prospectos): al crear, modo rápido con lo esencial (el agente y su cobrador, canal y
+// plantillas, datos para pagar); lo demás queda con los valores recomendados.
+const QUICK_STEPS = ['agent', 'channel', 'pay'];
 const STAGES = [
   'preventive',
   'due',
@@ -68,6 +72,7 @@ export default {
     AgentVoice,
     FollowUpPlan,
     ReadyAgentChat,
+    TemplateEye,
   },
   props: {
     show: { type: Boolean, default: false },
@@ -77,12 +82,33 @@ export default {
   },
   emits: ['close', 'saved'],
   data() {
-    return { step: 'agent', form: blank(), saving: false };
+    return { step: 'agent', form: blank(), saving: false, quick: false };
   },
   computed: {
-    ...mapGetters({ users: 'agents/getAgents', teams: 'teams/getTeams' }),
+    ...mapGetters({
+      users: 'agents/getAgents',
+      teams: 'teams/getTeams',
+      currentUserId: 'getCurrentUserID',
+    }),
     steps() {
-      return STEPS;
+      return this.quick ? QUICK_STEPS : STEPS;
+    },
+    stepIndex() {
+      return this.steps.indexOf(this.step);
+    },
+    isLast() {
+      return this.stepIndex === this.steps.length - 1;
+    },
+    quickHeader() {
+      if (this.agent) return this.c('SUBTITLE');
+      const mode = this.quick
+        ? this.$t('READY_AGENTS.QUICK.ON')
+        : this.$t('READY_AGENTS.QUICK.OFF');
+      return `${this.c('SUBTITLE')} ${mode}`;
+    },
+    // Lo que pide una persona (aclaraciones, convenios, molestos) siempre va a alguien.
+    hasHandoff() {
+      return !!(this.form.settings.user_id || this.form.settings.team_id);
     },
     stages() {
       return STAGES;
@@ -114,10 +140,16 @@ export default {
       return [...new Set(list.map(item => item.name))];
     },
     canSave() {
-      return !!this.form.name.trim() && !!this.form.inbox_id;
+      return !!this.form.name.trim() && !!this.form.inbox_id && this.hasHandoff;
     },
   },
   watch: {
+    // Cada paso empieza arriba.
+    step() {
+      this.$nextTick(() => {
+        if (this.$refs.stepForm) this.$refs.stepForm.scrollTop = 0;
+      });
+    },
     show: {
       immediate: true,
       handler(open) {
@@ -131,8 +163,14 @@ export default {
     },
     reset() {
       this.step = 'agent';
+      this.quick = !this.agent;
+      // El equipo para «Cobrador por omisión» (salía en blanco aunque ya traía a quien lo crea).
+      this.$store.dispatch('agents/get');
+      this.$store.dispatch('teams/get');
       const base = blank();
       if (!this.agent) {
+        // El cobrador por omisión: quien crea el agente (lo puede cambiar).
+        base.settings.user_id = this.currentUserId || '';
         this.form = base;
         return;
       }
@@ -156,6 +194,17 @@ export default {
     },
     go(step) {
       this.step = step;
+    },
+    next() {
+      if (!this.isLast) this.go(this.steps[this.stepIndex + 1]);
+    },
+    back() {
+      if (this.stepIndex > 0) this.go(this.steps[this.stepIndex - 1]);
+    },
+    // «Ver todos los ajustes» / «Volver al modo rápido» (solo al crear).
+    toggleQuick() {
+      this.quick = !this.quick;
+      if (!this.steps.includes(this.step)) this.step = 'agent';
     },
     setTemplate(stage, name) {
       this.form.settings.templates = {
@@ -199,10 +248,27 @@ export default {
 <template>
   <woot-modal :show="show" size="large" :on-close="() => $emit('close')">
     <div class="flex flex-col h-[85vh] min-h-0">
-      <woot-modal-header
-        :header-title="agent ? c('EDIT_TITLE', { name: agent.name }) : title"
-        :header-content="c('SUBTITLE')"
-      />
+      <div class="flex items-start justify-between gap-3 pr-14">
+        <woot-modal-header
+          class="flex-1 min-w-0"
+          :header-title="agent ? c('EDIT_TITLE', { name: agent.name }) : title"
+          :header-content="quickHeader"
+        />
+        <woot-button
+          v-if="!agent"
+          class="mt-8 shrink-0"
+          size="small"
+          variant="smooth"
+          data-test="quick-mode"
+          @click="toggleQuick"
+        >
+          {{
+            quick
+              ? $t('READY_AGENTS.QUICK.SHOW_ALL')
+              : $t('READY_AGENTS.QUICK.BACK')
+          }}
+        </woot-button>
+      </div>
       <WizardTabs
         class="px-4 md:px-8"
         :steps="steps"
@@ -214,6 +280,7 @@ export default {
         class="grid flex-1 min-h-0 grid-cols-1 gap-5 px-4 pb-4 overflow-y-auto md:px-8 md:grid-cols-2 md:overflow-hidden"
       >
         <form
+          ref="stepForm"
           class="ready-form flex flex-col gap-2.5 overflow-y-auto !p-0 !pr-1 !self-stretch"
           @submit.prevent="save"
         >
@@ -237,7 +304,9 @@ export default {
               <label class="block">
                 <span class="field-label">{{ c('COLLECTOR') }}</span>
                 <select v-model="form.settings.user_id">
-                  <option value="">{{ c('NOBODY') }}</option>
+                  <option value="">
+                    {{ $t('READY_AGENTS.FIELDS.CHOOSE_PERSON') }}
+                  </option>
                   <option v-for="u in users" :key="u.id" :value="u.id">
                     {{ u.name }}
                   </option>
@@ -254,6 +323,13 @@ export default {
               </label>
             </div>
             <p class="m-0 text-xs text-slate-500">{{ c('COLLECTOR_HINT') }}</p>
+            <p
+              v-if="!hasHandoff"
+              class="p-2 m-0 text-xs rounded-md bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-200"
+              data-test="collector-required"
+            >
+              {{ c('COLLECTOR_REQUIRED') }}
+            </p>
             <ReplyWait v-model="form.settings.reply_wait" />
           </template>
 
@@ -278,15 +354,24 @@ export default {
               </p>
               <label v-for="s in stages" :key="s" class="block">
                 <span class="field-label">{{ c(`STAGES.${s}`) }}</span>
-                <select
-                  :value="form.settings.templates[s] || ''"
-                  @change="setTemplate(s, $event.target.value)"
-                >
-                  <option value="">{{ c('NO_TEMPLATE') }}</option>
-                  <option v-for="tpl in waTemplates" :key="tpl" :value="tpl">
-                    {{ tpl }}
-                  </option>
-                </select>
+                <span class="flex items-center gap-2">
+                  <select
+                    :value="form.settings.templates[s] || ''"
+                    class="!mb-0"
+                    @change="setTemplate(s, $event.target.value)"
+                  >
+                    <option value="">{{ c('NO_TEMPLATE') }}</option>
+                    <option v-for="tpl in waTemplates" :key="tpl" :value="tpl">
+                      {{ tpl }}
+                    </option>
+                  </select>
+                  <TemplateEye
+                    v-if="form.settings.templates[s]"
+                    :key="form.settings.templates[s]"
+                    :name="form.settings.templates[s]"
+                    :inbox-id="inbox ? inbox.id : null"
+                  />
+                </span>
               </label>
               <p class="m-0 text-xs text-amber-700">
                 {{ c('NO_TEMPLATE_HINT') }}
@@ -436,9 +521,34 @@ export default {
           :hint="c('CHAT_HINT')"
         />
       </div>
-      <div class="flex justify-end gap-2 px-8 pb-6">
+      <div class="flex items-center justify-end gap-2 px-8 pb-6">
+        <button
+          v-if="!hasHandoff && form.name.trim()"
+          type="button"
+          class="mr-auto text-xs text-left text-red-600 hover:underline"
+          @click="go('agent')"
+        >
+          {{ c('COLLECTOR_MISSING') }}
+        </button>
         <woot-button variant="clear" type="button" @click="$emit('close')">
           {{ c('CANCEL') }}
+        </woot-button>
+        <woot-button
+          v-if="stepIndex > 0"
+          variant="smooth"
+          color-scheme="secondary"
+          type="button"
+          @click="back"
+        >
+          {{ $t('READY_AGENTS.BACK') }}
+        </woot-button>
+        <woot-button
+          v-if="!isLast"
+          :variant="agent ? 'smooth' : 'solid'"
+          type="button"
+          @click="next"
+        >
+          {{ $t('READY_AGENTS.NEXT') }}
         </woot-button>
         <woot-button :is-loading="saving" :disabled="!canSave" @click="save">
           {{ c('SAVE') }}

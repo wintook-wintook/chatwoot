@@ -19,6 +19,7 @@ class Assistant::Executor
   include Assistant::FollowUpPresetRunner # guardar plantilla de seguimiento
   include Assistant::ProgressRunner # reportar avance de una tarea
   include Assistant::SetupRunner # «Arma tu cuenta con Dali»
+  include Assistant::BookingRunner # Plan-Agenda-Citas: cita con su tipo
   include Assistant::CallRunner # llamar por WhatsApp
   include Assistant::RouteRunner # venta en ruta: pedido y «no compró»
 

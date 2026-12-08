@@ -371,7 +371,14 @@ export const actions = {
   async createTicket({ commit }, payload) {
     commit(SET_CASE_TICKET_UI_FLAG, { isCreating: true });
     try {
-      const { data } = await caseTicketsAPI.create({ case_ticket: payload });
+      // Solo con la organización (sin contacto, no interno): su propia ruta (2026-12-07).
+      const orgOnly =
+        payload.organization_id && !payload.contact_id && !payload.internal;
+      const { data } = orgOnly
+        ? await caseTicketsAPI.createForOrganization(payload.organization_id, {
+            case_ticket: payload,
+          })
+        : await caseTicketsAPI.create({ case_ticket: payload });
       const ticket = data.case_ticket;
       commit(SET_ACTIVE_CASE_TICKET, { contactId: ticket.contact_id, ticket });
       return ticket;

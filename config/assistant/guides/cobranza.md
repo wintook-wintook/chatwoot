@@ -6,7 +6,7 @@ category: Ventas
 keywords: [cobranza, cobrar, cartera, cuentas por cobrar, saldo, saldos, vencido, vencidas, facturas vencidas, antiguedad de saldos, subir cartera, excel de cobranza, plantilla de cartera, corte, promesa de pago, promesas, ya pague, comprobante de pago, validar comprobante, aclaracion, factura mal, agente de cobranza, cobrar solo, recordatorio de pago, datos para pagar, clabe, por ligar, ligar cliente, estado de cuenta, resumen de saldo, cobrador, microsip, aspel, contpaqi, sistema administrativo, hitos, anticipo, pagos de cotizacion, cobro por hitos, registrar pago, abono, marcar pagado, credito de ruta, pedido a credito, cobrar credito del chofer]
 pages: [collections, ready_agents, organizations, contacts]
 sources: [app/javascript/dashboard/views/collections/*.vue, app/controllers/api/v1/accounts/collections_controller.rb, app/services/receivables/*.rb, app/services/motor2/functions/collections.rb, app/services/motor2/skills/collections.rb, app/javascript/dashboard/views/readyAgents/CollectionsAgentModal.vue, app/services/quotes/milestone_receivable.rb, app/services/receivables/payments.rb, app/javascript/dashboard/i18n/locale/es/collections.json]
-reviewed: 2026-12-03
+reviewed: 2026-12-08
 ---
 ## Para qué sirve
 Cobranza junta tu cartera por cobrar y un agente de IA que le cobra a cada cliente: le recuerda su pago, le da el resumen de lo que debe y los datos para pagar, registra si promete pagar o si ya pagó, y pasa al cobrador lo que necesita una persona.
@@ -34,14 +34,14 @@ Cobranza junta tu cartera por cobrar y un agente de IA que le cobra a cada clien
 - Lo que debe una organización de uso interno (tu propia empresa) no cuenta en las cifras del Tablero: no es cartera.
 
 ### Activar el agente de Cobranza
-En Agentes listos › Cobranza › «Activar». Pestañas:
-1. El agente: nombre, nombre que ve el cliente y el cobrador (o equipo) por omisión. Si la cartera trae la columna Cobrador, cada cliente va con el suyo.
+En Agentes listos › Cobranza › «Activar». Al crear abre en modo rápido (desde 2026-12-08): solo El agente, Canal y plantillas y Datos para pagar; lo demás queda con los valores recomendados. «Ver todos los ajustes» (botón arriba a la derecha) abre todas las pestañas; abajo están «Atrás» y «Siguiente». Pestañas:
+1. El agente: nombre, nombre que ve el cliente y el cobrador (o equipo) por omisión. Viene con quien crea el agente y no se guarda sin cobrador ni equipo (sale en rojo «Elige a un cobrador o un equipo…»): a él le pasa lo que pide una persona. Si la cartera trae la columna Cobrador, cada cliente va con el suyo.
 2. Tu empresa: datos del negocio y cómo habla.
 3. Canal y plantillas: una bandeja de WhatsApp o de correo. En WhatsApp eliges una plantilla aprobada por etapa (antes de vencer, vencido 1–15, 16–30, 31–60 y más de 60 días). En la plantilla puedes usar {{nombre}}, {{cobranza_saldo}}, {{cobranza_vencido}}, {{cobranza_facturas}}, {{cobranza_dias}} y {{cobranza_vence}}. En la etapa sin plantilla no se le escribe por WhatsApp.
 4. Cuándo cobra: «Cobrar solo» (apagado, solo atiende a quien le escriba), la hora del envío, solo de lunes a viernes, cuántos días antes de vencer avisa, cada cuántos días le vuelve a escribir a quien sigue debiendo, máximo de clientes por día y el saldo mínimo.
 5. Datos para pagar: banco, cuenta, CLABE y referencia, tal cual se los da al cliente.
 6. Cómo platica: el tono y tus indicaciones.
-7. Seguimiento: si contesta y se queda a media plática, sus recordatorios.
+7. Seguimiento: si contesta y se queda a media plática, sus recordatorios dentro de las 24 h (con otras palabras, sin copiar su mensaje anterior). Después de 24 h manda lo de «Cuándo cobra» (los recordatorios por etapa), por eso aquí no hay «Después de 24 h» como en los otros agentes: no le llegan dos cobros a la vez.
 8. Probar: tú eres el cliente (uno de tu cartera, de ejemplo); no se guarda nada.
 
 ### Qué hace el agente
@@ -49,6 +49,7 @@ En Agentes listos › Cobranza › «Activar». Pestañas:
 - El mensaje lleva el «Resumen de saldo pendiente» (cada factura con su vencimiento y saldo, y el total) y los datos para pagar. Los montos salen de la cartera, no de la IA.
 - Cuando contesta: «¿cuánto debo?» → le manda el resumen; «¿cómo pago?» → los datos para pagar; «pago el viernes» → registra la promesa de pago y no le vuelve a cobrar hasta esa fecha; «ya pagué» → le pide el comprobante y lo pasa a Comprobantes; «esa factura está mal» → la pone en aclaración y abre un caso; pide el estado de cuenta formal, un descuento, un convenio o una persona → lo pasa al cobrador.
 - Nunca amenaza ni presiona, y no ofrece descuentos ni convenios por su cuenta.
+- Lo que el código hace cumplir (2026-12-08): si pregunta cuánto debe y el agente no le dio el resumen, se le pone tal cual; si pide un descuento, convenio, plazos, estado de cuenta formal o una persona, lo pasa al cobrador sin decirle si hay o no; si insiste en que ya pagó (aunque no tenga el comprobante) lo registra en ese momento, y nunca le dice «no te volveremos a cobrar» sin haberlo registrado. Si solo agradece o cierra («ok gracias»), contesta corto sin repetirle el saldo.
 
 ### Validar un «ya pagué»
 En Ventas › Cobranza › Comprobantes ves el comprobante que mandó el cliente. «Validar»: sus facturas no se cobran hasta que el siguiente corte las traiga pagadas. «Rechazar»: se le vuelve a cobrar y queda una nota en su conversación.

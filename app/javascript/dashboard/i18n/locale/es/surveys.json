@@ -1,0 +1,215 @@
+{
+  "SURVEYS": {
+    "CONTACT_TAB": {
+      "TITLE": "Encuestas que ha contestado",
+      "COUNT": "{n} respuesta(s)",
+      "ANALYZE": "Analizar con Dali",
+      "ANALYZE_AGAIN": "Analizar de nuevo",
+      "ANALYZE_HINT": "Pulsa «Analizar con Dali» para un diagnóstico de todo lo que ha contestado: cómo está con ustedes, qué le gusta, qué le molesta y qué hacer.",
+      "ERROR": "No se pudo hacer el diagnóstico.",
+      "MADE": "Diagnóstico del {date} con {n} respuesta(s)",
+      "NEW_SINCE": "Hay {n} respuesta(s) nueva(s): analiza de nuevo",
+      "LIKES": "Lo que le gusta",
+      "DISLIKES": "Lo que le molesta",
+      "TREND": "Cómo ha cambiado",
+      "ACTIONS": "Qué hacer",
+      "YES": "Sí",
+      "NO": "No",
+      "STATUS": {
+        "happy": "Contento",
+        "neutral": "Neutral",
+        "at_risk": "En riesgo",
+        "upset": "Molesto"
+      }
+    },
+    "TITLE": "Encuestas",
+    "SUBTITLE": "Las encuestas que mandas a tus clientes, cuándo se mandan solas y qué pasa con una calificación baja.",
+    "NEW": "Nueva encuesta",
+    "FROM_PRESET": "Desde plantilla",
+    "BLANK": "En blanco",
+    "EMPTY": "Todavía no tienes encuestas. Empieza con una plantilla.",
+    "RESPONSES": "{n} respuestas",
+    "INACTIVE": "Desactivada",
+    "EDIT": "Editar",
+    "DELETE": "Quitar",
+    "DELETE_CONFIRM": "¿Quitar esta encuesta? Si ya tiene respuestas, solo se desactiva.",
+    "SAVE": "Guardar",
+    "SAVED": "Guardado",
+    "CANCEL": "Cancelar",
+    "ERROR": "No se pudo. Intenta otra vez.",
+    "CLOSE": "Cerrar",
+    "TABS": {
+      "QUESTIONS": "Preguntas",
+      "WHEN": "Cuándo se manda",
+      "AFTER": "Qué pasa después",
+      "SHARE": "Liga y QR"
+    },
+    "FIELDS": {
+      "NAME": "Nombre",
+      "DESCRIPTION": "Para qué es",
+      "INTRO": "Lo que dice al abrir",
+      "THANKS": "Lo que dice al terminar",
+      "ACTIVE": "Activa",
+      "EVERY_DAYS": "No mandarla al mismo cliente antes de (días)"
+    },
+    "Q": {
+      "ADD": "Agregar pregunta",
+      "TEXT": "Pregunta",
+      "TYPE": "Tipo",
+      "REQUIRED": "Obligatoria",
+      "LOW": "Cuenta como baja si es",
+      "OPTIONS": "Opciones (una por renglón)",
+      "SHOW_IF": "Solo si la anterior salió baja",
+      "UP": "Subir",
+      "DOWN": "Bajar",
+      "REMOVE": "Quitar",
+      "LOW_HINT": "o menos",
+      "LOW_YESNO": "La respuesta «No» es baja"
+    },
+    "TYPES": {
+      "nps": "Recomendación del 0 al 10 (NPS)",
+      "rating": "Satisfacción del 1 al 5 (caritas)",
+      "ces": "Qué tan fácil fue (1 al 7)",
+      "yesno": "Sí o no",
+      "choice": "Una opción de una lista",
+      "open": "Respuesta abierta",
+      "staff": "¿Quién te atendió? (califica a esa persona)"
+    },
+    "EVENTS": {
+      "case_closed": "Al resolver o cerrar un caso (el del taller al entregar)",
+      "case_stage": "Cuando un caso llega a una etapa",
+      "visit_done": "Al reportar una visita agendada",
+      "event_attended": "Al cerrar un evento, a quien asistió",
+      "contract_renewal": "Antes de que venza un contrato",
+      "conversation_resolved": "Al resolver una conversación",
+      "appointment_held": "Cuando una cita de un tipo se marca como hecha"
+    },
+    "WHEN": {
+      "HINT": "Se manda sola por WhatsApp (con la ventana de 24 h abierta) o por correo; si no se puede, queda pendiente para mandarla a mano. También la puedes mandar desde la ficha del cliente.",
+      "ADD": "Agregar cuándo",
+      "CASE_TYPE": "Tipo de caso",
+      "ANY": "Cualquiera",
+      "STAGE": "Etapa",
+      "DAYS_BEFORE": "Días antes de vencer",
+      "INBOX": "Bandeja",
+      "DELAY": "Esperar (minutos)",
+      "NONE": "Solo se manda a mano o por su liga.",
+      "APPOINTMENT_TYPE": "Tipo de cita"
+    },
+    "AFTER": {
+      "LOW_TITLE": "Calificación baja",
+      "LOW_HINT": "Abre un caso de recuperación para que alguien llame al cliente.",
+      "CASE_TYPE": "Tipo de caso de recuperación",
+      "NO_CASE": "No abrir caso",
+      "ASSIGNEE": "Para quién",
+      "ASSIGNEES": {
+        "evaluated": "Quien lo atendió (si no, su responsable)",
+        "owner": "El responsable del cliente",
+        "user": "Una persona fija"
+      },
+      "USER": "Persona",
+      "HOURS": "Plazo para atenderlo (horas)",
+      "PROMOTER_TITLE": "Promotor (9–10 o 5 de 5)",
+      "REVIEW_URL": "Liga para dejar reseña (Google)",
+      "REFERRAL": "Pedirle que nos recomiende con alguien (liga de referido)",
+      "REVIEW_PLACEHOLDER": "https://g.page/r/…"
+    },
+    "SHARE": {
+      "HINT": "La liga general sirve para el mostrador, una expo o el ticket impreso: pide nombre y teléfono y la respuesta cae en el cliente.",
+      "COPY": "Copiar liga",
+      "COPIED": "Liga copiada",
+      "DOWNLOAD": "Descargar QR"
+    },
+    "SETTINGS": {
+      "TITLE": "Para no cansar a tus clientes",
+      "MAX": "Máximo de encuestas por cliente",
+      "DAYS": "en (días)",
+      "SKIP_OPEN": "No mandar a quien tiene un caso abierto"
+    },
+    "OPINION": {
+      "TITLE": "Opinión",
+      "EMPTY": "Todavía no ha contestado encuestas.",
+      "SEND": "Mandar encuesta",
+      "FILL": "Llenar con el cliente",
+      "PENDING": "Por contestar",
+      "COPY": "Copiar liga",
+      "BY": "Llenada por {name}",
+      "RECOVERY": "Caso de recuperación",
+      "AVG": "Promedio {avg} de 5"
+    },
+    "SEND": {
+      "TITLE": "Mandar encuesta",
+      "SURVEY": "Encuesta",
+      "NOW": "Mandar ahora (WhatsApp o correo)",
+      "LINK": "Solo copiar la liga",
+      "SENT": "Encuesta mandada",
+      "PENDING": "No se pudo mandar sola: copia la liga y mándasela",
+      "COPIED": "Liga copiada"
+    },
+    "FILL": {
+      "TITLE": "Llenar encuesta con el cliente",
+      "SAVE": "Guardar respuestas",
+      "SAVED": "Respuestas guardadas",
+      "YES": "Sí",
+      "NO": "No"
+    },
+    "BANDS": {
+      "promoter": "Promotor",
+      "passive": "Pasivo",
+      "detractor": "Detractor",
+      "good": "Bien",
+      "neutral": "Regular",
+      "bad": "Mal"
+    },
+    "CHANNELS": {
+      "whatsapp": "WhatsApp",
+      "email": "Correo",
+      "link": "Liga",
+      "qr": "QR / liga general",
+      "interview": "Entrevista",
+      "portal": "Portal",
+      "campaign": "Campaña",
+      "agent": "Agente"
+    },
+    "RESULTS": {
+      "TITLE": "Opinión de clientes",
+      "SUBTITLE": "Cómo te califican tus clientes en todas tus encuestas.",
+      "OWN": "Ves las respuestas que te califican a ti.",
+      "PERIOD": "Periodo",
+      "PERIODS": {
+        "7": "7 días",
+        "30": "30 días",
+        "90": "90 días",
+        "365": "Un año"
+      },
+      "ALL_SURVEYS": "Todas las encuestas",
+      "ALL_PEOPLE": "Todo el equipo",
+      "RESPONSES": "Respuestas",
+      "NPS": "NPS",
+      "CSAT": "Satisfacción",
+      "CES": "Facilidad",
+      "RATE": "Contestan",
+      "LOW": "Bajas",
+      "TREND": "Cómo va (6 meses)",
+      "BY_PERSON": "Por persona del equipo",
+      "BY_SURVEY": "Por encuesta",
+      "THEMES": "De qué hablan",
+      "THEMES_EMPTY": "Cuando lleguen comentarios, aquí salen sus temas.",
+      "NEGATIVE": "{n} negativos",
+      "COMMENTS": "Últimos comentarios",
+      "RECOVERY": "Recuperación",
+      "RECOVERY_TEXT": "{low} bajas · {with_case} con caso · {closed} casos cerrados · {recovered} clientes calificaron mejor después",
+      "PROMOTERS": "Promotores",
+      "PASSIVES": "Pasivos",
+      "DETRACTORS": "Detractores",
+      "EMPTY": "Todavía no hay respuestas en este periodo.",
+      "PERSON": "Persona",
+      "SURVEY": "Encuesta",
+      "MONTH": "Mes",
+      "COUNT": "Respuestas"
+    },
+    "LOADING": "Cargando…",
+    "FROM_CATALOG": "Tomar las preguntas de una encuesta del catálogo…",
+    "QUESTIONS_COUNT": "{n} preguntas"
+  }
+}

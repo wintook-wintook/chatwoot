@@ -97,6 +97,7 @@ const SALES_ROUTES = [
   'gestorTickets_quote_new',
   'gestorTickets_quote',
   'gestorTickets_sales_budgets', // Presupuesto (2026-12-03: de Inicio a Ventas)
+  'unit_inventory', // Plan-Venta-Unidades U1 — Inventario de unidades
 ];
 // Lo que define qué sabe y qué hace la IA, y las acciones que corren sin
 // escribirlas a mano (automatizaciones y macros): pasa de Ajustes a Agentes IA.
@@ -197,6 +198,7 @@ const CATALOG_GROUPS = [
       'sales_conditions',
       'contract_types',
       'route_fleet',
+      'unit_types',
     ],
   },
   {
@@ -211,13 +213,14 @@ const CATALOG_GROUPS = [
       'gestorTickets_task_outcomes',
       'workshop_equipment_types',
       'obligation_types',
+      'appointment_types',
     ],
   },
   {
     key: 'communication',
     icon: 'chat-multiple',
     label: 'CATALOG_GROUP_COMMUNICATION',
-    items: ['whatsapp_templates_index', 'follow_up_presets'],
+    items: ['whatsapp_templates_index', 'follow_up_presets', 'surveys_catalog'],
   },
   {
     key: 'data',
@@ -288,6 +291,29 @@ const catalogItems = accountId => {
       capability: 'route_sales',
       toState: url('route-sales/fleet'),
       toStateName: 'route_fleet',
+    },
+    // Plan-Agenda-Citas — cómo se agenda cada cita (agentes, Dali, Agenda y página de reservas).
+    {
+      icon: 'calendar',
+      label: 'APPOINTMENT_TYPES',
+      toState: url('appointment-types'),
+      toStateName: 'appointment_types',
+    },
+    // Plan-Encuestas — las encuestas, cuándo se mandan y qué pasa con una calificación baja.
+    {
+      icon: 'clipboard',
+      label: 'SURVEYS_CATALOG',
+      capability: 'surveys',
+      toState: url('surveys'),
+      toStateName: 'surveys_catalog',
+    },
+    // Plan-Venta-Unidades U1 — tipos de unidad (Auto, Lote, Propiedad…) con sus campos.
+    {
+      icon: 'content-settings',
+      label: 'UNIT_TYPES',
+      capability: 'unit_inventory',
+      toState: url('unit-types'),
+      toStateName: 'unit_types',
     },
     // Las recetas del Seguimiento IA (antes pestaña de «Cómo habla tu empresa»).
     {
@@ -519,6 +545,7 @@ const inicio = accountId => ({
     'notifications_index',
     'gestorTickets_business_summary',
     'academy',
+    'crm_builder',
     'agent_tester', // Probar agentes: para cualquier usuario
     // Lo que era Agenda (2026-12-03): reportes, mis visitas y el calendario (accesos de arriba).
     'gestorTickets_task_reports',
@@ -588,6 +615,15 @@ const inicio = accountId => ({
       featureFlag: FEATURE_FLAGS.CASE_MANAGEMENT,
       toState: frontendURL(`accounts/${accountId}/academy`),
       toStateName: 'academy',
+    },
+    // Plan-Constructor-CRM — «Construye tu Kontrolya con Dali», debajo de Mi capacitación (solo el Administrador: lo
+    // decide el meta de la ruta). Antes en Ajustes.
+    {
+      icon: 'wand',
+      label: 'CRM_BUILDER',
+      featureFlag: FEATURE_FLAGS.CASE_MANAGEMENT,
+      toState: frontendURL(`accounts/${accountId}/constructor`),
+      toStateName: 'crm_builder',
     },
     // Probar agentes (1.0 y 2.0): cualquier usuario prueba los agentes «En prueba».
     {
@@ -685,6 +721,14 @@ const ventas = accountId => {
           toState: frontendURL(`accounts/${accountId}/${path}`),
           toStateName: name,
         })),
+      },
+      // Plan-Venta-Unidades U1 — piezas únicas que se venden una vez (autos, lotes, casas).
+      {
+        icon: 'grid',
+        label: 'UNIT_INVENTORY',
+        capability: 'unit_inventory',
+        toState: frontendURL(`accounts/${accountId}/unit-inventory`),
+        toStateName: 'unit_inventory',
       },
       // Cobranza: la cartera (Excel o sistema administrativo) y su agente
       {
@@ -792,15 +836,16 @@ const centroDeAyuda = () => ({
 // orden del menú; llevan a la misma pantalla que su botón «Dashboard»), luego,
 // plegado, el detalle de conversaciones de Chatwoot con nombres claros. El SLA
 // de Chatwoot sale del menú (se confunde con el SLA de Servicio).
+// Informes (2026-12-07): sin «Bot» (medía el bot de Chatwoot, no los agentes de Kontrolya; su ruta sigue). Por equipo,
+// Por etiqueta y Satisfacción solo si la cuenta tiene equipos, etiquetas o la encuesta prendida en alguna bandeja.
 const REPORTS_GROUP = [
   ['account_overview_reports', 'REPORTS_LIVE'],
   ['conversation_reports', 'REPORTS_CONVERSATION'],
   ['agent_reports', 'REPORTS_BY_AGENT'],
-  ['team_reports', 'REPORTS_BY_TEAM'],
+  ['team_reports', 'REPORTS_BY_TEAM', 'getUsesTeamReports'],
   ['inbox_reports', 'REPORTS_BY_INBOX'],
-  ['label_reports', 'REPORTS_BY_LABEL'],
-  ['csat_reports', 'REPORTS_CSAT_V2'],
-  ['bot_reports', 'REPORTS_BOT'],
+  ['label_reports', 'REPORTS_BY_LABEL', 'getUsesLabelReports'],
+  ['csat_reports', 'REPORTS_CSAT_V2', 'getUsesCsatReports'],
 ];
 
 const informes = (accountId, route) => {
@@ -835,14 +880,6 @@ const informes = (accountId, route) => {
         CLASS_VIEW_ROUTES.metrics,
         'SERVICE_DASHBOARD'
       ),
-      // Lo que Dali encuentra en las conversaciones (antes al final de Mi negocio): los mismos que ven Mi negocio.
-      {
-        icon: 'wand',
-        label: 'CONVERSATION_ANALYSIS',
-        visibleGetter: 'caseTickets/getCanViewBusinessSummary',
-        toState: frontendURL(`accounts/${accountId}/conversation-analysis`),
-        toStateName: 'conversation_analysis',
-      },
       // Venta en ruta: efectividad por vendedor y repartos por chofer.
       {
         icon: 'location',
@@ -891,20 +928,35 @@ const informes = (accountId, route) => {
         collapsible: true,
         toState: 'reports_group_conversations',
         toStateName: 'account_overview_reports',
-        children: REPORTS_GROUP.filter(([name]) => byName(name)).map(
-          ([name, label]) => {
-            const item = byName(name);
-            return {
-              id: `report-${name}`,
-              label,
-              icon: item.icon,
-              translate: true,
-              featureFlag: item.featureFlag,
-              toState: item.toState,
-              toStateName: name,
-            };
-          }
-        ),
+        children: [
+          // Lo que Dali encuentra en las conversaciones, primero del grupo: los mismos que ven Mi negocio.
+          {
+            id: 'report-conversation_analysis',
+            label: 'CONVERSATION_ANALYSIS',
+            icon: 'wand',
+            translate: true,
+            wrapLabel: true,
+            visibleGetter: 'caseTickets/getCanViewBusinessSummary',
+            toState: frontendURL(`accounts/${accountId}/conversation-analysis`),
+            toStateName: 'conversation_analysis',
+          },
+          ...REPORTS_GROUP.filter(([name]) => byName(name)).map(
+            ([name, label, visibleGetter]) => {
+              const item = byName(name);
+              return {
+                id: `report-${name}`,
+                label,
+                icon: item.icon,
+                translate: true,
+                wrapLabel: true,
+                visibleGetter,
+                featureFlag: item.featureFlag,
+                toState: item.toState,
+                toStateName: name,
+              };
+            }
+          ),
+        ],
       },
     ].filter(Boolean),
   };
@@ -923,6 +975,7 @@ const clientes = accountId => {
       'contracts_list',
       'obligations_board',
       'client_payments', // Pagos del cliente: pestaña de Obligaciones
+      'survey_results', // Plan-Encuestas
     ],
     // Primero las organizaciones (prospectos y clientes), luego sus contactos.
     menuItems: [
@@ -955,6 +1008,14 @@ const clientes = accountId => {
         toState: frontendURL(`accounts/${accountId}/tickets/obligations`),
         toStateName: 'obligations_board',
       },
+      // Plan-Encuestas — cómo te califican tus clientes (NPS, satisfacción, temas, por persona).
+      {
+        icon: 'emoji',
+        label: 'SURVEY_RESULTS',
+        capability: 'surveys',
+        toState: frontendURL(`accounts/${accountId}/survey-results`),
+        toStateName: 'survey_results',
+      },
     ],
   };
 };
@@ -975,6 +1036,8 @@ const catalogos = accountId => ({
     'follow_up_presets',
     'route_fleet',
     'sales_routes',
+    'surveys_catalog',
+    'appointment_types',
   ],
   menuItems: catalogGroups(accountId),
 });

@@ -79,6 +79,7 @@ describe('Menú v2', () => {
       'QUOTES',
       'SALES_BUDGET',
       'ROUTE_SALES',
+      'UNIT_INVENTORY',
       'COLLECTIONS',
       'TRAVEL_EXPENSES',
       'BILLABLE_HOURS',
@@ -143,7 +144,6 @@ describe('Menú v2', () => {
       'BUSINESS_SUMMARY',
       'SALES_DASHBOARD',
       'SERVICE_DASHBOARD',
-      'CONVERSATION_ANALYSIS',
       'ROUTE_SALES_REPORT',
       'CASE_RATINGS',
       'PROFITABILITY',
@@ -153,21 +153,22 @@ describe('Menú v2', () => {
     ]);
     expect(menuFor(route('organizations_dashboard')).parentNav).toBe('reports');
     // Plan-Organizador-Sectores F1.5 — Calificaciones solo con la capacidad «Calificar al cerrar».
-    expect(informes.menuItems[5].capability).toBe('case_survey');
-    // Análisis de conversaciones: los mismos que ven Mi negocio.
-    expect(informes.menuItems[3]).toMatchObject({
-      toStateName: 'conversation_analysis',
-      visibleGetter: 'caseTickets/getCanViewBusinessSummary',
-    });
+    expect(informes.menuItems[4].capability).toBe('case_survey');
     expect(menuFor(route('conversation_analysis')).parentNav).toBe('reports');
     expect(menuFor(route('case_ratings')).parentNav).toBe('reports');
     expect(informes.menuItems[1].toState).toContain(
       'tickets/commercial/metrics'
     );
     expect(informes.menuItems[2].toState).toContain('tickets/support/metrics');
-    const grupo = informes.menuItems[9];
+    const grupo = informes.menuItems[8];
     expect(grupo.collapsible).toBe(true);
+    // Análisis de conversaciones: primero del grupo Conversaciones; los mismos que ven Mi negocio.
+    expect(grupo.children[0]).toMatchObject({
+      toStateName: 'conversation_analysis',
+      visibleGetter: 'caseTickets/getCanViewBusinessSummary',
+    });
     expect(grupo.children.map(c => c.label)).toEqual([
+      'CONVERSATION_ANALYSIS',
       'REPORTS_LIVE',
       'REPORTS_CONVERSATION',
       'REPORTS_BY_AGENT',
@@ -175,8 +176,12 @@ describe('Menú v2', () => {
       'REPORTS_BY_INBOX',
       'REPORTS_BY_LABEL',
       'REPORTS_CSAT_V2',
-      'REPORTS_BOT',
     ]);
+    // Bot ya no sale; Por equipo, Por etiqueta y Satisfacción solo si la cuenta los usa.
+    const byState = name => grupo.children.find(c => c.toStateName === name);
+    expect(byState('team_reports').visibleGetter).toBe('getUsesTeamReports');
+    expect(byState('label_reports').visibleGetter).toBe('getUsesLabelReports');
+    expect(byState('csat_reports').visibleGetter).toBe('getUsesCsatReports');
     // El SLA de Chatwoot sale del menú, pero su pantalla sigue en Informes.
     expect(grupo.children.map(c => c.toStateName)).not.toContain('sla_reports');
     expect(menuFor(route('sla_reports')).parentNav).toBe('reports');
@@ -207,6 +212,7 @@ describe('Menú v2', () => {
           'SALES_CONDITIONS',
           'CONTRACT_TYPES',
           'ROUTE_FLEET',
+          'UNIT_TYPES',
         ],
       ],
       [
@@ -219,11 +225,12 @@ describe('Menú v2', () => {
           'TICKET_TASK_OUTCOMES',
           'EQUIPMENT_TYPES',
           'OBLIGATION_TYPES',
+          'APPOINTMENT_TYPES',
         ],
       ],
       [
         'CATALOG_GROUP_COMMUNICATION',
-        ['WHATSAPP_TEMPLATES', 'FOLLOW_UP_PRESETS'],
+        ['WHATSAPP_TEMPLATES', 'FOLLOW_UP_PRESETS', 'SURVEYS_CATALOG'],
       ],
       ['CATALOG_GROUP_DATA', ['LABELS', 'CUSTOM_ATTRIBUTES']],
     ]);
@@ -364,6 +371,7 @@ describe('Menú v2', () => {
       'CONTACTS',
       'CONTRACTS',
       'OBLIGATIONS',
+      'SURVEY_RESULTS',
     ]);
     // Plan-Organizador-Sectores F2 — solo con la capacidad (Secondary filtra); con su ícono.
     expect(clientes.menuItems[3]).toMatchObject({
@@ -450,6 +458,7 @@ describe('Menú v2', () => {
       'MY_SALES_BUDGET',
       'TASK_REPORTS',
       'ACADEMY',
+      'CRM_BUILDER',
       'AGENT_TESTER',
     ]);
     expect(

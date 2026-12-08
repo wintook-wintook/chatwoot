@@ -10,7 +10,11 @@ const mountModal = props =>
       $t: (x, p) => (p ? `${x} ${JSON.stringify(p)}` : x),
       $te: () => false,
       $store: {
-        getters: { 'agents/getAgents': [], 'teams/getTeams': [] },
+        getters: {
+          'agents/getAgents': [],
+          'teams/getTeams': [],
+          getCurrentUserID: 7,
+        },
         dispatch: vi.fn(),
       },
     },
@@ -57,6 +61,7 @@ describe('CustomersAgentModal', () => {
         name: 'Clientes',
         inbox_ids: [1],
         settings: {
+          user_id: 4,
           areas: {
             support: { on: true, examples_yes: [], examples_no: ['Hola'] },
             sales: { on: false },
@@ -99,5 +104,31 @@ describe('CustomersAgentModal', () => {
     expect(spy.mock.calls[0][0].settings.areas.support.on).toBe(true);
     expect(vm.matrixOk).toBe(1);
     expect(vm.matrixRow(vm.matrix[1])).toContain('❌');
+  });
+
+  // 2026-12-08: lo de Atención a prospectos.
+  it('nuevo: modo rápido (agente, qué atiende, qué sabe), Cotizaciones al último y lo sin área a quien lo crea', () => {
+    const { vm } = mountModal({ inboxes: [{ id: 3, name: 'WhatsApp' }] });
+    expect(vm.steps).toEqual(['agent', 'areas', 'knows']);
+    vm.toggleQuick();
+    expect(vm.steps[vm.steps.length - 1]).toBe('quote');
+    expect(vm.form.settings.user_id).toBe(7);
+  });
+
+  it('sin nadie a quien pasarlo (ni el área ni el general) no se guarda', () => {
+    const { vm } = mountModal({
+      agent: {
+        id: 5,
+        name: 'Clientes',
+        inbox_ids: [1],
+        settings: { areas: { support: { on: true } } },
+      },
+    });
+    expect(vm.hasHandoff).toBe(false);
+    expect(vm.canSave).toBeFalsy();
+    vm.areasOn.forEach(key => {
+      vm.area(key).team_id = 2;
+    });
+    expect(vm.canSave).toBeTruthy();
   });
 });

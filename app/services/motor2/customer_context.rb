@@ -7,6 +7,7 @@
 #   - sus casos abiertos (solo los suyos) y los contratos vigentes de su empresa;
 #   - sus equipos en el taller (Plan-Servicio-Taller-Equipos T7): en qué etapa van, la fecha promesa y qué refacción se
 #     espera, también los ya listos para entregar («¿ya está mi carro?»).
+#   - los casos abiertos de su empresa que no tienen contacto (2026-12-07): solo como información; no son suyos.
 # Solo es contexto para ayudar: el agente no da datos de la cuenta (montos, facturas, casos de otros).
 module Motor2::CustomerContext
   MAX = 3
@@ -16,8 +17,8 @@ module Motor2::CustomerContext
   def lines(contact)
     return [] unless contact
 
-    [company_line(contact.organization), systems_line(contact), cases_line(contact), contracts_line(contact),
-     workshop_line(contact)].compact
+    [company_line(contact.organization), systems_line(contact), cases_line(contact), company_cases_line(contact),
+     contracts_line(contact), workshop_line(contact)].compact
   end
 
   # Los sistemas que usa su empresa (o él, si no tiene empresa), del más frecuente al menos.
@@ -48,6 +49,18 @@ module Motor2::CustomerContext
     return nil if open.empty?
 
     "SUS CASOS ABIERTOS: #{open.map { |t| "#{t.try(:folio) || t.id} «#{t.title.to_s.first(60)}» (#{t.status})" }.join('; ')}"
+  end
+
+  # Los de su empresa sin contacto (dados de alta desde la organización): que el agente sepa que existen.
+  def company_cases_line(contact)
+    return nil unless contact.organization_id
+
+    open = CaseTicket.where(account_id: contact.account_id, organization_id: contact.organization_id, contact_id: nil)
+                     .where.not(origin: :internal).where.not(status: CaseTicket::CLOSED_STATUSES).order(created_at: :desc).limit(MAX)
+    return nil if open.empty?
+
+    list = open.map { |t| "#{t.try(:folio) || t.id} «#{t.title.to_s.first(60)}» (#{t.status})" }.join('; ')
+    "CASOS DE SU EMPRESA (sin contacto; no son suyos, solo para saber): #{list}"
   end
 
   def workshop_line(contact)

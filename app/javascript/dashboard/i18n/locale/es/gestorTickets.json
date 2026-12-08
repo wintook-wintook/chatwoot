@@ -379,6 +379,7 @@
       "NO": "Cancelar"
     },
     "ASSIGN_CLIENT": {
+      "CONTACT_BUTTON": "Ligar contacto",
       "BUTTON": "Ligar a un cliente",
       "TITLE": "Ligar a un cliente · {folio}",
       "HINT": "El caso deja de ser interno: queda en la ficha de la organización y del contacto, en su portal y en sus reportes. Quien lo pidió sigue como solicitante.",
@@ -832,6 +833,18 @@
         "NEW_TITLE": "Nueva tarea",
         "EDIT_TITLE": "Editar tarea",
         "VIEW_TITLE": "Ver tarea",
+        "LINK_CASE": {
+          "BUTTON": "Ligar a un caso",
+          "CHANGE": "Cambiar",
+          "REMOVE": "Quitar",
+          "NONE": "Sin caso",
+          "PICKED": "Se ligará a {folio} · {title}",
+          "SEARCH": "Busca por folio, título o cliente…",
+          "LOADING": "Buscando…",
+          "EMPTY": "No hay casos abiertos con eso.",
+          "HINT": "Escribe para buscar entre los casos abiertos.",
+          "NOTE": "Al guardar, la tarea pasa a ese caso: se ve en sus tareas y en su actividad."
+        },
         "TITLE_LABEL": "Título",
         "DESCRIPTION_LABEL": "Descripción (opcional)",
         "DESCRIPTION_PLACEHOLDER": "Detalle de lo que hay que hacer...",
@@ -2756,6 +2769,7 @@
       "CONTACT_OPTIONAL": "Contacto (opcional)",
       "CONTACT_PLACEHOLDER": "Busca por nombre, correo o teléfono",
       "CONTACT_REQUIRED": "Una oportunidad necesita un contacto.",
+      "ORGANIZATION_ONLY_HINT": "Sin contacto queda como caso de la organización; el contacto se liga después.",
       "CONTACT_INTERNAL_HINT": "Sin contacto se crea como caso interno.",
       "CHANGE_CONTACT": "Cambiar contacto",
       "NO_CONTACTS": "Sin resultados",
@@ -3134,8 +3148,8 @@
         "RESOLVED_SUB": "{count} resueltas",
         "UNATTENDED": "Sin atender ahora",
         "OPEN_SUB": "{open} abiertas · {unassigned} sin asignar",
-        "FIRST_RESPONSE": "Primera respuesta (promedio)",
-        "RESOLUTION": "Tiempo de resolución",
+        "FIRST_RESPONSE": "Primera respuesta (típica)",
+        "RESOLUTION": "Resolución (típica)",
         "CSAT": "Satisfacción",
         "BY_CHANNEL": "Por canal",
         "NONE": "Sin conversaciones en el período.",
@@ -3155,9 +3169,30 @@
         "line": "LINE"
       },
       "ANALYSIS": {
+        "UNATTENDED": {
+          "TITLE": "Sin atender ahora",
+          "HINT": "Abiertas donde el cliente escribió y nadie le ha contestado (la respuesta de un agente de IA sí cuenta). Al momento, sin IA.",
+          "TOTAL": "{count} conversaciones",
+          "NEVER_TOTAL": "{count} nunca contestadas",
+          "NONE": "Nadie está esperando respuesta. 👍",
+          "SEE_ALL": "Ver todas en Conversaciones",
+          "RELOAD": "Actualizar",
+          "GROUPS": {
+            "day": "Más de 1 día esperando",
+            "hour": "Más de 1 hora esperando",
+            "five": "Más de 5 minutos esperando",
+            "new": "Recién llegadas (menos de 5 min)"
+          },
+          "NO_ASSIGNEE": "sin asignar",
+          "WAITING": "espera desde hace {time}",
+          "NEVER": "Nunca le han contestado",
+          "ESCALATED": "Escalada",
+          "WARNED": "Se avisó",
+          "MORE": "y {count} más: míralas todas en Conversaciones"
+        },
         "TITLE": "Análisis de conversaciones con Dali",
         "SAMPLE_LABEL": "Conversaciones:",
-        "DESCRIPTION": "Lee una muestra de las conversaciones más recientes del período (100 por omisión; puedes elegir hasta 150) y encuentra de qué hablan, clientes molestos, ventas que se escapan y quejas que se repiten. Cuesta tokens: se hace a pedido.",
+        "DESCRIPTION": "Dali lee una muestra de las conversaciones del período. Del equipo: de qué hablan, quejas, ventas que se escapan y clientes molestos. De una persona: cómo va punto por punto, lo que hace bien y lo que puede mejorar. También puedes comparar al equipo. Cuesta tokens: se hace a pedido.",
         "SAMPLE": "Muestra analizada: {count} conversaciones",
         "EMPTY": "No hay conversaciones en el período para analizar.",
         "COUNT": "{count} conv.",
@@ -3181,10 +3216,55 @@
         "NOT_YET": "Elige el período y pulsa «Analizar».",
         "RUNNING": "Dali está leyendo las conversaciones… puede tardar hasta un minuto.",
         "LINK": "Ver el análisis de conversaciones con Dali",
-        "LINK_HINT": "De qué hablan tus clientes, quejas que se repiten, ventas que se escapan y clientes molestos (Informes)."
+        "LINK_HINT": "De qué hablan tus clientes, quejas que se repiten, ventas que se escapan y clientes molestos (Informes).",
+        "WHO_LABEL": "Usuario",
+        "WHO_TEAM": "Todo el equipo",
+        "WHO_COMPARE": "Comparar al equipo",
+        "WHO_SELF": "Tus conversaciones",
+        "FOCUS_LABEL": "Enfoque",
+        "FOCUSES": {
+          "sales": "Ventas",
+          "service": "Atención a clientes",
+          "support": "Soporte"
+        },
+        "COMPARE_PLAN": "Va a leer, por persona: {people}. Cuesta tokens: una sola lectura de Dali.",
+        "SELF_LINK": "Analiza tus conversaciones con Dali",
+        "SELF_LINK_HINT": "Cómo vas vendiendo o atendiendo: lo que haces bien, lo que puedes mejorar y las ventas que se te escapan.",
+        "REVIEW": {
+          "TITLE": "Cómo va {name}",
+          "EMPTY": "No tiene conversaciones en el período para analizar.",
+          "NO_DATA": "Sin datos en la muestra para verlo.",
+          "SCORES": "Punto por punto",
+          "LEVELS": {
+            "green": "Lo hace bien",
+            "yellow": "A veces",
+            "red": "No lo hace",
+            "none": "Sin datos"
+          },
+          "STRENGTHS": "Lo que hace bien",
+          "IMPROVE": "Lo que puede mejorar",
+          "BETTER": "Pudo decir: «{text}»",
+          "TEAM": "Lo que se repite en el equipo:",
+          "DETAIL": "Ver a detalle",
+          "STRENGTH": "Fortaleza:",
+          "TO_IMPROVE": "A mejorar:",
+          "MINUTES": "{count} min",
+          "HOURS": "{count} h",
+          "DAYS": "{count} días",
+          "STATS": {
+            "handled": "Conversaciones",
+            "unanswered": "Sin respuesta",
+            "first_reply_minutes": "Primera respuesta",
+            "opportunities": "Oportunidades creadas",
+            "won": "Ganadas"
+          }
+        }
       }
     },
     "ACTIVITY": {
+      "UNLINK_PRIMARY_CONFIRM": "¿Quitar la conversación #{id} del caso? Es la principal: la adicional más antigua pasa a principal; si no hay, el caso se queda sin conversación principal hasta que ligues otra. La conversación no se borra.",
+      "UNLINKED_PROMOTED": "Conversación quitada del caso. Ahora la principal es la #{id}.",
+      "UNLINKED_NO_PRIMARY": "Conversación quitada del caso. El caso se quedó sin conversación principal: liga otra cuando quieras.",
       "NEXT": "Sigue",
       "REGISTER": "Registrar",
       "REGISTER_ACTIONS": {
@@ -3865,7 +3945,11 @@
     "PICKER": {
       "PLACEHOLDER": "Buscar en el catálogo…",
       "EMPTY": "Sin resultados",
-      "FREE": "Usar «{text}» sin catálogo"
+      "FREE": "Usar «{text}» sin catálogo",
+      "DISTRIBUTOR": {
+        "NO_LIST": "No tienes lista de precios asignada, por eso no te salen productos. Pide al Administrador que te asigne una (Ajustes › Usuarios) o que marque una lista «Para distribuidores».",
+        "NOT_IN_LIST": "Ese producto existe, pero no tiene precio en tu lista de precios. Pide al Administrador que se lo ponga."
+      }
     }
   },
   "SALES_CONDITIONS": {
@@ -4361,6 +4445,9 @@
       "month": "Meses"
     },
     "ASSET": {
+      "CONTACT": "Contacto",
+      "NO_CONTACT": "Sin contacto (de la empresa)",
+      "NO_CONTACT_TAG": "De la empresa",
       "NEW": "Nuevo equipo",
       "EDIT": "Editar equipo",
       "NAME": "Nombre",
@@ -4568,6 +4655,7 @@
       "FIND": "Buscar",
       "FOUND": "Es de {name}",
       "ORDERS": "{n} órdenes antes",
+      "WHO_BRINGS": "Es de {org} y no tiene contacto: ¿quién lo trae?",
       "NOT_FOUND": "No está registrado: dalo de alta abajo.",
       "CUSTOMER": "Cliente",
       "PICK_CONTACT": "Buscar cliente…",

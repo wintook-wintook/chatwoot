@@ -79,6 +79,7 @@ class CaseMeeting < ApplicationRecord
   belongs_to :case_ticket, optional: true
   include AgendaLink
   include TaskReportable
+  include BookingHooks # Plan-Agenda-Citas: tipo de cita, recurso, anticipo, confirmación, faltas y lista de espera
   belongs_to :case_task, optional: true
   belongs_to :task_recurrence, optional: true # Tareas que se repiten (con hora)
   belongs_to :case_meeting_series, optional: true

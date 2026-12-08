@@ -56,9 +56,15 @@ class Workshop::Reception
     asset ||= CustomerAsset.find_by_identifier(@account, data[:identifier])
     return new_asset(contact, data) unless asset
 
-    asset.update!(contact: contact, organization_id: contact.organization_id) if asset.contact_id != contact.id
+    asset.update!(contact: contact, organization_id: contact.organization_id) if new_owner?(asset, contact)
     asset.update!(fields: asset.fields.to_h.merge(data[:fields].to_h)) if data[:fields].present?
     asset
+  end
+
+  # Cambió de dueño: lo trae otro contacto. Un equipo de la organización sin contacto que trae alguien de ella sigue
+  # siendo de la organización (no se le pone contacto).
+  def new_owner?(asset, contact)
+    asset.contact_id ? asset.contact_id != contact.id : asset.organization_id != contact.organization_id
   end
 
   def new_asset(contact, data)

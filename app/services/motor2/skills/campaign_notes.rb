@@ -30,10 +30,11 @@ module Motor2::Skills::CampaignNotes
 
   def asks_time? = !function.invite? && !function.survey? && @turn.last_customer.to_s.match?(ASKS_TIME)
 
-  # Escribió la palabra clave (REGISTRADO): ya lo hizo.
+  # Escribió la palabra clave (REGISTRADO): ya lo hizo. En lo que escribió él, no en la cita de nuestro correo
+  # (Motor2::QuoteStrip): «Quiero más información» con la cita «…responde REGISTRADO…» no es que ya lo hizo.
   def keyword_said?
     word = function.goal == 'external' ? function.keyword.to_s.strip : ''
-    word.present? && @turn.last_customer.to_s.match?(/(?<![\p{L}\p{N}])#{Regexp.escape(word)}(?![\p{L}\p{N}])/i)
+    word.present? && Motor2::QuoteStrip.call(@turn.last_customer).match?(/(?<![\p{L}\p{N}])#{Regexp.escape(word)}(?![\p{L}\p{N}])/i)
   end
 
   def keyword_note

@@ -3,6 +3,8 @@
   modelo, serie, ubicación, instalación y garantía).
   Plan-Servicio-Taller-Equipos T1 — con su tipo de equipo, su identificador (placas, núm. económico…) y los datos
   propios del tipo.
+  2026-12-07: desde la organización (organizationId + contacts) se elige su contacto o «Sin contacto (de la empresa)»;
+  al editar ahí también se cambia.
 -->
 <script>
 import { useAlert } from 'dashboard/composables';
@@ -25,8 +27,11 @@ const FIELDS = [
 export default {
   name: 'AssetForm',
   props: {
-    contactId: { type: Number, required: true },
+    contactId: { type: Number, default: null },
     asset: { type: Object, default: null },
+    // Desde la organización: sus contactos para elegir (o ninguno).
+    organizationId: { type: Number, default: null },
+    contacts: { type: Array, default: null },
   },
   emits: ['saved', 'close'],
   data() {
@@ -36,6 +41,7 @@ export default {
         ...Object.fromEntries(FIELDS.map(key => [key, source[key] || ''])),
         fields: { ...(source.fields || {}) },
       },
+      contactPick: source.contact_id || this.contactId || '',
       types: [],
       saving: false,
     };
@@ -60,10 +66,10 @@ export default {
       this.saving = true;
       try {
         const { data } = this.asset
-          ? await CustomerAssetsAPI.update(this.asset.id, this.form)
+          ? await CustomerAssetsAPI.update(this.asset.id, this.payload())
           : await CustomerAssetsAPI.create({
-              ...this.form,
-              contact_id: this.contactId,
+              ...this.payload(),
+              organization_id: this.organizationId || undefined,
             });
         this.$emit('saved', data.customer_asset);
       } catch (error) {
@@ -71,6 +77,14 @@ export default {
       } finally {
         this.saving = false;
       }
+    },
+    // Desde la organización va el contacto elegido (vacío = de la empresa); desde el contacto, el del contacto.
+    payload() {
+      if (this.contacts)
+        return { ...this.form, contact_id: this.contactPick || null };
+      return this.asset
+        ? this.form
+        : { ...this.form, contact_id: this.contactId };
     },
     async retire() {
       try {
@@ -130,6 +144,15 @@ export default {
           />
         </label>
       </div>
+      <label v-if="contacts">
+        {{ $t('MAINTENANCE.ASSET.CONTACT') }}
+        <select v-model="contactPick">
+          <option value="">{{ $t('MAINTENANCE.ASSET.NO_CONTACT') }}</option>
+          <option v-for="c in contacts" :key="c.id" :value="c.id">
+            {{ c.name }}
+          </option>
+        </select>
+      </label>
       <label>
         {{ $t('MAINTENANCE.ASSET.NAME') }}
         <input

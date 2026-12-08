@@ -78,6 +78,7 @@ describe ReportingEventListener do
 
   describe '#first_reply_created' do
     it 'creates first_response event' do
+      create(:message, message_type: 'incoming', account: account, inbox: inbox, conversation: conversation, created_at: 1.minute.ago)
       previous_count = account.reporting_events.where(name: 'first_response').count
       event = Events::Base.new('first.reply.created', Time.zone.now, message: message)
       listener.first_reply_created(event)
@@ -92,6 +93,8 @@ describe ReportingEventListener do
         create(:conversation, created_at: conversation_created_at, account: account, inbox: new_inbox, assignee: user)
       end
       let!(:new_message) do
+        create(:message, message_type: 'incoming', created_at: conversation_created_at,
+                         account: account, inbox: new_inbox, conversation: new_conversation)
         create(:message, message_type: 'outgoing', created_at: message_created_at,
                          account: account, inbox: new_inbox, conversation: new_conversation)
       end
@@ -155,6 +158,71 @@ describe ReportingEventListener do
         listener.conversation_bot_handoff(event)
         expect(account.reporting_events.where(name: 'conversation_bot_handoff')[0]['value_in_business_hours']).to be 144_000.0
       end
+    end
+  end
+
+  # Informes (2026-12-07): Reports::AttentionRules.
+  describe 'reglas de atención' do
+    let(:customer_at) { 30.minutes.ago }
+
+    def first_reply(msg) = listener.first_reply_created(Events::Base.new('first.reply.created', Time.zone.now, message: msg))
+
+    it 'mide la primera respuesta desde el mensaje del cliente, no desde que se creó la conversación' do
+      conversation.update!(created_at: 10.days.ago)
+      create(:message, message_type: 'incoming', account: account, inbox: inbox, conversation: conversation, created_at: customer_at)
+      reply = create(:message, message_type: 'outgoing', account: account, inbox: inbox, conversation: conversation, sender: user)
+      first_reply(reply)
+      expect(account.reporting_events.find_by(name: 'first_response').value).to be_within(5).of(30.minutes.to_i)
+    end
+
+    it 'no hay primera respuesta si la conversación la empezamos nosotros' do
+      first_reply(message)
+      expect(account.reporting_events.where(name: %w[first_response ai_first_response])).to be_empty
+    end
+
+    it 'lo que contesta la IA va aparte y sin usuario' do
+      create(:message, message_type: 'incoming', account: account, inbox: inbox, conversation: conversation, created_at: customer_at)
+      ai_reply = create(:message, message_type: 'outgoing', account: account, inbox: inbox, conversation: conversation, sender: user,
+                                  content_attributes: { ai_agent: true, ai_agent_name: 'Sofi' })
+      first_reply(ai_reply)
+      listener.reply_created(Events::Base.new('reply.created', Time.zone.now, waiting_since: 1.minute.ago, message: ai_reply))
+      expect(account.reporting_events.pluck(:name, :user_id)).to contain_exactly(['ai_first_response', nil], ['ai_reply_time', nil])
+    end
+
+    it 'la espera del cliente se le cuenta a quien contestó' do
+      other = create(:user, account: account)
+      reply = create(:message, message_type: 'outgoing', account: account, inbox: inbox, conversation: conversation, sender: other)
+      listener.reply_created(Events::Base.new('reply.created', Time.zone.now, waiting_since: 1.hour.ago, message: reply))
+      expect(account.reporting_events.find_by(name: 'reply_time').user_id).to eq(other.id)
+    end
+
+    it 'el chat interno no se mide' do
+      internal = InternalChannel::Setup.new(account).call
+      talk = internal.conversations.first
+      create(:message, message_type: 'incoming', account: account, inbox: internal, conversation: talk, created_at: customer_at)
+      reply = create(:message, message_type: 'outgoing', account: account, inbox: internal, conversation: talk, sender: user)
+      first_reply(reply)
+      listener.conversation_resolved(Events::Base.new('conversation.resolved', Time.zone.now, conversation: talk))
+      expect(account.reporting_events).to be_empty
+    end
+
+    it 'la resolución cuenta desde que el cliente volvió a escribir' do
+      conversation.update!(created_at: 60.days.ago, updated_at: 50.days.ago)
+      listener.conversation_resolved(Events::Base.new('conversation.resolved', Time.zone.now, conversation: conversation))
+      create(:message, message_type: 'incoming', account: account, inbox: inbox, conversation: conversation, created_at: 2.hours.ago)
+      conversation.update_columns(updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+      listener.conversation_resolved(Events::Base.new('conversation.resolved', Time.zone.now, conversation: conversation))
+      values = account.reporting_events.where(name: 'conversation_resolved').order(:id).pluck(:value)
+      expect(values.last).to be_within(60).of(2.hours.to_i)
+    end
+
+    it 'con horas laborales, la bandeja sin horario cuenta de lunes a viernes de 9 a 6' do
+      monday = Time.zone.parse('2026-12-07 09:00')
+      create(:message, message_type: 'incoming', account: account, inbox: inbox, conversation: conversation, created_at: monday)
+      reply = create(:message, message_type: 'outgoing', account: account, inbox: inbox, conversation: conversation, sender: user,
+                               created_at: monday + 10.hours)
+      first_reply(reply)
+      expect(account.reporting_events.find_by(name: 'first_response').value_in_business_hours).to eq(9.hours.to_i)
     end
   end
 end

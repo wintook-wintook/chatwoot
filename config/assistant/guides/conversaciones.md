@@ -2,9 +2,10 @@
 key: conversaciones
 title: Conversaciones
 areas: [conversations]
-keywords: [conversacion, conversaciones, chat, chat con clientes, chat con el cliente, whatsapp, correo, bandeja, responder, mensaje, nota privada, asignar, asignar a mi, resolver, reabrir, abrir, pendiente, posponer, etiqueta, filtro, filtrar conversaciones, guardar filtro, carpeta, editar carpeta, ventana 24 horas, plantilla, menciones, mencionar, mencionar a un companero, arroba, avisar a un companero, no atendidas, sin responder, ligar caso, programar mensaje, mias, no asignadas, todas, ordenar, prioridad, urgente, marcar como no leido, seleccionar varias, cambiar estado, bloquear contacto, desbloquear, enviar transcripcion, buscar mensajes, cambiar el diseno, participantes, unirse a la conversacion, macros, firma, grabar audio, adjuntar, emoji, llamar, llamada, llamada de whatsapp, llamar por whatsapp, marcarle, permitir llamadas, contestar llamada, colgar, silenciar, agentes de ia, agente ia, solo agente ia, atendidos por personas, la atiende la ia, convertirlo en prospecto, organizacion del contacto, empresa del contacto, mover a otro caso, hacer principal]
+keywords: [conversacion, conversaciones, chat, chat con clientes, chat con el cliente, whatsapp, correo, bandeja, responder, mensaje, nota privada, asignar, asignar a mi, resolver, reabrir, abrir, pendiente, posponer, etiqueta, filtro, filtrar conversaciones, guardar filtro, carpeta, editar carpeta, ventana 24 horas, plantilla, menciones, mencionar, mencionar a un companero, arroba, avisar a un companero, no atendidas, sin responder, ligar caso, programar mensaje, mias, no asignadas, todas, ordenar, prioridad, urgente, marcar como no leido, seleccionar varias, cambiar estado, bloquear contacto, desbloquear, enviar transcripcion, buscar mensajes, cambiar el diseno, participantes, unirse a la conversacion, macros, firma, grabar audio, adjuntar, emoji, llamar, llamada, llamada de whatsapp, llamar por whatsapp, marcarle, permitir llamadas, contestar llamada, colgar, silenciar, agentes de ia, agente ia, solo agente ia, atendidos por personas, la atiende la ia, convertirlo en prospecto, organizacion del contacto, empresa del contacto, mover a otro caso, hacer principal, desligar del caso, quitar del caso, sin agente, pausar agente, pasar a seguimiento ia, cambiar agente ia]
 pages: [conversations, mentions, unattended, inbox_view, conversation, case, contact, labels, organizations]
 sources:
+  - app/javascript/dashboard/routes/dashboard/conversation/Conversation*.vue
   - app/javascript/dashboard/components/ChatList.vue
   - app/javascript/dashboard/components/ChatListHeader.vue
   - app/javascript/dashboard/components/widgets/conversation/**/*.vue
@@ -20,7 +21,7 @@ sources:
   - app/finders/conversation_finder.rb
   - app/javascript/dashboard/components/widgets/calls/*.vue
   - app/javascript/dashboard/i18n/locale/es/whatsappCalls.json
-reviewed: 2026-12-03
+reviewed: 2026-12-07
 ---
 ## Para qué sirve
 Aquí llegan y se contestan los mensajes de los clientes de todos los canales (WhatsApp, correo, chat de la página web y otros).
@@ -52,6 +53,7 @@ Conversaciones, en el menú de la izquierda. Su menú tiene: «Todas las Convers
 
 ### Ver qué atiende un agente de IA
 1. Cada conversación tiene, aparte del «Responsable» (siempre una persona, y la IA nunca lo cambia), el campo «Agente IA» en «Acciones de la conversación»: el agente que la está atendiendo ahora (Atención a clientes, Atención a prospectos, Vendedor de campaña, Seguimiento IA, Cobranza o un agente a medida) con «La está atendiendo la IA», o «Sin agente». Pueden estar los dos: una persona responsable y un agente trabajando.
+   - Debajo, «Cambiar agente IA…»: «Sin agente (pausarlo)» pausa el agente listo (también el Vendedor de campaña) y el Seguimiento IA de esa conversación; los mensajes los atiende tu equipo y se reanudan desde su renglón, arriba junto al botón de Seguimiento IA. «Pasar a Seguimiento IA» abre «Delegar a agente». Un agente a medida no se pausa aquí: se pausa desde los seguimientos del contacto.
 2. En la lista, la tarjeta lleva la etiqueta «🤖» con el agente.
 3. Arriba de la lista, junto a «Abiertas», el combo «Agente IA»: «Ambos» (todas, sin filtrar), «Solo agente IA» (la atiende la IA y no tiene responsable), «Atendidos por personas» (tiene responsable, tenga o no agente de IA) o un agente (todas las suyas, con o sin responsable, y cuántas tiene). Se combina con Mías, No asignadas y Todas, y se recuerda. En el menú, «Agentes de IA» abre la lista con «Solo agente IA».
 4. Las de campaña nacen sin responsable mientras las atiende la IA (no llenan «Mías» del dueño de la campaña) y la asignación automática no se las da a nadie; cuando la IA la entrega (le interesa, pide una persona, cita), se asigna. Si la IA termina sin entregarla y nadie la tiene, se resuelve sola; si el contacto vuelve a escribir, se reabre.
@@ -70,6 +72,7 @@ Conversaciones, en el menú de la izquierda. Su menú tiene: «Todas las Convers
 ### Ligar a un caso
 1. En el panel derecho, el botón «+ Crear caso» crea un caso ligado a esta conversación; si el contacto ya tiene casos dice «Casos (N)» y ahí los ves o creas otro.
 2. Desde el caso, «Conversaciones N ▾» liga o agrega conversaciones del contacto. En cada conversación ligada, «Mover a otro caso…» la pasa a otro caso y «Hacer principal» la deja como la principal del caso.
+3. Desde la conversación: en «Acciones de la conversación», «Casos» enseña los casos a los que está ligada (principal o adicional) con «Mover a otro caso» y «Desligar del caso». Si era la principal, la adicional más antigua del caso pasa a principal; si no hay, el caso se queda sin conversación principal (te lo avisa). Un caso cerrado solo se enseña.
 
 ### Menciones
 1. Entra a Conversaciones › Menciones.
@@ -109,4 +112,4 @@ Conversaciones, en el menú de la izquierda. Su menú tiene: «Todas las Convers
 - ¿Cómo veo la lista más amplia? El ícono «Cambiar el diseño», junto a la búsqueda, cambia entre la lista angosta y la ancha.
 
 ## Quién puede
-Según el nivel de Conversaciones del rol: «Todo» y «Ve todo (sin cambiar)» ven todas; «Solo lo suyo» ve solo las asignadas a él (sin la pestaña «Todas») y «No asignadas» solo si su rol puede tomar lo que no tiene dueño. Asignar a otra persona pide el permiso «Asignar a otra persona»; sin él solo puedes tomarla para ti (sale «Tu rol no permite asignar a otra persona.»). El rol Consulta no entra a Conversaciones.
+Según el nivel de Conversaciones del rol: «Todo» y «Ve todo (sin cambiar)» ven todas, pero con «Ve todo (sin cambiar)» solo se mira: no hay caja para contestar (sale «Tu rol solo te deja ver esta conversación…»), ni Resolver, etiquetas, prioridad, equipo, tablero ni selección en lote (en «Interno» sí escribe); «Solo lo suyo» ve solo las asignadas a él (sin la pestaña «Todas») y «No asignadas» solo si su rol puede tomar lo que no tiene dueño. Asignar a otra persona pide el permiso «Asignar a otra persona»; sin él solo puedes tomarla para ti (sale «Tu rol no permite asignar a otra persona.»): en «Asignado» solo sales tú, y en lote no está «Asignar». El rol Consulta no entra a Conversaciones.

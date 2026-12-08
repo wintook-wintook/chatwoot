@@ -1,0 +1,80 @@
+<%# Plan-Agenda-Citas (Agenda avanzada) — la página pública de reservas (Public::BookingsController) %>
+<% content_for :title, @type.name %>
+<% content_for :hide_print, true %>
+<div class="p-6 mt-6 bg-white border rounded-xl border-slate-200">
+  <h1 class="text-xl font-semibold"><%= @type.name %></h1>
+  <% if @type.description.present? %><p class="mt-1 text-slate-600"><%= @type.description %></p><% end %>
+
+  <% if @meeting %>
+    <p class="p-3 mt-4 rounded-md bg-green-50 text-green-800"><%= t('booking.public.booked', when: Booking::Format.when(@meeting)) %></p>
+    <% if @meeting.deposit_status == 'pending' %>
+      <p class="mt-3 text-slate-700"><%= t('booking.deposit', amount: number_to_currency(@meeting.deposit_amount, unit: '$'), instructions: @type.deposit['instructions']) %></p>
+      <% if @type.deposit['payment_url'] %><a href="<%= @type.deposit['payment_url'] %>" class="inline-block px-4 py-2 mt-2 text-white bg-indigo-600 rounded-md"><%= t('booking.public.pay') %></a><% end %>
+    <% end %>
+    <% if @type.policy.present? %><p class="mt-3 text-sm text-slate-500"><%= @type.policy %></p><% end %>
+  <% elsif @waiting %>
+    <p class="p-3 mt-4 rounded-md bg-green-50 text-green-800"><%= t('booking.public.waiting') %></p>
+  <% else %>
+    <% if @error %><p class="p-3 mt-4 text-sm rounded-md bg-amber-50 text-amber-800"><%= @error %></p><% end %>
+
+    <%# 1. Servicio y con quién: recarga la página con los horarios %>
+    <%= form_with url: request.path, method: :get, local: true, class: 'mt-5 flex flex-col gap-3' do %>
+      <% if @services.any? %>
+        <span class="font-medium"><%= t('booking.public.pick_service') %></span>
+        <%# Muchos servicios: un buscador que filtra la lista (los elegidos siempre se ven) %>
+        <% if @services.size > 8 %>
+          <input type="text" placeholder="<%= t('booking.public.search_service') %>" class="px-3 py-2 border rounded-md border-slate-300"
+                 oninput="var q=this.value.toLowerCase();document.querySelectorAll('[data-service]').forEach(function(l){l.style.display=(!q||l.dataset.service.indexOf(q)>-1||l.querySelector('input').checked)?'':'none'})">
+        <% end %>
+        <div class="flex flex-col gap-2 overflow-y-auto max-h-72">
+        <% @services.each do |item| %>
+          <label class="flex items-center gap-2" data-service="<%= item.name.downcase %>">
+            <input type="checkbox" name="services[]" value="<%= item.id %>" <%= 'checked' if Array(params[:services]).map(&:to_i).include?(item.id) %> onchange="this.form.submit()">
+            <%= item.name %><% if item.duration_minutes %> · <%= item.duration_minutes %> min<% end %>
+          </label>
+        <% end %>
+        </div>
+      <% end %>
+      <% if @type.customer_chooses && @type.hosts.size > 1 %>
+        <label class="flex flex-col gap-1">
+          <span class="font-medium"><%= t('booking.public.pick_person') %></span>
+          <select name="user_id" class="px-3 py-2 border rounded-md border-slate-300" onchange="this.form.submit()">
+            <option value=""><%= t('booking.public.anyone') %></option>
+            <% @type.hosts.each do |user| %><option value="<%= user.id %>" <%= 'selected' if params[:user_id].to_s == user.id.to_s %>><%= user.name %></option><% end %>
+          </select>
+        </label>
+      <% end %>
+    <% end %>
+
+    <%# 2. Horario y datos %>
+    <%= form_with url: request.path, method: :post, local: true, class: 'mt-6 flex flex-col gap-3' do %>
+      <% Array(params[:services]).each do |id| %><input type="hidden" name="services[]" value="<%= id %>"><% end %>
+      <input type="hidden" name="user_id" value="<%= params[:user_id] %>">
+      <span class="font-medium"><%= t('booking.public.pick_time') %></span>
+      <% if @slots.empty? %>
+        <p class="text-slate-600"><%= t('booking.public.no_slots') %></p>
+      <% else %>
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <% @slots.each_with_index do |slot, i| %>
+            <label class="cursor-pointer">
+              <input type="radio" name="starts_at" value="<%= slot[:starts_at].iso8601 %>" class="sr-only peer" <%= 'checked' if i.zero? %>>
+              <span class="block px-2 py-2 text-sm text-center border rounded-md border-slate-300 peer-checked:bg-indigo-600 peer-checked:text-white">
+                <%= Booking::Format.time(slot[:starts_at].in_time_zone(@zone)) %><% if @type.customer_chooses %><br><small><%= slot[:user_name] %></small><% end %>
+              </span>
+            </label>
+          <% end %>
+        </div>
+        <a href="<%= request.path %>?<%= { services: params[:services], user_id: params[:user_id], from: (@slots.last[:starts_at] + 1.minute).iso8601 }.to_query %>" class="text-sm text-indigo-600"><%= t('booking.public.more') %></a>
+      <% end %>
+      <input name="name" required maxlength="120" value="<%= params[:name] %>" placeholder="<%= t('booking.public.name') %>" class="px-3 py-2 border rounded-md border-slate-300">
+      <input name="phone" maxlength="40" value="<%= params[:phone] %>" placeholder="<%= t('booking.public.phone') %>" class="px-3 py-2 border rounded-md border-slate-300">
+      <input name="email" type="email" maxlength="120" value="<%= params[:email] %>" placeholder="<%= t('booking.public.email') %>" class="px-3 py-2 border rounded-md border-slate-300">
+      <% if @slots.any? %>
+        <button type="submit" class="self-start px-5 py-2 font-medium text-white bg-indigo-600 rounded-md"><%= t('booking.public.book') %></button>
+      <% else %>
+        <button type="submit" formaction="<%= request.path %>/espera" class="self-start px-5 py-2 font-medium text-white bg-indigo-600 rounded-md"><%= t('booking.public.waitlist') %></button>
+      <% end %>
+      <% if @type.policy.present? %><p class="text-sm text-slate-500"><%= @type.policy %></p><% end %>
+    <% end %>
+  <% end %>
+</div>

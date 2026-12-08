@@ -69,6 +69,7 @@ module TrackingCampaigns::Motor2Brief
   # Cómo atiende a los de ESTA campaña, encima del vendedor: objeciones de la oferta y el relevo.
   def talk(raw)
     { 'objections' => objections(raw['objections']), 'content' => raw['content'].to_s.strip.first(MAX_CONTENT),
+      'survey_id' => id(raw['survey_id']), # Plan-Encuestas: la encuesta del catálogo de donde salieron las preguntas
       'touch_texts' => Motor2::CampaignTouch.clean_texts(raw['touch_texts'], MAX_TEXT) }.merge(relay(raw))
   end
 

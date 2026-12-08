@@ -48,6 +48,7 @@ export default {
 <template>
   <div class="flex flex-col gap-6 p-4">
     <ContactOrganization :contact="contact" />
+    <!-- Plan-Encuestas: desde 2026-12-08 en la pestaña «Encuestas» (ContactSurveysTab), con el diagnóstico de Dali -->
     <section>
       <h3
         class="mb-2 text-xs font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400"

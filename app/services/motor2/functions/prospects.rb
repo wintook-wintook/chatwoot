@@ -19,7 +19,13 @@
 #   appointment_user_ids / appointment_minutes / appointment_kind / appointment_location
 #   business_what / _who / _coverage / _why / _practical
 #   price_source                          dónde están sus productos y precios (Motor2::Functions::ProspectPrices;
-#                                         antes business_use_catalog)
+#                                         antes business_use_catalog); 'units' = el Inventario de unidades
+#   units_too / unit_type_ids             además del Catálogo u hoja, también el Inventario (Plan-Venta-Unidades U2)
+#   offer_count / price_mode / photos_mode / no_match   cuántas opciones a la vez (3), si da el precio (always | asked |
+#                                         advisor), fotos (cover | ask | none) y si no hay lo que busca (similar | advisor);
+#                                         sirven al Catálogo y al Inventario; sin contestar, como siempre
+#   price_flow                            Precios y cotización: quote | asked | advisor | none (Motor2::Functions::ProspectPriceFlow;
+#                                         manda sobre price_mode, quote.mode y quote.cart)
 #   doubts / not_found / off_topic        «Cómo platica» (Motor2::Functions::ProspectRules)
 #   follow_up { nudges 0-2, templates [], template_days }   si deja de contestar (Motor2::FollowUp)
 #   appointment_notice { on, template }   recordatorio de la cita y «¿otro horario?» si no llegó (Motor2::AppointmentNotice)
@@ -29,7 +35,9 @@
 # entrenador), no en answers.
 class Motor2::Functions::Prospects
   include Motor2::Functions::ProspectPrices
+  include Motor2::Functions::ProspectUnits
   include Motor2::Functions::ProspectExtras
+  include Motor2::Functions::ProspectPriceFlow # al final: manda sobre quote_mode / quote_cart? de Extras
   KEY = 'prospects'
   OBJECTIVES = {
     'handoff' => 'pasárselo a una persona del equipo para que lo atienda',
@@ -60,13 +68,14 @@ class Motor2::Functions::Prospects
     'city' => ->(c) { c.additional_attributes.to_h['city'].present? }
   }.freeze
   TEMPERATURES = %w[caliente tibio frio].freeze
-  APPOINTMENT_KINDS = %w[llamada videollamada visita oficina].freeze
+  APPOINTMENT_KINDS = %w[llamada videollamada visita oficina unidad].freeze # unidad: la visita del tipo (prueba de manejo)
   MAX_OBJECTIONS = 15
   MAX_QUESTIONS = 10
   TEXTS = %w[objective tone questions qualified_when discard_when hot_when appointment_kind appointment_location price_source
-             business_what business_who business_coverage business_why business_practical].freeze
+             business_what business_who business_coverage business_why business_practical
+             offer_count price_mode photos_mode no_match price_flow].freeze
   IDS = %w[handoff_user_id handoff_team_id client_user_id client_team_id case_type_id appointment_minutes].freeze
-  BOOLEANS = %w[only_prospects business_use_catalog appointment_services].freeze
+  BOOLEANS = %w[only_prospects business_use_catalog appointment_services units_too].freeze
 
   # Lo que manda el asistente, limpio (Motor2::Functions::ProspectAnswers).
   def self.sanitize(raw) = Motor2::Functions::ProspectAnswers.call(raw)
@@ -110,7 +119,8 @@ class Motor2::Functions::Prospects
   def skills
     {
       'qualify' => { 'on' => true },
-      'recommend' => { 'on' => answers_doubts? && price_source == 'catalog' },
+      'recommend' => { 'on' => answers_doubts? && price_source == 'catalog' }.merge(offer_settings),
+      'units' => units_skill,
       'quote' => { 'on' => quote_mode != 'off' },
       'knowledge' => { 'on' => answers_doubts? },
       'handoff' => { 'on' => true, 'when' => handoff_when }.merge(handoff_target.transform_keys(&:to_s)),
@@ -122,7 +132,7 @@ class Motor2::Functions::Prospects
   # y en cuanto quiera agendar uno (Motor2::Skills::AppointmentServices).
   def appointments
     services = answer(:appointment_services) == true
-    { 'on' => appointment?, 'kind' => answer(:appointment_kind).presence_in(APPOINTMENT_KINDS) || 'llamada',
+    { 'on' => appointment?, 'kind' => appointment_kind, 'label' => appointment_label,
       'location' => answer(:appointment_location).to_s, 'when' => services ? 'quiere agendar un servicio o ya califica' : 'ya califica',
       'user_ids' => Array(answer(:appointment_user_ids)), 'minutes' => answer(:appointment_minutes), 'services' => services }
   end

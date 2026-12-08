@@ -187,6 +187,8 @@ export default {
         ERROR: 'Unavailable',
         KONTROLYA_ONLY: 'Kontrolya only',
         VIEWER_NOT_CONNECTED: 'Connect your Google',
+        SHARED_ONLY: 'Only tasks with you',
+        GOOGLE_PART: 'Google: {what}',
       },
       NONE_HELP: 'Ask them to share their Google calendar with {email}.',
       BUSY: 'Busy',
@@ -203,6 +205,11 @@ export default {
         CLIENT: 'Client',
         DESCRIPTION: 'Description',
         FROM_KONTROLYA: 'Scheduled task in Kontrolya.',
+        CAN_EDIT_ITEM:
+          'You can change this scheduled task: move its date and time, title or description.',
+        EDIT: 'Edit',
+        MEETING_URL: 'Meeting link',
+        GUESTS: 'Guests',
         CLOSE: 'Close',
       },
     },
@@ -257,6 +264,9 @@ export default {
       NOT_CONNECTED:
         'Google is not connected: what you schedule stays in Kontrolya only.',
       LEGEND_NO_TASK: 'Dashed border: event without a task',
+      GOOGLE_ONLY: 'Keep it only in Google, without a scheduled task',
+      HELD_PREFIX: 'Held',
+      NO_SHOW_PREFIX: 'No-show',
     },
     // feat/ventana_evento_calendario F2 — one search for participants.
     PEOPLE: {
@@ -296,6 +306,20 @@ export default {
       CLOSE: 'Close',
       CANCEL_ITEM: 'Cancel scheduled task',
       CANCEL_ITEM_DONE: 'Scheduled task cancelled',
+      CONCLUDE: 'Conclude',
+      CONCLUDE_DONE: 'Scheduled task concluded',
+      CONCLUDE_NO_SHOW_DONE:
+        'Scheduled task concluded: the client did not show up',
+      CONCLUDE_FAILED:
+        'The report was saved, but the scheduled task could not be concluded ({reason}). Click «Conclude» again: you will not be asked for the report again.',
+      CONCLUDE_FAILED_REASON: 'server error',
+      CLOSED_HELD: 'Already concluded (held): read only.',
+      CLOSED_NO_SHOW: 'Already concluded (no-show): read only.',
+      LOAD_ERROR: 'The scheduled task could not be opened.',
+      SHOW_FULL_DESCRIPTION: 'Show full description',
+      SHOW_LESS_DESCRIPTION: 'Show less',
+      MEETING_URL: 'Meeting link',
+      GUESTS: 'Guests',
     },
     // fix/calendario_eliminar F3
     DELETE_EVENT: {

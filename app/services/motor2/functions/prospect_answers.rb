@@ -21,6 +21,7 @@ module Motor2::Functions::ProspectAnswers
   def lists(raw)
     { 'question_list' => Array(raw['question_list']).map { |q| q.to_s.squish.first(300) }.compact_blank.first(P::MAX_QUESTIONS),
       'appointment_user_ids' => Array(raw['appointment_user_ids']).map(&:to_i).select(&:positive?).uniq,
+      'unit_type_ids' => Array(raw['unit_type_ids']).map(&:to_i).select(&:positive?).uniq.first(20),
       'required_contact' => Array(raw['required_contact']).map(&:to_s) & P::CONTACT_FIELDS.keys }
   end
 

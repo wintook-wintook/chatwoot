@@ -2,6 +2,7 @@
 import { useAlert } from 'dashboard/composables';
 import ReportFilters from './ReportFilters.vue';
 import ReportContainer from '../ReportContainer.vue';
+import AttentionSummary from './AttentionSummary.vue';
 import { GROUP_BY_FILTER } from '../constants';
 import { generateFileName } from '../../../../../helper/downloadHelper';
 import { REPORTS_EVENTS } from '../../../../../helper/AnalyticsHelper/events';
@@ -20,6 +21,7 @@ export default {
   components: {
     ReportFilters,
     ReportContainer,
+    AttentionSummary,
   },
   props: {
     type: {
@@ -198,6 +200,11 @@ export default {
       @filterChange="onFilterChange"
       @groupByFilterChange="onGroupByFilterChange"
       @businessHoursToggle="onBusinessHoursToggle"
+    />
+    <AttentionSummary
+      v-if="filterItemsList.length"
+      :business-hours="businessHours"
+      :show-ai="type !== 'agent'"
     />
     <ReportContainer v-if="filterItemsList.length" :group-by="groupBy" />
   </div>

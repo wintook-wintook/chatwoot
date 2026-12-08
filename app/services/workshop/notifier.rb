@@ -45,7 +45,7 @@ class Workshop::Notifier
   private
 
   def params
-    { name: @order.contact&.name.to_s.split.first.to_s, folio: @order.folio, equipment: equipment_word,
+    { name: @order.notify_contact&.name.to_s.split.first.to_s, folio: @order.folio, equipment: equipment_word,
       identifier: @order.customer_asset&.identifier.to_s, url: self.class.portal_url(@order), promised: promised,
       total: money(@order.work_order_items.sum { |i| i.quantity.to_d * i.unit_cost.to_d }) }
   end
@@ -71,9 +71,11 @@ class Workshop::Notifier
 
   def customer_conversation
     return @order.conversation if @order.conversation&.can_reply?
-    return if @order.contact_id.nil?
 
-    @order.account.conversations.where(contact_id: @order.contact_id).order(last_activity_at: :desc).find(&:can_reply?)
+    who = @order.notify_contact # sin contacto, el principal de su organización (2026-12-07)
+    return if who.nil?
+
+    @order.account.conversations.where(contact_id: who.id).order(last_activity_at: :desc).find(&:can_reply?)
   end
 
   def send_text(conversation, text)
@@ -87,7 +89,7 @@ class Workshop::Notifier
     return :pending unless template
 
     values = Motor2::TemplateFiller.new(account: @order.account).call(body: template[:body], variables: template[:variables],
-                                                                      facts: { 'mensaje' => text, 'cliente' => @order.contact&.name })
+                                                                      facts: { 'mensaje' => text, 'cliente' => @order.notify_contact&.name })
     filled = templates.fill(template[:name], template[:language], values)
     return :pending if filled[:error]
 

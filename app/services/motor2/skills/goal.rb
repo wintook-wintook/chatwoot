@@ -103,7 +103,7 @@ class Motor2::Skills::Goal < Motor2::Skills::Base
 
   # Toca invitar: no lo ha logrado ni dijo que no, y es información comercial (o, en modo activo, saludo o plática).
   def invite_now?
-    return false if achieved? || declined? || doing_goal?
+    return false if achieved? || declined? || doing_goal? || closing?
 
     areas = @turn.find_skill('areas')
     return mode == 'active' if areas.nil?
@@ -118,6 +118,12 @@ class Motor2::Skills::Goal < Motor2::Skills::Base
     else false
     end
   end
+
+  # 2026-12-08: solo agradece o cierra («ok gracias», «perfecto»): se le despide corto, sin volver a invitar.
+  CLOSING = /\A[\s¡!]*(ok(ay)?|va|vale|sale|listo|perfecto|excelente|entendido|de acuerdo|muchas gracias|gracias|mil gracias)
+             ([\s,.!]+(muchas\s+)?(gracias|ok|perfecto|bye|saludos))*[\s.!😊🙏👍]*\z/ix
+
+  def closing? = @turn.last_customer.to_s.match?(CLOSING)
 
   # Ya está en eso (pidió la cita o la cotización, o ya le dio horarios): sigue el flujo de esa habilidad, sin invitar.
   def doing_goal?

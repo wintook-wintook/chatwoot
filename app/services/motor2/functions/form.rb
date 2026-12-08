@@ -84,7 +84,8 @@ class Motor2::Functions::Form
 
   def file_rule(raw)
     FILE_FLAGS.index_with { |f| ActiveModel::Type::Boolean.new.cast(raw[f]) || false }
-              .merge('about' => raw['about'].to_s.squish.first(200), 'tickets' => Array(raw['tickets']).map(&:to_s).first(10),
+              .merge('about' => raw['about'].to_s.squish.first(200), 'topics' => raw['topics'].to_s.squish.first(200),
+                     'tickets' => Array(raw['tickets']).map(&:to_s).first(10),
                      'attempts' => Array(raw['attempts']).map(&:to_i).select(&:positive?).first(10))
   end
 
@@ -126,13 +127,40 @@ class Motor2::Functions::Form
     data['voice_mode'] = settings['voice_mode'].to_s.presence_in(%w[company own]) || 'company' if settings.key?('voice_mode')
   end
 
+  # Plan-Agenda-Citas: «Agenda citas» con un tipo de cita (Booking::AgentSettings). Vacío = sus campos de siempre.
+  def booking(data, settings)
+    return unless settings.key?('appointment_type_id')
+
+    id = settings['appointment_type_id'].to_s.presence&.to_i
+    id = nil unless id && AppointmentType.exists?(account_id: @account.id, id: id)
+    data['booking'] = { 'appointment_type_id' => id }.compact
+  end
+
   def assign_settings(kind)
     settings = Motor2::Sanitizer.plain(@params['settings'])
     data = @template.motor2.to_h.deep_dup
-    data['answers'] = Motor2::Functions.klass(kind).sanitize(settings)
+    data['answers'] = someone_receives(kind, Motor2::Functions.klass(kind).sanitize(settings))
     texts(data, settings)
+    booking(data, settings)
     @template.motor2 = data
     minutes = data.dig('answers', 'appointment_minutes').to_i
     @template.calendar_event_duration = minutes if minutes.positive?
+  end
+
+  # «Atención a prospectos» (2026-12-08): el prospecto calificado (y el cliente sin responsable) nunca se queda sin dueño.
+  # Sin persona ni equipo, a quien guarda el agente (también los que arma el Constructor).
+  # Atención a clientes (2026-12-08): a quién va lo que no tiene área (o si el área no dice), igual.
+  HANDOFF_PAIRS = { Motor2::Functions::Prospects::KEY => [%w[handoff_user_id handoff_team_id], %w[client_user_id client_team_id]],
+                    Motor2::Functions::Customers::KEY => [%w[user_id team_id]],
+                    # Cobranza: el cobrador por omisión (si la cartera no trae cobrador para ese cliente).
+                    Motor2::Functions::Collections::KEY => [%w[user_id team_id]] }.freeze
+
+  def someone_receives(kind, answers)
+    return answers unless HANDOFF_PAIRS.key?(kind) && @user
+
+    HANDOFF_PAIRS[kind].each do |user_key, team_key|
+      answers[user_key] = @user.id if answers[user_key].blank? && answers[team_key].blank?
+    end
+    answers
   end
 end

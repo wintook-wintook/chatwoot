@@ -61,6 +61,19 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
     redirect_back(fallback_location: [namespace, requested_resource], alert: e.message)
   end
 
+  # Dali incluido (Kontrolya::AiTrial): hasta qué día usa la llave de Kontrolya; vacío = ya no la usa.
+  def set_ai_trial
+    date = params[:ai_trial_until].present? ? Date.parse(params[:ai_trial_until]) : nil
+    Kontrolya::AiTrial.set_until!(requested_resource, date)
+    # rubocop:disable Rails/I18nLocaleTexts
+    redirect_back(fallback_location: [namespace, requested_resource], notice: 'Dali incluido actualizado')
+    # rubocop:enable Rails/I18nLocaleTexts
+  rescue Date::Error
+    # rubocop:disable Rails/I18nLocaleTexts
+    redirect_back(fallback_location: [namespace, requested_resource], alert: 'Fecha no válida')
+    # rubocop:enable Rails/I18nLocaleTexts
+  end
+
   # Código de activación de un solo uso para esta cuenta (se muestra una vez).
   def module_code
     key = params[:module_key].to_s
