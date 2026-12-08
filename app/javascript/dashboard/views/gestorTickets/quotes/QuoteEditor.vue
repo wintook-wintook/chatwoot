@@ -26,6 +26,7 @@ import QuoteOutcomeModal from './QuoteOutcomeModal.vue';
 import QuoteMilestones from './QuoteMilestones.vue'; // Plan-Organizador-Sectores F1.6
 import { formatMoney } from 'dashboard/helper/caseCommercial';
 import {
+  areaLevel,
   canDo,
   getUserAccess,
   isDistributor,
@@ -55,8 +56,11 @@ export default {
       loading: !!this.quoteId,
       saving: false,
       form: this.blankForm(),
-      freeMode: false, // «Captura libre» prendida (si no, buscar producto)
+      freeMode: false, // «Nuevo no catalogado»: el campo es texto libre (si no, buscar en el catálogo)
       freeText: '',
+      addingFree: false,
+      addMenu: false, // el ⋮ junto a la búsqueda
+      convertOpen: false, // «Convertir a catalogado»: la lista de no catalogados de la cotización
       items: [],
       openOpportunities: [],
       outcomeStatus: null,
@@ -88,6 +92,13 @@ export default {
     },
     // Precio variable (2026-12-08): con «Cambiar precios» en su rol cambia cualquier precio; sin él, solo los productos
     // con «Precio variable» (Quotes::PriceGuard; el servidor también lo cumple).
+    // «Convertir a catalogado»: quien edita el catálogo (Ventas en «Todo»; el Administrador siempre).
+    canCatalog() {
+      const access = getUserAccess(this.currentUser, this.currentAccountId);
+      return (
+        access.role === 'administrator' || areaLevel(access, 'sales') === 'all'
+      );
+    },
     canChangePrices() {
       return canDo(
         getUserAccess(this.currentUser, this.currentAccountId),
@@ -512,10 +523,13 @@ export default {
       });
       if (!this.form.currency) this.form.currency = item.currency;
     },
-    // Lo que una partida toma de su producto del catálogo.
+    // Lo que una partida toma de su producto del catálogo. «No catalogado»: su precio siempre se puede cambiar.
     catalogFields(item) {
+      const uncatalogued = item.catalog_status === 'uncatalogued';
       return {
-        price_locked: !this.canChangePrices && !item.variable_price,
+        price_locked:
+          !this.canChangePrices && !item.variable_price && !uncatalogued,
+        uncatalogued,
         catalog_item_id: item.id,
         description: item.name,
         kind: item.kind,
@@ -527,54 +541,74 @@ export default {
         extra_taxes: item.extra_taxes || [],
         // El kit sale desglosado: sus componentes sin precio (el precio es el del kit).
         components: item.is_kit ? item.components || [] : [],
-        add_to_catalog: false,
       };
     },
-    // Captura libre (2026-12-08): por botón; ahí se decide si va a «por catalogar».
-    toggleFree() {
-      this.freeMode = !this.freeMode;
+    // ⋮ junto a la búsqueda (2026-12-08): «Nuevo no catalogado» y «Convertir a catalogado».
+    newUncatalogued() {
+      this.addMenu = false;
+      this.convertOpen = false;
+      this.freeMode = true;
       this.freeText = '';
-      if (this.freeMode)
-        this.$nextTick(
-          () => this.$refs.freeText && this.$refs.freeText.focus()
-        );
+      this.$nextTick(() => this.$refs.freeText && this.$refs.freeText.focus());
     },
-    // Se queda en captura libre (para la siguiente); se apaga con el botón.
-    addFreeFromForm() {
+    // Se graba en el catálogo como «No catalogado» (así se encuentra en la búsqueda) y entra como partida; el campo
+    // vuelve a «Buscar en el catálogo…».
+    async addFreeFromForm() {
       const text = this.freeText.trim();
-      if (!text) return;
-      this.addFreeItem(text);
-      this.freeText = '';
+      if (!text || this.addingFree) return;
+      this.addingFree = true;
+      try {
+        const { data } = await CatalogItemsAPI.createUncatalogued({
+          description: text,
+          tax_rate_id: this.defaultRate && this.defaultRate.id,
+        });
+        this.addCatalogItem(data.catalog_item);
+        this.freeMode = false;
+        this.freeText = '';
+      } catch (e) {
+        useAlert(
+          (e.response && e.response.data && e.response.data.error) ||
+            this.$t('QUOTES.EDITOR.UNCATALOGUED_ERROR')
+        );
+      } finally {
+        this.addingFree = false;
+      }
     },
-    // Partida libre: sin producto, o con uno «por catalogar» que salió de una captura libre.
     isFreeLine(item) {
       return !item.catalog_item_id || !!item.uncatalogued;
     },
-    freeLabel(item) {
-      return item.add_to_catalog || item.uncatalogued
-        ? this.$t('QUOTES.EDITOR.FREE_LABEL_CATALOG')
-        : this.$t('QUOTES.EDITOR.FREE_LABEL_HERE');
-    },
-    // «Cambiar por producto»: la partida libre pasa a ser un producto del catálogo. Se quedan la cantidad y el descuento; el
-    // precio que tenía se queda si puede cambiarlo (permiso o precio variable), si no toma el del producto y se avisa.
-    useCatalogFor(line, product) {
-      const fields = this.catalogFields(product);
-      const before = Number(line.unit_price) || 0;
-      const keep = !fields.price_locked && before > 0;
-      const price = keep ? before : this.listPrice(product);
-      Object.assign(line, fields, {
-        unit_price: price,
-        uncatalogued: false,
-        picking: false,
+    // Las partidas «No catalogado» de esta cotización (para «Convertir a catalogado»), una por producto.
+    uncataloguedLines() {
+      const seen = new Set();
+      return this.items.filter(item => {
+        if (!item.uncatalogued || seen.has(item.catalog_item_id)) return false;
+        seen.add(item.catalog_item_id);
+        return true;
       });
-      if (!keep && before > 0 && Number(price) !== before) {
+    },
+    openConvert() {
+      this.addMenu = false;
+      this.freeMode = false;
+      this.convertOpen = true;
+    },
+    // Pasa a catalogado el MISMO producto (si no tenía precio, con el de la partida); todas sus partidas lo reflejan.
+    async convertLine(line) {
+      try {
+        if (Number(line.unit_price) > 0)
+          await CatalogItemsAPI.update(line.catalog_item_id, {
+            catalog_item: { price: line.unit_price, unit: line.unit },
+          });
+        await CatalogItemsAPI.catalog(line.catalog_item_id);
+        this.items.forEach(item => {
+          if (item.catalog_item_id === line.catalog_item_id)
+            this.$set(item, 'uncatalogued', false);
+        });
         useAlert(
-          this.$t('QUOTES.EDITOR.USE_CATALOG_PRICE', {
-            name: product.name,
-            before: this.money(before),
-            after: this.money(price),
-          })
+          this.$t('QUOTES.EDITOR.CONVERTED', { name: line.description })
         );
+        if (!this.uncataloguedLines().length) this.convertOpen = false;
+      } catch (e) {
+        useAlert(this.$t('QUOTES.EDITOR.CONVERT_ERROR'));
       }
     },
     listPrice(item) {
@@ -1286,43 +1320,13 @@ export default {
                       :disabled="!editable"
                       data-test="quote-item-description"
                     />
-                    <!-- Captura libre (sin producto, o «por catalogar»): qué se decidió y «Cambiar por producto» -->
-                    <div
+                    <span
                       v-if="isFreeLine(item)"
-                      class="flex flex-wrap items-center gap-2 mt-1 text-xs"
+                      class="inline-block px-1.5 mt-1 text-xs rounded bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
+                      data-test="quote-item-uncatalogued"
                     >
-                      <span
-                        class="px-1.5 rounded bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
-                      >
-                        {{ freeLabel(item) }}
-                      </span>
-                      <button
-                        v-if="editable && !item.picking"
-                        type="button"
-                        class="text-woot-600 hover:underline"
-                        data-test="quote-item-use-catalog"
-                        @click="$set(item, 'picking', true)"
-                      >
-                        {{ $t('QUOTES.EDITOR.USE_CATALOG') }}
-                      </button>
-                      <div
-                        v-if="item.picking"
-                        class="flex items-center w-full gap-2"
-                      >
-                        <CatalogPicker
-                          :allow-free="false"
-                          :filters="{ sellable: true }"
-                          @select="product => useCatalogFor(item, product)"
-                        />
-                        <button
-                          type="button"
-                          class="text-slate-500 hover:underline"
-                          @click="$set(item, 'picking', false)"
-                        >
-                          {{ $t('QUOTES.EDITOR.CANCEL_PICK') }}
-                        </button>
-                      </div>
-                    </div>
+                      {{ $t('QUOTES.EDITOR.UNCATALOGUED') }}
+                    </span>
                   </td>
                   <td class="px-1 py-1">
                     <input
@@ -1545,8 +1549,8 @@ export default {
             </tbody>
           </table>
         </div>
-        <!-- Siempre «Buscar producto». «Captura libre» se prende con el botón (queda prendido para capturar varias) y
-             se apaga para volver a buscar productos. El vendedor no decide si se cataloga (sin opciones). -->
+        <!-- Siempre «Buscar en el catálogo…» (también encuentra los no catalogados). El ⋮ de al lado: «Nuevo no
+             catalogado» (texto libre que se graba en el catálogo como no catalogado) y «Convertir a catalogado». -->
         <div v-if="editable" class="mt-2 md:w-2/3">
           <div class="flex items-start gap-2">
             <CatalogPicker
@@ -1555,40 +1559,108 @@ export default {
               :allow-free="false"
               @select="addCatalogItem"
             />
-            <div v-else class="flex flex-col flex-1 min-w-0 gap-1">
+            <template v-else>
               <input
                 ref="freeText"
                 v-model="freeText"
                 type="text"
-                class="!mb-0 !border-amber-400"
+                class="!mb-0 flex-1 min-w-0 !border-amber-400"
                 :placeholder="$t('QUOTES.EDITOR.FREE_PLACEHOLDER')"
                 data-test="quote-free-text"
                 @keydown.enter.prevent="addFreeFromForm"
+                @keydown.esc="freeMode = false"
               />
-            </div>
-            <woot-button
-              v-if="freeMode"
-              size="small"
-              class="flex-shrink-0"
-              :disabled="!freeText.trim()"
-              data-test="quote-free-add"
-              @click="addFreeFromForm"
-            >
-              {{ $t('QUOTES.EDITOR.FREE_ADD') }}
-            </woot-button>
-            <woot-button
+              <woot-button
+                size="small"
+                class="flex-shrink-0"
+                :disabled="!freeText.trim()"
+                :is-loading="addingFree"
+                data-test="quote-free-add"
+                @click="addFreeFromForm"
+              >
+                {{ $t('QUOTES.EDITOR.FREE_ADD') }}
+              </woot-button>
+              <woot-button
+                size="small"
+                variant="clear"
+                color-scheme="secondary"
+                class="flex-shrink-0"
+                @click="freeMode = false"
+              >
+                {{ $t('QUOTES.EDITOR.CANCEL_PICK') }}
+              </woot-button>
+            </template>
+            <div
               v-if="!distributor"
-              size="small"
-              :variant="freeMode ? '' : 'smooth'"
-              :color-scheme="freeMode ? 'warning' : 'secondary'"
-              icon="edit"
-              class="flex-shrink-0"
-              :title="$t('QUOTES.EDITOR.FREE_TOGGLE_HINT')"
-              data-test="quote-free-capture"
-              @click="toggleFree"
+              v-on-clickaway="() => (addMenu = false)"
+              class="relative flex-shrink-0"
             >
-              {{ $t('QUOTES.EDITOR.FREE_CAPTURE') }}
-            </woot-button>
+              <woot-button
+                size="small"
+                variant="clear"
+                color-scheme="secondary"
+                icon="more-vertical"
+                :title="$t('QUOTES.EDITOR.ADD_MENU')"
+                data-test="quote-add-menu"
+                @click="addMenu = !addMenu"
+              />
+              <div
+                v-if="addMenu"
+                class="absolute right-0 z-50 p-1 mt-1 bg-white border rounded-md shadow-xl w-60 dark:bg-slate-800 border-slate-50 dark:border-slate-700"
+              >
+                <button
+                  type="button"
+                  class="w-full px-3 py-2 text-sm text-left rounded-md hover:bg-slate-50 dark:hover:bg-slate-700"
+                  data-test="quote-new-uncatalogued"
+                  @click="newUncatalogued"
+                >
+                  {{ $t('QUOTES.EDITOR.NEW_UNCATALOGUED') }}
+                </button>
+                <button
+                  type="button"
+                  class="w-full px-3 py-2 text-sm text-left rounded-md hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                  :disabled="!canCatalog || !uncataloguedLines().length"
+                  :title="
+                    canCatalog ? '' : $t('QUOTES.EDITOR.CONVERT_NO_PERMISSION')
+                  "
+                  data-test="quote-convert-menu"
+                  @click="openConvert"
+                >
+                  {{ $t('QUOTES.EDITOR.CONVERT_TO_CATALOGUED') }}
+                </button>
+              </div>
+            </div>
+          </div>
+          <div
+            v-if="convertOpen"
+            class="flex flex-col gap-1 p-3 mt-2 rounded-lg bg-slate-50 dark:bg-slate-800"
+            data-test="quote-convert-list"
+          >
+            <p class="m-0 text-xs text-slate-500 dark:text-slate-400">
+              {{ $t('QUOTES.EDITOR.CONVERT_HINT') }}
+            </p>
+            <div
+              v-for="line in uncataloguedLines()"
+              :key="line.catalog_item_id"
+              class="flex items-center justify-between gap-2 text-sm"
+            >
+              <span class="truncate">{{ line.description }}</span>
+              <woot-button
+                size="tiny"
+                variant="smooth"
+                data-test="quote-convert-line"
+                @click="convertLine(line)"
+              >
+                {{ $t('QUOTES.EDITOR.CONVERT') }}
+              </woot-button>
+            </div>
+            <button
+              type="button"
+              class="self-start text-xs text-slate-500 hover:underline"
+              @click="convertOpen = false"
+            >
+              {{ $t('QUOTES.EDITOR.CANCEL_PICK') }}
+            </button>
           </div>
         </div>
         <dl
