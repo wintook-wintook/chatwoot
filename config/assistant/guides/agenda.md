@@ -17,7 +17,7 @@ sources:
   - app/services/cases/meetings/participants.rb
   - app/javascript/dashboard/views/gestorTickets/home/MySummary.vue
   - app/javascript/dashboard/components/contacts/CaseTicket/TicketTasks.vue
-reviewed: 2026-12-07
+reviewed: 2026-12-08
 ---
 ## Para qué sirve
 La Agenda junta todo lo que tienes que hacer: tareas (con fecha, sin hora) y tareas agendadas (con hora: llamadas, reuniones, visitas), y lo que ya se hizo, con su reporte.
@@ -56,8 +56,9 @@ La Agenda junta todo lo que tienes que hacer: tareas (con fecha, sin hora) y tar
 ### Editar una tarea
 1. Haz clic en la tarea o elige «Editar» en su menú ⋮. Se abre «Editar tarea».
 2. Puedes cambiar «Título», «Solicitante» (solo si la tarea no lo tenía), «Responsable», «Descripción (opcional)», «Vence», «Programada para» (el día que piensas hacerla; si queda después del vencimiento avisa «Queda después del vencimiento: se entregará tarde.»), «Prioridad», «Duración estimada» y «Estado».
-3. Si tu empresa tiene la IA de casos, abajo de la descripción hay botones para corregir o mejorar el texto (y deshacerlo).
-4. Pulsa «Guardar». Si el caso está cerrado no se puede modificar: reábrelo primero.
+3. Si la tarea no tiene caso (y está pendiente), abajo del título dice «Sin caso» con el botón «Ligar a un caso». Al abrirlo salen los casos abiertos de su contacto u organización; escribe para buscar entre todos los casos abiertos por folio, título o cliente. Elige uno («Quitar» o «Cambiar» si te equivocas). Al guardar, la tarea pasa a ese caso: sale en sus tareas y en su actividad, y deja de ir sola en la ficha del contacto. No se puede ligar a un caso cerrado, ni una tarea concluida o cancelada.
+4. Si tu empresa tiene la IA de casos, abajo de la descripción hay botones para corregir o mejorar el texto (y deshacerlo).
+5. Pulsa «Guardar». Si el caso está cerrado no se puede modificar: reábrelo primero.
 
 ### Crear una tarea
 1. Pulsa «Nueva tarea» en Inicio › Mi resumen › Tareas, o «Tarea» en la barra de arriba.
@@ -143,6 +144,7 @@ Los reportes (cierre, avance y actividad) salen en la actividad del caso como re
 3. Llegadas: una tabla con Cuándo, Quién, Cliente, Visita y Ubicación («Sin ubicación» si no se tomó); «Exportar CSV» las descarga.
 
 ## Dudas frecuentes
+- ¿Puedo pasar a un caso una tarea que hice sin caso? Sí: ábrela («Editar tarea») y usa «Ligar a un caso»; al guardar queda dentro del caso.
 - ¿Cómo agendo una tarea? Agendar es ponerle día y hora para que entre al calendario. Hay tres caminos: (1) una nueva: «Nueva tarea» en Inicio › Mi resumen › Tareas (o «Tarea» en la barra de arriba) y llena «Fecha programada» y «Hora (opcional)»; con hora queda agendada; (2) una que ya existe y tiene caso: en el caso, menú de la tarea › «Agendar tarea» (día y hora; se puede repetir o hacer «Serie»); (3) una que ya existe sin caso: «Pasar a la agenda» (eliges día, hora y lugar). También se lo puedes pedir a Dali: «agéndame llamar a Mario el jueves a las 10».
 - ¿Una tarea fija que se vuelva a crear cada semana o cada mes? Marca «Se repite» al crearla; se ven en Inicio › Mi resumen › Tareas, pestaña «Que se repiten» (guía [[tareas_que_se_repiten]]).
 - ¿Por qué el vencimiento de una tarea no tiene hora? Una tarea sin agendar no entra al calendario: su vencimiento es solo el día y vence al final de ese día. Si necesitas una hora exacta (cita, llamada, visita), es una tarea agendada: usa «Agendar tarea» o «Pasar a la agenda».

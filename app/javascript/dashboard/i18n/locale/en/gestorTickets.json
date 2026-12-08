@@ -771,6 +771,18 @@
         "NEW_TITLE": "New task",
         "EDIT_TITLE": "Edit task",
         "VIEW_TITLE": "View task",
+        "LINK_CASE": {
+          "BUTTON": "Link to a case",
+          "CHANGE": "Change",
+          "REMOVE": "Remove",
+          "NONE": "No case",
+          "PICKED": "Will be linked to {folio} · {title}",
+          "SEARCH": "Search by folio, title or customer…",
+          "LOADING": "Searching…",
+          "EMPTY": "No open cases match.",
+          "HINT": "Type to search open cases.",
+          "NOTE": "On save, the task moves to that case: it shows in its tasks and activity."
+        },
         "TITLE_LABEL": "Title",
         "DESCRIPTION_LABEL": "Description (optional)",
         "DESCRIPTION_PLACEHOLDER": "Details of what needs to be done...",
