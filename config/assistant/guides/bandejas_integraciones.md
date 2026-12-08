@@ -38,7 +38,7 @@ En Ajustes › Bandejas de Entrada pulsa «Ajustes» de la bandeja. Tiene estas 
 - «Formulario previo al chat» y «Diseño del widget»: solo en el chat del sitio web.
 - «Configuración»: los datos técnicos del canal (por ejemplo, en WhatsApp, el «Token de verificación del webhook» y «Cambiar API Key»).
 - «Diagnóstico» (solo WhatsApp Cloud): revisa con Meta por qué la bandeja no recibe o no envía (ver abajo).
-- «Preguntas de Calificación (Beta)» (solo WhatsApp) y «Llamadas» (solo WhatsApp Cloud, si tu cuenta tiene las llamadas activadas).
+- «Llamadas» (solo WhatsApp Cloud, si tu cuenta tiene las llamadas activadas). Las preguntas para calificar a un prospecto ya no van en la bandeja: las hace el agente «Atención a prospectos» (Agentes IA › Agentes listos › «Qué le preguntas»).
 Si un administrador también quiere ver todas las bandejas, debe agregarse a cada una.
 
 ### Escalar las conversaciones sin respuesta

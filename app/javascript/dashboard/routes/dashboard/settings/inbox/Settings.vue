@@ -27,6 +27,7 @@ import { FEATURE_FLAGS } from '../../../../featureFlags';
 import SenderNameExamplePreview from './components/SenderNameExamplePreview.vue';
 
 const SHOW_AGENT_BOT_TAB = false;
+const SHOW_QUESTIONS_TAB = false;
 
 export default {
   components: {
@@ -182,7 +183,9 @@ export default {
         ];
       }
 
-      if (this.isAWhatsAppChannel) {
+      // «Preguntas de Calificación (Beta)» oculta (2026-12-08): ahora las hace el agente «Atención a prospectos» (Qué le
+      // preguntas). SHOW_QUESTIONS_TAB = true para volver a mostrarla.
+      if (SHOW_QUESTIONS_TAB && this.isAWhatsAppChannel) {
         visibleToAllChannelTabs = [
           ...visibleToAllChannelTabs,
           {
