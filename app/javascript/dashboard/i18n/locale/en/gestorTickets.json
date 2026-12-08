@@ -4075,6 +4075,10 @@
       "WON": "Won"
     },
     "EDITOR": {
+      "EXCHANGE_RATE": "Exchange rate {code} (in {local})",
+      "EXCHANGE_MISSING": "Enter it here or in Catalog › Currencies",
+      "EXCHANGE_NEEDED": "Missing the {code} exchange rate to convert to {to}: enter it on the quote or in Catalog › Currencies.",
+      "CONVERTED_FROM": "Converted from {amount} · rate {rate}",
       "UNCATALOGUED_ERROR": "Could not add.",
       "UNCATALOGUED": "Uncataloged",
       "CONVERT_ERROR": "Could not convert.",

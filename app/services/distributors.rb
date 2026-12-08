@@ -30,14 +30,17 @@ module Distributors
   # Un renglón de su cotización: solo del catálogo y con el precio de su lista (el descuento lo pone él). Si puede
   # cambiar el precio de ese producto («Precio variable» o «Cambiar precios» en su rol: Quotes::PriceGuard, con su
   # grant) se queda el precio que escribió.
-  def item_attrs(account, list_id, attrs, grant: nil)
+  # quote: para convertir a su moneda con su tipo de cambio (Quotes::Exchange).
+  def item_attrs(account, list_id, attrs, grant: nil, quote: nil)
     attrs = attrs.to_h.symbolize_keys
     item = account.catalog_items.find_by(id: attrs[:catalog_item_id])
     raise ArgumentError, I18n.t('distributors.only_catalog') unless item
 
     return attrs if grant && attrs[:unit_price].present? && Quotes::PriceGuard.can_change?(grant, item)
 
-    attrs.merge(unit_price: item.quote_unit_price(list_price(item, list_id)))
+    price = item.quote_unit_price(list_price(item, list_id))
+    price = Quotes::PriceGuard.fixed_price(item, list_id, quote: quote) if quote
+    attrs.merge(unit_price: price)
   end
 
   # El precio de su lista o, si el producto no está en ella (o no tiene lista), el de venta del catálogo (0 si no hay).

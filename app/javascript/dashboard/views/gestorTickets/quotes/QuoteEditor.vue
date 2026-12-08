@@ -21,6 +21,8 @@ import ContactAPI from 'dashboard/api/contacts';
 import CaseTicketsAPI from 'dashboard/api/caseTickets';
 import Spinner from 'shared/components/Spinner.vue';
 import CatalogPicker from '../catalog/CatalogPicker.vue';
+import ExchangeRates from './ExchangeRates.vue';
+import { catalogRates, convert, localCode, neededCodes } from './quoteExchange';
 import QuoteStatusChip from './QuoteStatusChip.vue';
 import QuoteOutcomeModal from './QuoteOutcomeModal.vue';
 import QuoteMilestones from './QuoteMilestones.vue'; // Plan-Organizador-Sectores F1.6
@@ -42,6 +44,7 @@ export default {
   components: {
     Spinner,
     CatalogPicker,
+    ExchangeRates,
     QuoteStatusChip,
     QuoteOutcomeModal,
     OrganizationContactFields,
@@ -56,6 +59,7 @@ export default {
       loading: !!this.quoteId,
       saving: false,
       form: this.blankForm(),
+      loadingQuote: false,
       freeMode: false, // «Nuevo no catalogado»: el campo es texto libre (si no, buscar en el catálogo)
       freeText: '',
       addingFree: false,
@@ -213,6 +217,16 @@ export default {
       if (!code || list.some(c => c.iso_code === code)) return list;
       return [...list, { id: `iso-${code}`, iso_code: code, name: '' }];
     },
+    // Tipo de cambio (2026-12-08): la moneda local, la de la cotización y las extranjeras que entran.
+    localCurrency() {
+      return localCode(this.currencies, this.defaultCurrencyCode);
+    },
+    quoteCurrency() {
+      return (this.form.currency || this.defaultCurrencyCode).toUpperCase();
+    },
+    rateCodes() {
+      return neededCodes(this.quoteCurrency, this.items, this.localCurrency);
+    },
     defaultCurrencyCode() {
       const row = this.currencies.find(c => c.is_default && c.iso_code);
       return (
@@ -297,6 +311,11 @@ export default {
       },
     },
     quoteId: 'load',
+    // Otra moneda: las partidas del catálogo se vuelven a convertir desde su precio de origen.
+    'form.currency'() {
+      if (this.loadingQuote) return;
+      this.reconvert();
+    },
     'form.organization': 'fetchWithholdingsDefault',
   },
   mounted() {
@@ -324,6 +343,7 @@ export default {
         quote_format_id: '',
         payment_term_id: '',
         general_condition_id: '',
+        exchange_rates: {}, // tipo de cambio (quoteExchange)
         price_list_id:
           (this.distributorAccess && this.distributorAccess.price_list_id) ||
           '',
@@ -366,6 +386,9 @@ export default {
         this.taxes = data.taxes || [];
         this.priceLists = data.price_lists || [];
         this.currencies = data.currencies || [];
+        // Cotización nueva: nace con los tipos de cambio del catálogo de Monedas.
+        if (this.isNew && !Object.keys(this.form.exchange_rates || {}).length)
+          this.form.exchange_rates = catalogRates(this.currencies);
       } catch {
         this.taxes = []; // sin lista: «Imp. %» se escribe a mano
       }
@@ -432,6 +455,7 @@ export default {
     },
     apply(quote) {
       this.quote = quote;
+      this.loadingQuote = true; // al abrirla no se vuelven a convertir sus precios guardados
       this.form = {
         contact: quote.contact,
         organization: quote.organization || null,
@@ -446,6 +470,7 @@ export default {
         quote_format_id: quote.quote_format_id || '',
         payment_term_id: quote.payment_term_id || '',
         general_condition_id: quote.general_condition_id || '',
+        exchange_rates: { ...(quote.exchange_rates || {}) },
         // Distribuidor: siempre la lista de su cuenta (el servidor también la pone al guardar).
         price_list_id:
           (this.distributorAccess && this.distributorAccess.price_list_id) ||
@@ -458,6 +483,9 @@ export default {
         extra_taxes: item.extra_taxes || [],
         components: item.components || [],
       }));
+      this.$nextTick(() => {
+        this.loadingQuote = false;
+      });
       // Distribuidor con una cotización que traía otra lista (o ninguna): las partidas toman los precios de la suya.
       if (
         this.distributor &&
@@ -524,15 +552,73 @@ export default {
       else this.linkOpportunity(value ? { opportunity_id: value } : {});
     },
     addCatalogItem(item) {
+      if (!this.form.currency && !this.items.length)
+        this.form.currency = item.currency;
+      // Productos y servicios › Parámetros: su impuesto y, si el precio ya lo incluye, sin él.
+      // Migración CRM Zeus: el de la lista de precios de la cotización, si tiene. En otra moneda, convertido.
+      const source = this.listPrice(item);
+      const sourceCurrency = this.sourceCurrency(item);
+      const price = this.toQuoteCurrency(source, sourceCurrency);
+      if (price === null) {
+        useAlert(
+          this.$t('QUOTES.EDITOR.EXCHANGE_NEEDED', {
+            code: sourceCurrency,
+            to: this.quoteCurrency,
+          })
+        );
+        return;
+      }
       this.items.push({
         ...this.catalogFields(item),
         quantity: 1,
-        // Productos y servicios › Parámetros: su impuesto y, si el precio ya lo incluye, sin él.
-        // Migración CRM Zeus: el de la lista de precios de la cotización, si tiene.
-        unit_price: this.listPrice(item),
+        unit_price: price,
+        source_currency: sourceCurrency,
+        source_unit_price: source,
         discount_percent: 0,
       });
-      if (!this.form.currency) this.form.currency = item.currency;
+    },
+    // La moneda del precio: la del renglón de la lista de la cotización o la del producto.
+    sourceCurrency(item) {
+      const listId = Number(this.form.price_list_id);
+      const row = listId
+        ? (item.prices || []).find(p => p.price_list_id === listId)
+        : null;
+      return ((row && row.currency) || item.currency || this.quoteCurrency)
+        .toString()
+        .toUpperCase();
+    },
+    toQuoteCurrency(amount, from) {
+      return convert(
+        amount,
+        from,
+        this.quoteCurrency,
+        this.form.exchange_rates,
+        this.localCurrency
+      );
+    },
+    // Moneda o tipo de cambio nuevos: cada partida con precio de origen se vuelve a convertir.
+    reconvert() {
+      this.items.forEach(item => {
+        if (!item.source_currency || item.source_unit_price == null) return;
+        const price = this.toQuoteCurrency(
+          item.source_unit_price,
+          item.source_currency
+        );
+        if (price !== null) item.unit_price = price;
+      });
+    },
+    // «Convertido de $1,000.00 MXN · T.C. 17.50» bajo la partida en otra moneda.
+    convertedNote(item) {
+      if (!item.source_currency || item.source_currency === this.quoteCurrency)
+        return '';
+      const code =
+        item.source_currency === this.localCurrency
+          ? this.quoteCurrency
+          : item.source_currency;
+      return this.$t('QUOTES.EDITOR.CONVERTED_FROM', {
+        amount: formatMoney(item.source_unit_price, item.source_currency),
+        rate: (this.form.exchange_rates || {})[code] || '—',
+      });
     },
     // Lo que una partida toma de su producto del catálogo. «No catalogado»: su precio siempre se puede cambiar.
     catalogFields(item) {
@@ -647,7 +733,15 @@ export default {
         });
         this.items.forEach(item => {
           const product = byId[item.catalog_item_id];
-          if (product) item.unit_price = this.listPrice(product);
+          if (!product) return;
+          // El precio de la nueva lista, en su moneda, convertido a la de la cotización.
+          item.source_unit_price = this.listPrice(product);
+          item.source_currency = this.sourceCurrency(product);
+          const price = this.toQuoteCurrency(
+            item.source_unit_price,
+            item.source_currency
+          );
+          if (price !== null) item.unit_price = price;
         });
       } catch {
         // se quedan los precios que tenían
@@ -731,6 +825,8 @@ export default {
           discount_percent: item.discount_percent,
           tax_percent: item.tax_percent,
           tax_rate_id: item.tax_rate_id || null,
+          source_currency: item.source_currency || null,
+          source_unit_price: item.source_unit_price ?? null,
           withholdings: item.withholdings || [],
           extra_taxes: item.extra_taxes || [],
           components: (item.components || []).map(part => ({
@@ -1194,6 +1290,16 @@ export default {
             :disabled="!editable"
           />
         </label>
+        <!-- Tipo de cambio: se ajusta con «Cambiar precios»; al cambiarlo se vuelven a convertir las partidas -->
+        <ExchangeRates
+          v-if="rateCodes.length"
+          v-model="form.exchange_rates"
+          class="md:col-span-2"
+          :codes="rateCodes"
+          :local="localCurrency"
+          :editable="editable && canChangePrices"
+          @change="reconvert"
+        />
 
         <!-- Oportunidad: a qué venta del embudo suma esta cotización -->
         <div class="md:col-span-2">
@@ -1335,6 +1441,13 @@ export default {
                       data-test="quote-item-uncatalogued"
                     >
                       {{ $t('QUOTES.EDITOR.UNCATALOGUED') }}
+                    </span>
+                    <span
+                      v-if="convertedNote(item)"
+                      class="block mt-1 text-xs text-slate-500 dark:text-slate-400"
+                      data-test="quote-item-converted"
+                    >
+                      {{ convertedNote(item) }}
                     </span>
                   </td>
                   <td class="px-1 py-1">

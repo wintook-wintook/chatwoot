@@ -10,6 +10,7 @@
 #  currency               :string(3)        default("MXN"), not null
 #  decided_at             :datetime
 #  discount_total         :decimal(14, 2)   default(0.0), not null
+#  exchange_rates         :jsonb            not null
 #  general_condition_text :text
 #  notes                  :text
 #  number                 :integer          not null
@@ -129,6 +130,8 @@ class Quote < ApplicationRecord
   before_validation -> { self.currency = currency.to_s.upcase.presence || 'MXN' }
   before_save -> { self.payment_term_name = payment_term&.name }, if: :payment_term_id_changed?
   before_save -> { self.general_condition_text = general_condition&.body }, if: :general_condition_id_changed?
+  # Tipo de cambio (2026-12-08): nace con el del catálogo de Monedas; luego se ajusta en la cotización (Quotes::Exchange).
+  before_create -> { self.exchange_rates = Quotes::Exchange.catalog_rates(account) if exchange_rates.blank? && account }
   # Plan-Organizaciones O3 — enviada → prospecto; aceptada → cliente (si la regla está encendida).
   after_commit -> { Organizations::StageRules.call(:prospect_on_quote_sent, self) },
                on: %i[create update], if: -> { saved_change_to_status? && sent? }

@@ -57,6 +57,7 @@ El catálogo es la lista de lo que vende tu empresa (productos y servicios) y de
 1. Es el catálogo de monedas de CRM Zeus: nombre, clave ISO (MXN, USD…), símbolo, importe con letra, si es la local, tipo de cambio fijo y cuál es la predeterminada. Lo cambia el Administrador; también está en Catálogos › Catálogos para organización.
 2. Una cuenta sin monedas recibe sola la suya (Peso mexicano · MXN, local y predeterminada).
 3. En el producto solo se pueden elegir las que tienen clave ISO: sin ella la cotización no sabe en qué moneda va.
+4. El «tipo de cambio fijo» (cuántos de la moneda local vale una de esa moneda, por ejemplo USD 17.50) se captura a mano aquí. Las cotizaciones nuevas lo toman para convertir los productos que están en otra moneda; en cada cotización se puede ajustar (guía cotizaciones).
 
 ### Impuestos adicionales (IEPS…)
 1. En la pestaña «Impuestos», debajo del «Impuesto», está «Impuestos adicionales»: marca los que se suman al principal (por ejemplo IEPS 8 %). Primero dalos de alta en Catálogos › Catálogos para productos y servicios › «Impuestos».

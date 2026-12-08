@@ -12,15 +12,28 @@ module Quotes::PriceGuard
   # «Por catalogar» (una captura libre que se mandó al catálogo) sigue como partida libre: su precio se puede cambiar.
   def can_change?(grant, item) = item.nil? || item.variable_price? || item.uncatalogued? || grant.can?(:change_prices)
 
-  def fixed_price(item, price_list_id) = item.quote_unit_price(item.price_in(price_list_id)).to_d.round(2)
+  # El precio fijo de la partida; con quote, ya convertido a su moneda con su tipo de cambio (Quotes::Exchange).
+  def fixed_price(item, price_list_id, quote: nil)
+    base = item.quote_unit_price(item.price_in(price_list_id)).to_d
+    return base.round(2) unless quote
+
+    rates = Quotes::Exchange.rates_for(quote)
+    (Quotes::Exchange.convert(item.account, base, source_currency(item, price_list_id), quote.currency, rates) || base).round(2)
+  end
+
+  # La moneda del precio: la de su renglón en la lista o, si no está en ella, la del producto.
+  def source_currency(item, price_list_id)
+    row = price_list_id.present? && item.list_prices.detect { |p| p.price_list_id == price_list_id.to_i }
+    (row && row.currency.presence) || item.currency
+  end
 
   # Error si la partida trae otro precio y no se puede. kept: los precios que la partida ya tenía en esta cotización
-  # (una cotización vieja se puede volver a guardar tal cual).
-  def check!(grant, item, price_list_id, unit_price, kept: [])
+  # (una cotización vieja se puede volver a guardar tal cual); quote: para su moneda y tipo de cambio.
+  def check!(grant, item, price_list_id, unit_price, context = {})
     return if unit_price.blank? || can_change?(grant, item)
 
     price = unit_price.to_d.round(2)
-    return if price == fixed_price(item, price_list_id) || kept.include?(price)
+    return if price == fixed_price(item, price_list_id, quote: context[:quote]) || Array(context[:kept]).include?(price)
 
     raise ArgumentError, message(item)
   end

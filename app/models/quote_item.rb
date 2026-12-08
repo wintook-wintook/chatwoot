@@ -2,26 +2,28 @@
 #
 # Table name: quote_items
 #
-#  id               :bigint           not null, primary key
-#  accepted         :boolean
-#  components       :jsonb            not null
-#  description      :string           not null
-#  discount_percent :decimal(5, 2)    default(0.0), not null
-#  extra_taxes      :jsonb            not null
-#  kind             :integer
-#  position         :integer          default(0), not null
-#  quantity         :decimal(12, 2)   default(1.0), not null
-#  tax_percent      :decimal(5, 2)    default(0.0), not null
-#  total            :decimal(14, 2)   default(0.0), not null
-#  unit             :string
-#  unit_price       :decimal(14, 2)   default(0.0), not null
-#  withholdings     :jsonb            not null
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  account_id       :bigint           not null
-#  catalog_item_id  :bigint
-#  quote_id         :bigint           not null
-#  tax_rate_id      :bigint
+#  id                :bigint           not null, primary key
+#  accepted          :boolean
+#  components        :jsonb            not null
+#  description       :string           not null
+#  discount_percent  :decimal(5, 2)    default(0.0), not null
+#  extra_taxes       :jsonb            not null
+#  kind              :integer
+#  position          :integer          default(0), not null
+#  quantity          :decimal(12, 2)   default(1.0), not null
+#  source_currency   :string(3)
+#  source_unit_price :decimal(14, 2)
+#  tax_percent       :decimal(5, 2)    default(0.0), not null
+#  total             :decimal(14, 2)   default(0.0), not null
+#  unit              :string
+#  unit_price        :decimal(14, 2)   default(0.0), not null
+#  withholdings      :jsonb            not null
+#  created_at        :datetime         not null
+#  updated_at        :datetime         not null
+#  account_id        :bigint           not null
+#  catalog_item_id   :bigint
+#  quote_id          :bigint           not null
+#  tax_rate_id       :bigint
 #
 # Indexes
 #

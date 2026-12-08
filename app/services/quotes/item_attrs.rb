@@ -16,7 +16,7 @@ class Quotes::ItemAttrs
 
   # attrs: la partida permitida (hash); add_to_catalog: la casilla de la partida libre.
   def call(attrs, add_to_catalog: false)
-    return Distributors.item_attrs(@account, @quote.price_list_id, attrs, grant: @grant) if @grant.distributor?
+    return Distributors.item_attrs(@account, @quote.price_list_id, attrs, grant: @grant, quote: @quote) if @grant.distributor?
 
     attrs[:catalog_item_id] = @account.catalog_items.where(id: attrs[:catalog_item_id]).pick(:id)
     attrs[:catalog_item_id] ||= Quotes::CatalogExtras.uncatalogued_item(@account, attrs, @user)&.id if add_to_catalog
@@ -30,6 +30,6 @@ class Quotes::ItemAttrs
     item = attrs[:catalog_item_id] && @account.catalog_items.find_by(id: attrs[:catalog_item_id])
     return unless item
 
-    Quotes::PriceGuard.check!(@grant, item, @quote.price_list_id, attrs[:unit_price], kept: @kept[item.id] || [])
+    Quotes::PriceGuard.check!(@grant, item, @quote.price_list_id, attrs[:unit_price], { kept: @kept[item.id], quote: @quote })
   end
 end

@@ -16,6 +16,7 @@
 class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
   PER_PAGE = 25
   ITEM_FIELDS = [:catalog_item_id, :description, :kind, :unit, :quantity, :unit_price, :discount_percent, :tax_percent, :tax_rate_id,
+                 :source_currency, :source_unit_price,
                  { withholdings: %i[id name percent] }, { extra_taxes: %i[id name percent] },
                  { components: %i[catalog_item_id name sku unit per_kit quantity replaceable units_editable] }].freeze
 
@@ -208,16 +209,17 @@ class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
     Quote.statuses.keys.index_with { |status| counts[status] || 0 }.merge('expired' => quotes.expired.count)
   end
 
-  # El distribuidor no cambia lo bloqueado (Distributors).
+  # El distribuidor no cambia lo bloqueado (Distributors). El tipo de cambio solo con «Cambiar precios».
   def quote_params
     permitted = permitted_quote_params
+    permitted = permitted.except(:exchange_rates) unless access_grant.can?(:change_prices)
     access_grant.distributor? ? Distributors.quote_params(permitted, Current.account_user, creating: action_name == 'create') : permitted
   end
 
   def permitted_quote_params
     params.require(:quote).permit(:contact_id, :organization_id, :assignee_id, :opportunity_id, :origin_ticket_id, :currency,
                                   :valid_until, :terms, :notes, :apply_withholdings, :quote_format_id, :payment_term_id,
-                                  :general_condition_id, :price_list_id)
+                                  :general_condition_id, :price_list_id, exchange_rates: {})
   end
 
   def render_error(message)

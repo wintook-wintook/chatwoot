@@ -4086,6 +4086,10 @@
       "WON": "Ganadas"
     },
     "EDITOR": {
+      "EXCHANGE_RATE": "Tipo de cambio {code} (en {local})",
+      "EXCHANGE_MISSING": "Captúralo aquí o en Catálogo › Monedas",
+      "EXCHANGE_NEEDED": "Falta el tipo de cambio de {code} para pasarlo a {to}: captúralo en la cotización o en Catálogo › Monedas.",
+      "CONVERTED_FROM": "Convertido de {amount} · T.C. {rate}",
       "UNCATALOGUED_ERROR": "No se pudo agregar.",
       "UNCATALOGUED": "No catalogado",
       "CONVERT_ERROR": "No se pudo convertir a catalogado.",
