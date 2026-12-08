@@ -55,7 +55,9 @@ export default {
       loading: !!this.quoteId,
       saving: false,
       form: this.blankForm(),
-      freeForm: null, // «Captura libre»: { text, catalog }
+      freeMode: false, // «Captura libre» prendida (si no, buscar producto)
+      freeText: '',
+      freeCatalog: false, // «Mandar a por catalogar»
       items: [],
       openOpportunities: [],
       outcomeStatus: null,
@@ -530,15 +532,21 @@ export default {
       };
     },
     // Captura libre (2026-12-08): por botón; ahí se decide si va a «por catalogar».
-    openFreeForm() {
-      this.freeForm = { text: '', catalog: false };
-      this.$nextTick(() => this.$refs.freeText && this.$refs.freeText.focus());
+    toggleFree() {
+      this.freeMode = !this.freeMode;
+      this.freeText = '';
+      this.freeCatalog = false;
+      if (this.freeMode)
+        this.$nextTick(
+          () => this.$refs.freeText && this.$refs.freeText.focus()
+        );
     },
+    // Se queda en captura libre (para la siguiente); se apaga con el botón.
     addFreeFromForm() {
-      const text = this.freeForm && this.freeForm.text.trim();
+      const text = this.freeText.trim();
       if (!text) return;
-      this.addFreeItem(text, this.freeForm.catalog);
-      this.freeForm = null;
+      this.addFreeItem(text, this.freeCatalog);
+      this.freeText = '';
     },
     // Partida libre: sin producto, o con uno «por catalogar» que salió de una captura libre.
     isFreeLine(item) {
@@ -1265,7 +1273,13 @@ export default {
             </thead>
             <tbody>
               <template v-for="(item, index) in items">
-                <tr :key="`i${index}`" class="align-top">
+                <tr
+                  :key="`i${index}`"
+                  class="align-top"
+                  :class="{
+                    'bg-amber-25 dark:bg-amber-900/10': isFreeLine(item),
+                  }"
+                >
                   <td class="py-1 pr-2">
                     <input
                       v-model="item.description"
@@ -1353,7 +1367,7 @@ export default {
                     >
                       {{ $t('QUOTES.EDITOR.PRICE_FIXED') }}
                     </span>
-                    <span v-else class="leading-10">—</span>
+                    <span v-if="amountsHidden" class="leading-10">—</span>
                   </td>
                   <td class="px-1 py-1">
                     <input
@@ -1533,89 +1547,70 @@ export default {
             </tbody>
           </table>
         </div>
-        <div v-if="editable" class="mt-2 md:w-1/2">
-          <!-- 1. Buscar un producto del catálogo · 2. «Captura libre» (y ahí se decide si va a «por catalogar») -->
+        <!-- Siempre «Buscar producto». «Captura libre» se prende con el botón (queda prendido para capturar varias) y
+             se apaga para volver a buscar productos; ahí se elige si va a «por catalogar» o solo en esta cotización. -->
+        <div v-if="editable" class="mt-2 md:w-2/3">
           <div class="flex items-start gap-2">
             <CatalogPicker
+              v-if="!freeMode"
               :filters="{ sellable: true }"
               :allow-free="false"
               @select="addCatalogItem"
             />
-            <woot-button
-              v-if="!distributor && !freeForm"
-              size="small"
-              variant="smooth"
-              color-scheme="secondary"
-              icon="edit"
-              class="flex-shrink-0"
-              data-test="quote-free-capture"
-              @click="openFreeForm"
-            >
-              {{ $t('QUOTES.EDITOR.FREE_CAPTURE') }}
-            </woot-button>
-          </div>
-          <div
-            v-if="freeForm"
-            class="flex flex-col gap-2 p-3 mt-2 rounded-lg bg-slate-50 dark:bg-slate-800"
-            data-test="quote-free-form"
-          >
-            <label class="text-xs text-slate-600 dark:text-slate-300">
-              {{ $t('QUOTES.EDITOR.FREE_DESCRIPTION') }}
+            <div v-else class="flex flex-col flex-1 min-w-0 gap-1">
               <input
                 ref="freeText"
-                v-model="freeForm.text"
+                v-model="freeText"
                 type="text"
-                class="!mb-0"
+                class="!mb-0 !border-amber-400"
+                :placeholder="$t('QUOTES.EDITOR.FREE_PLACEHOLDER')"
                 data-test="quote-free-text"
                 @keydown.enter.prevent="addFreeFromForm"
               />
-            </label>
-            <label class="flex items-start gap-2 text-sm">
-              <input
-                v-model="freeForm.catalog"
-                type="radio"
-                :value="true"
-                class="m-0 mt-1"
-              />
-              <span>
-                {{ $t('QUOTES.EDITOR.FREE_TO_CATALOG') }}
-                <span class="block text-xs text-slate-500">
-                  {{ $t('QUOTES.EDITOR.FREE_TO_CATALOG_HINT') }}
-                </span>
-              </span>
-            </label>
-            <label class="flex items-start gap-2 text-sm">
-              <input
-                v-model="freeForm.catalog"
-                type="radio"
-                :value="false"
-                class="m-0 mt-1"
-              />
-              <span>
-                {{ $t('QUOTES.EDITOR.FREE_ONLY_HERE') }}
-                <span class="block text-xs text-slate-500">
-                  {{ $t('QUOTES.EDITOR.FREE_ONLY_HERE_HINT') }}
-                </span>
-              </span>
-            </label>
-            <div class="flex gap-2">
-              <woot-button
-                size="small"
-                :disabled="!freeForm.text.trim()"
-                data-test="quote-free-add"
-                @click="addFreeFromForm"
-              >
-                {{ $t('QUOTES.EDITOR.FREE_ADD') }}
-              </woot-button>
-              <woot-button
-                size="small"
-                variant="clear"
-                color-scheme="secondary"
-                @click="freeForm = null"
-              >
-                {{ $t('QUOTES.EDITOR.CANCEL_PICK') }}
-              </woot-button>
+              <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                <label class="flex items-center gap-1 m-0">
+                  <input
+                    v-model="freeCatalog"
+                    type="radio"
+                    :value="false"
+                    class="m-0"
+                  />
+                  {{ $t('QUOTES.EDITOR.FREE_ONLY_HERE') }}
+                </label>
+                <label class="flex items-center gap-1 m-0">
+                  <input
+                    v-model="freeCatalog"
+                    type="radio"
+                    :value="true"
+                    class="m-0"
+                  />
+                  {{ $t('QUOTES.EDITOR.FREE_TO_CATALOG') }}
+                </label>
+              </div>
             </div>
+            <woot-button
+              v-if="freeMode"
+              size="small"
+              class="flex-shrink-0"
+              :disabled="!freeText.trim()"
+              data-test="quote-free-add"
+              @click="addFreeFromForm"
+            >
+              {{ $t('QUOTES.EDITOR.FREE_ADD') }}
+            </woot-button>
+            <woot-button
+              v-if="!distributor"
+              size="small"
+              :variant="freeMode ? '' : 'smooth'"
+              :color-scheme="freeMode ? 'warning' : 'secondary'"
+              icon="edit"
+              class="flex-shrink-0"
+              :title="$t('QUOTES.EDITOR.FREE_TOGGLE_HINT')"
+              data-test="quote-free-capture"
+              @click="toggleFree"
+            >
+              {{ $t('QUOTES.EDITOR.FREE_CAPTURE') }}
+            </woot-button>
           </div>
         </div>
         <dl
