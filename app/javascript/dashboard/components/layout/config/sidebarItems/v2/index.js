@@ -724,7 +724,7 @@ const ventas = accountId => {
       },
       // Plan-Venta-Unidades U1 — piezas únicas que se venden una vez (autos, lotes, casas).
       {
-        icon: 'grid',
+        icon: 'archive', // 'grid' no existe en los íconos de la app (salía sin ícono)
         label: 'UNIT_INVENTORY',
         capability: 'unit_inventory',
         toState: frontendURL(`accounts/${accountId}/unit-inventory`),
