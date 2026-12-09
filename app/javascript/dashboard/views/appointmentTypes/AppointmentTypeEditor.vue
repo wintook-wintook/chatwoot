@@ -489,7 +489,21 @@ export default {
               <input v-model="draft.public" type="checkbox" />
               {{ t('PUBLIC.ON') }}
             </label>
-            <div v-if="draft.public && publicUrl" class="flex flex-col gap-2">
+            <!-- La liga solo sirve con el tipo GUARDADO como público (2026-12-09: se mostraba al marcar la casilla,
+                 antes de guardar, y la página decía que no existe). -->
+            <p
+              v-if="draft.public !== type.public"
+              class="m-0 text-xs text-amber-700 dark:text-amber-300"
+              data-test="booking-public-unsaved"
+            >
+              {{
+                draft.public ? t('PUBLIC.SAVE_TO_ON') : t('PUBLIC.SAVE_TO_OFF')
+              }}
+            </p>
+            <div
+              v-if="draft.public && type.public && publicUrl"
+              class="flex flex-col gap-2"
+            >
               <code class="p-2 text-xs break-all rounded bg-slate-50">
                 {{ publicUrl }}
               </code>

@@ -91,6 +91,8 @@
     },
     "RESOURCES_FIELD": "Necesita (no se empalman)",
     "PUBLIC": {
+      "SAVE_TO_ON": "Pulsa «Guardar» para que la liga y el QR funcionen.",
+      "SAVE_TO_OFF": "Al guardar, la liga y el QR dejan de funcionar.",
       "TITLE": "Página de reservas",
       "ON": "Sale en la página pública de reservas",
       "COPY": "Copiar liga",

@@ -124,6 +124,7 @@ en:
     waitlist: "Hi %{name}, a slot opened for %{type}: %{when}. If you want it, book it here: %{url}"
     deposit: "A deposit of %{amount} is required to hold your appointment. %{instructions}"
     public:
+      unavailable: "This booking page is not available right now. Ask the business to share its link."
       title: "Book your appointment"
       pick_service: "Which service?"
       search_service: "Search your service…"

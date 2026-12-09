@@ -10,6 +10,11 @@ class Public::BookingsController < PublicController
 
   before_action :set_type
   around_action :use_account_locale
+  # Tipo que no es público, inactivo o sin el módulo: un aviso claro en vez de un error (2026-12-09).
+  rescue_from ActiveRecord::RecordNotFound do
+    locale = AppointmentType.find_by(public_token: params[:token].to_s)&.account&.locale.presence || 'es'
+    I18n.with_locale(locale) { render :unavailable, status: :not_found }
+  end
 
   def show
     load_slots

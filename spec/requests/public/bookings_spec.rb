@@ -30,5 +30,9 @@ RSpec.describe 'Reservas públicas' do
     type.update!(public: false)
     get type.public_path
     expect(response).to have_http_status(:not_found)
+    expect(response.body).to include('Esta página de reservas no está disponible') # un aviso, no un error
+
+    get '/reservar/no-existe'
+    expect(response).to have_http_status(:not_found)
   end
 end

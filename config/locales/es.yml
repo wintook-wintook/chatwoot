@@ -112,6 +112,7 @@ es:
     deposit: "Para apartar tu cita se pide un anticipo de %{amount}. %{instructions}"
     public:
       title: "Reserva tu cita"
+      unavailable: "Esta página de reservas no está disponible por ahora. Pide al negocio que te comparta su liga."
       pick_service: "¿Qué servicio quieres?"
       search_service: "Busca tu servicio…"
       pick_person: "¿Con quién?"

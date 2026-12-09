@@ -91,6 +91,8 @@
     },
     "RESOURCES_FIELD": "Necesita (no se empalman)",
     "PUBLIC": {
+      "SAVE_TO_ON": "Press «Save» so the link and QR work.",
+      "SAVE_TO_OFF": "After saving, the link and QR stop working.",
       "TITLE": "Página de reservas",
       "ON": "Sale en la página pública de reservas",
       "COPY": "Copiar liga",
