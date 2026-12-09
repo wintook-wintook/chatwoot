@@ -9,6 +9,7 @@ module Motor2::AttendClock
   module_function
 
   def start(tracking, conversation, function)
+    Motor2::HandoffAssign.waiting!(conversation) # el escalamiento de la bandeja cuenta desde aquí
     hours = function.respond_to?(:attend_hours) ? function.attend_hours : 0
     return unless hours.positive? && conversation
 

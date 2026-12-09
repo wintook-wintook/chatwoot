@@ -668,6 +668,9 @@ RSpec.describe Motor2::Functions::Prospects do
 
       expect(tracking.reload.handed_off_at).to be_present
       expect([tracking.handoff_due_at, tracking.handoff_escalate_at]).to eq([nil, nil])
+      # La bandeja sí lo ve esperando a una persona (el «te paso con…» de la IA no cuenta como respuesta).
+      expect(conversation.reload.additional_attributes['handoff_at']).to be_present
+      expect(Conversation.unattended).to include(conversation)
       TrackingCampaigns::HandoffSweepJob.new.perform(1.day.from_now)
       expect(conversation.messages.where(private: true).pluck(:content).join).not_to include('⏰', '🚨')
     end

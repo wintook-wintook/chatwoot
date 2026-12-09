@@ -15,6 +15,15 @@ module Motor2::HandoffAssign
     conversation.update!(attrs.compact)
   end
 
+  # Solo la marca de entrega (2026-12-09): la ponen TODAS las entregas a una persona (Motor2::AttendClock en los cuatro
+  # agentes listos y el Seguimiento IA al pedir una persona). Sin ella, el «te paso con un asesor» de la IA cuenta como
+  # respuesta y el escalamiento de la bandeja no ve que el cliente sigue esperando.
+  def waiting!(conversation)
+    return unless conversation
+
+    conversation.update!(additional_attributes: conversation.additional_attributes.to_h.merge('handoff_at' => Time.current.utc.iso8601))
+  end
+
   def assignee_for(conversation, target, tracking)
     user = conversation.account.users.where(id: target[:user_id]).pick(:id) if target[:user_id].present?
     user || (tracking&.tracking_campaign&.user_id if conversation.assignee_id.blank?)
