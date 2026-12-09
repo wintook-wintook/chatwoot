@@ -1038,6 +1038,7 @@ const catalogos = accountId => ({
     'sales_routes',
     'surveys_catalog',
     'appointment_types',
+    'unit_types', // faltaba: al entrar se escondía el menú de Catálogos (2026-12-09)
   ],
   menuItems: catalogGroups(accountId),
 });
