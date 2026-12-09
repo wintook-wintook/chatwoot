@@ -28,6 +28,7 @@ import FollowUpPlan from './FollowUpPlan.vue';
 import AfterHandoff from './AfterHandoff.vue';
 import QuoteMode from './QuoteMode.vue';
 import QuoteFollow from './QuoteFollow.vue';
+import AppointmentTypePicker from './AppointmentTypePicker.vue'; // 2026-12-09
 
 const T = 'READY_AGENTS';
 // 2026-12-08 (lo de Atención a prospectos): Cotizaciones al último y, al crear, modo rápido con lo esencial (nombre y
@@ -183,6 +184,9 @@ const blank = () => ({
     attend_hours: 1,
     reply_wait: 15, // segundos antes de contestar (Motor2.wait_for)
     appointment_notice: { on: true, template: '' },
+    // Un solo tipo de cita para todo el agente (Booking::AgentSettings); vacío = las personas de cada área.
+    appointment_type_id: '',
+    appointment_offer: 'slots', // slots | link | both
     quote: { mode: 'off', follow_days: 3 },
     user_id: '',
     team_id: '',
@@ -212,6 +216,7 @@ export default {
     WizardTabs,
     SubTabs,
     AgentBusiness,
+    AppointmentTypePicker,
   },
   props: {
     show: { type: Boolean, default: false },
@@ -308,6 +313,14 @@ export default {
     },
     hasCatalog() {
       return this.sources.some(s => s.key === 'catalog');
+    },
+    // Con tipo de cita, quién atiende y cuánto dura salen del tipo: no se piden en las áreas.
+    typed() {
+      return !!this.form.settings.appointment_type_id;
+    },
+    // Alguna área (o el taller) agenda: entonces se puede elegir el tipo de cita.
+    agendaOn() {
+      return this.takesAppointments || !!this.form.settings.workshop?.booking;
     },
     // Agenda demos o visitas (Comercial) o visitas técnicas (Soporte).
     takesAppointments() {
@@ -446,6 +459,8 @@ export default {
             },
             quote: { mode: 'off', follow_days: 3, ...(settings.quote || {}) },
             workshop: this.workshopOf(settings.workshop || {}),
+            appointment_type_id: settings.appointment_type_id || '',
+            appointment_offer: settings.appointment_offer || 'slots',
           },
         };
       } else {
@@ -873,6 +888,17 @@ export default {
             <p v-if="!areasOn.length" class="m-0 text-xs text-red-600">
               {{ c('AREAS_NONE') }}
             </p>
+            <!-- 2026-12-09: un solo tipo de cita para todo el agente (con tipo: sin personas ni minutos en las áreas) -->
+            <div
+              v-if="agendaOn"
+              class="flex flex-col gap-2 p-3 rounded-lg bg-slate-25 dark:bg-slate-800"
+              data-test="customers-appointment-type"
+            >
+              <AppointmentTypePicker
+                v-model="form.settings.appointment_type_id"
+                :offer.sync="form.settings.appointment_offer"
+              />
+            </div>
             <!-- Las áreas en pestañas (las mismas de Kontrolya); dentro, «Atender esta área» -->
             <SubTabs v-model="openArea" :tabs="areaTabs" />
             <section
@@ -1015,7 +1041,7 @@ export default {
                         </option>
                       </select>
                     </label>
-                    <div v-if="area('support').action === 'visit'">
+                    <div v-if="area('support').action === 'visit' && !typed">
                       <span class="field-label">{{
                         t('FIELDS.APPOINTMENT_USERS')
                       }}</span>
@@ -1119,7 +1145,7 @@ export default {
                         </option>
                       </select>
                     </label>
-                    <div v-if="salesAppointments()">
+                    <div v-if="salesAppointments() && !typed">
                       <span class="field-label">{{
                         t('FIELDS.APPOINTMENT_USERS')
                       }}</span>
@@ -1197,7 +1223,7 @@ export default {
                       </span>
                     </label>
                     <div
-                      v-if="form.settings.workshop.booking"
+                      v-if="form.settings.workshop.booking && !typed"
                       class="p-2 ml-6 rounded-md bg-slate-25 dark:bg-slate-800"
                     >
                       <span class="field-label">{{

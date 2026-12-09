@@ -29,6 +29,17 @@ module Booking::AgentSettings
     { 'offer' => mode, 'booking_url' => url }.compact
   end
 
+  # «Solo la liga» (lo usan Soporte, Taller y la meta del agente para no pedirle horarios).
+  def link_only?(settings) = settings.to_h['offer'] == 'link' && settings.to_h['booking_url'].present?
+
+  # Con «la liga» o «ambas», la cita que el cliente ya reservó en la página pública (este tipo, de aquí en adelante).
+  def link_booking(settings, contact)
+    return nil unless contact && settings.to_h['booking_url'].present? && settings.to_h['appointment_type_id']
+
+    CaseMeeting.where(contact_id: contact.id, appointment_type_id: settings['appointment_type_id'], booking_source: 'public')
+               .where(starts_at: Time.current..).order(:starts_at).first
+  end
+
   def type_for(data, account)
     id = data.to_h.dig('booking', 'appointment_type_id')
     id.present? && account ? AppointmentType.active.find_by(account_id: account.id, id: id) : nil

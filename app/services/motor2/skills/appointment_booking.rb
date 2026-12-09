@@ -43,11 +43,9 @@ module Motor2::Skills::AppointmentBooking
 
   # La cita que el cliente ya reservó solo en la página pública (este tipo, de aquí en adelante).
   def link_booked_line
-    contact = @turn.conversation&.contact
-    return nil unless link_offer? && booking_type && contact
+    return nil unless link_offer?
 
-    meeting = CaseMeeting.where(contact_id: contact.id, appointment_type_id: booking_type.id, booking_source: 'public')
-                         .where(starts_at: Time.current..).order(:starts_at).first
+    meeting = Booking::AgentSettings.link_booking(config.skill('appointments'), @turn.conversation&.contact)
     meeting && "YA RESERVÓ POR LA LIGA: #{self.class.label(meeting.starts_at.in_time_zone(zone))} (con #{meeting.organizer&.name})."
   end
 

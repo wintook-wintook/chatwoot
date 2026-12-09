@@ -74,13 +74,18 @@ class Motor2::Skills::Goal < Motor2::Skills::Base
   # Con «su cuenta» (Motor2::Skills::QuoteCart) el paso hacia la meta es irla armando: primero «¿Te lo agrego a tu
   # cuenta?» y, con cosas en ella, «¿Te agendo todo?» (o la cotización).
   def invite
-    return TEXT[goal][:invite] unless cart_on?
+    return plain_invite unless cart_on?
     return '¿Te lo agrego a tu cuenta?' if Array(state['cart']).empty? && !state['cart_declined']
 
     goal == 'appointment' ? '¿Te agendo todo?' : '¿Te preparo la cotización?'
   end
 
   def cart_on? = @turn.find_skill('quote')&.cart? == true
+
+  def plain_invite = goal == 'appointment' && link_only? ? '¿Te paso la liga para que elijas tu horario?' : TEXT[goal][:invite]
+
+  # 2026-12-09: cómo le ofrece la cita (Booking::AgentSettings): con la liga, reservar en la página cuenta como logrado.
+  def link_only? = Booking::AgentSettings.link_only?(config.skill('appointments'))
 
   def after_text = goal == 'appointment' ? 'puedes mover o cancelar su cita' : 'resuelve sus dudas de la cotización'
 
@@ -96,7 +101,9 @@ class Motor2::Skills::Goal < Motor2::Skills::Base
   # Alguna de sus citas sigue agendada (Motor2::Skills::AppointmentList).
   def appointment_booked?
     ids = [*Array(state['appointments']).pluck('meeting_id'), state.dig('appointment', 'meeting_id')].compact
-    ids.any? && CaseMeeting.exists?(id: ids, status: :scheduled)
+    return true if ids.any? && CaseMeeting.exists?(id: ids, status: :scheduled)
+
+    Booking::AgentSettings.link_booking(config.skill('appointments'), @turn.conversation&.contact).present?
   end
 
   def declined? = state['goal_declined'] == true

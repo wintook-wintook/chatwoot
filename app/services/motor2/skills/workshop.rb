@@ -46,7 +46,7 @@ class Motor2::Skills::Workshop < Motor2::Skills::Base
     lines = ['- TALLER: para «¿cómo va?», «¿ya está?» o «¿cuándo me lo dan?» usa estado_equipo y contesta SOLO con lo que ' \
              'regrese. No prometas otra fecha que la fecha promesa ni des precios que no estén en una cotización; para ' \
              'autorizar una cotización mándale su liga (ahí escoge qué autoriza).']
-    lines << '  Si quiere traer su equipo: pídele placa o serie y la falla, llama registrar_equipo y luego ofrécele horarios.' if booking?
+    lines << "  Si quiere traer su equipo: pídele placa o serie y la falla, llama registrar_equipo y luego #{entry_offer}." if booking?
     lines << '  Si te dice su kilometraje u horas de uso, anótalo con anotar_lectura.' if setting(:readings)
     lines << '  Si dice que volvió a fallar algo que ya le arreglaron, usa reportar_garantia.' if setting(:warranty)
     lines << "  Para recoger su equipo: #{pickup}." if pickup.present?
@@ -74,6 +74,10 @@ class Motor2::Skills::Workshop < Motor2::Skills::Base
   end
 
   def booking? = setting(:booking) == true && config.skill_on?(:appointments)
+
+  def entry_offer
+    Booking::AgentSettings.link_only?(config.skill('appointments')) ? 'mándale la liga de reservas' : 'ofrécele horarios'
+  end
 
   def pickup = setting(:pickup).to_s.presence || config.function.try(:business_info, :business_coverage).to_s.first(300)
 
