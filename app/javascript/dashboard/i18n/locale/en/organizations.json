@@ -1,5 +1,20 @@
 {
   "ORGANIZATIONS": {
+    "RELATED": {
+      "TITLE": "Also works with",
+      "EMPTY": "Only with their main organization.",
+      "ADD_LINK": "Add another organization",
+      "ADD": "Add",
+      "CANCEL": "Cancel",
+      "ROLE_PLACEHOLDER": "Their role (accountant, purchasing…)",
+      "REMOVE": "Remove",
+      "REMOVE_CONFIRM": "Remove «{name}» from the organizations they work with? Their main organization does not change.",
+      "ERROR": "Could not save.",
+      "HERE": "Also works here",
+      "HERE_ROLE": "Also works here · {role}",
+      "REMOVE_HERE_CONFIRM": "{name} no longer works with this organization? Their main organization does not change.",
+      "ALSO_WITH": "Also works with:"
+    },
     "INTERNAL_USE": "Internal use",
     "TITLE": "Organizations",
     "DESCRIPTION": "Prospects and customers, companies or general public, with their contacts.",

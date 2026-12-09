@@ -87,6 +87,8 @@
         "LABEL": "Convertidas y descartadas:",
         "HELP": "Para que esas columnas no crezcan sin fin. No se borra nada y las métricas cuentan todo.",
         "LAST_DAYS": "Últimos {days} días",
+        "TODAY": "Hoy",
+        "ONLY_TODAY": "Ver solo las de hoy",
         "ALL": "Todas",
         "OLDER": "+ {count} más antiguas · ver",
         "ONLY_RECENT": "Ver solo los últimos {days} días"
@@ -411,6 +413,20 @@
       "LOADING_DATA": "Error al cargar datos del tablero",
       "LOADING_PROCESS": "Error al cargar datos del etapa",
       "MOVING_ITEM": "Error al mover elemento"
+    },
+    "UI": {
+      "LABEL_BADGE": "Label: {label}",
+      "STATUS_BADGE": "Status: {status}",
+      "REFRESH": "Actualizar",
+      "LOADING_BOARD": "Cargando tablero...",
+      "NEED_TYPE_HINT": "Para comenzar, necesitas crear al menos un tipo de proceso Kanban.",
+      "LOADING_PROCESSES": "Cargando procesos...",
+      "FIRST_PROCESS_HINT": "Crea tu primer proceso Kanban para comenzar a organizar conversaciones.",
+      "CREATE_FIRST_COLUMN": "Crear primera columna",
+      "LOADING": "Cargando...",
+      "ERROR": "Error",
+      "DEFAULT": "Default",
+      "SYSTEM": "System"
     }
   }
 }

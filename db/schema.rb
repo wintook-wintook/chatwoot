@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_12_100000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_13_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1627,6 +1627,19 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_12_100000) do
     t.index ["inbox_id"], name: "index_contact_inboxes_on_inbox_id"
     t.index ["pubsub_token"], name: "index_contact_inboxes_on_pubsub_token", unique: true
     t.index ["source_id"], name: "index_contact_inboxes_on_source_id"
+  end
+
+  create_table "contact_organizations", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "contact_id", null: false
+    t.bigint "organization_id", null: false
+    t.string "role"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_contact_organizations_on_account_id"
+    t.index ["contact_id", "organization_id"], name: "index_contact_organizations_on_contact_id_and_organization_id", unique: true
+    t.index ["contact_id"], name: "index_contact_organizations_on_contact_id"
+    t.index ["organization_id"], name: "index_contact_organizations_on_organization_id"
   end
 
   create_table "contact_trackings", force: :cascade do |t|
@@ -4644,6 +4657,9 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_12_100000) do
   add_foreign_key "command_sessions", "conversations"
   add_foreign_key "command_sessions", "inboxes"
   add_foreign_key "command_sessions", "users", on_delete: :cascade
+  add_foreign_key "contact_organizations", "accounts", on_delete: :cascade
+  add_foreign_key "contact_organizations", "contacts", on_delete: :cascade
+  add_foreign_key "contact_organizations", "organizations", on_delete: :cascade
   add_foreign_key "contact_trackings", "accounts"
   add_foreign_key "contact_trackings", "contacts"
   add_foreign_key "contact_trackings", "contracts", on_delete: :nullify

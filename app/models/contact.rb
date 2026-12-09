@@ -75,6 +75,9 @@ class Contact < ApplicationRecord # rubocop:disable Metrics/ClassLength -- ya pa
   validate :owner_belongs_to_account, if: :will_save_change_to_owner_id?
   # Plan-Organizaciones O1 — la empresa o el público en general que es prospecto o cliente.
   belongs_to :organization, optional: true
+  # Otras organizaciones con las que trabaja (además de la principal), con su papel (2026-12-09).
+  has_many :contact_organizations, dependent: :destroy
+  has_many :related_organizations, through: :contact_organizations, source: :organization
   # Campaña con Vendedor IA: vino de una lista fría de correos; en cuarentena no sale en Contactos (ProspectList)
   belongs_to :prospect_list, optional: true
   has_many :event_attendees, dependent: :destroy # Plan-Eventos E1
@@ -90,6 +93,8 @@ class Contact < ApplicationRecord # rubocop:disable Metrics/ClassLength -- ya pa
   has_many :maintenance_plans, dependent: :destroy_async # Plan-Trabajo-Campo R4
   has_many :contracts # rubocop:disable Rails/HasManyOrHasOneDependent
   include ContactOwnedRecords
+  # Con historia del negocio no se borra (2026-12-09); va después para correr primero (prepend).
+  include ContactDeletionGuard
   # Seguimiento IA y Agentes listos: la FK no deja borrar el contacto si quedan filas.
   has_many :ai_follow_ups, dependent: :destroy
   has_many :ready_agent_sessions, dependent: :destroy
@@ -126,6 +131,8 @@ class Contact < ApplicationRecord # rubocop:disable Metrics/ClassLength -- ya pa
   after_update_commit :dispatch_update_event
   after_destroy_commit :dispatch_destroy_event
   before_save :sync_contact_attributes
+  # La que pasa a ser su principal ya no va en «También trabaja con».
+  after_save :drop_principal_from_related, if: :saved_change_to_organization_id?
 
   enum contact_type: { visitor: 0, lead: 1, customer: 2 }
 
@@ -251,6 +258,26 @@ class Contact < ApplicationRecord # rubocop:disable Metrics/ClassLength -- ya pa
     owner_id || organization&.owner_id
   end
 
+  # Sus organizaciones: la principal primero y luego con las que también trabaja.
+  def organization_ids_all
+    related = contact_organizations.loaded? ? contact_organizations.map(&:organization_id) : contact_organizations.pluck(:organization_id)
+    [organization_id, *related].compact.uniq
+  end
+
+  # Las otras organizaciones con las que trabaja, en palabras: «Beta (contador), Gama» (agentes y Dali).
+  def related_organizations_text
+    contact_organizations.includes(:organization).map { |l| [l.organization&.name, (" (#{l.role})" if l.role)].join }.join(', ')
+  end
+
+  # «· también trabaja con: Beta (contador)» o nil, para la línea del cliente en los prompts.
+  def also_works_with_line
+    others = related_organizations_text.presence
+    others && "también trabaja con: #{others}"
+  end
+
+  # ¿Trabaja con esa organización (principal o relacionada)?
+  def works_with?(organization_id) = organization_id.present? && organization_ids_all.include?(organization_id.to_i)
+
   private
 
   def ip_lookup
@@ -323,6 +350,10 @@ class Contact < ApplicationRecord # rubocop:disable Metrics/ClassLength -- ya pa
 
   def adopt_unlinked_records
     Organizations::ContactRecords.new(self).adopt_unlinked!(organization_id) if organization_id
+  end
+
+  def drop_principal_from_related
+    contact_organizations.where(organization_id: organization_id).destroy_all if organization_id
   end
 
   def organization_in_account

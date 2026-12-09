@@ -118,7 +118,7 @@ class AiFollowUps::Prompt
     contact = @follow_up.contact || @follow_up.conversation&.contact
     return 'sin datos' unless contact
 
-    [contact.name, contact.organization&.name, contact.email, contact.phone_number].compact_blank.join(' · ')
+    [contact.name, contact.organization&.name, contact.also_works_with_line, contact.email, contact.phone_number].compact_blank.join(' · ')
   end
 
   def ai_note_block

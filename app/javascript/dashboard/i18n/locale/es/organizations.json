@@ -1,5 +1,20 @@
 {
   "ORGANIZATIONS": {
+    "RELATED": {
+      "TITLE": "También trabaja con",
+      "EMPTY": "Solo con su organización principal.",
+      "ADD_LINK": "Agregar otra organización",
+      "ADD": "Agregar",
+      "CANCEL": "Cancelar",
+      "ROLE_PLACEHOLDER": "Su papel (contador, compras…)",
+      "REMOVE": "Quitar",
+      "REMOVE_CONFIRM": "¿Quitar a «{name}» de las organizaciones con las que trabaja? Su organización principal no cambia.",
+      "ERROR": "No se pudo guardar.",
+      "HERE": "También trabaja aquí",
+      "HERE_ROLE": "También trabaja aquí · {role}",
+      "REMOVE_HERE_CONFIRM": "¿{name} ya no trabaja con esta organización? Su organización principal no cambia.",
+      "ALSO_WITH": "También trabaja con:"
+    },
     "INTERNAL_USE": "Uso interno",
     "TITLE": "Organizaciones",
     "DESCRIPTION": "Los prospectos y clientes, empresas o público en general, con sus contactos.",

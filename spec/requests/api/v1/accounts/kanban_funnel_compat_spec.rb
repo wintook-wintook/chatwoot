@@ -4,7 +4,7 @@ require 'rails_helper'
 
 # Embudo de contactos — lo que el tablero de conversaciones ya hacía sigue igual
 # para los tableros existentes (todo lo nuevo viene apagado).
-RSpec.describe 'Tablero de conversaciones (compatibilidad)', type: :request do
+RSpec.describe 'Tablero de conversaciones (compatibilidad)' do
   let(:account) { create(:account) }
   let(:admin) { create(:user, account: account, role: :administrator) }
   let(:inbox) { create(:inbox, account: account) }
@@ -60,6 +60,20 @@ RSpec.describe 'Tablero de conversaciones (compatibilidad)', type: :request do
     expect(card['id']).to eq(conversation.display_id)
     expect(card['kanban_move']).to include('source' => 'automation')
     expect(card).to have_key('case_ticket')
+  end
+
+  it '«Hoy»: con closed_since (la medianoche de quien lo ve) solo lo que llegó hoy; lo de ayer va en «más antiguas»' do
+    second_column.update!(stage_kind: :converted)
+    yesterday = create(:conversation, account: account, inbox: inbox)
+    [conversation, yesterday].each { |c| c.update!(kanban_type_process_id: board.id, kanban_process_id: second_column.id) }
+    conversation.update_columns(kanban_moved_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+    yesterday.update_columns(kanban_moved_at: 1.day.ago.end_of_day - 1.minute) # rubocop:disable Rails/SkipsModelValidations
+    params = { kanban_type_process_id: board.id, kanban_process_id: second_column.id, closed_since: Time.current.beginning_of_day.iso8601 }
+
+    get "#{base}/conversations/kanban/filter_by_both_kanban", params: params, headers: admin.create_new_auth_token
+
+    expect(response.parsed_body['data'].pluck('id')).to eq([conversation.display_id])
+    expect(response.parsed_body['meta']['older_count']).to eq(1)
   end
 
   it 'en Convertido/Descartado con closed_days solo trae lo reciente y cuenta lo demás' do
