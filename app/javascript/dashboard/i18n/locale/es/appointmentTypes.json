@@ -170,6 +170,13 @@
       "CONFIRMED": "Confirmó"
     },
     "PICKER": {
+      "OFFER": {
+        "LABEL": "Cómo le ofrece la cita",
+        "SLOTS": "Le da horarios en el chat",
+        "LINK": "Le manda la liga de reservas (elige él en el calendario)",
+        "BOTH": "Ambas: horarios y la liga, por si prefiere ver todo el calendario",
+        "NOT_PUBLIC": "Para mandar la liga, marca este tipo de cita como público («Página de reservas») y guárdalo."
+      },
       "LABEL": "Agenda con un tipo de cita",
       "NONE": "Sin tipo (usa los campos de abajo)",
       "HINT_ON": "Quién atiende, la duración ({minutes} min), la modalidad y las reglas salen del tipo de cita.",

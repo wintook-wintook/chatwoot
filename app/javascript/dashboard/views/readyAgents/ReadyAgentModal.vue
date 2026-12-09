@@ -112,6 +112,7 @@ const blank = kind => ({
     only_prospects: true,
     // Plan-Agenda-Citas: con un tipo de cita, lo de abajo sale del tipo ('' = sus campos de siempre).
     appointment_type_id: '',
+    appointment_offer: 'slots', // cómo ofrece la cita: slots | link | both (AppointmentTypePicker)
     // Citas: con quién (Google conectado), duración, tipo y lugar o liga.
     appointment_user_ids: [],
     appointment_minutes: '30',
@@ -1252,6 +1253,7 @@ export default {
               <!-- Plan-Agenda-Citas: el tipo de cita de la cuenta (vacío = los campos de abajo) -->
               <AppointmentTypePicker
                 v-model="form.settings.appointment_type_id"
+                :offer.sync="form.settings.appointment_offer"
               />
               <span
                 v-if="!form.settings.appointment_type_id"

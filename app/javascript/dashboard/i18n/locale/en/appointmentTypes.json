@@ -170,6 +170,13 @@
       "CONFIRMED": "Confirmed"
     },
     "PICKER": {
+      "OFFER": {
+        "LABEL": "How it offers the appointment",
+        "SLOTS": "Gives times in the chat",
+        "LINK": "Sends the booking link (they pick in the calendar)",
+        "BOTH": "Both: times and the link, in case they prefer the full calendar",
+        "NOT_PUBLIC": "To send the link, make this appointment type public («Booking page») and save it."
+      },
       "LABEL": "Book with an appointment type",
       "NONE": "No type (uses the fields below)",
       "HINT_ON": "Quién atiende, la duración ({minutes} min), la modalidad y las reglas salen del tipo de cita.",

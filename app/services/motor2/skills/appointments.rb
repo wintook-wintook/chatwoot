@@ -39,9 +39,11 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
 
   def self.label(time) = "#{DAYS[time.wday]} #{time.day} de #{MONTHS[time.month - 1]}, #{time.strftime('%H:%M')}"
 
-  def on? = super && integration_ids.any?
+  # Con «solo la liga» (AppointmentBooking) no hace falta Google: el cliente reserva en la página.
+  def on? = super && (integration_ids.any? || link_only?)
 
-  def tools
+  # AppointmentBooking#tools: estas, sin las de horarios con «solo la liga».
+  def all_tools
     [fn('ver_horarios', 'Horarios libres para la cita (3). Sin «desde», los más próximos; con un día (YYYY-MM-DD) desde ' \
                         'ese día; con día y hora (YYYY-MM-DDTHH:MM) dice si ese horario exacto está libre.', { desde: STR }.merge(service_params)),
      fn('agendar_cita', 'Agenda la cita en el horario que el cliente eligió (uno que salió en ver_horarios).',
@@ -61,13 +63,13 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
         de su esposa no va dentro de la suya): agéndala aparte, con «para».
         Puede tener varias citas (otro día, otro servicio o para otra persona: pregúntale su nombre y qué servicio quiere —no
         supongas el de la cita anterior— y pásalo en «para»; si la quiere a la misma hora que la suya, busca ese horario
-        exacto).#{services_instructions}
+        exacto).#{services_instructions}#{booking_link_instructions}
     TEXT
   end
 
   def memory
     days = (0..7).map { |i| (now + i.days).then { |d| "#{DAYS[d.wday]} #{d.strftime('%Y-%m-%d')}" } }
-    ["DÍAS: #{days.join(', ')}", booked_lines].compact.join("\n")
+    ["DÍAS: #{days.join(', ')}", booked_lines, link_booked_line].compact.join("\n")
   end
 
   # Contestó con uno de los horarios que se le dieron: el código ya sabe cuál.

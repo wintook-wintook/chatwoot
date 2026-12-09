@@ -133,7 +133,9 @@ class Motor2::Functions::Form
 
     id = settings['appointment_type_id'].to_s.presence&.to_i
     id = nil unless id && AppointmentType.exists?(account_id: @account.id, id: id)
-    data['booking'] = { 'appointment_type_id' => id }.compact
+    # Cómo le ofrece la cita (2026-12-09): horarios en el chat, la liga de reservas o ambas.
+    offer = settings['appointment_offer'].to_s.presence_in(Booking::AgentSettings::OFFERS) if id
+    data['booking'] = { 'appointment_type_id' => id, 'offer' => offer }.compact
   end
 
   def assign_settings(kind)

@@ -32,6 +32,12 @@ class Motor2::Skills::Qualify < Motor2::Skills::Base
                              'YA 2 o 3 horarios de ver_horarios (agendar la cita lo califica); si no cumple, pregúntale solo ' \
                              'lo que falte para saberlo. Si pregunta algo, contéstale.'
 
+  # Cómo ofrece la cita (Booking::AgentSettings offer, 2026-12-09): con la liga de reservas no se dan horarios en el chat.
+  LINK_STEP = { 'link' => 'mándale la liga de reservas (la de LIGA DE RESERVAS) para que elija día y hora; NO le des ' \
+                          'horarios. Luego llama prospecto_calificado.',
+                'both' => 'llama ver_horarios y ofrécele 2 o 3 de los que regrese, tal cual (NUNCA inventes horarios), y ' \
+                          'dale también la liga de reservas (LIGA DE RESERVAS) por si prefiere ver el calendario.' }.freeze
+
   def self.key = 'qualify'
 
   def on? = config.skill_on?(key)
@@ -104,6 +110,8 @@ class Motor2::Skills::Qualify < Motor2::Skills::Base
     return 'te pidió su cotización: mándasela ahora con cotizar y despídete con el siguiente paso.' if quote_asked?
 
     if config.skill_on?(:appointments)
+      return LINK_STEP[booking_offer] if LINK_STEP.key?(booking_offer)
+
       'llama ver_horarios y ofrécele 2 o 3 de los que regrese, tal cual (NUNCA inventes horarios); no llames prospecto_calificado.'
     else
       'llama prospecto_calificado y despídete con el siguiente paso.'
@@ -205,7 +213,16 @@ class Motor2::Skills::Qualify < Motor2::Skills::Base
   end
 
   def all_answered_note
-    config.function.respond_to?(:appointment?) && config.function.appointment? ? ALL_ANSWERED_APPOINTMENT : ALL_ANSWERED
+    return ALL_ANSWERED unless config.function.respond_to?(:appointment?) && config.function.appointment?
+    return ALL_ANSWERED_APPOINTMENT unless LINK_STEP.key?(booking_offer)
+
+    "YA CONTESTÓ TODAS TUS PREGUNTAS: no inventes otras. Si cumple lo de «calificado», #{LINK_STEP[booking_offer]} " \
+      'Si no cumple, pregúntale solo lo que falte para saberlo. Si pregunta algo, contéstale.'
+  end
+
+  def booking_offer
+    booking = config.skill('appointments').to_h
+    booking['booking_url'].present? ? booking['offer'] : nil
   end
 
   # Calificarlo pide antes los datos obligatorios del contacto (los que marcó la empresa).
