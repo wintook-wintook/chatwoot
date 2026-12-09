@@ -52,7 +52,9 @@ class Motor2::Runner < Cases::Ai::BaseService
     @canned_used = []
     @seen = []
     @evidence = [] # lo que regresaron las fuentes en este turno (Motor2::AreaChecks#ensure_evidence)
-    @noted_contact = {} # lo que el cliente dio con actualizar_contacto en este turno (Calificar lo revisa)
+    # Lo que el cliente dio con actualizar_contacto (Calificar, citas y cotización lo revisan); vive en el estado para
+    # no pedírselo otra vez en el siguiente mensaje (2026-12-09).
+    @noted_contact = @state.contact
     @decision = nil
     @attachments = []
     @after = []

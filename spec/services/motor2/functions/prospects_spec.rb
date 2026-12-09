@@ -197,6 +197,22 @@ RSpec.describe Motor2::Functions::Prospects do
     expect(conversation.messages.where(private: true).pluck(:content).join).to include('la creé como prospecto')
   end
 
+  it 'con datos obligatorios: lo que dio en un mensaje cuenta en los siguientes (chat de prueba, sin guardar en el contacto)' do
+    save_agent(settings.merge('required_contact' => %w[email company]), template: agent)
+    stub_model(tool_call('actualizar_contacto', { correo: 'core@acme.com', empresa: 'Acme5' }), answer('Gracias. ¿Qué buscas?'))
+    first = Motor2::Probe.new(agent.reload, messages: [{ role: 'user', content: 'core@acme.com acme5' }]).call
+    expect(first[:state]['contact']).to eq('correo' => 'core@acme.com', 'empresa' => 'Acme5')
+
+    stub_model(tool_call('prospecto_calificado', { resumen: 'Listo', temperatura: 'tibio' }), answer('Listo, Ana te escribe.'))
+    history = [{ role: 'user', content: 'core@acme.com acme5' }, { role: 'assistant', content: 'Gracias. ¿Qué buscas?' },
+               { role: 'user', content: 'sí, me interesa' }]
+    second = Motor2::Probe.new(agent.reload, messages: history, state: first[:state]).call
+    expect(Array(second[:decision]).first).to eq('qualified')
+
+    runner = Motor2::Runner.new(Motor2::Config.new(agent), state: Motor2::State.new(first[:state]), history: [])
+    expect(Motor2::Prompt.new(runner, Motor2::Skills.for(runner)).system).to include('DATOS DEL CONTACTO QUE YA TE DIO', 'correo=core@acme.com')
+  end
+
   it 'productos y precios: el catálogo entra a sus fuentes y se busca con buscar_en_fuentes (los de antes con la casilla también)' do
     account.catalog_items.create!(name: 'Pickup 2020', price: 320_000, active: true)
     names = lambda do

@@ -59,9 +59,10 @@ class Motor2::Skills::Data < Motor2::Skills::Base
   end
 
   def memory
+    contact = contact_memory
     saved = state.data.slice(*fields.pluck('key'))
     pending = fields.select { |f| ask?(f) && saved[f['key']].blank? }.pluck('key')
-    lines = []
+    lines = [contact].compact
     lines << "DATOS QUE YA TIENES: #{saved.map { |k, v| "#{k}=#{v}" }.join(', ')}" if saved.any?
     lines << "TE FALTA PREGUNTAR (en orden): #{pending.join(', ')}" if pending.any?
     lines.join("\n")
@@ -72,6 +73,12 @@ class Motor2::Skills::Data < Motor2::Skills::Base
   end
 
   private
+
+  # Lo que ya dio (nombre, correo, empresa, ciudad): no se le vuelve a pedir.
+  def contact_memory
+    known = state.contact.compact_blank
+    "DATOS DEL CONTACTO QUE YA TE DIO (no se los vuelvas a pedir): #{known.map { |k, v| "#{k}=#{v}" }.join(', ')}" if known.any?
+  end
 
   def fields
     @fields ||= Array(setting(:fields)).filter_map do |f|
