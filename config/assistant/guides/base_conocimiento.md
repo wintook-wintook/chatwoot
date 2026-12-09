@@ -8,7 +8,7 @@ sources:
   - app/javascript/dashboard/routes/dashboard/settings/knowledgeSources/*.vue
   - app/javascript/dashboard/routes/dashboard/settings/knowledgeSources/api.js
   - app/javascript/dashboard/i18n/locale/es/settings.json
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 La Base de Conocimiento junta la información de la que tus agentes IA sacan sus respuestas: tus respuestas predefinidas, los artículos del Centro de Ayuda, foros, documentos y hojas de Google. Cuando un cliente pregunta algo, el agente busca aquí por significado y contesta con lo que encuentra, en lugar de inventarlo.
@@ -23,8 +23,8 @@ Algunas empresas ven además pestañas de configuración o de conexión con su s
 ## Cómo se hace
 ### Saber qué fuentes hay
 Hay dos fuentes que ya vienen y no se dan de alta:
-- Respuestas predefinidas: las de Catálogos › Respuestas Predefinidas.
-- Centro de Ayuda: los artículos de tu Centro de ayuda.
+- Respuestas predefinidas: las de Catálogos › Respuestas Predefinidas ([[canned_responses]]).
+- Centro de Ayuda: los artículos de tu Centro de ayuda ([[help_center]]).
 Y estas se agregan a mano: Discourse (un foro), Agente de Servicio CONTPAQi, y, si la empresa tiene activa la integración de Google, Google Doc y Google Sheets.
 
 ### Agregar una fuente
@@ -48,7 +48,7 @@ Una hoja en modo «Datos» se busca exacto en sus filas: el número lo calcula e
 2. En «Consulta» escribe una pregunta como la haría un cliente y pulsa «Buscar». Verás los textos que el agente usaría.
 
 ## Preguntas frecuentes
-- ¿Qué agentes la usan? Los Agentes a medida del Motor 1.0: cada tema de su Entrenamiento dice de qué fuente saca la respuesta (ver [[agentes_ia]]). Los del Motor 2.0 y los Agentes listos: las respuestas predefinidas siempre y, además, las fuentes que marques en su paso «Qué sabe», en el orden de consulta que elijas (ver [[agentes_listos]]). Seguimiento IA («Delegar seguimiento») solo usa las respuestas predefinidas y la nota IA del contacto.
+- ¿Qué agentes la usan? Los Agentes a medida del Motor 1.0: cada tema de su Entrenamiento dice de qué fuente saca la respuesta (ver [[agentes_ia]]). Los del Motor 2.0 y los Agentes listos: las respuestas predefinidas siempre y, además, las fuentes que marques en su paso «Qué sabe», en el orden de consulta que elijas (ver [[agentes_listos]], [[ready_agents]]). Seguimiento IA («Delegar seguimiento») solo usa las respuestas predefinidas y la nota IA del contacto.
 - ¿Por qué no sale mi respuesta predefinida? Revisa que la fuente esté activa y sincronizada. Para buscar por significado hace falta la integración de OpenAI de la empresa; sin ella la tarjeta lo avisa.
 - Google Doc y Google Sheets usan la conexión de Google de la cuenta, y el documento debe poderse abrir con esa cuenta.
 - Discourse no se sincroniza: se consulta en vivo.

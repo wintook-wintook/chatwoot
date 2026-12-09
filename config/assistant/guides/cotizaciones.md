@@ -122,3 +122,6 @@ Cuando se vuelva a mostrar:
 
 ## Quién puede
 Con Ventas en «Todo» o «Ve todo (sin cambiar)» ves todas las cotizaciones; si no, las tuyas y las que salieron de casos que puedes ver. Para crear necesitas Ventas en «Todo» o «Solo lo suyo» (desde un caso de servicio basta con poder trabajar ese caso). Los precios de una cotización ajena solo se ven con el permiso «Ver montos»; sin él salen como «—».
+
+## Preguntas frecuentes
+- ¿Cómo dejo que un vendedor cambie precios? En [[roles]], en su rol, marca «Cambiar precios en la cotización» (guía usuarios_roles). O, si solo es para ciertos productos, márcalos con «Precio variable» en [[catalog]].

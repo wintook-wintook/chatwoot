@@ -2,10 +2,10 @@
 key: venta_de_unidades
 title: Venta de unidades (inventario de autos, lotes, casas o maquinaria)
 areas: [sales]
-keywords: [tambien le dicen, sinonimos, troca, agente de unidades, venta de unidades, inventario de unidades, inventario, unidades, unidad, autos, auto, seminuevos, carros, camionetas, lotes, lote, terrenos, terreno, casas, casa, departamentos, propiedades, propiedad, inmobiliaria, lotificadora, desarrollo, maquinaria, tipos de unidad, tipo de unidad, plantilla, disponible, apartado, apartada, vendido, vendida, no disponible, fotos, portada, consignacion, dueño, kilometraje, prueba de manejo, recorrido, importar inventario, exportar inventario, csv, excel, dias en inventario]
+keywords: [donde quedaron los tipos de unidad, donde estan los tipos de unidad, tambien le dicen, sinonimos, troca, agente de unidades, venta de unidades, inventario de unidades, inventario, unidades, unidad, autos, auto, seminuevos, carros, camionetas, lotes, lote, terrenos, terreno, casas, casa, departamentos, propiedades, propiedad, inmobiliaria, lotificadora, desarrollo, maquinaria, tipos de unidad, tipo de unidad, plantilla, disponible, apartado, apartada, vendido, vendida, no disponible, fotos, portada, consignacion, dueño, kilometraje, prueba de manejo, recorrido, importar inventario, exportar inventario, csv, excel, dias en inventario]
 pages: [unit_inventory, unit_types, business_modules]
 sources: [app/javascript/dashboard/views/unitSales/*.vue, app/controllers/api/v1/accounts/unit_types_controller.rb, app/controllers/api/v1/accounts/inventory_units_controller.rb, app/services/unit_sales/*.rb, app/models/inventory_unit.rb, app/models/unit_type.rb, app/javascript/dashboard/i18n/locale/es/unitSales.json, config/kontrolya/modules.yml]
-reviewed: 2026-12-06
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 Para las empresas que venden piezas únicas: un auto seminuevo, un lote, una casa o una máquina se vende **una sola vez** y luego deja de ofrecerse. Aquí está el inventario de lo que tienes a la venta, con sus datos, fotos y estado. Es distinto del Catálogo de productos (lo que se vende muchas veces).
@@ -17,7 +17,7 @@ Es el módulo «Venta de unidades» (Ajustes › Tu empresa › Módulos, [[busi
 
 ## Cómo se hace
 ### 1. Tipos de unidad (primero)
-1. Catálogos › Tipos de unidad › en «Plantillas», «Agregar» la que vendas: **Autos** (seminuevos), **Lotes**, **Propiedades** (casas, departamentos, locales) o **Equipos** (maquinaria). Puedes agregar varias.
+1. Catálogos › Casos y servicio › Tipos de unidad ([[unit_types]]) › en «Plantillas», «Agregar» la que vendas: **Autos** (seminuevos), **Lotes**, **Propiedades** (casas, departamentos, locales) o **Equipos** (maquinaria). Puedes agregar varias.
 2. Cada tipo tiene sus palabras: cómo se llama (Auto / Autos), su clave (Núm. de inventario, Manzana y lote), la visita (Prueba de manejo, Recorrido) y dónde está (Sucursal, Ubicación). Con «Editar» las cambias.
 3. Sus **campos** (Marca, Año, Kilometraje, m², Recámaras…) tienen tipo: **Número** (permite buscar por rangos: del 2020 para arriba, de 100 a 200 m²), **Lista** (opciones fijas, como Automática / Manual), **Texto** o **Fecha**. «Agregar campo» para los tuyos.
 4. «En el título»: los campos marcados arman solos el nombre de la unidad («Kia Forte 2021 Gris plata Automática», «Los Encinos Mz 3 Lote 14 160 m²»). «Antes» y «Después» ponen el texto que acompaña al valor («Mz», «m²»).
@@ -55,5 +55,6 @@ Ve el inventario quien tiene acceso a Ventas; da de alta, edita, importa y cambi
 
 ## Preguntas frecuentes
 - **No veo Inventario de unidades:** el módulo «Venta de unidades» está apagado; el Administrador lo prende en Ajustes › Tu empresa › Módulos.
-- **Me dice «Primero agrega un tipo de unidad»:** ve a Catálogos › Tipos de unidad y agrega una plantilla.
+- **¿Dónde quedaron los tipos de unidad?** Desde 2026-12-09 están en Catálogos › Casos y servicio › «Tipos de unidad» ([[unit_types]]); antes estaban en Catálogos › Ventas. No son los «Tipos de caso».
+- **Me dice «Primero agrega un tipo de unidad»:** ve a Catálogos › Casos y servicio › Tipos de unidad ([[unit_types]]) y agrega una plantilla.
 - **Un renglón del CSV no entró:** revisa el error de ese renglón (estado mal escrito, precio que no es número o una clave que es de otro tipo).

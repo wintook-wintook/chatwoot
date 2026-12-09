@@ -5,7 +5,7 @@ areas: [settings]
 keywords: [tipo de caso, tipos de caso, nuevo tipo, clase de caso, cambiar de clase, soporte, ventas, orden de trabajo, proyecto, prefijo, prefijo del folio, folio, portal, publico, privado, itil, campos, campos personalizados, agregar campo, columnas, etapas, estados, tablero, tareas de la etapa, pasa sola, trabajo en campo, fotos antes y despues, conformidad, reporte al cliente, clasificacion, clasificaciones, servicios afectados, categorias, subcategoria, aplica a, sla, politicas sla, politica, primera respuesta, resolucion, horario laboral, naturaleza itil, incidente, retirado, armar con dali, arma mi cuenta, etapas de mi negocio]
 pages: [case_types, classifications, sla_policies]
 sources: [app/javascript/dashboard/views/gestorTickets/TicketTypes.vue, app/javascript/dashboard/views/gestorTickets/TicketTypeDetail.vue, app/javascript/dashboard/views/gestorTickets/typeDetail/*.vue, app/javascript/dashboard/views/gestorTickets/Classification.vue, app/javascript/dashboard/views/gestorTickets/SlaConfig.vue, app/controllers/api/v1/accounts/case_*_controller.rb, app/models/case_type*.rb, app/models/case_sla_policy.rb, app/services/cases/type_class_change.rb, app/services/cases/quick_setup.rb, app/services/assistant/setup_*.rb]
-reviewed: 2026-12-07
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 - Tipos de caso: cada caso se clasifica con un tipo (por ejemplo «Postventa»). El tipo decide su clase (Soporte, Ventas, Orden de trabajo o Proyecto), su prefijo de folio, los campos que se piden y las columnas (etapas) de su tablero.
@@ -13,10 +13,10 @@ reviewed: 2026-12-07
 - Políticas SLA: los tiempos objetivo de primera respuesta y de resolución de los casos de Soporte.
 
 ## Dónde está
-Las tres están en Catálogos, grupo «Casos y servicio» (junto con Motivos de cierre, Resultados de tareas, Taller tipos equipo y Tipos de obligación):
-- Catálogos › Casos y servicio › Tipos de caso. Al hacer clic en un tipo se abre su detalle con las pestañas «Campos», «Columnas» y, según la clase, «Trabajo en campo» (órdenes de trabajo) o «Al cerrar» (Soporte).
-- Catálogos › Casos y servicio › Clasificaciones (la pantalla dice «Clasificación»), con las pestañas «Servicios afectados» y «Categorías».
-- Catálogos › Casos y servicio › Políticas SLA.
+Las tres están en Catálogos, grupo «Casos y servicio» (junto con Motivos de cierre, Resultados de tareas, Taller tipos equipo, Tipos de obligación y «Tipos de unidad», que es otra opción del grupo para Venta de unidades y NO son tipos de caso: [[unit_types]]):
+- Catálogos › Casos y servicio › Tipos de caso ([[case_types]]). Al hacer clic en un tipo se abre su detalle con las pestañas «Campos», «Columnas» y, según la clase, «Trabajo en campo» (órdenes de trabajo) o «Al cerrar» (Soporte).
+- Catálogos › Casos y servicio › Clasificaciones ([[classifications]]; la pantalla dice «Clasificación»), con las pestañas «Servicios afectados» y «Categorías».
+- Catálogos › Casos y servicio › Políticas SLA ([[sla_policies]]).
 
 ## Cómo se hace
 ### Crear un tipo de caso

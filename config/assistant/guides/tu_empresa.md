@@ -5,10 +5,10 @@ areas: [settings]
 keywords: [modulos, modulo, venta de unidades, inventario de unidades, prender modulo, apagar modulo, tu empresa, a que se dedica, sector, giro, giro de mi empresa, tipo de negocio, capacidades, proyectos, prender, apagar, activar, desactivar, ocultar del menu, servicio tecnico, servicios profesionales, despacho contable, venta en ruta, taller, servicio en campo, contratos, renovaciones, no encuentro mi negocio, general, datos, marca, logo, idioma, nombre de la empresa, uso interno, asistente dali, licencia, codigo kya, viaticos]
 pages: [business_profile, business_modules, account_settings, company_voice, follow_up_presets]
 sources: [app/javascript/dashboard/routes/dashboard/settings/businessProfile/BusinessProfile.vue, config/kontrolya/capabilities.yml, config/kontrolya/modules.yml, app/controllers/api/v1/accounts/business_profiles_controller.rb, app/javascript/dashboard/routes/dashboard/settings/account/*.vue, app/services/kontrolya/modules.rb]
-reviewed: 2026-12-06
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
-- Prender los módulos que usa tu empresa (taller, venta en ruta y reparto, despacho contable) y ocultar lo que no usas.
+- Prender los módulos que usa tu empresa (taller, venta en ruta y reparto, despacho contable, venta de unidades, encuestas, agenda avanzada) y ocultar lo que no usas.
 - Ahí también está «Cómo habla tu empresa» (datos del negocio y voz de los agentes).
 - Y lo que antes era «Configuración de cuenta»: el nombre, el idioma, el dominio y correo de soporte, cuándo se resuelven solas las conversaciones, el ID de la cuenta, el logo y color de la marca, y el nombre del asistente.
 - Es del Administrador.
@@ -23,7 +23,7 @@ reviewed: 2026-12-06
 ## Cómo se hace
 ### Prender o apagar un módulo
 1. Ajustes › Tu empresa › «Módulos» (solo el Administrador de la cuenta).
-2. Lo de base (cotizaciones, agenda, cobranza, contratos y lo incluido en la póliza, renovaciones, proyectos, visitas de los técnicos, mantenimientos, horas cobrables, clientes, campañas, Dali…) ya viene para todos y no se apaga. Los módulos son paquetes para ciertos giros: «Taller», «Venta en ruta y reparto», «Despacho contable» y «Venta de unidades» (autos, lotes, casas o maquinaria que se venden una sola vez, [[venta_de_unidades]]).
+2. Lo de base (cotizaciones, agenda, cobranza, contratos y lo incluido en la póliza, renovaciones, proyectos, visitas de los técnicos, mantenimientos, horas cobrables, clientes, campañas, Dali…) ya viene para todos y no se apaga. Los módulos son paquetes para ciertos giros: «Taller», «Venta en ruta y reparto», «Despacho contable», «Venta de unidades» (autos, lotes, casas o maquinaria que se venden una sola vez, [[venta_de_unidades]]), «Encuestas» (satisfacción, NPS y entrevistas conectadas a casos, visitas, eventos, contratos y campañas, [[encuestas]]) y «Agenda avanzada» (horario por persona, reglas, cabinas, página pública de reservas, anticipo y lista de espera, [[agenda_citas]]). Los tipos de cita sencillos son de base, en Catálogos › Ventas › «Tipos de cita» ([[appointment_types]]).
 3. Cada módulo dice para quién es y qué incluye. En una cuenta nueva vienen apagados: marca la casilla «Prendido» de los que usas y sus opciones aparecen en el menú para todo el equipo.
 4. Desmarca la casilla «Prendido» para apagar uno: se oculta todo lo que trae a todo el equipo, pero no se borra nada; al prenderlo otra vez todo sigue ahí. No se apagan partes sueltas de un módulo: si un cliente lo necesita, lo hace Kontrolya.
 
@@ -40,9 +40,9 @@ reviewed: 2026-12-06
 - Una cuenta nueva trae todos los módulos apagados (lo de base sí viene completo); el Administrador prende los que usa. Revisarlos es un paso de Mi capacitación › Configura tu cuenta.
 
 ## Preguntas frecuentes
-- Me preguntan por el taller, la venta en ruta, el control de viáticos o las obligaciones del despacho y no lo veo: es un módulo y alguien lo apagó (el control de viáticos viene con «Venta en ruta y reparto»; los documentos del mes del cliente, con «Despacho contable»; el inventario de autos, lotes o casas, con «Venta de unidades»). El Administrador lo prende en Ajustes › Tu empresa › «Módulos».
+- Me preguntan por el taller, la venta en ruta, el control de viáticos o las obligaciones del despacho y no lo veo: es un módulo y alguien lo apagó (el control de viáticos viene con «Venta en ruta y reparto»; los documentos del mes del cliente, con «Despacho contable»; el inventario de autos, lotes o casas, con «Venta de unidades»; las encuestas, con «Encuestas»; la página de reservas y los horarios del equipo, con «Agenda avanzada»). El Administrador lo prende en Ajustes › Tu empresa › «Módulos».
 - ¿Por qué ya no veo «Equipos»? Revisa en Módulos que «Taller» esté prendido. Las visitas de los técnicos («Agendar visitas»), los mantenimientos programados y el portal de servicio son de base: siempre están. Si están prendidos y aún no lo ves, pídeselo a Kontrolya: alguna parte está apagada para tu cuenta.
-- ¿Dónde elijo a qué se dedica mi empresa? Ya no se elige: prende en «Módulos» lo que usas.
+- ¿Dónde elijo a qué se dedica mi empresa? Ya no se elige: prende en «Módulos» lo que usas, o arma tu cuenta platicando con Dali en Inicio › «Construye tu Kontrolya con Dali» ([[crm_builder]], solo el Administrador).
 - Entré por una liga y dice «Esta parte está apagada»: su módulo está apagado. El Administrador lo prende en Ajustes › Tu empresa › Módulos; nada se borró.
 - ¿Por qué no puedo apagar Cobranza o Contratos? Son de base: van siempre.
 - ¿Dónde quedó «Pagos de clientes»? En Ventas, junto a Cobranza.

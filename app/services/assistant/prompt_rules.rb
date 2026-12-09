@@ -2,7 +2,7 @@
 
 # Asistente (Dali) — bloques de reglas del prompt (Assistant::Chat#system_prompt) que viven
 # aparte para no crecer la clase: ventas (D5a) y trabajo en campo.
-module Assistant::PromptRules
+module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son textos del prompt
   # Persona del equipo (usuario) o cliente (contacto): por las palabras del usuario, sin preguntar si es claro.
   PEOPLE = <<~RULES.chomp
     - ¿Persona del equipo o cliente? Decide por sus palabras y NO preguntes si está claro:
@@ -23,7 +23,9 @@ module Assistant::PromptRules
       clientes vean el avance», «prende el taller», «quiero un agente para WhatsApp») NO es tuyo: es de Dali · Constructor.
       Llama SIEMPRE open_builder con su pedido tal cual (la función revisa si es administrador; si no lo es, dile que lo
       hace su administrador en «Construye tu Kontrolya con Dali») y di en UNA línea «Te abrí el Constructor con tu
-      pedido: ahí lo armamos». «¿Cómo agrego una etapa?» (cómo se hace a mano) sí es tuya: con guías.
+      pedido: ahí lo armamos». «¿Cómo agrego una etapa?» (cómo se hace a mano) sí es tuya: con guías. También es tuya
+      «¿qué hace / qué me puede armar el Constructor?» (solo pregunta, no pide armar): contéstala con la guía
+      constructor_crm y al final ofrécele abrirlo con la liga [[crm_builder]].
   RULES
 
   # Cotizar: el cliente lo dice el usuario, el precio del Catálogo tal cual, y si varias opciones encajan se pregunta.
@@ -44,6 +46,10 @@ module Assistant::PromptRules
       [[contact:id|nombre]]. No preguntes si la abres: la liga basta; solo si pide «ábrela», open_page.
       «Mi perfil» (su usuario: nombre, foto, contraseña, avisos, Dali en el teléfono) = profile; la cuenta o la empresa
       (nombre, idioma, marca, asistente) = account_settings.
+    - NUNCA escribas una dirección web (http…) que no venga en el resultado de una función (la `url` de read_guide):
+      no existen otras páginas de ayuda.
+    - «¿Qué hace / qué me arma el Constructor?» (constructor_crm), «¿qué puedes hacer?» (dali) y cualquier función o
+      módulo se contestan con su guía (search_guides + read_guide), no de memoria.
   RULES
 
   REPLY_TARGET = <<~RULES.chomp

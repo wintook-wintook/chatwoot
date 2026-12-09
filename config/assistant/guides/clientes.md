@@ -10,7 +10,7 @@ sources:
   - app/javascript/dashboard/routes/dashboard/organizations/routes.js
   - app/javascript/dashboard/routes/dashboard/contracts/routes.js
   - app/services/access/grant.rb
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 El área Clientes junta a la gente y a las empresas con las que trabajas:
@@ -20,12 +20,13 @@ El área Clientes junta a la gente y a las empresas con las que trabajas:
 
 ## Dónde está
 En el menú Clientes, en este orden (al entrar abre Organizaciones):
-- Clientes › Organizaciones: prospectos y clientes (guía «Organizaciones»).
-- Clientes › Contactos: las personas, con su ficha completa (guía «Contactos»). Debajo salen sus «Segmentos» (filtros guardados) y «Etiquetas».
-- Clientes › Contratos: los servicios recurrentes (guía «Contratos»).
+- Clientes › Organizaciones ([[organizations]]): prospectos y clientes (guía «Organizaciones»).
+- Clientes › Contactos ([[contacts]]): las personas, con su ficha completa (guía «Contactos»). Debajo salen sus «Segmentos» (filtros guardados) y «Etiquetas».
+- Clientes › Contratos ([[contracts]]): los servicios recurrentes (guía «Contratos»).
 - Clientes › Obligaciones ([[obligations_board]]): solo con el módulo «Despacho contable» (Ajustes › Tu empresa › Módulos): las obligaciones del mes por cliente, los documentos que manda y la pestaña «Pagos del cliente». Ver [[obligaciones]] y [[pagos_clientes]].
-- Informes › Dashboard de clientes: cuántos prospectos y clientes hay y cuánto tardan en comprar (guía «Dashboard de clientes»).
-- Los tipos de contrato están en Catálogos › Tipos de contrato.
+- Clientes › Opinión de clientes ([[survey_results]]): solo con el módulo «Encuestas»: cómo te califican tus clientes (guía [[encuestas]]).
+- Informes › Dashboard de clientes ([[clients_dashboard]]): cuántos prospectos y clientes hay y cuánto tardan en comprar (guía «Dashboard de clientes»).
+- Los tipos de contrato están en Catálogos › Ventas › Tipos de contrato ([[contract_types]]).
 
 ## Cómo se hace
 ### Encontrar a un cliente rápido
@@ -40,7 +41,7 @@ El detalle completo está en la guía de la barra de arriba.
 2. Llena al menos el «Nombre completo» y pulsa «Crear contacto». Lo demás está en la guía «Contactos».
 
 ## Dudas frecuentes
-- ¿Dónde veo todo lo de un cliente? En la ficha del contacto (pestañas Resumen, Conversaciones, Ventas —Cotizaciones, Contratos, Eventos—, Servicio —Casos, Equipos, Tareas— y Notas) o en la página de su organización, que junta lo de todos sus contactos.
+- ¿Dónde veo todo lo de un cliente? En la ficha del contacto (pestañas Resumen, Conversaciones, Ventas —Cotizaciones, Contratos, Eventos—, Servicio —Casos, Equipos, Tareas—, Notas y, con el módulo «Encuestas», Encuestas) o en la página de su organización, que junta lo de todos sus contactos.
 - ¿Qué es el responsable fijo? La persona a la que le llegan siempre las conversaciones y los casos nuevos de un contacto. Ver la guía «Responsable fijo».
 - ¿Cómo paso un contacto a otra empresa? En su ficha, bloque «Organización» › «Cambiar de organización». Ver la guía «Organizaciones».
 

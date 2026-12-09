@@ -5,7 +5,7 @@ areas: [settings]
 keywords: [escalamiento, escalar, escalada, nivel 1, nivel 2, quien atiende lo escalado, cliente sin respuesta, nadie le contesta, bandeja, bandejas, bandeja de entrada, canal, canales, agregar canal, otro canal, nuevo canal, agregar bandeja, conectar whatsapp, whatsapp, whatsapp cloud, unoapi, twilio, correo, email, sitio web, chat del sitio, widget, telegram, messenger, instagram, tiktok, line, sms, canal api, horario de atencion, saludo, encuesta de satisfaccion, csat, formulario previo al chat, eliminar bandeja, integracion, integraciones, webhook, api, token de acceso, crm, crm administrativo, kontrolya crm, erp, contpaqi, sistema administrativo, conectar con otro sistema, openai, panel de aplicaciones, dialogflow, traductor, equipo, equipos, crear equipo, asignacion automatica, quien atiende, diagnostico, diagnostico de whatsapp, whatsapp no recibe, whatsapp no envia, reconectar, reconectar con meta, permiso de meta, token vencido, suscribir, copiar diagnostico, error de meta, mensaje fallido, llamadas]
 pages: [settings, inboxes, integrations, teams, profile, account_settings]
 sources: [app/javascript/dashboard/routes/dashboard/settings/inbox/**/*.vue, app/javascript/dashboard/routes/dashboard/settings/integrations/**/*.vue, app/javascript/dashboard/routes/dashboard/settings/teams/**/*.vue, config/integration/apps.yml, config/features.yml, app/javascript/dashboard/i18n/locale/es/inboxMgmt.json, app/javascript/dashboard/i18n/locale/es/integrations.json, app/javascript/dashboard/i18n/locale/es/teamsSettings.json, app/javascript/dashboard/i18n/locale/es/whatsappHealth.json, app/controllers/api/v1/accounts/whatsapp/health_checks_controller.rb]
-reviewed: 2026-12-08
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 - Una bandeja de entrada es donde llegan y se atienden las conversaciones de un canal: un número de WhatsApp, un correo, el chat del sitio web, una red social, etc. Cada canal conectado es una bandeja.
@@ -13,7 +13,7 @@ reviewed: 2026-12-08
 - Equipos agrupa usuarios (por ejemplo «Ventas» o «Soporte») para asignarles conversaciones.
 
 ## Dónde está
-Ajustes › Bandejas de Entrada, Ajustes › Integraciones y Ajustes › Equipos. Solo las ve el Administrador.
+Ajustes › Bandejas de Entrada ([[inboxes]]), Ajustes › Integraciones ([[integrations]]) y Ajustes › Equipos ([[teams]]). Solo las ve el Administrador.
 - En Bandejas de Entrada hay una búsqueda («Buscar bandejas...») y un filtro por canal («Todos los canales», «Sitio web», «WhatsApp», «Correo electrónico», «Messenger», «Instagram», «SMS de Twilio», «Telegram», «LINE», «Canal API», «SMS»). Cada bandeja tiene los botones «Ajustes» y «Eliminar».
 
 ## Cómo se hace
@@ -38,7 +38,7 @@ En Ajustes › Bandejas de Entrada pulsa «Ajustes» de la bandeja. Tiene estas 
 - «Formulario previo al chat» y «Diseño del widget»: solo en el chat del sitio web.
 - «Configuración»: los datos técnicos del canal (por ejemplo, en WhatsApp, el «Token de verificación del webhook» y «Cambiar API Key»).
 - «Diagnóstico» (solo WhatsApp Cloud): revisa con Meta por qué la bandeja no recibe o no envía (ver abajo).
-- «Llamadas» (solo WhatsApp Cloud, si tu cuenta tiene las llamadas activadas). Las preguntas para calificar a un prospecto ya no van en la bandeja: las hace el agente «Atención a prospectos» (Agentes IA › Agentes listos › «Qué le preguntas»).
+- «Llamadas» (solo WhatsApp Cloud, si tu cuenta tiene las llamadas activadas). Las preguntas para calificar a un prospecto ya no van en la bandeja: las hace el agente «Atención a prospectos» (Agentes IA › Agentes listos › «Qué le preguntas», [[ready_agents]]). Tampoco sale la pestaña «Configuración del bot»: los agentes de IA se configuran en Agentes IA.
 Si un administrador también quiere ver todas las bandejas, debe agregarse a cada una.
 
 ### Escalar las conversaciones sin respuesta
@@ -53,7 +53,7 @@ Cómo funciona:
 - Si lo atiende un agente de IA y no contesta en 5 minutos, se avisa ya en el nivel 1 («La IA no ha contestado…»): algo falló.
 - Cada nivel avisa una sola vez por espera. Solo cuenta lo que empezó a esperar después de prenderlo (no avisa de golpe de las conversaciones viejas). Se revisa cada 5 minutos, sin IA.
 - El aviso llega a la campanita (con aviso en pantalla) y como aviso en el teléfono a quien activó los avisos en Dali («Activar avisos en este teléfono» en /dali), aunque no lo haya pedido en su perfil; al tocarlo se abre la conversación. Quien atiende lo escalado debe activar los avisos en su teléfono. En la conversación queda una línea («Lleva 47 min esperando respuesta: se escaló a Luis y se le asignó») que no cuenta como respuesta, y la escalada lleva la etiqueta «escalada».
-- Lo que está esperando y su nivel («Se avisó», «Escalada») se ve en Informes › Análisis de conversaciones › «Sin atender ahora». A Dali: «¿quién está esperando respuesta?», «¿qué se escaló hoy?».
+- Lo que está esperando y su nivel («Se avisó», «Escalada») se ve en Informes › Conversaciones › Análisis de conversaciones › «Sin atender ahora» ([[conversation_analysis]]). A Dali: «¿quién está esperando respuesta?», «¿qué se escaló hoy?».
 
 ### Revisar por qué WhatsApp no recibe o no envía (Diagnóstico)
 1. En Ajustes › Bandejas de Entrada pulsa «Ajustes» de la bandeja de WhatsApp Cloud y abre la pestaña «Diagnóstico».
@@ -98,7 +98,7 @@ Activación Bot EVA, Activación agente seguimiento, Activación agente vendedor
 
 ## Límites
 - No hay tarjeta de integración para CONTPAQi ni para un ERP. CONTPAQi solo existe como fuente de la Base de Conocimiento (ver guía base_conocimiento).
-- Para otro CRM o sistema que no está en la lista: usa un Webhook (la plataforma le avisa), el canal API, o la API de la plataforma con el «Token de Acceso» de tu perfil y el «ID de la cuenta» de Ajustes › Tu empresa › «General» (al final).
+- Para otro CRM o sistema que no está en la lista: usa un Webhook (la plataforma le avisa), el canal API, o la API de la plataforma con el «Token de Acceso» de tu perfil y el «ID de la cuenta» de Ajustes › Tu empresa › «General» (al final, [[account_settings]]).
 - Los canales apagados al agregar bandeja no los activa el Administrador de la cuenta: se piden a soporte.
 
 ## Dudas frecuentes
@@ -107,7 +107,7 @@ Activación Bot EVA, Activación agente seguimiento, Activación agente vendedor
 - ¿Puedo ordenar las bandejas en el menú? Sí, con «Ordenar en el menú» en Ajustes › Bandejas de Entrada («Subir», «Bajar», «Restablecer», «Guardar»). Solo cambia tu menú, no el de los demás.
 - Un usuario no ve las conversaciones de un canal: no está agregado a esa bandeja, o su rol solo le deja ver lo suyo.
 - ¿Borrar un equipo borra conversaciones? No; solo les quita la asignación a ese equipo.
-- Las plantillas de WhatsApp se dan de alta en Catálogos › Plantillas de WhatsApp (guía respuestas_plantillas).
+- Las plantillas de WhatsApp se dan de alta en Catálogos › Plantillas de WhatsApp ([[whatsapp_templates]]; guía [[respuestas_plantillas]]).
 - Un mensaje de WhatsApp no salió: pasa el mouse sobre el mensaje fallido; el error de Meta sale en palabras claras (por ejemplo «Pasaron más de 24 h desde el último mensaje del cliente: usa una plantilla.»). Si dice que el permiso de Meta venció, reconecta la bandeja en su pestaña «Diagnóstico».
 - WhatsApp dejó de recibir mensajes: corre el «Diagnóstico» de la bandeja antes de reportarlo a soporte.
 

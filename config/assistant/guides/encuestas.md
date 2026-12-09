@@ -41,6 +41,6 @@ Clientes › Opinión de clientes: NPS (de -100 a 100: promotores menos detracto
 
 ## Lo que conecta
 - La calificación de siempre al cerrar un caso (del portal del servicio) y las respuestas de las campañas de encuesta también salen en los resultados. Si una encuesta del módulo ya se manda al cerrar ese tipo de caso, la calificación de siempre ya no sale (no le llegan dos).
-- En una campaña de encuesta puedes tomar las preguntas de una encuesta del catálogo ([[campaigns2]]).
+- En una campaña de encuesta puedes tomar las preguntas de una encuesta del catálogo ([[campaigns]]).
 - Los agentes de IA saben cómo calificó el cliente la última vez: si calificó bajo lo tratan con cuidado.
 - El Constructor puede armar encuestas por giro ([[crm_builder]]).

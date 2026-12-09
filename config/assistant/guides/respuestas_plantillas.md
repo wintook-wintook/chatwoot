@@ -15,14 +15,15 @@ sources:
   - app/controllers/api/v1/accounts/canned_responses_controller.rb
   - app/models/whatsapp_template.rb
   - app/models/canned_response.rb
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 - Respuestas predefinidas: textos guardados para contestar rápido. También son información que los agentes IA consultan para contestarle al cliente.
 - Plantillas de WhatsApp: mensajes aprobados por Meta. Son lo único que puedes mandar por WhatsApp cuando pasaron más de 24 horas desde el último mensaje del cliente.
 
 ## Dónde está
-En Catálogos › Respuestas Predefinidas y Catálogos › Plantillas de WhatsApp.
+- Catálogos › Respuestas Predefinidas ([[canned_responses]]): arriba en Catálogos, debajo de Productos y servicios.
+- Catálogos › Comunicación › Plantillas de WhatsApp ([[whatsapp_templates]]).
 
 ## Cómo se hace
 ### Crear una respuesta predefinida
@@ -56,7 +57,7 @@ En Catálogos › Respuestas Predefinidas y Catálogos › Plantillas de WhatsAp
 2. Para agruparlas a tu gusto usa el principio del nombre (por ejemplo, todas las de un producto empiezan igual): los agentes también pueden buscar por ese principio.
 
 ### Que los agentes IA las encuentren
-La columna «Fuente de datos» dice si cada respuesta ya está lista para los agentes. Si dice «No está en la fuente de datos», pulsa «Vectorizar». Necesita la integración de OpenAI activa.
+La columna «Fuente de datos» dice si cada respuesta ya está lista para los agentes. Si dice «No está en la fuente de datos», pulsa «Vectorizar». Necesita IA: tu integración de OpenAI ([[openai_integration]]) o los días de Dali incluido.
 
 Cuando la empresa tiene prendida la búsqueda nueva, el agente junta las respuestas que podrían servir (por palabras, por significado y la ficha del producto del que se está hablando) y escoge solo las que sí contestan. Usa la «Categoría»: una «Ficha» nunca se usa para dar datos de otro producto, y una «Objeción» solo cuando el cliente objeta. Si ninguna contesta, el agente lo dice en vez de inventar, y no deja pasar montos, porcentajes ni códigos que no estén en tus respuestas.
 
@@ -66,17 +67,20 @@ Cuando la empresa tiene prendida la búsqueda nueva, el agente junta las respues
 3. En cada hallazgo eliges qué hacer: «Unir en una», «Separar temas», «Resolver», «Mejorar redacción» o, en duplicadas, «Conservar esta» (borra la otra; no se puede deshacer). «Descartar» lo quita de «Pendientes» (se ve en «Descartados» y se puede «Reabrir»). «Corregir ortografía y numeración (N)» arregla varias de una vez.
 4. En una respuesta que pasa el tope, «Arreglar con IA» primero la limpia (imágenes, HTML, párrafos repetidos) y, si no basta, propone dividirla o condensarla sin perder datos. Nada se guarda hasta que pulses «Aceptar y aplicar».
 5. En «Historial» están los arreglos de los últimos 30 días; «Deshacer» regresa las respuestas a como estaban.
-En la tabla, la columna «Caracteres» dice cuánto recibe el agente y el filtro «Tamaño» enseña las que «Pasan el tope» o están «Cerca del tope». Necesita la integración de OpenAI (el tamaño sí se mide sin ella).
+En la tabla, la columna «Caracteres» dice cuánto recibe el agente y el filtro «Tamaño» enseña las que «Pasan el tope» o están «Cerca del tope». Necesita IA: tu integración de OpenAI o los días de Dali incluido (el tamaño sí se mide sin ella).
+
+### Armarlas con Dali (Constructor)
+En Inicio › Construye tu Kontrolya con Dali ([[crm_builder]], Administrador), Dali puede proponerte tus preguntas frecuentes: al «Construir» se crean como respuestas predefinidas de categoría «General» (la pregunta como nombre y la respuesta como mensaje). No repite las que ya tienes y «Deshacer» las quita.
 
 ### Ver y filtrar las plantillas de WhatsApp
-1. Entra a Catálogos › Plantillas de WhatsApp.
+1. Entra a Catálogos › Comunicación › Plantillas de WhatsApp.
 2. Busca con «Nombre de la plantilla…» y filtra por estado, bandeja, categoría, idioma y tipo («Solo texto», «Con imagen», «Con video», «Con documento», «Con botones», «Con copiar código»). «Limpiar» quita los filtros.
 3. Las columnas son «Nombre», «Bandeja», «Idioma», «Categoría», «Estado», «Se puede enviar», «Creada», «Actualizada» y «Acciones». Si Meta la rechazó, sale el motivo; si ya tiene calidad, sale «Calidad: Alta, Media o Baja».
 4. En «Acciones»: «Editar» (o seguir el borrador), «Duplicar», «Ver en Meta» y «Eliminar».
 5. Haz clic en una plantilla para ver su detalle: «Estado en Meta» paso a paso, «Último envío a Meta», el motivo del rechazo con su consejo, la «Calidad», «Se puede enviar» y sus «Datos» (encabezado, variables, botones e «ID en Meta»).
 
 ### Crear una plantilla de WhatsApp
-1. Entra a Catálogos › Plantillas de WhatsApp y pulsa «Nueva plantilla».
+1. Entra a Catálogos › Comunicación › Plantillas de WhatsApp y pulsa «Nueva plantilla».
 2. Si quieres, en «Empezar desde:» elige un ejemplo: «En blanco», «Recordatorio de pago», «Confirmación de cita» o «Promoción con imagen».
 3. Elige la «Bandeja de WhatsApp», el «Nombre» (se arma solo: minúsculas, sin espacios ni acentos), el «Idioma» y la «Categoría»: «Servicio» (avisos de algo que el cliente ya pidió: pagos, citas, pedidos, envíos) o «Marketing» (promociones, ofertas e invitaciones). Las de «Autenticación» se crean en WhatsApp Manager de Meta.
 4. En «Encabezado» elige «Ninguno», «Texto» (máx. 60 letras), «Imagen» (JPG o PNG, hasta 5 MB), «Video» (MP4, hasta 16 MB) o «Documento» (PDF, hasta 100 MB); el archivo lo subes, lo arrastras o pegas su liga.
