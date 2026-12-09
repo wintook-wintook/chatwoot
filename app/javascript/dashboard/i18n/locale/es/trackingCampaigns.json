@@ -231,6 +231,7 @@
       "BUTTON": "Ajustes"
     },
     "HANDOFF_SETTINGS": {
+      "BY_INBOX": "En la bandeja «{inbox}» lo maneja su escalamiento: aviso al responsable a los {one} min y escala a los {two} min. Por eso aquí no hay plazo en horas (para no avisar dos veces).",
       "TITLE": "🤝 Entrega de interesados",
       "DESC": "Qué pasa cuando un prospecto dice que le interesa. Vale para los próximos interesados.",
       "HOW_1": "Cuando un prospecto dice que le interesa, su conversación entra sola a la columna de Oportunidades que elijas. Sin tablero, se entrega solo con el botón «Entregar».",

@@ -660,7 +660,11 @@ RSpec.describe Motor2::Functions::Prospects do
     end
 
     it 'con escalamiento en la bandeja, ese manda: queda la entrega pero el agente no pone plazos ni avisa' do
-      inbox.update!(auto_assignment_config: inbox.auto_assignment_config.to_h.merge('escalation' => { 'enabled' => true }))
+      [seller, admin].each { |user| create(:inbox_member, inbox: inbox, user: user) }
+      Conversations::Escalation::Settings.save(inbox, enabled: true, level1_minutes: 15, level2_minutes: 45, target_type: 'user',
+                                                      target_id: admin.id, reassign: true)
+      escalation = inbox.auto_assignment_config['escalation'].merge('enabled_at' => 1.day.ago.utc.iso8601)
+      inbox.update!(auto_assignment_config: inbox.auto_assignment_config.merge('escalation' => escalation))
       save_agent(settings.merge('attend_hours' => 1), template: agent)
       stub_model(tool_call('pasar_a_humano', { motivo: 'Quiere hablar con alguien' }), answer('En un momento te atiende Ana.'))
       reply_to(incoming('quiero hablar con alguien ya'))
@@ -673,6 +677,12 @@ RSpec.describe Motor2::Functions::Prospects do
       expect(Conversation.unattended).to include(conversation)
       TrackingCampaigns::HandoffSweepJob.new.perform(1.day.from_now)
       expect(conversation.messages.where(private: true).pluck(:content).join).not_to include('⏰', '🚨')
+
+      # Nadie le escribe: a los 20 min avisa la bandeja (una sola vez, sin el aviso del agente).
+      travel 20.minutes do
+        Conversations::Escalation::Runner.new.call
+        expect(Notification.where(notification_type: :conversation_escalation).count).to eq(1)
+      end
     end
 
     it 'recordatorio de la cita: con día, hora y con quién; si la movieron, el aviso viejo no sale' do
