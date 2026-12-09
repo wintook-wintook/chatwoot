@@ -790,6 +790,7 @@ es:
       route_sales: { label: 'Ruta de hoy', prompt: '¿Qué clientes me faltan en mi ruta de hoy?' }
       business: { label: 'Negocio', prompt: '¿Cómo va el negocio esta semana?' }
       analysis: { label: 'Conversaciones', prompt: 'Dame un análisis de las conversaciones de esta semana' }
+      my_analysis: { label: 'Mis conversaciones', prompt: 'Dame un análisis de mis conversaciones de esta semana' }
       team: { label: 'Equipo', prompt: '¿Cómo va el equipo hoy?' }
       collections: { label: 'Cobranza', prompt: '¿Cuánto nos deben y qué promesas de pago vencen hoy?' }
       contracts: { label: 'Contratos', prompt: '¿Qué contratos vencen este mes?' }

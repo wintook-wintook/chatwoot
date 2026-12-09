@@ -180,7 +180,7 @@
       "LABEL": "Agenda con un tipo de cita",
       "NONE": "Sin tipo (usa los campos de abajo)",
       "HINT_ON": "Quién atiende, la duración ({minutes} min), la modalidad y las reglas salen del tipo de cita.",
-      "HINT_OFF": "Con un tipo de cita configuras las citas una sola vez para todos tus agentes (Catálogos › Tipos de cita)."
+      "HINT_OFF": "Con un tipo de cita configuras las citas una sola vez para todos tus agentes (Catálogos › Ventas › Tipos de cita)."
     }
   }
 }

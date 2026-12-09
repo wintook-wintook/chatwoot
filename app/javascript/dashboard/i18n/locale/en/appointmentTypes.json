@@ -180,7 +180,7 @@
       "LABEL": "Book with an appointment type",
       "NONE": "No type (uses the fields below)",
       "HINT_ON": "Quién atiende, la duración ({minutes} min), la modalidad y las reglas salen del tipo de cita.",
-      "HINT_OFF": "Con un tipo de cita configuras las citas una sola vez para todos tus agentes (Catálogos › Tipos de cita)."
+      "HINT_OFF": "With an appointment type you set up appointments once for all your agents (Catalogs › Sales › Appointment types)."
     }
   }
 }

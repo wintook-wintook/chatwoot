@@ -805,6 +805,7 @@ en:
       route_sales: { label: 'Route today', prompt: 'Which customers are left on my route today?' }
       business: { label: 'Business', prompt: 'How is the business doing this week?' }
       analysis: { label: 'Conversations', prompt: 'Give me an analysis of this week''s conversations' }
+      my_analysis: { label: 'My conversations', prompt: 'Give me an analysis of my conversations this week' }
       team: { label: 'Team', prompt: 'How is the team doing today?' }
       collections: { label: 'Collections', prompt: 'How much are we owed and which payment promises are due today?' }
       contracts: { label: 'Contracts', prompt: 'Which contracts end this month?' }
