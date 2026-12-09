@@ -406,6 +406,16 @@ export const primaryMenuV2 = (accountId, route) => {
       toState: url('dashboard'),
       toStateName: 'home',
     },
+    // 2026-12-09: Clientes va debajo de Conversaciones.
+    {
+      icon: 'book-contacts',
+      key: 'contacts',
+      label: 'CLIENTS',
+      featureFlag: FEATURE_FLAGS.CRM,
+      // La primera opción del menú: Organizaciones.
+      toState: url('organizations'),
+      toStateName: 'organizations_list',
+    },
     // 2026-12-03: ya no hay «Agenda» en el menú principal: Mi día y Tareas son pestañas de Mi resumen, Reportes y
     // Mis visitas están en Inicio y el calendario en los accesos de arriba.
     {
@@ -448,15 +458,6 @@ export const primaryMenuV2 = (accountId, route) => {
       toStateName: 'crmzeus_articles',
     },
     {
-      icon: 'book-contacts',
-      key: 'contacts',
-      label: 'CLIENTS',
-      featureFlag: FEATURE_FLAGS.CRM,
-      // La primera opción del menú: Organizaciones.
-      toState: url('organizations'),
-      toStateName: 'organizations_list',
-    },
-    {
       icon: 'megaphone',
       key: 'campaigns',
       label: 'CAMPAIGNS_V2',
@@ -473,14 +474,7 @@ export const primaryMenuV2 = (accountId, route) => {
       toState: url('tracking-dashboard/ready-agents'),
       toStateName: 'ready_agents',
     },
-    {
-      icon: 'arrow-trending-lines',
-      key: 'reports',
-      label: 'REPORTS',
-      featureFlag: FEATURE_FLAGS.REPORTS,
-      toState: url('reports'),
-      toStateName: 'account_overview_reports',
-    },
+    // 2026-12-09: Catálogos va debajo de Agentes IA.
     // Abre el primer catálogo que la persona puede ver (Sidebar#resolveAlternative
     // revisa función y permiso); sin ninguno, no sale.
     (() => {
@@ -498,6 +492,14 @@ export const primaryMenuV2 = (accountId, route) => {
         alternatives: rest.map(target),
       };
     })(),
+    {
+      icon: 'arrow-trending-lines',
+      key: 'reports',
+      label: 'REPORTS',
+      featureFlag: FEATURE_FLAGS.REPORTS,
+      toState: url('reports'),
+      toStateName: 'account_overview_reports',
+    },
     // El Centro de ayuda ya no va en el menú principal: está en Agentes IA, junto a Bases de
     // conocimiento (sus artículos son una de las fuentes que leen los agentes).
     {
