@@ -15,6 +15,8 @@ class CrmBuilder::Undo
 
   def call
     ActiveRecord::Base.transaction do
+      # Primero el ejemplo y las piezas de catálogo: así su caso no deja «con casos» al tipo que se creó.
+      CrmBuilder::ExtrasUndo.undo!(@account, @result['extras'], @result['example'], @report)
       modules
       case_types
       outcomes(@account.case_outcome_reasons, @result['reason_ids'], :case_tickets, 'motivo')

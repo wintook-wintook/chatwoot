@@ -14,6 +14,18 @@ const STAGE_COLORS = [
   '#ef4444',
 ];
 
+// 2026-12-09: las piezas de catálogo (CrmBuilder::ExtraPieces).
+const EXTRA_KEYS = [
+  'products',
+  'canned_responses',
+  'labels',
+  'contract_types',
+  'obligation_types',
+  'contact_fields',
+  'teams',
+  'campaigns',
+];
+
 const WITH_ITEMS = [
   'case_types',
   'task_outcomes',
@@ -24,6 +36,7 @@ const WITH_ITEMS = [
   'agents',
   'requests',
   'features',
+  ...EXTRA_KEYS,
 ];
 
 export default {
@@ -58,7 +71,8 @@ export default {
         !WITH_ITEMS.some(key => (this.plan[key] || []).length) &&
         !this.hasReasons &&
         !this.plan.working_hours &&
-        !this.plan.escalation
+        !this.plan.escalation &&
+        !this.plan.examples
       );
     },
     // Igual que CrmBuilder::Diff#required_modules: los tipos de unidad o de equipo NUEVOS necesitan su módulo prendido
@@ -89,6 +103,9 @@ export default {
       const steps = this.state.next_steps || [];
       return steps.length > 0 && steps.some(step => !step.done);
     },
+    extraKeys() {
+      return EXTRA_KEYS;
+    },
     moduleKeys() {
       return Object.keys(this.state.modules || {});
     },
@@ -117,6 +134,24 @@ export default {
     // Las plantillas con su nombre («Autos», no «car»).
     presetName(area, key) {
       return (this.state.presets?.[area] || {})[key] || key;
+    },
+    // Cómo se llama un renglón de una pieza de catálogo (igual que CrmBuilder::ExtraPieces name).
+    extraName(area, row) {
+      if (typeof row === 'string') return this.presetName(area, row);
+      return row.name || row.question || '';
+    },
+    extraDetail(area, row) {
+      if (area === 'products') {
+        const price =
+          Number(row.price) > 0 ? `$${row.price}` : this.t('NO_PRICE');
+        return row.minutes ? `${price} · ${row.minutes} min` : price;
+      }
+      if (area === 'canned_responses') return row.answer;
+      if (area === 'campaigns') return this.t(`CAMPAIGN_KINDS.${row.kind}`);
+      return '';
+    },
+    dropExamples() {
+      this.$emit('save', { ...this.plan, examples: false });
     },
     remove(area, index) {
       const list = [...(this.plan[area] || [])];
@@ -424,6 +459,63 @@ export default {
           type="button"
           class="text-xs text-slate-400 hover:text-red-600"
           @click="remove('agents', i)"
+        >
+          {{ t('REMOVE') }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Piezas de catálogo (2026-12-09): productos, respuestas, etiquetas, contratos, obligaciones, datos, equipos, campañas -->
+    <div
+      v-for="area in extraKeys"
+      v-show="(plan[area] || []).length"
+      :key="area"
+      :data-test="`plan-${area}`"
+    >
+      <h3 class="m-0 mb-1 text-sm font-medium">{{ t(`SECTIONS.${area}`) }}</h3>
+      <div
+        v-for="(row, i) in plan[area] || []"
+        :key="extraName(area, row)"
+        class="flex items-start justify-between gap-2 py-0.5 text-sm"
+      >
+        <span class="flex-1 min-w-0">
+          {{ extraName(area, row) }}
+          <span
+            class="ml-1 text-xs"
+            :class="
+              isNew('extras', extraName(area, row))
+                ? 'text-green-700'
+                : 'text-slate-500'
+            "
+          >
+            {{ isNew('extras', extraName(area, row)) ? t('NEW') : t('HAVE') }}
+          </span>
+          <span
+            v-if="extraDetail(area, row)"
+            class="block text-xs truncate text-slate-500"
+          >
+            {{ extraDetail(area, row) }}
+          </span>
+        </span>
+        <button
+          type="button"
+          class="text-xs text-slate-400 hover:text-red-600"
+          @click="remove(area, i)"
+        >
+          {{ t('REMOVE') }}
+        </button>
+      </div>
+    </div>
+
+    <!-- El ejemplo para aprender -->
+    <div v-if="plan.examples" data-test="plan-examples">
+      <h3 class="m-0 mb-1 text-sm font-medium">{{ t('SECTIONS.examples') }}</h3>
+      <div class="flex items-start justify-between gap-2 text-sm">
+        <span>{{ t('EXAMPLES_TEXT') }}</span>
+        <button
+          type="button"
+          class="text-xs text-slate-400 hover:text-red-600"
+          @click="dropExamples"
         >
           {{ t('REMOVE') }}
         </button>

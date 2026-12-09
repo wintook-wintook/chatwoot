@@ -101,6 +101,12 @@ class CrmBuilder::Apply
     end
   end
 
+  # Las piezas de catálogo (productos, respuestas, etiquetas, contratos, obligaciones, datos del contacto, equipos y
+  # campañas en borrador) y el ejemplo para aprender (CrmBuilder::Extras).
+  def apply_extras(list) = @result['extras'] = CrmBuilder::Extras.apply!(@account, @user, list, @result)
+
+  def apply_examples(_list) = @result['example'] = CrmBuilder::Extras.apply_example!(@account, @user, @result)
+
   def apply_agents(list)
     @result['agent_ids'] = list.filter_map do |change|
       settings = { 'objective' => change['objective'], 'price_source' => change['price_source'] }.compact

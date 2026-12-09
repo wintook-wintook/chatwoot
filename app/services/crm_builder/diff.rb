@@ -19,8 +19,11 @@ class CrmBuilder::Diff
   def changes
     @changes ||= modules + case_types + reasons + task_outcomes + type_presets('unit_types', UnitSales::Presets, 'unit_sales') +
                  type_presets('equipment_types', Workshop::Presets, 'workshop') + type_presets('surveys', Surveys::Presets, 'surveys') +
-                 appointment_types + agents + working_hours + escalation
+                 # Los productos antes que los tipos de cita (que buscan sus servicios por nombre); el ejemplo al último.
+                 extras + appointment_types + agents + working_hours + escalation + CrmBuilder::Extras.example_change(@now, @plan)
   end
+
+  def extras = CrmBuilder::Extras.changes(@now, @plan) { |area, name| keep(area, name) }
 
   def kept
     changes
@@ -56,7 +59,7 @@ class CrmBuilder::Diff
     required['workshop'] = true if new_presets('equipment_types').any?
     required['surveys'] = true if new_presets('surveys').any?
     required[CrmBuilder::Appointments::MODULE] = true if CrmBuilder::Appointments.requires_module?(@now, @plan)
-    required
+    required.merge(CrmBuilder::Extras.required_modules(@now, @plan))
   end
 
   def new_presets(key) = Array(@plan[key]) - @now[key].to_a

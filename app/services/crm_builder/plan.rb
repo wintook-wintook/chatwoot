@@ -20,6 +20,8 @@
 #   escalation       { level1_minutes: 15, level2_minutes: 45 }  escalamiento en las bandejas que no lo tienen (2026-12-08;
 #                                                               Conversations::Escalation); lo escalado va a quien construye
 #   requests         ['facturación electrónica']                lo que pidió y no existe
+#   products, canned_responses, labels, contract_types, obligation_types, contact_fields, teams, campaigns, examples
+#                    las piezas de catálogo y el ejemplo (2026-12-09): CrmBuilder::ExtraPieces y CrmBuilder::Extras
 #   features         ['tareas_cliente']                         lo que ya existe en Kontrolya y va a usar (claves de las
 #                                                               guías de Dali); no se construye: se usa en su pantalla
 #   summary          cómo le explicó Dali el plan
@@ -43,7 +45,7 @@ module CrmBuilder::Plan
     { 'business' => business(raw['business']), 'modules' => modules(raw['modules']), 'case_types' => case_types(raw['case_types']),
       'reasons' => reasons(raw['reasons']), 'task_outcomes' => labels(raw['task_outcomes'], 8),
       'modules_off' => Array(raw['modules_off']).map(&:to_s) & Kontrolya::Modules.keys }
-      .merge(types_and_more(raw))
+      .merge(types_and_more(raw)).merge(CrmBuilder::Extras.normalize(raw))
   end
 
   def types_and_more(raw)
