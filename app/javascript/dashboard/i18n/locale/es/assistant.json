@@ -738,6 +738,8 @@
       "ATTEND_HOURS": "Al pasarlo, ¿en cuánto tiempo le debe escribir alguien?",
       "ATTEND_HOURS_N": "En {n} h hábiles",
       "ATTEND_OFF": "Sin aviso",
+      "ATTEND_BY_INBOX": "En «{inbox}» lo maneja su escalamiento: aviso al responsable a los {one} min y escala a los {two} min. Ahí el plazo del agente no corre, para no avisar dos veces.",
+      "ATTEND_BY_INBOX_LINK": "Ver la bandeja ↗",
       "ATTEND_HINT": "Si nadie le escribe a tiempo, deja una nota con @mención al vendedor; al triple del tiempo, avisa a los administradores.",
       "REQUIRED_CONTACT": "Datos que debe juntar antes de pasarlo",
       "DISPLAY_NAME": "Nombre que ve el cliente (opcional)",

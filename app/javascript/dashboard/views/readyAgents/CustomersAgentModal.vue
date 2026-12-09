@@ -1557,6 +1557,7 @@ export default {
               <AfterHandoff
                 v-model="form.settings"
                 :templates="waTemplates"
+                :inbox-ids="form.inbox_ids"
                 :appointments="takesAppointments"
               />
             </section>

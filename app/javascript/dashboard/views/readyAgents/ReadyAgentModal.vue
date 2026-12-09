@@ -21,6 +21,7 @@ import WizardTabs from './WizardTabs.vue';
 import SubTabs from './SubTabs.vue';
 import AgentVoice from './AgentVoice.vue';
 import AgentTone from './AgentTone.vue';
+import AttendHours from './AttendHours.vue';
 import AgentBusiness from './AgentBusiness.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
 import PriceQuote, { flowOf, settingsFor } from './PriceQuote.vue';
@@ -164,6 +165,7 @@ export default {
     TemplateEye,
     AgentVoice,
     AgentTone,
+    AttendHours,
     WizardTabs,
     SubTabs,
     AgentBusiness,
@@ -1210,21 +1212,10 @@ export default {
               <h4 class="m-0 text-sm font-semibold">
                 {{ t('FOLLOW_STAGES.SELLER') }}
               </h4>
-              <label class="block">
-                <span class="field-label">{{ t('FIELDS.ATTEND_HOURS') }}</span>
-                <select v-model.number="form.settings.attend_hours">
-                  <option v-for="h in [0, 1, 2, 4, 8]" :key="h" :value="h">
-                    {{
-                      h
-                        ? t('FIELDS.ATTEND_HOURS_N', { n: h })
-                        : t('FIELDS.ATTEND_OFF')
-                    }}
-                  </option>
-                </select>
-                <span class="block mt-1 text-xs text-slate-500">{{
-                  t('FIELDS.ATTEND_HINT')
-                }}</span>
-              </label>
+              <AttendHours
+                v-model="form.settings.attend_hours"
+                :inbox-ids="form.inbox_ids"
+              />
             </section>
           </template>
 

@@ -597,6 +597,7 @@ export default {
               v-else
               v-model="form.settings"
               :templates="waTemplates"
+              :inbox-ids="form.inbox_ids"
               :appointments="!!form.settings.appointment_user_ids.length"
             />
           </template>

@@ -738,6 +738,8 @@
       "ATTEND_HOURS": "After handing over, how soon must someone write to them?",
       "ATTEND_HOURS_N": "Within {n} business hours",
       "ATTEND_OFF": "No alert",
+      "ATTEND_BY_INBOX": "In «{inbox}» its escalation handles it: notifies the assignee after {one} min and escalates after {two} min. The agent deadline does not run there, so nobody gets two alerts.",
+      "ATTEND_BY_INBOX_LINK": "Open the inbox ↗",
       "ATTEND_HINT": "If nobody writes in time, it leaves a note @mentioning the seller; at three times the time, it alerts the administrators.",
       "REQUIRED_CONTACT": "Details to collect before handing off",
       "DISPLAY_NAME": "Name the customer sees (optional)",

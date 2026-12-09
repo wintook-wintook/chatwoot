@@ -86,7 +86,7 @@ El interesado pasa a Atención a prospectos en la misma conversación, sin que e
 5. Si quiere una cita, la agenda, le manda un recordatorio antes y, si no llega, le escribe para reagendar.
 
 ### 7. El vendedor cierra
-1. Automático: el vendedor recibe un aviso con @mención y la conversación queda asignada a él. Tiene un plazo para atenderlo; si no le escribe a tiempo, se le avisa y luego se escala a los administradores.
+1. Automático: el vendedor recibe un aviso con @mención y la conversación queda asignada a él. Tiene un plazo para atenderlo; si no le escribe a tiempo, se le avisa y luego se escala a los administradores. Si la bandeja de la campaña tiene «Escalamiento» prendido, ese manda y la campaña no pone plazo (para no avisar dos veces).
 2. Persona: si la cotización quedó en borrador, la revisa y la manda; si era directa, ya le llegó al cliente.
 3. Automático: a los N días se le pregunta al cliente si pudo revisarla, con la plantilla propia de cotizaciones. No pregunta si ya escribió o si la cotización ya se ganó, perdió o canceló.
 4. Persona: negocia, hace la llamada o la cita y mueve la oportunidad en su tablero.
