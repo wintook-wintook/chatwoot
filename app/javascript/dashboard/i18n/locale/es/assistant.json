@@ -396,6 +396,46 @@
     }
   },
   "AI_VOICE": {
+    "FORMAT": {
+      "TITLE": "Formato de los mensajes",
+      "HINT": "Cómo se ven los mensajes de todos tus agentes (Agentes listos y Seguimiento IA). Viene con lo recomendado; el agente lo acomoda solo antes de mandar.",
+      "EMOJIS": {
+        "LABEL": "Emojis",
+        "ONE": "Uno como máximo",
+        "NONE": "Ninguno",
+        "FREE": "Libres"
+      },
+      "SIGNATURE": {
+        "LABEL": "Firma",
+        "FIRST": "En el primer mensaje y al despedirse",
+        "ALWAYS": "En todos los mensajes",
+        "NEVER": "Nunca"
+      },
+      "SPACING": {
+        "LABEL": "Separación",
+        "AIRY": "Un renglón en blanco entre ideas",
+        "COMPACT": "Todo junto"
+      },
+      "BOLD": {
+        "LABEL": "Negritas",
+        "KEY": "Solo el dato clave (cita, folio, monto)",
+        "NEVER": "Nunca"
+      },
+      "NOTES": {
+        "LABEL": "Indicaciones del formato (opcional)",
+        "PLACEHOLDER": "Con tus palabras, p. ej. «que se vea separado y claro, sin caritas, siempre con el nombre del cliente»"
+      },
+      "GUIDED": "Plática guiada",
+      "GUIDED_HINT": "Los agentes llevan la memoria de la plática (no repiten horarios ni ligas ni vuelven a saludar), entienden qué pide el cliente, no ofrecen cita antes de entender qué busca, aceptan si no tiene un dato y solo dan los datos de sus fuentes. Apágala solo si algo no funciona.",
+      "SUGGEST": "Armarlo con Dali",
+      "SUGGESTED": "Listo: revisa los combos y guarda.",
+      "SUGGEST_ERROR": "No se pudo armar (¿la cuenta tiene OpenAI?)."
+    },
+    "TONES": {
+      "cercano": "Cercano y amable (de tú)",
+      "formal": "Formal y respetuoso (de usted)",
+      "directo": "Directo y práctico (de tú)"
+    },
     "TABS": {
       "VOICE": "Cómo habla tu empresa",
       "PRESETS": "Plantillas de seguimiento"
@@ -457,6 +497,10 @@
       "TONE": {
         "LABEL": "Tono",
         "PLACEHOLDER": "De tú, cercano, sin emojis"
+      },
+      "STYLE": {
+        "LABEL": "Detalle del estilo",
+        "PLACEHOLDER": "Sin emojis, frases cortas, siempre con el nombre del cliente"
       },
       "SIGNATURE": {
         "LABEL": "Cómo firmar o despedirse",
@@ -723,11 +767,14 @@
       "APPOINTMENT_LOCATION_PLACEHOLDER": "Ej. Google Meet, sucursal Centro",
       "APPOINTMENT_HINT": "Ofrece los horarios libres de su Google dentro del horario de atención de la bandeja (o lun–vie 9 a 18). La cita queda en la Agenda y en su Google, y la conversación se le asigna.",
       "APPOINTMENT_NOTICE": "Le recuerda su cita un día antes (o 2 horas antes si es el mismo día) y, si la marcan «no llegó», le ofrece otro horario",
+      "APPOINTMENT_NOTICE_BY_TYPE": "Los avisos al cliente (confirmar un día antes y, si falta, ofrecerle otra fecha) los define el tipo de cita elegido, en Catálogos › Ventas › Tipos de cita. Así no le llegan dos.",
       "APPOINTMENT_NOTICE_TEMPLATE": "Si ya pasaron 24 h desde su último mensaje, con esta plantilla",
       "NO_TEMPLATE": "Sin plantilla (solo si está dentro de las 24 h)",
       "ATTEND_HOURS": "Al pasarlo, ¿en cuánto tiempo le debe escribir alguien?",
       "ATTEND_HOURS_N": "En {n} h hábiles",
       "ATTEND_OFF": "Sin aviso",
+      "ATTEND_BY_INBOX": "En «{inbox}» lo maneja su escalamiento: aviso al responsable a los {one} min y escala a los {two} min. Ahí el plazo del agente no corre, para no avisar dos veces.",
+      "ATTEND_BY_INBOX_LINK": "Ver la bandeja ↗",
       "ATTEND_HINT": "Si nadie le escribe a tiempo, deja una nota con @mención al vendedor; al triple del tiempo, avisa a los administradores.",
       "REQUIRED_CONTACT": "Datos que debe juntar antes de pasarlo",
       "DISPLAY_NAME": "Nombre que ve el cliente (opcional)",
@@ -740,7 +787,7 @@
       "cercano": "Cercano (de tú)",
       "formal": "Formal (de usted)",
       "directo": "Directo (de tú)",
-      "empresa": "El de «Cómo habla tu empresa»"
+      "empresa": "Igual que la empresa"
     },
     "OBJECTIVES": {
       "handoff": "Pasarlo a una persona del equipo",
@@ -1375,6 +1422,11 @@
       "LOADING": "Buscando la plantilla…",
       "NOT_FOUND": "No encontré esta plantilla en tus bandejas de WhatsApp: puede que la hayan borrado o que aún no esté sincronizada. Revísala en Ajustes › Bandejas › Plantillas.",
       "HIDE": "Cerrar"
+    },
+    "AGENT_TONE": {
+      "LABEL": "Tono",
+      "SAME_AS_COMPANY": "Igual que la empresa: {tone}",
+      "HINT": "Parte del tono de Ajustes › Tu empresa › Cómo habla tu empresa. Cámbialo solo si este agente debe hablar distinto."
     },
     "AGENT_VOICE": {
       "TITLE": "Cómo habla este agente",

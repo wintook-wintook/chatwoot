@@ -29,6 +29,11 @@
     "TURNS_OFF": "se apaga",
     "REQUIRED": "(No se apaga mientras el plano tenga sus tipos de unidad o de equipo: quítalos primero.)",
     "REMOVE": "Quitar",
+    "TONES": {
+      "cercano": "Cercano y amable (de tú)",
+      "formal": "Formal y respetuoso (de usted)",
+      "directo": "Directo y práctico (de tú)"
+    },
     "ESCALATION_TEXT": "Si nadie contesta: aviso al responsable a los {one} min y te llega a ti a los {two} min",
     "SECTIONS": {
       "modules": "Módulos",
@@ -40,10 +45,21 @@
       "agents": "Agentes de IA",
       "working_hours": "Horario",
       "escalation": "Escalamiento",
+      "format_notes": "Cómo se ven los mensajes de tus agentes",
+      "company_tone": "Cómo le hablas a tus clientes",
       "requests": "Lo que pediste y todavía no tenemos",
       "features": "Ya existe en Kontrolya (lo vas a usar)",
       "surveys": "Encuestas a tus clientes",
-      "appointment_types": "Tus citas"
+      "appointment_types": "Tus citas",
+      "products": "Tus productos y servicios",
+      "canned_responses": "Preguntas frecuentes (respuestas predefinidas)",
+      "labels": "Etiquetas",
+      "contract_types": "Cobros que se repiten (contratos)",
+      "obligation_types": "Obligaciones de tus clientes",
+      "contact_fields": "Datos extra de tus contactos",
+      "teams": "Equipos",
+      "campaigns": "Campañas (en borrador)",
+      "examples": "Un ejemplo para aprender"
     },
     "WON": "Se ganó por",
     "LOST": "Se perdió por",
@@ -94,6 +110,15 @@
     },
     "MINUTES": "{n} min",
     "BOOKING_PAGE": "con página de reservas",
-    "BY_SERVICES": "dura lo de sus servicios"
+    "BY_SERVICES": "dura lo de sus servicios",
+    "NO_PRICE": "sin precio todavía",
+    "EXAMPLES_TEXT": "Al construir queda «Cliente de ejemplo» de «Empresa de ejemplo» con un caso abierto, para que veas cómo se ve todo. Lo borras cuando quieras.",
+    "CAMPAIGN_KINDS": {
+      "offer": "Ofrecer algo",
+      "invite": "Invitar a un evento",
+      "reactivate": "Reactivar clientes",
+      "renew": "Recordar una renovación",
+      "survey": "Encuesta"
+    }
   }
 }

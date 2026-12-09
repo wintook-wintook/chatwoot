@@ -242,6 +242,8 @@ class AiFollowUps::Runner < Cases::Ai::BaseService # rubocop:disable Metrics/Cla
     text = content.to_s.strip
     return if text.blank? || text.include?(NO_MESSAGE)
 
+    text = formatted(text)
+
     message = Messages::MessageBuilder.new(sender, @conversation,
                                            { content: text, private: false, ai_agent: { name: nil } }).perform
     message.content_attributes[:ai_follow_up_id] = @follow_up.id
@@ -249,6 +251,14 @@ class AiFollowUps::Runner < Cases::Ai::BaseService # rubocop:disable Metrics/Cla
     message.save!
     @follow_up.add_log(:sent, text)
     @follow_up.attempts = @trigger == :reply ? 0 : @follow_up.attempts + 1
+  end
+
+  # El formato de los mensajes de «Cómo habla tu empresa» (o el de omisión): AgentBase::MessageFormat (2026-12-09).
+  def formatted(text)
+    first = @conversation.messages.where(message_type: :outgoing, private: false).none?
+    AgentBase::MessageFormat.apply(text, format: AgentBase::MessageFormat.get(@account), channel: @conversation.inbox&.channel_type,
+                                         signature: AgentBase::CompanyVoice.get(@account)['signature'],
+                                         turn: { first: first, closing: @decision.present? })
   end
 
   def apply_decision

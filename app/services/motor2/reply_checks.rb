@@ -24,6 +24,13 @@ module Motor2::ReplyChecks
   # «No, gracias», «es todo», «gracias»: no se le deja sin respuesta (el modelo a veces contesta [SIN_MENSAJE]).
   FAREWELL = /\A\s*(no,?\s+)?(muchas\s+)?(gracias|es\s+todo|nada\s+m[aá]s|eso\s+es\s+todo|no\s+gracias|ser[ií]a\s+todo)\b/i
 
+  # La despedida si no hubo qué decir y el formato de los mensajes (espacios, párrafos, negritas por canal, emojis y
+  # firma: Motor2::FormatReply, 2026-12-09).
+  def final_reply(reply)
+    reply = farewell if reply.blank? && !@silent && farewell?
+    Motor2::FormatReply.call(@config, reply, conversation: @conversation, turn: { first: @said_before.blank?, closing: @decision.present? })
+  end
+
   def farewell? = @mode == :reply && @decision.nil? && @last_customer.to_s.match?(FAREWELL)
 
   def farewell = '¡Con gusto! Aquí estoy si necesitas algo más. 😊'

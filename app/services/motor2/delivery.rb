@@ -9,6 +9,7 @@ module Motor2::Delivery
   def send_reply(tracking, conversation, text, trace: nil, attachments: [])
     return if text.blank? && attachments.empty?
 
+    text = formatted(tracking, conversation, text.to_s)
     params = { content: ContactTrackings::Signature.apply(text.to_s, tracking), private: false,
                ai_agent: ContactTrackings::AgentIdentity.for(tracking.tracking_template) }
     params[:attachments] = attachments if attachments.any?
@@ -18,6 +19,15 @@ module Motor2::Delivery
     message.content_attributes[:motor2] = trace if trace
     message.save!
     message
+  end
+
+  # El formato de los mensajes (Motor2::FormatReply): bienvenida, recordatorios y mensajes que arma el código. Si
+  # falla, el texto tal cual.
+  def formatted(tracking, conversation, text)
+    Motor2::FormatReply.call(Motor2::Config.for(tracking), text, conversation: conversation)
+  rescue StandardError => e
+    Rails.logger.warn("[Motor2] formato: #{e.message}")
+    text
   end
 
   def note(tracking, conversation, text)

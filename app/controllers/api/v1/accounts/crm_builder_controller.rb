@@ -82,7 +82,8 @@ class Api::V1::Accounts::CrmBuilderController < Api::V1::Accounts::BaseControlle
     { modules: Kontrolya::Modules::CATALOG.transform_values { |m| m.slice('name', 'about') },
       presets: { unit_types: UnitSales::Presets.all.to_h { |p| [p['preset'], p['plural']] },
                  equipment_types: Workshop::Presets.all.to_h { |p| [p['preset'], p['plural']] },
-                 surveys: Surveys::Presets.all.to_h { |p| [p['preset'], p['name']] } },
+                 surveys: Surveys::Presets.all.to_h { |p| [p['preset'], p['name']] },
+                 obligation_types: Obligations::Presets::LIST.to_h { |p| [p[:key], p[:name]] } },
       features: features_json, fixed_stages: CrmBuilder::Plan::FIXED_LABELS }
   end
 

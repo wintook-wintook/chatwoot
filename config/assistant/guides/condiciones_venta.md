@@ -5,7 +5,7 @@ areas: [sales, settings]
 keywords: [condiciones de venta, condiciones de pago, condicion de pago, contado, credito, credito 30 dias, anticipo, pronto pago, descuento por pronto pago, parcialidades, pagos en parcialidades, predeterminada, hacer predeterminada, condiciones generales, condicion general, garantia, entrega, terminos y condiciones, texto de condiciones, variables, condiciones adicionales, desactivar condicion, borrar condicion]
 pages: [sales_conditions, quotes, quote_formats, organizations]
 sources: [app/javascript/dashboard/views/gestorTickets/catalog/SalesConditions.vue, app/javascript/dashboard/views/gestorTickets/catalog/PaymentTerms.vue, app/javascript/dashboard/views/gestorTickets/catalog/GeneralConditions.vue, app/javascript/dashboard/views/gestorTickets/quotes/VariableChips.vue, app/controllers/api/v1/accounts/payment_terms_controller.rb, app/controllers/api/v1/accounts/general_conditions_controller.rb, app/models/payment_term.rb, app/models/general_condition.rb, app/javascript/dashboard/i18n/locale/es/gestorTickets.json]
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 - Son las condiciones que se eligen en las cotizaciones, dadas de alta una vez:
@@ -13,7 +13,7 @@ reviewed: 2026-12-03
   - «Condiciones generales»: textos de condiciones (garantía, entrega e instalación, forma de pago…) que se imprimen en la cotización.
 
 ## Dónde está
-- Catálogos › Ventas › «Condiciones de venta» ([[sales_conditions]]), con dos pestañas: «Condiciones de pago» (la primera) y «Condiciones generales».
+- Catálogos › Ventas › «Condiciones de venta» ([[sales_conditions]]), con dos pestañas: «Condiciones de pago» (la primera) y «Condiciones generales» ([[general_conditions]]).
 - La lista de condiciones de pago muestra «Nombre», cuántas «Cotizaciones» y cuántos «Clientes» la usan; la predeterminada dice «Predeterminada» y la que está apagada, «desactivada». Debajo del nombre salen el pronto pago y las parcialidades.
 - La lista de condiciones generales muestra el título, el principio del texto y cuántas «Cotizaciones» la usan.
 
@@ -55,7 +55,7 @@ También puedes pulsar «Hacer predeterminada» en el renglón de otra.
 - La condición de pago sale en el encabezado de la cotización si el formato la pide ([[quote_formats]]).
 
 ## Preguntas frecuentes
-- ¿Dónde pongo la condición de pago de un cliente? En su organización, en «Condición de pago»; sus cotizaciones nuevas la toman.
+- ¿Dónde pongo la condición de pago de un cliente? En su organización ([[organizations]]), en «Condición de pago»; sus cotizaciones nuevas la toman.
 - ¿Por qué no puedo borrar una condición? Ya la usa alguna cotización o algún cliente: desactívala.
 - ¿Por qué en mi cotización no puedo elegir la condición general? El formato que usa trae sus propias condiciones o tiene apagado el bloque «Condiciones».
 - Cambié el texto de una condición y una cotización enviada no cambió: es a propósito; las enviadas conservan lo que vio el cliente.

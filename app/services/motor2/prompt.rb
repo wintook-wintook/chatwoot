@@ -68,7 +68,7 @@ class Motor2::Prompt
   def function = @config.function&.prompt(@turn.conversation)
 
   def company
-    parts = [voice_block, AgentBase::BusinessData.block(@account, skip: own_business).presence]
+    parts = [voice_block, format_block, AgentBase::BusinessData.block(@account, skip: own_business).presence]
     parts << "DATOS DE ESTE AGENTE:\n#{@config.business.map { |r| "- #{r['label']}: #{r['value']}" }.join("\n")}" if @config.business.any?
     parts << "NUNCA:\n#{@config.never}" if @config.never.present?
     parts << "INSTRUCCIONES DE LA EMPRESA (si contradicen lo anterior, gana esto):\n#{@config.instructions}" if @config.instructions.present?
@@ -82,6 +82,11 @@ class Motor2::Prompt
     values = @config.voice
     note_voice(values)
     AgentBase::CompanyVoice.block(@account, values, strong: true).presence
+  end
+
+  # Agentes listos: el formato de sus mensajes (el de la empresa o el de omisión). El código lo vuelve a acomodar al final.
+  def format_block
+    AgentBase::MessageFormat.prompt_block(AgentBase::MessageFormat.get(@account)) if @config.function
   end
 
   # Para el chat de prueba: qué tomó («Cómo habla tu empresa», y qué cambió este agente).

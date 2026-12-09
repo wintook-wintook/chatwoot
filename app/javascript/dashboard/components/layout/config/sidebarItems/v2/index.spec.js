@@ -24,14 +24,14 @@ describe('Menú v2', () => {
     expect(primary.map(item => item.key)).toEqual([
       'inicio',
       'conversations',
+      'contacts',
       'ventas',
       'servicio',
       'crmzeus',
-      'contacts',
       'campaigns',
       'agentes',
-      'reports',
       'catalogos',
+      'reports',
       'settings',
       'hidden_tools',
     ]);
@@ -212,7 +212,7 @@ describe('Menú v2', () => {
           'SALES_CONDITIONS',
           'CONTRACT_TYPES',
           'ROUTE_FLEET',
-          'UNIT_TYPES',
+          'APPOINTMENT_TYPES',
         ],
       ],
       [
@@ -225,7 +225,7 @@ describe('Menú v2', () => {
           'TICKET_TASK_OUTCOMES',
           'EQUIPMENT_TYPES',
           'OBLIGATION_TYPES',
-          'APPOINTMENT_TYPES',
+          'UNIT_TYPES',
         ],
       ],
       [

@@ -93,8 +93,10 @@ class Api::V1::Accounts::AppointmentTypesController < Api::V1::Accounts::BaseCon
     render json: Booking::Report.new(Current.account, days: (params[:days].presence || 30).to_i.clamp(7, 365)).call
   end
 
+  # Los tramos son listas de listas ([["09:00","14:00"]]) y permit las tiraba sin avisar (se guardaba vacío,
+  # 2026-12-09): se pasan tal cual y BookingSchedule#normalize valida días, formato HH:MM y orden.
   def schedules
-    rows = Array(params[:schedules]).map { |row| row.permit(:user_id, weekly: {}, exceptions: [:from, :to, :note, { hours: [] }]).to_h }
+    rows = Array(params[:schedules]).map { |row| row.to_unsafe_h.slice('user_id', 'weekly', 'exceptions') }
     rows.each do |row|
       user = Current.account.users.find(row['user_id'])
       BookingSchedule.find_or_initialize_by(account_id: Current.account.id, user_id: user.id)

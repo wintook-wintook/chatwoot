@@ -2,7 +2,7 @@
 key: cotizaciones
 title: Cotizaciones
 areas: [sales]
-keywords: [tipo de cambio, dolares, otra moneda, convertir moneda, no catalogado, nuevo no catalogado, convertir a catalogado, partida libre, concepto libre, producto que no existe, precio fijo, precio variable, cambiar precios, no puedo cambiar el precio, candado en el precio, lista de precios, mayoreo, kit, kits, desglose, componentes, por catalogar, dar de alta en el catalogo, ieps, impuestos adicionales, cotizacion, cotizaciones, retomar cotizacion, cotizar, nueva cotizacion, partida, partidas, producto, descuento, iva, impuesto, vigencia, vigente hasta, retencion, retenciones, retencion de iva, retencion de isr, persona moral, formato, formatos, diseño de cotizacion, logo, plantilla de cotizacion, pdf de la cotizacion, datos de la empresa, razon social, total con letra, datos bancarios, enviar cotizacion, enlace, copiar enlace, ver como cliente, pdf, firma, aceptar, rechazar, nueva version, borrar borrador, reabrir cotizacion, enviada, vencida, ganada, perdida, pospuesta, cancelada, reemplazada, trabajo adicional, condiciones, notas internas, monto en juego, cotizar con dali, pedirle a dali una cotizacion, cobro por hitos, hitos, anticipo, finiquito, avance, pago por partes, esquema de cobro, esquema de pago, 50 50, cobrar ahora, pago del anticipo, condicion de pago, condiciones de pago, credito 30 dias, condicion general, condiciones generales, condiciones adicionales, precio de lista, total con letra, variables, insertar dato, hojas del pdf, encabezado en cada hoja, pie de pagina, numero de hoja, columnas calculadas, formula, firmas, espacio para firmar, exportar formato, importar formato, ver pdf]
+keywords: [vista previa, pdf, resultado, ganada, perdida, tipo de cambio, dolares, otra moneda, convertir moneda, no catalogado, nuevo no catalogado, convertir a catalogado, partida libre, concepto libre, producto que no existe, precio fijo, precio variable, cambiar precios, no puedo cambiar el precio, candado en el precio, lista de precios, mayoreo, kit, kits, desglose, componentes, por catalogar, dar de alta en el catalogo, ieps, impuestos adicionales, cotizacion, cotizaciones, retomar cotizacion, cotizar, nueva cotizacion, partida, partidas, producto, descuento, iva, impuesto, vigencia, vigente hasta, retencion, retenciones, retencion de iva, retencion de isr, persona moral, formato, formatos, diseño de cotizacion, logo, plantilla de cotizacion, pdf de la cotizacion, datos de la empresa, razon social, total con letra, datos bancarios, enviar cotizacion, enlace, copiar enlace, ver como cliente, pdf, firma, aceptar, rechazar, nueva version, borrar borrador, reabrir cotizacion, enviada, vencida, ganada, perdida, pospuesta, cancelada, reemplazada, trabajo adicional, condiciones, notas internas, monto en juego, cotizar con dali, pedirle a dali una cotizacion, cobro por hitos, hitos, anticipo, finiquito, avance, pago por partes, esquema de cobro, esquema de pago, 50 50, cobrar ahora, pago del anticipo, condicion de pago, condiciones de pago, credito 30 dias, condicion general, condiciones generales, condiciones adicionales, precio de lista, total con letra, variables, insertar dato, hojas del pdf, encabezado en cada hoja, pie de pagina, numero de hoja, columnas calculadas, formula, firmas, espacio para firmar, exportar formato, importar formato, ver pdf]
 pages: [quotes, quote_formats, opportunities, case, contact, catalog, commercial_settings, sales_conditions, product_catalogs, organization_catalogs, users]
 sources:
   - app/javascript/dashboard/views/gestorTickets/quotes/*.vue
@@ -64,8 +64,8 @@ También puedes preguntarle «¿qué cotizaciones tiene abiertas Mario?». Lo de
 
 ### Enviarla al cliente
 1. Abre la cotización (en Borrador o Enviada) y pulsa «Enviar al cliente»: se manda un mensaje con el enlace por la conversación abierta más reciente del cliente (o la última que tenga) y, si era borrador, pasa a Enviada.
-2. Si el cliente no tiene conversaciones, usa «Copiar enlace» y mándaselo por otro medio; luego «Más» › «Marcar como enviada» (solo en Borrador).
-3. «Más» › «Ver como cliente» abre lo que verá el cliente.
+2. Si el cliente no tiene conversaciones, usa ⋮ (arriba a la derecha) › «Copiar enlace» y mándaselo por otro medio; luego ⋮ › «Marcar como enviada» (solo en Borrador).
+3. Arriba, «Vista previa» abre lo que verá el cliente (con el formato elegido) y «PDF» lo descarga. Si la cotización se puede editar, primero la guarda (en una nueva, la crea en borrador). Arriba también están «Guardar» y «Enviar al cliente»; el encabezado se queda fijo al bajar.
 
 ### Lo que hace el cliente con el enlace
 1. Ve las partidas, los totales, las condiciones y quién lo atiende. La cotización se marca «Vista».
@@ -74,7 +74,7 @@ También puedes preguntarle «¿qué cotizaciones tiene abiertas Mario?». Lo de
 4. En esa página está el botón «Descargar PDF».
 
 ### Marcar el resultado
-1. Pulsa «Ganada», «Perdida», «Pospuesta» o «Cancelada». Ganada, Perdida y Cancelada salen en Borrador, Enviada o Pospuesta; Pospuesta, solo en Borrador o Enviada.
+1. Arriba, en «Resultado ▾», elige «Ganada», «Perdida», «Pospuesta» o «Cancelada» (en una pospuesta también «Retomar»; en una perdida o cancelada, «Reabrir»). Ganada, Perdida y Cancelada salen en Borrador, Enviada o Pospuesta; Pospuesta, solo en Borrador o Enviada.
 2. Elige el Motivo (sale solo si el catálogo tiene motivos para ese resultado; puedes dejar «Sin motivo») y un Comentario; en Pospuesta, la fecha en «Retomar el» (propone dentro de 14 días).
 3. Pulsa «Guardar». Una perdida o cancelada se puede «Reabrir»: vuelve a Enviada. Una pospuesta tiene «Retomar (vuelve a Enviada)»; si la oportunidad estaba pospuesta, también se retoma.
 
@@ -89,17 +89,19 @@ También puedes preguntarle «¿qué cotizaciones tiene abiertas Mario?». Lo de
 5. «Datos de la empresa» (razón social, RFC, dirección, teléfono, correo, web y logo) se capturan una vez y salen en todos los formatos; en el bloque Encabezado de un formato se pueden cambiar solo para ese (por ejemplo, otra razón social).
 6. «Hojas del PDF»: qué sale arriba y abajo de cada hoja, como en un reporteador. Encabezado: «Solo en la primera hoja», «El mismo en todas las hojas» o «Completo en la primera y reducido en las demás» (eliges qué lleva el reducido); su alto. Pie: al final, al pie de la última hoja, en todas, o «Un renglón corto en cada hoja y el bloque Pie al final». «Número de hoja («Hoja 1 de 3»)», «Repetir los títulos de la tabla en cada hoja» y dónde van las Firmas (en su lugar, al pie de la última o de cada hoja). La vista previa es continua: «Ver PDF» abre el PDF por hojas de lo que tienes en pantalla, sin guardar. Si el servidor no tiene el generador de PDF por hojas, avisa y el PDF sale continuo.
 7. Pulsa «Guardar formato». «Nuevo» y «Duplicar» crean otro («Duplicar» pide el nombre y copia lo que está en pantalla, aunque no lo hayas guardado); «Exportar» baja el diseño en un archivo .json (si quieres, con el logo y los datos de la empresa propios del formato) e «Importar» crea un formato nuevo con ese archivo, en esta u otra cuenta; la casilla «Es el formato por omisión» marca el que se usa si la cotización no escoge (también Dali y los agentes). El bote lo borra (debe quedar uno; sus cotizaciones pasan al de por omisión).
-8. En cada cotización, el campo «Formato» escoge cuál usar (sale si hay más de uno). Si el formato trae condiciones en su bloque Condiciones, mandan esas (la cotización ya no elige las suyas); vacío, cada cotización usa las suyas.
+8. En cada cotización, el campo «Formato» escoge cuál usar (sale si hay más de uno): aparece cada formato una vez y el predeterminado dice «(predeterminado)» y viene elegido. Si el formato trae condiciones en su bloque Condiciones, mandan esas (la cotización ya no elige las suyas); vacío, cada cotización usa las suyas.
 9. El cliente ve su liga con ese formato, y «Descargar PDF» baja el PDF; al mandarla por su conversación el PDF va adjunto.
 
 ### Cambiar una cotización ya enviada
 1. Solo se editan las cotizaciones en Borrador o Enviada. Las demás dicen «Esta cotización ya no se edita. Para cambiarla, haz una nueva versión.».
-2. Para otra propuesta: «Más» › «Nueva versión». Se crea la v2 con las mismas partidas y 15 días de vigencia; si la anterior seguía abierta (borrador, enviada o pospuesta), queda cancelada como «Reemplazada por la versión 2».
+2. Para otra propuesta: ⋮ › «Nueva versión». Se crea la v2 con las mismas partidas y 15 días de vigencia; si la anterior seguía abierta (borrador, enviada o pospuesta), queda cancelada como «Reemplazada por la versión 2».
 3. La oportunidad se cambia en el mismo campo Oportunidad y se aplica al momento. Ya ganada, perdida o cancelada, la cotización ya no cambia de oportunidad.
-4. Un borrador que no sirve se quita con «Más» › «Borrar borrador» (pide confirmar).
+4. Un borrador que no sirve se quita con ⋮ › «Borrar borrador» (pide confirmar).
 
 ### Cobrar por hitos (anticipo, avances y finiquito)
-Viene para todas las cuentas («Cobro por hitos» es de base).
+Por ahora está oculto: la cotización no muestra «Esquema de cobro» (no se usa todavía). Si preguntan por él, di que por el momento no está disponible.
+
+Cuando se vuelva a mostrar:
 1. Abre la cotización ya guardada: abajo está «Esquema de cobro».
 2. Usa una plantilla («50 / 50» o «Anticipo 30 / avance 40 / finiquito 30») o «Agregar pago»: nombre del pago, % (sale del total) o monto, y cuándo vence: «Al aceptar», «En una fecha» o «Según avance». Pulsa «Guardar esquema». Si no suma el total, te dice cuánto falta.
 3. Cuando el cliente acepta, los de «Al aceptar» pasan a «Por cobrar»; los de fecha, ese día por la mañana; los de «Según avance», cuando pulses «Cobrar ahora».
@@ -120,3 +122,6 @@ Viene para todas las cuentas («Cobro por hitos» es de base).
 
 ## Quién puede
 Con Ventas en «Todo» o «Ve todo (sin cambiar)» ves todas las cotizaciones; si no, las tuyas y las que salieron de casos que puedes ver. Para crear necesitas Ventas en «Todo» o «Solo lo suyo» (desde un caso de servicio basta con poder trabajar ese caso). Los precios de una cotización ajena solo se ven con el permiso «Ver montos»; sin él salen como «—».
+
+## Preguntas frecuentes
+- ¿Cómo dejo que un vendedor cambie precios? En [[roles]], en su rol, marca «Cambiar precios en la cotización» (guía usuarios_roles). O, si solo es para ciertos productos, márcalos con «Precio variable» en [[catalog]].

@@ -8,7 +8,7 @@ sources:
   - app/javascript/dashboard/views/organizations/OrganizationsDashboard.vue
   - app/services/organizations/metrics.rb
   - app/controllers/api/v1/accounts/organizations_controller.rb
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 Muestra tus prospectos y clientes: cuántos hay hoy, cuántos llegaron en el periodo, qué porcentaje de prospectos ya compró y cuántos días tardan en pasar de prospecto a cliente. Cuenta organizaciones (no contactos sueltos).
@@ -32,9 +32,9 @@ Informes › Dashboard de clientes ([[clients_dashboard]]), después de Rentabil
 
 ## Dudas frecuentes
 - ¿De dónde salen las fechas? De la página de cada organización: «Prospecto desde» (cuando se dio de alta) y «Cliente desde» (la primera vez que se marcó como cliente). Si una organización regresa a prospecto, conserva su fecha de «Cliente desde».
-- ¿Cuenta los cambios automáticos? Sí: si las reglas de Ajustes › Casos y etapas › Parámetros de ventas la pasan a prospecto o a cliente, cuenta igual que a mano.
+- ¿Cuenta los cambios automáticos? Sí: si las reglas de Ajustes › Casos y etapas › Parámetros de ventas ([[commercial_settings]]) la pasan a prospecto o a cliente, cuenta igual que a mano.
 - Mis números no cuadran con los de mi jefe. Cada quien ve solo las organizaciones que su rol le deja ver: con «Solo lo suyo» en Clientes, solo las que tienes a tu cargo y las de tus contactos.
-- Para ver la lista de cada etapa ve a Clientes › Organizaciones (pestañas Prospectos y Clientes).
+- Para ver la lista de cada etapa ve a Clientes › Organizaciones ([[organizations]]) (pestañas Prospectos y Clientes).
 
 ## Quién puede
 Hace falta entrar a Informes (para ver la opción en el menú) y a Clientes (los números salen de las organizaciones). Si tu rol no entra a Clientes, el tablero no carga y sale un aviso de error: por eso el rol Consulta, que por omisión solo tiene Informes, no lo ve. Quien tiene Clientes en «Todo» o «Ve todo (sin cambiar)» ve toda la empresa.

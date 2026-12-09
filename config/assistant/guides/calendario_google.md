@@ -9,13 +9,13 @@ sources:
   - app/javascript/dashboard/components/GoogleCalendar/*.vue
   - app/controllers/api/v1/accounts/agenda_items_controller.rb
   - app/controllers/api/v1/accounts/google_calendar/*.rb
-reviewed: 2026-12-07
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 Inicio › Agenda (o el atajo «Calendario» de arriba) muestra tus tareas agendadas (las que tienen hora) en una vista de semana, mes o agenda. Si conectas tu cuenta de Google, también ves tus eventos de Google y lo que agendes aquí aparece allá.
 
 ## Dónde está
-Inicio › Agenda (o el atajo «Calendario» de arriba). Solo aparece si tu empresa tiene el calendario activado.
+Inicio › Agenda ([[calendar]]; o el atajo «Calendario» de arriba). Solo aparece si tu empresa tiene el calendario activado.
 - Arriba: «Nueva tarea agendada» y los botones de Google («Conectar cuenta de Google», o ya conectado «Compartir mi calendario», «Enviar mi agenda», «Reconectar» y «Desconectar»).
 - En medio, el calendario con «Semana», «Mes» y «Agenda» (lista), las flechas y «Hoy». Abre en la semana.
 - A la derecha, tres secciones que se abren con un clic: «Próximos eventos», «Mis calendarios» y «Disponibilidad del equipo».
@@ -49,7 +49,7 @@ Al buscar a alguien del equipo en «Participantes», sale primero la persona del
 2. Cambia título, inicio, fin o descripción y pulsa «Guardar cambios». Si no la puedes cambiar (ver «Quién puede»), la descripción se ve de solo lectura y sus ligas se abren con un clic. Si la descripción es larga (por ejemplo, la que deja Calendly), «Ver descripción completa» la muestra entera. Si tiene liga de reunión, sale en la pestaña «Cliente».
 Al pasar el mouse sobre un evento del calendario se asoma su descripción.
 3. «Concluir» (sale mientras sigue agendada y la puedes cambiar): se cierra la ventana y aparece el reporte de cierre, siempre encima de todo. Ahí eliges si se realizó o el cliente no asistió, escribes qué se hizo y el tiempo, y pulsas el botón del reporte. Con caso, queda en su actividad. Si el reporte se guardó pero la tarea no se pudo concluir, te lo dice: vuelve a pulsar «Concluir» y ya no te pide el reporte.
-4. En el calendario, las concluidas se ven más tenues, con una marca a la izquierda (verde: «Realizada»; ámbar: «No asistió») y el título empieza con cómo terminó. Ya no se mueven ni se editan.
+4. Al concluirla (realizada o no asistió) sale del calendario, junto con su evento de Google (por ejemplo, el que dejó Calendly); en Google el evento no se toca. Sigue en el caso con su reporte de cierre y en Inicio › Reportes ([[task_reports]]).
 5. «Cancelar tarea agendada» la cancela con su motivo (como en el caso; ver [[agenda]]). Solo sale si sigue agendada y la puedes cambiar.
 6. «Pasar a tarea (sin hora)» la quita de la agenda y de Google y la deja como tarea con fecha límite ese día (puedes «Avisarle al cliente que se quita la cita»). Solo sale si sigue agendada, la puedes cambiar y no han marcado «voy en camino».
 
@@ -69,11 +69,11 @@ Al abrir un evento de Google que no es tarea agendada (y en el que puedes escrib
 4. Guarda. El evento sigue siendo el mismo en Google; sus fechas no cambian y a sus invitados no se les avisa. Los participantes del equipo quedan invitados en Google (si conectaron su Google) sin cambiar el título ni la descripción del evento (por ejemplo, los de Calendly) y sin escribirle al cliente.
 
 ### Mover una cita
-Arrastra el evento a otro horario en el calendario. Si es una tarea agendada, el cambio llega a Google; si es un evento de Google, se mueve en Google. Solo se arrastran las tareas agendadas que puedes cambiar (ver «Quién puede»): las que solo ves como participante o ya concluidas no se mueven.
+Arrastra el evento a otro horario en el calendario. Si es una tarea agendada, el cambio llega a Google; si es un evento de Google, se mueve en Google. Solo se arrastran las tareas agendadas que puedes cambiar (ver «Quién puede»): las que solo ves como participante no se mueven (las concluidas ya no salen en el calendario).
 
 ## Qué se sincroniza y qué no
 - Una tarea agendada (con hora) creada aquí, en el calendario, en la barra de arriba, en un caso o con el asistente, va al Google Calendar de su responsable, si él lo conectó, con su liga de Google Meet.
-- Las tareas sin hora no van a Google: se quedan en Inicio › Mi resumen › Tareas.
+- Las tareas sin hora no van a Google: se quedan en Inicio › Mi resumen › Tareas ([[tasks]]). Ahí, al editar una tarea pendiente sin caso, «Ligar a un caso» la pasa a un caso abierto.
 - Un evento creado directo en Google se ve en el calendario, pero no se vuelve tarea hasta que lo abres y le pones contacto.
 - Los eventos de todo el día se quedan solo en Google: no se vuelven tareas.
 - Si en Google cambias la fecha u hora de una tarea agendada, o la cancelas, el cambio se refleja aquí.

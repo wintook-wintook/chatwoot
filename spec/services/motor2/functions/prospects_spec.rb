@@ -197,6 +197,22 @@ RSpec.describe Motor2::Functions::Prospects do
     expect(conversation.messages.where(private: true).pluck(:content).join).to include('la creé como prospecto')
   end
 
+  it 'con datos obligatorios: lo que dio en un mensaje cuenta en los siguientes (chat de prueba, sin guardar en el contacto)' do
+    save_agent(settings.merge('required_contact' => %w[email company]), template: agent)
+    stub_model(tool_call('actualizar_contacto', { correo: 'core@acme.com', empresa: 'Acme5' }), answer('Gracias. ¿Qué buscas?'))
+    first = Motor2::Probe.new(agent.reload, messages: [{ role: 'user', content: 'core@acme.com acme5' }]).call
+    expect(first[:state]['contact']).to eq('correo' => 'core@acme.com', 'empresa' => 'Acme5')
+
+    stub_model(tool_call('prospecto_calificado', { resumen: 'Listo', temperatura: 'tibio' }), answer('Listo, Ana te escribe.'))
+    history = [{ role: 'user', content: 'core@acme.com acme5' }, { role: 'assistant', content: 'Gracias. ¿Qué buscas?' },
+               { role: 'user', content: 'sí, me interesa' }]
+    second = Motor2::Probe.new(agent.reload, messages: history, state: first[:state]).call
+    expect(Array(second[:decision]).first).to eq('qualified')
+
+    runner = Motor2::Runner.new(Motor2::Config.new(agent), state: Motor2::State.new(first[:state]), history: [])
+    expect(Motor2::Prompt.new(runner, Motor2::Skills.for(runner)).system).to include('DATOS DEL CONTACTO QUE YA TE DIO', 'correo=core@acme.com')
+  end
+
   it 'productos y precios: el catálogo entra a sus fuentes y se busca con buscar_en_fuentes (los de antes con la casilla también)' do
     account.catalog_items.create!(name: 'Pickup 2020', price: 320_000, active: true)
     names = lambda do
@@ -657,6 +673,32 @@ RSpec.describe Motor2::Functions::Prospects do
       expect(tracking.handoff_due_at).to be > tracking.handed_off_at
       TrackingCampaigns::HandoffSweepJob.new.perform(tracking.handoff_escalate_at + 1.minute)
       expect(conversation.messages.where(private: true).pluck(:content).join).to include('⏰', '🚨', 'Prospectos Facebook')
+    end
+
+    it 'con escalamiento en la bandeja, ese manda: queda la entrega pero el agente no pone plazos ni avisa' do
+      [seller, admin].each { |user| create(:inbox_member, inbox: inbox, user: user) }
+      Conversations::Escalation::Settings.save(inbox, enabled: true, level1_minutes: 15, level2_minutes: 45, target_type: 'user',
+                                                      target_id: admin.id, reassign: true)
+      escalation = inbox.auto_assignment_config['escalation'].merge('enabled_at' => 1.day.ago.utc.iso8601)
+      inbox.update!(auto_assignment_config: inbox.auto_assignment_config.merge('escalation' => escalation))
+      save_agent(settings.merge('attend_hours' => 1), template: agent)
+      stub_model(tool_call('pasar_a_humano', { motivo: 'Quiere hablar con alguien' }), answer('En un momento te atiende Ana.'))
+      reply_to(incoming('quiero hablar con alguien ya'))
+      reply_to(incoming('pásame con una persona'))
+
+      expect(tracking.reload.handed_off_at).to be_present
+      expect([tracking.handoff_due_at, tracking.handoff_escalate_at]).to eq([nil, nil])
+      # La bandeja sí lo ve esperando a una persona (el «te paso con…» de la IA no cuenta como respuesta).
+      expect(conversation.reload.additional_attributes['handoff_at']).to be_present
+      expect(Conversation.unattended).to include(conversation)
+      TrackingCampaigns::HandoffSweepJob.new.perform(1.day.from_now)
+      expect(conversation.messages.where(private: true).pluck(:content).join).not_to include('⏰', '🚨')
+
+      # Nadie le escribe: a los 20 min avisa la bandeja (una sola vez, sin el aviso del agente).
+      travel 20.minutes do
+        Conversations::Escalation::Runner.new.call
+        expect(Notification.where(notification_type: :conversation_escalation).count).to eq(1)
+      end
     end
 
     it 'recordatorio de la cita: con día, hora y con quién; si la movieron, el aviso viejo no sale' do

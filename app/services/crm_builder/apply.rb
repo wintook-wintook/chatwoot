@@ -9,6 +9,7 @@
 #   tipos de cita      CrmBuilder::Appointments (servicios y quién atiende por nombre)
 #   agentes            Motor2::Functions::Form, APAGADOS y sin bandeja (el Administrador elige su bandeja y los prende)
 #   horario            solo en las bandejas que aún no tienen
+#   tono               el de «Cómo habla tu empresa» (AgentBase::CompanyVoice); se guarda el de antes
 #
 #   CrmBuilder::Apply.new(blueprint, user).call → el blueprint queda «built» con result y regresa el borrador nuevo
 class CrmBuilder::Apply
@@ -101,9 +102,15 @@ class CrmBuilder::Apply
     end
   end
 
+  # Las piezas de catálogo (productos, respuestas, etiquetas, contratos, obligaciones, datos del contacto, equipos y
+  # campañas en borrador) y el ejemplo para aprender (CrmBuilder::Extras).
+  def apply_extras(list) = @result['extras'] = CrmBuilder::Extras.apply!(@account, @user, list, @result)
+
+  def apply_examples(_list) = @result['example'] = CrmBuilder::Extras.apply_example!(@account, @user, @result)
+
   def apply_agents(list)
     @result['agent_ids'] = list.filter_map do |change|
-      settings = { 'objective' => change['objective'], 'price_source' => change['price_source'] }.compact
+      settings = { 'objective' => change['objective'], 'price_source' => change['price_source'] }.merge(agent_booking(change)).compact
       agent = Motor2::Functions::Form.new(@account, { kind: change['kind'], name: change['name'], display_name: change['name'],
                                                       enabled: false, inbox_ids: [], settings: settings }, user: @user).save
       next skip(change, agent.errors.full_messages.join(', ')) unless agent.persisted?
@@ -111,6 +118,13 @@ class CrmBuilder::Apply
       done(change)
       agent.id
     end
+  end
+
+  # Con qué tipo de cita agenda (el que se acaba de crear o ya tenía, por nombre) y cómo la ofrece.
+  def agent_booking(change)
+    name = change['appointment_type'].to_s.downcase
+    type = name.present? && AppointmentType.where(account_id: @account.id).find_by('LOWER(name) = ?', name)
+    type ? { 'appointment_type_id' => type.id, 'appointment_offer' => change['appointment_offer'] || 'slots' } : {}
   end
 
   # Solo las bandejas sin horario; se guarda el de antes para deshacerlo.
@@ -139,6 +153,22 @@ class CrmBuilder::Apply
                                                                                     'target_id' => target, 'reassign' => true))
       { 'inbox_id' => inbox.id, 'before' => before } unless error
     end
+    done(change)
+  end
+
+  def apply_company_tone(list)
+    change = list.first
+    voice = AgentBase::CompanyVoice.get(@account)
+    @result['company_tone_before'] = voice['tone'].to_s
+    AgentBase::CompanyVoice.update!(@account, voice.merge('tone' => change['tone']))
+    done(change)
+  end
+
+  def apply_format_notes(list)
+    change = list.first
+    format = AgentBase::MessageFormat.get(@account)
+    @result['format_notes_before'] = format['notes'].to_s
+    AgentBase::MessageFormat.update!(@account, format.merge('notes' => change['notes']))
     done(change)
   end
 

@@ -10,7 +10,7 @@ sources:
   - app/javascript/dashboard/components/widgets/conversation/bubble/Motor2Feedback.vue
   - app/javascript/dashboard/i18n/locale/es/motor2.json
   - app/services/motor2/**/*.rb
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 El Motor 2.0 es la forma nueva de armar un agente a medida. En lugar de un prompt técnico con rutas, el agente se arma con una ficha: quién es, qué sabe (sus fuentes), qué hace (sus habilidades), sus reglas y las instrucciones de la empresa en texto libre. El modelo decide la plática y el motor pone las reglas: el orden de las ofertas, no inventar precios ni ligas, no confirmar una cita que no se creó.
@@ -62,6 +62,7 @@ En una respuesta de un agente 2.0, el administrador ve «👎 Corregir esta resp
 3. En Versiones ves cada cambio (a mano, del entrenador o restaurado) y «Volver a esta» regresa a una anterior sin borrar nada.
 
 ## Preguntas frecuentes
+- ¿Por qué el agente ya no repite los horarios, no insiste con el correo o no ofrece cita de inmediato? Es la «Plática guiada» del motor (todos los agentes listos): memoria de la plática, etapas, intentos en lugar de muros, entender el mensaje y datos tal cual de sus fuentes. Ver [[agentes_listos]].
 - ¿Qué pasa con mis agentes de antes? Siguen igual, con el Motor 1.0, su Entrenamiento y sus rutas.
 - ¿Por qué no dio el precio? Solo da precios, montos, ligas y fechas que encuentre en sus fuentes o en su ficha. Si no está, lo dice y ofrece pasarlo con una persona.
 - ¿Quién contesta si una persona le escribe al cliente? El agente se hace a un lado (queda pausado).

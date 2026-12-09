@@ -231,6 +231,7 @@
       "BUTTON": "Settings"
     },
     "HANDOFF_SETTINGS": {
+      "BY_INBOX": "In the inbox «{inbox}» its escalation handles it: notifies the assignee after {one} min and escalates after {two} min. That is why there is no deadline in hours here (so nobody gets two alerts).",
       "TITLE": "🤝 Interested prospects hand-off",
       "DESC": "What happens when a prospect says they are interested. Applies to the next interested prospects.",
       "HOW_1": "When a prospect says they are interested, their conversation goes straight to the Opportunities column you choose. Without a board, hand-off is only through the “Hand off” button.",

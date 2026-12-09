@@ -4086,6 +4086,7 @@
       "WON": "Ganadas"
     },
     "EDITOR": {
+      "FORMAT_DEFAULT_NAME": "{name} (predeterminado)",
       "EXCHANGE_RATE": "Tipo de cambio {code} (en {local})",
       "EXCHANGE_MISSING": "Captúralo aquí o en Catálogo › Monedas",
       "EXCHANGE_NEEDED": "Falta el tipo de cambio de {code} para pasarlo a {to}: captúralo en la cotización o en Catálogo › Monedas.",
@@ -4137,7 +4138,6 @@
       "DISCOUNT_TOTAL": "Descuento",
       "TAX_TOTAL": "Impuestos",
       "FORMAT": "Formato",
-      "FORMAT_DEFAULT": "Por omisión ({name})",
       "PAYMENT_TERM": "Condición de pago",
       "PAYMENT_TERM_NONE": "Sin condición de pago",
       "WITHHOLDINGS": "Retenciones",
@@ -4171,6 +4171,9 @@
       "OPPORTUNITY_REQUIRED_HELP": "Tu empresa pide que toda cotización tenga oportunidad."
     },
     "ACTIONS": {
+      "RESULT": "Resultado",
+      "PDF": "PDF",
+      "PREVIEW": "Vista previa",
       "SEND": "Enviar al cliente",
       "SENT_OK": "Enviada por la conversación del cliente",
       "COPY_LINK": "Copiar enlace",

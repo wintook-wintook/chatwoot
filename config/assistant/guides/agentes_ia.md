@@ -12,7 +12,7 @@ sources:
   - app/javascript/dashboard/views/contactTrackings/agents/*.vue
   - app/javascript/dashboard/i18n/locale/es/trackingTemplates.json
   - app/javascript/dashboard/i18n/locale/es/trackingAssistant.json
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 Un agente a medida es un asistente que le escribe a tus clientes y les contesta en tu nombre, armado a tu gusto. Cada agente tiene un nombre, un objetivo, la bandeja (canal) donde trabaja y su Entrenamiento: las instrucciones que sigue y los temas que atiende, con la fuente de la que saca cada respuesta. Los usan los seguimientos, las campañas de agentes IA y las reglas de automatización.
@@ -58,7 +58,7 @@ En «Agente y canal» está «Esperar mensajes seguidos (segundos)». Si el clie
 3. «Publicar prompt» deja que otras cuentas bajen una copia del tuyo. Solo lo puede hacer un usuario que el equipo de la plataforma autorizó.
 
 ## Reglas y límites
-- Solo aparecen como canal las bandejas que tienen activo el Bot de Seguimientos en Ajustes › Integraciones.
+- Solo aparecen como canal las bandejas que tienen activo el Bot de Seguimientos en Ajustes › Integraciones ([[integrations]]).
 - Con WhatsApp, cada intento necesita una plantilla aprobada.
 - Si el cliente manda una foto o un video, el agente sabe que llegó una imagen y no supone lo que muestra.
 - Los archivos se suben cuando el agente ya existe, en «Recursos» › «Archivos».
@@ -66,11 +66,11 @@ En «Agente y canal» está «Esperar mensajes seguidos (segundos)». Si el clie
 - Agentes a medida es otro motor: lo de [[seguimiento_ia]] y [[agentes_listos]] no se configura aquí.
 
 ## Preguntas frecuentes
-- ¿Cómo llega un agente a mis clientes? Con un seguimiento («Delegar seguimiento» › «Seleccionar agente entrenado»), con una campaña de Campañas › De agentes IA o con la acción «Asignar Agente IA» de una regla en Agentes IA › Automatización.
+- ¿Cómo llega un agente a mis clientes? Con un seguimiento («Delegar seguimiento» › «Seleccionar agente entrenado»), con una campaña de Campañas › De agentes IA ([[campaigns]]) o con la acción «Asignar Agente IA» de una regla en Agentes IA › Automatización ([[automation]]).
 - ¿Cómo contesta? En la conversación del seguimiento: le escribe al cliente en cada intento y, cuando el cliente responde, contesta según su Entrenamiento y las fuentes de la Base de Conocimiento que usan sus temas.
 - ¿Por qué no puedo borrar un agente? Si tiene seguimientos activos, campañas o automatizaciones que lo usan, primero hay que quitarlo de ahí.
 - ¿Por qué no veo el Entrenamiento? Solo lo ven y editan los administradores; los demás ven la «Ficha de Agente IA».
 - El Asistente necesita la integración de OpenAI de la empresa.
 
 ## Quién puede
-El área Agentes IA la ve el Administrador y, por omisión, el Supervisor solo para consultar. Crear o cambiar agentes pide el área Agentes IA en «todo». Recursos, Entrenamiento, Pruebas y diagrama, Probar fuentes, la Galería y restaurar versiones son solo para administradores. Vendedor, Técnico y Consulta no entran, salvo que el administrador lo cambie en Ajustes › Roles.
+El área Agentes IA la ve el Administrador y, por omisión, el Supervisor solo para consultar. Crear o cambiar agentes pide el área Agentes IA en «todo». Recursos, Entrenamiento, Pruebas y diagrama, Probar fuentes, la Galería y restaurar versiones son solo para administradores. Vendedor, Técnico y Consulta no entran, salvo que el administrador lo cambie en Ajustes › Roles ([[roles]]).

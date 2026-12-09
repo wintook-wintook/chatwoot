@@ -50,4 +50,17 @@ RSpec.describe CrmBuilder::Apply do
     plan_with([{ 'name' => 'facial', 'minutes' => 90, 'public' => true }])
     expect(changes).to be_empty
   end
+
+  it 'el agente que agenda queda con su tipo de cita y cómo la ofrece (la liga con página de reservas)' do
+    blueprint.update!(data: CrmBuilder::Plan.merge(blueprint.data,
+                                                   'appointment_types' => [{ 'name' => 'Facial', 'services' => ['Limpieza facial'],
+                                                                             'hosts' => ['Ana'], 'public' => true }],
+                                                   'agents' => [{ 'kind' => 'prospects', 'name' => 'Recepción IA', 'objective' => 'appointment',
+                                                                  'appointment_type' => 'facial', 'appointment_offer' => 'link' }]))
+    described_class.new(blueprint.reload, admin).call
+    agent = TrackingTemplate.find_by(account_id: account.id, name: 'Recepción IA')
+    type = AppointmentType.find_by(account_id: account.id, name: 'Facial')
+    expect(agent.motor2['booking']).to eq('appointment_type_id' => type.id, 'offer' => 'link')
+    expect(Motor2::Config.new(agent).skill('appointments')).to include('offer' => 'link', 'booking_url' => end_with(type.public_path))
+  end
 end

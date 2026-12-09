@@ -39,6 +39,14 @@ RSpec.describe TrackingCampaigns::HandOff do
     end
   end
 
+  it 'con escalamiento en la bandeja, la campaña no pone plazo (avisa y escala la bandeja)' do
+    inbox.update!(auto_assignment_config: { 'escalation' => { 'enabled' => true } })
+    expect(described_class.new(tracking).call).to be(true)
+
+    expect(tracking.reload.handed_off_at).to be_present
+    expect([tracking.handoff_due_at, tracking.handoff_escalate_at]).to eq([nil, nil])
+  end
+
   it 'si la conversación ya tiene asignado, ese es el vendedor' do
     other = create(:user, account: account, role: :agent)
     conversation.update!(assignee: other)

@@ -28,6 +28,7 @@
     "MIN": "{n} min",
     "HOSTS": "Atienden: {n}",
     "FIELDS": {
+      "HOST_DETAILS": "Ajustes por persona (peso en el reparto y qué servicios atiende)",
       "NAME": "Nombre",
       "DESCRIPTION": "Descripción (sale en la página de reservas)",
       "COLOR": "Color",
@@ -44,8 +45,8 @@
       "ASSIGNMENT": "Si hay varias personas",
       "CUSTOMER_CHOOSES": "El cliente puede elegir con quién",
       "POLICY": "Política (cancelaciones, retrasos…)",
-      "REMINDER": "Recordatorio antes de la cita",
-      "REMINDER_HOURS": "Horas antes",
+      "REMINDER": "Recordatorio",
+      "REMINDER_HOURS": "h antes",
       "HOSTS": "Quién atiende",
       "HOST_SERVICES": "Solo estos servicios",
       "WEIGHT": "Peso en el reparto"
@@ -64,6 +65,21 @@
       "any": "El primero que esté libre",
       "round_robin": "Por turnos (al que lleva menos citas)",
       "fixed": "Siempre la misma persona"
+    },
+    "BLOCKS": {
+      "APPOINTMENT": "La cita",
+      "DURATION": "Duración y servicios",
+      "WHEN": "Cuándo se puede reservar",
+      "AROUND": "Antes y después de la cita",
+      "AROUND_HINT": "Estos avisos al cliente los define el tipo de cita: si un agente agenda con este tipo, no manda los suyos (así no le llegan dos)."
+    },
+    "RULES_HELP": {
+      "BUFFER_BEFORE": "Tiempo libre que se aparta antes de cada cita.",
+      "BUFFER_AFTER": "Tiempo libre que se aparta después (limpiar, trasladarse…).",
+      "MIN_NOTICE": "No deja reservar con menos tiempo que esto.",
+      "MAX_DAYS": "Hasta qué tan lejos se ve la agenda.",
+      "MAX_PER_DAY": "Citas de este tipo que puede tener cada persona al día.",
+      "STEP": "Cada cuánto empiezan los horarios que se ofrecen (por ejemplo 9:00, 9:30…)."
     },
     "RULES": {
       "TITLE": "Reglas",
@@ -91,6 +107,8 @@
     },
     "RESOURCES_FIELD": "Necesita (no se empalman)",
     "PUBLIC": {
+      "SAVE_TO_ON": "Pulsa «Guardar» para que la liga y el QR funcionen.",
+      "SAVE_TO_OFF": "Al guardar, la liga y el QR dejan de funcionar.",
       "TITLE": "Página de reservas",
       "ON": "Sale en la página pública de reservas",
       "COPY": "Copiar liga",
@@ -152,10 +170,17 @@
       "CONFIRMED": "Confirmó"
     },
     "PICKER": {
+      "OFFER": {
+        "LABEL": "Cómo le ofrece la cita",
+        "SLOTS": "Le da horarios en el chat",
+        "LINK": "Le manda la liga de reservas (elige él en el calendario)",
+        "BOTH": "Ambas: horarios y la liga, por si prefiere ver todo el calendario",
+        "NOT_PUBLIC": "Para mandar la liga, marca este tipo de cita como público («Página de reservas») y guárdalo."
+      },
       "LABEL": "Agenda con un tipo de cita",
       "NONE": "Sin tipo (usa los campos de abajo)",
       "HINT_ON": "Quién atiende, la duración ({minutes} min), la modalidad y las reglas salen del tipo de cita.",
-      "HINT_OFF": "Con un tipo de cita configuras las citas una sola vez para todos tus agentes (Catálogos › Tipos de cita)."
+      "HINT_OFF": "Con un tipo de cita configuras las citas una sola vez para todos tus agentes (Catálogos › Ventas › Tipos de cita)."
     }
   }
 }

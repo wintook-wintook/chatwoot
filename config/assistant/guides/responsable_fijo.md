@@ -10,14 +10,14 @@ sources:
   - app/models/concerns/contact_owner_assignment.rb
   - app/javascript/dashboard/views/organizations/OrganizationForm.vue
   - app/services/access/grant.rb
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 El responsable fijo es la persona que atiende siempre a un contacto. Sus conversaciones y sus casos nuevos le llegan a ella, por encima de la asignación por turnos, las automatizaciones, las reglas de asignación y los Agentes IA.
 
 ## Dónde está
-- En la ficha del contacto, arriba, en «Responsable fijo» (al pasar el mouse explica: «Sus conversaciones y casos nuevos van siempre con esta persona, sin importar las reglas de asignación.»).
-- En la organización, en su campo «Vendedor (responsable)», pestaña «General» del formulario (al crearla o con «Editar»). También sale como «Responsable» en la columna de Clientes › Organizaciones y en los «Datos» de su página.
+- En la ficha del contacto (Clientes › Contactos, [[contacts]]), arriba, en «Responsable fijo» (al pasar el mouse explica: «Sus conversaciones y casos nuevos van siempre con esta persona, sin importar las reglas de asignación.»).
+- En la organización, en su campo «Vendedor (responsable)», pestaña «General» del formulario (al crearla o con «Editar»). También sale como «Responsable» en la columna de Clientes › Organizaciones ([[organizations]]) y en los «Datos» de su página.
 
 ## Cómo se hace
 ### Ponerle responsable fijo a un contacto
@@ -46,6 +46,7 @@ El responsable fijo es la persona que atiende siempre a un contacto. Sus convers
 - En la ficha dice «Sin responsable fijo» y debajo «Aplica el de su organización …»: el contacto no tiene uno propio y usa el «Responsable» de su organización.
 - No puedo cambiarlo, solo veo el nombre: tu rol no tiene «Asignar a otra persona». Si sale «No se pudo cambiar el responsable fijo», intenta de nuevo o revisa tu permiso.
 - Al fusionar dos contactos, si el que se queda no tiene responsable fijo, toma el del que se elimina.
+- ¿Y el Distribuidor? La organización que da de alta queda con él como «Vendedor (responsable)» y no puede cambiarlo (ver [[distribuidores]]).
 - ¿Ver solo lo mío incluye a estos contactos? Sí: con «Solo lo suyo» en Clientes ves los contactos de los que eres responsable fijo y los de las organizaciones a tu cargo.
 
 ## Quién puede

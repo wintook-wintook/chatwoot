@@ -39,6 +39,8 @@ import OrganizationContactFields from 'dashboard/views/organizations/Organizatio
 
 const round = value => Math.round((Number(value) || 0) * 100) / 100;
 
+const SHOW_MILESTONES = false;
+
 export default {
   name: 'QuoteEditor',
   components: {
@@ -69,6 +71,7 @@ export default {
       openOpportunities: [],
       outcomeStatus: null,
       showMore: false,
+      showResult: false, // «Resultado ▾»
       prompt: null,
       taxes: [], // Productos y servicios › Parámetros: trasladados y retenciones
       currencies: [], // Catálogos › Organizaciones › Monedas (con clave ISO)
@@ -109,9 +112,11 @@ export default {
         'change_prices'
       );
     },
-    // Plan-Organizador-Sectores F1.6 — esquema de cobro (con la capacidad «Cobro por hitos»).
+    // Plan-Organizador-Sectores F1.6 — esquema de cobro (con la capacidad «Cobro por hitos»). Oculto por ahora
+    // (2026-12-09, no se usa todavía): SHOW_MILESTONES = true para volver a mostrarlo.
     showMilestones() {
       return (
+        SHOW_MILESTONES &&
         !this.isNew &&
         !!this.quote &&
         this.$store.getters['accounts/hasCapability'](
@@ -122,6 +127,13 @@ export default {
     },
     isNew() {
       return !this.quoteId;
+    },
+    // El formato elegido o, si no hay, el predeterminado.
+    formatValue() {
+      const chosen = this.form.quote_format_id;
+      if (chosen) return String(chosen);
+      const def = this.formats.find(f => f.is_default);
+      return def ? String(def.id) : '';
     },
     // Campo «Oportunidad»: '' = sin oportunidad, un id, o 'new' (crearla).
     // Ya cerrada (ganada, perdida, cancelada) solo se muestra: su monto y su
@@ -197,6 +209,14 @@ export default {
         withheld: round(withheld),
         total: round(net + tax - withheld),
       };
+    },
+    // «Resultado ▾»: ganar, perder, posponer, cancelar; y reanudar (pospuesta) o reabrir (perdida o cancelada).
+    resultActions() {
+      if (!this.quote) return [];
+      const s = this.quote.status;
+      if (s === 'postponed') return [...this.statusActions, 'resume'];
+      if (['lost', 'cancelled'].includes(s)) return ['reopen'];
+      return this.statusActions;
     },
     statusActions() {
       if (!this.quote) return [];
@@ -914,6 +934,26 @@ export default {
       await copyTextToClipboard(this.quote.public_url);
       useAlert(this.$t('QUOTES.ACTIONS.LINK_COPIED'));
     },
+    runResult(action) {
+      this.showResult = false;
+      if (action === 'resume') this.resume();
+      else if (action === 'reopen') this.reopen();
+      else this.outcomeStatus = action;
+    },
+    // Vista previa / PDF: si se puede editar, primero guarda (así se ve lo capturado; en una nueva, la crea en
+    // borrador). La ventana se abre antes de guardar para que el navegador no la bloquee.
+    async openPreview(pdf) {
+      const win = window.open('', '_blank');
+      let quote = this.quote;
+      if (this.editable) quote = await this.save();
+      if (!quote) {
+        if (win) win.close();
+        return;
+      }
+      const url = pdf ? `${quote.public_url}/pdf` : quote.public_url;
+      if (win) win.location.href = url;
+      else window.open(url, '_blank', 'noopener');
+    },
     openLink() {
       window.open(this.quote.public_url, '_blank', 'noopener');
     },
@@ -976,8 +1016,12 @@ export default {
   >
     <Spinner v-if="loading" />
     <div v-else class="w-full max-w-5xl px-6 py-5 mx-auto">
-      <!-- Encabezado: folio, estado y acciones -->
-      <header class="flex flex-wrap items-start justify-between gap-3 mb-4">
+      <!-- Encabezado (2026-12-09): fijo arriba al bajar. Vista previa · PDF · Resultado ▾ · Guardar · Enviar · ⋯.
+           Solo sale lo que aplica según el estado. -->
+      <header
+        class="sticky top-0 z-30 flex flex-wrap items-start justify-between gap-3 py-3 mb-4 -mx-6 px-6 bg-slate-25/95 dark:bg-slate-900/95 backdrop-blur"
+        data-test="quote-header"
+      >
         <div class="flex flex-col gap-1">
           <router-link :to="backRoute" class="text-sm text-woot-600">
             <fluent-icon icon="chevron-left" size="14" class="inline" />
@@ -999,68 +1043,95 @@ export default {
             }}{{ quote.outcome_note }}
           </p>
         </div>
-        <div v-if="quote" class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <woot-button
-            v-if="quote.status === 'draft' || quote.status === 'sent'"
+            size="small"
+            variant="clear"
+            color-scheme="secondary"
+            icon="eye-show"
+            data-test="quote-preview"
+            @click="openPreview(false)"
+          >
+            {{ $t('QUOTES.ACTIONS.PREVIEW') }}
+          </woot-button>
+          <woot-button
+            v-if="quote"
+            size="small"
+            variant="clear"
+            color-scheme="secondary"
+            icon="arrow-download"
+            data-test="quote-pdf"
+            @click="openPreview(true)"
+          >
+            {{ $t('QUOTES.ACTIONS.PDF') }}
+          </woot-button>
+          <div
+            v-if="resultActions.length"
+            v-on-clickaway="() => (showResult = false)"
+            class="relative"
+          >
+            <woot-button
+              size="small"
+              variant="smooth"
+              color-scheme="secondary"
+              icon="chevron-down"
+              data-test="quote-result"
+              @click="showResult = !showResult"
+            >
+              {{ $t('QUOTES.ACTIONS.RESULT') }}
+            </woot-button>
+            <ul
+              v-if="showResult"
+              class="absolute right-0 z-50 w-56 p-1 m-0 mt-1 list-none bg-white border rounded-md shadow-xl top-full dark:bg-slate-800 border-slate-50 dark:border-slate-700"
+            >
+              <li v-for="action in resultActions" :key="action">
+                <button
+                  type="button"
+                  class="w-full px-3 py-2 text-sm text-left rounded-md hover:bg-slate-50 dark:hover:bg-slate-700"
+                  :class="{
+                    'text-green-700 dark:text-green-400': action === 'won',
+                    'text-red-600': action === 'lost',
+                  }"
+                  @click="runResult(action)"
+                >
+                  {{ $t(`QUOTES.ACTIONS.${action.toUpperCase()}`) }}
+                </button>
+              </li>
+            </ul>
+          </div>
+          <woot-button
+            v-if="editable"
+            size="small"
+            variant="smooth"
+            icon="save"
+            :is-loading="saving"
+            data-test="quote-save-top"
+            @click="save"
+          >
+            {{ $t('QUOTES.EDITOR.SAVE') }}
+          </woot-button>
+          <woot-button
+            v-if="quote && ['draft', 'sent', 'won'].includes(quote.status)"
             size="small"
             icon="send"
             @click="deliver"
           >
             {{ $t('QUOTES.ACTIONS.SEND') }}
           </woot-button>
-          <woot-button
-            size="small"
-            variant="smooth"
-            color-scheme="secondary"
-            icon="copy"
-            @click="copyLink"
+          <div
+            v-if="quote"
+            v-on-clickaway="() => (showMore = false)"
+            class="relative"
           >
-            {{ $t('QUOTES.ACTIONS.COPY_LINK') }}
-          </woot-button>
-          <woot-button
-            v-for="status in statusActions"
-            :key="status"
-            size="small"
-            variant="smooth"
-            :color-scheme="
-              status === 'won'
-                ? 'success'
-                : status === 'lost'
-                ? 'alert'
-                : 'secondary'
-            "
-            @click="outcomeStatus = status"
-          >
-            {{ $t(`QUOTES.ACTIONS.${status.toUpperCase()}`) }}
-          </woot-button>
-          <woot-button
-            v-if="quote.status === 'postponed'"
-            size="small"
-            variant="smooth"
-            color-scheme="secondary"
-            @click="resume"
-          >
-            {{ $t('QUOTES.ACTIONS.RESUME') }}
-          </woot-button>
-          <woot-button
-            v-if="quote.status === 'lost' || quote.status === 'cancelled'"
-            size="small"
-            variant="smooth"
-            color-scheme="secondary"
-            @click="reopen"
-          >
-            {{ $t('QUOTES.ACTIONS.REOPEN') }}
-          </woot-button>
-          <div v-on-clickaway="() => (showMore = false)" class="relative">
             <woot-button
               size="small"
-              variant="smooth"
+              variant="clear"
               color-scheme="secondary"
-              icon="more-horizontal"
+              icon="more-vertical"
+              :title="$t('QUOTES.ACTIONS.MORE')"
+              data-test="quote-more"
               @click="showMore = !showMore"
-            >
-              {{ $t('QUOTES.ACTIONS.MORE') }}
-            </woot-button>
+            />
             <ul
               v-if="showMore"
               class="absolute right-0 z-50 w-56 p-1 m-0 mt-1 list-none bg-white border rounded-md shadow-xl top-full dark:bg-slate-800 border-slate-50 dark:border-slate-700"
@@ -1069,9 +1140,9 @@ export default {
                 <button
                   type="button"
                   class="w-full px-3 py-2 text-sm text-left rounded-md hover:bg-slate-50 dark:hover:bg-slate-700"
-                  @click="openLink"
+                  @click="copyLink"
                 >
-                  {{ $t('QUOTES.ACTIONS.OPEN_LINK') }}
+                  {{ $t('QUOTES.ACTIONS.COPY_LINK') }}
                 </button>
               </li>
               <li v-if="quote.status === 'draft'">
@@ -1236,20 +1307,20 @@ export default {
         <!-- Cotizaciones › Formatos: cómo se ve (liga del cliente y PDF) -->
         <label v-if="formats.length > 1 || form.quote_format_id">
           {{ $t('QUOTES.EDITOR.FORMAT') }}
+          <!-- Un renglón por formato (antes «Por omisión (X)» + «X» salía dos veces); sin elegir = el predeterminado -->
           <select
-            v-model="form.quote_format_id"
+            :value="formatValue"
             class="!mb-0"
             :disabled="!editable"
+            data-test="quote-format"
+            @change="form.quote_format_id = $event.target.value"
           >
-            <option value="">
+            <option v-for="f in formats" :key="f.id" :value="String(f.id)">
               {{
-                $t('QUOTES.EDITOR.FORMAT_DEFAULT', {
-                  name: (formats.find(f => f.is_default) || {}).name || '—',
-                })
+                f.is_default
+                  ? $t('QUOTES.EDITOR.FORMAT_DEFAULT_NAME', { name: f.name })
+                  : f.name
               }}
-            </option>
-            <option v-for="f in formats" :key="f.id" :value="f.id">
-              {{ f.name }}
             </option>
           </select>
         </label>

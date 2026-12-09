@@ -15,6 +15,9 @@ module Motor2::Skills::AppointmentServices
 
   def before_slots(args) = missing_contact || choose(args)
 
+  # La etapa de la plática (Motor2::Skills::Conversation#slots_gate): no ofrece horarios antes de entender qué busca.
+  def stage_gate = @turn.find_skill('conversation')&.slots_gate
+
   # Pidió cita y en este mensaje dijo el servicio sin duda («caballero» → Corte de caballero): a buscar horarios ya.
   def service_said(text)
     return nil unless services? && @turn.find_skill('areas')&.now.to_h['gestion'].in?([nil, 'cita'])

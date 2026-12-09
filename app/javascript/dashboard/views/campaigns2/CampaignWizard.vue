@@ -242,6 +242,10 @@ export default {
     };
   },
   computed: {
+    // Para el plazo para atender (AttendHours): la bandeja de la campaña.
+    campaignInboxIds() {
+      return this.form.inbox_id ? [Number(this.form.inbox_id)] : [];
+    },
     ...mapGetters({
       labels: 'labels/getLabels',
       currentUser: 'getCurrentUser',
@@ -1503,6 +1507,7 @@ export default {
             :calendar-users="options.calendar_users || []"
             :sources="options.sources || []"
             :templates="inboxTemplates"
+            :inbox-ids="campaignInboxIds"
           />
 
           <!-- Invitar · 1 · El evento: tipo, evento, cómo confirma y lo que solo sabe la empresa -->
@@ -2307,6 +2312,7 @@ export default {
               :sources="options.sources || []"
               :calendar-users="options.calendar_users || []"
               :templates="inboxTemplates"
+              :inbox-ids="campaignInboxIds"
               :is-email="isEmail"
               :appointments="false"
               :only="['who', 'knows', 'notes']"
@@ -2321,6 +2327,7 @@ export default {
               :sources="options.sources || []"
               :calendar-users="options.calendar_users || []"
               :templates="inboxTemplates"
+              :inbox-ids="campaignInboxIds"
               :is-email="isEmail"
               :appointments="form.brief.offer_goal === 'appointment'"
             />

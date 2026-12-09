@@ -65,11 +65,27 @@ class Motor2::Config
 
   def inbox = @inbox ||= account.inboxes.find_by(id: @columns['inbox_id'])
 
+  # 'tu' | 'usted'. Agentes listos: el de su tono (tone_key); los demás, el suyo.
   def tone
-    return voice['tone'].to_s.match?(/\busted\b/i) ? 'usted' : 'tu' if function.respond_to?(:answer) && function.answer(:tone) == 'empresa'
+    return AgentBase::CompanyVoice.tone_form(tone_key) if listed?
 
     function&.tone || @data['tone'].presence_in(TONES) || 'tu'
   end
+
+  # Agentes listos (2026-12-09): el tono que eligió (cercano | formal | directo) o, por omisión («empresa» o vacío),
+  # el de «Cómo habla tu empresa». Es el único tono que va a la IA (Prompt, ASÍ HABLA LA EMPRESA y VoiceText).
+  def tone_key
+    chosen = function.answer(:tone).to_s
+    return chosen if AgentBase::CompanyVoice::TONES.key?(chosen)
+
+    AgentBase::CompanyVoice.get(account)['tone'].presence || AgentBase::CompanyVoice::DEFAULT_TONE
+  end
+
+  # El tono en palabras («formal y respetuoso, de usted»).
+  def tone_text = AgentBase::CompanyVoice.describe('tone', tone_key)
+
+  # Agente de una función (agente listo): contestó su asistente.
+  def listed? = function.respond_to?(:answer)
 
   # Lo que se contestó en el asistente de la función.
   def answers = @data['answers'].to_h
@@ -88,14 +104,24 @@ class Motor2::Config
   def never = text('never')
 
   # «Cómo habla tu empresa»: el de la empresa o, si este agente lo personalizó (motor2['voice_mode'] = 'own'), solo el
-  # suyo (motor2['voice'], completo: lo que dejó vacío no se toma de la empresa).
-  def voice = own_voice? ? AgentBase::CompanyVoice.clean(@data['voice'].to_h) : AgentBase::CompanyVoice.get(account)
+  # suyo (motor2['voice'], completo: lo que dejó vacío no se toma de la empresa). En los agentes listos el tono siempre
+  # es el de tone_key (el personalizado ya no trae tono propio: se elige en el combo «Tono» del agente).
+  def voice
+    return own_voice? ? AgentBase::CompanyVoice.clean(@data['voice'].to_h) : AgentBase::CompanyVoice.get(account) unless listed?
+
+    base = own_voice? ? AgentBase::CompanyVoice.clean(@data['voice'].to_h.except('tone')) : AgentBase::CompanyVoice.get(account)
+    base.merge('tone' => tone_key)
+  end
 
   # Personalizado para este agente (los de antes, con algo en motor2['voice'] y sin modo, también).
   def own_voice? = @data['voice_mode'] == 'own' || (@data['voice_mode'].blank? && @data['voice'].to_h.compact_blank.any?)
 
   # Para el chat de prueba («habló como…»): los campos que tomó de este agente.
-  def own_voice_fields = own_voice? ? voice.keys : []
+  def own_voice_fields
+    return [] unless own_voice?
+
+    listed? ? voice.compact_blank.keys - ['tone'] : voice.keys
+  end
 
   def business
     Array(@data['business']).filter_map do |row|

@@ -28,6 +28,7 @@
     "MIN": "{n} min",
     "HOSTS": "Hosts: {n}",
     "FIELDS": {
+      "HOST_DETAILS": "Per-person settings (weight and which services)",
       "NAME": "Nombre",
       "DESCRIPTION": "Descripción (sale en la página de reservas)",
       "COLOR": "Color",
@@ -44,8 +45,8 @@
       "ASSIGNMENT": "Si hay varias personas",
       "CUSTOMER_CHOOSES": "El cliente puede elegir con quién",
       "POLICY": "Política (cancelaciones, retrasos…)",
-      "REMINDER": "Recordatorio antes de la cita",
-      "REMINDER_HOURS": "Horas antes",
+      "REMINDER": "Reminder",
+      "REMINDER_HOURS": "h before",
       "HOSTS": "Quién atiende",
       "HOST_SERVICES": "Solo estos servicios",
       "WEIGHT": "Peso en el reparto"
@@ -64,6 +65,21 @@
       "any": "El primero que esté libre",
       "round_robin": "Por turnos (al que lleva menos citas)",
       "fixed": "Siempre la misma persona"
+    },
+    "BLOCKS": {
+      "APPOINTMENT": "The appointment",
+      "DURATION": "Duration and services",
+      "WHEN": "When it can be booked",
+      "AROUND": "Before and after the appointment",
+      "AROUND_HINT": "These customer notices are owned by the appointment type: if an agent books with this type, it does not send its own (so the customer gets only one)."
+    },
+    "RULES_HELP": {
+      "BUFFER_BEFORE": "Free time kept before each appointment.",
+      "BUFFER_AFTER": "Free time kept after (cleanup, travel…).",
+      "MIN_NOTICE": "Booking needs at least this much notice.",
+      "MAX_DAYS": "How far ahead the calendar opens.",
+      "MAX_PER_DAY": "Appointments of this type each person can have per day.",
+      "STEP": "How often offered slots start (e.g. 9:00, 9:30…)."
     },
     "RULES": {
       "TITLE": "Reglas",
@@ -91,6 +107,8 @@
     },
     "RESOURCES_FIELD": "Necesita (no se empalman)",
     "PUBLIC": {
+      "SAVE_TO_ON": "Press «Save» so the link and QR work.",
+      "SAVE_TO_OFF": "After saving, the link and QR stop working.",
       "TITLE": "Página de reservas",
       "ON": "Sale en la página pública de reservas",
       "COPY": "Copiar liga",
@@ -152,10 +170,17 @@
       "CONFIRMED": "Confirmed"
     },
     "PICKER": {
+      "OFFER": {
+        "LABEL": "How it offers the appointment",
+        "SLOTS": "Gives times in the chat",
+        "LINK": "Sends the booking link (they pick in the calendar)",
+        "BOTH": "Both: times and the link, in case they prefer the full calendar",
+        "NOT_PUBLIC": "To send the link, make this appointment type public («Booking page») and save it."
+      },
       "LABEL": "Book with an appointment type",
       "NONE": "No type (uses the fields below)",
       "HINT_ON": "Quién atiende, la duración ({minutes} min), la modalidad y las reglas salen del tipo de cita.",
-      "HINT_OFF": "Con un tipo de cita configuras las citas una sola vez para todos tus agentes (Catálogos › Tipos de cita)."
+      "HINT_OFF": "With an appointment type you set up appointments once for all your agents (Catalogs › Sales › Appointment types)."
     }
   }
 }
