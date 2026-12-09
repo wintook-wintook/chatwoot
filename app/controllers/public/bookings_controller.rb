@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
 # Plan-Agenda-Citas (módulo Agenda avanzada) — la página pública de reservas de un tipo de cita, sin usuario:
-#   GET  /reservar/:token?services[]=&user_id=&from=     servicios, con quién (si el tipo deja elegir) y los horarios
+#   GET  /reservar/:token?services[]=&user_id=&month=YYYY-MM&date=YYYY-MM-DD
+#        servicios, con quién (si el tipo deja elegir), el calendario del mes con los días que tienen lugar y las horas
+#        libres del día elegido (2026-12-09: como Calendly; antes, una lista de 9 horarios)
 #   POST /reservar/:token                                  { starts_at, services[], user_id, name, phone, email } → reserva
 #   POST /reservar/:token/espera                           { name, phone, email, from_date } → lista de espera
 # Solo con el módulo prendido y el tipo marcado «Sale en la página de reservas».
@@ -9,6 +11,7 @@ class Public::BookingsController < PublicController
   layout 'public_document'
 
   before_action :set_type
+  helper_method :last_month # el calendario no pasa de «Hasta cuántos días adelante»
   around_action :use_account_locale
   # Tipo que no es público, inactivo o sin el módulo: un aviso claro en vez de un error (2026-12-09).
   rescue_from ActiveRecord::RecordNotFound do
@@ -62,10 +65,41 @@ class Public::BookingsController < PublicController
 
   def chosen_user = @type.customer_chooses ? params[:user_id].presence&.to_i : nil
 
+  MONTH_LIMIT = 1500 # horarios de un mes como máximo (de todas las personas)
+
+  # El mes que se ve (?month=, o el del día elegido, o el actual), sus días con lugar y las horas del día elegido (o el
+  # primero con lugar). Mismas reglas que siempre (Booking::Engine).
   def load_slots
-    from = params[:from].present? ? @zone.parse(params[:from].to_s) : Time.current
     @services = CatalogItem.where(account_id: @account.id, id: @type.catalog_item_ids).order(:name)
-    @slots = engine.slots(from: from || Time.current, services: services, user_id: chosen_user, limit: 9)
+    @month = shown_month
+    @days = month_slots.group_by { |slot| slot[:starts_at].in_time_zone(@zone).to_date }
+    @date = picked_date
+    @slots = @days[@date] || []
+  end
+
+  # Los horarios libres del mes que se ve, sin pasar de «Hasta cuántos días adelante» desde hoy.
+  def month_slots
+    first = [@month.in_time_zone(@zone), Time.current].max
+    last = [@month.end_of_month, @zone.today + max_days.days].min.in_time_zone(@zone).end_of_day
+    return [] unless first < last
+
+    engine.slots(from: first, services: services, user_id: chosen_user, limit: MONTH_LIMIT, till: last)
+          .select { |slot| slot[:starts_at] <= last }
+  end
+
+  def shown_month
+    asked = (Date.strptime(params[:month].to_s, '%Y-%m') rescue nil) || (Date.parse(params[:date].to_s) rescue nil) # rubocop:disable Style/RescueModifier
+    month = (asked || @zone.today).beginning_of_month
+    month.clamp(@zone.today.beginning_of_month, last_month)
+  end
+
+  # Hasta dónde se puede reservar («Hasta cuántos días adelante»).
+  def max_days = (@type.rule(:max_days_ahead).presence || Booking::Engine::DEFAULT_DAYS).to_i.clamp(1, 120)
+  def last_month = (@zone.today + max_days.days).beginning_of_month
+
+  def picked_date
+    asked = (Date.parse(params[:date].to_s) rescue nil) # rubocop:disable Style/RescueModifier
+    @days.key?(asked) ? asked : @days.keys.min
   end
 
   def fail_with(message)

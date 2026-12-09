@@ -129,6 +129,24 @@ es:
       taken: "Ese horario se acaba de ocupar. Elige otro."
       more: "Ver más horarios"
       pay: "Pagar el anticipo"
+      months: [Enero, Febrero, Marzo, Abril, Mayo, Junio, Julio, Agosto, Septiembre, Octubre, Noviembre, Diciembre]
+      weekdays: [Lu, Ma, Mi, Ju, Vi, Sá, Do]
+      weekday_names: [Lunes, Martes, Miércoles, Jueves, Viernes, Sábado, Domingo]
+      minutes: "%{n} min"
+      with: "Con %{names}"
+      and: "y"
+      pick_day: "Elige un día"
+      no_month: "No hay horarios libres este mes."
+      next_month: "Ver el mes siguiente"
+      times_for: "%{day}"
+      your_data: "Tus datos"
+      pick_time_first: "Elige una hora para seguir."
+      confirm: "Confirmar cita"
+      modalities:
+        in_person: "En la sucursal"
+        call: "Llamada"
+        video: "Videollamada"
+        on_site: "A domicilio"
   surveys:
     diagnosis:
       no_ai: "Para el diagnóstico hace falta la IA: conecta OpenAI en Integraciones."
