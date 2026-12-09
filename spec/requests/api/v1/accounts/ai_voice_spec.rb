@@ -9,11 +9,11 @@ RSpec.describe 'Cómo habla tu empresa API' do
   let(:url) { "/api/v1/accounts/#{account.id}/ai_voice" }
 
   it 'el administrador lo lee y lo guarda' do
-    patch url, params: { voice: { tone: 'De usted', signature: '— Equipo' } }, headers: admin.create_new_auth_token, as: :json
+    patch url, params: { voice: { tone: 'formal', style: 'Sin emojis', signature: '— Equipo' } }, headers: admin.create_new_auth_token, as: :json
     expect(response).to have_http_status(:ok)
 
     get url, headers: admin.create_new_auth_token, as: :json
-    expect(response.parsed_body['voice']).to include('tone' => 'De usted', 'signature' => '— Equipo')
+    expect(response.parsed_body['voice']).to include('tone' => 'formal', 'style' => 'Sin emojis', 'signature' => '— Equipo')
     expect(response.parsed_body['fields']).to include('who' => 'Quiénes somos')
   end
 

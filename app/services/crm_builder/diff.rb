@@ -9,6 +9,8 @@
 class CrmBuilder::Diff
   DAY_NAMES = %w[_ lun mar mié jue vie sáb dom].freeze
   PRESET_WORDS = { 'unit_types' => 'Tipo de unidad', 'surveys' => 'Encuesta' }.freeze
+  TONE_WORDS = { 'cercano' => 'cercano y amable (de tú)', 'formal' => 'formal y respetuoso (de usted)',
+                 'directo' => 'directo y práctico (de tú)' }.freeze
 
   def initialize(snapshot, plan)
     @now = snapshot
@@ -20,8 +22,10 @@ class CrmBuilder::Diff
     @changes ||= modules + case_types + reasons + task_outcomes + type_presets('unit_types', UnitSales::Presets, 'unit_sales') +
                  type_presets('equipment_types', Workshop::Presets, 'workshop') + type_presets('surveys', Surveys::Presets, 'surveys') +
                  # Los productos antes que los tipos de cita (que buscan sus servicios por nombre); el ejemplo al último.
-                 extras + appointment_types + agents + working_hours + escalation + CrmBuilder::Extras.example_change(@now, @plan)
+                 extras + appointment_types + agents + account_wide + CrmBuilder::Extras.example_change(@now, @plan)
   end
+
+  def account_wide = working_hours + escalation + company_tone
 
   def extras = CrmBuilder::Extras.changes(@now, @plan) { |area, name| keep(area, name) }
 
@@ -143,6 +147,16 @@ class CrmBuilder::Diff
     [{ 'area' => 'escalation', 'action' => 'set', 'times' => times,
        'label' => "Escalamiento en #{without} bandeja(s): aviso al responsable a los #{times['level1_minutes']} min y se te " \
                   "escala a los #{times['level2_minutes']} min (si no eres de la bandeja, a un administrador de ella)" }]
+  end
+
+  # 2026-12-09: el tono de «Cómo habla tu empresa» (los agentes lo toman por omisión).
+  def company_tone
+    tone = @plan['company_tone']
+    return [] if tone.blank?
+    return keep('company_tone', "Tono #{TONE_WORDS[tone]}") || [] if tone == @now['company_tone']
+
+    [{ 'area' => 'company_tone', 'action' => 'set', 'tone' => tone,
+       'label' => "Tono de la empresa: #{TONE_WORDS[tone]} (lo toman tus agentes de IA)" }]
   end
 
   def keep(area, name)

@@ -16,7 +16,6 @@ class Motor2::Functions::Collections
 
   KEY = 'collections'
   TEXTS = %w[tone payment_info business_what business_who business_coverage business_why business_practical].freeze
-  TONES = Motor2::Functions::Prospects::TONES
   STAGE_TEXT = {
     'preventive' => 'RECORDATORIO amable: tiene facturas por vencer (todavía no vence nada).',
     'due' => 'RECIÉN VENCIDO (1 a 15 días): recordatorio cordial, quizá se le pasó.',
@@ -58,8 +57,6 @@ class Motor2::Functions::Collections
   def key = KEY
 
   def answer(name) = answers[name.to_s]
-
-  def tone = (TONES[answer(:tone)] || TONES['cercano']).first
 
   def payment_info = answer(:payment_info).to_s.strip
 

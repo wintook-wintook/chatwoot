@@ -123,7 +123,8 @@ class Motor2::Functions::Form
     %w[instructions welcome].each do |key|
       data[key] = settings[key].to_s.strip.first(Motor2::Sanitizer::TEXTS[key]) if settings.key?(key)
     end
-    data['voice'] = AgentBase::CompanyVoice.clean(settings['voice']) if settings.key?('voice')
+    # Sin tono: el del agente se elige en su combo «Tono» (Motor2::Config#tone_key).
+    data['voice'] = AgentBase::CompanyVoice.clean(settings['voice'].to_h.except('tone')) if settings.key?('voice')
     data['voice_mode'] = settings['voice_mode'].to_s.presence_in(%w[company own]) || 'company' if settings.key?('voice_mode')
   end
 

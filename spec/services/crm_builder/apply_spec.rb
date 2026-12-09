@@ -75,4 +75,18 @@ RSpec.describe CrmBuilder::Apply do
     CrmBuilder::Undo.new(blueprint.reload).call
     expect(Conversations::Escalation::Settings.for(inbox.reload)['enabled']).to be(false)
   end
+
+  it 'tono de la empresa: lo pone en «Cómo habla tu empresa», el agente que crea lo toma, y se deshace' do
+    AgentBase::CompanyVoice.update!(account, { 'signature' => '— Equipo' })
+    blueprint.update!(data: CrmBuilder::Plan.merge(blueprint.data, 'company_tone' => 'formal'))
+    expect(changes.find { |c| c['area'] == 'company_tone' }['label']).to include('formal y respetuoso (de usted)')
+
+    described_class.new(blueprint, admin).call
+    expect(AgentBase::CompanyVoice.get(account.reload)).to include('tone' => 'formal', 'signature' => '— Equipo')
+    expect(Motor2::Config.new(TrackingTemplate.find_by(name: 'Vendedor IA')).tone).to eq('usted')
+    expect(changes.pluck('area')).not_to include('company_tone')
+
+    CrmBuilder::Undo.new(blueprint.reload).call
+    expect(AgentBase::CompanyVoice.get(account.reload)).to include('tone' => '', 'signature' => '— Equipo')
+  end
 end

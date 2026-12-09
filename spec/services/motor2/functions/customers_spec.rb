@@ -356,23 +356,37 @@ RSpec.describe Motor2::Functions::Customers do
     end
 
     it '«Cómo habla tu empresa»: el de la empresa, o el personalizado de este agente (completo, en vez del de la empresa)' do
-      AgentBase::CompanyVoice.update!(account, { 'tone' => 'Formal, de usted', 'signature' => '— Equipo ACME' })
+      AgentBase::CompanyVoice.update!(account, { 'tone' => 'formal', 'signature' => '— Equipo ACME' })
       system_of = lambda do
         runner = Motor2::Runner.new(Motor2::Config.new(agent.reload), state: Motor2::State.new, history: [{ role: 'user', content: 'hola' }])
         [Motor2::Prompt.new(runner, Motor2::Skills.for(runner)).system, runner]
       end
-      expect(system_of.call.first).to include('ASÍ HABLA LA EMPRESA', 'Formal, de usted', '— Equipo ACME')
+      expect(system_of.call.first).to include('ASÍ HABLA LA EMPRESA', 'formal y respetuoso, de usted', '— Equipo ACME')
 
+      # Personalizado: firma propia; el tono sigue siendo el del combo (por omisión, el de la empresa), no uno del personalizado.
       save_agent(settings.merge('tone' => 'empresa', 'voice_mode' => 'own',
                                 'voice' => { 'tone' => 'De tú, muy cercano', 'signature' => '— Soporte ACME' }), template: agent)
       system, runner = system_of.call
-      expect(system).to include('De tú, muy cercano', '— Soporte ACME')
-      expect(system).not_to include('— Equipo ACME', 'Formal, de usted')
-      expect(Motor2::Config.new(agent.reload).tone).to eq('tu')
-      expect(runner.trace.events.last['text']).to include('de este agente: Tono, Cómo firmar o despedirse')
+      expect(system).to include('— Soporte ACME', 'formal y respetuoso, de usted', 'Habla de usted')
+      expect(system).not_to include('— Equipo ACME', 'De tú, muy cercano')
+      expect(Motor2::Config.new(agent.reload).tone).to eq('usted')
+      expect(runner.trace.events.last['text']).to include('de este agente: Cómo firmar o despedirse')
 
       save_agent(settings.merge('voice_mode' => 'company', 'voice' => {}), template: agent)
       expect(system_of.call.first).to include('— Equipo ACME')
+    end
+
+    it 'tono: por omisión el de la empresa; si el agente elige otro, ese es el único que va a la IA' do
+      AgentBase::CompanyVoice.update!(account, { 'tone' => 'formal' })
+      save_agent(settings.except('tone'), template: agent)
+      config = Motor2::Config.new(agent.reload)
+      expect([config.tone_key, config.tone]).to eq(%w[formal usted])
+
+      save_agent(settings.merge('tone' => 'directo'), template: agent)
+      runner = Motor2::Runner.new(Motor2::Config.new(agent.reload), state: Motor2::State.new, history: [{ role: 'user', content: 'hola' }])
+      system = Motor2::Prompt.new(runner, Motor2::Skills.for(runner)).system
+      expect(system).to include('Habla de tú', '- Tono: directo y práctico, de tú')
+      expect(system).not_to include('de usted')
     end
 
     it 'datos del negocio: los de la empresa o los personalizados de este agente (en vez de los de la empresa)' do

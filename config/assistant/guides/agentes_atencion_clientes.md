@@ -6,13 +6,13 @@ category: Agentes IA
 keywords: [tipo de cita, liga de reservas, como le ofrece la cita, saldo de la poliza, cuantas horas me quedan, horas incluidas, atencion a clientes, taller, ya esta mi carro, como va mi equipo, agendar entrada al taller, kilometraje, garantia, recoger mi equipo, objetivo, que quieres que logre, meta, invitar a agendar, objetivo logrado, objetivo pendiente, citas de servicio, estetica, salon de belleza, consultorio, duracion del servicio, con quien, agendar cita, clientes, soporte, comercial, administrativo, areas, que atiende, ejemplos si y no, probar la matriz, levantar caso, folio, severidad, visita tecnica, factura, rfc, canalizar, no es cliente, varias cosas a la vez, resuelto, escalar, fuentes relacionadas, servicio por omision, etiquetas, reglas por area, horario por area]
 pages: [ready_agents, ai_agents]
 sources: [app/javascript/dashboard/views/readyAgents/CustomersAgentModal.vue, app/services/motor2/functions/customers.rb, app/services/motor2/functions/customer_workshop.rb, app/services/motor2/skills/workshop.rb, app/services/motor2/skills/policy_balance.rb, app/services/motor2/skills/identity.rb]
-reviewed: 2026-12-08
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 El agente que atiende a tus clientes: da soporte técnico, cotiza, agenda citas, resuelve temas administrativos y, si tienes el taller activo, les dice cómo va su equipo en el taller. Contesta con tus fuentes (en Soporte, con la solución exacta y sus ligas) y, si hace falta, levanta su caso o lo pasa a tu equipo. Por dentro entiende si lo que pide es Soporte, Comercial, Administrativo, Taller u otra área.
 
 ## Dónde está
-Agentes IA › Agentes listos: «Editar» en el agente (o crea uno nuevo). Lo común a los tres agentes (crear, imágenes y archivos, Cómo habla tu empresa, pausar, probar) está en [[agentes_listos]].
+Agentes IA › Agentes listos: «Editar» en el agente (o crea uno nuevo). Lo común a los tres agentes (crear, imágenes y archivos, Cómo habla tu empresa, pausar, probar) está en [[agentes_listos]]. El «Tono» del agente viene «Igual que la empresa»; cámbialo solo si este agente debe hablar distinto.
 
 ## Cómo se hace
 ### Atención a clientes

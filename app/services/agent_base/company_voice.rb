@@ -11,16 +11,25 @@
 #   AgentBase::CompanyVoice.clean(attrs)             → solo los campos que existen, con tope
 #
 # Vive en account.custom_attributes['ai_voice'].
+#
+# Tono (2026-12-09): uno de TONES (cercano | formal | directo); lo fino del estilo va en «Detalle del estilo».
+# Antes era texto libre: al leerlo, «de usted»/«formal» → formal, «directo» → directo, lo demás → cercano, y el
+# texto pasa al detalle (si estaba vacío). Los agentes listos parten de este tono (Motor2::Config#tone_key).
 module AgentBase::CompanyVoice
   FIELDS = {
     'who' => 'Quiénes somos',
     'tone' => 'Tono',
+    'style' => 'Detalle del estilo',
     'signature' => 'Cómo firmar o despedirse',
     'roles' => 'Quién es quién (contactos que no son clientes y cómo tratarlos)',
     'after_hours' => 'Fuera de horario, qué decir',
     'never' => 'Nunca',
     'words' => 'Palabras propias o a evitar'
   }.freeze
+  TONES = { 'cercano' => { form: 'tu', text: 'cercano y amable, de tú' },
+            'formal' => { form: 'usted', text: 'formal y respetuoso, de usted' },
+            'directo' => { form: 'tu', text: 'directo y práctico, de tú' } }.freeze
+  DEFAULT_TONE = 'cercano'
   MAX_CHARS = 600
   KEY = 'ai_voice'
 
@@ -28,10 +37,32 @@ module AgentBase::CompanyVoice
 
   def get(account)
     saved = account.custom_attributes.to_h[KEY].to_h
-    FIELDS.keys.index_with { |key| saved[key].to_s }
+    upgrade(FIELDS.keys.index_with { |key| saved[key].to_s })
   end
 
-  def clean(attrs) = FIELDS.keys.index_with { |key| attrs.to_h.stringify_keys[key].to_s.strip.first(MAX_CHARS) }.compact_blank
+  def clean(attrs)
+    upgrade(FIELDS.keys.index_with { |key| attrs.to_h.stringify_keys[key].to_s.strip.first(MAX_CHARS) }).compact_blank
+  end
+
+  # El tono de antes (texto libre) a una de las opciones; el texto, al detalle del estilo.
+  def upgrade(values)
+    tone = values['tone'].to_s.strip
+    return values if tone.blank? || TONES.key?(tone)
+
+    values.merge('tone' => tone_key(tone), 'style' => values['style'].presence || tone)
+  end
+
+  def tone_key(text)
+    return 'formal' if text.match?(/\busted\b|formal/i)
+
+    text.match?(/directo/i) ? 'directo' : DEFAULT_TONE
+  end
+
+  # 'tu' | 'usted' del tono (Motor2::Prompt::TONES).
+  def tone_form(key) = TONES.dig(key, :form) || 'tu'
+
+  # Cómo se escribe cada campo para la IA: el tono, en palabras.
+  def describe(key, value) = key == 'tone' ? TONES.dig(value, :text) || value.to_s : value.to_s
 
   # Agentes listos (motor 2.0): lo que el agente cambió «solo para este agente» gana sobre lo de la empresa.
   def for_agent(account, own) = get(account).merge(clean(own))
@@ -46,8 +77,8 @@ module AgentBase::CompanyVoice
   # `draft`: lo que está en el formulario sin guardar (para «Probar»).
   # strong: los agentes listos (motor 2.0) lo siguen siempre (ya trae lo que el agente cambió para él).
   def block(account, draft = nil, strong: false)
-    values = draft ? draft.to_h.stringify_keys : get(account)
-    lines = FIELDS.filter_map { |key, label| "- #{label}: #{values[key].to_s.strip.first(MAX_CHARS)}" if values[key].present? }
+    values = draft ? upgrade(draft.to_h.stringify_keys) : get(account)
+    lines = FIELDS.filter_map { |key, label| "- #{label}: #{describe(key, values[key]).strip.first(MAX_CHARS)}" if values[key].present? }
     return '' if lines.empty?
 
     head = if strong

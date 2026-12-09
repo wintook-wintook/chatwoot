@@ -19,6 +19,8 @@
 #   working_hours    { days: [1..5], open: '09:00', close: '18:00' }   1 = lunes … 7 = domingo
 #   escalation       { level1_minutes: 15, level2_minutes: 45 }  escalamiento en las bandejas que no lo tienen (2026-12-08;
 #                                                               Conversations::Escalation); lo escalado va a quien construye
+#   company_tone     'formal'                                    el tono de «Cómo habla tu empresa» (cercano | formal |
+#                                                               directo; AgentBase::CompanyVoice): los agentes parten de él
 #   requests         ['facturación electrónica']                lo que pidió y no existe
 #   products, canned_responses, labels, contract_types, obligation_types, contact_fields, teams, campaigns, examples
 #                    las piezas de catálogo y el ejemplo (2026-12-09): CrmBuilder::ExtraPieces y CrmBuilder::Extras
@@ -45,16 +47,21 @@ module CrmBuilder::Plan
     { 'business' => business(raw['business']), 'modules' => modules(raw['modules']), 'case_types' => case_types(raw['case_types']),
       'reasons' => reasons(raw['reasons']), 'task_outcomes' => labels(raw['task_outcomes'], 8),
       'modules_off' => Array(raw['modules_off']).map(&:to_s) & Kontrolya::Modules.keys }
-      .merge(types_and_more(raw)).merge(CrmBuilder::Extras.normalize(raw))
+      .merge(types_and_more(raw)).merge(account_wide(raw)).merge(CrmBuilder::Extras.normalize(raw))
   end
 
   def types_and_more(raw)
     { 'unit_types' => presets(raw['unit_types'], UnitSales::Presets.all), 'equipment_types' => presets(raw['equipment_types'], Workshop::Presets.all),
       'surveys' => presets(raw['surveys'], Surveys::Presets.all), 'appointment_types' => CrmBuilder::Appointments.normalize(raw['appointment_types']),
       'agents' => agents(raw['agents']), 'working_hours' => working_hours(raw['working_hours']),
-      'escalation' => escalation(raw['escalation']),
       'requests' => labels(raw['requests'], 20, 200), 'features' => features(raw['features']),
       'summary' => raw['summary'].to_s.strip.first(2000) }
+  end
+
+  # Lo de toda la cuenta: escalamiento de las bandejas y el tono de «Cómo habla tu empresa».
+  def account_wide(raw)
+    { 'escalation' => escalation(raw['escalation']),
+      'company_tone' => raw['company_tone'].to_s.presence_in(AgentBase::CompanyVoice::TONES.keys) }
   end
 
   # Lo que manda Dali sobre el plano de antes: las llaves que trae reemplazan (las listas completas); requests y

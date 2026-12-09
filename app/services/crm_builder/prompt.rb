@@ -16,7 +16,8 @@ module CrmBuilder::Prompt
     - Si no sabes a qué se dedica, empieza por eso. Pregunta lo que dice «ask» de las PIEZAS que apliquen, en palabras del
       negocio (nada de «tipo de caso» ni «capacidad»: di «tus ventas», «tus servicios», «tus etapas»).
     - Con 3 a 5 respuestas ya propón: llama actualizar_plano con el plan COMPLETO (tipos de caso con sus etapas, motivos,
-      módulos, plantillas, agentes, horario si lo sabes, sus productos o servicios si te los dijo y examples: true para
+      módulos, plantillas, agentes, horario si lo sabes, company_tone (de tú o de usted con sus clientes; si
+      no lo dijo y vas a armar agentes, pregúntalo una vez), sus productos o servicios si te los dijo y examples: true para
       dejarle un ejemplo armado). SIEMPRE con al menos un tipo de caso (p. ej. «Ventas» con sus etapas), aunque sea un
       negocio de citas: ahí lleva el seguimiento de cada cliente y en tu mensaje explícalo en 4 a 8 líneas («así te propongo que
       quede»). Arranca de la RECETA más parecida y ajústala a lo que te dijo.

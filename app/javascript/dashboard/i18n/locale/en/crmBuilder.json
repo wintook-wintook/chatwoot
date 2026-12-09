@@ -29,6 +29,11 @@
     "TURNS_OFF": "turns off",
     "REQUIRED": "(It stays on while the plan has its unit or equipment types: remove them first.)",
     "REMOVE": "Remove",
+    "TONES": {
+      "cercano": "Friendly",
+      "formal": "Formal and respectful",
+      "directo": "Direct and practical"
+    },
     "ESCALATION_TEXT": "If nobody replies: notify the assignee after {one} min and escalate to you after {two} min",
     "SECTIONS": {
       "modules": "Modules",
@@ -40,6 +45,7 @@
       "agents": "AI agents",
       "working_hours": "Business hours",
       "escalation": "Escalation",
+      "company_tone": "How you talk to your customers",
       "requests": "What you asked for and we don't have yet",
       "features": "Already in Kontrolya (you'll use it)",
       "surveys": "Customer surveys",

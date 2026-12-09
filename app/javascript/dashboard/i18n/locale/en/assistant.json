@@ -396,6 +396,11 @@
     }
   },
   "AI_VOICE": {
+    "TONES": {
+      "cercano": "Friendly",
+      "formal": "Formal and respectful",
+      "directo": "Direct and practical"
+    },
     "TABS": {
       "VOICE": "How your company talks",
       "PRESETS": "Follow-up templates"
@@ -457,6 +462,10 @@
       "TONE": {
         "LABEL": "Tone",
         "PLACEHOLDER": "Informal, friendly, no emojis"
+      },
+      "STYLE": {
+        "LABEL": "Style details",
+        "PLACEHOLDER": "No emojis, short sentences, always use the customer's name"
       },
       "SIGNATURE": {
         "LABEL": "How to sign off",
@@ -1376,6 +1385,11 @@
       "LOADING": "Looking for the template…",
       "NOT_FOUND": "This template was not found in your WhatsApp inboxes: it may have been deleted or not synced yet. Check it in Settings › Inboxes › Templates.",
       "HIDE": "Close"
+    },
+    "AGENT_TONE": {
+      "LABEL": "Tone",
+      "SAME_AS_COMPANY": "Same as the company: {tone}",
+      "HINT": "Starts from the tone in Settings › Your company › How your company talks. Change it only if this agent should talk differently."
     },
     "AGENT_VOICE": {
       "TITLE": "How this agent talks",

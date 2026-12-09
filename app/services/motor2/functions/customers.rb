@@ -4,7 +4,7 @@
 # su asistente (motor2['answers']) en el prompt y las habilidades del motor 2.0:
 #
 #   areas            Soporte / Comercial / Administrativo / Otra (Motor2::Functions::CustomerAreas)
-#   tone             cercano | formal | directo
+#   tone             cercano | formal | directo | empresa (o vacío: el de «Cómo habla tu empresa», Motor2::Config#tone_key)
 #   business_*       qué vende, a quién, dónde…  · price_source (Motor2::Functions::ProspectPrices)
 #   not_client       serve (lo atiende igual) | handoff (lo pasa a una persona sin atenderlo). Si en la bandeja
 #                    también hay un agente de «Atención a prospectos», los que no son clientes van con él
@@ -28,7 +28,6 @@ class Motor2::Functions::Customers
   OPTIONS = { 'not_client' => %w[serve handoff], 'human' => %w[understand_first now], 'identify' => %w[ask no],
               'goal' => %w[none appointment quote], 'goal_mode' => %w[soft active] }.freeze
   BUSINESS = Motor2::Functions::Prospects::BUSINESS
-  TONES = Motor2::Functions::Prospects::TONES
 
   def self.sanitize(raw)
     raw = Motor2::Sanitizer.plain(raw)
@@ -54,8 +53,6 @@ class Motor2::Functions::Customers
   def key = KEY
 
   def answer(name) = answers[name.to_s]
-
-  def tone = (TONES[answer(:tone)] || TONES['cercano']).first
 
   def option(name) = answer(name).to_s.presence_in(OPTIONS[name.to_s]) || OPTIONS[name.to_s].first
 
@@ -175,7 +172,7 @@ class Motor2::Functions::Customers
   def rules_block
     sales = area('sales').to_h
     lines = ['REGLAS DE ATENCIÓN (las eligió la empresa; mandan sobre lo anterior):']
-    lines << "- Tono: #{(TONES[answer(:tone)] || TONES['cercano']).last}."
+    lines << "- Tono: #{@config.tone_text}."
     lines << (human_now? ? '- Si pide una persona, pásalo de inmediato al equipo de lo que necesita (canalizar).' : HUMAN_FIRST)
     lines.push(SALES_EVIDENCE, NO_VARIANTS) if area('sales')
     if area('sales')

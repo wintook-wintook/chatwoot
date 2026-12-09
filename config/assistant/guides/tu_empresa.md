@@ -9,7 +9,7 @@ reviewed: 2026-12-09
 ---
 ## Para qué sirve
 - Prender los módulos que usa tu empresa (taller, venta en ruta y reparto, despacho contable, venta de unidades, encuestas, agenda avanzada) y ocultar lo que no usas.
-- Ahí también está «Cómo habla tu empresa» (datos del negocio y voz de los agentes).
+- Ahí también está «Cómo habla tu empresa» (datos del negocio y voz de los agentes). Su «Tono» es un combo (Cercano y amable de tú, Formal y respetuoso de usted, Directo y práctico de tú) y debajo va el «Detalle del estilo» libre. Todos los agentes listos parten de ese tono («Igual que la empresa»).
 - Y lo que antes era «Configuración de cuenta»: el nombre, el idioma, el dominio y correo de soporte, cuándo se resuelven solas las conversaciones, el ID de la cuenta, el logo y color de la marca, y el nombre del asistente.
 - Es del Administrador.
 

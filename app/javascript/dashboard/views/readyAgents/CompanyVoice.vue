@@ -15,6 +15,7 @@ const T = 'AI_VOICE';
 export const VOICE_FIELDS = [
   'who',
   'tone',
+  'style',
   'signature',
   'roles',
   'after_hours',
@@ -22,6 +23,8 @@ export const VOICE_FIELDS = [
   'words',
 ];
 const LONG = ['roles', 'never', 'words'];
+// Tono (2026-12-09): combo; el detalle fino va en «Detalle del estilo» (style). Vacío = cercano.
+export const COMPANY_TONES = ['cercano', 'formal', 'directo'];
 export const BUSINESS_FIXED = ['what', 'who', 'coverage', 'why', 'practical'];
 
 export default {
@@ -49,6 +52,9 @@ export default {
     fields() {
       return VOICE_FIELDS.map(key => ({ key, long: LONG.includes(key) }));
     },
+    tones() {
+      return COMPANY_TONES;
+    },
   },
   mounted() {
     // Ligas viejas a la pestaña de plantillas: ahora están en Catálogos.
@@ -68,6 +74,8 @@ export default {
       try {
         const { data } = await AiVoiceAPI.get();
         this.voice = { ...this.voice, ...data.voice };
+        if (!COMPANY_TONES.includes(this.voice.tone))
+          this.voice.tone = COMPANY_TONES[0];
         this.applyBusiness(data.business);
       } catch (e) {
         useAlert(this.t('LOAD_ERROR'));
@@ -134,8 +142,18 @@ export default {
           <span class="text-sm font-medium text-slate-700 dark:text-slate-200">
             {{ t(`FIELDS.${f.key.toUpperCase()}.LABEL`) }}
           </span>
+          <select
+            v-if="f.key === 'tone'"
+            v-model="voice.tone"
+            class="!mb-0 text-sm"
+            data-test="voice-tone"
+          >
+            <option v-for="tone in tones" :key="tone" :value="tone">
+              {{ t(`TONES.${tone}`) }}
+            </option>
+          </select>
           <textarea
-            v-if="f.long"
+            v-else-if="f.long"
             v-model="voice[f.key]"
             rows="3"
             maxlength="600"

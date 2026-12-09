@@ -20,6 +20,7 @@ import SourceOrder, { addSource } from './SourceOrder.vue';
 import WizardTabs from './WizardTabs.vue';
 import SubTabs from './SubTabs.vue';
 import AgentVoice from './AgentVoice.vue';
+import AgentTone from './AgentTone.vue';
 import AgentBusiness from './AgentBusiness.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
 import PriceQuote, { flowOf, settingsFor } from './PriceQuote.vue';
@@ -100,7 +101,7 @@ const blank = kind => ({
     // Cuándo es «caliente» (si no, la regla de siempre: lo necesita este mes y tiene presupuesto o decide).
     hot_when: '',
     discard_when: '',
-    tone: 'cercano',
+    tone: 'empresa', // 2026-12-09: parte de «Cómo habla tu empresa» (AgentTone)
     // «Cómo habla tu empresa» que cambió solo para este agente (AgentVoice).
     voice: {},
     voice_mode: 'company',
@@ -162,6 +163,7 @@ export default {
     QuoteFollow,
     TemplateEye,
     AgentVoice,
+    AgentTone,
     WizardTabs,
     SubTabs,
     AgentBusiness,
@@ -280,9 +282,6 @@ export default {
           'booking_pro'
         )
       );
-    },
-    tones() {
-      return ['cercano', 'formal', 'directo', 'empresa'];
     },
     contactFields() {
       return CONTACT_FIELDS;
@@ -795,14 +794,7 @@ export default {
                 />
               </label>
             </div>
-            <label class="block">
-              <span class="field-label">{{ t('FIELDS.TONE') }}</span>
-              <select v-model="form.settings.tone">
-                <option v-for="tone in tones" :key="tone" :value="tone">
-                  {{ t(`TONES.${tone}`) }}
-                </option>
-              </select>
-            </label>
+            <AgentTone v-model="form.settings.tone" />
             <ReplyWait v-model="form.settings.reply_wait" />
             <div>
               <span class="field-label">{{ t('FIELDS.INBOXES') }}</span>

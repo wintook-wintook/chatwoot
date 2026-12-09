@@ -29,6 +29,11 @@
     "TURNS_OFF": "se apaga",
     "REQUIRED": "(No se apaga mientras el plano tenga sus tipos de unidad o de equipo: quítalos primero.)",
     "REMOVE": "Quitar",
+    "TONES": {
+      "cercano": "Cercano y amable (de tú)",
+      "formal": "Formal y respetuoso (de usted)",
+      "directo": "Directo y práctico (de tú)"
+    },
     "ESCALATION_TEXT": "Si nadie contesta: aviso al responsable a los {one} min y te llega a ti a los {two} min",
     "SECTIONS": {
       "modules": "Módulos",
@@ -40,6 +45,7 @@
       "agents": "Agentes de IA",
       "working_hours": "Horario",
       "escalation": "Escalamiento",
+      "company_tone": "Cómo le hablas a tus clientes",
       "requests": "Lo que pediste y todavía no tenemos",
       "features": "Ya existe en Kontrolya (lo vas a usar)",
       "surveys": "Encuestas a tus clientes",

@@ -47,6 +47,9 @@ module CrmBuilder::Tools
                                                'y luego se escala a quien construye',
                   properties: { level1_minutes: { type: 'integer', description: 'Minutos sin respuesta para avisar (15)' },
                                 level2_minutes: { type: 'integer', description: 'Minutos para escalar (45)' } } },
+    company_tone: { type: 'string', enum: AgentBase::CompanyVoice::TONES.keys,
+                    description: 'Cómo le hablan a sus clientes: cercano (de tú), formal (de usted) o directo (de tú). ' \
+                                 'Lo toman todos sus agentes de IA' },
     # 2026-12-09: las piezas de catálogo (CrmBuilder::ExtraPieces) y el ejemplo.
     products: { type: 'array', description: 'Sus productos y servicios principales (lista completa; 3 a 10). Precio solo si ' \
                                             'lo dijo (si no, 0)',

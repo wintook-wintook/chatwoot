@@ -9,6 +9,7 @@
 #   tipos de cita      CrmBuilder::Appointments (servicios y quién atiende por nombre)
 #   agentes            Motor2::Functions::Form, APAGADOS y sin bandeja (el Administrador elige su bandeja y los prende)
 #   horario            solo en las bandejas que aún no tienen
+#   tono               el de «Cómo habla tu empresa» (AgentBase::CompanyVoice); se guarda el de antes
 #
 #   CrmBuilder::Apply.new(blueprint, user).call → el blueprint queda «built» con result y regresa el borrador nuevo
 class CrmBuilder::Apply
@@ -152,6 +153,14 @@ class CrmBuilder::Apply
                                                                                     'target_id' => target, 'reassign' => true))
       { 'inbox_id' => inbox.id, 'before' => before } unless error
     end
+    done(change)
+  end
+
+  def apply_company_tone(list)
+    change = list.first
+    voice = AgentBase::CompanyVoice.get(@account)
+    @result['company_tone_before'] = voice['tone'].to_s
+    AgentBase::CompanyVoice.update!(@account, voice.merge('tone' => change['tone']))
     done(change)
   end
 

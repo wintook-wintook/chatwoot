@@ -2,7 +2,7 @@
 key: constructor_crm
 title: Construye tu Kontrolya con Dali (Constructor de CRM)
 areas: [settings]
-keywords: [construye tu kontrolya, constructor, constructor de crm, armar mi cuenta, armar mi crm, configurar mi cuenta, a la medida, personalizar, mi giro, para mi giro, que me recomiendas, remodelar, cambiar mi cuenta, deshacer construccion, plano, empezar, primeros pasos, modulos para mi empresa, ampliar mi kontrolya, remodelar mi kontrolya, dali constructor, ejemplo, datos de ejemplo, cliente de ejemplo, preguntas frecuentes, productos y servicios, etiquetas, contratos, obligaciones, equipos, campañas en borrador, datos del contacto]
+keywords: [tono de la empresa, de tu o de usted, construye tu kontrolya, constructor, constructor de crm, armar mi cuenta, armar mi crm, configurar mi cuenta, a la medida, personalizar, mi giro, para mi giro, que me recomiendas, remodelar, cambiar mi cuenta, deshacer construccion, plano, empezar, primeros pasos, modulos para mi empresa, ampliar mi kontrolya, remodelar mi kontrolya, dali constructor, ejemplo, datos de ejemplo, cliente de ejemplo, preguntas frecuentes, productos y servicios, etiquetas, contratos, obligaciones, equipos, campañas en borrador, datos del contacto]
 pages: [crm_builder, business_modules]
 sources: [app/javascript/dashboard/views/crmBuilder/*.vue, app/controllers/api/v1/accounts/crm_builder_controller.rb, app/services/crm_builder/*.rb, config/kontrolya/builder_pieces.yml, app/javascript/dashboard/i18n/locale/es/crmBuilder.json]
 reviewed: 2026-12-09
@@ -33,6 +33,7 @@ Inicio › «Construye tu Kontrolya con Dali» ([[crm_builder]]), debajo de Mi c
 - Agentes de IA de Atención a prospectos y Atención a clientes: se crean **apagados y sin bandeja**; después eliges su WhatsApp y los prendes en Agentes IA. Si agendan, quedan con su tipo de cita y «Cómo le ofrece la cita» (horarios en el chat, la liga de reservas o ambas; la liga solo con un tipo público).
 - Horario de atención, solo en las bandejas que aún no tienen.
 - Escalamiento de conversaciones sin respuesta en las bandejas que no lo tienen.
+- El tono con que le hablas a tus clientes (de tú cercano, de usted formal o directo): queda en «Cómo habla tu empresa» y tus agentes de IA lo toman. «Deshacer» regresa el de antes.
 - Desde 2026-12-09 también arma tus catálogos:
   - **Productos y servicios** con su precio (solo el que le digas; si no, en 0) y, los servicios, con lo que duran. Se crean antes que los tipos de cita, así la cita ya encuentra sus servicios.
   - **Preguntas frecuentes** (Respuestas predefinidas) con tus palabras: las usan tus agentes y tu equipo.

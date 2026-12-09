@@ -72,6 +72,7 @@ export default {
         !this.hasReasons &&
         !this.plan.working_hours &&
         !this.plan.escalation &&
+        !this.plan.company_tone &&
         !this.plan.examples
       );
     },
@@ -108,6 +109,11 @@ export default {
     },
     moduleKeys() {
       return Object.keys(this.state.modules || {});
+    },
+    // 2026-12-09: el tono de «Cómo habla tu empresa».
+    companyTone() {
+      const tone = this.plan.company_tone;
+      return tone ? this.t(`TONES.${tone}`) : '';
     },
     escalation() {
       const times = this.plan.escalation;
@@ -563,6 +569,14 @@ export default {
         {{ t('SECTIONS.escalation') }}
       </h3>
       <p class="m-0 text-sm">{{ escalation }}</p>
+    </div>
+
+    <!-- Tono de la empresa (2026-12-09) -->
+    <div v-if="companyTone" data-test="plan-company-tone">
+      <h3 class="m-0 mb-1 text-sm font-medium">
+        {{ t('SECTIONS.company_tone') }}
+      </h3>
+      <p class="m-0 text-sm">{{ companyTone }}</p>
     </div>
 
     <!-- Construir -->

@@ -396,6 +396,11 @@
     }
   },
   "AI_VOICE": {
+    "TONES": {
+      "cercano": "Cercano y amable (de tú)",
+      "formal": "Formal y respetuoso (de usted)",
+      "directo": "Directo y práctico (de tú)"
+    },
     "TABS": {
       "VOICE": "Cómo habla tu empresa",
       "PRESETS": "Plantillas de seguimiento"
@@ -457,6 +462,10 @@
       "TONE": {
         "LABEL": "Tono",
         "PLACEHOLDER": "De tú, cercano, sin emojis"
+      },
+      "STYLE": {
+        "LABEL": "Detalle del estilo",
+        "PLACEHOLDER": "Sin emojis, frases cortas, siempre con el nombre del cliente"
       },
       "SIGNATURE": {
         "LABEL": "Cómo firmar o despedirse",
@@ -741,7 +750,7 @@
       "cercano": "Cercano (de tú)",
       "formal": "Formal (de usted)",
       "directo": "Directo (de tú)",
-      "empresa": "El de «Cómo habla tu empresa»"
+      "empresa": "Igual que la empresa"
     },
     "OBJECTIVES": {
       "handoff": "Pasarlo a una persona del equipo",
@@ -1376,6 +1385,11 @@
       "LOADING": "Buscando la plantilla…",
       "NOT_FOUND": "No encontré esta plantilla en tus bandejas de WhatsApp: puede que la hayan borrado o que aún no esté sincronizada. Revísala en Ajustes › Bandejas › Plantillas.",
       "HIDE": "Cerrar"
+    },
+    "AGENT_TONE": {
+      "LABEL": "Tono",
+      "SAME_AS_COMPANY": "Igual que la empresa: {tone}",
+      "HINT": "Parte del tono de Ajustes › Tu empresa › Cómo habla tu empresa. Cámbialo solo si este agente debe hablar distinto."
     },
     "AGENT_VOICE": {
       "TITLE": "Cómo habla este agente",

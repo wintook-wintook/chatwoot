@@ -5,7 +5,7 @@
 # ReadyAgents::Qualification (los agentes listos de antes), con las mismas respuestas:
 #
 #   objective          handoff | opportunity | collect | appointment   (qué hace al calificarlo)
-#   tone               cercano | formal | directo
+#   tone               cercano | formal | directo | empresa (o vacío: el de «Cómo habla tu empresa», Motor2::Config#tone_key)
 #   question_list      ['¿Qué auto buscas?', …]   las preguntas para calificarlo, en orden y tal cual se
 #                      hacen (una sola lista: vienen unas de ejemplo que se quitan o cambian)
 #   qualify / questions  (agentes de antes) preguntas armadas prendidas + preguntas propias en texto
@@ -45,9 +45,6 @@ class Motor2::Functions::Prospects
     'collect' => 'juntar sus datos y sus respuestas para que el equipo le dé seguimiento',
     'appointment' => 'agendarle una cita'
   }.freeze
-  TONES = { 'cercano' => ['tu', 'cercano y amable'], 'formal' => ['usted', 'formal y respetuoso'],
-            'directo' => ['tu', 'directo y práctico'],
-            'empresa' => ['tu', 'el de ASÍ HABLA LA EMPRESA (si dice «de usted», de usted)'] }.freeze
   BUSINESS = { 'business_what' => 'Qué vende', 'business_who' => 'A quién le vende (cliente ideal)',
                'business_coverage' => 'Dónde da servicio', 'business_why' => 'Por qué elegirnos',
                'business_practical' => 'Precios desde, formas de pago y tiempos' }.freeze
@@ -95,8 +92,6 @@ class Motor2::Functions::Prospects
   def objective = OBJECTIVES.key?(answer(:objective)) ? answer(:objective) : 'handoff'
 
   def appointment? = objective == 'appointment'
-
-  def tone = (TONES[answer(:tone)] || TONES['cercano']).first
 
   def only_prospects? = answer(:only_prospects) != false
 
@@ -197,7 +192,7 @@ class Motor2::Functions::Prospects
   end
 
   def company_block
-    style = (TONES[answer(:tone)] || TONES['cercano']).last
+    style = @config.tone_text
     <<~TEXT
       LO QUE PIDIÓ LA EMPRESA (si contradice lo anterior, gana esto):
       - Tono: #{style}.

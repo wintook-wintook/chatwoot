@@ -28,6 +28,7 @@ class CrmBuilder::Undo
       agents
       working_hours
       escalation
+      company_tone
       @blueprint.update!(status: 'undone', result: @result.merge('undo' => @report))
     end
     @report
@@ -98,6 +99,13 @@ class CrmBuilder::Undo
       inbox.update!(working_hours_enabled: false)
       @report['undone'] << "horario de «#{inbox.name}»"
     end
+  end
+
+  def company_tone
+    return unless @result.key?('company_tone_before')
+
+    AgentBase::CompanyVoice.update!(@account, AgentBase::CompanyVoice.get(@account).merge('tone' => @result['company_tone_before']))
+    @report['undone'] << 'tono de la empresa'
   end
 
   def escalation
