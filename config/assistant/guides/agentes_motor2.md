@@ -10,7 +10,7 @@ sources:
   - app/javascript/dashboard/components/widgets/conversation/bubble/Motor2Feedback.vue
   - app/javascript/dashboard/i18n/locale/es/motor2.json
   - app/services/motor2/**/*.rb
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 El Motor 2.0 es la forma nueva de armar un agente a medida. En lugar de un prompt técnico con rutas, el agente se arma con una ficha: quién es, qué sabe (sus fuentes), qué hace (sus habilidades), sus reglas y las instrucciones de la empresa en texto libre. El modelo decide la plática y el motor pone las reglas: el orden de las ofertas, no inventar precios ni ligas, no confirmar una cita que no se creó.
