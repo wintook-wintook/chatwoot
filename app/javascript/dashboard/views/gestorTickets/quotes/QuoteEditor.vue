@@ -127,6 +127,13 @@ export default {
     isNew() {
       return !this.quoteId;
     },
+    // El formato elegido o, si no hay, el predeterminado.
+    formatValue() {
+      const chosen = this.form.quote_format_id;
+      if (chosen) return String(chosen);
+      const def = this.formats.find(f => f.is_default);
+      return def ? String(def.id) : '';
+    },
     // Campo «Oportunidad»: '' = sin oportunidad, un id, o 'new' (crearla).
     // Ya cerrada (ganada, perdida, cancelada) solo se muestra: su monto y su
     // resultado ya pasaron a la oportunidad.
@@ -1240,20 +1247,20 @@ export default {
         <!-- Cotizaciones › Formatos: cómo se ve (liga del cliente y PDF) -->
         <label v-if="formats.length > 1 || form.quote_format_id">
           {{ $t('QUOTES.EDITOR.FORMAT') }}
+          <!-- Un renglón por formato (antes «Por omisión (X)» + «X» salía dos veces); sin elegir = el predeterminado -->
           <select
-            v-model="form.quote_format_id"
+            :value="formatValue"
             class="!mb-0"
             :disabled="!editable"
+            data-test="quote-format"
+            @change="form.quote_format_id = $event.target.value"
           >
-            <option value="">
+            <option v-for="f in formats" :key="f.id" :value="String(f.id)">
               {{
-                $t('QUOTES.EDITOR.FORMAT_DEFAULT', {
-                  name: (formats.find(f => f.is_default) || {}).name || '—',
-                })
+                f.is_default
+                  ? $t('QUOTES.EDITOR.FORMAT_DEFAULT_NAME', { name: f.name })
+                  : f.name
               }}
-            </option>
-            <option v-for="f in formats" :key="f.id" :value="f.id">
-              {{ f.name }}
             </option>
           </select>
         </label>

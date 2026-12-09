@@ -4075,6 +4075,7 @@
       "WON": "Won"
     },
     "EDITOR": {
+      "FORMAT_DEFAULT_NAME": "{name} (default)",
       "EXCHANGE_RATE": "Exchange rate {code} (in {local})",
       "EXCHANGE_MISSING": "Enter it here or in Catalog › Currencies",
       "EXCHANGE_NEEDED": "Missing the {code} exchange rate to convert to {to}: enter it on the quote or in Catalog › Currencies.",
@@ -4126,7 +4127,6 @@
       "DISCOUNT_TOTAL": "Discount",
       "TAX_TOTAL": "Taxes",
       "FORMAT": "Format",
-      "FORMAT_DEFAULT": "Default ({name})",
       "PAYMENT_TERM": "Payment terms",
       "PAYMENT_TERM_NONE": "No payment terms",
       "WITHHOLDINGS": "Withholdings",
