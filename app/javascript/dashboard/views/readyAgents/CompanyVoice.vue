@@ -54,6 +54,7 @@ export default {
       },
       businessFixed: BUSINESS_FIXED,
       format: formatDefaults(),
+      guided: true,
       suggesting: false,
       tips: [],
       loading: true,
@@ -97,6 +98,7 @@ export default {
           this.voice.tone = COMPANY_TONES[0];
         this.applyBusiness(data.business);
         this.format = { ...formatDefaults(), ...(data.format || {}) };
+        this.guided = data.guided !== false;
       } catch (e) {
         useAlert(this.t('LOAD_ERROR'));
       } finally {
@@ -109,7 +111,8 @@ export default {
         const { data } = await AiVoiceAPI.update(
           this.voice,
           this.business,
-          this.format
+          this.format,
+          this.guided
         );
         this.voice = { ...this.voice, ...data.voice };
         this.format = { ...formatDefaults(), ...(data.format || {}) };
@@ -278,6 +281,17 @@ export default {
               {{ t('FORMAT.SUGGEST') }}
             </woot-button>
           </div>
+          <label class="flex items-start gap-2 text-sm" data-test="guided">
+            <input v-model="guided" type="checkbox" class="!m-0 mt-1" />
+            <span>
+              <span class="font-medium text-slate-700 dark:text-slate-200">
+                {{ t('FORMAT.GUIDED') }}
+              </span>
+              <span class="block text-xs text-slate-500">
+                {{ t('FORMAT.GUIDED_HINT') }}
+              </span>
+            </span>
+          </label>
           <ul
             v-if="tips.length"
             class="p-3 m-0 text-sm list-disc list-inside rounded-md bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200"

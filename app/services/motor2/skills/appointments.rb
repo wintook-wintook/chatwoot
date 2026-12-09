@@ -85,7 +85,8 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
 
   def call(name, args)
     case name
-    when 'ver_horarios' then before_slots(args) || slots(args['desde'])
+    # La etapa de la plática (Motor2::Skills::Conversation#slots_gate): no ofrece horarios antes de entender qué busca.
+    when 'ver_horarios' then stage_gate || before_slots(args) || slots(args['desde'])
     when 'agendar_cita' then before_slots(args) || book(args['inicio'], args['notas'], args['para'])
     when 'mover_cita' then move(args['inicio'], args['cita'])
     else cancel(args['motivo'], args['cita'])

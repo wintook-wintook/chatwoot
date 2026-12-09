@@ -77,7 +77,10 @@ class Motor2::Skills::Data < Motor2::Skills::Base
   # Lo que ya dio (nombre, correo, empresa, ciudad): no se le vuelve a pedir.
   def contact_memory
     known = state.contact.compact_blank
-    "DATOS DEL CONTACTO QUE YA TE DIO (no se los vuelvas a pedir): #{known.map { |k, v| "#{k}=#{v}" }.join(', ')}" if known.any?
+    return if known.empty?
+
+    'DATOS DEL CONTACTO QUE YA TE DIO (no se los vuelvas a pedir; «NO LO TIENE» = no lo tiene o no lo quiso dar): ' \
+      "#{known.map { |k, v| "#{k}=#{v}" }.join(', ')}"
   end
 
   def fields

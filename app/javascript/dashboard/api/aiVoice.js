@@ -9,10 +9,12 @@ class AiVoiceAPI extends ApiClient {
 
   // business: los datos del negocio de la cuenta (también los usa el Motor 2.0).
   // format: «Formato de los mensajes» (2026-12-09).
-  update(voice, business, format) {
+  // guided: «Plática guiada» de los agentes listos (true/false).
+  update(voice, business, format, guided) {
     const body = { voice };
     if (business) body.business = business;
     if (format) body.message_format = format;
+    if (guided !== undefined) body.guided = guided;
     return axios.patch(this.url, body);
   }
 

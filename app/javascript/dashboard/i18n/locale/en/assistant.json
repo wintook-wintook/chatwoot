@@ -425,6 +425,8 @@
         "LABEL": "Format instructions (optional)",
         "PLACEHOLDER": "In your own words, e.g. «spaced out and clear, no emojis, always use the customer's name»"
       },
+      "GUIDED": "Guided conversation",
+      "GUIDED_HINT": "Agents keep the conversation memory (no repeated time slots, links or greetings), understand what the customer asks, do not offer an appointment before understanding what they need, accept when a detail is missing and only give data from their sources. Turn it off only if something is not working.",
       "SUGGEST": "Set it up with Dali",
       "SUGGESTED": "Done: review the options and save.",
       "SUGGEST_ERROR": "Could not set it up (does the account have OpenAI?)."

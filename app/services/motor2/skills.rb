@@ -13,7 +13,9 @@ module Motor2::Skills
     Motor2::Skills::Files,
     Motor2::Skills::Collections,
     Motor2::Skills::Handoff, Motor2::Skills::Finish,
-    Motor2::Skills::Tags
+    Motor2::Skills::Tags,
+    # Al final: su «LO QUE TOCA AHORA» es lo último que lee el modelo y su acabado va después de los demás.
+    Motor2::Skills::Conversation
   ].freeze
 
   # Para el entrenador: qué hace cada una (las que se prenden en «Qué hace»).

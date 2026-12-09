@@ -9,6 +9,7 @@
 #                           con lo del formulario sin guardar, con el formato de WhatsApp; no manda nada.
 # message_format (2026-12-09): «Formato de los mensajes» (AgentBase::MessageFormat) en PATCH (GET lo regresa como format;
 # el parámetro no se llama format porque Rails lo usa para el tipo de respuesta).
+# guided (2026-12-09): «Plática guiada» de los agentes listos (Motor2::Guided), prendida por omisión.
 # POST  /ai_voice/format_suggest { notes, welcome? } → { format: { … }, tips: [] }: Dali lee las «Indicaciones del
 #                           formato» y acomoda los combos (no guarda).
 # Solo administradores.
@@ -23,6 +24,7 @@ class Api::V1::Accounts::AiVoiceController < Api::V1::Accounts::BaseController
     AgentBase::CompanyVoice.update!(Current.account, voice_params)
     AgentBase::BusinessData.update!(Current.account, business_params) if params.key?(:business)
     AgentBase::MessageFormat.update!(Current.account, format_params) if params.key?(:message_format)
+    Motor2::Guided.set!(Current.account, params[:guided]) if params.key?(:guided)
     render json: payload
   end
 
@@ -63,6 +65,7 @@ class Api::V1::Accounts::AiVoiceController < Api::V1::Accounts::BaseController
   def payload
     { voice: AgentBase::CompanyVoice.get(Current.account), fields: AgentBase::CompanyVoice::FIELDS,
       business: AgentBase::BusinessData.get(Current.account), business_fields: AgentBase::BusinessData::FIXED,
-      format: AgentBase::MessageFormat.get(Current.account), format_options: AgentBase::MessageFormat::OPTIONS }
+      format: AgentBase::MessageFormat.get(Current.account), format_options: AgentBase::MessageFormat::OPTIONS,
+      guided: Motor2::Guided.on?(Current.account) }
   end
 end
