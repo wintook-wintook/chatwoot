@@ -4160,6 +4160,9 @@
       "OPPORTUNITY_REQUIRED_HELP": "Your company requires every quote to have an opportunity."
     },
     "ACTIONS": {
+      "RESULT": "Result",
+      "PDF": "PDF",
+      "PREVIEW": "Preview",
       "SEND": "Send to customer",
       "SENT_OK": "Sent through the customer's conversation",
       "COPY_LINK": "Copy link",

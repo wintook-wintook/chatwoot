@@ -4171,6 +4171,9 @@
       "OPPORTUNITY_REQUIRED_HELP": "Tu empresa pide que toda cotización tenga oportunidad."
     },
     "ACTIONS": {
+      "RESULT": "Resultado",
+      "PDF": "PDF",
+      "PREVIEW": "Vista previa",
       "SEND": "Enviar al cliente",
       "SENT_OK": "Enviada por la conversación del cliente",
       "COPY_LINK": "Copiar enlace",
