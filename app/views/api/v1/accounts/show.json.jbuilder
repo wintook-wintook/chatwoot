@@ -2,3 +2,4 @@ json.partial! 'api/v1/models/account', formats: [:json], resource: @account
 json.latest_chatwoot_version @latest_chatwoot_version
 json.partial! 'enterprise/api/v1/accounts/partials/account', account: @account if ChatwootApp.enterprise?
 json.ai_health Kontrolya::AiHealth.payload(@account) # aviso rojo «la IA está detenida»
+json.ai_available Kontrolya::AiTrial.available?(@account) # su llave de OpenAI o Dali incluido (2026-12-09)

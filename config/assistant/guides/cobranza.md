@@ -6,7 +6,7 @@ category: Ventas
 keywords: [cobranza, cobrar, cartera, cuentas por cobrar, saldo, saldos, vencido, vencidas, facturas vencidas, antiguedad de saldos, subir cartera, excel de cobranza, plantilla de cartera, corte, promesa de pago, promesas, ya pague, comprobante de pago, validar comprobante, aclaracion, factura mal, agente de cobranza, cobrar solo, recordatorio de pago, datos para pagar, clabe, por ligar, ligar cliente, estado de cuenta, resumen de saldo, cobrador, microsip, aspel, contpaqi, sistema administrativo, hitos, anticipo, pagos de cotizacion, cobro por hitos, registrar pago, abono, marcar pagado, credito de ruta, pedido a credito, cobrar credito del chofer]
 pages: [collections, ready_agents, organizations, contacts]
 sources: [app/javascript/dashboard/views/collections/*.vue, app/controllers/api/v1/accounts/collections_controller.rb, app/services/receivables/*.rb, app/services/motor2/functions/collections.rb, app/services/motor2/skills/collections.rb, app/javascript/dashboard/views/readyAgents/CollectionsAgentModal.vue, app/services/quotes/milestone_receivable.rb, app/services/receivables/payments.rb, app/javascript/dashboard/i18n/locale/es/collections.json]
-reviewed: 2026-12-08
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 Cobranza junta tu cartera por cobrar y un agente de IA que le cobra a cada cliente: le recuerda su pago, le da el resumen de lo que debe y los datos para pagar, registra si promete pagar o si ya pagó, y pasa al cobrador lo que necesita una persona.
@@ -40,7 +40,7 @@ En Agentes listos › Cobranza › «Activar». Al crear abre en modo rápido (d
 3. Canal y plantillas: una bandeja de WhatsApp o de correo. En WhatsApp eliges una plantilla aprobada por etapa (antes de vencer, vencido 1–15, 16–30, 31–60 y más de 60 días). En la plantilla puedes usar {{nombre}}, {{cobranza_saldo}}, {{cobranza_vencido}}, {{cobranza_facturas}}, {{cobranza_dias}} y {{cobranza_vence}}. En la etapa sin plantilla no se le escribe por WhatsApp.
 4. Cuándo cobra: «Cobrar solo» (apagado, solo atiende a quien le escriba), la hora del envío, solo de lunes a viernes, cuántos días antes de vencer avisa, cada cuántos días le vuelve a escribir a quien sigue debiendo, máximo de clientes por día y el saldo mínimo.
 5. Datos para pagar: banco, cuenta, CLABE y referencia, tal cual se los da al cliente.
-6. Cómo platica: el tono y tus indicaciones.
+6. Cómo platica: el «Tono» (por omisión «Igual que la empresa», el de Ajustes › Tu empresa › «Cómo habla tu empresa»; o Cercano, Formal o Directo solo para este agente) y tus indicaciones.
 7. Seguimiento: si contesta y se queda a media plática, sus recordatorios dentro de las 24 h (con otras palabras, sin copiar su mensaje anterior). Después de 24 h manda lo de «Cuándo cobra» (los recordatorios por etapa), por eso aquí no hay «Después de 24 h» como en los otros agentes: no le llegan dos cobros a la vez.
 8. Probar: tú eres el cliente (uno de tu cartera, de ejemplo); no se guarda nada.
 

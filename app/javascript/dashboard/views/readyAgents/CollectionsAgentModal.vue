@@ -11,6 +11,7 @@ import ReadyAgentsAPI from 'dashboard/api/readyAgents';
 import WizardTabs from './WizardTabs.vue';
 import AgentBusiness from './AgentBusiness.vue';
 import AgentVoice from './AgentVoice.vue';
+import AgentTone from './AgentTone.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
 import TemplateEye from './TemplateEye.vue';
 import ReadyAgentChat from './ReadyAgentChat.vue';
@@ -35,7 +36,6 @@ const STAGES = [
   'overdue_60',
   'overdue_plus',
 ];
-const TONES = ['cercano', 'formal'];
 
 const blank = () => ({
   name: '',
@@ -43,7 +43,7 @@ const blank = () => ({
   inbox_id: '',
   email_signature: '',
   settings: {
-    tone: 'cercano',
+    tone: 'empresa', // 2026-12-09: parte de «Cómo habla tu empresa» (AgentTone)
     payment_info: '',
     user_id: '',
     team_id: '',
@@ -70,6 +70,7 @@ export default {
     WizardTabs,
     AgentBusiness,
     AgentVoice,
+    AgentTone,
     FollowUpPlan,
     ReadyAgentChat,
     TemplateEye,
@@ -112,9 +113,6 @@ export default {
     },
     stages() {
       return STAGES;
-    },
-    tones() {
-      return TONES;
     },
     stepLabels() {
       return Object.fromEntries(STEPS.map(s => [s, this.c(`STEPS.${s}`)]));
@@ -478,20 +476,7 @@ export default {
           </template>
 
           <template v-if="step === 'talk'">
-            <span class="field-label">{{ c('TONE') }}</span>
-            <label
-              v-for="tone in tones"
-              :key="tone"
-              class="flex items-center gap-2 text-sm"
-            >
-              <input
-                v-model="form.settings.tone"
-                type="radio"
-                class="!m-0"
-                :value="tone"
-              />
-              {{ c(`TONES.${tone}`) }}
-            </label>
+            <AgentTone v-model="form.settings.tone" />
             <label class="block">
               <span class="field-label">{{ c('INSTRUCTIONS') }}</span>
               <textarea

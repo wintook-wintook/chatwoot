@@ -10,14 +10,14 @@ sources:
   - app/javascript/dashboard/views/gestorTickets/commercial/metrics/*.vue
   - app/javascript/dashboard/views/gestorTickets/filters/CalendarPeriodPicker.vue
   - app/controllers/api/v2/accounts/case_reports_controller.rb
-reviewed: 2026-12-04
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 El Dashboard de ventas responde con números cómo va la venta: qué se ganó, cuánto hay en juego, cómo se compara mes contra mes, por qué se pierde y cómo van las cotizaciones.
 
 ## Dónde está
-- Informes › Dashboard de ventas.
-- También en Ventas › Oportunidades, con la opción Dashboard (junto a Lista y Tablero).
+- Informes › Dashboard de ventas ([[pipeline]]).
+- También en Ventas › Oportunidades ([[opportunities]]), con la opción Dashboard (junto a Lista y Tablero).
 - Arriba filtras por tipo de oportunidad, vendedor («Todos los vendedores») y equipo («Todos los equipos»); en ¿Cómo vamos? y ¿Por qué perdemos? también el «Período». En Dinero en juego, en lugar del período sale «Foto de hoy». Los montos siempre van por moneda.
 - Al volver, la pantalla recuerda la pestaña, el tipo, el período, el vendedor y el equipo que dejaste.
 
@@ -49,7 +49,7 @@ El Dashboard de ventas responde con números cómo va la venta: qué se ganó, c
   - un total por moneda. Clic en un tipo abre sus oportunidades comprometidas. Lo de Uso interno no cuenta. También se lo puedes preguntar a Dali.
 - ¿Qué son las «Recuperadas»? Oportunidades que se habían perdido y después se ganaron.
 - Cada gráfica se puede ver como barras o como tabla («Ver como tabla»).
-- Las metas y lo logrado contra la meta están en Ventas › Presupuesto. Ver la guía Presupuesto de ventas.
+- Las metas y lo logrado contra la meta están en Ventas › Presupuesto ([[budget]]). Ver la guía [[presupuesto]].
 
 ## Quién puede
 Entra quien tiene acceso a Ventas o a Informes. Si tu rol tiene Ventas en «Solo lo suyo» (y no tiene Informes), ves solo tus propios números.

@@ -22,7 +22,7 @@ class Api::V1::Accounts::ReadyAgentsController < Api::V1::Accounts::BaseControll
                 business_use_catalog doubts not_found off_topic welcome price_source not_client human user_id team_id
                 purpose offer_what offer_details offer_goal event_id low_score relay hot_when voice_mode
                 business_mode attend_hours payment_info send_hour remind_before_days every_days max_per_day min_balance
-                outreach_on weekdays_only goal goal_mode appointment_services reply_wait appointment_type_id
+                outreach_on weekdays_only goal goal_mode appointment_services reply_wait appointment_type_id appointment_offer
                 offer_count price_mode photos_mode no_match units_too price_flow].freeze
   # 2026-12-08: «Cómo ofrece», el Inventario (units_too, unit_type_ids) y Precios y cotización (price_flow) no estaban
   # aquí y se perdían al guardar.

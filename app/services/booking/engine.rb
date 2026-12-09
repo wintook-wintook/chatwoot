@@ -30,9 +30,11 @@ class Booking::Engine
     @zone = self.class.zone(@account)
   end
 
-  def slots(from: Time.current, services: [], user_id: nil, limit: 6)
+  # till: modo calendario (la página de reservas pinta un mes): de quien tiene Google se toma su horario y se le quita
+  # lo ocupado en Google de todo el rango en una sola consulta, en vez de pedir lotes de 5 horarios.
+  def slots(from: Time.current, services: [], user_id: nil, limit: 6, till: nil)
     minutes = @type.minutes_for(services)
-    found = hosts(user_id).flat_map { |user| host_slots(user, from, minutes, services) }
+    found = hosts(user_id).flat_map { |user| host_slots(user, from, minutes, services, till) }
     pick(found, limit)
   end
 
@@ -65,8 +67,8 @@ class Booking::Engine
     @type.assignment == 'fixed' ? users.first(1) : users
   end
 
-  def host_slots(user, from, minutes, services)
-    candidates(user, from, minutes).filter_map do |start|
+  def host_slots(user, from, minutes, services, till = nil)
+    candidates(user, from, minutes, till).filter_map do |start|
       finish = start + minutes.minutes
       next if @rules.check(user.id, start, finish, services: services)
 
@@ -75,11 +77,40 @@ class Booking::Engine
   end
 
   # Los inicios posibles de esa persona: de Google si lo tiene; si no, de su horario.
-  def candidates(user, from, minutes)
+  def candidates(user, from, minutes, till = nil)
     integration = UserCalendarIntegration.find_by(account_id: @account.id, user_id: user.id)
-    return google_starts(integration, from, minutes) if integration
+    return google_starts(integration, from, minutes) if integration && till.nil?
 
-    schedule_starts(user, from, minutes)
+    starts = schedule_starts(user, from, minutes)
+    return starts unless integration
+
+    calendar_starts(integration, starts.select { |s| s <= till }, from, till, minutes)
+  end
+
+  # Modo calendario con Google: su horario menos lo ocupado en Google de todo el rango (una consulta). Sin poder leerlo,
+  # nada (igual que google_starts: no se ofrece lo que luego no se podría agendar).
+  def calendar_starts(integration, starts, from, till, minutes)
+    busy = google_busy(integration, from, till + minutes.minutes)
+    return [] if busy.nil?
+
+    starts.reject { |s| busy.any? { |b| s < b[:end] && s + minutes.minutes > b[:start] } }
+  end
+
+  def busy_range(busy) = { start: Time.zone.parse(busy['start']), end: Time.zone.parse(busy['end']) }
+
+  def google_busy(integration, from, till)
+    found = google_calendars(integration, from, till)
+    return nil if found.nil? || found.any? { |c| c['errors'].present? }
+
+    found.flat_map { |c| Array(c['busy']).map { |b| busy_range(b) } }
+  end
+
+  def google_calendars(integration, from, till)
+    calendars = integration.enabled_calendar_ids.presence || ['primary']
+    (GoogleCalendarService.new(integration).free_busy(calendars: calendars, time_min: from, time_max: till)['calendars'] || {}).values
+  rescue StandardError => e
+    Rails.logger.warn("[Booking::Engine] Google de #{integration.user_id}: #{e.message}")
+    nil
   end
 
   def google_starts(integration, from, minutes)

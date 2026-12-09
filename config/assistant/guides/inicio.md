@@ -12,19 +12,19 @@ sources:
   - app/javascript/dashboard/components/layout/config/sidebarItems/v2/index.js
   - app/services/cases/my_summary.rb
   - app/javascript/dashboard/routes/index.js
-reviewed: 2026-12-04
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 Inicio es tu punto de partida: te dice qué tienes que hacer hoy, qué te avisaron y cómo va tu semana, sin buscar en cada pantalla.
 
 ## Dónde está
 - Inicio, el primer ícono del menú de la izquierda. El logo de tu empresa, arriba a la izquierda, también lleva a Inicio.
-- Su menú tiene: «Mi resumen», «Agenda» (el calendario, si tu empresa lo tiene; también está el atajo «Calendario» arriba), «Mis visitas», «Mi negocio» (solo si te toca), «Mi presupuesto» (tus metas y tu avance; si eres Administrador o Supervisor está en Ventas › Presupuesto), «Reportes» (Mis visitas y Reportes estaban en Agenda; los ves si tienes Agenda), «Mi capacitación» y «Probar agentes». Ya no hay «Agenda» en el menú principal: todo eso quedó aquí.
+- Su menú tiene: «Mi resumen», «Agenda» (el calendario, si tu empresa lo tiene; también está el atajo «Calendario» arriba), «Mis visitas», «Mi negocio» (solo si te toca), «Mi presupuesto» (tus metas y tu avance; si eres Administrador o Supervisor está en Ventas › Presupuesto), «Reportes» (Mis visitas y Reportes estaban en Agenda; los ves si tienes Agenda), «Mi capacitación», «Construye tu Kontrolya con Dali» (solo el Administrador; antes estaba en Ajustes) y «Probar agentes». Ya no hay «Agenda» en el menú principal: todo eso quedó aquí.
 - Si tienes avisos sin leer, el número sale sobre el ícono de Inicio y en la pestaña «Notificaciones».
 
 ## Cómo se hace
 ### Ver Mi resumen
-1. Entra a Inicio › Mi resumen. Arriba sale tu saludo («Buenos días, …»), «Esto es lo que tienes para hoy.», una línea con quién entró (nombre, correo, rol y cuenta), el botón «Mi capacitación · N de M» y sus pestañas: «Mi día», «Tareas», «Notificaciones» y «Cómo voy». Abre en «Mi día».
+1. Entra a Inicio › Mi resumen ([[my_summary]]). Arriba sale tu saludo («Buenos días, …»), «Esto es lo que tienes para hoy.», una línea con quién entró (nombre, correo, rol y cuenta), el botón «Mi capacitación · N de M» y sus pestañas: «Mi día», «Tareas», «Notificaciones» y «Cómo voy». Abre en «Mi día».
 2. Arriba de Mi día, solo si hay algo, salen dos avisos:
    - «Esperan tu respuesta: N»: tus conversaciones abiertas que esperan que contestes; te lleva a Conversaciones.
    - «Casos que piden algo: N»: ábrelo para ver «Mis casos»: «Con SLA en riesgo o vencido», «Listos para pasar de etapa» (terminaron las tareas obligatorias de su etapa; algunos piden documentar antes) y «Promesas de pago de esta semana». Clic en uno abre el caso.
@@ -41,25 +41,28 @@ Inicio es tu punto de partida: te dice qué tienes que hacer hoy, qué te avisar
 4. Abajo, las Reglas de uso: cómo vas tú (o el equipo, si tu rol lo deja ver). Detalle en la guía [[reglas_de_uso]].
 
 ### Revisar notificaciones
-1. Pulsa la pestaña «Notificaciones» (muestra cuántas tienes sin leer).
+1. Pulsa la pestaña «Notificaciones» ([[notifications]]) (muestra cuántas tienes sin leer).
 2. Haz clic en una notificación: se marca como leída y abre la conversación o el caso al que se refiere.
 3. Para dejarlas todas como leídas, pulsa «Marcar todo como hecho» (solo sale si tienes alguna sin leer).
 4. Van de 15 en 15; abajo cambias de página. Sin ninguna, dice «No hay notificaciones».
 
 ### Mi negocio
-1. Entra a Inicio › Mi negocio.
+1. Entra a Inicio › Mi negocio ([[business_summary]]).
 2. Es la foto de toda la empresa: «Lo que necesita tu atención», ventas, soporte, órdenes, proyectos, conversaciones y personas, comparado con el periodo anterior.
 3. Arriba a la derecha eliges el «Período»: «Este mes», «Mes pasado», «Este trimestre», «Trimestre pasado», «Este año», «Año pasado» o «Personalizado» (con «Desde» y «Hasta»).
 4. «Explícame la semana» le pide a Dali un resumen de esas cifras. El detalle está en la guía de Informes.
 
 ### Mi presupuesto
-Inicio › Mi presupuesto muestra tus metas de venta y tu avance (solo lo tuyo, sin capturar). Si eres Administrador o Supervisor no sale aquí: ves el de todos en Ventas › Presupuesto. Detalle en la guía [[presupuesto]].
+Inicio › Mi presupuesto ([[my_budget]]) muestra tus metas de venta y tu avance (solo lo tuyo, sin capturar). Si eres Administrador o Supervisor no sale aquí: ves el de todos en Ventas › Presupuesto. Detalle en la guía [[presupuesto]].
 
 ### Mi capacitación
-Inicio › Mi capacitación tiene tus lecciones y ejercicios, que la plataforma revisa sola. El detalle está en la guía de la Academia.
+Inicio › Mi capacitación ([[academy]]) tiene tus lecciones y ejercicios, que la plataforma revisa sola. El detalle está en la guía [[academia]].
+
+### Construye tu Kontrolya con Dali
+Inicio › Construye tu Kontrolya con Dali ([[crm_builder]]), debajo de Mi capacitación, es Dali · Constructor: le platicas de tu negocio y te propone cómo armar o ampliar tu cuenta (etapas, catálogos, productos, preguntas frecuentes, etiquetas, contratos, campañas en borrador, agentes…); el Administrador revisa y lo construye. Solo lo ve el Administrador. Detalle en la guía [[constructor_crm]].
 
 ### Probar agentes
-Inicio › Probar agentes es para platicar como cliente con un agente IA «En prueba», sin WhatsApp, y marcar con 👎 lo que contestó mal. Solo salen los agentes que alguien puso «En prueba». El detalle está en la guía del Probador de agentes.
+Inicio › Probar agentes ([[agent_tester]]) es para platicar como cliente con un agente IA «En prueba», sin WhatsApp, y marcar con 👎 lo que contestó mal. Solo salen los agentes que alguien puso «En prueba». El detalle está en la guía [[probador_agentes]].
 
 ## Dudas frecuentes
 - ¿Puedo entrar directo a otra pantalla al iniciar sesión? Sí: en tu perfil (Configuración de Perfil), en «Al iniciar sesión, ir a», elige «Inicio (Mi resumen)», «Conversaciones» o «Mi día».
@@ -67,7 +70,7 @@ Inicio › Probar agentes es para platicar como cliente con un agente IA «En pr
 - ¿Dónde quedó la pestaña «Resumen»? Se quitó porque repetía Mi día; lo que solo tenía ella está arriba de Mi día y en «Cómo voy».
 - Mis números de la semana solo cuentan lo tuyo, no lo del equipo.
 - Si tu empresa no usa casos, Inicio no aparece y el logo lleva a Conversaciones.
-- Me dice «No tienes acceso al Resumen del negocio. Pídeselo a un administrador.»: tu rol no lo ve; el administrador te lo da en Ajustes › Casos y etapas › Resumen del negocio: acceso.
+- Me dice «No tienes acceso al Resumen del negocio. Pídeselo a un administrador.»: tu rol no lo ve; el administrador te lo da en Ajustes › Casos y etapas › Resumen del negocio: acceso ([[business_summary_access]]).
 
 ## Quién puede
 - Mi resumen, Mi día y Notificaciones: todos; cada quien ve lo suyo. Quien ve la Agenda de todos (Administrador, Supervisor) puede ver el Mi día de otra persona en Inicio › Mi resumen › Mi día, con «Día de:».
@@ -75,4 +78,5 @@ Inicio › Probar agentes es para platicar como cliente con un agente IA «En pr
 - Mi presupuesto: quien no ve el presupuesto de todos (Vendedor, Técnico, Consulta); cada quien ve solo lo suyo. El Administrador y quien tiene Ventas en «Todo» o «Ver» (como el Supervisor) lo ven en Ventas › Presupuesto.
 - Mis visitas y Reportes: quien tiene el área Agenda. Agenda (el calendario): todos, si tu empresa tiene el calendario activado.
 - Mi capacitación: todos; cada quien ve lo de su rol. «Configura tu cuenta» solo los administradores.
+- Construye tu Kontrolya con Dali: solo el Administrador.
 - Probar agentes: todos pueden probar, dar 👎 y guardar pruebas. Aplicar correcciones, lotes y bitácora: solo quien puede cambiar agentes.

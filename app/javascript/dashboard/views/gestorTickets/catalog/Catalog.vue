@@ -44,7 +44,7 @@ export default {
         kind: '',
         category_id: '',
         active: 'true',
-        catalog_status: '',
+        catalog_status: 'catalogued', // pestaña: catalogued | uncatalogued
       },
       showForm: false,
       editing: null,
@@ -99,6 +99,16 @@ export default {
     this.fetchParams();
   },
   methods: {
+    // «No catalogados» › «Convertir a catalogado»: el mismo producto pasa a catalogado (y sale de esta pestaña).
+    async convert(item) {
+      try {
+        await CatalogItemsAPI.catalog(item.id);
+        useAlert(this.$t('CATALOG.ZEUS.CATALOGUED'));
+        this.reload();
+      } catch {
+        useAlert(this.$t('CATALOG.ERROR'));
+      }
+    },
     // Desde el producto: «Dar de alta otra lista» lleva a Catálogos para productos y servicios › Listas de precios.
     goPriceLists() {
       this.showForm = false;
@@ -282,19 +292,32 @@ export default {
           {{ $t(`CATALOG.ACTIVE.${key}`) }}
         </option>
       </select>
-      <woot-button
-        v-if="uncataloguedCount || filters.catalog_status"
-        size="small"
-        :variant="filters.catalog_status ? 'solid' : 'smooth'"
-        color-scheme="warning"
-        @click="
-          filters.catalog_status = filters.catalog_status ? '' : 'uncatalogued'
-        "
+      <!-- Pestañas: catalogados / no catalogados (los que se dieron de alta desde una cotización; misma tabla) -->
+      <div
+        class="flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800"
+        data-test="catalog-status-tabs"
       >
-        {{
-          $t('CATALOG.ZEUS.UNCATALOGUED_FILTER', { count: uncataloguedCount })
-        }}
-      </woot-button>
+        <button
+          v-for="tabKey in ['catalogued', 'uncatalogued']"
+          :key="tabKey"
+          type="button"
+          class="px-3 py-1 text-sm rounded-md"
+          :class="
+            (filters.catalog_status || 'catalogued') === tabKey
+              ? 'bg-white dark:bg-slate-700 shadow-sm font-medium text-slate-800 dark:text-slate-100'
+              : 'text-slate-500 dark:text-slate-400'
+          "
+          @click="filters.catalog_status = tabKey"
+        >
+          {{
+            tabKey === 'catalogued'
+              ? $t('CATALOG.ZEUS.TAB_CATALOGUED')
+              : $t('CATALOG.ZEUS.TAB_UNCATALOGUED', {
+                  count: uncataloguedCount,
+                })
+          }}
+        </button>
+      </div>
     </div>
 
     <div v-if="tab === 'items'" class="flex-1 px-6 pb-4 overflow-auto">
@@ -358,12 +381,15 @@ export default {
               >
                 {{ $t('CATALOG.ZEUS.KIT_BADGE') }}
               </span>
-              <span
-                v-if="item.catalog_status === 'uncatalogued'"
-                class="px-1.5 ml-1 text-xs rounded bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
+              <button
+                v-if="item.catalog_status === 'uncatalogued' && canEdit"
+                type="button"
+                class="px-1.5 ml-1 text-xs rounded bg-woot-50 text-woot-700 hover:bg-woot-100 dark:bg-woot-900/30 dark:text-woot-200"
+                data-test="catalog-convert"
+                @click.stop="convert(item)"
               >
-                {{ $t('CATALOG.ZEUS.UNCATALOGUED') }}
-              </span>
+                {{ $t('CATALOG.ZEUS.CONVERT') }}
+              </button>
             </td>
             <td class="px-3 py-2 whitespace-nowrap">
               {{

@@ -11,15 +11,19 @@ class AgentBase::VoicePreview < Cases::Ai::BaseService
                     'Un prospecto nuevo escribió: «Hola, vi su anuncio, ¿me dan informes?». Contéstale.']
   }.freeze
 
-  def initialize(account, draft, kind: nil)
+  def initialize(account, draft, kind: nil, format: nil)
     super(account: account)
     @draft = draft
+    @format = format || AgentBase::MessageFormat::DEFAULTS
     @kind = SCENES.key?(kind.to_s) ? kind.to_s : 'follow_up'
   end
 
   def call
     role, task = SCENES[@kind]
-    system = [role, AgentBase::CompanyVoice.block(@account, @draft), "La empresa se llama #{@account.name}."].compact_blank.join("\n\n")
-    chat(system: system, user: task, temperature: 0.4, max_tokens: 300)
+    system = [role, AgentBase::CompanyVoice.block(@account, @draft), AgentBase::MessageFormat.prompt_block(@format),
+              "La empresa se llama #{@account.name}."].compact_blank.join("\n\n")
+    text = chat(system: system, user: task, temperature: 0.4, max_tokens: 300)
+    # Como le llegaría por WhatsApp (primer mensaje: con firma).
+    AgentBase::MessageFormat.apply(text, format: @format, channel: 'Channel::Whatsapp', signature: @draft.to_h.stringify_keys['signature'])
   end
 end

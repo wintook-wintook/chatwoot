@@ -65,6 +65,8 @@ class AiFollowUps::Notifier
   end
 
   def assign
+    # Pidió una persona: desde aquí espera a una persona (escalamiento de la bandeja, informes de atención).
+    Motor2::HandoffAssign.waiting!(@conversation) if @follow_up.status == 'handed_off'
     return unless @user
 
     @conversation.update!(assignee: @user)

@@ -58,4 +58,21 @@ RSpec.describe Booking::AgentSettings do
     expect(agent.reload.motor2.dig('booking', 'appointment_type_id')).to eq(created.id)
     expect(Booking::Import.new(account).call).to be_empty # ya tiene tipo
   end
+
+  it 'cómo ofrece la cita: la liga solo con el tipo público; si no, horarios' do
+    save = lambda { |offer|
+      answers = { objective: 'appointment', appointment_type_id: type.id, appointment_offer: offer }
+      Motor2::Functions::Form.new(account, { settings: answers }, user: ana, template: agent).save
+    }
+
+    save.call('link')
+    settings = Motor2::Config.new(agent.reload).skill('appointments')
+    expect(settings).to include('offer' => 'slots') # el tipo no es público
+    expect(settings).not_to have_key('booking_url')
+
+    type.update!(public: true)
+    expect(Motor2::Config.new(agent.reload).skill('appointments')).to include('offer' => 'link', 'booking_url' => end_with(type.public_path))
+    save.call('both')
+    expect(Motor2::Config.new(agent.reload).skill('appointments')).to include('offer' => 'both')
+  end
 end

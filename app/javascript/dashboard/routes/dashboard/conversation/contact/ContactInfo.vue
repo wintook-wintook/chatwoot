@@ -22,6 +22,7 @@ import ContactOwnerField from './ContactOwnerField.vue'; // Responsable fijo del
 import ContactOptOutField from './ContactOptOutField.vue'; // prospeccion V4: no contactar
 import ContactProspectScore from './ContactProspectScore.vue'; // prospeccion P4: puntuación
 import ContactMoreActions from './ContactMoreActions.vue';
+import ClientPortalLinkButton from 'dashboard/components/clientPortal/ClientPortalLinkButton.vue'; // portal del cliente (2026-12-09)
 import ContactLabel from 'dashboard/routes/dashboard/contacts/components/ContactLabels.vue';
 import Thumbnail from 'dashboard/components/widgets/Thumbnail.vue';
 import SocialIcons from './SocialIcons.vue';
@@ -52,6 +53,7 @@ import { organizationAccess } from 'dashboard/views/organizations/organizationHe
 
 export default {
   components: {
+    ClientPortalLinkButton,
     QuickTaskModal,
     OrganizationForm,
     ContactOwnerField,
@@ -157,6 +159,13 @@ export default {
 
     isHeader() {
       return this.layout === 'header';
+    },
+    // Portal del cliente: con organización, el enlace es el de su organización.
+    portalOwner() {
+      if (!this.contact || !this.contact.id) return null;
+      return this.contact.organization_id
+        ? { organization_id: this.contact.organization_id }
+        : { contact_id: this.contact.id };
     },
     // Fusionar pide editar en Clientes (el servidor también lo revisa).
     mergeActions() {
@@ -906,6 +915,8 @@ export default {
         >
           {{ $t('CONTACT_PANEL.ACTIONS.EDIT') }}
         </woot-button>
+        <!-- Portal del cliente (2026-12-09): un botón con su menú, en lugar del cuadro de la columna -->
+        <ClientPortalLinkButton v-if="isHeader" :owner="portalOwner" />
         <ContactMoreActions
           v-if="headerMoreActions.length"
           icon-only

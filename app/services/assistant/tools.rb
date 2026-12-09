@@ -39,7 +39,7 @@ class Assistant::Tools
   ACTIVITY_LINES = 15
 
   READ_TOOLS = %w[search get_case get_contact my_agenda team_members open_page list_agents tracking_status
-                  list_case_types case_options search_guides read_guide report_gap booking_slots].freeze +
+                  list_case_types case_options search_guides read_guide report_gap booking_slots list_cases].freeze +
                QUOTE_READ_TOOLS + CONVERSATION_READ_TOOLS + FIELD_READ_TOOLS + EVENT_READ_TOOLS + ROUTE_READ_TOOLS + CLIENT_TASK_READ_TOOLS +
                FOLLOW_UP_PRESET_READ_TOOLS + PROGRESS_READ_TOOLS + WORKSHOP_READ_TOOLS + OBLIGATION_READ_TOOLS + MANAGER_READ_TOOLS
   PROPOSAL_TOOLS = %w[propose_note propose_task propose_meeting propose_scheduled_message propose_draft
@@ -108,8 +108,8 @@ class Assistant::Tools
 
   def tool_get_contact(args)
     contact = contacts.find(args['contact_id'])
-    contact_ref(contact).merge(open_cases: open_cases_of(contact), pending_tasks: pending_tasks_of(contact), upcoming: upcoming_of(contact),
-                               conversations: conversations_of(contact), organization_info: contact.organization&.assistant_brief)
+    contact_detail_ref(contact).merge(open_cases: open_cases_of(contact), pending_tasks: pending_tasks_of(contact), upcoming: upcoming_of(contact),
+                                      conversations: conversations_of(contact), organization_info: contact.organization&.assistant_brief)
   end
 
   def open_page(args)

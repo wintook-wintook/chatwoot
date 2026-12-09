@@ -17,7 +17,10 @@ RSpec.describe 'Reservas públicas' do
 
   it 'muestra horarios, reserva (da de alta al cliente) y pide el anticipo' do
     get type.public_path
-    expect(response.body).to include('Corte de cabello', 'Reservar')
+    expect(response.body).to include('Corte de cabello', 'Diciembre 2026', 'Confirmar cita')
+    expect(response.body).to include('data-day="2026-12-14"') # el calendario marca los días con lugar
+    get type.public_path, params: { date: '2026-12-15' }
+    expect(response.body).to include('Martes 15 diciembre')
 
     post type.public_path, params: { starts_at: zone.parse('2026-12-14 11:00').iso8601, name: 'Laura', phone: '5512345678' }
     expect(response.body).to include('Tu cita quedó', 'Transferencia a la cuenta 123')
@@ -29,6 +32,10 @@ RSpec.describe 'Reservas públicas' do
   it 'sin el módulo, o si el tipo no es público, no existe' do
     type.update!(public: false)
     get type.public_path
+    expect(response).to have_http_status(:not_found)
+    expect(response.body).to include('Esta página de reservas no está disponible') # un aviso, no un error
+
+    get '/reservar/no-existe'
     expect(response).to have_http_status(:not_found)
   end
 end

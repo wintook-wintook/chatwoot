@@ -29,6 +29,11 @@
     "TURNS_OFF": "turns off",
     "REQUIRED": "(It stays on while the plan has its unit or equipment types: remove them first.)",
     "REMOVE": "Remove",
+    "TONES": {
+      "cercano": "Friendly",
+      "formal": "Formal and respectful",
+      "directo": "Direct and practical"
+    },
     "ESCALATION_TEXT": "If nobody replies: notify the assignee after {one} min and escalate to you after {two} min",
     "SECTIONS": {
       "modules": "Modules",
@@ -40,10 +45,21 @@
       "agents": "AI agents",
       "working_hours": "Business hours",
       "escalation": "Escalation",
+      "format_notes": "How your agents’ messages look",
+      "company_tone": "How you talk to your customers",
       "requests": "What you asked for and we don't have yet",
       "features": "Already in Kontrolya (you'll use it)",
       "surveys": "Customer surveys",
-      "appointment_types": "Your appointments"
+      "appointment_types": "Your appointments",
+      "products": "Your products and services",
+      "canned_responses": "FAQs (canned responses)",
+      "labels": "Labels",
+      "contract_types": "Recurring charges (contracts)",
+      "obligation_types": "Your clients' obligations",
+      "contact_fields": "Extra contact data",
+      "teams": "Teams",
+      "campaigns": "Campaigns (draft)",
+      "examples": "An example to learn from"
     },
     "WON": "Won because",
     "LOST": "Lost because",
@@ -94,6 +110,15 @@
     },
     "MINUTES": "{n} min",
     "BOOKING_PAGE": "with booking page",
-    "BY_SERVICES": "lasts as its services"
+    "BY_SERVICES": "lasts as its services",
+    "NO_PRICE": "no price yet",
+    "EXAMPLES_TEXT": "Building leaves «Cliente de ejemplo» from «Empresa de ejemplo» with an open case so you can see how it looks. Delete it whenever you want.",
+    "CAMPAIGN_KINDS": {
+      "offer": "Offer something",
+      "invite": "Invite to an event",
+      "reactivate": "Win back clients",
+      "renew": "Renewal reminder",
+      "survey": "Survey"
+    }
   }
 }

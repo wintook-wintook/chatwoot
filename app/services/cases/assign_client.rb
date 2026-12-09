@@ -38,7 +38,8 @@ class Cases::AssignClient
     return contact.organization if organization_id.blank?
 
     organization = @account.organizations.find_by(id: organization_id) || fail_with('organization_missing')
-    fail_with('contact_other_organization') if contact.organization_id && contact.organization_id != organization.id
+    # También vale una organización con la que trabaja (ContactOrganization, 2026-12-09).
+    fail_with('contact_other_organization') if contact.organization_id && !contact.works_with?(organization.id)
     organization
   end
 

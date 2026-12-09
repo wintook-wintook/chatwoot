@@ -45,11 +45,14 @@ RSpec.describe 'Equipos por organización' do
     expect(asset.reload.contact_id).to be_nil
   end
 
-  it 'al borrar el contacto, el equipo de la empresa se queda; el suyo sin organización se borra' do
+  it 'en un borrado a propósito (fusionar, deshacer…), el equipo de la empresa se queda; el suyo sin organización se borra' do
     company = CustomerAsset.create!(account: account, contact: juan, name: 'Chiller')
     own = CustomerAsset.create!(account: account, contact: ajeno, name: 'Bici')
-    juan.destroy!
-    ajeno.destroy!
+    expect(juan.destroy).to be(false) # con historia no se borra (ContactDeletionGuard)
+    ContactDeletionGuard.bypass do
+      juan.destroy!
+      ajeno.destroy!
+    end
     expect(company.reload.contact_id).to be_nil
     expect(company.organization_id).to eq(organization.id)
     expect(CustomerAsset.exists?(own.id)).to be(false)

@@ -11,14 +11,14 @@ sources:
   - app/javascript/dashboard/helper/daliPush.js
   - app/controllers/api/v1/accounts/assistant_controller.rb
   - app/services/assistant/capabilities.rb
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 Usar a Dali desde el celular a pantalla completa, como una app con su propio ícono: escribirle o dictarle, ver qué tienes hoy, contestar a tus clientes, cotizar y agendar, con los mismos permisos que en la plataforma.
 
 ## Dónde está
 - En el teléfono, en la dirección de tu plataforma terminada en /dali (la misma con la que entras a la plataforma, cambiando el final por /dali).
-- En la plataforma, en tu perfil (Configuración de Perfil), sección «Usar Dali en mi teléfono»: ahí está el código QR para entrar sin escribir la contraseña.
+- En la plataforma, en tu perfil (Configuración de Perfil, [[profile]]), sección «Usar Dali en mi teléfono»: ahí está el código QR para entrar sin escribir la contraseña.
 
 ## Cómo se hace
 ### Entrar la primera vez
@@ -40,14 +40,14 @@ Usar a Dali desde el celular a pantalla completa, como una app con su propio íc
 ### Usarlo
 1. Ábrelo con el ícono: se ve a pantalla completa y no te vuelve a pedir la contraseña durante 2 meses.
 2. Escribe o toca el micrófono para dictar; vuelve a tocarlo al terminar. El texto queda en el cuadro para que lo revises y lo mandes.
-3. Los botones de abajo empiezan la plática, según tu rol: «Mi día», «Ruta de hoy» (si tu empresa usa la venta en ruta y tienes Ventas), los de quien dirige («Negocio» y «Conversaciones» si ves Mi negocio, «Equipo» si ves la Agenda de todos, «Cobranza» el Administrador, «Contratos» si ves Clientes o Ventas), «Sin responder» (si puedes escribir en Conversaciones), «Cotizar» (si puedes crear en Ventas), «Mis visitas» (si tienes Agenda; te contesta en la plática), «Agendar», «Anotar» y «Ventas» (si tienes Ventas).
+3. Los botones de abajo empiezan la plática, según tu rol: «Mi día» (si tienes Agenda o casos; el rol Consulta no), «Ruta de hoy» (si tu empresa usa la venta en ruta y tienes Ventas; el Distribuidor no), los de quien dirige («Negocio» y «Conversaciones» si ves Mi negocio, «Equipo» si ves la Agenda de todos, «Cobranza» el Administrador, «Contratos» si ves Clientes o Ventas, salvo el Distribuidor), «Sin responder» (si puedes escribir en Conversaciones), «Cotizar» (si puedes crear en Ventas), «Mis visitas» (si tienes Agenda; te contesta en la plática), «Agendar» (si puedes escribir en la Agenda o tienes casos), «Anotar» (si puedes escribir en Clientes o tienes casos) y «Ventas» (si tienes Ventas).
 4. Arriba: el «+» empieza una conversación nueva y el menú ⋮ tiene «Ir a Kontrolya» (abre la plataforma), «Actualizar» (carga la versión más reciente), «Activar avisos en este teléfono» (si aún no los activas), «Instalar en este teléfono» (cuando el navegador lo permite) y, si estás en varias empresas, «Empresa» para cambiar. Si sale «Hay una versión nueva», toca «Actualizar».
-5. Si sales a campo (y tienes Agenda), el botón «Mis visitas» de arriba abre tus visitas para marcar «Llegué», tomar fotos y la firma; «Volver a Dali» te regresa. Si vendes en ruta, arriba también está «Ruta de hoy»: te dice qué clientes te faltan.
+5. Si sales a campo (y tienes Agenda), el botón «Mis visitas» de arriba abre tus visitas ([[field_route]]) para marcar «Llegué», tomar fotos y la firma; «Volver a Dali» te regresa. Si vendes en ruta, arriba también está «Ruta de hoy»: te dice qué clientes te faltan.
 6. Dali no cambia de pantalla solo: cuando hay algo que abrir deja el botón «Abrir en Kontrolya», y las pantallas que nombra salen como liga. Se abren en la plataforma (un caso, una cotización, una conversación); el botón «Volver a Dali» te regresa.
 
 ### Avisos en el teléfono
 1. La primera vez que abres Dali sale «Activa los avisos para saber cuándo te escriben o te asignan una conversación, aunque Dali esté cerrado.»: toca «Activar avisos» y acepta el permiso del teléfono, o «Ahora no». También está en el menú ⋮ › «Activar avisos en este teléfono».
-2. Desde ahí te llega un aviso cuando te asignan una conversación, cuando un cliente te escribe en una conversación tuya, cuando alguien te menciona con @ (en una conversación o en el chat interno) y cuando un compañero te escribe en directo por el chat interno, aunque Dali esté cerrado: «Mario: ¿ya llegó mi equipo?». Los mensajes de los grupos del chat interno no avisan, salvo que te mencionen.
+2. Desde ahí te llega un aviso cuando te asignan una conversación, cuando un cliente te escribe en una conversación tuya, cuando alguien te menciona con @ (en una conversación o en el chat interno) y cuando un compañero te escribe en directo por el chat interno, aunque Dali esté cerrado: «Mario: ¿ya llegó mi equipo?». Los mensajes de los grupos del chat interno no avisan, salvo que te mencionen. Si tu bandeja tiene escalamiento (Ajustes › Bandejas › «Escalamiento»), también te llega el aviso cuando un cliente lleva esperando respuesta o se te escala una conversación.
 3. Al tocar el aviso se abre Dali y te lee esa conversación; le contestas ahí mismo («dile que llega el jueves»).
 4. Con Dali abierto: la campanita de arriba muestra cuántos avisos tienes sin leer y su lista (tócalos para que Dali te lea la conversación; también «Ver lo que tengo sin responder» y «Marcar todo como leído»; sin nada dice «No tienes avisos nuevos.»), y cuando llega algo sale una franja «Mario te escribió».
 5. Con Dali instalado, el ícono muestra un globito con el número de avisos sin leer.

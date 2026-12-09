@@ -8,7 +8,7 @@ sources:
   - app/javascript/dashboard/components/layout/config/sidebarItems/v2/index.js
   - app/services/quotes/opportunity_sync.rb
   - config/kontrolya/modules.yml
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 El área Ventas lleva al cliente desde la primera conversación hasta la venta ganada y cobrada: el prospecto entra al Embudo de contactos, se convierte en oportunidad, se le manda una cotización y, al ganarse, cuenta para la meta.
@@ -20,10 +20,11 @@ El menú Ventas, en este orden (al entrar abre Oportunidades en la última vista
 - Ventas › Cotizaciones ([[quotes]]): las propuestas con precios que se le mandan al cliente (también desde la oportunidad, en «Más ▾» › Cotizaciones).
 - Ventas › Presupuesto ([[budget]]): las metas de venta de todos y su avance. Solo lo ven el Administrador y el Supervisor; los demás ven sus metas en Inicio › Mi presupuesto ([[my_budget]]).
 - Ventas › Venta en ruta (solo con el módulo «Venta en ruta y reparto»): se abre con «Ruta de hoy», «Pedidos» y «Repartos». Ver [[venta_en_ruta]].
+- Ventas › Inventario de unidades ([[unit_inventory]], solo con el módulo «Venta de unidades»): autos, lotes, casas o maquinaria que se venden una sola vez. Ver [[venta_de_unidades]].
 - Ventas › Cobranza ([[collections]]): la cartera por cobrar y su agente (solo administradores). Ver [[cobranza]].
 - Ventas › Control de viáticos ([[travel_expenses]]): gastos de vendedores y choferes (viene con el módulo «Venta en ruta y reparto»). Ver [[viaticos]].
 - Ventas › Horas por cobrar ([[billable_hours]]): sale cuando tu cuenta ya cobra por hora (algún cliente con tarifa por hora, un producto de tarifa elegido o una póliza con horas). Ver [[horas_cobrables]].
-- Fuera del menú de Ventas: Informes › Dashboard de ventas ([[pipeline]]) con las cifras, y Catálogos › Productos y servicios ([[catalog]]) con lo que vendes y sus precios.
+- Fuera del menú de Ventas: Informes › Dashboard de ventas ([[pipeline]]) con las cifras, Catálogos › Productos y servicios ([[catalog]]) con lo que vendes y sus precios (fijos o variables), y en Catálogos › Ventas las condiciones de venta ([[sales_conditions]]), los tipos de contrato, Rutas y flotilla y los «Tipos de cita» ([[appointment_types]]). «Tipos de unidad» quedó en Catálogos › Casos y servicio ([[unit_types]]).
 - Los módulos se prenden o apagan en Ajustes › Tu empresa › Módulos ([[business_modules]]); al apagar uno se ocultan sus opciones y no se borra nada.
 
 ## Cómo se hace
@@ -37,6 +38,8 @@ El menú Ventas, en este orden (al entrar abre Oportunidades en la última vista
 ## Dudas frecuentes
 - ¿Lo vendido lleva IVA? No. Todo lo vendido se cuenta sin IVA y una vez por trato: con la cotización aceptada (subtotal menos descuento) si la hay; si no, con el monto de la oportunidad.
 - No veo «Venta en ruta» ni «Control de viáticos»: prende el módulo «Venta en ruta y reparto» en Ajustes › Tu empresa › Módulos (Administrador).
+- No veo «Inventario de unidades»: prende el módulo «Venta de unidades» en Ajustes › Tu empresa › Módulos.
+- No puedo cambiar el precio en una cotización: el producto tiene precio fijo y tu rol no tiene el permiso «Cambiar precios» (Ajustes › Roles). Ver [[cotizaciones]].
 - No veo «Horas por cobrar»: sale hasta que algún cliente tiene tarifa por hora, la cuenta eligió un producto de tarifa o hay una póliza con horas.
 - No veo «Presupuesto»: es de Administrador y Supervisor; tus metas están en Inicio › Mi presupuesto.
 - Para el detalle, consulta estas guías: [[oportunidades]], [[embudo_contactos]], [[cotizaciones]], [[catalogo_productos]], [[presupuesto]] y [[dashboard_ventas]].

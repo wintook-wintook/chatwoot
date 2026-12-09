@@ -25,7 +25,19 @@
       "PARTICIPATING_CONVERSATION_NEW_MESSAGE": "New message in a conversation you are participating in",
       "SLA_MISSED_FIRST_RESPONSE": "SLA target first response missed for conversation",
       "SLA_MISSED_NEXT_RESPONSE": "SLA target next response missed for conversation",
-      "SLA_MISSED_RESOLUTION": "SLA target resolution missed for conversation"
+      "SLA_MISSED_RESOLUTION": "SLA target resolution missed for conversation",
+      "CALENDAR_EVENT_REMINDER": "Event reminder",
+      "CASE_TICKET_ASSIGNMENT": "A case was assigned to you",
+      "CASE_TASK_ASSIGNMENT": "A task was assigned to you",
+      "CASE_TASK_COMPLETED": "A task was completed",
+      "MISSED_CALL": "Missed call",
+      "CASE_STAGE_TASKS": "You have new tasks in a case",
+      "CASE_STAGE_READY": "A stage is ready to move on",
+      "CASE_RULE_NOTICE": "Case rule notice",
+      "CLIENT_TASK_UPDATE": "The client updated a task in their portal",
+      "CASE_MEETING_PARTICIPANT": "Change in a scheduled task",
+      "TASK_RECURRENCE_MISSED": "A recurring task is still pending",
+      "CONVERSATION_ESCALATION": "Unanswered conversation (escalation)"
     },
     "MENU_ITEM": {
       "MARK_AS_READ": "Mark as read",

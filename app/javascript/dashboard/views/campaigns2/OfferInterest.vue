@@ -26,6 +26,8 @@ export default {
     calendarUsers: { type: Array, default: () => [] },
     sources: { type: Array, default: () => [] },
     templates: { type: Array, default: () => [] },
+    // La bandeja de la campaña: con escalamiento, ese manda sobre el plazo para atender (AttendHours).
+    inboxIds: { type: Array, default: () => [] },
   },
   emits: ['update:brief', 'update:attend'],
   data() {
@@ -214,6 +216,7 @@ export default {
           :value="settings"
           :templates="templates"
           :appointments="c === 'appointment'"
+          :inbox-ids="inboxIds"
           @input="setSettings"
         />
 

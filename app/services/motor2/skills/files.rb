@@ -36,6 +36,7 @@ class Motor2::Skills::Files < Motor2::Skills::Base
   def call(_name, args)
     name = args['nombre'].to_s
     return { error: "No hay un archivo «#{name}»." } unless askable.include?(name)
+    return { error: 'Pidió la foto de una unidad: ese archivo no es de ella (usa ver_unidad; si no tiene fotos, díselo).' } if unit_photo?
     return { ya_enviado: true, nota: 'Ya se lo mandaste: dile que está arriba en la plática.' } if sent?(name) && !args['reenviar']
     return { error: "Ya van #{MAX_PER_MESSAGE} en este mensaje: manda los demás después si los pide." } if full?
 
@@ -102,6 +103,9 @@ class Motor2::Skills::Files < Motor2::Skills::Base
   end
 
   def full? = @turn.attachments.size >= MAX_PER_MESSAGE
+
+  # Plática guiada: pidió la foto de una unidad (Motor2::Skills::Conversation).
+  def unit_photo? = @turn.find_skill('conversation')&.photo_request?
 
   def sent?(name)
     attachment = config.attachments.find_by(name: name)

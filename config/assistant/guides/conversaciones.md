@@ -21,17 +21,17 @@ sources:
   - app/finders/conversation_finder.rb
   - app/javascript/dashboard/components/widgets/calls/*.vue
   - app/javascript/dashboard/i18n/locale/es/whatsappCalls.json
-reviewed: 2026-12-07
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 Aquí llegan y se contestan los mensajes de los clientes de todos los canales (WhatsApp, correo, chat de la página web y otros).
 
 ## Dónde está
-Conversaciones, en el menú de la izquierda. Su menú tiene: «Todas las Conversaciones», «Menciones», «No Atendidas», «Vista de bandeja» (si tu empresa la tiene), «Agentes de IA» (lo que atienden los agentes de IA), «Chat interno» (si está encendido), «Carpetas» (tus filtros guardados, si tienes), «Equipos» (si hay equipos), las «Bandejas de Entrada» agrupadas por canal y «Etiquetas».
+Conversaciones, en el menú de la izquierda ([[conversations]]). Su menú tiene: «Todas las Conversaciones», «Menciones» ([[mentions]]), «No Atendidas» ([[unattended]]), «Vista de bandeja» ([[inbox_view]], si tu empresa la tiene), «Agentes de IA» ([[ai_conversations]], lo que atienden los agentes de IA), «Chat interno» (si está encendido; sus conversaciones solo salen ahí y en Menciones, no en Todas, Mías ni No asignadas, y no cuentan en sus números), «Carpetas» (tus filtros guardados, si tienes), «Equipos» (si hay equipos), las «Bandejas de Entrada» agrupadas por canal y «Etiquetas».
 
 ## Cómo se hace
 ### Encontrar una conversación
-1. Arriba de la lista elige la pestaña: «Mías», «No asignadas» o «Todas» (cada una con su número).
+1. Arriba de la lista elige la pestaña: «Mías», «No asignadas» o «Todas» (cada una con su número; cuadran con Informes › Conversaciones › En vivo, [[reports_live]], y cada número de ahí abre esta lista ya filtrada).
 2. Con el botón «Ordenar conversaciones» eliges el «Estado» (Abiertas, Resueltas, Pendientes, Pospuestas o Todas) y «Ordenar por»: «Última actividad» (más recientes o más antiguas primero), «Creado en» (más recientes o más antiguas primero), «Prioridad» (más alta o más baja primero) o «Respuesta pendiente» (más largo o más corto primero).
 3. Para ver un solo canal, equipo o etiqueta, elígelo en el menú.
 4. Para buscar por texto, arriba de la lista pulsa «Buscar mensajes en conversaciones»: escribe 3 o más letras y ve los resultados en las pestañas «Todos», «Contactos», «Conversaciones» y «Mensajes». Sirve el número de conversación, el correo, el teléfono o un pedazo del mensaje.
@@ -88,8 +88,9 @@ Conversaciones, en el menú de la izquierda. Su menú tiene: «Todas las Convers
 
 ### No atendidas
 1. Entra a Conversaciones › No Atendidas.
-2. Salen las conversaciones que nadie ha contestado todavía o donde el cliente escribió y espera respuesta.
-3. Cuando alguien de tu equipo le contesta al cliente, sale de esta lista.
+2. Salen las conversaciones donde el cliente escribió y nadie le ha contestado después. También las que un agente de IA pasó a una persona («te paso con un asesor»): siguen aquí hasta que una persona le conteste.
+3. Sale de esta lista en cuanto le llega al cliente una respuesta: de una persona, de un agente de IA o de un bot, también si se contestó desde el teléfono. No cuentan como respuesta las notas privadas, las respuestas automáticas de una automatización ni los mensajes de campaña.
+4. El detalle de cuánto lleva esperando cada una está en Informes › Conversaciones › Análisis de conversaciones › «Sin atender ahora» ([[conversation_analysis]]); si la bandeja tiene escalamiento, se avisa y escala sola ([[bandejas_integraciones]]).
 
 ## El panel de la derecha
 - Se abre y cierra con el nombre del contacto, arriba de la conversación.
@@ -106,7 +107,7 @@ Conversaciones, en el menú de la izquierda. Su menú tiene: «Todas las Convers
 ## Preguntas frecuentes
 - WhatsApp no me deja escribir: pasaron más de 24 horas desde el último mensaje del cliente. Sale «Solo puedes responder a esta conversación usando un mensaje de plantilla debido a restricción de ventana de 24 horas». Manda una plantilla aprobada con el botón «Plantillas de Whatsapp»; cuando el cliente conteste, ya puedes escribir libre.
 - ¿Se puede mencionar a alguien en el chat con un cliente? Sí, pero en una nota privada: cambia a «Nota privada», escribe @ y el nombre del compañero. El cliente no la ve; a tu compañero le llega un aviso y la conversación sale en su «Menciones». En un mensaje normal al cliente no se menciona. Para hablar entre el equipo sin conversación de por medio está el Chat interno.
-- ¿Diferencia entre Menciones y No Atendidas? Menciones: donde alguien te mencionó con @. No Atendidas: las que esperan respuesta de tu equipo.
+- ¿Diferencia entre Menciones y No Atendidas? Menciones: donde alguien te mencionó con @. No Atendidas: las que esperan respuesta (el cliente escribió y nadie, ni persona ni IA, le contestó).
 - Vista de bandeja: tus avisos (asignaciones, menciones, mensajes nuevos) en una lista; se explica en su propia guía.
 - Programar un mensaje: el ícono de reloj del panel, o pídeselo al asistente («mándale mañana a las 9 que ya está su cotización»).
 - ¿Cómo veo la lista más amplia? El ícono «Cambiar el diseño», junto a la búsqueda, cambia entre la lista angosta y la ancha.

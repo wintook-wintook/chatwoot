@@ -108,6 +108,10 @@ export default {
     service(id) {
       return this.services.find(s => s.id === id) || { id, name: '' };
     },
+    userName(id) {
+      const user = this.users.find(u => u.id === id);
+      return user ? user.name : '';
+    },
     serviceName(id) {
       const item = this.services.find(s => s.id === id);
       return item ? item.name : '';
@@ -190,62 +194,77 @@ export default {
           :placeholder="t('FIELDS.NAME')"
           :disabled="!canEdit"
         />
+        <label class="flex items-center flex-shrink-0 gap-2 text-sm">
+          <input v-model="draft.active" type="checkbox" />
+          {{ t('FIELDS.ACTIVE') }}
+        </label>
         <woot-button variant="clear" @click="$emit('close')">
           {{ t('CLOSE') }}
         </woot-button>
       </header>
 
-      <div class="flex flex-col flex-1 gap-5 p-4 overflow-y-auto">
-        <!-- Lo básico -->
-        <section class="grid gap-3 sm:grid-cols-2">
-          <label class="text-sm sm:col-span-2">
+      <!-- 2026-12-09: en bloques, de lo más usado a lo menos. Los de Agenda avanzada llevan su etiqueta. -->
+      <div class="flex flex-col flex-1 gap-4 p-4 overflow-y-auto">
+        <!-- 1. La cita -->
+        <section
+          class="flex flex-col gap-3 p-3 border rounded-lg border-slate-100 dark:border-slate-700"
+        >
+          <h3 class="m-0 text-sm font-semibold">
+            {{ t('BLOCKS.APPOINTMENT') }}
+          </h3>
+          <label class="text-sm">
             {{ t('FIELDS.DESCRIPTION') }}
             <input v-model="draft.description" type="text" class="!mb-0" />
           </label>
-          <label class="text-sm">
-            {{ t('FIELDS.DURATION_MODE') }}
-            <select v-model="draft.duration_mode" class="!mb-0">
-              <option v-for="m in ['fixed', 'services']" :key="m" :value="m">
-                {{ t(`DURATION_MODES.${m}`) }}
-              </option>
-            </select>
-          </label>
-          <label class="text-sm">
-            {{ t('FIELDS.MINUTES') }}
-            <input
-              v-model.number="draft.minutes"
-              type="number"
-              min="5"
-              class="!mb-0"
-            />
-          </label>
-          <label class="text-sm">
-            {{ t('FIELDS.MODALITY') }}
-            <select v-model="draft.modality" class="!mb-0">
-              <option v-for="m in modalities" :key="m" :value="m">
-                {{ t(`MODALITIES.${m}`) }}
-              </option>
-            </select>
-          </label>
-          <label class="text-sm">
-            {{ t('FIELDS.LOCATION') }}
-            <input v-model="draft.location" type="text" class="!mb-0" />
-          </label>
-          <label class="text-sm">
-            {{ t('FIELDS.COLOR') }}
-            <input v-model="draft.color" type="color" class="!mb-0 h-9" />
-          </label>
-          <label class="flex items-center gap-2 text-sm">
-            <input v-model="draft.active" type="checkbox" />
-            {{ t('FIELDS.ACTIVE') }}
-          </label>
+          <div class="grid gap-3 sm:grid-cols-3">
+            <label class="text-sm">
+              {{ t('FIELDS.MODALITY') }}
+              <select v-model="draft.modality" class="!mb-0">
+                <option v-for="m in modalities" :key="m" :value="m">
+                  {{ t(`MODALITIES.${m}`) }}
+                </option>
+              </select>
+            </label>
+            <label v-if="draft.modality !== 'call'" class="text-sm">
+              {{ t('FIELDS.LOCATION') }}
+              <input v-model="draft.location" type="text" class="!mb-0" />
+            </label>
+            <label class="text-sm">
+              {{ t('FIELDS.COLOR') }}
+              <input v-model="draft.color" type="color" class="!mb-0 h-9" />
+            </label>
+          </div>
         </section>
 
-        <!-- Servicios del catálogo: se buscan y se agregan (como «Agregar contacto» de la organización) -->
-        <section class="flex flex-col gap-2">
+        <!-- 2. Duración y servicios (van juntos: «según los servicios» toma la duración de cada uno) -->
+        <section
+          class="flex flex-col gap-3 p-3 border rounded-lg border-slate-100 dark:border-slate-700"
+        >
           <h3 class="m-0 text-sm font-semibold">
-            {{ t('FIELDS.SERVICES') }}
+            {{ t('BLOCKS.DURATION') }}
           </h3>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="text-sm">
+              {{ t('FIELDS.DURATION_MODE') }}
+              <select v-model="draft.duration_mode" class="!mb-0">
+                <option v-for="m in ['fixed', 'services']" :key="m" :value="m">
+                  {{ t(`DURATION_MODES.${m}`) }}
+                </option>
+              </select>
+            </label>
+            <label v-if="draft.duration_mode === 'fixed'" class="text-sm">
+              {{ t('FIELDS.MINUTES') }}
+              <input
+                v-model.number="draft.minutes"
+                type="number"
+                min="5"
+                class="!mb-0"
+              />
+            </label>
+          </div>
+          <span class="text-xs font-medium text-slate-600 dark:text-slate-300">
+            {{ t('FIELDS.SERVICES') }}
+          </span>
           <ul
             v-if="draft.catalog_item_ids.length"
             class="m-0 p-0 list-none flex flex-col gap-1"
@@ -295,100 +314,100 @@ export default {
           />
         </section>
 
-        <!-- Quién atiende -->
-        <section class="flex flex-col gap-2">
-          <h3 class="m-0 text-sm font-semibold">{{ t('FIELDS.HOSTS') }}</h3>
-          <div
-            v-for="user in users"
-            :key="user.id"
-            class="flex flex-wrap items-center gap-2 text-sm"
-          >
-            <label class="flex items-center gap-2">
-              <input
-                type="checkbox"
-                :checked="!!host(user.id)"
-                @change="toggleHost(user.id)"
-              />
+        <!-- 3. Quién atiende -->
+        <section
+          class="flex flex-col gap-3 p-3 border rounded-lg border-slate-100 dark:border-slate-700"
+        >
+          <h3 class="m-0 text-sm font-semibold">
+            {{ t('FIELDS.HOSTS') }}
+          </h3>
+          <!-- Las personas como fichas (un renglón); el peso y los servicios por persona, plegados -->
+          <div class="flex flex-wrap gap-2" data-test="appointment-hosts">
+            <button
+              v-for="user in users"
+              :key="user.id"
+              type="button"
+              class="px-3 py-1 text-sm border rounded-full"
+              :class="
+                host(user.id)
+                  ? 'bg-woot-500 text-white border-woot-500'
+                  : 'border-slate-200 text-slate-700 dark:text-slate-200'
+              "
+              @click="toggleHost(user.id)"
+            >
               {{ user.name }}
+            </button>
+          </div>
+          <div class="grid items-end gap-3 sm:grid-cols-2">
+            <label class="text-sm">
+              {{ t('FIELDS.ASSIGNMENT') }}
+              <select v-model="draft.assignment" class="!mb-0">
+                <option v-for="a in assignments" :key="a" :value="a">
+                  {{ t(`ASSIGNMENTS.${a}`) }}
+                </option>
+              </select>
             </label>
-            <template v-if="pro && host(user.id)">
-              <label class="flex items-center gap-1 text-xs">
-                {{ t('FIELDS.WEIGHT') }}
-                <input
-                  v-model.number="host(user.id).weight"
-                  type="number"
-                  min="1"
-                  max="10"
-                  class="!mb-0 !w-14"
-                />
-              </label>
-              <span
-                v-if="draft.catalog_item_ids.length"
-                class="flex flex-wrap gap-1"
+            <label class="flex items-center gap-2 pb-2 text-sm">
+              <input v-model="draft.customer_chooses" type="checkbox" />
+              {{ t('FIELDS.CUSTOMER_CHOOSES') }}
+            </label>
+          </div>
+          <details v-if="pro && draft.hosts.length" class="text-sm">
+            <summary class="cursor-pointer text-slate-600 dark:text-slate-300">
+              {{ t('FIELDS.HOST_DETAILS') }}
+            </summary>
+            <div class="flex flex-col gap-2 mt-2">
+              <div
+                v-for="row in draft.hosts"
+                :key="row.user_id"
+                class="flex flex-wrap items-center gap-2"
               >
+                <span class="w-28 truncate">{{ userName(row.user_id) }}</span>
+                <label class="flex items-center gap-1 text-xs">
+                  {{ t('FIELDS.WEIGHT') }}
+                  <input
+                    v-model.number="row.weight"
+                    type="number"
+                    min="1"
+                    max="10"
+                    class="!mb-0 !w-14"
+                  />
+                </label>
                 <button
                   v-for="id in draft.catalog_item_ids"
                   :key="id"
                   type="button"
                   class="px-2 text-[11px] border rounded-full"
                   :class="
-                    host(user.id).catalog_item_ids.includes(id)
+                    row.catalog_item_ids.includes(id)
                       ? 'bg-slate-700 text-white'
                       : 'border-slate-200'
                   "
                   :title="t('FIELDS.HOST_SERVICES')"
-                  @click="toggleId(host(user.id).catalog_item_ids, id)"
+                  @click="toggleId(row.catalog_item_ids, id)"
                 >
                   {{ serviceName(id) }}
                 </button>
-              </span>
-            </template>
-          </div>
-          <label class="text-sm">
-            {{ t('FIELDS.ASSIGNMENT') }}
-            <select v-model="draft.assignment" class="!mb-0">
-              <option v-for="a in assignments" :key="a" :value="a">
-                {{ t(`ASSIGNMENTS.${a}`) }}
-              </option>
-            </select>
-          </label>
-          <label class="flex items-center gap-2 text-sm">
-            <input v-model="draft.customer_chooses" type="checkbox" />
-            {{ t('FIELDS.CUSTOMER_CHOOSES') }}
-          </label>
+              </div>
+            </div>
+          </details>
         </section>
 
-        <!-- Recordatorio y política -->
-        <section class="flex flex-col gap-2">
-          <label class="flex items-center gap-2 text-sm">
-            <input v-model="draft.reminder.on" type="checkbox" />
-            {{ t('FIELDS.REMINDER') }}
-            <input
-              v-model.number="draft.reminder.hours_before"
-              type="number"
-              min="1"
-              class="!mb-0 !w-16"
-            />
-            {{ t('FIELDS.REMINDER_HOURS') }}
-          </label>
-          <label class="text-sm">
-            {{ t('FIELDS.POLICY') }}
-            <textarea v-model="draft.policy" rows="2" class="!mb-0" />
-          </label>
-        </section>
-
-        <!-- Agenda avanzada -->
+        <!-- 4. Cuándo se puede reservar (Agenda avanzada) -->
         <section
           class="flex flex-col gap-3 p-3 border rounded-lg border-slate-100 dark:border-slate-700"
         >
           <h3 class="m-0 text-sm font-semibold">
-            {{ t('RULES.TITLE') }} · {{ t('PRO') }}
+            {{ t('BLOCKS.WHEN') }}
+            <span class="ml-1 text-[10px] font-normal uppercase text-slate-400">
+              {{ t('PRO') }}
+            </span>
           </h3>
           <p v-if="!pro" class="m-0 text-xs text-slate-500">
             {{ t('PRO_HINT') }}
           </p>
           <template v-else>
-            <div class="grid gap-2 sm:grid-cols-3">
+            <div class="grid gap-3 sm:grid-cols-2">
               <label
                 v-for="[key, label] in ruleFields"
                 :key="key"
@@ -401,17 +420,11 @@ export default {
                   min="0"
                   class="!mb-0"
                 />
+                <span class="block mt-0.5 text-[11px] text-slate-500">
+                  {{ t(`RULES_HELP.${label}`) }}
+                </span>
               </label>
             </div>
-            <label class="flex items-center gap-2 text-sm">
-              <input v-model="draft.rules.confirm" type="checkbox" />
-              {{ t('RULES.CONFIRM') }}
-            </label>
-            <label class="flex items-center gap-2 text-sm">
-              <input v-model="draft.rules.no_show_offer" type="checkbox" />
-              {{ t('RULES.NO_SHOW') }}
-            </label>
-
             <div v-if="resources.length" class="flex flex-wrap gap-1 text-sm">
               <span class="w-full text-xs">{{ t('RESOURCES_FIELD') }}</span>
               <button
@@ -429,8 +442,64 @@ export default {
                 {{ r.name }}
               </button>
             </div>
+          </template>
+        </section>
 
-            <h4 class="m-0 text-sm font-semibold">{{ t('DEPOSIT.TITLE') }}</h4>
+        <!-- 5. Antes y después de la cita: este tipo es el dueño de los avisos (el agente no manda los suyos) -->
+        <section
+          class="flex flex-col gap-3 p-3 border rounded-lg border-slate-100 dark:border-slate-700"
+        >
+          <h3 class="m-0 text-sm font-semibold">
+            {{ t('BLOCKS.AROUND') }}
+          </h3>
+          <p class="m-0 text-xs text-slate-500 dark:text-slate-400">
+            {{ t('BLOCKS.AROUND_HINT') }}
+          </p>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div class="flex flex-col gap-2 text-sm">
+              <template v-if="pro">
+                <label class="flex items-center gap-2">
+                  <input v-model="draft.rules.confirm" type="checkbox" />
+                  {{ t('RULES.CONFIRM') }}
+                </label>
+                <label class="flex items-center gap-2">
+                  <input v-model="draft.rules.no_show_offer" type="checkbox" />
+                  {{ t('RULES.NO_SHOW') }}
+                </label>
+              </template>
+              <label class="flex flex-wrap items-center gap-2">
+                <input v-model="draft.reminder.on" type="checkbox" />
+                {{ t('FIELDS.REMINDER') }}
+                <input
+                  v-model.number="draft.reminder.hours_before"
+                  type="number"
+                  min="1"
+                  class="!mb-0 !w-14"
+                />
+                {{ t('FIELDS.REMINDER_HOURS') }}
+              </label>
+            </div>
+            <label class="text-sm">
+              {{ t('FIELDS.POLICY') }}
+              <textarea v-model="draft.policy" rows="3" class="!mb-0" />
+            </label>
+          </div>
+        </section>
+
+        <!-- 6. Anticipo (Agenda avanzada) -->
+        <section
+          class="flex flex-col gap-3 p-3 border rounded-lg border-slate-100 dark:border-slate-700"
+        >
+          <h3 class="m-0 text-sm font-semibold">
+            {{ t('DEPOSIT.TITLE') }}
+            <span class="ml-1 text-[10px] font-normal uppercase text-slate-400">
+              {{ t('PRO') }}
+            </span>
+          </h3>
+          <p v-if="!pro" class="m-0 text-xs text-slate-500">
+            {{ t('PRO_HINT') }}
+          </p>
+          <template v-else>
             <label class="flex items-center gap-2 text-sm">
               <input v-model="draft.deposit.on" type="checkbox" />
               {{ t('DEPOSIT.ON') }}
@@ -483,13 +552,42 @@ export default {
                 />
               </label>
             </div>
+          </template>
+        </section>
 
-            <h4 class="m-0 text-sm font-semibold">{{ t('PUBLIC.TITLE') }}</h4>
+        <!-- 7. Página de reservas (Agenda avanzada): a la vista, ya no al fondo -->
+        <section
+          class="flex flex-col gap-3 p-3 border rounded-lg border-slate-100 dark:border-slate-700"
+        >
+          <h3 class="m-0 text-sm font-semibold">
+            {{ t('PUBLIC.TITLE') }}
+            <span class="ml-1 text-[10px] font-normal uppercase text-slate-400">
+              {{ t('PRO') }}
+            </span>
+          </h3>
+          <p v-if="!pro" class="m-0 text-xs text-slate-500">
+            {{ t('PRO_HINT') }}
+          </p>
+          <template v-else>
             <label class="flex items-center gap-2 text-sm">
               <input v-model="draft.public" type="checkbox" />
               {{ t('PUBLIC.ON') }}
             </label>
-            <div v-if="draft.public && publicUrl" class="flex flex-col gap-2">
+            <!-- La liga solo sirve con el tipo GUARDADO como público (2026-12-09: se mostraba al marcar la casilla,
+                 antes de guardar, y la página decía que no existe). -->
+            <p
+              v-if="draft.public !== type.public"
+              class="m-0 text-xs text-amber-700 dark:text-amber-300"
+              data-test="booking-public-unsaved"
+            >
+              {{
+                draft.public ? t('PUBLIC.SAVE_TO_ON') : t('PUBLIC.SAVE_TO_OFF')
+              }}
+            </p>
+            <div
+              v-if="draft.public && type.public && publicUrl"
+              class="flex flex-col gap-2"
+            >
               <code class="p-2 text-xs break-all rounded bg-slate-50">
                 {{ publicUrl }}
               </code>

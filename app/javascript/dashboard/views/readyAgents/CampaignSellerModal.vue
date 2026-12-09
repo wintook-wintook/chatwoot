@@ -18,6 +18,7 @@ import SourceOrder, { addSource } from './SourceOrder.vue';
 import WizardTabs from './WizardTabs.vue';
 import SubTabs from './SubTabs.vue';
 import AgentVoice from './AgentVoice.vue';
+import AgentTone from './AgentTone.vue';
 import AgentBusiness from './AgentBusiness.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
 import AfterHandoff from './AfterHandoff.vue';
@@ -58,7 +59,7 @@ const blank = () => ({
     emailSignature: '',
   },
   settings: {
-    tone: 'cercano',
+    tone: 'empresa', // 2026-12-09: parte de «Cómo habla tu empresa» (AgentTone)
     // «Cómo habla tu empresa» que cambió solo para este agente (AgentVoice).
     voice: {},
     voice_mode: 'company',
@@ -103,6 +104,7 @@ export default {
     AfterHandoff,
     QuoteMode,
     AgentVoice,
+    AgentTone,
     WizardTabs,
     SubTabs,
     AgentBusiness,
@@ -131,9 +133,6 @@ export default {
     },
     business() {
       return BUSINESS;
-    },
-    tones() {
-      return ['cercano', 'formal', 'directo', 'empresa'];
     },
     stepLabels() {
       return Object.fromEntries(STEPS.map(s => [s, this.c(`STEPS.${s}`)]));
@@ -405,14 +404,7 @@ export default {
                 />
               </label>
             </div>
-            <label class="block">
-              <span class="field-label">{{ t('FIELDS.TONE') }}</span>
-              <select v-model="form.settings.tone">
-                <option v-for="tone in tones" :key="tone" :value="tone">
-                  {{ t(`TONES.${tone}`) }}
-                </option>
-              </select>
-            </label>
+            <AgentTone v-model="form.settings.tone" />
             <ReplyWait v-model="form.settings.reply_wait" />
             <p class="m-0 text-xs text-slate-500">{{ c('WHERE_USED') }}</p>
             <label class="block">
@@ -605,6 +597,7 @@ export default {
               v-else
               v-model="form.settings"
               :templates="waTemplates"
+              :inbox-ids="form.inbox_ids"
               :appointments="!!form.settings.appointment_user_ids.length"
             />
           </template>

@@ -54,6 +54,7 @@ class Quotes::Serializer
       # Catálogos › Condiciones generales (terms_legacy: sus condiciones tapan las del formato, como antes)
       general_condition_id: @quote.general_condition_id, general_condition_text: @quote.general_condition_text,
       price_list_id: @quote.price_list_id, price_list_name: @quote.price_list&.name, # Migración CRM Zeus
+      exchange_rates: Quotes::Exchange.clean(@quote.exchange_rates).transform_values(&:to_f),
       terms_legacy: @quote.terms_legacy,
       opportunity_quotes: @quote.opportunity ? @quote.opportunity.quotes.where.not(id: @quote.id).live.count : 0,
       items: @quote.items.map { |item| item_json(item) }
@@ -65,8 +66,19 @@ class Quotes::Serializer
             unit: item.unit, quantity: item.quantity.to_f, unit_price: item.unit_price.to_f,
             discount_percent: item.discount_percent.to_f, tax_percent: item.tax_percent.to_f, total: item.total.to_f,
             tax_rate_id: item.tax_rate_id, withholdings: item.withholdings,
-            extra_taxes: item.extra_taxes, components: item.components } # Migración CRM Zeus: IEPS… y kit desglosado
-    amounts? ? row : row.merge(unit_price: nil, total: nil)
+            extra_taxes: item.extra_taxes, # Migración CRM Zeus: IEPS…
+            components: item.components }.merge(item_extras(item)) # … y kit desglosado
+    amounts? ? row : row.merge(unit_price: nil, total: nil, source_unit_price: nil)
+  end
+
+  # Precio fijo para quien mira (Quotes::PriceGuard), «No catalogado» y el precio de origen (tipo de cambio).
+  def item_extras(item)
+    { price_locked: price_locked?(item), uncatalogued: item.catalog_item&.uncatalogued? || false,
+      source_currency: item.source_currency, source_unit_price: item.source_unit_price&.to_f }
+  end
+
+  def price_locked?(item)
+    !!@grant && item.catalog_item.present? && !Quotes::PriceGuard.can_change?(@grant, item.catalog_item)
   end
 
   def ticket_ref(ticket)

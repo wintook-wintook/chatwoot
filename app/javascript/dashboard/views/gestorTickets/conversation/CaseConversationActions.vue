@@ -79,9 +79,10 @@ export default {
     missingOpenai() {
       const openai = (this.apps || []).find(a => a.id === 'openai');
       const aiOk =
-        openai &&
-        openai.enabled &&
-        (openai.hooks || []).some(h => h.status === true);
+        this.$store.getters['accounts/hasAiAvailable'] || // Dali incluido
+        (openai &&
+          openai.enabled &&
+          (openai.hooks || []).some(h => h.status === true));
       return aiOk ? [] : [this.$t('CONTACT_PANEL.INTEGRATION_WARNING.OPENAI')];
     },
   },

@@ -9,7 +9,7 @@ sources:
   - app/services/field/**/*.rb
   - app/controllers/api/v1/accounts/field_visits_controller.rb
   - app/controllers/api/v1/accounts/agenda_visits_controller.rb
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 Mis visitas es la pantalla para el celular de quien sale a visitar clientes: técnicos con órdenes de trabajo y vendedores con visitas de su agenda. Muestra las visitas del día en orden de hora y permite avisar que vas en camino, marcar tu llegada y terminar con el reporte, sin el menú completo de la plataforma.
@@ -17,7 +17,7 @@ Mis visitas es la pantalla para el celular de quien sale a visitar clientes: té
 - Las órdenes de trabajo de los técnicos y la pestaña «Mis trabajos» vienen para todas las cuentas (son de base).
 
 ## Dónde está
-- Inicio › Mis visitas. Ábrela en el navegador del celular; puedes agregarla a la pantalla de inicio como si fuera una app.
+- Inicio › Mis visitas ([[field_route]]). Ábrela en el navegador del celular; puedes agregarla a la pantalla de inicio como si fuera una app.
 - Tiene dos pestañas: «Mis visitas» (las visitas del día) y «Mis trabajos» (las órdenes que ya terminaste).
 - Arriba a la izquierda, «Ir a Kontrolya» te regresa a la pantalla de la que llegaste (o a Inicio si entraste por un enlace). Dentro de una visita ese botón dice «Mis visitas» o «Mis trabajos» y te regresa a la lista.
 - Desde Dali en el teléfono: el botón «Mis visitas» de arriba abre esta pantalla, y «Volver a Dali» te regresa.
@@ -29,7 +29,7 @@ Mis visitas es la pantalla para el celular de quien sale a visitar clientes: té
 3. «Cómo llegar» abre la dirección en Google Maps (solo si la visita tiene dirección); «Llamar» y «WhatsApp» contactan al cliente (solo si tiene teléfono).
 4. Toca la tarjeta para abrir la visita.
 
-- ¿Quién te asigna las visitas? Tu coordinador, en Servicio › Agendar visitas: lo que reparte ahí es lo que ves aquí. Si un día no tienes visitas, pregúntale a él.
+- ¿Quién te asigna las visitas? Tu coordinador, en Servicio › Agendar visitas ([[dispatch]]): lo que reparte ahí es lo que ves aquí. Si un día no tienes visitas, pregúntale a él.
 
 ### Atender una visita de orden de trabajo
 1. Elige en «Llego en» los minutos (10, 20, 30, 45 o 60 min) y pulsa «Voy en camino»: el cliente recibe un mensaje con tu hora aproximada y el enlace para seguir su servicio.

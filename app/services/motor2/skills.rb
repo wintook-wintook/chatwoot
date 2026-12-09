@@ -10,10 +10,12 @@ module Motor2::Skills
     Motor2::Skills::Areas, Motor2::Skills::Identity, Motor2::Skills::Campaign, Motor2::Skills::Knowledge, Motor2::Skills::Data,
     Motor2::Skills::Qualify, Motor2::Skills::Recommend, Motor2::Skills::Units, Motor2::Skills::Quote, Motor2::Skills::Offers,
     Motor2::Skills::Appointments, Motor2::Skills::Goal, Motor2::Skills::Tickets, Motor2::Skills::Workshop, Motor2::Skills::PolicyBalance,
-    Motor2::Skills::Files,
+    Motor2::Skills::Files, Motor2::Skills::SurveyInvites,
     Motor2::Skills::Collections,
     Motor2::Skills::Handoff, Motor2::Skills::Finish,
-    Motor2::Skills::Tags
+    Motor2::Skills::Tags,
+    # Al final: su «LO QUE TOCA AHORA» es lo último que lee el modelo y su acabado va después de los demás.
+    Motor2::Skills::Conversation
   ].freeze
 
   # Para el entrenador: qué hace cada una (las que se prenden en «Qué hace»).
@@ -31,7 +33,8 @@ module Motor2::Skills
     'goal' => 'lleva la plática hacia la meta de la empresa (agendar la cita o cotizar) sin presionar',
     'workshop' => 'dice cómo va su equipo en el taller, agenda su entrada, anota su kilometraje y revisa la garantía',
     'collections' => 'da el resumen de saldo, registra promesas de pago, «ya pagué» y aclaraciones de la cartera',
-    'policy_balance' => 'dice cuántas horas, casos o visitas le quedan de su póliza'
+    'policy_balance' => 'dice cuántas horas, casos o visitas le quedan de su póliza',
+    'survey_invites' => 'sabe las encuestas que se le mandaron, le explica y guarda lo que conteste en el chat'
   }.freeze
 
   module_function

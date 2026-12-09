@@ -325,9 +325,10 @@ export default {
         this.$store.getters['integrations/getAppIntegrations'] || []
       ).find(a => a.id === 'openai');
       const ok =
-        openai &&
-        openai.enabled &&
-        (openai.hooks || []).some(h => h.status === true);
+        this.$store.getters['accounts/hasAiAvailable'] || // Dali incluido
+        (openai &&
+          openai.enabled &&
+          (openai.hooks || []).some(h => h.status === true));
       if (!ok) {
         useAlert(
           this.$t('CASE_TICKETS.CONVERSATION_ACTIONS.DELEGATE_MISSING', {

@@ -2,7 +2,7 @@
 key: contactos
 title: Contactos y su ficha
 areas: [clients]
-keywords: [contacto, contactos, nuevo contacto, crear contacto, ficha del contacto, editar contacto, filtrar, filtro, segmento, editar segmento, eliminar filtro, etiqueta, etiquetas, atributos personalizados, importar contactos, exportar contactos, csv, fusionar, duplicado, eliminar contacto, nota ia, nota para ia, notas, agregar nota, delegar seguimiento, nueva nota privada, mensaje, ordenar, columnas, ver detalles, pidio no ser contactado, no contactar, correo reboto, portal del cliente, filtrar por evento, bloqueado, identificador]
+keywords: [no puedo borrar el contacto, no se puede borrar, borrar contacto con conversaciones, fusionar duplicado, contacto, contactos, nuevo contacto, crear contacto, ficha del contacto, editar contacto, filtrar, filtro, segmento, editar segmento, eliminar filtro, etiqueta, etiquetas, atributos personalizados, importar contactos, exportar contactos, csv, fusionar, duplicado, eliminar contacto, nota ia, nota para ia, notas, agregar nota, delegar seguimiento, nueva nota privada, mensaje, ordenar, columnas, ver detalles, pidio no ser contactado, no contactar, correo reboto, portal del cliente, filtrar por evento, bloqueado, identificador]
 pages: [contacts, contact, custom_attributes, labels]
 sources:
   - app/javascript/dashboard/routes/dashboard/contacts/**/*.vue
@@ -16,13 +16,13 @@ sources:
   - app/controllers/api/v1/accounts/actions/contact_merges_controller.rb
   - app/actions/contact_merge_action.rb
   - app/policies/contact_policy.rb
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
-Un contacto es una persona con quien habla tu empresa. Su ficha junta sus datos, su organización, sus conversaciones, casos, cotizaciones, tareas, equipos, contratos, eventos y notas.
+Un contacto es una persona con quien habla tu empresa. Su ficha junta sus datos, su organización, sus conversaciones, casos, cotizaciones, tareas, equipos, contratos, eventos, notas y, con el módulo «Encuestas», sus encuestas.
 
 ## Dónde está
-- Clientes › Contactos: la lista, con el buscador «Buscar contactos» (escribe y pulsa «Buscar» o Enter). En el menú también salen «Segmentos» (filtros guardados) y «Etiquetas» (los contactos de cada etiqueta).
+- Clientes › Contactos ([[contacts]]): la lista, con el buscador «Buscar contactos» (escribe y pulsa «Buscar» o Enter). En el menú también salen «Segmentos» (filtros guardados) y «Etiquetas» (los contactos de cada etiqueta).
 - Columnas de la lista: «Nombre», «Dirección de correo electrónico», «Número de teléfono», «Organización» (la ligada, con su etapa, Prospecto o Cliente; el contacto ya no tiene campo «Empresa»), «Ciudad», «País», «Perfiles sociales», «Última actividad» y «Creado en». Pulsa el título de una columna para ordenar (todas menos Organización y Perfiles sociales). Salen 15 por página.
 - Al pulsar el nombre de un contacto se abre su ficha; «Ver detalles» abre un panel a un lado sin salir de la lista.
 
@@ -47,14 +47,15 @@ Un contacto es una persona con quien habla tu empresa. Su ficha junta sus datos,
 5. Con filtro o etiqueta aparece «Asignar Agente IA» para mandar a esos contactos con un agente IA.
 
 ### Usar la ficha
-1. Arriba: correo, teléfono, «Responsable fijo», «Etiquetas» (con «Agregar») y los botones «Mensaje» (conversación nueva con el cliente), «Nueva nota privada» (conversación interna, el cliente no la ve) y «Editar». En «⋯» están «Fusionar contacto» y «Eliminar contacto».
+1. Arriba: correo, teléfono, «Responsable fijo», «Etiquetas» (con «Agregar») y los botones «Mensaje» (conversación nueva con el cliente), «Nueva nota privada» (conversación interna, el cliente no la ve) y «Editar», y «Portal del cliente» (su enlace, en un menú: «Copiar enlace», «Abrir», «Renovar» y «Desactivar»; sin enlace, «Crear enlace», que además lo copia; si tiene organización es el de la organización). En «⋯» están «Fusionar contacto» y «Eliminar contacto».
 2. Si el cliente pidió no ser contactado sale el aviso «Pidió no ser contactado» (con «Quitar» para volver a contactarlo); si su correo rebotó sale «Su correo rebotó» (se quita al corregir el correo).
-3. A la izquierda: «Delegar seguimiento» (un agente IA le da seguimiento por ti), «Portal del cliente» (su enlace; si tiene organización es el de la organización), su «Organización» (con su etapa) y sus «Datos»: Ubicación, Alta, Último contacto, Descripción y los atributos personalizados. Ya no hay «Empresa»: la empresa del contacto es su organización.
-4. Pestañas por área, como el menú: «Resumen», «Conversaciones», «Ventas» (con sus partes Cotizaciones, Contratos y Eventos), «Servicio» (Casos, Equipos y Tareas) y «Notas». Cotizaciones, Casos, Equipos y Tareas solo salen si tu empresa usa casos (sin ellos no sale «Servicio»). Lo elegido queda en la dirección, así que una liga puede abrir directo una parte.
+3. A la izquierda: «Delegar seguimiento» (un agente IA le da seguimiento por ti), su «Organización» (con su etapa), «También trabaja con» (otras organizaciones con su papel; ver [[organizations]]) y sus «Datos»: Ubicación, Alta, Último contacto, Descripción y los atributos personalizados. Ya no hay «Empresa»: la empresa del contacto es su organización.
+4. Pestañas por área, como el menú: «Resumen», «Conversaciones», «Ventas» (con sus partes Cotizaciones, Contratos y Eventos), «Servicio» (Casos, Equipos y Tareas), «Notas» y, solo con el módulo «Encuestas», «Encuestas» (lo que contestó, las pendientes con su liga, «Mandar encuesta», «Llenar con el cliente» y «Analizar con Dali»; ver [[encuestas]]). Cotizaciones, Casos, Equipos y Tareas solo salen si tu empresa usa casos (sin ellos no sale «Servicio»). Lo elegido queda en la dirección, así que una liga puede abrir directo una parte.
 5. El Resumen muestra «Conversaciones abiertas», «Casos abiertos», «Oportunidades en curso», la «Próxima tarea» y la «Actividad reciente».
 6. Para crear algo para el contacto usa su pestaña: «Nuevo caso» (en Casos, con «Ver también los cerrados»), «+ Cotización», «Nuevo equipo» y «Nuevo mantenimiento» (en Equipos) o «Nuevo contrato». En Tareas eliges «Pendientes» o «Todas».
 7. En Notas escribe en «Agregar una nota» y pulsa «Agregar» (o Shift + Enter). Cada nota tiene «Editar nota» y «Eliminar nota».
-8. «Regresar» (arriba) te devuelve a la pantalla de donde venías.
+8. Los equipos y contratos de la empresa que no son de un contacto («Sin contacto (de la empresa)») se dan de alta y se editan en la página de su organización ([[organizations]]).
+9. «Regresar» (arriba) te devuelve a la pantalla de donde venías.
 
 ### Fusionar un duplicado
 1. En la ficha del contacto que sobra pulsa «⋯» › «Fusionar contacto».
@@ -71,12 +72,18 @@ Un contacto es una persona con quien habla tu empresa. Su ficha junta sus datos,
 1. «Importar»: sube un «Archivo CSV» (hay «Descargar un ejemplo de CSV.») y pulsa «Importar». Te llega un correo cuando termina.
 2. «Exportar»: confirma con «Sí, exportar». Si tienes un filtro puesto exporta solo los filtrados; si no, todos. Te llega un correo con el archivo.
 
+### Eliminar un contacto
+1. En su ficha pulsa «⋯» › «Eliminar contacto» (solo Administrador).
+2. Solo se borra si no tiene historia del negocio (desde 2026-12-09). Si tiene conversaciones, llamadas, casos, tareas, citas, reportes, tareas que se repiten, cotizaciones, contratos, equipos, mantenimientos, presupuesto de ventas, visitas o paradas de ruta, unidades de las que es dueño, cuenta en Cobranza, pagos, obligaciones, documentos, viáticos, encuestas contestadas o asistencias a eventos, no se borra y el aviso dice lo que tiene («No se puede borrar: tiene 3 conversaciones, 1 caso y 2 cotizaciones…»).
+3. Si es un contacto duplicado, usa «⋯» › «Fusionar contacto»: todo lo suyo (también ruta, cobranza, viáticos, encuestas y sus organizaciones) pasa al que se queda y el duplicado se borra.
+4. Lo que solo tiene sentido con el contacto (su liga con las bandejas, sus seguimientos y agentes, su enlace del portal, «También trabaja con») se borra con él.
+
 ## Límites
 - «Importar» y «Eliminar contacto» solo los ve el Administrador. «Exportar» lo ve quien tiene el permiso «Exportar» y acceso a Clientes.
 - El teléfono debe llevar el código de país (+52…) o quedar vacío.
 
 ## Dudas frecuentes
-- ¿Dónde se crean los atributos personalizados y las etiquetas? En Catálogos › Atributos personalizados y Catálogos › Etiquetas (administrador). Los valores se llenan en «Datos» de la ficha.
+- ¿Dónde se crean los atributos personalizados y las etiquetas? En Catálogos › Otros › Atributos personalizados ([[custom_attributes]]) y Catálogos › Otros › Etiquetas ([[labels]]) (administrador). Los valores se llenan en «Datos» de la ficha.
 - ¿Cómo lo ligo a una empresa? En la ficha, bloque «Organización». Ver la guía «Organizaciones».
 - No encuentro a un contacto: con «Solo lo suyo» en Clientes solo ves los tuyos (ver abajo). Si la búsqueda no da nada sale «No se encontraron contactos que coincidan con tu búsqueda».
 

@@ -44,16 +44,27 @@ class Api::V1::Accounts::Conversations::KanbanController < Api::V1::Accounts::Ba
   # `closed_days` solo van las tarjetas que llegaron a esa columna en esos días (o, si
   # se movieron antes de que hubiera bitácora, las conversaciones de esos días). Las
   # que quedan fuera solo se cuentan (`older_count`), para el «+ N más antiguas».
+  # «Hoy» (2026-12-09): `closed_since` = la medianoche de quien ve el embudo (su hora), en lugar de días.
   def recent_in_closed_column(conversations)
-    days = params[:closed_days].to_i
-    return conversations unless days.positive? && params[:kanban_process_id].present?
+    since = closed_cutoff
+    return conversations unless since && params[:kanban_process_id].present?
 
     column = Current.account.kanban_processes.find_by(id: params[:kanban_process_id])
     return conversations unless column && (column.stage_converted? || column.stage_discarded?)
 
     arrived = 'COALESCE(conversations.kanban_moved_at, conversations.created_at)'
-    @older_count = conversations.where("#{arrived} < ?", days.days.ago).count
-    conversations.where("#{arrived} >= ?", days.days.ago)
+    @older_count = conversations.where("#{arrived} < ?", since).count
+    conversations.where("#{arrived} >= ?", since)
+  end
+
+  def closed_cutoff
+    if params[:closed_since].present?
+      Time.zone.parse(params[:closed_since].to_s)
+    elsif params[:closed_days].to_i.positive?
+      params[:closed_days].to_i.days.ago
+    end
+  rescue ArgumentError
+    nil
   end
 
   # Embudo de contactos — la tarjeta muestra quién la movió y por qué, y el último

@@ -10,7 +10,10 @@ class CrmBuilder::Snapshot
   def call
     { 'modules' => modules, 'case_types' => case_types, 'reasons' => reasons, 'task_outcomes' => task_outcomes,
       'unit_types' => presets(UnitType), 'equipment_types' => presets(EquipmentType), 'surveys' => presets(Survey), 'agents' => agents,
-      'appointment_types' => CrmBuilder::Appointments.snapshot(@account), 'inboxes' => inboxes }
+      'appointment_types' => CrmBuilder::Appointments.snapshot(@account), 'inboxes' => inboxes,
+      'company_tone' => AgentBase::CompanyVoice.get(@account)['tone'].presence,
+      'format_notes' => AgentBase::MessageFormat.get(@account)['notes'].presence }
+      .merge(CrmBuilder::Extras.snapshot(@account))
   end
 
   private

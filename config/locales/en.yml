@@ -124,6 +124,25 @@ en:
     waitlist: "Hi %{name}, a slot opened for %{type}: %{when}. If you want it, book it here: %{url}"
     deposit: "A deposit of %{amount} is required to hold your appointment. %{instructions}"
     public:
+      months: [January, February, March, April, May, June, July, August, September, October, November, December]
+      weekdays: [Mo, Tu, We, Th, Fr, Sa, Su]
+      weekday_names: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]
+      minutes: "%{n} min"
+      with: "With %{names}"
+      and: "and"
+      pick_day: "Pick a day"
+      no_month: "No free times this month."
+      next_month: "See next month"
+      times_for: "%{day}"
+      your_data: "Your details"
+      pick_time_first: "Pick a time to continue."
+      confirm: "Confirm appointment"
+      modalities:
+        in_person: "At our location"
+        call: "Phone call"
+        video: "Video call"
+        on_site: "At your place"
+      unavailable: "This booking page is not available right now. Ask the business to share its link."
       title: "Book your appointment"
       pick_service: "Which service?"
       search_service: "Search your service…"
@@ -142,6 +161,7 @@ en:
       more: "More times"
       pay: "Pay the deposit"
   surveys:
+    reply_note: "🗳️ The customer is writing after the survey «%{survey}» (sent %{ago} ago). If it is about it, their link: %{url}"
     diagnosis:
       no_ai: "The diagnosis needs AI: connect OpenAI in Integrations."
       failed: "The diagnosis could not be made. Try again in a moment."
@@ -786,6 +806,7 @@ en:
       route_sales: { label: 'Route today', prompt: 'Which customers are left on my route today?' }
       business: { label: 'Business', prompt: 'How is the business doing this week?' }
       analysis: { label: 'Conversations', prompt: 'Give me an analysis of this week''s conversations' }
+      my_analysis: { label: 'My conversations', prompt: 'Give me an analysis of my conversations this week' }
       team: { label: 'Team', prompt: 'How is the team doing today?' }
       collections: { label: 'Collections', prompt: 'How much are we owed and which payment promises are due today?' }
       contracts: { label: 'Contracts', prompt: 'Which contracts end this month?' }
@@ -1120,6 +1141,85 @@ en:
     survey:
       response: "Please rate this conversation, %{link}"
   contacts:
+    delete_blocked:
+      message: "It cannot be deleted: it has %{items}. If it is a duplicate contact, use «Merge contact», which moves everything to the other one."
+      conversations:
+        one: "1 conversation"
+        other: "%{count} conversations"
+      calls:
+        one: "1 call"
+        other: "%{count} calls"
+      cases:
+        one: "1 case"
+        other: "%{count} cases"
+      tasks:
+        one: "1 task"
+        other: "%{count} tasks"
+      meetings:
+        one: "1 appointment"
+        other: "%{count} appointments"
+      reports:
+        one: "1 activity report"
+        other: "%{count} activity reports"
+      recurrences:
+        one: "1 recurring task"
+        other: "%{count} recurring tasks"
+      quotes:
+        one: "1 quote"
+        other: "%{count} quotes"
+      contracts:
+        one: "1 contract"
+        other: "%{count} contracts"
+      assets:
+        one: "1 equipment"
+        other: "%{count} equipment"
+      maintenance:
+        one: "1 maintenance plan"
+        other: "%{count} maintenance plans"
+      budget:
+        one: "sales budget"
+        other: "sales budget"
+      route_visits:
+        one: "1 route visit"
+        other: "%{count} route visits"
+      route_stops:
+        one: "1 route stop"
+        other: "%{count} route stops"
+      units:
+        one: "1 unit they own"
+        other: "%{count} units they own"
+      collections:
+        one: "a collections account"
+        other: "a collections account"
+      payments:
+        one: "1 payment"
+        other: "%{count} payments"
+      obligations:
+        one: "1 obligation"
+        other: "%{count} obligations"
+      documents:
+        one: "1 requested document"
+        other: "%{count} requested documents"
+      expenses:
+        one: "1 travel expense"
+        other: "%{count} travel expenses"
+      advances:
+        one: "1 travel advance"
+        other: "%{count} travel advances"
+      surveys:
+        one: "1 answered survey"
+        other: "%{count} answered surveys"
+      events:
+        one: "1 event attendance"
+        other: "%{count} event attendances"
+      import:
+        failed: File is blank
+      export:
+        success: We will notify you once contacts export file is ready to view.
+      email:
+        invalid: Invalid email
+      phone_number:
+        invalid: should be in e164 format
     online:
       delete: "%{contact_name} is Online, please try again later"
   knowledge_sources:
