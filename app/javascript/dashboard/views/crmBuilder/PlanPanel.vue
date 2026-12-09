@@ -73,6 +73,7 @@ export default {
         !this.plan.working_hours &&
         !this.plan.escalation &&
         !this.plan.company_tone &&
+        !this.plan.format_notes &&
         !this.plan.examples
       );
     },
@@ -577,6 +578,14 @@ export default {
         {{ t('SECTIONS.company_tone') }}
       </h3>
       <p class="m-0 text-sm">{{ companyTone }}</p>
+    </div>
+
+    <!-- Formato de los mensajes (2026-12-09) -->
+    <div v-if="plan.format_notes" data-test="plan-format-notes">
+      <h3 class="m-0 mb-1 text-sm font-medium">
+        {{ t('SECTIONS.format_notes') }}
+      </h3>
+      <p class="m-0 text-sm">{{ plan.format_notes }}</p>
     </div>
 
     <!-- Construir -->

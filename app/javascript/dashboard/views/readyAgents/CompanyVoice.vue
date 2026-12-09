@@ -25,6 +25,19 @@ export const VOICE_FIELDS = [
 const LONG = ['roles', 'never', 'words'];
 // Tono (2026-12-09): combo; el detalle fino va en «Detalle del estilo» (style). Vacío = cercano.
 export const COMPANY_TONES = ['cercano', 'formal', 'directo'];
+// Formato de los mensajes (2026-12-09, AgentBase::MessageFormat): la primera opción es la de omisión.
+export const FORMAT_OPTIONS = {
+  emojis: ['one', 'none', 'free'],
+  signature: ['first', 'always', 'never'],
+  spacing: ['airy', 'compact'],
+  bold: ['key', 'never'],
+};
+const formatDefaults = () => ({
+  ...Object.fromEntries(
+    Object.entries(FORMAT_OPTIONS).map(([k, list]) => [k, list[0]])
+  ),
+  notes: '',
+});
 export const BUSINESS_FIXED = ['what', 'who', 'coverage', 'why', 'practical'];
 
 export default {
@@ -40,6 +53,9 @@ export default {
         rows: [],
       },
       businessFixed: BUSINESS_FIXED,
+      format: formatDefaults(),
+      suggesting: false,
+      tips: [],
       loading: true,
       saving: false,
       testing: false,
@@ -54,6 +70,9 @@ export default {
     },
     tones() {
       return COMPANY_TONES;
+    },
+    formatOptions() {
+      return FORMAT_OPTIONS;
     },
   },
   mounted() {
@@ -77,6 +96,7 @@ export default {
         if (!COMPANY_TONES.includes(this.voice.tone))
           this.voice.tone = COMPANY_TONES[0];
         this.applyBusiness(data.business);
+        this.format = { ...formatDefaults(), ...(data.format || {}) };
       } catch (e) {
         useAlert(this.t('LOAD_ERROR'));
       } finally {
@@ -86,8 +106,13 @@ export default {
     async save() {
       this.saving = true;
       try {
-        const { data } = await AiVoiceAPI.update(this.voice, this.business);
+        const { data } = await AiVoiceAPI.update(
+          this.voice,
+          this.business,
+          this.format
+        );
         this.voice = { ...this.voice, ...data.voice };
+        this.format = { ...formatDefaults(), ...(data.format || {}) };
         this.applyBusiness(data.business);
         useAlert(this.t('SAVED'));
       } catch (e) {
@@ -103,12 +128,34 @@ export default {
         rows: business.rows || [],
       };
     },
+    // «Armarlo con Dali»: acomoda los combos con lo que escribió y sugiere (sin guardar).
+    async suggest() {
+      this.suggesting = true;
+      this.tips = [];
+      try {
+        const { data } = await AiVoiceAPI.formatSuggest(
+          this.format.notes,
+          this.format
+        );
+        this.format = { ...this.format, ...data.format };
+        this.tips = data.tips || [];
+        useAlert(this.t('FORMAT.SUGGESTED'));
+      } catch (e) {
+        useAlert(this.t('FORMAT.SUGGEST_ERROR'));
+      } finally {
+        this.suggesting = false;
+      }
+    },
     async test() {
       this.testing = true;
       this.sample = '';
       this.sampleError = '';
       try {
-        const { data } = await AiVoiceAPI.preview(this.voice, this.kind);
+        const { data } = await AiVoiceAPI.preview(
+          this.voice,
+          this.kind,
+          this.format
+        );
         this.sample = data.message;
       } catch (e) {
         this.sampleError = e?.response?.data?.error || this.t('TEST_ERROR');
@@ -171,6 +218,74 @@ export default {
             :placeholder="t(`FIELDS.${f.key.toUpperCase()}.PLACEHOLDER`)"
           />
         </label>
+        <section
+          class="flex flex-col gap-3 pt-4 border-t border-slate-100 dark:border-slate-700"
+          data-test="voice-format"
+        >
+          <h2
+            class="m-0 text-base font-semibold text-slate-800 dark:text-slate-100"
+          >
+            {{ t('FORMAT.TITLE') }}
+          </h2>
+          <p class="m-0 text-sm text-slate-500 dark:text-slate-400">
+            {{ t('FORMAT.HINT') }}
+          </p>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label
+              v-for="(list, key) in formatOptions"
+              :key="key"
+              class="flex flex-col gap-1"
+            >
+              <span
+                class="text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
+                {{ t(`FORMAT.${key.toUpperCase()}.LABEL`) }}
+              </span>
+              <select
+                v-model="format[key]"
+                class="!mb-0 text-sm"
+                :data-test="`format-${key}`"
+              >
+                <option v-for="option in list" :key="option" :value="option">
+                  {{ t(`FORMAT.${key.toUpperCase()}.${option.toUpperCase()}`) }}
+                </option>
+              </select>
+            </label>
+          </div>
+          <label class="flex flex-col gap-1">
+            <span
+              class="text-sm font-medium text-slate-700 dark:text-slate-200"
+            >
+              {{ t('FORMAT.NOTES.LABEL') }}
+            </span>
+            <textarea
+              v-model="format.notes"
+              rows="3"
+              maxlength="600"
+              class="!mb-0 text-sm"
+              data-test="format-notes"
+              :placeholder="t('FORMAT.NOTES.PLACEHOLDER')"
+            />
+          </label>
+          <div>
+            <woot-button
+              variant="smooth"
+              icon="wand"
+              :is-loading="suggesting"
+              data-test="format-suggest"
+              @click.prevent="suggest"
+            >
+              {{ t('FORMAT.SUGGEST') }}
+            </woot-button>
+          </div>
+          <ul
+            v-if="tips.length"
+            class="p-3 m-0 text-sm list-disc list-inside rounded-md bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
+            data-test="format-tips"
+          >
+            <li v-for="tip in tips" :key="tip">{{ tip }}</li>
+          </ul>
+        </section>
         <section
           class="flex flex-col gap-3 pt-4 border-t border-slate-100 dark:border-slate-700"
           data-test="voice-business"

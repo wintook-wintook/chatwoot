@@ -34,6 +34,7 @@ Inicio › «Construye tu Kontrolya con Dali» ([[crm_builder]]), debajo de Mi c
 - Horario de atención, solo en las bandejas que aún no tienen.
 - Escalamiento de conversaciones sin respuesta en las bandejas que no lo tienen.
 - El tono con que le hablas a tus clientes (de tú cercano, de usted formal o directo): queda en «Cómo habla tu empresa» y tus agentes de IA lo toman. «Deshacer» regresa el de antes.
+- Cómo quieres que se vean los mensajes de tus agentes («separados y claros», «sin emojis»): quedan como «Indicaciones del formato» en «Cómo habla tu empresa». «Deshacer» regresa las de antes.
 - Desde 2026-12-09 también arma tus catálogos:
   - **Productos y servicios** con su precio (solo el que le digas; si no, en 0) y, los servicios, con lo que duran. Se crean antes que los tipos de cita, así la cita ya encuentra sus servicios.
   - **Preguntas frecuentes** (Respuestas predefinidas) con tus palabras: las usan tus agentes y tu equipo.

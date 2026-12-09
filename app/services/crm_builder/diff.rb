@@ -25,7 +25,7 @@ class CrmBuilder::Diff
                  extras + appointment_types + agents + account_wide + CrmBuilder::Extras.example_change(@now, @plan)
   end
 
-  def account_wide = working_hours + escalation + company_tone
+  def account_wide = working_hours + escalation + company_tone + format_notes
 
   def extras = CrmBuilder::Extras.changes(@now, @plan) { |area, name| keep(area, name) }
 
@@ -157,6 +157,15 @@ class CrmBuilder::Diff
 
     [{ 'area' => 'company_tone', 'action' => 'set', 'tone' => tone,
        'label' => "Tono de la empresa: #{TONE_WORDS[tone]} (lo toman tus agentes de IA)" }]
+  end
+
+  # 2026-12-09: las «Indicaciones del formato» de los mensajes de sus agentes.
+  def format_notes
+    notes = @plan['format_notes']
+    return [] if notes.blank? || notes == @now['format_notes']
+
+    [{ 'area' => 'format_notes', 'action' => 'set', 'notes' => notes,
+       'label' => "Formato de los mensajes de tus agentes: «#{notes.truncate(80)}»" }]
   end
 
   def keep(area, name)

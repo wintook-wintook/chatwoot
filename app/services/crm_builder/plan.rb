@@ -21,6 +21,8 @@
 #                                                               Conversations::Escalation); lo escalado va a quien construye
 #   company_tone     'formal'                                    el tono de «Cómo habla tu empresa» (cercano | formal |
 #                                                               directo; AgentBase::CompanyVoice): los agentes parten de él
+#   format_notes     'separado y claro, sin caritas'            «Indicaciones del formato» de los mensajes de sus agentes
+#                                                               (AgentBase::MessageFormat; los combos se quedan como estén)
 #   requests         ['facturación electrónica']                lo que pidió y no existe
 #   products, canned_responses, labels, contract_types, obligation_types, contact_fields, teams, campaigns, examples
 #                    las piezas de catálogo y el ejemplo (2026-12-09): CrmBuilder::ExtraPieces y CrmBuilder::Extras
@@ -61,7 +63,8 @@ module CrmBuilder::Plan
   # Lo de toda la cuenta: escalamiento de las bandejas y el tono de «Cómo habla tu empresa».
   def account_wide(raw)
     { 'escalation' => escalation(raw['escalation']),
-      'company_tone' => raw['company_tone'].to_s.presence_in(AgentBase::CompanyVoice::TONES.keys) }
+      'company_tone' => raw['company_tone'].to_s.presence_in(AgentBase::CompanyVoice::TONES.keys),
+      'format_notes' => raw['format_notes'].to_s.strip.first(AgentBase::MessageFormat::MAX_NOTES).presence }
   end
 
   # Lo que manda Dali sobre el plano de antes: las llaves que trae reemplazan (las listas completas); requests y

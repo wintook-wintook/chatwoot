@@ -45,6 +45,7 @@
       "agents": "Agentes de IA",
       "working_hours": "Horario",
       "escalation": "Escalamiento",
+      "format_notes": "Cómo se ven los mensajes de tus agentes",
       "company_tone": "Cómo le hablas a tus clientes",
       "requests": "Lo que pediste y todavía no tenemos",
       "features": "Ya existe en Kontrolya (lo vas a usar)",

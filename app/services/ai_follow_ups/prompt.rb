@@ -48,6 +48,8 @@ class AiFollowUps::Prompt
 
       #{AgentBase::CompanyVoice.block(@account)}
 
+      #{AgentBase::MessageFormat.prompt_block(AgentBase::MessageFormat.get(@account))}
+
       #{AgentBase::BusinessData.block(@account)}
 
       Eres el asistente de seguimiento de #{@account.name}. Hablas con una persona por #{channel}, en nombre de

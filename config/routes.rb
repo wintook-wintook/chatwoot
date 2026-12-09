@@ -858,6 +858,7 @@ Rails.application.routes.draw do
           # «Cómo habla tu empresa»: base común de Seguimiento IA y Agentes listos
           resource :ai_voice, only: [:show, :update], controller: 'ai_voice' do
             post :preview
+            post :format_suggest
           end
           # Agentes listos: puestos empaquetados que la empresa activa en sus bandejas
           resources :ready_agents, only: [:index, :create, :update, :destroy] do

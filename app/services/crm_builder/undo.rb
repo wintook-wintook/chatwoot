@@ -26,9 +26,7 @@ class CrmBuilder::Undo
       types(Survey, @result['survey_ids'], :survey_responses, 'encuesta')
       types(AppointmentType, @result['appointment_type_ids'], :case_meetings, 'tipo de cita')
       agents
-      working_hours
-      escalation
-      company_tone
+      account_wide
       @blueprint.update!(status: 'undone', result: @result.merge('undo' => @report))
     end
     @report
@@ -101,11 +99,26 @@ class CrmBuilder::Undo
     end
   end
 
+  # Lo de toda la cuenta: horario, escalamiento, tono y formato de los mensajes.
+  def account_wide
+    working_hours
+    escalation
+    company_tone
+    format_notes
+  end
+
   def company_tone
     return unless @result.key?('company_tone_before')
 
     AgentBase::CompanyVoice.update!(@account, AgentBase::CompanyVoice.get(@account).merge('tone' => @result['company_tone_before']))
     @report['undone'] << 'tono de la empresa'
+  end
+
+  def format_notes
+    return unless @result.key?('format_notes_before')
+
+    AgentBase::MessageFormat.update!(@account, AgentBase::MessageFormat.get(@account).merge('notes' => @result['format_notes_before']))
+    @report['undone'] << 'formato de los mensajes'
   end
 
   def escalation

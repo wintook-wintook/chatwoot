@@ -62,6 +62,7 @@ Estados posibles: trabajando, en pausa, cumplido, cerrado sin éxito, pide una p
 
 ## Dudas frecuentes
 - ¿Por qué le habló a mi distribuidora como si fuera la clienta? Escribe en las indicaciones quién es la persona y de quién es lo que se sigue («es nuestra distribuidora; pregúntale cómo va SU prospecto»): las indicaciones mandan sobre el caso y la nota. Si te pasa con varios, ponlo una vez en Agentes IA › «Cómo habla tu empresa» ([[company_voice]]), en «Quién es quién».
+- Sus mensajes salen con el «Formato de los mensajes» de «Cómo habla tu empresa» (emojis, firma, separación, negritas; si no lo llenaste, lo recomendado).
 - Además de tus indicaciones, el agente toma lo general de «Cómo habla tu empresa» (incluidos los datos del negocio de la empresa), la nota «para IA» del contacto y las respuestas predefinidas.
 - ¿Qué sabe el agente? Solo dos cosas: las respuestas predefinidas de la empresa (Catálogos › Respuestas Predefinidas) y la nota IA del contacto. El formulario te muestra esa nota y un enlace para editarla en la ficha. La nota IA es la nota del contacto marcada con «Marcar como nota para IA»; cada contacto tiene solo una. Si la empresa no tiene respuestas predefinidas, lo que no esté en la nota IA se lo pasa a una persona.
 - ¿Y si la ventana de WhatsApp de 24 horas está cerrada? El agente manda una plantilla aprobada de esa bandeja y llena sus datos; cuenta como un intento. Solo sirven plantillas aprobadas sin archivo en el encabezado ni datos en los botones. Si no hay ninguna, se detiene con el estado «no pudo escribir».

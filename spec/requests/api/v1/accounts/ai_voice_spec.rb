@@ -42,6 +42,18 @@ RSpec.describe 'Cómo habla tu empresa API' do
     expect(AgentBase::BusinessData.get(account.reload)['rows']).to eq([{ 'label' => 'Horario', 'value' => '9 a 18' }])
   end
 
+  it 'formato de los mensajes: viene con los de omisión, se guarda y «Armarlo con Dali» acomoda los combos' do
+    get url, headers: admin.create_new_auth_token, as: :json
+    expect(response.parsed_body['format']).to include('emojis' => 'one', 'signature' => 'first', 'spacing' => 'airy')
+
+    patch url, params: { voice: {}, message_format: { emojis: 'none', notes: 'Con su nombre' } }, headers: admin.create_new_auth_token, as: :json
+    expect(AgentBase::MessageFormat.get(account.reload)).to include('emojis' => 'none', 'notes' => 'Con su nombre')
+
+    allow_any_instance_of(AgentBase::FormatSuggest).to receive(:chat).and_return({ 'spacing' => 'compact', 'tips' => [] }) # rubocop:disable RSpec/AnyInstance
+    post "#{url}/format_suggest", params: { notes: 'todo junto', message_format: { emojis: 'none' } }, headers: admin.create_new_auth_token, as: :json
+    expect(response.parsed_body['format']).to include('spacing' => 'compact', 'emojis' => 'none')
+  end
+
   it 'un agente no lo puede cambiar' do
     patch url, params: { voice: { tone: 'x' } }, headers: agent.create_new_auth_token, as: :json
     expect(response).to have_http_status(:unauthorized).or have_http_status(:forbidden)

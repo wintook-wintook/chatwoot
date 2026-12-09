@@ -8,13 +8,29 @@ class AiVoiceAPI extends ApiClient {
   }
 
   // business: los datos del negocio de la cuenta (también los usa el Motor 2.0).
-  update(voice, business) {
-    return axios.patch(this.url, business ? { voice, business } : { voice });
+  // format: «Formato de los mensajes» (2026-12-09).
+  update(voice, business, format) {
+    const body = { voice };
+    if (business) body.business = business;
+    if (format) body.message_format = format;
+    return axios.patch(this.url, body);
   }
 
-  // Mensaje de ejemplo con lo del formulario (sin guardar ni mandar nada).
-  preview(voice, kind) {
-    return axios.post(`${this.url}/preview`, { voice, kind });
+  // Mensaje de ejemplo con lo del formulario (sin guardar ni mandar nada), con su formato.
+  preview(voice, kind, format) {
+    return axios.post(`${this.url}/preview`, {
+      voice,
+      kind,
+      message_format: format,
+    });
+  }
+
+  // «Armarlo con Dali»: lee las indicaciones del formato y acomoda los combos (no guarda).
+  formatSuggest(notes, format) {
+    return axios.post(`${this.url}/format_suggest`, {
+      notes,
+      message_format: format,
+    });
   }
 }
 

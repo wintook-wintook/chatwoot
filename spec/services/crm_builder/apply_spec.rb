@@ -76,6 +76,18 @@ RSpec.describe CrmBuilder::Apply do
     expect(Conversations::Escalation::Settings.for(inbox.reload)['enabled']).to be(false)
   end
 
+  it 'formato de los mensajes: deja las indicaciones (los combos se quedan) y se deshace' do
+    AgentBase::MessageFormat.update!(account, { 'emojis' => 'none' })
+    blueprint.update!(data: CrmBuilder::Plan.merge(blueprint.data, 'format_notes' => 'Separado y claro'))
+    expect(changes.find { |c| c['area'] == 'format_notes' }['label']).to include('Separado y claro')
+
+    described_class.new(blueprint, admin).call
+    expect(AgentBase::MessageFormat.get(account.reload)).to include('notes' => 'Separado y claro', 'emojis' => 'none')
+
+    CrmBuilder::Undo.new(blueprint.reload).call
+    expect(AgentBase::MessageFormat.get(account.reload)).to include('notes' => '', 'emojis' => 'none')
+  end
+
   it 'tono de la empresa: lo pone en «Cómo habla tu empresa», el agente que crea lo toma, y se deshace' do
     AgentBase::CompanyVoice.update!(account, { 'signature' => '— Equipo' })
     blueprint.update!(data: CrmBuilder::Plan.merge(blueprint.data, 'company_tone' => 'formal'))

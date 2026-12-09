@@ -226,7 +226,7 @@ RSpec.describe Motor2::Functions::Customers do
       reply_to(incoming('no se habilita el botón de enviar a pedido'))
 
       text = last_sent.content
-      expect(text).to include('Convertir a Cliente', "Fuentes relacionadas:\n- #{link}", 'RESUELTO — si quedó atendido', 'ESCALAR —')
+      expect(text).to include('Convertir a Cliente', "Fuentes relacionadas:\n• #{link}", 'RESUELTO — si quedó atendido', 'ESCALAR —')
       expect(text.scan(link).size).to eq(1)
       expect(text).not_to include('¿Te funcionó?', 'Más información')
       expect(tracking.reload.status).to eq('active') # canalizar se rechazó: primero la solución

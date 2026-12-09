@@ -164,6 +164,14 @@ class CrmBuilder::Apply
     done(change)
   end
 
+  def apply_format_notes(list)
+    change = list.first
+    format = AgentBase::MessageFormat.get(@account)
+    @result['format_notes_before'] = format['notes'].to_s
+    AgentBase::MessageFormat.update!(@account, format.merge('notes' => change['notes']))
+    done(change)
+  end
+
   def escalation_target(inbox)
     ids = inbox.inbox_members.pluck(:user_id)
     return @user.id if ids.include?(@user.id)

@@ -396,6 +396,39 @@
     }
   },
   "AI_VOICE": {
+    "FORMAT": {
+      "TITLE": "Formato de los mensajes",
+      "HINT": "Cómo se ven los mensajes de todos tus agentes (Agentes listos y Seguimiento IA). Viene con lo recomendado; el agente lo acomoda solo antes de mandar.",
+      "EMOJIS": {
+        "LABEL": "Emojis",
+        "ONE": "Uno como máximo",
+        "NONE": "Ninguno",
+        "FREE": "Libres"
+      },
+      "SIGNATURE": {
+        "LABEL": "Firma",
+        "FIRST": "En el primer mensaje y al despedirse",
+        "ALWAYS": "En todos los mensajes",
+        "NEVER": "Nunca"
+      },
+      "SPACING": {
+        "LABEL": "Separación",
+        "AIRY": "Un renglón en blanco entre ideas",
+        "COMPACT": "Todo junto"
+      },
+      "BOLD": {
+        "LABEL": "Negritas",
+        "KEY": "Solo el dato clave (cita, folio, monto)",
+        "NEVER": "Nunca"
+      },
+      "NOTES": {
+        "LABEL": "Indicaciones del formato (opcional)",
+        "PLACEHOLDER": "Con tus palabras, p. ej. «que se vea separado y claro, sin caritas, siempre con el nombre del cliente»"
+      },
+      "SUGGEST": "Armarlo con Dali",
+      "SUGGESTED": "Listo: revisa los combos y guarda.",
+      "SUGGEST_ERROR": "No se pudo armar (¿la cuenta tiene OpenAI?)."
+    },
     "TONES": {
       "cercano": "Cercano y amable (de tú)",
       "formal": "Formal y respetuoso (de usted)",
