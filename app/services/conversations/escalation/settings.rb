@@ -22,6 +22,10 @@ module Conversations::Escalation::Settings
       'target_type' => 'user', 'target_id' => nil, 'reassign' => true }
   end
 
+  # ¿La bandeja tiene escalamiento prendido? Entonces el plazo del agente o de la campaña al pasarlo a una persona no
+  # corre (Motor2::AttendClock, TrackingCampaigns::HandOff, HandoffSweepJob): avisa y escala solo la bandeja (2026-12-09).
+  def on?(inbox) = inbox.present? && self.for(inbox)['enabled'] == true
+
   def for(inbox)
     defaults(inbox).merge(inbox.auto_assignment_config.to_h['escalation'].to_h.slice(*KEYS, 'enabled_at'))
   end

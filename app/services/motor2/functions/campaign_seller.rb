@@ -28,7 +28,6 @@ class Motor2::Functions::CampaignSeller
   MAX_QUESTIONS = 3
   LOW_SCORE = 7
   BUSINESS = Motor2::Functions::Prospects::BUSINESS
-  TONES = Motor2::Functions::Prospects::TONES
   PURPOSE_TEXT = {
     'invite' => 'INVITAR a un evento.',
     'offer' => 'OFRECER algo (producto, servicio o promoción).',
@@ -69,8 +68,6 @@ class Motor2::Functions::CampaignSeller
   def answer(name) = answers[name.to_s]
 
   def purpose = answer(:purpose).to_s.presence_in(PURPOSES) || 'offer'
-
-  def tone = (TONES[answer(:tone)] || TONES['cercano']).first
 
   def survey? = purpose == 'survey'
 

@@ -36,7 +36,9 @@ class AccessRole < ApplicationRecord
     'settings' => %w[none]
   ).freeze
   # capture_expenses: registra viáticos a nombre de otros (capturista) · approve_expenses: aprueba, reembolsa y da anticipos
-  ACTIONS = %w[reassign take_unassigned delete export see_amounts capture_expenses approve_expenses].freeze
+  # change_prices (2026-12-08): en la cotización cambia el precio de cualquier producto; sin él, solo los de «Precio
+  # variable» (Quotes::PriceGuard)
+  ACTIONS = %w[reassign take_unassigned delete export see_amounts capture_expenses approve_expenses change_prices].freeze
   # distributor (2026-12-03): como el vendedor pero más cerrado; cotiza con su lista de precios (Distributors).
   KEYS = %w[supervisor seller technician viewer distributor].freeze
   DEFAULT_KEY = 'supervisor'.freeze
@@ -46,28 +48,28 @@ class AccessRole < ApplicationRecord
       areas: { conversations: 'all', agenda: 'all', sales: 'all', service: 'all', clients: 'all',
                campaigns: 'view', ai_agents: 'view', reports: 'all', settings: 'none' },
       actions: { reassign: true, take_unassigned: true, delete: false, export: true, see_amounts: true,
-                 capture_expenses: true, approve_expenses: true }
+                 capture_expenses: true, approve_expenses: true, change_prices: true }
     },
     'seller' => {
       areas: { conversations: 'own', agenda: 'own', sales: 'own', service: 'none', clients: 'own',
                campaigns: 'none', ai_agents: 'none', reports: 'none', settings: 'none' },
-      actions: { reassign: false, take_unassigned: true, delete: false, export: false, see_amounts: true }
+      actions: { reassign: false, take_unassigned: true, delete: false, export: false, see_amounts: true, change_prices: false }
     },
     'technician' => {
       areas: { conversations: 'own', agenda: 'own', sales: 'none', service: 'own', clients: 'own',
                campaigns: 'none', ai_agents: 'none', reports: 'none', settings: 'none' },
-      actions: { reassign: false, take_unassigned: true, delete: false, export: false, see_amounts: false }
+      actions: { reassign: false, take_unassigned: true, delete: false, export: false, see_amounts: false, change_prices: false }
     },
     'distributor' => {
       areas: { conversations: 'own', agenda: 'own', sales: 'own', service: 'none', clients: 'own',
                campaigns: 'none', ai_agents: 'none', reports: 'none', settings: 'none' },
       actions: { reassign: false, take_unassigned: false, delete: false, export: false, see_amounts: true,
-                 capture_expenses: false, approve_expenses: false }
+                 capture_expenses: false, approve_expenses: false, change_prices: false }
     },
     'viewer' => {
       areas: { conversations: 'none', agenda: 'none', sales: 'none', service: 'none', clients: 'none',
                campaigns: 'none', ai_agents: 'none', reports: 'view', settings: 'none' },
-      actions: { reassign: false, take_unassigned: false, delete: false, export: true, see_amounts: true }
+      actions: { reassign: false, take_unassigned: false, delete: false, export: true, see_amounts: true, change_prices: false }
     }
   }.deep_stringify_keys.freeze
 

@@ -25,6 +25,11 @@ export const getters = {
   getAccount: $state => id => {
     return findRecordById($state, id);
   },
+  // 2026-12-09: ¿tiene IA? Su llave de OpenAI o Dali incluido (Kontrolya::AiTrial), para no pedir OpenAI de más.
+  hasAiAvailable: ($state, _getters, _rootState, rootGetters) => {
+    const account = findRecordById($state, rootGetters.getCurrentAccountId);
+    return !!(account && account.ai_available);
+  },
   getUIFlags($state) {
     return $state.uiFlags;
   },

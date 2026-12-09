@@ -9,6 +9,8 @@
 class CrmBuilder::Diff
   DAY_NAMES = %w[_ lun mar mié jue vie sáb dom].freeze
   PRESET_WORDS = { 'unit_types' => 'Tipo de unidad', 'surveys' => 'Encuesta' }.freeze
+  TONE_WORDS = { 'cercano' => 'cercano y amable (de tú)', 'formal' => 'formal y respetuoso (de usted)',
+                 'directo' => 'directo y práctico (de tú)' }.freeze
 
   def initialize(snapshot, plan)
     @now = snapshot
@@ -19,8 +21,13 @@ class CrmBuilder::Diff
   def changes
     @changes ||= modules + case_types + reasons + task_outcomes + type_presets('unit_types', UnitSales::Presets, 'unit_sales') +
                  type_presets('equipment_types', Workshop::Presets, 'workshop') + type_presets('surveys', Surveys::Presets, 'surveys') +
-                 appointment_types + agents + working_hours + escalation
+                 # Los productos antes que los tipos de cita (que buscan sus servicios por nombre); el ejemplo al último.
+                 extras + appointment_types + agents + account_wide + CrmBuilder::Extras.example_change(@now, @plan)
   end
+
+  def account_wide = working_hours + escalation + company_tone + format_notes
+
+  def extras = CrmBuilder::Extras.changes(@now, @plan) { |area, name| keep(area, name) }
 
   def kept
     changes
@@ -56,7 +63,7 @@ class CrmBuilder::Diff
     required['workshop'] = true if new_presets('equipment_types').any?
     required['surveys'] = true if new_presets('surveys').any?
     required[CrmBuilder::Appointments::MODULE] = true if CrmBuilder::Appointments.requires_module?(@now, @plan)
-    required
+    required.merge(CrmBuilder::Extras.required_modules(@now, @plan))
   end
 
   def new_presets(key) = Array(@plan[key]) - @now[key].to_a
@@ -140,6 +147,25 @@ class CrmBuilder::Diff
     [{ 'area' => 'escalation', 'action' => 'set', 'times' => times,
        'label' => "Escalamiento en #{without} bandeja(s): aviso al responsable a los #{times['level1_minutes']} min y se te " \
                   "escala a los #{times['level2_minutes']} min (si no eres de la bandeja, a un administrador de ella)" }]
+  end
+
+  # 2026-12-09: el tono de «Cómo habla tu empresa» (los agentes lo toman por omisión).
+  def company_tone
+    tone = @plan['company_tone']
+    return [] if tone.blank?
+    return keep('company_tone', "Tono #{TONE_WORDS[tone]}") || [] if tone == @now['company_tone']
+
+    [{ 'area' => 'company_tone', 'action' => 'set', 'tone' => tone,
+       'label' => "Tono de la empresa: #{TONE_WORDS[tone]} (lo toman tus agentes de IA)" }]
+  end
+
+  # 2026-12-09: las «Indicaciones del formato» de los mensajes de sus agentes.
+  def format_notes
+    notes = @plan['format_notes']
+    return [] if notes.blank? || notes == @now['format_notes']
+
+    [{ 'area' => 'format_notes', 'action' => 'set', 'notes' => notes,
+       'label' => "Formato de los mensajes de tus agentes: «#{notes.truncate(80)}»" }]
   end
 
   def keep(area, name)

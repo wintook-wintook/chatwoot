@@ -9,13 +9,13 @@ sources:
   - app/javascript/dashboard/routes/dashboard/inbox/routes.js
   - app/javascript/dashboard/composables/commands/useInboxHotKeys.js
   - app/javascript/dashboard/i18n/locale/es/inbox.json
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 Junta en una sola lista tus avisos de conversaciones: cuando te asignan una, cuando te mencionan, cuando llega un mensaje nuevo en una tuya o en una donde participas, y otros. Al abrir un aviso ves su conversación al lado y la contestas ahí mismo.
 
 ## Dónde está
-Conversaciones › Vista de bandeja, en el menú de la izquierda. Solo sale si tu empresa la tiene encendida. La pantalla se llama «Bandeja de entrada».
+Conversaciones › Vista de bandeja ([[inbox_view]]), en el menú de la izquierda. Solo sale si tu empresa la tiene encendida. La pantalla se llama «Bandeja de entrada».
 
 ## Cómo se hace
 ### Ver y abrir tus avisos
@@ -39,11 +39,11 @@ Conversaciones › Vista de bandeja, en el menú de la izquierda. Solo sale si t
 2. Elige «Marcar todo como leído», «Eliminar todo» o «Eliminar todo lo leído».
 
 ## Límites
-- Aquí solo se manejan avisos: asignar, etiquetar o resolver se hace en la conversación que se abre al lado, igual que en Todas las Conversaciones.
+- Aquí solo se manejan avisos: asignar, etiquetar o resolver se hace en la conversación que se abre al lado, igual que en Todas las Conversaciones ([[conversations]]).
 - Eliminar un aviso no borra ni resuelve la conversación.
 
 ## Dudas frecuentes
-- No veo «Vista de bandeja»: tu empresa no la tiene encendida. Para lo que te mencionan, usa Conversaciones › Menciones.
+- No veo «Vista de bandeja»: tu empresa no la tiene encendida. Para lo que te mencionan, usa Conversaciones › Menciones ([[mentions]]).
 - La lista dice «Sin notificaciones»: no tienes avisos por ver; revisa en «Mostrar» si los tienes ocultos por estar leídos o pospuestos. Mientras no abras ninguno, a la derecha sale «Notificaciones de todas las bandejas de entrada suscritas».
 
 ## Quién puede

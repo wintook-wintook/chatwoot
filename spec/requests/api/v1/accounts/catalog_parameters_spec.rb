@@ -89,7 +89,7 @@ RSpec.describe 'Catalog Parameters API' do
   end
 
   describe 'retenciones' do
-    let(:org_moral) { account.organizations.create!(name: 'Constructora SA', tax_id: 'CON010101AB1') }
+    let(:org_moral) { account.organizations.create!(name: 'Constructora SA', tax_id: 'CON010101AB1', withholds_taxes: true) }
     let(:org_fisica) { account.organizations.create!(name: 'Juan Pérez', tax_id: 'PEJJ800101AB1') }
 
     before do
@@ -107,7 +107,7 @@ RSpec.describe 'Catalog Parameters API' do
       quote
     end
 
-    it 'vienen de fábrica y el producto lleva las suyas; solo se restan si el cliente es persona moral' do
+    it 'vienen de fábrica y el producto lleva las suyas; solo se restan si la organización retiene impuestos' do
       ret_iva = account.tax_rates.withholding.find_by(name: 'Ret. IVA 10.67 %')
       ret_isr = account.tax_rates.withholding.find_by(name: 'Ret. ISR 10 %')
       expect(ret_iva.percent).to eq(BigDecimal('10.6667'))

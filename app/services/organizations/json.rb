@@ -26,11 +26,20 @@ module Organizations::Json
 
   def detail(organization)
     item(organization).merge(
-      contacts: organization.contacts.order(:name).map { |c| c.slice(:id, :name, :email, :phone_number) },
+      contacts: contacts(organization),
       events: events(organization), currency: named(organization.currency),
       created_by: named(organization.created_by), updated_by: named(organization.updated_by),
       addresses: organization.addresses.includes(city: { state: :country }).map { |a| Crm::OrganizationJson.address(a) }
     )
+  end
+
+  # Sus contactos y, después, los de otras organizaciones que también trabajan con ella (con su papel), 2026-12-09.
+  def contacts(organization)
+    own = organization.contacts.order(:name).map { |c| c.slice(:id, :name, :email, :phone_number).merge(related: false) }
+    related = organization.contact_organizations.includes(:contact).sort_by { |link| link.contact.name.to_s }.map do |link|
+      link.contact.slice(:id, :name, :email, :phone_number).merge(related: true, role: link.role, link_id: link.id)
+    end
+    own + related
   end
 
   def events(organization)

@@ -23,29 +23,29 @@ sources:
   - app/services/reports/attention_rules.rb
   - app/services/reports/attention_by_user.rb
   - app/services/reports/typical.rb
-reviewed: 2026-12-08
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 Informes junta en un solo menú la foto del negocio, los dashboards de cada área y el detalle de cómo se atienden las conversaciones.
 
 ## Dónde está
 En el menú Informes, en este orden:
-- Resumen del negocio: la foto de toda la empresa. Es la misma pantalla que Inicio › Mi negocio.
-- Dashboard de ventas: cómo van las oportunidades (es el mismo «Dashboard» de Ventas › Oportunidades).
-- Dashboard de servicio: los casos de servicio (el mismo «Dashboard» de Servicio › Casos). Abre la última clase de servicio que usaste (Soporte, si no has usado otra).
+- Resumen del negocio ([[business_summary_report]]): la foto de toda la empresa. Es la misma pantalla que Inicio › Mi negocio.
+- Dashboard de ventas ([[pipeline]]): cómo van las oportunidades (es el mismo «Dashboard» de Ventas › Oportunidades).
+- Dashboard de servicio ([[service_dashboard]]): los casos de servicio (el mismo «Dashboard» de Servicio › Casos). Abre la última clase de servicio que usaste (Soporte, si no has usado otra).
 - Venta en ruta ([[route_sales_report]], solo con el módulo «Venta en ruta y reparto»): efectividad por vendedor y repartos por chofer. Detalle en la guía [[venta_en_ruta]].
 - Calificaciones ([[case_ratings]]): lo que calificaron los clientes al cerrar sus casos. Detalle en la guía [[calificaciones]].
 - Rentabilidad ([[profitability]]): lo que te deja cada cliente, ingreso contra horas por costo. Detalle en la guía [[rentabilidad]].
-- Dashboard de clientes: prospectos y clientes.
-- Dashboard de campañas: los seguimientos de los Agentes IA (el mismo de Campañas › Dashboard).
-- Conversaciones (se despliega): primero Análisis de conversaciones ([[conversation_analysis]]: Dali lee una muestra de conversaciones y te dice de qué hablan, quejas, ventas que se escapan y clientes molestos; detalle abajo), luego En vivo, Conversaciones, Por usuario, Por equipo, Por bandeja, Por etiqueta y Satisfacción (CSAT).
+- Dashboard de clientes ([[clients_dashboard]]): prospectos y clientes.
+- Dashboard de campañas ([[campaigns_dashboard]]): los seguimientos de los Agentes IA (el mismo de Campañas › Dashboard).
+- Conversaciones (se despliega): primero Análisis de conversaciones ([[conversation_analysis]]: Dali lee una muestra de conversaciones y te dice de qué hablan, quejas, ventas que se escapan y clientes molestos; detalle abajo), luego En vivo ([[reports_live]]), Conversaciones ([[reports_conversations]]), Por usuario ([[reports_agents]]), Por equipo, Por bandeja, Por etiqueta y Satisfacción (CSAT).
 Al pulsar Informes en el menú principal se abre En vivo. Los dashboards de ventas y de servicio solo salen si tu empresa usa casos; Análisis de conversaciones, a quien ve Mi negocio; Por equipo, solo si la cuenta tiene equipos; Por etiqueta, solo si tiene etiquetas; Satisfacción (CSAT), solo si alguna bandeja manda la encuesta. «Bot» ya no sale en el menú: medía el bot de Chatwoot, no los agentes de IA de Kontrolya (lo que contestan los agentes de IA sale en Conversaciones y Por usuario).
 
 ## Qué contesta cada uno
 - Resumen del negocio: lo que necesita atención hoy y cómo van ventas, soporte, órdenes, proyectos y conversaciones en el período. Detalle abajo.
-- Dashboard de ventas: cuánto se vendió y qué hay en juego. Detalle en la guía dashboard_ventas.
+- Dashboard de ventas: cuánto se vendió y qué hay en juego. Detalle en la guía [[dashboard_ventas]].
 - Dashboard de servicio: cómo van los casos de Soporte, Órdenes o Proyectos. Detalle abajo.
-- Dashboard de clientes: cuántos prospectos y clientes hay, cuántos llegaron por mes, la conversión a cliente y los días de prospecto a cliente. Detalle en la guía dashboard_clientes.
+- Dashboard de clientes: cuántos prospectos y clientes hay, cuántos llegaron por mes, la conversión a cliente y los días de prospecto a cliente. Detalle en la guía [[dashboard_clientes]].
 - Rentabilidad: qué clientes te dejan y cuáles te cuestan (contratos y horas cobrables contra horas dedicadas × costo por hora).
 - Venta en ruta: visitas, pedidos y su efectividad por vendedor (con los motivos de «no compró»), entregas y diferencias de efectivo por chofer y, con Control de viáticos, lo gastado.
 - Dashboard de campañas: seguimientos por estado, por canal y por Agente IA, embudo de intención, citas próximas y seguimientos vencidos. Se filtra por fechas, canal, Agente IA y estado.
@@ -142,18 +142,18 @@ Son los mismos números que usa el análisis por usuario y los que contesta Dali
 ## Límites
 - En vivo no se puede ver de fechas pasadas; para eso usa Conversaciones.
 - Bot y Satisfacción (CSAT) no tienen «Horas laborales»; CSAT tampoco «Agrupar por», y Bot no tiene botón de descarga.
-- «Explícame la semana» y el «Análisis de conversaciones con Dali» se encienden o apagan en Ajustes › Casos y etapas › Inteligencia artificial; el análisis además necesita la integración de OpenAI.
+- «Explícame la semana» y el «Análisis de conversaciones con Dali» se encienden o apagan en Ajustes › Casos y etapas › Inteligencia artificial ([[case_ai]]); el análisis además necesita la integración de OpenAI.
 
 ## Dudas frecuentes
 - No veo Informes en el menú: tu rol no tiene el área Informes. Pídeselo a tu administrador.
-- No veo el Resumen del negocio: lo ven el Administrador y los roles con Informes; a alguien más se le da en Ajustes › Casos y etapas › Resumen del negocio: acceso (esa persona lo ve en Inicio › Mi negocio). Sin acceso sale «No tienes acceso al Resumen del negocio. Pídeselo a un administrador.».
+- No veo el Resumen del negocio: lo ven el Administrador y los roles con Informes; a alguien más se le da en Ajustes › Casos y etapas › Resumen del negocio: acceso ([[business_summary_access]]) (esa persona lo ve en Inicio › Mi negocio). Sin acceso sale «No tienes acceso al Resumen del negocio. Pídeselo a un administrador.».
 - ¿Por qué no sale el bloque de Órdenes o Proyectos? El Resumen solo muestra las clases de caso que tu empresa usa (que tienen al menos un tipo de caso).
 - La gráfica dice «No hemos recibido suficientes puntos de datos…»: no hay datos en ese periodo; prueba uno más largo.
 - ¿Por qué antes la primera respuesta decía días? Se medía desde que se creó la conversación, aunque el cliente nunca hubiera escrito, y era promedio. Desde 2026-12-07 se mide desde el mensaje del cliente, es el tiempo típico y la IA va aparte; los últimos 90 días se recalcularon con la regla nueva.
 - ¿Por qué cambió el número de conversaciones? Ya no cuenta el chat interno del equipo.
 - ¿En vivo no cuadra con el chat? Desde 2026-12-08 sí: «Abiertas» y «No asignadas» de En vivo son las mismas que «Todas» y «No asignadas» del chat (para quien ve todas las bandejas). El chat interno ya no se cuenta en esas pestañas: tiene su sección «Chat interno» (y sale en Menciones si te mencionan).
 - No veo Por equipo, Por etiqueta o Satisfacción: salen solo si la cuenta tiene equipos, etiquetas o la encuesta de satisfacción prendida en alguna bandeja.
-- Lo que se hizo en cada tarea no está aquí: está en Inicio › Reportes.
+- Lo que se hizo en cada tarea no está aquí: está en Inicio › Reportes ([[task_reports]]).
 - Tus avisos están en Inicio › Mi resumen, pestaña «Notificaciones».
 
 ## Quién puede

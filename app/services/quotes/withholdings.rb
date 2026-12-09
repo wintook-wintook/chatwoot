@@ -1,6 +1,7 @@
 # Cotizaciones — retenciones (Ret. IVA, Ret. ISR…): cada partida guarda las suyas (copia con nombre y porcentaje,
 # QuoteItem#withholdings) y la cotización las resta del total solo si apply_withholdings está marcado. Se marca
-# solo cuando el cliente es persona moral: el RFC de su organización tiene 12 caracteres (el de persona física, 13).
+# sola cuando la organización del cliente tiene «Retiene impuestos» (withholds_taxes, en su ficha; 2026-12-08: antes
+# se adivinaba por el RFC de 12 caracteres, que se queda en moral? para quien lo necesite).
 #
 #   Quotes::Withholdings.moral?(organization)          → true / false
 #   Quotes::Withholdings.for_contact(contact, org_id)  → si aplica a la cotización de ese cliente
@@ -18,7 +19,7 @@ module Quotes::Withholdings
 
   def for_contact(contact, organization_id = nil)
     organization = Organization.find_by(id: organization_id, account_id: contact&.account_id) if organization_id.present?
-    moral?(organization || contact&.organization)
+    (organization || contact&.organization)&.withholds_taxes? || false
   end
 
   def clean(raw)

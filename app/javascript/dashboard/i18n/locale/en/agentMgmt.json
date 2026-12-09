@@ -180,7 +180,8 @@
       "EXPORT": "Export",
       "SEE_AMOUNTS": "See amounts",
       "CAPTURE_EXPENSES": "Capture expenses for others",
-      "APPROVE_EXPENSES": "Approve and reimburse expenses"
+      "APPROVE_EXPENSES": "Approve and reimburse expenses",
+      "CHANGE_PRICES": "Change prices on quotes (without it, only «Variable price» items)"
     }
   }
 }

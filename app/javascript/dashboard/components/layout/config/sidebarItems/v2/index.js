@@ -198,7 +198,7 @@ const CATALOG_GROUPS = [
       'sales_conditions',
       'contract_types',
       'route_fleet',
-      'unit_types',
+      'appointment_types', // 2026-12-09: de Casos y servicio a Ventas (a pedido)
     ],
   },
   {
@@ -213,7 +213,7 @@ const CATALOG_GROUPS = [
       'gestorTickets_task_outcomes',
       'workshop_equipment_types',
       'obligation_types',
-      'appointment_types',
+      'unit_types', // 2026-12-09: de Ventas a Casos y servicio (a pedido)
     ],
   },
   {
@@ -406,6 +406,16 @@ export const primaryMenuV2 = (accountId, route) => {
       toState: url('dashboard'),
       toStateName: 'home',
     },
+    // 2026-12-09: Clientes va debajo de Conversaciones.
+    {
+      icon: 'book-contacts',
+      key: 'contacts',
+      label: 'CLIENTS',
+      featureFlag: FEATURE_FLAGS.CRM,
+      // La primera opción del menú: Organizaciones.
+      toState: url('organizations'),
+      toStateName: 'organizations_list',
+    },
     // 2026-12-03: ya no hay «Agenda» en el menú principal: Mi día y Tareas son pestañas de Mi resumen, Reportes y
     // Mis visitas están en Inicio y el calendario en los accesos de arriba.
     {
@@ -448,15 +458,6 @@ export const primaryMenuV2 = (accountId, route) => {
       toStateName: 'crmzeus_articles',
     },
     {
-      icon: 'book-contacts',
-      key: 'contacts',
-      label: 'CLIENTS',
-      featureFlag: FEATURE_FLAGS.CRM,
-      // La primera opción del menú: Organizaciones.
-      toState: url('organizations'),
-      toStateName: 'organizations_list',
-    },
-    {
       icon: 'megaphone',
       key: 'campaigns',
       label: 'CAMPAIGNS_V2',
@@ -473,14 +474,7 @@ export const primaryMenuV2 = (accountId, route) => {
       toState: url('tracking-dashboard/ready-agents'),
       toStateName: 'ready_agents',
     },
-    {
-      icon: 'arrow-trending-lines',
-      key: 'reports',
-      label: 'REPORTS',
-      featureFlag: FEATURE_FLAGS.REPORTS,
-      toState: url('reports'),
-      toStateName: 'account_overview_reports',
-    },
+    // 2026-12-09: Catálogos va debajo de Agentes IA.
     // Abre el primer catálogo que la persona puede ver (Sidebar#resolveAlternative
     // revisa función y permiso); sin ninguno, no sale.
     (() => {
@@ -498,6 +492,14 @@ export const primaryMenuV2 = (accountId, route) => {
         alternatives: rest.map(target),
       };
     })(),
+    {
+      icon: 'arrow-trending-lines',
+      key: 'reports',
+      label: 'REPORTS',
+      featureFlag: FEATURE_FLAGS.REPORTS,
+      toState: url('reports'),
+      toStateName: 'account_overview_reports',
+    },
     // El Centro de ayuda ya no va en el menú principal: está en Agentes IA, junto a Bases de
     // conocimiento (sus artículos son una de las fuentes que leen los agentes).
     {
@@ -724,7 +726,7 @@ const ventas = accountId => {
       },
       // Plan-Venta-Unidades U1 — piezas únicas que se venden una vez (autos, lotes, casas).
       {
-        icon: 'grid',
+        icon: 'archive', // 'grid' no existe en los íconos de la app (salía sin ícono)
         label: 'UNIT_INVENTORY',
         capability: 'unit_inventory',
         toState: frontendURL(`accounts/${accountId}/unit-inventory`),
@@ -1038,6 +1040,7 @@ const catalogos = accountId => ({
     'sales_routes',
     'surveys_catalog',
     'appointment_types',
+    'unit_types', // faltaba: al entrar se escondía el menú de Catálogos (2026-12-09)
   ],
   menuItems: catalogGroups(accountId),
 });

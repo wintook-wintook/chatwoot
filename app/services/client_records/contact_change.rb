@@ -16,7 +16,7 @@ class ClientRecords::ContactChange
 
     contact = @record.account.contacts.find_by(id: @id)
     return nil unless contact
-    return nil if @record.organization_id && contact.organization_id != @record.organization_id
+    return nil if @record.organization_id && !contact.works_with?(@record.organization_id) # también con las que trabaja
 
     { contact_id: contact.id }
   end

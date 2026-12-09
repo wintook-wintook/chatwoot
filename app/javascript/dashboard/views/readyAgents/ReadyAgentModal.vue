@@ -20,6 +20,8 @@ import SourceOrder, { addSource } from './SourceOrder.vue';
 import WizardTabs from './WizardTabs.vue';
 import SubTabs from './SubTabs.vue';
 import AgentVoice from './AgentVoice.vue';
+import AgentTone from './AgentTone.vue';
+import AttendHours from './AttendHours.vue';
 import AgentBusiness from './AgentBusiness.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
 import PriceQuote, { flowOf, settingsFor } from './PriceQuote.vue';
@@ -100,7 +102,7 @@ const blank = kind => ({
     // Cuándo es «caliente» (si no, la regla de siempre: lo necesita este mes y tiene presupuesto o decide).
     hot_when: '',
     discard_when: '',
-    tone: 'cercano',
+    tone: 'empresa', // 2026-12-09: parte de «Cómo habla tu empresa» (AgentTone)
     // «Cómo habla tu empresa» que cambió solo para este agente (AgentVoice).
     voice: {},
     voice_mode: 'company',
@@ -112,6 +114,7 @@ const blank = kind => ({
     only_prospects: true,
     // Plan-Agenda-Citas: con un tipo de cita, lo de abajo sale del tipo ('' = sus campos de siempre).
     appointment_type_id: '',
+    appointment_offer: 'slots', // cómo ofrece la cita: slots | link | both (AppointmentTypePicker)
     // Citas: con quién (Google conectado), duración, tipo y lugar o liga.
     appointment_user_ids: [],
     appointment_minutes: '30',
@@ -161,6 +164,8 @@ export default {
     QuoteFollow,
     TemplateEye,
     AgentVoice,
+    AgentTone,
+    AttendHours,
     WizardTabs,
     SubTabs,
     AgentBusiness,
@@ -270,8 +275,15 @@ export default {
     appointment() {
       return this.form.settings.objective === 'appointment';
     },
-    tones() {
-      return ['cercano', 'formal', 'directo', 'empresa'];
+    // Con un tipo de cita y Agenda avanzada, los avisos al cliente los define el tipo (Motor2::AppointmentNotice).
+    typeOwnsNotices() {
+      return (
+        !!this.form.settings.appointment_type_id &&
+        this.$store.getters['accounts/hasCapability'](
+          Number(this.$route.params.accountId),
+          'booking_pro'
+        )
+      );
     },
     contactFields() {
       return CONTACT_FIELDS;
@@ -784,14 +796,7 @@ export default {
                 />
               </label>
             </div>
-            <label class="block">
-              <span class="field-label">{{ t('FIELDS.TONE') }}</span>
-              <select v-model="form.settings.tone">
-                <option v-for="tone in tones" :key="tone" :value="tone">
-                  {{ t(`TONES.${tone}`) }}
-                </option>
-              </select>
-            </label>
+            <AgentTone v-model="form.settings.tone" />
             <ReplyWait v-model="form.settings.reply_wait" />
             <div>
               <span class="field-label">{{ t('FIELDS.INBOXES') }}</span>
@@ -1148,7 +1153,15 @@ export default {
               <h4 class="m-0 text-sm font-semibold">
                 {{ t('FOLLOW_STAGES.APPOINTMENT') }}
               </h4>
-              <template v-if="appointment">
+              <!-- Un solo dueño (2026-12-09): con un tipo de cita (Agenda avanzada) los avisos son del tipo -->
+              <p
+                v-if="appointment && typeOwnsNotices"
+                class="m-0 text-xs text-slate-600 dark:text-slate-300"
+                data-test="appointment-notice-by-type"
+              >
+                {{ t('FIELDS.APPOINTMENT_NOTICE_BY_TYPE') }}
+              </p>
+              <template v-else-if="appointment">
                 <label class="flex items-start gap-2 text-sm">
                   <input
                     v-model="form.settings.appointment_notice.on"
@@ -1199,21 +1212,10 @@ export default {
               <h4 class="m-0 text-sm font-semibold">
                 {{ t('FOLLOW_STAGES.SELLER') }}
               </h4>
-              <label class="block">
-                <span class="field-label">{{ t('FIELDS.ATTEND_HOURS') }}</span>
-                <select v-model.number="form.settings.attend_hours">
-                  <option v-for="h in [0, 1, 2, 4, 8]" :key="h" :value="h">
-                    {{
-                      h
-                        ? t('FIELDS.ATTEND_HOURS_N', { n: h })
-                        : t('FIELDS.ATTEND_OFF')
-                    }}
-                  </option>
-                </select>
-                <span class="block mt-1 text-xs text-slate-500">{{
-                  t('FIELDS.ATTEND_HINT')
-                }}</span>
-              </label>
+              <AttendHours
+                v-model="form.settings.attend_hours"
+                :inbox-ids="form.inbox_ids"
+              />
             </section>
           </template>
 
@@ -1234,86 +1236,90 @@ export default {
               <!-- Plan-Agenda-Citas: el tipo de cita de la cuenta (vacío = los campos de abajo) -->
               <AppointmentTypePicker
                 v-model="form.settings.appointment_type_id"
+                :offer.sync="form.settings.appointment_offer"
               />
-              <span
-                v-if="!form.settings.appointment_type_id"
-                class="field-label !mb-0"
-                >{{ t('FIELDS.APPOINTMENT_USERS') }}</span
-              >
-              <p
-                v-if="!calendarUsers.length"
-                class="m-0 text-xs text-amber-700"
-              >
-                {{ t('FIELDS.NO_CALENDARS') }}
-              </p>
-              <div v-else class="flex flex-wrap gap-1.5">
-                <button
-                  v-for="u in calendarUsers"
-                  :key="u.id"
-                  type="button"
-                  class="px-2.5 py-1 text-xs border rounded-full"
-                  :class="
-                    calendarUserOn(u.id)
-                      ? 'border-woot-500 bg-woot-50 text-woot-700 dark:bg-woot-900/30 dark:text-woot-200'
-                      : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300'
-                  "
-                  @click="toggleCalendarUser(u.id)"
+              <!-- Sin tipo de cita: con quién, duración, tipo, lugar y servicios. Con tipo, todo sale del tipo (no se repite). -->
+              <template v-if="!form.settings.appointment_type_id">
+                <span class="field-label !mb-0">{{
+                  t('FIELDS.APPOINTMENT_USERS')
+                }}</span>
+                <p
+                  v-if="!calendarUsers.length"
+                  class="m-0 text-xs text-amber-700"
                 >
-                  {{ u.name }}
-                </button>
-              </div>
-              <div class="grid grid-cols-3 gap-3">
-                <label class="block">
-                  <span class="field-label">{{
-                    t('FIELDS.APPOINTMENT_MINUTES')
-                  }}</span>
-                  <select v-model="form.settings.appointment_minutes">
-                    <option
-                      v-for="m in ['15', '30', '45', '60', '90']"
-                      :key="m"
-                      :value="m"
-                    >
-                      {{ t('FIELDS.MINUTES', { n: m }) }}
-                    </option>
-                  </select>
-                </label>
-                <label class="block">
-                  <span class="field-label">{{
-                    t('FIELDS.APPOINTMENT_KIND')
-                  }}</span>
-                  <select v-model="form.settings.appointment_kind">
-                    <option v-for="k in appointmentKinds" :key="k" :value="k">
-                      {{ t(`APPOINTMENT_KINDS.${k}`) }}
-                    </option>
-                  </select>
-                </label>
-                <label class="block">
-                  <span class="field-label">{{
-                    t('FIELDS.APPOINTMENT_LOCATION')
-                  }}</span>
+                  {{ t('FIELDS.NO_CALENDARS') }}
+                </p>
+                <div v-else class="flex flex-wrap gap-1.5">
+                  <button
+                    v-for="u in calendarUsers"
+                    :key="u.id"
+                    type="button"
+                    class="px-2.5 py-1 text-xs border rounded-full"
+                    :class="
+                      calendarUserOn(u.id)
+                        ? 'border-woot-500 bg-woot-50 text-woot-700 dark:bg-woot-900/30 dark:text-woot-200'
+                        : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300'
+                    "
+                    @click="toggleCalendarUser(u.id)"
+                  >
+                    {{ u.name }}
+                  </button>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                  <label class="block">
+                    <span class="field-label">{{
+                      t('FIELDS.APPOINTMENT_MINUTES')
+                    }}</span>
+                    <select v-model="form.settings.appointment_minutes">
+                      <option
+                        v-for="m in ['15', '30', '45', '60', '90']"
+                        :key="m"
+                        :value="m"
+                      >
+                        {{ t('FIELDS.MINUTES', { n: m }) }}
+                      </option>
+                    </select>
+                  </label>
+                  <label class="block">
+                    <span class="field-label">{{
+                      t('FIELDS.APPOINTMENT_KIND')
+                    }}</span>
+                    <select v-model="form.settings.appointment_kind">
+                      <option v-for="k in appointmentKinds" :key="k" :value="k">
+                        {{ t(`APPOINTMENT_KINDS.${k}`) }}
+                      </option>
+                    </select>
+                  </label>
+                  <label class="block">
+                    <span class="field-label">{{
+                      t('FIELDS.APPOINTMENT_LOCATION')
+                    }}</span>
+                    <input
+                      v-model="form.settings.appointment_location"
+                      type="text"
+                      :placeholder="
+                        t('FIELDS.APPOINTMENT_LOCATION_PLACEHOLDER')
+                      "
+                    />
+                  </label>
+                </div>
+                <p class="m-0 text-xs text-slate-500">
+                  {{ t('FIELDS.APPOINTMENT_HINT') }}
+                </p>
+                <label class="flex items-start gap-2 text-sm">
                   <input
-                    v-model="form.settings.appointment_location"
-                    type="text"
-                    :placeholder="t('FIELDS.APPOINTMENT_LOCATION_PLACEHOLDER')"
+                    v-model="form.settings.appointment_services"
+                    type="checkbox"
+                    class="!m-0 mt-1"
                   />
-                </label>
-              </div>
-              <p class="m-0 text-xs text-slate-500">
-                {{ t('FIELDS.APPOINTMENT_HINT') }}
-              </p>
-              <label class="flex items-start gap-2 text-sm">
-                <input
-                  v-model="form.settings.appointment_services"
-                  type="checkbox"
-                  class="!m-0 mt-1"
-                />
-                <span>
-                  {{ t('FIELDS.APPOINTMENT_SERVICES') }}
-                  <span class="block text-xs text-slate-500">
-                    {{ t('FIELDS.APPOINTMENT_SERVICES_HINT') }}
+                  <span>
+                    {{ t('FIELDS.APPOINTMENT_SERVICES') }}
+                    <span class="block text-xs text-slate-500">
+                      {{ t('FIELDS.APPOINTMENT_SERVICES_HINT') }}
+                    </span>
                   </span>
-                </span>
-              </label>
+                </label>
+              </template>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <label class="block">

@@ -6,6 +6,7 @@
 <script>
 import CustomAttributes from 'dashboard/routes/dashboard/conversation/customAttributes/CustomAttributes.vue';
 import ContactOrganization from './ContactOrganization.vue';
+import ContactRelatedOrganizations from './ContactRelatedOrganizations.vue';
 
 const formatDate = unix =>
   unix
@@ -18,7 +19,11 @@ const formatDate = unix =>
 
 export default {
   name: 'ContactDataColumn',
-  components: { CustomAttributes, ContactOrganization },
+  components: {
+    CustomAttributes,
+    ContactOrganization,
+    ContactRelatedOrganizations,
+  },
   props: {
     contact: { type: Object, required: true },
   },
@@ -48,6 +53,10 @@ export default {
 <template>
   <div class="flex flex-col gap-6 p-4">
     <ContactOrganization :contact="contact" />
+    <ContactRelatedOrganizations
+      v-if="contact.organization_id"
+      :contact="contact"
+    />
     <!-- Plan-Encuestas: desde 2026-12-08 en la pestaña «Encuestas» (ContactSurveysTab), con el diagnóstico de Dali -->
     <section>
       <h3

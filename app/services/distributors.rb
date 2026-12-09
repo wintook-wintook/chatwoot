@@ -2,7 +2,8 @@
 
 # Rol «Distribuidor» (2026-12-03). Vende como el vendedor pero más cerrado (lista blanca acordada con el usuario):
 #   - cotiza solo productos del catálogo, al precio de SU lista (la del usuario, o la primera marcada «Para
-#     distribuidores»); no cambia el precio, la condición de pago, la condición general ni a quién se le asigna;
+#     distribuidores»); desde 2026-12-08 busca todo el catálogo: lo que no está en su lista va al precio de venta del
+#     catálogo (o $0 si no tiene); no cambia el precio, la condición de pago, la condición general ni a quién se le asigna;
 #     el descuento sí es libre. No ve el costo ni las otras listas.
 #   - el formato sí lo elige (2026-12-08); en las cotizaciones de un distribuidor la variable «costo» de las
 #     columnas calculadas sale «—» (quote?), para que ningún formato le enseñe el costo.
@@ -26,23 +27,33 @@ module Distributors
     available.where(for_distributors: true).order(:position, :name).pick(:id)
   end
 
-  # Un renglón de su cotización: solo del catálogo y con el precio de su lista (el descuento lo pone él).
-  def item_attrs(account, list_id, attrs)
+  # Un renglón de su cotización: solo del catálogo y con el precio de su lista (el descuento lo pone él). Si puede
+  # cambiar el precio de ese producto («Precio variable» o «Cambiar precios» en su rol: Quotes::PriceGuard, con su
+  # grant) se queda el precio que escribió.
+  # quote: para convertir a su moneda con su tipo de cambio (Quotes::Exchange).
+  def item_attrs(account, list_id, attrs, grant: nil, quote: nil)
     attrs = attrs.to_h.symbolize_keys
     item = account.catalog_items.find_by(id: attrs[:catalog_item_id])
     raise ArgumentError, I18n.t('distributors.only_catalog') unless item
 
-    row = list_id && item.list_prices.find_by(price_list_id: list_id)
-    raise ArgumentError, I18n.t('distributors.no_price', name: item.name) unless row
+    return attrs if grant && attrs[:unit_price].present? && Quotes::PriceGuard.can_change?(grant, item)
 
-    attrs.merge(unit_price: item.quote_unit_price(row.price))
+    price = item.quote_unit_price(list_price(item, list_id))
+    price = Quotes::PriceGuard.fixed_price(item, list_id, quote: quote) if quote
+    attrs.merge(unit_price: price)
   end
 
-  # Lo que puede mandar de la cotización (lo bloqueado se ignora); al crearla, con su lista.
+  # El precio de su lista o, si el producto no está en ella (o no tiene lista), el de venta del catálogo (0 si no hay).
+  def list_price(item, list_id)
+    row = list_id && item.list_prices.find_by(price_list_id: list_id)
+    (row ? row.price : item.price).to_d
+  end
+
+  # Lo que puede mandar de la cotización (lo bloqueado se ignora). Su lista SIEMPRE es la configurada en su cuenta
+  # (2026-12-08: también al editar una que traía otra o ninguna); al crearla, además, queda como responsable.
   def quote_params(params, account_user, creating:)
-    allowed = params.to_h.symbolize_keys.except(*QUOTE_LOCKED)
-    (creating ? allowed.merge(price_list_id: price_list_id(account_user), assignee_id: account_user.user_id) : allowed)
-      .with_indifferent_access
+    allowed = params.to_h.symbolize_keys.except(*QUOTE_LOCKED).merge(price_list_id: price_list_id(account_user))
+    (creating ? allowed.merge(assignee_id: account_user.user_id) : allowed).with_indifferent_access
   end
 
   # ¿La cotización es de un distribuidor (su vendedor tiene ese rol en la cuenta)?

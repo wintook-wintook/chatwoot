@@ -104,6 +104,12 @@ export default {
             <small v-if="item.sku" class="text-xs text-slate-500">
               · {{ item.sku }}
             </small>
+            <small
+              v-if="item.catalog_status === 'uncatalogued'"
+              class="px-1 ml-1 text-[11px] rounded bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
+            >
+              {{ $t('CATALOG.ZEUS.UNCATALOGUED') }}
+            </small>
           </span>
           <span class="text-xs text-slate-500 dark:text-slate-400">
             {{ $t(`CATALOG.KINDS.${item.kind}`) }}

@@ -35,7 +35,6 @@
 <script>
 import { mapGetters } from 'vuex';
 import KanbanColumn from '../components/kanban/kanbanColumn.vue';
-import KanbanConversationCard from '../components/kanban/KanbanConversationCard.vue';
 import ProcessModal from '../components/kanban/ProcessModal.vue';
 import TypeProcessModal from '../components/kanban/TypeProcessModal.vue';
 import FunnelMetricsModal from '../components/kanban/funnel/FunnelMetricsModal.vue';
@@ -43,8 +42,9 @@ import { useAlert } from 'dashboard/composables';
 import kanbanMixin from 'dashboard/mixins/kanbanMixin';
 
 // Embudo de contactos — cuántos días de Convertido/Descartado se ven (lo recuerda cada quien).
+// -1 = «Hoy» (desde la medianoche de quien lo ve, 2026-12-09); 0 = todas.
 const CLOSED_DAYS_KEY = 'kanban_closed_days';
-const CLOSED_DAYS_OPTIONS = [7, 30, 90, 0];
+const CLOSED_DAYS_OPTIONS = [-1, 7, 30, 90, 0];
 const DEFAULT_CLOSED_DAYS = 30;
 const readClosedDays = () => {
   try {
@@ -54,12 +54,11 @@ const readClosedDays = () => {
     return DEFAULT_CLOSED_DAYS;
   }
 };
-//import { frontendURL } from '../helper/URLHelper';
+// import { frontendURL } from '../helper/URLHelper';
 export default {
   name: 'KanbanBoard',
   components: {
     KanbanColumn,
-    KanbanConversationCard,
     ProcessModal,
     TypeProcessModal,
     FunnelMetricsModal,
@@ -79,10 +78,6 @@ export default {
     // NUEVA prop para recibir el typeId desde la ruta
     typeId: {
       type: Number,
-      default: null,
-    },
-    labelTypeName: {
-      type: String,
       default: null,
     },
   },
@@ -107,8 +102,8 @@ export default {
       // 🆕 NUEVAS PROPIEDADES PARA FILTROS
       filters: {
         assigneeFilter: 'all', // 'all', 'me', 'unassigned', o ID específico
-        statusFilter: 'all',   // 'all', 'open', 'pending', 'resolved', etc.
-        labelFilter: null,     // null o label específico
+        statusFilter: 'all', // 'all', 'open', 'pending', 'resolved', etc.
+        labelFilter: null, // null o label específico
       },
 
       // 🆕 PROPIEDADES PARA DRAG & DROP
@@ -119,21 +114,14 @@ export default {
 
   computed: {
     ...mapGetters({
-      conversations: 'kanbanConversations/getKanbanConversations',
-      meta: 'kanbanConversations/getMeta',
-      currentFilters: 'kanbanConversations/getCurrentFilters',
       uiFlags: 'kanbanConversations/getUIFlags',
       agents: 'agents/getAgents',
-      currentUser: 'getCurrentUser',
     }),
 
     // Mapear los kanban types desde el store
     kanbanTypes() {
-      console.log('🔄 Computando kanbanTypes desde store...');
-
       const storeData = this.$store.state.kanbanTypeProcesses;
       if (!storeData || !storeData.records) {
-        console.log('❌ No hay datos en el store');
         return [];
       }
 
@@ -148,7 +136,6 @@ export default {
         kanban_processes: record.kanban_processes || [],
       }));
 
-      console.log('✅ Kanban types mapeados:', types);
       return types;
     },
 
@@ -159,7 +146,7 @@ export default {
       }
 
       return this.kanbanTypes.find(
-        type => type.id == this.selectedProcessId
+        type => String(type.id) === String(this.selectedProcessId)
       );
     },
 
@@ -174,18 +161,17 @@ export default {
     },
 
     pageTitle() {
-      console.log('🔍 COMPUTING pageTitle...');
-
       if (this.activeView === 'management') {
         return this.$t('KANBAN.PROCESSES.TITLE');
       }
       if (this.label) {
         const title = `${this.$t('KANBAN.BOARD.TITLE')} - Label: ${this.label}`;
-        console.log('✅ Título con label:', title);
         return title;
       }
       if (this.statusFilter) {
-        return `${this.$t('KANBAN.BOARD.TITLE')} - Status: ${this.statusFilter}`;
+        return `${this.$t('KANBAN.BOARD.TITLE')} - Status: ${
+          this.statusFilter
+        }`;
       }
 
       return this.$t('KANBAN.BOARD.TITLE');
@@ -206,7 +192,7 @@ export default {
           options.push({
             id: agent.id,
             name: agent.name,
-            avatar: agent.avatar_url
+            avatar: agent.avatar_url,
           });
         });
       }
@@ -255,11 +241,8 @@ export default {
     // Observar cambios en los datos del store
     kanbanTypes: {
       handler(newTypes) {
-        console.log('🔄 kanbanTypes cambió:', newTypes);
-
         // NUEVA LÓGICA: Si hay un typeId específico de la ruta, usarlo
         if (this.typeId && newTypes.length > 0) {
-          console.log('🎯 Usando typeId de la ruta:', this.typeId);
           this.selectedProcessId = this.typeId;
           this.onKanbanTypeChange();
           return;
@@ -270,7 +253,6 @@ export default {
           const defaultType = newTypes.find(type => type.default);
           const typeToSelect = defaultType || newTypes[0]; // Usar el por defecto o el primero
 
-          console.log('🎯 Seleccionando tipo por defecto:', typeToSelect.name);
           this.selectedProcessId = typeToSelect.id;
 
           // Llamar al método para cargar los procesos filtrados
@@ -283,7 +265,6 @@ export default {
     // NUEVO: Watch para cambios en typeId desde la ruta
     typeId: {
       handler(newTypeId) {
-        console.log('🔄 typeId desde ruta cambió a:', newTypeId);
         if (newTypeId && this.kanbanTypes.length > 0) {
           this.selectedProcessId = newTypeId;
           this.onKanbanTypeChange();
@@ -294,7 +275,6 @@ export default {
 
     // Observar cambios en selectedProcessId
     selectedProcessId(newId) {
-      console.log('🔄 selectedProcessId cambió a:', newId);
       if (newId) {
         this.onKanbanTypeChange();
         this.updateRouteIfNeeded(newId);
@@ -322,23 +302,13 @@ export default {
           this.$forceUpdate();
         });
       },
-      immediate: true
-    }
+      immediate: true,
+    },
   },
 
   async mounted() {
     try {
-      console.log('🔄 Componente montado, cargando datos...');
-      console.log('1. Vue i18n disponible:', !!this.$i18n);
-      console.log('2. Función $t disponible:', typeof this.$t);
-
       // Debug temporal
-      console.log('🔍 KanbanBoard mounted con props:', {
-        typeId: this.typeId,
-        label: this.label,
-        statusFilter: this.statusFilter,
-        labelTypeName: this.labelTypeName
-      });
 
       // Cargar agentes
       this.$store.dispatch('agents/get');
@@ -348,12 +318,8 @@ export default {
 
       // 🆕 CONFIGURAR FILTROS INICIALES
       this.setupInitialFilters();
-
-      console.log('✅ Estado del store después de cargar:');
-      console.log('📊 Store state:', this.$store.state.kanbanTypeProcesses);
-      console.log('🎯 Kanban types computed:', this.kanbanTypes);
     } catch (error) {
-      console.error('❌ Error en mounted:', error);
+      // El tablero se queda vacío; los avisos los da cada carga
     }
   },
 
@@ -372,25 +338,16 @@ export default {
     },
 
     navigateToKanbanSettings() {
-      console.log('=== DEBUG INFO ===');
-  console.log('this.currentAccountId:', this.currentAccountId);
-  console.log('this.accountId:', this.accountId);
-  console.log('$route.params:', this.$route.params);
-  console.log('$route.params.accountId:', this.$route.params.accountId);
-  console.log('$store.state:', this.$store.state);
-  console.log('==================');
       // this.$router.push({
       //   name: 'kanban_types_list',
       //   params: {
       //     accountId: this.currentAccountId
       //   }
       // });
-        const url = `/app/accounts/${this.$route.params.accountId}/settings/kanban`;
-        console.log('Navegando a:', url);
-         this.$router.push(url);
-      //params: { accountId: this.currentAccountId },
+      const url = `/app/accounts/${this.$route.params.accountId}/settings/kanban`;
+      this.$router.push(url);
+      // params: { accountId: this.currentAccountId },
     },
-
 
     // 🆕 CALCULAR ANCHO DE SCROLL DINÁMICO
     calculateScrollWidth() {
@@ -401,8 +358,8 @@ export default {
 
       if (totalColumns === 0) return '100%';
 
-      const totalWidth = (totalColumns * columnWidth) + ((totalColumns - 1) * gap) + padding + 100; // +100px buffer
-      console.log('🔧 Calculated scroll width:', `${totalWidth}px`, 'for', totalColumns, 'columns');
+      const totalWidth =
+        totalColumns * columnWidth + (totalColumns - 1) * gap + padding + 100; // +100px buffer
       return `${totalWidth}px`;
     },
 
@@ -410,53 +367,43 @@ export default {
 
     // NUEVO: Método para actualizar la ruta cuando cambia el selector
     updateRouteIfNeeded(typeId) {
-      const currentTypeId = parseInt(this.$route.params.typeId);
+      const currentTypeId = parseInt(this.$route.params.typeId, 10);
 
       // Solo actualizar si el typeId es diferente al actual en la ruta
       if (currentTypeId !== typeId) {
-        console.log('🔄 Actualizando ruta a typeId:', typeId);
-
-        this.$router.replace({
-          name: 'kanban_type_view',
-          params: {
-            accountId: this.$route.params.accountId,
-            typeId: typeId
-          },
-          query: this.$route.query // Mantener query params como label, status, etc.
-        }).catch(err => {
-          // Ignorar errores de navegación duplicada
-          if (err.name !== 'NavigationDuplicated') {
-            console.error('Error actualizando ruta:', err);
-          }
-        });
+        this.$router
+          .replace({
+            name: 'kanban_type_view',
+            params: {
+              accountId: this.$route.params.accountId,
+              typeId: typeId,
+            },
+            query: this.$route.query, // Mantener query params como label, status, etc.
+          })
+          .catch(() => {
+            // Navegación duplicada u otra: no hay nada que hacer
+          });
       }
     },
 
     // ============ MÉTODOS DE DATOS Y FILTROS ============
 
     onKanbanTypeChange() {
-      console.log('🔄 Cambio en kanban type:');
-      console.log('Valor seleccionado:', this.selectedProcessId);
-      console.log('kanbanTypes disponibles:', this.kanbanTypes);
-
       // Buscar el proceso seleccionado
       const selectedProcess = this.kanbanTypes.find(
-        process => process.id == this.selectedProcessId
+        process => String(process.id) === String(this.selectedProcessId)
       );
-      console.log('Proceso seleccionado:', selectedProcess);
 
       // Validar que se encontró el proceso
       if (selectedProcess) {
         selectedProcess.typeProcess = this.selectedProcessId;
         this.filteredTypeProcesses = selectedProcess.kanban_processes || [];
-        console.log('✅ Procesos tipo cargados:', this.filteredTypeProcesses);
 
         // Cargar datos del tablero
         this.$nextTick(() => {
           this.loadBoardData();
         });
       } else {
-        console.error('❌ No se encontró el proceso con ID:', this.selectedProcessId);
         this.filteredTypeProcesses = [];
       }
     },
@@ -468,15 +415,11 @@ export default {
         if (container) {
           // Forzar recalculo del layout
           container.style.display = 'none';
+          // eslint-disable-next-line no-unused-expressions
           container.offsetHeight; // trigger reflow
           container.style.display = '';
 
           // Log para debug
-          console.log('📊 Container info:', {
-            scrollWidth: container.scrollWidth,
-            clientWidth: container.clientWidth,
-            hasScroll: container.scrollWidth > container.clientWidth
-          });
         }
       });
     },
@@ -484,11 +427,8 @@ export default {
     // 🆕 CARGAR DATOS DEL TABLERO
     async loadBoardData() {
       if (!this.selectedProcessId || !this.filteredTypeProcesses.length) {
-        console.log('⚠️ No hay proceso seleccionado o columnas disponibles');
         return;
       }
-
-      console.log('🔄 Cargando datos del tablero para proceso:', this.selectedProcessId);
 
       try {
         // Notificar a las columnas que deben recargar sus datos
@@ -505,12 +445,17 @@ export default {
           this.forceHorizontalScroll();
         });
       } catch (error) {
-        console.error('❌ Error cargando datos del tablero:', error);
         useAlert('Error al cargar los datos del tablero');
       }
     },
 
     // 🆕 REFRESCAR DATOS CON FILTROS
+    closedDaysLabel(days) {
+      if (days === -1) return this.$t('KANBAN.FUNNEL.CLOSED.TODAY');
+      return days
+        ? this.$t('KANBAN.FUNNEL.CLOSED.LAST_DAYS', { days })
+        : this.$t('KANBAN.FUNNEL.CLOSED.ALL');
+    },
     onClosedDaysChange(event) {
       this.closedDays = parseInt(event.target.value, 10) || 0;
       try {
@@ -521,34 +466,29 @@ export default {
     },
 
     async refreshBoardData() {
-      console.log('🔄 Refrescando datos del tablero con filtros:', this.filters);
       await this.loadBoardData();
     },
 
     // 🆕 CAMBIAR FILTRO DE ASIGNADO
     onAssigneeFilterChange(assigneeId) {
-      console.log('🔄 Cambio en filtro de asignado:', assigneeId);
       this.filters.assigneeFilter = assigneeId;
     },
 
     // 🆕 CAMBIAR FILTRO DE ESTADO
     onStatusFilterChange(status) {
-      console.log('🔄 Cambio en filtro de estado:', status);
       this.filters.statusFilter = status;
     },
 
     // ============ MÉTODOS DE DRAG & DROP ============
 
     // 🆕 INICIO DE DRAG GLOBAL
-    onGlobalDragStart(conversation, sourceColumnId) {
-      console.log('🎯 GLOBAL_DRAG_START:', conversation.id, 'from column:', sourceColumnId);
+    onGlobalDragStart(conversation) {
       this.draggedConversation = conversation;
       this.isDragActive = true;
     },
 
     // 🆕 FIN DE DRAG GLOBAL
     onGlobalDragEnd() {
-      console.log('🎯 GLOBAL_DRAG_END');
       this.draggedConversation = null;
       this.isDragActive = false;
       this.dragOverColumn = null;
@@ -570,38 +510,30 @@ export default {
 
     // 🆕 DROP EN COLUMNA
     async onColumnDrop(event, targetColumnId) {
-      console.log('🎯 COLUMN_DROP en columna:', targetColumnId);
-
       try {
         const dragDataStr = event.dataTransfer.getData('application/json');
         if (!dragDataStr) {
-          console.log('❌ No hay datos de drag');
           return;
         }
 
         const dragData = JSON.parse(dragDataStr);
-        console.log('📦 Datos de drop:', dragData);
 
         // Verificar que no se está soltando en la misma columna
         if (dragData.sourceColumnId === targetColumnId) {
-          console.log('ℹ️ Drop en la misma columna, no se requiere acción');
           return;
         }
 
         // Actualizar conversación en la base de datos
         await this.updateConversationColumn(
           dragData.conversationId,
-          targetColumnId,
-          dragData.sourceColumnId
+          targetColumnId
         );
 
         // Refrescar datos del tablero
         await this.refreshBoardData();
 
         useAlert('Conversación movida exitosamente');
-
       } catch (error) {
-        console.error('❌ Error en drop:', error);
         useAlert('Error al mover la conversación');
       } finally {
         this.onGlobalDragEnd();
@@ -609,23 +541,12 @@ export default {
     },
 
     // 🆕 ACTUALIZAR COLUMNA DE CONVERSACIÓN
-    async updateConversationColumn(conversationId, targetColumnId, sourceColumnId) {
-      console.log(`🔄 Moviendo conversación ${conversationId} de columna ${sourceColumnId} a ${targetColumnId}`);
-
-      try {
-        // Usar la action del store para actualizar
-        await this.$store.dispatch('conversations/updateKanbanProcess', {
-          conversationId: conversationId,
-          kanbanTypeProcessId: this.selectedProcessId,
-          kanbanProcessId: targetColumnId,
-        });
-
-        console.log('✅ Conversación actualizada en BD');
-
-      } catch (error) {
-        console.error('❌ Error actualizando conversación:', error);
-        throw error;
-      }
+    async updateConversationColumn(conversationId, targetColumnId) {
+      await this.$store.dispatch('conversations/updateKanbanProcess', {
+        conversationId,
+        kanbanTypeProcessId: this.selectedProcessId,
+        kanbanProcessId: targetColumnId,
+      });
     },
 
     // ============ MÉTODOS DE NAVEGACIÓN DE VISTAS ============
@@ -689,23 +610,16 @@ export default {
     async loadProcess() {
       if (this.selectedProcessId) {
         try {
-          console.log('🔄 LOAD_PROCESS: Iniciando carga para processId:', this.selectedProcessId);
-
-          const processResult = await this.$store.dispatch(
+          await this.$store.dispatch(
             'kanbanProcesses/getProcess',
             this.selectedProcessId
           );
-          console.log('✅ LOAD_PROCESS: getProcess resultado:', processResult);
 
-          const typeProcessesResult = await this.$store.dispatch(
+          await this.$store.dispatch(
             'kanbanProcesses/getTypeProcesses',
             this.selectedProcessId
           );
-          console.log('✅ LOAD_PROCESS: getTypeProcesses resultado:', typeProcessesResult);
-
-          console.log('🎉 LOAD_PROCESS: Ambas llamadas completadas exitosamente');
         } catch (error) {
-          console.error('❌ LOAD_PROCESS: Error durante la carga:', error);
           useAlert(this.$t('KANBAN.ERROR.LOADING_PROCESS'));
         }
       }
@@ -750,7 +664,7 @@ export default {
     },
 
     async deleteProcess(process) {
-      if (confirm(this.$t('KANBAN.PROCESSES.CONFIRM_DELETE'))) {
+      if (window.confirm(this.$t('KANBAN.PROCESSES.CONFIRM_DELETE'))) {
         try {
           await this.$store.dispatch('kanbanProcesses/delete', process.id);
           useAlert(this.$t('KANBAN.PROCESSES.SUCCESS.DELETED'));
@@ -770,7 +684,10 @@ export default {
       } else {
         this.expandedProcessId = process.id;
         try {
-          await this.$store.dispatch('kanbanProcesses/getTypeProcesses', process.id);
+          await this.$store.dispatch(
+            'kanbanProcesses/getTypeProcesses',
+            process.id
+          );
         } catch (error) {
           useAlert(this.$t('KANBAN.TYPE_PROCESSES.ERROR.LOADING'));
         }
@@ -823,7 +740,7 @@ export default {
         return;
       }
 
-      if (confirm(this.$t('KANBAN.TYPE_PROCESSES.CONFIRM_DELETE'))) {
+      if (window.confirm(this.$t('KANBAN.TYPE_PROCESSES.CONFIRM_DELETE'))) {
         try {
           await this.$store.dispatch('kanbanTypeProcesses/delete', {
             kanbanProcessId: this.expandedProcessId,
@@ -856,68 +773,105 @@ export default {
     <!-- Header con Navegación y Filtros. flex-wrap: en ventanas angostas los filtros y botones bajan
          de renglón en vez de salirse (Plan-Pantallas-Responsive #7). -->
     <div
-      class="flex flex-wrap items-center justify-between gap-2 p-4 bg-white border-b dark:bg-slate-900 border-slate-200 dark:border-slate-700 shadow-sm">
+      class="flex flex-wrap items-center justify-between gap-2 p-4 bg-white border-b dark:bg-slate-900 border-slate-200 dark:border-slate-700 shadow-sm"
+    >
       <div class="flex flex-wrap items-center min-w-0 gap-x-4 gap-y-2">
         <woot-sidemenu-icon />
 
         <!-- Título y breadcrumbs - MOVIDO A LA IZQUIERDA -->
         <div class="flex flex-row flex-wrap items-center min-w-0 gap-y-2">
-          <h1 class="text-xl font-semibold text-slate-900 dark:text-slate-100 pr-3">
+          <h1
+            class="text-xl font-semibold text-slate-900 dark:text-slate-100 pr-3"
+          >
             {{ pageTitle }}
           </h1>
 
           <!-- Breadcrumbs/Filtros aplicados -->
-          <div v-if="label || statusFilter || selectedKanbanType" class="flex flex-wrap items-center gap-2 mt-1">
+          <div
+            v-if="label || statusFilter || selectedKanbanType"
+            class="flex flex-wrap items-center gap-2 mt-1"
+          >
             <span v-if="label" class="kanban-badge-primary">
-              Label: {{ label }}
+              {{ $t('KANBAN.UI.LABEL_BADGE', { label }) }}
             </span>
             <span v-if="statusFilter" class="kanban-badge-success">
-              Status: {{ statusFilter }}
+              {{ $t('KANBAN.UI.STATUS_BADGE', { status: statusFilter }) }}
             </span>
             <!-- Embudo de contactos: aquí adentro se elige qué embudo ver (la
                  configuración de los embudos está en Ajustes). -->
-            <label v-if="kanbanTypes.length && !label && !statusFilter"
-              class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+            <label
+              v-if="kanbanTypes.length && !label && !statusFilter"
+              class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300"
+            >
               {{ $t('KANBAN.FUNNEL.BOARD.PICKER') }}
-              <select :value="selectedProcessId" class="!mb-0 !py-1 !h-8 text-sm w-auto min-w-[10rem]"
-                @change="onFunnelSelect">
-                <option v-for="funnel in kanbanTypes" :key="funnel.id" :value="funnel.id">
+              <select
+                :value="selectedProcessId"
+                class="!mb-0 !py-1 !h-8 text-sm w-auto min-w-[10rem]"
+                @change="onFunnelSelect"
+              >
+                <option
+                  v-for="funnel in kanbanTypes"
+                  :key="funnel.id"
+                  :value="funnel.id"
+                >
                   {{ funnel.name }}
                 </option>
               </select>
             </label>
-            <label v-if="kanbanTypes.length && !label && !statusFilter"
+            <label
+              v-if="kanbanTypes.length && !label && !statusFilter"
               class="flex items-center gap-2 pl-2 text-sm text-slate-600 dark:text-slate-300"
-              :title="$t('KANBAN.FUNNEL.CLOSED.HELP')">
+              :title="$t('KANBAN.FUNNEL.CLOSED.HELP')"
+            >
               {{ $t('KANBAN.FUNNEL.CLOSED.LABEL') }}
-              <select :value="closedDays" class="!mb-0 !py-1 !h-8 text-sm w-auto min-w-[9rem]"
-                @change="onClosedDaysChange">
-                <option v-for="days in closedDaysOptions" :key="days" :value="days">
-                  {{ days ? $t('KANBAN.FUNNEL.CLOSED.LAST_DAYS', { days }) : $t('KANBAN.FUNNEL.CLOSED.ALL') }}
+              <select
+                :value="closedDays"
+                class="!mb-0 !py-1 !h-8 text-sm w-auto min-w-[9rem]"
+                @change="onClosedDaysChange"
+              >
+                <option
+                  v-for="days in closedDaysOptions"
+                  :key="days"
+                  :value="days"
+                >
+                  {{ closedDaysLabel(days) }}
                 </option>
               </select>
             </label>
           </div>
-          <woot-button variant="clear" size="small" icon="arrow-clockwise" :is-loading="isLoading"
-            @click="refreshBoardData"
-            class="text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 pr-3">
-            Actualizar
-          </woot-button>
-          <woot-button v-if="selectedProcessId" variant="clear" size="small" icon="arrow-trending-lines"
+          <woot-button
+            variant="clear"
+            size="small"
+            icon="arrow-clockwise"
+            :is-loading="isLoading"
             class="text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 pr-3"
-            @click="showFunnelMetrics = true">
+            @click="refreshBoardData"
+          >
+            {{ $t('KANBAN.UI.REFRESH') }}
+          </woot-button>
+          <woot-button
+            v-if="selectedProcessId"
+            variant="clear"
+            size="small"
+            icon="arrow-trending-lines"
+            class="text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 pr-3"
+            @click="showFunnelMetrics = true"
+          >
             {{ $t('KANBAN.FUNNEL.METRICS.BUTTON') }}
           </woot-button>
         </div>
       </div>
 
       <!-- Centro - 🆕 FILTROS AVANZADOS (solo en vista board) -->
-      <div v-if="activeView === 'board' && hasData" class="flex items-center space-x-3">
+      <div
+        v-if="activeView === 'board' && hasData"
+        class="flex items-center space-x-3"
+      >
         <!-- Los filtros están comentados en el original -->
       </div>
 
       <!-- Derecha - Botones de Navegación -->
-       <!-- <div class="flex items-center space-x-2">
+      <!-- <div class="flex items-center space-x-2">
         <woot-button :variant="activeView === 'board' ? 'solid' : 'clear'"
           :color-scheme="activeView === 'board' ? 'primary' : 'secondary'" icon="kanban-board" size="small"
           @click="switchToBoard">
@@ -932,46 +886,69 @@ export default {
     </div>
 
     <!-- Vista del Tablero Kanban -->
-    <div v-if="activeView === 'board'" class="flex-1 flex flex-col overflow-hidden">
-
+    <div
+      v-if="activeView === 'board'"
+      class="flex-1 flex flex-col overflow-hidden"
+    >
       <!-- 🆕 TABLERO KANBAN CON SCROLL WIDTH AUTOMÁTICO -->
-      <section class="flex-1 h-full overflow-hidden bg-slate-50 dark:bg-slate-900 kanban-board-wrap">
-
+      <section
+        class="flex-1 h-full overflow-hidden bg-slate-50 dark:bg-slate-900 kanban-board-wrap"
+      >
         <!-- Loading State -->
         <div v-if="isLoading" class="flex items-center justify-center h-full">
           <div class="text-center">
-            <div class="kanban-spinner mb-4"></div>
-            <span class="text-slate-600 dark:text-slate-400">Cargando tablero...</span>
+            <div class="kanban-spinner mb-4" />
+            <span class="text-slate-600 dark:text-slate-400">{{
+              $t('KANBAN.UI.LOADING_BOARD')
+            }}</span>
           </div>
         </div>
 
         <!-- Empty State - No processes -->
-        <div v-else-if="!selectedProcessId || kanbanTypes.length === 0" class="flex items-center justify-center h-full">
+        <div
+          v-else-if="!selectedProcessId || kanbanTypes.length === 0"
+          class="flex items-center justify-center h-full"
+        >
           <div class="text-center max-w-md">
-            <div class="text-6xl mb-4">📋</div>
-            <h3 class="text-lg font-medium text-slate-900 dark:text-slate-100 mb-2">
+            <div class="text-6xl mb-4">{{ '📋' }}</div>
+            <h3
+              class="text-lg font-medium text-slate-900 dark:text-slate-100 mb-2"
+            >
               {{ $t('KANBAN.BOARD.NO_PROCESSES') }}
             </h3>
             <p class="text-slate-500 dark:text-slate-400 mb-4">
-              Para comenzar, necesitas crear al menos un tipo de proceso Kanban.
+              {{ $t('KANBAN.UI.NEED_TYPE_HINT') }}
             </p>
-            <woot-button color-scheme="primary" icon="add" @click="switchToManagement">
+            <woot-button
+              color-scheme="primary"
+              icon="add"
+              @click="switchToManagement"
+            >
               {{ $t('KANBAN.BOARD.CREATE_FIRST_PROCESS') }}
             </woot-button>
           </div>
         </div>
 
         <!-- Empty State - No columns -->
-        <div v-else-if="sortedTypeProcesses.length === 0" class="flex items-center justify-center h-full">
+        <div
+          v-else-if="sortedTypeProcesses.length === 0"
+          class="flex items-center justify-center h-full"
+        >
           <div class="text-center max-w-md">
-            <div class="text-6xl mb-4">📊</div>
-            <h3 class="text-lg font-medium text-slate-900 dark:text-slate-100 mb-2">
+            <div class="text-6xl mb-4">{{ '📊' }}</div>
+            <h3
+              class="text-lg font-medium text-slate-900 dark:text-slate-100 mb-2"
+            >
               {{ $t('KANBAN.BOARD.NO_TYPE_PROCESSES') }}
             </h3>
             <p class="text-slate-500 dark:text-slate-400 mb-4">
               {{ $t('KANBAN.BOARD.ADD_TYPE_PROCESSES_HINT') }}
             </p>
-            <woot-button color-scheme="secondary" icon="settings" @click="navigateToKanbanSettings">
+            <woot-button
+              color-scheme="secondary"
+              icon="settings"
+              @click="navigateToKanbanSettings"
+            >
               {{ $t('SIDEBAR.NEW_KANBAN_TYPE') }}
             </woot-button>
           </div>
@@ -982,8 +959,7 @@ export default {
           v-else
           style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: white; border-radius: 8px; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.1); display: flex; flex-direction: column;"
         > -->
-        <div v-else
-          style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; background: white; border-radius: 8px; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden;">
+        <div v-else class="kb-board-shell">
           <!-- Header del tablero -->
           <!-- <div
             style="padding: 16px 20px; border-bottom: 1px solid #e2e8f0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px 8px 0 0; display: flex; justify-content: space-between; align-items: center;">
@@ -1007,54 +983,84 @@ export default {
           </div> -->
 
           <!-- 🎯 CONTENIDO DEL KANBAN - LA LÓGICA QUE FUNCIONA -->
-          <div style="flex: 1; overflow-x: auto; overflow-y: hidden; padding: 20px; background: #f8fafc;">
-            <div style="display: flex; height: 100%; gap: 20px; width: max-content; min-width: 100%;">
-              <div v-for="(typeProcess, index) in sortedTypeProcesses" :key="typeProcess.id"
-                style="width: 320px; height: 100%; flex-shrink: 0;">
-                <KanbanColumn ref="kanbanColumns" :type-process="typeProcess" :process-id="selectedProcessId"
+          <div class="kb-board-scroll">
+            <div class="kb-board-track">
+              <div
+                v-for="typeProcess in sortedTypeProcesses"
+                :key="typeProcess.id"
+                class="kb-board-col"
+              >
+                <KanbanColumn
+                  ref="kanbanColumns"
+                  :type-process="typeProcess"
+                  :process-id="selectedProcessId"
                   :label-filter="filters.labelFilter || label"
-                  :status-filter="filters.statusFilter !== 'all' ? filters.statusFilter : (statusFilter || null)"
-                  :assignee-filter="filters.assigneeFilter" :closed-days="closedDays" style="width: 100%; height: 100%;"
-                  @drag-start="onGlobalDragStart" @drag-end="onGlobalDragEnd"
-                  @card-click="(conversation) => $emit('conversation-select', conversation)" />
+                  :assignee-filter="filters.assigneeFilter"
+                  :closed-days="closedDays"
+                  class="kb-col-fill"
+                  @dragStart="onGlobalDragStart"
+                  @drag-end="onGlobalDragEnd"
+                  @card-click="
+                    conversation => $emit('conversationSelect', conversation)
+                  "
+                />
               </div>
             </div>
           </div>
         </div>
-
       </section>
-
     </div>
 
     <!-- Vista de Gestión de Procesos -->
-    <div v-if="activeView === 'management'" class="flex-1 overflow-auto bg-white dark:bg-slate-900">
+    <div
+      v-if="activeView === 'management'"
+      class="flex-1 overflow-auto bg-white dark:bg-slate-900"
+    >
       <div class="p-6">
         <!-- Botón Crear Proceso -->
         <div class="mb-6">
-          <woot-button color-scheme="primary" icon="add" @click="openCreateProcessModal">
+          <woot-button
+            color-scheme="primary"
+            icon="add"
+            @click="openCreateProcessModal"
+          >
             {{ $t('KANBAN.PROCESSES.ADD_NEW') }}
           </woot-button>
         </div>
 
         <!-- Loading State -->
-        <div v-if="uiFlags.isFetching" class="flex items-center justify-center h-64">
+        <div
+          v-if="uiFlags.isFetching"
+          class="flex items-center justify-center h-64"
+        >
           <div class="text-center">
-            <div class="kanban-spinner mb-4"></div>
-            <span class="text-slate-600 dark:text-slate-400">Cargando procesos...</span>
+            <div class="kanban-spinner mb-4" />
+            <span class="text-slate-600 dark:text-slate-400">{{
+              $t('KANBAN.UI.LOADING_PROCESSES')
+            }}</span>
           </div>
         </div>
 
         <!-- Empty State -->
-        <div v-else-if="kanbanProcesses.length === 0" class="flex items-center justify-center h-64">
+        <div
+          v-else-if="kanbanProcesses.length === 0"
+          class="flex items-center justify-center h-64"
+        >
           <div class="text-center">
-            <div class="text-6xl mb-4">📋</div>
-            <h3 class="text-lg font-medium text-slate-900 dark:text-slate-100 mb-2">
+            <div class="text-6xl mb-4">{{ '📋' }}</div>
+            <h3
+              class="text-lg font-medium text-slate-900 dark:text-slate-100 mb-2"
+            >
               {{ $t('KANBAN.PROCESSES.NO_RECORDS') }}
             </h3>
             <p class="text-slate-500 dark:text-slate-400 mb-4">
-              Crea tu primer proceso Kanban para comenzar a organizar conversaciones.
+              {{ $t('KANBAN.UI.FIRST_PROCESS_HINT') }}
             </p>
-            <woot-button color-scheme="primary" icon="add" @click="openCreateProcessModal">
+            <woot-button
+              color-scheme="primary"
+              icon="add"
+              @click="openCreateProcessModal"
+            >
               {{ $t('KANBAN.PROCESSES.CREATE_FIRST') }}
             </woot-button>
           </div>
@@ -1062,25 +1068,43 @@ export default {
 
         <!-- Lista de Procesos -->
         <div v-else class="space-y-4">
-          <div v-for="process in kanbanProcesses" :key="process.id"
-            class="border rounded-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition-shadow">
+          <div
+            v-for="process in kanbanProcesses"
+            :key="process.id"
+            class="border rounded-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition-shadow"
+          >
             <!-- Process Header -->
             <div class="flex items-center justify-between p-4">
               <div class="flex items-center space-x-3">
-                <woot-button variant="clear" size="small"
-                  :icon="expandedProcessId === process.id ? 'chevron-down' : 'chevron-right'"
-                  @click="toggleProcessExpansion(process)" />
+                <woot-button
+                  variant="clear"
+                  size="small"
+                  :icon="
+                    expandedProcessId === process.id
+                      ? 'chevron-down'
+                      : 'chevron-right'
+                  "
+                  @click="toggleProcessExpansion(process)"
+                />
                 <div>
-                  <h3 class="text-lg font-medium text-slate-900 dark:text-slate-100">
+                  <h3
+                    class="text-lg font-medium text-slate-900 dark:text-slate-100"
+                  >
                     {{ process.kanban_process_id }}
                   </h3>
-                  <div class="flex items-center mt-1 space-x-4 text-sm text-slate-500 dark:text-slate-400">
-                    <span v-if="process.default"
-                      class="px-2 py-1 text-xs bg-green-100 text-green-800 rounded-full dark:bg-green-900 dark:text-green-300">
+                  <div
+                    class="flex items-center mt-1 space-x-4 text-sm text-slate-500 dark:text-slate-400"
+                  >
+                    <span
+                      v-if="process.default"
+                      class="px-2 py-1 text-xs bg-green-100 text-green-800 rounded-full dark:bg-green-900 dark:text-green-300"
+                    >
                       {{ $t('KANBAN.PROCESSES.DEFAULT') }}
                     </span>
-                    <span v-if="process.is_system"
-                      class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full dark:bg-blue-900 dark:text-blue-300">
+                    <span
+                      v-if="process.is_system"
+                      class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full dark:bg-blue-900 dark:text-blue-300"
+                    >
                       {{ $t('KANBAN.PROCESSES.SYSTEM') }}
                     </span>
                   </div>
@@ -1088,66 +1112,111 @@ export default {
               </div>
 
               <div class="flex items-center space-x-2">
-                <woot-button variant="clear" color-scheme="secondary" size="small" icon="edit"
-                  @click="openEditProcessModal(process)">
+                <woot-button
+                  variant="clear"
+                  color-scheme="secondary"
+                  size="small"
+                  icon="edit"
+                  @click="openEditProcessModal(process)"
+                >
                   {{ $t('KANBAN.PROCESSES.EDIT') }}
                 </woot-button>
-                <woot-button v-if="!process.is_system" variant="clear" color-scheme="alert" size="small" icon="delete"
-                  @click="deleteProcess(process)">
+                <woot-button
+                  v-if="!process.is_system"
+                  variant="clear"
+                  color-scheme="alert"
+                  size="small"
+                  icon="delete"
+                  @click="deleteProcess(process)"
+                >
                   {{ $t('KANBAN.PROCESSES.DELETE') }}
                 </woot-button>
               </div>
             </div>
 
             <!-- Type Processes (Expanded) -->
-            <div v-if="expandedProcessId === process.id" class="border-t border-slate-200 dark:border-slate-700">
+            <div
+              v-if="expandedProcessId === process.id"
+              class="border-t border-slate-200 dark:border-slate-700"
+            >
               <div class="p-4 bg-slate-50 dark:bg-slate-900">
                 <div class="flex items-center justify-between mb-4">
-                  <h4 class="text-sm font-medium text-slate-700 dark:text-slate-300">
+                  <h4
+                    class="text-sm font-medium text-slate-700 dark:text-slate-300"
+                  >
                     {{ $t('KANBAN.TYPE_PROCESSES.TITLE') }}
                   </h4>
-                  <woot-button size="small" color-scheme="primary" icon="add"
-                    @click="openCreateTypeProcessModal(process.id)">
+                  <woot-button
+                    size="small"
+                    color-scheme="primary"
+                    icon="add"
+                    @click="openCreateTypeProcessModal(process.id)"
+                  >
                     {{ $t('KANBAN.TYPE_PROCESSES.ADD_NEW') }}
                   </woot-button>
                 </div>
 
-                <div v-if="uiFlags.isFetchingTypeProcesses" class="flex items-center justify-center py-8">
-                  <div class="kanban-spinner"></div>
+                <div
+                  v-if="uiFlags.isFetchingTypeProcesses"
+                  class="flex items-center justify-center py-8"
+                >
+                  <div class="kanban-spinner" />
                 </div>
 
-                <div v-else-if="currentTypeProcesses.length === 0" class="text-center py-8">
-                  <div class="text-4xl mb-2">📊</div>
+                <div
+                  v-else-if="currentTypeProcesses.length === 0"
+                  class="text-center py-8"
+                >
+                  <div class="text-4xl mb-2">{{ '📊' }}</div>
                   <p class="text-slate-500 dark:text-slate-400 mb-4">
                     {{ $t('KANBAN.TYPE_PROCESSES.NO_RECORDS') }}
                   </p>
-                  <woot-button size="small" color-scheme="primary" icon="add"
-                    @click="openCreateTypeProcessModal(process.id)">
-                    Crear primera columna
+                  <woot-button
+                    size="small"
+                    color-scheme="primary"
+                    icon="add"
+                    @click="openCreateTypeProcessModal(process.id)"
+                  >
+                    {{ $t('KANBAN.UI.CREATE_FIRST_COLUMN') }}
                   </woot-button>
                 </div>
 
                 <div v-else class="space-y-2">
-                  <div v-for="typeProcess in currentTypeProcesses" :key="typeProcess.id"
-                    class="flex items-center justify-between p-3 bg-white border rounded-md dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                  <div
+                    v-for="typeProcess in currentTypeProcesses"
+                    :key="typeProcess.id"
+                    class="flex items-center justify-between p-3 bg-white border rounded-md dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+                  >
                     <div class="flex items-center space-x-3">
-                      <span class="text-sm text-slate-500 dark:text-slate-400 font-mono">
+                      <span
+                        class="text-sm text-slate-500 dark:text-slate-400 font-mono"
+                      >
                         #{{ typeProcess.position }}
                       </span>
                       <div class="flex items-center space-x-2">
-                        <div class="w-3 h-3 rounded-full" :style="{ backgroundColor: typeProcess.color || '#6b7280' }">
-                        </div>
+                        <div
+                          class="w-3 h-3 rounded-full"
+                          :style="{
+                            backgroundColor: typeProcess.color || '#6b7280',
+                          }"
+                        />
                         <div>
-                          <span class="font-medium text-slate-900 dark:text-slate-100">
+                          <span
+                            class="font-medium text-slate-900 dark:text-slate-100"
+                          >
                             {{ typeProcess.type_process_name }}
                           </span>
                           <div class="flex items-center mt-1 space-x-2">
-                            <span v-if="typeProcess.default"
-                              class="px-2 py-0.5 text-xs bg-green-100 text-green-800 rounded dark:bg-green-900 dark:text-green-300">
+                            <span
+                              v-if="typeProcess.default"
+                              class="px-2 py-0.5 text-xs bg-green-100 text-green-800 rounded dark:bg-green-900 dark:text-green-300"
+                            >
                               {{ $t('KANBAN.TYPE_PROCESSES.DEFAULT') }}
                             </span>
-                            <span v-if="typeProcess.is_system"
-                              class="px-2 py-0.5 text-xs bg-blue-100 text-blue-800 rounded dark:bg-blue-900 dark:text-blue-300">
+                            <span
+                              v-if="typeProcess.is_system"
+                              class="px-2 py-0.5 text-xs bg-blue-100 text-blue-800 rounded dark:bg-blue-900 dark:text-blue-300"
+                            >
                               {{ $t('KANBAN.TYPE_PROCESSES.SYSTEM') }}
                             </span>
                           </div>
@@ -1156,10 +1225,21 @@ export default {
                     </div>
 
                     <div class="flex items-center space-x-1">
-                      <woot-button variant="clear" color-scheme="secondary" size="tiny" icon="edit"
-                        @click="openEditTypeProcessModal(typeProcess)" />
-                      <woot-button v-if="!typeProcess.is_system" variant="clear" color-scheme="alert" size="tiny"
-                        icon="delete" @click="deleteTypeProcess(typeProcess)" />
+                      <woot-button
+                        variant="clear"
+                        color-scheme="secondary"
+                        size="tiny"
+                        icon="edit"
+                        @click="openEditTypeProcessModal(typeProcess)"
+                      />
+                      <woot-button
+                        v-if="!typeProcess.is_system"
+                        variant="clear"
+                        color-scheme="alert"
+                        size="tiny"
+                        icon="delete"
+                        @click="deleteTypeProcess(typeProcess)"
+                      />
                     </div>
                   </div>
                 </div>
@@ -1171,19 +1251,69 @@ export default {
     </div>
 
     <!-- Modals -->
-    <ProcessModal v-if="showProcessModal" :show="showProcessModal" :process="selectedProcess" @close="closeProcessModal"
-      @save="handleProcessSave" />
+    <ProcessModal
+      v-if="showProcessModal"
+      :show="showProcessModal"
+      :process="selectedProcess"
+      @close="closeProcessModal"
+      @save="handleProcessSave"
+    />
 
-    <FunnelMetricsModal v-if="showFunnelMetrics && selectedProcessId" :show="showFunnelMetrics"
-      :board-id="selectedProcessId" :board-name="selectedKanbanType ? selectedKanbanType.name : ''"
-      @close="showFunnelMetrics = false" />
+    <FunnelMetricsModal
+      v-if="showFunnelMetrics && selectedProcessId"
+      :show="showFunnelMetrics"
+      :board-id="selectedProcessId"
+      :board-name="selectedKanbanType ? selectedKanbanType.name : ''"
+      @close="showFunnelMetrics = false"
+    />
 
-    <TypeProcessModal v-if="showTypeProcessModal" :show="showTypeProcessModal" :type-process="selectedTypeProcess"
-      @close="closeTypeProcessModal" @save="handleTypeProcessSave" />
+    <TypeProcessModal
+      v-if="showTypeProcessModal"
+      :show="showTypeProcessModal"
+      :type-process="selectedTypeProcess"
+      @close="closeTypeProcessModal"
+      @save="handleTypeProcessSave"
+    />
   </div>
 </template>
 
 <style scoped>
+.kb-board-shell {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: white;
+  border-radius: 8px;
+  z-index: 1000;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.kb-board-scroll {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 20px;
+  background: #f8fafc;
+}
+.kb-board-track {
+  display: flex;
+  height: 100%;
+  gap: 20px;
+  width: max-content;
+  min-width: 100%;
+}
+.kb-board-col {
+  width: 320px;
+  height: 100%;
+  flex-shrink: 0;
+}
+.kb-col-fill {
+  width: 100%;
+  height: 100%;
+}
 /* 🆕 ESTILOS ESPECÍFICOS PARA EL KANBAN BOARD */
 .kanban-board-wrap {
   position: relative;
@@ -1205,7 +1335,9 @@ export default {
 /* Estados de foco para accesibilidad */
 .kanban-focus:focus {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(16, 169, 58, 0.5), 0 0 0 4px rgba(16, 169, 58, 0.2);
+  box-shadow:
+    0 0 0 2px rgba(16, 169, 58, 0.5),
+    0 0 0 4px rgba(16, 169, 58, 0.2);
 }
 
 /* Badges de estado */
@@ -1275,12 +1407,16 @@ export default {
 /* Focus states para accesibilidad */
 button:focus {
   outline: none;
-  box-shadow: 0 0 0 2px #10a93a, 0 0 0 4px rgba(16, 169, 58, 0.2);
+  box-shadow:
+    0 0 0 2px #10a93a,
+    0 0 0 4px rgba(16, 169, 58, 0.2);
 }
 
 /* Estados hover mejorados */
 .hover\:shadow-md:hover {
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
 /* Efectos de depth para el tablero */
@@ -1289,6 +1425,8 @@ button:focus {
 }
 
 .shadow-lg {
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -2px rgba(0, 0, 0, 0.05);
 }
 </style>

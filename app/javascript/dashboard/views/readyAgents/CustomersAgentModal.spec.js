@@ -131,4 +131,37 @@ describe('CustomersAgentModal', () => {
     });
     expect(vm.canSave).toBeTruthy();
   });
+
+  it('tipo de cita: uno para todo el agente; con tipo no se piden personas en las áreas y se guarda cómo la ofrece', async () => {
+    const wrapper = mountModal({
+      agent: {
+        id: 5,
+        name: 'Clientes',
+        inbox_ids: [1],
+        settings: {
+          user_id: 4,
+          appointment_type_id: 9,
+          appointment_offer: 'link',
+          areas: { support: { on: true, action: 'visit' } },
+        },
+      },
+    });
+    const { vm } = wrapper;
+    vm.step = 'areas';
+    vm.openArea = 'support';
+    await vm.$nextTick();
+    expect(vm.agendaOn).toBe(true);
+    expect(
+      wrapper.find('[data-test="customers-appointment-type"]').exists()
+    ).toBe(true);
+    expect(wrapper.html()).not.toContain('SUPPORT.VISIT_HINT');
+    expect(vm.payload().settings).toMatchObject({
+      appointment_type_id: 9,
+      appointment_offer: 'link',
+    });
+
+    vm.form.settings.appointment_type_id = '';
+    await vm.$nextTick();
+    expect(wrapper.html()).toContain('SUPPORT.VISIT_HINT');
+  });
 });

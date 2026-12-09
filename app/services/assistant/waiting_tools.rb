@@ -20,10 +20,15 @@ module Assistant::WaitingTools
 
     person = @user unless manager
     since = @zone.today.beginning_of_day - ([args['days'].to_i, 1].max - 1).days
+    escalated = escalated_since(since, person)
     { waiting: Reports::UnattendedList.new(@account, assignee_id: person&.id).call,
-      escalated: escalated_since(since, person), since: since.to_date.iso8601,
-      page: 'Informes › Conversaciones › Análisis de conversaciones («Sin atender ahora»)', note: WAITING_NOTE }
+      escalated: escalated, since: since.to_date.iso8601, escalated_note: (NONE_ESCALATED if escalated.empty?),
+      page: 'Informes › Conversaciones › Análisis de conversaciones («Sin atender ahora»)', note: WAITING_NOTE }.compact
   end
+
+  # 2026-12-09: sin esto, Dali contaba como «escalada» a quien solo está esperando.
+  NONE_ESCALATED = 'NADA se escaló ni se avisó en esos días (escalated vacío): dilo así. Lo de waiting es quién espera ' \
+                   'respuesta, NO lo escalado; si te preguntó por lo escalado, menciónalo aparte como «además, esperan…».'
 
   private
 

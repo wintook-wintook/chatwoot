@@ -16,6 +16,7 @@
 class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
   PER_PAGE = 25
   ITEM_FIELDS = [:catalog_item_id, :description, :kind, :unit, :quantity, :unit_price, :discount_percent, :tax_percent, :tax_rate_id,
+                 :source_currency, :source_unit_price,
                  { withholdings: %i[id name percent] }, { extra_taxes: %i[id name percent] },
                  { components: %i[catalog_item_id name sku unit per_kit quantity replaceable units_editable] }].freeze
 
@@ -168,22 +169,12 @@ class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
     quote
   end
 
+  # Distribuidor, alta en el catálogo y precio fijo: Quotes::ItemAttrs (antes de borrar: respeta los precios que había).
   def replace_items(quote)
+    clean = Quotes::ItemAttrs.new(quote, grant: access_grant, user: current_user)
+    rows = Array(params[:items]).map { |raw| clean.call(raw.permit(*ITEM_FIELDS).to_h, add_to_catalog: raw[:add_to_catalog]) }
     quote.items.destroy_all
-    Array(params[:items]).each_with_index do |raw, index|
-      quote.items.create!(item_attrs(quote, raw).merge(account: Current.account, position: index))
-    end
-  end
-
-  # Distribuidor: solo del catálogo y al precio de su lista (Distributors).
-  def item_attrs(quote, raw)
-    attrs = raw.permit(*ITEM_FIELDS).to_h
-    return Distributors.item_attrs(Current.account, quote.price_list_id, attrs) if access_grant.distributor?
-
-    attrs[:catalog_item_id] = Current.account.catalog_items.where(id: attrs[:catalog_item_id]).pick(:id)
-    # Migración CRM Zeus: la partida libre «Dar de alta en el catálogo» queda ligada a un producto por catalogar.
-    attrs[:catalog_item_id] ||= Quotes::CatalogExtras.uncatalogued_item(Current.account, attrs, current_user)&.id if raw[:add_to_catalog]
-    attrs
+    rows.each_with_index { |attrs, index| quote.items.create!(attrs.merge(account: Current.account, position: index)) }
   end
 
   LINK_FILTERS = %i[assignee_id contact_id opportunity_id origin_ticket_id organization_id].freeze
@@ -218,16 +209,17 @@ class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
     Quote.statuses.keys.index_with { |status| counts[status] || 0 }.merge('expired' => quotes.expired.count)
   end
 
-  # El distribuidor no cambia lo bloqueado (Distributors).
+  # El distribuidor no cambia lo bloqueado (Distributors). El tipo de cambio solo con «Cambiar precios».
   def quote_params
     permitted = permitted_quote_params
+    permitted = permitted.except(:exchange_rates) unless access_grant.can?(:change_prices)
     access_grant.distributor? ? Distributors.quote_params(permitted, Current.account_user, creating: action_name == 'create') : permitted
   end
 
   def permitted_quote_params
     params.require(:quote).permit(:contact_id, :organization_id, :assignee_id, :opportunity_id, :origin_ticket_id, :currency,
                                   :valid_until, :terms, :notes, :apply_withholdings, :quote_format_id, :payment_term_id,
-                                  :general_condition_id, :price_list_id)
+                                  :general_condition_id, :price_list_id, exchange_rates: {})
   end
 
   def render_error(message)

@@ -13,7 +13,7 @@ sources:
   - app/services/global_search.rb
   - app/javascript/dashboard/components/recurrence/RecurrenceFields.vue
   - app/javascript/dashboard/components/agenda/ParticipantsPicker.vue
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 La barra de arriba está en todas las pantallas. Desde ahí le preguntas al asistente, buscas cualquier cliente o caso y haces lo más común (crear una tarea, reportar algo que hiciste o dar de alta un contacto) sin cambiar de pantalla.
@@ -38,7 +38,7 @@ Arriba de todo. A la izquierda la caja «Pregúntale a …» (con el nombre del 
 7. Si no aparece («Sin resultados.»), pulsa «¿No lo encuentras? Pregúntale a …» abajo: el asistente recibe «¿Dónde aparece «…»?» y busca la palabra por ti.
 
 ### Abrir el calendario
-Pulsa Calendario: te lleva a Inicio › Agenda, el calendario con tus tareas agendadas y tu Google Calendar (guía [[calendario_google]]). Solo sale si tu empresa tiene el calendario activado.
+Pulsa Calendario: te lleva a Inicio › Agenda ([[calendar]]), el calendario con tus tareas agendadas y tu Google Calendar (guía [[calendario_google]]). Solo sale si tu empresa tiene el calendario activado.
 
 ### Crear una tarea rápida
 1. Pulsa Tarea: se abre «Nueva tarea». Llena «Qué hay que hacer» (es lo único obligatorio).
@@ -48,17 +48,17 @@ Pulsa Calendario: te lleva a Inicio › Agenda, el calendario con tus tareas age
 5. Elige «Organización (opcional)» y «Contacto» si es para un cliente; entonces sale «Caso (opcional)» con sus casos abiertos («Sin caso» si no). Sin cliente, la tarea solo se ve en Mi día.
 6. Con hora puedes sumar «Participantes» del equipo (guía [[agenda]]).
 7. Si es una tarea fija, marca «Se repite» y elige cada cuánto y hasta cuándo (guía [[tareas_que_se_repiten]]). Una tarea que se repite no lleva fecha de vencimiento, participantes ni «Es una visita al cliente».
-8. Pulsa «Crear tarea». Sale «Tarea creada» (o «Listo: se repetirá …»).
+8. Pulsa «Crear tarea». Sale «Tarea creada» (o «Listo: se repetirá …» con cuándo sale la primera: «La primera ya está creada (hoy).» o «La primera sale el …»). En una que se repite, el día de la semana sigue a la «Fecha programada».
 
 ### Reportar algo que ya hiciste
 1. Pulsa Reportar actividad (es para algo que ya hiciste; si es de una tarea pendiente, queda como su avance).
 2. Escribe el «Título» y «Qué se hizo» (los dos obligatorios); ajusta «Fecha» y «Hora» (vienen con la de ahora), «Resultado», «Tiempo dedicado» y, si quieres, «Evidencia (opcional)» (hasta 5 archivos).
-3. Elige «Organización (opcional)» y «Contacto» y, si aplica, «Caso (opcional)». Sin cliente queda como actividad interna: solo se ve en Reportes y en tu Mi día.
+3. Elige «Organización (opcional)» y «Contacto» y, si aplica, «Caso (opcional)». Sin cliente queda como actividad interna: solo se ve en Reportes ([[task_reports]]) y en tu Mi día ([[my_day]]).
 4. Si fue trabajo de una tarea pendiente (del caso elegido o, sin caso, del cliente), elígela en «Tarea (opcional)» («— Sin tarea: es una actividad —» si no). Queda como avance de esa tarea y no la completa: el título se quita, arriba dice «Avance de …» y el botón cambia a «Guardar avance».
 5. Pulsa «Guardar». Sale «Actividad reportada» (o «Avance reportado»).
 
 ### Dar de alta un contacto
-Pulsa Nuevo contacto: es la misma ventana de «Nuevo contacto» de Clientes › Contactos (ver la guía de Contactos). Llena sus datos y guarda.
+Pulsa Nuevo contacto: es la misma ventana de «Nuevo contacto» de Clientes › Contactos ([[contacts]]; ver la guía [[contactos]]). Llena sus datos y guarda.
 
 ## Dudas frecuentes
 - La búsqueda busca en nombre, correo, teléfono, ciudad e identificador del contacto (el campo «Empresa» del contacto ya no se usa: la empresa es su organización); en nombre, RFC, sitio web (y dominio de correo), giro, teléfono, dirección y notas de la organización; en folio, título, descripción, dirección de trabajo, cierre, nota del resultado y compromiso del caso; y en los atributos personalizados de los tres.

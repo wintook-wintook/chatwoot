@@ -4,7 +4,7 @@
 # su asistente (motor2['answers']) en el prompt y las habilidades del motor 2.0:
 #
 #   areas            Soporte / Comercial / Administrativo / Otra (Motor2::Functions::CustomerAreas)
-#   tone             cercano | formal | directo
+#   tone             cercano | formal | directo | empresa (o vacío: el de «Cómo habla tu empresa», Motor2::Config#tone_key)
 #   business_*       qué vende, a quién, dónde…  · price_source (Motor2::Functions::ProspectPrices)
 #   not_client       serve (lo atiende igual) | handoff (lo pasa a una persona sin atenderlo). Si en la bandeja
 #                    también hay un agente de «Atención a prospectos», los que no son clientes van con él
@@ -28,7 +28,6 @@ class Motor2::Functions::Customers
   OPTIONS = { 'not_client' => %w[serve handoff], 'human' => %w[understand_first now], 'identify' => %w[ask no],
               'goal' => %w[none appointment quote], 'goal_mode' => %w[soft active] }.freeze
   BUSINESS = Motor2::Functions::Prospects::BUSINESS
-  TONES = Motor2::Functions::Prospects::TONES
 
   def self.sanitize(raw)
     raw = Motor2::Sanitizer.plain(raw)
@@ -54,8 +53,6 @@ class Motor2::Functions::Customers
   def key = KEY
 
   def answer(name) = answers[name.to_s]
-
-  def tone = (TONES[answer(:tone)] || TONES['cercano']).first
 
   def option(name) = answer(name).to_s.presence_in(OPTIONS[name.to_s]) || OPTIONS[name.to_s].first
 
@@ -106,8 +103,16 @@ class Motor2::Functions::Customers
   # Citas de servicio (estética, consultorio…): en el lugar, con la duración de los servicios del Catálogo.
   def appointments
     base = area_appointments
-    workshop_on? && Motor2::Functions::CustomerWorkshop.booking?(workshop) ? with_workshop_entry(base) : base
+    workshop_on? && workshop_booking? ? with_workshop_entry(base) : base
   end
+
+  # 2026-12-09: con «Agenda con un tipo de cita», quién atiende sale del tipo (Booking::AgentSettings): basta con que el
+  # área agende, sin personas elegidas en ella.
+  def typed? = @typed ||= Booking::AgentSettings.type_for(config.data, config.account).present?
+
+  def with_hosts?(ids) = Array(ids).any? || typed?
+
+  def workshop_booking? = Motor2::Functions::CustomerWorkshop.booking?(workshop) || (workshop['booking'] == true && typed?)
 
   # La entrada al taller: con las personas del paso «Taller» (o sumadas a las citas que ya agenda).
   def with_workshop_entry(base)
@@ -129,19 +134,19 @@ class Motor2::Functions::Customers
     return service_booking(sales) if booking?
 
     wants = %w[demo visit].any? { |k| sales[k] == 'appointment' }
-    { 'on' => wants && Array(sales['appointment_user_ids']).any?, 'kind' => sales['visit'] == 'appointment' ? 'visita' : 'videollamada',
+    { 'on' => wants && with_hosts?(sales['appointment_user_ids']), 'kind' => sales['visit'] == 'appointment' ? 'visita' : 'videollamada',
       'when' => 'pide una demo o una visita', 'user_ids' => Array(sales['appointment_user_ids']), 'minutes' => sales['appointment_minutes'] }
   end
 
   def booking? = area('sales').to_h['booking'] == 'appointment'
 
   def service_booking(sales)
-    { 'on' => Array(sales['appointment_user_ids']).any?, 'kind' => 'oficina', 'services' => true,
+    { 'on' => with_hosts?(sales['appointment_user_ids']), 'kind' => 'oficina', 'services' => true,
       'when' => 'quiere agendar un servicio', 'location' => business_info(:business_coverage).to_s.first(200).presence,
       'user_ids' => Array(sales['appointment_user_ids']), 'minutes' => sales['appointment_minutes'] }
   end
 
-  def support_visit? = area('support').to_h['action'] == 'visit' && Array(area('support')['appointment_user_ids']).any?
+  def support_visit? = area('support').to_h['action'] == 'visit' && with_hosts?(area('support')['appointment_user_ids'])
 
   def technical_visit
     support = area('support')
@@ -167,7 +172,7 @@ class Motor2::Functions::Customers
   def rules_block
     sales = area('sales').to_h
     lines = ['REGLAS DE ATENCIÓN (las eligió la empresa; mandan sobre lo anterior):']
-    lines << "- Tono: #{(TONES[answer(:tone)] || TONES['cercano']).last}."
+    lines << "- Tono: #{@config.tone_text}."
     lines << (human_now? ? '- Si pide una persona, pásalo de inmediato al equipo de lo que necesita (canalizar).' : HUMAN_FIRST)
     lines.push(SALES_EVIDENCE, NO_VARIANTS) if area('sales')
     if area('sales')

@@ -396,6 +396,46 @@
     }
   },
   "AI_VOICE": {
+    "FORMAT": {
+      "TITLE": "Message format",
+      "HINT": "How the messages of all your agents look (Ready agents and AI follow-up). It comes with the recommended settings; the agent tidies each message before sending.",
+      "EMOJIS": {
+        "LABEL": "Emojis",
+        "ONE": "One at most",
+        "NONE": "None",
+        "FREE": "Free"
+      },
+      "SIGNATURE": {
+        "LABEL": "Signature",
+        "FIRST": "In the first message and when saying goodbye",
+        "ALWAYS": "In every message",
+        "NEVER": "Never"
+      },
+      "SPACING": {
+        "LABEL": "Spacing",
+        "AIRY": "A blank line between ideas",
+        "COMPACT": "All together"
+      },
+      "BOLD": {
+        "LABEL": "Bold",
+        "KEY": "Only the key detail (appointment, folio, amount)",
+        "NEVER": "Never"
+      },
+      "NOTES": {
+        "LABEL": "Format instructions (optional)",
+        "PLACEHOLDER": "In your own words, e.g. «spaced out and clear, no emojis, always use the customer's name»"
+      },
+      "GUIDED": "Guided conversation",
+      "GUIDED_HINT": "Agents keep the conversation memory (no repeated time slots, links or greetings), understand what the customer asks, do not offer an appointment before understanding what they need, accept when a detail is missing and only give data from their sources. Turn it off only if something is not working.",
+      "SUGGEST": "Set it up with Dali",
+      "SUGGESTED": "Done: review the options and save.",
+      "SUGGEST_ERROR": "Could not set it up (does the account have OpenAI?)."
+    },
+    "TONES": {
+      "cercano": "Friendly",
+      "formal": "Formal and respectful",
+      "directo": "Direct and practical"
+    },
     "TABS": {
       "VOICE": "How your company talks",
       "PRESETS": "Follow-up templates"
@@ -457,6 +497,10 @@
       "TONE": {
         "LABEL": "Tone",
         "PLACEHOLDER": "Informal, friendly, no emojis"
+      },
+      "STYLE": {
+        "LABEL": "Style details",
+        "PLACEHOLDER": "No emojis, short sentences, always use the customer's name"
       },
       "SIGNATURE": {
         "LABEL": "How to sign off",
@@ -723,11 +767,14 @@
       "APPOINTMENT_LOCATION_PLACEHOLDER": "E.g. Google Meet",
       "APPOINTMENT_HINT": "Offers free times from their Google within the inbox working hours (or Mon–Fri 9–18). The appointment goes to the Agenda and their Google, and the conversation is assigned to them.",
       "APPOINTMENT_NOTICE": "Reminds them of the appointment a day before (or 2 hours before if same day) and, if marked «no show», offers another time",
+      "APPOINTMENT_NOTICE_BY_TYPE": "Customer notices (confirm a day before and, if they miss it, offer another date) are set by the chosen appointment type, in Catalogs › Sales › Appointment types. So they never get two.",
       "APPOINTMENT_NOTICE_TEMPLATE": "If 24 h have passed since their last message, use this template",
       "NO_TEMPLATE": "No template (only within 24 h)",
       "ATTEND_HOURS": "After handing over, how soon must someone write to them?",
       "ATTEND_HOURS_N": "Within {n} business hours",
       "ATTEND_OFF": "No alert",
+      "ATTEND_BY_INBOX": "In «{inbox}» its escalation handles it: notifies the assignee after {one} min and escalates after {two} min. The agent deadline does not run there, so nobody gets two alerts.",
+      "ATTEND_BY_INBOX_LINK": "Open the inbox ↗",
       "ATTEND_HINT": "If nobody writes in time, it leaves a note @mentioning the seller; at three times the time, it alerts the administrators.",
       "REQUIRED_CONTACT": "Details to collect before handing off",
       "DISPLAY_NAME": "Name the customer sees (optional)",
@@ -1375,6 +1422,11 @@
       "LOADING": "Looking for the template…",
       "NOT_FOUND": "This template was not found in your WhatsApp inboxes: it may have been deleted or not synced yet. Check it in Settings › Inboxes › Templates.",
       "HIDE": "Close"
+    },
+    "AGENT_TONE": {
+      "LABEL": "Tone",
+      "SAME_AS_COMPANY": "Same as the company: {tone}",
+      "HINT": "Starts from the tone in Settings › Your company › How your company talks. Change it only if this agent should talk differently."
     },
     "AGENT_VOICE": {
       "TITLE": "How this agent talks",

@@ -309,6 +309,7 @@ Rails.application.routes.draw do
           patch 'catalog_parameters/:list/:id', to: 'catalog_parameters#update'
           delete 'catalog_parameters/:list/:id', to: 'catalog_parameters#destroy'
           # Plan-Catalogo-Cotizaciones C1 — Ventas › Catálogo
+          resources :uncatalogued_items, only: [:create] # cotización › «Nuevo no catalogado» (2026-12-08)
           resources :catalog_items, only: [:index, :create, :update] do
             collection do
               get :categories
@@ -857,6 +858,7 @@ Rails.application.routes.draw do
           # «Cómo habla tu empresa»: base común de Seguimiento IA y Agentes listos
           resource :ai_voice, only: [:show, :update], controller: 'ai_voice' do
             post :preview
+            post :format_suggest
           end
           # Agentes listos: puestos empaquetados que la empresa activa en sus bandejas
           resources :ready_agents, only: [:index, :create, :update, :destroy] do
@@ -1105,6 +1107,7 @@ Rails.application.routes.draw do
               resources :conversations, only: [:index]
               resources :contact_inboxes, only: [:create]
               resource :owner, only: [:show, :update] # Responsable fijo del contacto
+              resources :organization_links, only: [:create, :update, :destroy] # También trabaja con (2026-12-09)
               resource :summary, only: [:show] # Página del contacto › Resumen
               resource :opt_out, only: [:create, :destroy] # prospeccion V4: marcar / quitar «no contactar»
               resource :prospect_score, only: [:show] # prospeccion P4 (D19): su puntuación más reciente

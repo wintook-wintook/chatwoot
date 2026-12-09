@@ -7,12 +7,25 @@ RSpec.describe AgentBase::CompanyVoice do
   let(:account) { create(:account) }
 
   it 'guarda solo lo que tiene texto y arma el bloque' do
-    described_class.update!(account, { 'tone' => ' De tú ', 'never' => 'No ofrecer descuentos', 'who' => '' })
+    described_class.update!(account, { 'tone' => 'formal', 'style' => ' Sin emojis ', 'never' => 'No ofrecer descuentos', 'who' => '' })
 
-    expect(described_class.get(account)).to include('tone' => 'De tú', 'who' => '')
+    expect(described_class.get(account)).to include('tone' => 'formal', 'style' => 'Sin emojis', 'who' => '')
     block = described_class.block(account)
-    expect(block).to include('CÓMO HABLA LA EMPRESA', '- Tono: De tú', '- Nunca: No ofrecer descuentos')
+    expect(block).to include('CÓMO HABLA LA EMPRESA', '- Tono: formal y respetuoso, de usted', '- Detalle del estilo: Sin emojis',
+                             '- Nunca: No ofrecer descuentos')
     expect(block).not_to include('Quiénes somos')
+  end
+
+  it 'el tono de antes (texto libre) pasa a una opción y el texto al detalle del estilo' do
+    account.update!(custom_attributes: { 'ai_voice' => { 'tone' => 'Amable, siempre de usted' } })
+    expect(described_class.get(account)).to include('tone' => 'formal', 'style' => 'Amable, siempre de usted')
+
+    account.update!(custom_attributes: { 'ai_voice' => { 'tone' => 'directo', 'style' => 'Corto' } })
+    expect(described_class.get(account)).to include('tone' => 'directo', 'style' => 'Corto')
+
+    expect(described_class.clean({ 'tone' => 'De tú, muy relajado' })).to eq('tone' => 'cercano', 'style' => 'De tú, muy relajado')
+    expect(described_class.tone_form('formal')).to eq('usted')
+    expect(described_class.tone_form('')).to eq('tu')
   end
 
   it 'sin nada guardado no agrega nada' do

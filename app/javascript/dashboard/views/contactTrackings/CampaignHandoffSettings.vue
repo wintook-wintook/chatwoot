@@ -3,6 +3,8 @@
   A qué tablero/columna de Oportunidades entra el prospecto que dice que le interesa,
   en cuántas horas hábiles hay que atenderlo y cuándo se avisa a los administradores.
   Se guarda en cualquier estado de la campaña (PATCH :id/handoff_settings).
+  2026-12-09: si la bandeja de la campaña tiene escalamiento, ese manda (TrackingCampaigns::HandOff no pone plazos): en
+  lugar de las horas se dice que lo maneja la bandeja.
   Molde nativo de modal (settings/agents/AddAgent.vue); el padre lo envuelve en <woot-modal>.
 -->
 <script>
@@ -29,6 +31,16 @@ export default {
     };
   },
   computed: {
+    // El escalamiento de la bandeja de la campaña (o null si no lo tiene prendido).
+    inboxEscalation() {
+      const inbox =
+        this.$store.getters['inboxes/getInbox'](this.campaign.inbox_id) || {};
+      const escalation =
+        (inbox.auto_assignment_config &&
+          inbox.auto_assignment_config.escalation) ||
+        {};
+      return escalation.enabled ? { ...escalation, inbox: inbox.name } : null;
+    },
     columns() {
       const board = this.boards.find(b => b.id === Number(this.boardId));
       const columns = board ? board.kanban_processes || [] : [];
@@ -131,34 +143,49 @@ export default {
             </select>
           </label>
         </div>
-        <div class="w-full">
-          <label>
-            {{ $t('TRACKING_CAMPAIGN_DETAIL.HANDOFF_SETTINGS.DUE') }}
-            <input
-              v-model.number="dueHours"
-              type="number"
-              min="1"
-              max="720"
-              :placeholder="
-                $t('TRACKING_CAMPAIGN_DETAIL.HANDOFF_SETTINGS.NO_DUE')
-              "
-            />
-          </label>
-        </div>
-        <div class="w-full">
-          <label>
-            {{ $t('TRACKING_CAMPAIGN_DETAIL.HANDOFF_SETTINGS.ESCALATE') }}
-            <input
-              v-model.number="escalateHours"
-              type="number"
-              min="1"
-              max="720"
-              :placeholder="
-                $t('TRACKING_CAMPAIGN_DETAIL.HANDOFF_SETTINGS.NO_ESCALATE')
-              "
-            />
-          </label>
-        </div>
+        <p
+          v-if="inboxEscalation"
+          class="col-span-2 p-2 text-sm rounded-md bg-slate-50 text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          data-test="handoff-by-inbox"
+        >
+          {{
+            $t('TRACKING_CAMPAIGN_DETAIL.HANDOFF_SETTINGS.BY_INBOX', {
+              inbox: inboxEscalation.inbox,
+              one: inboxEscalation.level1_minutes || 15,
+              two: inboxEscalation.level2_minutes || 45,
+            })
+          }}
+        </p>
+        <template v-else>
+          <div class="w-full">
+            <label>
+              {{ $t('TRACKING_CAMPAIGN_DETAIL.HANDOFF_SETTINGS.DUE') }}
+              <input
+                v-model.number="dueHours"
+                type="number"
+                min="1"
+                max="720"
+                :placeholder="
+                  $t('TRACKING_CAMPAIGN_DETAIL.HANDOFF_SETTINGS.NO_DUE')
+                "
+              />
+            </label>
+          </div>
+          <div class="w-full">
+            <label>
+              {{ $t('TRACKING_CAMPAIGN_DETAIL.HANDOFF_SETTINGS.ESCALATE') }}
+              <input
+                v-model.number="escalateHours"
+                type="number"
+                min="1"
+                max="720"
+                :placeholder="
+                  $t('TRACKING_CAMPAIGN_DETAIL.HANDOFF_SETTINGS.NO_ESCALATE')
+                "
+              />
+            </label>
+          </div>
+        </template>
       </div>
 
       <div class="flex flex-row justify-end w-full gap-2 px-0 py-2">

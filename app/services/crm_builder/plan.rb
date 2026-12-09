@@ -19,7 +19,13 @@
 #   working_hours    { days: [1..5], open: '09:00', close: '18:00' }   1 = lunes … 7 = domingo
 #   escalation       { level1_minutes: 15, level2_minutes: 45 }  escalamiento en las bandejas que no lo tienen (2026-12-08;
 #                                                               Conversations::Escalation); lo escalado va a quien construye
+#   company_tone     'formal'                                    el tono de «Cómo habla tu empresa» (cercano | formal |
+#                                                               directo; AgentBase::CompanyVoice): los agentes parten de él
+#   format_notes     'separado y claro, sin caritas'            «Indicaciones del formato» de los mensajes de sus agentes
+#                                                               (AgentBase::MessageFormat; los combos se quedan como estén)
 #   requests         ['facturación electrónica']                lo que pidió y no existe
+#   products, canned_responses, labels, contract_types, obligation_types, contact_fields, teams, campaigns, examples
+#                    las piezas de catálogo y el ejemplo (2026-12-09): CrmBuilder::ExtraPieces y CrmBuilder::Extras
 #   features         ['tareas_cliente']                         lo que ya existe en Kontrolya y va a usar (claves de las
 #                                                               guías de Dali); no se construye: se usa en su pantalla
 #   summary          cómo le explicó Dali el plan
@@ -43,16 +49,22 @@ module CrmBuilder::Plan
     { 'business' => business(raw['business']), 'modules' => modules(raw['modules']), 'case_types' => case_types(raw['case_types']),
       'reasons' => reasons(raw['reasons']), 'task_outcomes' => labels(raw['task_outcomes'], 8),
       'modules_off' => Array(raw['modules_off']).map(&:to_s) & Kontrolya::Modules.keys }
-      .merge(types_and_more(raw))
+      .merge(types_and_more(raw)).merge(account_wide(raw)).merge(CrmBuilder::Extras.normalize(raw))
   end
 
   def types_and_more(raw)
     { 'unit_types' => presets(raw['unit_types'], UnitSales::Presets.all), 'equipment_types' => presets(raw['equipment_types'], Workshop::Presets.all),
       'surveys' => presets(raw['surveys'], Surveys::Presets.all), 'appointment_types' => CrmBuilder::Appointments.normalize(raw['appointment_types']),
       'agents' => agents(raw['agents']), 'working_hours' => working_hours(raw['working_hours']),
-      'escalation' => escalation(raw['escalation']),
       'requests' => labels(raw['requests'], 20, 200), 'features' => features(raw['features']),
       'summary' => raw['summary'].to_s.strip.first(2000) }
+  end
+
+  # Lo de toda la cuenta: escalamiento de las bandejas y el tono de «Cómo habla tu empresa».
+  def account_wide(raw)
+    { 'escalation' => escalation(raw['escalation']),
+      'company_tone' => raw['company_tone'].to_s.presence_in(AgentBase::CompanyVoice::TONES.keys),
+      'format_notes' => raw['format_notes'].to_s.strip.first(AgentBase::MessageFormat::MAX_NOTES).presence }
   end
 
   # Lo que manda Dali sobre el plano de antes: las llaves que trae reemplazan (las listas completas); requests y
@@ -96,15 +108,27 @@ module CrmBuilder::Plan
   # Solo claves de guías que existen (lo que Dali dice que ya hay en Kontrolya), sin repetir.
   def features(list) = (Array(list).map(&:to_s) & Assistant::Guides.all.map(&:key)).first(15)
 
+  def prospects_fields(kind, row)
+    return {} unless kind == 'prospects'
+
+    { 'objective' => row['objective'].to_s.presence_in(Motor2::Functions::Prospects::OBJECTIVES.keys),
+      'price_source' => row['price_source'].to_s.presence_in(PRICE_SOURCES) }
+  end
+
+  # 2026-12-09: con qué tipo de cita agenda (por nombre) y cómo la ofrece (horarios, la liga o ambas).
+  def agent_booking(row)
+    type = row['appointment_type'].to_s.squish.first(80).presence
+    { 'appointment_type' => type, 'appointment_offer' => (row['appointment_offer'].to_s.presence_in(Booking::AgentSettings::OFFERS) if type) }
+  end
+
   def agents(raw)
     list = Array(raw).filter_map do |row|
       row = row.to_h
       kind = row['kind'].to_s.presence_in(AGENT_KINDS)
       next unless kind
 
-      { 'kind' => kind, 'name' => row['name'].to_s.squish.first(60).presence || default_agent_name(kind),
-        'objective' => (row['objective'].to_s.presence_in(Motor2::Functions::Prospects::OBJECTIVES.keys) if kind == 'prospects'),
-        'price_source' => (row['price_source'].to_s.presence_in(PRICE_SOURCES) if kind == 'prospects') }.compact
+      { 'kind' => kind, 'name' => row['name'].to_s.squish.first(60).presence || default_agent_name(kind) }
+        .merge(prospects_fields(kind, row), agent_booking(row)).compact
     end
     list.uniq { |row| row['name'].downcase }.first(3)
   end

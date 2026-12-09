@@ -17,7 +17,7 @@ module Motor2::CustomerContext
   def lines(contact)
     return [] unless contact
 
-    [company_line(contact.organization), systems_line(contact), cases_line(contact), company_cases_line(contact),
+    [company_line(contact.organization), related_line(contact), systems_line(contact), cases_line(contact), company_cases_line(contact),
      contracts_line(contact), workshop_line(contact)].compact
   end
 
@@ -30,6 +30,15 @@ module Motor2::CustomerContext
                        .group(:affected_service_id).count.sort_by { |_, n| -n }.first(MAX).map(&:first)
     names = CaseService.where(id: counts).index_by(&:id)
     counts.filter_map { |id| names[id]&.name }
+  end
+
+  # Trabaja con varias empresas (2026-12-09): si no queda claro de cuál habla, se le pregunta una vez.
+  def related_line(contact)
+    others = contact.related_organizations_text
+    return nil if others.blank?
+
+    "TAMBIÉN TRABAJA CON: #{others}. Si en lo que pide no queda claro de cuál empresa es (su caso, su cotización, su " \
+      'equipo), pregúntale una vez de cuál.'
   end
 
   def company_line(org)

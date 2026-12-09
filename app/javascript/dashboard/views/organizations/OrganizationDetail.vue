@@ -2,7 +2,7 @@
   Plan-Organizaciones O1 — página de la organización: sus datos, los contactos ligados
   (agregar / quitar), el cambio de etapa (Marcar como cliente / Regresar a prospecto: solo
   cambia la etapa, lo demás queda igual) y la bitácora de quién lo cambió.
-  Reacomodo 2026-12-01 (como la página del contacto): a la izquierda los datos y el portal; a la derecha 5 pestañas
+  Reacomodo 2026-12-01 (como la página del contacto): a la izquierda los datos (el portal es un botón arriba, 2026-12-09); a la derecha 5 pestañas
   por área (como el menú), cada una con sus sub-pestañas (en la dirección: ?tab=grupo&sub=parte):
     Contactos (N) · Ventas (Oportunidades, Cotizaciones, Contratos) · Servicio (Casos, Equipos, Tareas) ·
     Obligaciones (Obligaciones y documentos, Pagos del cliente, Vencimientos; solo con su capacidad) · Bitácora.
@@ -14,6 +14,7 @@ import InternalUseTag from './InternalUseTag.vue';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import OrganizationsAPI from 'dashboard/api/organizations';
+import ContactAPI from 'dashboard/api/contacts';
 import Spinner from 'shared/components/Spinner.vue';
 import ContactPicker from 'dashboard/views/gestorTickets/ContactPicker.vue';
 import OrganizationForm from './OrganizationForm.vue';
@@ -23,7 +24,7 @@ import ContactContractsTab from 'dashboard/routes/dashboard/contacts/components/
 import ContactAssetsTab from 'dashboard/routes/dashboard/contacts/components/ContactAssetsTab.vue'; // equipos, también sin contacto
 import ContactTasksTab from 'dashboard/routes/dashboard/contacts/components/ContactTasksTab.vue';
 import OrganizationAddresses from './OrganizationAddresses.vue'; // domicilio y consignatarios (CRM Zeus)
-import ClientPortalLinkCard from 'dashboard/components/clientPortal/ClientPortalLinkCard.vue'; // portal del cliente
+import ClientPortalLinkButton from 'dashboard/components/clientPortal/ClientPortalLinkButton.vue'; // portal del cliente (botón, 2026-12-09)
 import ClientObligationsCard from 'dashboard/views/obligations/ClientObligationsCard.vue'; // Plan-Organizador-Sectores F2
 import ClientPaymentsCard from 'dashboard/views/clientPayments/ClientPaymentsCard.vue'; // F2 · Pagos del cliente
 import ClientDeadlinesPanel from 'dashboard/views/clientDeadlines/ClientDeadlinesPanel.vue'; // Vencimientos del cliente
@@ -78,7 +79,7 @@ export default {
     ContactContractsTab,
     CaseTicketInternalModal,
     ContactTasksTab,
-    ClientPortalLinkCard,
+    ClientPortalLinkButton,
     OrganizationAddresses,
     ClientObligationsCard,
     ClientPaymentsCard,
@@ -303,11 +304,19 @@ export default {
     removeContact(contact) {
       // eslint-disable-next-line no-alert
       const ok = window.confirm(
-        this.$t('ORGANIZATIONS.REMOVE_CONTACT_CONFIRM', { name: contact.name })
+        this.$t(
+          contact.related
+            ? 'ORGANIZATIONS.RELATED.REMOVE_HERE_CONFIRM'
+            : 'ORGANIZATIONS.REMOVE_CONTACT_CONFIRM',
+          { name: contact.name }
+        )
       );
       if (!ok) return;
+      // 2026-12-09: el que también trabaja aquí solo deja de estar relacionado (su organización principal no cambia).
       this.run(() =>
-        OrganizationsAPI.removeContact(this.organizationId, contact.id)
+        contact.related
+          ? ContactAPI.removeOrganizationLink(contact.id, contact.link_id)
+          : OrganizationsAPI.removeContact(this.organizationId, contact.id)
       );
     },
     contactEventText(event) {
@@ -424,9 +433,14 @@ export default {
             {{ $t(`ORGANIZATIONS.KINDS.${organization.kind}`) }}
           </p>
         </div>
-        <div v-if="access.canEdit" class="flex items-center gap-2">
+        <div class="flex items-center gap-2">
+          <!-- Portal del cliente (2026-12-09): un botón con su menú, en lugar del cuadro de la columna -->
+          <ClientPortalLinkButton
+            :owner="{ organization_id: organizationId }"
+            :can-edit="access.canEdit"
+          />
           <woot-button
-            v-if="!distributor"
+            v-if="access.canEdit && !distributor"
             size="small"
             :color-scheme="isCustomer ? 'secondary' : 'success'"
             :variant="isCustomer ? 'smooth' : 'solid'"
@@ -440,6 +454,7 @@ export default {
             }}
           </woot-button>
           <woot-button
+            v-if="access.canEdit"
             size="small"
             variant="smooth"
             color-scheme="secondary"
@@ -449,7 +464,7 @@ export default {
             {{ $t('ORGANIZATIONS.EDIT') }}
           </woot-button>
           <woot-button
-            v-if="access.canDelete"
+            v-if="access.canEdit && access.canDelete"
             size="small"
             variant="clear"
             color-scheme="alert"
@@ -488,13 +503,7 @@ export default {
               </dd>
             </div>
           </dl>
-          <!-- Portal del cliente: su enlace para ver casos y trabajar sus tareas -->
-          <div class="mt-4">
-            <ClientPortalLinkCard
-              :owner="{ organization_id: organizationId }"
-              :can-edit="access.canEdit"
-            />
-          </div>
+          <!-- Portal del cliente: desde 2026-12-09 es un botón arriba (ClientPortalLinkButton) -->
         </aside>
 
         <main class="flex flex-col flex-1 min-w-0 min-h-0">
@@ -560,10 +569,24 @@ export default {
                   <span class="text-xs text-slate-500 truncate">
                     {{ contact.email || contact.phone_number }}
                   </span>
+                  <span
+                    v-if="contact.related"
+                    class="px-1.5 text-xs rounded bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200"
+                    data-test="related-contact"
+                  >
+                    {{
+                      contact.role
+                        ? $t('ORGANIZATIONS.RELATED.HERE_ROLE', {
+                            role: contact.role,
+                          })
+                        : $t('ORGANIZATIONS.RELATED.HERE')
+                    }}
+                  </span>
                   <button
                     v-if="
-                      access.canEdit ||
-                      organization.primary_contact_id === contact.id
+                      !contact.related &&
+                      (access.canEdit ||
+                        organization.primary_contact_id === contact.id)
                     "
                     type="button"
                     class="px-1.5 text-xs rounded"

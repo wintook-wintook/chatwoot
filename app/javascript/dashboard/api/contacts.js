@@ -80,6 +80,29 @@ class ContactAPI extends ApiClient {
     });
   }
 
+  // «También trabaja con» (2026-12-09): otras organizaciones del contacto, con su papel.
+  addOrganizationLink(contactId, organizationId, role) {
+    return axios.post(`${this.url}/${contactId}/organization_links`, {
+      organization_id: organizationId,
+      role,
+    });
+  }
+
+  updateOrganizationLink(contactId, linkId, role) {
+    return axios.patch(
+      `${this.url}/${contactId}/organization_links/${linkId}`,
+      {
+        role,
+      }
+    );
+  }
+
+  removeOrganizationLink(contactId, linkId) {
+    return axios.delete(
+      `${this.url}/${contactId}/organization_links/${linkId}`
+    );
+  }
+
   destroyAvatar(contactId) {
     return axios.delete(`${this.url}/${contactId}/avatar`);
   }
