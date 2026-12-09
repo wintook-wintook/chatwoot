@@ -20,6 +20,14 @@ export default {
     return { link: null, loaded: false, busy: false, open: false };
   },
   computed: {
+    // El contacto se refresca seguido y llega como objeto nuevo: solo se recarga si cambia de dueño
+    // (si no, el botón se escondía y los de junto brincaban).
+    ownerKey() {
+      if (!this.owner) return '';
+      return this.owner.organization_id
+        ? `o${this.owner.organization_id}`
+        : `c${this.owner.contact_id}`;
+    },
     lastUsed() {
       if (!this.link) return '';
       if (!this.link.last_used_at) return this.t('NEVER_USED');
@@ -29,7 +37,7 @@ export default {
     },
   },
   watch: {
-    owner: { immediate: true, handler: 'load' },
+    ownerKey: { immediate: true, handler: 'load' },
   },
   methods: {
     t(key, params) {
@@ -79,12 +87,13 @@ export default {
     data-test="portal-button"
   >
     <woot-button
-      v-if="owner && loaded"
+      v-if="owner"
       size="small"
       variant="smooth"
       color-scheme="secondary"
       icon="link"
       :is-loading="busy"
+      :is-disabled="!loaded"
       :title="t('TITLE')"
       @click="open = !open"
     >
