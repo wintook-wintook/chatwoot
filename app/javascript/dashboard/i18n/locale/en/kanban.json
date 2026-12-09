@@ -87,6 +87,8 @@
         "LABEL": "Converted and discarded:",
         "HELP": "So those columns do not grow forever. Nothing is deleted and the metrics count everything.",
         "LAST_DAYS": "Last {days} days",
+        "TODAY": "Today",
+        "ONLY_TODAY": "Show only today",
         "ALL": "All",
         "OLDER": "+ {count} older · show",
         "ONLY_RECENT": "Show only the last {days} days"
@@ -411,6 +413,20 @@
       "LOADING_DATA": "Error loading Conversations data",
       "LOADING_PROCESS": "Error loading stage data",
       "MOVING_ITEM": "Error moving item"
+    },
+    "UI": {
+      "LABEL_BADGE": "Label: {label}",
+      "STATUS_BADGE": "Status: {status}",
+      "REFRESH": "Refresh",
+      "LOADING_BOARD": "Loading board...",
+      "NEED_TYPE_HINT": "To start, create at least one Kanban process type.",
+      "LOADING_PROCESSES": "Loading processes...",
+      "FIRST_PROCESS_HINT": "Create your first Kanban process to start organizing conversations.",
+      "CREATE_FIRST_COLUMN": "Create first column",
+      "LOADING": "Loading...",
+      "ERROR": "Error",
+      "DEFAULT": "Default",
+      "SYSTEM": "System"
     }
   }
 }
