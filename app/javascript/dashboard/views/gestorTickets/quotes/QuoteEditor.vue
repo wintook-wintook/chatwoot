@@ -39,6 +39,8 @@ import OrganizationContactFields from 'dashboard/views/organizations/Organizatio
 
 const round = value => Math.round((Number(value) || 0) * 100) / 100;
 
+const SHOW_MILESTONES = false;
+
 export default {
   name: 'QuoteEditor',
   components: {
@@ -109,9 +111,11 @@ export default {
         'change_prices'
       );
     },
-    // Plan-Organizador-Sectores F1.6 — esquema de cobro (con la capacidad «Cobro por hitos»).
+    // Plan-Organizador-Sectores F1.6 — esquema de cobro (con la capacidad «Cobro por hitos»). Oculto por ahora
+    // (2026-12-09, no se usa todavía): SHOW_MILESTONES = true para volver a mostrarlo.
     showMilestones() {
       return (
+        SHOW_MILESTONES &&
         !this.isNew &&
         !!this.quote &&
         this.$store.getters['accounts/hasCapability'](

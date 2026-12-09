@@ -99,7 +99,9 @@ También puedes preguntarle «¿qué cotizaciones tiene abiertas Mario?». Lo de
 4. Un borrador que no sirve se quita con «Más» › «Borrar borrador» (pide confirmar).
 
 ### Cobrar por hitos (anticipo, avances y finiquito)
-Viene para todas las cuentas («Cobro por hitos» es de base).
+Por ahora está oculto: la cotización no muestra «Esquema de cobro» (no se usa todavía). Si preguntan por él, di que por el momento no está disponible.
+
+Cuando se vuelva a mostrar:
 1. Abre la cotización ya guardada: abajo está «Esquema de cobro».
 2. Usa una plantilla («50 / 50» o «Anticipo 30 / avance 40 / finiquito 30») o «Agregar pago»: nombre del pago, % (sale del total) o monto, y cuándo vence: «Al aceptar», «En una fecha» o «Según avance». Pulsa «Guardar esquema». Si no suma el total, te dice cuánto falta.
 3. Cuando el cliente acepta, los de «Al aceptar» pasan a «Por cobrar»; los de fecha, ese día por la mañana; los de «Según avance», cuando pulses «Cobrar ahora».
