@@ -28,6 +28,7 @@
 #  suspension_reason     :string(250)
 #  unit                  :string
 #  unit_weight           :decimal(18, 5)   default(0.0), not null
+#  variable_price        :boolean          default(FALSE), not null
 #  withholding_rate_ids  :bigint           default([]), not null, is an Array
 #  created_at            :datetime         not null
 #  updated_at            :datetime         not null

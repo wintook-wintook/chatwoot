@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_11_120000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_12_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1299,6 +1299,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_11_120000) do
     t.bigint "created_by_id"
     t.bigint "updated_by_id"
     t.bigint "currency_id"
+    t.boolean "variable_price", default: false, null: false
     t.index "account_id, lower((name)::text)", name: "index_catalog_items_unique_name", unique: true
     t.index ["account_id", "active", "kind"], name: "index_catalog_items_on_account_id_and_active_and_kind"
     t.index ["account_id", "catalog_status"], name: "index_catalog_items_on_account_id_and_catalog_status"
@@ -3483,6 +3484,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_11_120000) do
     t.boolean "accepted"
     t.jsonb "extra_taxes", default: [], null: false
     t.jsonb "components", default: [], null: false
+    t.string "source_currency", limit: 3
+    t.decimal "source_unit_price", precision: 14, scale: 2
     t.index ["account_id"], name: "index_quote_items_on_account_id"
     t.index ["catalog_item_id"], name: "index_quote_items_on_catalog_item_id"
     t.index ["quote_id"], name: "index_quote_items_on_quote_id"
@@ -3549,6 +3552,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_11_120000) do
     t.text "general_condition_text"
     t.boolean "terms_legacy", default: false, null: false
     t.bigint "price_list_id"
+    t.jsonb "exchange_rates", default: {}, null: false
     t.index ["account_id", "client_ref"], name: "index_quotes_on_account_id_and_client_ref", unique: true, where: "(client_ref IS NOT NULL)"
     t.index ["account_id", "number", "version"], name: "index_quotes_on_account_id_and_number_and_version", unique: true
     t.index ["account_id", "order_status"], name: "index_quotes_on_account_id_and_order_status"

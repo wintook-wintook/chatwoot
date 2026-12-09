@@ -71,7 +71,10 @@ class Api::V1::Accounts::CatalogParametersController < Api::V1::Accounts::BaseCo
   # Migración CRM Zeus: las monedas (se dan de alta en la pestaña «Monedas»); solo sirven las que tienen clave ISO.
   def currencies_json(account)
     CrmCurrency.where(account_id: account.id).ordered
-               .map { |c| { id: c.id, name: c.name, iso_code: c.iso_code, symbol: c.symbol, active: c.active, is_default: c.is_default } }
+               .map do |c|
+                 { id: c.id, name: c.name, iso_code: c.iso_code, symbol: c.symbol, active: c.active, is_default: c.is_default,
+                   is_local: c.is_local, fixed_exchange_rate: c.fixed_exchange_rate&.to_f } # tipo de cambio (Quotes::Exchange)
+               end
   end
 
   def payload

@@ -3,7 +3,7 @@
 # columna «precio <lista>». El costo solo viaja con «Ver montos».
 module CatalogItems::CsvFields
   GENERAL = %w[clave nombre descripcion inventariable unidad categoria duracion_min estatus fecha_suspension
-               motivo_suspension notas precio moneda precio_con_impuesto].freeze
+               motivo_suspension notas precio moneda precio_con_impuesto precio_variable].freeze
   REST = %w[impuesto impuestos_adicionales retenciones clave_sat costo unidad_compra contenido_unidad_compra peso_unidad
             componentes].freeze
   STATUSES = { 'activo' => 'active', 'baja' => 'inactive', 'compras_suspendidas' => 'purchases_suspended',
@@ -42,7 +42,7 @@ module CatalogItems::CsvFields
   def general_values(item)
     { 'inventariable' => si_no(item.is_stockable), 'estatus' => STATUSES.key(item.status),
       'fecha_suspension' => item.suspended_on&.iso8601, 'precio' => item.price.to_s('F'), 'moneda' => item.currency,
-      'precio_con_impuesto' => si_no(item.price_includes_tax) }
+      'precio_con_impuesto' => si_no(item.price_includes_tax), 'precio_variable' => si_no(item.variable_price) }
   end
 
   def rest_values(item, show_cost)

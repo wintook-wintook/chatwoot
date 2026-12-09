@@ -309,6 +309,7 @@ Rails.application.routes.draw do
           patch 'catalog_parameters/:list/:id', to: 'catalog_parameters#update'
           delete 'catalog_parameters/:list/:id', to: 'catalog_parameters#destroy'
           # Plan-Catalogo-Cotizaciones C1 — Ventas › Catálogo
+          resources :uncatalogued_items, only: [:create] # cotización › «Nuevo no catalogado» (2026-12-08)
           resources :catalog_items, only: [:index, :create, :update] do
             collection do
               get :categories
