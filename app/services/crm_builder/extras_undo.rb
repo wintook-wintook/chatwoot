@@ -58,7 +58,7 @@ module CrmBuilder::ExtrasUndo
     return if example.blank?
 
     account.case_tickets.where(id: example['case_id']).find_each(&:destroy!)
-    account.contacts.where(id: example['contact_id']).find_each(&:destroy!)
+    ContactDeletionGuard.bypass { account.contacts.where(id: example['contact_id']).find_each(&:destroy!) } # su caso ya se borró
     account.organizations.where(id: example['organization_id']).find_each(&:destroy!)
     report['undone'] << "el ejemplo «#{CrmBuilder::Extras::EXAMPLE_CONTACT}»"
   rescue ActiveRecord::ActiveRecordError

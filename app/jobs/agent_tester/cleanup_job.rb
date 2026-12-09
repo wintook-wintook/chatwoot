@@ -31,7 +31,7 @@ class AgentTester::CleanupJob < ApplicationJob
       ContactTracking.where(conversation_id: conversation.id).destroy_all
       conversation.destroy!
       # El contacto «Probador · …» es de esta sola plática; si por algo tiene más, se queda.
-      contact.destroy! if contact&.conversations&.none?
+      ContactDeletionGuard.bypass { contact.destroy! } if contact&.conversations&.none? # el probador limpia lo suyo
     end
   end
 

@@ -93,6 +93,8 @@ class Contact < ApplicationRecord # rubocop:disable Metrics/ClassLength -- ya pa
   has_many :maintenance_plans, dependent: :destroy_async # Plan-Trabajo-Campo R4
   has_many :contracts # rubocop:disable Rails/HasManyOrHasOneDependent
   include ContactOwnedRecords
+  # Con historia del negocio no se borra (2026-12-09); va después para correr primero (prepend).
+  include ContactDeletionGuard
   # Seguimiento IA y Agentes listos: la FK no deja borrar el contacto si quedan filas.
   has_many :ai_follow_ups, dependent: :destroy
   has_many :ready_agent_sessions, dependent: :destroy

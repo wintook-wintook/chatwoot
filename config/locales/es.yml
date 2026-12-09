@@ -1126,6 +1126,85 @@ es:
     survey:
       response: "Por favor califica esta conversación, %{link}"
   contacts:
+    delete_blocked:
+      message: "No se puede borrar: tiene %{items}. Si es un contacto duplicado, usa «Fusionar contacto», que pasa todo al otro."
+      conversations:
+        one: "1 conversación"
+        other: "%{count} conversaciones"
+      calls:
+        one: "1 llamada"
+        other: "%{count} llamadas"
+      cases:
+        one: "1 caso"
+        other: "%{count} casos"
+      tasks:
+        one: "1 tarea"
+        other: "%{count} tareas"
+      meetings:
+        one: "1 cita"
+        other: "%{count} citas"
+      reports:
+        one: "1 reporte de actividad"
+        other: "%{count} reportes de actividad"
+      recurrences:
+        one: "1 tarea que se repite"
+        other: "%{count} tareas que se repiten"
+      quotes:
+        one: "1 cotización"
+        other: "%{count} cotizaciones"
+      contracts:
+        one: "1 contrato"
+        other: "%{count} contratos"
+      assets:
+        one: "1 equipo"
+        other: "%{count} equipos"
+      maintenance:
+        one: "1 mantenimiento"
+        other: "%{count} mantenimientos"
+      budget:
+        one: "presupuesto de ventas"
+        other: "presupuesto de ventas"
+      route_visits:
+        one: "1 visita de ruta"
+        other: "%{count} visitas de ruta"
+      route_stops:
+        one: "1 parada de ruta"
+        other: "%{count} paradas de ruta"
+      units:
+        one: "1 unidad de la que es dueño"
+        other: "%{count} unidades de las que es dueño"
+      collections:
+        one: "cuenta en Cobranza"
+        other: "cuenta en Cobranza"
+      payments:
+        one: "1 pago"
+        other: "%{count} pagos"
+      obligations:
+        one: "1 obligación"
+        other: "%{count} obligaciones"
+      documents:
+        one: "1 documento solicitado"
+        other: "%{count} documentos solicitados"
+      expenses:
+        one: "1 viático"
+        other: "%{count} viáticos"
+      advances:
+        one: "1 anticipo de viáticos"
+        other: "%{count} anticipos de viáticos"
+      surveys:
+        one: "1 encuesta contestada"
+        other: "%{count} encuestas contestadas"
+      events:
+        one: "1 asistencia a evento"
+        other: "%{count} asistencias a eventos"
+      import:
+        failed: Archivo está en blanco
+      export:
+        success: Le notificaremos cuando el archivo de exportación de contactos esté listo para ver.
+      email:
+        invalid: Email inválido
+      phone_number:
+        invalid: debe estar en formato e164
     online:
       delete: "%{contact_name} está conectado, por favor inténtalo más tarde"
   knowledge_sources:

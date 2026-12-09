@@ -2,7 +2,7 @@
 key: contactos
 title: Contactos y su ficha
 areas: [clients]
-keywords: [contacto, contactos, nuevo contacto, crear contacto, ficha del contacto, editar contacto, filtrar, filtro, segmento, editar segmento, eliminar filtro, etiqueta, etiquetas, atributos personalizados, importar contactos, exportar contactos, csv, fusionar, duplicado, eliminar contacto, nota ia, nota para ia, notas, agregar nota, delegar seguimiento, nueva nota privada, mensaje, ordenar, columnas, ver detalles, pidio no ser contactado, no contactar, correo reboto, portal del cliente, filtrar por evento, bloqueado, identificador]
+keywords: [no puedo borrar el contacto, no se puede borrar, borrar contacto con conversaciones, fusionar duplicado, contacto, contactos, nuevo contacto, crear contacto, ficha del contacto, editar contacto, filtrar, filtro, segmento, editar segmento, eliminar filtro, etiqueta, etiquetas, atributos personalizados, importar contactos, exportar contactos, csv, fusionar, duplicado, eliminar contacto, nota ia, nota para ia, notas, agregar nota, delegar seguimiento, nueva nota privada, mensaje, ordenar, columnas, ver detalles, pidio no ser contactado, no contactar, correo reboto, portal del cliente, filtrar por evento, bloqueado, identificador]
 pages: [contacts, contact, custom_attributes, labels]
 sources:
   - app/javascript/dashboard/routes/dashboard/contacts/**/*.vue
@@ -74,9 +74,9 @@ Un contacto es una persona con quien habla tu empresa. Su ficha junta sus datos,
 
 ### Eliminar un contacto
 1. En su ficha pulsa «⋯» › «Eliminar contacto» (solo Administrador).
-2. Si tiene organización, lo suyo pasa a la empresa: casos, tareas, tareas agendadas, equipos y contratos se quedan en la organización sin contacto; cotizaciones y mantenimientos pasan al contacto principal de la organización (o al que platicó más reciente).
-3. Si es el único contacto de una organización que tiene cotizaciones o mantenimientos, no se borra: da de alta otro contacto de la organización antes.
-4. Un contacto sin organización se borra con lo suyo.
+2. Solo se borra si no tiene historia del negocio (desde 2026-12-09). Si tiene conversaciones, llamadas, casos, tareas, citas, reportes, tareas que se repiten, cotizaciones, contratos, equipos, mantenimientos, presupuesto de ventas, visitas o paradas de ruta, unidades de las que es dueño, cuenta en Cobranza, pagos, obligaciones, documentos, viáticos, encuestas contestadas o asistencias a eventos, no se borra y el aviso dice lo que tiene («No se puede borrar: tiene 3 conversaciones, 1 caso y 2 cotizaciones…»).
+3. Si es un contacto duplicado, usa «⋯» › «Fusionar contacto»: todo lo suyo (también ruta, cobranza, viáticos, encuestas y sus organizaciones) pasa al que se queda y el duplicado se borra.
+4. Lo que solo tiene sentido con el contacto (su liga con las bandejas, sus seguimientos y agentes, su enlace del portal, «También trabaja con») se borra con él.
 
 ## Límites
 - «Importar» y «Eliminar contacto» solo los ve el Administrador. «Exportar» lo ve quien tiene el permiso «Exportar» y acceso a Clientes.

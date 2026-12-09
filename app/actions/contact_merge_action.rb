@@ -7,7 +7,8 @@ class ContactMergeAction
 
   # Tablas con contact_id que pasan completas al contacto que se queda.
   MOVED_RECORDS = %w[Quote CustomerAsset MaintenancePlan Contract CaseTicket CaseTask CaseMeeting TaskReport AiFollowUp
-                     Call CsatSurveyResponse].freeze
+                     Call CsatSurveyResponse TaskRecurrence CaseTaskClientEntry ClientPayment ObligationAssignment DocumentRequest
+                     TravelExpense TravelAdvance SurveyResponse SurveyInvitation TrackingCampaignClick ReceivableCustomer].freeze
   # Solo puede haber uno vivo por contacto y bandeja (index_unique_active_tracking_per_contact_inbox).
   ACTIVE_TRACKINGS = %w[pending scheduled active paused].freeze
   pattr_initialize [:account!, :base_contact!, :mergee_contact!]
@@ -67,6 +68,19 @@ class ContactMergeAction
     ContactTracking.where(contact_id: @mergee_contact.id).where.not(status: ACTIVE_TRACKINGS)
                    .update_all(contact_id: @base_contact.id)
     move_budget_lines
+    move_route_and_more
+  end
+
+  # 2026-12-09: lo demás que también es historia (el contacto con historia ya no se borra: se fusiona).
+  def move_route_and_more
+    move_unless_taken(SalesRouteStop, :sales_route_id)
+    move_unless_taken(ContactOrganization.where.not(organization_id: @base_contact.organization_id), :organization_id)
+    InventoryUnit.where(owner_contact_id: @mergee_contact.id).update_all(owner_contact_id: @base_contact.id)
+    keep_mergee_organization
+    taken = RouteVisit.where(contact_id: @base_contact.id).pluck(:user_id, :visit_on)
+    RouteVisit.where(contact_id: @mergee_contact.id).find_each do |visit|
+      visit.update_columns(contact_id: @base_contact.id) unless taken.include?([visit.user_id, visit.visit_on])
+    end
   end
 
   # Lo que ya tiene el que se queda (mismo evento, misma campaña…) no se duplica: el del
@@ -85,6 +99,14 @@ class ContactMergeAction
   end
   # rubocop:enable Rails/SkipsModelValidations
 
+  # La organización principal del que se elimina, si es otra, queda en «También trabaja con» del que se queda.
+  def keep_mergee_organization
+    org_id = @mergee_contact.organization_id
+    return if org_id.nil? || @base_contact.organization_id.nil? || org_id == @base_contact.organization_id
+
+    ContactOrganization.find_or_create_by!(account_id: @account.id, contact_id: @base_contact.id, organization_id: org_id)
+  end
+
   def merge_and_remove_mergee_contact
     mergable_attribute_keys = %w[identifier name email phone_number additional_attributes custom_attributes owner_id organization_id]
     base_contact_attributes = base_contact.attributes.slice(*mergable_attribute_keys).compact_blank
@@ -93,7 +115,7 @@ class ContactMergeAction
     # attributes in base contact are given preference
     merged_attributes = mergee_contact_attributes.deep_merge(base_contact_attributes)
 
-    @mergee_contact.destroy!
+    ContactDeletionGuard.bypass { @mergee_contact.destroy! } # lo suyo ya pasó al que se queda
     Rails.configuration.dispatcher.dispatch(CONTACT_MERGED, Time.zone.now, contact: @base_contact,
                                                                            tokens: [@base_contact.contact_inboxes.filter_map(&:pubsub_token)])
     @base_contact.update!(merged_attributes)

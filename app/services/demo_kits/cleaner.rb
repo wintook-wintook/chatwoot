@@ -75,7 +75,7 @@ class DemoKits::Cleaner
   # Los contactos que nacieron en la demo y ya no tienen otra plática.
   def destroy_lonely_contacts(contact_ids)
     lonely = @account.contacts.where(id: contact_ids, created_at: since..).where.not(id: @account.conversations.select(:contact_id))
-    lonely.destroy_all.size
+    ContactDeletionGuard.bypass { lonely.destroy_all.size } # la demo limpia lo suyo (2026-12-09)
   end
 
   # En uso (campañas, versiones) se archiva; si no, se borra.
