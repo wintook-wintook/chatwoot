@@ -2,7 +2,7 @@
 key: clientes
 title: Clientes, panorama general
 areas: [clients]
-keywords: [clientes, cliente, menu de clientes, obligaciones, segmentos, buscar, busqueda, lupa, ctrl k, encontrar, contacto, contactos, organizacion, organizaciones, empresa, prospecto, prospectos, publico en general, contrato, contratos, dashboard de clientes, responsable fijo, ficha del cliente]
+keywords: [tambien trabaja con, varias organizaciones, varias empresas, clientes, cliente, menu de clientes, obligaciones, segmentos, buscar, busqueda, lupa, ctrl k, encontrar, contacto, contactos, organizacion, organizaciones, empresa, prospecto, prospectos, publico en general, contrato, contratos, dashboard de clientes, responsable fijo, ficha del cliente]
 pages: [organizations, contacts, contracts, organization, contact, clients_dashboard, contract_types, obligations_board, business_modules]
 sources:
   - app/javascript/dashboard/components/layout/config/sidebarItems/v2/index.js
@@ -41,6 +41,7 @@ El detalle completo está en la guía de la barra de arriba.
 2. Llena al menos el «Nombre completo» y pulsa «Crear contacto». Lo demás está en la guía «Contactos».
 
 ## Dudas frecuentes
+- ¿Un contacto puede ser de varias empresas? Sí: su organización principal y, en su página, «También trabaja con» (ver [[organizations]]).
 - ¿Dónde veo todo lo de un cliente? En la ficha del contacto (pestañas Resumen, Conversaciones, Ventas —Cotizaciones, Contratos, Eventos—, Servicio —Casos, Equipos, Tareas—, Notas y, con el módulo «Encuestas», Encuestas) o en la página de su organización, que junta lo de todos sus contactos.
 - ¿Qué es el responsable fijo? La persona a la que le llegan siempre las conversaciones y los casos nuevos de un contacto. Ver la guía «Responsable fijo».
 - ¿Cómo paso un contacto a otra empresa? En su ficha, bloque «Organización» › «Cambiar de organización». Ver la guía «Organizaciones».

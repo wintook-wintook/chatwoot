@@ -14,6 +14,7 @@ import InternalUseTag from './InternalUseTag.vue';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import OrganizationsAPI from 'dashboard/api/organizations';
+import ContactAPI from 'dashboard/api/contacts';
 import Spinner from 'shared/components/Spinner.vue';
 import ContactPicker from 'dashboard/views/gestorTickets/ContactPicker.vue';
 import OrganizationForm from './OrganizationForm.vue';
@@ -303,11 +304,19 @@ export default {
     removeContact(contact) {
       // eslint-disable-next-line no-alert
       const ok = window.confirm(
-        this.$t('ORGANIZATIONS.REMOVE_CONTACT_CONFIRM', { name: contact.name })
+        this.$t(
+          contact.related
+            ? 'ORGANIZATIONS.RELATED.REMOVE_HERE_CONFIRM'
+            : 'ORGANIZATIONS.REMOVE_CONTACT_CONFIRM',
+          { name: contact.name }
+        )
       );
       if (!ok) return;
+      // 2026-12-09: el que también trabaja aquí solo deja de estar relacionado (su organización principal no cambia).
       this.run(() =>
-        OrganizationsAPI.removeContact(this.organizationId, contact.id)
+        contact.related
+          ? ContactAPI.removeOrganizationLink(contact.id, contact.link_id)
+          : OrganizationsAPI.removeContact(this.organizationId, contact.id)
       );
     },
     contactEventText(event) {
@@ -560,10 +569,24 @@ export default {
                   <span class="text-xs text-slate-500 truncate">
                     {{ contact.email || contact.phone_number }}
                   </span>
+                  <span
+                    v-if="contact.related"
+                    class="px-1.5 text-xs rounded bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200"
+                    data-test="related-contact"
+                  >
+                    {{
+                      contact.role
+                        ? $t('ORGANIZATIONS.RELATED.HERE_ROLE', {
+                            role: contact.role,
+                          })
+                        : $t('ORGANIZATIONS.RELATED.HERE')
+                    }}
+                  </span>
                   <button
                     v-if="
-                      access.canEdit ||
-                      organization.primary_contact_id === contact.id
+                      !contact.related &&
+                      (access.canEdit ||
+                        organization.primary_contact_id === contact.id)
                     "
                     type="button"
                     class="px-1.5 text-xs rounded"

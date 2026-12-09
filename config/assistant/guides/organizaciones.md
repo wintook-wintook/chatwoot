@@ -2,7 +2,7 @@
 key: organizaciones
 title: Organizaciones, prospectos y clientes
 areas: [clients]
-keywords: [organizacion, portal del cliente, eliminar organizacion, responsable de la organizacion, al enviar una cotizacion, al aceptarse una cotizacion, organizaciones, empresa, prospecto, prospectos, cliente, marcar como cliente, convertir a cliente, regresar a prospecto, publico en general, rfc, razon social, convertir en prospecto, ligar contacto, quitar de la organizacion, cambiar de organizacion, sustituto, contacto principal, sin contacto, de la empresa, equipos de la organizacion, contratos de la organizacion, casos de la organizacion, agrupar contactos, importar organizaciones, csv, prospectos y clientes automaticos, bitacora, etapa, tarifa por hora, tarifa del cliente, clave, nombre comercial, uso cfdi, forma de pago sat, correo de facturacion, limite de credito, moneda, estatus, suspendida, morosa, baja, tipo de cliente, calificacion, zona, origen, cobrador, vendedor, respetar vendedor, domicilio, domicilios, consignatario, consignatarios, para facturar, catalogos de organizaciones, condicion de pago, exportar organizaciones, plantilla csv, empresa del contacto]
+keywords: [varias organizaciones, contacto en varias empresas, tambien trabaja con, contador de varias empresas, papel del contacto, rol en la organizacion, organizacion, portal del cliente, eliminar organizacion, responsable de la organizacion, al enviar una cotizacion, al aceptarse una cotizacion, organizaciones, empresa, prospecto, prospectos, cliente, marcar como cliente, convertir a cliente, regresar a prospecto, publico en general, rfc, razon social, convertir en prospecto, ligar contacto, quitar de la organizacion, cambiar de organizacion, sustituto, contacto principal, sin contacto, de la empresa, equipos de la organizacion, contratos de la organizacion, casos de la organizacion, agrupar contactos, importar organizaciones, csv, prospectos y clientes automaticos, bitacora, etapa, tarifa por hora, tarifa del cliente, clave, nombre comercial, uso cfdi, forma de pago sat, correo de facturacion, limite de credito, moneda, estatus, suspendida, morosa, baja, tipo de cliente, calificacion, zona, origen, cobrador, vendedor, respetar vendedor, domicilio, domicilios, consignatario, consignatarios, para facturar, catalogos de organizaciones, condicion de pago, exportar organizaciones, plantilla csv, empresa del contacto]
 pages: [organizations, organization, contact, commercial_settings, clients_dashboard, organization_catalogs, sales_conditions, business_modules, billable_hours]
 sources:
   - app/javascript/dashboard/views/organizations/*.vue
@@ -16,7 +16,7 @@ sources:
   - app/services/organizations/csv_fields.rb
   - app/services/organizations/*.rb
   - app/controllers/api/v1/accounts/organization_addresses_controller.rb
-reviewed: 2026-12-07
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 Una organización es la empresa (o el público en general) detrás de tus contactos. Tiene etapa, Prospecto o Cliente, y tipo: «Empresa» (se le factura, con RFC) o «Público en general» (sin factura). Cada contacto pertenece a una sola organización; sin ella es solo un contacto.
@@ -100,7 +100,16 @@ Una organización es la empresa (o el público en general) detrás de tus contac
 - En «Obligaciones › Vencimientos»: su e.firma, su CSD y lo que se le vence (poder notarial, licencia…), con avisos antes de que venza. Detalle en la guía [[obligaciones]].
 - En «Obligaciones › Pagos del cliente»: lo que tiene que pagar (con su fecha límite y su línea de captura o archivo), que el cliente paga en su portal subiendo su comprobante. Detalle en la guía [[pagos_clientes]].
 
+### Un contacto que trabaja con varias organizaciones
+Una persona puede trabajar con varias empresas (un contador, alguien de compras que atiende a varios clientes, el dueño de dos negocios). Su organización principal sigue siendo una, y además:
+1. En la página del contacto, debajo de su organización, en «También trabaja con» pulsa «+ Agregar otra organización», búscala y escribe su papel (contador, compras, dueño…); «Agregar». El papel se cambia en su renglón y ✕ la quita (su organización principal no cambia).
+2. En la ficha de cada organización, en «Contactos», sale con la marca «También trabaja aquí · su papel». Desde ahí ✕ solo quita la relación.
+3. Al crear un caso, una cotización, un contrato, un equipo o una tarea para esa persona, eliges de cuál de sus organizaciones es: debajo del contacto salen sus otras organizaciones («También trabaja con: Beta (contadora)») para cambiar con un clic. Elegir una organización con la que también trabaja no quita al contacto.
+4. Los agentes de IA y Dali lo saben: si no queda claro de cuál empresa habla, el agente le pregunta una vez.
+Si una de esas organizaciones pasa a ser su principal, sale sola de «También trabaja con».
+
 ## Dudas frecuentes
+- ¿Un contacto puede estar en varias organizaciones? Sí: una principal y las demás en «También trabaja con», con su papel.
 - ¿Dónde pongo la tarifa por hora de un cliente? Editar la organización › pestaña «Administración» › «Tarifa por hora» (vacía usa la de la cuenta). Al ponerla, «Horas por cobrar» aparece en Ventas. Ver [[horas_cobrables]].
 - ¿Y el campo «Empresa» del contacto? Ya no se usa: la empresa del contacto es su organización, y {{empresa}} en campañas y agentes es el nombre de la organización. Los agentes de prospectos y el vendedor de campaña, cuando el cliente dice su empresa, la ligan a su organización (si no existe, la crean como prospecto).
 - ¿Pasan solas a prospecto o a cliente? Sí, con las reglas de Ajustes › Casos y etapas › Parámetros de ventas › «Prospectos y clientes automáticos». A prospecto: «Al crear una oportunidad (incluye «Convertido» en el Embudo de contactos)» y «Al enviar una cotización»; si el contacto no tiene organización, se le crea. A cliente: «Al ganar una oportunidad», «Al dar de alta un contrato» y «Al aceptarse una cotización». Vienen encendidas la de oportunidad, la de ganar y la de contrato; las de cotización vienen apagadas. Nunca la regresan a prospecto y queda en la Bitácora con el motivo.

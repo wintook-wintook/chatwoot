@@ -108,8 +108,8 @@ class Assistant::Tools
 
   def tool_get_contact(args)
     contact = contacts.find(args['contact_id'])
-    contact_ref(contact).merge(open_cases: open_cases_of(contact), pending_tasks: pending_tasks_of(contact), upcoming: upcoming_of(contact),
-                               conversations: conversations_of(contact), organization_info: contact.organization&.assistant_brief)
+    contact_detail_ref(contact).merge(open_cases: open_cases_of(contact), pending_tasks: pending_tasks_of(contact), upcoming: upcoming_of(contact),
+                                      conversations: conversations_of(contact), organization_info: contact.organization&.assistant_brief)
   end
 
   def open_page(args)

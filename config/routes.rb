@@ -1107,6 +1107,7 @@ Rails.application.routes.draw do
               resources :conversations, only: [:index]
               resources :contact_inboxes, only: [:create]
               resource :owner, only: [:show, :update] # Responsable fijo del contacto
+              resources :organization_links, only: [:create, :update, :destroy] # También trabaja con (2026-12-09)
               resource :summary, only: [:show] # Página del contacto › Resumen
               resource :opt_out, only: [:create, :destroy] # prospeccion V4: marcar / quitar «no contactar»
               resource :prospect_score, only: [:show] # prospeccion P4 (D19): su puntuación más reciente
