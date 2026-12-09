@@ -65,6 +65,21 @@
       "round_robin": "Por turnos (al que lleva menos citas)",
       "fixed": "Siempre la misma persona"
     },
+    "BLOCKS": {
+      "APPOINTMENT": "La cita",
+      "DURATION": "Duración y servicios",
+      "WHEN": "Cuándo se puede reservar",
+      "AROUND": "Antes y después de la cita",
+      "AROUND_HINT": "Estos avisos al cliente los define el tipo de cita: si un agente agenda con este tipo, no manda los suyos (así no le llegan dos)."
+    },
+    "RULES_HELP": {
+      "BUFFER_BEFORE": "Tiempo libre que se aparta antes de cada cita.",
+      "BUFFER_AFTER": "Tiempo libre que se aparta después (limpiar, trasladarse…).",
+      "MIN_NOTICE": "No deja reservar con menos tiempo que esto.",
+      "MAX_DAYS": "Hasta qué tan lejos se ve la agenda.",
+      "MAX_PER_DAY": "Citas de este tipo que puede tener cada persona al día.",
+      "STEP": "Cada cuánto empiezan los horarios que se ofrecen (por ejemplo 9:00, 9:30…)."
+    },
     "RULES": {
       "TITLE": "Reglas",
       "BUFFER_BEFORE": "Minutos libres antes",

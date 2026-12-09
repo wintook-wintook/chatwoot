@@ -723,6 +723,7 @@
       "APPOINTMENT_LOCATION_PLACEHOLDER": "E.g. Google Meet",
       "APPOINTMENT_HINT": "Offers free times from their Google within the inbox working hours (or Mon–Fri 9–18). The appointment goes to the Agenda and their Google, and the conversation is assigned to them.",
       "APPOINTMENT_NOTICE": "Reminds them of the appointment a day before (or 2 hours before if same day) and, if marked «no show», offers another time",
+      "APPOINTMENT_NOTICE_BY_TYPE": "Customer notices (confirm a day before and, if they miss it, offer another date) are set by the chosen appointment type, in Catalogs › Sales › Appointment types. So they never get two.",
       "APPOINTMENT_NOTICE_TEMPLATE": "If 24 h have passed since their last message, use this template",
       "NO_TEMPLATE": "No template (only within 24 h)",
       "ATTEND_HOURS": "After handing over, how soon must someone write to them?",

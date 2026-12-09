@@ -270,6 +270,16 @@ export default {
     appointment() {
       return this.form.settings.objective === 'appointment';
     },
+    // Con un tipo de cita y Agenda avanzada, los avisos al cliente los define el tipo (Motor2::AppointmentNotice).
+    typeOwnsNotices() {
+      return (
+        !!this.form.settings.appointment_type_id &&
+        this.$store.getters['accounts/hasCapability'](
+          Number(this.$route.params.accountId),
+          'booking_pro'
+        )
+      );
+    },
     tones() {
       return ['cercano', 'formal', 'directo', 'empresa'];
     },
@@ -1148,7 +1158,15 @@ export default {
               <h4 class="m-0 text-sm font-semibold">
                 {{ t('FOLLOW_STAGES.APPOINTMENT') }}
               </h4>
-              <template v-if="appointment">
+              <!-- Un solo dueño (2026-12-09): con un tipo de cita (Agenda avanzada) los avisos son del tipo -->
+              <p
+                v-if="appointment && typeOwnsNotices"
+                class="m-0 text-xs text-slate-600 dark:text-slate-300"
+                data-test="appointment-notice-by-type"
+              >
+                {{ t('FIELDS.APPOINTMENT_NOTICE_BY_TYPE') }}
+              </p>
+              <template v-else-if="appointment">
                 <label class="flex items-start gap-2 text-sm">
                   <input
                     v-model="form.settings.appointment_notice.on"

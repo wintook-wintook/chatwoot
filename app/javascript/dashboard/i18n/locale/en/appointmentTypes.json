@@ -65,6 +65,21 @@
       "round_robin": "Por turnos (al que lleva menos citas)",
       "fixed": "Siempre la misma persona"
     },
+    "BLOCKS": {
+      "APPOINTMENT": "The appointment",
+      "DURATION": "Duration and services",
+      "WHEN": "When it can be booked",
+      "AROUND": "Before and after the appointment",
+      "AROUND_HINT": "These customer notices are owned by the appointment type: if an agent books with this type, it does not send its own (so the customer gets only one)."
+    },
+    "RULES_HELP": {
+      "BUFFER_BEFORE": "Free time kept before each appointment.",
+      "BUFFER_AFTER": "Free time kept after (cleanup, travel…).",
+      "MIN_NOTICE": "Booking needs at least this much notice.",
+      "MAX_DAYS": "How far ahead the calendar opens.",
+      "MAX_PER_DAY": "Appointments of this type each person can have per day.",
+      "STEP": "How often offered slots start (e.g. 9:00, 9:30…)."
+    },
     "RULES": {
       "TITLE": "Reglas",
       "BUFFER_BEFORE": "Minutos libres antes",

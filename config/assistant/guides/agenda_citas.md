@@ -16,14 +16,14 @@ Catálogos › Ventas › «Tipos de cita» ([[appointment_types]]). Lo cambia e
 ## Cómo se hace
 1. «Nuevo tipo de cita»: nombre, duración (fija o según los servicios que elija el cliente), modalidad, lugar o liga, color y los servicios del catálogo que entran: en «Servicios del catálogo» escribe parte del nombre, elige el servicio de la lista y queda agregado (con su duración; la ✕ lo quita). Solo salen servicios, no productos. En la página de reservas, si el tipo tiene más de 8 servicios, el cliente tiene un buscador.
 2. «Quién atiende»: marca a las personas. «Si hay varias personas»: el primero que esté libre, por turnos (al que lleva menos citas) o siempre la misma. «El cliente puede elegir con quién»: si lo marcas, el agente y la página de reservas le dejan escoger.
-3. Recordatorio antes de la cita y la política (cancelaciones, retrasos).
+3. La pantalla va en bloques: «La cita» (descripción, modalidad, lugar o liga, color; «Activo» arriba junto al nombre), «Duración y servicios», «Quién atiende», «Cuándo se puede reservar», «Antes y después de la cita» (confirmar un día antes, si falta ofrecerle otra fecha, recordatorio y política), «Anticipo» y «Página de reservas». Los que dicen «Agenda avanzada» son del módulo. Cada regla de «Cuándo se puede reservar» trae una línea que explica qué hace.
 4. Guarda y usa «Probar horarios» para ver los horarios libres con esas reglas.
 5. Los horarios salen del Google Calendar de cada persona si lo tiene conectado; si no, de su horario (Agenda avanzada) o de lunes a viernes de 9 a 18, sin empalmar con sus citas de Kontrolya.
 
 También te los arma Dali · Constructor (Inicio › Construye tu Kontrolya con Dali): dile qué citas das, cuánto duran, quién las atiende y si quieres que reserven solos; al presionar «Construir» quedan creados ([[constructor_crm]]).
 
 ### En tus agentes
-En el agente (Agentes IA › Agentes listos), en la parte de citas, elige «Agenda con un tipo de cita». Con un tipo, quién atiende, la duración, la modalidad y las reglas salen del tipo (los campos del agente ya no se usan); sin tipo, el agente agenda como siempre. «Traer las citas de mis agentes» (arriba de Tipos de cita) crea un tipo por cada agente que agenda, con lo que ya tenía, y se lo asigna.
+En el agente (Agentes IA › Agentes listos), en la parte de citas, elige «Agenda con un tipo de cita». Un solo dueño de los avisos al cliente: si el agente agenda con un tipo de cita y tienes Agenda avanzada, la confirmación y el «si falta, otra fecha» los manda el tipo (bloque «Antes y después de la cita») y el agente no manda los suyos, para que no le lleguen dos; en el agente sale «Los avisos al cliente… los define el tipo de cita elegido». Con un tipo, quién atiende, la duración, la modalidad y las reglas salen del tipo (los campos del agente ya no se usan); sin tipo, el agente agenda como siempre. «Traer las citas de mis agentes» (arriba de Tipos de cita) crea un tipo por cada agente que agenda, con lo que ya tenía, y se lo asigna.
 
 ### Con Dali
 Pídele «agéndale a Mario una limpieza facial»: busca los horarios de ese tipo y te deja la tarjeta para confirmar.

@@ -723,6 +723,7 @@
       "APPOINTMENT_LOCATION_PLACEHOLDER": "Ej. Google Meet, sucursal Centro",
       "APPOINTMENT_HINT": "Ofrece los horarios libres de su Google dentro del horario de atención de la bandeja (o lun–vie 9 a 18). La cita queda en la Agenda y en su Google, y la conversación se le asigna.",
       "APPOINTMENT_NOTICE": "Le recuerda su cita un día antes (o 2 horas antes si es el mismo día) y, si la marcan «no llegó», le ofrece otro horario",
+      "APPOINTMENT_NOTICE_BY_TYPE": "Los avisos al cliente (confirmar un día antes y, si falta, ofrecerle otra fecha) los define el tipo de cita elegido, en Catálogos › Ventas › Tipos de cita. Así no le llegan dos.",
       "APPOINTMENT_NOTICE_TEMPLATE": "Si ya pasaron 24 h desde su último mensaje, con esta plantilla",
       "NO_TEMPLATE": "Sin plantilla (solo si está dentro de las 24 h)",
       "ATTEND_HOURS": "Al pasarlo, ¿en cuánto tiempo le debe escribir alguien?",
