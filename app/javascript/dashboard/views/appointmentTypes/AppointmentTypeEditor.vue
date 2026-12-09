@@ -108,6 +108,10 @@ export default {
     service(id) {
       return this.services.find(s => s.id === id) || { id, name: '' };
     },
+    userName(id) {
+      const user = this.users.find(u => u.id === id);
+      return user ? user.name : '';
+    },
     serviceName(id) {
       const item = this.services.find(s => s.id === id);
       return item ? item.name : '';
@@ -317,64 +321,76 @@ export default {
           <h3 class="m-0 text-sm font-semibold">
             {{ t('FIELDS.HOSTS') }}
           </h3>
-          <div
-            v-for="user in users"
-            :key="user.id"
-            class="flex flex-wrap items-center gap-2 text-sm"
-          >
-            <label class="flex items-center gap-2">
-              <input
-                type="checkbox"
-                :checked="!!host(user.id)"
-                @change="toggleHost(user.id)"
-              />
+          <!-- Las personas como fichas (un renglón); el peso y los servicios por persona, plegados -->
+          <div class="flex flex-wrap gap-2" data-test="appointment-hosts">
+            <button
+              v-for="user in users"
+              :key="user.id"
+              type="button"
+              class="px-3 py-1 text-sm border rounded-full"
+              :class="
+                host(user.id)
+                  ? 'bg-woot-500 text-white border-woot-500'
+                  : 'border-slate-200 text-slate-700 dark:text-slate-200'
+              "
+              @click="toggleHost(user.id)"
+            >
               {{ user.name }}
+            </button>
+          </div>
+          <div class="grid items-end gap-3 sm:grid-cols-2">
+            <label class="text-sm">
+              {{ t('FIELDS.ASSIGNMENT') }}
+              <select v-model="draft.assignment" class="!mb-0">
+                <option v-for="a in assignments" :key="a" :value="a">
+                  {{ t(`ASSIGNMENTS.${a}`) }}
+                </option>
+              </select>
             </label>
-            <template v-if="pro && host(user.id)">
-              <label class="flex items-center gap-1 text-xs">
-                {{ t('FIELDS.WEIGHT') }}
-                <input
-                  v-model.number="host(user.id).weight"
-                  type="number"
-                  min="1"
-                  max="10"
-                  class="!mb-0 !w-14"
-                />
-              </label>
-              <span
-                v-if="draft.catalog_item_ids.length"
-                class="flex flex-wrap gap-1"
+            <label class="flex items-center gap-2 pb-2 text-sm">
+              <input v-model="draft.customer_chooses" type="checkbox" />
+              {{ t('FIELDS.CUSTOMER_CHOOSES') }}
+            </label>
+          </div>
+          <details v-if="pro && draft.hosts.length" class="text-sm">
+            <summary class="cursor-pointer text-slate-600 dark:text-slate-300">
+              {{ t('FIELDS.HOST_DETAILS') }}
+            </summary>
+            <div class="flex flex-col gap-2 mt-2">
+              <div
+                v-for="row in draft.hosts"
+                :key="row.user_id"
+                class="flex flex-wrap items-center gap-2"
               >
+                <span class="w-28 truncate">{{ userName(row.user_id) }}</span>
+                <label class="flex items-center gap-1 text-xs">
+                  {{ t('FIELDS.WEIGHT') }}
+                  <input
+                    v-model.number="row.weight"
+                    type="number"
+                    min="1"
+                    max="10"
+                    class="!mb-0 !w-14"
+                  />
+                </label>
                 <button
                   v-for="id in draft.catalog_item_ids"
                   :key="id"
                   type="button"
                   class="px-2 text-[11px] border rounded-full"
                   :class="
-                    host(user.id).catalog_item_ids.includes(id)
+                    row.catalog_item_ids.includes(id)
                       ? 'bg-slate-700 text-white'
                       : 'border-slate-200'
                   "
                   :title="t('FIELDS.HOST_SERVICES')"
-                  @click="toggleId(host(user.id).catalog_item_ids, id)"
+                  @click="toggleId(row.catalog_item_ids, id)"
                 >
                   {{ serviceName(id) }}
                 </button>
-              </span>
-            </template>
-          </div>
-          <label class="text-sm">
-            {{ t('FIELDS.ASSIGNMENT') }}
-            <select v-model="draft.assignment" class="!mb-0">
-              <option v-for="a in assignments" :key="a" :value="a">
-                {{ t(`ASSIGNMENTS.${a}`) }}
-              </option>
-            </select>
-          </label>
-          <label class="flex items-center gap-2 text-sm">
-            <input v-model="draft.customer_chooses" type="checkbox" />
-            {{ t('FIELDS.CUSTOMER_CHOOSES') }}
-          </label>
+              </div>
+            </div>
+          </details>
         </section>
 
         <!-- 4. Cuándo se puede reservar (Agenda avanzada) -->
@@ -439,31 +455,35 @@ export default {
           <p class="m-0 text-xs text-slate-500 dark:text-slate-400">
             {{ t('BLOCKS.AROUND_HINT') }}
           </p>
-          <template v-if="pro">
-            <label class="flex items-center gap-2 text-sm">
-              <input v-model="draft.rules.confirm" type="checkbox" />
-              {{ t('RULES.CONFIRM') }}
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div class="flex flex-col gap-2 text-sm">
+              <template v-if="pro">
+                <label class="flex items-center gap-2">
+                  <input v-model="draft.rules.confirm" type="checkbox" />
+                  {{ t('RULES.CONFIRM') }}
+                </label>
+                <label class="flex items-center gap-2">
+                  <input v-model="draft.rules.no_show_offer" type="checkbox" />
+                  {{ t('RULES.NO_SHOW') }}
+                </label>
+              </template>
+              <label class="flex flex-wrap items-center gap-2">
+                <input v-model="draft.reminder.on" type="checkbox" />
+                {{ t('FIELDS.REMINDER') }}
+                <input
+                  v-model.number="draft.reminder.hours_before"
+                  type="number"
+                  min="1"
+                  class="!mb-0 !w-14"
+                />
+                {{ t('FIELDS.REMINDER_HOURS') }}
+              </label>
+            </div>
+            <label class="text-sm">
+              {{ t('FIELDS.POLICY') }}
+              <textarea v-model="draft.policy" rows="3" class="!mb-0" />
             </label>
-            <label class="flex items-center gap-2 text-sm">
-              <input v-model="draft.rules.no_show_offer" type="checkbox" />
-              {{ t('RULES.NO_SHOW') }}
-            </label>
-          </template>
-          <label class="flex flex-wrap items-center gap-2 text-sm">
-            <input v-model="draft.reminder.on" type="checkbox" />
-            {{ t('FIELDS.REMINDER') }}
-            <input
-              v-model.number="draft.reminder.hours_before"
-              type="number"
-              min="1"
-              class="!mb-0 !w-16"
-            />
-            {{ t('FIELDS.REMINDER_HOURS') }}
-          </label>
-          <label class="text-sm">
-            {{ t('FIELDS.POLICY') }}
-            <textarea v-model="draft.policy" rows="2" class="!mb-0" />
-          </label>
+          </div>
         </section>
 
         <!-- 6. Anticipo (Agenda avanzada) -->

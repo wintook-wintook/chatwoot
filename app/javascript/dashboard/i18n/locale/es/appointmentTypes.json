@@ -28,6 +28,7 @@
     "MIN": "{n} min",
     "HOSTS": "Atienden: {n}",
     "FIELDS": {
+      "HOST_DETAILS": "Ajustes por persona (peso en el reparto y qué servicios atiende)",
       "NAME": "Nombre",
       "DESCRIPTION": "Descripción (sale en la página de reservas)",
       "COLOR": "Color",
@@ -44,8 +45,8 @@
       "ASSIGNMENT": "Si hay varias personas",
       "CUSTOMER_CHOOSES": "El cliente puede elegir con quién",
       "POLICY": "Política (cancelaciones, retrasos…)",
-      "REMINDER": "Recordatorio antes de la cita",
-      "REMINDER_HOURS": "Horas antes",
+      "REMINDER": "Recordatorio",
+      "REMINDER_HOURS": "h antes",
       "HOSTS": "Quién atiende",
       "HOST_SERVICES": "Solo estos servicios",
       "WEIGHT": "Peso en el reparto"
