@@ -2,10 +2,10 @@
 key: encuestas
 title: Encuestas y opinión de clientes
 areas: [clients, service, sales]
-keywords: [pestaña encuestas, diagnostico del cliente, analizar encuestas del cliente, como esta el cliente, en riesgo, encuesta, encuestas, nps, satisfaccion, calificacion, calificar, opinion, opinion de clientes, que tan contentos, recomendacion, promotor, detractor, resena, reseña, google, referido, recomendar, qr, liga de encuesta, entrevista, diagnostico, calificacion baja, recuperar cliente, caso de recuperacion, como nos califican, temas, quejas, cansancio, cada cuanto]
+keywords: [encuesta en el chat, contesto la encuesta por whatsapp, agente y encuesta, que es esta encuesta, pestaña encuestas, diagnostico del cliente, analizar encuestas del cliente, como esta el cliente, en riesgo, encuesta, encuestas, nps, satisfaccion, calificacion, calificar, opinion, opinion de clientes, que tan contentos, recomendacion, promotor, detractor, resena, reseña, google, referido, recomendar, qr, liga de encuesta, entrevista, diagnostico, calificacion baja, recuperar cliente, caso de recuperacion, como nos califican, temas, quejas, cansancio, cada cuanto]
 pages: [surveys_catalog, survey_results, contacts, case]
 sources: [app/javascript/dashboard/routes/dashboard/contacts/components/ContactSurveysTab.vue, app/services/surveys/contact_diagnosis.rb, app/models/survey*.rb, app/services/surveys/*.rb, app/controllers/api/v1/accounts/surveys_controller.rb, app/controllers/api/v1/accounts/survey_responses_controller.rb, app/controllers/public/surveys_controller.rb, app/javascript/dashboard/views/surveys/*.vue, app/javascript/dashboard/components/surveys/*.vue, app/javascript/dashboard/i18n/locale/es/surveys.json]
-reviewed: 2026-12-08
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 Saber cómo te califican tus clientes y no perder a los que se van. Mandas encuestas (recomendación NPS, satisfacción, qué tan fácil fue, sí/no, opciones, abiertas o «¿quién te atendió?») solas cuando pasa algo (cierras un caso, entregas en taller, reportas una visita, cierras un evento, va a vencer un contrato, resuelves una conversación), por liga o QR, o las llenas tú con el cliente (entrevista). Todas las respuestas quedan en la ficha del cliente y en Resultados. Es el módulo «Encuestas» (Ajustes › Tu empresa › Módulos).
@@ -43,4 +43,6 @@ Clientes › Opinión de clientes: NPS (de -100 a 100: promotores menos detracto
 - La calificación de siempre al cerrar un caso (del portal del servicio) y las respuestas de las campañas de encuesta también salen en los resultados. Si una encuesta del módulo ya se manda al cerrar ese tipo de caso, la calificación de siempre ya no sale (no le llegan dos).
 - En una campaña de encuesta puedes tomar las preguntas de una encuesta del catálogo ([[campaigns]]).
 - Los agentes de IA saben cómo calificó el cliente la última vez: si calificó bajo lo tratan con cuidado.
+- Cada encuesta que se le manda al cliente (al cerrar su caso, después de su visita o cita, por un evento, por la renovación de su contrato…) se integra sola al agente de IA que atiende esa conversación (los agentes listos), como si lo supiera desde el inicio. Sabe qué encuesta es, por qué y cuándo se le mandó, su liga y sus preguntas. Si el cliente pregunta qué es, le explica y le da su liga. Si da su calificación o su comentario en el chat, el agente lo guarda en esa encuesta (cuenta igual en resultados, informes y en lo que pasa después, como el caso de recuperación). Si trae una queja o pide algo, atiende eso primero y no le insiste con la encuesta; por su cuenta la menciona a lo más una vez. Si tiene varias encuestas en distintos momentos, sabe de todas. No hay que configurar nada.
+- Si la conversación no la atiende ningún agente, la persona asignada ve una nota «El cliente escribe después de la encuesta…» con su liga (una vez por encuesta).
 - El Constructor puede armar encuestas por giro ([[crm_builder]]).

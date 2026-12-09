@@ -161,6 +161,7 @@ en:
       more: "More times"
       pay: "Pay the deposit"
   surveys:
+    reply_note: "🗳️ The customer is writing after the survey «%{survey}» (sent %{ago} ago). If it is about it, their link: %{url}"
     diagnosis:
       no_ai: "The diagnosis needs AI: connect OpenAI in Integrations."
       failed: "The diagnosis could not be made. Try again in a moment."

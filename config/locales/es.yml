@@ -148,6 +148,7 @@ es:
         video: "Videollamada"
         on_site: "A domicilio"
   surveys:
+    reply_note: "🗳️ El cliente escribe después de la encuesta «%{survey}» (se le mandó hace %{ago}). Si es por eso, su liga: %{url}"
     diagnosis:
       no_ai: "Para el diagnóstico hace falta la IA: conecta OpenAI en Integraciones."
       failed: "No se pudo hacer el diagnóstico. Intenta de nuevo en un momento."
