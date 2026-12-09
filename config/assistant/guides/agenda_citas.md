@@ -11,7 +11,7 @@ reviewed: 2026-12-07
 Configurar **una sola vez** cómo se agenda cada cita de tu empresa (consulta, limpieza facial, visita de valuación, demo…): cuánto dura, si es en tu sucursal, por llamada, videollamada o a domicilio, quién atiende y cómo se reparte. Tus agentes de IA, Dali y la Agenda usan las mismas reglas. Con el módulo **«Agenda avanzada»** además: horario de cada persona con vacaciones, quién hace qué servicio, reglas, cabinas o consultorios, página pública de reservas, confirmación, faltas, lista de espera, anticipo y reportes.
 
 ## Dónde está
-Catálogos › Casos y servicio › «Tipos de cita» ([[appointment_types]]). Lo cambia el Administrador o quien tiene la Agenda en «Todo».
+Catálogos › Ventas › «Tipos de cita» ([[appointment_types]]). Lo cambia el Administrador o quien tiene la Agenda en «Todo».
 
 ## Cómo se hace
 1. «Nuevo tipo de cita»: nombre, duración (fija o según los servicios que elija el cliente), modalidad, lugar o liga, color y los servicios del catálogo que entran: en «Servicios del catálogo» escribe parte del nombre, elige el servicio de la lista y queda agregado (con su duración; la ✕ lo quita). Solo salen servicios, no productos. En la página de reservas, si el tipo tiene más de 8 servicios, el cliente tiene un buscador.

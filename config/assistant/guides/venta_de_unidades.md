@@ -12,7 +12,7 @@ Para las empresas que venden piezas únicas: un auto seminuevo, un lote, una cas
 
 ## Dónde está
 Es el módulo «Venta de unidades» (Ajustes › Tu empresa › Módulos, [[business_modules]]). En las cuentas que ya existían viene apagado; el Administrador lo prende. Al apagarlo se ocultan sus opciones y no se borra nada.
-- Catálogos › «Tipos de unidad» ([[unit_types]]): qué vendes y sus campos.
+- Catálogos › Casos y servicio › «Tipos de unidad» ([[unit_types]]): qué vendes y sus campos.
 - Ventas › «Inventario de unidades» ([[unit_inventory]]): las unidades. Si solo tienes un tipo, la pantalla dice su nombre (por ejemplo «Autos»).
 
 ## Cómo se hace

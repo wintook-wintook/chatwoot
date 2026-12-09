@@ -198,7 +198,7 @@ const CATALOG_GROUPS = [
       'sales_conditions',
       'contract_types',
       'route_fleet',
-      'unit_types',
+      'appointment_types', // 2026-12-09: de Casos y servicio a Ventas (a pedido)
     ],
   },
   {
@@ -213,7 +213,7 @@ const CATALOG_GROUPS = [
       'gestorTickets_task_outcomes',
       'workshop_equipment_types',
       'obligation_types',
-      'appointment_types',
+      'unit_types', // 2026-12-09: de Ventas a Casos y servicio (a pedido)
     ],
   },
   {
