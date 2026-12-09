@@ -109,7 +109,7 @@ class CrmBuilder::Apply
 
   def apply_agents(list)
     @result['agent_ids'] = list.filter_map do |change|
-      settings = { 'objective' => change['objective'], 'price_source' => change['price_source'] }.compact
+      settings = { 'objective' => change['objective'], 'price_source' => change['price_source'] }.merge(agent_booking(change)).compact
       agent = Motor2::Functions::Form.new(@account, { kind: change['kind'], name: change['name'], display_name: change['name'],
                                                       enabled: false, inbox_ids: [], settings: settings }, user: @user).save
       next skip(change, agent.errors.full_messages.join(', ')) unless agent.persisted?
@@ -117,6 +117,13 @@ class CrmBuilder::Apply
       done(change)
       agent.id
     end
+  end
+
+  # Con qué tipo de cita agenda (el que se acaba de crear o ya tenía, por nombre) y cómo la ofrece.
+  def agent_booking(change)
+    name = change['appointment_type'].to_s.downcase
+    type = name.present? && AppointmentType.where(account_id: @account.id).find_by('LOWER(name) = ?', name)
+    type ? { 'appointment_type_id' => type.id, 'appointment_offer' => change['appointment_offer'] || 'slots' } : {}
   end
 
   # Solo las bandejas sin horario; se guarda el de antes para deshacerlo.

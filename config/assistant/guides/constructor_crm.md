@@ -30,7 +30,7 @@ Inicio › «Construye tu Kontrolya con Dali» ([[crm_builder]]), debajo de Mi c
 - Tipos de unidad (autos, lotes, propiedades, maquinaria) y tipos de equipo del taller.
 - Encuestas para tus clientes (satisfacción al cerrar un caso, entrega en taller, visita, después de comprar o de un evento, antes de renovar, NPS, entrevista de diagnóstico), con su «cuándo se manda»; prende el módulo Encuestas ([[encuestas]]).
 - Tipos de cita: «Facial, 60 min, con Ana y Laura, que reserven solas» → el tipo con sus servicios del catálogo y quién atiende (por nombre); con página de reservas prende el módulo Agenda avanzada. Lo que no encuentre (un servicio o una persona escrita distinto) te lo avisa para que lo agregues en Tipos de cita ([[agenda_citas]]).
-- Agentes de IA de Atención a prospectos y Atención a clientes: se crean **apagados y sin bandeja**; después eliges su WhatsApp y los prendes en Agentes IA.
+- Agentes de IA de Atención a prospectos y Atención a clientes: se crean **apagados y sin bandeja**; después eliges su WhatsApp y los prendes en Agentes IA. Si agendan, quedan con su tipo de cita y «Cómo le ofrece la cita» (horarios en el chat, la liga de reservas o ambas; la liga solo con un tipo público).
 - Horario de atención, solo en las bandejas que aún no tienen.
 - Escalamiento de conversaciones sin respuesta en las bandejas que no lo tienen.
 - Desde 2026-12-09 también arma tus catálogos:

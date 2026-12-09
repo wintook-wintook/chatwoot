@@ -98,15 +98,27 @@ module CrmBuilder::Plan
   # Solo claves de guías que existen (lo que Dali dice que ya hay en Kontrolya), sin repetir.
   def features(list) = (Array(list).map(&:to_s) & Assistant::Guides.all.map(&:key)).first(15)
 
+  def prospects_fields(kind, row)
+    return {} unless kind == 'prospects'
+
+    { 'objective' => row['objective'].to_s.presence_in(Motor2::Functions::Prospects::OBJECTIVES.keys),
+      'price_source' => row['price_source'].to_s.presence_in(PRICE_SOURCES) }
+  end
+
+  # 2026-12-09: con qué tipo de cita agenda (por nombre) y cómo la ofrece (horarios, la liga o ambas).
+  def agent_booking(row)
+    type = row['appointment_type'].to_s.squish.first(80).presence
+    { 'appointment_type' => type, 'appointment_offer' => (row['appointment_offer'].to_s.presence_in(Booking::AgentSettings::OFFERS) if type) }
+  end
+
   def agents(raw)
     list = Array(raw).filter_map do |row|
       row = row.to_h
       kind = row['kind'].to_s.presence_in(AGENT_KINDS)
       next unless kind
 
-      { 'kind' => kind, 'name' => row['name'].to_s.squish.first(60).presence || default_agent_name(kind),
-        'objective' => (row['objective'].to_s.presence_in(Motor2::Functions::Prospects::OBJECTIVES.keys) if kind == 'prospects'),
-        'price_source' => (row['price_source'].to_s.presence_in(PRICE_SOURCES) if kind == 'prospects') }.compact
+      { 'kind' => kind, 'name' => row['name'].to_s.squish.first(60).presence || default_agent_name(kind) }
+        .merge(prospects_fields(kind, row), agent_booking(row)).compact
     end
     list.uniq { |row| row['name'].downcase }.first(3)
   end
