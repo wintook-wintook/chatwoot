@@ -525,6 +525,24 @@
     }
   },
   "READY_AGENTS": {
+    "AT_QUALIFY": {
+      "ACTIONS": "Cuando el prospecto califica, ¿qué hace? (puedes marcar varias)",
+      "ACTION": {
+        "opportunity": "Crear la oportunidad de venta",
+        "appointment": "Agendar una cita"
+      },
+      "ACTIONS_HINT": "Cotizar va en «Precios y cotización». La etiqueta «interesado», la nota con sus respuestas y la temperatura van siempre.",
+      "HANDOFF": "¿Lo pasa a una persona?",
+      "HANDOFF_YES": "Sí, al calificarlo (o al agendar) lo pasa a la persona o equipo de abajo",
+      "HANDOFF_NO": "No, el agente sigue atendiéndolo",
+      "HANDOFF_HINT": "La persona o equipo de abajo también es a quien lo pasa si pide hablar con alguien o se molesta.",
+      "CLOSINGS": "Mensajes finales (los manda el sistema, tal cual)",
+      "CLOSINGS_HINT": "Vacío: el agente se despide con sus palabras. Variables: {vars}. Una frase con una variable que no aplica (sin cita, sin folio) no se manda.",
+      "closing_message": "Al calificarlo (con cita, al agendarla)",
+      "handoff_message": "Si pide hablar con una persona",
+      "discard_message": "Si no califica (descartado)",
+      "EMPTY_PLACEHOLDER": "Vacío: el agente se despide con sus palabras"
+    },
     "LATER_FOLLOW": {
       "TITLE": "Después de 24 h",
       "MORE": "seguimientos más",
@@ -1046,6 +1064,8 @@
       "WELCOME": "Mensaje de bienvenida (opcional)",
       "WELCOME_PLACEHOLDER": "Ej. ¡Hola! Soy Ana de Autos Guadalajara, gracias por escribirnos 🚗",
       "WELCOME_HINT": "Va tal cual al inicio de su primera respuesta, en el mismo mensaje: después contesta lo que preguntó y sigue con la pregunta 1. Mejor sin pregunta al final (la pregunta la pone tu lista); si termina en pregunta y el cliente solo saludó, ese primer mensaje no lleva la pregunta 1. Sin bienvenida, saluda con sus palabras.",
+      "WELCOME_VARS": "Usa {contact} para el nombre del cliente y {agent} para el nombre del agente. Si el cliente no tiene nombre, sale sin él.",
+      "WELCOME_PREVIEW": "Así le llega: {text}",
       "RECOMMENDED": "(recomendada)",
       "doubts": {
         "QUESTION": "Si el cliente pregunta algo en lugar de contestar:",
@@ -1070,6 +1090,10 @@
       }
     },
     "CUSTOMERS": {
+      "CLOSING": {
+        "case_message": "Al levantar su caso (con su folio)",
+        "handoff_message": "Al pasarlo al equipo o a una persona"
+      },
       "HANDOFF_MISSING": "Falta elegir a quién le pasa lo que no tiene área (Cómo platica)",
       "SUBTITLE": "Atiende a tus clientes: da soporte técnico, cotiza, agenda citas y resuelve temas administrativos. Contesta con tus fuentes y, si hace falta, levanta su caso o lo pasa a tu equipo.",
       "SUBTITLE_WORKSHOP": "Atiende a tus clientes: da soporte técnico, cotiza, agenda citas, resuelve temas administrativos y les dice cómo va su equipo en el taller. Contesta con tus fuentes y, si hace falta, levanta su caso o lo pasa a tu equipo.",

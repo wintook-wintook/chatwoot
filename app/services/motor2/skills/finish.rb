@@ -4,6 +4,15 @@
 class Motor2::Skills::Finish < Motor2::Skills::Base
   def self.key = 'finish'
 
+  # 2026-12-10: con mensaje final de la empresa (Motor2::Functions::ProspectClosing) el agente no se despide.
+  CLOSING_NOTE = 'Listo. NO te despidas ni digas qué sigue: el sistema le manda al cliente el mensaje final de la empresa. ' \
+                 "Si en su último mensaje preguntó algo, contéstalo en una o dos frases; si no, escribe solo #{Motor2::Runner::NO_MESSAGE}.".freeze
+
+  def self.closing?(config, kind)
+    function = config.function
+    function.respond_to?(:closing?) && function.closing?(kind)
+  end
+
   # «Atención a clientes» (Áreas) no termina ni descarta: atiende, levanta casos o pasa al equipo. El
   # «Vendedor de campaña» tiene los suyos (le_interesa, no_le_interesa, confirmar, encuesta).
   def on? = !config.skill_on?(:areas) && !config.skill_on?(:campaign)
@@ -19,6 +28,8 @@ class Motor2::Skills::Finish < Motor2::Skills::Base
 
   def call(name, args)
     name == 'objetivo_cumplido' ? @turn.decide('done', args['resumen']) : @turn.decide('discarded', args['motivo'])
+    return { ok: true, nota: CLOSING_NOTE } if name == 'descartar' && self.class.closing?(config, 'discarded')
+
     { ok: true, nota: 'Listo. Ahora escribe solo el mensaje final para el cliente (o [SIN_MENSAJE]).' }
   end
 end

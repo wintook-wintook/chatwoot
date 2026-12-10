@@ -110,7 +110,8 @@ class CrmBuilder::Apply
 
   def apply_agents(list)
     @result['agent_ids'] = list.filter_map do |change|
-      settings = { 'objective' => change['objective'], 'price_source' => change['price_source'] }.merge(agent_booking(change)).compact
+      settings = { 'objective' => change['objective'], 'price_source' => change['price_source'] }
+                 .merge(change.slice('qualify_actions', 'qualify_handoff'), agent_booking(change)).compact
       agent = Motor2::Functions::Form.new(@account, { kind: change['kind'], name: change['name'], display_name: change['name'],
                                                       enabled: false, inbox_ids: [], settings: settings }, user: @user).save
       next skip(change, agent.errors.full_messages.join(', ')) unless agent.persisted?

@@ -54,7 +54,7 @@ pieces:
     name: "Agente Atención a prospectos"
     for: "Quien recibe prospectos por WhatsApp, Facebook o la página"
     ask: "¿Te escriben personas interesadas en comprar? ¿Quieres que la IA las atienda, las califique y agende o te las pase?"
-    sets: "agents (kind prospects; objective handoff|appointment|opportunity|collect; price_source catalog|canned|none|units; si agenda: appointment_type = el nombre de uno de sus tipos de cita y appointment_offer slots (horarios en el chat) | link (la liga de reservas; solo si el tipo es público) | both)"
+    sets: "agents (kind prospects; qualify_actions [opportunity, appointment] (lo que hace al calificar; se pueden juntar o ninguna) y qualify_handoff true|false (si al calificar o agendar lo pasa a una persona); objective handoff|appointment|opportunity|collect solo si no usas qualify_*; los mensajes de bienvenida y finales vienen escritos solos; price_source catalog|canned|none|units; si agenda: appointment_type = el nombre de uno de sus tipos de cita y appointment_offer slots (horarios en el chat) | link (la liga de reservas; solo si el tipo es público) | both)"
   customers_agent:
     name: "Agente Atención a clientes"
     for: "Quien ya tiene clientes que escriben por soporte, compras o pagos"

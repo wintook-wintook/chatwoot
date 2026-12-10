@@ -21,7 +21,11 @@ RSpec.describe Motor2::Functions::Customers do
   let!(:agent) { save_agent(settings) }
 
   def save_agent(answers, template: nil, kind: 'customers', name: 'Clientes')
-    Motor2::Functions::Form.new(account, { kind: kind, name: name, enabled: true, inbox_ids: [inbox.id], settings: answers },
+    # Estas pruebas no son de la bienvenida ni del mensaje final: el agente va sin ellos (la pantalla manda '' si los
+    # borran), como los agentes de antes.
+    Motor2::Functions::Form.new(account, { kind: kind, name: name, enabled: true, inbox_ids: [inbox.id],
+                                           settings: { 'welcome' => '', 'case_message' => '', 'handoff_message' => '' }
+                                             .merge(answers.to_h.stringify_keys) },
                                 user: admin, template: template).save
   end
 

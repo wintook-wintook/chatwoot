@@ -232,6 +232,13 @@ class Motor2::Skills::Qualify < Motor2::Skills::Base
 
     self.class.note_temperature(state, args['temperatura'])
     @turn.decide('qualified', args['resumen'])
+    # Con citas, el mensaje final va al agendar.
+    return { ok: true, nota: Motor2::Skills::Finish::CLOSING_NOTE } if closing_now?
+
     { ok: true, nota: 'Listo. Ahora escribe solo el mensaje final para el cliente.' }
+  end
+
+  def closing_now?
+    Motor2::Skills::Finish.closing?(config, 'qualified') && !(config.function.respond_to?(:appointment?) && config.function.appointment?)
   end
 end

@@ -41,7 +41,9 @@ class Api::V1::Accounts::ReadyAgentsController < Api::V1::Accounts::BaseControll
     render json: { catalog: catalog, agents: function_agents.order(:id).map { |t| Motor2::Functions::AgentJson.call(t) },
                    inboxes: inboxes, calendar_users: calendar_users, sources: Motor2::SourceMap.new(Current.account).available,
                    case_types: Current.account.case_types.active.order(:name).map { |c| { id: c.id, name: c.name, case_class: c.case_class } },
-                   events: upcoming_events, workshop_active: Motor2::Functions::CustomerWorkshop.active?(Current.account) }
+                   events: upcoming_events, workshop_active: Motor2::Functions::CustomerWorkshop.active?(Current.account),
+                   welcome_defaults: welcome_defaults,
+                   closing_defaults: closing_defaults }
   end
 
   def create
@@ -102,6 +104,14 @@ class Api::V1::Accounts::ReadyAgentsController < Api::V1::Accounts::BaseControll
   end
 
   private
+
+  # 2026-12-10: la bienvenida con la que nace un agente nuevo (el asistente la muestra ya escrita).
+  # Y los mensajes finales de «Atención a prospectos» (Motor2::Functions::ProspectClosing).
+  def closing_defaults = Motor2::Welcome::CLOSINGS.keys.index_with { |k| Motor2::Welcome.default_closing(Current.account, k) }
+
+  def welcome_defaults
+    Motor2::Welcome::KINDS.index_with { |kind| Motor2::Welcome.default_text(Current.account, kind) }
+  end
 
   def archive
     @agent.reload.update!(archived_at: Time.current, attending: false)

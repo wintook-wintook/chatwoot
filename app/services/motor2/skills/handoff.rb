@@ -31,6 +31,8 @@ class Motor2::Skills::Handoff < Motor2::Skills::Base
     areas = @turn.find_skill('areas')
     state['handoff_area'] ||= areas.area_key if areas && areas.area_key != 'none'
     @turn.decide('handoff', args['motivo'])
+    return { ok: true, nota: Motor2::Skills::Finish::CLOSING_NOTE } if Motor2::Skills::Finish.closing?(config, 'handoff')
+
     { ok: true, nota: 'Listo. Ahora escribe solo la despedida para el cliente: dile que una persona le sigue.' }
   end
 

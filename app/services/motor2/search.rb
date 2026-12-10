@@ -35,11 +35,15 @@ class Motor2::Search < Cases::Ai::BaseService
   attr_reader :last_check
 
   # customer_words: lo que escribió el cliente (CONTPAQi lo recibe tal cual, como en el 1.0).
-  def initialize(account, keys, conversation: nil, customer_words: nil)
+  # context: { subjects:, recent: } el sujeto en curso (lista, o algo con #call para tomarlo al buscar: el agente pudo
+  # guardarlo en este mismo turno) y los últimos mensajes, para escoger predefinidas (AiFollowUps::KnowledgeSearch).
+  def initialize(account, keys, conversation: nil, customer_words: nil, context: {})
     super(account: account)
     @keys = keys
     @conversation = conversation
     @customer_words = customer_words.to_s.strip.presence
+    @subjects = context[:subjects]
+    @recent = context[:recent].to_s
   end
 
   # Lo que escogió la búsqueda nueva de predefinidas (nil si no corrió), para la traza.
@@ -106,7 +110,14 @@ class Motor2::Search < Cases::Ai::BaseService
     source && Source.new(key: key, name: source.name, kind: type, knowledge_source_ids: [source.id], record: source)
   end
 
-  def canned = @canned ||= AiFollowUps::KnowledgeSearch.new(account: @account, conversation: @conversation)
+  # Una por sujeto: si el sujeto cambió en el turno, la siguiente búsqueda ya lo usa.
+  def canned
+    subjects = Array(@subjects.respond_to?(:call) ? @subjects.call : @subjects)
+    return @canned if @canned && @canned_subjects == subjects
+
+    @canned_subjects = subjects
+    @canned = AiFollowUps::KnowledgeSearch.new(account: @account, conversation: @conversation, subjects: subjects, recent: @recent)
+  end
 
   def search(source, question)
     return Array(canned.canned(question)[:results]) if source.kind == 'canned'

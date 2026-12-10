@@ -15,7 +15,8 @@
 #   equipment_types  ['vehicle']                                plantillas de Workshop::Presets
 #   surveys          ['service', 'nps']                         plantillas de Surveys::Presets (con su «cuándo se manda»)
 #   appointment_types [{ name, minutes, modality, services, hosts, customer_chooses, public }]   CrmBuilder::Appointments
-#   agents           [{ kind, name, objective, price_source }]  prospects | customers (se crean apagados)
+#   agents           [{ kind, name, objective, price_source, qualify_actions, qualify_handoff }]  prospects | customers
+#                    (se crean apagados; qualify_*: al calificar, 2026-12-10)
 #   working_hours    { days: [1..5], open: '09:00', close: '18:00' }   1 = lunes … 7 = domingo
 #   escalation       { level1_minutes: 15, level2_minutes: 45 }  escalamiento en las bandejas que no lo tienen (2026-12-08;
 #                                                               Conversations::Escalation); lo escalado va a quien construye
@@ -112,7 +113,16 @@ module CrmBuilder::Plan
     return {} unless kind == 'prospects'
 
     { 'objective' => row['objective'].to_s.presence_in(Motor2::Functions::Prospects::OBJECTIVES.keys),
-      'price_source' => row['price_source'].to_s.presence_in(PRICE_SOURCES) }
+      'price_source' => row['price_source'].to_s.presence_in(PRICE_SOURCES) }.merge(qualify_fields(row))
+  end
+
+  # 2026-12-10 (Motor2::Functions::ProspectQualify): al calificar, lo que hace (oportunidad y/o cita) y, aparte, si lo
+  # pasa a una persona. Sin estas llaves se lee `objective`, como antes.
+  def qualify_fields(row)
+    out = {}
+    out['qualify_actions'] = Array(row['qualify_actions']).map(&:to_s) & Motor2::Functions::Prospects::ACTIONS if row.key?('qualify_actions')
+    out['qualify_handoff'] = row['qualify_handoff'] == true if row.key?('qualify_handoff')
+    out
   end
 
   # 2026-12-09: con qué tipo de cita agenda (por nombre) y cómo la ofrece (horarios, la liga o ambas).
