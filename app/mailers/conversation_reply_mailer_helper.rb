@@ -7,7 +7,7 @@ module ConversationReplyMailerHelper
       subject: mail_subject,
       message_id: custom_message_id,
       in_reply_to: in_reply_to_email
-    }
+    }.compact # un toque de campaña no lleva In-Reply-To (ConversationReplyMailer#campaign_touch?)
 
     if cc_bcc_enabled
       @options[:cc] = cc_bcc_emails[0]

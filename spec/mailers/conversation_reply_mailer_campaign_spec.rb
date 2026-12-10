@@ -66,4 +66,29 @@ RSpec.describe ConversationReplyMailer do
     expect(mail.attachments).to be_empty
     expect(mail.decoded).to include('sample.png')
   end
+
+  context 'when es un toque de campaña' do
+    before do
+      conversation.update!(additional_attributes: { 'mail_subject' => 'Webinar de diciembre' })
+      message(content: 'Primer toque', content_attributes: { campaign_touch: true })
+    end
+
+    it 'llega como correo nuevo: sin «Re:», sin In-Reply-To y sin citar el anterior' do
+      mail = described_class.email_reply(message(content: 'Segundo toque', content_attributes: { campaign_touch: true })).deliver_now
+      expect(mail.subject).to eq('Webinar de diciembre')
+      expect(mail.in_reply_to).to be_nil
+      expect(mail.header['References']).to be_nil
+      expect(mail.decoded).to include('Segundo toque')
+      expect(mail.decoded).not_to include('Primer toque')
+    end
+
+    it 'cuando el contacto contesta, la respuesta va en el hilo' do
+      create(:message, account: account, conversation: conversation, message_type: 'incoming',
+                       content: 'Me interesa', content_attributes: { email: { message_id: 'abc@cliente.com' } })
+      mail = described_class.email_reply(message(content: 'Con gusto te cuento')).deliver_now
+      expect(mail.subject).to eq('Re: Webinar de diciembre')
+      expect(mail.in_reply_to).to eq('abc@cliente.com')
+      expect(mail.decoded).to include('Me interesa')
+    end
+  end
 end
