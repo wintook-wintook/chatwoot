@@ -1,5 +1,6 @@
 <% if @message.content %>
-  <%= ChatwootMarkdownRenderer.new(@message.content).render_message %>
+  <% body = ChatwootMarkdownRenderer.new(@message.content).render_message %>
+  <%= @campaign_touch ? TrackingCampaigns::EmailButtons.render(body) : body %>
 <% end %>
 <% if @previous_message %>
   <%= content_tag :div  do %>
