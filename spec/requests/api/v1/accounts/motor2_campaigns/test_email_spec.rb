@@ -47,4 +47,11 @@ RSpec.describe 'Motor2 campaigns › Enviar prueba' do
     mail = Motor2CampaignMailer.test_touch(to: 'a@b.com', subject: 'Hola', body: 'Texto', attachment_ids: ids)
     expect(mail.attachments.map(&:filename)).to eq(['sample.png'])
   end
+
+  it 'el bloque «Botón» llega como botón, igual que en el toque real' do
+    body = "Regístrate aquí: [Registro](https://x.com/r)\n\n[REGISTRATE AQUÍ](https://x.com/r)"
+    html = Motor2CampaignMailer.test_touch(to: 'a@b.com', subject: 'Hola', body: body).body.decoded
+    expect(html).to include('bgcolor="#369eff"').and include('>REGISTRATE AQUÍ</a>')
+    expect(html).to include('Regístrate aquí: <a href="https://x.com/r">Registro</a>')
+  end
 end
