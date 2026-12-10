@@ -32,11 +32,22 @@ body {
   }
 }
 
-.banner + .app-wrapper {
-  // Reduce the height of the dashboard to make room for the banner.
-  // And causing the top right green-action button to be pushed down when scrolling.
-  @apply h-[calc(100%-48px)];
+// #app (.app-root) es una columna: las bandas de arriba (IA detenida, pago, actualización…) ocupan su alto natural y el
+// dashboard toma solo lo que queda. Antes el dashboard medía 100% de la ventana más la banda y se cortaban los
+// íconos de abajo del menú (la banda de IA va dentro de un <div>, así que el ajuste fijo de 48px no le aplicaba,
+// y con mensajes largos o «Qué hacer» abierto mide más de 48px).
+.app-root.app-wrapper {
+  > * {
+    @apply flex-shrink-0;
+  }
 
+  > .app-wrapper {
+    @apply flex-1 h-auto min-h-0;
+  }
+}
+
+.banner + .app-wrapper,
+.ai-health-banner + .app-wrapper {
   .button--fixed-top {
     @apply top-24; // banner (48px) + barra de Dali (40px) + 8px
   }
