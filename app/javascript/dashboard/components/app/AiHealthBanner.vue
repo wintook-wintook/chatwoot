@@ -90,7 +90,7 @@ export default {
 </script>
 
 <template>
-  <div v-if="health">
+  <div v-if="health" class="ai-health-banner">
     <Banner
       color-scheme="alert"
       :banner-message="message"
