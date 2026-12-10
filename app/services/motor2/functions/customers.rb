@@ -14,6 +14,8 @@
 #   goal             none (solo atender) | appointment (que agende) | quote (que cotice) · goal_mode soft | active
 #                    (Motor2::Skills::Goal)
 #   user_id/team_id  a quién se pasa lo que no tiene área (o si el área no dice)
+#   case_message / handoff_message  (2026-12-10) mensajes finales que manda el sistema, no la IA: al levantar el caso
+#                    (con su folio) y al pasarlo al equipo (Motor2::Functions::ProspectClosing). Vacío = la IA como antes
 #   workshop         paso «Taller» (solo con el taller activo): Motor2::Functions::CustomerWorkshop y
 #                    Motor2::Skills::Workshop; suma el área «Taller» al clasificador y la entrada al taller a las citas
 #
@@ -24,7 +26,8 @@ class Motor2::Functions::Customers
   include Motor2::Functions::Extras
 
   KEY = 'customers'
-  TEXTS = %w[tone price_source business_what business_who business_coverage business_why business_practical].freeze
+  TEXTS = %w[tone price_source business_what business_who business_coverage business_why business_practical
+             case_message handoff_message].freeze
   OPTIONS = { 'not_client' => %w[serve handoff], 'human' => %w[understand_first now], 'identify' => %w[ask no],
               'goal' => %w[none appointment quote], 'goal_mode' => %w[soft active] }.freeze
   BUSINESS = Motor2::Functions::Prospects::BUSINESS
@@ -57,6 +60,18 @@ class Motor2::Functions::Customers
   def option(name) = answer(name).to_s.presence_in(OPTIONS[name.to_s]) || OPTIONS[name.to_s].first
 
   def human_now? = option(:human) == 'now'
+
+  # Mensajes finales (2026-12-10, Motor2::Functions::ProspectClosing): al levantar el caso y al pasarlo al equipo.
+  CLOSINGS = { 'case' => 'case_message', 'handoff' => 'handoff_message' }.freeze
+
+  def closing_template(kind) = (CLOSINGS.key?(kind.to_s) ? answer(CLOSINGS[kind.to_s]).to_s.strip : '')
+
+  def closing?(kind) = closing_template(kind).present?
+
+  # Al cerrar: {{asesor}} es a quien quedó (el del área); el mensaje no va al agendar.
+  def qualify_handoff? = true
+
+  def closing_on_booking? = false
 
   # Quien no es cliente no lo atiende: se pasa a una persona (Motor2::InboxRouter.start).
   def clients_only? = option(:not_client) == 'handoff'

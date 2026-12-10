@@ -19,6 +19,14 @@ module Motor2::Skills::AreaActions
               'visita a nuestro equipo comercial») y que en cuanto puedan lo atienden. Sin preguntas: ya no sigues tú.'
   CASE_DONE = 'Dale el folio y dile que el equipo le da seguimiento. Sin más preguntas ni ofrecer pasarlo con nadie.'
 
+  # Con mensaje final al levantar el caso (2026-12-10): si ya trae el folio, el agente no lo da ni se despide.
+  def case_done
+    return CASE_DONE unless Motor2::Skills::Finish.closing?(config, 'case')
+    return Motor2::Skills::Finish::CLOSING_NOTE if function.closing_template('case').match?(/\{\{\s*folio\s*\}\}/i)
+
+    'Dale el folio, sin despedirte: el sistema le manda el mensaje final de la empresa.'
+  end
+
   # ¿Esta área levanta casos? (si no, se pasa al equipo).
   def support_case?
     data = function.area(area_key).to_h
@@ -53,6 +61,9 @@ module Motor2::Skills::AreaActions
 
     state['handoff_area'] = area_key
     @turn.decide('handoff', "#{area_title}: #{reason}")
+    # 2026-12-10: con mensaje final de la empresa (Motor2::Functions::ProspectClosing) el agente no se despide.
+    return { ok: true, nota: no_docs_note + Motor2::Skills::Finish::CLOSING_NOTE + queue_line } if Motor2::Skills::Finish.closing?(config, 'handoff')
+
     { ok: true, nota: no_docs_note + CHANNELED + queue_line }
   end
 
@@ -86,7 +97,7 @@ module Motor2::Skills::AreaActions
     state['case_folio'] = ticket.try(:folio) || ticket.id
     trace.event(:caso, "#{area_title}: #{ticket.title}")
     case_files(type_id)
-    { ok: true, folio: ticket.try(:folio) || ticket.id, nota: no_docs_note + CASE_DONE }
+    { ok: true, folio: ticket.try(:folio) || ticket.id, nota: no_docs_note + case_done }
   end
 
   # Los archivos de «al levantar un caso» (instructivo, formato…) van con el mensaje del folio.
@@ -98,7 +109,7 @@ module Motor2::Skills::AreaActions
   def test_case
     case_files(case_type_for(area_key, :support))
     state['case_folio'] = 'PRUEBA-1'
-    { ok: true, prueba: true, folio: 'PRUEBA-1', nota: no_docs_note + CASE_DONE }
+    { ok: true, prueba: true, folio: 'PRUEBA-1', nota: no_docs_note + case_done }
   end
 
   def new_case(title, description, type_id, prio)

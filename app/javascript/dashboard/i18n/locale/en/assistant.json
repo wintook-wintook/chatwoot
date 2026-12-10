@@ -525,6 +525,24 @@
     }
   },
   "READY_AGENTS": {
+    "AT_QUALIFY": {
+      "ACTIONS": "When the prospect qualifies, what does it do? (you can pick several)",
+      "ACTION": {
+        "opportunity": "Create the sales opportunity",
+        "appointment": "Book an appointment"
+      },
+      "ACTIONS_HINT": "Quoting is in «Prices and quotes». The «interested» label, the note with their answers and the temperature always go.",
+      "HANDOFF": "Does it hand it to a person?",
+      "HANDOFF_YES": "Yes, when qualified (or booked) it goes to the person or team below",
+      "HANDOFF_NO": "No, the agent keeps attending",
+      "HANDOFF_HINT": "The person or team below is also who gets it if they ask for a person or get upset.",
+      "CLOSINGS": "Final messages (sent by the system, as written)",
+      "CLOSINGS_HINT": "Empty: the agent says goodbye in its own words. Variables: {vars}. A sentence with a variable that does not apply (no appointment, no folio) is not sent.",
+      "closing_message": "When qualified (with an appointment, when booked)",
+      "handoff_message": "If they ask for a person",
+      "discard_message": "If they don't qualify (discarded)",
+      "EMPTY_PLACEHOLDER": "Empty: the agent says goodbye in its own words"
+    },
     "LATER_FOLLOW": {
       "TITLE": "After 24 h",
       "MORE": "more follow-ups",
@@ -1046,6 +1064,8 @@
       "WELCOME": "Welcome message (optional)",
       "WELCOME_PLACEHOLDER": "E.g. Hi! I'm Ana from Autos Guadalajara, thanks for writing 🚗",
       "WELCOME_HINT": "Goes as-is at the start of its first reply, in the same message: then it answers what they asked and continues with question 1. Better without a question at the end (your list asks); if it ends with a question and the customer only greeted, that first message skips question 1. Without it, it greets in its own words.",
+      "WELCOME_VARS": "Use {contact} for the customer's first name and {agent} for the agent's name. If the customer has no name, it is left out.",
+      "WELCOME_PREVIEW": "How it arrives: {text}",
       "RECOMMENDED": "(recommended)",
       "doubts": {
         "QUESTION": "If the customer asks something instead of answering:",
@@ -1070,6 +1090,10 @@
       }
     },
     "CUSTOMERS": {
+      "CLOSING": {
+        "case_message": "When the case is opened (with its folio)",
+        "handoff_message": "When handed to the team or a person"
+      },
       "HANDOFF_MISSING": "Choose who receives what has no area (How it talks)",
       "SUBTITLE": "Serves your customers: gives technical support, quotes, books appointments and handles admin matters. Answers from your sources and, when needed, opens a case or hands it to your team.",
       "SUBTITLE_WORKSHOP": "Serves your customers: gives technical support, quotes, books appointments, handles admin matters and tells them how their equipment is going in the workshop. Answers from your sources and, when needed, opens a case or hands it to your team.",

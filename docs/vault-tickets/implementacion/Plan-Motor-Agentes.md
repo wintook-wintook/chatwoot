@@ -1114,3 +1114,54 @@ El usuario pidió **solo el agente**; la pantalla de campañas va en un plan apa
 #### 11.16.10 Imágenes y archivos en los agentes listos (2026-11-19)
 
 Paso «Imágenes y archivos» en los tres asistentes (`AgentFiles.vue`): se suben (agente nuevo: al guardar), cada uno con **descripción** (el modelo no ve la imagen) y **cuándo se manda**: todos «cuando lo pida o le sirva»; campaña «cuando muestre interés» (lo manda `Motor2::Relay` antes de que conteste quien sigue, o va con el mensaje si pasa a una persona), «al confirmar el evento» y «en el toque N»; prospectos «con la bienvenida» y «al agendar»; clientes «al levantar un caso» (va con el folio). Reglas en `resources['files']` (`Form#assign_files`, `about` nuevo); `Skills::Files` da la descripción al modelo, máximo 2 por mensaje; `AreaChecks#ensure_file_claim` no deja decir «te mando la foto» sin archivo; `AiAgentAttachment` valida lo que acepta WhatsApp al subir (JPG/PNG ≤ 5 MB, video/audio ≤ 16 MB, documento ≤ 100 MB). El chat de prueba usa los archivos del agente (`TrackingTemplate#draft_of`) y muestra «📎 Mandó: …». La imagen del primer mensaje sigue en el encabezado de la plantilla de WhatsApp.
+
+### 11.17 Lo que el 2.0 toma del 1.0 (2026-12-10, revisado contra la plataforma)
+
+**Dos reglas para decidir qué va al motor:**
+1. **Al motor solo lo general.** Lo particular de un cliente va al prompt o a la configuración. En el código del motor nunca va el nombre de un cliente (lo confirmó el programador).
+2. **El motor no aprende lo que Kontrolya ya resuelve en otro lado: lo usa.** Antes de agregarle algo, revisar si ya existe:
+   - en tipos de cita, el motor de agenda y la Agenda avanzada;
+   - en el catálogo, el inventario de unidades o los tipos de caso;
+   - en las predefinidas, el escalamiento, Seguimiento IA o el Constructor.
+
+   Si existe, el agente se configura para usarlo. Si le falta algo, se agrega **ahí**, no en el motor.
+
+**A. Ya lo resuelve Kontrolya: no se trae del 1.0**
+
+| Del 1.0 | Ya está en Kontrolya |
+|---|---|
+| Formatos para ofrecer horarios; agenda por servicio; 24 h | **Tipos de cita** + motor de agenda (`Booking::Engine`: horarios libres o liga de reservas, reparto, horario por persona) + Agenda avanzada (recursos, reglas). El 2.0 ya agenda con ellos (`Skills::AppointmentBooking`) |
+| Apartado tentativo y confirmar con pago | **Agenda avanzada:** confirmación y anticipo en la cita (`case_meetings.confirmation_status`, `deposit_status`, `deposit_amount`) |
+| Varios servicios en una cita | Motor de agenda con varios servicios (`book(services: [...])`) y la lista de citas del 2.0 |
+| Grupos de respuestas predefinidas | **Tipos de predefinidas** (`canned_responses.kind`) |
+| Avisar a una persona sin pausar al agente | **Escalamiento por bandeja** (aviso y escalada sin respuesta) |
+| Etiquetas por tema | Etiquetas del 2.0 (`Skills::Tags`) y automatizaciones; qué etiquetas va en la configuración del agente |
+| Archivo tomado de una columna de la hoja | **Imagen del producto en el catálogo** y **fotos del inventario de unidades**; el 2.0 ya busca en los dos |
+| Búsqueda exacta en hojas (`hoja_buscar`) | Datos estructurados en el **catálogo** o el **inventario de unidades** (con carga por CSV), y hojas en modo «Datos» (`SheetQueryService`), que el 2.0 ya usa |
+| No contestar con `<PENDIENTE:>` | Es sintaxis del 1.0; el 2.0 tiene «¿Listo para atender?» en la ficha |
+| Galería de agentes | Agentes listos y Demostraciones (kits) |
+| Asistente genérico para armar agentes | **Dali Constructor** ya arma agentes |
+| Número probador con `corrige:` | Probador de agentes (Inicio › Probar agentes) |
+
+Si a alguna de estas piezas le falta algo (por ejemplo, renta por días o meses en tipos de cita), se agrega en esa pieza para que la usen el motor, Dali, la Agenda y la página de reservas por igual.
+
+**B. Sí va al motor: comportamiento en la plática que nadie más puede hacer**
+
+| # | Capacidad | Qué hace | Prioridad |
+|---|---|---|---|
+| 1 | **Revisión antes de «Pasar a 2.0»** | Antes de convertir, lista lo que el agente 1.0 usa y dónde queda en el 2.0 o en Kontrolya. Por ejemplo: «sus horarios → crea el tipo de cita», «su hoja → cárgala al catálogo». Bloquea si se perdería algo | Alta |
+| 2 | **Imagen sin adivinar** | Con una imagen identifica solo lo que se lee en ella; si no se distingue, pregunta y no la relaciona con lo ya hablado | Alta |
+| 3 | **Mensajes sin texto** | Video, ubicación o archivo sin texto llegan marcados y no vacíos | Media |
+| 4 | **Saludo después de horas** | Si el cliente vuelve tras varias horas con un saludo, no sigue el tema anterior | Media |
+| 5 | **Bienvenida en el mismo mensaje** | En todos los agentes 2.0, no solo en los de función | Media |
+
+**C. Conectar el motor con lo que ya existe** (no es aprender, es usarlo)
+
+| # | Conexión | Con qué | Prioridad |
+|---|---|---|---|
+| 6 | **Consultar el sistema administrativo** | Las consultas permitidas de Integraciones (`ExternalDbQuery` con `ai_enabled`, `ExternalDb::AiQueryService`) | Alta |
+| 7 | **Caso con los campos de su tipo** | Los campos de cada tipo de caso (`case_type_fields`) y la recolección de datos que ya existe (`Cases::Ai::Intake`) | Media |
+| 8 | **«Escríbeme después»** | Mover el siguiente intento o crear el seguimiento con la fecha que pidió el cliente (intentos y Seguimiento IA) | Media |
+| 9 | **Sujeto en curso al escoger predefinidas** | El selector de predefinidas (`KnowledgeBase::Selector`, que ya usa la categoría General / Ficha / Objeción) recibe del 2.0 el sujeto de la plática (lo que guardó en su memoria, p. ej. `carrera: Derecho` o la unidad que ve) y los últimos mensajes, como ya lo hace el 1.0. Así «¿y cuánto cuesta?» no trae la ficha de otro sujeto. Cambio en `AiFollowUps::KnowledgeSearch` y `Motor2::Search`; el selector no se toca. ✅ **Hecho 2026-12-10** (rama `10dic`): el sujeto es lo que guardó de la plática (`data` y `answers`) que es nombre de una ficha; se toma al buscar; plática = últimos 5 mensajes; prueba `spec/services/motor2/subject_in_course_spec.rb` | Alta |
+
+**Orden:** #1 y #2 → #9 → #6 → #3–#5 → #7–#8. Cada una va apagada por omisión en los agentes que ya funcionan, con pruebas antes y después y su guía de Dali.

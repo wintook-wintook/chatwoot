@@ -13,7 +13,7 @@ RSpec.describe 'Ready Agents API' do
   let(:params) do
     { ready_agent: { kind: 'prospects', name: 'Prospectos Facebook', display_name: 'Sofi', enabled: true, inbox_ids: [inbox.id],
                      settings: { objective: 'handoff', questions: 'qué busca', only_prospects: 'false', instructions: 'Sé breve',
-                                 question_list: ['¿Qué buscas?'] } } }
+                                 question_list: ['¿Qué buscas?'], welcome: '' } } }
   end
 
   def create_agent(extra = {})

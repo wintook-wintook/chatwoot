@@ -27,9 +27,14 @@ class AiFollowUps::KnowledgeSearch < Cases::Ai::BaseService
   CANNED = 'canned_response'
   # conversation: la plática (una del probador puede forzar la búsqueda, ver
   # KnowledgeBase::Selection.enabled?).
-  def initialize(account:, conversation: nil)
+  # subjects / recent (Motor 2.0, 2026-12-10): el sujeto en curso («Derecho») y los últimos mensajes, para que el
+  # selector no escoja la ficha de otro sujeto cuando la pregunta no lo nombra («¿y cuánto cuesta?»), como en el 1.0.
+  # Sin ellos (Seguimiento IA), igual que siempre.
+  def initialize(account:, conversation: nil, subjects: [], recent: '')
     super(account: account)
     @conversation = conversation
+    @subjects = Array(subjects).map { |s| s.to_s.squish }.compact_blank.uniq
+    @recent = recent.to_s
   end
 
   # Lo que escogió la última búsqueda con selección, para la traza (Motor2::Skills::Knowledge).
@@ -75,9 +80,10 @@ class AiFollowUps::KnowledgeSearch < Cases::Ai::BaseService
   # Buscar y escoger: [] si la IA no escogió ninguna; nil si falló (→ la búsqueda de siempre).
   def selected(question)
     scope = KnowledgeItem.where(account_id: @account.id, source_type: CANNED)
-    candidates = KnowledgeBase::Candidates.new(scope, queries: [question], question: question,
+    candidates = KnowledgeBase::Candidates.new(scope, queries: [question], question: question, subjects: @subjects,
                                                       embed: ->(texto) { embed(texto) }).call
-    result = KnowledgeBase::Selector.new(@account).call(question: question, candidates: candidates)
+    result = KnowledgeBase::Selector.new(@account).call(question: question, candidates: candidates, conversation: @recent,
+                                                        subjects: @subjects)
     return nil if result.nil?
 
     @last_selection = selection_summary(candidates, result)

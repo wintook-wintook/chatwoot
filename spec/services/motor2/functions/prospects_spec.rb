@@ -23,8 +23,12 @@ RSpec.describe Motor2::Functions::Prospects do
 
   def save_agent(answers, template: nil)
     Motor2::Functions::Form.new(account, { kind: 'prospects', name: 'Prospectos Facebook', display_name: 'Sofi', enabled: true,
-                                           inbox_ids: [inbox.id], settings: answers }, user: admin, template: template).save
+                                           inbox_ids: [inbox.id], settings: no_welcome.merge(answers) }, user: admin, template: template).save
   end
+
+  # Estas pruebas no son de la bienvenida ni del mensaje final: el agente va sin ellos (la pantalla manda '' si los
+  # borran), como los agentes de antes.
+  def no_welcome = { 'welcome' => '', 'closing_message' => '', 'handoff_message' => '' }
 
   def tool_call(name, args)
     { 'role' => 'assistant', 'content' => nil,
@@ -360,7 +364,7 @@ RSpec.describe Motor2::Functions::Prospects do
   end
 
   it 'una bandeja solo puede tener un agente que la atienda' do
-    other = Motor2::Functions::Form.new(account, { kind: 'prospects', name: 'Otro', enabled: true, inbox_ids: [inbox.id], settings: {} },
+    other = Motor2::Functions::Form.new(account, { kind: 'prospects', name: 'Otro', enabled: true, inbox_ids: [inbox.id], settings: no_welcome },
                                         user: admin).build
     expect(other).not_to be_valid
     expect(other.errors[:attend_inbox_ids].join).to include('Prospectos Facebook')
