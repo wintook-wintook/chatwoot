@@ -60,6 +60,12 @@ RSpec.describe ConversationReplyMailer do
     expect(described_class.email_reply(msg).deliver_now.html_part.decoded).to include('width="200"')
   end
 
+  it 'fuera de un toque de campaña, una liga sola sigue como liga' do
+    html = described_class.email_reply(message(content: '[Ver](https://x.com)')).deliver_now.body.decoded
+    expect(html).not_to include('bgcolor=')
+    expect(html).to include('<a href="https://x.com">Ver</a>')
+  end
+
   it 'lo que pasa del tope queda como liga' do
     stub_const('ConversationReplyMailerAttachments::MAX_ATTACHMENTS_BYTES', 10)
     mail = described_class.email_reply(with_flyer(message)).deliver_now
@@ -80,6 +86,15 @@ RSpec.describe ConversationReplyMailer do
       expect(mail.header['References']).to be_nil
       expect(mail.decoded).to include('Segundo toque')
       expect(mail.decoded).not_to include('Primer toque')
+    end
+
+    it 'el bloque «Botón» llega como botón; las ligas dentro de un texto siguen como liga' do
+      content = "Regístrate aquí: [Registro](https://x.com/r)\n\n[REGISTRATE AQUÍ](https://x.com/r?a=1&b=2)"
+      html = described_class.email_reply(message(content: content, content_attributes: { campaign_touch: true }))
+                            .deliver_now.body.decoded
+      expect(html).to include('bgcolor="#369eff"')
+      expect(html).to match(%r{<a href="https://x.com/r\?a=1&amp;b=2"[^>]*background-color: #369eff[^>]*>REGISTRATE AQUÍ</a>})
+      expect(html).to include('Regístrate aquí: <a href="https://x.com/r">Registro</a>')
     end
 
     it 'cuando el contacto contesta, la respuesta va en el hilo' do

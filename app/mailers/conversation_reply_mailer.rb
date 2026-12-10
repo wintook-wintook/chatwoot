@@ -38,6 +38,8 @@ class ConversationReplyMailer < ApplicationMailer
     @message = message
     # Un toque de campaña llega como correo nuevo: no cita el mensaje anterior (ver #campaign_touch?).
     @previous_message = @conversation.messages.chat.where.not(id: message).last unless campaign_touch?
+    # Y sus bloques «Botón» llegan como botón, no como liga (TrackingCampaigns::EmailButtons).
+    @campaign_touch = campaign_touch?
     attach_message_files([message])
     reply_mail_object = prepare_mail(true)
     message.update(source_id: reply_mail_object.message_id)
