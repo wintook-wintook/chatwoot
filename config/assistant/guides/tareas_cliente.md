@@ -5,7 +5,7 @@ areas: [sales, service]
 keywords: [tareas con el cliente, tarea del cliente, portal del cliente, enlace del portal, crear enlace, renovar enlace, desactivar portal, visible al cliente, quien la hace, implementacion, proyecto, que le falta al cliente, regresar tarea, responder al cliente, el cliente completo, subir archivo, documentos del cliente, aprobar, probar, estudiar, quien eres, recordatorios, cliente]
 pages: [case, cases, organization, contact, my_day, tasks, client_portals]
 sources: [app/javascript/dashboard/components/clientPortal/*.vue, app/javascript/dashboard/components/contacts/CaseTicket/TicketTasks.vue, app/controllers/public/client_portals_controller.rb, app/views/public/client_portals/*.erb, app/controllers/api/v1/accounts/client_portal_links_controller.rb, app/services/client_tasks/*.rb]
-reviewed: 2026-12-09
+reviewed: 2026-12-10
 ---
 ## Para qué sirve
 Llevar en el caso o proyecto las tareas que le tocan al cliente (probar, estudiar, enviar documentos, aprobar…) y las nuestras que él debe ver. El cliente las ve y las trabaja en su portal, sin usuario ni contraseña: las empieza, comenta, sube archivos y las marca como hechas; todo queda en el caso.
@@ -15,6 +15,7 @@ Llevar en el caso o proyecto las tareas que le tocan al cliente (probar, estudia
 - El enlace del portal: arriba de la lista de tareas del caso («Portal del cliente»), en la ficha de la organización ([[organizations]]) y en la del contacto ([[contacts]]).
 - El portal del cliente se abre con su enlace: la dirección de la plataforma con /cliente/ y un código.
 - Qué más ve en su portal (cotizaciones, equipos, abrir solicitudes, Centro de ayuda) se elige en Ajustes › Portales › Portal del cliente ([[client_portals]]).
+- Los archivos que sube el cliente en sus tareas también quedan en el expediente del caso y de su organización (pestaña «Archivos»). Ver [[expediente_cliente]].
 
 ## Cómo se hace
 ### Asignarle una tarea al cliente

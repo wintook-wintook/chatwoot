@@ -61,8 +61,7 @@ module Assistant::QuoteTools
   def prepare_create_quote(args)
     raise ArgumentError, 'No tienes permiso para crear cotizaciones (Ventas).' unless @grant.writable?(:sales)
 
-    contact = contacts.find(args['contact_id'])
-    quote_client!(contact)
+    contact = contacts.find(args['contact_id']) # el cliente ya lo revisó Assistant::ClientChecks
     currency = args['currency'].to_s.upcase.presence || quote_settings.default_currency
     items = quote_items(args['items'], currency)
     opportunity = quote_opportunity(contact, args['opportunity_id'])
@@ -75,7 +74,7 @@ module Assistant::QuoteTools
     quote = @grant.quotes(@account.quotes).find(args['quote_id'])
     raise ArgumentError, "La cotización #{quote.folio} ya no está abierta." unless quote.live?
 
-    [{ 'quote_id' => quote.id }, { 'rows' => [['QUOTE', quote.folio], ['CLIENT', quote.contact&.name]] }]
+    [{ 'quote_id' => quote.id }, { 'rows' => [['QUOTE', quote.folio], ['CLIENT', quote.contact && client_name(quote.contact)]] }]
   end
 
   private
@@ -104,13 +103,16 @@ module Assistant::QuoteTools
       .merge('components' => catalog ? catalog.quote_components(item_quantity(item)) : []) # el kit, desglosado
   end
 
+  # Puntos: [palabras encontradas, de ellas las que están en el nombre] (2026-12-10: «limpieza facial profunda»
+  # empataba con «Facial hidratante» porque su descripción dice «limpieza… profunda»).
   def catalog_matches(stems)
     scored = @account.catalog_items.sellable.limit(CATALOG_SCAN).filter_map do |item|
       text = GlobalSearch.normalize([item.name, item.sku, item.description].join(' '))
+      name = GlobalSearch.normalize("#{item.name} #{item.sku}")
       hits = stems.count { |stem| text.include?(stem) }
-      [item, hits] if hits.positive?
+      [item, [hits, stems.count { |stem| name.include?(stem) }]] if hits.positive?
     end
-    scored.sort_by { |(item, hits)| [-hits, item.name] }
+    scored.sort_by { |(item, score)| [-score[0], -score[1], item.name] }
   end
 
   def catalog_stems(query)
@@ -143,7 +145,7 @@ module Assistant::QuoteTools
     withhold = Quotes::Withholdings.for_contact(contact)
     totals = card_totals(items, withhold)
     opp = opportunity ? "#{opportunity.folio} · #{opportunity.title}" : (create_opportunity && I18n.t('assistant.quotes.new_opportunity'))
-    { 'rows' => [['CLIENT', contact.name], ['OPPORTUNITY', opp]].select(&:last),
+    { 'rows' => [['CLIENT', client_name(contact)], ['OPPORTUNITY', opp]].select(&:last),
       'items' => items, 'currency' => currency, 'totals' => totals, 'apply_withholdings' => withhold }
   end
 end

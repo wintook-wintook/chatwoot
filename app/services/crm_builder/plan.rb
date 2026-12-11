@@ -25,7 +25,7 @@
 #   format_notes     'separado y claro, sin caritas'            «Indicaciones del formato» de los mensajes de sus agentes
 #                                                               (AgentBase::MessageFormat; los combos se quedan como estén)
 #   requests         ['facturación electrónica']                lo que pidió y no existe
-#   products, canned_responses, labels, contract_types, obligation_types, contact_fields, teams, campaigns, examples
+#   products, canned_responses, labels, contract_types, obligation_types, contact_fields, teams, file_categories, campaigns, examples
 #                    las piezas de catálogo y el ejemplo (2026-12-09): CrmBuilder::ExtraPieces y CrmBuilder::Extras
 #   features         ['tareas_cliente']                         lo que ya existe en Kontrolya y va a usar (claves de las
 #                                                               guías de Dali); no se construye: se usa en su pantalla

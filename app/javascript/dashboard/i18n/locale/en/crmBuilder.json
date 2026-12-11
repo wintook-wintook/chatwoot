@@ -119,6 +119,10 @@
       "reactivate": "Win back clients",
       "renew": "Renewal reminder",
       "survey": "Survey"
+    },
+    "TABS": {
+      "crm": "Your Kontrolya",
+      "tableros": "Control boards"
     }
   }
 }

@@ -45,6 +45,11 @@ pieces:
     for: "Saber cómo te califican tus clientes y no perder a los que se van (cualquier giro)"
     ask: "¿Te gustaría saber qué tan contentos quedan tus clientes después de atenderlos?"
     sets: "modules.surveys + surveys (service al cerrar casos, workshop al entregar en taller, visit al reportar visitas, purchase después de comprar, event después de un evento, renewal antes de renovar contratos, nps cada 3 meses, interview entrevista de diagnóstico)"
+  control_board:
+    name: "Módulo Tablero de control"
+    for: "Dueños y directores que quieren ver cómo va su empresa en semáforos, con avisos cuando algo se pone en rojo (cualquier giro)"
+    ask: "¿Te gustaría ver cómo va tu empresa en un tablero con metas y que te avise cuando algo se ponga en rojo?"
+    sets: "modules.control_board (los tableros se arman después en la pestaña «Tableros de control» de este Constructor; ahí se abre una plantilla como borrador —Ventas y Cobranza, Atención, Servicio, Clientes o El negocio en un vistazo—, se quitan o ajustan indicadores y se guarda)"
   appointment_types:
     name: "Tipos de cita (agenda de citas y página de reservas)"
     for: "Quien da servicio con cita: estética, spa, consultorio, barbería, gimnasio, asesorías, servicio a domicilio"
@@ -106,6 +111,11 @@ pieces:
     for: "Empresas con varias personas por área (ventas, soporte, cobranza) para repartir las conversaciones"
     ask: "¿Tu gente se divide por áreas, como ventas y soporte?"
     sets: "teams ['Ventas', 'Soporte'] (los integrantes los agrega él en Ajustes › Equipos)"
+  file_categories:
+    name: "Categorías del expediente del cliente (pestaña Archivos)"
+    for: "Quien guarda documentos de sus clientes: contratos, facturas, identificaciones, planos, constancias, fotos de entrada"
+    ask: "¿Qué documentos te mandan tus clientes o les entregas? (contratos, facturas, INE, planos, constancias…)"
+    sets: "file_categories ['Constancia', 'Planos'] (cada cuenta ya trae Contrato, Factura, Identificación, Evidencia, Plano y Otro; agrega solo las de su giro)"
   campaigns:
     name: "Campañas (en borrador)"
     for: "Quien quiere escribirle a muchos clientes: ofrecer algo, invitar a un evento, reactivar a los que no compran, cobrar renovaciones o encuestar"

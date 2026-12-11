@@ -191,6 +191,42 @@
   <% end %>
 </section>
 
+<%# Expediente del cliente (2026-12-10) — «Mis documentos»: lo que subió y lo que le compartimos; puede subir más %>
+<% documents = ClientFiles::Portal.for(@link) %>
+<section id="documentos" class="p-4 mt-8 bg-white shadow-sm rounded-xl">
+  <h2 class="m-0 text-base font-semibold"><%= t('client_files.portal.title') %></h2>
+  <p class="m-0 mt-1 text-sm text-slate-600"><%= t('client_files.portal.hint') %></p>
+  <% if documents.empty? %>
+    <p class="m-0 mt-3 text-sm text-slate-500"><%= t('client_files.portal.empty') %></p>
+  <% end %>
+  <ul class="p-0 m-0 mt-2 list-none">
+    <% documents.each do |doc| %>
+      <li class="flex flex-wrap items-center gap-2 py-2 border-t border-slate-100">
+        <% href = if !doc.external? then rails_blob_path(doc.blob, disposition: 'attachment')
+                  elsif doc.drive? && doc.external_id then public_client_portal_document_file_path(params[:token], doc.id)
+                  else doc.external_url end %>
+        <a href="<%= href %>" <%= 'target="_blank" rel="noopener"'.html_safe if doc.external? && !doc.external_id %> class="text-sm text-indigo-700 underline break-all"><%= doc.name %></a>
+        <span class="text-xs text-slate-500">
+          <%= day.call(doc.occurred_at) %>
+          · <%= doc.direction == 'client' ? t('client_files.portal.yours') : t('client_files.portal.shared') %>
+          <% if doc.category %> · <%= doc.category.name %><% end %>
+          <% if doc.case_ticket %> · <%= doc.case_ticket.folio %><% end %>
+        </span>
+      </li>
+    <% end %>
+  </ul>
+  <%# 2026-12-11: lo que sube va al Google Drive de la empresa; sin Drive conectado no se ofrece. Solo documentos e
+      imágenes de hasta 10 MB (UploadRules :document): se revisa aquí antes de mandarlo y otra vez en el servidor. %>
+  <% if ClientFiles::Upload.drive_ready?(@link.account) %>
+    <form action="<%= public_client_portal_document_path(params[:token]) %>" method="post" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2 mt-3"
+          onsubmit="var f=this.file.files[0];if(f&&f.size><%= UploadRules.max_bytes(:document) %>){alert('<%= j t('client_files.portal.too_big', max: UploadRules.max_mb(:document)) %>');return false;}">
+      <input type="file" name="file" required class="text-sm" accept="<%= UploadRules.accept(:document) %>" />
+      <button class="px-3 py-1 text-sm font-semibold text-white bg-indigo-600 rounded-md"><%= t('client_files.portal.upload') %></button>
+      <span class="w-full text-xs text-slate-500"><%= t('client_files.portal.rules', max: UploadRules.max_mb(:document)) %></span>
+    </form>
+  <% end %>
+</section>
+
 <%# Ajustes › Portales — «Nueva solicitud» (tipos de caso públicos) %>
 <% types = @snapshot.request_types %>
 <% if types.any? %>

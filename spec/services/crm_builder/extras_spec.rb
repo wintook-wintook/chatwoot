@@ -18,6 +18,7 @@ RSpec.describe CrmBuilder::Extras do
       'contact_fields' => [{ 'name' => 'Cumpleaños', 'type' => 'date' },
                            { 'name' => 'Cómo nos conoció', 'type' => 'list', 'values' => %w[Facebook Amigo] }],
       'teams' => ['Ventas'],
+      'file_categories' => %w[Constancia Contrato], # Contrato ya viene de base
       'campaigns' => [{ 'name' => 'Promo de diciembre', 'kind' => 'offer', 'what' => '2x1 en cortes' }],
       'examples' => true }
   end
@@ -38,7 +39,8 @@ RSpec.describe CrmBuilder::Extras do
   it 'el antes y el después: cada pieza, el módulo que hace falta y el ejemplo al final' do
     list = changes
     expect(list.select { |c| c['area'] == 'extras' }.pluck('piece').uniq)
-      .to match_array(%w[products canned_responses labels contract_types obligation_types contact_fields teams campaigns])
+      .to match_array(%w[products canned_responses labels contract_types obligation_types contact_fields teams file_categories campaigns])
+    expect(list.select { |c| c['piece'] == 'file_categories' }.pluck('row')).to eq(['Constancia'])
     expect(described_class.required_modules(CrmBuilder::Snapshot.new(account).call, blueprint.reload.data)).to eq('accounting_office' => true)
     expect(list.last['area']).to eq('examples')
     expect(list.find { |c| c['piece'] == 'products' }['label']).to eq('Servicio «Corte de cabello» a $250.00 de 45 min')
@@ -60,6 +62,7 @@ RSpec.describe CrmBuilder::Extras do
       expect(account.custom_attribute_definitions.contact_attribute.pluck(:attribute_display_name)).to contain_exactly('Cumpleaños',
                                                                                                                        'Cómo nos conoció')
       expect(account.teams.pluck(:name).map(&:downcase)).to eq(['ventas'])
+      expect(account.crm_lookups.file_category.pluck(:name)).to include('Constancia', 'Contrato', 'Factura')
       campaign = account.tracking_campaigns.find_by(name: 'Promo de diciembre')
       expect(campaign).to have_attributes(status: 'saved')
       expect(campaign.brief).to include('kind' => 'offer', 'offer_what' => '2x1 en cortes')
@@ -77,6 +80,7 @@ RSpec.describe CrmBuilder::Extras do
       expect(report['kept']).to eq([])
       expect(account.catalog_items.count + account.labels.count + account.teams.count + account.tracking_campaigns.count).to eq(0)
       expect(account.contacts.exists?(name: 'Cliente de ejemplo')).to be(false)
+      expect(account.crm_lookups.file_category.pluck(:name)).not_to include('Constancia')
       expect(CannedResponse.where(account_id: account.id).count + ObligationType.where(account_id: account.id).count).to eq(0)
     end
   end

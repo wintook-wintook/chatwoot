@@ -148,6 +148,16 @@ class Rack::Attack
     match_data[:account_id] if match_data.present?
   end
 
+  ## Reglas de archivos (2026-12-11): freno a las subidas del expediente (por usuario de la cuenta: su IP) y a
+  ## «Mis documentos» del portal del cliente (por liga: es pública).
+  throttle('/api/v1/accounts/:account_id/client_files (subir)', limit: 120, period: 1.hour) do |req|
+    "#{req.ip}:#{Regexp.last_match(1)}" if req.post? && req.path =~ %r{\A/api/v1/accounts/(\d+)/client_files(/link)?\z}
+  end
+
+  throttle('/cliente/:token/documentos', limit: 30, period: 1.hour) do |req|
+    Regexp.last_match(1) if req.post? && req.path =~ %r{\A/cliente/([^/]+)/documentos\z}
+  end
+
   ## Prevent abuse of contact search api
   throttle('/api/v1/accounts/:account_id/contacts/search', limit: ENV.fetch('RATE_LIMIT_CONTACT_SEARCH', '100').to_i, period: 1.minute) do |req|
     match_data = %r{/api/v1/accounts/(?<account_id>\d+)/contacts/search}.match(req.path)

@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 # Asistente (Dali) — revisiones de lo que propone el modelo al cotizar (Assistant::QuoteTools):
-#   quote_client!   el cliente lo dijo el usuario o es el que está viendo (no uno cualquiera)
 #   catalog_choice? varias opciones del Catálogo encajan igual → `note` para que pregunte cuál
 #   item_catalog    la partida del Catálogo aunque el modelo no mande su id
 #   card_totals     los totales de la tarjeta iguales a los de la cotización creada
@@ -52,23 +51,6 @@ module Assistant::QuoteChecks
     return found if found || item['description'].blank?
 
     @account.catalog_items.where(active: true).find_by('LOWER(name) = ?', item['description'].to_s.strip.downcase)
-  end
-
-  # El cliente lo dice el usuario (su nombre, correo o teléfono en la plática) o es el que está viendo: si no, el modelo
-  # escogía uno cualquiera (el primero de la cuenta).
-  def quote_client!(contact)
-    return if turn.nil? || turn[:viewing_contact] == contact.id
-
-    return if client_said?(contact, GlobalSearch.normalize(turn[:said].to_s))
-
-    raise ArgumentError, 'El usuario no ha dicho para qué cliente es: pregúntaselo (no escojas uno).'
-  end
-
-  # Su nombre, correo o teléfono (últimos 8 dígitos) aparece en lo que escribió.
-  def client_said?(contact, said)
-    names = GlobalSearch.normalize("#{contact.name} #{contact.email}").split.select { |word| word.length >= 3 }
-    phone = contact.phone_number.to_s.gsub(/\D/, '').last(8)
-    names.any? { |word| said.include?(word) } || (phone.length == 8 && said.gsub(/\D/, '').include?(phone))
   end
 
   # Los de Quotes::Withholdings, con el impuesto exacto de los precios del Catálogo que ya lo incluyen (QuoteItem#tax_amount):

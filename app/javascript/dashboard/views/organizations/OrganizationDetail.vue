@@ -28,6 +28,7 @@ import ClientPortalLinkButton from 'dashboard/components/clientPortal/ClientPort
 import ClientObligationsCard from 'dashboard/views/obligations/ClientObligationsCard.vue'; // Plan-Organizador-Sectores F2
 import ClientPaymentsCard from 'dashboard/views/clientPayments/ClientPaymentsCard.vue'; // F2 · Pagos del cliente
 import ClientDeadlinesPanel from 'dashboard/views/clientDeadlines/ClientDeadlinesPanel.vue'; // Vencimientos del cliente
+import ClientFilesPanel from 'dashboard/components/clientFiles/ClientFilesPanel.vue'; // Expediente del cliente (2026-12-10)
 import {
   formatDate,
   organizationAccess,
@@ -55,6 +56,7 @@ const GROUPS = [
   { key: 'sales', subs: ['opportunities', 'quotes', 'contracts'] },
   { key: 'service', subs: ['cases', 'assets', 'tasks'] },
   { key: 'compliance', subs: ['obligations', 'payments', 'deadlines'] },
+  { key: 'files', subs: [] }, // Expediente del cliente: los de sus contactos y sus casos
   { key: 'history', subs: [] },
 ];
 // La capacidad de cada parte de Obligaciones.
@@ -79,6 +81,7 @@ export default {
     ContactContractsTab,
     CaseTicketInternalModal,
     ContactTasksTab,
+    ClientFilesPanel,
     ClientPortalLinkButton,
     OrganizationAddresses,
     ClientObligationsCard,
@@ -706,6 +709,12 @@ export default {
               v-else-if="activeTab === 'deadlines'"
               :organization-id="organizationId"
               :can-edit="access.canEdit"
+            />
+
+            <!-- Archivos (expediente del cliente) -->
+            <ClientFilesPanel
+              v-else-if="activeTab === 'files'"
+              :organization-id="organizationId"
             />
 
             <!-- Bitácora -->

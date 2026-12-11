@@ -35,6 +35,7 @@ const lookup = (kind, group) => ({
 });
 const CATALOGS = [
   ...LOOKUP_KINDS.map(kind => lookup(kind, 'organizations')),
+  lookup('file_category', 'organizations'), // Expediente del cliente (2026-12-10)
   { id: 'sellers', resource: 'sellers', key: 'seller', group: 'organizations' },
   {
     id: 'payment_terms',

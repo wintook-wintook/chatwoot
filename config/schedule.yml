@@ -401,3 +401,21 @@ escalation_job:
   cron: '*/5 * * * *'
   class: 'Conversations::EscalationJob'
   queue: scheduled_jobs
+
+# Almacenamiento por cuenta (2026-12-11): mide cuánto guarda cada empresa (Accounts::StorageUsage) y, solo en las que
+# lo prendieron en Ajustes › Tu empresa, borra los adjuntos de conversaciones más viejos que N meses.
+accounts_storage_job:
+  cron: '50 2 * * *'
+  class: 'Accounts::StorageJob'
+  queue: scheduled_jobs
+
+# Tablero de control (Plan-Informes-BI, 2026-12-11): la foto diaria de las métricas de foto (embudo, cartera, tareas
+# vencidas…) y la vigilancia de los indicadores con control (avisar / proponer al ponerse en amarillo o rojo).
+bi_snapshot_job:
+  cron: '40 3 * * *'
+  class: 'Bi::SnapshotJob'
+  queue: scheduled_jobs
+bi_controls_job:
+  cron: '15 * * * *'
+  class: 'Bi::Controls::RunJob'
+  queue: scheduled_jobs

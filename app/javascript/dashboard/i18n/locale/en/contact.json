@@ -522,7 +522,8 @@
       "CONTRACTS": "Contracts",
       "EVENTS": "Events",
       "SALES": "Sales",
-      "SERVICE": "Service"
+      "SERVICE": "Service",
+      "FILES": "Files"
     },
     "DATA": {
       "TITLE": "Details",

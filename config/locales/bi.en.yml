@@ -1,0 +1,63 @@
+en:
+  bi:
+    no_seller: No seller
+    no_client: No client
+    no_reason: No reason
+    no_stage: No stage
+    no_type: No type
+    no_data: no data
+    days: "%{n} days"
+    overdue_days: "overdue %{n} days"
+    lapsed_detail: "%{deals} purchases · last one %{days} days ago"
+    ai_sources:
+      dali: Dali
+      constructor: Dali · Builder
+      agents: Ready agents and campaigns
+      follow_up: AI follow-up
+      cases: Case AI
+      other: Other
+    errors:
+      unknown: "Metric «%{key}» does not exist."
+      denied: "You don't have access to «%{name}» (your role, «see amounts» or its module)."
+      decided: This proposal was already decided.
+      module_off: The Control board is a module; turn it on in Settings › Your company › Modules.
+      admin_only: Only the Administrator builds boards (in Dali · Builder › Boards).
+      not_visible: You don't have access to that board.
+    how:
+      own: Only yours (your role sees «only theirs»).
+      seller: "Only %{name}."
+      all: The whole company (what your role can see).
+      snapshot: It is a picture of now; the comparison and trend come from the daily pictures.
+    against:
+      previous: the previous period
+      last_year: last year
+    reasons:
+      informative: Informative (no goal or rule).
+      no_data: No data yet.
+      no_goal: No goal yet (no budget or history to suggest one).
+      no_history: Not enough history to compare.
+      goal_up: "At %{pct}% of the goal (%{target})."
+      goal_down: "At %{pct}% of the cap (%{target})."
+      up_vs: "%{pct}% above %{against}."
+      down_vs: "%{pct}% below %{against}."
+      trend: "%{n} periods in a row getting worse."
+    diagnosis:
+      change: "Against the previous period: %{sign}%{pct}%."
+      top: "Weigh the most: %{names}."
+      list: "There are %{n} in «%{name}»."
+    task:
+      title: "Review: %{name}"
+      who: "Who:"
+      from: "Proposed by the Control board «%{board}»."
+    templates_label: Templates
+  notifications:
+    notification_title:
+      control_board_alert_red: "🔴 %{title}"
+      control_board_alert_yellow: "🟡 %{title}"
+  external_db:
+    read_only:
+      not_select: The connection is read only; the query must start with SELECT or WITH.
+      one_statement: The connection is read only; only one statement is allowed.
+      writes: "The connection is read only; the query cannot use %{word}."
+    console:
+      disabled: The connection to the admin system is not active in this account.

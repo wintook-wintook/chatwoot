@@ -35,7 +35,7 @@ module Assistant::CaseTools
     contact = contacts.find(args['contact_id'])
     payload = args.slice('title', 'description', 'amount', 'currency', 'expected_close_at')
                   .merge('case_type_id' => type.id, 'contact_id' => contact.id)
-    [payload, { 'rows' => [['TYPE', type.name], ['CLIENT', contact.name], ['AMOUNT', money(args)]].select(&:last) }]
+    [payload, { 'rows' => [['TYPE', type.name], ['CLIENT', client_name(contact)], ['AMOUNT', money(args)]].select(&:last) }]
   end
 
   def prepare_move_stage(args)
@@ -94,6 +94,7 @@ module Assistant::CaseTools
     raise ArgumentError, 'Falta el nombre del contacto.' if args['name'].blank?
     raise ArgumentError, 'Dame al menos un correo o un teléfono.' if args['email'].blank? && args['phone'].blank?
 
+    contact_exists!(args)
     org = args['organization_id'].present? ? organizations.find(args['organization_id']) : nil
     [args.slice('name', 'email', 'phone').merge('organization_id' => org&.id),
      { 'rows' => [['ORGANIZATION', org&.name]].select(&:last) }]

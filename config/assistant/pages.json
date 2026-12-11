@@ -42,6 +42,7 @@
     "billable_hours": { "path": "billable-hours", "label": "Ventas › Horas por cobrar" },
     "case_ratings": { "path": "case-ratings", "label": "Informes › Calificaciones" },
     "profitability": { "path": "profitability", "label": "Informes › Rentabilidad" },
+    "control_boards": { "path": "control-boards", "label": "Informes › Tableros de control" },
     "conversation_analysis": { "path": "conversation-analysis", "label": "Informes › Conversaciones › Análisis de conversaciones" },
     "travel_expenses": { "path": "travel-expenses", "label": "Ventas › Control de viáticos" },
     "route_today": { "path": "route-day", "label": "Ventas › Venta en ruta › Ruta de hoy" },

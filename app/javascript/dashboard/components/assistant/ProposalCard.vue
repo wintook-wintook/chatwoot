@@ -30,6 +30,11 @@ const ICONS = {
   // Cotizaciones
   create_quote: 'receipt',
   send_quote: 'send',
+  // Expediente del cliente: mandarle un archivo
+  send_client_file: 'attach',
+  add_client_link: 'link', // 2026-12-11: liga al expediente
+  create_client_doc: 'document', // 2026-12-11: Doc, Sheet o Slides nuevo en el expediente
+  bi_decision: 'checkmark-circle', // Tablero de control: aprobar o descartar lo que propuso un indicador
   // Venta en ruta
   route_order: 'receipt',
   no_sale: 'dismiss',
@@ -269,6 +274,10 @@ export default {
         route_order: { items: f.items },
         no_sale: {},
         send_quote: {},
+        send_client_file: { message: f.message },
+        add_client_link: {},
+        create_client_doc: {},
+        bi_decision: {},
         // Con plantilla no se edita: la llenó Dali con datos reales.
         reply: this.labels.template ? {} : { content: f.content },
         on_my_way: { eta_minutes: Number(f.eta_minutes) },
@@ -849,6 +858,11 @@ export default {
           {{ t('CLIENT_TASK_NOTIFY') }}
         </label>
       </template>
+      <!-- Expediente del cliente: el texto que acompaña el archivo -->
+      <label v-if="type === 'send_client_file'" class="text-xs">
+        {{ t('FILE_MESSAGE') }}
+        <textarea v-model="form.message" rows="2" class="text-sm" />
+      </label>
       <!-- NFC: el mensaje que envía el cliente al acercar el celular -->
       <label v-if="type === 'nfc_link'" class="text-xs">
         {{ t('NFC_MESSAGE') }}

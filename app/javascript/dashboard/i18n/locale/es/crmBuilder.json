@@ -119,6 +119,10 @@
       "reactivate": "Reactivar clientes",
       "renew": "Recordar una renovación",
       "survey": "Encuesta"
+    },
+    "TABS": {
+      "crm": "Tu Kontrolya",
+      "tableros": "Tableros de control"
     }
   }
 }

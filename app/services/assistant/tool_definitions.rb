@@ -13,8 +13,8 @@ module Assistant::ToolDefinitions
   def self.int(description) = { type: 'integer', description: description }
 
   BASE = [
-    fn('search', 'Busca una palabra en todos los datos de contactos, organizaciones y casos (clientes, NO personas del ' \
-                 'equipo); dice dónde apareció (match).',
+    fn('search', 'Busca en contactos, organizaciones y casos (clientes, NO el equipo): nombre y apellidos en cualquier orden, ' \
+                 'correo o teléfono; dice dónde apareció (match). Cada organización trae sus `contacts` (main = el principal).',
        { query: str('Texto a buscar') }, %w[query]),
     fn('get_case', 'Detalle de un caso: datos, qué sigue, último contacto y su actividad reciente.',
        { case_id: int('Id del caso'), folio: str('Folio del caso, p. ej. OPB-00003') }),
@@ -36,9 +36,9 @@ module Assistant::ToolDefinitions
        { case_id: int('Id del caso'), contact_id: int('Id del contacto (si no hay caso)'), content: str('Texto') },
        %w[content]),
     fn('propose_task', 'Propone crear una tarea (con caso, o con contacto/organización). Requiere confirmación.',
-       { title: str('Título corto'), description: str('Detalle'), due_at: str('Día en que vence, YYYY-MM-DD (sin hora: vence al final del día)'),
+       { title: str('Título corto; si no lo dio, vacío (no lo preguntes)'), description: str('Detalle'), due_at: str('Día YYYY-MM-DD'),
          case_id: int('Id del caso'), contact_id: int('Id del contacto'), organization_id: int('Id de la organización'),
-         assignee_id: int('Id de la persona del equipo responsable (de team_members; omitir = el usuario)') }, %w[title]),
+         assignee_id: int('Id de la persona del equipo responsable (de team_members; omitir = el usuario)') }),
     fn('propose_meeting', 'Propone agendar una tarea con hora (llamada, reunión, visita) en el calendario. Requiere confirmación.',
        { title: str('Título'), starts_at: str('Inicio, hora local YYYY-MM-DDTHH:MM'),
          duration_minutes: int('Duración en minutos (default 30)'), description: str('Detalle'),
@@ -74,7 +74,7 @@ module Assistant::ToolDefinitions
        { case_id: int('Id del caso') }, %w[case_id]),
     fn('propose_create_case', 'Propone crear un caso u oportunidad para un contacto. Requiere confirmación. Antes list_case_types.',
        { case_type_id: int('Id del tipo'), contact_id: int('Id del contacto'), title: str('Título'),
-         description: str('Descripción'), amount: { type: 'number', description: 'Monto (oportunidades)' },
+         description: str('Descripción'), amount: { type: 'number', description: 'Monto en dinero si lo dijo (no piezas)' },
          currency: str('Moneda, p. ej. MXN'), expected_close_at: str('Cierre estimado YYYY-MM-DD') },
        %w[case_type_id contact_id title]),
     fn('propose_move_stage', 'Propone pasar un caso a otra etapa (no de resultado). Requiere confirmación. Antes case_options.',
@@ -105,7 +105,7 @@ module Assistant::ToolDefinitions
 
   # Assistant::<X>ToolDefinitions::ALL
   EXTRA = %w[Sales Guide Quote Conversation Field Event ClientTask Cancel Convert FollowUp Progress Setup Call Workshop Obligation
-             Analysis Manager Route Survey Booking CaseList].freeze
+             Analysis Manager Route Survey Booking CaseList ClientFile Bi].freeze
 
   # Al primer uso, no al cargar: los <X>ToolDefinitions usan D.fn de aquí (carga circular en eager load).
   def self.all = @all ||= (BASE + EXTRA.flat_map { |x| "Assistant::#{x}ToolDefinitions".constantize::ALL }).freeze

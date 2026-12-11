@@ -34,6 +34,8 @@ class ClientDeadline < ApplicationRecord
   belongs_to :organization
   belongs_to :user, optional: true
   has_one_attached :certificate
+  include UploadRulesCheck # reglas de archivos (2026-12-11)
+  upload_rules :certificate, context: :field
 
   validates :kind, inclusion: { in: KINDS }
   validates :expires_on, presence: true

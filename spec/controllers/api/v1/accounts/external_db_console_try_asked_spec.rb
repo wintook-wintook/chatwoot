@@ -12,12 +12,15 @@ RSpec.describe 'External DB Console: try_asked', type: :request do
   end
   let!(:query) do
     connection.external_db_queries.create!(account: account, name: 'buscar_productos', sql_template: 'SELECT 1 FROM INVE01',
-                                           params_schema: ExternalDb::QueryLibrary::PRODUCT_PARAMS)
+                                           params_schema: ExternalDb::QueryLibrary::PRODUCT_PARAMS, ai_enabled: true)
   end
   let(:asked) { instance_double(ExternalDb::AskedParams) }
   let(:url) { "/api/v1/accounts/#{account.id}/external_db_console/try_asked" }
 
-  before { allow(ExternalDb::AskedParams).to receive(:new).and_return(asked) }
+  before do
+    account.enable_features!('erp_connection')
+    allow(ExternalDb::AskedParams).to receive(:new).and_return(asked)
+  end
 
   def try(message)
     post url, params: { query_id: query.id, message: message }, headers: agent.create_new_auth_token, as: :json
@@ -42,6 +45,19 @@ RSpec.describe 'External DB Console: try_asked', type: :request do
 
     try('gracias')
     expect(response.parsed_body).to eq('use' => false, 'params' => {})
+  end
+
+  # 2026-12-11 (BI0, seguridad): fuera del Administrador solo las consultas habilitadas para el agente, y con la
+  # conexión al sistema administrativo activa en la cuenta.
+  it 'el agente no corre consultas que no son del agente, ni sin la conexión activa' do
+    query.update!(ai_enabled: false)
+    try('¿tienen aire toshiba?')
+    expect(response).to have_http_status(:not_found)
+
+    query.update!(ai_enabled: true)
+    account.disable_features!('erp_connection')
+    try('¿tienen aire toshiba?')
+    expect(response).to have_http_status(:forbidden)
   end
 
   it 'sin respuesta de la IA, un error claro' do

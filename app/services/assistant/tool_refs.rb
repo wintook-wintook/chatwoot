@@ -41,9 +41,12 @@ module Assistant::ToolRefs
   end
 
   def contact_ref(contact)
-    { id: contact.id, name: contact.name, email: contact.email, phone: contact.phone_number,
+    { id: contact.id, name: client_name(contact), email: contact.email, phone: contact.phone_number,
       organization: contact.try(:organization)&.name }
   end
+
+  # Nombre con apellidos (2026-12-10: con solo `name` salía «Pedro» y Dali creía que «Pedro Ramírez» no existía).
+  def client_name(contact) = [contact.name, contact.middle_name, contact.last_name].compact_blank.join(' ')
 
   # La ficha de un contacto: además, las otras organizaciones con las que trabaja (2026-12-09).
   def contact_detail_ref(contact) = contact_ref(contact).merge(also_works_with: contact.also_works_with_line).compact
@@ -51,7 +54,7 @@ module Assistant::ToolRefs
   def case_ref(ticket)
     { id: ticket.id, folio: ticket.folio, title: ticket.title, status: ticket.status,
       type: ticket.case_type&.name, class: ticket.case_type&.case_class,
-      contact: ticket.contact && { id: ticket.contact_id, name: ticket.contact.name } }
+      contact: ticket.contact && { id: ticket.contact_id, name: client_name(ticket.contact) } }
   end
 
   def commercial(ticket)

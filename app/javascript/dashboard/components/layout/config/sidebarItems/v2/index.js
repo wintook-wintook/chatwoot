@@ -867,11 +867,20 @@ const informes = (accountId, route) => {
       'organizations_dashboard',
       'case_ratings',
       'profitability',
+      'control_boards',
       'conversation_analysis',
       'route_sales_report',
     ],
     menuItems: [
       byName('business_summary_reports'),
+      // Tablero de control (Plan-Informes-BI, 2026-12-11): los tableros guardados con sus semáforos (módulo).
+      {
+        icon: 'arrow-trending-lines',
+        label: 'CONTROL_BOARDS',
+        capability: 'control_board',
+        toState: frontendURL(`accounts/${accountId}/control-boards`),
+        toStateName: 'control_boards',
+      },
       dashboard(
         `tickets/${COMMERCIAL}/metrics`,
         CLASS_VIEW_ROUTES.metrics,

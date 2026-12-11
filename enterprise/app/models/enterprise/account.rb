@@ -41,7 +41,8 @@ module Enterprise::Account
       'type' => 'object',
       'properties' => {
         'inboxes' => { 'type': 'number' },
-        'agents' => { 'type': 'number' }
+        'agents' => { 'type': 'number' },
+        'storage_gb' => { 'type': 'number' } # almacenamiento por cuenta en GB (Accounts::StorageUsage, 2026-12-11)
       },
       'required' => [],
       'additionalProperties' => false

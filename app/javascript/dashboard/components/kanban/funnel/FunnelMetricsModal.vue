@@ -13,9 +13,9 @@ class FunnelMetricsAPI extends ApiClient {
     super('kanban_type_processes', { accountScoped: true });
   }
 
-  get(boardId, days) {
+  get(boardId, days, assignee) {
     return axios.get(`${this.url}/${boardId}/funnel_metrics`, {
-      params: { days },
+      params: assignee ? { days, assignee_id: assignee } : { days },
     });
   }
 }
@@ -27,6 +27,8 @@ export default {
     show: { type: Boolean, default: false },
     boardId: { type: [Number, String], required: true },
     boardName: { type: String, default: '' },
+    // Filtro «Usuario» del tablero: el id de un usuario, 'unassigned' o vacío (todos).
+    assignee: { type: String, default: '' },
   },
   data() {
     return {
@@ -64,7 +66,7 @@ export default {
       this.loading = true;
       this.failed = false;
       try {
-        const { data } = await api.get(this.boardId, this.days);
+        const { data } = await api.get(this.boardId, this.days, this.assignee);
         this.metrics = data;
       } catch (e) {
         this.failed = true;

@@ -3,7 +3,12 @@
 # @query_databases — consola "conversar con la BD". Accesible al AGENTE (no solo admin):
 # ejecuta una consulta predefinida con parámetros. La definición de consultas/conexiones
 # sigue siendo solo-admin (otros controllers); aquí solo se EJECUTA lo ya permitido.
+#
+# 2026-12-11 (Tablero de control BI0, seguridad): pide la función erp_connection de la cuenta, y fuera del
+# Administrador solo deja correr las consultas que ya se le permiten al agente (ai_enabled); las demás son del
+# Administrador.
 class Api::V1::Accounts::ExternalDbConsoleController < Api::V1::Accounts::BaseController
+  before_action :require_erp_connection
   # Catálogo para la consola del agente: conexiones activas + sus consultas activas
   # (metadatos, sin credenciales). Accesible al agente (no solo admin).
   def catalog
@@ -29,10 +34,10 @@ class Api::V1::Accounts::ExternalDbConsoleController < Api::V1::Accounts::BaseCo
 
   # Modo A de la consola: ejecutar una consulta predefinida (allowlist) con params.
   def run
-    query = Current.account.external_db_queries.active.find(params[:query_id])
+    query = allowed_queries.find(params[:query_id])
     result = ExternalDb::QueryRunner.new(query, query_params).perform
     render json: result_json(query, result)
-  rescue ExternalDb::QueryRunner::ParamError => e
+  rescue ExternalDb::QueryRunner::ParamError, ExternalDb::ReadOnlyGuard::Blocked => e
     render json: { error: e.message }, status: :unprocessable_entity
   rescue StandardError => e
     Rails.logger.warn "[ExternalDbConsole] error ejecutando consulta: #{e.class}"
@@ -44,7 +49,7 @@ class Api::V1::Accounts::ExternalDbConsoleController < Api::V1::Accounts::BaseCo
   # (AskedParams + AskedRun). Por defecto se piden los parámetros de búsqueda (texto,
   # números, sí/no); `asked` permite elegirlos.
   def try_asked
-    query = Current.account.external_db_queries.active.find(params[:query_id])
+    query = allowed_queries.find(params[:query_id])
     filled = ExternalDb::AskedParams.new(query: query, asked: asked_keys(query), question: params[:message].to_s).call
     return render json: { error: 'La IA no respondió (revisa la integración de OpenAI).' }, status: :unprocessable_entity unless filled
     return render json: { use: false, params: {} } unless filled[:use]
@@ -55,6 +60,19 @@ class Api::V1::Accounts::ExternalDbConsoleController < Api::V1::Accounts::BaseCo
   end
 
   private
+
+  def require_erp_connection
+    return if Current.account.feature_enabled?('erp_connection')
+
+    render json: { error: I18n.t('external_db.console.disabled') }, status: :forbidden
+  end
+
+  def administrator? = Current.account_user&.administrator?
+
+  def allowed_queries
+    queries = Current.account.external_db_queries.active
+    administrator? ? queries : queries.where(ai_enabled: true)
+  end
 
   ASKABLE_TYPES = %w[words number boolean].freeze
 
@@ -76,7 +94,7 @@ class Api::V1::Accounts::ExternalDbConsoleController < Api::V1::Accounts::BaseCo
       name: conn.name,
       engine: conn.engine,
       erp_type: conn.erp_type,
-      queries: conn.external_db_queries.active.order(:name).map do |q|
+      queries: allowed_queries.where(external_db_connection_id: conn.id).order(:name).map do |q|
         { id: q.id, name: q.name, description: q.description, params_schema: q.params_schema }
       end
     }

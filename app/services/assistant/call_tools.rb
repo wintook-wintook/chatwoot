@@ -14,7 +14,7 @@ module Assistant::CallTools
     callable!(conversation)
     contact = conversation.contact
     [{ 'conversation_id' => conversation.display_id },
-     { 'target' => contact.name, 'rows' => [['PHONE', contact.phone_number.presence || '—'], ['INBOX', conversation.inbox.name]] }]
+     { 'target' => client_name(contact), 'rows' => [['PHONE', contact.phone_number.presence || '—'], ['INBOX', conversation.inbox.name]] }]
   end
 
   # Levanta ArgumentError con el motivo si este usuario no puede llamar desde esa conversación.

@@ -21,7 +21,7 @@ module CrmBuilder::ExtrasUndo
   def record_row(key, record)
     case key
     when 'labels' then record.title
-    when 'teams' then record.name
+    when 'teams', 'file_categories' then record.name
     when 'canned_responses' then { 'question' => record.short_code }
     when 'contact_fields' then { 'name' => record.attribute_display_name }
     when 'obligation_types' then record.preset

@@ -51,7 +51,7 @@ class TaskReport < ApplicationRecord
   after_create_commit -> { Surveys::Triggers.fire(:visit_done, self) }, if: -> { case_meeting_id.present? && contact_id.present? }
 
   MAX_FILES = 5
-  MAX_FILE_SIZE = 20.megabytes
+  MAX_FILE_SIZE = UploadRules.max_bytes(:field) # 10 MB (reglas de archivos 2026-12-11)
   MAX_MINUTES = 24 * 60
 
   belongs_to :account
@@ -65,6 +65,8 @@ class TaskReport < ApplicationRecord
   belongs_to :case_time_entry, optional: true # la visita de una orden de trabajo
 
   has_many_attached :evidence
+  include UploadRulesCheck
+  upload_rules :evidence, context: :field, quota: true
   has_one :time_entry, class_name: 'CaseTimeEntry', dependent: :nullify
 
   validates :title, presence: true
@@ -167,6 +169,5 @@ class TaskReport < ApplicationRecord
 
   def evidence_limits
     errors.add(:evidence, :too_many) if evidence.size > MAX_FILES
-    errors.add(:evidence, :too_big) if evidence.any? { |file| file.blob.byte_size > MAX_FILE_SIZE }
   end
 end

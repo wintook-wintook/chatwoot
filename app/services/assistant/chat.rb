@@ -49,9 +49,7 @@ class Assistant::Chat < Cases::Ai::BaseService
   private
 
   # Lo que se recuerda del turno para el siguiente (Assistant::History).
-  def turn_notes
-    { listed: @tools.listed_now.presence, guides: @tools.guides_now.presence, team: @tools.team_now.presence }
-  end
+  def turn_notes = %w[listed guides team clients files].to_h { |key| [key.to_sym, @tools.public_send("#{key}_now").presence] }
 
   def final_text(content, proposals)
     Assistant::PageLinks.new(@tools).call(Assistant::History.clean(content)).presence || fallback(proposals)
@@ -61,7 +59,7 @@ class Assistant::Chat < Cases::Ai::BaseService
   def start_turn(text)
     @thread.add_message(role: 'user', content: text.to_s.strip, context: @context.slice('page', 'label'))
     @tools.turn = { question: text.to_s.strip, page: @context['page'], listed: Assistant::ReplyTarget.last_listed(@thread),
-                    said: Assistant::QuoteChecks.said(@thread), viewing_contact: @context['contact_id'].presence&.to_i }
+                    said: Assistant::QuoteChecks.said(@thread), context: @context, clients: Assistant::ClientSearch.last_clients(@thread) }
   end
 
   def run(messages)
@@ -237,6 +235,8 @@ class Assistant::Chat < Cases::Ai::BaseService
     parts << "El usuario está viendo la organización con id #{@context['organization_id']}." if @context['organization_id'].present?
     parts << "El usuario está viendo la conversación número #{@context['conversation_id']}." if @context['conversation_id'].present?
     parts << "Pantalla: #{@context['page']}." if @context['page'].present?
-    parts.any? ? parts.join(' ') : 'El usuario no está viendo un registro en particular.'
+    return 'El usuario no está viendo un registro en particular.' if parts.empty?
+
+    [*parts, @tools.viewing_note(@context)].compact.join(' ')
   end
 end
