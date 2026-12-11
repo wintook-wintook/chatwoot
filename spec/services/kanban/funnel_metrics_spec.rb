@@ -41,4 +41,21 @@ RSpec.describe Kanban::FunnelMetrics do
     expect(result[:sources]).to include('ai' => 2, 'manual' => 1)
     expect(result[:ai]).to eq(moves: 2, corrected: 1, accuracy: 50.0)
   end
+
+  # Filtro «Usuario» del embudo (2026-12-10): solo las conversaciones cuyo responsable hoy es ese usuario.
+  it 'con usuario (o «Sin asignar») cuenta solo sus conversaciones' do
+    other = create(:user, account: account, role: :agent)
+    mine = create(:conversation, account: account, inbox: inbox, assignee: agent)
+    walk(mine, ['Nuevo', 'rule', 5.days.ago], ['Convertido', 'rule', 4.days.ago])
+    theirs = create(:conversation, account: account, inbox: inbox, assignee: other)
+    walk(theirs, ['Nuevo', 'rule', 5.days.ago])
+    nobody = create(:conversation, account: account, inbox: inbox, assignee: nil)
+    walk(nobody, ['Nuevo', 'rule', 3.days.ago])
+
+    expect(described_class.new(board, days: 30).call[:entries]).to eq(3)
+    for_agent = described_class.new(board, days: 30, assignee: agent.id).call
+    expect(for_agent).to include(entries: 1, converted: include(count: 1))
+    expect(for_agent[:columns].find { |c| c[:name] == 'Convertido' }[:current]).to eq(1)
+    expect(described_class.new(board, days: 30, assignee: :unassigned).call[:entries]).to eq(1)
+  end
 end

@@ -12,6 +12,7 @@ import {
 import TranslateModal from 'dashboard/components/widgets/conversation/bubble/TranslateModal.vue';
 import MenuItem from '../../../components/widgets/conversation/contextMenu/menuItem.vue';
 import ForwardModal from 'dashboard/components/widgets/conversation/bubble/ForwardModal.vue';
+import ClientFilesAPI from 'dashboard/api/clientFiles'; // Expediente del cliente (2026-12-10)
 
 export default {
   components: {
@@ -79,8 +80,26 @@ export default {
     inbox() {
       return this.$store.getters['inboxes/getInbox'](this.inboxId);
     },
+    // Expediente del cliente: un mensaje con archivos (no del chat interno) se puede guardar en su expediente.
+    hasFiles() {
+      return (
+        !this.enabledOptions.internal &&
+        (this.message.attachments || []).length > 0
+      );
+    },
   },
   methods: {
+    async saveToClientFiles() {
+      this.handleClose();
+      try {
+        await ClientFilesAPI.fromMessage(this.messageId);
+        useAlert(this.$t('CLIENT_FILES.SAVED_FROM_MESSAGE'));
+      } catch (e) {
+        useAlert(
+          e.response?.data?.message || this.$t('CLIENT_FILES.SAVE_ERROR')
+        );
+      }
+    },
     async copyLinkToMessage() {
       const fullConversationURL =
         window.chatwootConfig.hostURL +
@@ -271,6 +290,16 @@ export default {
           }"
           variant="icon"
           @click="copyLinkToMessage"
+        />
+        <MenuItem
+          v-if="hasFiles"
+          :option="{
+            icon: 'document',
+            label: $t('CLIENT_FILES.SAVE_FROM_MESSAGE'),
+          }"
+          variant="icon"
+          data-test="save-to-client-files"
+          @click="saveToClientFiles"
         />
         <MenuItem
           v-if="enabledOptions['cannedResponse']"

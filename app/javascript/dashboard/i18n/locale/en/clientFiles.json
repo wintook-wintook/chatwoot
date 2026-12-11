@@ -1,0 +1,115 @@
+{
+  "CLIENT_FILES": {
+    "TITLE": "Files",
+    "HINT": "Everything from this client in one place: what they upload in their portal, attachments from their conversations, the work order log, reports, payments and what you upload here. Nothing is copied: each file stays where it was.",
+    "UPLOAD": "Upload file",
+    "UPLOADING": "Uploading…",
+    "UPLOADED": "File added to the record",
+    "SEARCH": "Search by name",
+    "EMPTY": "No files yet.",
+    "EMPTY_FILTERED": "No files with those filters.",
+    "LOAD_ERROR": "Could not load the files",
+    "SAVE_ERROR": "Could not save",
+    "MORE": "Show more",
+    "TOTAL": "{count} files",
+    "GROUP_BY": "Group by",
+    "GROUP": {
+      "source": "Origin",
+      "case": "Case",
+      "category": "Category",
+      "none": "No grouping"
+    },
+    "NO_CASE": "No case",
+    "FILTER": {
+      "CATEGORY": "Category",
+      "SOURCE": "Origin",
+      "DIRECTION": "Who",
+      "ALL": "All"
+    },
+    "UNCLASSIFIED": "Unclassified",
+    "DIRECTION": {
+      "client": "Sent by the client",
+      "team": "Us"
+    },
+    "SOURCE": {
+      "upload": "Uploaded here",
+      "portal_upload": "Portal · My documents",
+      "portal_task": "Portal · client tasks",
+      "conversation": "Conversation",
+      "work_log": "Work order",
+      "task_report": "Reports",
+      "payment": "Payments",
+      "deadline": "Deadlines",
+      "link": "Added link"
+    },
+    "VISIBLE": "The client sees it in their portal",
+    "VISIBLE_SHORT": "Visible to client",
+    "INTERNAL": "Internal",
+    "BY": "by {name}",
+    "VIEW": "View",
+    "DOWNLOAD": "Download",
+    "CATEGORY": "Category",
+    "MOVE": "Case",
+    "OPEN_CASE": "Open {folio}",
+    "OPEN_CONVERSATION": "See the conversation",
+    "DELETE": "Delete",
+    "HIDE": "Remove from the record",
+    "CONFIRM_DELETE": "Delete «{name}»? The file is deleted.",
+    "CONFIRM_HIDE": "Remove «{name}» from the record? The file stays where it came from (the conversation, the task…).",
+    "REMOVED": "Done",
+    "UPLOAD_MODAL": {
+      "TITLE": "Upload a file to the record",
+      "FILE": "File",
+      "CASE": "Case (optional)",
+      "SAVE": "Save",
+      "CANCEL": "Cancel",
+      "RULES": "PDF, Word, Excel, PowerPoint, CSV, text or images, up to {max} MB. Saved in the company Drive.",
+      "URL": "Link (Google Docs, Sheets, Drive or any page)",
+      "NAME": "Name (optional)",
+      "URL_PLACEHOLDER": "https://docs.google.com/…"
+    },
+    "SAVE_FROM_MESSAGE": "Save to the client record",
+    "SAVED_FROM_MESSAGE": "Saved to the client record",
+    "PICK_DRIVE": "Search Drive",
+    "ADD_LINK": "Add link",
+    "DRIVE_OFF": "To upload files, the Administrator connects the company Google Drive in Settings › Your company; meanwhile, add links.",
+    "TOO_BIG": "The file is {mb} MB; the maximum allowed is {max} MB.",
+    "OPEN": "Open",
+    "STORAGE": {
+      "drive": "Google Drive",
+      "link": "Link"
+    },
+    "HINT_SHORT": "Everything about this client in one place: their portal, conversations, orders, reports, payments and what you add here.",
+    "PICK_HINT": "Already in the company Drive? Search and pick it; no need to copy the link.",
+    "PICK_AGAIN": "Pick others",
+    "LINK_TITLE": "Add link",
+    "NEW": {
+      "BUTTON": "New",
+      "TITLE": {
+        "document": "New document",
+        "spreadsheet": "New spreadsheet",
+        "presentation": "New presentation"
+      },
+      "KIND": {
+        "document": "Document",
+        "spreadsheet": "Spreadsheet",
+        "presentation": "Presentation"
+      },
+      "ICON": {
+        "document": "📝",
+        "spreadsheet": "📊",
+        "presentation": "📽️"
+      },
+      "NAME": "Name",
+      "PLACEHOLDER": {
+        "document": "e.g. Service contract",
+        "spreadsheet": "e.g. Equipment inventory",
+        "presentation": "e.g. Sales proposal"
+      },
+      "WHERE_CASE": "It is created in the company Google Drive, in the case folder, and opens in a new tab so you can start.",
+      "WHERE_CLIENT": "It is created in the company Google Drive, in the client folder, and opens in a new tab so you can start.",
+      "SAVE": "Create and open",
+      "CREATED": "Created in Drive and added to the file"
+    }
+  }
+}

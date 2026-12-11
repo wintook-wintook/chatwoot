@@ -371,6 +371,9 @@ class CaseTicket < ApplicationRecord
   after_commit :advance_contact_funnel, on: %i[create update],
                                         if: -> { conversation_id.present? && saved_change_to_conversation_id? }
 
+  # Expediente del cliente: los archivos de la conversación que no tenían caso pasan a este.
+  after_commit -> { ClientFiles::Linker.link(self, conversation_id) }, on: %i[create update], if: :saved_change_to_conversation_id?
+
   # Etapa en la que está el caso: su columna, o la primera del tipo que cubre su
   # estado (el mismo criterio con el que el tablero pinta un caso sin columna).
   def current_stage_column

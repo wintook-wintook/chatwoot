@@ -153,6 +153,15 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength -- devel
   has_many :webhooks, dependent: :destroy_async
   has_many :whatsapp_channels, dependent: :destroy_async, class_name: '::Channel::Whatsapp'
   has_many :working_hours, dependent: :destroy_async
+  has_many :client_files, dependent: :delete_all # expediente del cliente (2026-12-10)
+  has_one :drive_connection, dependent: :destroy # Google Drive de la empresa (2026-12-11)
+  # Tablero de control (Plan-Informes-BI, 2026-12-11): tableros, lo que pidieron y no hay, fotos diarias y consumo de IA.
+  has_many :bi_dashboards, dependent: :destroy
+  has_many :bi_indicators, dependent: :delete_all
+  has_many :bi_interventions, dependent: :delete_all
+  has_many :bi_requests, dependent: :delete_all
+  has_many :bi_snapshots, dependent: :delete_all
+  has_many :ai_usage_dailies, class_name: 'AiUsageDaily', dependent: :delete_all
 
   has_one_attached :contacts_export
   has_one_attached :brand_logo # feat/apariencia B1: logo de la empresa en el menú

@@ -15,16 +15,19 @@
 #   sources     — quién movió las tarjetas (persona, regla, IA, automatización)
 #   ai          — movimientos de la IA y cuántos corrigió una persona después
 #                 (la movió a mano en las CORRECTION_WINDOW siguientes)
+# assignee (2026-12-10, filtro «Usuario» del embudo): solo las conversaciones cuyo responsable HOY es ese usuario
+# (o, con :unassigned, las que no tienen). Sin él, todo el tablero.
 # ================================================================================
 
 class Kanban::FunnelMetrics
   CORRECTION_WINDOW = 72.hours
   TOP_REASONS = 8
 
-  def initialize(board, days: 30)
+  def initialize(board, days: 30, assignee: nil)
     @board = board
     @days = days.to_i.clamp(1, 365)
     @since = @days.days.ago
+    @assignee = assignee
   end
 
   def call
@@ -35,7 +38,18 @@ class Kanban::FunnelMetrics
   private
 
   def moves
-    @moves ||= KanbanMove.where(kanban_type_process_id: @board.id)
+    @moves ||= begin
+      scope = KanbanMove.where(kanban_type_process_id: @board.id)
+      @assignee.nil? ? scope : scope.where(conversation_id: board_conversations.select(:id))
+    end
+  end
+
+  # Las conversaciones del tablero, con el filtro «Usuario» si lo hay.
+  def board_conversations
+    scope = @board.conversations
+    return scope if @assignee.nil?
+
+    scope.where(assignee_id: @assignee == :unassigned ? nil : @assignee)
   end
 
   def period_moves
@@ -58,18 +72,25 @@ class Kanban::FunnelMetrics
   end
 
   def columns
-    now = @board.conversations.group(:kanban_process_id).count
-    reach = reached.group_by { |row| row[1] }.transform_values { |rows| rows.map(&:first).uniq.size }
+    now = board_conversations.group(:kanban_process_id).count
+    reach = reach_by_column
     column_list.map do |c|
       { id: c.id, name: c.type_process_name, kind: c.stage_kind, current: now[c.id].to_i, reached: reach[c.id].to_i,
         reach_rate: rate(reach[c.id].to_i, entries.size) }
     end
   end
 
-  def converted
+  # columna → cuántas de las que entraron llegaron a ella.
+  def reach_by_column = reached.group_by { |row| row[1] }.transform_values { |rows| rows.map(&:first).uniq.size }
+
+  # conversation_id → cuándo llegó por primera vez a una columna «Convertido».
+  def first_conversion
     targets = column_list.select(&:stage_converted?).map(&:id)
-    first_conversion = reached.select { |row| targets.include?(row[1]) }
-                              .group_by(&:first).transform_values { |rows| rows.map(&:last).min }
+    reached.select { |row| targets.include?(row[1]) }.group_by(&:first).transform_values { |rows| rows.map(&:last).min }
+  end
+
+  def converted
+    first_conversion = self.first_conversion
     days = first_conversion.map { |id, at| (at - entries[id]) / 1.day }
     { count: first_conversion.size, rate: rate(first_conversion.size, entries.size),
       avg_days: days.empty? ? nil : (days.sum / days.size).round(1) }
@@ -89,7 +110,7 @@ class Kanban::FunnelMetrics
     ai_moves = period_moves.where(source: 'ai').pluck(:conversation_id, :created_at)
     corrected = ai_moves.count do |conversation_id, at|
       moves.where(conversation_id: conversation_id, source: 'manual')
-           .where('created_at > ? AND created_at <= ?', at, at + CORRECTION_WINDOW).exists?
+           .exists?(['created_at > ? AND created_at <= ?', at, at + CORRECTION_WINDOW])
     end
     { moves: ai_moves.size, corrected: corrected,
       accuracy: ai_moves.empty? ? nil : rate(ai_moves.size - corrected, ai_moves.size) }

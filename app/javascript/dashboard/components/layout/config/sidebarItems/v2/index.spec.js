@@ -142,6 +142,7 @@ describe('Menú v2', () => {
     expect(informes.parentNav).toBe('reports');
     expect(informes.menuItems.map(i => i.label)).toEqual([
       'BUSINESS_SUMMARY',
+      'CONTROL_BOARDS',
       'SALES_DASHBOARD',
       'SERVICE_DASHBOARD',
       'ROUTE_SALES_REPORT',
@@ -153,14 +154,17 @@ describe('Menú v2', () => {
     ]);
     expect(menuFor(route('organizations_dashboard')).parentNav).toBe('reports');
     // Plan-Organizador-Sectores F1.5 — Calificaciones solo con la capacidad «Calificar al cerrar».
-    expect(informes.menuItems[4].capability).toBe('case_survey');
+    expect(informes.menuItems[5].capability).toBe('case_survey');
+    // Tablero de control (2026-12-11): segundo, con el módulo.
+    expect(informes.menuItems[1].capability).toBe('control_board');
+    expect(menuFor(route('control_boards')).parentNav).toBe('reports');
     expect(menuFor(route('conversation_analysis')).parentNav).toBe('reports');
     expect(menuFor(route('case_ratings')).parentNav).toBe('reports');
-    expect(informes.menuItems[1].toState).toContain(
+    expect(informes.menuItems[2].toState).toContain(
       'tickets/commercial/metrics'
     );
-    expect(informes.menuItems[2].toState).toContain('tickets/support/metrics');
-    const grupo = informes.menuItems[8];
+    expect(informes.menuItems[3].toState).toContain('tickets/support/metrics');
+    const grupo = informes.menuItems[9];
     expect(grupo.collapsible).toBe(true);
     // Análisis de conversaciones: primero del grupo Conversaciones; los mismos que ven Mi negocio.
     expect(grupo.children[0]).toMatchObject({

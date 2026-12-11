@@ -1,0 +1,10 @@
+es:
+  upload_rules:
+    no_file: 'Falta el archivo'
+    too_big: 'El archivo pesa %{mb} MB; lo más que se acepta son %{max} MB'
+    type: 'No se permiten archivos .%{ext}. Se aceptan documentos (PDF, Word, Excel, PowerPoint, CSV, texto) e imágenes'
+    content: 'El archivo dice ser .%{ext} pero por dentro es otra cosa; no se acepta por seguridad'
+    over_quota: 'Tu empresa llegó al límite de almacenamiento (%{used} de %{limit}). Pide al Administrador que libere espacio o amplíe el plan'
+    blocked_title: 'Archivo no guardado por seguridad (.%{ext})'
+    too_big_title: 'Archivo muy grande (%{mb} MB), no se guardó: pídele que lo mande por otro medio'
+    expired_title: 'Archivo vencido: se borró después de %{months} meses'

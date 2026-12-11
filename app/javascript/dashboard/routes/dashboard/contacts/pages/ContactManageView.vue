@@ -26,6 +26,7 @@ import ContactQuotesTab from '../components/ContactQuotesTab.vue';
 import ContactContractsTab from '../components/ContactContractsTab.vue'; // Plan-Contratos R1
 import ContactEventsTab from '../components/ContactEventsTab.vue'; // Plan-Eventos E1
 import ContactSurveysTab from '../components/ContactSurveysTab.vue'; // Plan-Encuestas (2026-12-08)
+import ClientFilesPanel from 'dashboard/components/clientFiles/ClientFilesPanel.vue'; // Expediente del cliente (2026-12-10)
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import {
   visibleGroups,
@@ -42,6 +43,7 @@ const GROUPS = [
   { key: 'sales', subs: ['quotes', 'contracts', 'events'] },
   { key: 'service', subs: ['cases', 'assets', 'tasks'] },
   { key: 'notes', subs: [] },
+  { key: 'files', subs: [] }, // Expediente del cliente: los suyos y los de sus casos
   // Plan-Encuestas (2026-12-08): lo que ha contestado, con el diagnóstico de Dali (solo con el módulo Encuestas).
   { key: 'surveys', subs: [] },
 ];
@@ -63,6 +65,7 @@ export default {
     ContactContractsTab,
     ContactEventsTab,
     ContactSurveysTab,
+    ClientFilesPanel,
   },
   // Si se llegó desde otra pantalla de la app, «Regresar» vuelve ahí (con sus
   // filtros); abierto directo (enlace, pestaña nueva) va a la lista de contactos.
@@ -274,6 +277,10 @@ export default {
             />
             <ContactSurveysTab
               v-else-if="activeTab === 'surveys'"
+              :contact-id="numericContactId"
+            />
+            <ClientFilesPanel
+              v-else-if="activeTab === 'files'"
               :contact-id="numericContactId"
             />
             <ContactNotes v-else :contact-id="numericContactId" />

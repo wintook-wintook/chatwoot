@@ -34,6 +34,8 @@ class CaseTicketConversation < ApplicationRecord
   belongs_to :linked_by, class_name: 'User', optional: true
 
   validates :conversation_id, uniqueness: { scope: :case_ticket_id }
+  # Expediente del cliente: sus archivos que no tenían caso pasan a este.
+  after_create_commit -> { ClientFiles::Linker.link(case_ticket, conversation_id) }
   validate :not_the_primary
   validate :same_contact
 

@@ -2,8 +2,9 @@
 
 # @query_databases
 # Conexión read-only a la base de datos de un ERP del cliente (Firebird/SQL Server).
-# Las credenciales se guardan según la convención de Chatwoot (texto plano, como
-# `access_token`/`settings` de integraciones); nunca se exponen en logs ni en el JSON.
+# La contraseña se guarda cifrada (2026-12-11, Tablero de control BI0: antes iba en texto plano): `password` la
+# entrega ya descifrada a los adaptadores; las de antes, en claro, se siguen leyendo y se cifran al guardarlas o con
+# `rake external_db:encrypt_passwords`. Nunca se exponen en logs ni en el JSON.
 #
 # == Schema Information
 #
@@ -53,6 +54,28 @@ class ExternalDbConnection < ApplicationRecord
   # MyBusiness POS solo SQL Server. Genérico, cualquiera.
   ERP_ENGINES = { 'microsip' => %w[firebird], 'contpaq' => %w[mssql], 'mybusiness' => %w[mssql] }.freeze
   ENGINE_NAMES = { 'firebird' => 'Firebird', 'mssql' => 'SQL Server' }.freeze
+
+  ENCRYPTED = 'enc:'
+
+  def password=(value)
+    super(value.blank? || value.to_s.start_with?(ENCRYPTED) ? value : "#{ENCRYPTED}#{self.class.encryptor.encrypt_and_sign(value.to_s)}")
+  end
+
+  def password
+    raw = super
+    return raw unless raw.to_s.start_with?(ENCRYPTED)
+
+    self.class.encryptor.decrypt_and_verify(raw.delete_prefix(ENCRYPTED))
+  rescue ActiveSupport::MessageEncryptor::InvalidMessage, ActiveSupport::MessageVerifier::InvalidSignature
+    nil
+  end
+
+  def password_encrypted? = self[:password].blank? || self[:password].start_with?(ENCRYPTED)
+
+  def self.encryptor
+    secret = Rails.application.key_generator.generate_key('kontrolya-external-db', ActiveSupport::MessageEncryptor.key_len)
+    ActiveSupport::MessageEncryptor.new(secret)
+  end
 
   # Firebird: "host/port:/ruta.fdb" · SQL Server lo arma el adaptador con host/port/database.
   def firebird_dsn

@@ -14,8 +14,8 @@ module Assistant::Capabilities
   def for(grant, account: nil, user: nil)
     keys = base_keys(grant) + work_keys(grant)
     keys << (grant.own?(:sales) ? 'sales_own' : 'sales') if grant.allowed?(:sales)
-    keys << 'quotes' if grant.writable?(:sales)
-    keys.concat(route_keys(grant, account))
+    keys.concat(client_keys(grant))
+    keys.concat(module_keys(grant, account))
     keys.concat(manager_keys(grant, account, user))
     keys << 'setup' if grant.admin?
     keys << 'guide'
@@ -31,6 +31,25 @@ module Assistant::Capabilities
     # Quien no ve Mi negocio puede pedir el análisis de sus propias conversaciones (Cases::Ai::ReviewAccess).
     { 'business' => business, 'analysis' => business, 'my_analysis' => user.present? && !business,
       'team' => team_view?(grant), 'collections' => grant.admin?, 'contracts' => contracts_view?(grant) }.select { |_k, v| v }.keys
+  end
+
+  # Venta en ruta y Tablero de control.
+  def module_keys(grant, account) = route_keys(grant, account) + bi_keys(grant, account)
+
+  # Tablero de control (2026-12-11): preguntar cualquier cifra con el catálogo de métricas es de base (si ve alguna); sus
+  # tableros guardados y semáforos, con el módulo.
+  def bi_keys(grant, account)
+    return [] unless account
+
+    keys = []
+    keys << 'bi' if Bi::Catalog.available(Bi::Context.new(account: account, user: nil, grant: grant)).any?
+    keys << 'control_board' if account.capability?(:control_board)
+    keys
+  end
+
+  # Cotizar (Ventas con escritura) y el expediente del cliente (2026-12-10: buscar y mandar sus archivos, con Clientes o casos).
+  def client_keys(grant)
+    { 'quotes' => grant.writable?(:sales), 'files' => grant.allowed?(:clients) || grant.case_area_allowed? }.select { |_k, v| v }.keys
   end
 
   # Venta en ruta: «Ruta de hoy» y levantar pedidos, para quien ve Ventas (no el Distribuidor) y con la capacidad prendida.

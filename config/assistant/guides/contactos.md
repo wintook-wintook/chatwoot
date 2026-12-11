@@ -16,7 +16,7 @@ sources:
   - app/controllers/api/v1/accounts/actions/contact_merges_controller.rb
   - app/actions/contact_merge_action.rb
   - app/policies/contact_policy.rb
-reviewed: 2026-12-09
+reviewed: 2026-12-10
 ---
 ## Para qué sirve
 Un contacto es una persona con quien habla tu empresa. Su ficha junta sus datos, su organización, sus conversaciones, casos, cotizaciones, tareas, equipos, contratos, eventos, notas y, con el módulo «Encuestas», sus encuestas.
@@ -25,6 +25,7 @@ Un contacto es una persona con quien habla tu empresa. Su ficha junta sus datos,
 - Clientes › Contactos ([[contacts]]): la lista, con el buscador «Buscar contactos» (escribe y pulsa «Buscar» o Enter). En el menú también salen «Segmentos» (filtros guardados) y «Etiquetas» (los contactos de cada etiqueta).
 - Columnas de la lista: «Nombre», «Dirección de correo electrónico», «Número de teléfono», «Organización» (la ligada, con su etapa, Prospecto o Cliente; el contacto ya no tiene campo «Empresa»), «Ciudad», «País», «Perfiles sociales», «Última actividad» y «Creado en». Pulsa el título de una columna para ordenar (todas menos Organización y Perfiles sociales). Salen 15 por página.
 - Al pulsar el nombre de un contacto se abre su ficha; «Ver detalles» abre un panel a un lado sin salir de la lista.
+- Pestaña «Archivos»: el expediente del contacto, con lo suyo y lo de sus casos. Ver [[expediente_cliente]].
 
 ## Cómo se hace
 ### Crear un contacto

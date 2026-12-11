@@ -1,0 +1,445 @@
+# Tablero de control — el catálogo de métricas (Plan-Informes-BI, BI0). Dali no escribe SQL: traduce la pregunta a
+# una de estas métricas y Bi::Query hace la cuenta llamando a los MISMOS servicios que los informes (el número es el
+# mismo en el informe, en Dali y en el tablero).
+#
+#   name / synonyms   cómo se llama y cómo la puede pedir el dueño (para que Dali la encuentre)
+#   about             qué es (lo que se ve en «¿cómo se calculó?»)
+#   formula           la cuenta, legible
+#   unit              money · count · percent · seconds · days
+#   better            up (subir es bueno) · down (bajar es bueno)
+#   kind              flow (pasa en un periodo: ventas del mes) · stock (una foto de ahora: embudo abierto; su
+#                     historia sale de bi_snapshots) · list (la lista del «quién»; su número es cuántos hay)
+#   dataset           la clase en app/services/bi/datasets/ que la calcula
+#   area              el área de permisos (Access::Grant): sales, service, conversations, clients, agenda…
+#   group             en qué grupo del dashboard sale: sales, collections, attention, operation, clients, money, ai
+#   amounts           true: es dinero (pide «ver montos»)
+#   admin_only        true: solo el Administrador (como su pantalla)
+#   capability        la capacidad que la prende (apagada = la métrica no existe para esa cuenta)
+#   dims              cortes permitidos para el desglose: seller, client, stage, reason, product, type, inbox
+#   goal              budget: su meta sale del presupuesto de ventas
+#   source            de dónde sale (para «¿cómo se calculó?»)
+sales.won_amount:
+  name: Ventas ganadas
+  synonyms: [ventas, vendido, ganado, facturado, ingresos, cuánto vendimos, venta del mes]
+  about: Lo ganado sin IVA, contado por trato (la cotización ganada de la oportunidad, o la cotización suelta ganada).
+  formula: suma de (subtotal − descuento) de lo ganado en el periodo
+  unit: money
+  better: up
+  kind: flow
+  dataset: Sales
+  area: sales
+  group: sales
+  amounts: true
+  dims: [seller, client, product]
+  goal: budget
+  source: Presupuesto de ventas (Sales::Actuals)
+sales.won_deals:
+  name: Tratos ganados
+  synonyms: [ventas cerradas, cierres, cuántas ventas, tratos]
+  about: Cuántas oportunidades y cotizaciones sueltas se ganaron.
+  formula: número de tratos ganados en el periodo
+  unit: count
+  better: up
+  kind: flow
+  dataset: Sales
+  area: sales
+  group: sales
+  dims: [seller, client]
+  source: Presupuesto de ventas (Sales::Actuals)
+sales.avg_ticket:
+  name: Ticket promedio
+  synonyms: [venta promedio, promedio por venta, ticket]
+  about: Lo ganado entre el número de tratos ganados.
+  formula: ventas ganadas ÷ tratos ganados
+  unit: money
+  better: up
+  kind: flow
+  dataset: Sales
+  area: sales
+  group: sales
+  amounts: true
+  dims: [seller]
+  source: Presupuesto de ventas (Sales::Actuals)
+sales.win_rate:
+  name: Tasa de cierre
+  synonyms: [porcentaje de cierre, efectividad, conversión de oportunidades, cuántas ganamos]
+  about: De las oportunidades que se decidieron en el periodo, qué porcentaje se ganó.
+  formula: ganadas ÷ (ganadas + perdidas) × 100
+  unit: percent
+  better: up
+  kind: flow
+  dataset: Sales
+  area: sales
+  group: sales
+  dims: [seller]
+  source: Dashboard de ventas
+sales.cycle_days:
+  name: Días para cerrar
+  synonyms: [ciclo de venta, cuánto tardamos en cerrar, tiempo de cierre]
+  about: Días promedio desde que se abrió la oportunidad hasta que se ganó.
+  formula: promedio de (fecha de ganada − fecha de alta) de las ganadas en el periodo
+  unit: days
+  better: down
+  kind: flow
+  dataset: Sales
+  area: sales
+  group: sales
+  dims: [seller]
+  source: Dashboard de ventas
+sales.budget_progress:
+  name: Avance contra la meta
+  synonyms: [meta, presupuesto, cumplimiento, cómo vamos contra la meta, avance del presupuesto]
+  about: Lo ganado contra la meta del presupuesto de ventas (renglones por vendedor) en la moneda principal.
+  formula: ventas ganadas ÷ meta del periodo × 100
+  unit: percent
+  better: up
+  kind: flow
+  dataset: Sales
+  area: sales
+  group: sales
+  amounts: true
+  dims: [seller]
+  source: Presupuesto de ventas (Sales::BudgetReport)
+sales.margin:
+  name: Utilidad de lo vendido
+  synonyms: [utilidad, margen, ganancia, cuánto ganamos]
+  about: Lo ganado en cotizaciones menos el costo de sus partidas (el costo del catálogo al cotizar). Solo cuenta partidas con costo.
+  formula: suma de (neto de la partida − costo × cantidad) de las cotizaciones ganadas en el periodo
+  unit: money
+  better: up
+  kind: flow
+  dataset: Sales
+  area: sales
+  group: money
+  amounts: true
+  dims: [seller, product]
+  source: Cotizaciones ganadas (costo en cada partida)
+sales.lost_by_reason:
+  name: Oportunidades perdidas
+  synonyms: [perdidas, por qué perdemos, motivos de pérdida, por qué no nos compran]
+  about: Cuántas oportunidades se perdieron en el periodo; el desglose dice por qué.
+  formula: número de oportunidades perdidas en el periodo
+  unit: count
+  better: down
+  kind: flow
+  dataset: Sales
+  area: sales
+  group: sales
+  dims: [reason, seller]
+  source: Motivos de cierre de las oportunidades
+pipeline.open_amount:
+  name: Embudo abierto
+  synonyms: [embudo, pipeline, oportunidades abiertas, dinero en juego]
+  about: El monto de las oportunidades abiertas.
+  formula: suma del monto de las oportunidades abiertas (hoy)
+  unit: money
+  better: up
+  kind: stock
+  dataset: Pipeline
+  area: sales
+  group: sales
+  amounts: true
+  dims: [seller, stage]
+  source: Dashboard de ventas
+pipeline.weighted_amount:
+  name: Embudo ponderado
+  synonyms: [ponderado, pronóstico, forecast, lo probable]
+  about: El monto de las oportunidades abiertas por su probabilidad.
+  formula: suma de (monto × probabilidad) de las oportunidades abiertas
+  unit: money
+  better: up
+  kind: stock
+  dataset: Pipeline
+  area: sales
+  group: sales
+  amounts: true
+  dims: [seller, stage]
+  source: Dashboard de ventas
+pipeline.committed_overdue:
+  name: Compromisos vencidos
+  synonyms: [compromisos vencidos, prometieron y no cerraron, fecha prometida vencida]
+  about: Oportunidades donde el cliente se comprometió y la fecha prometida ya pasó.
+  formula: número de oportunidades abiertas comprometidas con fecha de cierre pasada
+  unit: count
+  better: down
+  kind: stock
+  dataset: Pipeline
+  area: sales
+  group: sales
+  dims: [seller]
+  source: Dashboard de ventas
+pipeline.stale_deals:
+  name: Oportunidades estancadas
+  synonyms: [estancadas, sin movimiento, atoradas, olvidadas]
+  about: Oportunidades abiertas que llevan más días de lo normal sin moverse de etapa.
+  formula: oportunidades abiertas sin movimiento más allá del umbral del Dashboard de ventas
+  unit: count
+  better: down
+  kind: list
+  dataset: Pipeline
+  area: sales
+  group: sales
+  dims: [seller]
+  source: Dashboard de ventas › Estancadas
+quotes.acceptance_rate:
+  name: Aceptación de cotizaciones
+  synonyms: [cotizaciones aceptadas, aceptación, cuántas cotizaciones ganamos]
+  about: De las cotizaciones que se decidieron en el periodo, qué porcentaje se ganó.
+  formula: ganadas ÷ (ganadas + perdidas) × 100
+  unit: percent
+  better: up
+  kind: flow
+  dataset: Quotes
+  area: sales
+  group: sales
+  capability: quotes
+  dims: [seller]
+  source: Cotizaciones
+quotes.waiting:
+  name: Cotizaciones sin respuesta
+  synonyms: [cotizaciones enviadas sin respuesta, cotizaciones pendientes, cotizaciones esperando]
+  about: Cotizaciones enviadas hace más de 3 días que el cliente no ha aceptado ni rechazado.
+  formula: cotizaciones en «enviada» con más de 3 días
+  unit: count
+  better: down
+  kind: list
+  dataset: Quotes
+  area: sales
+  group: sales
+  capability: quotes
+  dims: [seller]
+  source: Cotizaciones
+clients.new_customers:
+  name: Clientes nuevos
+  synonyms: [clientes nuevos, nuevos clientes, altas de clientes]
+  about: Organizaciones que pasaron a cliente en el periodo.
+  formula: organizaciones con fecha de cliente en el periodo
+  unit: count
+  better: up
+  kind: flow
+  dataset: Clients
+  area: clients
+  group: clients
+  dims: [seller]
+  source: Dashboard de clientes
+clients.new_prospects:
+  name: Prospectos nuevos
+  synonyms: [prospectos, leads, prospectos nuevos]
+  about: Organizaciones que entraron como prospecto en el periodo.
+  formula: organizaciones con fecha de prospecto en el periodo
+  unit: count
+  better: up
+  kind: flow
+  dataset: Clients
+  area: clients
+  group: clients
+  dims: [seller]
+  source: Dashboard de clientes
+clients.lapsed:
+  name: Clientes que dejaron de comprar
+  synonyms: [dejaron de comprar, clientes perdidos, clientes inactivos, sin comprar]
+  about: Clientes con 2 o más compras que llevan más de 60 días sin comprar.
+  formula: clientes con 2+ tratos ganados y el último hace más de 60 días
+  unit: count
+  better: down
+  kind: list
+  dataset: Clients
+  area: sales
+  group: clients
+  dims: [seller]
+  source: Ventas ganadas por cliente (Sales::Actuals)
+attention.first_response:
+  name: Primera respuesta
+  synonyms: [tiempo de respuesta, cuánto tardamos en contestar, primera respuesta]
+  about: Tiempo típico (la mediana) de la primera respuesta de una persona, desde que escribió el cliente.
+  formula: mediana de los tiempos de primera respuesta del periodo
+  unit: seconds
+  better: down
+  kind: flow
+  dataset: Attention
+  area: conversations
+  group: attention
+  dims: [seller]
+  source: Informes › Conversaciones › Por usuario
+attention.handled:
+  name: Conversaciones atendidas
+  synonyms: [conversaciones, atendidas, chats atendidos]
+  about: Conversaciones con clientes que tuvieron movimiento en el periodo (sin el chat interno).
+  formula: conversaciones con movimiento en el periodo
+  unit: count
+  better: up
+  kind: flow
+  dataset: Attention
+  area: conversations
+  group: attention
+  dims: [seller]
+  source: Informes › Conversaciones › Por usuario
+attention.unattended:
+  name: Sin atender ahora
+  synonyms: [sin atender, sin contestar, clientes esperando, desatendidas]
+  about: Conversaciones abiertas donde el cliente escribió y nadie le ha contestado.
+  formula: conversaciones abiertas esperando respuesta (ahora)
+  unit: count
+  better: down
+  kind: list
+  dataset: Attention
+  area: conversations
+  group: attention
+  dims: [seller]
+  source: Análisis de conversaciones › Sin atender ahora
+collections.overdue_amount:
+  name: Cartera vencida
+  synonyms: [cartera vencida, vencido, nos deben vencido, cobranza vencida]
+  about: El saldo de las facturas que ya pasaron su vencimiento (sin lo de uso interno).
+  formula: suma del saldo con vencimiento pasado (hoy)
+  unit: money
+  better: down
+  kind: stock
+  dataset: Collections
+  area: sales
+  group: collections
+  amounts: true
+  admin_only: true
+  capability: collections
+  dims: [client]
+  source: Cobranza (último corte)
+collections.open_amount:
+  name: Cartera total
+  synonyms: [cartera, nos deben, por cobrar, cuentas por cobrar]
+  about: El saldo de todas las facturas abiertas (sin lo de uso interno).
+  formula: suma del saldo abierto (hoy)
+  unit: money
+  better: down
+  kind: stock
+  dataset: Collections
+  area: sales
+  group: collections
+  amounts: true
+  admin_only: true
+  capability: collections
+  dims: [client]
+  source: Cobranza (último corte)
+collections.collected:
+  name: Cobrado
+  synonyms: [cobrado, cobranza, pagos recibidos, cuánto cobramos]
+  about: Lo cobrado en el periodo (pagos registrados en Cobranza).
+  formula: suma de los pagos del periodo
+  unit: money
+  better: up
+  kind: flow
+  dataset: Collections
+  area: sales
+  group: collections
+  amounts: true
+  admin_only: true
+  capability: collections
+  source: Cobranza (pagos)
+collections.broken_promises:
+  name: Promesas de pago incumplidas
+  synonyms: [promesas incumplidas, no pagaron lo prometido, promesas rotas]
+  about: Promesas de pago que vencieron sin pagarse en el periodo.
+  formula: promesas incumplidas en el periodo
+  unit: count
+  better: down
+  kind: flow
+  dataset: Collections
+  area: sales
+  group: collections
+  admin_only: true
+  capability: collections
+  source: Cobranza (promesas)
+collections.overdue_customers:
+  name: Clientes con saldo vencido
+  synonyms: [quién me debe, quiénes deben, morosos, clientes que deben]
+  about: Clientes con saldo vencido, del que más debe al que menos.
+  formula: clientes con saldo vencido (hoy)
+  unit: count
+  better: down
+  kind: list
+  dataset: Collections
+  area: sales
+  group: collections
+  amounts: true
+  admin_only: true
+  capability: collections
+  source: Cobranza (último corte)
+tasks.overdue:
+  name: Tareas vencidas
+  synonyms: [tareas vencidas, pendientes atrasados, atrasos]
+  about: Tareas pendientes cuya fecha ya pasó.
+  formula: tareas pendientes con vencimiento antes de hoy (ahora)
+  unit: count
+  better: down
+  kind: stock
+  dataset: Tasks
+  area: agenda
+  group: operation
+  dims: [seller]
+  source: Tareas
+tasks.completed:
+  name: Tareas terminadas
+  synonyms: [tareas hechas, tareas terminadas, productividad]
+  about: Tareas que se concluyeron en el periodo.
+  formula: tareas concluidas en el periodo
+  unit: count
+  better: up
+  kind: flow
+  dataset: Tasks
+  area: agenda
+  group: operation
+  dims: [seller]
+  source: Tareas
+service.open_cases:
+  name: Casos de servicio abiertos
+  synonyms: [casos abiertos, tickets abiertos, servicio pendiente, órdenes abiertas]
+  about: Casos que no son de ventas y siguen abiertos.
+  formula: casos abiertos de servicio (ahora)
+  unit: count
+  better: down
+  kind: stock
+  dataset: Service
+  area: service
+  group: operation
+  dims: [seller, type]
+  source: Dashboard de servicio
+service.closed_cases:
+  name: Casos de servicio cerrados
+  synonyms: [casos cerrados, tickets resueltos, órdenes terminadas]
+  about: Casos que no son de ventas y se cerraron en el periodo.
+  formula: casos de servicio cerrados en el periodo
+  unit: count
+  better: up
+  kind: flow
+  dataset: Service
+  area: service
+  group: operation
+  dims: [seller, type]
+  source: Dashboard de servicio
+ai.cost:
+  name: Costo de la IA
+  synonyms: [costo de la ia, gasto de ia, tokens, consumo de ia, cuánto gasta la ia]
+  about: Costo estimado de la IA de Kontrolya (Dali, el Constructor, Agentes listos, Seguimiento IA y la IA de casos) con la tarifa pública de cada modelo. No incluye los Agentes a medida.
+  formula: suma del costo estimado por día (dólares)
+  unit: money
+  better: down
+  kind: flow
+  dataset: Ai
+  area: settings
+  group: ai
+  admin_only: true
+  dims: [source]
+  source: Consumo de IA por día
+ai.calls:
+  name: Usos de la IA
+  synonyms: [usos de la ia, respuestas de la ia, cuántas veces se usó la ia]
+  about: Cuántas respuestas de IA dio Kontrolya (Dali, el Constructor, Agentes listos, Seguimiento IA y la IA de casos).
+  formula: número de respuestas de OpenAI en el periodo
+  unit: count
+  better: up
+  kind: flow
+  dataset: Ai
+  area: settings
+  group: ai
+  admin_only: true
+  dims: [source]
+  source: Consumo de IA por día

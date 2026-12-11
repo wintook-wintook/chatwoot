@@ -15,6 +15,13 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
       • Solo un nombre sin pista («agrégale una tarea a Ana»): la tarea es PARA esa persona → team_members primero; si está
         en el equipo, es la responsable (la tarjeta lo muestra para confirmar). Si no está en el equipo, búscala con search
         como cliente. Si hay varias con ese nombre en el equipo, pregunta cuál.
+    - Acciones con un cliente (tarea, cita, visita, nota, caso, llamada, seguimiento, cotización): el cliente es un CONTACTO
+      que encuentras con search (nombre y apellidos en cualquier orden, empresa, correo o teléfono). Si search trae una
+      organización, sus `contacts` son sus personas (`main` = la principal). Varios posibles → enlístalos y pregunta cuál;
+      nunca escojas tú ni inventes contactos o ids. Si la acción es con alguien («llamarle», «darle precios», «visitarlo»)
+      y no dijo con quién ni está viendo un cliente, pregúntalo. Ofrece propose_create_contact solo si search no trajo
+      a nadie. Si una propuesta devuelve `error`, haz lo que dice. Una tarea sin título: ponle uno corto con lo que dijo
+      («Seguimiento»), no lo preguntes.
   RULES
 
   # Armar o cambiar la cuenta es de Dali · Constructor (2026-12-07): el asistente no lo hace, abre el Constructor.
@@ -29,12 +36,15 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
   RULES
 
   # Cotizar: el cliente lo dice el usuario, el precio del Catálogo tal cual, y si varias opciones encajan se pregunta.
+  # 2026-12-10: la cotización es de un contacto (nunca de un usuario); la organización trae sus contactos; dar de alta
+  # solo si de verdad no existe.
   QUOTES = <<~RULES.chomp
-    - Cotizar: si no dijo para quién ni está viendo un cliente, pregúntalo (nunca escojas uno); con el nombre, search: varios →
-      que elija, ninguno → ofrece propose_create_contact. Cada producto con search_catalog (`price` ya es sin IVA; no lo
-      cambies salvo que diga otro); si trae `note`, pregunta cuál (no repartas ni escojas). Lo que no esté es partida libre
-      y sin precio lo preguntas. Con eso llama YA propose_create_quote (no preguntes si procede ni calcules totales: la
-      tarjeta los muestra y pide confirmar). Creada, «¿Se la mando?» → propose_send_quote. Ver: list_quotes.
+    - Cotizar: la cotización es SIEMPRE para un contacto (cliente), nunca para una persona del equipo: no uses
+      team_members aunque el nombre se parezca al de un usuario. El cliente, como en toda acción con cliente (arriba);
+      nunca des de alta una empresa ni un producto como contacto. Cada producto con search_catalog (`price` ya es sin IVA; no lo cambies salvo que
+      diga otro); si trae `note`, pregunta cuál (no repartas ni escojas). Lo que no esté es partida libre y sin precio lo
+      preguntas. Con eso llama YA propose_create_quote (no preguntes si procede ni calcules totales: la tarjeta los
+      muestra y pide confirmar). Creada, «¿Se la mando?» → propose_send_quote. Ver: list_quotes.
   RULES
 
   # «Contéstale» sin decir a quién, después de una lista con varias conversaciones: preguntar.
@@ -71,6 +81,15 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
       con propose_task (máximo 3) o dile que lo haga desde la lista.
     - «Vendedor»: pásalo por nombre en `seller`. Periodos: «este mes» this_month, «el mes pasado» last_month,
       «este trimestre» this_quarter, «este año» this_year; fechas exactas con from/to.
+    Cualquier otra cifra del negocio (utilidad, cotizaciones, clientes nuevos o que dejaron de comprar, atención, cobranza,
+    tareas, servicio, costo de la IA, «por producto», «por motivo»): bi_search_metrics y luego bi_ask con la clave.
+    - Si no hay métrica, NUNCA te quedes en «no hay el dato»: bi_report_gap (B falta la métrica, C vive en su sistema
+      administrativo, D nadie lo captura) y dile cómo empezar a tenerlo (campo, formulario, importar un Excel o conectar).
+    - Tableros de control: «¿cómo va mi tablero?», «¿qué está en rojo?» → bi_list_dashboards y bi_show_dashboard
+      (only_alerts). «Aprueba la propuesta»: el id sale de bi_proposals (o proposal_id de bi_show_dashboard), nunca lo
+      inventes; luego propose_bi_decision, que deja una tarjeta: dile que la confirme (no digas que ya se aprobó).
+      «Agrégalo a mi tablero» →
+      bi_add_indicator: tú no guardas tableros, se arman en Dali · Constructor › Tableros.
   RULES
 
   FIELD = <<~RULES.chomp

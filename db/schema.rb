@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_13_100000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_15_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -307,6 +307,18 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_13_100000) do
     t.index ["status", "next_run_at"], name: "index_ai_follow_ups_on_status_and_next_run_at"
   end
 
+  create_table "ai_usage_daily", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.date "day", null: false
+    t.string "source", null: false
+    t.string "model", default: "", null: false
+    t.integer "calls", default: 0, null: false
+    t.bigint "prompt_tokens", default: 0, null: false
+    t.bigint "completion_tokens", default: 0, null: false
+    t.decimal "cost_usd", precision: 12, scale: 4, default: "0.0", null: false
+    t.index ["account_id", "day", "source", "model"], name: "index_ai_usage_daily_unique", unique: true
+  end
+
   create_table "applied_slas", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "sla_policy_id", null: false
@@ -463,6 +475,100 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_13_100000) do
     t.datetime "updated_at", precision: nil, null: false
     t.boolean "active", default: true, null: false
     t.index ["account_id"], name: "index_automation_rules_on_account_id"
+  end
+
+  create_table "bi_dashboards", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id"
+    t.string "name", null: false
+    t.string "area", default: "free", null: false
+    t.string "shared", default: "all", null: false
+    t.jsonb "access_role_ids", default: [], null: false
+    t.jsonb "filters", default: {}, null: false
+    t.string "template_key"
+    t.integer "position", default: 0, null: false
+    t.jsonb "sections", default: [], null: false
+    t.jsonb "stats", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_bi_dashboards_on_account_id"
+  end
+
+  create_table "bi_indicator_checks", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "bi_indicator_id", null: false
+    t.jsonb "value", default: {}, null: false
+    t.string "color", null: false
+    t.boolean "fired", default: false, null: false
+    t.text "diagnosis"
+    t.datetime "created_at", null: false
+    t.index ["bi_indicator_id", "created_at"], name: "index_bi_indicator_checks_on_bi_indicator_id_and_created_at"
+  end
+
+  create_table "bi_indicators", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "bi_dashboard_id", null: false
+    t.string "title", null: false
+    t.string "area", default: "sales", null: false
+    t.string "kind", default: "metric", null: false
+    t.jsonb "spec", default: {}, null: false
+    t.jsonb "companion_spec"
+    t.jsonb "control"
+    t.string "state", default: "learning", null: false
+    t.date "learning_until"
+    t.boolean "pinned", default: false, null: false
+    t.string "section"
+    t.string "size", default: "medium", null: false
+    t.boolean "verified", default: true, null: false
+    t.integer "position", default: 0, null: false
+    t.string "last_color"
+    t.jsonb "last_result", default: {}, null: false
+    t.datetime "last_checked_at"
+    t.datetime "last_alert_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "last_checked_at"], name: "index_bi_indicators_on_account_id_and_last_checked_at"
+    t.index ["bi_dashboard_id"], name: "index_bi_indicators_on_bi_dashboard_id"
+  end
+
+  create_table "bi_interventions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "bi_indicator_id", null: false
+    t.string "action", null: false
+    t.string "status", default: "proposed", null: false
+    t.string "color"
+    t.jsonb "payload", default: {}, null: false
+    t.text "diagnosis"
+    t.bigint "decided_by_id"
+    t.datetime "decided_at"
+    t.jsonb "result", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_bi_interventions_on_account_id"
+    t.index ["bi_indicator_id", "status"], name: "index_bi_interventions_on_bi_indicator_id_and_status"
+    t.index ["bi_indicator_id"], name: "index_bi_interventions_on_bi_indicator_id"
+  end
+
+  create_table "bi_requests", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id"
+    t.text "question", null: false
+    t.string "case_kind", default: "B", null: false
+    t.text "missing"
+    t.string "source", default: "dali", null: false
+    t.string "status", default: "new", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_bi_requests_on_account_id"
+  end
+
+  create_table "bi_snapshots", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "metric", null: false
+    t.date "taken_on", null: false
+    t.jsonb "data", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.index ["account_id", "metric", "taken_on"], name: "index_bi_snapshots_on_account_id_and_metric_and_taken_on", unique: true
   end
 
   create_table "booking_resources", force: :cascade do |t|
@@ -1529,6 +1635,39 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_13_100000) do
     t.datetime "updated_at", null: false
     t.index ["account_id", "expires_on"], name: "index_client_deadlines_on_account_id_and_expires_on"
     t.index ["organization_id"], name: "index_client_deadlines_on_organization_id"
+  end
+
+  create_table "client_files", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "organization_id"
+    t.bigint "contact_id"
+    t.bigint "case_ticket_id"
+    t.bigint "conversation_id"
+    t.bigint "storage_attachment_id"
+    t.bigint "blob_id"
+    t.bigint "category_id"
+    t.bigint "user_id"
+    t.bigint "sender_contact_id"
+    t.string "source", null: false
+    t.string "direction", default: "team", null: false
+    t.string "name", null: false
+    t.string "storage", default: "local", null: false
+    t.string "external_url", limit: 2048
+    t.string "external_id"
+    t.string "mime_type"
+    t.bigint "byte_size"
+    t.string "checksum"
+    t.boolean "visible_to_client", default: false, null: false
+    t.datetime "hidden_at"
+    t.datetime "occurred_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "case_ticket_id"], name: "index_client_files_on_account_id_and_case_ticket_id"
+    t.index ["account_id", "checksum"], name: "index_client_files_on_account_id_and_checksum"
+    t.index ["account_id", "contact_id"], name: "index_client_files_on_account_id_and_contact_id"
+    t.index ["account_id", "conversation_id"], name: "index_client_files_on_account_id_and_conversation_id"
+    t.index ["account_id", "organization_id"], name: "index_client_files_on_account_id_and_organization_id"
+    t.index ["storage_attachment_id"], name: "index_client_files_on_storage_attachment_id", unique: true
   end
 
   create_table "client_obligations", force: :cascade do |t|
@@ -2605,6 +2744,17 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_13_100000) do
     t.index ["organization_id"], name: "index_document_requests_on_organization_id"
   end
 
+  create_table "drive_connections", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id"
+    t.string "google_email", null: false
+    t.jsonb "tokens", default: {}, null: false
+    t.jsonb "folders", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_drive_connections_on_account_id", unique: true
+  end
+
   create_table "email_suppressions", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.string "email", null: false
@@ -3499,6 +3649,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_13_100000) do
     t.jsonb "components", default: [], null: false
     t.string "source_currency", limit: 3
     t.decimal "source_unit_price", precision: 14, scale: 2
+    t.decimal "unit_cost", precision: 14, scale: 2
     t.index ["account_id"], name: "index_quote_items_on_account_id"
     t.index ["catalog_item_id"], name: "index_quote_items_on_catalog_item_id"
     t.index ["quote_id"], name: "index_quote_items_on_quote_id"
@@ -4535,6 +4686,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_13_100000) do
   add_foreign_key "ai_follow_ups", "contacts"
   add_foreign_key "ai_follow_ups", "conversations"
   add_foreign_key "ai_follow_ups", "users", column: "created_by_id"
+  add_foreign_key "ai_usage_daily", "accounts", on_delete: :cascade
   add_foreign_key "appointment_type_hosts", "appointment_types", on_delete: :cascade
   add_foreign_key "appointment_type_hosts", "users", on_delete: :cascade
   add_foreign_key "appointment_types", "accounts", on_delete: :cascade
@@ -4542,6 +4694,18 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_13_100000) do
   add_foreign_key "assistant_guide_gaps", "users", on_delete: :nullify
   add_foreign_key "assistant_threads", "accounts", on_delete: :cascade
   add_foreign_key "assistant_threads", "users", on_delete: :cascade
+  add_foreign_key "bi_dashboards", "accounts", on_delete: :cascade
+  add_foreign_key "bi_dashboards", "users", on_delete: :nullify
+  add_foreign_key "bi_indicator_checks", "accounts", on_delete: :cascade
+  add_foreign_key "bi_indicator_checks", "bi_indicators", on_delete: :cascade
+  add_foreign_key "bi_indicators", "accounts", on_delete: :cascade
+  add_foreign_key "bi_indicators", "bi_dashboards", on_delete: :cascade
+  add_foreign_key "bi_interventions", "accounts", on_delete: :cascade
+  add_foreign_key "bi_interventions", "bi_indicators", on_delete: :cascade
+  add_foreign_key "bi_interventions", "users", column: "decided_by_id", on_delete: :nullify
+  add_foreign_key "bi_requests", "accounts", on_delete: :cascade
+  add_foreign_key "bi_requests", "users", on_delete: :nullify
+  add_foreign_key "bi_snapshots", "accounts", on_delete: :cascade
   add_foreign_key "booking_resources", "accounts", on_delete: :cascade
   add_foreign_key "booking_schedules", "accounts", on_delete: :cascade
   add_foreign_key "booking_schedules", "users", on_delete: :cascade
@@ -4646,6 +4810,16 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_13_100000) do
   add_foreign_key "catalog_items", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "catalog_items", "users", column: "updated_by_id", on_delete: :nullify
   add_foreign_key "catalog_units", "accounts"
+  add_foreign_key "client_files", "accounts"
+  add_foreign_key "client_files", "active_storage_attachments", column: "storage_attachment_id", on_delete: :cascade
+  add_foreign_key "client_files", "active_storage_blobs", column: "blob_id", on_delete: :cascade
+  add_foreign_key "client_files", "case_tickets", on_delete: :nullify
+  add_foreign_key "client_files", "contacts", column: "sender_contact_id", on_delete: :nullify
+  add_foreign_key "client_files", "contacts", on_delete: :nullify
+  add_foreign_key "client_files", "conversations", on_delete: :nullify
+  add_foreign_key "client_files", "crm_lookups", column: "category_id", on_delete: :nullify
+  add_foreign_key "client_files", "organizations", on_delete: :nullify
+  add_foreign_key "client_files", "users", on_delete: :nullify
   add_foreign_key "client_obligations", "accounts", on_delete: :cascade
   add_foreign_key "client_obligations", "obligation_assignments", on_delete: :cascade
   add_foreign_key "client_payments", "accounts", on_delete: :cascade
@@ -4770,6 +4944,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_13_100000) do
   add_foreign_key "demo_imports", "accounts", on_delete: :cascade
   add_foreign_key "demo_imports", "users", on_delete: :nullify
   add_foreign_key "document_requests", "accounts", on_delete: :cascade
+  add_foreign_key "drive_connections", "accounts"
+  add_foreign_key "drive_connections", "users", on_delete: :nullify
   add_foreign_key "email_suppressions", "accounts"
   add_foreign_key "equipment_readings", "accounts", on_delete: :cascade
   add_foreign_key "equipment_readings", "case_tickets", on_delete: :nullify

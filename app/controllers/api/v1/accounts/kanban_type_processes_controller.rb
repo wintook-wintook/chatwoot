@@ -11,7 +11,7 @@ class Api::V1::Accounts::KanbanTypeProcessesController < Api::V1::Accounts::Base
 
   def index
     @kanban_type_processes = Current.account.kanban_type_processes.includes(:kanban_processes)
-    
+
     # ✅ AGREGAR RENDER JSON EXPLÍCITO:
     render json: @kanban_type_processes.as_json(
       include: {
@@ -21,7 +21,7 @@ class Api::V1::Accounts::KanbanTypeProcessesController < Api::V1::Accounts::Base
       }
     )
   end
-  
+
   def conversation_kanban_info
     render json: {
       id: @conversation.id,
@@ -45,12 +45,12 @@ class Api::V1::Accounts::KanbanTypeProcessesController < Api::V1::Accounts::Base
 
   # Embudo de contactos E3 — métricas del embudo en los últimos `days` días.
   def funnel_metrics
-    render json: Kanban::FunnelMetrics.new(@kanban_type_process, days: params[:days].presence || 30).call
+    render json: Kanban::FunnelMetrics.new(@kanban_type_process, days: params[:days].presence || 30, assignee: metrics_assignee).call
   end
 
   def create
     @kanban_type_process = Current.account.kanban_type_processes.build(kanban_type_process_params)
-    
+
     if @kanban_type_process.save
       # Embudo de contactos — el tablero nuevo nace con sus columnas y reglas listas
       # (blank: true lo deja vacío, como antes).
@@ -71,7 +71,7 @@ class Api::V1::Accounts::KanbanTypeProcessesController < Api::V1::Accounts::Base
 
   def destroy
     if @kanban_type_process.conversations.exists?
-      render json: { error: 'Cannot delete kanban type process with associated conversations' }, 
+      render json: { error: 'Cannot delete kanban type process with associated conversations' },
              status: :unprocessable_entity
     else
       @kanban_type_process.destroy
@@ -81,17 +81,24 @@ class Api::V1::Accounts::KanbanTypeProcessesController < Api::V1::Accounts::Base
 
   private
 
+  # Filtro «Usuario» del embudo (2026-12-10): un usuario de la cuenta o «unassigned»; sin él, todo el tablero.
+  def metrics_assignee
+    value = params[:assignee_id].to_s
+    return :unassigned if value == 'unassigned'
+
+    Current.account.users.where(id: value).pick(:id) if value.present?
+  end
+
   def set_conversation
     # 🔧 CORRECCIÓN: Buscar por display_id, no por id
     @conversation = Current.account.conversations.includes(:kanban_type_process, :kanban_process)
-                          .find_by(display_id: params[:conversation_id])
-    
-    if @conversation.nil?
-      render json: { error: 'Conversation not found' }, status: :not_found
-      return
-    end
+                           .find_by(display_id: params[:conversation_id])
+
+    return unless @conversation.nil?
+
+    render json: { error: 'Conversation not found' }, status: :not_found
+    nil
   end
-  
 
   def set_kanban_type_process
     @kanban_type_process = Current.account.kanban_type_processes.find(params[:id])

@@ -16,7 +16,7 @@ sources:
   - app/services/organizations/csv_fields.rb
   - app/services/organizations/*.rb
   - app/controllers/api/v1/accounts/organization_addresses_controller.rb
-reviewed: 2026-12-09
+reviewed: 2026-12-10
 ---
 ## Para qué sirve
 Una organización es la empresa (o el público en general) detrás de tus contactos. Tiene etapa, Prospecto o Cliente, y tipo: «Empresa» (se le factura, con RFC) o «Público en general» (sin factura). Cada contacto pertenece a una sola organización; sin ella es solo un contacto.
@@ -27,6 +27,7 @@ Una organización es la empresa (o el público en general) detrás de tus contac
 - La página de cada organización: a la izquierda «Datos» (Razón social, Clave, RFC, Estatus si no está activa, Giro, Tipo de cliente, Calificación, Zona, Cobrador, Límite de crédito, Correo, Sitio web, Dominio de correo, Teléfono, Dirección (el domicilio principal), Responsable, «Prospecto desde», «Cliente desde» y Notas; solo salen los que tienen algo); arriba, junto a «Editar», el botón «Portal del cliente» (su enlace, en un menú: «Copiar enlace», «Abrir», «Renovar» y «Desactivar»; sin enlace, «Crear enlace», que además lo copia; quien solo ve puede copiarlo y abrirlo); a la derecha 6 pestañas por área, cada una con sus partes: «Contactos (N)» (abre aquí); «Domicilios» (el domicilio y los consignatarios); «Ventas» (Oportunidades, Cotizaciones, Contratos); «Servicio» (Casos, Equipos, Tareas); «Obligaciones» (Obligaciones y documentos, Pagos del cliente, Vencimientos; solo con el módulo «Despacho contable») y «Bitácora» (cambios de etapa y contactos que llegaron o se fueron). Lo elegido queda en la dirección, así que una liga puede abrir directo una parte.
 - En la ficha del contacto, el bloque «Organización».
 - Las listas de la organización (Tipo de cliente, Calificación, Giro, Origen, Zona, Cobrador), las monedas y los países y estados: Catálogos › Catálogos para organización (las cambia el Administrador).
+- Pestaña «Archivos»: el expediente de la organización, con lo de sus contactos y todos sus casos. Ver [[expediente_cliente]].
 
 ## Cómo se hace
 ### Crear una organización

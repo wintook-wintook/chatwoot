@@ -35,7 +35,7 @@ const mountDetail = ({ capabilities = [], query = {} } = {}) => {
 };
 
 describe('OrganizationDetail', () => {
-  it('sin Obligaciones: 5 pestañas, Contactos primero con su número y luego Domicilios', async () => {
+  it('sin Obligaciones: 6 pestañas (con Archivos), Contactos primero con su número y luego Domicilios', async () => {
     const wrapper = mountDetail();
     await wrapper.vm.$nextTick();
     expect(wrapper.vm.tabs.map(t => t.key)).toEqual([
@@ -43,6 +43,7 @@ describe('OrganizationDetail', () => {
       'addresses',
       'sales',
       'service',
+      'files',
       'history',
     ]);
     expect(wrapper.vm.tabs[0].name).toBe('ORGANIZATIONS.CONTACTS:1');

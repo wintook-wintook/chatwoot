@@ -44,4 +44,19 @@ RSpec.describe 'Tablero de conversaciones (quién ve qué)' do
 
     expect(ids_for(seller)).to contain_exactly(visible.display_id)
   end
+
+  # Filtro «Usuario» del embudo (2026-12-10).
+  it 'filtra por usuario y por «Sin asignar», dentro de lo que ve' do
+    mine = card(seller)
+    theirs = card(other)
+    nobody = card(nil)
+    get url, params: { kanban_type_process_id: board.id, kanban_process_id: column.id, assignee_id: other.id },
+             headers: seller.create_new_auth_token
+    expect(response.parsed_body['data'].pluck('id')).to contain_exactly(theirs.display_id)
+
+    get url, params: { kanban_type_process_id: board.id, kanban_process_id: column.id, assignee_id: 'unassigned' },
+             headers: seller.create_new_auth_token
+    expect(response.parsed_body['data'].pluck('id')).to contain_exactly(nobody.display_id)
+    expect(ids_for(seller)).to include(mine.display_id, theirs.display_id, nobody.display_id)
+  end
 end

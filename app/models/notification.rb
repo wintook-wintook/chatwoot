@@ -69,7 +69,10 @@ class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength -- 
     task_recurrence_missed: 19, # Tareas que se repiten: la anterior sigue pendiente (actor: TaskRecurrence). Campanita + toast
     # Escalamiento por bandeja (actor: la conversación; meta: Conversations::Escalation::Texts). Campanita, toast y push
     # siempre (aunque no lo pida en su perfil).
-    conversation_escalation: 20
+    conversation_escalation: 20,
+    # Tablero de control (actor: el BiIndicator; meta: title, color, text, dashboard_id, intervention_id): un indicador
+    # se puso en amarillo o rojo. Campanita + toast; abre el tablero.
+    control_board_alert: 21
   }.freeze
 
   enum notification_type: NOTIFICATION_TYPES
@@ -143,6 +146,7 @@ class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength -- 
 
     return TaskRecurrences::Notifier.title(meta) if task_recurrence_missed?
     return Conversations::Escalation::Texts.title(meta, conversation.display_id) if conversation_escalation?
+    return Bi::Controls::Notifier.title(meta) if control_board_alert?
 
     i18n_key = notification_title_map[notification_type]
     return '' unless i18n_key
@@ -192,6 +196,7 @@ class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength -- 
       [meta&.dig('when'), meta&.dig('note')].compact_blank.join(' · ')
     when 'task_recurrence_missed' then TaskRecurrences::Notifier.body(meta)
     when 'conversation_escalation' then Conversations::Escalation::Texts.body(meta)
+    when 'control_board_alert' then Bi::Controls::Notifier.body(meta)
     else
       ''
     end

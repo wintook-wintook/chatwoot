@@ -11,6 +11,7 @@
 #   obligation_types  ['isr_iva']                                        Obligaciones (módulo Despacho contable)
 #   contact_fields    [{ name, type text|number|date|list|checkbox, values }]   Datos extra del contacto
 #   teams             ['Ventas']                                         Equipos (para repartir conversaciones)
+#   file_categories   ['Constancia']                                     Categorías del expediente del cliente (pestaña Archivos)
 #   campaigns         [{ name, kind offer|invite|reactivate|renew|survey, what }]   Campañas en borrador (sin canal ni lanzar)
 module CrmBuilder::ExtraPieces # rubocop:disable Metrics/ModuleLength -- la tabla de piezas
   FIELD_TYPES = %w[text number date list checkbox].freeze
@@ -145,6 +146,17 @@ module CrmBuilder::ExtraPieces # rubocop:disable Metrics/ModuleLength -- la tabl
       label: ->(row) { "Equipo «#{row}» (después le agregas a sus integrantes en Ajustes › Equipos)" },
       create: ->(account, _user, row) { account.teams.create!(name: row) },
       model: Team
+    },
+    'file_categories' => {
+      word: 'Categoría de archivos', max: 12,
+      clean: ->(row) { text(row.is_a?(Hash) ? row['name'] : row, 60).presence },
+      name: ->(row) { row },
+      have: ->(account) { ClientFiles::Categories.for(account).pluck(:name) }, # con las de base
+      label: ->(row) { "Categoría de archivos «#{row}» (para clasificar el expediente de cada cliente)" },
+      create: lambda { |account, _user, row|
+        account.crm_lookups.file_category.create!(name: row, position: account.crm_lookups.file_category.maximum(:position).to_i + 1)
+      },
+      model: CrmLookup
     },
     'campaigns' => {
       word: 'Campaña', max: 5,

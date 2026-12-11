@@ -106,7 +106,9 @@
         "CASE": "Case",
         "ITEM": "What",
         "NAME": "Name",
-        "OBJECTIVE": "Objective"
+        "OBJECTIVE": "Objective",
+        "FILE": "File",
+        "DOC_KIND": "File type"
       },
       "OUTCOMES": {
         "won": "Won",
@@ -175,7 +177,12 @@
       "account_setup": "Set up your account",
       "booking": "Book the appointment",
       "whatsapp_call": "WhatsApp call",
-      "CALL_HINT": "When you confirm, the call starts from your browser and you talk (allow the microphone). If the client has not allowed calls, the request is sent by WhatsApp."
+      "CALL_HINT": "When you confirm, the call starts from your browser and you talk (allow the microphone). If the client has not allowed calls, the request is sent by WhatsApp.",
+      "send_client_file": "Send file",
+      "add_client_link": "Add link to client files",
+      "create_client_doc": "Create a document in the client file",
+      "bi_decision": "Control board proposal",
+      "FILE_MESSAGE": "Message with the file"
     },
     "SETTINGS": {
       "TITLE": "Assistant",

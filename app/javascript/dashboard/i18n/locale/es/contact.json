@@ -551,7 +551,8 @@
       "CONTRACTS": "Contratos",
       "EVENTS": "Eventos",
       "SALES": "Ventas",
-      "SERVICE": "Servicio"
+      "SERVICE": "Servicio",
+      "FILES": "Archivos"
     },
     "DATA": {
       "TITLE": "Datos",

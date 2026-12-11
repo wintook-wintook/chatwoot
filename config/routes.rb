@@ -927,6 +927,44 @@ Rails.application.routes.draw do
               get :board
             end
           end
+          # Expediente del cliente (2026-12-10): pestaña «Archivos» del caso, la organización y el contacto
+          resources :client_files, only: [:index, :create, :update, :destroy] do
+            collection do
+              post :from_message
+              post :link # 2026-12-11: «Agregar liga» / «Elegir de Drive»
+            end
+          end
+          # 2026-12-11: Google Drive de la empresa y almacenamiento de la cuenta (Ajustes › Tu empresa)
+          resource :drive_connection, only: [:show, :create, :destroy] do
+            get :picker_token
+          end
+          resource :storage, only: [:show, :update], controller: 'storage'
+          # Tablero de control (Plan-Informes-BI, 2026-12-11): Informes › Tableros de control y Constructor › Tableros
+          resources :control_boards, only: [:index, :show, :create, :update, :destroy] do
+            get :export, on: :member
+            patch :layout, on: :member
+          end
+          resources :control_board_indicators, only: [:show, :create, :update, :destroy] do
+            collection do
+              get :metrics
+              post :preview
+              post :suggest_goal
+              post :reorder
+            end
+          end
+          resource :control_board_builder, only: [:show], controller: 'control_board_builder' do
+            post :messages
+            patch :draft
+            post :save
+            post :reset
+          end
+          resources :bi_interventions, only: [:index] do
+            member do
+              post :approve
+              post :reject
+            end
+          end
+          resources :bi_requests, only: [:index, :update]
           resources :document_requests, only: [:index, :create, :update, :destroy] do
             collection do
               get :status
@@ -1638,6 +1676,8 @@ Rails.application.routes.draw do
   post 'cliente/:token/lectura/:asset_id', to: 'public/client_portals#reading', as: :public_client_portal_reading # Plan-Servicio-Taller-Equipos T6
   post 'cliente/:token/solicitud', to: 'public/client_portals#request_case', as: :public_client_portal_request # Ajustes › Portales
   post 'cliente/:token/pagos/:payment_id', to: 'public/client_portals#payment', as: :public_client_portal_payment # Plan-Organizador-Sectores F2
+  post 'cliente/:token/documentos', to: 'public/client_portals#document', as: :public_client_portal_document # Expediente del cliente
+  get 'cliente/:token/documentos/:file_id', to: 'public/client_portals#document_file', as: :public_client_portal_document_file # Drive
   post 'servicio/:token/visita',     to: 'public/service_portals#visit', as: :public_service_portal_visit
   post 'servicio/:token/calificar',  to: 'public/service_portals#rate',  as: :public_service_portal_rate
   # Venta en ruta: la liga del chofer (sin usuario) para marcar entregas y cobros

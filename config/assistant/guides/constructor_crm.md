@@ -2,16 +2,18 @@
 key: constructor_crm
 title: Construye tu Kontrolya con Dali (Constructor de CRM)
 areas: [settings]
-keywords: [tono de la empresa, de tu o de usted, construye tu kontrolya, constructor, constructor de crm, armar mi cuenta, armar mi crm, configurar mi cuenta, a la medida, personalizar, mi giro, para mi giro, que me recomiendas, remodelar, cambiar mi cuenta, deshacer construccion, plano, empezar, primeros pasos, modulos para mi empresa, ampliar mi kontrolya, remodelar mi kontrolya, dali constructor, ejemplo, datos de ejemplo, cliente de ejemplo, preguntas frecuentes, productos y servicios, etiquetas, contratos, obligaciones, equipos, campañas en borrador, datos del contacto]
-pages: [crm_builder, business_modules]
+keywords: [tableros, tablero de control, armar tablero, tono de la empresa, de tu o de usted, construye tu kontrolya, constructor, constructor de crm, armar mi cuenta, armar mi crm, configurar mi cuenta, a la medida, personalizar, mi giro, para mi giro, que me recomiendas, remodelar, cambiar mi cuenta, deshacer construccion, plano, empezar, primeros pasos, modulos para mi empresa, ampliar mi kontrolya, remodelar mi kontrolya, dali constructor, ejemplo, datos de ejemplo, cliente de ejemplo, preguntas frecuentes, productos y servicios, etiquetas, contratos, obligaciones, equipos, campañas en borrador, datos del contacto]
+pages: [crm_builder, business_modules, control_boards]
 sources: [app/javascript/dashboard/views/crmBuilder/*.vue, app/controllers/api/v1/accounts/crm_builder_controller.rb, app/services/crm_builder/*.rb, config/kontrolya/builder_pieces.yml, app/javascript/dashboard/i18n/locale/es/crmBuilder.json]
-reviewed: 2026-12-09
+reviewed: 2026-12-11
 ---
 ## Para qué sirve
 Para que tu Kontrolya quede a la medida de tu empresa platicando: le cuentas a Dali a qué te dedicas y cómo trabajas, te propone cómo quedaría tu CRM (tus procesos con sus etapas, motivos de cierre, módulos, agentes de IA y horario) y tú lo construyes con un botón. Se usa sobre todo al empezar; conforme avanzas regresas a agregar lo que vas necesitando (por ejemplo, a los meses: «ahora quiero que mis clientes vean el avance» y Dali te dice que ya lo tienes y cómo empezar).
 
 ## Dónde está
 Inicio › «Construye tu Kontrolya con Dali» ([[crm_builder]]), debajo de Mi capacitación; también desde la tarjeta «Arma tu Kontrolya platicando con Dali» de la pestaña Bienvenida. Solo el Administrador. Necesita OpenAI conectado (Ajustes › Tu empresa › Asistente).
+- Las categorías del expediente del cliente (pestaña «Archivos») según tu giro: «mis clientes me mandan constancias y planos». Ver [[expediente_cliente]].
+- Pestaña «Tableros de control» (con el módulo): ahí armas y cambias tus tableros con semáforo: en blanco o con una plantilla como borrador (quitas, agregas, ajustas metas y guardas), y Dali agrega indicadores preguntando qué quieres controlar; la primera pestaña, «Tu Kontrolya», es la de siempre. Ver [[tablero_control]].
 
 ## Cómo se hace
 0. Ahí Dali está en modo **«Dali · Constructor»**: solo construye. Si le preguntas algo del día a día («¿cuánto vendí?», «¿cómo registro un pago?»), te abre a un lado a Dali, tu asistente, con la pregunta ya escrita. Y al revés: si al asistente le pides armar o cambiar algo («quiero un proceso de garantías»), te abre el Constructor con tu pedido.

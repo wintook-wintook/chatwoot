@@ -292,7 +292,8 @@
       "sales": "Ventas",
       "service": "Servicio",
       "compliance": "Obligaciones",
-      "history": "Bitácora"
+      "history": "Bitácora",
+      "files": "Archivos"
     },
     "ADDRESSES": {
       "HINT": "El domicilio principal y las demás direcciones (consignatarios). Solo una es para facturar.",

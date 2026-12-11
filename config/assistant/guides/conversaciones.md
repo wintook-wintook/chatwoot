@@ -2,7 +2,7 @@
 key: conversaciones
 title: Conversaciones
 areas: [conversations]
-keywords: [conversacion, conversaciones, chat, chat con clientes, chat con el cliente, whatsapp, correo, bandeja, responder, mensaje, nota privada, asignar, asignar a mi, resolver, reabrir, abrir, pendiente, posponer, etiqueta, filtro, filtrar conversaciones, guardar filtro, carpeta, editar carpeta, ventana 24 horas, plantilla, menciones, mencionar, mencionar a un companero, arroba, avisar a un companero, no atendidas, sin responder, ligar caso, programar mensaje, mias, no asignadas, todas, ordenar, prioridad, urgente, marcar como no leido, seleccionar varias, cambiar estado, bloquear contacto, desbloquear, enviar transcripcion, buscar mensajes, cambiar el diseno, participantes, unirse a la conversacion, macros, firma, grabar audio, adjuntar, emoji, llamar, llamada, llamada de whatsapp, llamar por whatsapp, marcarle, permitir llamadas, contestar llamada, colgar, silenciar, agentes de ia, agente ia, solo agente ia, atendidos por personas, la atiende la ia, convertirlo en prospecto, organizacion del contacto, empresa del contacto, mover a otro caso, hacer principal, desligar del caso, quitar del caso, sin agente, pausar agente, pasar a seguimiento ia, cambiar agente ia]
+keywords: [conversacion, conversaciones, chat, chat con clientes, chat con el cliente, whatsapp, correo, bandeja, responder, mensaje, nota privada, asignar, asignar a mi, resolver, reabrir, abrir, pendiente, posponer, etiqueta, filtro, filtrar conversaciones, guardar filtro, carpeta, editar carpeta, ventana 24 horas, plantilla, menciones, mencionar, mencionar a un companero, arroba, avisar a un companero, no atendidas, sin responder, ligar caso, programar mensaje, mias, no asignadas, todas, ordenar, prioridad, urgente, marcar como no leido, seleccionar varias, cambiar estado, bloquear contacto, desbloquear, enviar transcripcion, buscar mensajes, cambiar el diseno, participantes, unirse a la conversacion, macros, firma, grabar audio, adjuntar, adjuntar archivo, archivo muy grande, archivo no guardado, archivo vencido, no me deja adjuntar, emoji, llamar, llamada, llamada de whatsapp, llamar por whatsapp, marcarle, permitir llamadas, contestar llamada, colgar, silenciar, agentes de ia, agente ia, solo agente ia, atendidos por personas, la atiende la ia, convertirlo en prospecto, organizacion del contacto, empresa del contacto, mover a otro caso, hacer principal, desligar del caso, quitar del caso, sin agente, pausar agente, pasar a seguimiento ia, cambiar agente ia]
 pages: [conversations, mentions, unattended, inbox_view, conversation, case, contact, labels, organizations]
 sources:
   - app/javascript/dashboard/routes/dashboard/conversation/Conversation*.vue
@@ -21,13 +21,14 @@ sources:
   - app/finders/conversation_finder.rb
   - app/javascript/dashboard/components/widgets/calls/*.vue
   - app/javascript/dashboard/i18n/locale/es/whatsappCalls.json
-reviewed: 2026-12-09
+reviewed: 2026-12-11
 ---
 ## Para qué sirve
 Aquí llegan y se contestan los mensajes de los clientes de todos los canales (WhatsApp, correo, chat de la página web y otros).
 
 ## Dónde está
 Conversaciones, en el menú de la izquierda ([[conversations]]). Su menú tiene: «Todas las Conversaciones», «Menciones» ([[mentions]]), «No Atendidas» ([[unattended]]), «Vista de bandeja» ([[inbox_view]], si tu empresa la tiene), «Agentes de IA» ([[ai_conversations]], lo que atienden los agentes de IA), «Chat interno» (si está encendido; sus conversaciones solo salen ahí y en Menciones, no en Todas, Mías ni No asignadas, y no cuentan en sus números), «Carpetas» (tus filtros guardados, si tienes), «Equipos» (si hay equipos), las «Bandejas de Entrada» agrupadas por canal y «Etiquetas».
+- Los documentos, imágenes y videos de la conversación entran solos al expediente del cliente; clic derecho sobre un mensaje › «Guardar en el expediente» guarda lo demás (un audio). Ver [[expediente_cliente]].
 
 ## Cómo se hace
 ### Encontrar una conversación
@@ -48,7 +49,7 @@ Conversaciones, en el menú de la izquierda ([[conversations]]). Su menú tiene:
 2. En «Responder» el mensaje le llega al cliente. En «Nota privada» solo lo ve tu equipo (el botón dice «Agregar nota»).
 3. Shift + Enter hace un salto de línea. Escribe «/» para insertar una respuesta predefinida.
 4. En una nota privada escribe @ y el nombre de un compañero para mencionarlo: le llega un aviso y la conversación sale en su «Menciones».
-5. Con los botones de abajo eliges un emoji, adjuntas archivos («Adjuntar archivos», también arrastrándolos), grabas audio («Grabar audio», según el canal), prendes o apagas tu firma y, en WhatsApp, eliges una plantilla con «Plantillas de Whatsapp».
+5. Con los botones de abajo eliges un emoji, adjuntas archivos («Adjuntar archivos», también arrastrándolos; hasta 16 MB y solo documentos, imágenes, audio y video: nada de .exe, .zip ni archivos con macros), grabas audio («Grabar audio», según el canal), prendes o apagas tu firma y, en WhatsApp, eliges una plantilla con «Plantillas de Whatsapp».
 6. Si la conversación es de otra persona, arriba de la caja sale «Esta conversación no está asignada a ti…» con el botón «Asignar a mí».
 
 ### Ver qué atiende un agente de IA
@@ -99,6 +100,7 @@ Conversaciones, en el menú de la izquierda ([[conversations]]). Su menú tiene:
 - Secciones que se abren y se pueden reordenar arrastrando: «Acciones de la conversación» (con el embudo de contactos, responsable, equipo, prioridad y etiquetas), «Participantes de la conversación» (quién la sigue; «Unirse a la conversación» te agrega y te llegan sus avisos), «Información de la conversación», «Atributos del contacto», «Conversaciones anteriores» y «Macros».
 
 ## Reglas y límites
+- Archivos (2026-12-11): lo que mandas pesa hasta 16 MB y solo documentos, imágenes, audio y video. Si el cliente manda un programa, un comprimido o algo de más de 16 MB, su mensaje entra pero el archivo no se guarda («Archivo no guardado por seguridad» o «Archivo muy grande»: pídele que lo mande por otro medio). Si tu empresa llegó a su límite de almacenamiento, no podrás adjuntar hasta que el Administrador libere espacio ([[tu_empresa]] › «Almacenamiento y archivos»).
 - Las llamadas solo funcionan en bandejas de WhatsApp con la API oficial (Cloud API) y con las llamadas activadas en Ajustes › Bandejas de entrada › la bandeja › pestaña «Llamadas» (ahí se elige «Entrantes y salientes», «Solo entrantes» o «Solo salientes»). Solo llaman los usuarios de esa bandeja y los administradores.
 - La búsqueda pide al menos 3 caracteres.
 - Si tu empresa ocultó los filtros a los agentes, solo el Administrador ve el botón «Filtrar conversaciones».

@@ -22,6 +22,8 @@ class Assistant::Executor
   include Assistant::BookingRunner # Plan-Agenda-Citas: cita con su tipo
   include Assistant::CallRunner # llamar por WhatsApp
   include Assistant::RouteRunner # venta en ruta: pedido y «no compró»
+  include Assistant::ClientFileRunner # expediente del cliente: mandar un archivo
+  include Assistant::BiRunner # Tablero de control: aprobar o descartar lo que propuso un indicador
 
   class Refused < StandardError; end
 

@@ -1,10 +1,5 @@
 # frozen_string_literal: true
 
-# Plan-Organizador-Sectores F2 · C-PAGO-CLI — un pago que el cliente debe hacer (p. ej. «Pago de impuestos de
-# noviembre»): concepto, monto, fecha límite y lo que le compartimos (línea de captura en la nota o un archivo).
-# El cliente lo ve en su portal (/cliente/:token) y pulsa «Ya pagué» con su comprobante → reported; el despacho lo
-# confirma (confirmed) o se lo regresa (pending, con el motivo en la nota). «Vencido» no se guarda: es pendiente con
-# la fecha pasada.
 class ClientPayment < ApplicationRecord
   STATUSES = %w[pending reported confirmed cancelled].freeze
 
@@ -15,6 +10,9 @@ class ClientPayment < ApplicationRecord
   belongs_to :confirmed_by, class_name: 'User', optional: true
   has_one_attached :attachment # lo que le compartimos (línea de captura, formato de pago)
   has_one_attached :proof # su comprobante
+  include UploadRulesCheck # reglas de archivos (2026-12-11): lo nuestro cuenta para el espacio, lo del cliente no
+  upload_rules :attachment, context: :field, quota: true
+  upload_rules :proof, context: :field
 
   validates :concept, presence: true, length: { maximum: 200 }
   validates :status, inclusion: { in: STATUSES }

@@ -2,8 +2,8 @@
 key: informes
 title: Informes y dashboards
 areas: [reports]
-keywords: [sin atender ahora, nunca le han contestado, cuanto lleva esperando, informe, tiempo tipico, mediana, contestadas a tiempo, menos de 5 minutos, contesto la ia, esperando ahora, cuanto tardamos en contestar, quien deja clientes sin respuesta, como atiende cada persona, primera respuesta dias, rentabilidad, venta en ruta, efectividad por vendedor, repartos por chofer, calificaciones, informes, reporte, reportes, dashboard, dashboards, metricas, estadisticas, resumen del negocio, mi negocio, dashboard de ventas, dashboard de servicio, dashboard de clientes, dashboard de campanas, en vivo, por usuario, por agente, por equipo, por bandeja, por etiqueta, csat, satisfaccion, encuesta, calificacion, bot, tiempo de respuesta, tiempo de primera respuesta, tiempo de resolucion, tiempo de espera del cliente, resoluciones, transferencias, notificaciones, descargar, descargar informe, csv, exportar informe, horas laborales, agrupar por, duracion, periodo, rango de fechas, trafico de conversaciones, mapa de calor, desatendidas, no asignadas, estado del usuario, explicame la semana, analisis de conversaciones, analisis por usuario, analisis por vendedor, como voy, como vende, evaluar vendedor, comparar vendedores, comparar al equipo, retroalimentacion, lo que necesita tu atencion, quien esta vendiendo, metricas de soporte, metricas de ordenes, metricas de proyectos, sla vencidos, cumplimiento sla]
-pages: [conversation_analysis, profitability, route_sales_report, case_ratings, reports, reports_live, reports_conversations, reports_agents, reports_inboxes, reports_labels, reports_teams, reports_bot, reports_csat, business_summary_report, business_summary, business_summary_access, service_dashboard, pipeline, clients_dashboard, my_summary]
+keywords: [tablero de control, tableros de control, semaforo, sin atender ahora, nunca le han contestado, cuanto lleva esperando, informe, tiempo tipico, mediana, contestadas a tiempo, menos de 5 minutos, contesto la ia, esperando ahora, cuanto tardamos en contestar, quien deja clientes sin respuesta, como atiende cada persona, primera respuesta dias, rentabilidad, venta en ruta, efectividad por vendedor, repartos por chofer, calificaciones, informes, reporte, reportes, dashboard, dashboards, metricas, estadisticas, resumen del negocio, mi negocio, dashboard de ventas, dashboard de servicio, dashboard de clientes, dashboard de campanas, en vivo, por usuario, por agente, por equipo, por bandeja, por etiqueta, csat, satisfaccion, encuesta, calificacion, bot, tiempo de respuesta, tiempo de primera respuesta, tiempo de resolucion, tiempo de espera del cliente, resoluciones, transferencias, notificaciones, descargar, descargar informe, csv, exportar informe, horas laborales, agrupar por, duracion, periodo, rango de fechas, trafico de conversaciones, mapa de calor, desatendidas, no asignadas, estado del usuario, explicame la semana, analisis de conversaciones, analisis por usuario, analisis por vendedor, como voy, como vende, evaluar vendedor, comparar vendedores, comparar al equipo, retroalimentacion, lo que necesita tu atencion, quien esta vendiendo, metricas de soporte, metricas de ordenes, metricas de proyectos, sla vencidos, cumplimiento sla]
+pages: [conversation_analysis, control_boards, profitability, route_sales_report, case_ratings, reports, reports_live, reports_conversations, reports_agents, reports_inboxes, reports_labels, reports_teams, reports_bot, reports_csat, business_summary_report, business_summary, business_summary_access, service_dashboard, pipeline, clients_dashboard, my_summary]
 sources:
   - app/javascript/dashboard/routes/dashboard/settings/reports/*.vue
   - app/javascript/dashboard/routes/dashboard/settings/reports/reports.routes.js
@@ -23,7 +23,7 @@ sources:
   - app/services/reports/attention_rules.rb
   - app/services/reports/attention_by_user.rb
   - app/services/reports/typical.rb
-reviewed: 2026-12-09
+reviewed: 2026-12-11
 ---
 ## Para qué sirve
 Informes junta en un solo menú la foto del negocio, los dashboards de cada área y el detalle de cómo se atienden las conversaciones.
@@ -35,6 +35,7 @@ En el menú Informes, en este orden:
 - Dashboard de servicio ([[service_dashboard]]): los casos de servicio (el mismo «Dashboard» de Servicio › Casos). Abre la última clase de servicio que usaste (Soporte, si no has usado otra).
 - Venta en ruta ([[route_sales_report]], solo con el módulo «Venta en ruta y reparto»): efectividad por vendedor y repartos por chofer. Detalle en la guía [[venta_en_ruta]].
 - Calificaciones ([[case_ratings]]): lo que calificaron los clientes al cerrar sus casos. Detalle en la guía [[calificaciones]].
+- Tableros de control ([[control_boards]]): tus tableros con semáforo, metas, avisos y propuestas; se arman con Dali en el Constructor. Detalle en la guía [[tablero_control]].
 - Rentabilidad ([[profitability]]): lo que te deja cada cliente, ingreso contra horas por costo. Detalle en la guía [[rentabilidad]].
 - Dashboard de clientes ([[clients_dashboard]]): prospectos y clientes.
 - Dashboard de campañas ([[campaigns_dashboard]]): los seguimientos de los Agentes IA (el mismo de Campañas › Dashboard).

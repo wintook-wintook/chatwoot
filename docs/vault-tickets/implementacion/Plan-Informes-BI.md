@@ -5,10 +5,31 @@
 - La meta es que **el dueño no tenga que buscar otra plataforma** para lo que quiera saber de su negocio.
 - Si un dato no lo tenemos, hay que construirlo para que **nunca se quede en «no hay el dato»**.
 
-**Estado (2026-12-10, rama `10dic`):** solo el plan; nada empezado. El análisis se hizo con tres revisiones:
-- inventario de datos de Kontrolya;
-- alcance actual a los sistemas administrativos;
-- investigación de mercado.
+**Estado (2026-12-11, rama `10dic`, sin commit): BI0, BI1a y BI1 hechos.** Lo que sigue: BI2 (sistema administrativo), BI3 (reglas que actúan), BI4 y BI5. El análisis inicial se hizo con tres revisiones (inventario de datos, alcance a los sistemas administrativos, mercado).
+
+### Hecho (2026-12-11)
+- **Acomodo:** Constructor › Tableros en dos pasos («Tus tableros» y la edición: el tablero al centro, «Agregar indicador» a la derecha); «Lo principal», secciones propias (`bi_dashboards.sections`), arrastrar y soltar, tamaño por tarjeta (`bi_indicators.section`/`size`, `PATCH /control_boards/:id/layout`); en Informes «Lo rojo primero».
+- **Dónde se arma (decisión del usuario):** Informes › Tableros de control es solo para ver y escoger («+ Nuevo tablero» y «Ajustar en el Constructor» llevan al Constructor). En Constructor › Tableros (`BoardWorkbench.vue`) la plantilla se abre como borrador, se quitan, agregan y ajustan indicadores y se crea hasta «Guardar tablero» (`POST /control_boards` con `indicators`); los tableros que ya existen se editan ahí: nombre, quién lo ve, metas, orden, quitar y borrar.
+- **BI0:**
+  - catálogo de 31 métricas en `config/kontrolya/bi_metrics.yml`, calculadas por `Bi::Query` y 9 conjuntos en `app/services/bi/datasets/` que llaman a los servicios de los informes (Sales::Actuals, el embudo, Quotes, Organizations, Reports::AttentionByUser/UnattendedList, Receivables::Overview, tareas, servicio, IA), con `Access::Grant`, «ver montos», moneda principal y uso interno; resultados en Redis 10 min;
+  - `bi_snapshots` (job nocturno `Bi::SnapshotJob`); `quote_items.unit_cost` (del catálogo al cotizar, con el tipo de cambio de la partida; `rake bi:backfill_costs`); `ai_usage_daily` (lo suma `Kontrolya::AiUsage` con cada respuesta de OpenAI de `Cases::Ai::BaseService`; los Agentes a medida no pasan por ahí);
+  - seguridad del sistema administrativo: contraseña cifrada (`rake external_db:encrypt_passwords`), `read_only` revisado (`ExternalDb::ReadOnlyGuard`), FIRST/TOP en la base, Firebird con tiempo límite, consola con la función `erp_connection` y, fuera del Administrador, solo consultas `ai_enabled`.
+- **BI1a + BI1:**
+  - módulo «Tablero de control» (`control_board`) y capacidad C-TABLERO;
+  - tablas `bi_dashboards`, `bi_indicators` (control en el indicador; estados learning/active/informative), `bi_indicator_checks`, `bi_interventions` (avisar y proponer tarea), `bi_requests`;
+  - Informes › Tableros de control (dashboard generado `Bi::Board::Layout`: semáforo por área, fijar/subir/bajar, filtro de periodo y vendedor, propuestas para aprobar, exportar a Excel `.xlsx`, vista de celular) y detalle por indicador (`Bi::Board::Detail`: tendencia de 12 periodos, contra el anterior y el año pasado, desgloses, «quién», cómo se calculó, bitácora, ajustar meta o regla);
+  - semáforo `Bi::Controls::Evaluate` (meta fija, del presupuesto o sugerida con la historia, a la altura del periodo; tope para lo que conviene que baje; sin meta contra el anterior, el año pasado o tendencia), vigilancia `Bi::Controls::RunJob` cada hora (avisos `control_board_alert` y tareas propuestas; enfriamiento de 3 días; nada mientras aprende);
+  - plantillas `config/kontrolya/bi_templates.yml`: Ventas y Cobranza (piloto), Atención, Servicio y operación, Clientes, El negocio en un vistazo;
+  - Dali · Constructor › pestaña «Tableros de control» (`Bi::BuilderChat`: «¿qué quieres controlar?», prueba con datos reales, indicador en prueba editable, en pareja, guardar en tablero, plantillas, «Lo que pediste y no hay»);
+  - Dali asistente: `bi_ask` (de base), `bi_search_metrics`, `bi_list_dashboards`, `bi_show_dashboard`, `bi_proposals`, `propose_bi_decision`, `bi_report_gap` (lo del sistema administrativo siempre C), `bi_add_indicator`;
+  - Súper Administrador › Constructor: cómo usan el tablero (aperturas por semana, rojos con acción, propuestas aprobadas) y lo que piden sin dato;
+  - guía `tablero_control` y pieza `control_board` del Constructor.
+
+### Falta de BI1 (para después)
+- Indicadores en cada pantalla (ficha del cliente, el caso) y la cascada a Mi día (pieza #7).
+- Métricas de los módulos (taller, ruta, encuestas, agenda avanzada, contratos y horas) y piezas del ecosistema #1 (objeciones y temas), #2 (ROI por campaña), #3 (agente contra su costo) y #6 (tarjeta por persona) completas.
+- Compartir por roles en la pantalla (el servidor ya lo soporta) y el nivel «Supervisor ve su equipo».
+- Probar el piloto con 3–5 dueños.
 
 ## Lo decidido
 - **(2026-12-10) El concepto es «Tablero de control».** Así se llama el módulo y así lo entiende el dueño.

@@ -12,7 +12,14 @@ export default {
   components: { CrmZeusCatalogs },
   computed: {
     only() {
-      return [...LOOKUP_KINDS, 'currencies', 'countries', 'states'];
+      // file_category: categorías del expediente del cliente (pestaña «Archivos»).
+      return [
+        ...LOOKUP_KINDS,
+        'file_category',
+        'currencies',
+        'countries',
+        'states',
+      ];
     },
   },
 };

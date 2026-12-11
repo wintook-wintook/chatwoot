@@ -249,6 +249,14 @@ export const routes = [
     meta: { permissions: ['administrator', 'agent'] },
     component: () => import('../../../views/profitability/Profitability.vue'),
   },
+  // Informes › Tableros de control (Plan-Informes-BI, 2026-12-11; el servidor pide el módulo y arma los números con
+  // los permisos de cada quien)
+  {
+    path: frontendURL('accounts/:accountId/control-boards'),
+    name: 'control_boards',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/controlBoard/ControlBoards.vue'),
+  },
   // Campaña con Vendedor IA (Motor 2.0): pantalla nueva (la 1.0 de arriba no cambia)
   {
     path: frontendURL('accounts/:accountId/tracking-dashboard/campaigns2/new'),

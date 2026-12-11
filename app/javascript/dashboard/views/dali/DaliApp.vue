@@ -136,6 +136,10 @@ export default {
     },
     openPlatform(path) {
       this.menuOpen = false;
+      if (path && /^https?:\/\//.test(path)) {
+        window.open(path, '_blank', 'noopener');
+        return;
+      }
       markDaliReturn(this.$route.fullPath);
       this.$router.push(
         path || frontendURL(`accounts/${this.accountId}/start`)

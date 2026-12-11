@@ -76,6 +76,8 @@ module CrmBuilder::Tools
                                properties: { name: STR, type: { type: 'string', enum: CrmBuilder::ExtraPieces::FIELD_TYPES },
                                              values: LIST } } },
     teams: { type: 'array', items: STR, description: 'Equipos para repartir conversaciones (Ventas, Soporte…)' },
+    file_categories: { type: 'array', items: STR,
+                       description: 'Categorías para clasificar los archivos de cada cliente según su giro (Constancia, Planos…)' },
     campaigns: { type: 'array', description: 'Campañas que quiere hacer; se crean en BORRADOR (él elige canal y a quién y la lanza)',
                  items: { type: 'object', required: %w[name kind],
                           properties: { name: STR, kind: { type: 'string', enum: CrmBuilder::ExtraPieces::CAMPAIGN_KINDS },

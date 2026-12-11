@@ -44,6 +44,7 @@ import ServiceReportPanel from './workOrder/ServiceReportPanel.vue'; // Plan-Tra
 import WorkshopPanel from './workshop/WorkshopPanel.vue'; // Plan-Servicio-Taller-Equipos
 import PurchasesPanel from './purchases/PurchasesPanel.vue'; // Plan-Organizador-Sectores F1.4
 import QuotesPanel from './quotes/QuotesPanel.vue'; // Plan-Catalogo-Cotizaciones
+import ClientFilesPanel from 'dashboard/components/clientFiles/ClientFilesPanel.vue'; // Expediente del cliente
 import { backKind, backPath } from './backLink';
 import QuotesAPI from 'dashboard/api/quotes';
 import ProjectPanel from './project/ProjectPanel.vue'; // Plan-Clase-Proyecto P1
@@ -105,6 +106,7 @@ export default {
     WorkshopPanel,
     PurchasesPanel,
     QuotesPanel,
+    ClientFilesPanel,
     ProjectPanel,
     ProjectChildren,
     ProjectTimeline,
@@ -549,6 +551,8 @@ export default {
           count: this.quoteCount,
         });
       }
+      // Expediente del cliente (2026-12-10) — todos los archivos del caso.
+      tabs.push({ key: 'files', label: this.$t('CLIENT_FILES.TITLE') });
       // @tickets_cases — el Resumen ya no muestra info (vive en el header); su
       // contenido real es la conversación, así que la pestaña se llama así.
       tabs.push({
@@ -3855,6 +3859,14 @@ export default {
           @updated="refetch"
           @schedule="scheduleVisit"
         />
+      </div>
+
+      <!-- ════ Pestaña Archivos (expediente del cliente, 2026-12-10) ════ -->
+      <div
+        v-if="ticket && currentTabKey === 'files'"
+        class="flex-1 min-h-0 p-4 overflow-y-auto"
+      >
+        <ClientFilesPanel :case-ticket-id="ticket.id" />
       </div>
 
       <!-- ════ Pestaña Cotizaciones (Plan-Catalogo-Cotizaciones) ════ -->

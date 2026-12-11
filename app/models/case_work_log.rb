@@ -28,13 +28,15 @@
 # Plan-Trabajo-Campo R1 — una entrada de la bitácora de la orden de trabajo: lo
 # que se hizo (nota) o una foto/archivo, con su etiqueta «antes» o «después».
 class CaseWorkLog < ApplicationRecord
-  MAX_FILE_SIZE = 20.megabytes
+  MAX_FILE_SIZE = UploadRules.max_bytes(:field) # 10 MB (reglas de archivos 2026-12-11)
 
   belongs_to :account
   belongs_to :case_ticket
   belongs_to :user, optional: true
 
   has_one_attached :file
+  include UploadRulesCheck
+  upload_rules :file, context: :field, quota: true
 
   enum kind: { note: 0, photo: 1, document: 2 }
   enum tag: { before: 0, after: 1 }, _prefix: :tag
@@ -47,8 +49,6 @@ class CaseWorkLog < ApplicationRecord
   private
 
   def file_present
-    return errors.add(:file, 'es obligatorio') unless file.attached?
-
-    errors.add(:file, 'es muy grande (máximo 20 MB)') if file.blob.byte_size > MAX_FILE_SIZE
+    errors.add(:file, 'es obligatorio') unless file.attached?
   end
 end

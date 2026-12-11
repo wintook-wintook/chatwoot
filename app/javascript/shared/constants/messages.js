@@ -35,19 +35,16 @@ export const CONVERSATION_PRIORITY_ORDER = {
 };
 
 // Size in mega bytes
-export const MAXIMUM_FILE_UPLOAD_SIZE = 40;
+// Reglas de archivos (2026-12-11, UploadRules :chat en el servidor): 16 MB y solo tipos permitidos (documentos,
+// imágenes, audio y video). Nada de programas, comprimidos, páginas ni Office con macros.
+export const MAXIMUM_FILE_UPLOAD_SIZE = 16;
 export const MAXIMUM_FILE_UPLOAD_SIZE_TWILIO_SMS_CHANNEL = 5;
 
 export const ALLOWED_FILE_TYPES =
-  'image/*,' +
-  'audio/*,' +
-  'video/*,' +
-  '.3gpp,' +
-  'text/csv, text/plain, application/json, application/pdf, text/rtf,' +
-  'application/zip, application/x-7z-compressed application/vnd.rar application/x-tar,' +
-  'application/msword, application/vnd.ms-excel, application/vnd.ms-powerpoint, application/vnd.oasis.opendocument.text,' +
-  'application/vnd.openxmlformats-officedocument.presentationml.presentation, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,' +
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document,';
+  '.pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.txt,.odt,.ods,' +
+  '.jpg,.jpeg,.png,.webp,.heic,.heif,.gif,' +
+  '.ogg,.oga,.opus,.mp3,.m4a,.aac,.amr,.wav,' +
+  '.mp4,.3gp,.3gpp,.mov,.webm';
 
 export const ALLOWED_FILE_TYPES_FOR_TWILIO_WHATSAPP =
   'image/png, image/jpeg,' +

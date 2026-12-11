@@ -13,6 +13,8 @@
 class Assistant::Tools
   include Assistant::ToolRefs
   include Assistant::ToolScopes # qué ve y qué puede cambiar (como la pantalla)
+  include Assistant::ClientSearch # el cliente por palabras, teléfono u organización (2026-12-10)
+  include Assistant::ClientChecks # ¿con qué cliente? antes de cada tarjeta (2026-12-10)
   include Assistant::DelegationTools # D3
   include Assistant::FollowUpTools # Seguimiento IA
   include Assistant::CaseTools # D4
@@ -34,6 +36,8 @@ class Assistant::Tools
   include Assistant::WorkshopTools # taller: equipos por identificador y órdenes
   # Calendario de obligaciones (S2), análisis de conversaciones (Informes) y lo de quien dirige.
   include Assistant::ObligationTools, Assistant::AnalysisTools, Assistant::ManagerTools, Assistant::RouteTools, Assistant::SurveyTools # rubocop:disable Style/MixinGrouping
+  include Assistant::ClientFileTools # expediente del cliente (2026-12-10)
+  include Assistant::ClientLinkTools, Assistant::BiTools # rubocop:disable Style/MixinGrouping -- liga al expediente y Tablero de control (2026-12-11)
 
   LIST_LIMIT = 6
   ACTIVITY_LINES = 15
@@ -41,14 +45,16 @@ class Assistant::Tools
   READ_TOOLS = %w[search get_case get_contact my_agenda team_members open_page list_agents tracking_status
                   list_case_types case_options search_guides read_guide report_gap booking_slots list_cases].freeze +
                QUOTE_READ_TOOLS + CONVERSATION_READ_TOOLS + FIELD_READ_TOOLS + EVENT_READ_TOOLS + ROUTE_READ_TOOLS + CLIENT_TASK_READ_TOOLS +
-               FOLLOW_UP_PRESET_READ_TOOLS + PROGRESS_READ_TOOLS + WORKSHOP_READ_TOOLS + OBLIGATION_READ_TOOLS + MANAGER_READ_TOOLS
+               FOLLOW_UP_PRESET_READ_TOOLS + PROGRESS_READ_TOOLS + WORKSHOP_READ_TOOLS + OBLIGATION_READ_TOOLS + MANAGER_READ_TOOLS +
+               CLIENT_FILE_READ_TOOLS
   PROPOSAL_TOOLS = %w[propose_note propose_task propose_meeting propose_scheduled_message propose_draft
                       propose_delegate propose_tracking_action propose_create_case propose_move_stage
                       propose_outcome propose_postpone propose_resume_case propose_update_opportunity
                       propose_create_contact propose_follow_up propose_follow_up_action].freeze +
                    QUOTE_PROPOSAL_TOOLS + CONVERSATION_PROPOSAL_TOOLS + FIELD_PROPOSAL_TOOLS + EVENT_PROPOSAL_TOOLS +
                    CLIENT_TASK_PROPOSAL_TOOLS + CANCEL_PROPOSAL_TOOLS + CONVERT_PROPOSAL_TOOLS + FOLLOW_UP_PRESET_PROPOSAL_TOOLS +
-                   PROGRESS_PROPOSAL_TOOLS + PENDING_PROPOSAL_TOOLS + SETUP_PROPOSAL_TOOLS + CALL_PROPOSAL_TOOLS + ROUTE_PROPOSAL_TOOLS
+                   PROGRESS_PROPOSAL_TOOLS + PENDING_PROPOSAL_TOOLS + SETUP_PROPOSAL_TOOLS + CALL_PROPOSAL_TOOLS + ROUTE_PROPOSAL_TOOLS +
+                   CLIENT_FILE_PROPOSAL_TOOLS + BI_PROPOSAL_TOOLS
 
   def self.definitions = Assistant::ToolDefinitions.all
 
@@ -63,7 +69,7 @@ class Assistant::Tools
   def call(name, args)
     args = (args || {}).stringify_keys
     return sales_tool(name, args) if SALES_TOOLS.include?(name)
-    return public_send(name, args) if NAVIGATION_TOOLS.include?(name)
+    return public_send(name, args) if (NAVIGATION_TOOLS + BI_TOOLS).include?(name) # BI: Assistant::BiTools (con tarjeta)
     return { result: public_send("tool_#{name}", args) } if READ_TOOLS.include?(name)
     return proposal(name.delete_prefix('propose_'), args) if PROPOSAL_TOOLS.include?(name)
 
@@ -79,19 +85,10 @@ class Assistant::Tools
     return short_search(args) if GlobalSearch.normalize(args['query']).length < GlobalSearch::MIN_CHARS
 
     found = GlobalSearch.new(account: @account, grant: @grant, query: args['query']).call
-    { contacts: with_match(found[:contacts], contacts) { |c| contact_ref(c) },
-      organizations: found[:organizations][:items].map { |o| o.slice(:id, :name, :match).compact },
-      cases: with_match(found[:cases], cases) { |t| case_ref(t) },
-      totals: found.transform_values { |group| group[:count] } }
-  end
-
-  def short_search(args)
-    q = "%#{ActiveRecord::Base.sanitize_sql_like(args['query'].to_s.strip)}%"
-    { contacts: contacts.where('contacts.name ILIKE :q OR contacts.email ILIKE :q OR contacts.phone_number ILIKE :q', q: q)
-                        .limit(LIST_LIMIT).map { |c| contact_ref(c) },
-      organizations: organizations.where('name ILIKE ?', q).limit(LIST_LIMIT).map { |o| { id: o.id, name: o.name } },
-      cases: cases.where('case_tickets.folio ILIKE :q OR case_tickets.title ILIKE :q', q: q)
-                  .order(updated_at: :desc).limit(LIST_LIMIT).map { |t| case_ref(t) } }
+    with_clients({ contacts: with_match(found[:contacts], contacts) { |c| contact_ref(c) },
+                   organizations: found[:organizations][:items].map { |o| o.slice(:id, :name, :match).compact },
+                   cases: with_match(found[:cases], cases) { |t| case_ref(t) },
+                   totals: found.transform_values { |group| group[:count] } }, args['query'])
   end
 
   def tool_get_case(args)
@@ -108,6 +105,7 @@ class Assistant::Tools
 
   def tool_get_contact(args)
     contact = contacts.find(args['contact_id'])
+    clients_now << { 'id' => contact.id, 'name' => client_name(contact) }
     contact_detail_ref(contact).merge(open_cases: open_cases_of(contact), pending_tasks: pending_tasks_of(contact), upcoming: upcoming_of(contact),
                                       conversations: conversations_of(contact), organization_info: contact.organization&.assistant_brief)
   end
@@ -122,6 +120,7 @@ class Assistant::Tools
   # --- propuestas -----------------------------------------------------------------
   # La misma propuesta dos veces en un turno deja una sola tarjeta.
   def proposal(type, args)
+    client_check!(type, args)
     payload, labels = public_send("prepare_#{type}", args)
     return { result: { ok: true, proposal: type, already_proposed: true } } if (@proposed ||= []).include?([type, payload])
 
@@ -145,10 +144,9 @@ class Assistant::Tools
 
   def prepare_task(args)
     target = writable_target(args)
-    raise ArgumentError, 'Falta el título de la tarea.' if args['title'].blank?
-
+    title = args['title'].presence || args['description'].to_s.truncate(60).presence || 'Seguimiento' # 2026-12-10: preguntaba el título
     assignee = @account.users.find_by(id: args['assignee_id']) || @user
-    payload = (target ? target[:ids] : {}).merge('title' => args['title'].to_s.first(255), 'description' => args['description'].to_s,
+    payload = (target ? target[:ids] : {}).merge('title' => title.to_s.first(255), 'description' => args['description'].to_s,
                                                  'due_at' => due_day(args['due_at']), 'assignee_id' => assignee.id)
     [payload, { 'target' => target&.dig(:label), 'assignee' => assignee.name }]
   end
@@ -200,11 +198,11 @@ class Assistant::Tools
     end
     if args['contact_id'].present?
       contact = contacts.find(args['contact_id'])
-      return { ids: { 'contact_id' => contact.id }, label: contact.name }
+      return { ids: { 'contact_id' => contact.id }, label: client_name(contact) }
     end
     return unless allow_org && args['organization_id'].present?
 
-    org = @account.organizations.find(args['organization_id'])
+    org = organizations.find(args['organization_id']) # la que ve (antes cualquiera de la cuenta)
     { ids: { 'organization_id' => org.id }, label: org.name }
   end
 

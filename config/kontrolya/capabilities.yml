@@ -233,3 +233,10 @@ profitability:
   general: true
   depends: [time, contracts]
   sectors: [S1]
+control_board:
+  code: C-TABLERO
+  name: Tablero de control
+  about: "Tableros con semáforo: qué controlar, su meta y qué hacer en cada color; el dashboard se genera solo, con detalle por indicador, avisos y propuestas, vista de celular y Dali. Se arma en Dali · Constructor › Tableros."
+  status: ready
+  beta: true
+  sectors: [S1, S2, S3, S4, S5, S6, S7]
