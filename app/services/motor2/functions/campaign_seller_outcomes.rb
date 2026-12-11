@@ -64,7 +64,16 @@ class Motor2::Functions::CampaignSellerOutcomes
     note("🎯 Lo logró: #{text}")
     label('achieved')
     verify_payment(text) if @tracking.contract
+    return acknowledged(text) if TrackingCampaigns::CommunicateRepeats.applies?(@tracking.tracking_campaign)
+
     finish("Logrado: #{text}")
+  end
+
+  # Comunicar: acusó recibo, así que ya no salen las repeticiones; pero si después pregunta algo, la IA le contesta
+  # (terminado con «follow_up»: Motor2.tracking_for lo encuentra y Motor2::FollowUp.revive! lo retoma).
+  def acknowledged(text)
+    @tracking.update_columns(status: 'completed', outcome: "Logrado: #{text}".first(250), # rubocop:disable Rails/SkipsModelValidations
+                             motor2_state: state.merge('follow_up' => true), updated_at: Time.current)
   end
 
   # Recordar: «ya pagué» lo dice el cliente; queda una tarea para que el responsable del contrato lo verifique.

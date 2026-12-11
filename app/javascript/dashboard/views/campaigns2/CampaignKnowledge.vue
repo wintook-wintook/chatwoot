@@ -28,14 +28,25 @@ export default {
     hiddenFacts: { type: Array, default: () => [] },
     // Encuesta con su propio paso de preguntas (SurveyQuestions): aquí no se piden.
     noSurvey: { type: Boolean, default: false },
+    // Comunicar: preguntas y ligas dentro de «Más opciones», cerrado (abierto si ya tiene alguna).
+    extrasFolded: { type: Boolean, default: false },
   },
   emits: ['update:brief'],
   data() {
-    return { linkUses: LINK_USES, maxLinks: MAX_LINKS };
+    return {
+      linkUses: LINK_USES,
+      maxLinks: MAX_LINKS,
+      extrasOpen:
+        !!(this.brief.objections || []).length ||
+        !!(this.brief.links || []).length,
+    };
   },
   computed: {
     isSurvey() {
       return this.kind === 'survey';
+    },
+    showExtras() {
+      return !this.isSurvey && (!this.extrasFolded || this.extrasOpen);
     },
     fields() {
       return ((this.kit && this.kit.facts) || ['more']).filter(
@@ -131,7 +142,9 @@ export default {
 
 <template>
   <div class="flex flex-col gap-3">
-    <p class="m-0 text-xs text-slate-500">{{ t('HINT') }}</p>
+    <p v-if="!extrasFolded" class="m-0 text-xs text-slate-500">
+      {{ t('HINT') }}
+    </p>
 
     <!-- Encuesta: las preguntas -->
     <section
@@ -171,6 +184,7 @@ export default {
 
     <!-- Los datos (lo que sabe) -->
     <section
+      v-if="fields.length"
       class="flex flex-col gap-2 p-3 border rounded-md border-slate-100 dark:border-slate-700"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -206,9 +220,19 @@ export default {
       </label>
     </section>
 
+    <button
+      v-if="extrasFolded && !isSurvey"
+      type="button"
+      class="self-start text-sm text-woot-600 hover:underline"
+      data-test="knowledge-extras"
+      @click="extrasOpen = !extrasOpen"
+    >
+      {{ extrasOpen ? t('EXTRAS_HIDE') : t('EXTRAS_SHOW') }}
+    </button>
+
     <!-- Preguntas y objeciones -->
     <section
-      v-if="!isSurvey"
+      v-if="showExtras"
       class="flex flex-col gap-2 p-3 border rounded-md border-slate-100 dark:border-slate-700"
     >
       <p class="m-0 text-sm font-semibold">{{ t('FAQ_TITLE') }}</p>
@@ -261,7 +285,7 @@ export default {
 
     <!-- Ligas -->
     <section
-      v-if="!isSurvey"
+      v-if="showExtras"
       class="flex flex-col gap-2 p-3 border rounded-md border-slate-100 dark:border-slate-700"
     >
       <p class="m-0 text-sm font-semibold">{{ t('LINKS.TITLE') }}</p>

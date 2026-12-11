@@ -13,6 +13,7 @@
 #          la foto del producto del Catálogo, sin volver a subirla; va «cuando muestre interés»)
 #   PATCH  motor2_campaigns/:motor2_campaign_id/files/:id      { rules } | { file } (multipart: «Reemplazar archivo»)
 #   DELETE motor2_campaigns/:motor2_campaign_id/files/:id
+#   POST   motor2_campaigns/:motor2_campaign_id/files/:id/read  Ofrecer: «Leer el flyer con IA» → { flyer } (no guarda)
 class Api::V1::Accounts::Motor2Campaigns::FilesController < Api::V1::Accounts::BaseController
   MAX_FILES = 10
   FLAGS = %w[first interest ask confirm].freeze
@@ -22,7 +23,7 @@ class Api::V1::Accounts::Motor2Campaigns::FilesController < Api::V1::Accounts::B
   wrap_parameters false
 
   before_action :set_campaign
-  before_action :set_file, only: %i[update destroy]
+  before_action :set_file, only: %i[update destroy read]
 
   def index = render(json: { files: @campaign.files.order(:id).map { |f| file_json(f) } })
 
@@ -47,6 +48,11 @@ class Api::V1::Accounts::Motor2Campaigns::FilesController < Api::V1::Accounts::B
   def destroy
     @file.destroy!
     head :ok
+  end
+
+  def read
+    result = TrackingCampaigns::FlyerReader.new(@campaign).call(@file)
+    result[:error] ? render_error(result[:error]) : render(json: result)
   end
 
   private

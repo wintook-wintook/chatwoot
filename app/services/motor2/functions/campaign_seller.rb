@@ -5,7 +5,7 @@
 # resuelve 2–3 dudas y pasa el relevo (Motor2::Relay) a quien sigue. Lo que contestó en su asistente
 # (motor2['answers']):
 #
-#   purpose          invite | offer | reactivate | renew | survey (para qué es la campaña)
+#   purpose          invite | offer | reactivate | renew | survey | communicate (para qué es la campaña)
 #   offer_what       qué ofrece (o a qué invita) · facts: la ficha · links: las ligas con su uso
 #   offer_goal       qué cuenta como logrado (TrackingCampaigns::CampaignKit::GOALS) · goal_keyword
 #   replies / labels respuestas fijas y etiquetas del contacto (TrackingCampaigns::CampaignKit)
@@ -21,7 +21,7 @@ class Motor2::Functions::CampaignSeller
   include Motor2::Functions::Extras
 
   KEY = 'campaign_seller'
-  PURPOSES = %w[invite offer reactivate renew survey].freeze
+  PURPOSES = %w[invite offer reactivate renew survey communicate].freeze
   TEXTS = %w[tone purpose offer_what offer_details offer_goal relay price_source business_what business_who
              business_coverage business_why business_practical].freeze
   CHOICES = { 'purpose' => PURPOSES, 'offer_goal' => TrackingCampaigns::CampaignKit::GOALS, 'relay' => %w[agent person] }.freeze
@@ -33,7 +33,9 @@ class Motor2::Functions::CampaignSeller
     'offer' => 'OFRECER algo (producto, servicio o promoción).',
     'reactivate' => 'REACTIVAR a un cliente que hace tiempo no compra: que vuelva.',
     'renew' => 'RECORDAR algo que le toca (vencimiento, pago, renovación) para que lo haga a tiempo.',
-    'survey' => 'ENCUESTA de satisfacción: que conteste las preguntas (guardar_respuesta).'
+    'survey' => 'ENCUESTA de satisfacción: que conteste las preguntas (guardar_respuesta).',
+    'communicate' => 'COMUNICAR algo (una felicitación, una noticia, un aviso, un flyer). No persigues nada: NO vendas, no ' \
+                     'ofrezcas ni insistas; contesta lo que pregunte solo con LA FICHA y tus fuentes.'
   }.freeze
 
   def self.sanitize(raw)
@@ -73,6 +75,14 @@ class Motor2::Functions::CampaignSeller
 
   def invite? = purpose == 'invite'
 
+  def communicate? = purpose == 'communicate'
+
+  # Comunicar no tiene seguimiento corto: las repeticiones son las que programó la empresa.
+  def follow_up = communicate? ? nil : super
+
+  # Cómo escribe la IA los mensajes a quien no ha contestado (Motor2::CampaignPersuasion): Comunicar con acuse pide confirmar.
+  def persuasion_kind = communicate? && goal == 'receipt' ? 'communicate_receipt' : purpose
+
   def appointment? = !survey? && !invite? && answer(:offer_goal) == 'appointment' && appointment_user_ids.any?
 
   def appointment_user_ids = Array(answer(:appointment_user_ids)).map(&:to_i)
@@ -99,8 +109,8 @@ class Motor2::Functions::CampaignSeller
   def skills
     { 'campaign' => { 'on' => true },
       'knowledge' => { 'on' => !survey? },
-      'recommend' => { 'on' => !survey? && price_source == 'catalog' },
-      'quote' => { 'on' => !survey? && quote_mode != 'off' },
+      'recommend' => { 'on' => !survey? && !communicate? && price_source == 'catalog' },
+      'quote' => { 'on' => !survey? && !communicate? && quote_mode != 'off' },
       'handoff' => { 'on' => true, 'when' => 'pide hablar con una persona o se molesta' }.merge(handoff_target.transform_keys(&:to_s)),
       'appointments' => { 'on' => appointment?, 'kind' => 'llamada', 'when' => 'le interesa y quiere una cita',
                           'user_ids' => appointment_user_ids, 'minutes' => answer(:appointment_minutes) } }
@@ -120,7 +130,10 @@ class Motor2::Functions::CampaignSeller
     'done' => 'que lo haga y te confirme que YA lo hizo (ya_lo_hizo); «sí, luego lo hago» no cuenta.',
     'relay' => 'que le interese: en cuanto lo quiera, pásalo a quien sigue (le_interesa).',
     'appointment' => 'que agende una cita (ver_horarios y agendar_cita).',
-    'answers' => 'que conteste la encuesta (guardar_respuesta).'
+    'answers' => 'que conteste la encuesta (guardar_respuesta).',
+    'none' => 'nada: solo que le llegue. Si agradece o devuelve el saludo, contesta en corto y cálido, sin ofrecer nada.',
+    'receipt' => 'que confirme que lo recibió (acuso_recibo): «recibido», «enterado», «ok», «gracias» o 👍 cuentan; una ' \
+                 'pregunta sola todavía no.'
   }.freeze
 
   def goal = TrackingCampaigns::CampaignKit.goal(purpose, answer(:offer_goal))

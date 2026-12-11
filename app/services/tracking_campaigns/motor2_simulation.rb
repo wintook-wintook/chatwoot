@@ -49,6 +49,7 @@ class TrackingCampaigns::Motor2Simulation
   # Cuánto después del primero sale el toque n (nil el primero).
   def wait(touch)
     return nil if touch == 1
+    return { at: TrackingCampaigns::CommunicateRepeats.times(@campaign)[touch - 2]&.iso8601 } if communicate?
 
     unit = data['every_unit'] == 'hours' ? 'hours' : 'days'
     { value: (touch - 1) * (data['every_value'].presence || 2).to_i, unit: unit }
@@ -116,8 +117,17 @@ class TrackingCampaigns::Motor2Simulation
     Motor2::Skills::Files.with_rule(config, 'interest', config.attachments).first(Motor2::Skills::Files::MAX_PER_MESSAGE)
   end
 
+  def communicate? = TrackingCampaigns::CommunicateRepeats.applies?(@campaign)
+
+  # Comunicar no persigue nada: acusa recibo (si se pide), pide una persona o pide que ya no le escriban.
+  def communicate_outcomes
+    list = [*negative_outcomes.drop(1), { kind: 'handoff', to: person_name(function.handoff_target) }]
+    function.goal == 'receipt' ? [goal_outcome, *list] : list
+  end
+
   def outcomes
     return [] unless function.respond_to?(:survey?)
+    return communicate_outcomes if communicate?
 
     # Con la información completa, las imágenes «con la información» van con ella; sin ella, cuando muestra interés.
     list = [goal_outcome, *negative_outcomes, { kind: 'handoff', to: person_name(function.handoff_target) }]

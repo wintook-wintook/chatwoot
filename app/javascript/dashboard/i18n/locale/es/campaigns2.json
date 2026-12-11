@@ -84,6 +84,10 @@
       "survey": {
         "TITLE": "Encuesta",
         "ABOUT": "Hasta 3 preguntas. Con una calificación baja levanta un caso."
+      },
+      "communicate": {
+        "TITLE": "Comunicar",
+        "ABOUT": "Una felicitación, una noticia, un aviso o un flyer. No vende ni persigue nada: contesta con tus fuentes. Si quieres, pide acuse de recibido."
       }
     },
     "GOAL": {
@@ -134,13 +138,15 @@
         "offer": "Nombre corto de lo que ofreces",
         "invite": "Nombre corto del evento",
         "reactivate": "Nombre corto de la oferta para volver",
-        "renew": "Nombre corto de lo que le toca"
+        "renew": "Nombre corto de lo que le toca",
+        "communicate": "Qué comunicas (nombre corto)"
       },
       "WHAT_PLACEHOLDER": {
         "offer": "Mantenimiento de minisplit con 20%",
         "invite": "Lanzamiento de la nueva app",
         "reactivate": "15% en tu próxima compra",
-        "renew": "Renovación de tu póliza"
+        "renew": "Renovación de tu póliza",
+        "communicate": "Felicitación de Navidad"
       },
       "REST_DAYS": "No escribirle si otra campaña le escribió hace menos de",
       "DAYS": "días",
@@ -480,7 +486,9 @@
         "future_yes": "Aceptan la próxima",
         "auto_replied": "Solo su respuesta automática",
         "unpaid": "Sin pagar",
-        "held": "En espera"
+        "held": "En espera",
+        "RECEIPT": "Acusaron recibo",
+        "NO_RECEIPT": "Sin acuse"
       },
       "CLOSE": "Cerrar",
       "LIST_TITLE": "Lista «{name}»",
@@ -539,7 +547,10 @@
           "hours": "Fuera de horario · sale {until}"
         }
       },
-      "NOT_LAUNCHED_TEST": "Aún no se ha lanzado; la prueba real es aparte. Por eso no hay «Pausar»: lánzala desde «Editar › Revisar y lanzar»."
+      "NOT_LAUNCHED_TEST": "Aún no se ha lanzado; la prueba real es aparte. Por eso no hay «Pausar»: lánzala desde «Editar › Revisar y lanzar».",
+      "KIND_RECEIPT": "Acusaron recibo: {n}",
+      "KIND_NO_RECEIPT": "Sin acuse: {n}",
+      "KIND_NO_GOAL": "Sin objetivo: solo se comunicó."
     },
     "LIST": {
       "HINT": "Para una audiencia que no te conoce. La lista se limpia antes de crear nada: sin correo o mal escrito, repetidos, de rol (info@, ventas@…), que se dieron de baja o rebotaron antes y dominios que no reciben correo. Si el correo ya es de un contacto tuyo, se usa ese. Los nuevos quedan en cuarentena: no salen en Contactos hasta que contestan o dan clic; los que nunca contestan se borran solos.",
@@ -625,10 +636,13 @@
         "done": "confirma que ya lo hizo",
         "relay": "le interesa",
         "appointment": "agenda la cita",
-        "answers": "contesta la encuesta"
+        "answers": "contesta la encuesta",
+        "receipt": "confirma que lo recibió"
       },
       "LABEL": "Etiqueta: «{label}».",
-      "OPENER_TITLE": "Primer mensaje"
+      "OPENER_TITLE": "Primer mensaje",
+      "REPEAT": "Repetición {n}",
+      "REPEATS_GO_ON": "Las repeticiones salen aunque conteste; se detienen si acusa recibo (cuando lo pides), si pide que ya no le escriban o si alguien de tu equipo le escribe."
     },
     "TEST_RUN": {
       "INTRO": "Manda la campaña de verdad, solo a ti o a tu equipo, con los recordatorios cada pocos minutos. Llegan los mensajes, se crean las conversaciones y el relevo como con un cliente. No cuenta en los resultados.",
@@ -688,7 +702,8 @@
         "confirm_offer": "Al agendar la cita o decir que ya compró (también con la palabra clave)",
         "confirm_reactivate": "Al agendar la cita o decir que ya compró (también con la palabra clave)",
         "confirm_renew": "Al decir que ya pagó o renovó (también con la palabra clave)",
-        "first": "Desde el primer envío (va con el primer mensaje; en WhatsApp solo si no sale como plantilla)"
+        "first": "Desde el primer envío (va con el primer mensaje; en WhatsApp solo si no sale como plantilla)",
+        "confirm_communicate": "Al confirmar que lo recibió"
       },
       "ADD": "+ Subir imágenes o archivos",
       "UPLOADING": "Subiendo…",
@@ -731,19 +746,22 @@
         "reactivate": "Información completa · si le interesa, se manda",
         "renew": "Información completa · si pide los detalles (opcional)",
         "invite": "Información completa · si quiere saber del evento",
-        "survey": "Si acepta, las preguntas"
+        "survey": "Si acepta, las preguntas",
+        "communicate": "Información completa · si pide los detalles (opcional)"
       },
       "INFO_HINT": {
         "offer": "Sale tal cual y una sola vez: el copy (qué es, precio, vigencia) con la liga. Una duda concreta se contesta con la ficha, sin mandar esto.",
         "reactivate": "Sale tal cual y una sola vez: la oferta para que vuelva, con la liga si hay.",
         "renew": "Sale tal cual: su fecha ({{vence}}), su monto ({{monto}}) y cómo hacerlo. Si tu plantilla ya trae todo, déjalo vacío.",
-        "invite": "Sale tal cual y una sola vez: el flyer, el copy y la liga de registro. Si el objetivo es registrarse, termina con «escríbeme REGISTRADO»."
+        "invite": "Sale tal cual y una sola vez: el flyer, el copy y la liga de registro. Si el objetivo es registrarse, termina con «escríbeme REGISTRADO».",
+        "communicate": "Sale tal cual y una sola vez si pide más detalles. Si tu primer mensaje ya trae todo, déjalo vacío."
       },
       "INFO_PLACEHOLDER": {
         "offer": "Mantenimiento preventivo con 30% de descuento…\n• Incluye revisión de frenos y aceite\n• Precio: $1,800 (antes $2,600)\n• Válido hasta el 30 de noviembre\n\n¿Te lo aparto?",
         "reactivate": "Te extrañamos, {{contacto}}. Para que regreses: …\n\n¿Lo quieres?",
         "renew": "Tu póliza vence el 15 de diciembre. Para renovarla: …\n\n¿La renuevo?",
-        "invite": "Expo Industrial · 30 de noviembre, 10:00 a 18:00\nLugar: Cintermex, sala B\nAgenda: …\n\n¿Te confirmo tu lugar?"
+        "invite": "Expo Industrial · 30 de noviembre, 10:00 a 18:00\nLugar: Cintermex, sala B\nAgenda: …\n\n¿Te confirmo tu lugar?",
+        "communicate": "A partir del 15 de diciembre atendemos de 9 a 14 h…\n• Sábados cerrado\n• Urgencias: 33 1234 5678"
       },
       "INFO_COUNT": "{n} de {max} caracteres",
       "INFO_FILES": "Las imágenes y archivos marcados «Cuando muestre interés» van con este mensaje (primero la imagen y luego el texto). Sin este mensaje, contesta con la ficha.",
@@ -754,7 +772,8 @@
         "reactivate": "Después: resuelve sus dudas y lo lleva al cierre; cuando lo quiere, pasa a quien elegiste.",
         "renew": "Después: resuelve sus dudas y lo lleva a renovar; cuando acepta, pasa a quien elegiste o cotiza.",
         "invite": "Después: resuelve sus dudas y le pregunta si va; queda «Confirmó» o «No va» en la lista del evento.",
-        "survey": "Después: guarda cada respuesta; con una calificación baja levanta un caso."
+        "survey": "Después: guarda cada respuesta; con una calificación baja levanta un caso.",
+        "communicate": "Después: contesta lo que pregunte con la ficha y tus fuentes, sin vender; si pide una persona, la pasa a quien elegiste."
       },
       "SOURCES": {
         "contact_first_name": "Nombre del contacto",
@@ -779,7 +798,8 @@
         "AI_WRITES": "(sin información completa: la escribe la IA)",
         "AFTER": {
           "sale": "A partir de aquí, el vendedor contesta sus dudas y lo lleva al cierre.",
-          "survey": "Sigue con las demás preguntas, una por mensaje."
+          "survey": "Sigue con las demás preguntas, una por mensaje.",
+          "communicate": "A partir de aquí, contesta con tus fuentes sin vender; si pide una persona, la pasa."
         }
       },
       "TOUCH_TITLE": "Recordatorio {n} · si no contesta",
@@ -790,10 +810,13 @@
         "offer": "{{contacto}}, ¿pudiste ver lo de {{oferta}}?",
         "reactivate": "{{contacto}}, ¿te interesa lo que te mandamos?",
         "renew": "{{contacto}}, te recuerdo que tu {{que_vence}} vence el {{vence}}.",
-        "survey": "{{contacto}}, tu opinión nos ayuda mucho. ¿Nos regalas un minuto?"
+        "survey": "{{contacto}}, tu opinión nos ayuda mucho. ¿Nos regalas un minuto?",
+        "communicate": "{{contacto}}, ¿nos confirmas que recibiste lo de {{oferta}}?"
       },
       "INFO_PREVIEW": "a la derecha ves cómo le llega",
-      "LINKS_AUTO": "Se agregan solas al final: {names}. Si escribes la liga en el texto, ya no se repite."
+      "LINKS_AUTO": "Se agregan solas al final: {names}. Si escribes la liga en el texto, ya no se repite.",
+      "REPEAT_TITLE": "Repetición {n}",
+      "REPEAT_HINT": "El mismo mensaje, con su plantilla, en la fecha que programaste."
     },
     "KNOWLEDGE": {
       "HINT": "Es lo ÚNICO que sabe la IA de esta campaña: si le preguntan algo que no está aquí ni en sus fuentes, dice que no tiene ese dato.",
@@ -822,7 +845,9 @@
         "purpose": "Para qué es la encuesta",
         "duration": "Cuánto tarda",
         "use": "Qué se hace con las respuestas",
-        "more": "Más datos"
+        "more": "Más datos",
+        "notice": "Lo que comunicas",
+        "contact_how": "A dónde acudir o a quién preguntar"
       },
       "PLACEHOLDERS": {
         "invite": {
@@ -858,6 +883,13 @@
           "purpose": "Mejorar el servicio",
           "duration": "1 minuto",
           "use": "Las lee el gerente de servicio"
+        },
+        "communicate": {
+          "notice": "Les deseamos una feliz Navidad · o: cambiamos de horario, de 9 a 14 h desde el 15 de diciembre",
+          "when": "Desde el 15 de diciembre",
+          "place": "Sucursal Centro y en línea",
+          "audience": "Todos los clientes",
+          "contact_how": "Escríbenos por aquí o llama al 33 1234 5678"
         }
       },
       "FAQ_TITLE": "Preguntas y objeciones autorizadas",
@@ -878,7 +910,9 @@
           "problem": "Solo si tiene un problema (no le llegó el correo…)"
         },
         "URL": "https://"
-      }
+      },
+      "EXTRAS_SHOW": "Más opciones: preguntas autorizadas y ligas",
+      "EXTRAS_HIDE": "Ocultar preguntas y ligas"
     },
     "REPLIES": {
       "HINT": "Vacío = el texto en gris. La IA lo escribe tal cual (si además preguntó algo, lo contesta antes).",
@@ -888,7 +922,9 @@
         "done": "Confirma que ya lo hizo",
         "relay": "Le interesa (pasa a quien sigue)",
         "appointment": "Agenda la cita",
-        "answers": "Termina la encuesta"
+        "answers": "Termina la encuesta",
+        "receipt": "Confirma que lo recibió (acuse de recibido)",
+        "none": "Sin objetivo"
       },
       "MOMENTS": {
         "not_now": "No esta vez",
@@ -901,7 +937,8 @@
         "offer": "«No me manden promociones», «no me interesan sus ofertas»",
         "reactivate": "«No me escriban para esto», «ya no compro con ustedes»",
         "renew": "«No me recuerden esto», «ya no lo voy a renovar»",
-        "survey": "«No quiero contestar encuestas»"
+        "survey": "«No quiero contestar encuestas»",
+        "communicate": "«No me manden estos mensajes», «no me interesa esta información»"
       },
       "ABOUT": {
         "achieved": "Termina como logrado.",
@@ -1017,7 +1054,7 @@
         "review": "Revisar y lanzar"
       },
       "HINTS": {
-        "offer": "Qué ofreces (del Catálogo), a qué precio de promoción, hasta cuándo y lo que la IA debe saber.",
+        "offer": "Qué ofreces (del Catálogo o de un flyer), a qué precio de promoción, hasta cuándo y lo que la IA debe saber.",
         "interest": "Qué hace la IA cuando le interesa. Elige una opción; abajo sale solo lo que necesita.",
         "audience": "Por qué canal y a quién le llega la oferta.",
         "messages": "El primer mensaje, los recordatorios a quien no contesta, la información completa, qué pasa si contesta y luego se calla y, con vigencia, el aviso antes de que termine.",
@@ -1064,7 +1101,33 @@
       "ENDS_AT_VALIDITY": "Termina sola cuando vence la promoción.",
       "SILENT_TITLE": "Si contestó y luego se calla",
       "SILENT_HINT": "Para quien ya platicó y dejó de contestar. A quien nunca contestó le llegan los de «Si no contesta».",
-      "WHO": "A quién se lo ofreces"
+      "WHO": "A quién se lo ofreces",
+      "SOURCES": {
+        "catalog": "Del Catálogo",
+        "flyer": "No está en el Catálogo (de un flyer)"
+      },
+      "FLYER": {
+        "HINT": "Sube el flyer (va con el primer mensaje) y «Leer el flyer con IA» llena los datos. La IA del vendedor no ve la imagen: lo que dice el flyer tiene que quedar escrito aquí. Revisa los datos y pulsa «Agregar a la oferta».",
+        "UPLOAD": "Subir el flyer",
+        "OTHER": "Subir otro",
+        "UPLOADING": "Subiendo…",
+        "UPLOADED": "Flyer: {name} · va con el primer mensaje",
+        "READ": "Leer el flyer con IA",
+        "READ_DONE": "Listo: revisa lo que leyó la IA antes de agregarlo.",
+        "READ_ERROR": "La IA no pudo leer el flyer; escribe los datos.",
+        "NAME": "Qué ofreces (nombre)",
+        "PRICE": "Precio normal",
+        "PROMO": "Precio de promoción",
+        "DESCRIPTION": "Qué es y qué incluye",
+        "ADD": "Agregar a la oferta",
+        "ADD_HINT": "Queda como «No catalogado»: la IA lo dice con su precio y lo puede cotizar, y no sale entre tus productos del Catálogo.",
+        "ALREADY": "Ese producto ya está en la oferta.",
+        "ADD_ERROR": "No se pudo agregar el producto.",
+        "UPLOAD_ERROR": "No se pudo subir el flyer.",
+        "IMAGE_TYPE": "WhatsApp solo acepta imágenes JPG o PNG.",
+        "ABOUT": "Flyer de la oferta",
+        "TAG": "No catalogado"
+      }
     },
     "REACT_FLOW": {
       "STEPS": {
@@ -1195,6 +1258,44 @@
         "REPLY_TITLE": "Qué le contesta al cliente",
         "REPLY_HINT": "Sale tal cual al terminar la encuesta si alguna respuesta fue baja. Vacío = el texto en gris."
       }
+    },
+    "COMMUNICATE_FLOW": {
+      "STEPS": {
+        "notice": "Lo que comunicas",
+        "audience": "A quién",
+        "messages": "Mensajes",
+        "replies": "Cuando contesta",
+        "review": "Revisar y lanzar"
+      },
+      "HINTS": {
+        "notice": "Qué comunicas, si pides acuse de recibido, la información (un solo campo) y el flyer.",
+        "audience": "Por qué canal y a quién le llega.",
+        "messages": "El mensaje y sus repeticiones programadas, cada uno con su plantilla (en WhatsApp el flyer va en el encabezado).",
+        "replies": "Qué contesta y la etiqueta que le queda, y a quién pasa si pide hablar con una persona.",
+        "review": "Cuándo sale, la revisión y las pruebas."
+      },
+      "WHO": "A quién se lo comunicas",
+      "MESSAGE": {
+        "WHAT": "Qué comunicas (nombre corto)",
+        "WHAT_PLACEHOLDER": "Felicitación de Navidad",
+        "WHAT_HINT": "Lo usan los mensajes como {{oferta}} y lo ves en la lista de campañas.",
+        "RECEIPT": "Pedir acuse de recibido",
+        "RECEIPT_OFF": "Apagado: solo se manda y la IA contesta lo que pregunten. Para una felicitación, una noticia o un flyer.",
+        "RECEIPT_ON": "La IA le pide que confirme que lo recibió («recibido», «enterado», «ok», 👍 cuentan) y en Resultados ves quién acusó recibo y quién no. Las repeticiones solo le llegan a quien no ha confirmado.",
+        "INFO": "La información",
+        "INFO_PLACEHOLDER": "Todo lo que quieras que sepa la IA: lo que comunicas, fechas, lugares, a quién preguntar… Con esto y tus fuentes contesta lo que pregunten.",
+        "INFO_HINT": "{n}/1500 · La IA no ve el flyer: lo importante escríbelo aquí."
+      },
+      "REPEATS": {
+        "TITLE": "Repeticiones programadas",
+        "HINT": "El mismo mensaje vuelve a salir en estas fechas, con su plantilla. Le llegan todas aunque conteste; solo se detienen si pide que ya no le escriban. También se detienen si alguien de tu equipo le escribe.",
+        "HINT_RECEIPT": "El mismo mensaje vuelve a salir en estas fechas, con su plantilla, a quien todavía no acusa recibo. En cuanto confirma, ya no le llegan. También se detienen si alguien de tu equipo le escribe.",
+        "ROW": "Repetición {n}:",
+        "ADD": "+ Agregar repetición"
+      },
+      "TAB": "El mensaje y sus repeticiones",
+      "PACE": "Se repite en estas fechas: {dates}. Contestar no las detiene.",
+      "PACE_NONE": "Solo el mensaje, sin repeticiones."
     },
     "DALI_WRITER": {
       "OPEN": "✨ Redactar con Dali",

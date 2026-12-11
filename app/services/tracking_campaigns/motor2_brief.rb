@@ -2,7 +2,7 @@
 
 # Campaña con IA (Motor 2.0) — lo que trae la campaña (la campaña arma su agente: TrackingCampaigns::CampaignAgent):
 #
-#   brief    { kind        offer | invite | reactivate | renew | survey   (para qué es)
+#   brief    { kind        offer | invite | reactivate | renew | survey | communicate   (para qué es)
 #              offer_what  el nombre corto de lo que ofrece / a qué invita (llena {{oferta}} y las plantillas)
 #              offer_goal  qué cuenta como logrado (TrackingCampaigns::CampaignKit::GOALS, según el tipo)
 #              goal_keyword  con «external»: la palabra con la que avisa que ya lo hizo (REGISTRADO)
@@ -28,7 +28,7 @@
 #
 # El agente lo recibe como si lo hubiera contestado en su asistente (seller_answers → Motor2::Config).
 module TrackingCampaigns::Motor2Brief
-  KINDS = %w[offer invite reactivate renew survey].freeze
+  KINDS = TrackingCampaigns::CampaignKit::KINDS
   GOALS = TrackingCampaigns::CampaignKit::GOALS
   UNITS = %w[hours days].freeze
   MAX_TOUCHES = 6
@@ -159,7 +159,7 @@ module TrackingCampaigns::Motor2Brief
   # El cuerpo del correo del toque n (1, 2…), o nil si lo escribe el agente. clicked: ya dio clic en una liga de la
   # campaña (sale su versión «si ya dio clic», si la tiene).
   def email_body(campaign, touch, clicked: false)
-    email = Array(campaign.touches.to_h['emails'])[touch.to_i - 1].to_h
+    email = TrackingCampaigns::CommunicateRepeats.email(campaign, Array(campaign.touches.to_h['emails']), touch.to_i - 1)
     (clicked && email['clicked_body'].presence) || email['body'].presence
   end
 end

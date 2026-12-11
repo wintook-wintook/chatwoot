@@ -293,7 +293,8 @@
       "service": "Service",
       "compliance": "Compliance",
       "history": "History",
-      "files": "Files"
+      "files": "Files",
+      "tasks": "To do"
     },
     "ADDRESSES": {
       "HINT": "The main address and the other addresses (consignees). Only one is for billing.",

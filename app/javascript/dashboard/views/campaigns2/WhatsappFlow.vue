@@ -53,6 +53,10 @@ export default {
     isSurvey() {
       return this.kind === 'survey';
     },
+    // Comunicar: después del primero son repeticiones del mismo mensaje, siempre con su plantilla (sin IA ni fijo).
+    isRepeat() {
+      return this.kind === 'communicate';
+    },
     // Toques a quien no contesta (después de la apertura): mensaje 2, 3…
     followUps() {
       return this.numbers.slice(1);
@@ -71,6 +75,16 @@ export default {
     },
   },
   methods: {
+    touchTitle(n) {
+      if (n === 1) return this.t('OPENER_TITLE');
+      return this.isRepeat
+        ? this.t('REPEAT_TITLE', { n: n - 1 })
+        : this.t('TOUCH_TITLE', { n: n - 1 });
+    },
+    touchHint(n) {
+      if (n === 1) return this.t('OPENER_HINT');
+      return this.isRepeat ? this.t('REPEAT_HINT') : this.t('TOUCH_HINT');
+    },
     t(key, params) {
       return this.$t(`CAMPAIGNS2.FLOW.${key}`, params);
     },
@@ -166,14 +180,14 @@ export default {
         class="flex flex-col gap-2 p-3 border rounded-md border-slate-100 dark:border-slate-700"
       >
         <p class="m-0 text-sm font-semibold">
-          {{ n === 1 ? t('OPENER_TITLE') : t('TOUCH_TITLE', { n: n - 1 }) }}
+          {{ touchTitle(n) }}
         </p>
         <p class="m-0 text-xs text-slate-500">
-          {{ n === 1 ? t('OPENER_HINT') : t('TOUCH_HINT') }}
+          {{ touchHint(n) }}
         </p>
         <label class="block">
           <span class="field-label">
-            {{ n === 1 ? t('OPENER_TEMPLATE') : t('TEMPLATE') }}
+            {{ n === 1 || isRepeat ? t('OPENER_TEMPLATE') : t('TEMPLATE') }}
           </span>
           <select
             class="!mb-0"
@@ -220,7 +234,7 @@ export default {
         </template>
         <!-- Con la ventana abierta: cada toque, la IA al momento o un fijo (la apertura, siempre su plantilla) -->
         <MessageChoice
-          v-if="n > 1"
+          v-if="n > 1 && !isRepeat"
           :value="fixedOf(n)"
           :ai="!fixedMode(n)"
           choose-mode
@@ -232,7 +246,10 @@ export default {
           @update:ai="setFixedMode(n, !$event)"
         />
       </section>
-      <p v-if="followUps.length" class="m-0 text-[11px] text-slate-500">
+      <p
+        v-if="followUps.length && !isRepeat"
+        class="m-0 text-[11px] text-slate-500"
+      >
         {{ t('TOUCHES_NOTE') }}
       </p>
     </template>

@@ -535,8 +535,9 @@ export default {
       </template>
     </section>
 
-    <!-- Agenda de hoy: reuniones a hora fija. -->
-    <aside class="flex-shrink-0 lg:w-80">
+    <!-- Agenda de hoy: reuniones a hora fija. El título en hasta 3 renglones (completo al pasar el mouse) y los botones
+         abajo, para que no le quiten ancho (2026-12-11). -->
+    <aside class="flex-shrink-0 lg:w-80 xl:w-[22rem]">
       <h2
         class="m-0 mb-2 text-xs font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400"
       >
@@ -549,11 +550,15 @@ export default {
         {{ $t('CASE_TICKETS.TASKS.MY_DAY.AGENDA_EMPTY') }}
       </p>
       <ul v-else class="flex flex-col gap-2 p-0 m-0 list-none">
-        <li v-for="m in agenda" :key="m.id" class="relative">
+        <li
+          v-for="m in agenda"
+          :key="m.id"
+          class="flex flex-col bg-white border rounded-lg border-slate-100 dark:bg-slate-800 dark:border-slate-700 hover:border-woot-300 dark:hover:border-woot-600"
+        >
           <button
             type="button"
-            class="flex items-start w-full gap-3 px-3 py-2 text-left bg-white border rounded-lg border-slate-100 dark:bg-slate-800 dark:border-slate-700 hover:border-woot-300 dark:hover:border-woot-600"
-            :class="{ 'pr-12': canCompleteMeeting(m), 'pr-24': canDecline(m) }"
+            class="flex items-start w-full gap-3 px-3 py-2 text-left"
+            :title="m.title"
             @click="$emit('openMeeting', m)"
           >
             <span
@@ -563,7 +568,8 @@ export default {
             </span>
             <span class="flex-1 min-w-0">
               <span
-                class="block text-sm truncate text-slate-800 dark:text-slate-100"
+                class="block text-sm break-words agenda-title text-slate-800 dark:text-slate-100"
+                data-test="my-day-agenda-title"
               >
                 {{ m.title }}
               </span>
@@ -588,30 +594,33 @@ export default {
               </span>
             </span>
           </button>
-          <!-- Completar la cita: pide el reporte de cierre (¿se realizó o no asistió?). -->
-          <woot-button
-            v-if="canCompleteMeeting(m)"
-            size="tiny"
-            variant="smooth"
-            color-scheme="secondary"
-            icon="checkmark"
-            class="!absolute top-2 right-2"
-            :title="$t('CASE_TICKETS.TASKS.COMPLETE_TITLE')"
-            :aria-label="$t('CASE_TICKETS.TASKS.COMPLETE_TITLE')"
-            data-test="my-day-complete-meeting"
-            @click="$emit('completeMeeting', m)"
-          />
-          <woot-button
-            v-if="canDecline(m)"
-            size="tiny"
-            variant="smooth"
-            color-scheme="alert"
-            class="!absolute top-2 right-2"
-            data-test="my-day-decline-meeting"
-            @click="declineMeeting(m)"
+          <!-- Completar la cita (pide el reporte de cierre) o «No puedo ir»: abajo, sin quitarle ancho al título. -->
+          <div
+            v-if="canCompleteMeeting(m) || canDecline(m)"
+            class="flex justify-end gap-1 px-3 pb-2 -mt-1"
           >
-            {{ $t('AGENDA_PARTICIPANTS.CANT_GO') }}
-          </woot-button>
+            <woot-button
+              v-if="canCompleteMeeting(m)"
+              size="tiny"
+              variant="smooth"
+              color-scheme="secondary"
+              icon="checkmark"
+              :title="$t('CASE_TICKETS.TASKS.COMPLETE_TITLE')"
+              :aria-label="$t('CASE_TICKETS.TASKS.COMPLETE_TITLE')"
+              data-test="my-day-complete-meeting"
+              @click="$emit('completeMeeting', m)"
+            />
+            <woot-button
+              v-if="canDecline(m)"
+              size="tiny"
+              variant="smooth"
+              color-scheme="alert"
+              data-test="my-day-decline-meeting"
+              @click="declineMeeting(m)"
+            >
+              {{ $t('AGENDA_PARTICIPANTS.CANT_GO') }}
+            </woot-button>
+          </div>
         </li>
       </ul>
 
@@ -625,3 +634,12 @@ export default {
     </aside>
   </div>
 </template>
+
+<style scoped>
+.agenda-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+</style>

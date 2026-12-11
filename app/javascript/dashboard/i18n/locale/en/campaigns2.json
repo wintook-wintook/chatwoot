@@ -84,6 +84,10 @@
       "survey": {
         "TITLE": "Survey",
         "ABOUT": "Up to 3 questions. A low score opens a case."
+      },
+      "communicate": {
+        "TITLE": "Communicate",
+        "ABOUT": "A greeting, news, a notice or a flyer. It does not sell or pursue anything: it answers with your sources. Optionally, ask for an acknowledgment of receipt."
       }
     },
     "GOAL": {
@@ -134,13 +138,15 @@
         "offer": "Short name of the offer",
         "invite": "Short name of the event",
         "reactivate": "Short name of the comeback offer",
-        "renew": "Short name of what is due"
+        "renew": "Short name of what is due",
+        "communicate": "What you communicate (short name)"
       },
       "WHAT_PLACEHOLDER": {
         "offer": "Mini-split maintenance 20% off",
         "invite": "New app launch",
         "reactivate": "15% off your next order",
-        "renew": "Your policy renewal"
+        "renew": "Your policy renewal",
+        "communicate": "Christmas greeting"
       },
       "REST_DAYS": "Don't write if another campaign wrote less than",
       "DAYS": "days ago",
@@ -480,7 +486,9 @@
         "future_yes": "Next time OK",
         "auto_replied": "Only their auto-reply",
         "unpaid": "Unpaid",
-        "held": "On hold"
+        "held": "On hold",
+        "RECEIPT": "Acknowledged",
+        "NO_RECEIPT": "Not acknowledged"
       },
       "CLOSE": "Close",
       "LIST_TITLE": "List «{name}»",
@@ -539,7 +547,10 @@
           "hours": "Outside working hours · goes out {until}"
         }
       },
-      "NOT_LAUNCHED_TEST": "Not launched yet; the real test is separate. That is why there is no “Pause”: launch it from “Edit › Review and launch”."
+      "NOT_LAUNCHED_TEST": "Not launched yet; the real test is separate. That is why there is no “Pause”: launch it from “Edit › Review and launch”.",
+      "KIND_RECEIPT": "Acknowledged: {n}",
+      "KIND_NO_RECEIPT": "Not acknowledged: {n}",
+      "KIND_NO_GOAL": "No goal: it was only communicated."
     },
     "LIST": {
       "HINT": "For an audience that doesn't know you. The list is cleaned before creating anything: missing or malformed email, duplicates, role addresses (info@, sales@…), previously unsubscribed or bounced, and domains that don't receive mail. If the email already belongs to a contact, that one is used. New ones are quarantined: they don't show in Contacts until they reply or click; those who never reply are deleted automatically.",
@@ -625,10 +636,13 @@
         "done": "confirms it is done",
         "relay": "interested",
         "appointment": "books",
-        "answers": "answers"
+        "answers": "answers",
+        "receipt": "confirms they received it"
       },
       "LABEL": "Label: «{label}».",
-      "OPENER_TITLE": "First message"
+      "OPENER_TITLE": "First message",
+      "REPEAT": "Repeat {n}",
+      "REPEATS_GO_ON": "Repeats go out even if they reply; they stop if they acknowledge receipt (when you ask for it), ask not to be messaged, or someone on your team writes to them."
     },
     "TEST_RUN": {
       "INTRO": "Sends the campaign for real, only to you or your team, with reminders every few minutes. Messages arrive, conversations and the handoff are created as with a customer. It doesn't count in the results.",
@@ -688,7 +702,8 @@
         "confirm_offer": "When they book or say they bought (also with the keyword)",
         "confirm_reactivate": "When they book or say they bought (also with the keyword)",
         "confirm_renew": "When they say they paid or renewed (also with the keyword)",
-        "first": "From the first send (goes with the first message; on WhatsApp only if it is not sent as a template)"
+        "first": "From the first send (goes with the first message; on WhatsApp only if it is not sent as a template)",
+        "confirm_communicate": "When they confirm they received it"
       },
       "ADD": "+ Upload images or files",
       "UPLOADING": "Uploading…",
@@ -731,19 +746,22 @@
         "reactivate": "Full information · sent when interested",
         "renew": "Full information · when they ask (optional)",
         "invite": "Full information · when they want to know more",
-        "survey": "If they agree, the questions"
+        "survey": "If they agree, the questions",
+        "communicate": "Full information · if they ask for details (optional)"
       },
       "INFO_HINT": {
         "offer": "Sent as is: the full copy (what it is, price, what it includes, validity). End with a closing question. Everything here is also what the seller knows to answer questions.",
         "reactivate": "Sent as is: the offer to come back. End with a closing question. It is also what the seller knows.",
         "renew": "Sent as is: options, price and how to renew. If your template already has everything, leave it empty. It is also what the seller knows.",
-        "invite": "Sent as is: place, time, agenda and how to get there. End with «Shall I confirm your spot?». It is also what the seller knows."
+        "invite": "Sent as is: place, time, agenda and how to get there. End with «Shall I confirm your spot?». It is also what the seller knows.",
+        "communicate": "Sent as is, only once, if they ask for more details. Leave empty if your first message already has everything."
       },
       "INFO_PLACEHOLDER": {
         "offer": "Preventive maintenance 30% off…\n\nShall I reserve it?",
         "reactivate": "We miss you, {{contacto}}…\n\nDo you want it?",
         "renew": "Your policy expires on December 15…\n\nShall I renew it?",
-        "invite": "Industrial Expo · November 30…\n\nShall I confirm your spot?"
+        "invite": "Industrial Expo · November 30…\n\nShall I confirm your spot?",
+        "communicate": "Starting December 15 we are open 9 am to 2 pm…\n• Closed on Saturdays\n• Emergencies: 33 1234 5678"
       },
       "INFO_COUNT": "{n} of {max} characters",
       "INFO_FILES": "Offer images and files marked «When they show interest» go with this message (first the image, then the text). Without this message, the AI writes the details.",
@@ -754,7 +772,8 @@
         "reactivate": "Then: answers questions and leads to the close; when they want it, it hands off.",
         "renew": "Then: answers questions and leads to renewal; when they accept, it hands off or quotes.",
         "invite": "Then: answers questions and asks if they are coming; marked «Confirmed» or «Not coming» on the event list.",
-        "survey": "Then: saves each answer; a low score opens a case."
+        "survey": "Then: saves each answer; a low score opens a case.",
+        "communicate": "Then: it answers questions with the fact sheet and your sources, without selling; if they ask for a person, it hands them off."
       },
       "SOURCES": {
         "contact_first_name": "Contact first name",
@@ -779,7 +798,8 @@
         "AI_WRITES": "(no full information: the AI writes it)",
         "AFTER": {
           "sale": "From here, the seller answers questions and leads to the close.",
-          "survey": "Then the other questions, one per message."
+          "survey": "Then the other questions, one per message.",
+          "communicate": "From here, it answers with your sources without selling; if they ask for a person, it hands them off."
         }
       },
       "TOUCH_TITLE": "Reminder {n} · if no reply",
@@ -790,10 +810,13 @@
         "offer": "{{contacto}}, did you see {{oferta}}?",
         "reactivate": "{{contacto}}, are you interested in what we sent?",
         "renew": "{{contacto}}, a reminder: your {{que_vence}} is due on {{vence}}.",
-        "survey": "{{contacto}}, your opinion helps us a lot. Do you have a minute?"
+        "survey": "{{contacto}}, your opinion helps us a lot. Do you have a minute?",
+        "communicate": "{{contacto}}, can you confirm you received {{oferta}}?"
       },
       "INFO_PREVIEW": "on the right you see how it arrives",
-      "LINKS_AUTO": "Added automatically at the end: {names}. If you write the link in the text, it is not repeated."
+      "LINKS_AUTO": "Added automatically at the end: {names}. If you write the link in the text, it is not repeated.",
+      "REPEAT_TITLE": "Repeat {n}",
+      "REPEAT_HINT": "The same message, with its template, on the date you scheduled."
     },
     "KNOWLEDGE": {
       "HINT": "This is ALL the AI knows about this campaign: if asked something not here or in its sources, it says it does not have it.",
@@ -822,9 +845,19 @@
         "purpose": "What the survey is for",
         "duration": "How long it takes",
         "use": "What we do with the answers",
-        "more": "More facts"
+        "more": "More facts",
+        "notice": "What you communicate",
+        "contact_how": "Where to go or whom to ask"
       },
-      "PLACEHOLDERS": {},
+      "PLACEHOLDERS": {
+        "communicate": {
+          "notice": "Merry Christmas from all of us · or: new hours, 9 am to 2 pm from December 15",
+          "when": "From December 15",
+          "place": "Downtown branch and online",
+          "audience": "All customers",
+          "contact_how": "Write to us here or call 33 1234 5678"
+        }
+      },
       "FAQ_TITLE": "Approved questions and objections",
       "FAQ_HINT": "What they usually ask or say, with the answer it may give.",
       "FAQ_QUESTION": "Can I invite a customer?",
@@ -843,7 +876,9 @@
           "problem": "Only if they have a problem (no email…)"
         },
         "URL": "https://"
-      }
+      },
+      "EXTRAS_SHOW": "More options: authorized questions and links",
+      "EXTRAS_HIDE": "Hide questions and links"
     },
     "REPLIES": {
       "HINT": "Empty = the grey text. The AI writes it word for word (if they also asked something, it answers first).",
@@ -853,7 +888,9 @@
         "done": "Confirms it is done",
         "relay": "Interested (hand over)",
         "appointment": "Books the meeting",
-        "answers": "Finishes the survey"
+        "answers": "Finishes the survey",
+        "receipt": "Confirms they received it (acknowledgment)",
+        "none": "No goal"
       },
       "MOMENTS": {
         "not_now": "Not this time",
@@ -866,7 +903,8 @@
         "offer": "«Don't send me promotions», «not interested in your offers»",
         "reactivate": "«Don't write to me about this», «I don't buy from you anymore»",
         "renew": "«Don't remind me of this», «I won't renew»",
-        "survey": "«I don't want to answer surveys»"
+        "survey": "«I don't want to answer surveys»",
+        "communicate": "\"Don't send me these messages\", \"I'm not interested in this information\""
       },
       "ABOUT": {
         "achieved": "Ends as done.",
@@ -982,7 +1020,7 @@
         "review": "Review and launch"
       },
       "HINTS": {
-        "offer": "What you offer (from the Catalog), the promo price, until when and what the AI must know.",
+        "offer": "What you offer (from the Catalog or a flyer), at what promo price, until when and what the AI must know.",
         "interest": "What the AI does when they are interested. Pick one; below appears only what it needs.",
         "audience": "Which channel and who gets the offer.",
         "messages": "The opener, the full information, the touches to whoever does not reply, what happens if they replied and went quiet and, with an end date, the last call.",
@@ -1029,7 +1067,33 @@
       "ENDS_AT_VALIDITY": "It ends on its own when the promo expires.",
       "SILENT_TITLE": "If they replied and then went silent",
       "SILENT_HINT": "For whoever already chatted and stopped replying. Whoever never replied gets the «If they don't reply» ones.",
-      "WHO": "Who gets the offer"
+      "WHO": "Who gets the offer",
+      "SOURCES": {
+        "catalog": "From the Catalog",
+        "flyer": "Not in the Catalog (from a flyer)"
+      },
+      "FLYER": {
+        "HINT": "Upload the flyer (it goes with the first message) and \"Read the flyer with AI\" fills in the details. The seller AI does not see the image: what the flyer says has to be written here. Check the details and click \"Add to the offer\".",
+        "UPLOAD": "Upload the flyer",
+        "OTHER": "Upload another",
+        "UPLOADING": "Uploading…",
+        "UPLOADED": "Flyer: {name} · goes with the first message",
+        "READ": "Read the flyer with AI",
+        "READ_DONE": "Done: check what the AI read before adding it.",
+        "READ_ERROR": "The AI could not read the flyer; type the details.",
+        "NAME": "What you offer (name)",
+        "PRICE": "Regular price",
+        "PROMO": "Promo price",
+        "DESCRIPTION": "What it is and what it includes",
+        "ADD": "Add to the offer",
+        "ADD_HINT": "It is saved as \"Uncatalogued\": the AI quotes its price and can build a quote, and it does not show among your Catalog products.",
+        "ALREADY": "That product is already in the offer.",
+        "ADD_ERROR": "The product could not be added.",
+        "UPLOAD_ERROR": "The flyer could not be uploaded.",
+        "IMAGE_TYPE": "WhatsApp only accepts JPG or PNG images.",
+        "ABOUT": "Offer flyer",
+        "TAG": "Uncatalogued"
+      }
     },
     "REACT_FLOW": {
       "STEPS": {
@@ -1160,6 +1224,44 @@
         "REPLY_TITLE": "What we reply to the customer",
         "REPLY_HINT": "Sent as written at the end if any answer was low. Empty = the grey text."
       }
+    },
+    "COMMUNICATE_FLOW": {
+      "STEPS": {
+        "notice": "What you communicate",
+        "audience": "Who",
+        "messages": "Messages",
+        "replies": "When they reply",
+        "review": "Review and launch"
+      },
+      "HINTS": {
+        "notice": "What you communicate, whether you ask for acknowledgment, the information (a single field) and the flyer.",
+        "audience": "Which channel and who gets it.",
+        "messages": "The message and its scheduled repeats, each with its template (on WhatsApp the flyer goes in the header).",
+        "replies": "What it replies, the label the contact gets, and whom to hand off to if they ask for a person.",
+        "review": "When it goes out, the review and the tests."
+      },
+      "WHO": "Who you communicate it to",
+      "MESSAGE": {
+        "WHAT": "What you communicate (short name)",
+        "WHAT_PLACEHOLDER": "Christmas greeting",
+        "WHAT_HINT": "Messages use it as {{oferta}} and you see it in the campaign list.",
+        "RECEIPT": "Ask for acknowledgment of receipt",
+        "RECEIPT_OFF": "Off: it is just sent and the AI answers questions. For a greeting, news or a flyer.",
+        "RECEIPT_ON": "The AI asks them to confirm they received it (\"received\", \"ok\", 👍 count) and Results show who acknowledged and who did not. Repeats only go to those who have not confirmed.",
+        "INFO": "The information",
+        "INFO_PLACEHOLDER": "Everything the AI should know: what you communicate, dates, places, whom to ask… With this and your sources it answers questions.",
+        "INFO_HINT": "{n}/1500 · The AI does not see the flyer: write the important part here."
+      },
+      "REPEATS": {
+        "TITLE": "Scheduled repeats",
+        "HINT": "The same message goes out again on these dates, with its template. Everyone gets all of them even if they reply; they stop only if the contact asks not to be messaged. They also stop if someone on your team writes to them.",
+        "HINT_RECEIPT": "The same message goes out again on these dates, with its template, to those who have not acknowledged yet. Once they confirm, they get no more. They also stop if someone on your team writes to them.",
+        "ROW": "Repeat {n}:",
+        "ADD": "+ Add repeat"
+      },
+      "TAB": "The message and its repeats",
+      "PACE": "It repeats on these dates: {dates}. Replying does not stop them.",
+      "PACE_NONE": "Only the message, no repeats."
     },
     "DALI_WRITER": {
       "OPEN": "✨ Write with Dali",

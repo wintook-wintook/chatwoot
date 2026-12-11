@@ -9,6 +9,8 @@
 #               relay     le interesa → pasa a quien sigue (agente o persona)
 #               appointment  le interesa → agenda la cita
 #               answers   contesta la encuesta
+#               none      nada: solo comunicar (Comunicar sin acuse)
+#               receipt   confirma que lo recibió (Comunicar con «Pedir acuse de recibido»)
 #   facts     los campos de la ficha (lo que sabe la IA); 'more' es texto libre
 #   replies   las respuestas fijas: achieved (lo logró), not_now (no esta vez: pide permiso para la próxima),
 #             future_yes (acepta la próxima), opt_out (no quiere que le escriban de esto), unsubscribe (pide la baja
@@ -17,13 +19,14 @@
 #             no lo vuelve a inscribir otra campaña del mismo tipo (TrackingCampaigns::Enroll).
 #   keyword   la palabra clave de inicio para «external»
 module TrackingCampaigns::CampaignKit
-  KINDS = %w[offer invite reactivate renew survey].freeze
-  GOALS = %w[confirm external done relay appointment answers].freeze
+  KINDS = %w[offer invite reactivate renew survey communicate].freeze
+  GOALS = %w[confirm external done relay appointment answers none receipt].freeze
   REPLY_KEYS = %w[achieved not_now future_yes opt_out unsubscribe low].freeze
   LABEL_KEYS = %w[achieved future_yes opt_out].freeze
   LINK_USES = %w[package request problem].freeze
   MAX_LINKS = 6
   MAX_FACT = 800
+  LONG_FACTS = %w[more notice].freeze # «Más datos» y la información de Comunicar (un solo campo)
 
   FACT_LABELS = TrackingCampaigns::CampaignKitData::FACT_LABELS
   KIT = TrackingCampaigns::CampaignKitData::KIT
@@ -32,7 +35,7 @@ module TrackingCampaigns::CampaignKit
 
   # La etiqueta de «lo logró» de inicio, según el objetivo.
   ACHIEVED_LABELS = { 'confirm' => 'confirmo-asistencia', 'external' => 'registrado', 'done' => 'renovo', 'relay' => 'le-interesa',
-                      'appointment' => 'cita', 'answers' => 'encuesta-contestada' }.freeze
+                      'appointment' => 'cita', 'answers' => 'encuesta-contestada', 'none' => '', 'receipt' => 'acuso-recibo' }.freeze
   EXTERNAL_LABELS = { 'invite' => 'registrado', 'offer' => 'compro', 'reactivate' => 'reactivado', 'renew' => 'pagado' }.freeze
 
   module_function
@@ -67,7 +70,7 @@ module TrackingCampaigns::CampaignKit
       'appointment_reminder' => (if TrackingCampaigns::AppointmentReminder::KINDS.include?(kind)
                                    TrackingCampaigns::AppointmentReminder.sanitize(raw['appointment_reminder'])
                                  end) }
-      .merge(offer_products(kind, raw), survey_parts(kind, raw), renew_parts(kind, raw))
+      .merge(offer_products(kind, raw), survey_parts(kind, raw), renew_parts(kind, raw), communicate_parts(kind, raw))
   end
 
   # Recordar: de qué contratos y en qué días antes de vencer (TrackingCampaigns::RenewEnroll).
@@ -75,6 +78,11 @@ module TrackingCampaigns::CampaignKit
     return {} unless kind == 'renew' && raw['renew_source'].present?
 
     { 'renew_source' => TrackingCampaigns::RenewEnroll.sanitize(raw['renew_source']) }
+  end
+
+  # Comunicar: las repeticiones programadas (TrackingCampaigns::CommunicateRepeats).
+  def communicate_parts(kind, raw)
+    kind == 'communicate' ? { 'repeats' => TrackingCampaigns::CommunicateRepeats.sanitize(raw['repeats']).presence }.compact : {}
   end
 
   # Encuesta: las preguntas con tipo (y el texto que se pregunta) y a quién le llega el caso por calificación baja.
@@ -99,7 +107,7 @@ module TrackingCampaigns::CampaignKit
   # Lo que guarda la campaña: los campos de su tipo; lo vacío se queda vacío (gana lo de fábrica al usarlo).
   def sanitize_facts(kind, raw)
     raw = Motor2::Sanitizer.plain(raw)
-    facts(kind).index_with { |k| raw[k].to_s.strip.first(k == 'more' ? TrackingCampaigns::Motor2Brief::MAX_TEXT : MAX_FACT) }
+    facts(kind).index_with { |k| raw[k].to_s.strip.first(LONG_FACTS.include?(k) ? TrackingCampaigns::Motor2Brief::MAX_TEXT : MAX_FACT) }
                .compact_blank
   end
 

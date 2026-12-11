@@ -11,7 +11,7 @@
 #   cases.run('keyword') → { key:, ok:, reply:, tools: [], reason: }
 class TrackingCampaigns::Motor2Cases
   CAMPAIGN_TOOLS = %w[enviar_informacion reenviar_informacion mandar_liga le_interesa ya_lo_hizo confirmar_asistencia no_esta_vez futuras
-                      no_contactar no_le_interesa mas_adelante guardar_respuesta].freeze
+                      no_contactar no_le_interesa mas_adelante guardar_respuesta acuso_recibo].freeze
 
   def initialize(agent, answers, opener: nil, campaign: nil)
     @campaign = campaign # la guardada: sus imágenes y archivos (Motor2::Probe)
@@ -57,8 +57,17 @@ class TrackingCampaigns::Motor2Cases
   end
 
   def sale_cases
+    return communicate_cases if function.purpose == 'communicate'
+
     [interest_case, question_case, keyword_case, not_done_case, confirm_case, not_now_case, future_case, *opt_out_case,
      off_topic_case, thanks_case, *link_cases, later_case, *TrackingCampaigns::OfferCases.new(function, @answers, method(:make)).cases]
+  end
+
+  # Comunicar: sin «me interesa» ni «más adelante»; con acuse, «Recibido, gracias» lo registra (y «gracias» ya no es solo cortesía).
+  def communicate_cases
+    receipt = function.goal == 'receipt'
+    [receipt ? make('receipt', 'Confirma que lo recibió', 'Recibido, gracias 👍', expect: { any: %w[acuso_recibo] }) : thanks_case,
+     question_case, *opt_out_case, off_topic_case, *link_cases]
   end
 
   # opts: expect: { any: [herramientas], none: [herramientas], url: }, messages:, state:, after_package:
@@ -80,11 +89,12 @@ class TrackingCampaigns::Motor2Cases
   def question_case
     question = Array(function.answer(:campaign_objections)).first&.dig('objection').presence || fact_question
     make('question', 'Hace una pregunta concreta', question,
-         expect: { none: %w[enviar_informacion mandar_liga ya_lo_hizo confirmar_asistencia no_contactar no_esta_vez] })
+         expect: { none: %w[enviar_informacion mandar_liga ya_lo_hizo confirmar_asistencia no_contactar no_esta_vez acuso_recibo] })
   end
 
   def fact_question
-    { 'invite' => '¿A qué hora es y cuánto cuesta?', 'renew' => '¿Cuándo me vence?', 'reactivate' => '¿Qué hay de nuevo?' }[function.purpose] ||
+    { 'invite' => '¿A qué hora es y cuánto cuesta?', 'renew' => '¿Cuándo me vence?', 'reactivate' => '¿Qué hay de nuevo?',
+      'communicate' => '¿Desde cuándo aplica?' }[function.purpose] ||
       '¿Cuánto cuesta?'
   end
 
@@ -125,7 +135,8 @@ class TrackingCampaigns::Motor2Cases
   # «No…» de ESE tipo (etiqueta de la campaña) y la baja de todo («baja»). En una plática real «no me manden nada» lo toma
   # antes Motor2::Reply (ContactTrackings::OptOut::NOTHING); aquí se ve que la IA también lo respeta.
   OPT_OUT_TEXT = { 'invite' => 'Ya no me inviten a eventos, por favor', 'offer' => 'Ya no me manden promociones, por favor',
-                   'reactivate' => 'Ya no me escriban para esto, gracias', 'survey' => 'No quiero contestar encuestas' }.freeze
+                   'reactivate' => 'Ya no me escriban para esto, gracias', 'survey' => 'No quiero contestar encuestas',
+                   'communicate' => 'Ya no me manden avisos, por favor' }.freeze
 
   def opt_out_case
     text = OPT_OUT_TEXT[function.purpose]

@@ -106,13 +106,13 @@ module Motor2::Skills::CampaignNotes
     return first_note if n == 1
 
     total = [@turn.tracking.max_attempts.to_i, n].max
-    Motor2::CampaignPersuasion.note(n, total, kind: function.purpose, clicked: clicked?, email: email?, link: email? ? email_link : '')
+    Motor2::CampaignPersuasion.note(n, total, kind: persuasion_kind, clicked: clicked?, email: email?, link: email? ? email_link : '')
   end
 
   def first_note
     return first_email_note if email?
 
-    Motor2::CampaignPersuasion.first(function.purpose)
+    Motor2::CampaignPersuasion.first(persuasion_kind)
   end
 
   def first_email_note
@@ -127,4 +127,13 @@ module Motor2::Skills::CampaignNotes
   end
 
   def clicked? = @turn.tracking.present? && TrackingCampaignClick.exists?(contact_tracking_id: @turn.tracking.id)
+
+  # Comunicar con acuse: un «gracias» u «ok» a lo que se le mandó SÍ es acuse (no solo cortesía).
+  def receipt_tool
+    fn('acuso_recibo', 'Confirmó que recibió el mensaje: «recibido», «enterado», «ok», «gracias», «de acuerdo» o 👍 cuentan, aunque ' \
+                       'solo sea eso. Una pregunta sola todavía no. Después escribe la respuesta que te da la herramienta.', { nota: STR })
+  end
+
+  # Comunicar con acuse escribe distinto (pide confirmar); los demás, según su tipo.
+  def persuasion_kind = function.respond_to?(:persuasion_kind) ? function.persuasion_kind : function.purpose
 end

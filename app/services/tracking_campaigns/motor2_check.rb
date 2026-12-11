@@ -78,9 +78,16 @@ class TrackingCampaigns::Motor2Check
       return item(:offer, 'error', 'Escribe al menos una pregunta de la encuesta.') if Array(@brief['survey_questions']).empty?
 
       item(:offer, 'ok', "Encuesta de #{@brief['survey_questions'].size} pregunta(s).")
-    else
-      @brief['offer_what'].present? ? item(:offer, 'ok', 'La oferta está escrita.') : item(:offer, 'error', 'Escribe qué ofreces.')
+    else what_written
     end
+  end
+
+  # Ofrecer, Reactivar y Avisar: el nombre corto de lo que se ofrece o se avisa.
+  def what_written
+    communicate = @brief['kind'] == 'communicate'
+    return item(:offer, 'ok', communicate ? 'Lo que comunicas está escrito.' : 'La oferta está escrita.') if @brief['offer_what'].present?
+
+    item(:offer, 'error', communicate ? 'Escribe qué comunicas.' : 'Escribe qué ofreces.')
   end
 
   def invite
@@ -98,9 +105,11 @@ class TrackingCampaigns::Motor2Check
 
   def window = item(*dates.window)
 
-  # Invitar: los recordatorios (EventReminders.check); Ofrecer y Reactivar con vigencia: el «Último aviso» (LastCall.check).
+  # Invitar: los recordatorios (EventReminders.check); Comunicar: sus repeticiones (CommunicateRepeats.check); Ofrecer y
+  # Reactivar con vigencia: el «Último aviso» (LastCall.check).
   def reminders
     return item(:reminders, *TrackingCampaigns::EventReminders.check(@campaign)) if @brief['kind'] == 'invite'
+    return (found = TrackingCampaigns::CommunicateRepeats.check(@campaign)) && item(:repeats, *found) if @brief['kind'] == 'communicate'
 
     last_call = TrackingCampaigns::LastCall.check(@campaign)
     last_call && item(:last_call, *last_call)
@@ -220,16 +229,22 @@ class TrackingCampaigns::Motor2Check
     whose = @brief['relay'].present? ? 'de la campaña' : 'del vendedor'
     person = merged['user_id'].present? || merged['team_id'].present?
     return relay_to_agent(person) unless merged['relay'] == 'person'
-    return item(:relay, 'ok', "Si le interesa, lo pasa a la persona o equipo #{whose}.") if person
-
-    if @brief['kind'] == 'invite' # Invitar no pasa interesados: solo al que pide una persona
-      return item(:relay, 'warning', 'Si alguien pide hablar con una persona, no hay a quién pasarlo: elígelo en «Cuando contesta».')
-    end
+    return item(:relay, 'ok', "#{relay_when}, lo pasa a la persona o equipo #{whose}.") if person
+    return item(:relay, 'warning', 'Si alguien pide hablar con una persona, no hay a quién pasarlo: elígelo en «Cuando contesta».') if only_person?
 
     item(:relay, 'error', "No hay a quién pasar a los interesados: elige persona o equipo en #{relay_step}.")
   end
 
-  def relay_step = %w[offer reactivate].include?(@brief['kind']) ? '«Cuando le interesa»' : '«Cómo atiende» (Si le interesa, pasa a)'
+  # Invitar y Comunicar no pasan interesados: solo al que pide una persona.
+  def only_person? = %w[invite communicate].include?(@brief['kind'])
+
+  def relay_when = only_person? ? 'Si pide hablar con una persona' : 'Si le interesa'
+
+  def relay_step
+    return '«Cuando le interesa»' if %w[offer reactivate].include?(@brief['kind'])
+
+    '«Cómo atiende» (Si le interesa, pasa a)'
+  end
 
   # Al agente de la bandeja: si la bandeja no tiene agente que atienda, cae a la persona del vendedor.
   def relay_to_agent(person)

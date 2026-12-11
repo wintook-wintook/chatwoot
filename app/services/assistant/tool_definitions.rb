@@ -18,7 +18,7 @@ module Assistant::ToolDefinitions
        { query: str('Texto a buscar') }, %w[query]),
     fn('get_case', 'Detalle de un caso: datos, qué sigue, último contacto y su actividad reciente.',
        { case_id: int('Id del caso'), folio: str('Folio del caso, p. ej. OPB-00003') }),
-    fn('get_contact', 'Detalle de un contacto: datos, organización, casos abiertos, tareas, agenda y conversaciones.',
+    fn('get_contact', 'Contacto: datos, organización, casos, pendientes (pending_summary; tareas suyas y de sus casos), agenda, conversaciones.',
        { contact_id: int('Id del contacto') }, %w[contact_id]),
     fn('my_agenda', 'Agenda (su día): tareas agendadas y tareas pendientes entre dos fechas (incluye atrasadas). Un solo ' \
                     'día = lo mismo que la página Mi día. Del usuario o, con user_id, de una persona del equipo ' \

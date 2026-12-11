@@ -515,7 +515,7 @@
       "SUMMARY": "Summary",
       "CONVERSATIONS": "Conversations",
       "CASES": "Cases",
-      "TASKS": "Tasks",
+      "TASKS": "To do",
       "NOTES": "Notes",
       "ASSETS": "Equipment",
       "QUOTES": "Quotes",
@@ -581,7 +581,56 @@
     "NO_EMAIL": "No email",
     "NO_PHONE": "No phone",
     "LABELS": "Labels",
-    "ADD_LABEL": "Add"
+    "ADD_LABEL": "Add",
+    "PENDING": {
+      "LINE": {
+        "OVERDUE": "{n} overdue",
+        "TODAY": "{n} due today",
+        "UPCOMING": "{n} upcoming",
+        "NO_DUE": "{n} without date",
+        "MEETINGS": "{n} scheduled",
+        "NEXT": "Next: {title}, {when}",
+        "CLIENT": "{n} waiting on the client",
+        "NONE": "No next step",
+        "NONE_HINT": "No pending tasks or anything scheduled: add a task to follow up.",
+        "ONLY_OTHER": "Only the client's or recurring ones"
+      },
+      "VIEWS": {
+        "TASKS": "Tasks",
+        "MEETINGS": "Scheduled",
+        "CLIENT": "Waiting on client",
+        "RECURRING": "Recurring"
+      },
+      "BUCKETS": {
+        "overdue": "Overdue ({n})",
+        "today": "Today ({n})",
+        "upcoming": "Upcoming ({n})",
+        "no_due": "No date ({n})"
+      },
+      "EMPTY": {
+        "tasks": "No pending tasks.",
+        "meetings": "Nothing scheduled.",
+        "recurring": "No recurring tasks."
+      },
+      "ALL_CONTACTS": "Contact: all",
+      "NEW": "New task",
+      "NEW_RECURRING": "New recurring",
+      "NO_DUE": "No date",
+      "NO_CASE": "No case",
+      "NO_ASSIGNEE": "Unassigned",
+      "NO_REPORT": "no report",
+      "COMPLETE": "Complete",
+      "COMPLETED": "Completed: {task}",
+      "POSTPONE": "Postpone",
+      "TOMORROW": "To tomorrow",
+      "NEXT_WEEK": "To next week",
+      "POSTPONED": "Postponed: {task}",
+      "OPEN_CASE": "Open case",
+      "PAUSED": "Paused",
+      "NEXT_ON": "Next on {date}",
+      "SHOW_DONE": "Show completed and reports",
+      "SAVE_ERROR": "Could not save. Try again."
+    }
   },
   "CONTACT_FORM_V2": {
     "SECTIONS": {

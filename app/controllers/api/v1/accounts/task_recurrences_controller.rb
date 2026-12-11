@@ -4,6 +4,7 @@
 # equipo y las ve todas.
 #   GET    /task_recurrences?scope=mine|all
 #   GET    /task_recurrences?case_ticket_id=  las de ese caso (de quien sea), para el recuadro «Se repiten» del caso
+#   GET    /task_recurrences?contact_id=|organization_id=  las del cliente, para su pestaña «Pendientes»
 #   POST   /task_recurrences              { title, mode, every, unit, weekdays[], at_time, starts_on, ends_on, max_count, … }
 #   PATCH  /task_recurrences/:id          lo mismo, o { status: 'paused' | 'active' }
 #   DELETE /task_recurrences/:id          la termina (las tareas que ya creó se quedan)
@@ -45,8 +46,19 @@ class Api::V1::Accounts::TaskRecurrencesController < Api::V1::Accounts::BaseCont
   def listed
     scope = Current.account.task_recurrences.where.not(status: 'ended')
     return scope.where(case_ticket_id: account_case_tickets.where(id: params[:case_ticket_id]).select(:id)) if params[:case_ticket_id].present?
+    return client_series if client_owner.present?
 
     params[:scope] == 'all' && see_all? ? scope : scope.for_user(current_user.id)
+  end
+
+  # «Pendientes» del contacto o de la organización: las suyas (directo o por sus casos), de quien sea salvo «solo lo suyo».
+  def client_series
+    Cases::ClientPending.new(account: Current.account, user: current_user, owner: client_owner,
+                             only_user_id: (current_user.id if access_grant.own?(:agenda))).recurrences
+  end
+
+  def client_owner
+    params.permit(:contact_id, :organization_id).to_h.compact_blank
   end
 
   def set_recurrence

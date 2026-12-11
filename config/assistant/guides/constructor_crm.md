@@ -45,7 +45,7 @@ Inicio › «Construye tu Kontrolya con Dali» ([[crm_builder]]), debajo de Mi c
   - **Obligaciones de tus clientes** (despachos contables: ISR e IVA, IMSS, DIOT, anual…); prende Despacho contable.
   - **Datos extra del contacto** (cumpleaños, RFC, cómo nos conoció; texto, número, fecha, lista o sí/no).
   - **Equipos** (Ventas, Soporte…); sus integrantes los agregas tú en Ajustes › Equipos.
-  - **Campañas en borrador**: quedan en Campañas con su tipo (ofrecer, invitar, reactivar, renovación o encuesta); tú eliges el canal, a quién y la lanzas.
+  - **Campañas en borrador**: quedan en Campañas con su tipo (ofrecer, invitar, reactivar, renovación, encuesta o comunicar); tú eliges el canal, a quién y la lanzas.
 - **Un ejemplo para aprender**: en el primer plan Dali deja «Cliente de ejemplo» de «Empresa de ejemplo» con un caso abierto en tu primer proceso (con tu primer producto o servicio), para que veas cómo se ve un cliente con su caso. Lo quitas con «Quitar» en el plano antes de construir, con «Deshacer» o borrándolo en Contactos.
 
 ## Lo que no hace

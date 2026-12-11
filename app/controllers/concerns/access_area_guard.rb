@@ -25,7 +25,8 @@ module AccessAreaGuard
                   case_work_order_items case_tasks case_meetings case_meeting_series case_notices case_service_reports field_visits
                   case_task_client_entries],
     'agenda' => %w[case_tasks_index agenda_items quick_tasks agenda_visits],
-    'campaigns' => %w[campaigns tracking_campaigns motor2_campaigns motor2_campaigns/files events event_capture_links]
+    'campaigns' => %w[campaigns tracking_campaigns motor2_campaigns motor2_campaigns/files motor2_campaigns/offer_items events
+                      event_capture_links]
     # Presupuesto de ventas ya no es solo de Ventas (2026-12-03): todos lo ven; el controlador da a cada quien lo suyo
     # (SalesBudgetsController#own_only?) y solo Ventas en «Todo» captura.
   }.transform_values { |names| names.map { |name| "api/v1/accounts/#{name}" } }.freeze
