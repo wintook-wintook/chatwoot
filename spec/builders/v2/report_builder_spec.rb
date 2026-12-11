@@ -195,7 +195,10 @@ describe V2::ReportBuilder do
         end
       end
 
+      # 2026-12-07: estas conversaciones las empezamos nosotros (saliente primero): ya no hay primera respuesta.
+      # Se mide el tiempo típico (mediana) de los eventos que sí hay.
       it 'returns average first response time' do
+        2.times { create(:reporting_event, account: account, name: 'first_response', value: 4800, created_at: Time.zone.today + 1.hour) }
         params = {
           metric: 'avg_first_response_time',
           type: :account,
@@ -206,7 +209,7 @@ describe V2::ReportBuilder do
         builder = described_class.new(account, params)
         metrics = builder.timeseries
 
-        expect(metrics[Time.zone.today].to_f).to be 0.48e4
+        expect(metrics[Time.zone.today].to_f).to eq 0.48e4
       end
 
       it 'returns summary' do
@@ -346,7 +349,9 @@ describe V2::ReportBuilder do
       end
 
       it 'returns average first response time' do
-        label_2.reporting_events.update(value: 1.5)
+        labeled = account.conversations.tagged_with('label_2').first
+        create(:reporting_event, account: account, name: 'first_response', value: 1.5, conversation: labeled,
+                                 created_at: Time.zone.today + 1.hour)
 
         params = {
           metric: 'avg_first_response_time',
@@ -358,7 +363,7 @@ describe V2::ReportBuilder do
 
         builder = described_class.new(account, params)
         metrics = builder.timeseries
-        expect(metrics[Time.zone.today].to_f).to be 0.15e1
+        expect(metrics[Time.zone.today].to_f).to eq 0.15e1
       end
 
       it 'returns summary' do

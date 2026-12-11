@@ -1,9 +1,12 @@
 module ReportingEventHelper
-  def business_hours(inbox, from, to)
-    return 0 unless inbox.working_hours_enabled?
+  # Informes (2026-12-07): la bandeja sin horario ya no da 0 — usa DEFAULT_WORKING_HOURS (lunes a viernes de 9 a 6).
+  DEFAULT_WORKING_HOURS = %i[mon tue wed thu fri].index_with { { '09:00' => '18:00' } }.freeze
 
-    inbox_working_hours = configure_working_hours(inbox.working_hours)
-    return 0 if inbox_working_hours.blank?
+  def business_hours(inbox, from, to)
+    return 0 if inbox.blank? || from.blank? || to.blank?
+
+    inbox_working_hours = configure_working_hours(inbox.working_hours) if inbox.working_hours_enabled?
+    inbox_working_hours = DEFAULT_WORKING_HOURS if inbox_working_hours.blank?
 
     # Configure working hours
     WorkingHours::Config.working_hours = inbox_working_hours

@@ -199,6 +199,31 @@ describe('PeoplePicker', () => {
     expect(wrapper.vm.rows).toEqual([]);
   });
 
+  // 2026-12-07 — el equipo también existe como contactos (organización Kontrolya).
+  it('un contacto que se llama igual que alguien del equipo no se ofrece: va el usuario', async () => {
+    ContactAPI.search.mockResolvedValue({
+      data: {
+        payload: [
+          { id: 20, name: 'Mario Duarte', email: 'mario.d@kontrolya.com' },
+          { id: 21, name: 'Mario Ruiz', email: 'mario@cliente.com' },
+        ],
+      },
+    });
+    const wrapper = mountPicker({ participantIds: [] });
+    await type(wrapper, 'mario');
+    vi.advanceTimersByTime(350);
+    await Promise.resolve();
+    await wrapper.vm.$nextTick();
+    expect(wrapper.vm.options.map(o => o.key)).toEqual([
+      'agent-5',
+      'contact-21',
+    ]);
+    // Entre las opciones hay un solo usuario del equipo: se elige (no «correo no válido»).
+    expect(wrapper.vm.flush()).toBe(true);
+    expect(wrapper.emitted('update:participantIds')[0]).toEqual([[5]]);
+    expect(wrapper.vm.invalid).toEqual([]);
+  });
+
   it('con varios parecidos, el nombre exacto gana', async () => {
     const wrapper = mountPicker({ participantIds: [] });
     await type(wrapper, 'andres liverio');

@@ -58,4 +58,23 @@ RSpec.describe Assistant::SetupTools do
     agent_executor = Assistant::Executor.new(account: account, user: user, grant: agent_grant, zone: Time.zone)
     expect { agent_executor.call('account_setup', { 'types' => args['case_types'] }) }.to raise_error(Assistant::Executor::Refused)
   end
+
+  # 2026-12-07 — armar o cambiar la cuenta es de Dali · Constructor: el asistente abre su pantalla con el pedido.
+  it 'Dali, el asistente, ya no arma la cuenta: abre el Constructor con el pedido ya escrito' do
+    names = Assistant::Tools.definitions.map { |d| d.dig(:function, :name) }
+    expect(names).to include('open_builder')
+    expect(names).not_to include('propose_account_setup')
+
+    out = tools.call('open_builder', { 'pedido' => 'quiero que mis clientes vean el avance' })
+    expect(out[:navigate]).to eq("/app/accounts/#{account.id}/constructor?pedir=quiero%20que%20mis%20clientes%20vean%20el%20avance")
+  end
+
+  it 'a quien no es administrador no le abre el Constructor' do
+    au = account.account_users.find_by(user: user)
+    au.update!(role: :agent)
+    agent_tools = Assistant::Tools.new(account: account, user: user, grant: Access::Grant.for(au), zone: Time.zone)
+    out = agent_tools.call('open_builder', { 'pedido' => 'un proceso nuevo' })
+    expect(out[:navigate]).to be_nil
+    expect(out[:result][:error]).to include('administrador')
+  end
 end

@@ -32,6 +32,8 @@ export default {
   props: {
     contactId: { type: Number, required: true },
     plan: { type: Object, default: null },
+    // Desde la organización: sus equipos (también los sin contacto) y el plan queda en ella.
+    organizationId: { type: Number, default: null },
     // Equipo elegido al abrir desde la tarjeta de un equipo.
     assetId: { type: Number, default: null },
   },
@@ -62,7 +64,9 @@ export default {
     try {
       const [types, assets] = await Promise.all([
         CaseTypesAPI.getAll(),
-        CustomerAssetsAPI.forContact(this.contactId),
+        this.organizationId
+          ? CustomerAssetsAPI.forOrganization(this.organizationId)
+          : CustomerAssetsAPI.forContact(this.contactId),
       ]);
       this.types = (types.data.case_types || []).filter(
         type => type.case_class === 'work_order'
@@ -90,6 +94,7 @@ export default {
           : await MaintenancePlansAPI.create({
               ...payload,
               contact_id: this.contactId,
+              organization_id: this.organizationId || undefined,
             });
         this.$emit('saved', data.maintenance_plan);
       } catch (error) {

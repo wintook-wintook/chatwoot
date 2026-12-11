@@ -103,7 +103,8 @@ export default {
           name: 'gestorTickets_quote',
           params: { accountId, id: row.id },
         });
-      } else {
+      } else if (row.contact_id) {
+        // Sin contacto (de la empresa) se ve y se edita en su pestaña de la organización.
         this.$router.push({
           name: 'contact_profile_dashboard',
           params: { accountId, contactId: row.contact_id },

@@ -29,7 +29,7 @@ class Api::V1::Accounts::CannedResponseFixesController < Api::V1::Accounts::Base
   before_action :fetch_fix, only: [:show, :check, :apply, :discard, :undo]
   before_action :fetch_finding, only: [:resolve_preview]
 
-  def index
+  def index # rubocop:disable Metrics/AbcSize
     return render json: history if params[:history].present?
     return render json: scope.where(batch: params[:batch]).order(:id).map(&:as_fix_json) if params[:batch].present?
 
@@ -198,6 +198,6 @@ class Api::V1::Accounts::CannedResponseFixesController < Api::V1::Accounts::Base
 
   def bool(value) = ActiveModel::Type::Boolean.new.cast(value)
   def api_key = ContactTrackings::Assistant::OpenaiChat.new(account: Current.account).api_key
-  def openai_key? = Current.account.hooks.exists?(app_id: 'openai', status: 'enabled')
+  def openai_key? = Kontrolya::AiTrial.available?(Current.account)
   def no_key = render(json: { error: 'no_key' }, status: :unprocessable_entity)
 end

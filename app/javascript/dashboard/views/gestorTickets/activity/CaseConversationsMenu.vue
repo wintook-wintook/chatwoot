@@ -3,7 +3,8 @@
   caso. Lista las conversaciones ligadas (la principal marcada; las adicionales,
   p. ej. el correo, se pueden quitar), «Agregar conversación» y el aviso de las
   del contacto que no están ligadas (punto ámbar en el botón). Cada una se puede
-  «Mover a otro caso…» y una adicional, «Hacer principal».
+  «Mover a otro caso…» y una adicional, «Hacer principal». También se puede quitar la principal: sube la adicional
+  más antigua o, si no hay, el caso queda sin conversación principal.
   Datos: GET/DELETE …/case_tickets/:id/conversations, POST …/:display_id/move|primary.
 -->
 <script>
@@ -94,12 +95,11 @@ export default {
       this.load();
     },
     async makePrimary(conversation) {
+      const question = this.t('MAKE_PRIMARY_CONFIRM', {
+        id: conversation.display_id,
+      });
       // eslint-disable-next-line no-alert
-      if (
-        !window.confirm(
-          this.t('MAKE_PRIMARY_CONFIRM', { id: conversation.display_id })
-        )
-      ) {
+      if (!window.confirm(question)) {
         return;
       }
       try {
@@ -115,19 +115,26 @@ export default {
       }
     },
     async unlink(conversation) {
+      const key = conversation.primary
+        ? 'UNLINK_PRIMARY_CONFIRM'
+        : 'UNLINK_CONFIRM';
       // eslint-disable-next-line no-alert
-      if (
-        !window.confirm(
-          this.t('UNLINK_CONFIRM', { id: conversation.display_id })
-        )
-      ) {
+      if (!window.confirm(this.t(key, { id: conversation.display_id }))) {
         return;
       }
       try {
-        await CaseTicketsAPI.unlinkConversation(
+        const { data } = await CaseTicketsAPI.unlinkConversation(
           this.ticket.id,
           conversation.display_id
         );
+        if (conversation.primary) {
+          const promoted = data && data.promoted_display_id;
+          useAlert(
+            promoted
+              ? this.t('UNLINKED_PROMOTED', { id: promoted })
+              : this.t('UNLINKED_NO_PRIMARY')
+          );
+        }
         this.$emit('linked');
         this.load();
       } catch (e) {
@@ -199,7 +206,6 @@ export default {
           <fluent-icon icon="arrow-swap" size="12" />
         </button>
         <button
-          v-if="!c.primary"
           v-tooltip="t('UNLINK')"
           class="p-0 bg-transparent border-0 cursor-pointer text-slate-400 hover:text-red-600 shrink-0"
           @click="unlink(c)"

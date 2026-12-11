@@ -1,0 +1,56 @@
+<%# Súper Administrador › Constructor (SuperAdmin::CrmBuilderReportsController) %>
+<% content_for(:title) { 'Constructor · lo que piden' } %>
+<header class="main-content__header" role="banner">
+  <h1 class="main-content__page-title"><%= content_for(:title) %></h1>
+  <div>
+    <% [[nil, 'Siempre'], [30, '30 días'], [90, '90 días'], [365, '1 año']].each do |days, label| %>
+      <%= link_to label, super_admin_crm_builder_reports_path(days: days), style: "margin-left:12px;#{'font-weight:bold' if @days == days}" %>
+    <% end %>
+  </div>
+</header>
+<section class="main-content__body">
+  <% funnel = @report[:funnel] %>
+  <p>
+    <strong><%= funnel[:chatted] %></strong> cuentas platicaron con Dali · Constructor ·
+    <strong><%= funnel[:built] %></strong> construyeron
+    <% if funnel[:median_days] %> · la mitad construyó antes de <strong><%= funnel[:median_days] %></strong> días desde su registro<% end %>
+  </p>
+
+  <h2>Lo que piden y Kontrolya todavía no tiene</h2>
+  <p style="color:#64748b">Junto por tema y ordenado por cuántas cuentas lo pidieron: es la lista de qué construir.</p>
+  <% if @report[:requests].empty? %>
+    <p>Nadie ha pedido algo que no tengamos.</p>
+  <% else %>
+    <table>
+      <thead><tr><th>Lo que piden</th><th>Cuentas</th><th>Quiénes</th><th>Última vez</th></tr></thead>
+      <tbody>
+        <% @report[:requests].each do |topic| %>
+          <tr>
+            <td>
+              <strong><%= topic[:text] %></strong>
+              <% (topic[:texts] - [topic[:text]]).first(4).each do |other| %><br><small>«<%= other %>»</small><% end %>
+            </td>
+            <td><%= topic[:count] %></td>
+            <td>
+              <% topic[:accounts].first(6).each do |id, name| %>
+                <%= link_to(name || "##{id}", super_admin_account_path(id)) %><br>
+              <% end %>
+            </td>
+            <td><%= topic[:last_at]&.to_date %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+
+  <h2 style="margin-top:2rem">Lo que piden y ya existía</h2>
+  <p style="color:#64748b">Lo que Dali les mostró que ya tenían: si mucho, conviene que se vea más a la mano.</p>
+  <table>
+    <thead><tr><th>Función</th><th>Cuentas</th></tr></thead>
+    <tbody>
+      <% @report[:features].each do |_key, title, count| %>
+        <tr><td><%= title %></td><td><%= count %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>

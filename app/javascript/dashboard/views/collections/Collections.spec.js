@@ -92,6 +92,11 @@ describe('Cobranza', () => {
       every_days: 7,
     });
     expect(w.vm.waTemplates).toEqual(['cobro']);
+    // Sin cobrador ni equipo no se guarda (a él le pasa lo que pide una persona).
+    w.vm.form.settings.user_id = null;
+    w.vm.form.settings.team_id = null;
+    expect(w.vm.canSave).toBe(false);
+    w.vm.form.settings.user_id = 2;
     expect(w.vm.canSave).toBe(true);
   });
 });

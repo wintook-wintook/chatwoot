@@ -11,7 +11,8 @@
 #   POST  motor2_campaigns/test_email           «Enviar prueba a:» { to, subject, body, template_id, campaign_id } (to: por omisión
 #                                              el correo de quien la arma; con campaign_id lleva los adjuntos del primer correo)
 #   GET   motor2_campaigns/:id                  para editarla
-#   POST  motor2_campaigns  · PATCH :id          guardar (nace y sigue Guardada; solo se modifica Guardada)
+#   POST  motor2_campaigns  · PATCH :id          guardar (nace y sigue Guardada; solo se modifica Guardada). Al nacer
+#                                              trae los archivos del Vendedor de campaña listo (SellerFiles)
 #   POST  motor2_campaigns/:id/list             subir una lista fría de correos (CSV) { file, name, cleanup_days }
 #   GET   motor2_campaigns/:id/check            la revisión antes de lanzar
 #   POST  motor2_campaigns/:id/launch           revisa y la pone en curso (TrackingCampaigns::Launch)
@@ -74,7 +75,8 @@ class Api::V1::Accounts::Motor2CampaignsController < Api::V1::Accounts::BaseCont
 
   def show = render(json: campaign_json(@campaign))
 
-  def create = render_form(TrackingCampaigns::Motor2Form.new(Current.account, current_user, form_params).save)
+  # Nace con los archivos del «Vendedor de campaña» de Agentes listos (TrackingCampaigns::SellerFiles).
+  def create = render_form(TrackingCampaigns::SellerFiles.create(Current.account, current_user, form_params))
 
   def update
     return render_error('Solo se puede modificar una campaña Guardada.') unless @campaign.saved?

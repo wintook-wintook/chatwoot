@@ -7,6 +7,9 @@
 #      resolvió?»; campaña, su duda o la oferta — Motor2::FollowUpJob;
 #   2. pasadas las 24 h (solo con plantilla aprobada): las plantillas elegidas, una cada template_days, con el envío
 #      de siempre (ContactTrackingJob: el seguimiento queda «scheduled»);
+#   2b. (2026-12-08, si eligió `later`) en el chat de la página, Telegram o correo, donde sí se puede escribir libre: hasta
+#      3 seguimientos más que escribe el agente, uno cada template_days (Motor2::FollowUpLater); en Facebook e
+#      Instagram Meta no deja escribir libre después de 24 h, así que ahí termina;
 #   3. si nunca contesta (sin plantillas): al final de las 24 h, finish! deja la etiqueta (sin-respuesta o, si se le
 #      dio una solución en clientes, resuelto-sin-confirmar) y, en clientes a medio caso, lo pasa al equipo del área.
 # Solo si el agente quedó esperando algo (su mensaje pregunta u ofrece RESUELTO / ESCALAR). Si contesta, todo vuelve
@@ -38,7 +41,7 @@ module Motor2::FollowUp
   # Lo que eligió la empresa (nil si no da seguimiento).
   def plan_for(function)
     plan = function.respond_to?(:follow_up) ? function.follow_up : nil
-    plan if plan && (plan[:nudges].positive? || plan[:templates].any?)
+    plan if plan && (plan[:nudges].positive? || plan[:templates].any? || plan[:later].to_i.positive?)
   end
 
   # El agente quedó esperando algo: preguntó u ofreció RESUELTO / ESCALAR.
@@ -52,6 +55,8 @@ module Motor2::FollowUp
       Motor2::FollowUpJob.set(wait_until: message.created_at + hours(tracking, NUDGE_HOURS[step])).perform_later(tracking.id, message.id, step)
     elsif plan[:templates].any? && whatsapp?(tracking)
       templates!(tracking, message, plan)
+    elsif Motor2::FollowUpLater.later?(tracking, plan)
+      Motor2::FollowUpLater.later_step(tracking, message, 0, plan)
     else
       Motor2::FollowUpJob.set(wait_until: message.created_at + hours(tracking, END_AFTER / 1.hour)).perform_later(tracking.id, message.id, END_STEP)
     end
@@ -94,10 +99,12 @@ module Motor2::FollowUp
       !person_wrote_after?(conversation, message_id)
   end
 
-  # Vivo, esperando ESE mensaje y sin la campaña pausada (a mano o por rebotes: tampoco salen los recordatorios).
+  # Vivo, esperando ESE mensaje y sin la campaña pausada (a mano o por rebotes: tampoco salen los recordatorios) ni
+  # terminada con la IA apagada.
   def waiting_on?(tracking, message_id)
+    campaign = tracking&.tracking_campaign
     tracking&.status == 'active' && tracking.motor2_state.to_h['follow_up_message'] == message_id &&
-      tracking.tracking_campaign&.status != 'paused'
+      campaign&.status != 'paused' && !campaign&.ai_off?
   end
 
   def person_wrote_after?(conversation, message_id)
@@ -127,7 +134,8 @@ module Motor2::FollowUp
     plan = plan_for(Motor2::Config.for(tracking).function)
     return nil unless message && plan && tracking.status == 'active'
 
-    NUDGE_HOURS.first(plan[:nudges]).map { |h| message.created_at + hours(tracking, h) }.find(&:future?)
+    nudges = NUDGE_HOURS.first(plan[:nudges]).map { |h| message.created_at + hours(tracking, h) }
+    (nudges + Motor2::FollowUpLater.later_times(message, plan, tracking)).find(&:future?)
   end
 
   # Alguien del equipo lo va a atender: no más toques de este seguimiento.

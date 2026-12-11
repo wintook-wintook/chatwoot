@@ -90,4 +90,12 @@ RSpec.describe TrackingCampaigns::HandoffSweepJob do
 
     expect(notes).to be_empty
   end
+
+  it 'si la bandeja prendió su escalamiento, ese manda: el plazo de la campaña ya no avisa' do
+    inbox.update!(auto_assignment_config: { 'escalation' => { 'enabled' => true } })
+
+    described_class.perform_now(2.hours.from_now)
+
+    expect(notes).to be_empty
+  end
 end

@@ -12,6 +12,13 @@ json.organization_id resource.organization_id
 # La lista de contactos la precarga (columna Organización con su etapa); en lo demás no se
 # pide, para no hacer una consulta por contacto.
 json.organization resource.organization&.slice(:id, :name, :stage) if resource.association(:organization).loaded?
+# Un contacto en varias organizaciones (2026-12-09): la principal y con las que también trabaja.
+json.organization_ids resource.organization_ids_all
+if resource.association(:contact_organizations).loaded?
+  json.related_organizations(resource.contact_organizations.map do |link|
+    { id: link.id, organization_id: link.organization_id, name: link.organization&.name, role: link.role }
+  end)
+end
 json.last_activity_at resource.last_activity_at.to_i if resource[:last_activity_at].present?
 json.created_at resource.created_at.to_i if resource[:created_at].present?
 # prospeccion V4: pidió no ser contactado (enlace, respuesta o a mano)

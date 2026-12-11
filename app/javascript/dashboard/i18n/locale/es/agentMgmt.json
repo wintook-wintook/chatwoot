@@ -180,7 +180,8 @@
       "EXPORT": "Exportar",
       "SEE_AMOUNTS": "Ver montos",
       "CAPTURE_EXPENSES": "Capturar viáticos a nombre de otros",
-      "APPROVE_EXPENSES": "Aprobar y reembolsar viáticos"
+      "APPROVE_EXPENSES": "Aprobar y reembolsar viáticos",
+      "CHANGE_PRICES": "Cambiar precios en la cotización (sin esto, solo los de «Precio variable»)"
     }
   }
 }

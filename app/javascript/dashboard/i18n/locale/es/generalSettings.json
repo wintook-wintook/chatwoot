@@ -192,5 +192,50 @@
   "COMMON": {
     "OR": "O",
     "CLICK_HERE": "haz clic aquí"
+  },
+  "AI_HEALTH": {
+    "STOPPED": "⚠ Los agentes de IA y Dali están detenidos: {cause}.",
+    "SINCE": "Desde {day} {time}.",
+    "TODAY": "hoy",
+    "UNANSWERED": "Hay {count} conversaciones de clientes esperando respuesta.",
+    "WHAT_TO_DO": "Qué hacer",
+    "OPEN_BILLING": "Recargar en OpenAI",
+    "OPEN_INTEGRATION": "Ir a Integraciones › OpenAI",
+    "CLOSE": "Cerrar",
+    "AUTO_CLEAR": "El aviso se quita solo en cuanto la IA vuelve a contestar bien (a más tardar 10 minutos después de arreglarlo, con el siguiente mensaje).",
+    "CAUSES": {
+      "NO_CREDITS": "tu cuenta de OpenAI se quedó sin saldo",
+      "INVALID_KEY": "la llave de OpenAI ya no sirve",
+      "NO_KEY": "no hay OpenAI conectado",
+      "TRIAL_ENDED": "terminaron los días de Dali incluido",
+      "DAILY_LIMIT": "se llegó al tope de hoy de Dali incluido",
+      "PLATFORM": "la IA incluida de Kontrolya tiene una falla"
+    },
+    "STEPS": {
+      "NO_CREDITS": {
+        "ADMIN": "1. Entra a OpenAI (platform.openai.com) con la cuenta dueña de la llave.\n2. En Billing agrega saldo o un método de pago (te conviene activar la recarga automática).\n3. Listo: los agentes y Dali vuelven solos, no hay que cambiar nada en Kontrolya.",
+        "TEAM": "La cuenta de OpenAI de la empresa se quedó sin saldo. Avísale al Administrador para que la recargue; mientras, contesta tú las conversaciones."
+      },
+      "INVALID_KEY": {
+        "ADMIN": "1. En OpenAI (platform.openai.com › API keys) crea una llave nueva.\n2. En Kontrolya ve a Integraciones › OpenAI y pégala.\n3. Los agentes y Dali vuelven en cuanto la guardes.",
+        "TEAM": "La llave de OpenAI de la empresa ya no sirve. Avísale al Administrador para que ponga una nueva; mientras, contesta tú las conversaciones."
+      },
+      "NO_KEY": {
+        "ADMIN": "1. Saca una llave en OpenAI (platform.openai.com › API keys).\n2. En Kontrolya ve a Integraciones › OpenAI y pégala.\n3. Los agentes y Dali empiezan a contestar en cuanto la guardes.",
+        "TEAM": "La empresa no tiene OpenAI conectado. Avísale al Administrador; mientras, contesta tú las conversaciones."
+      },
+      "TRIAL_ENDED": {
+        "ADMIN": "Los días de IA incluidos con Kontrolya terminaron.\n1. Saca una llave en OpenAI (platform.openai.com › API keys).\n2. Pégala en Integraciones › OpenAI.\n3. Los agentes y Dali siguen con tu llave.",
+        "TEAM": "Terminaron los días de IA incluidos. Avísale al Administrador para que conecte la llave de OpenAI; mientras, contesta tú las conversaciones."
+      },
+      "DAILY_LIMIT": {
+        "ADMIN": "Se usó todo lo de hoy de Dali incluido. Mañana vuelve solo.\nPara no tener tope: saca una llave en OpenAI y pégala en Integraciones › OpenAI.",
+        "TEAM": "Por hoy se acabó la IA incluida; mañana vuelve sola. Mientras, contesta tú las conversaciones."
+      },
+      "PLATFORM": {
+        "ADMIN": "La IA incluida con Kontrolya tiene una falla y ya nos llegó el aviso; no es nada de tu cuenta.\nSi necesitas que siga sin esperar, conecta tu propia llave de OpenAI en Integraciones › OpenAI.",
+        "TEAM": "La IA incluida de Kontrolya tiene una falla y ya está avisado. Mientras, contesta tú las conversaciones."
+      }
+    }
   }
 }

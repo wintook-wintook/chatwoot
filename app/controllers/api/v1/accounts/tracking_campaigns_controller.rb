@@ -164,7 +164,7 @@ class Api::V1::Accounts::TrackingCampaignsController < Api::V1::Accounts::BaseCo
       daily_cap: campaign.daily_cap,
       created_at: campaign.created_at,
       template_name: campaign.tracking_template&.name,
-      inbox_name: campaign.inbox&.name,
+      inbox_id: campaign.inbox_id, inbox_name: campaign.inbox&.name, # inbox_id: «Entrega de interesados» ve si escala
       stats: aggregate_stats(status_counts || {}),
       delivery: aggregate_delivery(delivery_counts || {}),
       funnel: funnel_counts || TrackingCampaigns::CampaignFunnel::EMPTY

@@ -44,6 +44,8 @@ module Motor2::Skills::AreaSales
   def appointment_note(sales)
     field = now['gestion'] == 'demo' ? 'demo' : 'visit'
     if sales[field] == 'appointment' && appointments_on?
+      return "Pidió #{now['gestion']}: #{LINK_STEP}" if sales_link_only?
+
       return "Pidió #{now['gestion']}: agéndala con ver_horarios y agendar_cita (no otra cosa en su lugar)."
     end
 
@@ -53,6 +55,8 @@ module Motor2::Skills::AreaSales
   # Cita de servicio: la agenda él con los servicios del Catálogo; si la empresa no agenda, se registra para el vendedor.
   def booking_note(sales)
     if sales['booking'] == 'appointment' && appointments_on?
+      return "Quiere una cita de servicio: #{LINK_STEP}" if sales_link_only?
+
       return 'Quiere una cita de servicio: si no sabes qué servicio(s), pregúntalo; en cuanto lo sepas llama ver_horarios con ' \
              'esos servicios (no pidas confirmación antes) y, cuando elija horario, agendar_cita (si ya tiene cita, mover_cita o ' \
              'cancelar_cita).'
@@ -60,6 +64,12 @@ module Motor2::Skills::AreaSales
 
     'Quiere una cita: llama registrar_gestion (tipo cita) con qué servicio y cuándo, y dile que le confirman el horario. No la agendes tú.'
   end
+
+  # 2026-12-09: «Cómo le ofrece la cita» = solo la liga (Booking::AgentSettings): no se le dan horarios en el chat.
+  LINK_STEP = 'mándale YA la liga de reservas (la de LIGA DE RESERVAS) para que elija día y hora en el calendario; NO le ' \
+              'des ni le preguntes horarios.'
+
+  def sales_link_only? = Booking::AgentSettings.link_only?(config.skill('appointments'))
 
   # Cotización, contratar, vendedor, demo o visita: oportunidad (si la empresa lo eligió) o pasarlo al vendedor.
   def register(args)

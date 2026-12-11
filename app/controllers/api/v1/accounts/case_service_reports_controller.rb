@@ -105,11 +105,14 @@ class Api::V1::Accounts::CaseServiceReportsController < Api::V1::Accounts::BaseC
 
   private
 
-  # Solo un equipo del mismo cliente de la orden (vacío = sin equipo).
+  # Solo un equipo del mismo cliente de la orden: de su contacto o de su organización (vacío = sin equipo).
   def contact_asset
     return if params[:customer_asset_id].blank?
 
-    Current.account.customer_assets.find_by!(id: params[:customer_asset_id], contact_id: @ticket.contact_id)
+    asset = Current.account.customer_assets.find(params[:customer_asset_id])
+    raise ActiveRecord::RecordNotFound unless asset.owned_by?(@ticket.contact_id, @ticket.organization_id)
+
+    asset
   end
 
   def log_attributes

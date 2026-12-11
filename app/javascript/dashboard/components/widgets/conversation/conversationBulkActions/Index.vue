@@ -1,5 +1,7 @@
 <script>
+import { mapGetters } from 'vuex';
 import { getUnixTime } from 'date-fns';
+import { getUserAccess, canDo } from 'dashboard/helper/accessHelper';
 import { findSnoozeTime } from 'dashboard/helper/snoozeHelpers';
 import wootConstants from 'dashboard/constants/globals';
 import {
@@ -84,6 +86,19 @@ export default {
       CMD_BULK_ACTION_RESOLVE_CONVERSATION,
       this.onCmdResolveConversation
     );
+  },
+  computed: {
+    ...mapGetters({
+      currentUser: 'getCurrentUser',
+      currentAccountId: 'getCurrentAccountId',
+    }),
+    // Plan-Roles-Permisos — sin «Asignar a otra persona» no asigna en lote (BulkActionsController lo rechaza).
+    canReassign() {
+      return canDo(
+        getUserAccess(this.currentUser, this.currentAccountId),
+        'reassign'
+      );
+    },
   },
   methods: {
     onCmdSnoozeConversation(snoozeType) {
@@ -179,6 +194,7 @@ export default {
           @click="toggleUpdateActions"
         />
         <woot-button
+          v-if="canReassign"
           v-tooltip="$t('BULK_ACTION.ASSIGN_AGENT_TOOLTIP')"
           size="tiny"
           variant="smooth"
@@ -218,7 +234,7 @@ export default {
       </transition>
       <transition name="popover-animation">
         <AgentSelector
-          v-if="showAgentsList"
+          v-if="showAgentsList && canReassign"
           class="agent-actions-box"
           :selected-inboxes="selectedInboxes"
           :conversation-count="conversations.length"

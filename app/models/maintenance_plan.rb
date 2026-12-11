@@ -110,6 +110,6 @@ class MaintenancePlan < ApplicationRecord
 
   def links_in_account
     errors.add(:contact, 'no es de la cuenta') if contact && contact.account_id != account_id
-    errors.add(:customer_asset, 'no es del cliente') if customer_asset && customer_asset.contact_id != contact_id
+    errors.add(:customer_asset, 'no es del cliente') if customer_asset && !customer_asset.owned_by?(contact_id, organization_id)
   end
 end

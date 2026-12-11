@@ -185,10 +185,17 @@ describe ConversationFinder do
       let(:params) { { status: 'open', assignee_type: 'me', conversation_type: 'unattended' } }
 
       it 'returns unattended conversations' do
-        create(:conversation, account: account, first_reply_created_at: Time.now.utc, assignee: user_1) # attended_conversation
-        create(:conversation, account: account, first_reply_created_at: nil, assignee: user_1) # unattended_conversation_no_first_reply
-        create(:conversation, account: account, first_reply_created_at: Time.now.utc,
-                              assignee: user_1, waiting_since: Time.now.utc) # unattended_conversation_waiting_since
+        # Desatendida = el cliente escribió y nadie le contestó después (Reports::AttentionRules::AWAITING_REPLY_SQL).
+        say = lambda do |conversation, *types|
+          types.each_with_index do |type, i|
+            create(:message, account: account, inbox: conversation.inbox, conversation: conversation, message_type: type,
+                             created_at: (10 - i).minutes.ago)
+          end
+        end
+        say.call(create(:conversation, account: account, inbox: inbox, assignee: user_1), :incoming, :outgoing) # attended
+        say.call(create(:conversation, account: account, inbox: inbox, assignee: user_1), :incoming) # never answered
+        say.call(create(:conversation, account: account, inbox: inbox, assignee: user_1), :incoming, :outgoing, :incoming) # waiting again
+        create(:conversation, account: account, inbox: inbox, assignee: user_1) # no customer message yet
 
         result = conversation_finder.perform
         expect(result[:conversations].length).to be 2

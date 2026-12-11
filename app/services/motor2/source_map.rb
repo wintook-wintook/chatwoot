@@ -11,7 +11,8 @@
 #   - Catálogo de productos (catalog_items): cuántos productos con precio y algunos nombres.
 #
 #   Motor2::SourceMap.new(account).entries(['canned_response', 'google_sheet:12'])
-#   → [{ key:, name:, kind:, about:, purpose:, auto: }]
+#   → [{ key:, name:, kind:, about:, purpose:, auto:, empty: }]   empty: sin contenido todavía (hoja sin filas, documento o
+#     artículos sin nada): el asistente las enseña aparte (2026-12-08)
 #   Motor2::SourceMap.new(account).available   → todas las de la cuenta (para el asistente)
 class Motor2::SourceMap
   CANNED = 'canned_response'
@@ -60,7 +61,7 @@ class Motor2::SourceMap
   def build(key, name, kind, source, auto)
     purpose = self.class.clean_purpose(source&.config.to_h&.dig('purpose')).presence
     { key: key, name: name, kind: kind, id: source&.id, purpose: purpose, auto: auto, about: purpose || auto,
-      sheet_mode: (source.config.to_h['sheet_mode'] || 'faq' if kind == 'google_sheet') }.compact
+      sheet_mode: (source.config.to_h['sheet_mode'] || 'faq' if kind == 'google_sheet') }.compact.merge(empty_flag(source))
   end
 
   def catalog_items = @account.catalog_items.where(active: true)
@@ -101,6 +102,18 @@ class Motor2::SourceMap
     when 'google_sheet' then sheet_text(source)
     when 'google_doc' then "documento con: #{sample(item_titles(source))}"
     else 'se consulta en vivo (preguntas y soluciones publicadas)'
+    end
+  end
+
+  def empty_flag(source) = source && empty?(source) ? { empty: true } : {}
+
+  # Las que se consultan en vivo (foro, CONTPAQ) nunca cuentan como vacías.
+  def empty?(source)
+    case source.source_type
+    when 'google_sheet' then !source.google_sheet_rows.exists?
+    when 'google_doc' then !KnowledgeItem.exists?(account_id: @account.id, knowledge_source_id: source.id)
+    when 'article' then !KnowledgeItem.exists?(account_id: @account.id, source_type: 'article')
+    else false
     end
   end
 

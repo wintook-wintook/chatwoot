@@ -11,6 +11,10 @@ import WootDropdownItem from 'shared/components/ui/dropdown/DropdownItem.vue';
 import WootDropdownMenu from 'shared/components/ui/dropdown/DropdownMenu.vue';
 import wootConstants from 'dashboard/constants/globals';
 import {
+  getUserAccess,
+  canWriteConversation,
+} from 'dashboard/helper/accessHelper';
+import {
   CMD_REOPEN_CONVERSATION,
   CMD_RESOLVE_CONVERSATION,
 } from 'dashboard/helper/commandbar/events';
@@ -27,6 +31,17 @@ const closeDropdown = () => toggleDropdown(false);
 const openDropdown = () => toggleDropdown(true);
 
 const currentChat = computed(() => getters.getSelectedChat.value);
+
+// Plan-Roles-Permisos — con Conversaciones en «Ve todo (sin cambiar)» no se resuelve, reabre ni pospone.
+const canChange = computed(() =>
+  canWriteConversation(
+    getUserAccess(
+      getters.getCurrentUser.value,
+      getters.getCurrentAccountId.value
+    ),
+    currentChat.value
+  )
+);
 
 const isOpen = computed(
   () => currentChat.value.status === wootConstants.STATUS_TYPE.OPEN
@@ -137,7 +152,10 @@ useEmitter(CMD_RESOLVE_CONVERSATION, onCmdResolveConversation);
 </script>
 
 <template>
-  <div class="relative flex items-center justify-end resolve-actions">
+  <div
+    v-if="canChange"
+    class="relative flex items-center justify-end resolve-actions"
+  >
     <div class="button-group">
       <woot-button
         v-if="isOpen"

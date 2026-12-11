@@ -20,10 +20,15 @@ class Notification::PushNotificationService
   # Las que pidió en su perfil van a todos sus dispositivos. El teléfono con Dali avisa además
   # de los mensajes directos del chat interno (los de los grupos solo si lo mencionan).
   def target_subscriptions
-    return notification_subscriptions if user_subscribed_to_notification?
+    # Escalamiento: a todos sus dispositivos aunque no lo haya pedido en su perfil (es importante).
+    return notification_subscriptions if user_subscribed_to_notification? || escalation?
     return notification_subscriptions.select { |subscription| dali_subscription?(subscription) } if internal_direct_message?
 
     []
+  end
+
+  def escalation?
+    notification.notification_type == 'conversation_escalation'
   end
 
   def internal_direct_message?

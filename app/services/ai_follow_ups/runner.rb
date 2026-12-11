@@ -95,7 +95,8 @@ class AiFollowUps::Runner < Cases::Ai::BaseService # rubocop:disable Metrics/Cla
     return finish!('no_response', "Sin respuesta después de #{@follow_up.attempts} intentos.") if out_of_attempts?
     return pause_for_human! if human_stepped_in?
     return closed_window! unless @conversation.can_reply?
-    return fail_soft('La cuenta no tiene OpenAI configurado.') if api_key.blank?
+    return fail_soft('La cuenta no tiene OpenAI configurado.') if ai_key_missing?
+    return fail_soft('IA detenida: OpenAI sin saldo o con la llave inválida.') if ai_blocked?
 
     false
   end
@@ -150,6 +151,7 @@ class AiFollowUps::Runner < Cases::Ai::BaseService # rubocop:disable Metrics/Cla
     body = { model: AiModels::AGENTS, messages: messages, temperature: 0.4,
              max_tokens: MAX_TOKENS, tools: tools, tool_choice: 'auto' }
     response = http.request(request(body))
+    ai_health(response)
     return JSON.parse(response.body).dig('choices', 0, 'message') if response.is_a?(Net::HTTPSuccess)
 
     @error = "OpenAI HTTP #{response.code}: #{response.body.to_s[0, 200]}"
@@ -240,6 +242,8 @@ class AiFollowUps::Runner < Cases::Ai::BaseService # rubocop:disable Metrics/Cla
     text = content.to_s.strip
     return if text.blank? || text.include?(NO_MESSAGE)
 
+    text = formatted(text)
+
     message = Messages::MessageBuilder.new(sender, @conversation,
                                            { content: text, private: false, ai_agent: { name: nil } }).perform
     message.content_attributes[:ai_follow_up_id] = @follow_up.id
@@ -247,6 +251,14 @@ class AiFollowUps::Runner < Cases::Ai::BaseService # rubocop:disable Metrics/Cla
     message.save!
     @follow_up.add_log(:sent, text)
     @follow_up.attempts = @trigger == :reply ? 0 : @follow_up.attempts + 1
+  end
+
+  # El formato de los mensajes de «Cómo habla tu empresa» (o el de omisión): AgentBase::MessageFormat (2026-12-09).
+  def formatted(text)
+    first = @conversation.messages.where(message_type: :outgoing, private: false).none?
+    AgentBase::MessageFormat.apply(text, format: AgentBase::MessageFormat.get(@account), channel: @conversation.inbox&.channel_type,
+                                         signature: AgentBase::CompanyVoice.get(@account)['signature'],
+                                         turn: { first: first, closing: @decision.present? })
   end
 
   def apply_decision

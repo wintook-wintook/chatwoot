@@ -6,10 +6,11 @@
 -->
 <script>
 import MessageChoice from './MessageChoice.vue';
+import TemplateEye from '../readyAgents/TemplateEye.vue';
 
 export default {
   name: 'AppointmentReminder',
-  components: { MessageChoice },
+  components: { MessageChoice, TemplateEye },
   props: {
     brief: { type: Object, required: true },
     isWhatsapp: { type: Boolean, default: false },
@@ -68,16 +69,23 @@ export default {
     />
     <label v-if="isWhatsapp" class="block">
       <span class="field-label">{{ t('TEMPLATE') }}</span>
-      <select
-        :value="config.template"
-        class="!mb-0"
-        @change="set('template', $event.target.value)"
-      >
-        <option value="">{{ t('NO_TEMPLATE') }}</option>
-        <option v-for="name in templates" :key="name" :value="name">
-          {{ name }}
-        </option>
-      </select>
+      <span class="flex items-center gap-2">
+        <select
+          :value="config.template"
+          class="!mb-0"
+          @change="set('template', $event.target.value)"
+        >
+          <option value="">{{ t('NO_TEMPLATE') }}</option>
+          <option v-for="name in templates" :key="name" :value="name">
+            {{ name }}
+          </option>
+        </select>
+        <TemplateEye
+          v-if="config.template"
+          :key="config.template"
+          :name="config.template"
+        />
+      </span>
       <span class="block text-[11px] text-slate-500">
         {{ t('TEMPLATE_HINT') }}
       </span>

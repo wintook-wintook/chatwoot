@@ -4,8 +4,8 @@
 # El embudo de contactos se mueve solo con estos hechos (Kanban::FunnelMover): etiqueta
 # «interesado» → Interesado; caso comercial creado → Convertido; conversación resuelta → Descartado.
 #
-#   qualified (prospecto_calificado) → etiqueta «interesado», nota con sus respuestas y, según el
-#                                      objetivo: pasarlo, crear la oportunidad o (con citas) seguir
+#   qualified (prospecto_calificado) → etiqueta «interesado», nota con sus respuestas y, según lo que hace al
+#                                      calificar: crear la oportunidad, (con citas) seguir, y si se pasa a una persona
 #   discarded (descartar)            → nota con el motivo y la conversación se resuelve
 #   handoff   (pasar_a_humano)       → nota con el motivo y sus respuestas y se pasa a la persona o equipo
 #   booked (se agendó la cita)       → etiqueta, nota, se asigna a quien la atiende y el embudo pasa a «Cita»
@@ -47,7 +47,7 @@ class Motor2::Functions::ProspectOutcomes
     Motor2::ProspectRecord.save(@conversation.contact, @template, state)
     when_text = Motor2::Skills::Appointments.label(meeting.starts_at.in_time_zone(@function.config.zone))
     note("Cita agendada: #{when_text} con #{meeting.organizer&.name}.\n#{answers_text}".strip)
-    @conversation.update!(assignee_id: meeting.organizer_id) if @conversation.assignee_id.blank? && meeting.organizer_id
+    assign_booked(meeting)
     @tracking.update_columns(outcome: "Cita #{when_text}".first(250), updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
     Kanban::FunnelTriggerJob.perform_later(@conversation.id, 'appointment_scheduled')
   end
@@ -85,16 +85,26 @@ class Motor2::Functions::ProspectOutcomes
     # Con citas, calificar no termina: falta que elija horario (el seguimiento sigue).
     return note("Prospecto calificado.\n#{detail}") if @function.appointment?
 
-    if @function.objective == 'opportunity'
-      ticket = create_opportunity(detail)
-      note("Prospecto calificado. Se creó la oportunidad #{ticket.folio}.\n#{detail}")
-      finish('qualified', "Oportunidad #{ticket.folio}")
-    else
-      note("Prospecto calificado.\n#{detail}")
-      assign(@function.handoff_target)
-      Motor2::AttendClock.start(@tracking, @conversation, @function)
-      finish('qualified', summary)
+    # 2026-12-10: las acciones (oportunidad…) y, aparte, si se pasa a una persona.
+    ticket = create_opportunity(detail) if @function.opportunity?
+    note(ticket ? "Prospecto calificado. Se creó la oportunidad #{ticket.folio}.\n#{detail}" : "Prospecto calificado.\n#{detail}")
+    hand_over if @function.qualify_handoff?
+    finish('qualified', ticket ? "Oportunidad #{ticket.folio}" : summary)
+  end
+
+  # 2026-12-10: con «¿lo pasa a una persona?» en sí, la cita va a esa persona o equipo; si no, a quien atiende la cita.
+  def assign_booked(meeting)
+    if @function.qualify_handoff? && @function.handoff_target.values.any?(&:present?)
+      hand_over
+    elsif @conversation.assignee_id.blank? && meeting.organizer_id
+      @conversation.update!(assignee_id: meeting.organizer_id)
     end
+  end
+
+  # A la persona o equipo de «¿lo pasa a una persona?», con su plazo de atención.
+  def hand_over
+    assign(@function.handoff_target)
+    Motor2::AttendClock.start(@tracking, @conversation, @function)
   end
 
   # Lo calificó la cotización (Motor2::Skills::Quote): al vendedor, sin abrir otra oportunidad (la cotización ya la tiene).

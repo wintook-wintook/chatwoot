@@ -65,6 +65,18 @@ const state = {
 };
 
 const getters = {
+  // Informes (2026-12-07): en el menú, «Por equipo», «Por etiqueta» y «Satisfacción» solo si la cuenta los usa.
+  getUsesTeamReports(_state, _getters, _rootState, rootGetters) {
+    return (rootGetters['teams/getTeams'] || []).length > 0;
+  },
+  getUsesLabelReports(_state, _getters, _rootState, rootGetters) {
+    return (rootGetters['labels/getLabels'] || []).length > 0;
+  },
+  getUsesCsatReports(_state, _getters, _rootState, rootGetters) {
+    return (rootGetters['inboxes/getInboxes'] || []).some(
+      inbox => inbox.csat_survey_enabled
+    );
+  },
   getAccountReports(_state) {
     return _state.accountReport;
   },

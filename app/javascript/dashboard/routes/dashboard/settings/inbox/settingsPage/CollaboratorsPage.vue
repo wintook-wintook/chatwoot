@@ -3,7 +3,6 @@ import { mapGetters } from 'vuex';
 import { useVuelidate } from '@vuelidate/core';
 import { minValue } from '@vuelidate/validators';
 import { useAlert } from 'dashboard/composables';
-import { useConfig } from 'dashboard/composables/useConfig';
 import SettingsSection from '../../../../../components/SettingsSection.vue';
 
 export default {
@@ -17,9 +16,8 @@ export default {
     },
   },
   setup() {
-    const { isEnterprise } = useConfig();
-
-    return { v$: useVuelidate(), isEnterprise };
+    // El tope por persona ya no depende de la parte Enterprise (Inbox#member_ids_with_assignment_capacity, 2026-12-08).
+    return { v$: useVuelidate() };
   },
   data() {
     return {
@@ -174,10 +172,7 @@ export default {
         </p>
       </label>
 
-      <div
-        v-if="enableAutoAssignment && isEnterprise"
-        class="max-assignment-container"
-      >
+      <div v-if="enableAutoAssignment" class="max-assignment-container">
         <woot-input
           v-model.trim="maxAssignmentLimit"
           type="number"

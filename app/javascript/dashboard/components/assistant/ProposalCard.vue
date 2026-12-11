@@ -52,6 +52,8 @@ const ICONS = {
   task_progress: 'clipboard',
   // «Arma tu cuenta con Dali»: tipos de caso, etapas y motivos
   account_setup: 'settings',
+  // Plan-Agenda-Citas: cita con su tipo (Booking::Engine)
+  booking: 'calendar',
   // Llamar por WhatsApp (la llamada sale del navegador al confirmar)
   whatsapp_call: 'call',
   // Nota interna en una conversación (para el equipo; el cliente no la ve)
@@ -236,6 +238,7 @@ export default {
         },
         save_follow_up_preset: { name: f.name },
         account_setup: {},
+        booking: {},
         whatsapp_call: {},
         note: { content: f.content },
         internal_note: { content: f.content },

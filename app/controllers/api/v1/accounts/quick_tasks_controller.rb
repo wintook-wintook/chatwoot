@@ -7,13 +7,15 @@
 # POST   /quick_tasks
 # PATCH  /quick_tasks/:id
 # DELETE /quick_tasks/:id
+# POST   /quick_tasks/:id/link_case  { case_ticket_id } — la liga a un caso abierto: desde ahí vive en el caso
+#        (su actividad, sus tareas); deja de ir con contacto u organización propios (los del caso mandan).
 # ================================================================================
 class Api::V1::Accounts::QuickTasksController < Api::V1::Accounts::BaseController
   include CancelAndDeleteGuard # cancelar con motivo; borrar solo errores de captura
   include ItemConversionActions # pasarla a la agenda
   include TaskReportGuard
 
-  before_action :set_task, only: %i[update destroy cancel schedule] # rubocop:disable Rails/LexicallyScopedActionFilter -- schedule/to_task: ItemConversionActions
+  before_action :set_task, only: %i[update destroy cancel schedule link_case] # rubocop:disable Rails/LexicallyScopedActionFilter -- schedule/to_task: ItemConversionActions
   before_action :lock_closed_task, only: :update # concluida o cancelada: solo reabrirla
 
   def create
@@ -33,6 +35,17 @@ class Api::V1::Accounts::QuickTasksController < Api::V1::Accounts::BaseControlle
     else
       render json: { error: @task.errors.full_messages }, status: :unprocessable_entity
     end
+  end
+
+  def link_case
+    return render json: { error: 'Solo una tarea pendiente se puede ligar a un caso' }, status: :unprocessable_entity unless @task.pending?
+
+    ticket = account_case_tickets.where.not(status: CaseTicket::CLOSED_STATUSES).find_by(id: params[:case_ticket_id])
+    return render json: { error: 'Ese caso no está abierto' }, status: :unprocessable_entity if ticket.nil? || ticket.frozen_for_edit?
+
+    @task.update!(case_ticket: ticket, contact_id: nil, organization_id: nil,
+                  sequence: (ticket.case_tasks.maximum(:sequence) || 0) + 1, position: ticket.case_tasks.count)
+    render json: { case_task: task_json(@task).merge(case_ticket_id: ticket.id, folio: ticket.folio) }
   end
 
   def cancel

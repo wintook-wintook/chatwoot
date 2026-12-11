@@ -81,13 +81,16 @@ class Api::V1::Accounts::CaseProjectChildrenController < Api::V1::Accounts::Base
     end
 
     attrs = { case_type_id: case_type.id, title: params[:title].presence || @project.title }
-    if @project.contact
+    if client_case?
       Cases::OrchestratorService.new(account: Current.account, contact: @project.contact,
-                                     conversation: @project.conversation).create_for_manual(**attrs)
+                                     conversation: @project.conversation).create_for_manual(**attrs, organization: @project.organization)
     else
       Cases::OrchestratorService.new(account: Current.account).create_internal(requester: current_user, **attrs)
     end
   end
+
+  # Del cliente: con contacto o solo de la organización (2026-12-07); si no, interno.
+  def client_case? = @project.contact || (@project.organization_id && !@project.internal?)
 
   def child_class?(ticket)
     CaseTicket::PROJECT_CHILD_CLASSES.include?(ticket.case_type&.case_class || 'support')

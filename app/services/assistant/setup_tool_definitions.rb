@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
-# Asistente (Dali) — «Arma tu cuenta con Dali» (formato de OpenAI). Lo que hace vive en
-# Assistant::SetupTools y Assistant::SetupRunner.
+# Asistente (Dali) — el pase al Constructor (formato de OpenAI). Lo que hace vive en Assistant::SetupTools.
 module Assistant::SetupToolDefinitions
   D = Assistant::ToolDefinitions
 
@@ -10,20 +9,12 @@ module Assistant::SetupToolDefinitions
                           '(Ganada, Perdida, Cerrado, Cancelada) ni «Pospuesta»/«En espera»: esas se agregan solas.' }.freeze
   REASONS = { type: 'array', items: { type: 'string' } }.freeze
 
+  # 2026-12-07 — Dali, el asistente, ya no arma la cuenta: eso es de Dali · Constructor. propose_account_setup sigue en
+  # Assistant::SetupTools (las tarjetas que ya estaban se pueden confirmar), pero ya no se le ofrece al modelo.
   ALL = [
-    D.fn('propose_account_setup', 'Solo administradores. Propone crear los tipos de caso de su negocio con sus etapas, y ' \
-                                  'motivos de venta ganada/perdida. Solo agrega: no cambia los tipos que ya hay. Requiere confirmación.',
-         { case_types: { type: 'array', description: '1 a 4 tipos de caso',
-                         items: { type: 'object', properties: {
-                           name: D.str('Nombre corto, p. ej. «Venta de equipo», «Servicio técnico»'),
-                           case_class: { type: 'string', enum: %w[commercial support work_order project],
-                                         description: 'commercial = ventas (embudo con Ganada/Perdida); support = servicio o ' \
-                                                      'soporte; work_order = trabajo en campo; project = proyecto' },
-                           stages: STAGES
-                         }, required: %w[name case_class stages] } },
-           won_reasons: REASONS.merge(description: 'Por qué se gana una venta en ese negocio (3 a 5)'),
-           lost_reasons: REASONS.merge(description: 'Por qué se pierde una venta en ese negocio (3 a 5)'),
-           retire_defaults: { type: 'boolean', description: 'Retirar los tipos de fábrica que no tienen casos (true si empieza de cero)' } },
-         %w[case_types])
+    D.fn('open_builder', 'Abre el Constructor («Construye tu Kontrolya con Dali») con lo que el usuario pidió ARMAR, AGREGAR o ' \
+                         'CAMBIAR en su cuenta (procesos, etapas, motivos, módulos, agentes, portal, tipos de unidad o equipo, ' \
+                         'horario). Solo administradores.',
+         { pedido: D.str('Lo que pidió, en sus palabras (el Constructor lo recibe ya escrito)') }, %w[pedido])
   ].freeze
 end

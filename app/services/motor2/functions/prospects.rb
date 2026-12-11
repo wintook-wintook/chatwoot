@@ -4,8 +4,13 @@
 # (motor2['answers']) en el prompt y las habilidades del motor 2.0. Viene de ReadyAgents::Prompt y
 # ReadyAgents::Qualification (los agentes listos de antes), con las mismas respuestas:
 #
-#   objective          handoff | opportunity | collect | appointment   (qué hace al calificarlo)
-#   tone               cercano | formal | directo
+#   objective          handoff | opportunity | collect | appointment   (lo de antes: qué hace al calificarlo; se lee
+#                      como qualify_actions + qualify_handoff si esos no vienen)
+#   qualify_actions    ['opportunity', 'appointment']   (2026-12-10) qué hace al calificarlo; se pueden juntar
+#   qualify_handoff    true | false   si al calificarlo (o al agendar) se lo pasa a una persona (handoff_user_id / _team_id)
+#   closing_message / handoff_message / discard_message   mensajes finales que manda el sistema, no la IA
+#                      (Motor2::Functions::ProspectClosing): al calificar (o al agendar), si pide una persona y al descartar
+#   tone               cercano | formal | directo | empresa (o vacío: el de «Cómo habla tu empresa», Motor2::Config#tone_key)
 #   question_list      ['¿Qué auto buscas?', …]   las preguntas para calificarlo, en orden y tal cual se
 #                      hacen (una sola lista: vienen unas de ejemplo que se quitan o cambian)
 #   qualify / questions  (agentes de antes) preguntas armadas prendidas + preguntas propias en texto
@@ -19,7 +24,13 @@
 #   appointment_user_ids / appointment_minutes / appointment_kind / appointment_location
 #   business_what / _who / _coverage / _why / _practical
 #   price_source                          dónde están sus productos y precios (Motor2::Functions::ProspectPrices;
-#                                         antes business_use_catalog)
+#                                         antes business_use_catalog); 'units' = el Inventario de unidades
+#   units_too / unit_type_ids             además del Catálogo u hoja, también el Inventario (Plan-Venta-Unidades U2)
+#   offer_count / price_mode / photos_mode / no_match   cuántas opciones a la vez (3), si da el precio (always | asked |
+#                                         advisor), fotos (cover | ask | none) y si no hay lo que busca (similar | advisor);
+#                                         sirven al Catálogo y al Inventario; sin contestar, como siempre
+#   price_flow                            Precios y cotización: quote | asked | advisor | none (Motor2::Functions::ProspectPriceFlow;
+#                                         manda sobre price_mode, quote.mode y quote.cart)
 #   doubts / not_found / off_topic        «Cómo platica» (Motor2::Functions::ProspectRules)
 #   follow_up { nudges 0-2, templates [], template_days }   si deja de contestar (Motor2::FollowUp)
 #   appointment_notice { on, template }   recordatorio de la cita y «¿otro horario?» si no llegó (Motor2::AppointmentNotice)
@@ -29,7 +40,10 @@
 # entrenador), no en answers.
 class Motor2::Functions::Prospects
   include Motor2::Functions::ProspectPrices
+  include Motor2::Functions::ProspectUnits
   include Motor2::Functions::ProspectExtras
+  include Motor2::Functions::ProspectPriceFlow # al final: manda sobre quote_mode / quote_cart? de Extras
+  include Motor2::Functions::ProspectQualify
   KEY = 'prospects'
   OBJECTIVES = {
     'handoff' => 'pasárselo a una persona del equipo para que lo atienda',
@@ -37,9 +51,6 @@ class Motor2::Functions::Prospects
     'collect' => 'juntar sus datos y sus respuestas para que el equipo le dé seguimiento',
     'appointment' => 'agendarle una cita'
   }.freeze
-  TONES = { 'cercano' => ['tu', 'cercano y amable'], 'formal' => ['usted', 'formal y respetuoso'],
-            'directo' => ['tu', 'directo y práctico'],
-            'empresa' => ['tu', 'el de ASÍ HABLA LA EMPRESA (si dice «de usted», de usted)'] }.freeze
   BUSINESS = { 'business_what' => 'Qué vende', 'business_who' => 'A quién le vende (cliente ideal)',
                'business_coverage' => 'Dónde da servicio', 'business_why' => 'Por qué elegirnos',
                'business_practical' => 'Precios desde, formas de pago y tiempos' }.freeze
@@ -60,13 +71,14 @@ class Motor2::Functions::Prospects
     'city' => ->(c) { c.additional_attributes.to_h['city'].present? }
   }.freeze
   TEMPERATURES = %w[caliente tibio frio].freeze
-  APPOINTMENT_KINDS = %w[llamada videollamada visita oficina].freeze
+  APPOINTMENT_KINDS = %w[llamada videollamada visita oficina unidad].freeze # unidad: la visita del tipo (prueba de manejo)
   MAX_OBJECTIONS = 15
   MAX_QUESTIONS = 10
   TEXTS = %w[objective tone questions qualified_when discard_when hot_when appointment_kind appointment_location price_source
-             business_what business_who business_coverage business_why business_practical].freeze
+             business_what business_who business_coverage business_why business_practical
+             offer_count price_mode photos_mode no_match price_flow closing_message handoff_message discard_message].freeze
   IDS = %w[handoff_user_id handoff_team_id client_user_id client_team_id case_type_id appointment_minutes].freeze
-  BOOLEANS = %w[only_prospects business_use_catalog appointment_services].freeze
+  BOOLEANS = %w[only_prospects business_use_catalog appointment_services units_too].freeze
 
   # Lo que manda el asistente, limpio (Motor2::Functions::ProspectAnswers).
   def self.sanitize(raw) = Motor2::Functions::ProspectAnswers.call(raw)
@@ -84,10 +96,6 @@ class Motor2::Functions::Prospects
   def answer(name) = answers[name.to_s]
 
   def objective = OBJECTIVES.key?(answer(:objective)) ? answer(:objective) : 'handoff'
-
-  def appointment? = objective == 'appointment'
-
-  def tone = (TONES[answer(:tone)] || TONES['cercano']).first
 
   def only_prospects? = answer(:only_prospects) != false
 
@@ -110,7 +118,8 @@ class Motor2::Functions::Prospects
   def skills
     {
       'qualify' => { 'on' => true },
-      'recommend' => { 'on' => answers_doubts? && price_source == 'catalog' },
+      'recommend' => { 'on' => answers_doubts? && price_source == 'catalog' }.merge(offer_settings),
+      'units' => units_skill,
       'quote' => { 'on' => quote_mode != 'off' },
       'knowledge' => { 'on' => answers_doubts? },
       'handoff' => { 'on' => true, 'when' => handoff_when }.merge(handoff_target.transform_keys(&:to_s)),
@@ -122,7 +131,7 @@ class Motor2::Functions::Prospects
   # y en cuanto quiera agendar uno (Motor2::Skills::AppointmentServices).
   def appointments
     services = answer(:appointment_services) == true
-    { 'on' => appointment?, 'kind' => answer(:appointment_kind).presence_in(APPOINTMENT_KINDS) || 'llamada',
+    { 'on' => appointment?, 'kind' => appointment_kind, 'label' => appointment_label,
       'location' => answer(:appointment_location).to_s, 'when' => services ? 'quiere agendar un servicio o ya califica' : 'ya califica',
       'user_ids' => Array(answer(:appointment_user_ids)), 'minutes' => answer(:appointment_minutes), 'services' => services }
   end
@@ -187,11 +196,11 @@ class Motor2::Functions::Prospects
   end
 
   def company_block
-    style = (TONES[answer(:tone)] || TONES['cercano']).last
+    style = @config.tone_text
     <<~TEXT
       LO QUE PIDIÓ LA EMPRESA (si contradice lo anterior, gana esto):
       - Tono: #{style}.
-      - Objetivo cuando califica: #{OBJECTIVES[objective]}.
+      - Objetivo cuando califica: #{objective_text}.
       - Está calificado cuando: #{answer(:qualified_when).presence || 'dijo qué busca y quiere avanzar'}
       - Se descarta cuando: #{answer(:discard_when).presence || 'no le interesa o no es lo que vendemos'}
     TEXT

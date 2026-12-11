@@ -119,6 +119,9 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
 
     @contact.destroy!
     head :ok
+  rescue ActiveRecord::RecordNotDestroyed
+    # Lo suyo pasa a su empresa; si es el único contacto y tiene cotizaciones o mantenimientos, no se borra (2026-12-07).
+    render_error({ message: @contact.errors.full_messages.to_sentence }, :unprocessable_entity)
   end
 
   def avatar
@@ -156,7 +159,8 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
 
   def fetch_contacts(contacts)
     contacts_with_avatar = filtrate(contacts)
-                           .includes([{ avatar_attachment: [:blob] }], :organization) # Plan-Organizaciones: columna de la lista
+                           .includes([{ avatar_attachment: [:blob] }], :organization, # Plan-Organizaciones: columna de la lista
+                                     contact_organizations: :organization) # y con las que también trabaja (2026-12-09)
                            .page(@current_page).per(RESULTS_PER_PAGE)
 
     return contacts_with_avatar.includes([{ contact_inboxes: [:inbox] }]) if @include_contact_inboxes
@@ -199,7 +203,7 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
   end
 
   def fetch_contact
-    @contact = Current.account.contacts.includes(contact_inboxes: [:inbox]).find(params[:id])
+    @contact = Current.account.contacts.includes(contact_inboxes: [:inbox], contact_organizations: :organization).find(params[:id])
   end
 
   def process_avatar_from_url

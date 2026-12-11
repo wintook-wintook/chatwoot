@@ -2,7 +2,7 @@
   Plan-Organizaciones O1 — página de la organización: sus datos, los contactos ligados
   (agregar / quitar), el cambio de etapa (Marcar como cliente / Regresar a prospecto: solo
   cambia la etapa, lo demás queda igual) y la bitácora de quién lo cambió.
-  Reacomodo 2026-12-01 (como la página del contacto): a la izquierda los datos y el portal; a la derecha 5 pestañas
+  Reacomodo 2026-12-01 (como la página del contacto): a la izquierda los datos (el portal es un botón arriba, 2026-12-09); a la derecha 5 pestañas
   por área (como el menú), cada una con sus sub-pestañas (en la dirección: ?tab=grupo&sub=parte):
     Contactos (N) · Ventas (Oportunidades, Cotizaciones, Contratos) · Servicio (Casos, Equipos, Tareas) ·
     Obligaciones (Obligaciones y documentos, Pagos del cliente, Vencimientos; solo con su capacidad) · Bitácora.
@@ -14,13 +14,17 @@ import InternalUseTag from './InternalUseTag.vue';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import OrganizationsAPI from 'dashboard/api/organizations';
+import ContactAPI from 'dashboard/api/contacts';
 import Spinner from 'shared/components/Spinner.vue';
 import ContactPicker from 'dashboard/views/gestorTickets/ContactPicker.vue';
 import OrganizationForm from './OrganizationForm.vue';
 import OrganizationActivity from './OrganizationActivity.vue';
+import CaseTicketInternalModal from 'dashboard/views/gestorTickets/CaseTicketInternalModal.vue'; // casos de la organización
+import ContactContractsTab from 'dashboard/routes/dashboard/contacts/components/ContactContractsTab.vue'; // contratos, también sin contacto
+import ContactAssetsTab from 'dashboard/routes/dashboard/contacts/components/ContactAssetsTab.vue'; // equipos, también sin contacto
 import ContactTasksTab from 'dashboard/routes/dashboard/contacts/components/ContactTasksTab.vue';
 import OrganizationAddresses from './OrganizationAddresses.vue'; // domicilio y consignatarios (CRM Zeus)
-import ClientPortalLinkCard from 'dashboard/components/clientPortal/ClientPortalLinkCard.vue'; // portal del cliente
+import ClientPortalLinkButton from 'dashboard/components/clientPortal/ClientPortalLinkButton.vue'; // portal del cliente (botón, 2026-12-09)
 import ClientObligationsCard from 'dashboard/views/obligations/ClientObligationsCard.vue'; // Plan-Organizador-Sectores F2
 import ClientPaymentsCard from 'dashboard/views/clientPayments/ClientPaymentsCard.vue'; // F2 · Pagos del cliente
 import ClientDeadlinesPanel from 'dashboard/views/clientDeadlines/ClientDeadlinesPanel.vue'; // Vencimientos del cliente
@@ -60,16 +64,22 @@ const SUB_CAPABILITIES = {
   deadlines: ['client_deadlines'],
 };
 
+import SurveyOpinion from 'dashboard/components/surveys/SurveyOpinion.vue'; // Plan-Encuestas
+
 export default {
   name: 'OrganizationDetail',
   components: {
     InternalUseTag,
     Spinner,
+    SurveyOpinion,
     ContactPicker,
     OrganizationForm,
     OrganizationActivity,
+    ContactAssetsTab,
+    ContactContractsTab,
+    CaseTicketInternalModal,
     ContactTasksTab,
-    ClientPortalLinkCard,
+    ClientPortalLinkButton,
     OrganizationAddresses,
     ClientObligationsCard,
     ClientPaymentsCard,
@@ -80,6 +90,8 @@ export default {
       organization: null,
       loading: true,
       showForm: false,
+      // Alta de un caso de la organización: '' cualquiera, 'commercial' oportunidad; null cerrado.
+      newCaseClass: null,
       picked: null,
       busy: false,
       summary: null,
@@ -275,14 +287,36 @@ export default {
       );
       this.picked = null;
     },
+    // Su contacto principal: a él van los avisos de lo que es de la organización y no tiene contacto.
+    setPrimary(contact) {
+      const id =
+        this.organization.primary_contact_id === contact.id ? null : contact.id;
+      this.run(() =>
+        OrganizationsAPI.update(this.organizationId, {
+          primary_contact_id: id,
+        })
+      );
+    },
+    onCaseCreated() {
+      this.newCaseClass = null;
+      this.fetchSummary();
+    },
     removeContact(contact) {
       // eslint-disable-next-line no-alert
       const ok = window.confirm(
-        this.$t('ORGANIZATIONS.REMOVE_CONTACT_CONFIRM', { name: contact.name })
+        this.$t(
+          contact.related
+            ? 'ORGANIZATIONS.RELATED.REMOVE_HERE_CONFIRM'
+            : 'ORGANIZATIONS.REMOVE_CONTACT_CONFIRM',
+          { name: contact.name }
+        )
       );
       if (!ok) return;
+      // 2026-12-09: el que también trabaja aquí solo deja de estar relacionado (su organización principal no cambia).
       this.run(() =>
-        OrganizationsAPI.removeContact(this.organizationId, contact.id)
+        contact.related
+          ? ContactAPI.removeOrganizationLink(contact.id, contact.link_id)
+          : OrganizationsAPI.removeContact(this.organizationId, contact.id)
       );
     },
     contactEventText(event) {
@@ -399,9 +433,14 @@ export default {
             {{ $t(`ORGANIZATIONS.KINDS.${organization.kind}`) }}
           </p>
         </div>
-        <div v-if="access.canEdit" class="flex items-center gap-2">
+        <div class="flex items-center gap-2">
+          <!-- Portal del cliente (2026-12-09): un botón con su menú, en lugar del cuadro de la columna -->
+          <ClientPortalLinkButton
+            :owner="{ organization_id: organizationId }"
+            :can-edit="access.canEdit"
+          />
           <woot-button
-            v-if="!distributor"
+            v-if="access.canEdit && !distributor"
             size="small"
             :color-scheme="isCustomer ? 'secondary' : 'success'"
             :variant="isCustomer ? 'smooth' : 'solid'"
@@ -415,6 +454,7 @@ export default {
             }}
           </woot-button>
           <woot-button
+            v-if="access.canEdit"
             size="small"
             variant="smooth"
             color-scheme="secondary"
@@ -424,7 +464,7 @@ export default {
             {{ $t('ORGANIZATIONS.EDIT') }}
           </woot-button>
           <woot-button
-            v-if="access.canDelete"
+            v-if="access.canEdit && access.canDelete"
             size="small"
             variant="clear"
             color-scheme="alert"
@@ -463,13 +503,7 @@ export default {
               </dd>
             </div>
           </dl>
-          <!-- Portal del cliente: su enlace para ver casos y trabajar sus tareas -->
-          <div class="mt-4">
-            <ClientPortalLinkCard
-              :owner="{ organization_id: organizationId }"
-              :can-edit="access.canEdit"
-            />
-          </div>
+          <!-- Portal del cliente: desde 2026-12-09 es un botón arriba (ClientPortalLinkButton) -->
         </aside>
 
         <main class="flex flex-col flex-1 min-w-0 min-h-0">
@@ -511,6 +545,8 @@ export default {
             />
             <!-- Contactos ligados -->
             <section v-if="activeTab === 'contacts'">
+              <!-- Plan-Encuestas — la opinión de los contactos de la organización -->
+              <SurveyOpinion class="mb-4" :organization-id="organization.id" />
               <p
                 v-if="!organization.contacts.length"
                 class="m-0 mb-2 text-sm text-slate-500"
@@ -533,6 +569,42 @@ export default {
                   <span class="text-xs text-slate-500 truncate">
                     {{ contact.email || contact.phone_number }}
                   </span>
+                  <span
+                    v-if="contact.related"
+                    class="px-1.5 text-xs rounded bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200"
+                    data-test="related-contact"
+                  >
+                    {{
+                      contact.role
+                        ? $t('ORGANIZATIONS.RELATED.HERE_ROLE', {
+                            role: contact.role,
+                          })
+                        : $t('ORGANIZATIONS.RELATED.HERE')
+                    }}
+                  </span>
+                  <button
+                    v-if="
+                      !contact.related &&
+                      (access.canEdit ||
+                        organization.primary_contact_id === contact.id)
+                    "
+                    type="button"
+                    class="px-1.5 text-xs rounded"
+                    :class="
+                      organization.primary_contact_id === contact.id
+                        ? 'bg-woot-50 text-woot-700 dark:bg-woot-800 dark:text-woot-100'
+                        : 'text-slate-400 hover:text-woot-600'
+                    "
+                    :title="$t('ORGANIZATIONS.PRIMARY_HINT')"
+                    :disabled="!access.canEdit"
+                    @click="setPrimary(contact)"
+                  >
+                    {{
+                      organization.primary_contact_id === contact.id
+                        ? $t('ORGANIZATIONS.PRIMARY')
+                        : $t('ORGANIZATIONS.MAKE_PRIMARY')
+                    }}
+                  </button>
                   <woot-button
                     v-if="access.canEdit"
                     class="ml-auto"
@@ -552,6 +624,52 @@ export default {
                 <ContactPicker v-model="picked" />
               </div>
             </section>
+
+            <!-- Equipos (2026-12-07): los de sus contactos y los de la empresa; se agregan y editan aquí -->
+            <ContactAssetsTab
+              v-else-if="activeTab === 'assets'"
+              :organization-id="organizationId"
+              :contacts="organization.contacts"
+              :primary-contact-id="organization.primary_contact_id"
+            />
+
+            <!-- Contratos (2026-12-07): los de sus contactos y los de la empresa; se dan de alta y editan aquí -->
+            <ContactContractsTab
+              v-else-if="activeTab === 'contracts'"
+              :organization-id="organizationId"
+            />
+
+            <!-- Casos y oportunidades de la organización: con o sin contacto (2026-12-07) -->
+            <div
+              v-if="['cases', 'opportunities'].includes(activeTab)"
+              class="flex justify-end mb-2"
+            >
+              <woot-button
+                size="small"
+                icon="add"
+                @click="
+                  newCaseClass =
+                    activeTab === 'opportunities' ? 'commercial' : ''
+                "
+              >
+                {{
+                  activeTab === 'opportunities'
+                    ? $t('ORGANIZATIONS.NEW_OPPORTUNITY')
+                    : $t('ORGANIZATIONS.NEW_CASE')
+                }}
+              </woot-button>
+            </div>
+            <CaseTicketInternalModal
+              v-if="newCaseClass !== null"
+              show
+              :case-class="newCaseClass"
+              :preset-organization="{
+                id: organization.id,
+                name: organization.name,
+              }"
+              @created="onCaseCreated"
+              @close="newCaseClass = null"
+            />
 
             <!-- Plan-Organizaciones O2 — lo de todos sus contactos, una parte por pestaña -->
             <OrganizationActivity

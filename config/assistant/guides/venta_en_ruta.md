@@ -5,29 +5,30 @@ areas: [sales]
 keywords: [venta en ruta, preventa, ruta, rutas, ruta de hoy, mi ruta de venta, visitar clientes, levantar pedido, pedido, pedidos, no compro, reparto, repartos, armar reparto, entregar, entrega, entrega parcial, devolucion, cobro contra entrega, cobrar, efectivo, transferencia, a credito, liquidar, liquidacion, faltante, sobrante, chofer, choferes, camion, camiones, flotilla, vehiculo de reparto, liga del chofer, liga fija, cambiar liga, sin senal, mala senal, sin internet, por enviar, enviar ahora, ultimo reporte, efectividad, distribuidora]
 pages: [route_today, route_orders, delivery_runs, route_fleet, sales_routes, route_sales_report]
 sources: [app/javascript/dashboard/views/routeSales/*.vue, app/services/route_sales/*.rb, app/controllers/api/v1/accounts/route_day_controller.rb, app/controllers/api/v1/accounts/delivery_runs_controller.rb, app/controllers/public/delivery_runs_controller.rb, app/views/public/delivery_runs/show.html.erb, app/controllers/public/drivers_controller.rb, app/views/public/drivers/show.html.erb, app/services/route_sales/driver_link.rb, app/javascript/dashboard/i18n/locale/es/routeSales.json, config/kontrolya/modules.yml]
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 Para distribuidoras: el vendedor visita a los clientes de su ruta del día y levanta el pedido; después el camión sale con los pedidos, el chofer marca entregas y cobros desde su celular y, al regresar, se liquida.
 
 ## Dónde está
 Todo es el módulo «Venta en ruta y reparto» (Ajustes › Tu empresa › Módulos, [[business_modules]]), que también trae el Control de viáticos ([[viaticos]]); al apagarlo se ocultan todas sus opciones y no se borra nada.
-- Catálogos › «Rutas y flotilla» ([[route_fleet]]), en pestañas: «Rutas» ([[sales_routes]]: cada ruta con su vendedor, días y clientes en orden), «Camiones» y «Choferes» de tu empresa.
+- Catálogos › Ventas › «Rutas y flotilla» ([[route_fleet]]), en pestañas: «Rutas» ([[sales_routes]]: cada ruta con su vendedor, días y clientes en orden), «Camiones» y «Choferes» de tu empresa.
 - Ventas › «Venta en ruta»: se abre con sus tres opciones, en el orden del día:
   - «Ruta de hoy» ([[route_today]]): el día del vendedor (también el botón «Ruta de hoy» en la app de Dali).
   - «Pedidos» ([[route_orders]]): lo que se levantó, por surtir.
   - «Repartos» ([[delivery_runs]]): armar el reparto, la liga del chofer y liquidar.
 - Informes › «Venta en ruta» ([[route_sales_report]]).
+- Lo que queda a crédito se cobra en Ventas › «Cobranza» ([[collections]]).
 
 ## Cómo se hace
 ### Rutas y flotilla (primero choferes y camiones, luego las rutas)
-1. Ten al menos un tipo de equipo (por ejemplo «Camión» o «Vehículo») en Catálogos › Taller tipos equipo.
-2. En Catálogos › Rutas y flotilla › pestaña «Choferes», «Agregar chofer» (nombre y WhatsApp de 10 dígitos; se acepta con espacios). No es usuario: es un contacto de tu empresa (Ajustes › Tu empresa › Uso interno). Si ese WhatsApp ya es de un contacto sin empresa, se vuelve chofer; si es de un cliente, avisa.
+1. Ten al menos un tipo de equipo (por ejemplo «Camión» o «Vehículo») en Catálogos › Casos y servicio › «Taller tipos equipo» ([[equipment_types]]).
+2. En Catálogos › Ventas › Rutas y flotilla › pestaña «Choferes», «Agregar chofer» (nombre y WhatsApp de 10 dígitos; se acepta con espacios). No es usuario: es un contacto de tu empresa (Ajustes › Tu empresa › Uso interno, [[internal_use]]). Si ese WhatsApp ya es de un contacto sin empresa, se vuelve chofer; si es de un cliente, avisa.
 3. En la pestaña «Camiones», «Agregar camión» (tipo, placas, nombre y chofer habitual): queda como equipo de tu empresa marcado de reparto. Si el equipo ya existe (por ejemplo, lo dio de alta el taller interno), «Usar un equipo que ya tengo». Solo los equipos de tu empresa (uso interno) pueden ser de reparto. «Quitar de reparto» no borra el equipo: sigue en el taller y en viáticos.
 4. Cada chofer tiene su **liga fija**: «Copiar su liga» y mándasela una vez; que la guarde en la pantalla de inicio de su celular. Si pierde el celular o deja de trabajar contigo, «Cambiar liga» (la anterior deja de servir).
 
 ### Rutas
-1. Catálogos › Rutas y flotilla › pestaña «Rutas» › «Nueva ruta»: nombre, vendedor y los días que se recorre.
+1. Catálogos › Ventas › Rutas y flotilla › pestaña «Rutas» › «Nueva ruta»: nombre, vendedor y los días que se recorre.
 2. Busca y agrega a sus clientes; ordénalos con las flechas (es el orden de la visita).
 
 ### El vendedor: Ruta de hoy

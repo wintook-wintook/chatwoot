@@ -46,9 +46,12 @@ class Contracts::Included
     end
   end
 
-  # Lo del contacto o de su organización.
+  # Lo del contacto o de su organización. Sin contacto, solo lo de la organización (si no, entrarían los registros sin
+  # contacto de toda la cuenta); sin ninguno de los dos, nada.
   def self.of_customer(scope, contact_id, organization_id)
+    return scope.none if contact_id.blank? && organization_id.blank?
     return scope.where(contact_id: contact_id) unless organization_id
+    return scope.where(organization_id: organization_id) if contact_id.blank?
 
     scope.where(contact_id: contact_id).or(scope.where(organization_id: organization_id))
   end
@@ -150,7 +153,7 @@ class Contracts::Included
   end
 
   def task_title(data, threshold)
-    who = "#{contract.title} de #{contract.contact.name}"
+    who = "#{contract.title} de #{contract.client_name}"
     (threshold >= 100 ? "Póliza agotada: #{who}" : "Póliza al #{data[:percent]} %: #{who}").first(255)
   end
 end

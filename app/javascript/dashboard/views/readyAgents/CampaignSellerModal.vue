@@ -8,6 +8,7 @@
 -->
 <script>
 import ReplyWait from './ReplyWait.vue';
+import AppointmentTypePicker from './AppointmentTypePicker.vue'; // Plan-Agenda-Citas
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import ReadyAgentsAPI from 'dashboard/api/readyAgents';
@@ -17,6 +18,7 @@ import SourceOrder, { addSource } from './SourceOrder.vue';
 import WizardTabs from './WizardTabs.vue';
 import SubTabs from './SubTabs.vue';
 import AgentVoice from './AgentVoice.vue';
+import AgentTone from './AgentTone.vue';
 import AgentBusiness from './AgentBusiness.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
 import AfterHandoff from './AfterHandoff.vue';
@@ -57,7 +59,7 @@ const blank = () => ({
     emailSignature: '',
   },
   settings: {
-    tone: 'cercano',
+    tone: 'empresa', // 2026-12-09: parte de «Cómo habla tu empresa» (AgentTone)
     // «Cómo habla tu empresa» que cambió solo para este agente (AgentVoice).
     voice: {},
     voice_mode: 'company',
@@ -71,6 +73,7 @@ const blank = () => ({
     relay: 'agent',
     user_id: '',
     team_id: '',
+    appointment_type_id: '', // Plan-Agenda-Citas
     appointment_user_ids: [],
     appointment_minutes: '30',
     price_source: '',
@@ -93,6 +96,7 @@ const blank = () => ({
 export default {
   name: 'CampaignSellerModal',
   components: {
+    AppointmentTypePicker,
     ReplyWait,
     AgentFiles,
     SourceOrder,
@@ -100,6 +104,7 @@ export default {
     AfterHandoff,
     QuoteMode,
     AgentVoice,
+    AgentTone,
     WizardTabs,
     SubTabs,
     AgentBusiness,
@@ -128,9 +133,6 @@ export default {
     },
     business() {
       return BUSINESS;
-    },
-    tones() {
-      return ['cercano', 'formal', 'directo', 'empresa'];
     },
     stepLabels() {
       return Object.fromEntries(STEPS.map(s => [s, this.c(`STEPS.${s}`)]));
@@ -402,14 +404,7 @@ export default {
                 />
               </label>
             </div>
-            <label class="block">
-              <span class="field-label">{{ t('FIELDS.TONE') }}</span>
-              <select v-model="form.settings.tone">
-                <option v-for="tone in tones" :key="tone" :value="tone">
-                  {{ t(`TONES.${tone}`) }}
-                </option>
-              </select>
-            </label>
+            <AgentTone v-model="form.settings.tone" />
             <ReplyWait v-model="form.settings.reply_wait" />
             <p class="m-0 text-xs text-slate-500">{{ c('WHERE_USED') }}</p>
             <label class="block">
@@ -508,6 +503,10 @@ export default {
                 </select>
               </label>
             </div>
+            <!-- Plan-Agenda-Citas: el tipo de cita de la cuenta pone duración, modalidad y reglas -->
+            <AppointmentTypePicker
+              v-model="form.settings.appointment_type_id"
+            />
             <span class="field-label">{{ t('FIELDS.APPOINTMENT_USERS') }}</span>
             <p class="m-0 text-xs text-slate-500">
               {{ c('APPOINTMENT_HINT') }}
@@ -598,6 +597,7 @@ export default {
               v-else
               v-model="form.settings"
               :templates="waTemplates"
+              :inbox-ids="form.inbox_ids"
               :appointments="!!form.settings.appointment_user_ids.length"
             />
           </template>

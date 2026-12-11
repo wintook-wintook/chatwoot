@@ -28,15 +28,19 @@ class Cases::Ai::ConversationAnalyst < Cases::Ai::BaseService
   MAX_EXAMPLES = 3
 
   # range: período a analizar (Range de tiempos) o nil; limit: tamaño de la muestra.
-  def analyze(range: nil, limit: nil)
-    sample = sample_conversations(range, (limit.presence || SAMPLE_SIZE).to_i.clamp(SAMPLE_RANGE.min, SAMPLE_RANGE.max))
+  # focus: sales (por omisión) / service / support (Cases::Ai::ReviewFocus). Sin el chat interno del equipo.
+  def analyze(range: nil, limit: nil, focus: nil)
+    sample = Cases::Ai::ConversationSample.take(@account, range: range, limit: self.class.limit(limit))
     return { 'sample_size' => 0 } if sample.empty?
 
-    raw = chat(system: system_prompt, user: user_prompt(sample), json: true, temperature: 0.2, max_tokens: 1500)
+    focus = Cases::Ai::ReviewFocus.focus(focus)
+    raw = chat(system: system_prompt(focus), user: user_prompt(sample), json: true, temperature: 0.2, max_tokens: 1500)
     return nil if raw.blank?
 
-    sanitize(raw, sample.map(&:display_id)).merge('sample_size' => sample.size)
+    sanitize(raw, sample.map(&:display_id)).merge('sample_size' => sample.size, 'focus' => focus)
   end
+
+  def self.limit(value) = (value.presence || SAMPLE_SIZE).to_i.clamp(SAMPLE_RANGE.min, SAMPLE_RANGE.max)
 
   private
 
@@ -45,20 +49,14 @@ class Cases::Ai::ConversationAnalyst < Cases::Ai::BaseService
     90
   end
 
-  def sample_conversations(range, limit)
-    scope = @account.conversations
-    scope = scope.where(last_activity_at: range) if range
-    scope.order(last_activity_at: :desc).limit(limit).includes(:inbox).to_a
-  end
-
   # El número de conversación como venga: 101, "101", "#101", "conversación 101".
   def conversation_number(value)
     value.to_s[/\d+/].to_i
   end
 
-  def system_prompt
+  def system_prompt(focus)
     <<~PROMPT.strip
-      Eres el analista de atención al cliente de un negocio. Recibes una muestra de
+      Eres el analista de un negocio; lo lees como #{Cases::Ai::ReviewFocus.role(focus)}. Recibes una muestra de
       conversaciones con clientes (por canal), con extractos de mensajes: «C:» es el
       cliente y «A:» el negocio. Encuentra, en español y en lenguaje de dueño:
         - topics: de qué hablan los clientes (máx. 5 temas, del más al menos frecuente).
@@ -79,32 +77,8 @@ class Cases::Ai::ConversationAnalyst < Cases::Ai::BaseService
   end
 
   def user_prompt(sample)
-    with_opportunity = contacts_with_open_opportunity(sample)
-    messages = excerpts(sample)
-    lines = sample.map do |convo|
-      opp = with_opportunity.include?(convo.contact_id) ? 'sí' : 'no'
-      head = "##{convo.display_id} · #{convo.inbox&.channel_type.to_s.delete_prefix('Channel::')} · oportunidad: #{opp}"
-      ([head] + Array(messages[convo.id])).join("\n")
-    end
+    lines = Cases::Ai::ConversationSample.lines(@account, sample, per: MESSAGES_PER_CONVERSATION, chars: CHARS_PER_MESSAGE)
     "CONVERSACIONES (#{sample.size}):\n\n#{lines.join("\n\n")}"
-  end
-
-  def contacts_with_open_opportunity(sample)
-    @account.case_tickets.commercial.where(status: CaseTicket::PENDING_STATUSES,
-                                           contact_id: sample.filter_map(&:contact_id).uniq)
-            .distinct.pluck(:contact_id).to_set
-  end
-
-  # conversación → ["C: …", "A: …"] (los primeros mensajes, recortados).
-  def excerpts(sample)
-    rows = Message.where(conversation_id: sample.map(&:id), private: false, message_type: %i[incoming outgoing])
-                  .where.not(content: [nil, '']).order(:created_at)
-                  .pluck(:conversation_id, :message_type, :content)
-    rows.group_by(&:first).transform_values do |list|
-      list.first(MESSAGES_PER_CONVERSATION).map do |_id, type, content|
-        "#{type.to_s == 'incoming' ? 'C' : 'A'}: #{content.to_s.squish.truncate(CHARS_PER_MESSAGE)}"
-      end
-    end
   end
 
   def sanitize(raw, ids)

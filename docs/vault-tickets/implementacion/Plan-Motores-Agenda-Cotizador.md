@@ -1,5 +1,8 @@
 # Plan — Motores de la cuenta: agenda y cotizador
 
+> **2026-12-07:** la **agenda** se separó en `Plan-Agenda-Citas.md` (base + módulo «Agenda avanzada»). Este plan queda
+> para el **cotizador** (Q1–Q3b) y la pestaña «Qué hace» (M0), que la agenda ya empieza.
+
 > Estado: 📝 **plan, sin empezar** (2026-11-27). Pedido por el usuario después de la demo de la estética:
 > - «con el tema de agendar, ¿no deberíamos tener un motor especial para eso, ya que hay varias configuraciones?»;
 > - «incluye el motor del cotizador: son dos cosas que deben tener una configuración global y cada agente apagar y

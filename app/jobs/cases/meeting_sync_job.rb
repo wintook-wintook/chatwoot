@@ -32,6 +32,8 @@ class Cases::MeetingSyncJob < ApplicationJob
     when 'update' then mirror.update(changes: changes)
     when 'cancel' then mirror.cancel
     end
+    # Agenda (2026-12-07) — quien mira su calendario en «Compañeros» ve el cambio sin esperar los 2 min.
+    AgendaItems::CoworkerCache.clear(meeting)
   rescue StandardError => e
     # El servicio ya captura los errores de la API; esto es la última red para
     # que un fallo del espejo nunca tumbe nada más.

@@ -4,6 +4,7 @@
 # Toma el contacto y la organización (si no se elige, la del contacto); deja de ser interno
 # (origen manual) y queda en la actividad. Quien lo pidió se queda como solicitante.
 # Se puede también con el caso cerrado: es corregir de quién es, no trabajarlo.
+# 2026-12-07: también a un caso de la organización sin contacto: se le pone un contacto de esa organización.
 #
 #   Cases::AssignClient.new(ticket, user:).call(contact_id:, organization_id: nil) → ticket
 class Cases::AssignClient
@@ -16,9 +17,9 @@ class Cases::AssignClient
   end
 
   def call(contact_id:, organization_id: nil)
-    fail_with('not_internal') unless @ticket.internal?
+    fail_with('not_internal') unless @ticket.internal? || @ticket.contact_id.nil?
     contact = @account.contacts.find_by(id: contact_id) || fail_with('contact_required')
-    organization = pick_organization(organization_id, contact)
+    organization = pick_organization(organization_id.presence || own_organization_id, contact)
 
     ActiveRecord::Base.transaction do
       @ticket.update!(contact: contact, organization: organization, origin: :manual)
@@ -30,11 +31,15 @@ class Cases::AssignClient
 
   private
 
+  # Un caso de la organización se queda en ella (el contacto tiene que ser suyo).
+  def own_organization_id = (@ticket.organization_id unless @ticket.internal?)
+
   def pick_organization(organization_id, contact)
     return contact.organization if organization_id.blank?
 
     organization = @account.organizations.find_by(id: organization_id) || fail_with('organization_missing')
-    fail_with('contact_other_organization') if contact.organization_id && contact.organization_id != organization.id
+    # También vale una organización con la que trabaja (ContactOrganization, 2026-12-09).
+    fail_with('contact_other_organization') if contact.organization_id && !contact.works_with?(organization.id)
     organization
   end
 

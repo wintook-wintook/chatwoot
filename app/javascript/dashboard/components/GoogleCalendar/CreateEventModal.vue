@@ -53,7 +53,7 @@ export default {
     initialEnd: { type: String, default: '' },
     initialAllDay: { type: Boolean, default: false },
   },
-  emits: ['close', 'created', 'cancelItem'],
+  emits: ['close', 'created', 'cancelItem', 'concludeItem'],
   setup() {
     return { showAlert: useAlert };
   },
@@ -81,6 +81,13 @@ export default {
       // cliente, con participantes, avisos, Mi día y Google. Solo un evento de Google que se
       // edita (o uno de todo el día) se queda solo en Google.
       internal: false,
+      // 2026-12-07 — evento de Google marcado «Interno»: se liga como tarea (con los del equipo)
+      // salvo que se pida dejarlo solo en Google.
+      googleOnly: false,
+      // Se activa ya abierta la ventana: cambiar «Interno»/«Solo Google» pasa a los del equipo
+      // entre participantes e invitados (no se pierden).
+      peopleReady: false,
+      descExpanded: false,
       isVisit: false,
       address: '',
       contact: null,
@@ -175,22 +182,71 @@ export default {
       return !this.agendaItem && !this.isAllDayEvent;
     },
     internalLabel() {
+      return this.$t('GOOGLE_CALENDAR.AGENDA_LINK.INTERNAL');
+    },
+    // 2026-12-07 — un evento de Google interno puede quedarse solo en Google (sin tarea).
+    showGoogleOnlyToggle() {
+      return (
+        this.isGoogleEvent &&
+        !this.agendaItem &&
+        !this.isAllDayEvent &&
+        this.internal
+      );
+    },
+    // ---- 2026-12-07 — quién cambia la tarea agendada y concluirla ----
+    // Compañeros que me dieron «Hacer cambios» en Google (lo vuelve a revisar el servidor).
+    schedulableIds() {
+      return (this.coworkers || [])
+        .filter(c => c.can_schedule)
+        .map(c => c.agent_id);
+    },
+    // Responsable, Agenda en «Todo» (can_edit del servidor) o «Hacer cambios» del responsable.
+    canEditItem() {
+      const item = this.agendaItem;
+      if (!item) return true;
+      if (item.status !== 'scheduled') return false;
+      const organizerId = item.organizer && item.organizer.id;
+      return !!item.can_edit || this.schedulableIds.includes(organizerId);
+    },
+    canConclude() {
+      return !!this.agendaItem && this.canEditItem;
+    },
+    closedNote() {
+      const key = { held: 'CLOSED_HELD', no_show: 'CLOSED_NO_SHOW' }[
+        this.agendaItem && this.agendaItem.status
+      ];
+      return key ? this.$t(`GOOGLE_CALENDAR.EDIT_EVENT.${key}`) : '';
+    },
+    meetingUrl() {
+      return (this.agendaItem && this.agendaItem.meeting_url) || '';
+    },
+    itemGuests() {
+      return ((this.agendaItem && this.agendaItem.attendee_emails) || []).join(
+        ', '
+      );
+    },
+    descriptionLong() {
+      const text = String(this.form.description || '');
+      return text.split('\n').length > 8 || text.length > 600;
+    },
+    descriptionToggleLabel() {
       return this.$t(
-        this.isGoogleEvent
-          ? 'GOOGLE_CALENDAR.AGENDA_LINK.INTERNAL_GOOGLE_ONLY'
-          : 'GOOGLE_CALENDAR.AGENDA_LINK.INTERNAL'
+        this.descExpanded
+          ? 'GOOGLE_CALENDAR.EDIT_EVENT.SHOW_LESS_DESCRIPTION'
+          : 'GOOGLE_CALENDAR.EDIT_EVENT.SHOW_FULL_DESCRIPTION'
       );
     },
     // «Todo el día» solo existe en Google (lo de Kontrolya lleva hora): con «Interno».
     showAllDayToggle() {
       return !this.agendaItem && this.internal && this.calendars.length > 0;
     },
-    // Descripción de solo lectura (participante): con sus ligas clicables.
+    // Descripción de solo lectura (quien no la puede cambiar): con sus ligas clicables.
     descriptionReadOnly() {
-      return this.participating;
+      return !!this.agendaItem && !this.canEditItem;
     },
     descriptionRows() {
       const lines = String(this.form.description || '').split('\n').length;
+      if (this.descExpanded) return Math.max(2, lines);
       return Math.min(8, Math.max(2, lines));
     },
     showVisitToggle() {
@@ -324,7 +380,10 @@ export default {
     // «Interno» nuevo también es tarea agendada (sin cliente); solo en Google se queda un
     // evento de Google que se edita o uno de todo el día.
     googleOnlyInternal() {
-      return this.internal && (this.isGoogleEvent || this.form.all_day);
+      return (
+        this.internal &&
+        (this.form.all_day || (this.isGoogleEvent && this.googleOnly))
+      );
     },
     isAgenda() {
       return (
@@ -379,6 +438,11 @@ export default {
     internal(val) {
       if (!val) this.form.all_day = false;
     },
+    // 2026-12-07 — «Interno» no quita a los del equipo: si la ventana deja de ser tarea agendada
+    // pasan a invitados por correo, y al volver regresan como participantes.
+    agentsAsParticipants(now) {
+      if (this.peopleReady) this.movePeople(now);
+    },
     organization() {
       this.loadCases();
     },
@@ -400,6 +464,12 @@ export default {
       );
       this.declineNote = '';
       this.internal = false;
+      this.googleOnly = false;
+      this.descExpanded = false;
+      this.peopleReady = false;
+      this.$nextTick(() => {
+        this.peopleReady = true;
+      });
       this.isVisit = false;
       this.address = '';
       this.contact = this.agendaItem?.contact || this.prefillContact || null;
@@ -456,6 +526,32 @@ export default {
       if (this.agendaItem) return this.lastItemTab || 'client';
       if (this.isEditing || this.internal) return 'people';
       return 'client';
+    },
+    movePeople(toParticipants) {
+      const agents = this.agents || [];
+      if (toParticipants) {
+        const byEmail = Object.fromEntries(
+          agents
+            .filter(a => a.email && a.id !== this.participantsOrganizerId)
+            .map(a => [a.email.toLowerCase(), a.id])
+        );
+        const ids = this.attendees
+          .map(e => byEmail[e.toLowerCase()])
+          .filter(Boolean);
+        if (!ids.length) return;
+        this.participantIds = [...new Set([...this.participantIds, ...ids])];
+        this.attendees = this.attendees.filter(e => !byEmail[e.toLowerCase()]);
+        return;
+      }
+      const emails = agents
+        .filter(a => this.participantIds.includes(a.id) && a.email)
+        .map(a => a.email);
+      const taken = new Set(this.attendees.map(e => e.toLowerCase()));
+      this.attendees = [
+        ...this.attendees,
+        ...emails.filter(e => !taken.has(e.toLowerCase())),
+      ];
+      this.participantIds = [];
     },
     selectTab(index) {
       const tab = this.tabs[index];
@@ -708,14 +804,14 @@ export default {
     },
     // fix/calendario_eliminar F2 — solo el responsable y mientras siga agendada (realizada,
     // no asistió o cancelada son de solo lectura). El participante tiene «No puedo ir».
+    // 2026-12-07 — también quien la puede cambiar (Agenda en «Todo» o «Hacer cambios» en Google).
     canCancelItem() {
-      const item = this.agendaItem;
-      return !!item && item.status === 'scheduled' && !item.participating;
+      return !!this.agendaItem && this.canEditItem;
     },
     // Tarea agendada → tarea sin hora (Cases::Conversion): sale del calendario y de Google.
     canConvertToTask() {
       const item = this.agendaItem;
-      return !!item && item.status === 'scheduled' && !item.work_started;
+      return !!item && this.canEditItem && !item.work_started;
     },
     async convertToTask() {
       this.toTaskBusy = true;
@@ -781,7 +877,8 @@ export default {
           </span>
           <div
             v-if="descriptionReadOnly"
-            class="px-3 py-2 overflow-y-auto text-sm border rounded-md max-h-40 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200"
+            class="px-3 py-2 overflow-y-auto text-sm border rounded-md border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200"
+            :class="{ 'max-h-40': !descExpanded }"
             data-test="event-description-read"
           >
             <LinkifiedText v-if="form.description" :text="form.description" />
@@ -802,6 +899,23 @@ export default {
             "
           />
         </label>
+        <!-- 2026-12-07 — la descripción larga (p. ej. la de Calendly) se ve completa -->
+        <button
+          v-if="descriptionLong"
+          type="button"
+          class="self-start p-0 -mt-2 text-xs text-woot-600 hover:underline"
+          data-test="event-description-toggle"
+          @click="descExpanded = !descExpanded"
+        >
+          {{ descriptionToggleLabel }}
+        </button>
+        <p
+          v-if="closedNote"
+          class="m-0 text-xs text-slate-500 dark:text-slate-400"
+          data-test="event-closed-note"
+        >
+          {{ closedNote }}
+        </p>
         <!-- Event: start + end -->
         <template v-if="form.type === 'event'">
           <!-- F1 (H1) — Inicio | Fin | ☐ Todo el día en una sola fila -->
@@ -987,6 +1101,18 @@ export default {
                   {{ $t('GOOGLE_CALENDAR.AGENDA_LINK.OPEN_CASE') }}:
                   {{ caseTicket.folio }} · {{ caseTicket.title }}
                 </button>
+                <div v-if="meetingUrl" class="truncate">
+                  {{ $t('GOOGLE_CALENDAR.EDIT_EVENT.MEETING_URL') }}:
+                  <a
+                    :href="meetingUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-woot-600 hover:underline"
+                    data-test="event-meeting-url"
+                  >
+                    {{ meetingUrl }}
+                  </a>
+                </div>
               </div>
               <template v-else-if="!isAllDayEvent">
                 <p
@@ -1039,6 +1165,20 @@ export default {
                   </span>
                 </label>
                 <label
+                  v-if="showGoogleOnlyToggle"
+                  class="flex items-center gap-2 cursor-pointer w-fit"
+                  data-test="google-only"
+                >
+                  <input
+                    v-model="googleOnly"
+                    type="checkbox"
+                    class="w-4 h-4 rounded accent-woot-500 cursor-pointer"
+                  />
+                  <span class="text-sm text-slate-700 dark:text-slate-200">
+                    {{ $t('GOOGLE_CALENDAR.AGENDA_LINK.GOOGLE_ONLY') }}
+                  </span>
+                </label>
+                <label
                   v-if="showVisitToggle"
                   class="flex items-center gap-2 cursor-pointer w-fit"
                 >
@@ -1082,6 +1222,10 @@ export default {
                   {{
                     $t('AGENDA_PARTICIPANTS.WITH', { names: participantNames })
                   }}
+                </p>
+                <p v-if="itemGuests" class="m-0">
+                  {{ $t('GOOGLE_CALENDAR.EDIT_EVENT.GUESTS') }}:
+                  {{ itemGuests }}
                 </p>
                 <input
                   v-model="declineNote"
@@ -1242,6 +1386,17 @@ export default {
             >
               {{ deleteTexts.button }}
             </woot-button>
+            <!-- 2026-12-07 — concluir desde la Agenda (pide el reporte de cierre) -->
+            <woot-button
+              v-if="canConclude"
+              type="button"
+              variant="smooth"
+              color-scheme="success"
+              data-test="conclude-item"
+              @click="$emit('concludeItem', agendaItem)"
+            >
+              {{ $t('GOOGLE_CALENDAR.EDIT_EVENT.CONCLUDE') }}
+            </woot-button>
             <woot-button
               v-if="canCancelItem()"
               type="button"
@@ -1266,7 +1421,7 @@ export default {
             {{ closeLabel }}
           </woot-button>
           <woot-button
-            v-if="!participating"
+            v-if="canEditItem"
             type="submit"
             :is-loading="isCreating"
           >

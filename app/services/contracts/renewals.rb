@@ -12,7 +12,7 @@
 # renueva solo (Contract#renew!).
 class Contracts::Renewals
   def self.responsible(contract)
-    contract.assignee || contract.contact&.owner ||
+    contract.assignee || contract.contact&.owner || contract.organization&.owner ||
       contract.account.users.merge(AccountUser.administrator).order(:id).first ||
       contract.account.users.order(:id).first
   end
@@ -91,9 +91,7 @@ class Contracts::Renewals
   end
 
   def build_quote
-    attrs = { contact_id: @contract.contact_id, assignee_id: owner&.id, currency: @contract.currency,
-              organization_id: @contract.organization_id,
-              notes: "Renovación de «#{@contract.title}»: nuevo plazo a partir del #{@contract.ends_on.strftime('%d/%m/%Y')}." }
+    attrs = quote_attrs
     quote = begin
       Quotes::Builder.new(@contract.account, owner).create!(attrs, create_opportunity: true)
     rescue Quotes::Builder::Error
@@ -103,6 +101,13 @@ class Contracts::Renewals
     quote.recalculate!
     quote.update!(valid_until: [@contract.ends_on, quote.valid_until].compact.max)
     quote
+  end
+
+  # Un contrato de la empresa sin contacto: la cotización va a su contacto principal (2026-12-07).
+  def quote_attrs
+    { contact_id: @contract.notify_contact&.id, assignee_id: owner&.id, currency: @contract.currency,
+      organization_id: @contract.organization_id,
+      notes: "Renovación de «#{@contract.title}»: nuevo plazo a partir del #{@contract.ends_on.strftime('%d/%m/%Y')}." }
   end
 
   def item_attrs
@@ -129,7 +134,7 @@ class Contracts::Renewals
   def task!(data)
     CaseTask.create!(account: @contract.account, assignee: owner, case_ticket_id: data['ticket_id'],
                      contact_id: @contract.contact_id, organization_id: @contract.organization_id,
-                     title: "Renovar «#{@contract.title}» de #{@contract.contact.name} (vence en #{left_days} días)".first(255),
+                     title: "Renovar «#{@contract.title}» de #{@contract.client_name} (vence en #{left_days} días)".first(255),
                      due_at: [@today + 3, @contract.ends_on].min.in_time_zone.change(hour: 10), description: task_text(data))
   end
 

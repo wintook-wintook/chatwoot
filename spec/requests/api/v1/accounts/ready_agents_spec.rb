@@ -13,7 +13,7 @@ RSpec.describe 'Ready Agents API' do
   let(:params) do
     { ready_agent: { kind: 'prospects', name: 'Prospectos Facebook', display_name: 'Sofi', enabled: true, inbox_ids: [inbox.id],
                      settings: { objective: 'handoff', questions: 'qué busca', only_prospects: 'false', instructions: 'Sé breve',
-                                 question_list: ['¿Qué buscas?'] } } }
+                                 question_list: ['¿Qué buscas?'], welcome: '' } } }
   end
 
   def create_agent(extra = {})
@@ -93,6 +93,17 @@ RSpec.describe 'Ready Agents API' do
     expect(saved['answers']['quote']).to include('mode' => 'send', 'follow_days' => 3, 'template' => 'cotizacion')
     expect(saved['answers']['follow_up']).to include('nudges' => 2, 'templates' => %w[retomar])
     expect(saved['voice'].to_h).to include('signature' => 'Equipo Ventas')
+  end
+
+  # 2026-12-08: «Cómo ofrece», el Inventario y Precios y cotización se perdían al guardar desde la pantalla.
+  it 'guarda Precios y cotización, Cómo ofrece y el Inventario de unidades' do
+    settings = params[:ready_agent][:settings].merge(
+      price_source: 'catalog', price_flow: 'asked', price_mode: 'asked', offer_count: '2', photos_mode: 'ask',
+      no_match: 'advisor', units_too: true, unit_type_ids: [5]
+    )
+    saved = create_agent(settings: settings).motor2['answers']
+    expect(saved).to include('price_flow' => 'asked', 'price_mode' => 'asked', 'offer_count' => '2', 'photos_mode' => 'ask',
+                             'no_match' => 'advisor', 'units_too' => true, 'unit_type_ids' => [5])
   end
 
   it 'prenderlo o apagarlo desde la lista no borra su configuración' do

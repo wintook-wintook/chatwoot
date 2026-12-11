@@ -25,7 +25,19 @@
       "PARTICIPATING_CONVERSATION_NEW_MESSAGE": "Nuevo mensaje en una conversación en la que participas",
       "SLA_MISSED_FIRST_RESPONSE": "Objetivo de primer respuesta de SLA no cumplido para la conversación",
       "SLA_MISSED_NEXT_RESPONSE": "Objetivo de siguiente respuesta de SLA no cumplido para la conversación",
-      "SLA_MISSED_RESOLUTION": "Objetivo de resolución de SLA no cumplido para la conversación"
+      "SLA_MISSED_RESOLUTION": "Objetivo de resolución de SLA no cumplido para la conversación",
+      "CALENDAR_EVENT_REMINDER": "Recordatorio de un evento",
+      "CASE_TICKET_ASSIGNMENT": "Se te asignó un caso",
+      "CASE_TASK_ASSIGNMENT": "Se te asignó una tarea",
+      "CASE_TASK_COMPLETED": "Se completó una tarea",
+      "MISSED_CALL": "Llamada perdida",
+      "CASE_STAGE_TASKS": "Tienes tareas nuevas en un caso",
+      "CASE_STAGE_READY": "Una etapa quedó lista para pasar",
+      "CASE_RULE_NOTICE": "Aviso de una regla de casos",
+      "CLIENT_TASK_UPDATE": "El cliente avanzó una tarea en su portal",
+      "CASE_MEETING_PARTICIPANT": "Cambio en una tarea agendada",
+      "TASK_RECURRENCE_MISSED": "Una tarea que se repite sigue pendiente",
+      "CONVERSATION_ESCALATION": "Conversación sin respuesta (escalamiento)"
     },
     "MENU_ITEM": {
       "MARK_AS_READ": "Marcar como leído",

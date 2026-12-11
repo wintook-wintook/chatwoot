@@ -10,6 +10,10 @@ import { useAI } from 'dashboard/composables/useAI';
 import ReplyBox from './ReplyBox.vue';
 import Message from './Message.vue';
 import { isInternalChat } from 'dashboard/helper/internalChat'; // feat/chat_interno_pulido
+import {
+  getUserAccess,
+  canWriteConversation,
+} from 'dashboard/helper/accessHelper';
 import ConversationLabelSuggestion from './conversation/LabelSuggestion.vue';
 import Banner from 'dashboard/components/ui/Banner.vue';
 
@@ -106,10 +110,16 @@ export default {
   computed: {
     ...mapGetters({
       currentChat: 'getSelectedChat',
+      currentUser: 'getCurrentUser',
       listLoadingStatus: 'getAllMessagesLoaded',
       currentAccountId: 'getCurrentAccountId',
       globalConfig: 'globalConfig/get',
     }),
+    // Plan-Roles-Permisos — con Conversaciones en «Ve todo (sin cambiar)» no hay caja para contestar.
+    canReply() {
+      const access = getUserAccess(this.currentUser, this.currentAccountId);
+      return canWriteConversation(access, this.currentChat);
+    },
     isOpen() {
       return this.currentChat?.status === wootConstants.STATUS_TYPE.OPEN;
     },
@@ -596,7 +606,15 @@ export default {
           />
         </div>
       </div>
+      <p
+        v-if="!canReply"
+        class="px-4 py-3 m-0 text-sm text-center border-t text-slate-600 dark:text-slate-300 border-slate-50 dark:border-slate-800/50"
+        data-test="conversation-read-only"
+      >
+        {{ $t('CONVERSATION.READ_ONLY') }}
+      </p>
       <ReplyBox
+        v-else
         :conversation-id="currentChat.id"
         :popout-reply-box.sync="isPopOutReplyBox"
         @click="showPopOutReplyBox"

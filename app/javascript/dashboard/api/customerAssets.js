@@ -11,6 +11,13 @@ class CustomerAssetsAPI extends ApiClient {
     return axios.get(this.url, { params: { contact_id: contactId, all } });
   }
 
+  // Los de toda la organización: los de sus contactos y los de la empresa sin contacto (2026-12-07).
+  forOrganization(organizationId, all = false) {
+    return axios.get(this.url, {
+      params: { organization_id: organizationId, all },
+    });
+  }
+
   // { customer_asset: {...} } con su historial de órdenes.
   history(id) {
     return axios.get(`${this.url}/${id}`);

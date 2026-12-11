@@ -7,6 +7,7 @@
 #   - sus casos abiertos (solo los suyos) y los contratos vigentes de su empresa;
 #   - sus equipos en el taller (Plan-Servicio-Taller-Equipos T7): en qué etapa van, la fecha promesa y qué refacción se
 #     espera, también los ya listos para entregar («¿ya está mi carro?»).
+#   - los casos abiertos de su empresa que no tienen contacto (2026-12-07): solo como información; no son suyos.
 # Solo es contexto para ayudar: el agente no da datos de la cuenta (montos, facturas, casos de otros).
 module Motor2::CustomerContext
   MAX = 3
@@ -16,8 +17,8 @@ module Motor2::CustomerContext
   def lines(contact)
     return [] unless contact
 
-    [company_line(contact.organization), systems_line(contact), cases_line(contact), contracts_line(contact),
-     workshop_line(contact)].compact
+    [company_line(contact.organization), related_line(contact), systems_line(contact), cases_line(contact), company_cases_line(contact),
+     contracts_line(contact), workshop_line(contact)].compact
   end
 
   # Los sistemas que usa su empresa (o él, si no tiene empresa), del más frecuente al menos.
@@ -29,6 +30,15 @@ module Motor2::CustomerContext
                        .group(:affected_service_id).count.sort_by { |_, n| -n }.first(MAX).map(&:first)
     names = CaseService.where(id: counts).index_by(&:id)
     counts.filter_map { |id| names[id]&.name }
+  end
+
+  # Trabaja con varias empresas (2026-12-09): si no queda claro de cuál habla, se le pregunta una vez.
+  def related_line(contact)
+    others = contact.related_organizations_text
+    return nil if others.blank?
+
+    "TAMBIÉN TRABAJA CON: #{others}. Si en lo que pide no queda claro de cuál empresa es (su caso, su cotización, su " \
+      'equipo), pregúntale una vez de cuál.'
   end
 
   def company_line(org)
@@ -48,6 +58,18 @@ module Motor2::CustomerContext
     return nil if open.empty?
 
     "SUS CASOS ABIERTOS: #{open.map { |t| "#{t.try(:folio) || t.id} «#{t.title.to_s.first(60)}» (#{t.status})" }.join('; ')}"
+  end
+
+  # Los de su empresa sin contacto (dados de alta desde la organización): que el agente sepa que existen.
+  def company_cases_line(contact)
+    return nil unless contact.organization_id
+
+    open = CaseTicket.where(account_id: contact.account_id, organization_id: contact.organization_id, contact_id: nil)
+                     .where.not(origin: :internal).where.not(status: CaseTicket::CLOSED_STATUSES).order(created_at: :desc).limit(MAX)
+    return nil if open.empty?
+
+    list = open.map { |t| "#{t.try(:folio) || t.id} «#{t.title.to_s.first(60)}» (#{t.status})" }.join('; ')
+    "CASOS DE SU EMPRESA (sin contacto; no son suyos, solo para saber): #{list}"
   end
 
   def workshop_line(contact)

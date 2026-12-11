@@ -38,6 +38,8 @@ export default {
     templates: { type: Array, default: () => [] },
     isEmail: { type: Boolean, default: false },
     appointments: { type: Boolean, default: false },
+    // La bandeja de la campaña: con escalamiento, ese manda sobre el plazo para atender (AttendHours).
+    inboxIds: { type: Array, default: () => [] },
     // Invitar y Ofrecer: solo estas pestañas (cotizar, agendar y el seguimiento van en sus pasos).
     only: { type: Array, default: null },
   },
@@ -225,6 +227,7 @@ export default {
         :value="settings"
         :templates="templates"
         :appointments="appointments"
+        :inbox-ids="inboxIds"
         @input="setSettings"
       />
     </template>

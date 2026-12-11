@@ -33,6 +33,13 @@ class AiAgentAttachmentsAPI extends ApiClient {
     return axios.patch(`${this.baseFor(templateId)}/${id}`, { name });
   }
 
+  // «Reemplazar archivo»: mismo nombre (su descripción y su regla van por nombre y se quedan).
+  replace(templateId, id, file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return axios.patch(`${this.baseFor(templateId)}/${id}`, formData);
+  }
+
   remove(templateId, id) {
     return axios.delete(`${this.baseFor(templateId)}/${id}`);
   }

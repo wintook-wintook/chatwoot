@@ -8,6 +8,8 @@
 # Las demás revisiones de lo que contesta están en Motor2::ReplyChecks; guard_turn las corre en orden.
 # Lo incluye Motor2::Runner (usa @mode, @decision, @skills, @trace, @welcome, #run, #clean y #unsourced?).
 module Motor2::QuestionGuard
+  include Motor2::ReplyPolish
+
   ASK_AGAIN = 'Tu mensaje debe terminar con esta pregunta, tal cual: «%<ask>s». Si el cliente YA la contestó en la plática ' \
               '(aunque sea de pasada, p. ej. «busco un sedán»), guárdala con guardar_respuesta y termina con la siguiente que ' \
               'falte. Reescríbelo corto, con una sola pregunta al final.'
@@ -33,14 +35,15 @@ module Motor2::QuestionGuard
     text = checks.reduce(text) do |current, check|
       current.present? ? send(check, messages, current) : current
     end
-    only_pending_question(text)
+    text = price_rules(only_pending_question(text))
+    lower_after_comma(without_repeated_thanks(messages, text))
   end
 
   # La secuencia de preguntas la manda el código: si no terminó con la pendiente, se le pide una vez
   # y, si tampoco, se agrega tal cual (no se queda sin preguntar).
   def ensure_question(messages, text)
     ask = pending_question
-    return text if ask.blank? || Motor2::Skills::Qualify.asks?(text, ask)
+    return text if asks_or_offers?(text, ask)
 
     @trace.event(:revision, 'pregunta pendiente')
     messages << { role: 'assistant', content: text } << { role: 'system', content: format(ASK_AGAIN, ask: ask) }
@@ -57,6 +60,8 @@ module Motor2::QuestionGuard
   # Retomar conectando: si no contestó la pregunta que se le hizo (preguntó otra cosa, una objeción,
   # otro tema) y el mensaje no trae ya la frase, va antes de la pregunta pendiente.
   def ensure_bridge(_messages, text)
+    return without_flow_question(text) if @decision # ya terminó (calificado, descartado, pasado): sin pregunta de la lista
+
     text = fix_missing_count(text).gsub(BRIDGE_AFTER_COMMA, '. \\1')
     phrase = qualify_skill&.bridge(after_turn: true)
     return text if phrase.blank? || bridged?(text)
@@ -67,11 +72,34 @@ module Motor2::QuestionGuard
     [before, phrase, text[index..]].compact_blank.join("\n\n")
   end
 
-  # Ya conecta (dice cuántas faltan o trae su propia frase) o no lleva pregunta.
-  def bridged?(text) = text.match?(/\bfalta(n)?\b/i) || text.match?(OWN_BRIDGE) || text.exclude?('¿')
+  # 2026-12-08: al descartar a quien busca trabajo, la despedida seguía con «Si te parece, seguimos. ¿Qué negocio…?».
+  def without_flow_question(text)
+    asks = Array(qualify_skill&.send(:questions)).pluck(:ask)
+    last = text[/¿[^¿]*\?[\s\p{Emoji_Presentation}]*\z/].to_s
+    return text if last.blank? || asks.none? { |ask| Motor2::Skills::Qualify.asks?(last, ask) }
+
+    rest = without_last_question(text).sub(/\s*(Si te parece, seguimos|Para avanzar|Para ayudarte mejor)[^.!?]*[.:]?\s*\z/i, '').strip
+    rest.match?(/[.!?…)\p{Emoji_Presentation}]\z/) ? rest : "#{rest}."
+  end
+
+  # Ya conecta (dice cuántas faltan, trae su propia frase o la pregunta va en la misma oración que algo que la introduce,
+  # p. ej. «Para empezar, ¿qué negocio tienes?») o no lleva pregunta. 2026-12-08: antes se partía y salía
+  # «Para empezar. / Si te parece, seguimos. / ¿qué…?».
+  def bridged?(text)
+    text.exclude?('¿') || text.match?(/\bfalta(n)?\b/i) || text.match?(OWN_BRIDGE) || lead_in?(text)
+  end
+
+  LEAD_IN_WORDS = 8
+
+  # Lo que va justo antes de la última pregunta, en la misma oración (después del último punto o salto de línea).
+  def lead_in?(text)
+    before = text[0...text.rindex('¿')].to_s
+    piece = before.split(/[.!?…\n]/).last.to_s.strip
+    piece.present? && piece.end_with?(',', ':') && piece.split.size <= LEAD_IN_WORDS
+  end
 
   # El modelo ya conectó con sus palabras: no se agrega otra frase (salía «Para seguir. Para avanzar…»).
-  OWN_BRIDGE = /\b(para\s+(seguir|avanzar|continuar|ayudarte)|seguimos|sigamos|continuemos|ya\s+casi|si\s+te\s+parece)\b/i
+  OWN_BRIDGE = /\b(para\s+(seguir|avanzar|continuar|ayudarte|empezar|comenzar|entenderte)|seguimos|sigamos|continuemos|ya\s+casi|si\s+te\s+parece)\b/i
 
   # «…bonito, Para avanzar…» → «…bonito. Para avanzar…» (cuando el modelo la escribe pegada).
   BRIDGE_AFTER_COMMA = /,\s+(Para avanzar|Si te parece|Ya casi terminamos|Ya casi acabamos|Solo me falta)/
@@ -93,14 +121,30 @@ module Motor2::QuestionGuard
   # Una sola pregunta al final: si trae la pendiente, se quitan las otras que el modelo agregó.
   def only_pending_question(text)
     return one_question(text) if find_skill('areas')
+    return without_pending(text) if cart_offer?(text)
 
     ask = pending_question
-    return text if ask.blank? || !Motor2::Skills::Qualify.asks?(text, ask)
+    return text unless asks_pending?(text, ask)
 
     extras = text.scan(/¿[^¿?]*\?/).reject { |q| Motor2::Skills::Qualify.asks?(q, ask) }
     return text if extras.empty?
 
     extras.reduce(text) { |current, extra| current.sub(extra, '') }.gsub(/[ \t]{2,}/, ' ').gsub(/[ \t]+\n/, "\n").strip
+  end
+
+  def asks_pending?(text, ask) = ask.present? && Motor2::Skills::Qualify.asks?(text, ask)
+
+  # Sin pendiente, ya la trae o le ofrece agregar a su cotización.
+  def asks_or_offers?(text, ask) = ask.blank? || Motor2::Skills::Qualify.asks?(text, ask) || cart_offer?(text)
+
+  # 2026-12-08 (Precios y cotización): acaba de darle un precio y le ofrece «¿Te lo agrego a tu cotización?»: esa es la
+  # pregunta de este mensaje; la de calificar va en el siguiente.
+  def cart_offer?(text) = find_skill('quote').present? && text.to_s.match?(Motor2::Skills::QuoteCart::OFFERED)
+
+  def without_pending(text)
+    ask = pending_question
+    question = ask && text.scan(/¿[^¿?]*\?/).find { |q| Motor2::Skills::Qualify.asks?(q, ask) }
+    question ? text.sub(question, '').gsub(/[ \t]{2,}/, ' ').gsub(/\n{3,}/, "\n\n").strip : text
   end
 
   # «Atención a clientes»: una sola pregunta por mensaje (la primera, que es la que importa).

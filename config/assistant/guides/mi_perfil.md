@@ -7,14 +7,14 @@ pages: [profile, business_profile]
 sources:
   - app/javascript/dashboard/routes/dashboard/settings/profile/*.vue
   - app/javascript/dashboard/components/layout/sidebarComponents/OptionsMenu.vue
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 Tu perfil es lo tuyo como usuario: tu nombre, foto, correo y contraseña, la firma de tus mensajes, cómo se ve la plataforma, a qué pantalla entras y qué avisos te llegan. Lo que cambies aquí solo te afecta a ti.
 
 ## Dónde está
 - Abajo a la izquierda, en tu foto (o tus iniciales): se abre un menú con tu «Disponibilidad», «Cambiar Cuenta» (si estás en varias empresas), «Atajos de Teclado», «Configuración de Perfil», «Cambiar Apariencia» y «Cerrar Sesión».
-- «Configuración de Perfil» abre la página, con estas secciones en orden: foto y datos, «Usar Dali en mi teléfono», «Firma de mensaje personal», «Tecla de acceso rápido para enviar mensajes», «Apariencia», «Al iniciar sesión, ir a», «Contraseña», «Notificaciones de Audio», «Preferencias de notificación» y «Token de Acceso».
+- «Configuración de Perfil» abre la página ([[profile]]), con estas secciones en orden: foto y datos, «Usar Dali en mi teléfono», «Firma de mensaje personal», «Tecla de acceso rápido para enviar mensajes», «Apariencia», «Al iniciar sesión, ir a», «Contraseña», «Notificaciones de Audio», «Preferencias de notificación» y «Token de Acceso».
 - También se lo puedes pedir a Dali: «abre mi perfil».
 
 ## Cómo se hace
@@ -47,14 +47,14 @@ En «Al iniciar sesión, ir a» elige «Inicio (Mi resumen)», «Conversaciones�
 2. «Preferencias de notificación»: una tabla con cada «Tipo de notificación» (conversación nueva, asignada a ti, te mencionaron, mensaje nuevo en una conversación tuya o en la que participas y, si tu empresa usa SLA, los SLA no cumplidos) y dos columnas: «Correo Electrónico» y «Notificación Push». Marca lo que quieras recibir; se guarda al marcar. En el celular salen como dos listas: «Notificaciones por Correo Electrónico» y «Notificaciones Push».
 
 ### Usar Dali en el teléfono
-En «Usar Dali en mi teléfono» pulsa «Mostrar código QR». Los pasos completos están en la guía «Dali en el teléfono».
+En «Usar Dali en mi teléfono» pulsa «Mostrar código QR». Los pasos completos están en la guía [[dali_telefono]].
 
 ## Dudas frecuentes
 - ¿Para qué es el «Token de Acceso»? Para conectar otro sistema por la API; «Copiar» lo copia. No lo compartas.
 - ¿Cómo me pongo «Ocupado»? En el menú de tu foto, en «Disponibilidad»: «En línea», «Ocupado» o «Desconectado».
 - No veo «Configuración de Perfil» en el menú: tu empresa la ocultó para quienes no son administradores.
 - No me deja cambiar el correo o la contraseña: la plataforma tiene bloqueado ese cambio; pídeselo al administrador.
-- El nombre de la empresa, su logo y el nombre del asistente no están aquí: son de Ajustes › Tu empresa (pestañas «General» y «Asistente Dali»; solo el administrador).
+- El nombre de la empresa, su logo y el nombre del asistente no están aquí: son de Ajustes › Tu empresa (pestañas «General», [[account_settings]], y «Asistente Dali», [[assistant_settings]]; solo el administrador).
 
 ## Quién puede
 Cada usuario cambia solo su propio perfil. Si la empresa activó ocultar el perfil a los agentes, solo los administradores lo abren.

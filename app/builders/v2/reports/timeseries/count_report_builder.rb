@@ -25,16 +25,21 @@ class V2::Reports::Timeseries::CountReportBuilder < V2::Reports::Timeseries::Bas
     send("scope_for_#{metric}")
   end
 
+  # Informes (2026-12-07): sin el chat interno del equipo.
   def scope_for_conversations_count
-    scope.conversations.where(account_id: account.id, created_at: range)
+    scope.conversations.where(account_id: account.id, created_at: range).where.not(inbox_id: internal_inbox_ids)
   end
 
   def scope_for_incoming_messages_count
-    scope.messages.where(account_id: account.id, created_at: range).incoming.unscope(:order)
+    scope.messages.where(account_id: account.id, created_at: range).where.not(inbox_id: internal_inbox_ids).incoming.unscope(:order)
   end
 
   def scope_for_outgoing_messages_count
-    scope.messages.where(account_id: account.id, created_at: range).outgoing.unscope(:order)
+    scope.messages.where(account_id: account.id, created_at: range).where.not(inbox_id: internal_inbox_ids).outgoing.unscope(:order)
+  end
+
+  def internal_inbox_ids
+    @internal_inbox_ids ||= Reports::AttentionRules.internal_inbox_ids(account)
   end
 
   def scope_for_resolutions_count

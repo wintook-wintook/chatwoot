@@ -33,7 +33,7 @@ class ContactTrackings::Ficha::Catalog
 
   def find(key) = call.find { |card| card[:key] == key.to_s }
 
-  def openai? = @openai ||= @account.hooks.exists?(app_id: 'openai', status: 'enabled')
+  def openai? = @openai ||= Kontrolya::AiTrial.available?(@account)
 
   private
 

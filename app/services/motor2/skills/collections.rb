@@ -28,6 +28,56 @@ class Motor2::Skills::Collections < Motor2::Skills::Base
     "- Hoy es #{Date.current.strftime('%Y-%m-%d')}: convierte «el viernes», «el 15» en fecha AAAA-MM-DD para registrar_promesa."
   end
 
+  # 2026-12-08: preguntó cuánto debe y el modelo no le dio el resumen (le ofrecía los datos para pagar): se le pone el
+  # resumen tal cual lo arma el código, antes de lo que contestó.
+  BALANCE_ASKED = Regexp.union(/cu[aá]nto\s+(le\s+)?(debo|es\s+lo\s+que\s+debo|tengo\s+que\s+pagar|llevo)/i,
+                               /mi\s+saldo|qu[eé]\s+(facturas|debo)|cu[aá]l\s+es\s+mi\s+(saldo|deuda)/i)
+
+  # Preguntó su saldo (o el modelo lo pidió con resumen_de_saldo) y no se lo puso: va el resumen tal cual (a veces
+  # llamaba la herramienta y luego solo ofrecía los datos para pagar).
+  def polish(reply)
+    reply = without_false_promise(reply)
+    return reply unless @turn.mode == :reply && customer && reply.to_s.exclude?('Total:')
+    return reply unless balance_asked? || trace.tools.any? { |t| t['name'] == 'resumen_de_saldo' }
+
+    "#{Receivables::Summary.new(customer).text}\n\n#{reply}".strip
+  end
+
+  def balance_asked? = @turn.last_customer.to_s.match?(BALANCE_ASKED)
+
+  def without_false_promise(reply)
+    return reply if trace.tools.any? { |t| t['name'] == 'ya_pague' && t['ok'] } || !reply.to_s.match?(NO_CHARGE)
+
+    reply.to_s.gsub(NO_CHARGE, '').gsub(/[ \t]{2,}/, ' ').strip
+  end
+
+  # 2026-12-08: dice que ya pagó: si lo repite (insiste) o mandó el comprobante, se registra en este turno; y no se le
+  # promete «no te volveremos a cobrar» sin haberlo registrado con ya_pague.
+  PAID = /ya\s+(lo\s+|la\s+|les\s+)?(pagu[eé]|pagamos|pag[oó]|hice\s+el\s+pago|realic[eé]\s+el\s+pago|deposit[eé]|transfer[ií])/i
+  NO_CHARGE = /[^.!?\n]*no\s+(te\s+|le\s+|les\s+)?(volveremos|vamos)\s+a\s+cobrar[^.!?\n]*[.!]?/i
+
+  def prepare(history)
+    said = Array(history).select { |m| m[:role].to_s == 'user' }.map { |m| m[:content].to_s }
+    @paid_said = said.count { |text| text.match?(PAID) }
+    @paid_now = said.last.to_s.match?(PAID)
+  end
+
+  # Lo que decide el cobrador (descuento, convenio, quita, estado de cuenta formal, factura en PDF): se pasa, sin decirle
+  # si hay o no (2026-12-08: llegó a contestar «no contamos con descuentos»).
+  FOR_COLLECTOR = Regexp.union(/descuento|rebaja|convenio|quita|plazos|parcialidades/i,
+                               /estado\s+de\s+cuenta|factura\s+en\s+pdf|hablar\s+con\s+(alguien|una\s+persona)/i)
+
+  def turn_note
+    if @turn.last_customer.to_s.match?(FOR_COLLECTOR)
+      return 'Pidió algo que decide el cobrador (descuento, convenio, plazos, estado de cuenta formal…): llama pasar_a_humano ' \
+             'AHORA y dile que su ejecutivo de cobranza se lo revisa. No le digas si hay o no.'
+    end
+    return nil unless @paid_now && @paid_said.to_i >= 2
+
+    'Ya te dijo DOS veces que pagó: llama ya_pague AHORA (con lo que dijo en nota) y dile que cobranza lo revisa y que mientras ' \
+      'no le volveremos a cobrar esas facturas; si después tiene el comprobante, que lo mande.'
+  end
+
   def call(name, args)
     case name
     when 'resumen_de_saldo' then summary

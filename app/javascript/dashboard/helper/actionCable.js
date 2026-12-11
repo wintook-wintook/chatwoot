@@ -31,6 +31,8 @@ class ActionCableConnector extends BaseActionCableConnector {
       'conversation.read': this.onConversationRead,
       'conversation.updated': this.onConversationUpdated,
       'account.cache_invalidated': this.onCacheInvalidate,
+      // Aviso rojo «la IA está detenida» (Kontrolya::AiHealth): solo cuando cambia.
+      'account.ai_health': this.onAiHealth,
       // diag/llamadas_whatsapp (F5): llamadas de WhatsApp
       'voice_call.incoming': this.onVoiceCall('onIncoming'),
       'voice_call.accepted': this.onVoiceCall('onAccepted'),
@@ -238,6 +240,11 @@ class ActionCableConnector extends BaseActionCableConnector {
         key: 'AGENDA_PARTICIPANTS.TOAST',
         icon: 'calendar-clock',
       },
+      // Escalamiento por bandeja — el cliente espera respuesta (el texto es su título).
+      conversation_escalation: {
+        key: 'AGENDA_PARTICIPANTS.TOAST',
+        icon: 'alert',
+      },
       // Tareas con el cliente — avanzó, comentó o completó en su portal.
       client_task_update: {
         key: 'CASE_TICKETS.TASKS.INBOX.TOAST_CLIENT_TASK',
@@ -268,6 +275,13 @@ class ActionCableConnector extends BaseActionCableConnector {
   // eslint-disable-next-line class-methods-use-this
   onFirstReplyCreated = () => {
     emitter.emit('fetch_overview_reports');
+  };
+
+  onAiHealth = data => {
+    this.app.$store.commit('accounts/SET_ACCOUNT_LIMITS', {
+      id: data.account_id,
+      ai_health: data.ai_health || null,
+    });
   };
 
   onCacheInvalidate = data => {

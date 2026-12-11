@@ -5,16 +5,19 @@
 -->
 <script>
 import TemplateEye from './TemplateEye.vue';
+import AttendHours from './AttendHours.vue';
 
 export default {
   name: 'AfterHandoff',
-  components: { TemplateEye },
+  components: { TemplateEye, AttendHours },
   model: { prop: 'value', event: 'input' },
   props: {
     value: { type: Object, required: true },
     templates: { type: Array, default: () => [] },
     // ¿Agenda citas? (si no, no se enseña el recordatorio de la cita).
     appointments: { type: Boolean, default: false },
+    // Las bandejas del agente o de la campaña: con escalamiento, ese manda sobre el plazo (AttendHours).
+    inboxIds: { type: Array, default: () => [] },
   },
   emits: ['input'],
   computed: {
@@ -38,20 +41,11 @@ export default {
 
 <template>
   <div class="flex flex-col gap-3">
-    <label class="block">
-      <span class="field-label">{{ t('ATTEND_HOURS') }}</span>
-      <select
-        :value="value.attend_hours || 0"
-        @change="set('attend_hours', Number($event.target.value))"
-      >
-        <option v-for="h in [0, 1, 2, 4, 8]" :key="h" :value="h">
-          {{ h ? t('ATTEND_HOURS_N', { n: h }) : t('ATTEND_OFF') }}
-        </option>
-      </select>
-      <span class="block mt-1 text-xs text-slate-500">{{
-        t('ATTEND_HINT')
-      }}</span>
-    </label>
+    <AttendHours
+      :value="value.attend_hours || 0"
+      :inbox-ids="inboxIds"
+      @input="set('attend_hours', $event)"
+    />
     <template v-if="appointments">
       <label class="flex items-start gap-2 text-sm">
         <input

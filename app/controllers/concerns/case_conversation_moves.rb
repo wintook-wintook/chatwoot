@@ -75,9 +75,12 @@ module CaseConversationMoves
     "Esa conversación ya está ligada al caso #{target.folio}" if target.linked_conversations.include?(conversation)
   end
 
-  # Suelta la conversación de este caso; si era la principal, sube una adicional.
-  def unlink_for_move!(conversation, target)
-    log!(:conversation_unlinked, conversation, moved_to: target.folio)
+  def unlink_for_move!(conversation, target) = unlink!(conversation, moved_to: target.folio)
+
+  # Suelta la conversación de este caso; si era la principal, sube una adicional (la más antigua que no choque con
+  # otro caso abierto) o el caso queda sin principal. «Desligar del caso» y «Mover a otro caso». → la que subió o nil
+  def unlink!(conversation, **extra)
+    log!(:conversation_unlinked, conversation, **extra)
     if @ticket.conversation_id == conversation.id
       @ticket.update!(conversation: nil)
       return promote_oldest_extra!

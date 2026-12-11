@@ -43,9 +43,10 @@ module CatalogItemZeus
     validate :currency_of_account
 
     scope :sellable, -> { where(active: true).where.not(status: NOT_SELLABLE) }
-    # Filtros de la lista: «uncatalogued» (por catalogar) y «true» (lo que se cotiza).
+    # Filtros de la lista: «uncatalogued» (no catalogados) o «catalogued» (pestañas del Catálogo) y «true» (lo que se
+    # cotiza).
     scope :zeus_filtered, lambda { |catalog_status, sellable|
-      items = catalog_status.to_s == 'uncatalogued' ? uncatalogued : all
+      items = %w[uncatalogued catalogued].include?(catalog_status.to_s) ? where(catalog_status: catalog_status.to_s) : all
       sellable.to_s == 'true' ? items.sellable : items
     }
   end

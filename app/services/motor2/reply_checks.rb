@@ -24,6 +24,13 @@ module Motor2::ReplyChecks
   # «No, gracias», «es todo», «gracias»: no se le deja sin respuesta (el modelo a veces contesta [SIN_MENSAJE]).
   FAREWELL = /\A\s*(no,?\s+)?(muchas\s+)?(gracias|es\s+todo|nada\s+m[aá]s|eso\s+es\s+todo|no\s+gracias|ser[ií]a\s+todo)\b/i
 
+  # La despedida si no hubo qué decir y el formato de los mensajes (espacios, párrafos, negritas por canal, emojis y
+  # firma: Motor2::FormatReply, 2026-12-09).
+  def final_reply(reply)
+    reply = farewell if reply.blank? && !@silent && farewell?
+    Motor2::FormatReply.call(@config, reply, conversation: @conversation, turn: { first: @said_before.blank?, closing: @decision.present? })
+  end
+
   def farewell? = @mode == :reply && @decision.nil? && @last_customer.to_s.match?(FAREWELL)
 
   def farewell = '¡Con gusto! Aquí estoy si necesitas algo más. 😊'
@@ -63,18 +70,33 @@ module Motor2::ReplyChecks
     return text unless @mode == :reply && @decision.nil? && flow_skill&.must_handoff?
 
     @trace.event(:revision, 'pidió una persona: se pasa')
-    messages << { role: 'assistant', content: text } << { role: 'system', content: HANDOFF_ASK }
+    messages << { role: 'assistant', content: text } << { role: 'system', content: handoff_ask }
     again = clean(run(messages))
-    return again.presence || HANDOFF_TEXT if @decision
+    return again.presence || handoff_text if @decision
 
     @decision = ['handoff', 'Pidió hablar con una persona.']
-    HANDOFF_TEXT
+    handoff_text
   end
+
+  # Con mensaje final de la empresa al pasarlo (Motor2::Functions::ProspectClosing, 2026-12-10), ese se despide: el
+  # agente no escribe la suya ni sale el respaldo.
+  def handoff_closing? = Motor2::Skills::Finish.closing?(@config, 'handoff')
+
+  def handoff_ask
+    return HANDOFF_ASK unless handoff_closing?
+
+    'Pidió hablar con una persona y ya toca pasarlo: llama pasar_a_humano (o canalizar). No te despidas: el sistema le manda ' \
+      "el mensaje final de la empresa. Escribe solo #{Motor2::Runner::NO_MESSAGE}."
+  end
+
+  def handoff_text = handoff_closing? ? '' : HANDOFF_TEXT
 
   SEARCH_FIRST = 'El cliente preguntó algo y contestaste sin buscar. Si es sobre la empresa o lo que vende, búscalo con ' \
                  'buscar_en_fuentes antes de contestar y, si no sale, no lo afirmes (sigue CÓMO PLATICAS). Si no tiene que ' \
                  'ver con el negocio, no busques: sigue la regla de «fuera de tema». Luego la pregunta pendiente.'
-  SEARCH_TOOLS = %w[buscar_en_fuentes buscar_en_catalogo].freeze
+  # 2026-12-06: también recomendar (Catálogo) y las del Inventario de unidades: ya buscaron (antes la revisión pedía
+  # buscar otra vez y la respuesta nueva perdía las opciones que sí había encontrado).
+  SEARCH_TOOLS = %w[buscar_en_fuentes buscar_en_catalogo recomendar buscar_unidades ver_mas_unidades ver_unidad].freeze
   # Ya contestó con otra cosa (el estado de su caso, el archivo que pidió, la liga o la información de la campaña): no
   # hace falta buscar.
   ANSWERED_BY = %w[estado_caso enviar_archivo mandar_liga enviar_informacion reenviar_informacion].freeze

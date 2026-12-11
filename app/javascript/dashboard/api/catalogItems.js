@@ -37,6 +37,14 @@ class CatalogItemsAPI extends ApiClient {
     return axios.post(`${this.url}/${id}/catalog`);
   }
 
+  // Cotización › ⋮ «Nuevo no catalogado»: { description, unit, unit_price, tax_rate_id } → { catalog_item }
+  createUncatalogued(data) {
+    return axios.post(
+      this.url.replace(/catalog_items$/, 'uncatalogued_items'),
+      data
+    );
+  }
+
   parameters() {
     return axios.get(this.url.replace(/catalog_items$/, 'catalog_parameters'));
   }

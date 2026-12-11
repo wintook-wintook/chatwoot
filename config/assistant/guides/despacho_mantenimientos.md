@@ -5,17 +5,17 @@ areas: [service]
 keywords: [mis visitas, agendar visitas, agenda de tecnicos, equipos, buscar equipo, placas, despacho, despachar, tecnicos, dia de los tecnicos, asignar tecnico, mover visita, reprogramar visita, por programar, visitas sin tecnico, choques de horario, se encima, zona, habilidades, ruta en maps, mantenimiento, mantenimientos, recurrente, preventivo, equipo, equipos, nuevo equipo, dar de baja, garantia, historial del equipo, generar ya, proxima fecha, dias de anticipacion, incluir pausados]
 pages: [dispatch, maintenance, equipment, cases, case, contact, equipment_types]
 sources: [app/javascript/dashboard/views/gestorTickets/dispatch/Dispatch.vue, app/services/field/dispatch_board.rb, app/controllers/api/v1/accounts/field_dispatch_controller.rb, app/javascript/dashboard/views/gestorTickets/maintenance/*.vue, app/javascript/dashboard/routes/dashboard/contacts/components/ContactAssetsTab.vue, app/controllers/api/v1/accounts/maintenance_plans_controller.rb, app/services/maintenance_plans/generator.rb]
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 - Agendar visitas (antes «Agendar rutas», «Agenda de técnicos» y «Despacho») es el tablero del día: una columna por técnico (y por vendedor con visitas) para repartir y acomodar el trabajo en campo.
 - Mantenimientos junta los servicios que se repiten cada cierto tiempo (por ejemplo, un mantenimiento preventivo cada 3 meses) de todos los clientes. Cada uno crea su orden de trabajo sola antes de la fecha.
 
 ## Dónde está
-- Servicio › Agendar visitas.
-- Servicio › Equipos (con el módulo Taller): los equipos de todos los clientes, con buscador por placas, serie, modelo o cliente, su última lectura y la orden abierta.
-- Servicio › Mantenimientos.
-- Los equipos y mantenimientos de un cliente se dan de alta en la página del contacto, pestaña «Servicio» › «Equipos» (en la organización, igual: «Servicio» › «Equipos»).
+- Servicio › Agendar visitas ([[dispatch]]).
+- Servicio › Equipos ([[equipment]]) (con el módulo Taller): los equipos de todos los clientes, con buscador por placas, serie, modelo o cliente, su última lectura y la orden abierta.
+- Servicio › Mantenimientos ([[maintenance]]).
+- Los equipos y mantenimientos de un cliente se dan de alta en la página del contacto, pestaña «Servicio» › «Equipos» (en la organización, igual: «Servicio» › «Equipos»; ahí se ven todos los de la empresa y sus contactos, y se pueden dar de alta equipos «Sin contacto (de la empresa)»).
 
 ## Cómo se hace
 ### Repartir el día en Agendar visitas
@@ -35,7 +35,7 @@ reviewed: 2026-12-03
 5. Si el cliente contestó desde su portal, la tarjeta dice «✓ El cliente confirmó» o «El cliente pide otra fecha: …».
 
 ### Dar de alta un mantenimiento recurrente
-1. Abre el contacto y entra a la pestaña «Servicio» › «Equipos».
+1. Abre el contacto (o la organización, [[organizations]]) y entra a la pestaña «Servicio» › «Equipos».
 2. Si hace falta, pulsa «Nuevo equipo» y escribe «Nombre», «Marca», «Modelo», «Serie», «Ubicación», «Instalado el», «Garantía hasta» y «Notas».
 3. Pulsa «Nuevo mantenimiento» (en el equipo o en la sección Mantenimientos).
 4. Escribe el «Nombre», elige el «Equipo» (o «Sin equipo») y el «Tipo de orden», cada cuánto («Cada» y la «Unidad»: Semanas o Meses) y la «Próxima fecha».
@@ -46,6 +46,7 @@ reviewed: 2026-12-03
 1. En «Servicio» › «Equipos» del contacto, cada equipo dice marca, modelo, serie, ubicación y si está «En garantía».
 2. «Historial (N)» muestra sus órdenes; clic en una para abrirla.
 3. Para retirarlo, edítalo y pulsa «Dar de baja». «Ver dados de baja» los vuelve a mostrar.
+4. En la organización, cada equipo dice de qué contacto es o «De la empresa»; al editarlo puedes cambiar su «Contacto» o dejarlo «Sin contacto (de la empresa)». Los avisos de un equipo sin contacto (mantenimientos, equipo listo) van al contacto principal de la organización («Hacer principal» en su lista de contactos).
 
 ### Buscar un equipo (Servicio › Equipos)
 1. Entra a Servicio › Equipos ([[equipment]]) y escribe placas, serie, modelo o cliente; filtra por tipo de equipo («Todos los tipos» o uno).
@@ -66,6 +67,7 @@ Con un equipo que tiene medidor (su tipo de equipo cuenta km u horas), el manten
 - ¿Cuándo se crea la orden sola? Una vez al día se revisa y se crea cuando la próxima fecha ya entra en los días de anticipación. Si el mantenimiento ya tiene una orden abierta, no crea otra: solo adelanta la fecha.
 - ¿Qué le llega al cliente? Si marcaste el aviso, un mensaje por su conversación más reciente con el folio y el enlace para seguir su servicio.
 - Si eliminas un mantenimiento, las órdenes ya generadas se quedan.
+- Si se borra un contacto, sus equipos de una organización se quedan en la empresa sin contacto, y sus mantenimientos pasan al contacto principal.
 - No salen técnicos en Agendar visitas («No hay técnicos…»): ponles el rol Técnico, o habilidades y zona de trabajo al editar el usuario en Ajustes › Usuarios.
 - Las órdenes que se atienden en oficina o remoto no salen en Agendar visitas, ni las cerradas o canceladas (las de taller se ven en el tablero de Órdenes y en Servicio › Equipos).
 

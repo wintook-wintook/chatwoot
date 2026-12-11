@@ -48,6 +48,7 @@ export default {
     openaiOk() {
       const apps = this.$store.getters['integrations/getAppIntegrations'] || [];
       const openai = apps.find(a => a.id === 'openai');
+      if (this.$store.getters['accounts/hasAiAvailable']) return true; // Dali incluido
       return (
         openai &&
         openai.enabled &&

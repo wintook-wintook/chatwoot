@@ -47,7 +47,7 @@ class CannedResponseFinder
       failed: state_scope(todas, 'failed').count + state_scope(todas, 'stale').count }
   end
 
-  def key? = @key ||= @account.hooks.exists?(app_id: 'openai', status: 'enabled')
+  def key? = @key ||= Kontrolya::AiTrial.available?(@account)
 
   private
 

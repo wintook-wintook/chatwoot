@@ -19,6 +19,7 @@ class Messages::MessageBuilder
   def perform
     @message = @conversation.messages.build(message_params)
     mark_ai_agent
+    mark_campaign_touch
     process_attachments
     process_emails
     @message.save!
@@ -34,6 +35,14 @@ class Messages::MessageBuilder
 
     @message.content_attributes[:ai_agent] = true
     @message.content_attributes[:ai_agent_name] = @params[:ai_agent][:name]
+  end
+
+  # Toque de campaña (ContactTrackingJob) — `campaign_touch: true` solo desde el servidor: en correo sale como correo
+  # nuevo, sin «Re:», sin In-Reply-To y sin citar el anterior (ConversationReplyMailer#email_reply).
+  def mark_campaign_touch
+    return if @params.instance_of?(ActionController::Parameters) || @params[:campaign_touch] != true
+
+    @message.content_attributes[:campaign_touch] = true
   end
 
   # Extracts content attributes from the given params.

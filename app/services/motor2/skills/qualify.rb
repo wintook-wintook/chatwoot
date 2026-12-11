@@ -32,6 +32,12 @@ class Motor2::Skills::Qualify < Motor2::Skills::Base
                              'YA 2 o 3 horarios de ver_horarios (agendar la cita lo califica); si no cumple, pregúntale solo ' \
                              'lo que falte para saberlo. Si pregunta algo, contéstale.'
 
+  # Cómo ofrece la cita (Booking::AgentSettings offer, 2026-12-09): con la liga de reservas no se dan horarios en el chat.
+  LINK_STEP = { 'link' => 'mándale la liga de reservas (la de LIGA DE RESERVAS) para que elija día y hora; NO le des ' \
+                          'horarios. Luego llama prospecto_calificado.',
+                'both' => 'llama ver_horarios y ofrécele 2 o 3 de los que regrese, tal cual (NUNCA inventes horarios), y ' \
+                          'dale también la liga de reservas (LIGA DE RESERVAS) por si prefiere ver el calendario.' }.freeze
+
   def self.key = 'qualify'
 
   def on? = config.skill_on?(key)
@@ -79,20 +85,70 @@ class Motor2::Skills::Qualify < Motor2::Skills::Base
 
   def turn_note
     return handoff_note if must_handoff?
+    return attempt_note if @turn.respond_to?(:attempt?) && @turn.attempt?
 
-    notes = []
-    if @just_asked && detour?
-      notes << "En vez de contestar tu pregunta #{@just_asked[:number]} («#{@just_asked[:ask]}»), el cliente preguntó o pidió " \
-               'otra cosa: atiéndelo y vuelve a hacerla. NO guardes lo que preguntó como respuesta.'
-    elsif @just_asked
-      notes << "Le preguntaste #{@just_asked[:number]}. «#{@just_asked[:ask]}». ¿Su último mensaje contesta EXACTAMENTE eso? Si sí, " \
-               "guárdalo YA con guardar_respuesta numero #{@just_asked[:number]}. Si contesta otra cosa (p. ej. le preguntas para " \
-               'cuándo y dice para qué), guarda eso en la pregunta que sí contesta y vuelve a hacer esta.'
-    end
+    notes = [just_asked_note, done_note]
     ask = required_question
     notes << bridge_note if ask
-    notes << "Termina tu mensaje con la pregunta pendiente, tal cual: «#{ask}» (salvo que lo califiques, descartes o pases)." if ask
+    notes << "Termina tu mensaje con la pregunta pendiente, tal cual: «#{ask}» (salvo que lo califiques, descartes o pases).#{cart_turn}" if ask
     notes.compact.join("\n")
+  end
+
+  # 2026-12-08: con todas sus respuestas, el modelo inventaba otra («¿tu negocio ya está en operación?») para
+  # revisar «está calificado cuando»: ya no se pregunta nada más para calificarlo.
+  def done_note
+    return nil if questions.empty? || pending_now.any?
+
+    'Ya tienes TODAS sus respuestas: no hagas ninguna otra pregunta para calificarlo (ni para confirmar lo de «está ' \
+      "calificado cuando»: decide con lo que ya dijo). Si le faltan DATOS OBLIGATORIOS, pídelos. Si califica: #{next_step}"
+  end
+
+  # Con citas, los horarios salen de ver_horarios (nunca inventados) y agendar_cita ya lo califica.
+  def quote_asked? = (state['quote_held'] || state['quote_asked']).present? && config.skill_on?(:quote)
+
+  def next_step
+    return 'te pidió su cotización: mándasela ahora con cotizar y despídete con el siguiente paso.' if quote_asked?
+
+    if config.skill_on?(:appointments)
+      return LINK_STEP[booking_offer] if LINK_STEP.key?(booking_offer)
+
+      'llama ver_horarios y ofrécele 2 o 3 de los que regrese, tal cual (NUNCA inventes horarios); no llames prospecto_calificado.'
+    else
+      'llama prospecto_calificado y despídete con el siguiente paso.'
+    end
+  end
+
+  # Precios y cotización: si en este mensaje le das un precio, la pregunta es ofrecerle agregarlo (la de calificar, después).
+  def cart_turn
+    function = config.function
+    return '' unless function.respond_to?(:quote_cart?) && function.quote_cart? && function.respond_to?(:cart_word)
+
+    " Excepción: si en este mensaje le das el precio de algo que no tiene en su #{function.cart_word}, termina con " \
+      "«¿Te lo agrego a tu #{function.cart_word}?» en lugar de la pregunta pendiente (esa va en el siguiente mensaje)."
+  end
+
+  def just_asked_note
+    return nil unless @just_asked
+
+    if detour?
+      "En vez de contestar tu pregunta #{@just_asked[:number]} («#{@just_asked[:ask]}»), el cliente preguntó o pidió " \
+        'otra cosa: atiéndelo y vuelve a hacerla. NO guardes lo que preguntó como respuesta.'
+    else
+      "Le preguntaste #{@just_asked[:number]}. «#{@just_asked[:ask]}». ¿Su último mensaje contesta EXACTAMENTE eso? Si sí, " \
+        "guárdalo YA con guardar_respuesta numero #{@just_asked[:number]}. Si contesta otra cosa (p. ej. le preguntas para " \
+        'cuándo y dice para qué), guarda eso en la pregunta que sí contesta y vuelve a hacer esta.'
+    end
+  end
+
+  # Recordatorio (no contestó): retomar con otras palabras, sin copiar la pregunta ni volver a saludar. 2026-12-08:
+  # el recordatorio de las 2 h salía idéntico al primer mensaje.
+  def attempt_note
+    ask = pending_now.first&.dig(:ask)
+    return nil unless ask
+
+    "No contestó tu pregunta «#{ask}». Escribe un recordatorio corto y amable que la retome con OTRAS palabras " \
+      '(p. ej. «¿Sigues por ahí? Te preguntaba…» o «Cuando puedas, cuéntame…»). No la copies tal cual, no vuelvas a ' \
+      'saludar ni repitas lo que ya le dijiste.'
   end
 
   # Sin pregunta si toca pasarlo, o si la bienvenida ya pregunta y el cliente solo saludó.
@@ -157,7 +213,16 @@ class Motor2::Skills::Qualify < Motor2::Skills::Base
   end
 
   def all_answered_note
-    config.function.respond_to?(:appointment?) && config.function.appointment? ? ALL_ANSWERED_APPOINTMENT : ALL_ANSWERED
+    return ALL_ANSWERED unless config.function.respond_to?(:appointment?) && config.function.appointment?
+    return ALL_ANSWERED_APPOINTMENT unless LINK_STEP.key?(booking_offer)
+
+    "YA CONTESTÓ TODAS TUS PREGUNTAS: no inventes otras. Si cumple lo de «calificado», #{LINK_STEP[booking_offer]} " \
+      'Si no cumple, pregúntale solo lo que falte para saberlo. Si pregunta algo, contéstale.'
+  end
+
+  def booking_offer
+    booking = config.skill('appointments').to_h
+    booking['booking_url'].present? ? booking['offer'] : nil
   end
 
   # Calificarlo pide antes los datos obligatorios del contacto (los que marcó la empresa).
@@ -167,6 +232,13 @@ class Motor2::Skills::Qualify < Motor2::Skills::Base
 
     self.class.note_temperature(state, args['temperatura'])
     @turn.decide('qualified', args['resumen'])
+    # Con citas, el mensaje final va al agendar.
+    return { ok: true, nota: Motor2::Skills::Finish::CLOSING_NOTE } if closing_now?
+
     { ok: true, nota: 'Listo. Ahora escribe solo el mensaje final para el cliente.' }
+  end
+
+  def closing_now?
+    Motor2::Skills::Finish.closing?(config, 'qualified') && !(config.function.respond_to?(:appointment?) && config.function.appointment?)
   end
 end

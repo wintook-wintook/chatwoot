@@ -2,6 +2,8 @@
   Plan-Trabajo-Campo R4 — Página del contacto › Equipos: sus equipos (marca,
   modelo, serie, ubicación, garantía) con el historial de órdenes de cada uno, y
   sus mantenimientos recurrentes (generan la orden solos y avisan al cliente).
+  2026-12-07: también en la organización (organizationId + contacts): todos sus equipos, los de sus contactos y los
+  de la empresa sin contacto; se agregan y editan ahí y se elige o cambia su contacto.
 -->
 <script>
 import CustomerAssetsAPI from 'dashboard/api/customerAssets';
@@ -23,7 +25,10 @@ export default {
     OrganizationTag,
   },
   props: {
-    contactId: { type: Number, required: true },
+    contactId: { type: Number, default: null },
+    organizationId: { type: Number, default: null },
+    contacts: { type: Array, default: null },
+    primaryContactId: { type: Number, default: null },
   },
   data() {
     return {
@@ -38,8 +43,19 @@ export default {
       history: [],
     };
   },
+  computed: {
+    byOrganization() {
+      return !!this.organizationId;
+    },
+    // A quién va un mantenimiento de un equipo sin contacto: el principal o el primero de la organización.
+    defaultContactId() {
+      if (this.primaryContactId) return this.primaryContactId;
+      return (this.contacts && this.contacts[0] && this.contacts[0].id) || null;
+    },
+  },
   watch: {
     contactId: 'fetch',
+    organizationId: 'fetch',
     showRetired: 'fetch',
   },
   mounted() {
@@ -50,11 +66,17 @@ export default {
       this.loading = true;
       try {
         const [assets, plans] = await Promise.all([
-          CustomerAssetsAPI.forContact(this.contactId, this.showRetired),
-          MaintenancePlansAPI.list({
-            contact_id: this.contactId,
-            active: 'all',
-          }),
+          this.byOrganization
+            ? CustomerAssetsAPI.forOrganization(
+                this.organizationId,
+                this.showRetired
+              )
+            : CustomerAssetsAPI.forContact(this.contactId, this.showRetired),
+          MaintenancePlansAPI.list(
+            this.byOrganization
+              ? { organization_id: this.organizationId, active: 'all' }
+              : { contact_id: this.contactId, active: 'all' }
+          ),
         ]);
         this.assets = assets.data.customer_assets || [];
         this.plans = plans.data.maintenance_plans || [];
@@ -116,6 +138,24 @@ export default {
         query: backQuery(this.$route),
       });
     },
+    planContact(asset) {
+      if (!this.byOrganization) return this.contactId;
+      return (asset && asset.contact_id) || this.defaultContactId;
+    },
+    newPlan(asset) {
+      this.planForm = {
+        plan: null,
+        assetId: asset ? asset.id : null,
+        contactId: this.planContact(asset),
+      };
+    },
+    editPlan(plan) {
+      this.planForm = {
+        plan,
+        assetId: null,
+        contactId: (plan.contact && plan.contact.id) || this.planContact(null),
+      };
+    },
     onAssetSaved() {
       this.assetForm = null;
       this.fetch();
@@ -176,9 +216,19 @@ export default {
                 >
                   {{ asset.name }}
                   <OrganizationTag
+                    v-if="!byOrganization"
                     :organization-id="asset.organization_id"
                     :contact-id="contactId"
                   />
+                  <span
+                    v-else
+                    class="px-1.5 ml-1 text-xs font-normal rounded bg-slate-50 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                  >
+                    {{
+                      asset.contact_name ||
+                      $t('MAINTENANCE.ASSET.NO_CONTACT_TAG')
+                    }}
+                  </span>
                   <span
                     v-if="asset.under_warranty"
                     class="px-1.5 ml-1 text-xs font-normal text-green-700 bg-green-50 rounded dark:bg-green-900/30 dark:text-green-300"
@@ -211,9 +261,10 @@ export default {
               </span>
               <div class="flex gap-1">
                 <woot-button
+                  v-if="planContact(asset)"
                   size="tiny"
                   variant="smooth"
-                  @click="planForm = { plan: null, assetId: asset.id }"
+                  @click="newPlan(asset)"
                 >
                   {{ $t('MAINTENANCE.PLAN.NEW') }}
                 </woot-button>
@@ -276,9 +327,10 @@ export default {
             </p>
           </div>
           <woot-button
+            v-if="planContact(null)"
             size="small"
             icon="add"
-            @click="planForm = { plan: null, assetId: null }"
+            @click="newPlan(null)"
           >
             {{ $t('MAINTENANCE.PLAN.NEW') }}
           </woot-button>
@@ -289,25 +341,23 @@ export default {
         >
           {{ $t('MAINTENANCE.PLAN.EMPTY') }}
         </p>
-        <PlanList
-          v-else
-          :plans="plans"
-          @edit="plan => (planForm = { plan, assetId: null })"
-          @changed="fetch"
-        />
+        <PlanList v-else :plans="plans" @edit="editPlan" @changed="fetch" />
       </section>
     </template>
 
     <AssetForm
       v-if="assetForm"
       :contact-id="contactId"
+      :organization-id="organizationId"
+      :contacts="contacts"
       :asset="assetForm.asset"
       @saved="onAssetSaved"
       @close="assetForm = null"
     />
     <MaintenancePlanForm
       v-if="planForm"
-      :contact-id="contactId"
+      :contact-id="planForm.contactId"
+      :organization-id="organizationId"
       :plan="planForm.plan"
       :asset-id="planForm.assetId"
       @saved="onPlanSaved"

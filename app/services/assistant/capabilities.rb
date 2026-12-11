@@ -28,7 +28,8 @@ module Assistant::Capabilities
   def manager_keys(grant, account, user)
     business = account && user && CaseSetting.for_account(account).business_summary_visible_to?(user)
     # El análisis se ofrece aunque su IA esté apagada: al pedirlo, Dali dice dónde prenderla (AnalysisTools).
-    { 'business' => business, 'analysis' => business,
+    # Quien no ve Mi negocio puede pedir el análisis de sus propias conversaciones (Cases::Ai::ReviewAccess).
+    { 'business' => business, 'analysis' => business, 'my_analysis' => user.present? && !business,
       'team' => team_view?(grant), 'collections' => grant.admin?, 'contracts' => contracts_view?(grant) }.select { |_k, v| v }.keys
   end
 

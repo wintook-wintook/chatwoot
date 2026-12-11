@@ -5,25 +5,25 @@ areas: [service]
 keywords: [orden de trabajo, ordenes, crear orden, tecnico, visita, programar visita, visita vencida, visitas vencidas, por programar, programadas, en ejecucion, checklist, lista de verificacion, bitacora, fotos antes despues, horas reales, horas estimadas, cronometro, materiales, refacciones, firma, conformidad, quien recibio, reporte de servicio, enviar reporte, trabajo adicional, cotizar en sitio, tecnico externo, facturable, enviar al tecnico, equipo de la orden, metricas de ordenes, retrabajos, a la primera, tiempo cobrable, horas cobrables]
 pages: [case, cases, service_cases, quotes, dispatch, field_route, maintenance, workshop_reception]
 sources: [app/javascript/dashboard/views/gestorTickets/workOrder/*.vue, app/javascript/dashboard/views/gestorTickets/CaseTicketInternalModal.vue, app/javascript/dashboard/views/gestorTickets/Index.vue, app/javascript/dashboard/helper/caseFilters.js, app/javascript/dashboard/views/gestorTickets/typeDetail/FieldWorkTab.vue]
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 Una orden de trabajo es un trabajo planeado para un cliente: tiene técnico (su responsable), dirección, visitas, horas, materiales y, al final, un reporte de servicio con la conformidad de quien recibió. Lo común a todos los casos está en la guía de casos.
 
 ## Dónde está
-- Servicio › Casos, clase Órdenes (de base: vienen para todas las cuentas).
+- Servicio › Casos ([[service_cases]]), clase Órdenes (de base: vienen para todas las cuentas).
 - En la orden: «Más ▾› Reporte de servicio» junta todo el trabajo de campo y los datos de la orden.
-- El técnico la trabaja desde el celular en Inicio › Mis visitas.
+- El técnico la trabaja desde el celular en Inicio › Mis visitas ([[field_route]]).
 - Si el cliente trae el equipo al taller (autos, montacargas, computadoras), la orden se crea al recibirlo: se recibe en [[workshop_reception]] (guía «Taller»).
 
 ## Cómo se hace
 ### Crear una orden
 1. En Servicio › Casos elige Órdenes y pulsa «+ Orden de trabajo».
-2. En «Datos del caso» elige tipo, contacto y título; escribe las «Horas estimadas» y marca «Facturable» si se cobra.
+2. En «Datos del caso» elige tipo, contacto (o solo la organización: sin contacto queda como orden de la organización y el contacto se liga después con «Ligar contacto») y título; escribe las «Horas estimadas» y marca «Facturable» si se cobra.
 3. En «Asignación manual» elige al técnico como Responsable.
 4. En «Dirección» escribe la «Dirección del servicio»: se usa como lugar de la visita.
 5. Pulsa «Crear orden de trabajo».
-También nace con «Crear orden de trabajo» desde un caso de Soporte o una oportunidad ganada (toma cliente, conversación, asunto y descripción, y queda ligada), o sola desde un mantenimiento.
+También nace con «Crear orden de trabajo» desde un caso de Soporte o una oportunidad ganada (toma cliente, conversación, asunto y descripción, y queda ligada), o sola desde un mantenimiento ([[maintenance]]). Desde la página de la organización ([[organizations]]), en su pestaña de casos, «Nuevo caso» la crea con la organización ya elegida y el contacto opcional; los avisos de una orden sin contacto (reporte de servicio, equipo listo, calificación) van al contacto principal de la organización.
 
 ### Encontrar órdenes en la Lista
 1. Elige «Mías», «No asignadas» o «Todas» y la etapa: Abiertas, Por programar, Programadas, En ejecución, Pausadas, Terminadas, Cerradas o Canceladas.

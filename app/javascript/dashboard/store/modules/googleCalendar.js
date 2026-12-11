@@ -15,11 +15,17 @@ const readSelectedCoworkers = () => {
 };
 // Compañeros que me comparten algo (solo ocupado o detalles) o cuyas tareas agendadas de
 // Kontrolya puedo ver (`agenda`: mi rol ve la Agenda de todos): de ellos se piden eventos.
-export const isCoworkerVisible = c =>
+// 2026-12-07 — `shared_agenda`: siempre se ven sus tareas agendadas donde yo participo; de esos
+// (si no me comparten nada más) solo se piden eventos cuando están palomeados.
+const sharesMore = c =>
   ['details', 'free_busy'].includes(c.access) || !!c.agenda;
-const visibleCoworkerIds = coworkers =>
+export const isCoworkerVisible = c => sharesMore(c) || !!c.shared_agenda;
+const visibleCoworkerIds = (coworkers, selectedIds = []) =>
   (coworkers || [])
-    .filter(isCoworkerVisible)
+    .filter(
+      c =>
+        sharesMore(c) || (c.shared_agenda && selectedIds.includes(c.agent_id))
+    )
     .map(c => c.agent_id)
     .sort((a, b) => a - b);
 const saveSelectedCoworkers = ids => {
@@ -216,7 +222,9 @@ const actions = {
 
   // Si cambia quién me comparte, se vuelven a pedir sus eventos (para palomear al instante).
   fetchCoworkers: async ({ commit, dispatch, state: s }) => {
-    const before = visibleCoworkerIds(s.coworkers).join(',');
+    const before = visibleCoworkerIds(s.coworkers, s.selectedCoworkerIds).join(
+      ','
+    );
     try {
       const { data } = await GoogleCalendarAPI.getCoworkers();
       commit('SET_COWORKERS', { coworkers: data.coworkers || [] });
@@ -227,7 +235,10 @@ const actions = {
         error: reason === 'reconnect' ? 'reconnect' : 'not_connected',
       });
     }
-    if (visibleCoworkerIds(s.coworkers).join(',') !== before) {
+    if (
+      visibleCoworkerIds(s.coworkers, s.selectedCoworkerIds).join(',') !==
+      before
+    ) {
       dispatch('fetchCoworkerEvents', s.coworkerRange);
     }
   },
@@ -236,7 +247,7 @@ const actions = {
   // instantáneo y solo cambia lo que se ve. El rango es el visible del calendario.
   fetchCoworkerEvents: async ({ commit, state: s }, range = {}) => {
     commit('SET_COWORKER_RANGE', range);
-    const ids = visibleCoworkerIds(s.coworkers);
+    const ids = visibleCoworkerIds(s.coworkers, s.selectedCoworkerIds);
     if (!ids.length) {
       commit('SET_COWORKER_EVENTS', []);
       return;

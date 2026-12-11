@@ -4,7 +4,7 @@ import { useReportMetrics } from 'dashboard/composables/useReportMetrics';
 import { GROUP_BY_FILTER, METRIC_CHART } from './constants';
 import fromUnixTime from 'date-fns/fromUnixTime';
 import format from 'date-fns/format';
-import { formatTime } from '@chatwoot/utils';
+import { formatDuration } from 'dashboard/helper/durationText';
 import ChartStats from './components/ChartElements/ChartStats.vue';
 
 export default {
@@ -116,7 +116,11 @@ export default {
         tooltips.callbacks = {
           label: tooltipItem => {
             return this.$t(metric.TOOLTIP_TEXT, {
-              metricValue: formatTime(tooltipItem.yLabel),
+              metricValue: formatDuration(
+                tooltipItem.yLabel,
+                this.$t.bind(this),
+                this.$tc.bind(this)
+              ),
               conversationCount:
                 this.accountReport.data[metric.KEY][tooltipItem.index].count,
             });

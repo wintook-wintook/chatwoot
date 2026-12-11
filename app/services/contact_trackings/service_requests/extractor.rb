@@ -35,7 +35,7 @@ class ContactTrackings::ServiceRequests::Extractor
   def call
     return [] if @text.blank?
 
-    api_key = @account.hooks.find_by(app_id: 'openai', status: 'enabled')&.settings&.dig('api_key').presence
+    api_key = Kontrolya::AiTrial.key_for(@account)
     return nil if api_key.blank?
 
     servicios = JSON.parse(ask(api_key)).fetch('servicios', [])

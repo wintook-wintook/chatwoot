@@ -2,16 +2,16 @@
 key: embudo_contactos
 title: Embudo de contactos
 areas: [sales]
-keywords: [embudo, contacto nuevo, primera conversacion, cliente que vuelve a escribir, por que no entra, salir del embudo, sale del embudo, embudo de contactos, prospecto, prospectos, tablero de conversaciones, kanban, columna, tarjeta, mover tarjeta, convertir, convertido, descartar, descartado, frio, sin respuesta, dias sin respuesta, ia mueve, movimiento automatico, bandejas, criterio, metricas del embudo, interesado, cita, embudo por defecto, etapa por defecto, posicion, tipo de columna, agregar columna, eliminar embudo, mas antiguas, quitar del embudo, meter al embudo]
+keywords: [conversiones de hoy, convertidas hoy, filtro hoy, embudo, contacto nuevo, primera conversacion, cliente que vuelve a escribir, por que no entra, salir del embudo, sale del embudo, embudo de contactos, prospecto, prospectos, tablero de conversaciones, kanban, columna, tarjeta, mover tarjeta, convertir, convertido, descartar, descartado, frio, sin respuesta, dias sin respuesta, ia mueve, movimiento automatico, bandejas, criterio, metricas del embudo, interesado, cita, embudo por defecto, etapa por defecto, posicion, tipo de columna, agregar columna, eliminar embudo, mas antiguas, quitar del embudo, meter al embudo]
 pages: [contact_funnel, conversation, opportunities, contact_funnels]
 sources: [app/javascript/dashboard/views/kanbanBoard.vue, app/javascript/dashboard/components/kanban/**/*.vue, app/javascript/dashboard/components/settings/KanbanProcesses/*.vue, app/javascript/dashboard/components/settings/KanbanTypeProcesses/*.vue, app/javascript/dashboard/routes/dashboard/settings/kanban/*.vue, app/javascript/dashboard/routes/dashboard/conversation/ConversationAction.vue, app/services/kanban/*.rb, app/jobs/kanban/*.rb, app/models/concerns/kanban_funnel_trackable.rb, app/controllers/api/v1/accounts/conversations/kanban_controller.rb]
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 El Embudo de contactos es la antesala de la oportunidad: muestra las conversaciones con prospectos como tarjetas en columnas, desde que llegan hasta que se convierten en oportunidad o se descartan. La propia conversación mueve su tarjeta según lo que pasa (reglas e inteligencia artificial).
 
 ## Dónde está
-- Ventas › Embudo de contactos: el tablero. Arriba eliges qué embudo ver en «Embudo», cuántos días ver en «Convertidas y descartadas:» y tienes «Actualizar» y «Métricas». Al abrir, se muestra el embudo marcado como por defecto.
+- Ventas › Embudo de contactos ([[contact_funnel]]): el tablero. Arriba eliges qué embudo ver en «Embudo», cuántos días ver en «Convertidas y descartadas:» y tienes «Actualizar» y «Métricas». Al abrir, se muestra el embudo marcado como por defecto.
 - Ajustes › Embudos de contactos ([[contact_funnels]], justo debajo de Bandejas de entrada): crear y configurar los embudos y sus columnas (administrador).
 - En la conversación, en «Acciones de la conversación» › «Embudo de contactos»: meter o sacar esa conversación de un embudo a mano.
 
@@ -78,17 +78,18 @@ Las tarjetas solo avanzan, nunca regresan solas. Si el embudo tiene «La IA muev
 - Una tarjeta convertida ya no se mueve sola; a mano sí se puede arrastrar.
 - Una descartada solo sale sola si se crea su caso o si el cliente vuelve a escribir.
 - El descarte por días sin respuesta solo toca las columnas normales.
+- Con Conversaciones en «Ve todo (sin cambiar)» no puedes meter ni sacar una conversación del embudo desde «Acciones de la conversación» (la lista sale bloqueada).
 - La etapa por defecto de una columna no se puede desmarcar al editarla («No se puede modificar el estado por defecto de esta etapa de oportunidad.»).
 
 ## Dudas frecuentes
 - ¿Por qué no entró una conversación? Solo entran contactos nuevos: si esa persona ya tenía conversaciones antes, no entra sola. Si quieres que esté, en la conversación abre «Acciones de la conversación» y elige el embudo en «Embudo de contactos».
 - ¿Cuándo deja de estar en el embudo? La tarjeta se queda hasta llegar a Convertido (se crea un caso de Ventas o la arrastras ahí) o a Descartado (se resuelve la conversación sin caso, pasan los días sin respuesta configurados o la arrastras ahí). Esas dos columnas solo muestran los días que eliges en «Convertidas y descartadas:»; después ya no se ven en el tablero, pero no se borran.
-- «Convertidas y descartadas:» (Últimos 7, 30 o 90 días, o Todas) solo oculta las viejas para que esas columnas no crezcan sin fin; no se borra nada y las métricas cuentan todo. Al pie de la columna, «+ N más antiguas · ver» las muestra y «Ver solo los últimos … días» las vuelve a ocultar. Cada quien ve su propia elección.
+- «Convertidas y descartadas:» («Hoy» —solo las que llegaron hoy desde las 00:00 de tu hora, para ver las conversiones del día—, Últimos 7, 30 o 90 días, o Todas) solo oculta las viejas para que esas columnas no crezcan sin fin; no se borra nada y las métricas cuentan todo. Al pie de la columna, «+ N más antiguas · ver» las muestra y «Ver solo los últimos … días» las vuelve a ocultar. Cada quien ve su propia elección.
 - Un embudo nuevo nace con sus columnas, reglas y criterios de IA listos; solo eliges las bandejas. Los que ya existían no cambian solos.
 - «Métricas» muestra, por 7, 30 o 90 días: Entraron, Convertidas, Días para convertir, Aciertos de la IA, Hasta dónde llegaron, Por qué se descartan y Quién movió las tarjetas (Personas, Reglas, IA, Automatizaciones). Cuenta desde que se activó el Embudo de contactos.
 - Cada movimiento deja una nota en la conversación con la columna y el motivo.
 - La IA solo funciona si tu empresa tiene la inteligencia artificial conectada; sin ella las reglas siguen trabajando.
-- Ya convertida, la venta sigue en Ventas › Oportunidades. Ver la guía Oportunidades de venta.
+- Ya convertida, la venta sigue en Ventas › Oportunidades ([[opportunities]]). Ver la guía [[oportunidades]].
 
 ## Quién puede
 Usar el tablero: quien tiene acceso a Ventas en su rol. Crear, editar y eliminar embudos y columnas en Ajustes › Embudos de contactos: solo el Administrador.

@@ -18,7 +18,14 @@ export default {
   },
   emits: ['select', 'free'],
   data() {
-    return { query: '', results: [], open: false, loading: false, timer: null };
+    return {
+      query: '',
+      results: [],
+      note: '',
+      open: false,
+      loading: false,
+      timer: null,
+    };
   },
   methods: {
     onInput() {
@@ -39,8 +46,11 @@ export default {
           q: term,
         });
         this.results = data.catalog_items || [];
+        // Distribuidor sin resultados: sin lista de precios o el producto no está en su lista.
+        this.note = (data.meta && data.meta.distributor_note) || '';
       } catch {
         this.results = [];
+        this.note = '';
       } finally {
         this.loading = false;
       }
@@ -94,6 +104,12 @@ export default {
             <small v-if="item.sku" class="text-xs text-slate-500">
               · {{ item.sku }}
             </small>
+            <small
+              v-if="item.catalog_status === 'uncatalogued'"
+              class="px-1 ml-1 text-[11px] rounded bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
+            >
+              {{ $t('CATALOG.ZEUS.UNCATALOGUED') }}
+            </small>
           </span>
           <span class="text-xs text-slate-500 dark:text-slate-400">
             {{ $t(`CATALOG.KINDS.${item.kind}`) }}
@@ -109,7 +125,11 @@ export default {
         v-if="!loading && !results.length"
         class="px-3 py-2 text-sm text-slate-500"
       >
-        {{ $t('CATALOG.PICKER.EMPTY') }}
+        {{
+          note
+            ? $t(`CATALOG.PICKER.DISTRIBUTOR.${note.toUpperCase()}`)
+            : $t('CATALOG.PICKER.EMPTY')
+        }}
       </li>
       <li v-if="allowFree">
         <button

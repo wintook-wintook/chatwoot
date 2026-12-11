@@ -406,6 +406,25 @@ export default {
           </div>
         </div>
       </section>
+      <!-- Análisis de sus propias conversaciones con Dali (Cases::Ai::ReviewAccess: cada quien el suyo). -->
+      <router-link
+        :to="{
+          name: 'conversation_analysis',
+          params: { accountId: $route.params.accountId },
+        }"
+        class="flex items-center gap-3 home-card hover:border-woot-300"
+        data-test="self-analysis-link"
+      >
+        <fluent-icon icon="wand" size="18" class="text-woot-500" />
+        <span class="flex flex-col">
+          <strong class="text-sm text-slate-800 dark:text-slate-100">
+            {{ $t('CASE_TICKETS.BUSINESS_SUMMARY.ANALYSIS.SELF_LINK') }}
+          </strong>
+          <span class="text-xs text-slate-500 dark:text-slate-400">
+            {{ $t('CASE_TICKETS.BUSINESS_SUMMARY.ANALYSIS.SELF_LINK_HINT') }}
+          </span>
+        </span>
+      </router-link>
     </UsageRulesAudit>
 
     <!-- Notificaciones: la misma página de siempre (/notifications). -->

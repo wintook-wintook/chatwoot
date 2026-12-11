@@ -12,7 +12,7 @@ class V2::Reports::TeamSummaryBuilder < V2::Reports::BaseSummaryBuilder
   private
 
   def set_grouped_conversations_count
-    @grouped_conversations_count = Current.account.conversations.where(created_at: range).group('team_id').count
+    @grouped_conversations_count = customer_conversations.group('team_id').count
   end
 
   def set_grouped_avg_resolution_time

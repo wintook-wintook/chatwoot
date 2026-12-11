@@ -12,6 +12,7 @@
 # Sin agenda legible pasa a una persona con el motivo. En el chat de prueba lee horarios reales pero no crea nada.
 #
 #   skills.appointments = { 'on' => true, 'kind' => 'visita', 'location' => 'Av. Juárez 10', 'when' => 'quiere conocer el plantel' }
+#   'label' (opcional, Plan-Venta-Unidades U2): cómo se llama la cita en las instrucciones («prueba de manejo»).
 # Una función (§11.14) puede dar con quién y cuánto dura: 'user_ids' (personas con Google
 # conectado; si no, las agendas de la ficha) y 'minutes'. Al agendar, la función hace lo suyo
 # (Motor2::Outcomes#booked: en «Atención a prospectos», etiqueta, nota y a quién se asigna).
@@ -23,6 +24,7 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
   include Motor2::Skills::ServiceCart
   include Motor2::Skills::AppointmentList
   include Motor2::Skills::AppointmentChanges
+  include Motor2::Skills::AppointmentBooking # Plan-Agenda-Citas: con tipo de cita
 
   DAYS = %w[domingo lunes martes miércoles jueves viernes sábado].freeze
   MONTHS = %w[enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre].freeze
@@ -37,9 +39,11 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
 
   def self.label(time) = "#{DAYS[time.wday]} #{time.day} de #{MONTHS[time.month - 1]}, #{time.strftime('%H:%M')}"
 
-  def on? = super && integration_ids.any?
+  # Con «solo la liga» (AppointmentBooking) no hace falta Google: el cliente reserva en la página.
+  def on? = super && (integration_ids.any? || link_only?)
 
-  def tools
+  # AppointmentBooking#tools: estas, sin las de horarios con «solo la liga».
+  def all_tools
     [fn('ver_horarios', 'Horarios libres para la cita (3). Sin «desde», los más próximos; con un día (YYYY-MM-DD) desde ' \
                         'ese día; con día y hora (YYYY-MM-DDTHH:MM) dice si ese horario exacto está libre.', { desde: STR }.merge(service_params)),
      fn('agendar_cita', 'Agenda la cita en el horario que el cliente eligió (uno que salió en ver_horarios).',
@@ -50,7 +54,7 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
 
   def instructions
     <<~TEXT.strip
-      - CITAS (#{kind}): ofrécela cuando #{setting(:when).presence || 'el cliente quiera avanzar o la pida'}. Los horarios salen
+      - CITAS (#{setting(:label).presence || kind}): ofrécela cuando #{setting(:when).presence || 'el cliente quiera avanzar o la pida'}. Los horarios salen
         solo de ver_horarios; si dice un día sin número («el lunes»), usa la fecha de la lista de días y confírmasela completa.
         Si le diste horarios y dice que sí sin escoger, pregúntale cuál. Solo di que quedó agendada si agendar_cita regresó ok
         y confírmale lo que regrese (día, hora, con quién, dónde#{', total y duración' if services?}); pídele avisar con
@@ -59,13 +63,13 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
         de su esposa no va dentro de la suya): agéndala aparte, con «para».
         Puede tener varias citas (otro día, otro servicio o para otra persona: pregúntale su nombre y qué servicio quiere —no
         supongas el de la cita anterior— y pásalo en «para»; si la quiere a la misma hora que la suya, busca ese horario
-        exacto).#{services_instructions}
+        exacto).#{services_instructions}#{booking_link_instructions}
     TEXT
   end
 
   def memory
     days = (0..7).map { |i| (now + i.days).then { |d| "#{DAYS[d.wday]} #{d.strftime('%Y-%m-%d')}" } }
-    ["DÍAS: #{days.join(', ')}", booked_lines].compact.join("\n")
+    ["DÍAS: #{days.join(', ')}", booked_lines, link_booked_line].compact.join("\n")
   end
 
   # Contestó con uno de los horarios que se le dieron: el código ya sabe cuál.
@@ -81,7 +85,8 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
 
   def call(name, args)
     case name
-    when 'ver_horarios' then before_slots(args) || slots(args['desde'])
+    # La etapa de la plática (Motor2::Skills::Conversation#slots_gate): no ofrece horarios antes de entender qué busca.
+    when 'ver_horarios' then stage_gate || before_slots(args) || slots(args['desde'])
     when 'agendar_cita' then before_slots(args) || book(args['inicio'], args['notas'], args['para'])
     when 'mover_cita' then move(args['inicio'], args['cita'])
     else cancel(args['motivo'], args['cita'])
@@ -117,8 +122,9 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
   def now = Time.current.in_time_zone(zone)
 
   def service
-    @service ||= ContactTrackings::AvailabilitySlotService.new(calendar_integration_ids: integration_ids, timezone: zone.tzinfo.name,
-                                                               slot_duration: minutes, working_hours: working_hours)
+    @service ||= booking_filter(ContactTrackings::AvailabilitySlotService.new(calendar_integration_ids: integration_ids,
+                                                                              timezone: zone.tzinfo.name, slot_duration: minutes,
+                                                                              working_hours: working_hours))
   end
 
   def working_hours
@@ -130,10 +136,10 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
 
   def slots(from)
     exact = exact_slot(from)
-    list = (exact ? [exact] : service.call(from: parse(from))).reject { |s| test_taken(s) }
+    list = (exact ? [exact] : Motor2::SlotSpread.candidates(service, parse(from))).reject { |s| test_taken(s) }
     return none_free if list.empty?
 
-    rows = list.first(OFFER).map { |s| slot_row(s) }
+    rows = (exact ? list : Motor2::SlotSpread.call(list, OFFER)).first(OFFER).map { |s| slot_row(s) }
     offered!(rows)
     sourced({ horarios: rows, duracion_minutos: minutes, servicios: services_detail, total: services_total,
               nota: exact ? 'Ese horario está libre.' : nil }.compact)
@@ -228,6 +234,7 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
                                        client: { contact: contact, organization: contact&.organization },
                                        attrs: meeting_attrs(slot, notes, contact)).call
     remember('meeting_id' => created.id, 'services' => chosen_names, 'for' => @for_whom)
+    booking_extras(created)
     created
   end
 

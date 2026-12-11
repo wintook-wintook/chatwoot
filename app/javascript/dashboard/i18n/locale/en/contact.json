@@ -511,6 +511,7 @@
   "CONTACT_PAGE": {
     "BACK": "Back",
     "TABS": {
+      "SURVEYS": "Surveys",
       "SUMMARY": "Summary",
       "CONVERSATIONS": "Conversations",
       "CASES": "Cases",

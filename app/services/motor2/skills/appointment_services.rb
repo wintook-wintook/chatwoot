@@ -15,6 +15,9 @@ module Motor2::Skills::AppointmentServices
 
   def before_slots(args) = missing_contact || choose(args)
 
+  # La etapa de la plática (Motor2::Skills::Conversation#slots_gate): no ofrece horarios antes de entender qué busca.
+  def stage_gate = @turn.find_skill('conversation')&.slots_gate
+
   # Pidió cita y en este mensaje dijo el servicio sin duda («caballero» → Corte de caballero): a buscar horarios ya.
   def service_said(text)
     return nil unless services? && @turn.find_skill('areas')&.now.to_h['gestion'].in?([nil, 'cita'])
@@ -34,14 +37,21 @@ module Motor2::Skills::AppointmentServices
   def base_minutes = (setting(:minutes).presence || config.template.calendar_event_duration).to_i.clamp(15, 240)
 
   def service_params
-    return {} unless services?
+    return choose_host_params unless services?
 
     { servicios: { type: 'array', items: Motor2::Tools::STR, description: 'Los servicios del Catálogo que quiere en esta cita' },
       con: { type: 'string', description: 'Con quién la quiere (su nombre), solo si lo pidió' } }
   end
 
+  # Plan-Agenda-Citas: el tipo de cita deja que el cliente elija con quién (sin servicios).
+  def choose_host? = setting(:choose_host) == true
+
+  def choose_host_params
+    choose_host? ? { con: { type: 'string', description: 'Con quién la quiere (su nombre), solo si lo pidió' } } : {}
+  end
+
   def services_instructions
-    return '' unless services?
+    return(choose_host? ? "\n  Si pide con alguien, pásalo en «con» (atienden: #{people.to_sentence})." : '') unless services?
 
     "\n  Antes de ver horarios pregúntale qué servicio(s) quiere (del Catálogo) y pásalos en «servicios» a ver_horarios y " \
       "agendar_cita: la cita dura lo de esos servicios. Si pide con alguien, pásalo en «con» (atienden: #{people.to_sentence}). " \
@@ -54,7 +64,7 @@ module Motor2::Skills::AppointmentServices
 
   # Citas de servicio: los servicios del Catálogo y con quién (cambian la duración y las agendas).
   def choose(args)
-    return nil unless services?
+    return(choose_host? ? with_person(args['con']) : nil) unless services?
 
     names = requested_services(args['servicios'])
     return { error: 'Primero pregúntale qué servicio quiere (de los del Catálogo) y pásalo en servicios.' } if names.empty?
@@ -67,6 +77,7 @@ module Motor2::Skills::AppointmentServices
     return { error: "No están en el Catálogo: #{missing.join(', ')}. Pregúntale cuál de los servicios es." } if missing.any?
 
     @chosen = found.values.uniq
+    @service = nil # con tipo de cita, quién hace esos servicios cambia los horarios (Booking::SlotFilter)
     with_person(args['con'])
   end
 

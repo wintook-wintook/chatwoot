@@ -183,6 +183,14 @@ export default {
       reportFromForm: false, // el reporte de cierre se pidió desde el formulario
       viewing: false,
       isSaving: false,
+      // Tarea sin caso: «Ligar a un caso» (se liga al guardar). picked = { id, folio, title }.
+      linkCase: {
+        open: false,
+        q: '',
+        results: [],
+        loading: false,
+        picked: null,
+      },
       form: {
         title: '',
         description: '',
@@ -319,6 +327,17 @@ export default {
     },
     priorityOptions() {
       return this.$t('CASE_TICKETS.PRIORITIES');
+    },
+    // Solo una tarea pendiente, sin caso y que no sea reunión, al editarla.
+    canLinkCase() {
+      const task = this.editingTask;
+      return (
+        !!task &&
+        !this.viewing &&
+        !task.case_ticket &&
+        task.item_type !== 'meeting' &&
+        task.status === 'pending'
+      );
     },
     isEditing() {
       return !!this.editingTask;
@@ -1190,6 +1209,13 @@ export default {
       this.showModal = true;
     },
     loadForm(task) {
+      this.linkCase = {
+        open: false,
+        q: '',
+        results: [],
+        loading: false,
+        picked: null,
+      };
       this.form = {
         title: task.title || '',
         description: task.description || '',
@@ -1205,6 +1231,42 @@ export default {
         requester_id: task.requester_id || '',
         requester_locked: !!task.requester,
       };
+    },
+    // Ligar a un caso: primero los abiertos de su contacto u organización; con texto, busca en todos.
+    openLinkCase() {
+      this.linkCase.open = true;
+      this.searchCases();
+    },
+    async searchCases() {
+      const task = this.editingTask;
+      const q = this.linkCase.q.trim();
+      const params = q
+        ? { q }
+        : {
+            contact_id: task.contact?.id,
+            organization_id: task.organization?.id,
+          };
+      if (!q && !params.contact_id && !params.organization_id) {
+        this.linkCase.results = [];
+        return;
+      }
+      this.linkCase.loading = true;
+      try {
+        const { data } = await AgendaItemsAPI.cases(params);
+        if (q === this.linkCase.q.trim()) this.linkCase.results = data.cases;
+      } catch (e) {
+        this.linkCase.results = [];
+      } finally {
+        this.linkCase.loading = false;
+      }
+    },
+    onCaseQuery() {
+      clearTimeout(this.caseSearchTimer);
+      this.caseSearchTimer = setTimeout(() => this.searchCases(), 300);
+    },
+    pickCase(item) {
+      this.linkCase.picked = item;
+      this.linkCase.open = false;
     },
     // Completa la tarea desde la fila, sin abrir el modal. La firma (fecha +
     // quién) la deriva el backend del cambio de estado.
@@ -1296,6 +1358,13 @@ export default {
       this.isSaving = true;
       try {
         await this.saveTask(this.editingTask, payload);
+        // Ligarla al caso elegido: desde ahí vive en el caso.
+        if (this.canLinkCase && this.linkCase.picked) {
+          await QuickTasksAPI.linkCase(
+            this.editingTask.id,
+            this.linkCase.picked.id
+          );
+        }
         this.showModal = false;
         this.fetch();
       } catch (e) {
@@ -1800,6 +1869,98 @@ export default {
               :placeholder="$t('CASE_TICKETS.TASKS.ADD_PLACEHOLDER')"
             />
           </label>
+
+          <!-- Tarea sin caso: ligarla a uno abierto (se liga al guardar). -->
+          <div
+            v-if="canLinkCase"
+            class="flex flex-col gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800"
+            data-test="task-link-case"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm text-slate-700 dark:text-slate-200">
+                <template v-if="linkCase.picked">
+                  {{
+                    $t('CASE_TICKETS.TASKS.MODAL.LINK_CASE.PICKED', {
+                      folio: linkCase.picked.folio,
+                      title: linkCase.picked.title,
+                    })
+                  }}
+                </template>
+                <template v-else>
+                  {{ $t('CASE_TICKETS.TASKS.MODAL.LINK_CASE.NONE') }}
+                </template>
+              </span>
+              <div class="flex gap-1">
+                <woot-button
+                  v-if="linkCase.picked"
+                  size="tiny"
+                  variant="clear"
+                  color-scheme="secondary"
+                  type="button"
+                  @click="linkCase.picked = null"
+                >
+                  {{ $t('CASE_TICKETS.TASKS.MODAL.LINK_CASE.REMOVE') }}
+                </woot-button>
+                <woot-button
+                  v-if="!linkCase.open"
+                  size="tiny"
+                  variant="smooth"
+                  color-scheme="secondary"
+                  icon="link"
+                  type="button"
+                  data-test="task-link-case-open"
+                  @click="openLinkCase"
+                >
+                  {{
+                    linkCase.picked
+                      ? $t('CASE_TICKETS.TASKS.MODAL.LINK_CASE.CHANGE')
+                      : $t('CASE_TICKETS.TASKS.MODAL.LINK_CASE.BUTTON')
+                  }}
+                </woot-button>
+              </div>
+            </div>
+            <template v-if="linkCase.open">
+              <input
+                v-model="linkCase.q"
+                type="text"
+                class="!mb-0"
+                data-test="task-link-case-search"
+                :placeholder="$t('CASE_TICKETS.TASKS.MODAL.LINK_CASE.SEARCH')"
+                @input="onCaseQuery"
+              />
+              <p
+                v-if="linkCase.loading"
+                class="m-0 text-xs text-slate-500 dark:text-slate-400"
+              >
+                {{ $t('CASE_TICKETS.TASKS.MODAL.LINK_CASE.LOADING') }}
+              </p>
+              <p
+                v-else-if="!linkCase.results.length"
+                class="m-0 text-xs text-slate-500 dark:text-slate-400"
+              >
+                {{
+                  linkCase.q.trim()
+                    ? $t('CASE_TICKETS.TASKS.MODAL.LINK_CASE.EMPTY')
+                    : $t('CASE_TICKETS.TASKS.MODAL.LINK_CASE.HINT')
+                }}
+              </p>
+              <ul v-else class="m-0 p-0 list-none max-h-40 overflow-y-auto">
+                <li v-for="item in linkCase.results" :key="item.id">
+                  <button
+                    type="button"
+                    class="w-full px-2 py-1.5 text-left text-sm rounded hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200"
+                    @click="pickCase(item)"
+                  >
+                    <span class="font-medium">{{ item.folio }}</span>
+                    · {{ item.title }}
+                  </button>
+                </li>
+              </ul>
+              <p class="m-0 text-xs text-slate-500 dark:text-slate-400">
+                {{ $t('CASE_TICKETS.TASKS.MODAL.LINK_CASE.NOTE') }}
+              </p>
+            </template>
+          </div>
 
           <!-- Solicitante + Responsable (editable). El solicitante es fijo si la
                tarea ya lo tiene; si no (tarea antigua), se elige de la lista. -->

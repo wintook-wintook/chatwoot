@@ -8,10 +8,10 @@ sources:
   - app/javascript/dashboard/views/contactTrackings/TrackingsTable.vue
   - app/javascript/dashboard/views/contactTrackings/Dashboard.vue
   - app/javascript/dashboard/routes/dashboard/contactTrackings/routes.js
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
-Un seguimiento es el trabajo de un agente IA con un contacto: le escribe sus intentos, le contesta y termina cuando logra el objetivo, el contacto no contesta o alguien lo detiene. Los crean las campañas de agentes IA, «Delegar seguimiento» con un agente entrenado, las reglas de automatización y los Agentes listos al atender una bandeja.
+Un seguimiento es el trabajo de un agente IA con un contacto: le escribe sus intentos, le contesta y termina cuando logra el objetivo, el contacto no contesta o alguien lo detiene. Los crean las campañas de agentes IA, «Delegar seguimiento» con un agente entrenado (Agentes IA › Agentes a medida, [[ai_agents]]), las reglas de automatización y los Agentes listos al atender una bandeja.
 Aquí ves todos los seguimientos de la cuenta en una lista, y en el Dashboard sus números.
 Los del Seguimiento IA (el rápido de «Delegar seguimiento») no salen aquí: se ven en la conversación, el caso y la ficha del contacto (ver [[seguimiento_ia]]).
 

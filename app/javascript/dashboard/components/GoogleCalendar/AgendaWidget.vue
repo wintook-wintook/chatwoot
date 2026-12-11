@@ -226,10 +226,23 @@ export default {
       this.colorMenuFor = null;
     },
     accessLabel(c) {
-      // Google no me deja ver nada, pero mi rol ve sus tareas agendadas de Kontrolya.
-      if (c.agenda && !['details', 'free_busy'].includes(c.access)) {
-        return this.$t('GOOGLE_CALENDAR.COWORKERS.ACCESS.KONTROLYA_ONLY');
-      }
+      const google = this.googleAccessLabel(c);
+      if (['details', 'free_busy'].includes(c.access)) return google;
+      // Google no me deja ver nada, pero se ven sus tareas agendadas de Kontrolya: todas (mi rol ve
+      // la Agenda de todos) o las que tiene conmigo. 2026-12-07 — y se dice que Google no comparte.
+      let base = '';
+      if (c.agenda)
+        base = this.$t('GOOGLE_CALENDAR.COWORKERS.ACCESS.KONTROLYA_ONLY');
+      else if (c.shared_agenda)
+        base = this.$t('GOOGLE_CALENDAR.COWORKERS.ACCESS.SHARED_ONLY');
+      if (!base) return google;
+      if (c.access !== 'none') return base;
+      const part = this.$t('GOOGLE_CALENDAR.COWORKERS.ACCESS.GOOGLE_PART', {
+        what: google,
+      });
+      return `${base} · ${part}`;
+    },
+    googleAccessLabel(c) {
       const keys = {
         not_connected: 'NOT_CONNECTED',
         none: 'NONE',

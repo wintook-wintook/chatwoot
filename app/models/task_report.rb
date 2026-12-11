@@ -47,6 +47,9 @@
 #  fk_rails_...  (user_id => users.id) ON DELETE => nullify
 #
 class TaskReport < ApplicationRecord
+  # Plan-Encuestas — reportar una visita agendada manda las encuestas «al reportar una visita» (califica a quien fue).
+  after_create_commit -> { Surveys::Triggers.fire(:visit_done, self) }, if: -> { case_meeting_id.present? && contact_id.present? }
+
   MAX_FILES = 5
   MAX_FILE_SIZE = 20.megabytes
   MAX_MINUTES = 24 * 60

@@ -41,6 +41,11 @@ export default {
       type: Boolean,
       default: false,
     },
+    // Solo muestra el valor (p. ej. el rol solo ve la conversación): no abre la lista.
+    disabled: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
@@ -57,6 +62,7 @@ export default {
   },
   methods: {
     toggleDropdown() {
+      if (this.disabled) return;
       this.showSearchDropdown = !this.showSearchDropdown;
       // Si abre cerca del final de una columna con scroll, se recorre para que se vea completo.
       if (this.showSearchDropdown) {
@@ -88,6 +94,7 @@ export default {
       variant="hollow"
       color-scheme="secondary"
       class="w-full border border-solid border-slate-100 dark:border-slate-700 px-2 hover:border-slate-75 dark:hover:border-slate-600"
+      :is-disabled="disabled"
       @click="toggleDropdown"
     >
       <div class="flex gap-1">
@@ -113,10 +120,10 @@ export default {
             {{ selectedItem.name }}
           </h4>
           <i
-            v-if="showSearchDropdown"
-            class="icon ion-chevron-up text-slate-600 mr-1"
+            v-if="!disabled"
+            class="icon text-slate-600 mr-1"
+            :class="showSearchDropdown ? 'ion-chevron-up' : 'ion-chevron-down'"
           />
-          <i v-else class="icon ion-chevron-down text-slate-600 mr-1" />
         </div>
       </div>
     </woot-button>

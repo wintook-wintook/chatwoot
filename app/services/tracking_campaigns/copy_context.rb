@@ -33,7 +33,7 @@ class TrackingCampaigns::CopyContext
     voice = config&.voice.to_h
     ["- La empresa: #{@campaign.account.name}#{". #{voice['who']}" if voice['who'].present?}",
      config&.display_name.presence && "- Quien escribe se presenta como: #{config.display_name}",
-     *VOICE.filter_map { |key, label| "- #{label}: #{voice[key]}" if voice[key].present? }]
+     *VOICE.filter_map { |key, label| "- #{label}: #{AgentBase::CompanyVoice.describe(key, voice[key])}" if voice[key].present? }]
   end
 
   def campaign_lines

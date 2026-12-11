@@ -1,5 +1,6 @@
 import { useMapGetter } from 'dashboard/composables/store';
-import { formatTime } from '@chatwoot/utils';
+import { useI18n } from 'dashboard/composables/useI18n';
+import { formatDuration } from 'dashboard/helper/durationText';
 
 /**
  * A composable function for report metrics calculations and display.
@@ -9,6 +10,7 @@ import { formatTime } from '@chatwoot/utils';
  */
 export function useReportMetrics(accountSummaryKey = 'getAccountSummary') {
   const accountSummary = useMapGetter(accountSummaryKey);
+  const { t, tc } = useI18n();
 
   /**
    * Calculates the trend percentage for a given metric.
@@ -33,6 +35,7 @@ export function useReportMetrics(accountSummaryKey = 'getAccountSummary') {
       'avg_first_response_time',
       'avg_resolution_time',
       'reply_time',
+      'ai_reply_time',
     ].includes(key);
   };
 
@@ -44,7 +47,7 @@ export function useReportMetrics(accountSummaryKey = 'getAccountSummary') {
    */
   const displayMetric = key => {
     if (isAverageMetricType(key)) {
-      return formatTime(accountSummary.value[key]);
+      return formatDuration(accountSummary.value[key], t, tc);
     }
     return Number(accountSummary.value[key] || '').toLocaleString();
   };

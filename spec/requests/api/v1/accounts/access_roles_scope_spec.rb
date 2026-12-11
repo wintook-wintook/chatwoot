@@ -116,6 +116,62 @@ RSpec.describe 'Roles y permisos — alcance en el servidor' do
       expect(response).to have_http_status(:forbidden)
     end
 
+    describe 'con Conversaciones en «Ve todo (sin cambiar)» y no «Asignar a otra persona»' do
+      let(:auth) { agent.create_new_auth_token }
+
+      before do
+        give_role(agent, 'seller')
+        role = account.account_users.find_by(user: agent).access_role
+        role.update!(areas: role.areas.merge('conversations' => 'view'), actions: role.actions.merge('reassign' => false))
+      end
+
+      it 've las de otros, pero no contesta, ni resuelve, ni etiqueta, ni asigna' do
+        get "#{base}/conversations/#{theirs.display_id}", headers: auth, as: :json
+        expect(response).to have_http_status(:ok)
+
+        post "#{base}/conversations/#{theirs.display_id}/messages", params: { content: 'hola' }, headers: auth, as: :json
+        expect(response).to have_http_status(:forbidden)
+        post "#{base}/conversations/#{theirs.display_id}/toggle_status", params: { status: 'resolved' }, headers: auth, as: :json
+        expect(response).to have_http_status(:forbidden)
+        post "#{base}/conversations/#{theirs.display_id}/labels", params: { labels: ['x'] }, headers: auth, as: :json
+        expect(response).to have_http_status(:forbidden)
+        post "#{base}/conversations/#{theirs.display_id}/assignments", params: { assignee_id: agent.id }, headers: auth, as: :json
+        expect(response).to have_http_status(:forbidden)
+        expect(theirs.reload.assignee_id).to eq(other.id)
+      end
+
+      it 'en lote tampoco cambia ni asigna' do
+        post "#{base}/bulk_actions", params: { type: 'Conversation', ids: [theirs.display_id], fields: { assignee_id: agent.id } },
+                                     headers: auth, as: :json
+        expect(response).to have_http_status(:forbidden)
+        post "#{base}/bulk_actions", params: { type: 'Conversation', ids: [mine.display_id], fields: { status: 'resolved' } },
+                                     headers: auth, as: :json
+        expect(response).to have_http_status(:forbidden)
+      end
+
+      it 'sí filtra y marca como leída' do
+        post "#{base}/conversations/filter", params: { payload: [] }, headers: auth, as: :json
+        expect(response).not_to have_http_status(:forbidden)
+        post "#{base}/conversations/#{theirs.display_id}/update_last_seen", headers: auth, as: :json
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    it 'con «solo lo suyo» y sin «Asignar a otra persona», en lote solo toma para sí lo que puede ver' do
+      give_role(agent, 'seller')
+      auth = agent.create_new_auth_token
+      unassigned = create(:conversation, account: account, inbox: inbox, assignee: nil)
+      post "#{base}/bulk_actions", params: { type: 'Conversation', ids: [theirs.display_id], fields: { status: 'resolved' } },
+                                   headers: auth, as: :json
+      expect(response).to have_http_status(:forbidden)
+      post "#{base}/bulk_actions", params: { type: 'Conversation', ids: [mine.display_id], fields: { assignee_id: other.id } },
+                                   headers: auth, as: :json
+      expect(response).to have_http_status(:forbidden)
+      post "#{base}/bulk_actions", params: { type: 'Conversation', ids: [unassigned.display_id, mine.display_id],
+                                             fields: { assignee_id: agent.id } }, headers: auth, as: :json
+      expect(response).to have_http_status(:ok)
+    end
+
     it 'Consulta no entra a Conversaciones' do
       give_role(agent, 'viewer')
       get "#{base}/conversations", headers: agent.create_new_auth_token, as: :json

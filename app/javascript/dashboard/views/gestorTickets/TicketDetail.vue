@@ -61,6 +61,7 @@ import StageAdvanceBanner from './stage/StageAdvanceBanner.vue';
 import PolicyBalanceBanner from './contracts/PolicyBalanceBanner.vue'; // F1.2 lo incluido
 import CaseStatusMenu from './stage/CaseStatusMenu.vue'; // «Cambiar estado ▾» (cabecera y Avance)
 import ClientPortalLinkCard from 'dashboard/components/clientPortal/ClientPortalLinkCard.vue'; // tareas con el cliente
+import SurveyOpinion from 'dashboard/components/surveys/SurveyOpinion.vue'; // Plan-Encuestas
 
 // Plan Actividad del caso (P3) — pestañas siempre a la vista; las demás, en «Más».
 // En este orden en la barra: Actividad, Pendientes, Conversación y Avance (fija).
@@ -78,6 +79,7 @@ export default {
   components: {
     InternalUseTag,
     ClientPortalLinkCard,
+    SurveyOpinion,
     CaseConversationActions,
     StageAdvanceBanner,
     PolicyBalanceBanner,
@@ -1006,6 +1008,17 @@ export default {
     // backend: el ticket solo trae nombre y correo, no el resto de sus datos.
     openContactPanel() {
       const id = this.ticket?.contact_id;
+      // Solo de la organización (sin contacto): abre su ficha.
+      if (!id && this.ticket?.organization_id) {
+        this.$router.push({
+          name: 'organization_detail',
+          params: {
+            accountId: this.$route.params.accountId,
+            organizationId: this.ticket.organization_id,
+          },
+        });
+        return;
+      }
       if (!id) return;
       this.$store.dispatch('contacts/show', { id });
       this.showContactPanel = true;
@@ -2481,6 +2494,18 @@ export default {
               </span>
             </button>
             <InternalUseTag v-if="internalOrg" class="flex-shrink-0" />
+            <!-- Caso de la organización sin contacto: ligarle con quién se trata -->
+            <woot-button
+              v-if="!ticket.contact_id && !ticket.is_internal"
+              size="tiny"
+              variant="smooth"
+              color-scheme="primary"
+              icon="person-add"
+              class="flex-shrink-0"
+              @click="showAssignClient = true"
+            >
+              {{ $t('CASE_TICKETS.ASSIGN_CLIENT.CONTACT_BUTTON') }}
+            </woot-button>
           </div>
           <span
             v-else-if="ticket.is_internal"
@@ -3261,6 +3286,13 @@ export default {
               </div>
             </div>
           </div>
+          <!-- Plan-Encuestas — la opinión del cliente de este caso; mandar o llenar una encuesta -->
+          <SurveyOpinion
+            v-if="ticket && ticket.contact_id"
+            class="p-4 mt-4 border rounded-lg border-slate-100 dark:border-slate-700"
+            :contact-id="ticket.contact_id"
+            :case-ticket-id="ticket.id"
+          />
         </div>
         <!-- /sidebar de datos -->
       </div>

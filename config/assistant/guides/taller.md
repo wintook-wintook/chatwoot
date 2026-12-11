@@ -5,7 +5,7 @@ areas: [service]
 keywords: [taller, tipos de taller, recibir equipo, recepcion, hoja de recepcion, tipos de equipo, tipo de equipo, placas, numero economico, serie, identificador, vehiculo, montacargas, maquinaria, computadora, kilometros, km, horas, horometro, lectura, medidor, fecha promesa, esperando autorizacion, esperando refaccion, refaccion, refacciones pedidas, proveedor, llego la refaccion, mano de obra, autorizar por partes, margen, garantia, retrabajo, activar taller, modulo taller, no veo el taller, equipos de clientes, servicio en taller, mecanico, ya esta mi carro, mantenimiento por uso, cada 250 horas, cada 10000 km]
 pages: [equipment_types, workshop_reception, equipment, case, service_cases, maintenance, quotes, business_modules]
 sources: [app/javascript/dashboard/views/gestorTickets/workshop/*.vue, config/kontrolya/modules.yml, app/services/workshop/*.rb, app/controllers/api/v1/accounts/equipment_types_controller.rb, app/controllers/api/v1/accounts/workshop_receptions_controller.rb, app/controllers/api/v1/accounts/part_orders_controller.rb, app/views/public/service_portals/_workshop.html.erb]
-reviewed: 2026-12-03
+reviewed: 2026-12-07
 ---
 ## Para qué sirve
 Para un taller que recibe el equipo del cliente y se lo regresa reparado: autos, montacargas, maquinaria, computadoras… El flujo es el mismo para todos: **Recibido → En diagnóstico → Esperando autorización → Esperando refacción → En reparación → Control de calidad → Listo para entregar → Entregado**. Lo que cambia es el equipo: cómo se identifica (placas, número económico, serie), si tiene medidor (km u horas), sus datos y qué se revisa al recibirlo.
@@ -26,7 +26,7 @@ Cada tipo tiene: nombre y plural, por qué se identifica, medidor de uso (ningun
 
 ## Recibir un equipo
 1. Entra a [[workshop_reception]] y escribe las placas, el número económico o la serie; pulsa «Buscar». Da igual mayúsculas, espacios o guiones (ABC-123 = abc 123).
-2. Si ya existe, sale de quién es y cuántas órdenes tiene. Si no, elige el cliente (o «Cliente nuevo» con nombre y WhatsApp) y el equipo: tipo, marca, modelo y sus datos.
+2. Si ya existe, sale de quién es y cuántas órdenes tiene. Si es de una empresa y no tiene contacto, te pregunta «¿quién lo trae?» y eliges a uno de sus contactos. Si no, elige el cliente (o «Cliente nuevo» con nombre y WhatsApp) y el equipo: tipo, marca, modelo y sus datos.
 3. Anota la lectura (km u horas), llena la hoja de recepción, escribe la falla con las palabras del cliente, la fecha promesa, el técnico, toma fotos y pide la firma de quien entrega.
 4. «Recibir y crear la orden»: se crea la orden en «Recibido» y al cliente le llega «Recibimos tu …» con su folio, la fecha promesa y la liga para ver en qué va.
 - Si la lectura es menor que la anterior, avisa (revisa la captura).

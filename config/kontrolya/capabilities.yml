@@ -128,6 +128,13 @@ workshop_internal:
   beta: true
   depends: [workshop]
   sectors: [S3, S7]
+unit_inventory:
+  code: C-UNIDADES
+  name: Inventario de unidades
+  about: Autos, lotes, casas o equipos que se venden una sola vez, con su tipo y sus campos, fotos, estado (disponible, apartado, vendido) y carga por CSV.
+  status: ready
+  beta: true
+  sectors: [S4]
 # ── S1 Servicio técnico (Fase 1) ────────────────────────────────────────────────────────────
 renewals:
   code: C-VENCE
@@ -161,6 +168,20 @@ purchases:
   general: true
   depends: [quotes]
   sectors: [S3]
+booking_pro:
+  code: C-AGENDA-PRO
+  name: Agenda avanzada
+  about: Horario por persona y excepciones, quién hace qué servicio, reglas de agenda, recursos, página pública de reservas, confirmación y faltas, lista de espera, anticipo y reportes de ocupación.
+  status: ready
+  beta: true
+  sectors: [S1, S2, S3, S5, S6, S7]
+surveys:
+  code: C-ENCUESTAS
+  name: Encuestas
+  about: Catálogo de encuestas (NPS, satisfacción, esfuerzo, abiertas), cuándo se mandan (casos, taller, visitas, eventos, contratos, conversaciones), liga y QR, entrevistas, un solo registro de respuestas, caso de recuperación por calificación baja, reseñas y referidos, resultados por persona y por tema.
+  status: ready
+  beta: true
+  sectors: [S1, S2, S3, S4, S5, S6, S7]
 case_survey:
   code: C-ENCUESTA-CASO
   name: Calificar al cerrar

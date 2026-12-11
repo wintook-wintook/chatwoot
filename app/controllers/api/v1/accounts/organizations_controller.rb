@@ -27,7 +27,7 @@ class Api::V1::Accounts::OrganizationsController < Api::V1::Accounts::BaseContro
   FIELDS = %i[name kind tax_id website email_domain industry_name phone_number address owner_id notes hourly_rate payment_term_id
               key legal_name email invoice_email cfdi_use sat_payment_form charge_taxes withholds_taxes credit_limit currency_id
               status suspended_on suspension_reason respect_seller customer_type_id rating_id industry_id origin_id zone_id
-              collector_id].freeze
+              collector_id primary_contact_id].freeze
 
   include DistributorOrganizationRules
 

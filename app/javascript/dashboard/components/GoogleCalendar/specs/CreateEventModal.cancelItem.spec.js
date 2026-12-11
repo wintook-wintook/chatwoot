@@ -3,17 +3,35 @@ import CreateEventModal from '../CreateEventModal.vue';
 // fix/calendario_eliminar F2 — «Cancelar tarea agendada» y «Cerrar».
 const { methods, computed } = CreateEventModal;
 
-const can = agendaItem => methods.canCancelItem.call({ agendaItem });
+// 2026-12-07 — lo ve quien la puede cambiar (can_edit del servidor o «Hacer cambios» del responsable).
+const can = (agendaItem, schedulableIds = []) =>
+  methods.canCancelItem.call({
+    agendaItem,
+    canEditItem: computed.canEditItem.call({ agendaItem, schedulableIds }),
+  });
 
 describe('CreateEventModal · Cancelar tarea agendada', () => {
   it('lo ve el responsable mientras siga agendada', () => {
-    expect(can({ status: 'scheduled', participating: false })).toBe(true);
+    expect(
+      can({ status: 'scheduled', participating: false, can_edit: true })
+    ).toBe(true);
+  });
+
+  it('también el participante que puede cambiarla (Agenda en «Todo» o «Hacer cambios»)', () => {
+    expect(
+      can({ status: 'scheduled', participating: true, can_edit: true })
+    ).toBe(true);
+    expect(
+      can({ status: 'scheduled', participating: true, organizer: { id: 4 } }, [
+        4,
+      ])
+    ).toBe(true);
   });
 
   it('no lo ve el participante (tiene «No puedo ir») ni en tareas cerradas', () => {
     expect(can({ status: 'scheduled', participating: true })).toBe(false);
     ['held', 'no_show', 'cancelled'].forEach(status =>
-      expect(can({ status, participating: false })).toBe(false)
+      expect(can({ status, participating: false, can_edit: true })).toBe(false)
     );
   });
 

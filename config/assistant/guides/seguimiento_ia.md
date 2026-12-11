@@ -14,17 +14,17 @@ sources:
   - app/controllers/api/v1/accounts/ai_follow_up_presets_controller.rb
   - app/models/ai_follow_up.rb
   - app/services/ai_follow_ups/*.rb
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
-Seguimiento IA es un agente que le escribe al cliente por ti hasta lograr un objetivo concreto, por ejemplo «que confirme la cotización 1520 o saber por qué no». Insiste las veces que le digas, contesta las dudas del cliente y te avisa cómo terminó. Es uno de los agentes listos: sale como «Seguimiento» en Agentes IA › Agentes listos, y sus plantillas son los tipos de seguimiento que eliges al delegar.
+Seguimiento IA es un agente que le escribe al cliente por ti hasta lograr un objetivo concreto, por ejemplo «que confirme la cotización 1520 o saber por qué no». Insiste las veces que le digas, contesta las dudas del cliente y te avisa cómo terminó. Es uno de los agentes listos: sale como «Seguimiento» en Agentes IA › Agentes listos ([[ready_agents]]), y sus plantillas son los tipos de seguimiento que eliges al delegar.
 
 ## Dónde está
 El botón «Delegar seguimiento» está en tres lugares:
 - En la conversación, en el panel del contacto de la derecha.
 - En el caso, en la pestaña Conversación (junto a «Programar mensaje»). Si el caso no tiene conversación, primero te pide ligar una.
 - En la ficha del contacto. Ahí eliges en cuál de sus conversaciones trabaja el agente. Si todavía no tiene ninguna, eliges la bandeja (WhatsApp, SMS o correo) y al pulsar «Delegar» se abre la conversación ahí, asignada a ti.
-El botón se pone verde cuando hay un seguimiento trabajando. Para usarlo, la empresa debe tener activa la integración de OpenAI en Ajustes › Integraciones.
+El botón se pone verde cuando hay un seguimiento trabajando. Para usarlo, la empresa necesita IA: su integración de OpenAI en Ajustes › Integraciones › OpenAI ([[openai_integration]]) o, en sus primeros días, Dali incluido.
 
 ## Cómo se hace
 ### Delegar un seguimiento
@@ -61,18 +61,20 @@ También puedes pedírselo a Dali, por ejemplo «dale seguimiento a Mario para q
 Estados posibles: trabajando, en pausa, cumplido, cerrado sin éxito, pide una persona, sin respuesta, no pudo escribir y cancelado.
 
 ## Dudas frecuentes
-- ¿Por qué le habló a mi distribuidora como si fuera la clienta? Escribe en las indicaciones quién es la persona y de quién es lo que se sigue («es nuestra distribuidora; pregúntale cómo va SU prospecto»): las indicaciones mandan sobre el caso y la nota. Si te pasa con varios, ponlo una vez en Agentes IA › «Cómo habla tu empresa», en «Quién es quién».
+- ¿Por qué le habló a mi distribuidora como si fuera la clienta? Escribe en las indicaciones quién es la persona y de quién es lo que se sigue («es nuestra distribuidora; pregúntale cómo va SU prospecto»): las indicaciones mandan sobre el caso y la nota. Si te pasa con varios, ponlo una vez en Agentes IA › «Cómo habla tu empresa» ([[company_voice]]), en «Quién es quién».
+- Sus mensajes salen con el «Formato de los mensajes» de «Cómo habla tu empresa» (emojis, firma, separación, negritas; si no lo llenaste, lo recomendado).
 - Además de tus indicaciones, el agente toma lo general de «Cómo habla tu empresa» (incluidos los datos del negocio de la empresa), la nota «para IA» del contacto y las respuestas predefinidas.
 - ¿Qué sabe el agente? Solo dos cosas: las respuestas predefinidas de la empresa (Catálogos › Respuestas Predefinidas) y la nota IA del contacto. El formulario te muestra esa nota y un enlace para editarla en la ficha. La nota IA es la nota del contacto marcada con «Marcar como nota para IA»; cada contacto tiene solo una. Si la empresa no tiene respuestas predefinidas, lo que no esté en la nota IA se lo pasa a una persona.
 - ¿Y si la ventana de WhatsApp de 24 horas está cerrada? El agente manda una plantilla aprobada de esa bandeja y llena sus datos; cuenta como un intento. Solo sirven plantillas aprobadas sin archivo en el encabezado ni datos en los botones. Si no hay ninguna, se detiene con el estado «no pudo escribir».
 - ¿Y si el contacto no tiene conversaciones? Desde su ficha elige «Bandeja por la que le escribe»: salen WhatsApp y SMS si tiene teléfono y correo si tiene correo. La conversación se crea solo al delegar (si cancelas, no se crea nada). En WhatsApp el primer mensaje siempre es una plantilla aprobada. Si no tiene teléfono ni correo, primero agrégalos.
 - ¿Cómo me entero del resultado? Al terminar te deja una nota privada en la conversación con tu mención y, si hay caso, una nota en su actividad. Si el cliente pide una persona, te asigna la conversación.
+- ¿Y si sale arriba la franja roja «Los agentes de IA y Dali están detenidos» (sin saldo en OpenAI, llave inválida, terminaron los días o el tope de Dali incluido)? El seguimiento no le escribe al cliente y lo vuelve a intentar cada 15 minutos; sigue en cuanto se arregla. Ver [[ia_detenida]].
 - Si yo le escribo al cliente, el agente se pausa solo. Puedes reanudarlo después.
 - Una conversación solo puede tener un seguimiento vivo a la vez, sea de Seguimiento IA o de un agente de siempre. Pausa o cancela el otro primero.
-- ¿Dónde veo y edito las plantillas de seguimiento? En Catálogos › «Plantillas de seguimiento» ([[follow_up_presets]], Administrador): ahí las creas, editas o borras, y en «Ejemplos» pulsas «Agregar a mis plantillas» para copiar uno y ajustarlo. Lo que guardas con «Guardar como plantilla» en la ventana de delegar aparece ahí mismo.
+- ¿Dónde veo y edito las plantillas de seguimiento? En Catálogos › Comunicación › «Plantillas de seguimiento» ([[follow_up_presets]], Administrador): ahí las creas, editas o borras, y en «Ejemplos» pulsas «Agregar a mis plantillas» para copiar uno y ajustarlo. Lo que guardas con «Guardar como plantilla» en la ventana de delegar aparece ahí mismo.
 - ¿Seguimiento IA o un agente a medida? Por omisión «Delegar seguimiento» abre el Seguimiento IA (el rápido: le dices qué quieres lograr). Si tu empresa tiene Agentes a medida, abajo aparece «Seleccionar agente entrenado», que abre la ventana «Gestión de Seguimientos» para usar uno de tus agentes entrenados (necesita además el Bot de Seguimientos activo en la bandeja). Los dos se quedan: el agente a medida es para cuando quieres control total de su entrenamiento.
 - Si ya corre un seguimiento, el botón «Delegar seguimiento» abre ese: el de un agente a medida abre su ventana; el Seguimiento IA te lo muestra arriba del formulario (puedes cambiarlo por uno nuevo).
-- Agentes IA › Seguimientos lista los seguimientos de los agentes de siempre. Los de Seguimiento IA se ven en la conversación, el caso y la ficha del contacto.
+- Agentes IA › Seguimientos ([[trackings]]) lista los seguimientos de los agentes de siempre. Los de Seguimiento IA se ven en la conversación, el caso y la ficha del contacto.
 
 ## Quién puede
 Cualquier usuario puede delegar en las conversaciones y casos que su rol le deja ver (todo o solo lo suyo). Agentes IA › Seguimientos lo ven quienes tienen el área Agentes IA (por omisión Administrador y Supervisor).

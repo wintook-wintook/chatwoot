@@ -2,8 +2,9 @@
   «Cómo habla tu empresa» dentro de cada agente listo (los tres), con un selector:
     - «Usar el de la empresa»: se ven sus campos (solo lectura); si la empresa lo cambia, el agente también;
     - «Personalizar para este agente»: los campos ya llenos con lo de la empresa, para cambiar lo que quiera; queda solo
-      para él (Motor2::Config#voice). Al personalizar, el Tono del agente pasa a «El de Cómo habla tu empresa».
-  v-model: los settings del agente (usa voice, voice_mode y tone).
+      para él (Motor2::Config#voice).
+  El tono no va aquí (2026-12-09): se elige en el combo «Tono» del agente (AgentTone), que parte del de la empresa.
+  v-model: los settings del agente (usa voice y voice_mode).
 -->
 <script>
 import AiVoiceAPI from 'dashboard/api/aiVoice';
@@ -21,8 +22,9 @@ export default {
     return { company: {}, loaded: false };
   },
   computed: {
+    // Lo que se personaliza: todo menos el tono (va en AgentTone).
     fields() {
-      return VOICE_FIELDS;
+      return VOICE_FIELDS.filter(k => k !== 'tone');
     },
     voice() {
       return this.value.voice || {};
@@ -33,6 +35,9 @@ export default {
       return Object.values(this.voice).some(v => (v || '').trim())
         ? 'own'
         : 'company';
+    },
+    companyFields() {
+      return VOICE_FIELDS;
     },
     companyEmpty() {
       return !VOICE_FIELDS.some(k => (this.company[k] || '').trim());
@@ -58,18 +63,21 @@ export default {
     label(key) {
       return this.$t(`AI_VOICE.FIELDS.${key.toUpperCase()}.LABEL`);
     },
+    // Lo de la empresa como se lee: el tono, en palabras.
+    shown(key) {
+      const value = (this.company[key] || '').trim();
+      if (key !== 'tone' || !value) return value;
+      return this.$te(`AI_VOICE.TONES.${value}`)
+        ? this.$t(`AI_VOICE.TONES.${value}`)
+        : value;
+    },
     setMode(mode) {
       if (mode === 'own') {
-        // Arranca con lo de la empresa (lo que ya tenía personalizado gana) y el tono pasa a ser el de aquí.
+        // Arranca con lo de la empresa (lo que ya tenía personalizado gana); el tono sigue en su combo.
         const voice = Object.fromEntries(
-          VOICE_FIELDS.map(k => [k, this.voice[k] || this.company[k] || ''])
+          this.fields.map(k => [k, this.voice[k] || this.company[k] || ''])
         );
-        this.$emit('input', {
-          ...this.value,
-          voice_mode: 'own',
-          voice,
-          tone: 'empresa',
-        });
+        this.$emit('input', { ...this.value, voice_mode: 'own', voice });
       } else {
         this.$emit('input', {
           ...this.value,
@@ -109,7 +117,7 @@ export default {
         {{ t('EMPTY') }}
       </p>
       <dl v-else class="m-0 text-xs">
-        <template v-for="key in fields">
+        <template v-for="key in companyFields">
           <dt
             v-if="(company[key] || '').trim()"
             :key="`${key}-l`"
@@ -122,7 +130,7 @@ export default {
             :key="`${key}-v`"
             class="m-0 text-slate-600 dark:text-slate-300"
           >
-            {{ company[key] }}
+            {{ shown(key) }}
           </dd>
         </template>
       </dl>

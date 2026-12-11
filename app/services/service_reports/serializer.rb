@@ -44,9 +44,17 @@ class ServiceReports::Serializer
     {
       customer_asset: asset && { id: asset.id, name: asset.name, brand: asset.brand, model: asset.model,
                                  serial: asset.serial, location: asset.location },
-      contact_assets: @ticket.contact ? @ticket.contact.customer_assets.active.ordered.map { |a| { id: a.id, name: a.name } } : [],
+      contact_assets: client_assets.map { |a| { id: a.id, name: a.name } },
       maintenance_plan: plan && { id: plan.id, title: plan.title }
     }
+  end
+
+  # Los equipos del cliente de la orden: los de su contacto y los de su organización (también los sin contacto).
+  def client_assets
+    scope = @ticket.account.customer_assets.active
+    mine = scope.where(contact_id: @ticket.contact_id.presence || 0)
+    mine = mine.or(scope.where(organization_id: @ticket.organization_id)) if @ticket.organization_id
+    mine.ordered
   end
 
   def self.file_url(log)

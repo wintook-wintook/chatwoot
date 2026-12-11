@@ -9,14 +9,14 @@ sources:
   - app/javascript/dashboard/views/gestorTickets/salesBudgets/budgetHelpers.js
   - app/controllers/api/v1/accounts/sales_budgets_controller.rb
   - app/javascript/dashboard/helper/accessHelper.js
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 El presupuesto de ventas son las metas de venta de cada vendedor (y, si quieres, de cada cliente), mes por mes. Sirve para comparar lo que se lleva vendido contra lo que se esperaba.
 
 ## Dónde está
-- Administrador y Supervisor: Ventas › Presupuesto (la pantalla se llama «Presupuesto de ventas»); ven el de todos y capturan.
-- Vendedor, Técnico y Consulta: Inicio › Mi presupuesto; ven solo sus metas y su avance, sin capturar.
+- Administrador y Supervisor: Ventas › Presupuesto ([[budget]]; la pantalla se llama «Presupuesto de ventas»); ven el de todos y capturan.
+- Vendedor, Distribuidor, Técnico y Consulta: Inicio › Mi presupuesto ([[my_budget]]); ven solo sus metas y su avance, sin capturar.
 - Tiene tres pestañas: Avance, Por vendedor y Por vendedor y cliente. Quien no captura metas solo ve Avance.
 - Arriba eliges la «Moneda» y, en las pestañas de captura, el «Año» (el pasado, el actual o el siguiente).
 
@@ -51,5 +51,5 @@ El presupuesto de ventas son las metas de venta de cada vendedor (y, si quieres,
 - Dali contesta «¿cómo vamos contra la meta?» o «¿quién va atrás de su meta?» con estas mismas cifras.
 
 ## Quién puede
-- Ver el avance: todos los usuarios. El Administrador y quien tiene Ventas en «Todo» o «Ver» (como el Supervisor) ven el de todos en Ventas › Presupuesto ([[budget]]); los demás (Vendedor, Técnico, Consulta) ven solo sus metas y su avance en Inicio › Mi presupuesto ([[my_budget]]).
+- Ver el avance: todos los usuarios. El Administrador y quien tiene Ventas en «Todo» o «Ver» (como el Supervisor) ven el de todos en Ventas › Presupuesto ([[budget]]); los demás (Vendedor, Distribuidor, Técnico, Consulta) ven solo sus metas y su avance en Inicio › Mi presupuesto ([[my_budget]]).
 - Capturar metas (pestañas Por vendedor y Por vendedor y cliente): solo el Administrador y quien tiene Ventas en «Todo», como el Supervisor. Con Ventas en «Ver» se ve todo, pero sin capturar.

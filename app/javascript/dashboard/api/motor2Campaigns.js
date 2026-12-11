@@ -144,6 +144,13 @@ class Motor2CampaignsAPI extends ApiClient {
     return axios.patch(`${this.url}/${id}/files/${fileId}`, { rules });
   }
 
+  // «Reemplazar archivo»: otro archivo en el mismo lugar (su descripción y cuándo va se quedan).
+  replaceFile(id, fileId, file) {
+    const data = new FormData();
+    data.append('file', file);
+    return axios.patch(`${this.url}/${id}/files/${fileId}`, data);
+  }
+
   removeFile(id, fileId) {
     return axios.delete(`${this.url}/${id}/files/${fileId}`);
   }

@@ -36,9 +36,18 @@ module Quotes::DocumentColumns
 
     values = formula_values(item, catalog)
     custom_columns.to_h do |column|
+      next [column['key'], '—'] if hide_cost? && column['formula'].to_s.match?(/\bcosto\b/i)
+
       result = Quotes::Formula.parse(column['formula']).call(values) unless column['error']
       [column['key'], result ? format_number(result, column) : '—']
     end
+  end
+
+  # Rol «Distribuidor»: su cotización no enseña el costo, la use el formato que la use (Distributors.quote?).
+  def hide_cost?
+    return @hide_cost if defined?(@hide_cost)
+
+    @hide_cost = Distributors.quote?(@quote)
   end
 
   # Las variables de Quotes::Formula::VARIABLES para una partida. precio es el capturado (sin IVA); los % como número.

@@ -46,11 +46,39 @@ class Motor2::Functions::Form
     @template.objective = Motor2::Functions.entry(kind)['objective'] if @template.objective.blank?
     assign_columns
     assign_settings(kind) if @params.key?('settings')
+    default_welcome(kind)
     assign_extras(kind)
     @template
   end
 
   private
+
+  # 2026-12-10: un agente nuevo de prospectos o de clientes nace con bienvenida según su negocio (Motor2::Welcome)
+  # (y el de prospectos, con su mensaje final),
+  # salvo que la pantalla mande la suya (aunque sea vacía: la borró a propósito). La usan el Constructor, Dali y kits.
+  def default_welcome(kind)
+    return unless @template.new_record? && Motor2::Welcome::KINDS.include?(kind)
+
+    settings = Motor2::Sanitizer.plain(@params['settings'])
+    data = @template.motor2.to_h
+    data = data.merge('welcome' => Motor2::Welcome.default_text(@account, kind, data['answers'])) unless settings.key?('welcome')
+    @template.motor2 = default_closings(kind, settings, data)
+  end
+
+  # Y sus mensajes finales (Motor2::Functions::ProspectClosing): prospectos al calificar y al pasarlo; clientes al levantar
+  # el caso y al pasarlo. Igual: solo si la pantalla no mandó el suyo.
+  CLOSING_DEFAULTS = { 'prospects' => { 'closing_message' => 'qualified', 'handoff_message' => 'handoff' },
+                       'customers' => { 'case_message' => 'case', 'handoff_message' => 'handoff' } }.freeze
+
+  def default_closings(kind, settings, data)
+    return data unless CLOSING_DEFAULTS.key?(kind)
+
+    answers = data['answers'].to_h.dup
+    CLOSING_DEFAULTS[kind].each do |field, closing|
+      answers[field] = Motor2::Welcome.default_closing(@account, closing) unless settings.key?(field)
+    end
+    data.merge('answers' => answers)
+  end
 
   # Fuentes, archivos y (Vendedor de campaña) canal y toques.
   def assign_extras(kind)
@@ -84,7 +112,8 @@ class Motor2::Functions::Form
 
   def file_rule(raw)
     FILE_FLAGS.index_with { |f| ActiveModel::Type::Boolean.new.cast(raw[f]) || false }
-              .merge('about' => raw['about'].to_s.squish.first(200), 'tickets' => Array(raw['tickets']).map(&:to_s).first(10),
+              .merge('about' => raw['about'].to_s.squish.first(200), 'topics' => raw['topics'].to_s.squish.first(200),
+                     'tickets' => Array(raw['tickets']).map(&:to_s).first(10),
                      'attempts' => Array(raw['attempts']).map(&:to_i).select(&:positive?).first(10))
   end
 
@@ -122,17 +151,47 @@ class Motor2::Functions::Form
     %w[instructions welcome].each do |key|
       data[key] = settings[key].to_s.strip.first(Motor2::Sanitizer::TEXTS[key]) if settings.key?(key)
     end
-    data['voice'] = AgentBase::CompanyVoice.clean(settings['voice']) if settings.key?('voice')
+    # Sin tono: el del agente se elige en su combo «Tono» (Motor2::Config#tone_key).
+    data['voice'] = AgentBase::CompanyVoice.clean(settings['voice'].to_h.except('tone')) if settings.key?('voice')
     data['voice_mode'] = settings['voice_mode'].to_s.presence_in(%w[company own]) || 'company' if settings.key?('voice_mode')
+  end
+
+  # Plan-Agenda-Citas: «Agenda citas» con un tipo de cita (Booking::AgentSettings). Vacío = sus campos de siempre.
+  def booking(data, settings)
+    return unless settings.key?('appointment_type_id')
+
+    id = settings['appointment_type_id'].to_s.presence&.to_i
+    id = nil unless id && AppointmentType.exists?(account_id: @account.id, id: id)
+    # Cómo le ofrece la cita (2026-12-09): horarios en el chat, la liga de reservas o ambas.
+    offer = settings['appointment_offer'].to_s.presence_in(Booking::AgentSettings::OFFERS) if id
+    data['booking'] = { 'appointment_type_id' => id, 'offer' => offer }.compact
   end
 
   def assign_settings(kind)
     settings = Motor2::Sanitizer.plain(@params['settings'])
     data = @template.motor2.to_h.deep_dup
-    data['answers'] = Motor2::Functions.klass(kind).sanitize(settings)
+    data['answers'] = someone_receives(kind, Motor2::Functions.klass(kind).sanitize(settings))
     texts(data, settings)
+    booking(data, settings)
     @template.motor2 = data
     minutes = data.dig('answers', 'appointment_minutes').to_i
     @template.calendar_event_duration = minutes if minutes.positive?
+  end
+
+  # «Atención a prospectos» (2026-12-08): el prospecto calificado (y el cliente sin responsable) nunca se queda sin dueño.
+  # Sin persona ni equipo, a quien guarda el agente (también los que arma el Constructor).
+  # Atención a clientes (2026-12-08): a quién va lo que no tiene área (o si el área no dice), igual.
+  HANDOFF_PAIRS = { Motor2::Functions::Prospects::KEY => [%w[handoff_user_id handoff_team_id], %w[client_user_id client_team_id]],
+                    Motor2::Functions::Customers::KEY => [%w[user_id team_id]],
+                    # Cobranza: el cobrador por omisión (si la cartera no trae cobrador para ese cliente).
+                    Motor2::Functions::Collections::KEY => [%w[user_id team_id]] }.freeze
+
+  def someone_receives(kind, answers)
+    return answers unless HANDOFF_PAIRS.key?(kind) && @user
+
+    HANDOFF_PAIRS[kind].each do |user_key, team_key|
+      answers[user_key] = @user.id if answers[user_key].blank? && answers[team_key].blank?
+    end
+    answers
   end
 end

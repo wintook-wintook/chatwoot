@@ -12,11 +12,15 @@ module Motor2::Skills::AreaRules
   private
 
   # El recordatorio del seguimiento corto (Motor2::FollowUp): retoma lo pendiente, en una o dos frases.
+  # 2026-12-08 (lo de Atención a prospectos): el recordatorio no copia el mensaje anterior ni vuelve a saludar.
+  OWN_WORDS = ' Con OTRAS palabras que tu mensaje anterior (p. ej. «¿Sigues por ahí? …» o «Cuando puedas, …»): no lo copies ' \
+              'ni vuelvas a saludar.'
+
   def attempt_note
-    return 'Pregúntale con amabilidad, en una frase, si se resolvió con lo que le pasaste (que conteste RESUELTO o ESCALAR).' if
+    return "Pregúntale con amabilidad, en una frase, si se resolvió con lo que le pasaste (que conteste RESUELTO o ESCALAR).#{OWN_WORDS}" if
       state['opciones']
 
-    'Retoma con amabilidad lo que quedó pendiente (la pregunta o el dato que le pediste), en una frase. No busques ni levantes nada.'
+    "Retoma con amabilidad lo que quedó pendiente (la pregunta o el dato que le pediste), en una frase. No busques ni levantes nada.#{OWN_WORDS}"
   end
 
   def area_rules_note

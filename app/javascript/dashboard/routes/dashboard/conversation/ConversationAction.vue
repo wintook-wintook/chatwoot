@@ -43,13 +43,22 @@
 <!-- eslint-disable vue/v-slot-style -->
 <!-- eslint-disable vue/v-slot-style -->
 <script>
+/* eslint-disable no-console, no-underscore-dangle -- registros de depuración del Kanban (KANBAN0725) */
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import { useAgentsList } from 'dashboard/composables/useAgentsList';
+import {
+  getUserAccess,
+  canWriteConversation,
+  canDo,
+  assignableAgentsFor,
+} from 'dashboard/helper/accessHelper';
 import messageAPI from 'dashboard/api/inbox/message';
 import ContactDetailsItem from './ContactDetailsItem.vue';
 import MultiselectDropdown from 'shared/components/ui/MultiselectDropdown.vue';
 import ConversationLabels from './labels/LabelBox.vue';
+import ConversationAiAgentField from './ConversationAiAgentField.vue';
+import ConversationCaseLinks from './ConversationCaseLinks.vue';
 import { CONVERSATION_PRIORITY } from '../../../../shared/constants/messages';
 import { CONVERSATION_EVENTS } from '../../../helper/AnalyticsHelper/events';
 
@@ -60,6 +69,8 @@ export default {
     ContactDetailsItem,
     MultiselectDropdown,
     ConversationLabels,
+    ConversationAiAgentField,
+    ConversationCaseLinks,
   },
   props: {
     conversationId: {
@@ -67,6 +78,8 @@ export default {
       required: true,
     },
   },
+  // delegateAi: «Pasar a Seguimiento IA» (ContactPanel abre «Delegar a agente») · aiChanged: se pausó el agente IA.
+  emits: ['delegateAi', 'aiChanged'],
   setup() {
     const { agentsList } = useAgentsList();
     return {
@@ -107,24 +120,13 @@ export default {
     };
   },
   computed: {
-    // «Agente IA»: la función (Atención a clientes…) y, si dice algo más, su nombre (la campaña, el agente).
-    aiAgentLabel() {
-      const agent = this.currentChat.ai_agent || {};
-      const key = `CONVERSATION.AI_AGENT_FUNCTIONS.${agent.function}`;
-      return this.$te(key) ? this.$t(key) : agent.name;
-    },
-    aiAgentDetail() {
-      const agent = this.currentChat.ai_agent || {};
-      return agent.name && agent.name !== this.aiAgentLabel ? agent.name : '';
-    },
     ...mapGetters({
       currentChat: 'getSelectedChat',
       currentUser: 'getCurrentUser',
+      currentAccountId: 'getCurrentAccountId',
       teams: 'teams/getTeams',
       // ✅ USAR kanbanTypeProcesses para los tipos de proceso Kanban
       kanbanTypeProcesses: 'kanbanTypeProcesses/getKanbanTypeProcesses',
-      kanbanTypeProcessesUIFlags: 'kanbanTypeProcesses/getUIFlags',
-      currentAccountId: 'getCurrentAccountId',
     }),
 
     // ✅ OPCIONES PARA EL DROPDOWN de tipos de proceso Kanban
@@ -258,7 +260,9 @@ export default {
         //   return this.kanbanTypeOptions[0]; // Sin asignar
         // }
         if (!this.kanbanInfo || !this.kanbanInfo.kanban_type_process_id) {
-          console.warn('⚠️ kanbanInfo no existe o no tiene kanban_type_process_id');
+          console.warn(
+            '⚠️ kanbanInfo no existe o no tiene kanban_type_process_id'
+          );
           return this.kanbanTypeOptions[0]; // Sin asignar
         }
 
@@ -272,10 +276,12 @@ export default {
           process => process.default === true
         );
 
-        // if defaultProcess === undefined 
+        // if defaultProcess === undefined
         // return false
         // return selectedOption || this.kanbanTypeOptions[0];
-        return defaultProcess === undefined ? false : (selectedOption || this.kanbanTypeOptions[0]);
+        return defaultProcess === undefined
+          ? false
+          : selectedOption || this.kanbanTypeOptions[0];
       },
       // set(kanbanTypeItem) {
       //   console.log('🔄 assignedKanbanType setter iniciado');
@@ -373,7 +379,28 @@ export default {
       },
     },
 
+    // Plan-Roles-Permisos — con Conversaciones en «Ve todo (sin cambiar)» solo se ve; sin «Asignar a otra
+    // persona» solo se puede tomar para sí (el servidor contesta 403 a lo demás).
+    access() {
+      return getUserAccess(this.currentUser, this.currentAccountId);
+    },
+    readOnly() {
+      return !canWriteConversation(this.access, this.currentChat);
+    },
+    canReassign() {
+      return canDo(this.access, 'reassign');
+    },
+    assigneeOptions() {
+      const assigneeId = this.currentChat?.meta?.assignee?.id || null;
+      return assignableAgentsFor(
+        this.access,
+        this.agentsList,
+        this.currentUser.id,
+        assigneeId
+      );
+    },
     showSelfAssign() {
+      if (this.readOnly || !this.assigneeOptions.length) return false;
       if (!this.assignedAgent) {
         return true;
       }
@@ -387,7 +414,7 @@ export default {
   //   async conversationId() {
   //     console.log("this.currentChat:",this.currentChat)
   //     const kanbanInfo = await this.$store.dispatch(
-  //         'kanbanTypeProcesses/getConversationKanbanInfo', 
+  //         'kanbanTypeProcesses/getConversationKanbanInfo',
   //         this.currentChat.id
   //       );
   //     console.log("kanbanInfo:", kanbanInfo)
@@ -395,23 +422,23 @@ export default {
   // },
   watch: {
     async conversationId() {
-      console.log("this.currentChat:", this.currentChat)
+      console.log('this.currentChat:', this.currentChat);
       const kanbanInfo = await this.$store.dispatch(
         'kanbanTypeProcesses/getConversationKanbanInfo',
         this.currentChat.id
       );
-      console.log("kanbanInfo:", kanbanInfo)
+      console.log('kanbanInfo:', kanbanInfo);
       this.kanbanInfo = kanbanInfo; // ✅ ADD THIS LINE
-    }
+    },
   },
 
   async mounted() {
-    console.log("this.currentChat:", this.currentChat)
+    console.log('this.currentChat:', this.currentChat);
     const kanbanInfo = await this.$store.dispatch(
       'kanbanTypeProcesses/getConversationKanbanInfo',
       this.currentChat.id
     );
-    console.log("kanbanInfo:", kanbanInfo)
+    console.log('kanbanInfo:', kanbanInfo);
     this.kanbanInfo = kanbanInfo;
 
     console.log('🔍 MOUNTED: Iniciando carga de tipos kanban...');
@@ -430,14 +457,7 @@ export default {
     );
     console.log('currentChat:');
     console.log(this.currentChat?.kanban_type_process_id);
-    console.log(currentChat);
-    const currentChat = this.$store.getters.getSelectedChat;
-    this.$store.dispatch('conversations/get', {
-      conversationId: currentChat?.id,
-    });
-    await this.$store.dispatch('conversations/setCurrentChatKanbanType', {
-      conversationId,
-    });
+    // Aquí seguía código que nunca corría (leía `currentChat` antes de declararlo y tronaba): se quitó (2026-12-07).
   },
 
   methods: {
@@ -480,13 +500,11 @@ export default {
           typeName,
         });
 
-        if (kanbanProcessId === null && kanbanTypeProcessId != null ) {
-            const message_no_default = `🚨🚨🚨  Tipo de oportunidad "${typeName}" no tiene etapa asignado por default...`;
-            useAlert(message_no_default);
-            return false;
+        if (kanbanProcessId === null && kanbanTypeProcessId != null) {
+          const message_no_default = `🚨🚨🚨  Tipo de oportunidad "${typeName}" no tiene etapa asignado por default...`;
+          useAlert(message_no_default);
+          return;
         }
-        
-
 
         // ==== DEBUG TEMPORAL INI ====================
         // ✅ DEBUG: Verificar que el store tiene las acciones
@@ -590,24 +608,27 @@ export default {
           kanban_type_process_id: kanbanTypeProcessId,
           kanban_process_id: kanbanProcessId,
           hasKanbanTypeProcess: kanbanTypeProcessId !== null,
-          hasKanbanProcess: kanbanProcessId !== null
+          hasKanbanProcess: kanbanProcessId !== null,
         };
 
-        console.log('✅ ASSIGN: kanbanInfo actualizado localmente:', this.kanbanInfo);
+        console.log(
+          '✅ ASSIGN: kanbanInfo actualizado localmente:',
+          this.kanbanInfo
+        );
 
-
-         const message = (typeName && kanbanTypeProcessId ) 
+        const message =
+          typeName && kanbanTypeProcessId
             ? `✅✅✅  Tipo de oportunidad "${typeName}" asignado correctamente`
             : '⚠️⚠️⚠️ Tipo de oportunidad desasignado';
 
-            await messageAPI.create({
+        await messageAPI.create({
           conversationId: this.currentChat.id,
           message: message,
           private: true,
           echo_id: null,
           files: null,
         });
-        
+
         useAlert(message);
 
         console.log('✅ ASSIGN: Asignación completada exitosamente');
@@ -628,7 +649,10 @@ export default {
     async clearKanbanAssignment(conversationId) {
       // conversationId ya será display_id
       try {
-        console.log('🔄 CLEAR: Limpiando asignación kanban para display_id:', conversationId);
+        console.log(
+          '🔄 CLEAR: Limpiando asignación kanban para display_id:',
+          conversationId
+        );
 
         await this.assignKanbanType(
           conversationId, // ← display_id
@@ -645,7 +669,7 @@ export default {
           kanban_type_process_id: null,
           kanban_process_id: null,
           hasKanbanTypeProcess: false,
-          hasKanbanProcess: false
+          hasKanbanProcess: false,
         };
 
         console.log('✅ CLEAR: Limpieza completada exitosamente');
@@ -733,6 +757,7 @@ export default {
 
     onClickAssignAgent(selectedItem) {
       if (this.assignedAgent && this.assignedAgent.id === selectedItem.id) {
+        if (!this.canReassign) return; // sin «Asignar a otra persona» no la puede soltar
         this.assignedAgent = null;
       } else {
         this.assignedAgent = selectedItem;
@@ -782,68 +807,101 @@ export default {
     <!-- ✅ NUEVA SECCIÓN: Selector para Tipo de Proceso Kanban -->
     <div class="multiselect-wrap--small">
       <ContactDetailsItem compact :title="$t('CONVERSATION.KANBAN.TITLE')" />
-      <MultiselectDropdown :options="kanbanTypeOptions" :selected-item="assignedKanbanType"
-        :multiselector-title="$t('CONVERSATION.KANBAN.SELECTOR')" :multiselector-placeholder="loadingKanbanTypes
-          ? 'Cargando tablero...'
-          : 'Seleccionar tablero'
-          " :no-search-result="$t('CONVERSATION.KANBAN.NOT_FOUND')"
-        :input-placeholder="$t('CONVERSATION.KANBAN.SEARCH')" :disabled="loadingKanbanTypes"
-        @click="onClickAssignKanbanType" />
+      <MultiselectDropdown
+        :options="kanbanTypeOptions"
+        :selected-item="assignedKanbanType"
+        :multiselector-title="$t('CONVERSATION.KANBAN.SELECTOR')"
+        :multiselector-placeholder="
+          loadingKanbanTypes ? 'Cargando tablero...' : 'Seleccionar tablero'
+        "
+        :no-search-result="$t('CONVERSATION.KANBAN.NOT_FOUND')"
+        :input-placeholder="$t('CONVERSATION.KANBAN.SEARCH')"
+        :disabled="loadingKanbanTypes || readOnly"
+        @click="onClickAssignKanbanType"
+      />
     </div>
     <!-- ✅ FIN DE NUEVA SECCIÓN -->
     <!-- ===== SECCIONES ORIGINALES MANTENIDAS ===== -->
     <div class="multiselect-wrap--small">
-      <ContactDetailsItem compact :title="$t('CONVERSATION_SIDEBAR.ASSIGNEE_LABEL')">
+      <ContactDetailsItem
+        compact
+        :title="$t('CONVERSATION_SIDEBAR.ASSIGNEE_LABEL')"
+      >
         <template #button>
-          <woot-button v-if="showSelfAssign" icon="arrow-right" variant="link" size="small" @click="onSelfAssign">
+          <woot-button
+            v-if="showSelfAssign"
+            icon="arrow-right"
+            variant="link"
+            size="small"
+            @click="onSelfAssign"
+          >
             {{ $t('CONVERSATION_SIDEBAR.SELF_ASSIGN') }}
           </woot-button>
         </template>
       </ContactDetailsItem>
-      <MultiselectDropdown :options="agentsList" :selected-item="assignedAgent"
+      <MultiselectDropdown
+        :options="assigneeOptions"
+        :selected-item="assignedAgent"
+        :disabled="readOnly || !assigneeOptions.length"
         :multiselector-title="$t('AGENT_MGMT.MULTI_SELECTOR.TITLE.AGENT')"
-        :multiselector-placeholder="$t('AGENT_MGMT.MULTI_SELECTOR.PLACEHOLDER')" :no-search-result="$t('AGENT_MGMT.MULTI_SELECTOR.SEARCH.NO_RESULTS.AGENT')
-          " :input-placeholder="$t('AGENT_MGMT.MULTI_SELECTOR.SEARCH.PLACEHOLDER.AGENT')
-            " @click="onClickAssignAgent" />
+        :multiselector-placeholder="$t('AGENT_MGMT.MULTI_SELECTOR.PLACEHOLDER')"
+        :no-search-result="
+          $t('AGENT_MGMT.MULTI_SELECTOR.SEARCH.NO_RESULTS.AGENT')
+        "
+        :input-placeholder="
+          $t('AGENT_MGMT.MULTI_SELECTOR.SEARCH.PLACEHOLDER.AGENT')
+        "
+        @click="onClickAssignAgent"
+      />
     </div>
-    <!-- «Agente IA» (Plan-Agente-IA-en-Conversaciones): aparte del responsable, que la IA nunca mueve. -->
-    <div class="mb-3" data-test="conversation-ai-agent">
+    <!-- «Agente IA» (Plan-Agente-IA-en-Conversaciones): aparte del responsable, que la IA nunca mueve. Fase 2: se
+         cambia desde aquí («Sin agente» / «Pasar a Seguimiento IA»). -->
+    <ConversationAiAgentField
+      :conversation-id="conversationId"
+      :read-only="readOnly"
+      @delegate="$emit('delegateAi')"
+      @changed="$emit('aiChanged')"
+    />
+    <!-- Los casos a los que está ligada: «Mover a otro caso» y «Desligar del caso». -->
+    <ConversationCaseLinks :conversation-id="conversationId" />
+    <div class="multiselect-wrap--small">
       <ContactDetailsItem
         compact
-        :title="$t('CONVERSATION.AI_AGENT_FIELD.TITLE')"
+        :title="$t('CONVERSATION_SIDEBAR.TEAM_LABEL')"
       />
-      <p
-        v-if="currentChat.ai_agent"
-        class="flex items-start gap-1.5 m-0 text-sm text-violet-700 dark:text-violet-300"
-      >
-        <fluent-icon icon="bot" size="14" class="mt-0.5 shrink-0" />
-        <span>
-          {{ aiAgentLabel }}
-          <span class="block text-xs text-slate-500 dark:text-slate-400">
-            {{ $t('CONVERSATION.AI_AGENT_FIELD.ATTENDING') }}
-            <template v-if="aiAgentDetail"> · {{ aiAgentDetail }}</template>
-          </span>
-        </span>
-      </p>
-      <p v-else class="m-0 text-sm text-slate-500 dark:text-slate-400">
-        {{ $t('CONVERSATION.AI_AGENT_FIELD.NONE') }}
-      </p>
-    </div>
-    <div class="multiselect-wrap--small">
-      <ContactDetailsItem compact :title="$t('CONVERSATION_SIDEBAR.TEAM_LABEL')" />
-      <MultiselectDropdown :options="teamsList" :selected-item="assignedTeam"
+      <MultiselectDropdown
+        :options="teamsList"
+        :selected-item="assignedTeam"
+        :disabled="readOnly"
         :multiselector-title="$t('AGENT_MGMT.MULTI_SELECTOR.TITLE.TEAM')"
-        :multiselector-placeholder="$t('AGENT_MGMT.MULTI_SELECTOR.PLACEHOLDER')" :no-search-result="$t('AGENT_MGMT.MULTI_SELECTOR.SEARCH.NO_RESULTS.TEAM')
-          " :input-placeholder="$t('AGENT_MGMT.MULTI_SELECTOR.SEARCH.PLACEHOLDER.INPUT')
-            " @click="onClickAssignTeam" />
+        :multiselector-placeholder="$t('AGENT_MGMT.MULTI_SELECTOR.PLACEHOLDER')"
+        :no-search-result="
+          $t('AGENT_MGMT.MULTI_SELECTOR.SEARCH.NO_RESULTS.TEAM')
+        "
+        :input-placeholder="
+          $t('AGENT_MGMT.MULTI_SELECTOR.SEARCH.PLACEHOLDER.INPUT')
+        "
+        @click="onClickAssignTeam"
+      />
     </div>
     <div class="multiselect-wrap--small">
       <ContactDetailsItem compact :title="$t('CONVERSATION.PRIORITY.TITLE')" />
-      <MultiselectDropdown :options="priorityOptions" :selected-item="assignedPriority"
-        :multiselector-title="$t('CONVERSATION.PRIORITY.TITLE')" :multiselector-placeholder="$t('CONVERSATION.PRIORITY.CHANGE_PRIORITY.SELECT_PLACEHOLDER')
-          " :no-search-result="$t('CONVERSATION.PRIORITY.CHANGE_PRIORITY.NO_RESULTS')
-            " :input-placeholder="$t('CONVERSATION.PRIORITY.CHANGE_PRIORITY.INPUT_PLACEHOLDER')
-              " @click="onClickAssignPriority" />
+      <MultiselectDropdown
+        :options="priorityOptions"
+        :selected-item="assignedPriority"
+        :disabled="readOnly"
+        :multiselector-title="$t('CONVERSATION.PRIORITY.TITLE')"
+        :multiselector-placeholder="
+          $t('CONVERSATION.PRIORITY.CHANGE_PRIORITY.SELECT_PLACEHOLDER')
+        "
+        :no-search-result="
+          $t('CONVERSATION.PRIORITY.CHANGE_PRIORITY.NO_RESULTS')
+        "
+        :input-placeholder="
+          $t('CONVERSATION.PRIORITY.CHANGE_PRIORITY.INPUT_PLACEHOLDER')
+        "
+        @click="onClickAssignPriority"
+      />
     </div>
 
     <!-- ✅ NUEVA SECCIÓN: Selector para Tipo de oportunidad Kanban -->
@@ -859,8 +917,13 @@ export default {
     <!-- ✅ FIN DE NUEVA SECCIÓN -->
 
     <!-- ===== SECCIÓN ORIGINAL MANTENIDA ===== -->
-    <ContactDetailsItem compact :title="$t('CONVERSATION_SIDEBAR.ACCORDION.CONVERSATION_LABELS')" />
-    <ConversationLabels :conversation-id="conversationId" />
-
+    <ContactDetailsItem
+      compact
+      :title="$t('CONVERSATION_SIDEBAR.ACCORDION.CONVERSATION_LABELS')"
+    />
+    <ConversationLabels
+      :conversation-id="conversationId"
+      :read-only="readOnly"
+    />
   </div>
 </template>

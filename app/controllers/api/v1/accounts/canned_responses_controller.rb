@@ -112,7 +112,7 @@ class Api::V1::Accounts::CannedResponsesController < Api::V1::Accounts::BaseCont
   # Dos consultas para toda la lista: si la cuenta tiene OpenAI y cuáles tienen vector.
   def with_embedding_state(registros)
     registros = registros.to_a
-    con_clave = Current.account.hooks.exists?(app_id: 'openai', status: 'enabled')
+    con_clave = Kontrolya::AiTrial.available?(Current.account)
     con_vector = KnowledgeItem.where(account_id: Current.account.id, source_type: 'canned_response', source_id: registros.map(&:id))
                               .where.not(embedding: nil).distinct.pluck(:source_id).to_set
     hallazgos = open_findings(registros)

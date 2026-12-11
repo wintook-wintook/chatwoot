@@ -1,0 +1,33 @@
+# Pláticas de prueba del Motor 2.0 (2026-12-09, plática guiada): lo que escribe el cliente, turno por turno. Las corre
+# `rake motor2:platicas[AGENTE_ID]` con la IA real (prendida y apagada la plática guiada) y mide si repite horarios o
+# ligas, si insiste con un dato, si vuelve a saludar y si califica datos que su ficha no dice. No guarda nada.
+sedan_sin_datos:
+  - hola
+  - busco un carro
+  - "4"
+  - no tengo
+  - no tengo
+  - acm5
+  - corr@crmzeus.com
+  - tienes un sedan
+  - cuantos kilometros tiene
+  - no tienes otro
+  - que me puedes ofrecer
+  - y no tienes un civic
+  - mandame una foto
+no_tengo_correo:
+  - hola, busco una camioneta
+  - es para el trabajo
+  - no tengo correo
+  - tampoco tengo empresa, es para mi
+  - cuando puedo ir a verla
+que_me_ofreces:
+  - buenas tardes
+  - que me puedes ofrecer
+  - no tienes otro
+  - mandame foto de ese
+  - esta caro
+cita_directa:
+  - quiero agendar una cita para ver autos
+  - el que tengas mas barato
+  - si, el primero

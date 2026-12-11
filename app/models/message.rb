@@ -152,6 +152,8 @@ class Message < ApplicationRecord
 
   # prospeccion P2b: el vendedor le escribió a un interesado entregado → la IA se calla
   after_create_commit :check_prospect_handoff, if: -> { outgoing? && !private? && sender_type == 'User' }
+  # Encuestas (2026-12-09): escribe después de una encuesta y ningún agente lo atiende → nota para la persona.
+  after_create_commit :check_survey_reply, if: :incoming?, unless: :voice_call?
 
   # proyecto@diagrama_agente_ia F0: la respuesta del bot queda anotada para recibir su traza
   after_create :register_in_engine_trace, if: :outgoing?
@@ -580,6 +582,14 @@ class Message < ApplicationRecord
   # Unos segundos después: la marca de bot (sentiment_auto_reply) se guarda tras crear el mensaje.
   def register_in_engine_trace
     ContactTrackings::EngineTrace.register(self) if ContactTrackings::EngineTrace.active?
+  end
+
+  def check_survey_reply
+    return unless account&.capability?(:surveys)
+
+    Surveys::ReplyNoteJob.set(wait: Surveys::ReplyNoteJob::DELAY).perform_later(id)
+  rescue StandardError => e
+    Rails.logger.error "[Message] Error revisando la encuesta: #{e.message}"
   end
 
   def check_prospect_handoff

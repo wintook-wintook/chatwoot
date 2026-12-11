@@ -50,9 +50,12 @@ class Organizations::ContactRecords
     bulk_update(self.in(from_id), organization_id: to_id)
   end
 
-  # Lo vivo de la organización que deja pasa al contacto que queda en su lugar.
+  # Lo vivo de la organización que deja pasa al contacto que queda en su lugar. Los equipos se quedan en la empresa sin
+  # contacto (2026-12-07): son de ella, no de quien estaba (sus avisos van al contacto principal).
   def hand_over_live!(organization_id, replacement)
-    bulk_update(live_in(organization_id), contact_id: replacement.id)
+    live = live_in(organization_id)
+    bulk_update(live.slice(:customer_assets), contact_id: nil) +
+      bulk_update(live.except(:customer_assets), contact_id: replacement.id)
   end
 
   private

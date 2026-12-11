@@ -19,6 +19,8 @@ class Integrations::Hook < ApplicationRecord
 
   attr_readonly :app_id, :account_id, :inbox_id, :hook_type
   before_validation :ensure_hook_type
+  # Conectó o cambió la llave de OpenAI: se quita el aviso rojo «la IA está detenida» (Kontrolya::AiHealth).
+  after_commit(if: -> { app_id == 'openai' }) { Kontrolya::AiHealth.clear!(account) if Kontrolya::AiHealth.current(account) }
   validates :account_id, presence: true
   validates :app_id, presence: true
   validates :inbox_id, presence: true, if: -> { hook_type == 'inbox' }

@@ -78,6 +78,8 @@
       "SUSPENDED": "Contrato suspendido"
     },
     "FORM": {
+      "CONTACT_PICK": "Contacto",
+      "NO_CONTACT": "Sin contacto (de la empresa)",
       "NEW_TITLE": "Nuevo contrato",
       "EDIT_TITLE": "Editar contrato",
       "CONTACT": "Cliente",

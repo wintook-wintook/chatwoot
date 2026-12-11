@@ -624,6 +624,7 @@
       }
     },
     "TABS": {
+      "ESCALATION": "Escalation",
       "SETTINGS": "Settings",
       "COLLABORATORS": "Collaborators",
       "CONFIGURATION": "Configuration",
@@ -701,6 +702,40 @@
       "SELECT_PLACEHOLDER": "Select Help Center",
       "REMOVE": "Remove Help Center",
       "SUB_TEXT": "Attach a Help Center with the inbox"
+    },
+    "ESCALATION": {
+      "TITLE": "Escalation",
+      "BADGE": "Escalation: {one} / {two} min",
+      "SUBTITLE": "When a customer is waiting and nobody replies: first the assignee is notified; if it is still unanswered, it is escalated to whoever you choose.",
+      "LOADING": "Loading…",
+      "LOAD_ERROR": "Could not load escalation.",
+      "SAVE_ERROR": "Could not save.",
+      "SAVED": "Escalation saved.",
+      "ENABLED": "Escalate unanswered conversations in this inbox",
+      "MINUTES": "Minutes without reply",
+      "LEVEL1": {
+        "TITLE": "Level 1 · Notice",
+        "WHO": "The conversation assignee is notified. Without one, its team or the inbox members."
+      },
+      "LEVEL2": {
+        "TITLE": "Level 2 · Escalate",
+        "TARGET": "Who handles escalations",
+        "PERSON": "Person",
+        "TEAM": "Team",
+        "CHOOSE": "— Choose —",
+        "ONLY_MEMBERS": "Only people in this inbox (so they can see the conversation).",
+        "REASSIGN": "Also assign the conversation to them",
+        "FIXED_OWNER": "If the customer has a fixed owner, it only notifies: no reassignment."
+      },
+      "HOW": {
+        "FROM": "Counts from the first unanswered customer message, or from when the AI agent handed it to a person. Resets when someone replies.",
+        "HOURS_ON": "Only time within this inbox's business hours counts.",
+        "HOURS_OFF": "Counts 24 hours (this inbox has no business hours).",
+        "AI": "If an AI agent is handling it and does not reply within 5 minutes, level 1 fires right away (something failed).",
+        "NOTICE": "The notice goes to the bell and as a phone notification (for whoever enables them in Dali), plus a line in the conversation."
+      },
+      "SAVE": "Save",
+      "DEFAULTS": "Use suggested times ({one} and {two} min)"
     },
     "AUTO_ASSIGNMENT": {
       "MAX_ASSIGNMENT_LIMIT": "Auto assignment limit",

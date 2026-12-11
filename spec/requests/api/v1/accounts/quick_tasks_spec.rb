@@ -94,4 +94,34 @@ RSpec.describe 'Quick Tasks API' do
 
     expect(response).to have_http_status(:forbidden)
   end
+
+  describe 'ligar a un caso' do
+    let(:case_type) { CaseType.create!(account: account, name: 'Soporte') }
+    let(:ticket) { CaseTicket.create!(account: account, title: 'Falla de impresora', contact: contact, case_type: case_type, assignee: agent) }
+
+    it 'busca entre los casos abiertos y la pasa al caso elegido' do
+      get "/api/v1/accounts/#{account.id}/agenda_items/cases", params: { q: ticket.folio }, headers: headers
+      expect(response.parsed_body['cases'].pluck('id')).to eq([ticket.id])
+
+      task = create_task(title: 'Llamar', contact_id: contact.id)
+      post "#{base}/#{task.id}/link_case", params: { case_ticket_id: ticket.id }, headers: headers, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(task.reload).to have_attributes(case_ticket_id: ticket.id, contact_id: nil, organization_id: nil)
+      expect(task.sequence).to eq(1)
+    end
+
+    it 'no liga una tarea concluida ni a un caso cerrado' do
+      done = create_task(title: 'Hecha')
+      done.update!(status: :done)
+      post "#{base}/#{done.id}/link_case", params: { case_ticket_id: ticket.id }, headers: headers, as: :json
+      expect(response).to have_http_status(:unprocessable_entity)
+
+      task = create_task(title: 'Abierta')
+      ticket.update_columns(status: CaseTicket::CLOSED_STATUSES.first) # rubocop:disable Rails/SkipsModelValidations
+      post "#{base}/#{task.id}/link_case", params: { case_ticket_id: ticket.id }, headers: headers, as: :json
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(task.reload.case_ticket_id).to be_nil
+    end
+  end
 end

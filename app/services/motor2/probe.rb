@@ -18,14 +18,32 @@ class Motor2::Probe
 
   def call
     config = Motor2::Config.new(@template, campaign: @campaign, answers: @answers)
+    booked_before = booked_count
+    case_before = @state['case_folio']
     result = Motor2::Runner.new(config, state: @state, history: @messages, welcome: first_welcome(config)).call
     return { error: result.error, trace: result.trace } if result.error
 
-    { reply: result.reply, decision: result.decision, trace: result.trace, state: @state.to_h,
+    case_created = @state['case_folio'].present? && @state['case_folio'] != case_before
+    reply = with_closing(config, result, booked_count > booked_before, case_created)
+    { reply: reply, decision: result.decision, trace: result.trace, state: @state.to_h,
       files: result.attachments.pluck(:name), previews: previews(result.attachments), labels: Array(result.labels) }
   end
 
   private
+
+  # El mensaje final de la empresa, como se lo mandaría (Motor2::Functions::ProspectClosing): sin conversación, con a
+  # quién se pasaría y la cita de prueba; sin oportunidad real, la frase del folio no sale.
+  def with_closing(config, result, booked, case_created)
+    kind = Motor2::Functions::ProspectClosing.kind_for(config.function, result.decision, booked: booked, case_created: case_created,
+                                                                                         sent: @state['closing_sent'].present?)
+    return result.reply unless kind
+
+    closing = Motor2::Functions::ProspectClosing.new(config.function, kind, conversation: nil, state: @state.to_h, booked: booked).text
+    @state['closing_sent'] = true if kind == 'qualified' && closing
+    Motor2::Functions::ProspectClosing.join(result.reply, closing, kind)
+  end
+
+  def booked_count = Array(@state['appointments']).count { |a| !a.to_h['cancelled'] } + (@state['appointment'].present? ? 1 : 0)
 
   # Para ver en «Probar» lo que mandaría: nombre, liga y si es imagen (miniatura).
   def previews(attachments)
@@ -42,6 +60,9 @@ class Motor2::Probe
   def first_welcome(config)
     return nil unless config.function && config.welcome.present?
 
-    @messages.none? { |m| m.to_h.symbolize_keys[:role].to_s == 'assistant' } ? config.welcome : nil
+    return nil if @messages.any? { |m| m.to_h.symbolize_keys[:role].to_s == 'assistant' }
+
+    # Sin cliente de verdad: {{contacto}} se quita y {{agente}} lleva el nombre del agente.
+    Motor2::Welcome.render(config.welcome, agent_name: config.display_name)
   end
 end

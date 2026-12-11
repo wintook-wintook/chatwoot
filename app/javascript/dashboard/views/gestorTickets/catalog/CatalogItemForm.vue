@@ -319,6 +319,7 @@ export default {
         catalog_unit_id: null,
         tax_rate_id: null,
         price_includes_tax: false,
+        variable_price: false, // Precio variable (Quotes::PriceGuard)
         sat_code: '',
         withholding_rate_ids: [],
         price: '',
@@ -621,6 +622,20 @@ export default {
               {{ $t('CATALOG.FORM_EXTRA.PRICE_INCLUDES_TAX') }}
               <span class="block text-xs text-slate-500 dark:text-slate-400">
                 {{ $t('CATALOG.FORM_EXTRA.PRICE_INCLUDES_TAX_HINT') }}
+              </span>
+            </span>
+          </label>
+          <label class="flex items-start gap-2 mb-4">
+            <input
+              v-model="form.variable_price"
+              type="checkbox"
+              class="m-0 mt-1"
+              data-test="catalog-variable-price"
+            />
+            <span>
+              {{ $t('CATALOG.FORM_EXTRA.VARIABLE_PRICE') }}
+              <span class="block text-xs text-slate-500 dark:text-slate-400">
+                {{ $t('CATALOG.FORM_EXTRA.VARIABLE_PRICE_HINT') }}
               </span>
             </span>
           </label>

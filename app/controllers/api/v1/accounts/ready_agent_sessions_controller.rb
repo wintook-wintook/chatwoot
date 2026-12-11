@@ -55,16 +55,29 @@ class Api::V1::Accounts::ReadyAgentSessionsController < Api::V1::Accounts::BaseC
     render json: { session: session_json(session.reload) }
   end
 
-  # Pausado = lo atiende una persona; al reanudar vuelve a contestar (sin intentos).
+  # Pausado = lo atiende una persona; al reanudar vuelve a contestar (sin intentos). Se pausa lo mismo que el modelo
+  # (ContactTracking#can_pause?: pendiente, programado o activo; la pantalla los enseña a los tres como «activo»).
+  # Si no se puede, 422 con el motivo (antes el clic no hacía nada).
   def change_tracking(tracking, action)
     return render_access_denied unless visible_conversations.exists?(id: tracking.conversation_id)
 
-    if action == :pause
-      tracking.pause! if tracking.active?
-    elsif tracking.paused?
-      tracking.update!(status: 'active', paused_at: nil)
-    end
+    error = action == :pause ? pause_tracking(tracking) : resume_tracking(tracking)
+    return render(json: { error: error }, status: :unprocessable_entity) if error
+
     render json: { session: tracking_json(tracking.reload) }
+  end
+
+  def pause_tracking(tracking)
+    return 'El agente ya terminó con esta plática: no hay nada que pausar.' unless tracking.can_pause?
+
+    tracking.pause! ? nil : 'No se pudo pausar el agente.'
+  end
+
+  def resume_tracking(tracking)
+    return 'El agente no está pausado.' unless tracking.paused?
+
+    tracking.update!(status: 'active', paused_at: nil)
+    nil
   end
 
   def tracking_json(tracking)

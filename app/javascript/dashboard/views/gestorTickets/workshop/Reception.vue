@@ -66,7 +66,10 @@ export default {
       return (this.type?.intake_items || []).filter(i => i.kind !== 'photo');
     },
     canSubmit() {
-      const hasContact = this.found || this.contact || this.contactForm.name;
+      // Un equipo de la empresa sin contacto: hay que decir quién lo trae.
+      const hasContact = this.found
+        ? this.found.contact_id || this.contact
+        : this.contact || this.contactForm.name;
       const hasAsset = this.found || this.identifier.trim();
       return hasContact && hasAsset && !this.saving;
     },
@@ -95,7 +98,8 @@ export default {
       const { data } = await WorkshopAPI.lookup(this.identifier.trim());
       this.found = data.customer_asset;
       this.searched = true;
-      if (this.found && !this.signedBy) this.signedBy = this.found.contact_name;
+      if (this.found && !this.signedBy && this.found.contact_name)
+        this.signedBy = this.found.contact_name;
     },
     reset() {
       this.found = null;
@@ -112,7 +116,10 @@ export default {
       };
       if (this.found) {
         put('customer_asset_id', this.found.id);
-        put('contact_id', this.found.contact_id);
+        put(
+          'contact_id',
+          this.found.contact_id || (this.contact && this.contact.id)
+        );
       } else {
         if (this.contact) put('contact_id', this.contact.id);
         else put('contact', JSON.stringify(this.contactForm));
@@ -207,10 +214,25 @@ export default {
         </label>
         <p v-if="found" class="m-0 mt-2 text-sm text-green-700">
           {{ found.display_name }} ·
-          {{ t('FOUND', { name: found.contact_name }) }} ·
+          {{
+            t('FOUND', { name: found.contact_name || found.organization_name })
+          }}
+          ·
           {{ t('ORDERS', { n: found.orders_count }) }}
         </p>
-        <p v-else-if="searched" class="m-0 mt-2 text-sm text-amber-700">
+        <div v-if="found && !found.contact_id" class="flex flex-col gap-1 mt-2">
+          <span class="text-sm">
+            {{ t('WHO_BRINGS', { org: found.organization_name }) }}
+          </span>
+          <ContactPicker
+            v-model="contact"
+            :organization-id="found.organization_id"
+          />
+        </div>
+        <p
+          v-else-if="searched && !found"
+          class="m-0 mt-2 text-sm text-amber-700"
+        >
           {{ t('NOT_FOUND') }}
         </p>
       </section>

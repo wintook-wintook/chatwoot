@@ -5,17 +5,19 @@
 #
 #   attend { display_name, sources [], email_signature,
 #            settings { tone, voice, voice_mode, business_*, price_source, quote, follow_up, attend_hours,
-#                       appointment_notice, appointment_user_ids, appointment_minutes, instructions } }
+#                       appointment_notice, appointment_user_ids, appointment_minutes, reply_wait, instructions } }
+#   (reply_wait: los segundos que espera antes de contestar; Motor2.wait_for lo toma del agente de la campaña)
 #   (la oferta, sus objeciones, a quién pasa el interesado y los archivos de la oferta son de la campaña: brief y files)
 #
 #   TrackingCampaigns::CampaignAgent.new(campaign, user).save!(attend) → el agente (y la campaña ya ligada)
 #   TrackingCampaigns::CampaignAgent.attend(template)  → lo de «Cómo atiende» para la pantalla
-#   TrackingCampaigns::CampaignAgent.defaults(account) → para una campaña nueva: lo de la última campaña o de inicio
+#   TrackingCampaigns::CampaignAgent.defaults(account) → para una campaña nueva: lo del Vendedor de campaña de Agentes
+#                                                        listos; si no hay, lo de la última campaña; si tampoco, de inicio
 class TrackingCampaigns::CampaignAgent
   KIND = Motor2::Functions::CampaignSeller::KEY
   SETTINGS = %w[tone voice voice_mode business_what business_who business_coverage business_why business_practical
                 business_mode price_source quote follow_up attend_hours appointment_notice appointment_user_ids
-                appointment_minutes instructions].freeze
+                appointment_minutes reply_wait instructions].freeze
 
   def initialize(campaign, user)
     @campaign = campaign
@@ -52,18 +54,35 @@ class TrackingCampaigns::CampaignAgent
       'settings' => json[:settings].to_h.slice(*SETTINGS) }
   end
 
-  # Lo de la última campaña de la cuenta; si no hay, lo de inicio (la voz de la empresa y todas sus fuentes).
+  # Lo que tiene configurado el «Vendedor de campaña» de Agentes listos (su horario para pasar al interesado, su
+  # seguimiento corto, cotizar, cuánto espera antes de contestar, su voz y sus fuentes); si no hay, lo de la última
+  # campaña de la cuenta; si tampoco, lo de inicio (la voz de la empresa y todas sus fuentes).
   def self.defaults(account)
+    seller = ready_seller(account)
+    return over_starter(account, attend(seller)) if seller
+
     last = account.tracking_campaigns.real.where(engine: '2').joins(:tracking_template)
                   .where(tracking_templates: { campaign_owned: true }).order(updated_at: :desc).first
     attend(last&.tracking_template) || starter(account)
+  end
+
+  # Lo que el vendedor listo tiene lleno, sobre lo de inicio (lo que dejó en blanco no borra lo de inicio).
+  def self.over_starter(account, attend)
+    base = starter(account)
+    base.merge(attend.except('settings').compact_blank)
+        .merge('settings' => base['settings'].merge(attend['settings'].to_h.compact_blank))
+  end
+
+  # El «Vendedor de campaña» de Agentes listos (el último que se tocó), sin los que arma cada campaña.
+  def self.ready_seller(account)
+    account.tracking_templates.listable.where(agent_function: KIND, archived_at: nil).order(updated_at: :desc).first
   end
 
   # Cuántos toques y cada cuánto para una campaña nueva: lo que tiene configurado el «Vendedor de campaña» de Agentes
   # listos (sus toques y su intervalo); si no hay, lo de la última campaña; si tampoco, nil (la pantalla deja 2 cada 2 días).
   #   → { 'attempts' => 3, 'every_value' => 1, 'every_unit' => 'days', 'from' => 'agent' | 'campaign', 'name' => '…' }
   def self.touch_defaults(account)
-    agent = account.tracking_templates.listable.where(agent_function: KIND, archived_at: nil).order(updated_at: :desc).first
+    agent = ready_seller(account)
     return agent_touches(agent) if agent
 
     last = account.tracking_campaigns.real.where(engine: '2').order(updated_at: :desc).first
@@ -75,6 +94,7 @@ class TrackingCampaigns::CampaignAgent
       'from' => 'campaign', 'name' => last.name }
   end
 
+  # La campaña cuenta los toques en horas o días (Motor2Brief::UNITS): los minutos del agente se suben a horas.
   def self.agent_touches(agent)
     value = (agent.retry_interval_value.presence || 1).to_i
     value, unit = case agent.retry_interval_unit.to_s

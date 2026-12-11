@@ -3,6 +3,7 @@
   evento… Cada uno con su descripción (el vendedor no ve la imagen) y cuándo va: en el toque N, cuando muestre
   interés, cuando lo pida, al confirmar (Invitar) o «Desde el primer envío» (first: va con el primer toque; en correo,
   adjunto al primer correo). Los generales (catálogo, presentación) siguen en el vendedor. «Quitar» pide confirmación.
+  «Reemplazar archivo» sube otro en su lugar y conserva su descripción y cuándo va.
   motor2_campaigns/:id/files (Motor2Campaigns::FilesController). Para subir, la campaña se guarda primero.
 -->
 <script>
@@ -20,7 +21,7 @@ export default {
     kind: { type: String, default: 'offer' },
   },
   data() {
-    return { files: [], uploading: false };
+    return { files: [], uploading: false, replacingId: null };
   },
   computed: {
     // Solo momentos, no toques: la apertura y los toques en WhatsApp salen como plantilla (la imagen va en su
@@ -113,6 +114,32 @@ export default {
         useAlert(this.t('UPDATE_ERROR'));
       }
     },
+    async replace(file, event) {
+      const [picked] = Array.from(event.target.files || []);
+      event.target.value = '';
+      if (!picked) return;
+      if (
+        picked.type.startsWith('image/') &&
+        !IMAGE_TYPES.includes(picked.type)
+      ) {
+        useAlert(this.t('IMAGE_TYPE', { name: picked.name }));
+        return;
+      }
+      this.replacingId = file.id;
+      try {
+        const { data } = await Motor2CampaignsAPI.replaceFile(
+          this.campaignId,
+          file.id,
+          picked
+        );
+        Object.assign(file, data);
+        useAlert(this.t('REPLACED'));
+      } catch (e) {
+        useAlert(e.response?.data?.error || this.t('UPLOAD_ERROR'));
+      } finally {
+        this.replacingId = null;
+      }
+    },
     async remove(file) {
       // eslint-disable-next-line no-alert
       if (!window.confirm(this.t('REMOVE_CONFIRM', { name: file.filename })))
@@ -161,6 +188,19 @@ export default {
             {{ t('ABOUT_MISSING') }}
           </p>
         </div>
+        <label
+          class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium border rounded-md cursor-pointer shrink-0 text-slate-700 border-slate-200 hover:bg-slate-50 dark:text-slate-200 dark:border-slate-600 dark:hover:bg-slate-800"
+        >
+          <fluent-icon icon="arrow-swap" size="12" />
+          {{ replacingId === file.id ? t('UPLOADING') : t('REPLACE') }}
+          <input
+            type="file"
+            class="hidden"
+            accept="image/jpeg,image/png,application/pdf,video/mp4"
+            :disabled="replacingId === file.id"
+            @change="replace(file, $event)"
+          />
+        </label>
         <button
           type="button"
           class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-red-700 border border-red-200 rounded-md shrink-0 hover:bg-red-50 dark:text-red-400 dark:border-red-800 dark:hover:bg-red-900/30"

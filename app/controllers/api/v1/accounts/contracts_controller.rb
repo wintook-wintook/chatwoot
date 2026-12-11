@@ -10,6 +10,8 @@
 #
 # Lo ven Clientes o Ventas (con «solo lo suyo», los de sus contactos); lo cambian con
 # «Todo» o «Solo lo suyo» en cualquiera de las dos.
+# 2026-12-07: desde la organización sin contacto (es de la empresa; con «solo lo suyo», si ve la organización); al
+# editar se cambia o quita el contacto, solo por uno de la organización.
 class Api::V1::Accounts::ContractsController < Api::V1::Accounts::BaseController
   require 'csv'
 
@@ -22,7 +24,7 @@ class Api::V1::Accounts::ContractsController < Api::V1::Accounts::BaseController
   before_action :set_contract, only: %i[update register_payment renew cancel reactivate]
 
   def index
-    contracts = filtered.includes(:contact, :contract_type, :assignee, :customer_asset).ordered
+    contracts = filtered.includes(:contact, :organization, :contract_type, :assignee, :customer_asset).ordered
     page = [params[:page].to_i, 1].max
     render json: {
       contracts: contracts.offset((page - 1) * PER_PAGE).limit(PER_PAGE).map { |contract| contract_json(contract) },
@@ -32,13 +34,16 @@ class Api::V1::Accounts::ContractsController < Api::V1::Accounts::BaseController
 
   def create
     contract = Current.account.contracts.new(contract_params)
-    return render_access_denied unless visible_contact?(contract.contact_id)
+    return render_access_denied unless visible_client?(contract)
 
     contract.save ? render(json: { contract: contract_json(contract) }, status: :created) : render_errors(contract)
   end
 
   def update
-    @contract.update(contract_params.except(:contact_id)) ? render_contract : render_errors(@contract)
+    attrs = contract_params.except(:contact_id, :organization_id)
+    return render_errors_message(I18n.t('client_records.errors.contact_not_ours')) unless contact_change(attrs)
+
+    @contract.update(attrs) ? render_contract : render_errors(@contract)
   end
 
   def register_payment
@@ -81,12 +86,27 @@ class Api::V1::Accounts::ContractsController < Api::V1::Accounts::BaseController
     access_grant.contacts(Current.account.contacts)
   end
 
-  def visible_contact?(contact_id)
-    visible_contacts.exists?(id: contact_id)
+  # Del contacto: si lo ve. De la organización sin contacto: si ve la organización.
+  def visible_client?(contract)
+    return visible_contacts.exists?(id: contract.contact_id) if contract.contact_id
+
+    contract.organization_id.present? && visible_organizations.exists?(id: contract.organization_id)
   end
 
+  def visible_organizations = Organizations::Visible.scope(Current.account, access_grant, Current.user)
+
   def scope
-    Current.account.contracts.where(contact_id: visible_contacts.select(:id))
+    contracts = Current.account.contracts
+    contracts.where(contact_id: visible_contacts.select(:id))
+             .or(contracts.where(contact_id: nil, organization_id: visible_organizations.select(:id)))
+  end
+
+  # Cambiar el contacto: a uno de la organización del contrato, o «ninguno» si es de una organización.
+  def contact_change(attrs)
+    return true unless params[:contract]&.key?(:contact_id)
+
+    change = ClientRecords::ContactChange.new(@contract, params[:contract][:contact_id]).call
+    change && attrs.merge!(change)
   end
 
   def filtered
@@ -106,8 +126,9 @@ class Api::V1::Accounts::ContractsController < Api::V1::Accounts::BaseController
 
   def search(contracts, term)
     like = "%#{ActiveRecord::Base.sanitize_sql_like(term.to_s.strip)}%"
-    contracts.joins(:contact).where('contracts.title ILIKE :q OR contacts.name ILIKE :q OR contacts.email ILIKE :q ' \
-                                    'OR contacts.phone_number ILIKE :q', q: like)
+    contracts.left_joins(:contact, :organization)
+             .where('contracts.title ILIKE :q OR contacts.name ILIKE :q OR contacts.email ILIKE :q ' \
+                    'OR contacts.phone_number ILIKE :q OR organizations.name ILIKE :q', q: like)
   end
 
   # Cuántos hay en cada estado (con los mismos filtros, sin el de estado): las pestañas.
@@ -191,6 +212,7 @@ class Api::V1::Accounts::ContractsController < Api::V1::Accounts::BaseController
   def links_json(contract)
     {
       contact: contract.contact&.slice(:id, :name, :email, :phone_number),
+      organization: contract.organization&.slice(:id, :name),
       contract_type: contract.contract_type&.slice(:id, :name, :color),
       assignee: contract.assignee&.slice(:id, :name),
       customer_asset: contract.customer_asset&.slice(:id, :name)

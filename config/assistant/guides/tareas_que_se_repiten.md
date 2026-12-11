@@ -14,14 +14,14 @@ sources:
   - app/javascript/dashboard/views/gestorTickets/tasks/QuickTaskModal.vue
   - app/services/task_recurrences/*.rb
   - app/controllers/api/v1/accounts/task_recurrences_controller.rb
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 Para un seguimiento fijo que hace una persona (no un agente IA): una tarea que das de alta una vez y que Kontrolya vuelve a crear sola cada cierto tiempo. Cada vez sale en el Mi día del responsable como cualquier tarea y se concluye con su reporte de cierre, así queda evidencia de cada seguimiento.
 
 ## Dónde está
 - Para crearla: «Tarea» (barra de arriba) o «Nueva tarea» dentro de un caso, marcando «Se repite»; o «Nueva tarea que se repite» en la pestaña «Que se repiten» (ya trae la casilla marcada).
-- Para verlas todas: Inicio › Mi resumen › Tareas, pestaña «Que se repiten» (entre «Mías» y «No asignadas»). Arriba a la derecha está el buscador (título, descripción, caso o cliente y responsable) y, si ves las de todo el equipo, el combo «Mías / Todas».
+- Para verlas todas: Inicio › Mi resumen › Tareas, pestaña «Que se repiten» ([[recurring_tasks]]; entre «Mías» y «No asignadas»). Arriba a la derecha está el buscador (título, descripción, caso o cliente y responsable) y, si ves las de todo el equipo, el combo «Mías / Todas».
 
 ## Cómo se hace
 ### Crear una tarea que se repite
@@ -58,6 +58,7 @@ En Inicio › Mi resumen › Tareas, pestaña «Que se repiten», ves cada una e
 - ¿Y de una «Serie» de tareas agendadas? La serie crea de una vez todas las citas de un tiempo fijo; la tarea que se repite se crea una por una cuando toca, puede no tener hora y puede contar desde la última vez.
 - ¿Cuándo aparece la del día? Al empezar el día (se revisa cada hora).
 - ¿Una tarea que se repite con hora sale en el calendario? Sí, pero solo el día que toca: ese día sale como tarea agendada. Para tener todas las fechas en la agenda de una vez, usa en el caso «Agendar tarea» › «Serie» (hasta 100 fechas).
+- La de esta vez salió sin caso y quiero ligarla: al editar esa tarea (pendiente) usa «Ligar a un caso». Solo liga esa tarea; las siguientes salen como la programaste. Para que todas salgan en el caso, créala dentro del caso.
 - No me deja ponerle vencimiento, participantes ni visita: una tarea que se repite no los lleva; cada vez vence el día que sale.
 
 ## Quién puede

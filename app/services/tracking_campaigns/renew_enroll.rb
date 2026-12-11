@@ -33,22 +33,28 @@ class TrackingCampaigns::RenewEnroll
     due_contracts.count { |contract, due| enroll(contract, due) }
   end
 
-  # [contrato, vence] — el más próximo de cada contacto que todavía no está en la campaña.
+  # [contrato, vence] — el más próximo de cada contacto que todavía no está en la campaña. Uno de la empresa sin
+  # contacto va a su contacto principal (2026-12-07).
   def due_contracts
     taken = @campaign.entries.pluck(:contact_id)
-    scope = Contract.where(account_id: @campaign.account_id, status: :active).where.not(contact_id: taken)
+    scope = Contract.where(account_id: @campaign.account_id, status: :active).includes(:contact, organization: :primary_contact)
     scope = scope.where(contract_type_id: @source['contract_type_id']) if @source['contract_type_id']
     scope.where('LEAST(COALESCE(next_charge_on, ends_on), COALESCE(ends_on, next_charge_on)) BETWEEN ? AND ?',
                 Date.current, Date.current + @source['offsets'].max)
-         .map { |c| [c, [c.next_charge_on, c.ends_on].compact.min] }
-         .group_by { |c, _| c.contact_id }.map { |_, rows| rows.min_by(&:last) }
+         .filter_map { |contract| due_row(contract, taken) }
+         .group_by { |c, _| c.notify_contact.id }.map { |_, rows| rows.min_by(&:last) }
+  end
+
+  def due_row(contract, taken)
+    who = contract.notify_contact
+    [contract, [contract.next_charge_on, contract.ends_on].compact.min] if who && taken.exclude?(who.id)
   end
 
   private
 
   def enroll(contract, due)
     times = schedule(due)
-    entry = TrackingCampaigns::Enroll.new(@campaign, contract.contact, source: 'renew', at: times.first).call
+    entry = TrackingCampaigns::Enroll.new(@campaign, contract.notify_contact, source: 'renew', at: times.first).call
     tracking = entry.status == 'enrolled' ? entry.contact_tracking : nil
     return false unless tracking
 

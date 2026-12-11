@@ -29,12 +29,12 @@ RSpec.describe Cases::Ai::ConversationAnalyst do
   end
 
   it 'la muestra va de 10 a 150 y es 100 por omisión' do
-    allow(analyst).to receive(:sample_conversations).and_return([])
+    allow(Cases::Ai::ConversationSample).to receive(:take).and_return([])
     analyst.analyze
     analyst.analyze(limit: 500)
     analyst.analyze(limit: '3')
-    expect(analyst).to have_received(:sample_conversations).with(nil, 100).ordered
-    expect(analyst).to have_received(:sample_conversations).with(nil, 150).ordered
-    expect(analyst).to have_received(:sample_conversations).with(nil, 10).ordered
+    expect(Cases::Ai::ConversationSample).to have_received(:take).with(account, range: nil, limit: 100).ordered
+    expect(Cases::Ai::ConversationSample).to have_received(:take).with(account, range: nil, limit: 150).ordered
+    expect(Cases::Ai::ConversationSample).to have_received(:take).with(account, range: nil, limit: 10).ordered
   end
 end

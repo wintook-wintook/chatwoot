@@ -86,6 +86,8 @@ module Motor2::Skills::SupportFlow
   def keyword_note
     return RESOLVED_NOTE if @resolved
 
+    return "Pidió ESCALAR (lo que le diste no lo resolvió): #{visit_step} No busques más." if support_visit?
+
     tool = support_case? ? 'crear_caso' : 'canalizar'
     "Pidió ESCALAR (lo que le diste no lo resolvió): llama YA #{tool} con lo que dijo y la solución que ya intentó" \
       "#{' y dale el folio' if support_case?}. No busques ni preguntes."
@@ -100,7 +102,7 @@ module Motor2::Skills::SupportFlow
   end
 
   def match_note(check)
-    action = support_case? ? 'que si quiere levantas su caso con soporte' : 'que lo pasas con un asesor de soporte (llama canalizar)'
+    action = support_action
     format(MATCH_NOTES[check['tipo']], titulos: @match['titulos'].join(' · ').presence || 'en tus fuentes',
                                        motivo: check['motivo'].presence || 'no es lo mismo', accion: action,
                                        pregunta: check['pregunta'].presence || 'la que pide la fuente')
@@ -123,7 +125,7 @@ module Motor2::Skills::SupportFlow
     state['opciones'] = true
   end
 
-  def escalate_text = support_case? ? 'para levantar tu caso con soporte' : 'para pasarlo con un asesor de soporte'
+  def escalate_text = support_visit? ? 'para agendarte una visita técnica' : escalate_handoff_text
 
   # Las ligas van solo en el bloque de fuentes: se quitan del texto (y la línea que quede vacía).
   def without_links(text, links)

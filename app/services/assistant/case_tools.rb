@@ -7,6 +7,8 @@
 # en `labels.rows` lo que la tarjeta muestra y en `labels.options` las listas para
 # elegir (etapas, motivos). Se incluye en Assistant::Tools.
 module Assistant::CaseTools
+  include Assistant::CaseListTools # 2026-12-09: los casos abiertos (list_cases)
+
   OUTCOMES = %w[won lost cancelled].freeze
   OPPORTUNITY_FIELDS = %w[amount currency expected_close_at probability committed commit_note].freeze
 

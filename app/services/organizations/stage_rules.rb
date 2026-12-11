@@ -29,8 +29,11 @@ class Organizations::StageRules
     @contact = record.contact
   end
 
+  # Sin contacto (un contrato de la empresa, 2026-12-07) solo puede pasar a cliente su organización.
   def call
-    return unless @contact && enabled?
+    return unless enabled?
+    return make_customer if @contact.nil? && @record.organization && !@rule.start_with?('prospect')
+    return unless @contact
 
     @rule.start_with?('prospect') ? make_prospect : make_customer
   end
@@ -48,7 +51,7 @@ class Organizations::StageRules
   end
 
   def make_customer
-    organization = @record.organization || @contact.organization
+    organization = @record.organization || @contact&.organization
     return link(create_organization(:customer)) if organization.nil?
 
     organization.change_stage!(:customer, nil, reason: @rule) if organization.prospect?

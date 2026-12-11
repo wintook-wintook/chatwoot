@@ -14,7 +14,7 @@
 module Assistant::ManagerTools
   # Con el análisis de conversaciones (Assistant::AnalysisTools), que también es de quien dirige.
   MANAGER_READ_TOOLS = (%w[business_summary team_status collections_status contracts_due] +
-                        Assistant::AnalysisTools::ANALYSIS_READ_TOOLS).freeze
+                        Assistant::AnalysisTools::ANALYSIS_READ_TOOLS + Assistant::SurveyTools::SURVEY_READ_TOOLS).freeze
   MANAGER_TOP = 8
 
   def tool_business_summary(args)
@@ -47,13 +47,19 @@ module Assistant::ManagerTools
                                 page: 'Ventas › Cobranza')
   end
 
+  # Como la pantalla: con Clientes «solo lo suyo», solo los contratos de sus contactos (2026-12-04) y los de la empresa
+  # sin contacto de sus organizaciones (2026-12-07).
+  def visible_contracts
+    scope = @account.contracts.active
+    scope.where(contact_id: contacts.select(:id)).or(scope.where(contact_id: nil, organization_id: contacts.select(:organization_id)))
+  end
+
   def tool_contracts_due(args)
     return manager_refusal('No tienes acceso a Contratos.') unless Assistant::Capabilities.contracts_view?(@grant)
 
     days = args['days'].to_i.positive? ? [args['days'].to_i, 120].min : 30
     today = @zone.today
-    # Como la pantalla: con Clientes «solo lo suyo», solo los contratos de sus contactos (2026-12-04).
-    active = @account.contracts.active.where(contact_id: contacts.select(:id)).includes(:contact, :organization, :contract_type)
+    active = visible_contracts.includes(:contact, :organization, :contract_type)
     ending = active.where(ends_on: today..(today + days)).order(:ends_on).limit(MANAGER_TOP * 3).map { |c| contract_row(c) }
     { ending_within_days: days, ending: ending, policies_running_out: policies_running_out(active),
       page: 'Clientes › Contratos' }

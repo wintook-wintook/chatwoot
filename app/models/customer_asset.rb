@@ -47,10 +47,12 @@
 # propios (`fields`) y su última lectura del medidor. El historial sigue al equipo aunque cambie de dueño.
 class CustomerAsset < ApplicationRecord
   belongs_to :account
-  belongs_to :contact
+  # Sin contacto cuando es de la organización (se dio de alta desde ella); siempre tiene uno de los dos.
+  belongs_to :contact, optional: true
   belongs_to :default_driver, class_name: 'Contact', optional: true # Flotilla: chofer habitual del camión
   belongs_to :equipment_type, optional: true
   include OrganizationLinked # Plan-Organizaciones O2
+  include ContactOrOrganization
   has_many :case_tickets, dependent: :nullify
   has_many :maintenance_plans, dependent: :nullify
   has_many :equipment_readings, dependent: :destroy

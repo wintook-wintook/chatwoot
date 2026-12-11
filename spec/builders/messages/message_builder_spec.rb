@@ -209,4 +209,16 @@ describe Messages::MessageBuilder do
       )
     end
   end
+
+  describe 'toque de campaña' do
+    it 'desde el servidor queda marcado' do
+      message = described_class.new(user, conversation, { content: 'Hola', campaign_touch: true }).perform
+      expect(message.content_attributes['campaign_touch']).to be(true)
+    end
+
+    it 'desde la API no se puede marcar' do
+      message = described_class.new(user, conversation, ActionController::Parameters.new(content: 'Hola', campaign_touch: true)).perform
+      expect(message.content_attributes['campaign_touch']).to be_nil
+    end
+  end
 end

@@ -390,3 +390,14 @@ accounts_unconfirmed_cleanup:
   queue: scheduled_jobs
   description: "Warn (day 5) and delete (day 7) self-signup accounts whose users never confirmed their email"
 
+# Plan-Encuestas: encuestas de «antes de renovar» (contratos que vencen en N días) e invitaciones vencidas
+surveys_daily_job:
+  cron: '20 9 * * *'
+  class: 'Surveys::DailyJob'
+  queue: scheduled_jobs
+
+# Escalamiento por bandeja (2026-12-08): avisa y escala las conversaciones donde el cliente espera respuesta
+escalation_job:
+  cron: '*/5 * * * *'
+  class: 'Conversations::EscalationJob'
+  queue: scheduled_jobs

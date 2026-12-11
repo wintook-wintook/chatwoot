@@ -12,7 +12,7 @@
 module Motor2::Skills::QuoteCart
   MAX_CART = 20
   CART_TOOLS = %w[agregar_a_cuenta quitar_de_cuenta ver_cuenta].freeze
-  OFFERED = /¿[^¿?]*\b(agrego|agregar|añado|añadir|sumo|sumar|pongo|incluyo)\b[^¿?]*\bcuenta\b[^¿?]*\?/i
+  OFFERED = /¿[^¿?]*\b(agrego|agregar|añado|añadir|sumo|sumar|pongo|incluyo)\b[^¿?]*\b(cuenta|cotizaci[oó]n)\b[^¿?]*\?/i
 
   def cart? = function.respond_to?(:quote_cart?) && function.quote_cart?
 
@@ -30,20 +30,23 @@ module Motor2::Skills::QuoteCart
      fn('ver_cuenta', 'Su cuenta como va: productos, cantidades y total.', {})]
   end
 
+  # Cómo se le dice al cliente: «cuenta» o, en Atención a prospectos con Precios y cotización, «cotización» (2026-12-08).
+  def word = function.respond_to?(:cart_word) ? function.cart_word : 'cuenta'
+
   def cart_instructions
     return '' unless cart?
 
     offer = if state['cart_declined']
-              'Ya dijo que no quiere ir armando la cuenta: no se lo vuelvas a ofrecer.'
+              "Ya dijo que no quiere ir armando su #{word}: no se lo vuelvas a ofrecer."
             else
-              'Cuando le des el precio de algo del Catálogo que no está en su cuenta, ofrécele una vez «¿Te lo agrego a tu cuenta?».'
+              "Cuando le des el precio de algo del Catálogo que no está en su #{word}, ofrécele una vez «¿Te lo agrego a tu #{word}?»."
             end
     <<~TEXT.chomp
 
-      - SU CUENTA: #{offer} Si dice que sí o pide agregar o quitar, usa agregar_a_cuenta / quitar_de_cuenta y enséñale la cuenta
-        tal como la regresa la herramienta (texto, con su desglose). Si pregunta cuánto es en total, ver_cuenta (sus citas
-        ya están en su cuenta). Nunca sumes tú. Para la cotización formal, llama cotizar sin partidas
-        (usa su cuenta).
+      - SU #{word.upcase}: #{offer} Si dice que sí o pide agregar o quitar, usa agregar_a_cuenta / quitar_de_cuenta y enséñale
+        su #{word} tal como la regresa la herramienta (texto, con su desglose). Si pregunta cuánto es en total, ver_cuenta (sus
+        citas ya están ahí). Nunca sumes tú. Al cliente dile siempre «tu #{word}». Para mandársela formal, llama cotizar sin
+        partidas (usa lo que lleva).
     TEXT
   end
 
@@ -117,12 +120,12 @@ module Motor2::Skills::QuoteCart
     text = cart_text(items, totals)
     @turn.seen << totals.to_json << text
     @turn.evidence << "Su cuenta: #{text}"
-    totals.merge(texto: text, nota: 'Enséñale la cuenta tal cual (texto). Luego: ¿algo más, la cotización formal o, si aplica, agendar?')
+    totals.merge(texto: text, nota: "Enséñale su #{word} tal cual (texto). Luego: ¿algo más, se la mando formal o, si aplica, agendar?")
   end
 
   def cart_text(items, totals = nil)
     totals ||= Motor2::CartTotals.new(items, promo: ->(item) { promo(item) }).call
-    "Tu cuenta:\n#{Motor2::CartTotals.text(totals)}"
+    "Tu #{word}:\n#{Motor2::CartTotals.text(totals)}"
   end
 
   def fmt_qty(qty) = Motor2::CartTotals.qty(qty)

@@ -18,7 +18,14 @@ module Motor2::Skills::WorkshopRecords
     text = entry_text(asset, ident, args, fault)
     state['workshop_entry'] = text
     trace.event(:taller, text)
-    { ok: true, nota: 'Ya quedó anotado: ahora ofrécele horarios para traerlo (ver_horarios).' }
+    { ok: true, nota: entry_next_step }
+  end
+
+  def entry_next_step
+    return 'Ya quedó anotado: ahora mándale la liga de reservas (LIGA DE RESERVAS) para que elija cuándo traerlo.' if
+      Booking::AgentSettings.link_only?(config.skill('appointments'))
+
+    'Ya quedó anotado: ahora ofrécele horarios para traerlo (ver_horarios).'
   end
 
   # El suyo si ya está; uno nuevo si nadie lo tiene. Si es de otro cliente no se toca (se revisa al recibirlo).

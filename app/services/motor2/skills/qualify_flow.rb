@@ -27,18 +27,24 @@ module Motor2::Skills::QualifyFlow
   BRIDGES = ['Si te parece, seguimos.', 'Para ayudarte mejor:', 'Y para darte la mejor opción:'].freeze
   BRIDGES_LAST = ['Ya casi terminamos: %<faltan>s.', 'Para avanzar, %<faltan>s.'].freeze
   MAX_COUNTED = 2
+  COUNTED_BEFORE = /\bfalta(n)?\s+(\d+|una|dos)\s+preguntas?|ya\s+casi\s+terminamos/i
 
   # Lo que se deduce de la plática antes de armar el prompt.
   def scan_flow(history)
     @held_before = state['handoff_held'] # ya se detuvo un pase en un turno anterior
     @agent_spoke = agent_spoke?(history)
-    customer = Array(history).select { |m| m[:role].to_s == 'user' }.map { |m| m[:content].to_s }
+    customer = customer_texts(history)
     @last_customer = customer.last.to_s
+    @last_agent = last_agent_text(history)
     @human_requests = customer.count { |text| text.match?(HUMAN) }
     return unless @human_requests.positive? && state['human_pending'].nil?
 
     state['human_pending'] = pending.first(Motor2::Functions::ProspectRules::MAX_BEFORE_HUMAN).pluck(:number)
   end
+
+  def customer_texts(history) = Array(history).select { |m| m[:role].to_s == 'user' }.map { |m| m[:content].to_s }
+
+  def last_agent_text(history) = Array(history).reverse.find { |m| m[:role].to_s == 'assistant' }.to_h[:content].to_s
 
   # Ya hubo un mensaje del agente: hay algo que retomar.
   def agent_spoke?(history) = Array(history).any? { |m| m[:role].to_s == 'assistant' }
@@ -107,11 +113,14 @@ module Motor2::Skills::QualifyFlow
 
     count = pending_now.size
     turn = state.to_h.to_s.length
-    return BRIDGES[turn % BRIDGES.size] if count > MAX_COUNTED
+    return BRIDGES[turn % BRIDGES.size] unless counted_bridge?(count)
 
     faltan = count == 1 ? 'solo me falta una pregunta' : "solo me faltan #{count} preguntas"
     format(BRIDGES_LAST[turn % BRIDGES_LAST.size], faltan: faltan)
   end
+
+  # El número solo cuando ya casi acaba y si en su mensaje anterior no lo dijo (2026-12-08: lo repetía en cada mensaje).
+  def counted_bridge?(count) = count <= MAX_COUNTED && !@last_agent.to_s.match?(COUNTED_BEFORE)
 
   # Lo que ya contestó en la plática (aunque sea de pasada) lo guarda el código (Motor2::AnswerExtractor):
   # así no se le vuelve a preguntar. Solo cuando el último mensaje es del cliente.

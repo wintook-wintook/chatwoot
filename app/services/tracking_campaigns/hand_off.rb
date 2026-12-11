@@ -60,7 +60,10 @@ class TrackingCampaigns::HandOff
     seller
   end
 
+  # Con escalamiento en la bandeja, ese avisa y escala: la campaña no pone plazos (2026-12-09).
   def clock(now)
+    return { handoff_due_at: nil, handoff_escalate_at: nil } if Conversations::Escalation::Settings.on?(@tracking.inbox)
+
     business = TrackingCampaigns::BusinessClock.new(@tracking.inbox)
     { handoff_due_at: business.add(now, @campaign&.handoff_due_hours),
       handoff_escalate_at: business.add(now, @campaign&.handoff_escalate_hours) }

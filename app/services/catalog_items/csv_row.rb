@@ -34,6 +34,7 @@ class CatalogItems::CsvRow
   def price_attributes
     { price: value('precio') && self.class.money(value('precio'), 'precio'), currency: value('moneda')&.upcase,
       price_includes_tax: value('precio_con_impuesto') && yes?('precio_con_impuesto'),
+      variable_price: value('precio_variable') && yes?('precio_variable'), # Quotes::PriceGuard
       cost: @show_cost && value('costo') ? self.class.money(value('costo'), 'costo') : nil }
   end
 

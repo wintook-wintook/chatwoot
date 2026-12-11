@@ -6,6 +6,9 @@ import CreateEventModal from '../../../../components/GoogleCalendar/CreateEventM
 import ShareAgendaModal from '../../../../components/GoogleCalendar/ShareAgendaModal.vue';
 import ShareCalendarModal from '../../../../components/GoogleCalendar/ShareCalendarModal.vue';
 import AgendaItemsAPI from '../../../../api/agendaItems';
+import CaseMeetingsAPI from '../../../../api/caseMeetings';
+import TaskReportModal from '../../../../views/gestorTickets/tasks/TaskReportModal.vue';
+import taskReportFlow from '../../../../mixins/taskReportFlow';
 import CancelItemModal from '../../../../components/cancel/CancelItemModal.vue';
 import LinkifiedText from '../../../../components/GoogleCalendar/LinkifiedText.vue';
 import { useAlert } from 'dashboard/composables';
@@ -22,7 +25,10 @@ export default {
     ShareCalendarModal,
     CancelItemModal,
     LinkifiedText,
+    TaskReportModal,
   },
+  // 2026-12-07 — «Concluir» desde la Agenda pide el reporte de cierre.
+  mixins: [taskReportFlow],
   data() {
     return {
       showCreateModal: false,
@@ -46,6 +52,8 @@ export default {
       coworkerDeleteScope: 'one',
       coworkerDeleteNotify: true,
       coworkerDeleteBusy: false,
+      coworkerDescExpanded: false,
+      coworkerItemLoading: false,
     };
   },
   computed: {
@@ -80,13 +88,46 @@ export default {
     coworkerCanEdit() {
       return !!(this.coworkerEvent && this.coworkerEvent.canSchedule);
     },
+    // 2026-12-07 — su tarea agendada: la cambio si soy responsable, tengo la Agenda en «Todo» o
+    // me dio «Hacer cambios» (can_edit del servidor).
+    coworkerCanEditItem() {
+      return !!(
+        this.coworkerEvent &&
+        this.coworkerEvent.agendaItem &&
+        this.coworkerEvent.canEditItem
+      );
+    },
     coworkerCanCancel() {
-      return this.coworkerCanEdit && !!this.coworkerEvent.agendaItem;
+      return (
+        (this.coworkerCanEdit || this.coworkerCanEditItem) &&
+        !!this.coworkerEvent.agendaItem
+      );
+    },
+    coworkerMeetingUrl() {
+      return this.coworkerEvent ? this.coworkerEvent.meetingUrl || '' : '';
+    },
+    coworkerGuests() {
+      return this.coworkerEvent
+        ? (this.coworkerEvent.attendeeEmails || []).join(', ')
+        : '';
+    },
+    coworkerDescriptionLong() {
+      const text = this.coworkerEventDescription;
+      return text.split('\n').length > 8 || text.length > 600;
+    },
+    // Quienes me dieron «Hacer cambios»: puedo mover sus tareas agendadas en el calendario.
+    schedulableAgentIds() {
+      return (this.coworkers || [])
+        .filter(c => c.can_schedule)
+        .map(c => c.agent_id);
     },
     coworkerCanDelete() {
       return this.coworkerCanEdit && !this.coworkerEvent.agendaItem;
     },
     coworkerEventHeader() {
+      if (this.coworkerCanEditItem) {
+        return this.$t('GOOGLE_CALENDAR.COWORKERS.EVENT_MODAL.CAN_EDIT_ITEM');
+      }
       return this.$t(
         this.coworkerCanEdit
           ? 'GOOGLE_CALENDAR.COWORKERS.EVENT_MODAL.CAN_EDIT'
@@ -181,9 +222,43 @@ export default {
     },
     closeCoworkerEvent() {
       this.coworkerEvent = null;
+      this.coworkerDescExpanded = false;
       this.coworkerDeleteAsk = false;
       this.coworkerDeleteScope = 'one';
       this.coworkerDeleteNotify = true;
+    },
+    // 2026-12-07 — editar la tarea agendada del compañero en la ventana de siempre (la trae
+    // completa: cliente, participantes, invitados y si la puedo cambiar).
+    async editCoworkerItem() {
+      const ev = this.coworkerEvent;
+      this.coworkerItemLoading = true;
+      try {
+        const { data } = await AgendaItemsAPI.show(ev.agendaItem.id);
+        const item = data.agenda_item;
+        this.closeCoworkerEvent();
+        this.editingEvent = {
+          id: `agenda-${item.id}`,
+          title: item.title,
+          startStr: item.start,
+          endStr: item.end,
+          allDay: false,
+          extendedProps: {
+            calendarId: item.google_calendar_id || 'primary',
+            description: item.description || '',
+            location: item.location || '',
+            attendees: [],
+            agendaItem: item,
+          },
+        };
+        this.showCreateModal = true;
+      } catch (e) {
+        useAlert(
+          e?.response?.data?.error ||
+            this.$t('GOOGLE_CALENDAR.EDIT_EVENT.LOAD_ERROR')
+        );
+      } finally {
+        this.coworkerItemLoading = false;
+      }
     },
     // F5 — cancelar la tarea agendada del compañero (sin «reprogramar»: no se edita aquí).
     cancelCoworkerItem() {
@@ -255,6 +330,46 @@ export default {
         ...item,
         has_client: !!(item.contact || item.organization || item.case_ticket),
       };
+    },
+    // 2026-12-07 — Concluir desde la Agenda: se cierra la ventana del evento, se pide el reporte
+    // de cierre (¿se realizó o no asistió?) y se concluye. Con caso va por el caso (queda en su
+    // actividad); sin caso, por la Agenda. Igual que «Mi día».
+    concludeItem(item) {
+      this.onModalClose();
+      const { id, title } = item;
+      this.askReport({ type: 'meeting', id, title, askAttendance: true }, r =>
+        this.holdItem(item, r.status || 'held')
+      );
+    },
+    async holdItem(item, status) {
+      try {
+        if (item.case_ticket) {
+          await CaseMeetingsAPI.hold(item.case_ticket.id, item.id, status);
+        } else {
+          await AgendaItemsAPI.updateItem(item.id, { status });
+        }
+        useAlert(
+          this.$t(
+            status === 'no_show'
+              ? 'GOOGLE_CALENDAR.EDIT_EVENT.CONCLUDE_NO_SHOW_DONE'
+              : 'GOOGLE_CALENDAR.EDIT_EVENT.CONCLUDE_DONE'
+          )
+        );
+        return true;
+      } catch (e) {
+        // El reporte ya quedó guardado: se dice claro y al reintentar no se vuelve a pedir.
+        const reason = [].concat(e?.response?.data?.error || []).join(', ');
+        useAlert(
+          this.$t('GOOGLE_CALENDAR.EDIT_EVENT.CONCLUDE_FAILED', {
+            reason:
+              reason ||
+              this.$t('GOOGLE_CALENDAR.EDIT_EVENT.CONCLUDE_FAILED_REASON'),
+          })
+        );
+        return false;
+      } finally {
+        this.fetchData();
+      }
     },
     rescheduleInstead() {
       this.cancelTarget = null;
@@ -411,6 +526,7 @@ export default {
           :availability="availability"
           :calendars="calendars"
           :coworker-events="coworkerEventRows"
+          :schedulable-agent-ids="schedulableAgentIds"
           class="flex-1"
           @rangeChanged="fetchData"
           @eventDropped="onEventDropped"
@@ -443,6 +559,14 @@ export default {
       @close="onModalClose"
       @created="fetchData"
       @cancelItem="openCancelItem"
+      @concludeItem="concludeItem"
+    />
+
+    <!-- 2026-12-07 — reporte de cierre al concluir (siempre encima de todo) -->
+    <TaskReportModal
+      :item="reportItem"
+      @close="cancelReport"
+      @reported="onReported"
     />
 
     <!-- fix/calendario_eliminar F2 — cancelar la tarea agendada con motivo (la de Tickets) -->
@@ -513,8 +637,47 @@ export default {
           <span class="block font-medium">{{ eventLabels.description }}:</span>
           <LinkifiedText
             :text="coworkerEventDescription"
-            class="max-h-48 overflow-y-auto"
+            class="overflow-y-auto"
+            :class="{ 'max-h-48': !coworkerDescExpanded }"
           />
+          <button
+            v-if="coworkerDescriptionLong"
+            type="button"
+            class="p-0 mt-1 text-xs text-woot-600 hover:underline"
+            @click="coworkerDescExpanded = !coworkerDescExpanded"
+          >
+            {{
+              coworkerDescExpanded
+                ? $t('GOOGLE_CALENDAR.EDIT_EVENT.SHOW_LESS_DESCRIPTION')
+                : $t('GOOGLE_CALENDAR.EDIT_EVENT.SHOW_FULL_DESCRIPTION')
+            }}
+          </button>
+        </div>
+        <!-- 2026-12-07 — liga de la reunión e invitados (p. ej. de Calendly) -->
+        <div
+          v-if="coworkerMeetingUrl"
+          class="text-sm text-slate-600 dark:text-slate-300 truncate"
+        >
+          <span class="font-medium">
+            {{ $t('GOOGLE_CALENDAR.COWORKERS.EVENT_MODAL.MEETING_URL') }}:
+          </span>
+          <a
+            :href="coworkerMeetingUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-woot-600 hover:underline"
+          >
+            {{ coworkerMeetingUrl }}
+          </a>
+        </div>
+        <div
+          v-if="coworkerGuests"
+          class="text-sm text-slate-600 dark:text-slate-300"
+        >
+          <span class="font-medium">
+            {{ $t('GOOGLE_CALENDAR.COWORKERS.EVENT_MODAL.GUESTS') }}:
+          </span>
+          {{ coworkerGuests }}
         </div>
         <p
           v-if="coworkerEventFromKontrolya"
@@ -593,6 +756,15 @@ export default {
         </div>
         <div class="flex justify-end gap-2">
           <div v-if="!coworkerDeleteAsk" class="flex gap-2 mr-auto">
+            <woot-button
+              v-if="coworkerCanEditItem"
+              variant="smooth"
+              :is-loading="coworkerItemLoading"
+              data-test="coworker-edit-item"
+              @click="editCoworkerItem"
+            >
+              {{ $t('GOOGLE_CALENDAR.COWORKERS.EVENT_MODAL.EDIT') }}
+            </woot-button>
             <woot-button
               v-if="coworkerCanCancel"
               variant="clear"

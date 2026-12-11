@@ -11,6 +11,7 @@
   le enseñan y «Probar la matriz» los corre todos. Emite `saved` con el agente.
 -->
 <script>
+import closingPreview, { closingVarsText } from './closingPreview';
 import ReplyWait from './ReplyWait.vue';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
@@ -23,12 +24,17 @@ import SourceOrder, { addSource } from './SourceOrder.vue';
 import WizardTabs from './WizardTabs.vue';
 import SubTabs from './SubTabs.vue';
 import AgentVoice from './AgentVoice.vue';
+import AgentTone from './AgentTone.vue';
 import AgentBusiness from './AgentBusiness.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
 import AfterHandoff from './AfterHandoff.vue';
 import QuoteMode from './QuoteMode.vue';
+import QuoteFollow from './QuoteFollow.vue';
+import AppointmentTypePicker from './AppointmentTypePicker.vue'; // 2026-12-09
 
 const T = 'READY_AGENTS';
+// 2026-12-08 (lo de Atención a prospectos): Cotizaciones al último y, al crear, modo rápido con lo esencial (nombre y
+// bandejas, qué atiende y qué sabe); lo demás queda con los valores recomendados.
 const STEPS = [
   'agent',
   'business',
@@ -36,9 +42,10 @@ const STEPS = [
   'knows',
   'talk',
   'follow',
-  'quote',
   'files',
+  'quote',
 ];
+const QUICK_STEPS = ['agent', 'areas', 'knows'];
 const AREA_KEYS = ['support', 'sales', 'admin', 'other'];
 // Área «Taller» (Motor2::Functions::CustomerWorkshop): lo que viene prendido.
 const WORKSHOP_DEFAULTS = {
@@ -157,16 +164,20 @@ const blank = () => ({
   kind: 'customers',
   name: '',
   display_name: '',
-  enabled: true,
+  // 2026-12-10: todo agente listo nace apagado; se prende desde la lista o aquí.
+  enabled: false,
   sources: [],
   inbox_ids: [],
   files: {},
   settings: {
-    tone: 'cercano',
+    tone: 'empresa', // 2026-12-09: parte de «Cómo habla tu empresa» (AgentTone)
     // «Cómo habla tu empresa» que cambió solo para este agente (AgentVoice).
     voice: {},
     voice_mode: 'company',
     welcome: '',
+    // Mensajes finales que manda el sistema (vacío: el agente se despide como antes).
+    case_message: '',
+    handoff_message: '',
     instructions: '',
     human: 'understand_first',
     not_client: 'serve',
@@ -179,6 +190,9 @@ const blank = () => ({
     attend_hours: 1,
     reply_wait: 15, // segundos antes de contestar (Motor2.wait_for)
     appointment_notice: { on: true, template: '' },
+    // Un solo tipo de cita para todo el agente (Booking::AgentSettings); vacío = las personas de cada área.
+    appointment_type_id: '',
+    appointment_offer: 'slots', // slots | link | both
     quote: { mode: 'off', follow_days: 3 },
     user_id: '',
     team_id: '',
@@ -203,10 +217,13 @@ export default {
     FollowUpPlan,
     AfterHandoff,
     QuoteMode,
+    QuoteFollow,
     AgentVoice,
+    AgentTone,
     WizardTabs,
     SubTabs,
     AgentBusiness,
+    AppointmentTypePicker,
   },
   props: {
     show: { type: Boolean, default: false },
@@ -221,11 +238,14 @@ export default {
     workshopActive: { type: Boolean, default: false },
     // Abrir en un paso (p. ej. ?step=workshop desde Catálogos › Tipos de taller).
     initialStep: { type: String, default: '' },
+    // La bienvenida con la que nace un agente nuevo, según su negocio (Motor2::Welcome).
+    welcomeDefault: { type: String, default: '' },
+    // Los mensajes finales con los que nace un agente nuevo { case, handoff } (Motor2::Welcome::CLOSINGS).
+    closingDefaults: { type: Object, default: () => ({}) },
   },
   emits: ['close', 'saved'],
   data() {
     return {
-      followTab: 'reminders', // pestañas dentro de «Seguimiento»
       form: blank(),
       saving: false,
       step: 'agent',
@@ -235,16 +255,67 @@ export default {
       services: [], // Servicios afectados del catálogo de casos (marco de referencia de Soporte)
       suggesting: false,
       pendingFiles: [],
+      quick: false,
     };
   },
   computed: {
+    // Variables de los mensajes finales (sin {{cita}}: este agente no cierra al agendar).
+    closingVars() {
+      return {
+        vars: closingVarsText([
+          'contacto',
+          'agente',
+          'asesor',
+          'cuando',
+          'folio',
+        ]),
+      };
+    },
+    // {{contacto}} y {{agente}} para el texto de ayuda (con llaves literales).
+    welcomeVars() {
+      return { contact: '{{contacto}}', agent: '{{agente}}' };
+    },
+    // Cómo le llega la bienvenida a un cliente llamado Pedro (Motor2::Welcome hace lo mismo al mandarla).
+    welcomePreview() {
+      const text = (this.form.settings.welcome || '').trim();
+      if (!text) return '';
+      const agent = (this.form.display_name || '').trim() || 'el asistente';
+      return text
+        .replace(/\{\{\s*contacto\s*\}\}/gi, 'Pedro')
+        .replace(/\{\{\s*agente\s*\}\}/gi, agent);
+    },
     // «Qué atiende» usa todo el ancho (las áreas en dos columnas, sin el chat de prueba).
     wide() {
       return this.step === 'areas';
     },
-    ...mapGetters({ agents: 'agents/getAgents', teams: 'teams/getTeams' }),
+    ...mapGetters({
+      agents: 'agents/getAgents',
+      teams: 'teams/getTeams',
+      currentUserId: 'getCurrentUserID',
+    }),
     steps() {
-      return STEPS;
+      return this.quick ? QUICK_STEPS : STEPS;
+    },
+    quickHeader() {
+      const base = this.c(
+        this.workshopActive ? 'SUBTITLE_WORKSHOP' : 'SUBTITLE'
+      );
+      if (this.agent) return base;
+      return `${base} ${this.quick ? this.t('QUICK.ON') : this.t('QUICK.OFF')}`;
+    },
+    // Las bandejas donde atiende (Seguimiento › Después de 24 h, por canal).
+    selectedInboxes() {
+      return this.inboxes
+        .filter(i => this.form.inbox_ids.includes(i.id))
+        .map(i => ({ id: i.id, name: i.name, channel_type: i.channel_type }));
+    },
+    // Lo que no tiene área (o un área sin persona) siempre va a alguien.
+    hasHandoff() {
+      const s = this.form.settings;
+      if (s.user_id || s.team_id) return true;
+      return this.areasOn.every(
+        k => this.area(k).user_id || this.area(k).team_id
+      );
     },
     workshopFlags() {
       return WORKSHOP_FLAGS;
@@ -261,9 +332,6 @@ export default {
         identify: ['ask', 'no'],
       };
     },
-    tones() {
-      return ['cercano', 'formal', 'directo', 'empresa'];
-    },
     stepLabels() {
       return Object.fromEntries(this.steps.map(s => [s, this.c(`STEPS.${s}`)]));
     },
@@ -278,6 +346,14 @@ export default {
     },
     hasCatalog() {
       return this.sources.some(s => s.key === 'catalog');
+    },
+    // Con tipo de cita, quién atiende y cuánto dura salen del tipo: no se piden en las áreas.
+    typed() {
+      return !!this.form.settings.appointment_type_id;
+    },
+    // Alguna área (o el taller) agenda: entonces se puede elegir el tipo de cita.
+    agendaOn() {
+      return this.takesAppointments || !!this.form.settings.workshop?.booking;
     },
     // Agenda demos o visitas (Comercial) o visitas técnicas (Soporte).
     takesAppointments() {
@@ -314,7 +390,7 @@ export default {
       return this.areaKeys.filter(k => this.area(k).on);
     },
     canSave() {
-      return this.agentReady && this.areasOn.length > 0;
+      return this.agentReady && this.areasOn.length > 0 && this.hasHandoff;
     },
     cannedSource() {
       return this.sources.find(s => s.key === 'canned_response');
@@ -324,9 +400,21 @@ export default {
         s => s.key !== 'canned_response' && s.kind !== 'catalog'
       );
     },
+    // 2026-12-08: las que no tienen nada todavía, aparte (si ya estaban marcadas, se quedan a la vista).
+    mainSources() {
+      return this.otherSources.filter(
+        s => !s.empty || this.form.sources.includes(s.key)
+      );
+    },
+    emptySources() {
+      return this.otherSources.filter(
+        s => s.empty && !this.form.sources.includes(s.key)
+      );
+    },
     priceOptions() {
       const options = this.sources
         .filter(s => s.kind === 'catalog' || s.kind === 'google_sheet')
+        .filter(s => !s.empty || s.key === this.form.settings.price_source)
         .map(s => ({
           value: s.key,
           label: s.name,
@@ -350,6 +438,12 @@ export default {
     },
   },
   watch: {
+    // Cada paso empieza arriba.
+    step() {
+      this.$nextTick(() => {
+        if (this.$refs.stepForm) this.$refs.stepForm.scrollTop = 0;
+      });
+    },
     show: {
       immediate: true,
       handler(open) {
@@ -366,6 +460,12 @@ export default {
     },
     c(key, params) {
       return this.$t(`${T}.CUSTOMERS.${key}`, params);
+    },
+    closingPreview(text) {
+      return closingPreview(text, {
+        agent: this.form.display_name || '',
+        folio: 'C-1024',
+      });
     },
     reset() {
       const base = blank();
@@ -398,14 +498,22 @@ export default {
             },
             quote: { mode: 'off', follow_days: 3, ...(settings.quote || {}) },
             workshop: this.workshopOf(settings.workshop || {}),
+            appointment_type_id: settings.appointment_type_id || '',
+            appointment_offer: settings.appointment_offer || 'slots',
           },
         };
       } else {
         const hasCatalog = this.sources.some(s => s.kind === 'catalog');
         base.settings.price_source = hasCatalog ? 'catalog' : 'canned';
         base.settings.quote.mode = hasCatalog ? 'draft' : 'off';
+        // Lo que no tiene área va a quien lo crea (lo puede cambiar en «Cómo platica»).
+        base.settings.user_id = this.currentUserId || '';
+        base.settings.welcome = this.welcomeDefault;
+        base.settings.case_message = this.closingDefaults.case || '';
+        base.settings.handoff_message = this.closingDefaults.handoff || '';
         this.form = base;
       }
+      this.quick = !this.agent;
       // ?step=workshop (desde Catálogos › Tipos de taller): «Qué atiende» › Taller.
       const toWorkshop =
         this.agent && this.workshopActive && this.initialStep === 'workshop';
@@ -467,6 +575,11 @@ export default {
     },
     back() {
       if (this.stepIndex > 0) this.step = this.steps[this.stepIndex - 1];
+    },
+    // «Ver todos los ajustes» / «Volver al modo rápido» (solo al crear).
+    toggleQuick() {
+      this.quick = !this.quick;
+      if (!this.steps.includes(this.step)) this.step = 'agent';
     },
     toggleInbox(id) {
       const ids = this.form.inbox_ids;
@@ -670,14 +783,27 @@ export default {
 <template>
   <woot-modal :show="show" size="large" :on-close="() => $emit('close')">
     <div class="flex flex-col h-[85vh] min-h-0">
-      <woot-modal-header
-        :header-title="
-          agent
-            ? t('EDIT_TITLE', { name: agent.name })
-            : t('NEW_TITLE', { title })
-        "
-        :header-content="c(workshopActive ? 'SUBTITLE_WORKSHOP' : 'SUBTITLE')"
-      />
+      <div class="flex items-start justify-between gap-3 pr-14">
+        <woot-modal-header
+          class="flex-1 min-w-0"
+          :header-title="
+            agent
+              ? t('EDIT_TITLE', { name: agent.name })
+              : t('NEW_TITLE', { title })
+          "
+          :header-content="quickHeader"
+        />
+        <woot-button
+          v-if="!agent"
+          class="mt-8 shrink-0"
+          size="small"
+          variant="smooth"
+          data-test="quick-mode"
+          @click="toggleQuick"
+        >
+          {{ quick ? t('QUICK.SHOW_ALL') : t('QUICK.BACK') }}
+        </woot-button>
+      </div>
       <WizardTabs
         class="px-4 md:px-8"
         :steps="steps"
@@ -689,6 +815,7 @@ export default {
         class="grid flex-1 min-h-0 grid-cols-1 gap-5 px-4 pb-4 overflow-y-auto md:px-8 md:grid-cols-2 md:grid-rows-1 md:overflow-hidden"
       >
         <form
+          ref="stepForm"
           class="ready-form flex flex-col gap-2.5 overflow-y-auto !p-0 !pr-1 !self-stretch"
           :class="{ 'md:col-span-2': wide }"
           @submit.prevent="isLast || agent ? save() : next()"
@@ -718,14 +845,7 @@ export default {
                 />
               </label>
             </div>
-            <label class="block">
-              <span class="field-label">{{ t('FIELDS.TONE') }}</span>
-              <select v-model="form.settings.tone">
-                <option v-for="tone in tones" :key="tone" :value="tone">
-                  {{ t(`TONES.${tone}`) }}
-                </option>
-              </select>
-            </label>
+            <AgentTone v-model="form.settings.tone" />
             <ReplyWait v-model="form.settings.reply_wait" />
             <div class="grid grid-cols-2 gap-3">
               <label class="block">
@@ -803,6 +923,17 @@ export default {
             <p v-if="!areasOn.length" class="m-0 text-xs text-red-600">
               {{ c('AREAS_NONE') }}
             </p>
+            <!-- 2026-12-09: un solo tipo de cita para todo el agente (con tipo: sin personas ni minutos en las áreas) -->
+            <div
+              v-if="agendaOn"
+              class="flex flex-col gap-2 p-3 rounded-lg bg-slate-25 dark:bg-slate-800"
+              data-test="customers-appointment-type"
+            >
+              <AppointmentTypePicker
+                v-model="form.settings.appointment_type_id"
+                :offer.sync="form.settings.appointment_offer"
+              />
+            </div>
             <!-- Las áreas en pestañas (las mismas de Kontrolya); dentro, «Atender esta área» -->
             <SubTabs v-model="openArea" :tabs="areaTabs" />
             <section
@@ -945,7 +1076,7 @@ export default {
                         </option>
                       </select>
                     </label>
-                    <div v-if="area('support').action === 'visit'">
+                    <div v-if="area('support').action === 'visit' && !typed">
                       <span class="field-label">{{
                         t('FIELDS.APPOINTMENT_USERS')
                       }}</span>
@@ -1049,7 +1180,7 @@ export default {
                         </option>
                       </select>
                     </label>
-                    <div v-if="salesAppointments()">
+                    <div v-if="salesAppointments() && !typed">
                       <span class="field-label">{{
                         t('FIELDS.APPOINTMENT_USERS')
                       }}</span>
@@ -1127,7 +1258,7 @@ export default {
                       </span>
                     </label>
                     <div
-                      v-if="form.settings.workshop.booking"
+                      v-if="form.settings.workshop.booking && !typed"
                       class="p-2 ml-6 rounded-md bg-slate-25 dark:bg-slate-800"
                     >
                       <span class="field-label">{{
@@ -1308,7 +1439,7 @@ export default {
               {{ t('KNOWS.NO_OTHERS') }}
             </p>
             <label
-              v-for="src in otherSources"
+              v-for="src in mainSources"
               :key="src.key"
               class="flex items-start gap-2 p-2 border rounded-md cursor-pointer border-slate-100 dark:border-slate-700"
             >
@@ -1325,6 +1456,21 @@ export default {
                 }}</span>
               </span>
             </label>
+            <details
+              v-if="emptySources.length"
+              class="text-xs text-slate-600 dark:text-slate-300"
+            >
+              <summary class="cursor-pointer">
+                {{ t('KNOWS.GROUP_EMPTY', { n: emptySources.length }) }}
+              </summary>
+              <p
+                v-for="src in emptySources"
+                :key="src.key"
+                class="m-0 mt-1 text-sm"
+              >
+                {{ src.name }} · {{ src.about }}
+              </p>
+            </details>
             <SourceOrder v-model="form.sources" :sources="sources" />
             <p class="m-0 text-xs text-slate-500">{{ c('KNOWS_HINT') }}</p>
           </template>
@@ -1349,7 +1495,50 @@ export default {
                 maxlength="500"
                 :placeholder="c('WELCOME_PLACEHOLDER')"
               />
+              <span class="block mt-1 text-xs text-slate-500">{{
+                t('TALK.WELCOME_VARS', welcomeVars)
+              }}</span>
+              <span
+                v-if="welcomePreview"
+                class="block mt-1 text-xs text-slate-600 dark:text-slate-300"
+              >
+                {{ t('TALK.WELCOME_PREVIEW', { text: welcomePreview }) }}
+              </span>
             </label>
+            <fieldset
+              class="flex flex-col gap-2 p-3 border rounded-lg border-slate-100 dark:border-slate-700"
+              data-test="closing-messages"
+            >
+              <legend class="px-1 text-sm font-semibold">
+                {{ t('AT_QUALIFY.CLOSINGS') }}
+              </legend>
+              <p class="m-0 text-xs text-slate-500">
+                {{ t('AT_QUALIFY.CLOSINGS_HINT', closingVars) }}
+              </p>
+              <label
+                v-for="field in ['case_message', 'handoff_message']"
+                :key="field"
+                class="block"
+              >
+                <span class="field-label">{{ c(`CLOSING.${field}`) }}</span>
+                <textarea
+                  v-model="form.settings[field]"
+                  rows="2"
+                  maxlength="500"
+                  :placeholder="t('AT_QUALIFY.EMPTY_PLACEHOLDER')"
+                />
+                <span
+                  v-if="closingPreview(form.settings[field])"
+                  class="block mt-1 text-xs text-slate-600 dark:text-slate-300"
+                >
+                  {{
+                    t('TALK.WELCOME_PREVIEW', {
+                      text: closingPreview(form.settings[field]),
+                    })
+                  }}
+                </span>
+              </label>
+            </fieldset>
             <div
               v-for="rule in ['human', 'not_client', 'identify']"
               :key="rule"
@@ -1374,7 +1563,7 @@ export default {
               <label class="block">
                 <span class="field-label">{{ c('GENERAL_USER') }}</span>
                 <select v-model="form.settings.user_id">
-                  <option value="">{{ t('FIELDS.NOBODY') }}</option>
+                  <option value="">{{ t('FIELDS.CHOOSE_PERSON') }}</option>
                   <option v-for="u in agents" :key="u.id" :value="u.id">
                     {{ u.name }}
                   </option>
@@ -1401,32 +1590,63 @@ export default {
               v-model="form.settings.quote"
               :has-catalog="hasCatalog"
               :templates="waTemplates"
+              follow-elsewhere
+              @goFollow="go('follow')"
             />
             <p class="m-0 text-xs text-slate-500">{{ c('QUOTE_HINT') }}</p>
           </template>
 
           <!-- Seguimiento: si deja de contestar, el plazo del equipo y el recordatorio de la cita -->
+          <!-- Seguimiento por etapa (2026-12-08, como en Atención a prospectos): solo corre el de la etapa en que está -->
           <template v-if="step === 'follow'">
-            <SubTabs
-              v-model="followTab"
-              :tabs="[
-                { key: 'reminders', label: t('SUBTABS.REMINDERS') },
-                { key: 'handoff', label: t('SUBTABS.HANDOFF') },
-              ]"
-            />
-            <FollowUpPlan
-              v-if="followTab === 'reminders'"
-              v-model="form.settings.follow_up"
-              :templates="waTemplates"
-              :quote="form.settings.quote"
-              kind="customers"
-            />
-            <AfterHandoff
-              v-else
-              v-model="form.settings"
-              :templates="waTemplates"
-              :appointments="takesAppointments"
-            />
+            <p
+              class="p-2 m-0 text-xs rounded-md bg-woot-25 text-woot-800 dark:bg-woot-900/30 dark:text-woot-100"
+            >
+              {{ t('FOLLOW_STAGES.NOTE_CUSTOMERS') }}
+            </p>
+            <section class="flex flex-col gap-2" data-test="follow-stage-chat">
+              <h4 class="m-0 text-sm font-semibold">
+                {{ t('FOLLOW_STAGES.CHAT') }}
+              </h4>
+              <FollowUpPlan
+                v-model="form.settings.follow_up"
+                :templates="waTemplates"
+                :quote="form.settings.quote"
+                :inboxes="selectedInboxes"
+                kind="customers"
+              />
+            </section>
+            <section class="flex flex-col gap-2" data-test="follow-stage-quote">
+              <h4 class="m-0 text-sm font-semibold">
+                {{ t('FOLLOW_STAGES.QUOTE') }}
+              </h4>
+              <QuoteFollow
+                v-if="form.settings.quote && form.settings.quote.mode !== 'off'"
+                v-model="form.settings.quote"
+                :templates="waTemplates"
+              />
+              <p v-else class="m-0 text-xs text-slate-500">
+                {{ t('FOLLOW_STAGES.QUOTE_OFF') }}
+                <button
+                  type="button"
+                  class="font-medium text-woot-600 hover:underline"
+                  @click="go('quote')"
+                >
+                  {{ t('FOLLOW_STAGES.GO_QUOTE') }}
+                </button>
+              </p>
+            </section>
+            <section class="flex flex-col gap-2" data-test="follow-stage-team">
+              <h4 class="m-0 text-sm font-semibold">
+                {{ t('FOLLOW_STAGES.TEAM') }}
+              </h4>
+              <AfterHandoff
+                v-model="form.settings"
+                :templates="waTemplates"
+                :inbox-ids="form.inbox_ids"
+                :appointments="takesAppointments"
+              />
+            </section>
           </template>
 
           <!-- 6 · Indicaciones -->
@@ -1512,7 +1732,15 @@ export default {
           :hint="c('TEST_HINT')"
         />
       </div>
-      <div class="flex justify-end gap-2 px-8 pb-6">
+      <div class="flex items-center justify-end gap-2 px-8 pb-6">
+        <button
+          v-if="!hasHandoff && form.name.trim()"
+          type="button"
+          class="mr-auto text-xs text-left text-red-600 hover:underline"
+          @click="go('talk')"
+        >
+          {{ c('HANDOFF_MISSING') }}
+        </button>
         <woot-button variant="clear" type="button" @click="$emit('close')">
           {{ t('CANCEL') }}
         </woot-button>

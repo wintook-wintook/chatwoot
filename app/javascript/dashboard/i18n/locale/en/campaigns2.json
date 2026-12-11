@@ -23,6 +23,10 @@
     "BADGE": "AI Seller",
     "NEW_TITLE": "New campaign",
     "EDIT_TITLE": "Edit campaign",
+    "VIEW_TITLE": "Campaign setup",
+    "VIEW_BANNER": "Read only: this campaign already went out. This is how it was set up; to change something, duplicate it from Results.",
+    "VIEW_ONLY": "This view is read only: nothing is saved.",
+    "VIEW_BACK": "Back to results",
     "SUBTITLE": "The campaign sends the first message and its AI Seller handles whoever replies: answers questions, quotes, books and hands off.",
     "BACK": "Back to campaigns",
     "LOADING": "Loading…",
@@ -297,7 +301,13 @@
       "CLICKED_HINT": "Sent instead of the one above to those who clicked. Empty: the one above (or the AI asks if they managed).",
       "FIRST": "First email",
       "TEST_TO": "Send test to:",
-      "TEST_TO_INVALID": "Enter a valid email."
+      "TEST_TO_INVALID": "Enter a valid email.",
+      "TEST_TO_PLACEHOLDER": "your email or the reviewer's",
+      "TEST_TO_HINT": "Who gets the test. Empty, it goes to you ({email}).",
+      "FROM_PREVIEW": "It arrives as: “{from}”",
+      "FROM_HINT": "Change the agent name in “How it handles” and the business name in the email inbox (Settings › Inboxes › Business name).",
+      "FROM_PROFESSIONAL_HINT": "The inbox shows only the business name: change it (or switch to “Friendly name” to show the agent) in Settings › Inboxes.",
+      "FROM_FRIENDLY": "{agent} from {business}"
     },
     "WHEN": {
       "START": "Starts",
@@ -374,6 +384,7 @@
       "SUBTITLE": "{status} · handled by {seller} · {channel}",
       "BACK": "Back to campaigns",
       "EDIT": "Edit",
+      "VIEW_CONFIG": "View setup",
       "PAUSE": "Pause",
       "RESUME": "Resume",
       "DUPLICATE": "Duplicate",
@@ -382,6 +393,7 @@
       "LOAD_ERROR": "Results couldn't be loaded.",
       "ACTION_ERROR": "It couldn't be done.",
       "PAUSED_REASON": "Paused: {reason}",
+      "AI_OFF_BANNER": "Ended with the AI turned off: the AI no longer replies in its conversations; incoming messages are handled by your team.",
       "FUNNEL": "Funnel",
       "PCT": "({pct}%)",
       "STEPS": {
@@ -663,6 +675,8 @@
       "STOP_HINT": "Ends only the real test (cancels its pending messages). The campaign stays Saved; it is not cancelled."
     },
     "FILES": {
+      "REPLACE": "Replace file",
+      "REPLACED": "File replaced: its description and when it goes did not change.",
       "TITLE": "Images and files for this campaign",
       "HINT": "The promo product photo, the event flyer, the catalog… Say what each one is (the seller cannot see the image) and when it goes.",
       "ABOUT_PLACEHOLDER": "What it is (e.g. photo of the promo bundle with its price)",

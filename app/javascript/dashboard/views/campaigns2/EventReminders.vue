@@ -10,6 +10,7 @@
 -->
 <script>
 import MessageChoice from './MessageChoice.vue';
+import TemplateEye from '../readyAgents/TemplateEye.vue';
 
 const DEFAULTS = {
   day_before:
@@ -26,7 +27,7 @@ const DEFAULT_WHO = { day_before: 'pending', hour_before: 'confirmed' };
 
 export default {
   name: 'EventReminders',
-  components: { MessageChoice },
+  components: { MessageChoice, TemplateEye },
   props: {
     brief: { type: Object, required: true },
     // «Redactar con Dali» en el mensaje fijo: la campaña y cómo guardarla antes.
@@ -156,29 +157,43 @@ export default {
     <div v-if="isWhatsapp" class="grid grid-cols-1 gap-2 sm:grid-cols-2">
       <label class="block">
         <span class="field-label">{{ t('TEMPLATE') }}</span>
-        <select
-          :value="reminders.template"
-          class="!mb-0"
-          @change="set('template', $event.target.value)"
-        >
-          <option value="">{{ t('NO_TEMPLATE') }}</option>
-          <option v-for="name in templates" :key="name" :value="name">
-            {{ name }}
-          </option>
-        </select>
+        <span class="flex items-center gap-2">
+          <select
+            :value="reminders.template"
+            class="!mb-0"
+            @change="set('template', $event.target.value)"
+          >
+            <option value="">{{ t('NO_TEMPLATE') }}</option>
+            <option v-for="name in templates" :key="name" :value="name">
+              {{ name }}
+            </option>
+          </select>
+          <TemplateEye
+            v-if="reminders.template"
+            :key="reminders.template"
+            :name="reminders.template"
+          />
+        </span>
       </label>
       <label v-if="anyPending" class="block">
         <span class="field-label">{{ t('PENDING_TEMPLATE') }}</span>
-        <select
-          :value="reminders.pending_template"
-          class="!mb-0"
-          @change="set('pending_template', $event.target.value)"
-        >
-          <option value="">{{ t('SAME_TEMPLATE') }}</option>
-          <option v-for="name in templates" :key="name" :value="name">
-            {{ name }}
-          </option>
-        </select>
+        <span class="flex items-center gap-2">
+          <select
+            :value="reminders.pending_template"
+            class="!mb-0"
+            @change="set('pending_template', $event.target.value)"
+          >
+            <option value="">{{ t('SAME_TEMPLATE') }}</option>
+            <option v-for="name in templates" :key="name" :value="name">
+              {{ name }}
+            </option>
+          </select>
+          <TemplateEye
+            v-if="reminders.pending_template"
+            :key="reminders.pending_template"
+            :name="reminders.pending_template"
+          />
+        </span>
       </label>
       <span class="text-xs text-slate-500 sm:col-span-2">
         {{ t('TEMPLATE_HINT') }}

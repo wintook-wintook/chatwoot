@@ -23,6 +23,10 @@
     "BADGE": "Vendedor IA",
     "NEW_TITLE": "Nueva campaña",
     "EDIT_TITLE": "Modificar campaña",
+    "VIEW_TITLE": "Configuración de la campaña",
+    "VIEW_BANNER": "Solo lectura: esta campaña ya salió. Aquí ves cómo quedó configurada; para cambiar algo, duplícala desde Resultados.",
+    "VIEW_ONLY": "Esta vista es de solo lectura: no se guarda nada.",
+    "VIEW_BACK": "Volver a resultados",
     "SUBTITLE": "La campaña manda el primer mensaje y su Vendedor IA atiende a quien conteste: resuelve dudas, cotiza, agenda y pasa el relevo.",
     "BACK": "Volver a campañas",
     "LOADING": "Cargando…",
@@ -297,7 +301,13 @@
       "CLICKED_HINT": "Sale en lugar del de arriba a quien ya dio clic. Vacío: el de arriba (o, si también está vacío, la IA le pregunta si pudo).",
       "FIRST": "Primer correo",
       "TEST_TO": "Enviar prueba a:",
-      "TEST_TO_INVALID": "Escribe un correo válido."
+      "TEST_TO_INVALID": "Escribe un correo válido.",
+      "TEST_TO_PLACEHOLDER": "tu correo o el de quien lo revisará",
+      "TEST_TO_HINT": "Escribe a quién le llega la prueba. Vacío, te llega a ti ({email}).",
+      "FROM_PREVIEW": "Así llega: «{from}»",
+      "FROM_HINT": "El nombre del agente se cambia en «Cómo atiende» y el del negocio en la bandeja de correo (Ajustes › Bandejas › Nombre del negocio).",
+      "FROM_PROFESSIONAL_HINT": "La bandeja muestra solo el nombre del negocio: cámbialo (o pon «Nombre amigable» para que salga el del agente) en Ajustes › Bandejas.",
+      "FROM_FRIENDLY": "{agent} de {business}"
     },
     "WHEN": {
       "START": "Empieza",
@@ -374,6 +384,7 @@
       "SUBTITLE": "{status} · atiende {seller} · {channel}",
       "BACK": "Volver a campañas",
       "EDIT": "Modificar",
+      "VIEW_CONFIG": "Ver configuración",
       "PAUSE": "Pausar",
       "RESUME": "Reanudar",
       "DUPLICATE": "Duplicar",
@@ -382,6 +393,7 @@
       "LOAD_ERROR": "No se pudieron cargar los resultados.",
       "ACTION_ERROR": "No se pudo hacer.",
       "PAUSED_REASON": "Pausada: {reason}",
+      "AI_OFF_BANNER": "Se terminó con la IA apagada: en sus conversaciones ya no contesta la IA; los mensajes que lleguen los atiende tu equipo.",
       "FUNNEL": "Embudo",
       "PCT": "({pct}%)",
       "STEPS": {
@@ -663,6 +675,8 @@
       "STOP_HINT": "Termina solo la prueba real (cancela sus mensajes que falten). La campaña sigue Guardada; no se cancela."
     },
     "FILES": {
+      "REPLACE": "Reemplazar archivo",
+      "REPLACED": "Archivo reemplazado: su descripción y cuándo va no cambiaron.",
       "TITLE": "Imágenes y archivos de esta campaña",
       "HINT": "La foto del producto en promoción, el flyer del evento, el catálogo… Ponle a cada uno qué es (el vendedor no ve la imagen) y cuándo va.",
       "ABOUT_PLACEHOLDER": "Qué es (p. ej. foto del paquete en promoción con su precio)",

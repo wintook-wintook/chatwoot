@@ -27,9 +27,9 @@ class Cases::Ai::BaseService
     @account = account
   end
 
-  # ¿La cuenta puede usar IA? (hay key configurada)
+  # ¿La cuenta puede usar IA? (su key, o la de Kontrolya en sus días incluidos y bajo el tope; no gasta un uso)
   def available?
-    api_key.present?
+    Kontrolya::AiTrial.available?(@account)
   end
 
   protected
@@ -41,16 +41,16 @@ class Cases::Ai::BaseService
   # Devuelve el contenido (String) o el Hash parseado, o nil ante cualquier fallo.
   def chat(system:, user:, json: false, temperature: 0.2, max_tokens: 600)
     key = api_key
-    return nil if key.blank?
+    return nil if key.blank? || ai_blocked?
 
     body = {
-      model:       model,
-      messages:    [
+      model: model,
+      messages: [
         { role: 'system', content: system },
         { role: 'user',   content: user }
       ],
       temperature: temperature,
-      max_tokens:  max_tokens
+      max_tokens: max_tokens
     }
     body[:response_format] = { type: 'json_object' } if json
 
@@ -89,7 +89,7 @@ class Cases::Ai::BaseService
   # Embeddings en lote (una sola llamada). Recibe un array de textos y devuelve un
   # array de vectores en el MISMO orden (la API conserva el orden por `index`), o
   # nil ante cualquier fallo.
-  def embed_batch(texts)
+  def embed_batch(texts) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
     key = api_key
     return nil if key.blank? || texts.blank?
 
@@ -110,7 +110,7 @@ class Cases::Ai::BaseService
     data = JSON.parse(response.body)['data']
     return nil if data.blank?
 
-    data.sort_by { |d| d['index'] }.map { |d| d['embedding'] }
+    data.sort_by { |d| d['index'] }.map { |d| d['embedding'] } # rubocop:disable Rails/Pluck
   rescue StandardError => e
     Rails.logger.error("[Cases::Ai] batch embedding error: #{e.message}")
     nil
@@ -118,7 +118,7 @@ class Cases::Ai::BaseService
 
   private
 
-  def post(key, body)
+  def post(key, body) # rubocop:disable Metrics/AbcSize
     require 'net/http'
 
     uri               = URI(API_URL)
@@ -132,6 +132,7 @@ class Cases::Ai::BaseService
     request.body             = body.to_json
 
     response = http.request(request)
+    ai_health(response)
     unless response.is_a?(Net::HTTPSuccess)
       Rails.logger.error("[Cases::Ai] OpenAI HTTP #{response.code}: #{response.body.to_s[0, 300]}")
       return nil
@@ -149,6 +150,29 @@ class Cases::Ai::BaseService
     nil
   end
 
+  # Aviso rojo «la IA está detenida» (Kontrolya::AiHealth): lo deja la respuesta real de OpenAI, sin revisar aparte.
+  def ai_health(response) = Kontrolya::AiHealth.record(@account, response)
+
+  # Sin saldo o con la llave mala, no se llama a OpenAI durante la pausa.
+  def ai_blocked? = Kontrolya::AiHealth.blocked?(@account)
+
+  # Un agente o Dali quiso contestar y no hubo llave: por qué (sin conectar, terminaron los días, tope del día).
+  def ai_missing_key! = Kontrolya::AiHealth.missing_key!(@account)
+
+  # Lo que dice Dali (o el Constructor) cuando no pudo contestar: la causa del aviso rojo si la hay, si no `fallback`.
+  def ai_unavailable_text(fallback)
+    cause = Kontrolya::AiHealth.current(@account).to_h['cause']
+    cause ? I18n.t("ai_health.dali.#{cause}") : I18n.t(fallback)
+  end
+
+  # ¿No hay llave? (y deja la causa para el aviso)
+  def ai_key_missing?
+    return false if api_key.present?
+
+    ai_missing_key!
+    true
+  end
+
   # Cuánto esperar a OpenAI; un servicio con mucho texto (p. ej. ConversationAnalyst) lo sube.
   def read_timeout
     READ_TIMEOUT
@@ -158,9 +182,11 @@ class Cases::Ai::BaseService
     ENV.fetch('OPENAI_GPT_MODEL', DEFAULT_MODEL)
   end
 
-  # Cada cuenta usa su propia integración OpenAI (sin fallback a ENV global, multi-tenant).
+  # Cada cuenta usa su propia integración OpenAI (sin fallback a ENV global, multi-tenant). La cuenta recién registrada
+  # usa la de Kontrolya en sus días incluidos (Kontrolya::AiTrial); se lee una vez por servicio = un uso del tope diario.
   def api_key
-    hook = @account.hooks.find_by(app_id: 'openai', status: 'enabled')
-    hook&.settings&.dig('api_key').presence
+    return @api_key if defined?(@api_key)
+
+    @api_key = Kontrolya::AiTrial.key_for(@account)
   end
 end

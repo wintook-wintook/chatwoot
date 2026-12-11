@@ -9,7 +9,11 @@ const mountModal = props =>
       $t: x => x,
       $te: () => false,
       $store: {
-        getters: { 'agents/getAgents': [], 'teams/getTeams': [] },
+        getters: {
+          'agents/getAgents': [],
+          'teams/getTeams': [],
+          getCurrentUserID: 7,
+        },
         dispatch: vi.fn(),
       },
     },
@@ -95,12 +99,55 @@ describe('ReadyAgentModal · asistente paso a paso', () => {
 
     vm.form.name = 'Ana – Facebook';
     vm.toggleInbox(3);
+    // 2026-12-08: al crear, modo rápido (nombre y bandejas → qué le pregunta → a quién se lo pasa).
+    expect(vm.steps).toEqual(['agent', 'questions', 'qualify']);
     vm.next();
-    expect(vm.step).toBe('business');
+    expect(vm.step).toBe('questions');
     vm.back();
     expect(vm.step).toBe('agent');
-    vm.go('files'); // el último: probar y guardar ya no es un paso (el chat siempre está a la derecha)
+    vm.go('qualify');
     expect(vm.isLast).toBe(true);
+    vm.toggleQuick(); // «Ver todos los ajustes»
+    vm.go('agent');
+    vm.next();
+    expect(vm.step).toBe('business');
+    vm.next(); // después de «Tu empresa», lo principal: qué le pregunta
+    expect(vm.step).toBe('questions');
+    vm.go('prices'); // «Precios y cotización» va al último
+    expect(vm.isLast).toBe(true);
+  });
+
+  it('nuevo: el prospecto calificado se le pasa a quien lo crea y sin nadie no se guarda', () => {
+    const { vm } = mountModal({ inboxes: [{ id: 3, name: 'WhatsApp' }] });
+    vm.form.name = 'Ana';
+    vm.toggleInbox(3);
+    expect(vm.form.settings.handoff_user_id).toBe(7);
+    expect(vm.canSave).toBeTruthy();
+    vm.form.settings.handoff_user_id = '';
+    expect(vm.hasHandoff).toBe(false);
+    expect(vm.canSave).toBe(false);
+    vm.form.settings.handoff_team_id = 4;
+    expect(vm.canSave).toBeTruthy();
+  });
+
+  it('«Qué sabe»: las fuentes de soporte y las vacías van aparte', () => {
+    const { vm } = mountModal({
+      sources: [
+        { key: 'canned_response', name: 'Predefinidas', kind: 'canned' },
+        { key: 'google_doc:1', name: 'Precios', kind: 'google_doc' },
+        { key: 'discourse:2', name: 'Foro', kind: 'discourse' },
+        {
+          key: 'google_sheet:3',
+          name: 'Autos',
+          kind: 'google_sheet',
+          empty: true,
+        },
+      ],
+    });
+    expect(vm.mainSources.map(s => s.key)).toEqual(['google_doc:1']);
+    expect(vm.supportSources.map(s => s.key)).toEqual(['discourse:2']);
+    expect(vm.emptySources.map(s => s.key)).toEqual(['google_sheet:3']);
+    expect(vm.priceOptions.map(o => o.value)).not.toContain('google_sheet:3');
   });
 
   it('al editar se puede saltar a cualquier paso', () => {
@@ -130,6 +177,7 @@ describe('ReadyAgentModal · asistente paso a paso', () => {
 describe('ReadyAgentModal · cómo platica', () => {
   it('nuevo: vienen las recomendadas y se mandan con las respuestas', () => {
     const { vm } = mountModal();
+    vm.toggleQuick(); // todos los ajustes
     expect(vm.steps).toContain('talk');
     const { settings } = vm.payload();
     expect(settings).toMatchObject({
@@ -231,5 +279,75 @@ describe('ReadyAgentModal · productos y precios', () => {
       },
     });
     expect(vm.form.settings.price_source).toBe('catalog');
+  });
+
+  // 2026-12-10: al calificar, las acciones aparte de «¿lo pasa a una persona?», y los mensajes finales.
+  it('nuevo: nace apagado, sin acciones, lo pasa a una persona y con los mensajes finales por omisión', () => {
+    const { vm } = mountModal({
+      welcomeDefault: '¡Hola {{contacto}}!',
+      closingDefaults: {
+        qualified: '¡Gracias, {{contacto}}!',
+        handoff: 'Claro.',
+      },
+    });
+    expect(vm.form.enabled).toBe(false);
+    expect(vm.form.settings).toMatchObject({
+      welcome: '¡Hola {{contacto}}!',
+      qualify_actions: [],
+      qualify_handoff: true,
+      closing_message: '¡Gracias, {{contacto}}!',
+      handoff_message: 'Claro.',
+      discard_message: '',
+    });
+  });
+
+  it('un agente de antes (solo objective) se lee igual que funcionaba', () => {
+    const read = objective =>
+      mountModal({
+        agent: { id: 1, name: 'Sofi', inbox_ids: [1], settings: { objective } },
+      }).vm.form.settings;
+    expect(read('handoff')).toMatchObject({
+      qualify_actions: [],
+      qualify_handoff: true,
+    });
+    expect(read('collect')).toMatchObject({
+      qualify_actions: [],
+      qualify_handoff: true,
+    });
+    expect(read('opportunity')).toMatchObject({
+      qualify_actions: ['opportunity'],
+      qualify_handoff: false,
+    });
+    expect(read('appointment')).toMatchObject({
+      qualify_actions: ['appointment'],
+      qualify_handoff: false,
+    });
+  });
+
+  it('crear oportunidad y agendar, y pasarlo: se manda junto, con el objective de antes para lo que aún lo lee', () => {
+    const { vm } = mountModal();
+    vm.toggleAction('opportunity');
+    vm.toggleAction('appointment');
+    expect(vm.appointment).toBe(true);
+    const { settings } = vm.payload();
+    expect(settings).toMatchObject({
+      qualify_actions: ['opportunity', 'appointment'],
+      qualify_handoff: true,
+      objective: 'appointment',
+    });
+  });
+
+  it('«Así le llega»: llena las variables y quita la frase que no aplica', () => {
+    const { vm } = mountModal();
+    vm.form.display_name = 'Eduart';
+    const text =
+      '¡Gracias, {{contacto}}! Tu cita quedó para el {{cita}}. {{asesor}} te escribe {{cuando}}.';
+    expect(vm.closingPreview(text)).toBe(
+      '¡Gracias, Pedro! Ana te escribe en un momento.'
+    );
+    vm.toggleAction('appointment');
+    expect(vm.closingPreview(text)).toContain(
+      'Tu cita quedó para el jueves 12 de diciembre a las 10:00.'
+    );
   });
 });

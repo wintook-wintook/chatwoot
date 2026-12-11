@@ -10,7 +10,7 @@ module Assistant::QuoteRunner
     raise Assistant::Executor::Refused, 'No tienes permiso para crear cotizaciones (Ventas).' unless @grant.writable?(:sales)
 
     contact = @tools.contacts.find(payload['contact_id'])
-    items = @tools.quote_items(payload['items'])
+    items = @tools.quote_items(payload['items'], payload['currency'])
     quote = Quote.transaction { build_assistant_quote(contact, items, payload) }
     done("Cotización #{quote.folio} creada en borrador", "#{base}/tickets/quotes/#{quote.id}")
   rescue ArgumentError, Quotes::Builder::Error => e
@@ -34,8 +34,8 @@ module Assistant::QuoteRunner
       assistant_quote_attrs(contact, payload), create_opportunity: ActiveModel::Type::Boolean.new.cast(payload['create_opportunity'])
     )
     items.each_with_index do |item, index|
-      item = Distributors.item_attrs(@account, quote.price_list_id, item).stringify_keys if @grant.distributor? # su precio
-      quote.items.create!(item.compact.merge('account_id' => @account.id, 'position' => index))
+      item = Distributors.item_attrs(@account, quote.price_list_id, item, grant: @grant, quote: quote).stringify_keys if @grant.distributor?
+      quote.items.create!(item.except('_from_list').compact.merge('account_id' => @account.id, 'position' => index))
     end
     quote.recalculate!
     quote

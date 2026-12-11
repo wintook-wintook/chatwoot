@@ -2,6 +2,8 @@
   Plan-Contratos R1 — Página del contacto › Contratos: lo que tiene contratado
   (monitoreo, iguala, licencia…), cada cuánto se cobra, el próximo cobro, el plazo y
   su estado, con las acciones de cada uno.
+  2026-12-07: también en la organización (organizationId): todos sus contratos, los de sus contactos y los de la
+  empresa sin contacto; se dan de alta y se editan ahí (con su contacto o ninguno).
 -->
 <script>
 import { mapGetters } from 'vuex';
@@ -23,7 +25,8 @@ export default {
   name: 'ContactContractsTab',
   components: { Spinner, ContractForm, ContractActions, OrganizationTag },
   props: {
-    contactId: { type: Number, required: true },
+    contactId: { type: Number, default: null },
+    organizationId: { type: Number, default: null },
   },
   data() {
     return { contracts: [], types: [], loading: true, form: null };
@@ -36,6 +39,7 @@ export default {
   },
   watch: {
     contactId: 'fetch',
+    organizationId: 'fetch',
   },
   mounted() {
     this.fetch();
@@ -51,9 +55,11 @@ export default {
     async fetch() {
       this.loading = true;
       try {
-        const { data } = await ContractsAPI.list({
-          contact_id: this.contactId,
-        });
+        const { data } = await ContractsAPI.list(
+          this.organizationId
+            ? { organization_id: this.organizationId }
+            : { contact_id: this.contactId }
+        );
         this.contracts = data.contracts || [];
       } catch {
         this.contracts = [];
@@ -135,9 +141,20 @@ export default {
               {{ contract.title }}
             </span>
             <OrganizationTag
+              v-if="!organizationId"
               :organization-id="contract.organization_id"
               :contact-id="contactId"
             />
+            <span
+              v-else
+              class="px-1.5 text-xs rounded bg-slate-50 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+            >
+              {{
+                contract.links.contact
+                  ? contract.links.contact.name
+                  : $t('CONTRACTS.FORM.NO_CONTACT')
+              }}
+            </span>
             <span
               class="px-2 py-0.5 text-xs font-medium rounded-full"
               :class="stateChipClass(contract.state)"
@@ -220,6 +237,7 @@ export default {
       :show="!!form"
       :contract="form && form.contract"
       :contact-id="contactId"
+      :organization-id="organizationId"
       :types="types"
       :show-amounts="access.showAmounts"
       @close="form = null"

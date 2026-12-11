@@ -60,8 +60,12 @@ export default {
     visibleChildren() {
       return (this.menuItem.children || []).filter(
         child =>
-          !child.featureFlag ||
-          this.isFeatureEnabledonAccount(this.accountId, child.featureFlag)
+          (!child.featureFlag ||
+            this.isFeatureEnabledonAccount(
+              this.accountId,
+              child.featureFlag
+            )) &&
+          (!child.visibleGetter || this.$store.getters[child.visibleGetter])
       );
     },
     // Con `childLimit` se ven los primeros N; los demás con «Mostrar más». La opción
@@ -391,6 +395,7 @@ export default {
         :label="child.translate ? $t(`SIDEBAR.${child.label}`) : child.label"
         :label-color="child.color"
         :should-truncate="child.truncateLabel"
+        :wrap-label="child.wrapLabel"
         :icon="child.icon || computedInboxClass(child)"
         :warning-icon="computedInboxErrorClass(child)"
         :show-child-count="showChildCount(child.count)"

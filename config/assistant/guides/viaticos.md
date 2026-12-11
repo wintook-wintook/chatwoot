@@ -5,7 +5,7 @@ areas: [sales]
 keywords: [viaticos, gastos, gasto, gasolina, casetas, comida, hospedaje, estacionamiento, ticket, factura, comprobante, anticipo, anticipo de viaticos, reembolso, reembolsar, aprobar gasto, rechazar gasto, chofer, choferes, capturista, capturar gastos, vendedor, gastos del equipo, cerrar viaje, saldo del anticipo, regresa, se le debe]
 pages: [travel_expenses]
 sources: [app/javascript/dashboard/views/travelExpenses/*.vue, app/controllers/api/v1/accounts/travel_expenses_controller.rb, app/services/travel_expenses/*.rb, app/models/travel_expense.rb, app/models/travel_advance.rb, app/javascript/dashboard/i18n/locale/es/travelExpenses.json, config/kontrolya/modules.yml]
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 Llevar los gastos de quienes salen (vendedores y choferes): gasolina, casetas, comida, hospedaje, estacionamiento, refacciones en ruta. Cada gasto con su ticket se revisa, se aprueba o rechaza y se reembolsa; también se dan anticipos de viaje que se comprueban con los gastos.
@@ -14,11 +14,11 @@ Llevar los gastos de quienes salen (vendedores y choferes): gasolina, casetas, c
 - Ventas › «Control de viáticos» ([[travel_expenses]]). Sale si el módulo «Venta en ruta y reparto» está prendido en Ajustes › Tu empresa › Módulos ([[business_modules]]).
 - Arriba eliges el periodo («Desde» y «Hasta») y ves el «Total del periodo». Las pestañas: «Registro», «Por revisar», «Reembolsos y anticipos» y «Reportes».
 - El vendedor también llega con «Registrar gasto» desde su Ruta de hoy ([[venta_en_ruta]]).
-- Los choferes no son usuarios: son contactos de tu empresa (la organización marcada en Ajustes › Tu empresa › «Uso interno»). Ver [[tu_empresa]].
+- Los choferes no son usuarios: son contactos de tu empresa (la organización marcada en Ajustes › Tu empresa › «Uso interno», [[internal_use]]). Ver [[tu_empresa]].
 
 ## Quién hace qué
 - El vendedor registra sus propios gastos y ve solo los suyos.
-- El capturista registra a nombre de cualquiera (usuarios y choferes): es el permiso «Capturar viáticos a nombre de otros» de su rol (Ajustes › Roles).
+- El capturista registra a nombre de cualquiera (usuarios y choferes): es el permiso «Capturar viáticos a nombre de otros» de su rol (Ajustes › Roles, [[roles]]).
 - Quien aprueba (permiso «Aprobar y reembolsar viáticos»; Supervisor y Administrador ya lo traen) revisa, reembolsa y da anticipos.
 
 ## Cómo se hace
@@ -42,7 +42,7 @@ Llevar los gastos de quienes salen (vendedores y choferes): gasolina, casetas, c
 
 ### Reportes
 - Pestaña «Reportes» (con las fechas de arriba): total gastado, por persona (y lo que vendió cada vendedor en el periodo: oportunidades ganadas y, con Venta en ruta, sus pedidos), por tipo de gasto y por camión o equipo.
-- Al registrar un gasto puedes elegir el «Camión o vehículo» (los equipos de tu empresa); al elegir un chofer se pone su camión habitual de la Flotilla.
+- Al registrar un gasto puedes elegir el «Camión o vehículo» (los equipos de tu empresa); al elegir un chofer se pone su camión habitual de Catálogos › Ventas › Rutas y flotilla ([[route_fleet]]).
 
 ## Preguntas frecuentes
 - ¿Necesito factura? No: basta el ticket; la factura es opcional.

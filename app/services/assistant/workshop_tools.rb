@@ -35,8 +35,10 @@ module Assistant::WorkshopTools
     return [nil, nil] unless asset
 
     orders = cases.where(customer_asset_id: asset.id).includes(:case_type, :case_type_column, :assignee).order(created_at: :desc)
-    hidden = asset.contact_id && !contacts.exists?(asset.contact_id) && !orders.exists?
-    hidden ? [nil, nil] : [asset, orders]
+    owner_seen = contacts.exists?(asset.contact_id ? { id: asset.contact_id } : { organization_id: asset.organization_id })
+    return [asset, orders] if owner_seen || orders.exists?
+
+    [nil, nil]
   end
 
   # «Taller de uso interno»: si es de tu empresa, lo que lleva gastado («¿cuánto llevamos gastado en la grúa 3?»).
@@ -64,7 +66,7 @@ module Assistant::WorkshopTools
 
   def equipment_ref(asset)
     type = asset.equipment_type
-    { found: true, equipment: asset.display_name, identifier: asset.identifier, type: type&.name, owner: asset.contact&.name,
+    { found: true, equipment: asset.display_name, identifier: asset.identifier, type: type&.name, owner: asset.client_name,
       contact_id: asset.contact_id, meter: asset.meter_value&.to_f, meter_unit: type&.meter_unit }
   end
 

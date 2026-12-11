@@ -38,7 +38,7 @@ Ajustes › Casos y etapas, con estas opciones: Reglas de automatización, Intel
    - Seguimiento automático: redacta seguimientos al cliente según el estado del caso.
    - Plan de mi día: en «Mi día» explica en qué orden y bloques hacer las tareas (no cambia el orden).
    - Resumen del negocio: «Explícame la semana» en el Resumen del negocio.
-   - Análisis de conversaciones: en el Resumen del negocio analiza a pedido una muestra de conversaciones del período (envía su texto a OpenAI).
+   - Análisis de conversaciones: en Informes › Conversaciones › Análisis de conversaciones analiza a pedido una muestra de conversaciones del período, del equipo o de una persona (envía su texto a OpenAI). Detalle en [[informes]].
 4. Pulsa «Guardar». Necesita una integración de OpenAI activa en Integraciones; si no la hay, la pantalla lo avisa.
 
 ### Parámetros de ventas

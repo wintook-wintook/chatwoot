@@ -37,4 +37,15 @@ RSpec.describe Assistant::PageLinks do
     guide = tools.call('read_guide', { 'key' => 'contratos' })[:result]
     expect(guide[:pages]['contracts']).to eq('Clientes › Contratos')
   end
+
+  it 'la ruta del menú escrita a mano también sale como liga (aunque cambie lo de en medio), sin tocar las ligas' do
+    text = links('Ve a **Catálogos › Ventas › Tipos de cita** y luego a Ajustes › Roles; ya era liga: [[quotes]].')
+    expect(text).to eq("Ve a [[#{prefix}/appointment-types|Catálogos › Ventas › Tipos de cita]] y luego a " \
+                       "[[#{prefix}/settings/roles/list|Ajustes › Roles]]; ya era liga: [[#{prefix}/tickets/quotes|Ventas › Cotizaciones]].")
+  end
+
+  it 'junta la ruta en negritas separadas con «>» y quita las ligas web inventadas' do
+    text = links('Ve a **Ajustes** > **Bandejas de Entrada**. Ver [la guía](https://www.kontrolya.com/guia/x).')
+    expect(text).to eq("Ve a [[#{prefix}/settings/inboxes/list|Ajustes › Bandejas de Entrada]]. Ver la guía.")
+  end
 end

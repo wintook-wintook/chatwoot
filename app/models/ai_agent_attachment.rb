@@ -42,7 +42,8 @@ class AiAgentAttachment < ApplicationRecord
   validate :owner_present
   validate :name_format
   validate :file_must_be_attached
-  validate :whatsapp_limits, on: :create
+  # Al subirlo y al reemplazarlo («Reemplazar archivo»).
+  validate :whatsapp_limits, if: -> { new_record? || attachment_changes['file'].present? }
 
   # Lo que WhatsApp acepta (los agentes los mandan por ahí): imagen JPG/PNG hasta 5 MB, video o audio
   # hasta 16 MB, documento hasta 100 MB.

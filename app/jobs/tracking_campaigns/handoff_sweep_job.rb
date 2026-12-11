@@ -32,6 +32,8 @@ class TrackingCampaigns::HandoffSweepJob < ApplicationJob
 
   def sweep(tracking, now)
     return if TrackingCampaigns::HandoffAttention.check(tracking)
+    # La bandeja prendió su escalamiento después de la entrega: ese manda (2026-12-09).
+    return if Conversations::Escalation::Settings.on?(tracking.conversation&.inbox)
 
     remind(tracking, now) if due?(tracking.handoff_due_at, tracking.handoff_reminded_at, now)
     escalate(tracking, now) if due?(tracking.handoff_escalate_at, tracking.handoff_escalated_at, now)

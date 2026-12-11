@@ -45,7 +45,7 @@ class Academy::Practice
     organization = contact.organization
     ActiveRecord::Base.transaction do
       @account.case_tickets.where(contact_id: contact.id).find_each(&:destroy!)
-      contact.destroy!
+      ContactDeletionGuard.bypass { contact.destroy! } # el ejercicio limpia lo suyo (2026-12-09)
       organization.destroy! if organization && organization.contacts.reload.none?
     end
     @contact = nil

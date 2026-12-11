@@ -16,7 +16,7 @@ sources:
   - app/services/contracts/renewals.rb
   - app/services/contracts/included.rb
   - app/models/contract_type.rb
-reviewed: 2026-12-03
+reviewed: 2026-12-07
 ---
 ## Para qué sirve
 Un contrato es lo que un cliente paga o renueva cada cierto tiempo: monitoreos, igualas, licencias, pólizas, membresías… Lleva cuánto se cobra, cada cuánto, el próximo cobro y el plazo.
@@ -30,14 +30,15 @@ Un contrato es lo que un cliente paga o renueva cada cierto tiempo: monitoreos, 
 
 ## Cómo se hace
 ### Crear un contrato
-1. Pulsa «Nuevo contrato» en Clientes › Contratos o en la ficha del contacto › Ventas › «Contratos».
-2. Elige el cliente: «Organización (opcional)» y «Contacto» (desde la ficha ya viene puesto y no se pregunta).
+1. Pulsa «Nuevo contrato» en Clientes › Contratos, en la ficha del contacto › Ventas › «Contratos» o en la página de la organización › Ventas › «Contratos».
+2. Elige el cliente: «Organización (opcional)» y «Contacto» (desde la ficha ya viene puesto y no se pregunta). Desde la organización eliges su «Contacto» o «Sin contacto (de la empresa)»: el contrato es de la empresa.
 3. Elige el «Tipo de contrato»: se llenan solos cada cuánto se cobra, el plazo y si se renueva solo (los puedes cambiar). Si no hay tipos te dice «Primero da de alta un tipo de contrato en Catálogos › Tipos de contrato.».
-4. Si quieres, elige un producto en «Del catálogo (opcional)» y escribe el «Concepto» (ej. Monitoreo 24/7). Contacto, tipo y concepto son obligatorios.
+4. Si quieres, elige un producto en «Del catálogo (opcional)» y escribe el «Concepto» (ej. Monitoreo 24/7). El cliente (contacto u organización), el tipo y el concepto son obligatorios.
 5. «Cantidad», «Precio por periodo» y «Moneda».
 6. «Se cobra cada» (número y días, semanas, meses o años), «Inicio» y «Próximo cobro» (vacío = el día de inicio).
 7. «Plazo (meses)» (vacío = sin plazo), la casilla «Se renueva solo al terminar el plazo», «Equipo ligado (opcional)», «Responsable» (o «Sin responsable»), los «Datos de …» propios del tipo y «Notas».
-8. Pulsa «Guardar». Al editar sale también «Estado»: Activo, Suspendido o Cancelado.
+8. Pulsa «Guardar». Al editar sale también «Estado»: Activo, Suspendido o Cancelado; si es de una organización, también cambias o quitas su «Contacto».
+- Un contrato sin contacto: su renovación, sus avisos y su campaña de renovación van al contacto principal de la organización (ver [[organizaciones]]).
 
 ### Precio del catálogo o precio especial
 1. Al elegir un producto se marca «Usar el precio del producto»: si el precio cambia en Catálogos › Productos y servicios, el contrato se actualiza solo. El precio del producto es el de su lista predeterminada («Precio de lista»).

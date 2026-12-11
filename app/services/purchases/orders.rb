@@ -54,9 +54,9 @@ module Purchases::Orders
 
   def notify(ticket, part, actor)
     text = I18n.with_locale(ticket.account.locale.presence || I18n.default_locale) do
-      I18n.t('purchases.notice', name: ticket.contact&.name.to_s.split.first.to_s, item: part.description)
+      I18n.t('purchases.notice', name: ticket.notify_contact&.name.to_s.split.first.to_s, item: part.description)
     end
-    CustomerNotice.new(ticket.account, ticket.contact, sender: actor || ticket.assignee).deliver(text)
+    CustomerNotice.new(ticket.account, ticket.notify_contact, sender: actor || ticket.assignee).deliver(text)
   end
 
   def delivery_task!(ticket, part, actor, result)

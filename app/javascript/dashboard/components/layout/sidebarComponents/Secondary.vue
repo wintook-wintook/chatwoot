@@ -124,7 +124,9 @@ export default {
       immediate: true,
       handler(config) {
         const needsSettings = ((config && config.menuItems) || []).some(
-          item => item.visibleGetter
+          item =>
+            item.visibleGetter ||
+            (item.children || []).some(child => child.visibleGetter)
         );
         if (needsSettings && !this.caseSettingsRequested) {
           this.caseSettingsRequested = true;

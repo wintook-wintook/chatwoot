@@ -85,11 +85,31 @@ RSpec.describe 'Case Conversations API' do
       expect(ticket.case_events.conversation_unlinked.last.payload).to include('display_id' => extra.display_id)
     end
 
-    it 'no quita la principal' do
+    it 'quita la principal: sube la adicional más antigua' do
       delete "#{base}/#{primary.display_id}", headers: admin.create_new_auth_token, as: :json
 
-      expect(response).to have_http_status(:unprocessable_entity)
-      expect(ticket.reload.conversation).to eq(primary)
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body['promoted_display_id']).to eq(extra.display_id)
+      expect(ticket.reload.conversation).to eq(extra)
+      expect(ticket.extra_conversations).to be_empty
+    end
+
+    it 'quita la principal sin adicionales: el caso se queda sin principal' do
+      ticket.extra_conversation_links.destroy_all
+      delete "#{base}/#{primary.display_id}", headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body['promoted_display_id']).to be_nil
+      expect(ticket.reload.conversation).to be_nil
+    end
+
+    it 'desde la conversación: sus casos (principal o adicional)' do
+      get "/api/v1/accounts/#{account.id}/conversations/#{extra.display_id}/case_links", headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body['cases']).to contain_exactly(include('id' => ticket.id, 'primary' => false, 'editable' => true))
+      get "/api/v1/accounts/#{account.id}/conversations/#{loose.display_id}/case_links", headers: admin.create_new_auth_token, as: :json
+      expect(response.parsed_body['cases']).to eq([])
     end
 
     it 'si cambia el contacto del caso, suelta las adicionales' do

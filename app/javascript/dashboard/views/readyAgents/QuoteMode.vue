@@ -20,8 +20,10 @@ export default {
     // Campaña de Ofrecer: solo borrador o mandarla, con sus textos (precio de promoción); los agentes listos, todo.
     modes: { type: Array, default: () => ['off', 'draft', 'send'] },
     labels: { type: Object, default: null },
+    // Atención a clientes (2026-12-08): el seguimiento de la cotización va en la pestaña Seguimiento; aquí solo una línea.
+    followElsewhere: { type: Boolean, default: false },
   },
-  emits: ['input'],
+  emits: ['input', 'goFollow'],
   methods: {
     t(key, params) {
       return this.$t(`READY_AGENTS.QUOTE.${key}`, params);
@@ -71,7 +73,30 @@ export default {
           <span class="block text-xs text-slate-500">{{ t('CART_HINT') }}</span>
         </span>
       </label>
-      <label class="flex flex-wrap items-center gap-2 mt-2 text-sm">
+      <p
+        v-if="followElsewhere"
+        class="flex flex-wrap items-center gap-1 m-0 mt-2 text-xs text-slate-600"
+        data-test="quote-follow-line"
+      >
+        {{
+          value.follow === false
+            ? $t('READY_AGENTS.PRICE_QUOTE.FOLLOW_LINE_OFF')
+            : $t('READY_AGENTS.PRICE_QUOTE.FOLLOW_LINE', {
+                days: value.follow_days || 3,
+              })
+        }}
+        <button
+          type="button"
+          class="font-medium text-woot-600 hover:underline"
+          @click="$emit('goFollow')"
+        >
+          {{ $t('READY_AGENTS.PRICE_QUOTE.FOLLOW_EDIT') }}
+        </button>
+      </p>
+      <label
+        v-if="!followElsewhere"
+        class="flex flex-wrap items-center gap-2 mt-2 text-sm"
+      >
         <input
           type="checkbox"
           class="!m-0"
@@ -91,7 +116,7 @@ export default {
         </select>
         {{ t(value.mode === 'draft' ? 'DAYS_DRAFT' : 'DAYS') }}
       </label>
-      <template v-if="value.follow !== false">
+      <template v-if="value.follow !== false && !followElsewhere">
         <label class="block">
           <span class="field-label">{{ t('TEMPLATE') }}</span>
           <select

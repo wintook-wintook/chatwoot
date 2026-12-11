@@ -1542,6 +1542,9 @@ export default {
     // contacto) y también el externo cuyo contacto se borró después
     // (contact_id → NULL por la FK nullify), que no es interno.
     noContactName(ticket) {
+      // Un caso de la organización sin contacto (2026-12-07): su organización.
+      if (ticket.organization_name && !ticket.is_internal)
+        return ticket.organization_name;
       return (
         this.assigneeName(ticket) ||
         this.$t('CASE_TICKETS.INTERNAL.NO_ASSIGNEE')

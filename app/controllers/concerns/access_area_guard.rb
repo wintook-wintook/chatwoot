@@ -16,7 +16,8 @@ module AccessAreaGuard
   # 'cases' = Ventas o Servicio (la clase de cada caso decide; ver Access::Grant).
   AREA_BY_CONTROLLER = {
     'conversations' => %w[conversations conversations/assignments conversations/labels conversations/messages
-                          conversations/participants conversations/draft_messages conversations/direct_uploads],
+                          conversations/participants conversations/draft_messages conversations/direct_uploads
+                          bulk_actions],
     'clients' => %w[contacts contacts/conversations contacts/contact_inboxes contacts/labels contacts/notes contacts/owners contacts/summaries
                     actions/contact_merges
                     organizations organization_addresses client_portal_links],
@@ -36,6 +37,12 @@ module AccessAreaGuard
                      case_sla_policies case_portals case_settings case_folio_configs case_outcome_reasons task_outcomes case_rules
                      case_ai_configs kanban_processes kanban_type_processes access_roles]
   }.transform_values { |names| names.map { |name| "api/v1/accounts/#{name}" } }.freeze
+
+  # POST que no cambian la conversación para nadie más: buscar, filtrar y marcar como leída/no leída (lo de cada
+  # usuario). Con Conversaciones en «Ve todo (sin cambiar)» se tienen que poder usar.
+  READ_ONLY_POSTS = {
+    'api/v1/accounts/conversations' => %w[filter search_by_contacts update_last_seen unread]
+  }.freeze
 
   included do
     before_action :enforce_access_area
@@ -62,7 +69,23 @@ module AccessAreaGuard
   def area_permits_request?(area, strict)
     return false if strict && !area_allowed?(area)
 
-    request.get? || area_writable?(area)
+    request.get? || area_writable?(area) || read_only_post? || internal_conversation_request?(area)
+  end
+
+  def read_only_post?
+    READ_ONLY_POSTS.fetch(controller_path, []).include?(action_name)
+  end
+
+  # feat/chat_interno: «Interno» no es de clientes; ahí manda InternalChannel::Access (sus participantes), no el
+  # nivel de Conversaciones: quien solo ve conversaciones de clientes sí escribe en sus chats internos.
+  def internal_conversation_request?(area)
+    return false unless area == 'conversations' && controller_path.start_with?('api/v1/accounts/conversations')
+
+    display_id = controller_path == 'api/v1/accounts/conversations' ? params[:id] : params[:conversation_id]
+    return false if display_id.blank?
+
+    Current.account.conversations.exists?(display_id: display_id,
+                                          inbox_id: InternalChannel::Access.internal_inbox_ids(Current.account))
   end
 
   # [área, estricta?] del controlador actual; nil si no pertenece a ninguna.

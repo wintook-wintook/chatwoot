@@ -40,6 +40,7 @@ const ctxWith = overrides => {
 const can = coworkerEvent => {
   const ctx = { coworkerEvent };
   ctx.coworkerCanEdit = computed.coworkerCanEdit.call(ctx);
+  ctx.coworkerCanEditItem = computed.coworkerCanEditItem.call(ctx);
   return {
     cancel: computed.coworkerCanCancel.call(ctx),
     del: computed.coworkerCanDelete.call(ctx),
@@ -54,6 +55,15 @@ describe('GoogleCalendarView · evento de un compañero (F5)', () => {
       cancel: false,
       del: false,
     });
+  });
+
+  // 2026-12-07 — sin Google pero con su tarea agendada editable (responsable o Agenda en «Todo»).
+  it('con can_edit de su tarea agendada: Cancelar, sin Eliminar en Google', () => {
+    expect(
+      can(
+        event({ canSchedule: false, agendaItem: { id: 7 }, canEditItem: true })
+      )
+    ).toEqual({ cancel: true, del: false });
   });
 
   it('con permiso: tarea agendada → Cancelar; solo Google → Eliminar', () => {

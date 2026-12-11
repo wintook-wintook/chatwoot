@@ -17,6 +17,11 @@ export default {
       type: Boolean,
       default: false,
     },
+    // El nombre largo baja a un segundo renglón en vez de cortarse (p. ej. Informes › Conversaciones).
+    wrapLabel: {
+      type: Boolean,
+      default: false,
+    },
     icon: {
       type: String,
       default: '',
@@ -58,8 +63,10 @@ export default {
     active-class="active"
   >
     <li
-      class="font-medium h-7 my-1 hover:bg-slate-25 hover:text-bg-50 flex items-center px-2 rounded-md dark:hover:bg-slate-800"
+      class="font-medium my-1 hover:bg-slate-25 hover:text-bg-50 flex items-center px-2 rounded-md dark:hover:bg-slate-800"
       :class="{
+        'h-7': !wrapLabel,
+        'min-h-[1.75rem] py-1': wrapLabel,
         'bg-woot-25 dark:bg-slate-800': isActive,
         'text-ellipsis overflow-hidden whitespace-nowrap max-w-full':
           shouldTruncate,
@@ -90,7 +97,12 @@ export default {
           :style="{ backgroundColor: labelColor }"
         />
         <div
-          class="items-center flex overflow-hidden whitespace-nowrap text-ellipsis w-full justify-between"
+          class="items-center flex overflow-hidden w-full justify-between"
+          :class="
+            wrapLabel
+              ? 'whitespace-normal leading-tight'
+              : 'whitespace-nowrap text-ellipsis'
+          "
         >
           <span
             :title="menuTitle"

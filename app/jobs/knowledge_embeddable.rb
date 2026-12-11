@@ -27,7 +27,6 @@ module KnowledgeEmbeddable
   end
 
   def openai_api_key(account)
-    hook = account.hooks.find_by(app_id: 'openai', status: 'enabled')
-    hook&.settings&.dig('api_key').presence
+    Kontrolya::AiTrial.key_for(account, count: false)
   end
 end

@@ -18,6 +18,7 @@ class Motor2::Skills::Knowledge < Motor2::Skills::Base
     said = Array(history).select { |m| m[:role].to_s == 'user' }.map { |m| m[:content].to_s.squish }.compact_blank
     last = said.last.to_s
     @customer_words = last.split.size <= SHORT_WORDS && said.size > 1 ? "#{said[-2]} #{last}" : last
+    @recent = recent_lines(history)
     @search = nil # se armó antes (on?) sin sus palabras
   end
 
@@ -85,7 +86,38 @@ class Motor2::Skills::Knowledge < Motor2::Skills::Base
   end
 
   def search
-    @search ||= Motor2::Search.new(config.account, config.sources, conversation: @turn.conversation, customer_words: @customer_words)
+    @search ||= Motor2::Search.new(config.account, config.sources, conversation: @turn.conversation, customer_words: @customer_words,
+                                                                   context: { subjects: -> { subjects }, recent: @recent.to_s })
+  end
+
+  # Sujeto en curso (Plan-Motor-Agentes §11.17 #9, 2026-12-10): lo que el cliente ya dijo (guardar_dato y sus respuestas)
+  # que es el nombre de una predefinida «Ficha» («Derecho» → «Licenciatura en Derecho — Costos»). Con eso el selector no
+  # escoge la ficha de otro sujeto cuando la pregunta no lo nombra («¿y cuánto cuesta?»). Solo valores que son de una
+  # ficha: uno que no lo es («en línea») dejaría fuera fichas buenas.
+  MAX_SUBJECTS = 3
+
+  def subjects
+    values = said_values
+    return [] if values.empty?
+
+    titles = config.account.canned_responses.where(kind: 'ficha').pluck(:short_code)
+    values.select { |v| titles.any? { |t| KnowledgeBase::Selection.same_subject?(t, v) } }.first(MAX_SUBJECTS)
+  end
+
+  # Lo que guardó de la plática (datos y respuestas), solo textos cortos con letras.
+  def said_values
+    [state['data'], state['answers']].flat_map { |h| h.to_h.values }.map { |v| v.to_s.squish }
+                                     .select { |v| v.length.between?(2, 80) && v.match?(/\p{L}/) }.uniq
+  end
+
+  # Los últimos mensajes («Cliente: … / Asesor: …»), como los que el 1.0 le da al selector.
+  RECENT = 5
+  RECENT_ROLES = %w[user assistant].freeze
+
+  def recent_lines(history)
+    Array(history).select { |m| RECENT_ROLES.include?(m[:role].to_s) && m[:content].present? }.last(RECENT)
+                  .map { |m| "#{m[:role].to_s == 'user' ? 'Cliente' : 'Asesor'}: #{ContactTrackings::ContextLine.brief(m[:content])}" }
+                  .join("\n")
   end
 
   # proyecto@predefinidas_que_contestan: qué escogió la búsqueda nueva, para el probador.

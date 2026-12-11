@@ -193,6 +193,49 @@ RSpec.describe 'Google Calendar coworkers API', type: :request do
       expect(rows.pluck('agent_id')).to eq([beto.id])
       expect(rows.first['events']).to eq([])
     end
+
+    # 2026-12-07 — aunque solo vea lo suyo, ve las tareas del compañero donde participa (o es responsable).
+    it 'con «solo lo suyo» sí ve las tareas del compañero donde participa, con liga, invitados y cliente' do
+      as_seller(viewer)
+      contact = create(:contact, account: account, name: 'Cliente Uno')
+      shared = meeting(dani, 'Demo Calendly', contact: contact, meeting_url: 'https://meet.google.com/abc',
+                                              attendee_emails: ['cliente@x.com'], description: 'Respuestas largas')
+      CaseMeetingParticipant.create!(account: account, case_meeting: shared, user: viewer)
+      meeting(dani, 'Ajena')
+      google_answers({})
+
+      get "#{base_url}/coworkers/events", params: range.merge(agent_ids: [dani.id]), headers: viewer.create_new_auth_token
+
+      event = response.parsed_body['coworkers'].first['events'].sole
+      expect(event).to include('summary' => 'Demo Calendly', 'description' => 'Respuestas largas', 'client_name' => 'Cliente Uno',
+                               'meeting_url' => 'https://meet.google.com/abc', 'attendee_emails' => ['cliente@x.com'])
+      # Participar no basta para cambiarla (sin Agenda en «Todo» ni «Hacer cambios»).
+      expect(event['agenda_item']).to include('id' => shared.id, 'can_edit' => false, 'status' => 'scheduled')
+    end
+
+    it 'can_edit: con Agenda en «Todo» o con «Hacer cambios» del responsable en Google' do
+      mirrored = meeting(beto, 'Visita', google_event_id: 'g1')
+      google_answers(
+        'beto@gmail.com' => { code: 200, access_role: 'writer',
+                              items: [{ 'id' => 'g1', 'summary' => 'Visita', 'start' => { 'dateTime' => at.iso8601 },
+                                        'end' => { 'dateTime' => (at + 1.hour).iso8601 } }] }
+      )
+      as_seller(viewer)
+
+      get "#{base_url}/coworkers/events", params: range.merge(agent_ids: [beto.id]), headers: viewer.create_new_auth_token
+
+      event = response.parsed_body['coworkers'].first['events'].sole
+      expect(event['agenda_item']).to include('id' => mirrored.id, 'can_edit' => true)
+    end
+
+    it 'el estado de cada compañero dice que siempre se ven las tareas compartidas' do
+      as_seller(viewer)
+      google_answers({})
+
+      get "#{base_url}/coworkers", headers: viewer.create_new_auth_token, as: :json
+
+      expect(response.parsed_body['coworkers']).to all(include('shared_agenda' => true, 'agenda' => false))
+    end
   end
 
   describe 'GET /availability (D1)' do

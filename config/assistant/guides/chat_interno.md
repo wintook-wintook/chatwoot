@@ -11,13 +11,13 @@ sources:
   - app/javascript/dashboard/components/layout/sidebarComponents/Secondary.vue
   - app/services/internal_channel/*.rb
   - app/controllers/api/v1/accounts/internal_channels_controller.rb
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 El Chat interno es para platicar con tus compañeros dentro de la plataforma, sin que lo vea ningún cliente: con todo el equipo, con un equipo de trabajo o uno a uno.
 
 ## Dónde está
-En el menú de Conversaciones, después de Todas las Conversaciones, Menciones y No Atendidas (y Vista de bandeja, si la tienes): «Chat interno». Si tienes mensajes sin leer, ahí sale cuántos.
+En el menú de Conversaciones ([[conversations]]), después de Todas las Conversaciones, Menciones y No Atendidas (y Vista de bandeja, si la tienes, y Agentes de IA) y antes de los equipos, las bandejas y las etiquetas: «Chat interno». Si tienes mensajes sin leer, ahí sale cuántos.
 
 ## Cómo se hace
 ### Entrar a una sala

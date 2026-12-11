@@ -135,11 +135,26 @@ export default {
         this.loading = false;
       }
     },
+    clientName(contract) {
+      const { contact, organization } = contract.links;
+      return (contact && contact.name) || (organization && organization.name);
+    },
     goTo(page) {
       this.page = page;
       this.fetch();
     },
+    // Sin contacto (de la empresa): abre su organización.
     openContact(contract) {
+      if (!contract.contact_id && contract.organization_id) {
+        this.$router.push({
+          name: 'organization_detail',
+          params: {
+            accountId: this.$route.params.accountId,
+            organizationId: contract.organization_id,
+          },
+        });
+        return;
+      }
       this.$router.push({
         name: 'contact_profile_dashboard',
         params: {
@@ -342,7 +357,7 @@ export default {
                 class="p-0 font-medium text-left text-woot-600 dark:text-woot-300 hover:underline"
                 @click="openContact(contract)"
               >
-                {{ contract.links.contact && contract.links.contact.name }}
+                {{ clientName(contract) }}
               </button>
             </td>
             <td class="px-3 py-2">

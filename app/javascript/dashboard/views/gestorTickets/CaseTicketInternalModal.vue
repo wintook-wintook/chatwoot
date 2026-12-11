@@ -8,6 +8,8 @@
   Tablero: recibe la clase (solo ofrece sus tipos) y el tipo elegido, y pide el
   CLIENTE. En Soporte es opcional (sin cliente = caso interno, como siempre);
   una oportunidad (Comercial) lo exige y lleva sus datos comerciales.
+  2026-12-07: con organización y sin contacto el caso es de la organización (antes salía interno y la perdía);
+  desde la ficha de la organización llega con ella elegida (presetOrganization).
 -->
 <script>
 import { fetchEffectiveOwnerId } from 'dashboard/helper/contactOwnerDefault';
@@ -46,6 +48,8 @@ export default {
     // Plan-Casos E2 — alta desde Lista/Tablero: clase y tipo del encabezado.
     caseClass: { type: String, default: '' },
     presetTypeId: { type: [String, Number], default: '' },
+    // Desde la organización: ya elegida ({ id, name }).
+    presetOrganization: { type: Object, default: null },
   },
   emits: ['close', 'created', 'updated'],
   data() {
@@ -84,7 +88,7 @@ export default {
       },
       contact: null, // Plan-Casos E2 — cliente elegido (null = caso interno)
       ownerAssigneeId: null, // responsable fijo del contacto elegido
-      organization: null, // Plan-Organizaciones O2 — opcional; filtra los contactos
+      organization: this.presetOrganization, // Plan-Organizaciones O2 — opcional; filtra los contactos
       // 2K — valores de los campos personalizados del tipo seleccionado
       customValues: {},
     };
@@ -142,8 +146,9 @@ export default {
       return this.itilEnabled ? 'grid grid-cols-3' : '';
     },
     // Una oportunidad siempre es de un cliente; en Soporte es opcional.
+    // Con organización ya hay cliente: el contacto es opcional (también en una oportunidad).
     contactRequired() {
-      return this.isCommercial;
+      return this.isCommercial && !this.organization;
     },
     formClass() {
       return (
@@ -153,14 +158,15 @@ export default {
     // El botón dice lo que se va a crear: sin contacto, un caso de Soporte es interno.
     submitLabel() {
       const name = this.formClass.toUpperCase();
-      if (name === 'SUPPORT' && !this.contact) {
+      if (name === 'SUPPORT' && !this.contact && !this.organization) {
         return this.$t('CASE_TICKETS.INTERNAL.SUBMIT');
       }
       return this.$t(`CASE_TICKETS.CREATE.SUBMIT.${name}`);
     },
     headerTitle() {
       if (this.isEdit) return this.$t('CASE_TICKETS.EDIT.TITLE');
-      if (!this.caseClass) return this.$t('CASE_TICKETS.INTERNAL.TITLE');
+      if (!this.caseClass && !this.presetOrganization)
+        return this.$t('CASE_TICKETS.INTERNAL.TITLE');
       return this.$t('CASE_TICKETS.CREATE.TITLE', {
         name: this.selectedType?.name || '',
       });
@@ -397,13 +403,7 @@ export default {
       try {
         const ticket = await this.$store.dispatch('caseTickets/createTicket', {
           // Plan-Casos E2 — con cliente es un caso suyo; sin cliente, interno.
-          ...(this.contact
-            ? {
-                contact_id: this.contact.id,
-                organization_id: this.organization && this.organization.id,
-                ...this.commercialPayload(),
-              }
-            : { internal: true }),
+          ...this.clientPayload(),
           assignee_id: this.form.assignee_id || undefined,
           team_id: this.form.team_id || undefined,
           case_type_id: this.form.case_type_id,
@@ -423,12 +423,13 @@ export default {
           ...(this.isProject ? projectPayload(this.form) : {}),
         });
         this.$emitter.emit('newToastMessage', {
-          message: this.contact
-            ? this.$t(
-                `CASE_TICKETS.CREATE.SUCCESS.${this.formClass.toUpperCase()}`,
-                { folio: ticket.folio || `#${ticket.id}` }
-              )
-            : this.$t('CASE_TICKETS.INTERNAL.SUCCESS'),
+          message:
+            this.contact || this.organization
+              ? this.$t(
+                  `CASE_TICKETS.CREATE.SUCCESS.${this.formClass.toUpperCase()}`,
+                  { folio: ticket.folio || `#${ticket.id}` }
+                )
+              : this.$t('CASE_TICKETS.INTERNAL.SUCCESS'),
         });
         this.$emit('created', ticket);
         this.$emit('close');
@@ -441,6 +442,21 @@ export default {
     },
     // Plan-Casos E2 — vacío = no se manda (el backend pone la moneda de la
     // cuenta y la probabilidad de la etapa inicial).
+    // Con contacto es suyo; solo con organización, de la organización; sin ninguno, interno.
+    clientPayload() {
+      if (this.contact)
+        return {
+          contact_id: this.contact.id,
+          organization_id: this.organization && this.organization.id,
+          ...this.commercialPayload(),
+        };
+      if (this.organization)
+        return {
+          organization_id: this.organization.id,
+          ...this.commercialPayload(),
+        };
+      return { internal: true };
+    },
     commercialPayload() {
       if (!this.isCommercial) return {};
       const f = this.form;
@@ -628,7 +644,7 @@ export default {
 
             <!-- Plan-Organizaciones O2 — organización (opcional; filtra los contactos) -->
             <div
-              v-if="!isEdit && caseClass"
+              v-if="!isEdit && (caseClass || presetOrganization)"
               class="flex flex-col col-span-2 gap-1"
             >
               <span
@@ -644,7 +660,7 @@ export default {
 
             <!-- Plan-Casos E2 — cliente (solo en el alta por clase) -->
             <div
-              v-if="!isEdit && caseClass"
+              v-if="!isEdit && (caseClass || presetOrganization)"
               class="flex flex-col col-span-2 gap-1"
             >
               <span
@@ -673,6 +689,8 @@ export default {
                 {{
                   contactRequired
                     ? $t('CASE_TICKETS.CREATE.CONTACT_REQUIRED')
+                    : organization
+                    ? $t('CASE_TICKETS.CREATE.ORGANIZATION_ONLY_HINT')
                     : $t('CASE_TICKETS.CREATE.CONTACT_INTERNAL_HINT')
                 }}
               </span>

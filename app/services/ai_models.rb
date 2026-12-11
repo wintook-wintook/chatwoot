@@ -9,6 +9,7 @@
 #   agents                agentes 2.0, agentes listos y Seguimiento IA (habla con clientes: sigue reglas y
 #                         secuencias; gpt-4o-mini se saltaba preguntas, gpt-4.1-mini no — medido el 19/11)
 #   review                entrenador, juez y pruebas del probador, «Pasar a 2.0» (pocas llamadas, debe razonar)
+#   builder               Constructor de CRM con Dali (arma la cuenta platicando; pocas pláticas, debe razonar)
 # Los internos que ya se midieron tienen su modelo en su propio servicio (la tabla los enseña):
 #   KnowledgeBase::Selector::MODEL (escoger respuestas predefinidas) y SheetQueryService (hojas en modo
 #   «Datos», gpt-4o-mini escrito en #openai_chat: si se cambia allá, cambiar SHEETS aquí).
@@ -18,6 +19,8 @@ module AiModels
   DALI_ANALYSIS = 'gpt-4o-mini'
   AGENTS = 'gpt-4.1-mini'
   REVIEW = 'gpt-4.1-mini'
+  # Constructor de CRM con Dali (Plan-Constructor-CRM): es la venta y la primera impresión; pocas pláticas por cuenta.
+  BUILDER = 'gpt-4.1'
   SHEETS = 'gpt-4o-mini' # el que usa SheetQueryService (solo para la tabla)
 
   module_function
@@ -29,6 +32,7 @@ module AiModels
       { key: 'dali_analysis', model: DALI_ANALYSIS },
       { key: 'agents', model: AGENTS },
       { key: 'review', model: REVIEW },
+      { key: 'builder', model: BUILDER },
       { key: 'canned_selector', model: KnowledgeBase::Selector::MODEL },
       { key: 'sheets', model: SHEETS },
       { key: 'agents_v1', model: nil },

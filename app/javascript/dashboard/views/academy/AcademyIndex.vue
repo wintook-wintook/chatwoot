@@ -47,6 +47,7 @@ export default {
     ...mapGetters({
       currentUser: 'getCurrentUser',
       getAccount: 'accounts/getAccount',
+      currentRole: 'getCurrentRole',
     }),
     accountId() {
       return this.$route.params.accountId;
@@ -67,6 +68,16 @@ export default {
     // Los primeros pasos de la cuenta (solo administradores): terminados → «¡Listo!».
     firstSteps() {
       return this.allModules.find(mod => mod.key === 'bienvenida') || null;
+    },
+    // Dali incluido (Kontrolya::AiTrial): días que le quedan con la llave de Kontrolya, o que ya terminaron.
+    aiTrial() {
+      const trial = (this.board && this.board.ai_trial) || {};
+      if (!this.onWelcome || this.currentRole !== 'administrator') return null;
+      return ['trial', 'ended'].includes(trial.source) ? trial : null;
+    },
+    // Plan-Constructor-CRM — la tarjeta «Arma tu Kontrolya con Dali» (solo el Administrador, como la pantalla).
+    showBuilder() {
+      return this.onWelcome && this.currentRole === 'administrator';
     },
     firstName() {
       const name = (this.currentUser && this.currentUser.name) || '';
@@ -305,6 +316,58 @@ export default {
                 : t('WELCOME.INTRO_MEMBER')
             }}
           </p>
+        </div>
+        <!-- Bienvenida: Dali incluido (la llave de OpenAI de Kontrolya los primeros días) -->
+        <div
+          v-if="aiTrial"
+          class="flex flex-wrap items-center justify-between gap-3 p-3 mb-3 text-sm border rounded-lg"
+          :class="
+            aiTrial.source === 'trial'
+              ? 'bg-green-50 border-green-100 text-green-800 dark:bg-green-900/20 dark:border-green-800 dark:text-green-200'
+              : 'bg-amber-50 border-amber-100 text-amber-800 dark:bg-amber-900/20 dark:border-amber-800 dark:text-amber-200'
+          "
+        >
+          <span>
+            {{
+              aiTrial.source === 'trial'
+                ? t('WELCOME.AI_TRIAL', {
+                    days: aiTrial.days_left,
+                    date: aiTrial.until,
+                  })
+                : t('WELCOME.AI_TRIAL_ENDED')
+            }}
+          </span>
+          <router-link
+            :to="{
+              name: 'settings_applications_integration',
+              params: { accountId, integration_id: 'openai' },
+            }"
+            class="font-medium underline"
+          >
+            {{ t('WELCOME.AI_TRIAL_CONNECT') }}
+          </router-link>
+        </div>
+        <!-- Bienvenida: arma tu Kontrolya platicando con Dali (Constructor de CRM) -->
+        <div
+          v-if="showBuilder"
+          class="flex flex-wrap items-center justify-between gap-3 p-4 mb-3 border rounded-lg bg-white border-slate-100 dark:bg-slate-800 dark:border-slate-700"
+        >
+          <div class="min-w-0">
+            <p
+              class="m-0 text-sm font-semibold text-slate-800 dark:text-slate-100"
+            >
+              {{ t('WELCOME.BUILDER_TITLE') }}
+            </p>
+            <p class="m-0 text-sm text-slate-600 dark:text-slate-300">
+              {{ t('WELCOME.BUILDER_TEXT') }}
+            </p>
+          </div>
+          <router-link
+            :to="{ name: 'crm_builder', params: { accountId } }"
+            class="px-3 py-2 text-sm font-medium text-white rounded-md bg-woot-500 hover:bg-woot-600"
+          >
+            {{ t('WELCOME.BUILDER_GO') }}
+          </router-link>
         </div>
         <div v-if="board && tabTotal" class="flex items-center gap-3">
           <div

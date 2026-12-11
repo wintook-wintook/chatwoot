@@ -82,6 +82,18 @@ export default {
     taken() {
       return new Set(this.attendees.map(e => e.toLowerCase()));
     },
+    // 2026-12-07 — los del equipo también existen como contactos (organización Kontrolya): un
+    // contacto que se llama igual que alguien del equipo no se ofrece; va el usuario del equipo.
+    agentNames() {
+      if (!this.searchAgents) return new Set();
+      return new Set(
+        (this.agents || []).flatMap(a =>
+          [a.available_name, a.name]
+            .filter(Boolean)
+            .map(name => name.trim().toLowerCase())
+        )
+      );
+    },
     agentOptions() {
       const q = this.query.trim().toLowerCase();
       if (!q || !this.searchAgents) return [];
@@ -112,6 +124,14 @@ export default {
       return this.contacts
         .filter(c => c.email && !this.taken.has(c.email.toLowerCase()))
         .filter(c => !this.agentsByEmail[c.email.toLowerCase()])
+        .filter(
+          c =>
+            !this.agentNames.has(
+              String(c.name || '')
+                .trim()
+                .toLowerCase()
+            )
+        )
         .map(c => ({
           key: `contact-${c.id}`,
           type: 'contact',
@@ -275,6 +295,12 @@ export default {
       }
       if (this.options.length === 1) {
         this.pick(this.options[0]);
+        return true;
+      }
+      // 2026-12-07 — entre las opciones hay un solo usuario del equipo: es él (no «correo no válido»).
+      const agents = this.options.filter(o => o.type === 'agent');
+      if (agents.length === 1) {
+        this.pick(agents[0]);
         return true;
       }
       // Varios del equipo parecidos («Ana», «Ana Laura»): el que se llama justo así.

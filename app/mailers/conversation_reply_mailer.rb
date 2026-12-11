@@ -1,5 +1,6 @@
 class ConversationReplyMailer < ApplicationMailer
   include ConversationReplyMailerHelper
+  include ConversationReplyMailerAttachments
   default from: ENV.fetch('MAILER_SENDER_EMAIL', 'Chatwoot <accounts@chatwoot.com>')
   layout :choose_layout
 
@@ -26,6 +27,7 @@ class ConversationReplyMailer < ApplicationMailer
     @messages = @messages.reject { |m| m.template? && !m.input_csat? }
     return false if @messages.count.zero?
 
+    attach_message_files(@messages)
     prepare_mail(false)
   end
 
@@ -34,8 +36,11 @@ class ConversationReplyMailer < ApplicationMailer
 
     init_conversation_attributes(message.conversation)
     @message = message
-#new code
-    @previous_message = @conversation.messages.chat.where.not(id: message).last
+    # Un toque de campaña llega como correo nuevo: no cita el mensaje anterior (ver #campaign_touch?).
+    @previous_message = @conversation.messages.chat.where.not(id: message).last unless campaign_touch?
+    # Y sus bloques «Botón» llegan como botón, no como liga (TrackingCampaigns::EmailButtons).
+    @campaign_touch = campaign_touch?
+    attach_message_files([message])
     reply_mail_object = prepare_mail(true)
     message.update(source_id: reply_mail_object.message_id)
   end
@@ -85,7 +90,7 @@ class ConversationReplyMailer < ApplicationMailer
   end
 
   def sender_name(sender_email)
-    if @inbox.friendly?
+    if @inbox.friendly? && custom_sender_name.present?
       I18n.t('conversations.reply.email.header.friendly_name', sender_name: custom_sender_name, business_name: business_name,
                                                                from_email: sender_email)
     else
@@ -97,9 +102,16 @@ class ConversationReplyMailer < ApplicationMailer
     @message || @conversation.messages.outgoing.last
   end
 
+  # Un Agente IA (ContactTrackings::AgentIdentity) firma con su nombre («Andrés de Marketing»), no con el usuario con
+  # que se guarda; sin nombre, sale solo el negocio.
   def custom_sender_name
-    current_message&.sender&.available_name || @agent&.available_name || 'Notifications'
+    message = current_message
+    return message.sender_name if ai_agent_message?(message)
+
+    message&.sender&.available_name || @agent&.available_name || 'Notifications'
   end
+
+  def ai_agent_message?(message) = message.present? && message.content_attributes.to_h.with_indifferent_access[:ai_agent].present?
 
   def business_name
     @inbox.business_name || @inbox.name
@@ -114,7 +126,7 @@ class ConversationReplyMailer < ApplicationMailer
     return "[##{@conversation.display_id}] #{I18n.t('conversations.reply.email_subject')}" if subject.nil?
 
     chat_count = @conversation.messages.chat.count
-    if chat_count > 1
+    if chat_count > 1 && !campaign_touch?
       "Re: #{subject}"
     else
       subject
@@ -153,7 +165,15 @@ class ConversationReplyMailer < ApplicationMailer
     "<conversation/#{@conversation.uuid}/messages/#{last_message&.id}@#{channel_email_domain}>"
   end
 
+  # Toque de campaña (Messages::MessageBuilder#mark_campaign_touch): cada envío llega como correo independiente en la
+  # bandeja del contacto, sin agruparse en hilo. Cuando el contacto contesta, la respuesta sí va en el hilo.
+  def campaign_touch?
+    @message.present? && @message.content_attributes.to_h.with_indifferent_access[:campaign_touch].present?
+  end
+
   def in_reply_to_email
+    return if campaign_touch?
+
     conversation_reply_email_id || "<account/#{@account.id}/conversation/#{@conversation.uuid}@#{channel_email_domain}>"
   end
 

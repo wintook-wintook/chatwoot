@@ -5,7 +5,8 @@
 #   - si la marcan «no llegó» (CaseMeeting no_show), al rato le ofrece otro horario (lo mueve el agente con
 #     sus herramientas de citas cuando contesta).
 # Dentro de las 24 h de WhatsApp se escribe libre; si ya pasaron, con la plantilla que eligió la empresa
-# (Motor2::LateMessage). Si se movió o canceló la cita, el aviso viejo no sale.
+# (Motor2::LateMessage). Si se movió o canceló la cita, el aviso viejo no sale. Con un tipo de cita (Agenda avanzada)
+# los avisos son del tipo y aquí no se programa nada (type_owns?).
 module Motor2::AppointmentNotice
   BEFORE = 24.hours
   SHORT_BEFORE = 2.hours
@@ -14,14 +15,24 @@ module Motor2::AppointmentNotice
   module_function
 
   def schedule!(tracking, meeting)
-    function = Motor2::Config.for(tracking).function
-    return unless function.respond_to?(:appointment_notice) && function.appointment_notice[:on]
+    return if type_owns?(meeting) || !notice_on?(tracking)
 
     at = meeting.starts_at - BEFORE
     at = meeting.starts_at - SHORT_BEFORE if at < 1.hour.from_now
     stamp = meeting.starts_at.iso8601
     Motor2::AppointmentNoticeJob.set(wait_until: at).perform_later(tracking.id, meeting.id, 'reminder', stamp) if at.future?
     Motor2::AppointmentNoticeJob.set(wait_until: meeting.ends_at + NO_SHOW_AFTER).perform_later(tracking.id, meeting.id, 'no_show', stamp)
+  end
+
+  # Un solo dueño de los avisos (2026-12-09): la cita de un tipo con Agenda avanzada la avisa el tipo (confirmación un
+  # día antes y «si falta, otra fecha»: Booking::AfterBooking / StatusJob); el agente no manda los suyos.
+  def notice_on?(tracking)
+    function = Motor2::Config.for(tracking).function
+    function.respond_to?(:appointment_notice) && function.appointment_notice[:on]
+  end
+
+  def type_owns?(meeting)
+    meeting.appointment_type.present? && meeting.account.capability?(:booking_pro)
   end
 
   # ¿Sigue tocando? (la misma cita, a la misma hora, y en el estado que corresponde).

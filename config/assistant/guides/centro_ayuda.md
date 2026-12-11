@@ -5,13 +5,13 @@ areas: [service]
 keywords: [centro de ayuda, help center, articulo, articulos, nuevo articulo, publicar articulo, borrador, archivado, archivar, mis articulos, categoria, categorias, nueva categoria, idioma, idiomas, agregar idioma, portal de ayuda, nuevo portal, dominio personalizado, slug, logo, color del tema, texto del encabezado, autoservicio, preguntas frecuentes, insertar articulo, meta titulo, seo, ligar a la bandeja, guias de dali, guia de dali]
 pages: [help_center]
 sources: [app/javascript/dashboard/routes/dashboard/helpcenter/**/*.vue, app/javascript/dashboard/routes/dashboard/helpcenter/helpcenter.routes.js, app/javascript/dashboard/i18n/locale/es/helpCenter.json, app/models/concerns/dali_guide_article.rb, app/javascript/dashboard/routes/dashboard/settings/inbox/Settings.vue]
-reviewed: 2026-12-03
+reviewed: 2026-12-09
 ---
 ## Para qué sirve
 El Centro de ayuda es una página pública con artículos (cómo se usa, preguntas frecuentes, políticas) para que tus clientes resuelvan solos sin escribirte. Puedes tener varios portales, cada uno con sus categorías y sus idiomas. No es lo mismo que los Portales del cliente, donde el cliente abre y consulta solicitudes.
 
 ## Dónde está
-- Agentes IA › Centro de Ayuda, justo debajo de «Base de Conocimiento» (sus artículos son una de las fuentes que leen los agentes: «Artículos de ayuda» en «Qué sabe»). Adentro tiene su propio menú: «Todos los Artículos», «Mis Artículos», «Borrador», «Archivado», «Configuración» y la lista de categorías.
+- Agentes IA › Centro de Ayuda ([[help_center]]), justo debajo de «Base de Conocimiento» ([[knowledge_sources]]; sus artículos son una de las fuentes que leen los agentes: «Artículos de ayuda» en «Qué sabe»). Adentro tiene su propio menú: «Todos los Artículos», «Mis Artículos», «Borrador», «Archivado», «Configuración» y la lista de categorías.
 - La página pública queda en la dirección de la plataforma con /hc/slug-del-portal/idioma (o en tu dominio personalizado).
 
 ## Cómo se hace
@@ -46,7 +46,7 @@ Mientras no lo publiques queda en «Borrador».
 4. En la lista de idiomas puedes marcar uno como «Predeterminado» o eliminarlo.
 
 ### Mandar un artículo en una conversación
-1. Liga el Centro de ayuda a la bandeja: Ajustes › Bandejas de Entrada › «Ajustes» de la bandeja; en la pestaña «Ajustes» elige el portal en «Centro de ayuda» y pulsa «Guardar».
+1. Liga el Centro de ayuda a la bandeja: Ajustes › Bandejas de Entrada ([[inboxes]]) › «Ajustes» de la bandeja; en la pestaña «Ajustes» elige el portal en «Centro de ayuda» y pulsa «Guardar».
 2. Al contestar, pulsa el ícono «Insertar artículo desde el Centro de Ayuda», busca el artículo y pulsa «Insertar enlace».
 
 ## Dudas frecuentes
@@ -54,7 +54,7 @@ Mientras no lo publiques queda en «Borrador».
 - En «Configuraciones del portal» cada portal tiene «Visitar sitio» (abre su página pública), «Configuraciones», «Agregar idioma» y «Eliminar».
 - Para cambiar el nombre, el slug, el logo o los colores, entra a «Configuración» y usa las pestañas «Información básica» (botón «Actualizar configuraciones básicas») y «Personalización del portal».
 - Si eliminas un portal («Sí, eliminar portal»), su página pública deja de existir.
-- No confundas el Centro de ayuda con Ajustes › Portales › Portal de servicio: ahí el cliente abre solicitudes y consulta su folio.
+- No confundas el Centro de ayuda con Ajustes › Portales › Portal de servicio ([[client_portals]]): ahí el cliente abre solicitudes y consulta su folio.
 - Un artículo del portal «Guías de Dali» (solo existe en la cuenta de Kontrolya) trae en «Configuraciones del Artículo» la sección «Guía de Dali»: «Clave» (no se cambia), «Áreas», «Palabras clave», «Pantallas» y «Revisada el». Dali usa ese artículo para contestar en todas las cuentas; editarlo no borra esos datos.
 
 ## Quién puede

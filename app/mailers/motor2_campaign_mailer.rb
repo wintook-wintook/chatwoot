@@ -11,6 +11,8 @@ class Motor2CampaignMailer < ActionMailer::Base # rubocop:disable Rails/Applicat
   def test_touch(to:, subject:, body:, signature: nil, attachment_ids: [])
     attach_files(attachment_ids)
     html = ChatwootMarkdownRenderer.new([body, signature.presence].compact.join("\n\n")).render_message
+    # Igual que el toque real (ConversationReplyMailer#email_reply): el bloque «Botón» llega como botón.
+    html = TrackingCampaigns::EmailButtons.render(html)
     mail(to: to, subject: "[Prueba] #{subject.presence || 'Correo de tu campaña'}") do |format|
       format.html { render html: html.to_s.html_safe } # rubocop:disable Rails/OutputSafety
     end
