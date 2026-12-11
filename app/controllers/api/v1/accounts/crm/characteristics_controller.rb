@@ -18,7 +18,7 @@ class Api::V1::Accounts::Crm::CharacteristicsController < Api::V1::Accounts::Crm
   end
 
   def usage_count(record)
-    record.articles.count
+    record.articles_count
   end
 
   def in_use_message(count)
