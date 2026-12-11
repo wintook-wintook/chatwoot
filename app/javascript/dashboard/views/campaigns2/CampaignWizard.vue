@@ -42,6 +42,7 @@ import SurveyQuestions from './SurveyQuestions.vue';
 import SurveyLow from './SurveyLow.vue';
 import RenewDue from './RenewDue.vue';
 import RenewPay from './RenewPay.vue';
+import CommunicateMessage from './CommunicateMessage.vue';
 import FollowUpPlan from 'dashboard/views/readyAgents/FollowUpPlan.vue';
 import { fillTemplate, sampleValues, signatureOf } from './campaignFlow';
 import readOnly from './readOnly';
@@ -92,7 +93,22 @@ const SURVEY_STEPS = [
 ];
 // Recordar: qué contratos y en qué días antes de vencer → cómo se paga → mensajes → respuestas → lanzar.
 const RENEW_STEPS = ['due', 'pay', 'messages', 'replies', 'review'];
-const KINDS = ['offer', 'invite', 'reactivate', 'renew', 'survey'];
+// Comunicar: lo que comunicas (qué, acuse de recibido, la ficha y el flyer) → a quién → mensajes → respuestas → lanzar.
+const COMMUNICATE_STEPS = [
+  'notice',
+  'audience',
+  'messages',
+  'replies',
+  'review',
+];
+const KINDS = [
+  'offer',
+  'invite',
+  'reactivate',
+  'renew',
+  'survey',
+  'communicate',
+];
 const FILTER_TYPE_CONTACT = 'contact';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ATTENDEE_STATUSES = [
@@ -134,6 +150,8 @@ const blankForm = () => ({
     relay_team_id: '',
     // Invitar: recordatorios a los que confirmaron (EventReminders).
     reminders: {},
+    // Comunicar: repeticiones programadas [{ at: 'AAAA-MM-DDTHH:MM' }] (TrackingCampaigns::CommunicateRepeats).
+    repeats: [],
   },
   touches: {
     attempts: 2,
@@ -193,6 +211,7 @@ export default {
     SurveyLow,
     RenewDue,
     RenewPay,
+    CommunicateMessage,
     FollowUpPlan,
   },
   data() {
@@ -289,9 +308,9 @@ export default {
       const to = (this.testTo || '').trim();
       return !!to && !EMAIL_PATTERN.test(to);
     },
-    // Encuesta e invitación no llevan relevo: solo a quién pasa el que pide una persona.
+    // Encuesta, invitación y Comunicar no llevan relevo: solo a quién pasa el que pide una persona.
     relayChoices() {
-      return ['survey', 'invite'].includes(this.kind)
+      return ['survey', 'invite', 'communicate'].includes(this.kind)
         ? ['person']
         : ['agent', 'person'];
     },
@@ -318,6 +337,9 @@ export default {
     isRenew() {
       return this.kind === 'renew';
     },
+    isCommunicate() {
+      return this.kind === 'communicate';
+    },
     // Las variables que se pueden poner en el correo según el tipo (las llena cada contacto: ContactFacts).
     emailVars() {
       const base = ['contacto', 'empresa'];
@@ -335,12 +357,19 @@ export default {
     },
     // Proceso guiado (sus propios pasos, respuestas compactas, «Cómo atiende» avanzado).
     guided() {
-      return this.isInvite || this.offerLike || this.isSurvey || this.isRenew;
+      return (
+        this.isInvite ||
+        this.offerLike ||
+        this.isSurvey ||
+        this.isRenew ||
+        this.isCommunicate
+      );
     },
     guideKey() {
       if (this.isInvite) return 'INVITE';
       if (this.isSurvey) return 'SURVEY_FLOW';
       if (this.isRenew) return 'RENEW_FLOW';
+      if (this.isCommunicate) return 'COMMUNICATE_FLOW';
       return this.isReactivate ? 'REACT_FLOW' : 'OFFER_FLOW';
     },
     steps() {
@@ -348,6 +377,7 @@ export default {
       if (this.isReactivate) return REACTIVATE_STEPS;
       if (this.isSurvey) return SURVEY_STEPS;
       if (this.isRenew) return RENEW_STEPS;
+      if (this.isCommunicate) return COMMUNICATE_STEPS;
       return this.isOffer ? OFFER_STEPS : STEPS;
     },
     // Las audiencias de cada tipo (Reactivar: primero «no compran desde N días»).
@@ -460,6 +490,8 @@ export default {
     // Sub-pestañas de «Mensajes»: la información completa (WhatsApp) y lo de cada tipo, aparte.
     messageTabs() {
       const tabs = [this.isEmail ? 'emails' : 'touches'];
+      // Comunicar: solo el mensaje y sus repeticiones (sin «Información completa» ni «Si contesta y luego se calla»).
+      if (this.isCommunicate) return tabs;
       if (this.isWhatsapp) tabs.push('info');
       if (this.isInvite) tabs.push('reminders');
       // Ofrecer y Reactivar con vigencia: el «Último aviso» antes de que termine (TrackingCampaigns::LastCall).
@@ -620,13 +652,7 @@ export default {
           ? this.t('REVIEW.STARTS_AT', { at: fmt(f.scheduled_for) })
           : this.t('REVIEW.STARTS_NOW'),
         this.reviewEnd(fmt),
-        this.isRenew
-          ? this.t('RENEW_FLOW.PACE', { days: this.renewOffsets.join(', ') })
-          : this.t(this.followUps ? 'REVIEW.PACE' : 'REVIEW.PACE_NONE', {
-              n: this.followUps,
-              every: f.touches.every_value,
-              unit: this.t(`SIM.UNITS.${f.touches.every_unit}`),
-            }),
+        this.reviewPace(fmt),
         f.daily_cap
           ? this.t(f.brief.warmup ? 'REVIEW.CAP_WARMUP' : 'REVIEW.CAP', {
               n: f.daily_cap,
@@ -732,6 +758,11 @@ export default {
           ];
         }
       }
+      // Comunicar: no se insiste: solo el primer mensaje, sin objetivo (se pueden agregar recordatorios).
+      if (kind === 'communicate') {
+        this.form.touches.attempts = 1;
+        this.touchDefaultsFrom = null;
+      }
       // Reactivar: la audiencia de entrada es «no compran desde hace 180 días».
       if (kind === 'reactivate') {
         this.form.audience.source = { type: 'inactive', days: 180 };
@@ -747,6 +778,14 @@ export default {
     },
     'form.brief.offer_goal'() {
       if (!this.loading) this.resetLabels();
+    },
+    // Comunicar: el primer mensaje y una plantilla (o correo) por cada repetición programada.
+    'form.brief.repeats': {
+      deep: true,
+      handler(list) {
+        if (this.isCommunicate)
+          this.form.touches.attempts = 1 + (list || []).length;
+      },
     },
     // Recordar: un toque por cada día elegido; la muestra se vuelve a contar.
     'form.brief.renew_source': {
@@ -851,6 +890,97 @@ export default {
           ? {}
           : { agenda: e.description }),
       };
+    },
+    // «Revisar»: cada cuánto se le vuelve a escribir (Comunicar y Recordar, en sus fechas).
+    reviewPace(fmt) {
+      const { touches, brief } = this.form;
+      if (this.isRenew)
+        return this.t('RENEW_FLOW.PACE', {
+          days: this.renewOffsets.join(', '),
+        });
+      if (this.isCommunicate) {
+        const dates = (brief.repeats || []).map(r => fmt(r.at));
+        return dates.length
+          ? this.t('COMMUNICATE_FLOW.PACE', { dates: dates.join(' · ') })
+          : this.t('COMMUNICATE_FLOW.PACE_NONE');
+      }
+      return this.t(this.followUps ? 'REVIEW.PACE' : 'REVIEW.PACE_NONE', {
+        n: this.followUps,
+        every: touches.every_value,
+        unit: this.t(`SIM.UNITS.${touches.every_unit}`),
+      });
+    },
+    messageTabLabel(tab) {
+      if (tab === 'info' && this.isSurvey)
+        return this.t('MESSAGES.TABS.questions');
+      if (this.isCommunicate) return this.t('COMMUNICATE_FLOW.TAB');
+      return this.t(`MESSAGES.TABS.${tab}`);
+    },
+    // Comunicar: las repeticiones programadas, hasta 4. Se guardan como el momento exacto (ISO con zona); en pantalla,
+    // la hora local del navegador.
+    repeatLocal(iso) {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      const pad = v => String(v).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(
+        d.getDate()
+      )}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    },
+    // Cada repetición va con su plantilla y su correo: se ordenan y se quitan juntos (el primero es el mensaje).
+    repeatRows() {
+      const { templates, emails } = this.form.touches;
+      return (this.form.brief.repeats || []).map((row, i) => ({
+        at: row.at,
+        template: templates[i + 1] || '',
+        email: emails[i + 1] || { body: '', blocks: [] },
+      }));
+    },
+    saveRepeats(rows) {
+      const sorted = [...rows].sort((a, b) => new Date(a.at) - new Date(b.at));
+      const { touches, brief } = this.form;
+      touches.templates = [
+        touches.templates[0] || '',
+        ...sorted.map(r => r.template),
+      ];
+      touches.emails = [
+        touches.emails[0] || { body: '', blocks: [] },
+        ...sorted.map(r => r.email),
+      ];
+      this.$set(
+        brief,
+        'repeats',
+        sorted.map(r => ({ at: r.at }))
+      );
+    },
+    // La nueva: al día siguiente de la última, a las 9, con la plantilla del primer mensaje.
+    addRepeat() {
+      const rows = this.repeatRows();
+      const last = rows.length
+        ? new Date(rows[rows.length - 1].at)
+        : new Date();
+      const next = new Date(last);
+      next.setDate(next.getDate() + 1);
+      next.setHours(9, 0, 0, 0);
+      this.saveRepeats([
+        ...rows,
+        {
+          at: next.toISOString(),
+          template: this.form.touches.templates[0] || '',
+          email: { body: '', blocks: [] },
+        },
+      ]);
+    },
+    setRepeat(index, local) {
+      const d = new Date(local);
+      if (Number.isNaN(d.getTime())) return;
+      this.saveRepeats(
+        this.repeatRows().map((row, i) =>
+          i === index ? { ...row, at: d.toISOString() } : row
+        )
+      );
+    },
+    removeRepeat(index) {
+      this.saveRepeats(this.repeatRows().filter((_r, i) => i !== index));
     },
     pickKind(kind) {
       this.showKindPicker = false;
@@ -1477,6 +1607,16 @@ export default {
             :files-version="filesVersion"
             @photo="attachPhoto"
             @catalog="offerItems = { ...$event }"
+            @files="filesVersion += 1"
+          />
+
+          <!-- Comunicar · 1 · Lo que comunicas: qué, acuse de recibido, lo que sabe la IA y el flyer -->
+          <CommunicateMessage
+            v-if="step === 'notice'"
+            :brief.sync="form.brief"
+            :kit="kit"
+            :campaign-id="campaignId"
+            :save="save"
           />
 
           <!-- Encuesta · 1 · Las preguntas con tipo · 2 · Si califica bajo -->
@@ -1997,11 +2137,7 @@ export default {
                 data-view-ok
                 @click="messageTab = tab"
               >
-                {{
-                  tab === 'info' && isSurvey
-                    ? t('MESSAGES.TABS.questions')
-                    : t(`MESSAGES.TABS.${tab}`)
-                }}
+                {{ messageTabLabel(tab) }}
               </button>
             </div>
 
@@ -2017,6 +2153,51 @@ export default {
               <p v-if="isRenew" class="m-0 text-sm">
                 {{ t('RENEW_FLOW.PACE', { days: renewOffsets.join(', ') }) }}
               </p>
+              <!-- Comunicar: repeticiones en fechas; se detienen con el acuse de recibido o la baja -->
+              <section
+                v-else-if="isCommunicate"
+                class="flex flex-col gap-2 p-3 border rounded-md border-slate-100 dark:border-slate-700"
+                data-test="communicate-repeats"
+              >
+                <p class="m-0 text-sm font-semibold">
+                  {{ t('COMMUNICATE_FLOW.REPEATS.TITLE') }}
+                </p>
+                <p class="m-0 text-xs text-slate-500">
+                  {{
+                    form.brief.offer_goal === 'receipt'
+                      ? t('COMMUNICATE_FLOW.REPEATS.HINT_RECEIPT')
+                      : t('COMMUNICATE_FLOW.REPEATS.HINT')
+                  }}
+                </p>
+                <div
+                  v-for="(row, i) in form.brief.repeats || []"
+                  :key="i"
+                  class="flex flex-wrap items-center gap-2 text-sm"
+                >
+                  {{ t('COMMUNICATE_FLOW.REPEATS.ROW', { n: i + 1 }) }}
+                  <input
+                    :value="repeatLocal(row.at)"
+                    type="datetime-local"
+                    class="!mb-0 !w-56"
+                    @change="setRepeat(i, $event.target.value)"
+                  />
+                  <woot-button
+                    variant="clear"
+                    color-scheme="alert"
+                    size="small"
+                    icon="delete"
+                    @click="removeRepeat(i)"
+                  />
+                </div>
+                <button
+                  v-if="(form.brief.repeats || []).length < 4"
+                  type="button"
+                  class="self-start text-sm text-woot-600 hover:underline"
+                  @click="addRepeat"
+                >
+                  {{ t('COMMUNICATE_FLOW.REPEATS.ADD') }}
+                </button>
+              </section>
               <template v-else>
                 <div class="flex flex-wrap items-center gap-2 text-sm">
                   {{ t('MESSAGES.TOUCHES') }}
@@ -2268,7 +2449,7 @@ export default {
           <!-- Invitar: a quién pasa si pide una persona y «Cómo atiende» en opciones avanzadas -->
           <template v-if="step === 'replies' && guided">
             <section
-              v-if="isInvite"
+              v-if="isInvite || isCommunicate"
               class="grid grid-cols-1 gap-2 p-3 border rounded-md sm:grid-cols-2 border-slate-100 dark:border-slate-700"
             >
               <p class="m-0 text-sm font-semibold sm:col-span-2">
@@ -2719,6 +2900,7 @@ export default {
               </div>
               <CampaignSimulator
                 v-if="moreTest === 'simulate'"
+                :is-communicate="isCommunicate"
                 :campaign-id="campaignId"
                 :save="save"
                 :payload="chatPayload"
@@ -2734,6 +2916,7 @@ export default {
             </template>
             <CampaignSimulator
               v-else-if="testTab === 'simulate'"
+              :is-communicate="isCommunicate"
               :campaign-id="campaignId"
               :save="save"
               :payload="chatPayload"

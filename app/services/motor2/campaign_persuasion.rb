@@ -42,7 +42,17 @@ module Motor2::CampaignPersuasion
                  'mejorar); todavía no hagas la primera pregunta.',
                  'Recordatorio: es un minuto y su opinión cuenta; pregúntale si te la regala',
                  'Otro ángulo: para facilitarle, hazle directamente la PRIMERA pregunta de la encuesta',
-                 'Es el ÚLTIMO mensaje: agradécele de todos modos y déjale la puerta abierta para contestar cuando pueda']
+                 'Es el ÚLTIMO mensaje: agradécele de todos modos y déjale la puerta abierta para contestar cuando pueda'],
+    'communicate' => ['Es el primer mensaje: comunica en corto y claro lo de LA FICHA (o el saludo); no vendas ni pidas nada. ' \
+                      'Aquí NO hace falta terminar con pregunta.',
+                      'Recordatorio amable de lo que se comunicó, con el dato más útil de LA FICHA',
+                      'Otro ángulo: adelántate a la duda más común (de las preguntas autorizadas), sin vender',
+                      'Es el ÚLTIMO mensaje: recuérdalo en una frase, sin presionar'],
+    'communicate_receipt' => ['Es el primer mensaje: comunica en corto y claro lo de LA FICHA y pídele que te confirme que lo ' \
+                              'recibió («¿Nos confirmas que lo recibiste?»); no vendas ni pidas nada más.',
+                              'No ha confirmado: recuérdale en una frase lo que se le mandó y pídele que confirme que lo recibió',
+                              'Otro ángulo: dile por qué importa (el dato clave de LA FICHA) y pídele su confirmación',
+                              'Es el ÚLTIMO mensaje: pídele en corto que confirme que lo recibió, sin presionar']
   }.freeze
 
   # touch: el número de mensaje (1 = el primero); total: cuántos salen.
@@ -51,7 +61,7 @@ module Motor2::CampaignPersuasion
     link = how[:link].to_s
     return "Ya dio clic en la liga pero no ha contestado: pregúntale en corto si pudo hacerlo y ofrécele ayuda#{link}. #{ALWAYS}" if how[:clicked]
 
-    "No ha contestado. #{angle(touch, total, how[:kind])}#{link} #{length(how[:email])} #{ALWAYS}"
+    "No ha contestado. #{angle(touch, total, how[:kind])}#{link} #{length(how[:email])} #{always(how[:kind])}"
   end
 
   # El primer mensaje con la ventana abierta (WhatsApp), según el tipo.
@@ -66,6 +76,9 @@ module Motor2::CampaignPersuasion
   end
 
   def angles(kind) = ANGLES.fetch(kind.to_s, ANGLES['offer'])
+
+  # Comunicar sin acuse no persigue nada: no hace falta cerrar con pregunta.
+  def always(kind) = kind.to_s == 'communicate' ? ALWAYS.sub(/termina con UNA sola pregunta.*\z/, 'no hace falta terminar con pregunta.') : ALWAYS
 
   def length(email) = email ? 'Más corto que el anterior: 1 o 2 párrafos.' : 'Muy corto: 1 o 2 renglones, 1 emoji como mucho.'
 end

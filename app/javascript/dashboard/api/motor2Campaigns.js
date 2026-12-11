@@ -133,6 +133,25 @@ class Motor2CampaignsAPI extends ApiClient {
     return axios.post(`${this.url}/${id}/files`, data);
   }
 
+  // Ofrecer · «No está en el Catálogo»: el flyer va con el primer mensaje («Desde el primer envío»).
+  uploadFlyer(id, file, about) {
+    const data = new FormData();
+    data.append('file', file);
+    data.append('about', about);
+    data.append('first', 'true');
+    return axios.post(`${this.url}/${id}/files`, data);
+  }
+
+  // Ofrecer: «Leer el flyer con IA» (TrackingCampaigns::FlyerReader) → { flyer }. No guarda.
+  readFlyer(id, fileId) {
+    return axios.post(`${this.url}/${id}/files/${fileId}/read`);
+  }
+
+  // Ofrecer: lo que no está en el Catálogo se graba como «No catalogado» → { catalog_item }.
+  offerItem(params) {
+    return axios.post(`${this.url}/offer_item`, params);
+  }
+
   // Ofrecer: la foto del producto del Catálogo como imagen de la campaña.
   attachProductPhoto(id, catalogItemId) {
     return axios.post(`${this.url}/${id}/files`, {

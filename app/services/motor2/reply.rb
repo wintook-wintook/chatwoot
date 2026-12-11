@@ -27,7 +27,9 @@ class Motor2::Reply
     note_replied_touch!
     # Con seguimiento corto (Motor2::FollowUp), ese manda y los toques que faltaban ya no salen; si no, queda un solo
     # toque de recuperación en 3 días hábiles (ProspectReply).
-    if Motor2::FollowUp.plan_for(@config.function)
+    if TrackingCampaigns::CommunicateRepeats.applies?(@tracking.tracking_campaign)
+      # Comunicar: contestar no detiene las repeticiones programadas (solo el acuse de recibido o la baja).
+    elsif Motor2::FollowUp.plan_for(@config.function)
       stop_campaign_touches!
     else
       ContactTrackings::ProspectReply.call(@tracking, at: @message.created_at)

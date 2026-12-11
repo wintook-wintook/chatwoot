@@ -53,6 +53,66 @@ RSpec.describe TrackingCampaigns::CampaignKit do
                               'PREGUNTAS Y OBJECIONES AUTORIZADAS', '¿Puedo ir solo a la demo?')
   end
 
+  describe 'Comunicar' do
+    let(:message) do
+      { 'kind' => 'communicate', 'offer_goal' => 'relay', 'offer_what' => 'Felicitación de Navidad',
+        'facts' => { 'notice' => 'Les deseamos una feliz Navidad', 'price' => 'no es de comunicar' } }
+    end
+
+    def tool_names(camp)
+      config = Motor2::Config.new(seller.reload, answers: TrackingCampaigns::Motor2Brief.seller_answers(camp))
+      turn = instance_double(Motor2::Runner, config: config, state: Motor2::State.new)
+      Motor2::Skills::Campaign.new(turn).tools.map { |t| t.dig(:function, :name) }
+    end
+
+    it 'sin acuse no persigue nada: no vende, no pasa interesados ni pregunta por la próxima' do
+      data = brief(message)
+      expect(data).to include('kind' => 'communicate', 'offer_goal' => 'none')
+      expect(data['facts']).to eq('notice' => 'Les deseamos una feliz Navidad')
+      expect(described_class.options['communicate']).to include(goals: %w[none receipt], asks_future: false)
+      expect(described_class.label(data, 'opt_out')).to eq('no-avisos')
+    end
+
+    it 'sin acuse la IA no vende y solo tiene a la mano la baja' do
+      camp = campaign(message)
+      function = function_for(camp)
+      expect(function.prompt).to include('COMUNICAR', 'NO vendas', 'nada: solo que le llegue', 'La información: Les deseamos')
+      expect(function.skills.slice('recommend', 'quote').values.pluck('on')).to eq([false, false])
+      expect(function.persuasion_kind).to eq('communicate')
+      expect(Motor2::CampaignPersuasion.note(1, 1, kind: 'communicate')).to include('no hace falta terminar con pregunta')
+      expect(tool_names(camp)).to include('no_contactar')
+      expect(tool_names(camp)).not_to include('le_interesa', 'acuso_recibo', 'mas_adelante', 'no_le_interesa', 'no_esta_vez')
+    end
+
+    it 'con acuse de recibido: la IA lo registra y pide confirmar' do
+      camp = campaign(message.merge('offer_goal' => 'receipt'))
+      expect(camp.brief).to include('offer_goal' => 'receipt')
+      expect(described_class.label(camp.brief, 'achieved')).to eq('acuso-recibo')
+      function = function_for(camp)
+      expect(function.prompt).to include('que confirme que lo recibió (acuso_recibo)')
+      expect(function.persuasion_kind).to eq('communicate_receipt')
+      expect(tool_names(camp)).to include('acuso_recibo')
+    end
+
+    it 'con acuse: los Casos lo prueban y Resultados cuenta quién acusó' do
+      camp = campaign(message.merge('offer_goal' => 'receipt'))
+      keys = TrackingCampaigns::Motor2Cases.new(seller.reload, TrackingCampaigns::Motor2Brief.seller_answers(camp)).list.pluck(:key)
+      expect(keys).to include('receipt', 'question', 'opt_out', 'unsubscribe')
+      expect(keys).not_to include('interest', 'thanks', 'not_now', 'later')
+
+      create(:contact_tracking, tracking_campaign: camp, tracking_template: seller, account: account, inbox: inbox, contact: contact,
+                                outcome: 'Logrado: recibido')
+      results = TrackingCampaigns::Motor2Results.new(camp).call
+      expect(results[:kind]).to include(receipt: true, acknowledged: 1, pending: 0)
+    end
+
+    it 'la revisión pide qué comunicas y avisa si nadie atiende al que pide una persona' do
+      items = TrackingCampaigns::Motor2Check.new(campaign(message.merge('offer_what' => '', 'relay' => 'person'))).call.index_by { |i| i[:key] }
+      expect(items[:offer]).to include(level: 'error', text: 'Escribe qué comunicas.')
+      expect(items[:relay][:level]).to eq('warning')
+    end
+  end
+
   it 'la revisión pide la palabra clave; no avisa de la liga fuera del texto (se agrega sola)' do
     wa = create(:channel_whatsapp, account: account, sync_templates: false, validate_provider_config: false).inbox
     camp = campaign(invite.merge('goal_keyword' => '', 'content' => 'Sin liga'), inbox: wa)

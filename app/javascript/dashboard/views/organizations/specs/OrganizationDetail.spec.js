@@ -35,11 +35,12 @@ const mountDetail = ({ capabilities = [], query = {} } = {}) => {
 };
 
 describe('OrganizationDetail', () => {
-  it('sin Obligaciones: 6 pestañas (con Archivos), Contactos primero con su número y luego Domicilios', async () => {
+  it('sin Obligaciones: 7 pestañas (con Pendientes y Archivos), Contactos primero con su número', async () => {
     const wrapper = mountDetail();
     await wrapper.vm.$nextTick();
     expect(wrapper.vm.tabs.map(t => t.key)).toEqual([
       'contacts',
+      'tasks',
       'addresses',
       'sales',
       'service',
@@ -48,6 +49,16 @@ describe('OrganizationDetail', () => {
     ]);
     expect(wrapper.vm.tabs[0].name).toBe('ORGANIZATIONS.CONTACTS:1');
     expect(wrapper.vm.activeTab).toBe('contacts');
+  });
+
+  it('Pendientes lleva su número y ?tab=tasks (las ligas de antes) la abre; Servicio ya no tiene Tareas', async () => {
+    const wrapper = mountDetail({ query: { tab: 'tasks' } });
+    wrapper.vm.pendingSummary = { total: 3 };
+    await wrapper.vm.$nextTick();
+    expect(wrapper.vm.activeTab).toBe('tasks');
+    expect(wrapper.vm.tabs.find(t => t.key === 'tasks').count).toBe(3);
+    const service = wrapper.vm.groups.find(g => g.key === 'service');
+    expect(service.subs).toEqual(['cases', 'assets']);
   });
 
   it('Ventas abre en Oportunidades, con el número de cada parte', async () => {

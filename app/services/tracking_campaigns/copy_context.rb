@@ -10,11 +10,14 @@ class TrackingCampaigns::CopyContext
     'done' => 'que lo haga y avise que ya lo hizo',
     'relay' => 'que diga que le interesa (lo atiende alguien del equipo)',
     'appointment' => 'que agende una cita',
-    'answers' => 'que conteste la encuesta'
+    'answers' => 'que conteste la encuesta',
+    'none' => 'nada: solo comunicar (no se vende ni se pide nada)',
+    'receipt' => 'que confirme que lo recibió (acuse de recibido); no se vende nada'
   }.freeze
   KINDS = { 'invite' => 'Invitar a un evento', 'offer' => 'Ofrecer un producto, servicio o promoción',
             'reactivate' => 'Reactivar a un cliente que hace tiempo no compra', 'renew' => 'Recordar un vencimiento o pago',
-            'survey' => 'Encuesta de satisfacción' }.freeze
+            'survey' => 'Encuesta de satisfacción',
+            'communicate' => 'Comunicar (una felicitación, una noticia, un aviso o un flyer; no busca vender)' }.freeze
   VARIABLES = { 'reactivate' => %w[ultima_compra], 'renew' => %w[que_vence vence monto] }.freeze
 
   def initialize(campaign, params = {})

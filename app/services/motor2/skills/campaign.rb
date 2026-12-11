@@ -8,6 +8,7 @@
 #       confirm (Invitar)   → confirmar_asistencia (EventAttendee confirmó o canceló)
 #       external / done     → ya_lo_hizo: escribió la palabra clave o confirma que YA lo hizo
 #       answers (Encuesta)  → guardar_respuesta, una por una y en orden
+#       receipt (Comunicar) → acuso_recibo: confirma que lo recibió · none (Comunicar sin acuse): nada
 #   - no esta vez (Invitar, Ofrecer, Reactivar): no_esta_vez → la respuesta fija que pregunta si puede escribirle la
 #     próxima; futuras(acepta) con lo que conteste → etiqueta «volver a…» o «no…»;
 #   - no_contactar: no quiere que le escriban de esto (baja inmediata, sin pedir motivo);
@@ -29,7 +30,7 @@ class Motor2::Skills::Campaign < Motor2::Skills::Base
   def tools
     return [*survey_tools, stop_tool] if function.survey?
 
-    [*info_tools, *link_tools, *goal_tools, *negative_tools, stop_tool, *(function.invite? ? [] : [later])].compact
+    [*info_tools, *link_tools, *goal_tools, *negative_tools, stop_tool, *(function.invite? || function.try(:communicate?) ? [] : [later])].compact
   end
 
   RULES = <<~TEXT.strip
@@ -89,6 +90,7 @@ class Motor2::Skills::Campaign < Motor2::Skills::Base
   CALLS = {
     'enviar_informacion' => ->(_a) { send_info! }, 'reenviar_informacion' => ->(_a) { send_info! },
     'le_interesa' => ->(a) { interested(a['resumen']) }, 'ya_lo_hizo' => ->(a) { achieved!(a['nota']) },
+    'acuso_recibo' => ->(a) { (state['acknowledged'] = true) && achieved!(a['nota']) },
     'confirmar_asistencia' => ->(a) { attendance(a['asistira'], a['nota']) }, 'no_esta_vez' => ->(a) { not_now!(a['motivo']) },
     'futuras' => ->(a) { future!(a['acepta'], a['motivo']) }, 'mandar_liga' => ->(a) { send_link(a['liga']) },
     'no_contactar' => ->(a) { opt_out!(a['motivo'], everything: a['de_todo'] == true) },
@@ -167,6 +169,8 @@ class Motor2::Skills::Campaign < Motor2::Skills::Base
       [fn('confirmar_asistencia', 'Dijo claramente si va o no va al evento («me interesa» no es «sí voy»).',
           { asistira: { type: 'boolean' }, nota: STR }, %w[asistira])]
     when 'external', 'done' then will_do? ? [] : [achieved_tool]
+    when 'none' then []
+    when 'receipt' then state['acknowledged'] ? [] : [receipt_tool]
     else interest_tools
     end
   end

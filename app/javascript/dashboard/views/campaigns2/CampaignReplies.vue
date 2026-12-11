@@ -27,8 +27,11 @@ export default {
       return !!(this.kit && this.kit.asks_future);
     },
     moments() {
+      // Sin objetivo (Comunicar sin acuse) no hay «lo logró».
+      const achieved =
+        this.goal === 'none' ? [] : [{ key: 'achieved', label: 'achieved' }];
       return [
-        { key: 'achieved', label: 'achieved' },
+        ...achieved,
         ...(this.asksFuture
           ? [
               { key: 'not_now', label: null },

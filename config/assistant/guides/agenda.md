@@ -96,7 +96,7 @@ Son los tres puntos ⋮ al final de la fila; siempre se ven, aunque la tabla se 
 ### Historial de la tarea
 1. Ábrelo con «Ver historial» en el menú ⋮ de la tarea, con un clic en su folio (T004) dentro del caso, con el botón «Ver historial» en Mi día, o con un clic en la tarea en la ficha del contacto (también las tareas sin caso).
 2. Arriba: estado, responsable, vence, programada y el tiempo reportado contra lo estimado («1 h 30 min de 2 h estimado»), y el caso o el cliente.
-3. Botones (con la tarea pendiente): «Reportar avance», «Agregar nota», «Agendar» y «Completar». En la ficha del contacto solo «Reportar avance». En una tarea del cliente no sale «Reportar avance». En Inicio › Mi resumen › Tareas, «Agendar» te lleva al caso para agendarla; si no tiene caso, abre «Pasar a la agenda».
+3. Botones (con la tarea pendiente): «Reportar avance», «Agregar nota», «Agendar» y «Completar». En «Pendientes» del contacto o de la organización: «Reportar avance», «Posponer», «Abrir el caso» y «Concluir». En una tarea del cliente no sale «Reportar avance». En Inicio › Mi resumen › Tareas, «Agendar» te lleva al caso para agendarla; si no tiene caso, abre «Pasar a la agenda».
 4. Abajo, por día, todo lo que pasó: se creó, cambios de vencimiento, notas, reportes de avance y de cierre (con tiempo, resultado y evidencia), sus tareas agendadas (agendada, movida, realizada, no asistió o cancelada, con su reporte), lo que hizo el cliente en su portal y si se completó, canceló o reabrió.
 5. Filtros: Todo, Notas, Reportes, Agendadas, Cliente y Cambios, con cuántos hay de cada uno.
 6. También se lo puedes pedir a Dali: «¿cómo va la T004?».

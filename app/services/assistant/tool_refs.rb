@@ -24,8 +24,21 @@ module Assistant::ToolRefs
          .order(updated_at: :desc).limit(10).map { |t| case_ref(t) }
   end
 
+  # get_contact: el resumen de sus pendientes y la lista.
+  def contact_pending(contact) = { pending_summary: pending_summary_of(contact), pending_tasks: pending_tasks_of(contact) }
+
+  # Sus pendientes como en su pestaña «Pendientes»: las suyas sin caso y las de sus casos, la más urgente primero.
   def pending_tasks_of(contact)
-    visible_items(@account.case_tasks.pending.where(contact_id: contact.id), :assignee_id).limit(10).map { |t| task_ref(t) }
+    scope = Cases::TasksInboxQuery::TaskScope.new(account: @account, current_user: @user,
+                                                  params: { contact_id: contact.id, assignee_id: 'all' }.with_indifferent_access).filtered
+    visible_items(scope, :assignee_id).order(Arel.sql('case_tasks.due_at ASC NULLS LAST')).limit(10).map { |t| task_ref(t) }
+  end
+
+  # Cuántas vencidas, de hoy, próximas… y lo que sigue (lo mismo que la línea de «Pendientes»).
+  def pending_summary_of(contact)
+    only = @user.id if !@grant.admin? && @grant.own?(:agenda)
+    data = Cases::ClientPending.new(account: @account, user: @user, owner: { contact_id: contact.id }, only_user_id: only).call
+    data.merge(next: data[:next] && { title: data[:next][:title], at: local(data[:next][:at]), kind: data[:next][:kind] })
   end
 
   def upcoming_of(contact)

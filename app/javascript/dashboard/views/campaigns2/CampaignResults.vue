@@ -128,6 +128,7 @@ export default {
       return this.data?.exits || {};
     },
     // El objetivo (TrackingCampaigns::CampaignKit): lo lograron, no esta vez, aceptan la próxima, no quieren.
+    // Comunicar no persigue nada: solo los que no quieren más (el acuse va arriba, en lo del tipo).
     goalCards() {
       const g = this.data?.goal;
       if (!g) return [];
@@ -152,7 +153,7 @@ export default {
           group: 'not_interested',
           label: labels.opt_out,
         },
-      ];
+      ].filter(c => this.kind !== 'communicate' || c.key === 'opt_out');
     },
     exitKeys() {
       const keys = [
@@ -227,6 +228,13 @@ export default {
         currency: this.money.currency || 'MXN',
         maximumFractionDigits: 0,
       }).format(value || 0);
+    },
+    // Comunicar: «lo lograron» y «sin lograr» son los que acusaron recibo y los que no.
+    groupName(group) {
+      const receipt = { achieved: 'RECEIPT', unpaid: 'NO_RECEIPT' }[group];
+      if (this.kind === 'communicate' && receipt)
+        return this.t(`GROUPS.${receipt}`);
+      return this.t(`GROUPS.${group}`);
     },
     async openGroup(group) {
       if (!group) return;
@@ -774,6 +782,31 @@ export default {
               }}
             </p>
           </template>
+          <!-- Comunicar: con acuse de recibido, quiénes confirmaron y quiénes no (cada uno abre su lista) -->
+          <template v-else-if="kind === 'communicate'">
+            <p v-if="kindData.what" class="m-0 text-sm text-slate-600">
+              {{ kindData.what }}
+            </p>
+            <template v-if="kindData.receipt">
+              <button
+                type="button"
+                class="block text-sm"
+                @click="openGroup('achieved')"
+              >
+                {{ t('KIND_RECEIPT', { n: kindData.acknowledged || 0 }) }}
+              </button>
+              <button
+                type="button"
+                class="block text-sm"
+                @click="openGroup('unpaid')"
+              >
+                {{ t('KIND_NO_RECEIPT', { n: kindData.pending || 0 }) }}
+              </button>
+            </template>
+            <p v-else class="m-0 text-xs text-slate-500">
+              {{ t('KIND_NO_GOAL') }}
+            </p>
+          </template>
           <!-- Recordar: pagaron, sin pagar y lo que falta por cobrar -->
           <template v-else-if="kind === 'renew'">
             <button
@@ -905,7 +938,7 @@ export default {
           <h2 class="m-0 text-sm font-semibold">
             {{
               t('GROUP_TITLE', {
-                group: t(`GROUPS.${group}`),
+                group: groupName(group),
                 n: groupContacts.length,
               })
             }}

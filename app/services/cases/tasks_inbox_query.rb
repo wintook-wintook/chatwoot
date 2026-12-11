@@ -180,6 +180,25 @@ class Cases::TasksInboxQuery
 end
 
 # --- tareas -----------------------------------------------------------------
+# Pestaña «Pendientes» del contacto y de la organización: sus casos y lo suyo sin caso. La organización
+# también junta lo de los contactos que tienen ahí su organización principal (2026-12-11).
+module Cases::TasksInboxQuery::ClientFilter
+  def filter_client(scope, field)
+    return scope if params[field].blank?
+
+    owner = { field => params[field] }
+    matched = scope.where(case_ticket_id: client_tickets(owner)).or(scope.where(owner))
+    return matched unless field == :organization_id
+
+    contacts = Contact.where(account_id: account.id, organization_id: params[field]).select(:id)
+    matched.or(scope.where(contact_id: contacts)).or(scope.where(case_ticket_id: client_tickets(contact_id: contacts)))
+  end
+
+  def client_tickets(owner)
+    CaseTicket.where(account_id: account.id).where(owner).select(:id)
+  end
+end
+
 class Cases::TasksInboxQuery::TaskScope
   include Cases::TasksInboxQuery::LocalDay
 
@@ -317,13 +336,7 @@ class Cases::TasksInboxQuery::TaskScope
     scope.joins(:case_ticket).where(case_tickets: { case_type_id: params[:case_type_id] })
   end
 
-  # Pestañas «Tareas» del contacto y de la organización: sus casos y lo suyo sin caso.
-  def filter_client(scope, field)
-    return scope if params[field].blank?
-
-    tickets = CaseTicket.where(account_id: account.id).where(field => params[field]).select(:id)
-    scope.where(case_ticket_id: tickets).or(scope.where(field => params[field]))
-  end
+  include Cases::TasksInboxQuery::ClientFilter
 
   def filter_search(scope)
     return scope if params[:q].blank?
@@ -468,13 +481,7 @@ class Cases::TasksInboxQuery::MeetingScope
     scope.joins(:case_ticket).where(case_tickets: { case_type_id: params[:case_type_id] })
   end
 
-  # Pestañas «Tareas» del contacto y de la organización: sus casos y lo suyo sin caso.
-  def filter_client(scope, field)
-    return scope if params[field].blank?
-
-    tickets = CaseTicket.where(account_id: account.id).where(field => params[field]).select(:id)
-    scope.where(case_ticket_id: tickets).or(scope.where(field => params[field]))
-  end
+  include Cases::TasksInboxQuery::ClientFilter
 
   def filter_search(scope)
     return scope if params[:q].blank?

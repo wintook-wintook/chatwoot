@@ -559,6 +559,7 @@ Rails.application.routes.draw do
               post :test_email
               post :cases
               post :run_case
+              post :offer_item, to: 'motor2_campaigns/offer_items#create' # Ofrecer: lo que no está en el Catálogo (No catalogado)
             end
             member do
               post :list
@@ -576,7 +577,9 @@ Rails.application.routes.draw do
               delete :test_run, action: :stop_test_run
               post :copy, to: 'motor2_campaigns/copies#create' # «Redactar con Dali» (TrackingCampaigns::CopyWriter)
             end
-            resources :files, only: [:index, :create, :update, :destroy], controller: 'motor2_campaigns/files'
+            resources :files, only: [:index, :create, :update, :destroy], controller: 'motor2_campaigns/files' do
+              post :read, on: :member # Ofrecer: «Leer el flyer con IA» (TrackingCampaigns::FlyerReader)
+            end
           end
           resources :tracking_campaigns, only: [:index, :show, :create, :update, :destroy] do
             get :entries, on: :member # proyecto@automatizacion_campanas: inscritos y omitidos
@@ -850,6 +853,7 @@ Rails.application.routes.draw do
           resources :case_tasks, only: [:index], controller: 'case_tasks_index' do
             put :my_day_plan, on: :collection # Plan-Bandeja-Prioridad F2 — orden propio de «Mi día»
             post :my_day_ai, on: :collection  # Plan-Bandeja-Prioridad F4 — «Plan de mi día» con IA
+            get :client_pending, on: :collection # «Pendientes» del contacto y de la organización
           end
           # Tareas con el cliente — «Esperando al cliente» en Mi día y «Recordarle»
           get 'case_tasks/client_watch', to: 'client_task_watches#index'

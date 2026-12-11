@@ -544,7 +544,7 @@
       "SUMMARY": "Resumen",
       "CONVERSATIONS": "Conversaciones",
       "CASES": "Casos",
-      "TASKS": "Tareas",
+      "TASKS": "Pendientes",
       "NOTES": "Notas",
       "ASSETS": "Equipos",
       "QUOTES": "Cotizaciones",
@@ -610,7 +610,56 @@
     "NO_EMAIL": "Sin correo",
     "NO_PHONE": "Sin teléfono",
     "LABELS": "Etiquetas",
-    "ADD_LABEL": "Agregar"
+    "ADD_LABEL": "Agregar",
+    "PENDING": {
+      "LINE": {
+        "OVERDUE": "{n} vencida(s)",
+        "TODAY": "{n} para hoy",
+        "UPCOMING": "{n} próxima(s)",
+        "NO_DUE": "{n} sin fecha",
+        "MEETINGS": "{n} agendada(s)",
+        "NEXT": "Lo que sigue: {title}, {when}",
+        "CLIENT": "{n} esperando al cliente",
+        "NONE": "Sin siguiente paso",
+        "NONE_HINT": "No hay tareas pendientes ni nada agendado: agrega una tarea para darle seguimiento.",
+        "ONLY_OTHER": "Solo lo del cliente o lo que se repite"
+      },
+      "VIEWS": {
+        "TASKS": "Tareas",
+        "MEETINGS": "Agendadas",
+        "CLIENT": "Esperando al cliente",
+        "RECURRING": "Se repiten"
+      },
+      "BUCKETS": {
+        "overdue": "Vencidas ({n})",
+        "today": "Hoy ({n})",
+        "upcoming": "Próximas ({n})",
+        "no_due": "Sin fecha ({n})"
+      },
+      "EMPTY": {
+        "tasks": "No hay tareas pendientes.",
+        "meetings": "No hay nada agendado.",
+        "recurring": "No hay tareas que se repitan."
+      },
+      "ALL_CONTACTS": "Contacto: todos",
+      "NEW": "Nueva tarea",
+      "NEW_RECURRING": "Nueva que se repite",
+      "NO_DUE": "Sin fecha",
+      "NO_CASE": "Sin caso",
+      "NO_ASSIGNEE": "Sin responsable",
+      "NO_REPORT": "sin reporte",
+      "COMPLETE": "Concluir",
+      "COMPLETED": "Concluida: {task}",
+      "POSTPONE": "Posponer",
+      "TOMORROW": "Para mañana",
+      "NEXT_WEEK": "Para la próxima semana",
+      "POSTPONED": "Pospuesta: {task}",
+      "OPEN_CASE": "Abrir el caso",
+      "PAUSED": "En pausa",
+      "NEXT_ON": "Sigue el {date}",
+      "SHOW_DONE": "Ver concluidas y reportes",
+      "SAVE_ERROR": "No se pudo guardar. Inténtalo de nuevo."
+    }
   },
   "CONTACT_FORM_V2": {
     "SECTIONS": {

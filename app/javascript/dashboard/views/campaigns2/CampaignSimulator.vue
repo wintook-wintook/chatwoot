@@ -18,6 +18,7 @@ export default {
     save: { type: Function, required: true },
     payload: { type: Function, required: true },
     disabled: { type: Boolean, default: false },
+    isCommunicate: { type: Boolean, default: false },
   },
   data() {
     return {
@@ -31,6 +32,10 @@ export default {
     };
   },
   computed: {
+    // Comunicar: las repeticiones salen en su fecha, conteste o no (touch.wait.at).
+    byDate() {
+      return (this.sim?.touches || []).some(x => x.wait && 'at' in x.wait);
+    },
     opener() {
       const touch = this.sim?.touches.find(t => t.n === this.replyTo);
       return touch?.text || '';
@@ -83,6 +88,13 @@ export default {
     },
     waitText(touch) {
       if (!touch.wait) return this.t('FIRST');
+      if (this.byDate)
+        return touch.wait.at
+          ? new Date(touch.wait.at).toLocaleString([], {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+            })
+          : '—';
       return this.t('AFTER', {
         n: touch.wait.value,
         unit: this.t(`UNITS.${touch.wait.unit}`),
@@ -220,7 +232,7 @@ export default {
               {{
                 touch.n === 1
                   ? t('OPENER_TITLE')
-                  : t('TOUCH', { n: touch.n - 1 })
+                  : t(byDate ? 'REPEAT' : 'TOUCH', { n: touch.n - 1 })
               }}
               · {{ waitText(touch) }}
             </span>
@@ -260,7 +272,12 @@ export default {
           </p>
         </li>
       </ol>
-      <p class="m-0 text-xs text-slate-500">{{ t('STOPS_ON_REPLY') }}</p>
+      <p
+        v-if="sim.touches.length > 1 || !isCommunicate"
+        class="m-0 text-xs text-slate-500"
+      >
+        {{ isCommunicate ? t('REPEATS_GO_ON') : t('STOPS_ON_REPLY') }}
+      </p>
 
       <div
         v-if="sim.info"

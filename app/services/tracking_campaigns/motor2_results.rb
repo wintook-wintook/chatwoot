@@ -96,6 +96,7 @@ class TrackingCampaigns::Motor2Results
     when 'survey' then survey_results
     when 'offer', 'reactivate' then offer_results
     when 'renew' then renew_results
+    when 'communicate' then communicate_results
     else {}
     end
   end
@@ -110,6 +111,14 @@ class TrackingCampaigns::Motor2Results
     contracts = Contract.where(id: unpaid.select(:contract_id))
     { paid: achieved.count, unpaid: unpaid.count, to_collect: contracts.sum('quantity * price').to_f,
       currency: contracts.pick(:currency) || 'MXN' }
+  end
+
+  # Comunicar: con «Pedir acuse de recibido», quiénes confirmaron y quiénes no (la lista «unpaid» = sin lograr).
+  def communicate_results
+    brief = @campaign.brief.to_h
+    return { what: brief['offer_what'], receipt: false } unless brief['offer_goal'] == 'receipt'
+
+    { what: brief['offer_what'], receipt: true, acknowledged: achieved.count, pending: unpaid.count }
   end
 
   def unpaid = @trackings.where.not(id: achieved.select(:id))

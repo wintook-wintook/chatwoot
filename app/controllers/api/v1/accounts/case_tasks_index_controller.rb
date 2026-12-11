@@ -39,6 +39,12 @@ class Api::V1::Accounts::CaseTasksIndexController < Api::V1::Accounts::BaseContr
     }
   end
 
+  # GET /api/v1/accounts/:account_id/case_tasks/client_pending?contact_id=|organization_id=&tz=
+  # Pestaña «Pendientes» del contacto y de la organización: cuántas vencidas, de hoy, próximas… y lo que sigue.
+  def client_pending
+    render json: { pending: client_pending_query.call }
+  end
+
   # PUT /api/v1/accounts/:account_id/case_tasks/my_day_plan
   # Plan-Bandeja-Prioridad F2 — guarda el orden propio de «Mi día» del agente
   # actual: { day: 'YYYY-MM-DD' (local), task_ids: [...] en orden }. Reemplaza.
@@ -73,6 +79,12 @@ class Api::V1::Accounts::CaseTasksIndexController < Api::V1::Accounts::BaseContr
     return if params[:assignee_id].to_s == 'unassigned' && access_grant.can?(:take_unassigned)
 
     params[:assignee_id] = current_user.id.to_s
+  end
+
+  def client_pending_query
+    Cases::ClientPending.new(account: Current.account, user: current_user, owner: params.permit(:contact_id, :organization_id),
+                             only_user_id: (current_user.id if access_grant.own?(:agenda)),
+                             zone: ActiveSupport::TimeZone[params[:tz].to_s])
   end
 
   def render_ai_error(message)

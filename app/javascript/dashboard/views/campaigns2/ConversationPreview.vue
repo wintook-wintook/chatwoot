@@ -16,6 +16,11 @@ export default {
     event: { type: Object, default: null },
   },
   computed: {
+    // Lo que pasa después: la encuesta sigue con sus preguntas; el aviso contesta dudas sin vender; lo demás, al cierre.
+    afterKey() {
+      if (['survey', 'communicate'].includes(this.kind)) return this.kind;
+      return 'sale';
+    },
     samples() {
       return sampleValues(this.brief, this.event);
     },
@@ -80,28 +85,33 @@ export default {
       {{ $t('CAMPAIGNS2.MESSAGES.NO_TEMPLATE_PREVIEW') }}
     </p>
 
-    <div
-      class="self-end max-w-[80%] p-2 text-sm rounded-lg bg-[#d9fdd3] dark:bg-woot-800 text-slate-800 dark:text-slate-100"
-    >
-      {{ kind === 'survey' ? t('REPLY_SURVEY') : t('REPLY') }}
-    </div>
+    <!-- Comunicar no tiene «información completa»: solo el mensaje y lo que contesta -->
+    <template v-if="kind !== 'communicate'">
+      <div
+        class="self-end max-w-[80%] p-2 text-sm rounded-lg bg-[#d9fdd3] dark:bg-woot-800 text-slate-800 dark:text-slate-100"
+      >
+        {{ kind === 'survey' ? t('REPLY_SURVEY') : t('REPLY') }}
+      </div>
 
-    <p class="m-0 text-[10px] text-center text-slate-500">{{ t('STEP_2') }}</p>
-    <div
-      v-if="kind !== 'survey'"
-      class="self-start px-2 py-1 text-xs bg-white rounded-lg dark:bg-slate-800 text-slate-500"
-    >
-      {{ t('IMAGES') }}
-    </div>
-    <div
-      class="self-start max-w-[90%] p-2 text-sm bg-white rounded-lg shadow-sm dark:bg-slate-800 text-slate-800 dark:text-slate-100 [overflow-wrap:anywhere]"
-    >
-      <!-- pre-line solo en el <span> (en el div, la sangría salía como renglón vacío) -->
-      <span class="whitespace-pre-line">{{ second || t('AI_WRITES') }}</span>
-    </div>
+      <p class="m-0 text-[10px] text-center text-slate-500">
+        {{ t('STEP_2') }}
+      </p>
+      <div
+        v-if="kind !== 'survey'"
+        class="self-start px-2 py-1 text-xs bg-white rounded-lg dark:bg-slate-800 text-slate-500"
+      >
+        {{ t('IMAGES') }}
+      </div>
+      <div
+        class="self-start max-w-[90%] p-2 text-sm bg-white rounded-lg shadow-sm dark:bg-slate-800 text-slate-800 dark:text-slate-100 [overflow-wrap:anywhere]"
+      >
+        <!-- pre-line solo en el <span> (en el div, la sangría salía como renglón vacío) -->
+        <span class="whitespace-pre-line">{{ second || t('AI_WRITES') }}</span>
+      </div>
+    </template>
 
     <p class="m-0 text-[10px] text-center text-slate-500">
-      {{ t(`AFTER.${kind === 'survey' ? 'survey' : 'sale'}`) }}
+      {{ t(`AFTER.${afterKey}`) }}
     </p>
   </div>
 </template>

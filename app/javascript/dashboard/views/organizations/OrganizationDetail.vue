@@ -4,9 +4,11 @@
   cambia la etapa, lo demás queda igual) y la bitácora de quién lo cambió.
   Reacomodo 2026-12-01 (como la página del contacto): a la izquierda los datos (el portal es un botón arriba, 2026-12-09); a la derecha 5 pestañas
   por área (como el menú), cada una con sus sub-pestañas (en la dirección: ?tab=grupo&sub=parte):
-    Contactos (N) · Ventas (Oportunidades, Cotizaciones, Contratos) · Servicio (Casos, Equipos, Tareas) ·
+    Contactos (N) · Pendientes (N) · Ventas (Oportunidades, Cotizaciones, Contratos) · Servicio (Casos, Equipos) ·
     Obligaciones (Obligaciones y documentos, Pagos del cliente, Vencimientos; solo con su capacidad) · Bitácora.
   ?tab= con una parte (p. ej. ?tab=deadlines) también abre su grupo.
+  «Pendientes» (2026-12-11, antes Servicio › Tareas; conserva la clave `tasks`): las tareas de la organización y de
+  sus contactos. Al entrar, en Contactos, la línea de qué onda con ellas; lo concluido va en la Bitácora.
 -->
 <script>
 import { getUserAccess, isDistributor } from 'dashboard/helper/accessHelper';
@@ -22,7 +24,10 @@ import OrganizationActivity from './OrganizationActivity.vue';
 import CaseTicketInternalModal from 'dashboard/views/gestorTickets/CaseTicketInternalModal.vue'; // casos de la organización
 import ContactContractsTab from 'dashboard/routes/dashboard/contacts/components/ContactContractsTab.vue'; // contratos, también sin contacto
 import ContactAssetsTab from 'dashboard/routes/dashboard/contacts/components/ContactAssetsTab.vue'; // equipos, también sin contacto
-import ContactTasksTab from 'dashboard/routes/dashboard/contacts/components/ContactTasksTab.vue';
+import ContactTasksTab from 'dashboard/routes/dashboard/contacts/components/ContactTasksTab.vue'; // «Pendientes»
+import ClientPendingLine from 'dashboard/routes/dashboard/contacts/components/ClientPendingLine.vue';
+import CaseTasksAPI from 'dashboard/api/caseTasks';
+import TaskReportsList from 'dashboard/views/gestorTickets/tasks/TaskReportsList.vue'; // lo concluido, en la Bitácora
 import OrganizationAddresses from './OrganizationAddresses.vue'; // domicilio y consignatarios (CRM Zeus)
 import ClientPortalLinkButton from 'dashboard/components/clientPortal/ClientPortalLinkButton.vue'; // portal del cliente (botón, 2026-12-09)
 import ClientObligationsCard from 'dashboard/views/obligations/ClientObligationsCard.vue'; // Plan-Organizador-Sectores F2
@@ -52,9 +57,10 @@ const ACTIVITY_TABS = [
 // Las pestañas por área y sus partes (sub-pestañas), en orden.
 const GROUPS = [
   { key: 'contacts', subs: [] },
+  { key: 'tasks', subs: [] }, // «Pendientes» (2026-12-11)
   { key: 'addresses', subs: [] }, // Migración CRM Zeus F3
   { key: 'sales', subs: ['opportunities', 'quotes', 'contracts'] },
-  { key: 'service', subs: ['cases', 'assets', 'tasks'] },
+  { key: 'service', subs: ['cases', 'assets'] },
   { key: 'compliance', subs: ['obligations', 'payments', 'deadlines'] },
   { key: 'files', subs: [] }, // Expediente del cliente: los de sus contactos y sus casos
   { key: 'history', subs: [] },
@@ -81,6 +87,8 @@ export default {
     ContactContractsTab,
     CaseTicketInternalModal,
     ContactTasksTab,
+    ClientPendingLine,
+    TaskReportsList,
     ClientFilesPanel,
     ClientPortalLinkButton,
     OrganizationAddresses,
@@ -98,6 +106,7 @@ export default {
       picked: null,
       busy: false,
       summary: null,
+      pendingSummary: null, // «Pendientes»: su cuenta y la línea de Contactos
       // Confirmación de «Convertir a cliente» / «Regresar a prospecto»
       confirmStage: false,
     };
@@ -140,6 +149,10 @@ export default {
                   : 0,
               })
             : this.$t(`ORGANIZATIONS.DETAIL_GROUPS.${group.key}`),
+        count:
+          group.key === 'tasks' && this.pendingSummary
+            ? this.pendingSummary.total || 0
+            : 0,
       }));
     },
     activeGroup() {
@@ -254,6 +267,17 @@ export default {
         this.loading = false;
       }
       this.fetchSummary();
+      this.fetchPending();
+    },
+    async fetchPending() {
+      try {
+        const { data } = await CaseTasksAPI.clientPending({
+          organization_id: this.organizationId,
+        });
+        this.pendingSummary = data.pending;
+      } catch {
+        this.pendingSummary = null;
+      }
     },
     // Lo de sus contactos, una vez: los números de las sub-pestañas y cada lista (OrganizationActivity).
     async fetchSummary() {
@@ -515,7 +539,8 @@ export default {
               v-for="tab in tabs"
               :key="tab.key"
               :name="tab.name"
-              :show-badge="false"
+              :count="tab.count"
+              :show-badge="tab.count > 0"
             />
           </woot-tabs>
           <div class="flex-1 p-4 md:overflow-y-auto">
@@ -548,6 +573,13 @@ export default {
             />
             <!-- Contactos ligados -->
             <section v-if="activeTab === 'contacts'">
+              <!-- Qué onda con sus tareas (abre «Pendientes») -->
+              <ClientPendingLine
+                class="mb-4"
+                :summary="pendingSummary"
+                :organization-id="organization.id"
+                @open="openSub('tasks')"
+              />
               <!-- Plan-Encuestas — la opinión de los contactos de la organización -->
               <SurveyOpinion class="mb-4" :organization-id="organization.id" />
               <p
@@ -682,10 +714,14 @@ export default {
               :preloaded="summary"
             />
 
-            <!-- Plan-Agenda — sus tareas, con caso o sin él -->
+            <!-- «Pendientes»: sus tareas y las de sus contactos, con caso o sin él -->
             <ContactTasksTab
               v-else-if="activeTab === 'tasks'"
               :organization-id="organizationId"
+              :organization-record="organization"
+              :contacts="organization.contacts"
+              :show-history="false"
+              @summary="pendingSummary = $event"
             />
 
             <!-- Plan-Organizador-Sectores F2 — obligaciones y documentos que manda -->
@@ -740,6 +776,13 @@ export default {
                   </template>
                 </li>
               </ul>
+              <!-- Lo concluido de sus tareas (antes al pie de Servicio › Tareas) -->
+              <h4
+                class="mt-6 mb-2 text-xs font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400"
+              >
+                {{ $t('TASK_REPORT.HISTORY') }}
+              </h4>
+              <TaskReportsList :filters="{ organization_id: organizationId }" />
             </section>
           </div>
         </main>

@@ -39,6 +39,8 @@ export default {
     presetRepeat: { type: Boolean, default: false },
     // Desde el panel del contacto: el contacto ya elegido.
     presetContact: { type: Object, default: null },
+    // Desde «Pendientes» de la organización: la organización ya elegida ({ id, name }).
+    presetOrganization: { type: Object, default: null },
   },
   emits: ['close'],
   data() {
@@ -106,7 +108,7 @@ export default {
       this.isVisit = false;
       this.address = '';
       this.contact = this.presetContact || null;
-      this.organization = null;
+      this.organization = this.presetOrganization || null;
       this.$store.dispatch('agents/get');
     },
     async loadCases() {

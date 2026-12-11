@@ -12,7 +12,7 @@
 #   contact_fields    [{ name, type text|number|date|list|checkbox, values }]   Datos extra del contacto
 #   teams             ['Ventas']                                         Equipos (para repartir conversaciones)
 #   file_categories   ['Constancia']                                     Categorías del expediente del cliente (pestaña Archivos)
-#   campaigns         [{ name, kind offer|invite|reactivate|renew|survey, what }]   Campañas en borrador (sin canal ni lanzar)
+#   campaigns         [{ name, kind offer|invite|reactivate|renew|survey|communicate, what }]   Campañas en borrador (sin canal ni lanzar)
 module CrmBuilder::ExtraPieces # rubocop:disable Metrics/ModuleLength -- la tabla de piezas
   FIELD_TYPES = %w[text number date list checkbox].freeze
   CONTRACT_UNITS = %w[day week month year].freeze
@@ -170,7 +170,9 @@ module CrmBuilder::ExtraPieces # rubocop:disable Metrics/ModuleLength -- la tabl
       have: ->(account) { account.tracking_campaigns.where(test_of_id: nil).pluck(:name) },
       label: ->(row) { "Campaña «#{row['name']}» en borrador (eliges su canal y a quién y la lanzas tú)" },
       create: lambda { |account, user, row|
-        result = TrackingCampaigns::Motor2Form.new(account, user, { name: row['name'],
+        # Avisar: solo el primer mensaje (es un aviso, no se insiste).
+        touches = row['kind'] == 'communicate' ? { attempts: 1 } : nil
+        result = TrackingCampaigns::Motor2Form.new(account, user, { name: row['name'], touches: touches,
                                                                     brief: { kind: row['kind'], offer_what: row['what'] } }).save
         raise ActiveRecord::RecordInvalid, TrackingCampaign.new if result[:error]
 

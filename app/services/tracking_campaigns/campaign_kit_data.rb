@@ -9,6 +9,7 @@ module TrackingCampaigns::CampaignKitData
     'news' => 'Qué hay de nuevo', 'incentive' => 'Incentivo para volver', 'what_due' => 'Qué vence',
     'how' => 'Cómo hacerlo (pasos)', 'where_pay' => 'Dónde pagar o renovar', 'if_not' => 'Qué pasa si no lo hace',
     'purpose' => 'Para qué es la encuesta', 'duration' => 'Cuánto tarda', 'use' => 'Qué se hace con las respuestas',
+    'notice' => 'La información',
     'more' => 'Más datos'
   }.freeze
 
@@ -64,6 +65,18 @@ module TrackingCampaigns::CampaignKitData
                  'low' => 'Gracias por decírnoslo. Lamentamos que no haya sido una buena experiencia; alguien del equipo te va a ' \
                           'contactar para ayudarte.' },
       labels: { 'opt_out' => 'no-encuestas' }
+    },
+    # Comunicar: una felicitación, una noticia, un aviso o un flyer. No persigue nada (none): manda el mensaje y contesta
+    # con la ficha y las fuentes; con «Pedir acuse de recibido» (receipt) cuenta quién confirmó que lo recibió.
+    'communicate' => {
+      goals: %w[none receipt], keyword: '',
+      facts: %w[notice],
+      replies: {
+        'achieved' => '¡Gracias por confirmar! 😊',
+        'not_now' => '', 'future_yes' => '',
+        'opt_out' => 'Entendido, ya no te enviaremos estos mensajes. Gracias por decirnos.'
+      },
+      labels: { 'opt_out' => 'no-avisos' }
     }
   }.freeze
 end

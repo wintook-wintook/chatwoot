@@ -118,7 +118,8 @@
       "invite": "Invite to an event",
       "reactivate": "Win back clients",
       "renew": "Renewal reminder",
-      "survey": "Survey"
+      "survey": "Survey",
+      "communicate": "Communicate something (greeting, notice or flyer)"
     },
     "TABS": {
       "crm": "Your Kontrolya",

@@ -20,6 +20,7 @@ module Motor2::Skills::CampaignAnswers
   # ---------- no esta vez / la próxima / no contactar ----------
 
   def negative_tools
+    return [] if function.try(:communicate?) # Comunicar no persigue nada: sin «no le interesa»
     return [not_interested] unless function.asks_future?
     return [future_tool] if state['asked_future']
 

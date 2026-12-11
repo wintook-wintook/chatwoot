@@ -293,7 +293,8 @@
       "service": "Servicio",
       "compliance": "Obligaciones",
       "history": "Bitácora",
-      "files": "Archivos"
+      "files": "Archivos",
+      "tasks": "Pendientes"
     },
     "ADDRESSES": {
       "HINT": "El domicilio principal y las demás direcciones (consignatarios). Solo una es para facturar.",
