@@ -21,7 +21,7 @@ class TrackingCampaigns::Motor2KnowledgeCheck
 
     return item(:facts, 'ok', 'La oferta tiene sus productos del Catálogo.') if Array(@brief['products']).any?
 
-    item(:facts, 'warning', "La ficha está vacía: la IA solo sabrá el nombre y la información que se manda. Llénala en #{step}.")
+    item(:facts, 'warning', 'La ficha está vacía: la IA solo sabrá el nombre y la información que se manda. Llénala en «Qué sabe».')
   end
 
   def keyword_item
@@ -43,11 +43,11 @@ class TrackingCampaigns::Motor2KnowledgeCheck
 
   private
 
-  # Dónde se llena: Invitar lo tiene en «El evento».
-  def step = { 'invite' => '«El evento»', 'offer' => '«La oferta»', 'reactivate' => '«Qué les ofreces»' }.fetch(@brief['kind'], '«La ficha»')
+  # La liga de compra, de registro o de pago va junto a la palabra clave, en la pestaña propia del tipo.
+  LINK_STEPS = { 'offer' => '«Cuando le interesa»', 'reactivate' => '«Cuando le interesa»', 'invite' => '«Cómo confirma»',
+                 'renew' => '«Cómo se paga»' }.freeze
 
-  # La liga de compra de Ofrecer y Reactivar va junto a la palabra clave.
-  def link_step = %w[offer reactivate].include?(@brief['kind']) ? '«Cuando le interesa»' : step
+  def link_step = LINK_STEPS.fetch(@brief['kind'], '«Qué sabe»')
 
   def item(key, level, text) = { key: key, level: level, text: text }
 end

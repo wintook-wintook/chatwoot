@@ -13,14 +13,27 @@ class TrackingCampaigns::TestEmail
     @body = data[:body].to_s.first(6000)
     @signature = data[:signature]
     @campaign = campaign
+    @files = data[:files] # los adjuntos de ESE correo, como están en la pantalla (nil: la campaña es de antes)
   end
 
   def call
     return { error: "«#{@to.first(80)}» no es un correo válido." } unless @to.match?(URI::MailTo::EMAIL_REGEXP)
 
-    Motor2CampaignMailer.test_touch(to: @to, subject: @subject, body: Motor2::CampaignTouch.fill(@body, Contact.new(name: @user.name)),
-                                    signature: @signature, attachment_ids: ContactTrackings::AttemptFiles.first_touch_ids(@campaign))
-                        .deliver_later
+    Motor2CampaignMailer.test_touch(to: @to, subject: @subject, body: body, signature: @signature,
+                                    files: { ids: attachment_ids, visible: @files.nil? }).deliver_later
     { sent_to: @to }
+  end
+
+  private
+
+  def body
+    text = Motor2::CampaignTouch.fill(@body, Contact.new(name: @user.name), @campaign)
+    @campaign ? TrackingCampaigns::EmailFiles.expand(text, @campaign) : text
+  end
+
+  def attachment_ids
+    return ContactTrackings::AttemptFiles.first_touch_ids(@campaign) if @files.nil? || @campaign.nil?
+
+    TrackingCampaigns::EmailFiles.find(@campaign, @files).map { |file| file.file.blob.signed_id }
   end
 end

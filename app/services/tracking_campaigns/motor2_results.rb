@@ -19,7 +19,8 @@
 #   TrackingCampaigns::Motor2Results.new(campaign).contacts(group) → [{ contact_id, name, … }] (los de un grupo)
 class TrackingCampaigns::Motor2Results
   GROUPS = %w[replied auto_replied interested relayed appointment not_interested no_reply in_progress not_read clicked confirmed declined low_score
-              failed bounced achieved not_now future_yes unpaid held].freeze
+              failed bounced achieved not_now future_yes unpaid held
+              seen arrived on_way send_failed].freeze
   MAX_LIST = 500
   ATTRIBUTION = 30.days
   FINISHED = %w[completed cancelled].freeze
@@ -50,6 +51,9 @@ class TrackingCampaigns::Motor2Results
     scope ? scope.distinct.limit(ContactTrackings::BulkAssignService::MAX_BULK_ASSIGN).pluck(:contact_id) : []
   end
 
+  # ¿Este contacto ya lo vio? (las repeticiones de Comunicar: CommunicateRepeats.skip?)
+  def seen?(tracking) = seen.exists?(id: tracking.id)
+
   private
 
   # Con por qué espera y cuándo sale (grupo «held»).
@@ -57,7 +61,7 @@ class TrackingCampaigns::Motor2Results
     contact = tracking.contact
     { contact_id: tracking.contact_id, name: contact&.name, phone_number: contact&.phone_number, email: contact&.email,
       conversation_id: tracking.conversation&.display_id, outcome: tracking.outcome, status: tracking.status,
-      wait: tracking.motor2_state.to_h['send_wait'], scheduled_for: tracking.scheduled_for&.iso8601 }
+      wait: tracking.motor2_state.to_h['send_wait'], error: tracking.last_error, scheduled_for: tracking.scheduled_for&.iso8601 }
   end
 
   # La lista fría subida, si hay: cuántos válidos, descartados por motivo, cuántos ya contestaron.
@@ -113,12 +117,19 @@ class TrackingCampaigns::Motor2Results
       currency: contracts.pick(:currency) || 'MXN' }
   end
 
-  # Comunicar: con «Pedir acuse de recibido», quiénes confirmaron y quiénes no (la lista «unpaid» = sin lograr).
-  def communicate_results
-    brief = @campaign.brief.to_h
-    return { what: brief['offer_what'], receipt: false } unless brief['offer_goal'] == 'receipt'
+  # Comunicar: lo vio, entregado sin leer, sin entregar y falló (TrackingCampaigns::CommunicateReach).
+  def communicate_results = { what: @campaign.brief.to_h['offer_what'] }.merge(reach.call)
 
-    { what: brief['offer_what'], receipt: true, acknowledged: achieved.count, pending: unpaid.count }
+  def reach
+    TrackingCampaigns::CommunicateReach.new(@trackings, sent: sent, seen: seen, whatsapp: @campaign.inbox&.whatsapp? || false)
+  end
+
+  delegate :arrived, :on_way, :send_failed, to: :reach
+
+  # Lo vio: palomitas azules, contestó o dio clic (quien apagó las confirmaciones de lectura nunca sale azul).
+  def seen
+    @trackings.where(id: read.select(:id)).or(@trackings.where(id: replied.select(:id)))
+              .or(@trackings.where(contact_id: clicked_contact_ids))
   end
 
   def unpaid = @trackings.where.not(id: achieved.select(:id))
@@ -196,7 +207,12 @@ class TrackingCampaigns::Motor2Results
         .where("contact_trackings.outcome IS NULL OR contact_trackings.outcome NOT IN ('discarded', 'opted_out')")
   end
 
-  def in_progress = @trackings.where.not(id: replied.select(:id)).where(status: WAITING)
+  # Comunicar: a quien ya lo vio no le salen las que faltan (salvo «A todos»).
+  def in_progress
+    brief = @campaign.brief.to_h
+    done = brief['kind'] == 'communicate' && brief['repeat_to'] != 'all' ? seen : replied
+    @trackings.where.not(id: done.select(:id)).where(status: WAITING)
+  end
 
   def interested = @trackings.where("interested_at IS NOT NULL OR outcome LIKE 'relayed%'")
 

@@ -16,11 +16,11 @@ module Motor2::CampaignSendHook
     :aborted
   end
 
-  # Comunicar: salió el último mensaje (muchas veces el único). Queda terminado, pero si el contacto contesta la IA lo
-  # retoma para responderle o registrar su acuse (Motor2.tracking_for y Motor2::FollowUp.revive!).
+  # Salió el último mensaje: el seguimiento queda terminado, pero si el contacto contesta después, el vendedor de la
+  # campaña lo retoma (Motor2.tracking_for y Motor2::FollowUp.revive!). Sin esto nadie le respondía (2026-12-12).
   def after_send(tracking, success)
     super.tap do
-      next unless tracking.status == 'completed' && TrackingCampaigns::CommunicateRepeats.applies?(tracking.tracking_campaign)
+      next unless tracking.status == 'completed' && tracking.tracking_campaign&.motor2?
 
       tracking.update_columns(motor2_state: tracking.motor2_state.to_h.merge('follow_up' => true)) # rubocop:disable Rails/SkipsModelValidations
     end

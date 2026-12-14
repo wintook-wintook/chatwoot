@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Campaña con IA — la revisión antes de lanzar (paso «Revisar y lanzar»): cada punto en verde, amarillo
+# Campaña con IA — la revisión antes de lanzar (pestaña «Pruébalo y lanza»): cada punto en verde, amarillo
 # (aviso) o rojo (no deja lanzar).
 #
 #   TrackingCampaigns::Motor2Check.new(campaign).call → [{ key:, level: 'ok' | 'warning' | 'error', text: }]
@@ -15,6 +15,9 @@ class TrackingCampaigns::Motor2Check
   # Cada parte por separado: si una truena, sale como aviso (con la causa en el log) y la revisión sigue.
   PARTS = %i[seller ai offer knowledge appointment audience channel list_items domain_items touch_items plan_whatsapp_flow
              plan_seller_templates plan_cost relay window validity plan_capacity reminders].freeze
+
+  # Lo que pide la pantalla. sends: cuándo sale de verdad («lunes 14/12 a las 9:00»), nil si sale en cuanto se lanza.
+  def report = { items: call, sends: dates.sends }
 
   def call
     @call ||= PARTS.flat_map { |part| Array.wrap(safely(part)) }.compact
@@ -44,7 +47,7 @@ class TrackingCampaigns::Motor2Check
 
   def seller
     agent = @campaign.tracking_template
-    return item(:seller, 'error', 'Revisa el paso «Cómo atiende».') unless agent && agent.archived_at.nil?
+    return item(:seller, 'error', 'Revisa cómo se presenta y cómo atiende la campaña.') unless agent && agent.archived_at.nil?
 
     name = agent.customer_display_name.presence
     item(:seller, 'ok', name ? "Atiende como «#{name}»." : 'Cómo atiende está listo.')
@@ -66,8 +69,7 @@ class TrackingCampaigns::Motor2Check
     return nil unless @brief['offer_goal'] == 'appointment' && %w[survey invite].exclude?(@brief['kind'])
     return item(:appointment, 'ok', 'Agenda citas en los calendarios del vendedor.') if Array(answers['appointment_user_ids']).any?
 
-    where = %w[offer reactivate].include?(@brief['kind']) ? '«Cuando le interesa»' : '«Cómo atiende»'
-    item(:appointment, 'error', "La meta es agendar cita, pero no hay con quién: elige los calendarios en #{where}.")
+    item(:appointment, 'error', 'La meta es agendar cita, pero no hay con quién: elige los calendarios en «Cuando le interesa».')
   end
 
   def offer
@@ -116,6 +118,7 @@ class TrackingCampaigns::Motor2Check
   end
 
   def audience
+    return item(:audience, 'ok', 'Cada mañana entran los contratos que ya les toca.') if @brief['kind'] == 'renew'
     return item(:audience, 'warning', 'Continua: entran los que agreguen tus automatizaciones («Agregar a campaña»).') if @campaign.continuous?
 
     data = @campaign.audience.to_h
@@ -219,31 +222,32 @@ class TrackingCampaigns::Motor2Check
            else
              item(:bodies, 'warning', "#{attempts - written} correo(s) sin texto: los escribe el agente con IA para cada contacto.")
            end
-    [subject, body]
+    weight = TrackingCampaigns::EmailFiles.check(@campaign, attempts)
+    [subject, body, weight && item(:touch_weight, *weight)].compact
   end
 
   def relay
     return nil if @brief['kind'] == 'survey'
 
     merged = answers.merge(TrackingCampaigns::Motor2Brief.relay_answers(@brief))
-    whose = @brief['relay'].present? ? 'de la campaña' : 'del vendedor'
     person = merged['user_id'].present? || merged['team_id'].present?
-    return relay_to_agent(person) unless merged['relay'] == 'person'
-    return item(:relay, 'ok', "#{relay_when}, lo pasa a la persona o equipo #{whose}.") if person
-    return item(:relay, 'warning', 'Si alguien pide hablar con una persona, no hay a quién pasarlo: elígelo en «Cuando contesta».') if only_person?
+    return relay_to_agent(person) unless only_person? || merged['relay'] == 'person'
+    return item(:relay, 'ok', "#{relay_when}, lo pasa a la persona o equipo que elegiste.") if person
+    return item(:relay, 'warning', 'Si alguien pide hablar con una persona, no hay a quién pasarlo: elige una persona o un equipo.') if only_person?
 
     item(:relay, 'error', "No hay a quién pasar a los interesados: elige persona o equipo en #{relay_step}.")
   end
 
-  # Invitar y Comunicar no pasan interesados: solo al que pide una persona.
-  def only_person? = %w[invite communicate].include?(@brief['kind'])
+  # Solo se pasa al que pide una persona: Invitar, Comunicar y cuando lo hace por su cuenta (compra, paga).
+  def only_person? = %w[invite communicate].include?(@brief['kind']) || %w[external done].include?(@brief['offer_goal'])
 
   def relay_when = only_person? ? 'Si pide hablar con una persona' : 'Si le interesa'
 
+  # Con «lo paso a alguien» se elige en la pestaña propia; si no (cita, compra en línea, ya pagó), en «Cómo platica».
   def relay_step
-    return '«Cuando le interesa»' if %w[offer reactivate].include?(@brief['kind'])
+    return '«Cómo platica»' unless @brief['offer_goal'] == 'relay'
 
-    '«Cómo atiende» (Si le interesa, pasa a)'
+    @brief['kind'] == 'renew' ? '«Cómo se paga»' : '«Cuando le interesa»'
   end
 
   # Al agente de la bandeja: si la bandeja no tiene agente que atienda, cae a la persona del vendedor.

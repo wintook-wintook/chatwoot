@@ -85,7 +85,9 @@ class TrackingCampaigns::CampaignAgent
     agent = ready_seller(account)
     return agent_touches(agent) if agent
 
-    last = account.tracking_campaigns.real.where(engine: '2').order(updated_at: :desc).first
+    # Comunicar no lleva recordatorios (sus repeticiones van con fecha): no sirve de ejemplo. Un borrador, tampoco.
+    last = account.tracking_campaigns.real.where(engine: '2').where.not(status: 'saved').where("COALESCE(brief->>'kind', '') <> 'communicate'")
+                  .order(updated_at: :desc).first
     data = last&.touches.to_h
     return nil if data.blank? || data['attempts'].blank?
 

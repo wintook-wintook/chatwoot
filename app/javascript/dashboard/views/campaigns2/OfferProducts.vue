@@ -1,8 +1,8 @@
 <!--
-  Campaña con IA · Ofrecer — paso «La oferta»: los productos del Catálogo que se ofrecen (llegan con su nombre, precio,
+  Campaña con IA · Ofrecer — en «La campaña» (también Reactivar): los productos del Catálogo que se ofrecen (llegan con su nombre, precio,
   descripción y foto; la foto se pega sola como imagen de la campaña: evento photo), el precio de promoción de cada
   uno (precio o % de descuento, con el normal a la vista), la vigencia (la campaña termina sola ese día) y lo demás que
-  sabe la IA (CampaignKnowledge sin qué es/precio/vigencia si hay productos). Backend: TrackingCampaigns::OfferProducts.
+  sabe la IA va en «Qué sabe» (CampaignKnowledge, sin offerHiddenFacts). Backend: TrackingCampaigns::OfferProducts.
   Dos caminos arriba:
     catalog  «Del Catálogo»: se busca y se elige
     flyer    «No está en el Catálogo»: se sube el flyer (va con el primer mensaje), «Leer el flyer con IA» llena el
@@ -17,7 +17,14 @@ import CatalogPicker from 'dashboard/views/gestorTickets/catalog/CatalogPicker.v
 import { formatMoney } from 'dashboard/helper/caseCommercial';
 import { useAlert } from 'dashboard/composables';
 import Motor2CampaignsAPI from 'dashboard/api/motor2Campaigns';
-import CampaignKnowledge from './CampaignKnowledge.vue';
+
+// Lo que no se pide en la ficha: con productos, el Catálogo ya dice qué es y cuánto cuesta; la vigencia va aquí.
+export const offerHiddenFacts = (kind, products) => {
+  if (!(products || []).length) return ['valid_until'];
+  return kind === 'reactivate'
+    ? ['incentive', 'valid_until']
+    : ['what_is', 'price', 'valid_until'];
+};
 
 const round2 = n => Math.round(Number(n) * 100) / 100;
 const IMAGE_TYPES = ['image/jpeg', 'image/png'];
@@ -30,15 +37,13 @@ const blankFlyer = () => ({
 
 export default {
   name: 'OfferProducts',
-  components: { CatalogPicker, CampaignKnowledge },
+  components: { CatalogPicker },
   props: {
     brief: { type: Object, required: true },
     // offer | reactivate (en Reactivar, lo del Catálogo es el incentivo para que vuelva)
     kind: { type: String, default: 'offer' },
-    kit: { type: Object, default: null },
     campaignId: { type: Number, default: null },
     save: { type: Function, required: true },
-    filesVersion: { type: Number, default: 0 },
   },
   emits: ['update:brief', 'photo', 'catalog', 'files'],
   data() {
@@ -58,15 +63,6 @@ export default {
     },
     canAdd() {
       return !!this.flyer.name.trim() && !this.adding;
-    },
-    hiddenFacts() {
-      if (this.kind === 'reactivate')
-        return this.products.length
-          ? ['incentive', 'valid_until']
-          : ['valid_until'];
-      return this.products.length
-        ? ['what_is', 'price', 'valid_until']
-        : ['valid_until'];
     },
     // Los textos de Reactivar donde cambian.
     prefix() {
@@ -144,7 +140,7 @@ export default {
           this.t('FLYER.ABOUT')
         );
         this.flyerFile = { ...data, campaignId: id };
-        this.$emit('files');
+        this.$emit('files', data);
       } catch (e) {
         useAlert(e.response?.data?.error || this.t('FLYER.UPLOAD_ERROR'));
       } finally {
@@ -460,17 +456,5 @@ export default {
       />
       <span class="w-full text-xs text-slate-500">{{ t('VALID_HINT') }}</span>
     </section>
-
-    <p class="m-0 text-sm font-semibold">{{ t('KNOWLEDGE_TITLE') }}</p>
-    <CampaignKnowledge
-      :key="filesVersion"
-      :brief="brief"
-      :kind="kind"
-      :kit="kit"
-      :campaign-id="campaignId"
-      :save="save"
-      :hidden-facts="hiddenFacts"
-      @update:brief="$emit('update:brief', $event)"
-    />
   </div>
 </template>

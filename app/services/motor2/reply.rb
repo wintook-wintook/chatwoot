@@ -23,12 +23,18 @@ class Motor2::Reply
     return opt_out! if opt_out_requested?
     return if TrackingCampaigns::HandoffAttention.seller_owns?(@conversation)
 
+    Motor2::AfterGoal.during(@tracking) { attend } # ya lo había logrado: se le contesta igual
+  end
+
+  private
+
+  def attend
     Motor2::FollowUp.revive!(@tracking) # contestó después del último recordatorio
     note_replied_touch!
     # Con seguimiento corto (Motor2::FollowUp), ese manda y los toques que faltaban ya no salen; si no, queda un solo
     # toque de recuperación en 3 días hábiles (ProspectReply).
     if TrackingCampaigns::CommunicateRepeats.applies?(@tracking.tracking_campaign)
-      # Comunicar: contestar no detiene las repeticiones programadas (solo el acuse de recibido o la baja).
+      # Comunicar: las repeticiones siguen programadas; al tocar cada una, SendGate decide si todavía le llega.
     elsif Motor2::FollowUp.plan_for(@config.function)
       stop_campaign_touches!
     else
@@ -37,8 +43,6 @@ class Motor2::Reply
     TrackingCampaigns::ProspectClassifier.call(@tracking, @message)
     @tracking.with_lock { turn }
   end
-
-  private
 
   def text = @message.content.to_s
 
@@ -177,6 +181,7 @@ class Motor2::Reply
 
   # --- mensaje final de la empresa (Motor2::Functions::ProspectClosing, 2026-12-10) ---------------------------------
   def closing_kind(decision, booked, case_created)
+    decision = Motor2::Functions::CampaignTalk.closing_decision(@config.function, decision, @tracking)
     Motor2::Functions::ProspectClosing.kind_for(@config.function, decision, booked: booked, sent: state['closing_sent'].present?,
                                                                             case_created: case_created)
   end

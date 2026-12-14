@@ -67,13 +67,12 @@ module TrackingCampaigns::CampaignKitData
       labels: { 'opt_out' => 'no-encuestas' }
     },
     # Comunicar: una felicitación, una noticia, un aviso o un flyer. No persigue nada (none): manda el mensaje y contesta
-    # con la ficha y las fuentes; con «Pedir acuse de recibido» (receipt) cuenta quién confirmó que lo recibió.
+    # con la ficha y las fuentes. A quién le llegó y quién lo vio: TrackingCampaigns::CommunicateReach.
     'communicate' => {
-      goals: %w[none receipt], keyword: '',
+      goals: %w[none], keyword: '',
       facts: %w[notice],
       replies: {
-        'achieved' => '¡Gracias por confirmar! 😊',
-        'not_now' => '', 'future_yes' => '',
+        'achieved' => '', 'not_now' => '', 'future_yes' => '',
         'opt_out' => 'Entendido, ya no te enviaremos estos mensajes. Gracias por decirnos.'
       },
       labels: { 'opt_out' => 'no-avisos' }

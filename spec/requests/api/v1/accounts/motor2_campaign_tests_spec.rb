@@ -56,7 +56,7 @@ RSpec.describe 'Motor2 campaign tests' do
       rec.update!(brief: rec.brief.merge('relay' => 'person', 'relay_user_id' => beto.id))
       post "#{api}/#{rec.id}/simulate", params: { contact_id: mario.id }, headers: headers, as: :json
       expect(response.parsed_body['outcomes'].first).to include('kind' => 'relay_person', 'to' => 'Beto Ventas')
-      expect(TrackingCampaigns::Motor2Check.new(rec).call.find { |i| i[:key] == :relay }[:text]).to include('de la campaña')
+      expect(TrackingCampaigns::Motor2Check.new(rec).call.find { |i| i[:key] == :relay }[:text]).to include('a la persona o equipo que elegiste')
 
       rec.update!(brief: rec.brief.except('relay', 'relay_user_id'))
       post "#{api}/#{rec.id}/simulate", params: { contact_id: mario.id }, headers: headers, as: :json

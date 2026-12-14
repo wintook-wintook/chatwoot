@@ -64,6 +64,18 @@ RSpec.describe TrackingCampaigns::SellerFiles do
         .to include('attempts' => 3, 'every_value' => 2, 'every_unit' => 'hours', 'from' => 'agent')
     end
 
+    it 'sin vendedor listo: los de la última campaña lanzada, menos Comunicar (no lleva recordatorios)' do
+      seller.update!(archived_at: Time.current)
+      build = lambda do |kind, attempts, status|
+        account.tracking_campaigns.create!(name: "#{kind} #{status}", engine: '2', user: admin, brief: { 'kind' => kind }, status: status,
+                                           touches: { 'attempts' => attempts, 'every_value' => 2, 'every_unit' => 'days' })
+      end
+      build.call('offer', 3, 'finished').update!(updated_at: 1.day.ago)
+      build.call('offer', 1, 'saved')
+      build.call('communicate', 1, 'finished')
+      expect(TrackingCampaigns::CampaignAgent.touch_defaults(account)).to include('attempts' => 3, 'name' => 'offer finished')
+    end
+
     it 'el agente de la campaña guarda reply_wait (Motor2.wait_for lo usa)' do
       camp = campaign
       template = TrackingCampaigns::CampaignAgent.new(camp, admin).save!(TrackingCampaigns::CampaignAgent.defaults(account))

@@ -9,8 +9,7 @@
 #               relay     le interesa → pasa a quien sigue (agente o persona)
 #               appointment  le interesa → agenda la cita
 #               answers   contesta la encuesta
-#               none      nada: solo comunicar (Comunicar sin acuse)
-#               receipt   confirma que lo recibió (Comunicar con «Pedir acuse de recibido»)
+#               none      nada: solo comunicar (Comunicar)
 #   facts     los campos de la ficha (lo que sabe la IA); 'more' es texto libre
 #   replies   las respuestas fijas: achieved (lo logró), not_now (no esta vez: pide permiso para la próxima),
 #             future_yes (acepta la próxima), opt_out (no quiere que le escriban de esto), unsubscribe (pide la baja
@@ -20,7 +19,7 @@
 #   keyword   la palabra clave de inicio para «external»
 module TrackingCampaigns::CampaignKit
   KINDS = %w[offer invite reactivate renew survey communicate].freeze
-  GOALS = %w[confirm external done relay appointment answers none receipt].freeze
+  GOALS = %w[confirm external done relay appointment answers none].freeze
   REPLY_KEYS = %w[achieved not_now future_yes opt_out unsubscribe low].freeze
   LABEL_KEYS = %w[achieved future_yes opt_out].freeze
   LINK_USES = %w[package request problem].freeze
@@ -35,7 +34,7 @@ module TrackingCampaigns::CampaignKit
 
   # La etiqueta de «lo logró» de inicio, según el objetivo.
   ACHIEVED_LABELS = { 'confirm' => 'confirmo-asistencia', 'external' => 'registrado', 'done' => 'renovo', 'relay' => 'le-interesa',
-                      'appointment' => 'cita', 'answers' => 'encuesta-contestada', 'none' => '', 'receipt' => 'acuso-recibo' }.freeze
+                      'appointment' => 'cita', 'answers' => 'encuesta-contestada', 'none' => '' }.freeze
   EXTERNAL_LABELS = { 'invite' => 'registrado', 'offer' => 'compro', 'reactivate' => 'reactivado', 'renew' => 'pagado' }.freeze
 
   module_function
@@ -80,9 +79,12 @@ module TrackingCampaigns::CampaignKit
     { 'renew_source' => TrackingCampaigns::RenewEnroll.sanitize(raw['renew_source']) }
   end
 
-  # Comunicar: las repeticiones programadas (TrackingCampaigns::CommunicateRepeats).
+  # Comunicar sabe solo «La información»: sin preguntas autorizadas, ligas ni información completa.
+  def own(raw) = raw['kind'] == 'communicate' ? raw.except('objections', 'links', 'content') : raw
+
+  # Comunicar: las repeticiones y qué hace si no sabe algo (TrackingCampaigns::CommunicateRepeats).
   def communicate_parts(kind, raw)
-    kind == 'communicate' ? { 'repeats' => TrackingCampaigns::CommunicateRepeats.sanitize(raw['repeats']).presence }.compact : {}
+    kind == 'communicate' ? TrackingCampaigns::CommunicateRepeats.brief(raw) : {}
   end
 
   # Encuesta: las preguntas con tipo (y el texto que se pregunta) y a quién le llega el caso por calificación baja.

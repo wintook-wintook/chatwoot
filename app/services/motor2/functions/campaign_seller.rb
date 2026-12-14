@@ -19,6 +19,7 @@
 class Motor2::Functions::CampaignSeller
   include Motor2::Functions::ProspectPrices
   include Motor2::Functions::Extras
+  include Motor2::Functions::CampaignCommunicate
 
   KEY = 'campaign_seller'
   PURPOSES = %w[invite offer reactivate renew survey communicate].freeze
@@ -80,9 +81,6 @@ class Motor2::Functions::CampaignSeller
   # Comunicar no tiene seguimiento corto: las repeticiones son las que programó la empresa.
   def follow_up = communicate? ? nil : super
 
-  # Cómo escribe la IA los mensajes a quien no ha contestado (Motor2::CampaignPersuasion): Comunicar con acuse pide confirmar.
-  def persuasion_kind = communicate? && goal == 'receipt' ? 'communicate_receipt' : purpose
-
   def appointment? = !survey? && !invite? && answer(:offer_goal) == 'appointment' && appointment_user_ids.any?
 
   def appointment_user_ids = Array(answer(:appointment_user_ids)).map(&:to_i)
@@ -111,7 +109,7 @@ class Motor2::Functions::CampaignSeller
       'knowledge' => { 'on' => !survey? },
       'recommend' => { 'on' => !survey? && !communicate? && price_source == 'catalog' },
       'quote' => { 'on' => !survey? && !communicate? && quote_mode != 'off' },
-      'handoff' => { 'on' => true, 'when' => 'pide hablar con una persona o se molesta' }.merge(handoff_target.transform_keys(&:to_s)),
+      'handoff' => { 'on' => true, 'when' => handoff_when }.merge(handoff_target.transform_keys(&:to_s)),
       'appointments' => { 'on' => appointment?, 'kind' => 'llamada', 'when' => 'le interesa y quiere una cita',
                           'user_ids' => appointment_user_ids, 'minutes' => answer(:appointment_minutes) } }
   end
@@ -120,7 +118,7 @@ class Motor2::Functions::CampaignSeller
 
   def prompt(conversation = nil)
     [Motor2::Functions.puesto(KEY), offer_block, facts_block, links_block, contact_block(conversation), business_block,
-     objections_block].map { |b| b.to_s.strip }.compact_blank.join("\n\n")
+     objections_block, unknown_rule, off_topic_rule].map { |b| b.to_s.strip }.compact_blank.join("\n\n")
   end
 
   GOAL_TEXT = {
@@ -131,9 +129,7 @@ class Motor2::Functions::CampaignSeller
     'relay' => 'que le interese: en cuanto lo quiera, pásalo a quien sigue (le_interesa).',
     'appointment' => 'que agende una cita (ver_horarios y agendar_cita).',
     'answers' => 'que conteste la encuesta (guardar_respuesta).',
-    'none' => 'nada: solo que le llegue. Si agradece o devuelve el saludo, contesta en corto y cálido, sin ofrecer nada.',
-    'receipt' => 'que confirme que lo recibió (acuso_recibo): «recibido», «enterado», «ok», «gracias» o 👍 cuentan; una ' \
-                 'pregunta sola todavía no.'
+    'none' => 'nada: solo que le llegue. Si agradece o devuelve el saludo, contesta en corto y cálido, sin ofrecer nada.'
   }.freeze
 
   def goal = TrackingCampaigns::CampaignKit.goal(purpose, answer(:offer_goal))
@@ -230,7 +226,16 @@ class Motor2::Functions::CampaignSeller
 
   def event_line
     when_text = Motor2::Skills::Appointments.label(event.starts_at.in_time_zone(config.zone))
-    ["- El evento: «#{event.name}», #{when_text}", *event_extras].compact.join(' ')
+    ["- El evento: «#{event.name}», #{when_text}", event_end, *event_extras].compact.join(' ')
+  end
+
+  # «¿A qué hora termina?»
+  def event_end
+    return unless event.ends_at
+
+    ends = event.ends_at.in_time_zone(config.zone)
+    same_day = ends.to_date == event.starts_at.in_time_zone(config.zone).to_date
+    "(termina #{same_day ? "a las #{ends.strftime('%H:%M')}" : "el #{Motor2::Skills::Appointments.label(ends)}"})"
   end
 
   def event_extras
@@ -240,7 +245,7 @@ class Motor2::Functions::CampaignSeller
 
   def business_block
     lines = BUSINESS.filter_map { |k, label| "- #{label}: #{own_business(k)}" if own_business(k).present? }
-    lines << price_line unless survey?
+    lines << price_line unless survey? || communicate?
     lines.empty? ? '' : "EL NEGOCIO:\n#{lines.join("\n")}"
   end
 

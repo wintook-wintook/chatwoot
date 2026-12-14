@@ -40,6 +40,7 @@ class ConversationReplyMailer < ApplicationMailer
     @previous_message = @conversation.messages.chat.where.not(id: message).last unless campaign_touch?
     # Y sus bloques «Botón» llegan como botón, no como liga (TrackingCampaigns::EmailButtons).
     @campaign_touch = campaign_touch?
+    @body_html = inline_body_images(message_html) if @campaign_touch
     attach_message_files([message])
     reply_mail_object = prepare_mail(true)
     message.update(source_id: reply_mail_object.message_id)
@@ -63,6 +64,9 @@ class ConversationReplyMailer < ApplicationMailer
   end
 
   private
+
+  # El texto de un toque de campaña, con sus botones.
+  def message_html = TrackingCampaigns::EmailButtons.render(ChatwootMarkdownRenderer.new(@message.content.to_s).render_message)
 
   def init_conversation_attributes(conversation)
     @conversation = conversation

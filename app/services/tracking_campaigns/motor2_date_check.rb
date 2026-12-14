@@ -41,13 +41,35 @@ class TrackingCampaigns::Motor2DateCheck
     return [:window, 'error', 'La fecha de fin ya pasó.'] if @campaign.ends_at && @campaign.ends_at <= Time.current
     return [:window, 'error', 'La fecha de fin es antes del inicio.'] if @campaign.ends_at && before_start?(@campaign.ends_at)
 
-    start = @campaign.scheduled_for
-    [:window, 'ok', start && start > Time.current ? "Empieza el #{at(start)}." : 'Empieza en cuanto la lances.']
+    start_item([@campaign.scheduled_for, Time.current].compact.max)
+  end
+
+  # Cuándo sale de verdad el primer mensaje, o nil si sale en cuanto se lanza (o si la bandeja nunca abre).
+  def sends
+    start = [@campaign.scheduled_for, Time.current].compact.max
+    real = TrackingCampaigns::Schedule.new(@campaign).motor2_time(start)
+    at(real) if real && real > 1.minute.from_now
+  end
+
+  # Fuera de horario no sale nada: hay que decir cuándo, o parece que la campaña no funcionó.
+  def start_item(start)
+    real = TrackingCampaigns::Schedule.new(@campaign).motor2_time(start)
+    return [:window, 'error', 'La bandeja está cerrada todos los días: nunca saldría. Revisa su horario de atención.'] unless real
+    return [:window, 'error', "Por el horario saldría el #{at(real)}, después de la fecha de fin."] if @campaign.ends_at && real > @campaign.ends_at
+    return [:window, 'warning', outside(start, real)] if real > start + 1.minute && !@campaign.continuous?
+
+    [:window, 'ok', start > 1.minute.from_now ? "Empieza el #{at(start)}." : 'Empieza en cuanto la lances.']
   end
 
   private
 
+  def outside(start, real)
+    later = start > 1.minute.from_now
+    "#{later ? "El #{at(start)}" : 'Ahorita'} es fuera de horario: los mensajes salen el #{at(real)}. " \
+      "Para que salgan #{later ? 'a esa hora' : 'ya'}, quita «Solo en horario de atención»."
+  end
+
   def before_start?(time) = @campaign.scheduled_for.present? && time <= @campaign.scheduled_for
 
-  def at(time) = I18n.l(time.in_time_zone(ZONE), format: :short)
+  def at(time) = TrackingCampaigns::Zone.say(@campaign.inbox, time)
 end

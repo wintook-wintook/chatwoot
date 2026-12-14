@@ -67,8 +67,8 @@ class TrackingCampaigns::RenewEnroll
 
   # Las fechas de sus toques que no han pasado (si todas pasaron, ya).
   def schedule(due)
-    zone = @campaign.inbox&.timezone.presence || 'America/Mexico_City'
-    times = @source['offsets'].map { |days| Time.find_zone(zone).local(due.year, due.month, due.day, HOUR) - days.days }
+    zone = TrackingCampaigns::Zone.for(@campaign.inbox)
+    times = @source['offsets'].map { |days| zone.local(due.year, due.month, due.day, HOUR) - days.days }
     upcoming = times.select(&:future?)
     upcoming.presence || [Time.current]
   end

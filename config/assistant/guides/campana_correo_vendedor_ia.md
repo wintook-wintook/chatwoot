@@ -18,7 +18,7 @@ El flujo de un vistazo:
 2. Revisar, probar y lanzar (persona): tope diario y prueba a tu correo.
 3. Envíos y toques (automático): el primer correo y, si no contesta, sus toques (uno cada N días) hasta que conteste. Si nunca contesta, se borra solo a los 30 días de terminar la campaña.
 4. Contesta o da clic (automático): sale de la cuarentena y ya es contacto.
-5. La IA de la campaña (automático): resuelve 2 o 3 dudas con la oferta, como la armaste en «Cómo atiende». Sale del flujo si no le interesa, si pide «ya no me escriban» o si pide una persona.
+5. La IA de la campaña (automático): resuelve 2 o 3 dudas con la oferta, con lo que pusiste en «Qué sabe» y «Cómo platica». Sale del flujo si no le interesa, si pide «ya no me escriban» o si pide una persona.
 6. Relevo a Atención a prospectos (automático): en la misma conversación, con una nota de contexto.
 7. Califica, recomienda y cotiza (automático): oportunidad con responsable, o cita.
 8. El vendedor revisa y manda la cotización (persona): tiene un plazo; si no atiende, se escala.
@@ -26,19 +26,19 @@ El flujo de un vistazo:
 10. Cierre (persona): ganada o perdida; si se gana, la organización pasa a cliente.
 
 ## Dónde está
-- La campaña: Campañas › De agentes IA ([[campaigns]]) › «Agregar campaña» y eliges el tipo (Ofrecer, Invitar, Reactivar, Recordar o renovar, Encuesta). Cómo contesta la IA se arma en la misma campaña, paso «Cómo atiende».
+- La campaña: Campañas › De agentes IA ([[campaigns]]) › «Agregar campaña» y eliges el tipo (Ofrecer, Invitar, Reactivar, Recordar o renovar, Encuesta). Cómo contesta la IA se arma en la misma campaña, en «Qué sabe» y «Cómo platica».
 - El agente que recibe a los interesados: Agentes IA › Agentes listos ([[ready_agents]]) › Atención a prospectos ([[agentes_atencion_prospectos]]).
 - Los resultados: abre la campaña en la lista de Campañas (se filtran con «Con Vendedor IA»).
 
 ## Cómo se hace
 ### Antes de empezar (una sola vez)
-1. En la campaña, paso «Cómo atiende»: el nombre, la voz, tu empresa, sus fuentes y precios, cómo cotiza, el seguimiento, la firma de correo, tus indicaciones y a quién pasa al interesado. Viene con lo de tu última campaña. (Si tienes un «Vendedor de campaña» en Agentes listos, de él salen los recordatorios y su intervalo de inicio; ver [[agentes_vendedor_campana]].)
+1. En la campaña: el nombre con el que se presenta en «Mensajes», cómo cotiza y a quién pasa al interesado en «Cuando le interesa», sus fuentes en «Qué sabe», qué hace si no sabe algo en «Cómo platica» y la firma en «Tu empresa» (con «Ver todos los ajustes»). (Si tienes un «Vendedor de campaña» en Agentes listos, de él salen los recordatorios y su intervalo de inicio; ver [[agentes_vendedor_campana]].)
 2. Pon a «Atención a prospectos» a atender la misma bandeja de correo: es quien recibe a los interesados. Sin él, van directo a una persona o equipo.
 3. Ten el Catálogo con precios ([[catalog]]; para recomendar y cotizar) y, en Atención a prospectos, paso «Precios y cotización», elige cómo maneja los precios y si la cotización la revisa tu vendedor o se la manda directo por el chat.
 4. Usa una bandeja de correo, de preferencia con un dominio aparte para listas frías, para no dañar el correo principal de tu empresa.
 
 ### 1. Subir la lista: limpieza y cuarentena
-1. En la campaña, paso «Audiencia», elige «Subir una lista de correos» y la bandeja de correo.
+1. En la campaña, pestaña «A quién», elige «Subir una lista de correos» y la bandeja de correo.
 2. Sube el CSV con encabezados: correo o email (obligatorio); nombre, empresa y teléfono opcionales. Hasta 5,000 renglones; acepta separación con coma o con punto y coma.
 3. Kontrolya quita, y te dice cuántos y por qué: sin correo o mal escrito, repetidos, correos de rol (info@, ventas@, contacto@…), los que antes se dieron de baja o rebotaron y los de dominios que no reciben correo.
 4. Si el correo ya es de un contacto tuyo, usa ese y no lo duplica.
@@ -48,19 +48,19 @@ El flujo de un vistazo:
 
 Las listas son solo para correo. En WhatsApp no se ofrece: escribirle a quien no te conoce hace que te bloqueen, y Meta puede bajar o suspender tu número.
 
-### 2. Revisar y lanzar
-- En «Revisar y lanzar» Kontrolya revisa la oferta, «Cómo atiende», el asunto, a quién se pasan los interesados y las fechas. Con algo en rojo no deja lanzar.
+### 2. Pruébalo y lanza
+- En «Pruébalo y lanza» Kontrolya revisa la oferta, el asunto, a quién se pasan los interesados y las fechas. Con algo en rojo no deja lanzar.
 - Las fechas: la campaña se guarda siempre (también «Redactar con Dali», «Revisar» y «Probar», que guardan antes), aunque el evento ya haya empezado o la vigencia de la promoción ya haya vencido; la revisión lo marca en rojo («El evento ya empezó», «La vigencia ya venció») y no deja lanzar hasta que elijas otro evento o cambies la vigencia.
 - Revisa el dominio de tu bandeja de correo: SPF, DKIM y DMARC (los piden Gmail y Yahoo). Con lista fría, sin SPF o con un correo gratis (gmail.com, hotmail.com…) no deja lanzar.
 - «Calentar el dominio» (paso Cuándo; al subir una lista se prende solo): el primer día salen 50, luego 100, 200… hasta tu máximo por día. Si rebota más del 5 % de lo enviado (desde 20 envíos), la campaña se pausa sola para que revises la lista y el dominio.
 - Con lista pide un máximo de envíos por día: de inicio pone 50 y avisa si pasas de 200.
-- Antes de lanzar, en «Revisar y lanzar»: «Simular la campaña» enseña todos los correos ya personalizados para un contacto y qué pasa según conteste; «Prueba real» manda la campaña completa a hasta 5 correos de prueba con un toque cada pocos minutos (no cuenta en resultados); «Chatear» te deja ser el contacto, y «Enviar prueba a:» (debajo de cada correo) manda ese correo con sus adjuntos al correo que escribas; si lo dejas vacío, te llega a ti. Ver [[campanas_eventos]].
-- Quién lo manda: en «Mensajes › Correos» dice «Así llega: Andrés de Marketing». El nombre (Andrés) es el del agente en «Cómo atiende»; el negocio (Marketing) es el «Nombre del negocio» de la bandeja de correo en Ajustes › Bandejas ([[inboxes]]). Si la bandeja está en «Nombre profesional», sale solo el negocio.
+- Antes de lanzar, en «Pruébalo y lanza»: «Simular la campaña» enseña todos los correos ya personalizados para un contacto y qué pasa según conteste; «Prueba real» manda la campaña completa a hasta 5 correos de prueba con un toque cada pocos minutos (no cuenta en resultados); «Chatear» te deja ser el contacto, y «Enviar prueba a:» (debajo de cada correo) manda ese correo con sus adjuntos al correo que escribas; si lo dejas vacío, te llega a ti. Ver [[campanas_eventos]].
+- Quién lo manda: en «Mensajes › Correos» dice «Así llega: Andrés de Marketing». El nombre (Andrés) es el «Nombre con el que se presenta», en «Mensajes»; el negocio (Marketing) es el «Nombre del negocio» de la bandeja de correo en Ajustes › Bandejas ([[inboxes]]). Si la bandeja está en «Nombre profesional», sale solo el negocio.
 
 ### 3. Envíos y toques (automático)
 - Cada contacto recibe su primer correo en el horario de atención, sin pasar el tope del día.
 - No se le escribe a quien otra campaña contactó hace poco, a quien se dio de baja ni a quien tiene un correo inválido.
-- El primer correo lleva todo (en correo casi nadie contesta «mándame info»): el que escribiste (con {{contacto}}, {{empresa}} —el nombre de su organización—, {{oferta}}; en Reactivar, {{ultima_compra}}; en Recordar, {{que_vence}}, {{vence}} y {{monto}}: el editor del correo pone los botones de las que tiene ese tipo, la vista previa las llena de ejemplo y el asunto también las acepta) o, si lo dejaste vacío, uno que la IA escribe con lo esencial de «La ficha» y la liga principal como botón. Para escribirlo tú sin empezar de cero, «✨ Redactar con Dali» (en «Mensajes › Correos», en cada correo) lo arma con lo que tiene la campaña: asunto, asunto B y los bloques con el botón a la liga; lo revisas y lo cambias. Lleva el asunto A o B, la firma, la liga «Darse de baja» (corta) y ligas que cuentan los clics: una dirección suelta sale como liga con texto (el nombre que le pusiste en «La ficha» o el sitio, p. ej. «zoom.us/meeting/register/…»), no como una dirección larga. Las imágenes no cuentan como clic. Adjuntos lleva los archivos marcados «Desde el primer envío» y «Cuando muestre interés» (el flyer); «Enviar prueba a:» te lo manda igual, con esos adjuntos, al correo que escribas. Al contacto le llegan dentro del correo: la imagen (flyer) a la vista y los demás archivos adjuntos, hasta 10 MB por correo; lo que pase de eso va como liga.
+- El primer correo lleva todo (en correo casi nadie contesta «mándame info»): el que escribiste (con {{contacto}}, {{empresa}} —el nombre de su organización—, {{oferta}}; en Reactivar, {{ultima_compra}}; en Recordar, {{que_vence}}, {{vence}} y {{monto}}: el editor del correo pone los botones de las que tiene ese tipo, la vista previa las llena de ejemplo y el asunto también las acepta) o, si lo dejaste vacío, uno que la IA escribe con lo esencial de «Qué sabe» y la liga principal como botón. Para escribirlo tú sin empezar de cero, «✨ Redactar con Dali» (en «Mensajes › Correos», en cada correo) lo arma con lo que tiene la campaña: asunto, asunto B y los bloques con el botón a la liga; lo revisas y lo cambias. Lleva el asunto A o B, la firma, la liga «Darse de baja» (corta) y ligas que cuentan los clics: una dirección suelta sale como liga con texto (el nombre que le pusiste en «La ficha» o el sitio, p. ej. «zoom.us/meeting/register/…»), no como una dirección larga. Las imágenes no cuentan como clic. En Comunicar, Invitar y Ofrecer cada correo lleva sus imágenes («Insertar imagen», se ven al abrirlo) y sus adjuntos («Adjuntar archivo»), en «Mensajes» (ver [[campanas_eventos]]). En Reactivar, Recordar y Encuesta, el primero lleva los archivos marcados «Desde el primer envío» y «Cuando muestre interés» (el flyer); «Enviar prueba a:» te lo manda igual, con esos adjuntos, al correo que escribas. Al contacto le llegan dentro del correo: la imagen (flyer) a la vista y los demás archivos adjuntos, hasta 10 MB por correo; lo que pase de eso va como liga.
 - Si no contesta, sale el siguiente cada N días. Cada toque cambia según lo que hizo: a quien ya dio clic y no confirmó le sale su versión «si ya dio clic» (o la IA le pregunta si pudo hacerlo); a los demás, otro ángulo más corto. En cuanto contesta o lo logra, ya no salen más.
 - Encuesta por correo: la primera pregunta va con botones de su rango (del 0 al 10 o del 1 al 5); el botón abre una página donde confirma y contesta las demás (abrir la liga no guarda nada). Una calificación baja (cada pregunta tiene la suya) levanta el caso que pusiste en «Si califica bajo», como en WhatsApp.
 - Recordar por correo: cada contacto recibe sus correos en los días antes de que venza SU contrato (por omisión 7, 1 y el día), no «cada N días».
@@ -68,7 +68,7 @@ Las listas son solo para correo. En WhatsApp no se ofrece: escribirle a quien no
 - Para detenerla para siempre: «Terminar campaña» (lista o Resultados): ya no sale nada nuevo y los Resultados se quedan. La IA sigue contestando a quien ya platica, salvo que marques «Terminar y que la IA deje de contestar».
 
 ### 4. El contacto contesta (automático)
-Al contestar o dar clic sale de la cuarentena y ya es un contacto normal. La campaña contesta sola con «La ficha» (lo que no esté ahí ni en tus fuentes, dice que no lo tiene) y las respuestas de «Respuestas y resultados»; si se queda callado a media plática, le vuelve a escribir.
+Al contestar o dar clic sale de la cuarentena y ya es un contacto normal. La campaña contesta sola con «Qué sabe» (lo que no esté ahí ni en tus fuentes, hace lo que elegiste en «Cómo platica») y con «Lo que contesta en cada momento»; si se queda callado a media plática, le vuelve a escribir.
 - Lo logró (según el objetivo: le interesa y pasa a Atención a prospectos, agenda, confirma, o escribe la palabra clave): queda con su etiqueta.
 - «No puedo esta vez»: le pregunta una vez si le escribimos la próxima; si dice que sí o que no, queda con su etiqueta (por ejemplo avisar-promociones o no-ofrecer).
 - «No me manden nada»: lo respeta ya, con la etiqueta «no…»; no entra a las siguientes campañas de ese tipo. «Darme de baja» o «stop» lo da de baja de todo.

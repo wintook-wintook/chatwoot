@@ -72,6 +72,6 @@ class TrackingCampaigns::HandoffSweepJob < ApplicationJob
   end
 
   def zone(tracking)
-    tracking.inbox&.timezone.presence || 'UTC'
+    TrackingCampaigns::Zone.name(tracking.inbox)
   end
 end

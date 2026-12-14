@@ -27,9 +27,11 @@ export default {
       return !!(this.kit && this.kit.asks_future);
     },
     moments() {
-      // Sin objetivo (Comunicar sin acuse) no hay «lo logró».
+      // Sin objetivo (Comunicar) no hay «lo logró».
       const achieved =
-        this.goal === 'none' ? [] : [{ key: 'achieved', label: 'achieved' }];
+        this.kind === 'communicate'
+          ? []
+          : [{ key: 'achieved', label: 'achieved' }];
       return [
         ...achieved,
         ...(this.asksFuture
@@ -55,6 +57,10 @@ export default {
   methods: {
     t(key, params) {
       return this.$t(`CAMPAIGNS2.REPLIES.${key}`, params);
+    },
+    // Sin la pregunta de «¿te escribimos la próxima?», no se habla de ella.
+    aboutKey(key) {
+      return key === 'opt_out' && !this.asksFuture ? 'opt_out_only' : key;
     },
     fallback(key) {
       return ((this.kit && this.kit.replies) || {})[key] || '';
@@ -116,7 +122,7 @@ export default {
       </div>
       <p class="m-0 text-xs text-slate-500">
         {{
-          t(`ABOUT.${m.key}`, {
+          t(`ABOUT.${aboutKey(m.key)}`, {
             kind: $t(`CAMPAIGNS2.KINDS.${kind}.TITLE`),
             examples: t(`OPT_OUT_EXAMPLES.${kind}`),
           })

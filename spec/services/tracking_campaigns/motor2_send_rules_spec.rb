@@ -181,7 +181,7 @@ RSpec.describe 'Motor2 campaign send rules' do # rubocop:disable RSpec/DescribeC
       after = []
       turn = instance_double(Motor2::Runner, config: config, state: Motor2::State.new, trace: Motor2::Trace.new, test?: false,
                                              tracking: trk, conversation: conversation, silence!: true, last_customer: 'Sí, cuéntame',
-                                             attempt?: false)
+                                             attempt?: false, decision: nil)
       allow(turn).to receive(:after_send) { |&block| after << block }
       allow(turn).to receive(:attach)
       skill = Motor2::Skills::Campaign.new(turn)
@@ -206,7 +206,8 @@ RSpec.describe 'Motor2 campaign send rules' do # rubocop:disable RSpec/DescribeC
       conversation = create(:conversation, account: account, inbox: wa, contact: contact)
       after = []
       turn = instance_double(Motor2::Runner, config: Motor2::Config.for(trk), state: Motor2::State.new, trace: Motor2::Trace.new, test?: false,
-                                             tracking: trk, conversation: conversation, silence!: true, last_customer: 'Sí', attempt?: false)
+                                             tracking: trk, conversation: conversation, silence!: true, last_customer: 'Sí',
+                                             attempt?: false, decision: nil)
       allow(turn).to receive(:after_send) { |&block| after << block }
       allow(turn).to receive(:attach)
       Motor2::Skills::Campaign.new(turn).call('enviar_informacion', {})

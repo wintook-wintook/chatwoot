@@ -4,6 +4,7 @@
 -->
 <script>
 import { fillCampaignText, sampleValues } from './campaignFlow';
+import { isInserted, onlyImages, WIDTHS } from './emailFiles';
 
 export default {
   name: 'EmailPreview',
@@ -13,8 +14,34 @@ export default {
     blocks: { type: Array, default: () => [] },
     signature: { type: String, default: '' },
     brief: { type: Object, default: () => ({}) },
+    files: { type: Array, default: () => [] }, // los de la campaña
+    attached: { type: Array, default: () => [] }, // ids de los adjuntos de este correo
+    imageText: { type: String, default: 'below' }, // con solo imágenes: dónde escribe la IA
+  },
+  computed: {
+    aiBelow() {
+      return onlyImages(this.blocks) && this.imageText === 'below';
+    },
+    aiAbove() {
+      return (
+        !this.blocks.length ||
+        (onlyImages(this.blocks) && this.imageText === 'above')
+      );
+    },
+    attachments() {
+      return this.attached
+        .map(id => this.files.find(f => f.id === id))
+        .filter(Boolean);
+    },
   },
   methods: {
+    inserted: isInserted,
+    urlOf(block) {
+      return (this.files.find(f => f.id === block.file) || {}).url;
+    },
+    widthOf(block) {
+      return `${WIDTHS[block.width] || WIDTHS.medium}px`;
+    },
     fill(text) {
       return fillCampaignText(text, sampleValues(this.brief));
     },
@@ -35,7 +62,7 @@ export default {
     <div
       class="flex flex-col gap-2 p-3 text-sm text-slate-700 dark:text-slate-200"
     >
-      <p v-if="!blocks.length" class="m-0 text-xs italic text-slate-500">
+      <p v-if="aiAbove" class="m-0 text-xs italic text-slate-500">
         {{ $t('CAMPAIGNS2.EMAIL.AI_PREVIEW') }}
       </p>
       <template v-for="(block, i) in blocks">
@@ -61,6 +88,14 @@ export default {
           {{ block.text }}
         </span>
         <img
+          v-else-if="inserted(block) && urlOf(block)"
+          :key="i"
+          :src="urlOf(block)"
+          :alt="block.text"
+          class="h-auto max-w-full"
+          :style="{ maxWidth: `min(100%, ${widthOf(block)})` }"
+        />
+        <img
           v-else-if="block.type === 'image' && block.url"
           :key="i"
           :src="block.url"
@@ -68,6 +103,9 @@ export default {
           class="max-w-full rounded-md"
         />
       </template>
+      <p v-if="aiBelow" class="m-0 text-xs italic text-slate-500">
+        {{ $t('CAMPAIGNS2.EMAIL.AI_PREVIEW') }}
+      </p>
       <p
         v-if="signature"
         class="pt-2 m-0 text-xs whitespace-pre-line border-t text-slate-500 border-slate-100 dark:border-slate-700"
@@ -77,6 +115,20 @@ export default {
       <p class="m-0 text-[11px] text-slate-400">
         {{ $t('CAMPAIGNS2.EMAIL.UNSUBSCRIBE') }}
       </p>
+      <div
+        v-if="attachments.length"
+        class="flex flex-wrap gap-2 pt-2 border-t border-slate-100 dark:border-slate-700"
+        data-test="preview-attachments"
+      >
+        <span
+          v-for="file in attachments"
+          :key="file.id"
+          class="inline-flex items-center max-w-full gap-1 px-2 py-1 text-xs border rounded-md border-slate-200 dark:border-slate-600"
+        >
+          <fluent-icon icon="attach" size="12" class="shrink-0" />
+          <span class="truncate">{{ file.filename }}</span>
+        </span>
+      </div>
     </div>
   </div>
 </template>

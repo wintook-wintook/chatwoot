@@ -11,10 +11,10 @@
 import DaliWriter from './DaliWriter.vue';
 import MessageChoice from './MessageChoice.vue';
 import {
-  VAR_SOURCES,
+  sourcesOf,
   templateVariables,
   sampleValues,
-  guessSource,
+  firstSource,
   fillTemplate,
 } from './campaignFlow';
 
@@ -41,7 +41,7 @@ export default {
   emits: ['update:touches', 'update:brief'],
   data() {
     // fixedOpen: los toques donde eligió «Mensaje fijo» (aún sin texto).
-    return { maxContent: MAX_CONTENT, sources: VAR_SOURCES, fixedOpen: [] };
+    return { maxContent: MAX_CONTENT, fixedOpen: [] };
   },
   computed: {
     numbers() {
@@ -71,7 +71,10 @@ export default {
       return (this.brief.content || '').length;
     },
     questions() {
-      return (this.brief.survey_questions || []).filter(q => (q || '').trim());
+      const items = (this.brief.survey_items || []).map(item => item.text);
+      return (items.length ? items : this.brief.survey_questions || []).filter(
+        q => (q || '').trim()
+      );
     },
   },
   methods: {
@@ -88,6 +91,17 @@ export default {
     t(key, params) {
       return this.$t(`CAMPAIGNS2.FLOW.${key}`, params);
     },
+    sourceLabel(source) {
+      return this.isRepeat && source === 'offer_what'
+        ? this.$t('CAMPAIGNS2.COMMUNICATE_FLOW.CAMPAIGN.SOURCE_WHAT')
+        : this.t(`SOURCES.${source}`);
+    },
+    // Las de este tipo y la que ya tenga puesta.
+    sourcesFor(n, variable) {
+      const own = sourcesOf(this.kind);
+      const now = (this.rulesOf(n)[variable] || {}).source;
+      return now && !own.includes(now) ? [now, ...own] : own;
+    },
     varLabel(variable) {
       return `{{${variable}}}`;
     },
@@ -103,6 +117,10 @@ export default {
       const tpl = this.templateOf(n);
       return (tpl && (this.touches.template_vars || {})[tpl.name]) || {};
     },
+    emptyText(n, variable) {
+      const rule = this.rulesOf(n)[variable] || {};
+      return (rule.source || 'text') === 'text' && !(rule.text || '').trim();
+    },
     preview(n) {
       const tpl = this.templateOf(n);
       return tpl ? fillTemplate(tpl.body, this.rulesOf(n), this.samples) : '';
@@ -117,7 +135,7 @@ export default {
         vars[name] = Object.fromEntries(
           templateVariables(tpl.body).map((v, i) => [
             v,
-            { source: guessSource(v, i), text: '' },
+            { source: firstSource(this.kind, v, i), text: '' },
           ])
         );
       }
@@ -185,6 +203,9 @@ export default {
         <p class="m-0 text-xs text-slate-500">
           {{ touchHint(n) }}
         </p>
+        <!-- Comunicar: cuándo sale el primero y la fecha de cada repetición -->
+        <slot v-if="n === 1" name="start" />
+        <slot v-if="n > 1" name="repeat" :index="n - 2" />
         <label class="block">
           <span class="field-label">
             {{ n === 1 || isRepeat ? t('OPENER_TEMPLATE') : t('TEMPLATE') }}
@@ -194,7 +215,9 @@ export default {
             :value="touches.templates[n - 1] || ''"
             @change="setTemplate(n, $event.target.value)"
           >
-            <option value="">{{ t('TEMPLATE_PICK') }}</option>
+            <option value="">
+              {{ n > 1 && isRepeat ? t('SAME_TEMPLATE') : t('TEMPLATE_PICK') }}
+            </option>
             <option v-for="tpl in templates" :key="tpl.name" :value="tpl.name">
               {{ tpl.name }}
             </option>
@@ -202,9 +225,9 @@ export default {
         </label>
         <template v-if="templateOf(n)">
           <p
-            class="m-0 text-xs whitespace-pre-line rounded-md p-2 bg-slate-25 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+            class="m-0 text-xs rounded-md p-2 bg-slate-25 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
           >
-            {{ preview(n) }}
+            <span class="whitespace-pre-line">{{ preview(n) }}</span>
           </p>
           <div
             v-for="variable in variablesOf(n)"
@@ -217,8 +240,12 @@ export default {
               :value="(rulesOf(n)[variable] || {}).source || 'text'"
               @change="setRule(n, variable, { source: $event.target.value })"
             >
-              <option v-for="src in sources" :key="src" :value="src">
-                {{ t(`SOURCES.${src}`) }}
+              <option
+                v-for="src in sourcesFor(n, variable)"
+                :key="src"
+                :value="src"
+              >
+                {{ sourceLabel(src) }}
               </option>
             </select>
             <input
@@ -230,6 +257,13 @@ export default {
               :placeholder="t('FIXED_TEXT')"
               @input="setRule(n, variable, { text: $event.target.value })"
             />
+            <span
+              v-if="emptyText(n, variable)"
+              class="text-xs text-amber-700 sm:col-start-2 sm:col-span-2"
+              data-test="var-empty"
+            >
+              {{ t('FIXED_TEXT_EMPTY') }}
+            </span>
           </div>
         </template>
         <!-- Con la ventana abierta: cada toque, la IA al momento o un fijo (la apertura, siempre su plantilla) -->

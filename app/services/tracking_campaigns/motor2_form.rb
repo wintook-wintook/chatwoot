@@ -32,6 +32,7 @@ class TrackingCampaigns::Motor2Form
     end
     return { error: @campaign.errors.full_messages.to_sentence } if @campaign.errors.any? || !@campaign.persisted?
 
+    TrackingCampaigns::EmailDraft.prune!(@campaign)
     { campaign: @campaign }
   end
 

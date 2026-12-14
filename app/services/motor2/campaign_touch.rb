@@ -21,7 +21,7 @@ module Motor2::CampaignTouch
     clicked = TrackingCampaignClick.exists?(contact_tracking_id: tracking.id)
     body = TrackingCampaigns::Motor2Brief.email_body(campaign, tracking.attempt_count + 1, clicked: clicked)
     body &&= TrackingCampaigns::SurveyLink.append(campaign, tracking, fill(body, tracking.contact, campaign))
-    body && TrackingCampaigns::ClickLink.wrap(body, tracking)
+    body && TrackingCampaigns::EmailFiles.expand(TrackingCampaigns::ClickLink.wrap(body, tracking), campaign, tracking: tracking)
   end
 
   # El correo que escribió la IA (sin texto de la empresa): también con la encuesta y el conteo de clics.
@@ -29,7 +29,9 @@ module Motor2::CampaignTouch
     campaign = tracking.tracking_campaign
     return text unless text.present? && campaign&.motor2? && tracking.inbox&.email?
 
-    TrackingCampaigns::ClickLink.wrap(TrackingCampaigns::SurveyLink.append(campaign, tracking, text), tracking)
+    text = TrackingCampaigns::ClickLink.wrap(TrackingCampaigns::SurveyLink.append(campaign, tracking, text), tracking)
+    text = TrackingCampaigns::EmailFiles.around(campaign, tracking.attempt_count + 1, text)
+    TrackingCampaigns::EmailFiles.expand(text, campaign, tracking: tracking)
   end
 
   # El mensaje que va a salir es la apertura (el primero; no los del seguimiento corto, que reinician attempt_count).

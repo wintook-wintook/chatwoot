@@ -9,6 +9,7 @@
 # Lo incluye Motor2::Runner (usa @mode, @decision, @skills, @trace, @welcome, #run, #clean y #unsourced?).
 module Motor2::QuestionGuard
   include Motor2::ReplyPolish
+  include Motor2::CommunicateChecks
 
   ASK_AGAIN = 'Tu mensaje debe terminar con esta pregunta, tal cual: «%<ask>s». Si el cliente YA la contestó en la plática ' \
               '(aunque sea de pasada, p. ej. «busco un sedán»), guárdala con guardar_respuesta y termina con la siguiente que ' \
@@ -30,13 +31,13 @@ module Motor2::QuestionGuard
   # Las revisiones de la plática, en orden: buscó si le preguntaron, no prometió sin decidir, termina
   # con la pregunta pendiente.
   def guard_turn(messages, text)
-    checks = %i[ensure_handoff ensure_searched ensure_no_advisor ensure_defer ensure_decision ensure_area_action ensure_quote
-                ensure_file_claim ensure_no_guessing ensure_evidence ensure_question ensure_bridge]
+    checks = %i[ensure_handoff ensure_person ensure_opt_out ensure_not_now ensure_going ensure_unknown ensure_searched
+                ensure_no_advisor ensure_defer ensure_decision ensure_area_action ensure_quote ensure_file_claim ensure_no_guessing ensure_evidence
+                ensure_question ensure_bridge ensure_promised_pass ensure_known ensure_communicate ensure_unknown]
     text = checks.reduce(text) do |current, check|
       current.present? ? send(check, messages, current) : current
     end
-    text = price_rules(only_pending_question(text))
-    lower_after_comma(without_repeated_thanks(messages, text))
+    lower_after_comma(without_repeated_thanks(messages, price_rules(only_pending_question(text))))
   end
 
   # La secuencia de preguntas la manda el código: si no terminó con la pendiente, se le pide una vez

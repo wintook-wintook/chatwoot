@@ -11,8 +11,7 @@ class TrackingCampaigns::CopyContext
     'relay' => 'que diga que le interesa (lo atiende alguien del equipo)',
     'appointment' => 'que agende una cita',
     'answers' => 'que conteste la encuesta',
-    'none' => 'nada: solo comunicar (no se vende ni se pide nada)',
-    'receipt' => 'que confirme que lo recibió (acuse de recibido); no se vende nada'
+    'none' => 'nada: solo comunicar (no se vende ni se pide nada)'
   }.freeze
   KINDS = { 'invite' => 'Invitar a un evento', 'offer' => 'Ofrecer un producto, servicio o promoción',
             'reactivate' => 'Reactivar a un cliente que hace tiempo no compra', 'renew' => 'Recordar un vencimiento o pago',
@@ -86,7 +85,7 @@ class TrackingCampaigns::CopyContext
 
   def numbered(texts, label) = texts.each_with_index.filter_map { |t, i| "#{label} #{i + 1}: #{t.to_s.first(600)}" if t.present? }
 
-  def email_bodies = Array(@campaign.touches.to_h['emails']).map { |e| e.to_h['body'] }
+  def email_bodies = Array(@campaign.touches.to_h['emails']).map { |e| TrackingCampaigns::EmailFiles.readable(e.to_h['body']) }
 
   def template_text(index)
     name = Array(@campaign.touches.to_h['templates'])[index].presence

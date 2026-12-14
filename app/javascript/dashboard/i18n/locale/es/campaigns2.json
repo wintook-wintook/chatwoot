@@ -44,26 +44,6 @@
     "NEXT": "Siguiente",
     "LAUNCH": "Lanzar campaña",
     "SCHEDULE": "Programar campaña",
-    "STEPS": {
-      "goal": "Objetivo",
-      "audience": "Audiencia",
-      "messages": "Mensajes",
-      "attend": "Cómo atiende",
-      "when": "Cuándo",
-      "review": "Revisar y lanzar",
-      "knowledge": "La ficha",
-      "replies": "Respuestas y resultados"
-    },
-    "HINTS": {
-      "goal": "Para qué es la campaña, qué cuenta como logrado y por qué canal sale.",
-      "audience": "A quién se le manda. Verás cuántos le llegan y quiénes se quedan fuera y por qué.",
-      "messages": "Lo que le llega a cada contacto: el primer mensaje, los recordatorios si no contesta, la información completa cuando le interesa y qué pasa si contesta y luego se calla.",
-      "attend": "Cómo contesta a los que responden: nombre, voz, qué sabe, cómo cotiza, si deja de contestar y a quién pasa al interesado. Viene con lo de tu última campaña.",
-      "when": "Cuándo empieza, cuándo termina, a qué ritmo y cada cuánto se le puede escribir a un contacto.",
-      "review": "Revisamos todo antes de lanzar: en rojo, lo que falta.",
-      "knowledge": "Lo que SABE la IA para contestar: los datos, las preguntas autorizadas, las ligas con su uso y los archivos. Lo que se manda va en «Mensajes».",
-      "replies": "Lo que contesta tal cual en cada momento y la etiqueta que le queda al contacto."
-    },
     "KINDS": {
       "offer": {
         "TITLE": "Ofrecer",
@@ -83,46 +63,11 @@
       },
       "survey": {
         "TITLE": "Encuesta",
-        "ABOUT": "Hasta 3 preguntas. Con una calificación baja levanta un caso."
+        "ABOUT": "Hasta 5 preguntas. Con una calificación baja levanta un caso."
       },
       "communicate": {
         "TITLE": "Comunicar",
-        "ABOUT": "Una felicitación, una noticia, un aviso o un flyer. No vende ni persigue nada: contesta con tus fuentes. Si quieres, pide acuse de recibido."
-      }
-    },
-    "GOAL": {
-      "QUESTION": "¿Qué cuenta como logrado?",
-      "KEYWORD": "Palabra con la que avisa que ya lo hizo",
-      "KEYWORD_HINT": "Ponla también en la información completa («Cuando termines, escríbeme REGISTRADO»). «Me interesa» no cuenta.",
-      "confirm": {
-        "invite": "Confirma que va",
-        "ABOUT": "Queda como «confirmó» en la lista del evento."
-      },
-      "external": {
-        "invite": "Se registra por su cuenta (Zoom, formulario) y avisa",
-        "offer": "Compra en línea y avisa",
-        "reactivate": "Compra en línea y avisa",
-        "renew": "Paga o renueva en línea y avisa",
-        "ABOUT": "Lo hace con la liga de «La ficha» y lo da por hecho cuando escribe la palabra clave."
-      },
-      "done": {
-        "renew": "Confirma que ya lo hizo (pagó, renovó)",
-        "ABOUT": "«Ya pagué», «ya lo renové». «Luego lo hago» no cuenta."
-      },
-      "relay": {
-        "offer": "Le interesa: pasa a quien sigue",
-        "reactivate": "Le interesa: pasa a quien sigue",
-        "renew": "Necesita ayuda: pasa a una persona",
-        "ABOUT": "Al agente de la bandeja o a la persona que elijas en «Cómo atiende»."
-      },
-      "appointment": {
-        "offer": "Agenda una cita",
-        "reactivate": "Agenda una cita",
-        "ABOUT": "Con los calendarios que elijas en «Cómo atiende»."
-      },
-      "answers": {
-        "survey": "Contesta la encuesta",
-        "ABOUT": ""
+        "ABOUT": "Una felicitación, una noticia, un aviso o un flyer. No vende ni persigue nada: contesta dudas y ves a quién le llegó y quién lo vio."
       }
     },
     "OFFER": {
@@ -227,7 +172,9 @@
         "UNSUPPORTED_CHANNEL": "El canal no permite escribirle primero",
         "OPTED_OUT": "Pidió no ser contactado",
         "INVALID_EMAIL": "Correo mal escrito o que no recibe"
-      }
+      },
+      "NOBODY": "Todavía no hay contactos en esta audiencia.",
+      "NO_SEGMENTS": "No tienes segmentos: créalos en Contactos, con un filtro guardado."
     },
     "MESSAGES": {
       "CHANNEL": "Canal",
@@ -241,7 +188,7 @@
       "EVERY": "uno cada",
       "HOURS": "horas",
       "DAYS": "días",
-      "TOUCHES_HINT": "0 = solo el primer mensaje. En cuanto contesta, ya no salen más recordatorios: lo atiende el vendedor.",
+      "TOUCHES_HINT": "0 = solo el primer mensaje. En cuanto contesta, ya no salen más recordatorios: lo atiende la IA.",
       "TEMPLATE_FOR": "Plantilla del recordatorio {n}",
       "TEMPLATE_PICK": "Elige la plantilla aprobada",
       "NO_TEMPLATES": "Esta bandeja no tiene plantillas aprobadas. Créalas en Ajustes › Bandejas › Plantillas (o con «Crear con Dali»).",
@@ -269,11 +216,11 @@
       "SEND_TEST": "Enviarme una prueba",
       "TEST_SENT": "Te mandamos la prueba a {email}.",
       "TEST_ERROR": "No se pudo mandar la prueba.",
-      "AI_WRITES": "Sin bloques, este correo lo escribe el vendedor con IA para cada contacto. Agrega bloques para escribirlo tú.",
-      "AI_PREVIEW": "Este correo lo escribe el vendedor con IA para cada contacto.",
+      "AI_WRITES": "Sin bloques, este correo lo escribe la IA para cada contacto. Agrega bloques para escribirlo tú.",
+      "AI_PREVIEW": "Este correo lo escribe la IA para cada contacto.",
       "NO_SUBJECT": "(sin asunto)",
       "UNSUBSCRIBE": "Al final va la liga para darse de baja.",
-      "SIGNATURE": "Al final va la firma de «Cómo atiende».",
+      "SIGNATURE": "Al final va la firma de «Tu empresa».",
       "TYPES": {
         "heading": "Título",
         "text": "Texto",
@@ -311,9 +258,39 @@
       "TEST_TO_PLACEHOLDER": "tu correo o el de quien lo revisará",
       "TEST_TO_HINT": "Escribe a quién le llega la prueba. Vacío, te llega a ti ({email}).",
       "FROM_PREVIEW": "Así llega: «{from}»",
-      "FROM_HINT": "El nombre del agente se cambia en «Cómo atiende» y el del negocio en la bandeja de correo (Ajustes › Bandejas › Nombre del negocio).",
+      "FROM_HINT": "El nombre es el de arriba, «Nombre con el que se presenta», y el del negocio en la bandeja de correo (Ajustes › Bandejas › Nombre del negocio).",
       "FROM_PROFESSIONAL_HINT": "La bandeja muestra solo el nombre del negocio: cámbialo (o pon «Nombre amigable» para que salga el del agente) en Ajustes › Bandejas.",
-      "FROM_FRIENDLY": "{agent} de {business}"
+      "FROM_FRIENDLY": "{agent} de {business}",
+      "SUBJECT_PLACEHOLDER_communicate": "Cerramos por vacaciones del 20 de diciembre al 6 de enero",
+      "SAME_AS_FIRST": "Sale el mismo correo del primer mensaje. Agrega bloques para mandar otro.",
+      "FILE": {
+        "INSERT": "Insertar imagen",
+        "REUSE": "Usar una ya subida…",
+        "CHANGE": "Cambiar imagen",
+        "UPLOADING": "Subiendo…",
+        "SIZE": "Tamaño de la imagen",
+        "SIZES": {
+          "small": "Pequeña",
+          "medium": "Mediana",
+          "full": "Todo el ancho"
+        },
+        "ALT": "Qué se ve en la imagen (por si no carga)",
+        "LINK": "Al hacer clic, abre… (opcional, https://…)",
+        "TEXT": {
+          "TITLE": "¿Y el texto de este correo?",
+          "below": "La IA lo escribe abajo de la imagen",
+          "above": "La IA lo escribe arriba de la imagen",
+          "none": "Sin texto: solo la imagen"
+        },
+        "ATTACH": "Adjuntar archivo",
+        "ATTACH_HINT": "Llega como adjunto, para descargarlo. Para que una imagen se vea al abrir el correo, usa «Insertar imagen».",
+        "MB": "{n} MB",
+        "WEIGHT": "Este correo pesa {n} MB de 10.",
+        "HEAVY": "Este correo pesa {n} MB y caben 10: lo que no quepa llega como liga.",
+        "IMAGE_TYPE": "La imagen debe ser JPG, PNG o GIF.",
+        "ONLY_IMAGES": "Aquí va una imagen. Para un PDF u otro archivo usa «Adjuntar archivo».",
+        "TOO_BIG": "Pesa más de 10 MB, lo más que lleva un correo."
+      }
     },
     "WHEN": {
       "START": "Empieza",
@@ -345,7 +322,7 @@
       "CAP": "Máximo {n} mensajes al día (cuentan todos, también los recordatorios)",
       "CAP_WARMUP": "Calentando: 50 el primer día y sube hasta {n} al día",
       "NO_CAP": "Sin máximo por día",
-      "HOURS_ON": "Solo en horario de atención (sin horario en la bandeja: de 9 a 19 h, lunes a viernes)",
+      "HOURS_ON": "Solo en horario de atención (sin horario en la bandeja: de 9 a 19 h, lunes a viernes, hora de la bandeja)",
       "HOURS_OFF": "A cualquier hora",
       "ONE_A_DAY": "Nunca más de un mensaje de campañas al día por contacto",
       "PACE_NONE": "Solo el primer mensaje; si no contesta, no se le vuelve a escribir",
@@ -364,7 +341,25 @@
       "THINKING": "Escribiendo…",
       "NO_MESSAGE": "(no contestó nada)",
       "ERROR": "No se pudo probar.",
-      "DECISION": "Decidió: {decision}"
+      "DECISION": "Decidió: {decision}",
+      "DECISIONS": {
+        "handoff": "lo pasa a una persona",
+        "relay": "lo pasa a quien sigue",
+        "achieved": "logrado",
+        "done": "terminado",
+        "opt_out": "ya no recibe este tipo de mensajes",
+        "unsubscribe": "baja de todo",
+        "discarded": "no le interesa",
+        "not_now": "esta vez no",
+        "future_yes": "sí quiere la próxima",
+        "later": "escribirle más adelante"
+      },
+      "AFTER": {
+        "handoff": "En la campaña real, desde aquí le contesta una persona: la IA se detiene. Pulsa «Empezar de nuevo» para otra prueba.",
+        "relay": "En la campaña real, desde aquí sigue quien elegiste. Pulsa «Empezar de nuevo» para otra prueba.",
+        "opt_out": "En la campaña real, aquí termina: ya no recibe este tipo de campañas. Pulsa «Empezar de nuevo» para otra prueba.",
+        "unsubscribe": "En la campaña real, aquí termina: ya no recibe ninguna campaña. Pulsa «Empezar de nuevo» para otra prueba."
+      }
     },
     "CHOICE": {
       "TITLE": "¿Qué campaña quieres crear?",
@@ -487,8 +482,10 @@
         "auto_replied": "Solo su respuesta automática",
         "unpaid": "Sin pagar",
         "held": "En espera",
-        "RECEIPT": "Acusaron recibo",
-        "NO_RECEIPT": "Sin acuse"
+        "seen": "Lo vieron",
+        "arrived": "Entregado, sin leer",
+        "on_way": "Enviado, sin entregar",
+        "send_failed": "Falló el envío"
       },
       "CLOSE": "Cerrar",
       "LIST_TITLE": "Lista «{name}»",
@@ -547,10 +544,9 @@
           "hours": "Fuera de horario · sale {until}"
         }
       },
-      "NOT_LAUNCHED_TEST": "Aún no se ha lanzado; la prueba real es aparte. Por eso no hay «Pausar»: lánzala desde «Editar › Revisar y lanzar».",
-      "KIND_RECEIPT": "Acusaron recibo: {n}",
-      "KIND_NO_RECEIPT": "Sin acuse: {n}",
-      "KIND_NO_GOAL": "Sin objetivo: solo se comunicó."
+      "NOT_LAUNCHED_TEST": "Aún no se ha lanzado; la prueba real es aparte. Por eso no hay «Pausar»: lánzala desde «Editar › Pruébalo y lanza».",
+      "REACH_HINT": "Como las palomitas de WhatsApp. También cuenta como visto si contestó o dio clic, porque hay quien apaga la confirmación de lectura: esos salen en «Entregado, sin leer» aunque lo hayan leído.",
+      "REACH_HINT_EMAIL": "En correo no hay palomitas: «Lo vieron» son los que contestaron o dieron clic en una liga."
     },
     "LIST": {
       "HINT": "Para una audiencia que no te conoce. La lista se limpia antes de crear nada: sin correo o mal escrito, repetidos, de rol (info@, ventas@…), que se dieron de baja o rebotaron antes y dominios que no reciben correo. Si el correo ya es de un contacto tuyo, se usa ese. Los nuevos quedan en cuarentena: no salen en Contactos hasta que contestan o dan clic; los que nunca contestan se borran solos.",
@@ -599,28 +595,30 @@
       },
       "FROM_TEMPLATE": "Plantilla de WhatsApp «{name}»",
       "FROM_CAMPAIGN": "El texto de la campaña",
-      "FROM_AI": "Lo escribe el vendedor con IA en ese momento",
-      "FROM_AI_WHATSAPP": "Sin plantilla: lo escribe el vendedor, solo si el contacto escribió en las últimas 24 horas",
+      "FROM_AI": "Lo escribe la IA en ese momento",
+      "FROM_AI_WHATSAPP": "Sin plantilla: lo escribe la IA, solo si el contacto escribió en las últimas 24 horas",
       "SUBJECT": "Asunto: {subject}",
-      "AI_WRITES": "El vendedor lo escribe con lo que haya pasado hasta ese momento.",
+      "AI_WRITES": "La IA lo escribe con lo que haya pasado hasta ese momento.",
       "REPLY_HERE": "Contesta aquí",
-      "STOPS_ON_REPLY": "Si contesta, ya no salen los recordatorios que faltan: el vendedor le responde y, si luego se calla, lo vuelve a buscar.",
+      "STOPS_ON_REPLY": "Si contesta, ya no salen los recordatorios que faltan: la IA le responde y, si luego se calla, lo vuelve a buscar.",
       "OUTCOMES_TITLE": "Qué pasa según conteste",
       "NOBODY": "nadie elegido",
       "OUTCOMES": {
-        "appointment": "Le interesa: el vendedor le agenda la cita con {to}.",
+        "appointment": "Le interesa: la IA le agenda la cita con {to}.",
         "relay_agent": "Le interesa: pasa al agente «{to}» en la misma conversación.",
         "relay_person": "Le interesa: pasa a una persona ({to}).",
         "discarded": "No le interesa: sale de la campaña y ya no le llega nada; el motivo queda en «En qué se van».",
-        "handoff": "Pide una persona o se molesta: pasa a {to} y el vendedor se detiene.",
+        "handoff": "Pide una persona o se molesta: pasa a {to} y la IA se detiene.",
         "done": "Termina (confirmó, no va o contestó la encuesta): queda cumplido.",
-        "no_reply": "Nunca contesta: después de {n} recordatorios termina como «No contestó».",
+        "no_reply": "Nunca contesta: al acabarse los recordatorios termina como «No contestó».",
         "later": "«Ahora no» o fuera de la oficina: se le vuelve a escribir una vez en la fecha que diga (30 días si no dice).",
         "info": "Le interesa: se manda tu información completa tal cual (una vez), con sus imágenes; luego contesta con la ficha.",
         "achieved": "Lo logra ({goal}): termina como logrado.",
         "not_now": "«No puedo esta vez»: se le pregunta si le escribimos la próxima (sí → {yes}; no → {no}).",
         "opt_out": "«No me escriban de esto» («no me inviten»): sale de la campaña.",
-        "unsubscribe": "Baja de todo («BAJA», «no me manden nada»): ya no le llega ninguna campaña."
+        "unsubscribe": "Baja de todo («BAJA», «no me manden nada»): ya no le llega ninguna campaña.",
+        "handoff_unknown": "Pregunta algo que la IA no sabe, o pide una persona: pasa a {to} y la IA se detiene.",
+        "opt_out_communicate": "«No me manden estos avisos»: ya no recibe campañas de Comunicar."
       },
       "WARNINGS": {
         "no_address": "Este contacto no tiene el dato del canal: no le llegaría.",
@@ -636,13 +634,13 @@
         "done": "confirma que ya lo hizo",
         "relay": "le interesa",
         "appointment": "agenda la cita",
-        "answers": "contesta la encuesta",
-        "receipt": "confirma que lo recibió"
+        "answers": "contesta la encuesta"
       },
       "LABEL": "Etiqueta: «{label}».",
       "OPENER_TITLE": "Primer mensaje",
       "REPEAT": "Repetición {n}",
-      "REPEATS_GO_ON": "Las repeticiones salen aunque conteste; se detienen si acusa recibo (cuando lo pides), si pide que ya no le escriban o si alguien de tu equipo le escribe."
+      "REPEATS_GO_ON": "Las repeticiones llegan a quien elegiste (solo a quien no lo ha visto, o a todos). Se detienen si pide que ya no le escriban o si alguien de tu equipo le escribe.",
+      "INTRO_COMMUNICATE": "Simula la campaña completa como la recibiría un contacto: el primer mensaje y cada repetición con su texto y cuándo sale, y qué pasa según conteste. No se manda nada."
     },
     "TEST_RUN": {
       "INTRO": "Manda la campaña de verdad, solo a ti o a tu equipo, con los recordatorios cada pocos minutos. Llegan los mensajes, se crean las conversaciones y el relevo como con un cliente. No cuenta en los resultados.",
@@ -654,7 +652,7 @@
       "REMOVE": "Quitar",
       "EVERY": "Un recordatorio cada",
       "MINUTES": "minutos",
-      "NOTE": "Las esperas del vendedor también se acortan: cada hora es un minuto. Una prueba nueva termina la anterior.",
+      "NOTE": "Las esperas de la IA también se acortan: cada hora es un minuto. Una prueba nueva termina la anterior.",
       "START": "Empezar la prueba",
       "START_AGAIN": "Empezar otra prueba",
       "NEED_RECIPIENT": "Agrega al menos un contacto de prueba.",
@@ -670,7 +668,7 @@
       "STATUS": {
         "pending": "Por salir",
         "scheduled": "Va en el mensaje {n} de {total}",
-        "active": "Contestó: lo atiende el vendedor",
+        "active": "Contestó: lo atiende la IA",
         "paused": "Pasó a una persona",
         "completed": "Terminó",
         "failed": "No se pudo mandar",
@@ -686,15 +684,20 @@
         "daily_cap": "esperando: llegó al tope del día",
         "frequency": "esperando: otra campaña le escribió hoy"
       },
-      "STOP_HINT": "Termina solo la prueba real (cancela sus mensajes que falten). La campaña sigue Guardada; no se cancela."
+      "STOP_HINT": "Termina solo la prueba real (cancela sus mensajes que falten). La campaña sigue Guardada; no se cancela.",
+      "ERROR_TOKEN": "WhatsApp no aceptó la conexión de esta bandeja (venció o no es válida). Revísala en Ajustes › Bandejas.",
+      "STOPPED": "La prueba de las {at} se detuvo: no se pudo mandar",
+      "INTRO_communicate": "Manda la campaña de verdad, solo a ti o a tu equipo, con las repeticiones cada pocos minutos (sin esperar sus fechas). Llegan los mensajes y se crean las conversaciones como con un cliente. No cuenta en los resultados.",
+      "EVERY_communicate": "Una repetición cada",
+      "RUNNING_communicate": "Prueba en curso desde las {at} · una repetición cada {n} min"
     },
     "FILES": {
       "REPLACE": "Reemplazar archivo",
       "REPLACED": "Archivo reemplazado: su descripción y cuándo va no cambiaron.",
       "TITLE": "Imágenes y archivos de esta campaña",
-      "HINT": "La foto del producto en promoción, el flyer del evento, el catálogo… Ponle a cada uno qué es (el vendedor no ve la imagen) y cuándo va.",
+      "HINT": "La foto del producto en promoción, el flyer del evento, el catálogo… Ponle a cada uno qué es (la IA no ve la imagen) y cuándo va.",
       "ABOUT_PLACEHOLDER": "Qué es (p. ej. foto del paquete en promoción con su precio)",
-      "ABOUT_MISSING": "Sin descripción el vendedor no sabe cuándo mandarla.",
+      "ABOUT_MISSING": "Sin descripción la IA no sabe cuándo mandarla.",
       "WHEN": {
         "interest": "Cuando muestre interés (una vez)",
         "ask": "Cuando lo pida o le sirva",
@@ -702,8 +705,7 @@
         "confirm_offer": "Al agendar la cita o decir que ya compró (también con la palabra clave)",
         "confirm_reactivate": "Al agendar la cita o decir que ya compró (también con la palabra clave)",
         "confirm_renew": "Al decir que ya pagó o renovó (también con la palabra clave)",
-        "first": "Desde el primer envío (va con el primer mensaje; en WhatsApp solo si no sale como plantilla)",
-        "confirm_communicate": "Al confirmar que lo recibió"
+        "first": "Desde el primer envío (va con el primer mensaje; en WhatsApp solo si no sale como plantilla)"
       },
       "ADD": "+ Subir imágenes o archivos",
       "UPLOADING": "Subiendo…",
@@ -713,7 +715,14 @@
       "UPLOAD_ERROR": "No se pudo subir el archivo.",
       "UPDATE_ERROR": "No se pudo guardar el cambio.",
       "REMOVE_CONFIRM": "¿Quitar «{name}» de esta campaña? Ya no se mandará.",
-      "REMOVE_ERROR": "No se pudo quitar el archivo; intenta de nuevo."
+      "REMOVE_ERROR": "No se pudo quitar el archivo; intenta de nuevo.",
+      "COMMUNICATE": {
+        "TITLE": "Flyer o archivos (opcional)",
+        "WHATSAPP": "Por WhatsApp, el flyer va en el encabezado de tu plantilla. Lo que subas aquí, la IA lo manda solo si se lo piden.",
+        "EMAIL": "Va adjunto al primer correo. Ponle a cada uno qué es: la IA no ve la imagen.",
+        "LIMITS": "Hasta 10 archivos: JPG o PNG de 5 MB, video de 16 MB o PDF de 100 MB."
+      },
+      "TALK_HINT": "Lo que la IA manda durante la plática. Ponle a cada uno qué es (la IA no ve la imagen) y cuándo va. Lo que va en los correos se pone en «Mensajes»."
     },
     "ATTEND": {
       "HINT": "Así contesta a los que responden. Viene con lo de tu última campaña (la primera vez, con la voz de tu empresa y todas tus fuentes); cambia solo lo que esta campaña necesite distinto.",
@@ -765,10 +774,10 @@
       },
       "INFO_COUNT": "{n} de {max} caracteres",
       "INFO_FILES": "Las imágenes y archivos marcados «Cuando muestre interés» van con este mensaje (primero la imagen y luego el texto). Sin este mensaje, contesta con la ficha.",
-      "SURVEY_HINT": "Si acepta, se hacen tus preguntas («La ficha») una por mensaje, en este orden:",
-      "SURVEY_EMPTY": "Escribe las preguntas en «La ficha».",
+      "SURVEY_HINT": "Si acepta, se hacen tus preguntas (las de «La campaña») una por mensaje, en este orden:",
+      "SURVEY_EMPTY": "Escribe las preguntas en «La campaña».",
       "AFTER": {
-        "offer": "Después: el vendedor resuelve sus dudas y lo lleva al cierre; cuando lo quiere, pasa a quien elegiste, cotiza o agenda.",
+        "offer": "Después: la IA resuelve sus dudas y lo lleva al cierre; cuando lo quiere, pasa a quien elegiste, cotiza o agenda.",
         "reactivate": "Después: resuelve sus dudas y lo lleva al cierre; cuando lo quiere, pasa a quien elegiste.",
         "renew": "Después: resuelve sus dudas y lo lleva a renovar; cuando acepta, pasa a quien elegiste o cotiza.",
         "invite": "Después: resuelve sus dudas y le pregunta si va; queda «Confirmó» o «No va» en la lista del evento.",
@@ -787,7 +796,8 @@
         "last_purchase": "Lo último que compró",
         "due_what": "Lo que le toca",
         "due_date": "Su fecha de vencimiento",
-        "due_amount": "Su monto"
+        "due_amount": "Su monto",
+        "offer_until": "Vigencia de la promoción"
       },
       "PREVIEW": {
         "STEP_1": "Primer mensaje",
@@ -797,9 +807,11 @@
         "IMAGES": "🖼️ Tus imágenes «con la información»",
         "AI_WRITES": "(sin información completa: la escribe la IA)",
         "AFTER": {
-          "sale": "A partir de aquí, el vendedor contesta sus dudas y lo lleva al cierre.",
+          "sale": "A partir de aquí, la IA contesta sus dudas y lo lleva al cierre.",
           "survey": "Sigue con las demás preguntas, una por mensaje.",
-          "communicate": "A partir de aquí, contesta con tus fuentes sin vender; si pide una persona, la pasa."
+          "communicate": "A partir de aquí, contesta con su información y tus respuestas predefinidas, sin vender.",
+          "invite": "A partir de aquí, la IA contesta sus dudas y le pregunta si va.",
+          "renew": "A partir de aquí, la IA contesta sus dudas y lo ayuda a pagar o renovar."
         }
       },
       "TOUCH_TITLE": "Recordatorio {n} · si no contesta",
@@ -811,12 +823,14 @@
         "reactivate": "{{contacto}}, ¿te interesa lo que te mandamos?",
         "renew": "{{contacto}}, te recuerdo que tu {{que_vence}} vence el {{vence}}.",
         "survey": "{{contacto}}, tu opinión nos ayuda mucho. ¿Nos regalas un minuto?",
-        "communicate": "{{contacto}}, ¿nos confirmas que recibiste lo de {{oferta}}?"
+        "communicate": "{{contacto}}, te recuerdo lo de {{oferta}}."
       },
       "INFO_PREVIEW": "a la derecha ves cómo le llega",
       "LINKS_AUTO": "Se agregan solas al final: {names}. Si escribes la liga en el texto, ya no se repite.",
       "REPEAT_TITLE": "Repetición {n}",
-      "REPEAT_HINT": "El mismo mensaje, con su plantilla, en la fecha que programaste."
+      "REPEAT_HINT": "El mismo mensaje, en otra fecha.",
+      "SAME_TEMPLATE": "La misma del primer mensaje",
+      "FIXED_TEXT_EMPTY": "Falta este texto: escríbelo o elige de dónde sale."
     },
     "KNOWLEDGE": {
       "HINT": "Es lo ÚNICO que sabe la IA de esta campaña: si le preguntan algo que no está aquí ni en sus fuentes, dice que no tiene ese dato.",
@@ -883,13 +897,6 @@
           "purpose": "Mejorar el servicio",
           "duration": "1 minuto",
           "use": "Las lee el gerente de servicio"
-        },
-        "communicate": {
-          "notice": "Les deseamos una feliz Navidad · o: cambiamos de horario, de 9 a 14 h desde el 15 de diciembre",
-          "when": "Desde el 15 de diciembre",
-          "place": "Sucursal Centro y en línea",
-          "audience": "Todos los clientes",
-          "contact_how": "Escríbenos por aquí o llama al 33 1234 5678"
         }
       },
       "FAQ_TITLE": "Preguntas y objeciones autorizadas",
@@ -910,9 +917,7 @@
           "problem": "Solo si tiene un problema (no le llegó el correo…)"
         },
         "URL": "https://"
-      },
-      "EXTRAS_SHOW": "Más opciones: preguntas autorizadas y ligas",
-      "EXTRAS_HIDE": "Ocultar preguntas y ligas"
+      }
     },
     "REPLIES": {
       "HINT": "Vacío = el texto en gris. La IA lo escribe tal cual (si además preguntó algo, lo contesta antes).",
@@ -923,7 +928,6 @@
         "relay": "Le interesa (pasa a quien sigue)",
         "appointment": "Agenda la cita",
         "answers": "Termina la encuesta",
-        "receipt": "Confirma que lo recibió (acuse de recibido)",
         "none": "Sin objetivo"
       },
       "MOMENTS": {
@@ -945,7 +949,8 @@
         "not_now": "«No puedo esta vez», «por ahora paso»: no es una baja. Se le pregunta una vez si le escribimos la próxima.",
         "future_yes": "Contestó que sí a esa pregunta.",
         "opt_out": "{examples}, o dijo que no a la pregunta: solo deja de recibir campañas de {kind}; se respeta ya, sin pedir el motivo.",
-        "unsubscribe": "«BAJA», «stop», «no me manden nada», «bórrenme de su lista»: ya no le llega ninguna campaña, de ningún número."
+        "unsubscribe": "«BAJA», «stop», «no me manden nada», «bórrenme de su lista»: ya no le llega ninguna campaña, de ningún número.",
+        "opt_out_only": "{examples}: solo deja de recibir campañas de {kind}; se respeta ya, sin pedir el motivo."
       },
       "REPLY": "Respuesta",
       "LABEL": "Etiqueta del contacto",
@@ -963,25 +968,44 @@
       "LOADING": "Armando los casos…",
       "ERROR": "No se pudo correr.",
       "RUN": "Correr",
-      "TOOLS": "hizo: {names}",
+      "TOOLS": "Qué hizo: {names}",
       "SAYS": "«{message}»",
       "STALE": "Cambiaste la campaña después de correrlos: vuelve a correr los casos.",
       "NOT_RUN": "No has corrido los Casos (a la derecha, «Correr todos»): son la forma de ver cómo contesta antes de lanzar.",
       "SOME_BAD": "{bad} de {n} casos salieron mal: revísalos a la derecha.",
       "ALL_OK": "Los Casos salieron bien ({n} de {n}).",
-      "PARTIAL": "Corriste {done} de {n} casos: corre los demás para ver todo antes de lanzar."
+      "PARTIAL": "Corriste {done} de {n} casos: corre los demás para ver todo antes de lanzar.",
+      "DID": {
+        "buscar_en_fuentes": "buscó en lo que sabe",
+        "pasar_a_humano": "lo pasó a una persona",
+        "no_contactar": "lo quitó de la lista",
+        "le_interesa": "lo pasó a quien sigue",
+        "no_le_interesa": "anotó que no le interesa",
+        "ya_lo_hizo": "lo dio por logrado",
+        "confirmar_asistencia": "anotó si va o no",
+        "no_esta_vez": "anotó «esta vez no»",
+        "futuras": "anotó si le escribimos la próxima",
+        "mas_adelante": "lo programó para después",
+        "guardar_respuesta": "guardó su respuesta",
+        "enviar_informacion": "mandó la información completa",
+        "reenviar_informacion": "volvió a mandar la información",
+        "mandar_liga": "mandó la liga",
+        "enviar_archivo": "mandó un archivo",
+        "cotizar": "cotizó",
+        "recomendar": "recomendó del Catálogo",
+        "ver_horarios": "vio horarios",
+        "agendar_cita": "agendó la cita",
+        "actualizar_contacto": "guardó un dato del contacto"
+      }
     },
     "INVITE": {
       "KIND": "Tipo:",
       "WHO": "A quién invitas",
-      "PERSON_TITLE": "Si pide hablar con una persona, pasa a",
-      "ADVANCED": "Opciones avanzadas",
-      "HIDE_ADVANCED": "Ocultar opciones avanzadas",
       "ENDS_AT_EVENT": "Termina sola cuando empieza el evento.",
       "EVENT_TITLE": "¿A qué evento invitas?",
       "CREATE_EVENT": "+ Crear evento",
       "PICK_EVENT": "Elige el evento",
-      "NO_EVENTS": "No hay eventos de hoy en adelante. Créalo en Eventos y vuelve aquí.",
+      "NO_EVENTS": "No hay eventos de hoy en adelante: créalo con «+ Crear evento».",
       "WHEN": "Cuándo",
       "WHERE": "Dónde",
       "LINK": "Liga",
@@ -1001,23 +1025,35 @@
       "REGISTRATION_NAME": "Registro",
       "KEYWORD": "Palabra clave",
       "KEYWORD_HINT": "Cuando escribe esta palabra (ej. REGISTRADO), queda como logrado.",
-      "KNOWLEDGE_TITLE": "Lo que solo tú sabes del evento",
       "STEPS": {
-        "event": "El evento",
-        "audience": "Invitados",
+        "campaign": "La campaña",
+        "audience": "A quién",
         "messages": "Mensajes",
-        "replies": "Cuando contesta",
-        "review": "Revisar y lanzar"
+        "confirm": "Cómo confirma",
+        "knows": "Qué sabe",
+        "talk": "Cómo platica",
+        "files": "Imágenes y archivos",
+        "business": "Tu empresa",
+        "review": "Pruébalo y lanza"
       },
       "HINTS": {
-        "event": "El evento al que invitas, cómo confirma y lo que la IA debe saber.",
-        "audience": "Por qué canal y a quién le llega la invitación.",
-        "messages": "La invitación, los recordatorios a quien no contesta, la información completa, los avisos antes del evento y qué pasa si contesta y luego se calla.",
-        "replies": "Qué contesta en cada momento y la etiqueta que le queda al contacto. Ya vienen listas; personaliza solo si quieres.",
-        "review": "Cuándo sale, la revisión y las pruebas («Correr todos» en los Casos)."
+        "campaign": "Cómo la llaman ustedes, por dónde sale y a qué evento invitas.",
+        "audience": "A quién le llega. Abajo ves cuántos son y a quién no le llegaría.",
+        "messages": "La invitación, quién la manda, cuándo sale, los recordatorios a quien no contesta y los avisos antes del evento.",
+        "confirm": "Qué cuenta como confirmado.",
+        "knows": "Con esto contesta la IA, además de la fecha, el lugar y la liga del evento. Lo que no esté aquí ni en sus fuentes, dice que no lo tiene.",
+        "talk": "Qué hace si no sabe algo, a quién pasa al que pide una persona y qué contesta en cada momento.",
+        "files": "El flyer, el programa o el mapa: ponle a cada uno qué es y cuándo va.",
+        "business": "Cómo se presenta y cómo habla: igual que tu empresa o distinto en esta campaña.",
+        "review": "Cuándo sale, qué falta y pruebas antes de lanzar."
       },
       "EDIT_EVENT": "Editar evento",
-      "EVENT_ERROR": "No se pudo abrir el evento"
+      "EVENT_ERROR": "No se pudo abrir el evento",
+      "TABS": {
+        "touches": "La invitación y sus recordatorios",
+        "emails": "El correo y sus recordatorios",
+        "info": "La información completa"
+      }
     },
     "REMINDERS": {
       "TITLE": "Avisos antes del evento",
@@ -1046,20 +1082,26 @@
     },
     "OFFER_FLOW": {
       "STEPS": {
-        "offer": "La oferta",
-        "interest": "Cuando le interesa",
+        "campaign": "La campaña",
         "audience": "A quién",
         "messages": "Mensajes",
-        "replies": "Cuando contesta",
-        "review": "Revisar y lanzar"
+        "interest": "Cuando le interesa",
+        "knows": "Qué sabe",
+        "talk": "Cómo platica",
+        "files": "Imágenes y archivos",
+        "business": "Tu empresa",
+        "review": "Pruébalo y lanza"
       },
       "HINTS": {
-        "offer": "Qué ofreces (del Catálogo o de un flyer), a qué precio de promoción, hasta cuándo y lo que la IA debe saber.",
+        "campaign": "Cómo la llaman ustedes, por dónde sale y qué ofreces: productos o flyer, precio de promoción y vigencia.",
+        "audience": "A quién le llega. Abajo ves cuántos son y a quién no le llegaría.",
+        "messages": "El primer mensaje, quién lo manda, cuándo sale y los recordatorios a quien no contesta.",
         "interest": "Qué hace la IA cuando le interesa. Elige una opción; abajo sale solo lo que necesita.",
-        "audience": "Por qué canal y a quién le llega la oferta.",
-        "messages": "El primer mensaje, los recordatorios a quien no contesta, la información completa, qué pasa si contesta y luego se calla y, con vigencia, el aviso antes de que termine.",
-        "replies": "Qué contesta en cada momento y la etiqueta que le queda al contacto. Ya vienen listas; personaliza solo si quieres.",
-        "review": "Cuándo sale, la revisión y las pruebas («Correr todos» en los Casos)."
+        "knows": "Con esto contesta la IA, además de los productos de la oferta. Lo que no esté aquí ni en sus fuentes, dice que no lo tiene.",
+        "talk": "Qué hace si no sabe algo, a quién pasa al que pide una persona y qué contesta en cada momento.",
+        "files": "La foto, el flyer o el catálogo: ponle a cada uno qué es y cuándo va.",
+        "business": "Cómo se presenta y cómo habla: igual que tu empresa o distinto en esta campaña.",
+        "review": "Cuándo sale, qué falta y pruebas antes de lanzar."
       },
       "PRODUCTS_TITLE": "¿Qué ofreces?",
       "PRODUCTS_HINT": "Busca en tu Catálogo: cada producto llega con su nombre, precio, descripción y foto (la foto se agrega sola como imagen de la oferta). Pon el precio de promoción o el % de descuento.",
@@ -1070,7 +1112,6 @@
       "NO_PRODUCTS": "¿No está en tu Catálogo? Escribe qué es y su precio abajo, en «Lo que sabe la IA».",
       "VALID_UNTIL": "Vigencia: hasta el",
       "VALID_HINT": "Ese día termina la campaña sola; después, la IA dice que la promoción ya terminó y cotiza al precio normal.",
-      "KNOWLEDGE_TITLE": "Lo que sabe la IA de la oferta",
       "INTEREST": {
         "CHOICES": {
           "relay": "Lo paso a alguien",
@@ -1107,11 +1148,11 @@
         "flyer": "No está en el Catálogo (de un flyer)"
       },
       "FLYER": {
-        "HINT": "Sube el flyer (va con el primer mensaje) y «Leer el flyer con IA» llena los datos. La IA del vendedor no ve la imagen: lo que dice el flyer tiene que quedar escrito aquí. Revisa los datos y pulsa «Agregar a la oferta».",
+        "HINT": "Sube el flyer y «Leer el flyer con IA» llena los datos. La IA no ve la imagen: lo que dice el flyer tiene que quedar escrito aquí. Revisa los datos y pulsa «Agregar a la oferta». En WhatsApp el primer mensaje es tu plantilla: para que el flyer vaya desde ahí, ponlo en el encabezado de la plantilla.",
         "UPLOAD": "Subir el flyer",
         "OTHER": "Subir otro",
         "UPLOADING": "Subiendo…",
-        "UPLOADED": "Flyer: {name} · va con el primer mensaje",
+        "UPLOADED": "Flyer: {name} · en correo va con el primer mensaje; en WhatsApp, cuando le interesa",
         "READ": "Leer el flyer con IA",
         "READ_DONE": "Listo: revisa lo que leyó la IA antes de agregarlo.",
         "READ_ERROR": "La IA no pudo leer el flyer; escribe los datos.",
@@ -1127,24 +1168,35 @@
         "IMAGE_TYPE": "WhatsApp solo acepta imágenes JPG o PNG.",
         "ABOUT": "Flyer de la oferta",
         "TAG": "No catalogado"
+      },
+      "TABS": {
+        "touches": "El mensaje y sus recordatorios",
+        "emails": "El correo y sus recordatorios",
+        "info": "La información completa"
       }
     },
     "REACT_FLOW": {
       "STEPS": {
-        "audience": "A quién reactivas",
-        "offer": "Qué les ofreces",
-        "interest": "Cuando le interesa",
+        "campaign": "La campaña",
+        "audience": "A quién",
         "messages": "Mensajes",
-        "replies": "Cuando contesta",
-        "review": "Revisar y lanzar"
+        "interest": "Cuando le interesa",
+        "knows": "Qué sabe",
+        "talk": "Cómo platica",
+        "files": "Imágenes y archivos",
+        "business": "Tu empresa",
+        "review": "Pruébalo y lanza"
       },
       "HINTS": {
-        "audience": "Los clientes que ya no compran: elige desde hace cuántos días y el canal. En la muestra ves lo último que compró cada uno.",
-        "offer": "La novedad o el incentivo para que vuelvan (del Catálogo con precio de promoción, o escrito), hasta cuándo y lo que sabe la IA.",
+        "campaign": "Cómo la llaman ustedes, por dónde sale y qué les ofreces para que vuelvan: productos o flyer, precio de promoción y vigencia.",
+        "audience": "Los clientes que ya no compran: elige desde hace cuántos días. En la lista ves lo último que compró cada uno.",
+        "messages": "El primer mensaje (puede usar {{ultima_compra}}), quién lo manda, cuándo sale y los recordatorios a quien no contesta.",
         "interest": "Qué hace la IA cuando le interesa volver. Elige una opción; abajo sale solo lo que necesita.",
-        "messages": "El primer mensaje (puede usar {{ultima_compra}}), los recordatorios, la información completa, qué pasa si contesta y luego se calla y, con vigencia, el aviso antes de que termine.",
-        "replies": "Qué contesta en cada momento y la etiqueta que le queda al contacto. Ya vienen listas; personaliza solo si quieres.",
-        "review": "Cuándo sale, la revisión y las pruebas («Correr todos» en los Casos)."
+        "knows": "Con esto contesta la IA, además de los productos. Si algo no está aquí ni en sus fuentes, no lo sabe.",
+        "talk": "Qué hace si no sabe algo, a quién pasa al que pide una persona y qué contesta en cada momento.",
+        "files": "La foto, el flyer o el catálogo: ponle a cada uno qué es y cuándo va.",
+        "business": "Cómo se presenta y cómo habla: igual que tu empresa o distinto en esta campaña.",
+        "review": "Cuándo sale, qué falta y pruebas antes de lanzar."
       },
       "DAYS": "No compran desde hace (días)",
       "CATEGORY": "De la categoría (opcional)",
@@ -1154,23 +1206,35 @@
       "PRODUCTS_TITLE": "¿Qué les ofreces para que vuelvan?",
       "PRODUCTS_HINT": "Busca en tu Catálogo y pon el precio de promoción o el % de descuento (la foto se agrega sola). O escribe la novedad o el incentivo abajo.",
       "NO_PRODUCTS": "¿No es un producto? Escribe la novedad o el incentivo abajo, en «Lo que sabe la IA».",
-      "KNOWLEDGE_TITLE": "Lo que sabe la IA para reactivarlos",
-      "WHO": "A quién reactivas"
+      "WHO": "A quién reactivas",
+      "TABS": {
+        "touches": "El mensaje y sus recordatorios",
+        "emails": "El correo y sus recordatorios",
+        "info": "La información completa"
+      }
     },
     "RENEW_FLOW": {
       "STEPS": {
-        "due": "Qué recuerdas",
-        "pay": "Cómo se paga",
+        "campaign": "La campaña",
+        "audience": "A quién",
         "messages": "Mensajes",
-        "replies": "Cuando contesta",
-        "review": "Revisar y lanzar"
+        "pay": "Cómo se paga",
+        "knows": "Qué sabe",
+        "talk": "Cómo platica",
+        "files": "Imágenes y archivos",
+        "business": "Tu empresa",
+        "review": "Pruébalo y lanza"
       },
       "HINTS": {
-        "due": "De qué contratos y en qué días antes de vencer salen los mensajes; cada contacto los recibe según SU fecha.",
-        "pay": "Qué cuenta como logrado y lo que sabe la IA para que pague o renueve (lo que le vence sale de su contrato).",
-        "messages": "El primer mensaje y los recordatorios por días antes de vencer (pueden usar {{que_vence}}, {{vence}} y {{monto}}), la información completa y qué pasa si contesta y luego se calla.",
-        "replies": "Qué contesta en cada momento y la etiqueta que le queda al contacto. Ya vienen listas; personaliza solo si quieres.",
-        "review": "Nombre, la revisión y las pruebas. Queda prendida: cada mañana entran los contratos que ya les toca."
+        "campaign": "Cómo la llaman ustedes, por dónde sale y de qué contratos recuerdas.",
+        "audience": "Los contratos que ya entran. Cada mañana se agregan solos los que ya les toca.",
+        "messages": "Quién lo manda, en qué días antes de vencer sale cada mensaje (puede usar {{que_vence}}, {{vence}} y {{monto}}) y la información completa.",
+        "pay": "Qué cuenta como logrado cuando le recuerdas.",
+        "knows": "Con esto contesta la IA. Qué le vence, cuándo y cuánto sale de su contrato.",
+        "talk": "Qué hace si no sabe algo, a quién pasa al que pide una persona y qué contesta en cada momento.",
+        "files": "Los datos bancarios, el recibo o la constancia: ponle a cada uno qué es y cuándo va.",
+        "business": "Cómo se presenta y cómo habla: igual que tu empresa o distinto en esta campaña.",
+        "review": "Cuándo sale, qué falta y pruebas antes de lanzar."
       },
       "WHO": "Quiénes entran ahora",
       "DUE_LINE": "· {what}: {date} {amount}",
@@ -1197,26 +1261,37 @@
           "external": "Le mandamos la liga de pago y lo damos por logrado cuando escribe la palabra clave."
         },
         "PAYMENT_PLACEHOLDER": "Liga de pago: https://…",
-        "PAYMENT_NAME": "Pago",
-        "KNOWLEDGE_TITLE": "Lo que sabe la IA (cómo pagar, dónde, qué pasa si no…)"
-      }
+        "PAYMENT_NAME": "Pago"
+      },
+      "TABS": {
+        "touches": "Los recordatorios",
+        "emails": "Los recordatorios (correos)",
+        "info": "La información completa"
+      },
+      "STAYS_ON": "Queda prendida: cada mañana entran los contratos que ya les toca."
     },
     "SURVEY_FLOW": {
       "STEPS": {
-        "questions": "Las preguntas",
-        "low": "Si califica bajo",
+        "campaign": "La campaña",
         "audience": "A quién",
         "messages": "Mensajes",
-        "replies": "Cuando contesta",
-        "review": "Revisar y lanzar"
+        "low": "Si califica bajo",
+        "knows": "Qué sabe",
+        "talk": "Cómo platica",
+        "files": "Imágenes y archivos",
+        "business": "Tu empresa",
+        "review": "Pruébalo y lanza"
       },
       "HINTS": {
-        "questions": "Hasta 5 preguntas, cada una con su tipo. La IA las hace tal cual, una por mensaje, en este orden.",
+        "campaign": "Cómo la llaman ustedes, por dónde sale y qué preguntas.",
+        "audience": "A quién le preguntas: de entrada, los que atendiste en los últimos días.",
+        "messages": "La invitación a contestar, quién la manda, cuándo sale y los recordatorios a quien no contesta. En correo, la primera pregunta va con botones.",
         "low": "Qué pasa si alguien califica bajo: a quién le llega el caso y qué se le contesta.",
-        "audience": "Por qué canal y a quién: de entrada, los que atendiste en los últimos días.",
-        "messages": "La invitación a contestar (en correo, la primera pregunta va con botones), los recordatorios a quien no contesta y qué pasa si empieza y luego se calla.",
-        "replies": "Qué contesta al terminar o si no quiere contestar, y la etiqueta que le queda.",
-        "review": "Cuándo sale, la revisión y las pruebas («Correr todos» en los Casos)."
+        "knows": "Para contestar si le preguntan de qué es la encuesta o cuánto tarda.",
+        "talk": "Qué hace si no sabe algo, a quién pasa al que pide una persona y qué contesta en cada momento.",
+        "files": "Imágenes o archivos, por si hacen falta: ponle a cada uno qué es y cuándo va.",
+        "business": "Cómo se presenta y cómo habla: igual que tu empresa o distinto en esta campaña.",
+        "review": "Cuándo sale, qué falta y pruebas antes de lanzar."
       },
       "WHO": "A quién le preguntas",
       "QUESTIONS_TITLE": "Las preguntas",
@@ -1236,7 +1311,6 @@
       "LOW_BELOW": "Baja si es menor a",
       "REMOVE": "Quitar",
       "ADD": "+ Agregar pregunta",
-      "KNOWLEDGE_TITLE": "Lo que sabe la IA (para qué es, cuánto tarda…)",
       "DAYS": "Atendidos en los últimos (días)",
       "DAYS_HINT": "Caso resuelto o cerrado, o cotización ganada, en esos días.",
       "LOW": {
@@ -1257,45 +1331,70 @@
         },
         "REPLY_TITLE": "Qué le contesta al cliente",
         "REPLY_HINT": "Sale tal cual al terminar la encuesta si alguna respuesta fue baja. Vacío = el texto en gris."
+      },
+      "TABS": {
+        "touches": "La invitación y sus recordatorios",
+        "emails": "El correo y sus recordatorios",
+        "info": "Las preguntas"
       }
     },
     "COMMUNICATE_FLOW": {
       "STEPS": {
-        "notice": "Lo que comunicas",
+        "campaign": "La campaña",
         "audience": "A quién",
         "messages": "Mensajes",
-        "replies": "Cuando contesta",
-        "review": "Revisar y lanzar"
+        "knows": "Qué sabe",
+        "talk": "Cómo platica",
+        "files": "Imágenes y archivos",
+        "business": "Tu empresa",
+        "review": "Pruébalo y lanza"
       },
       "HINTS": {
-        "notice": "Qué comunicas, si pides acuse de recibido, la información (un solo campo) y el flyer.",
-        "audience": "Por qué canal y a quién le llega.",
-        "messages": "El mensaje y sus repeticiones programadas, cada uno con su plantilla (en WhatsApp el flyer va en el encabezado).",
-        "replies": "Qué contesta y la etiqueta que le queda, y a quién pasa si pide hablar con una persona.",
-        "review": "Cuándo sale, la revisión y las pruebas."
+        "campaign": "Cómo la llaman ustedes, por dónde sale y qué comunicas.",
+        "audience": "A quién le llega. Abajo ves cuántos son y a quién no le llegaría.",
+        "messages": "El primer mensaje, quién lo manda, cuándo sale y, si quieres, las fechas en que se repite.",
+        "knows": "Con esto contesta la IA cuando le escriben. Si no está aquí, hace lo que elijas en «Cómo platica».",
+        "talk": "Qué hace si no sabe algo y a quién le pasa la plática. No vende ni ofrece nada.",
+        "files": "El flyer y otros archivos: ponle a cada uno qué es y cuándo va.",
+        "business": "Cómo se presenta y cómo habla: igual que tu empresa o distinto en esta campaña.",
+        "review": "Cuándo sale, qué falta y pruebas antes de lanzar."
       },
       "WHO": "A quién se lo comunicas",
-      "MESSAGE": {
+      "REPEATS": {
+        "TITLE": "¿Se repite?",
+        "HINT": "Opcional. El mismo mensaje vuelve a salir en otra fecha. Se detiene si pide que ya no le escriban o si alguien de tu equipo le escribe.",
+        "ADD": "+ Agregar repetición",
+        "TO": "¿A quién le llegan?",
+        "unseen": "Solo a quien no lo ha visto",
+        "unseen_ABOUT": "En cuanto salen las palomitas azules, contesta o da clic en una liga, ya no le llegan más.",
+        "unseen_EMAIL": "En correo no hay palomitas: cuenta como visto si contestó o dio clic en una liga.",
+        "all": "A todos, en cada fecha",
+        "all_ABOUT": "Aunque ya lo hayan visto o contestado. Por ejemplo, un recordatorio el día del evento.",
+        "SENDS": "Sale el",
+        "REMOVE": "Quitar"
+      },
+      "TAB": "El mensaje y sus repeticiones",
+      "PACE": "Se repite en estas fechas: {dates}. {who}.",
+      "PACE_NONE": "Solo el mensaje, sin repeticiones.",
+      "CAMPAIGN": {
+        "NAME": "Nombre de la campaña",
+        "NAME_HINT": "Solo lo ven ustedes, en la lista y en Resultados. Si lo dejas vacío se arma solo.",
         "WHAT": "Qué comunicas (nombre corto)",
         "WHAT_PLACEHOLDER": "Felicitación de Navidad",
         "WHAT_HINT": "Lo usan los mensajes como {{oferta}} y lo ves en la lista de campañas.",
-        "RECEIPT": "Pedir acuse de recibido",
-        "RECEIPT_OFF": "Apagado: solo se manda y la IA contesta lo que pregunten. Para una felicitación, una noticia o un flyer.",
-        "RECEIPT_ON": "La IA le pide que confirme que lo recibió («recibido», «enterado», «ok», 👍 cuentan) y en Resultados ves quién acusó recibo y quién no. Las repeticiones solo le llegan a quien no ha confirmado.",
+        "SOURCE_WHAT": "Qué comunicas"
+      },
+      "KNOWS": {
         "INFO": "La información",
-        "INFO_PLACEHOLDER": "Todo lo que quieras que sepa la IA: lo que comunicas, fechas, lugares, a quién preguntar… Con esto y tus fuentes contesta lo que pregunten.",
-        "INFO_HINT": "{n}/1500 · La IA no ve el flyer: lo importante escríbelo aquí."
+        "INFO_PLACEHOLDER": "Datos y reglas, todo junto. Ej.\nCerramos del 20 de diciembre al 6 de enero; regresamos el 7 a las 9 h.\nSi es una urgencia, dales el teléfono de guardia: 33 1234 5678.\nNo des fechas de entrega.",
+        "INFO_HINT": "{n}/1500 · Los datos se los dice al cliente; las reglas las sigue sin mencionarlas. La IA no ve el flyer: lo importante escríbelo aquí.",
+        "CANNED": "Tus respuestas predefinidas: siempre las consulta",
+        "NO_CANNED": "Todavía no tienes: contestará solo con la información de arriba.",
+        "CANNED_LINK": "Ver o agregar en Catálogos › Respuestas predefinidas ↗"
       },
-      "REPEATS": {
-        "TITLE": "Repeticiones programadas",
-        "HINT": "El mismo mensaje vuelve a salir en estas fechas, con su plantilla. Le llegan todas aunque conteste; solo se detienen si pide que ya no le escriban. También se detienen si alguien de tu equipo le escribe.",
-        "HINT_RECEIPT": "El mismo mensaje vuelve a salir en estas fechas, con su plantilla, a quien todavía no acusa recibo. En cuanto confirma, ya no le llegan. También se detienen si alguien de tu equipo le escribe.",
-        "ROW": "Repetición {n}:",
-        "ADD": "+ Agregar repetición"
-      },
-      "TAB": "El mensaje y sus repeticiones",
-      "PACE": "Se repite en estas fechas: {dates}. Contestar no las detiene.",
-      "PACE_NONE": "Solo el mensaje, sin repeticiones."
+      "FLYER_WHATSAPP": "¿Lleva flyer? Por WhatsApp va en el encabezado de tu plantilla: súbelo ahí (Catálogos › Plantillas de WhatsApp).",
+      "SENDER_WHATSAPP": "Así se presenta la IA cuando le contestan. Vacío: contesta a nombre de tu empresa. Tu plantilla sale tal cual: si quieres que el nombre vaya ahí, escríbelo en ella.",
+      "SENDER_EMAIL": "Sale como remitente y así se presenta la IA cuando le contestan. Vacío: a nombre de tu empresa."
     },
     "DALI_WRITER": {
       "OPEN": "✨ Redactar con Dali",
@@ -1354,6 +1453,80 @@
       "TEMPLATE": "Plantilla (si no ha escrito en 24 horas)",
       "NO_TEMPLATE": "Sin plantilla (solo a quien escribió en 24 h)",
       "TEMPLATE_HINT": "Pasadas 24 horas WhatsApp solo deja mandar plantilla aprobada. Sin plantilla, se le avisa a quien atiende la cita para que le escriba."
+    },
+    "LAUNCHED_HELD": "Campaña lanzada, pero todavía no salen los mensajes.",
+    "CHANNEL": {
+      "TITLE": "¿Por dónde sale?"
+    },
+    "LAUNCH_PLAN": {
+      "CHECKING": "Revisando cuándo sale…",
+      "SENDS_AT": "📅 Sale el {at}",
+      "SENDS_NOW": "📅 Sale en cuanto la lances",
+      "TO": "a {n} contactos",
+      "HELD": "Ahorita es fuera de horario. Para que salga ya, quita «Solo en horario de atención».",
+      "now": "En cuanto la lances",
+      "later": "En otra fecha",
+      "HOURS": "Solo en horario de atención",
+      "HOURS_HINT": "El de la bandeja; si no tiene, de 9 a 19 h de lunes a viernes.",
+      "LIMITS": "Límites (opcional)",
+      "CAP": "Máximo de mensajes por día",
+      "NO_CAP": "Sin máximo",
+      "REST": "No escribirle si otra campaña le escribió hace menos de",
+      "REST_DAYS": "días",
+      "ENDS": "Termina el",
+      "ENDS_HINT": "Vacío: termina cuando salieron todos. Lo que no haya salido a esa fecha ya no sale.",
+      "START": "Sale"
+    },
+    "CHECKLIST": {
+      "MISSING": "Falta corregir {n} para poder lanzar",
+      "READY": "Lista para lanzar",
+      "FIX": "Corregir en «{step}»",
+      "SHOW_OK": "{n} puntos bien (ver)",
+      "HIDE_OK": "{n} puntos bien (ocultar)"
+    },
+    "COMPANY": {
+      "QUESTION": "¿Cómo se presenta esta campaña?",
+      "SAME": "Igual que tu empresa",
+      "OWN": "Distinto en esta campaña",
+      "OWN_ABOUT": "Arranca con lo de tu empresa y cambias lo que quieras: tono, cómo habla y datos del negocio."
+    },
+    "TALK": {
+      "NOT_FOUND": {
+        "handoff": "Le dice que no tiene ese dato y lo pasa a una persona",
+        "silent_communicate": "Le dice que no tiene ese dato, sin prometer que alguien le contesta",
+        "advisor": "Le dice que no tiene ese dato, que una persona se lo confirma, y sigue. A tu equipo le queda una nota con la pregunta",
+        "silent": "Le dice que no tiene ese dato y sigue, sin prometer que alguien le contesta"
+      },
+      "OFF_TOPIC": {
+        "redirect": "Lo regresa con amabilidad a lo de tu empresa",
+        "answer": "Le contesta en 1 o 2 líneas (sin buscar en tus fuentes) y sigue"
+      },
+      "PERSON": "Si pide hablar con una persona:",
+      "PERSON_UNKNOWN": "Si no sabe algo o pide hablar con una persona:",
+      "PERSON_SAME": {
+        "interest": "Lo pasa a quien elegiste en «Cuando le interesa».",
+        "pay": "Lo pasa a quien elegiste en «Cómo se paga»."
+      },
+      "PERSON_CHANGE": "Cambiarlo",
+      "HANDOFF_MESSAGE": "Mensaje al pasarlo a una persona (opcional)",
+      "HANDOFF_HINT": "Lo manda el sistema, tal cual. Variables: {vars}. No sale si lo recibe otro agente de IA: ese sigue la plática.",
+      "NOTES_EXAMPLE": {
+        "offer": "Ej. no des precios de instalación; ofrece la visita gratis",
+        "reactivate": "Ej. si se fue por el precio, dile que hay plan nuevo; no hables de otros clientes",
+        "invite": "Ej. si preguntan por estacionamiento, dales la liga del mapa; no prometas lugares",
+        "renew": "Ej. si pide factura, dile que le llega al confirmar el pago; no ofrezcas descuentos",
+        "survey": "Ej. si se queja de algo urgente, dales el teléfono de soporte: 33 1234 5678"
+      },
+      "TEXTS": "Lo que contesta en cada momento",
+      "TEXTS_COMMUNICATE": "Si ya no quiere mensajes",
+      "TEXTS_ABOUT": {
+        "offer": "Si compra en línea, si dice «esta vez no» o si ya no quiere mensajes: la respuesta y la etiqueta que le queda. Ya viene listo.",
+        "reactivate": "Si compra en línea, si dice «esta vez no» o si ya no quiere mensajes: la respuesta y la etiqueta que le queda. Ya viene listo.",
+        "invite": "Si confirma, si dice «esta vez no» o si ya no quiere mensajes: la respuesta y la etiqueta que le queda. Ya viene listo.",
+        "renew": "Si dice que ya pagó o si ya no quiere mensajes: la respuesta y la etiqueta que le queda. Ya viene listo.",
+        "survey": "Al terminar la encuesta o si ya no quiere mensajes: la respuesta y la etiqueta que le queda. Ya viene listo.",
+        "communicate": "Lo que se le contesta y la etiqueta que le queda. Ya viene listo."
+      }
     }
   }
 }

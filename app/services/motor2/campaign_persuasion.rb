@@ -47,12 +47,7 @@ module Motor2::CampaignPersuasion
                       'Aquí NO hace falta terminar con pregunta.',
                       'Recordatorio amable de lo que se comunicó, con el dato más útil de LA FICHA',
                       'Otro ángulo: adelántate a la duda más común (de las preguntas autorizadas), sin vender',
-                      'Es el ÚLTIMO mensaje: recuérdalo en una frase, sin presionar'],
-    'communicate_receipt' => ['Es el primer mensaje: comunica en corto y claro lo de LA FICHA y pídele que te confirme que lo ' \
-                              'recibió («¿Nos confirmas que lo recibiste?»); no vendas ni pidas nada más.',
-                              'No ha confirmado: recuérdale en una frase lo que se le mandó y pídele que confirme que lo recibió',
-                              'Otro ángulo: dile por qué importa (el dato clave de LA FICHA) y pídele su confirmación',
-                              'Es el ÚLTIMO mensaje: pídele en corto que confirme que lo recibió, sin presionar']
+                      'Es el ÚLTIMO mensaje: recuérdalo en una frase, sin presionar']
   }.freeze
 
   # touch: el número de mensaje (1 = el primero); total: cuántos salen.
@@ -77,7 +72,7 @@ module Motor2::CampaignPersuasion
 
   def angles(kind) = ANGLES.fetch(kind.to_s, ANGLES['offer'])
 
-  # Comunicar sin acuse no persigue nada: no hace falta cerrar con pregunta.
+  # Comunicar no persigue nada: no hace falta cerrar con pregunta.
   def always(kind) = kind.to_s == 'communicate' ? ALWAYS.sub(/termina con UNA sola pregunta.*\z/, 'no hace falta terminar con pregunta.') : ALWAYS
 
   def length(email) = email ? 'Más corto que el anterior: 1 o 2 párrafos.' : 'Muy corto: 1 o 2 renglones, 1 emoji como mucho.'

@@ -11,12 +11,13 @@
 <script>
 import QuoteMode from 'dashboard/views/readyAgents/QuoteMode.vue';
 import AfterHandoff from 'dashboard/views/readyAgents/AfterHandoff.vue';
+import RelayPicker from './RelayPicker.vue';
 
 const CHOICES = ['relay', 'quote', 'appointment', 'external'];
 
 export default {
   name: 'OfferInterest',
-  components: { QuoteMode, AfterHandoff },
+  components: { QuoteMode, AfterHandoff, RelayPicker },
   props: {
     brief: { type: Object, required: true },
     attend: { type: Object, default: null },
@@ -147,47 +148,14 @@ export default {
         </p>
 
         <!-- A quién lo pasa (relevo, y después de cotizar) -->
-        <div v-if="c === 'relay' || c === 'quote'" class="flex flex-col gap-1">
-          <span class="field-label">{{ t('RELAY_TO') }}</span>
-          <label
-            v-for="value in ['agent', 'person']"
-            :key="value"
-            class="flex items-center gap-2 mb-0 text-sm"
-          >
-            <input
-              type="radio"
-              class="!m-0"
-              :checked="(brief.relay || 'agent') === value"
-              @change="setBrief({ relay: value })"
-            />
-            {{ $t(`CAMPAIGNS2.OFFER.RELAY_CHOICES.${value}`) }}
-          </label>
-          <div
-            v-if="brief.relay === 'person'"
-            class="grid grid-cols-1 gap-2 sm:grid-cols-2"
-          >
-            <select
-              :value="brief.relay_user_id"
-              class="!mb-0"
-              @change="setBrief({ relay_user_id: $event.target.value })"
-            >
-              <option value="">{{ $t('CAMPAIGNS2.OFFER.NOBODY') }}</option>
-              <option v-for="u in users" :key="u.id" :value="u.id">
-                {{ u.name }}
-              </option>
-            </select>
-            <select
-              :value="brief.relay_team_id"
-              class="!mb-0"
-              @change="setBrief({ relay_team_id: $event.target.value })"
-            >
-              <option value="">{{ $t('CAMPAIGNS2.OFFER.NO_TEAM') }}</option>
-              <option v-for="team in teams" :key="team.id" :value="team.id">
-                {{ team.name }}
-              </option>
-            </select>
-          </div>
-        </div>
+        <RelayPicker
+          v-if="c === 'relay' || c === 'quote'"
+          :brief="brief"
+          :users="users"
+          :teams="teams"
+          :title="t('RELAY_TO')"
+          @update:brief="$emit('update:brief', $event)"
+        />
 
         <!-- Agendar: con quién -->
         <div v-if="c === 'appointment'" class="flex flex-col gap-1">

@@ -63,17 +63,20 @@ class Motor2::Functions::CampaignSellerOutcomes
   def achieved(text)
     note("🎯 Lo logró: #{text}")
     label('achieved')
+    attend(:confirmed)
     verify_payment(text) if @tracking.contract
-    return acknowledged(text) if TrackingCampaigns::CommunicateRepeats.applies?(@tracking.tracking_campaign)
-
     finish("Logrado: #{text}")
+    Motor2::AfterGoal.mark!(@tracking)
   end
 
-  # Comunicar: acusó recibo, así que ya no salen las repeticiones; pero si después pregunta algo, la IA le contesta
-  # (terminado con «follow_up»: Motor2.tracking_for lo encuentra y Motor2::FollowUp.revive! lo retoma).
-  def acknowledged(text)
-    @tracking.update_columns(status: 'completed', outcome: "Logrado: #{text}".first(250), # rubocop:disable Rails/SkipsModelValidations
-                             motor2_state: state.merge('follow_up' => true), updated_at: Time.current)
+  def remove_achieved
+    TrackingCampaigns::ContactLabels.apply(@tracking.contact, add: nil, kind: 'achieved', remove: [@function.label_for('achieved')])
+  end
+
+  # Invitar: su lugar en el evento, también si se registró por su cuenta (antes solo quedaba al confirmar en la plática, y
+  # Eventos y Resultados decían 0 confirmados).
+  def attend(status)
+    Motor2::EventSeat.call(@function.event, @tracking.contact, status, campaign: @tracking.tracking_campaign) if @function.invite?
   end
 
   # Recordar: «ya pagué» lo dice el cliente; queda una tarea para que el responsable del contrato lo verifique.
@@ -91,6 +94,8 @@ class Motor2::Functions::CampaignSellerOutcomes
   # «No esta vez»: ya contestó (no salen más toques); se queda esperando si acepta que le escriban la próxima.
   def not_now(reason)
     note("No esta vez: #{reason}. Se le preguntó si le escribimos la próxima.")
+    attend(:cancelled)
+    remove_achieved if @tracking.outcome.to_s.start_with?('Logrado:') # ya había confirmado
     @tracking.update_columns(outcome: 'not_now', motor2_state: state.merge('exit_reason' => reason.to_s.first(200)), # rubocop:disable Rails/SkipsModelValidations
                              updated_at: Time.current)
   end
