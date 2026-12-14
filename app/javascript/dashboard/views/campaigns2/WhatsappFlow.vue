@@ -26,6 +26,8 @@ export default {
   props: {
     touches: { type: Object, required: true },
     brief: { type: Object, required: true },
+    // Lo que ofrece: puede salir del producto elegido (al guardar se llena solo); las vistas lo enseñan ya.
+    what: { type: String, default: '' },
     templates: { type: Array, default: () => [] },
     attempts: { type: Number, default: 1 },
     kind: { type: String, default: 'offer' },
@@ -48,7 +50,10 @@ export default {
       return Array.from({ length: this.attempts }, (_, i) => i + 1);
     },
     samples() {
-      return sampleValues(this.brief, this.event);
+      return sampleValues(
+        { ...this.brief, offer_what: this.what || this.brief.offer_what },
+        this.event
+      );
     },
     isSurvey() {
       return this.kind === 'survey';

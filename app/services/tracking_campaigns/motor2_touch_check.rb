@@ -19,6 +19,7 @@ class TrackingCampaigns::Motor2TouchCheck
       next item(n, 'error', "#{label}: elige su plantilla de WhatsApp.") unless name
       next item(n, 'error', "#{label}: la plantilla «#{name}» no está aprobada o ya no existe.") unless approved.include?(name)
       next item(n, 'warning', "#{label}: usa la misma plantilla que «#{repeated_of(n)}»; le llegaría lo mismo.") if !@repeats && repeated_of(n)
+      next item(n, 'warning', "#{label}: la plantilla «#{name}» parece #{other_use(name)}, no de un aviso. Lee cómo llega.") if other_use(name)
 
       item(n, 'ok', "#{label}: plantilla «#{name}».")
     end
@@ -37,6 +38,21 @@ class TrackingCampaigns::Motor2TouchCheck
   def template_for(number) = @templates[number - 1].presence || (@templates.first.presence if @repeats)
 
   def label_for(number) = self.class.label(number, repeats: @repeats)
+
+  # Comunicar con la plantilla de otra cosa: «Te invitamos a Felicitación de Navidad el tu empresa» (2026-12-14).
+  OTHER_USES = { 'de una invitación a un evento' => /te\s+invitamos|te\s+esperamos/i,
+                 'de una promoción' => /precio\s+especial|promoci[oó]n|descuento/i,
+                 'de una encuesta' => /encuesta|preguntas\s+sobre/i, 'de un cobro o vencimiento' => /\bvence\b|\bpago\s+pendiente/i,
+                 'de seguimiento' => /[uú]ltimo\s+mensaje|pudiste\s+ver|hace\s+tiempo\s+que/i }.freeze
+
+  def other_use(name)
+    return unless @repeats
+
+    body = Array(template(name)['components']).find { |c| c['type'] == 'BODY' }.to_h['text'].to_s
+    OTHER_USES.find { |_, pattern| body.match?(pattern) }&.first
+  end
+
+  def template(name) = Array(@campaign.inbox.channel.try(:message_templates)).find { |t| t['name'] == name }.to_h
 
   # El mensaje anterior que ya usa esa plantilla, o nil.
   def repeated_of(number)

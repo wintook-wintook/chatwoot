@@ -18,6 +18,7 @@
 # La oferta vive en el agente por ahora; la pantalla de campañas podrá mandar la suya (brief) después.
 class Motor2::Functions::CampaignSeller
   include Motor2::Functions::ProspectPrices
+  include Motor2::Functions::CampaignOffer # los productos, la vigencia y si ya venció
   include Motor2::Functions::Extras
   include Motor2::Functions::CampaignCommunicate
 
@@ -147,7 +148,8 @@ class Motor2::Functions::CampaignSeller
 
   def asks_future? = TrackingCampaigns::CampaignKit.asks_future?(purpose) && reply_text('not_now').present?
 
-  def facts = answer(:facts).to_h
+  # Con productos del Catálogo, el precio y la vigencia salen de ellos (CampaignOffer#offer_rows), con su IVA.
+  def facts = over? || answer(:products).present? ? answer(:facts).to_h.except('price', 'valid_until') : answer(:facts).to_h
 
   def links = Array(answer(:links))
 
@@ -177,21 +179,6 @@ class Motor2::Functions::CampaignSeller
       "que no está aquí ni en tus fuentes, di que no tienes ese dato confirmado y no lo inventes):\n#{rows.join("\n")}"
   end
 
-  # Ofrecer: los productos del Catálogo con su precio de promoción y la vigencia (TrackingCampaigns::OfferProducts).
-  def offer_rows
-    products = Array(answer(:products))
-    return [] if products.empty? && answer(:valid_until).blank?
-
-    rows = TrackingCampaigns::OfferProducts.lines(config.account, products, answer(:valid_until))
-    rows.unshift('- Productos de la promoción (precio normal → de promoción):') if rows.any?
-    [*rows, TrackingCampaigns::OfferProducts.vigencia_line(answer(:valid_until))].compact
-  end
-
-  # Para cotizar: el precio de promoción de ese producto mientras dure (Motor2::Skills::Quote).
-  def promo_price_for(catalog_item)
-    TrackingCampaigns::OfferProducts.promo_price(answer(:products), answer(:valid_until), catalog_item)
-  end
-
   LINK_USE = {
     'package' => 'va con la información completa y se la vuelves a mandar cada vez que la pida',
     'request' => 'solo si la pide',
@@ -215,7 +202,7 @@ class Motor2::Functions::CampaignSeller
   end
 
   # «El paquete» (WhatsApp): sale tal cual con enviar_informacion; también lo puedes usar para contestar.
-  def content = answer(:content).to_s.strip
+  def content = over? ? '' : answer(:content).to_s.strip
 
   def content_line
     "- LO QUE DICE LA INFORMACIÓN QUE SE LE MANDA (con enviar_informacion, tal cual; no la escribas tú):\n" \

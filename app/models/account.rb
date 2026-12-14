@@ -82,6 +82,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength -- devel
   has_many :erp_collection_bots,     dependent: :destroy # @query_databases
   has_many :whatsapp_templates,      dependent: :destroy # @waba_templates
   has_many :ai_follow_up_presets,    dependent: :destroy # plantillas de seguimiento
+  has_many :email_signatures,        dependent: :destroy # Catálogos › Firmas de correo
   has_many :ready_agents,            dependent: :destroy # agentes listos (puestos empaquetados)
   has_many :ready_agent_sessions,    dependent: :destroy
   has_many :ai_follow_ups,           dependent: :destroy # Seguimiento IA

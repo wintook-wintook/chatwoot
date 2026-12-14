@@ -25,7 +25,12 @@ export default {
   },
   emits: ['input'],
   data() {
-    return { voice: {}, business: {}, loaded: false };
+    return {
+      voice: {},
+      business: {},
+      loaded: false,
+      hadSignature: !!(this.value.email_signature || '').trim(),
+    };
   },
   computed: {
     settings() {
@@ -165,7 +170,12 @@ export default {
       <AgentVoice bare :value="settings" @input="setSettings" />
       <AgentBusiness bare :value="settings" @input="setSettings" />
     </template>
-    <label v-if="isEmail" class="block mb-0" data-test="signature">
+    <!-- La firma se escoge en «Mensajes» (SignaturePicker); esta, de texto, solo si la campaña ya tenía una -->
+    <label
+      v-if="isEmail && hadSignature"
+      class="block mb-0"
+      data-test="signature"
+    >
       <span class="field-label">
         {{ $t('CAMPAIGNS2.ATTEND.SIGNATURE') }}
       </span>

@@ -45,6 +45,8 @@ module Motor2::CampaignIntent
   SOFT_NO = /\A\W*(?:(?:lo\s+siento|disculpa|uy|ay|mmm|al\s+final|siempre|mejor|fíjate\s+que|creo\s+que|perdón)\W+)*
              (?:no,?\s+(?:muchas\s+)?gracias\b|gracias,?\s+pero\s+no\b|(?:por\s+)?ahor(?:a|ita)\s+no\b|
              esta\s+vez\s+no\b|no\s+(?:voy\s+a\s+)?(?:puedo|podr[eé]|poder)\s*(?:\z|[.,!]|ir|asistir|es[ea]|esta\s+vez|el\b|por\b)|
+             no\s+(?:lo|la|los|las)\s+(?:quiero|necesito)\b|no,?\s+(?:me|nos)\s+interesa\b|
+             ya\s+(?:tengo|tenemos|cuento\s+con)\s+(?:a\s+)?(?:quien|quién|alguien|proveedor|t[eé]cnico|uno|una|otro|otra)\b|
              tengo\s+otro\s+compromiso)/xi
 
   def soft_no?

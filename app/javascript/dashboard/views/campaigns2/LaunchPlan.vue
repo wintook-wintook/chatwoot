@@ -13,6 +13,8 @@ export default {
     form: { type: Object, required: true },
     // «lunes 14/12 a las 9:00»; vacío = en cuanto se lance.
     sends: { type: String, default: '' },
+    // La fecha que eligieron, si por el horario sale en otra.
+    asked: { type: String, default: '' },
     checked: { type: Boolean, default: false },
     // A cuántos les llega (null: no se ha contado).
     count: { type: Number, default: null },
@@ -38,15 +40,13 @@ export default {
         ? when
         : `${when} ${this.t('TO', { n: this.count })}`;
     },
-    // Dijo «ahora» y sale después: es por el horario.
-    heldByHours() {
-      return (
-        !this.problem &&
-        this.checked &&
-        !!this.sends &&
-        this.form.start === 'now' &&
-        this.form.respect_working_hours
-      );
+    // Dijo «ahora», o una fecha, y sale después: es por el horario.
+    heldText() {
+      if (this.problem || !this.checked || !this.form.respect_working_hours)
+        return '';
+      if (this.form.start === 'later')
+        return this.asked ? this.t('HELD_LATER', { at: this.asked }) : '';
+      return this.sends ? this.t('HELD') : '';
     },
   },
   methods: {
@@ -79,11 +79,11 @@ export default {
           {{ title }}
         </p>
         <p
-          v-if="heldByHours"
+          v-if="heldText"
           class="m-0 text-xs text-amber-700 dark:text-amber-400"
           data-test="launch-held"
         >
-          {{ t('HELD') }}
+          {{ heldText }}
         </p>
         <p v-if="note" class="m-0 text-xs text-slate-500">{{ note }}</p>
       </div>
@@ -160,6 +160,12 @@ export default {
             {{
               $t('CAMPAIGNS2.WHEN.WARMUP_HINT', { cap: form.daily_cap || '—' })
             }}
+          </span>
+          <span
+            v-if="!form.daily_cap"
+            class="block text-xs text-amber-700 dark:text-amber-400"
+          >
+            {{ t('WARMUP_NEEDS_CAP') }}
           </span>
         </span>
       </label>

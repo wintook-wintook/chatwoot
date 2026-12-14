@@ -45,7 +45,10 @@ class Motor2::Config
   # los de su oferta.
   def attachments
     own = AiAgentAttachment.where(tracking_template_id: @template.id || @template.draft_of)
-    @campaign ? own.or(AiAgentAttachment.of_campaign(@campaign).for_talk) : own
+    # Comunicar no tiene la pestaña «Imágenes y archivos» (wizardSteps.js): la IA no manda nada que no se vea ahí.
+    return own if @campaign.nil? || @campaign.brief.to_h['kind'] == 'communicate'
+
+    own.or(AiAgentAttachment.of_campaign(@campaign).for_talk)
   end
 
   # La regla de cada archivo: los de la campaña primero (y ganan si se llaman igual), luego los del vendedor.

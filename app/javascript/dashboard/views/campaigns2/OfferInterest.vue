@@ -54,6 +54,15 @@ export default {
     },
   },
   methods: {
+    // La liga de compra va con la información solo en «Compra en línea»; en las demás, solo si la pide (al regresar, vuelve).
+    linksFor(goal) {
+      const name = this.t('PURCHASE_NAME');
+      const [from, to] =
+        goal === 'external' ? ['request', 'package'] : ['package', 'request'];
+      return (this.brief.links || []).map(l =>
+        l.name === name && l.use === from ? { ...l, use: to } : l
+      );
+    },
     t(key, params) {
       return this.$t(`CAMPAIGNS2.OFFER_FLOW.INTEREST.${key}`, params);
     },
@@ -68,7 +77,11 @@ export default {
     },
     pick(choice) {
       const goal = choice === 'quote' ? 'relay' : choice;
-      this.setBrief({ offer_goal: goal, relay: this.brief.relay || 'agent' });
+      this.setBrief({
+        offer_goal: goal,
+        relay: this.brief.relay || 'agent',
+        links: this.linksFor(goal),
+      });
       if (choice === 'quote' && !['draft', 'send'].includes(this.quote.mode)) {
         this.setSetting('quote', { ...this.quote, mode: 'draft' });
       }

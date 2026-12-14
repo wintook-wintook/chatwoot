@@ -33,6 +33,7 @@ const blankFlyer = () => ({
   price: '',
   promo_price: '',
   description: '',
+  tax_in: true, // lo normal en un flyer al público
 });
 
 export default {
@@ -75,6 +76,15 @@ export default {
     this.loadItems();
   },
   methods: {
+    // «990.0» (como se guarda) → «990»; mientras escribe, tal cual.
+    plainPrice(value) {
+      return String(value || '').replace(/\.0+$/, '');
+    },
+    // El precio de promoción es como el del Catálogo: con el IVA aparte o ya incluido. La cotización lo suma.
+    taxNote(item) {
+      if (!item || !Number(item.tax_percent)) return '';
+      return ` · ${this.t(item.price_includes_tax ? 'TAX_IN' : 'TAX_OUT')}`;
+    },
     t(key, params) {
       const own = `${this.prefix}.${key}`;
       return this.$te(own)
@@ -167,8 +177,11 @@ export default {
     applyFlyer(read) {
       this.flyer = {
         name: read.name || this.flyer.name,
-        price: read.price || this.flyer.price,
-        promo_price: read.promo_price || this.flyer.promo_price,
+        price: this.plainPrice(read.price || this.flyer.price),
+        promo_price: this.plainPrice(
+          read.promo_price || this.flyer.promo_price
+        ),
+        tax_in: this.flyer.tax_in,
         description: read.what_is || this.flyer.description,
       };
       const facts = { ...(this.brief.facts || {}) };
@@ -190,6 +203,7 @@ export default {
           name: this.flyer.name.trim(),
           price: this.flyer.price || this.flyer.promo_price || 0,
           description: this.flyer.description,
+          price_includes_tax: this.flyer.tax_in,
         });
         const item = data.catalog_item;
         if (this.products.some(p => p.catalog_item_id === item.id)) {
@@ -320,29 +334,35 @@ export default {
           class="object-contain h-32 rounded w-fit"
         />
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_10rem_11rem]">
-          <input
-            v-model="flyer.name"
-            type="text"
-            maxlength="200"
-            class="!mb-0"
-            :placeholder="t('FLYER.NAME')"
-          />
-          <input
-            v-model="flyer.price"
-            type="number"
-            min="0"
-            step="0.01"
-            class="!mb-0"
-            :placeholder="t('FLYER.PRICE')"
-          />
-          <input
-            v-model="flyer.promo_price"
-            type="number"
-            min="0"
-            step="0.01"
-            class="!mb-0"
-            :placeholder="t('FLYER.PROMO')"
-          />
+          <label class="block text-xs text-slate-600 dark:text-slate-300">
+            {{ t('FLYER.NAME') }}
+            <input
+              v-model="flyer.name"
+              type="text"
+              maxlength="200"
+              class="!mb-0"
+            />
+          </label>
+          <label class="block text-xs text-slate-600 dark:text-slate-300">
+            {{ t('FLYER.PRICE') }}
+            <input
+              v-model="flyer.price"
+              type="number"
+              min="0"
+              step="0.01"
+              class="!mb-0"
+            />
+          </label>
+          <label class="block text-xs text-slate-600 dark:text-slate-300">
+            {{ t('FLYER.PROMO') }}
+            <input
+              v-model="flyer.promo_price"
+              type="number"
+              min="0"
+              step="0.01"
+              class="!mb-0"
+            />
+          </label>
         </div>
         <textarea
           v-model="flyer.description"
@@ -351,6 +371,10 @@ export default {
           class="!mb-0"
           :placeholder="t('FLYER.DESCRIPTION')"
         />
+        <label class="flex items-center gap-2 mb-0 text-xs">
+          <input v-model="flyer.tax_in" type="checkbox" class="!m-0" />
+          {{ t('FLYER.TAX_IN') }}
+        </label>
         <div class="flex flex-wrap items-center gap-2">
           <woot-button
             size="small"
@@ -402,18 +426,18 @@ export default {
                   items[row.catalog_item_id]
                 ),
               })
-            }}
+            }}{{ taxNote(items[row.catalog_item_id]) }}
           </span>
         </span>
         <span class="text-xs text-slate-500 sm:text-right">
           {{ t('PROMO') }}
         </span>
         <input
-          :value="row.promo_price"
+          :value="plainPrice(row.promo_price)"
           type="number"
           min="0"
           step="0.01"
-          class="!mb-0 !h-8 !py-0 text-sm"
+          class="!mb-0 !h-8 !py-0 !px-2 text-xs"
           :placeholder="t('PROMO_PLACEHOLDER')"
           @input="setPromo(index, $event.target.value)"
         />

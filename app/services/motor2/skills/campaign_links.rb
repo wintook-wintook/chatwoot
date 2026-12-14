@@ -17,6 +17,30 @@ module Motor2::Skills::CampaignLinks
       'información completa otra vez).'
   end
 
+  # «Ya pagué», «ya me registré» sin la palabra clave: también lo logró (le preguntaba «¿qué servicio pagaste?»).
+  DID_IT = /\bya\s+(?:lo\s+|la\s+|me\s+)?(?:pagu[eé]|compr[eé]|registr[eé]|inscrib[ií]|hice|qued[eé]|est[aá]\s+(?:pagad|comprad|hech))/i
+  DID_IT_NOTE = 'Dice que YA lo hizo: usa ya_lo_hizo y escribe la respuesta que te da. No le pidas comprobantes ni que te diga qué hizo.'
+
+  def did_it?
+    text = @turn.last_customer.to_s
+    %w[external done].include?(function.goal) && text.match?(DID_IT) && !text.match?(/\?|\bpero\b|\berror\b|\bno\b/i)
+  end
+
+  # Compra en línea: «lo quiero», «¿cómo pago?» → la liga va siempre (a veces le preguntaba otra cosa).
+  def with_purchase_link(reply)
+    link = purchase_link
+    return reply if link.nil? || reply.blank? || reply.include?(link['url'])
+
+    said = reply.sub(/\s*¿[^¿?]*\?[^¿?]{0,120}\z/, '').strip
+    "#{said.presence || '¡Con gusto!'} Aquí tienes la liga de #{link['name'].downcase}: #{link['url']}"
+  end
+
+  def purchase_link
+    return unless function.goal == 'external' && wants_it? && @turn.decision.nil?
+
+    Array(function.links).find { |l| l['use'] == 'package' }
+  end
+
   def link_tools
     links = Array(function.links)
     return [] if links.empty?

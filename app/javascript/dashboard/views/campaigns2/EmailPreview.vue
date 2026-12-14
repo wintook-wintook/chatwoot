@@ -10,9 +10,11 @@ export default {
   name: 'EmailPreview',
   props: {
     subject: { type: String, default: '' },
+    preheader: { type: String, default: '' }, // junto al asunto, antes de abrirlo
     from: { type: String, default: '' },
     blocks: { type: Array, default: () => [] },
     signature: { type: String, default: '' },
+    signatureHtml: { type: String, default: '' }, // la del catálogo, con su diseño
     brief: { type: Object, default: () => ({}) },
     files: { type: Array, default: () => [] }, // los de la campaña
     attached: { type: Array, default: () => [] }, // ids de los adjuntos de este correo
@@ -51,11 +53,14 @@ export default {
 
 <template>
   <div
-    class="w-full overflow-hidden bg-white border rounded-lg shadow-sm dark:bg-slate-800 border-slate-100 dark:border-slate-700"
+    class="w-full overflow-hidden shrink-0 bg-white border rounded-lg shadow-sm dark:bg-slate-800 border-slate-100 dark:border-slate-700"
   >
     <div class="px-3 py-2 border-b border-slate-100 dark:border-slate-700">
       <p class="m-0 text-sm font-semibold text-slate-800 dark:text-slate-100">
         {{ fill(subject) || $t('CAMPAIGNS2.EMAIL.NO_SUBJECT') }}
+        <span v-if="preheader" class="font-normal text-slate-500">
+          - {{ fill(preheader) }}
+        </span>
       </p>
       <p class="m-0 text-xs text-slate-500">{{ from }}</p>
     </div>
@@ -112,6 +117,12 @@ export default {
       >
         {{ signature }}
       </p>
+      <div
+        v-if="signatureHtml"
+        v-dompurify-html="signatureHtml"
+        class="max-w-full overflow-x-auto dark:bg-white dark:px-2 dark:rounded-md"
+        data-test="preview-signature"
+      />
       <p class="m-0 text-[11px] text-slate-400">
         {{ $t('CAMPAIGNS2.EMAIL.UNSUBSCRIBE') }}
       </p>

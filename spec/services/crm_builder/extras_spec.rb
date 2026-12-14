@@ -19,6 +19,7 @@ RSpec.describe CrmBuilder::Extras do
                            { 'name' => 'Cómo nos conoció', 'type' => 'list', 'values' => %w[Facebook Amigo] }],
       'teams' => ['Ventas'],
       'file_categories' => %w[Constancia Contrato], # Contrato ya viene de base
+      'email_signatures' => [{ 'name' => 'Ventas', 'person' => 'Ana López', 'phone' => '81 1234 5678' }],
       'campaigns' => [{ 'name' => 'Promo de diciembre', 'kind' => 'offer', 'what' => '2x1 en cortes' }],
       'examples' => true }
   end
@@ -39,7 +40,8 @@ RSpec.describe CrmBuilder::Extras do
   it 'el antes y el después: cada pieza, el módulo que hace falta y el ejemplo al final' do
     list = changes
     expect(list.select { |c| c['area'] == 'extras' }.pluck('piece').uniq)
-      .to match_array(%w[products canned_responses labels contract_types obligation_types contact_fields teams file_categories campaigns])
+      .to match_array(%w[products canned_responses labels contract_types obligation_types contact_fields teams file_categories
+                         email_signatures campaigns])
     expect(list.select { |c| c['piece'] == 'file_categories' }.pluck('row')).to eq(['Constancia'])
     expect(described_class.required_modules(CrmBuilder::Snapshot.new(account).call, blueprint.reload.data)).to eq('accounting_office' => true)
     expect(list.last['area']).to eq('examples')

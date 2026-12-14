@@ -23,11 +23,14 @@ export const KINDS = [
   'communicate',
 ];
 
-export const stepsOf = kind => [
-  ...BEFORE,
-  ...(OWN_STEP[kind] ? [OWN_STEP[kind]] : []),
-  ...AFTER,
-];
+// Comunicar va sin «Imágenes y archivos» (por ahora, 2026-12-14): lo de su correo se pone en «Mensajes» y en WhatsApp va en
+// el encabezado de la plantilla. Para regresarla, quitarlo de aquí y de Motor2::Config#attachments.
+const HIDDEN = { communicate: ['files'] };
+
+export const stepsOf = kind =>
+  [...BEFORE, ...(OWN_STEP[kind] ? [OWN_STEP[kind]] : []), ...AFTER].filter(
+    key => !(HIDDEN[kind] || []).includes(key)
+  );
 
 // En modo rápido no salen; en correo el flyer va adjunto y «Imágenes y archivos» se ve siempre, salvo en los tipos donde
 // cada correo lleva los suyos en «Mensajes» (emailFiles.js).

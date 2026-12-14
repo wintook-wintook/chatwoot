@@ -24,6 +24,7 @@ class Motor2::Skills::Campaign < Motor2::Skills::Base
   include Motor2::Skills::CampaignAttendance
   include Motor2::Skills::CampaignLinks
   include Motor2::Skills::CampaignNotes
+  include Motor2::Skills::CampaignOffer
 
   def self.key = 'campaign'
 
@@ -63,8 +64,8 @@ class Motor2::Skills::Campaign < Motor2::Skills::Base
 
   def turn_note
     return attempt_note if @turn.attempt?
-    return message_note if message_note
-    return [info_note, achieved_note, future_note].compact_blank.join(' ') unless function.survey?
+    return [message_note, quantity_note].compact.join(' ') if message_note
+    return [wants_note || info_note, quantity_note, achieved_note, future_note].compact_blank.join(' ') unless function.survey?
 
     number, question = next_question
     return 'Ya contestó toda la encuesta: agradécele en una frase.' unless number
@@ -75,9 +76,10 @@ class Motor2::Skills::Campaign < Motor2::Skills::Base
 
   # La liga que mandó con mandar_liga va sí o sí, exacta (si la IA la cambió o no la puso, se agrega al final).
   def polish(reply)
+    attach_rule('interest') if !@turn.attempt? && !function.survey? && said_yes?
     attach_rule('confirm') if keyword_said? # se registró, compró o pagó: van sus archivos aunque la IA no use ya_lo_hizo
     return @test_info if @test_info
-    return reply unless link_missing?(reply)
+    return with_purchase_link(reply) unless link_missing?(reply)
 
     "#{reply.rstrip}\n\n#{@link_url}"
   end
@@ -92,7 +94,7 @@ class Motor2::Skills::Campaign < Motor2::Skills::Base
 
   CALLS = {
     'enviar_informacion' => ->(_a) { send_info! }, 'reenviar_informacion' => ->(_a) { send_info! },
-    'le_interesa' => ->(a) { interested(a['resumen']) }, 'ya_lo_hizo' => ->(a) { achieved!(a['nota']) },
+    'le_interesa' => ->(a) { not_yet_interested || interested(a['resumen']) }, 'ya_lo_hizo' => ->(a) { achieved!(a['nota']) },
     'confirmar_asistencia' => ->(a) { attendance(a['asistira'], a['nota']) }, 'no_esta_vez' => ->(a) { not_now!(a['motivo']) },
     'futuras' => ->(a) { future!(a['acepta'], a['motivo']) }, 'mandar_liga' => ->(a) { send_link(a['liga']) },
     'no_contactar' => ->(a) { opt_out!(a['motivo'], everything: a['de_todo'] == true) },
@@ -124,6 +126,8 @@ class Motor2::Skills::Campaign < Motor2::Skills::Base
     if state['content_sent']
       return [fn('reenviar_informacion', 'Pide EXPRESAMENTE que le vuelvas a mandar la información completa (el flyer, la promoción).')]
     end
+
+    return [] if wants_it? # va directo al siguiente paso
 
     [fn('enviar_informacion', 'SOLO si contesta que sí, que le interesa o pide la información completa: se le manda la ' \
                               'información de la campaña tal cual, con sus imágenes. NO la uses si pregunta un dato (fecha, hora, ' \
@@ -183,7 +187,7 @@ class Motor2::Skills::Campaign < Motor2::Skills::Base
 
   # Con información completa, primero va ella: «le interesa» (el relevo) hasta que ya la tiene.
   def interest_tools
-    return [] if (content? && !state['content_sent']) || @info_now
+    return [] if (content? && !state['content_sent'] && !wants_it?) || @info_now
 
     [fn('le_interesa', "Ya lo quiere: pásalo a quien sigue (#{relay_label}). Una pregunta (precio, condiciones) NO es " \
                        "«lo quiere». #{interest_when}", { resumen: STR }, %w[resumen])]

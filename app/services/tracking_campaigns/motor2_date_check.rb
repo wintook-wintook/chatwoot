@@ -51,6 +51,15 @@ class TrackingCampaigns::Motor2DateCheck
     at(real) if real && real > 1.minute.from_now
   end
 
+  # La fecha que eligieron, si por el horario sale otra («Pediste el domingo… sale el lunes»); nil si coinciden o es «ahora».
+  def asked
+    start = @campaign.scheduled_for
+    return unless start && start > 1.minute.from_now && !@campaign.continuous?
+
+    real = TrackingCampaigns::Schedule.new(@campaign).motor2_time(start)
+    at(start) if real && real > start + 1.minute
+  end
+
   # Fuera de horario no sale nada: hay que decir cuándo, o parece que la campaña no funcionó.
   def start_item(start)
     real = TrackingCampaigns::Schedule.new(@campaign).motor2_time(start)

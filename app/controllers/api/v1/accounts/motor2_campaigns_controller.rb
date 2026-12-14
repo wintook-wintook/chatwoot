@@ -39,6 +39,7 @@ class Api::V1::Accounts::Motor2CampaignsController < Api::V1::Accounts::BaseCont
   # Encuesta (tipo del caso por calificación baja) y Recordar (de qué contratos).
   def kind_lists
     { case_types: names(Current.account.case_types.active), contract_types: names(Current.account.contract_types),
+      signatures: EmailSignatures::Campaign.options(Current.account),
       touch_defaults: TrackingCampaigns::CampaignAgent.touch_defaults(Current.account) }
   end
 
@@ -161,9 +162,7 @@ class Api::V1::Accounts::Motor2CampaignsController < Api::V1::Accounts::BaseCont
 
   def audience_page = TrackingCampaigns::AudiencePage.new(Current.account, current_user, params.permit!.to_h)
 
-  def set_campaign
-    @campaign = Current.account.tracking_campaigns.real.where(engine: '2').find(params[:id])
-  end
+  def set_campaign = @campaign = Current.account.tracking_campaigns.real.where(engine: '2').find(params[:id])
 
   # Con quién se pueden agendar citas: quien tiene Google Calendar conectado.
   def calendar_users

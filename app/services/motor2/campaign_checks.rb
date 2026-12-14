@@ -108,14 +108,15 @@ module Motor2::CampaignChecks
 
   def without_pass_offer(text)
     out = text.sub(Motor2::CommunicateChecks::ASKS_TO_PASS, '').sub(PASS_CLAUSE, '')
-    out = out.sub(LOOSE_ASK, '') if text.match?(Motor2::CommunicateChecks::UNKNOWN_SAID)
-    out.squeeze(' ').strip.presence || text
+    out = out.sub(LOOSE_ASK, '') if out != text || text.match?(Motor2::CommunicateChecks::UNKNOWN_SAID) # ya no hay a qué decir que sí
+    out.squeeze(' ').gsub(/(?<!\.)\.\.(?!\.)/, '.').strip.presence || text
   end
 
   # «No tengo ese dato.» → «No tengo ese dato. Una persona del equipo te lo confirma.»
   def promise(text)
-    sentence = text[/[^.!?\n]*#{Motor2::CommunicateChecks::UNKNOWN_SAID.source}[^.!?\n]*[.!?]?/xi].to_s
-    text.sub(sentence, "#{sentence.rstrip.sub(/[.!?]?\z/, '.')} #{speak(CONFIRMS)}")
+    sentence = text[/[^.!?¿\n]*#{Motor2::CommunicateChecks::UNKNOWN_SAID.source}[^.!?¿\n]*[.!?]?/xi].to_s
+    said = "#{sentence.rstrip.sub(/[,;:.!?]?\z/, '.')} #{speak(CONFIRMS)} "
+    text.sub(sentence, said).gsub(/\s+¿(\p{Ll})/) { " ¿#{Regexp.last_match(1).upcase}" }.squeeze(' ').strip
   end
 
   def note_unknown

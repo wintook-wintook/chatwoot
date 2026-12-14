@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_15_100000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_16_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -2755,6 +2755,20 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_15_100000) do
     t.index ["account_id"], name: "index_drive_connections_on_account_id", unique: true
   end
 
+  create_table "email_signatures", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "created_by_id"
+    t.string "name", null: false
+    t.boolean "principal", default: false, null: false
+    t.string "layout", default: "left", null: false
+    t.string "color", default: "#1f5fbf", null: false
+    t.jsonb "data", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "account_id, lower((name)::text)", name: "index_email_signatures_on_account_and_name", unique: true
+    t.index ["account_id"], name: "index_email_signatures_on_account_id"
+  end
+
   create_table "email_suppressions", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.string "email", null: false
@@ -4946,6 +4960,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_15_100000) do
   add_foreign_key "document_requests", "accounts", on_delete: :cascade
   add_foreign_key "drive_connections", "accounts"
   add_foreign_key "drive_connections", "users", on_delete: :nullify
+  add_foreign_key "email_signatures", "accounts", on_delete: :cascade
+  add_foreign_key "email_signatures", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "email_suppressions", "accounts"
   add_foreign_key "equipment_readings", "accounts", on_delete: :cascade
   add_foreign_key "equipment_readings", "case_tickets", on_delete: :nullify

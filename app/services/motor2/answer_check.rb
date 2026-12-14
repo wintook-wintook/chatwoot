@@ -50,6 +50,7 @@ class Motor2::AnswerCheck < Cases::Ai::BaseService
     Decides si la RESPUESTA de una empresa contesta LO QUE PREGUNTÓ el cliente.
     Sí: da el dato que pidió, o dice con claridad que no lo tiene, o le pide algo que hace falta para contestarle.
     No: preguntó cuántos, cuánto, cuándo o quién y no le da justo eso ni dice que no lo tiene; o habla de otra cosa sin contestarle (preguntó qué otros servicios tienen y le hablan del evento).
+    Si preguntó si pueden («¿vienen hoy?»), ofrecerle agendar no es contestar: tiene que decir que sí, que no o que no lo sabe.
     Responde solo JSON: {"contesta": true | false}
   TEXT
 

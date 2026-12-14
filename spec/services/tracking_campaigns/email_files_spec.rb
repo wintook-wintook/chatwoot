@@ -28,12 +28,12 @@ RSpec.describe TrackingCampaigns::EmailFiles do
   end
 
   def mail_for(camp, number = 1)
-    tracking = ContactTracking.new(id: 4321, account: account, tracking_campaign: camp, inbox: inbox, contact: contact, attempt_count: number - 1,
-                                   tracking_template: create(:tracking_template, account: account))
     conversation = create(:conversation, account: account, inbox: inbox, contact: contact)
+    tracking = create(:contact_tracking, account: account, inbox: inbox, contact: contact, conversation: conversation, tracking_campaign: camp,
+                                         attempt_count: number - 1, tracking_template: create(:tracking_template, account: account))
     message = Messages::MessageBuilder.new(admin, conversation, { content: Motor2::CampaignTouch.email_text(camp, tracking), campaign_touch: true,
-                                                                  attachments: ContactTrackings::AttemptFiles.signed_ids_for(tracking, number),
-                                                                  plain_files: described_class.on?(camp) }).perform
+                                                                  attachments: ContactTrackings::AttemptFiles.signed_ids_for(tracking, number) })
+                                      .perform
     email_of(message)
   end
 
@@ -59,6 +59,21 @@ RSpec.describe TrackingCampaigns::EmailFiles do
     expect(html).to match(/Hola Mario.*cid:#{Regexp.escape(cid)}.*Adiós/m)
     expect(html).to include('width="240"', 'alt="Foto"', 'href="https://app.ejemplo.com/c/')
     expect(html.scan('<img').size).to eq(1)
+  end
+
+  it 'el preencabezado va oculto al principio, con los datos del contacto; sin él, nada' do
+    camp = campaign([{ 'body' => 'Cerramos el 25', 'files' => [] }])
+    conversation = create(:conversation, account: account, inbox: inbox, contact: contact)
+    tracking = create(:contact_tracking, account: account, inbox: inbox, contact: contact, conversation: conversation, tracking_campaign: camp)
+    message = create(:message, account: account, conversation: conversation, inbox: inbox, message_type: 'outgoing', content: 'Cerramos el 25',
+                               content_attributes: { campaign_touch: true })
+    expect(tracking.reload.tracking_campaign).to eq(camp)
+    expect(email_of(message).to_s).not_to include('max-height:0')
+
+    camp.update!(brief: TrackingCampaigns::Motor2Brief.brief('kind' => 'communicate', 'preheader' => ' Nos vemos en el 2027, {{contacto}} '))
+    html = email_of(message).body.decoded
+    expect(html.index('Nos vemos en el 2027, Mario')).to be < html.index('Cerramos el 25')
+    expect(html).to include('display:none')
   end
 
   it '«Enviarme una prueba» llega igual' do

@@ -9,13 +9,25 @@ module Motor2::Skills::CampaignNotes
   # La nota del turno según lo que dijo (nil: ninguna de estas).
   def message_note
     return keyword_note if keyword_said?
+    return Motor2::Skills::CampaignLinks::DID_IT_NOTE if did_it?
     return LATER_NOTE if asks_time?
-    return COURTESY_NOTE if @turn.last_customer.to_s.strip.match?(COURTESY)
 
-    link_note || question_note || will_do_note
+    greeting_note || link_note || question_note || will_do_note
   end
 
   private
+
+  def greeting_note
+    text = @turn.last_customer.to_s.strip
+    return HOLIDAY_NOTE if function.try(:communicate?) && text.match?(HOLIDAY)
+
+    COURTESY_NOTE if text.match?(COURTESY)
+  end
+
+  # «¡Igualmente, feliz Navidad!»: se le devuelve (contestaba «¡Con gusto!»). Con pregunta, no: eso se contesta.
+  HOLIDAY = /\A(?!.*\?).*\b(?:igualmente|feliz\s+(?:navidad|a[ñn]o|d[ií]a)|felices\s+fiestas|felicidades|pr[oó]spero\s+a[ñn]o)/im
+  HOLIDAY_NOTE = 'Te devolvió la felicitación: agradécele y deséale lo mismo en una frase cálida («¡Muchas gracias! Que tú también ' \
+                 'tengas felices fiestas 😊»). Nada más: sin preguntas ni avisos.'
 
   # Solo saluda o agradece: lo de cortesía, sin preguntas ni ligas (la campaña no se empuja).
   COURTESY = /\A[\s¡!.,]*(?:hola|buen[oa]s(?:\s+(?:d[ií]as|tardes|noches))?|qu[eé]\s+tal|(?:muchas\s+|mil\s+)?gracias|ok(?:ay)?|
@@ -24,7 +36,10 @@ module Motor2::Skills::CampaignNotes
                   'saludo sin plática antes) y NADA MÁS: sin preguntas, sin ligas, sin información ni herramientas.'
 
   # Pide tiempo («¿me das hasta el viernes?», «la próxima semana»): un toque más en esa fecha.
-  ASKS_TIME = /\b(?:hasta\s+el|me\s+das|dame|pr[oó]rroga|m[aá]s\s+tiempo|pr[oó]xim[oa]\s+(?:semana|mes|quincena)|a\s+fin\s+de\s+mes)\b/i
+  ASKS_TIME = /\b(?:hasta\s+el|me\s+das|dame|pr[oó]rroga|m[aá]s\s+tiempo|pr[oó]xim[oa]\s+(?:semana|mes|quincena|a[ñn]o)|a\s+fin\s+de\s+mes|
+               (?:el|la)\s+(?:mes|a[ñn]o|semana|quincena)\s+que\s+(?:entra|viene)|
+               (?:mejor|pero|b[uú]sca\w*|escr[ií]b\w+|h[aá]bla\w*|m[aá]rca\w*|hasta)\s+(?:me\s+)?(?:en|hasta|para)\s+(?:enero|febrero|marzo|abril|
+               mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre))\b/xi
   LATER_NOTE = 'Pide tiempo: PRIMERO llama mas_adelante con los días que faltan para esa fecha (sin la herramienta no se le ' \
                'vuelve a escribir) y luego despídete en una frase diciendo que le escribes entonces.'
 

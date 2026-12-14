@@ -210,8 +210,9 @@
     "EMAIL": {
       "SUBJECT": "Subject",
       "SUBJECT_PLACEHOLDER": "{{contacto}}, an idea for {{empresa}}",
-      "SUBJECT_B": "Subject B (A/B test, optional)",
-      "SUBJECT_B_PLACEHOLDER": "Another way to say it: the one with more replies wins",
+      "PREHEADER": "Preheader (optional)",
+      "PREHEADER_PLACEHOLDER": "Merry Christmas and thank you for another year",
+      "PREHEADER_HINT": "Shown in gray next to the subject, before opening the email.",
       "TOUCH": "Reminder {n}",
       "SEND_TEST": "Send me a test",
       "TEST_SENT": "We sent the test to {email}.",
@@ -290,6 +291,14 @@
         "IMAGE_TYPE": "The image must be JPG, PNG or GIF.",
         "ONLY_IMAGES": "An image goes here. For a PDF or another file use «Attach file».",
         "TOO_BIG": "Over 10 MB, the most an email can carry."
+      },
+      "SIGNATURE_PICKER": {
+        "LABEL": "Signature:",
+        "PRINCIPAL": "main",
+        "TEXT": "This campaign's text one",
+        "NONE": "No signature",
+        "MANAGE": "See signatures",
+        "CREATE": "Create a signature"
       }
     },
     "WHEN": {
@@ -733,7 +742,7 @@
         "follow": "If they go quiet",
         "notes": "Instructions"
       },
-      "DISPLAY_NAME": "Name it introduces itself with (optional)",
+      "DISPLAY_NAME": "Name the customer sees (optional)",
       "DISPLAY_NAME_PLACEHOLDER": "E.g. Ana, from Grúas del Norte",
       "SIGNATURE": "Email signature",
       "SIGNATURE_PLACEHOLDER": "Ana López · Ventas\nGrúas del Norte · 81 1234 5678",
@@ -1071,6 +1080,8 @@
       "PRODUCTS_TITLE": "What do you offer?",
       "PRODUCTS_HINT": "Search your Catalog: each product comes with its name, price, description and photo (the photo is added as the offer image). Set the promo price or the % off.",
       "NORMAL": "Regular price: {price}",
+      "TAX_IN": "tax included",
+      "TAX_OUT": "plus tax (the promo price too)",
       "PROMO": "Promo price",
       "PROMO_PLACEHOLDER": "No promo",
       "REMOVE": "Remove",
@@ -1113,6 +1124,7 @@
         "flyer": "Not in the Catalog (from a flyer)"
       },
       "FLYER": {
+        "TAX_IN": "These prices already include tax (if not, the quote adds it)",
         "HINT": "Upload the flyer and \"Read the flyer with AI\" fills in the details. The seller AI does not see the image: what the flyer says has to be written here. Check the details and click \"Add to the offer\". On WhatsApp the first message is your template: to include the flyer there, put it in the template header.",
         "UPLOAD": "Upload the flyer",
         "OTHER": "Upload another",
@@ -1384,10 +1396,10 @@
       "HINT": {
         "info": "Builds the WhatsApp copy with what the campaign has (event or offer, facts, questions, links and how your company talks): hook, emojis, bullets and the closing for the goal. The link is added at the end automatically.",
         "opener": "A short message so they reply.",
-        "email": "Builds the email with subject, subject B and its blocks (text and a button with the campaign link). The signature is added automatically.",
+        "email": "Builds the email with subject, preheader and its blocks (text and a button with the campaign link). The signature is added automatically.",
         "touch": "A short reminder with another angle."
       },
-      "SUBJECT_B": "· B: {subject}",
+      "PREHEADER": "· Preheader: {text}",
       "NO_CAMPAIGN": "Save the campaign first so Dali can read it.",
       "ERROR_STATUS": "Dali could not write it (server error {status}); try again."
     },
@@ -1424,10 +1436,12 @@
       "TITLE": "Where does it go out?"
     },
     "LAUNCH_PLAN": {
+      "WARMUP_NEEDS_CAP": "To check it, first set the «Maximum messages per day» above.",
       "CHECKING": "Checking when it goes out…",
       "SENDS_AT": "📅 Goes out on {at}",
       "SENDS_NOW": "📅 Goes out as soon as you launch it",
       "TO": "to {n} contacts",
+      "HELD_LATER": "You chose {at}, outside working hours: it goes out when they open. To send it at that time, uncheck \"Only during working hours\".",
       "HELD": "It is outside working hours now. To send it right away, uncheck \"Only during working hours\".",
       "now": "As soon as you launch it",
       "later": "On another date",
@@ -1493,5 +1507,85 @@
         "communicate": "What it replies and the label they get. Ready to use."
       }
     }
+  },
+  "EMAIL_SIGNATURES": {
+    "LINK_PLACEHOLDER": "https://…",
+    "TITLE": "Email signatures",
+    "ABOUT": "Your company's signatures, with image and text. In each email campaign you choose which one goes; if you change one here, emails still to be sent carry the new one.",
+    "NEW": "New signature",
+    "EMPTY": "You have no signatures yet. Build one with your logo, name and details, and choose it in your email campaigns.",
+    "LOADING": "Loading…",
+    "LOAD_ERROR": "Could not load the signatures.",
+    "ERROR": "Could not save; try again.",
+    "SAVED": "Signature saved.",
+    "PRINCIPAL": "Main",
+    "USED_IN": "Used by: {names}",
+    "UNUSED": "No campaigns",
+    "BLANK": "Fill in the details to see how it looks.",
+    "EDIT": "Edit",
+    "EDIT_TITLE": "Edit «{name}»",
+    "DUPLICATE": "Duplicate",
+    "MAKE_PRINCIPAL": "Make main",
+    "DELETE": "Delete",
+    "DELETE_TITLE": "Delete the signature «{name}»?",
+    "DELETE_USED": "These campaigns use it: {names}. Which one should they keep?",
+    "NO_SIGNATURE": "No signature",
+    "CANCEL": "Cancel",
+    "SAVE": "Save",
+    "NAME": "Signature name",
+    "NAME_PLACEHOLDER": "E.g. Sales – Ana",
+    "NAME_HINT": "Only you see it, to choose it.",
+    "NAME_MISSING": "Give the signature a name.",
+    "LAYOUT": "Design",
+    "LAYOUTS": {
+      "left": "Image on the left",
+      "top": "Image on top",
+      "text": "Text only",
+      "image": "All in one image"
+    },
+    "WHOLE_HINT": "For a signature already designed: upload the whole image.",
+    "IMAGE": "Logo or photo",
+    "WHOLE_IMAGE": "Signature image",
+    "UPLOAD": "Upload image",
+    "CHANGE": "Change",
+    "REMOVE": "Remove",
+    "USE_LOGO": "Use the company logo",
+    "IMAGE_LINK": "On click, opens… (optional, https://…)",
+    "IMAGE_HINT": "JPG, PNG or GIF up to 2 MB.",
+    "IMAGE_TYPE": "The image must be JPG, PNG or GIF.",
+    "TOO_BIG": "The image is over 2 MB.",
+    "FIELDS": {
+      "person": "Name",
+      "role": "Position",
+      "company": "Company",
+      "phone": "Phone",
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "website": "Website",
+      "address": "Address",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "linkedin": "LinkedIn",
+      "tiktok": "TikTok",
+      "youtube": "YouTube"
+    },
+    "PLACEHOLDERS": {
+      "person": "Ana López",
+      "role": "Sales",
+      "company": "North Cranes",
+      "phone": "81 1234 5678",
+      "whatsapp": "81 1234 5678",
+      "email": "ana@company.com",
+      "website": "www.company.com",
+      "address": "100 Main St"
+    },
+    "COLOR": "Color",
+    "SOCIALS": "Social media (optional)",
+    "BANNER": "Banner (optional)",
+    "BANNER_HINT": "A wide image below the details, for example a promotion. It does not go in AI replies.",
+    "FINAL_TEXT": "Final text (optional)",
+    "FINAL_TEXT_PLACEHOLDER": "Privacy notice, hours…",
+    "PRINCIPAL_CHECK": "It is the main one: new campaigns start with it",
+    "PREVIEW": "How it looks"
   }
 }

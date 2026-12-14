@@ -17,7 +17,7 @@ class TrackingCampaigns::Motor2Check
              plan_seller_templates plan_cost relay window validity plan_capacity reminders].freeze
 
   # Lo que pide la pantalla. sends: cuándo sale de verdad («lunes 14/12 a las 9:00»), nil si sale en cuanto se lanza.
-  def report = { items: call, sends: dates.sends }
+  def report = { items: call, sends: dates.sends, asked: dates.asked }
 
   def call
     @call ||= PARTS.flat_map { |part| Array.wrap(safely(part)) }.compact

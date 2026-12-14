@@ -528,6 +528,10 @@ Rails.application.routes.draw do
             end
           end
           # Plantillas de seguimiento: la receta de un Seguimiento IA para volver a usarla
+          resources :email_signatures, only: [:index, :create, :update, :destroy] do # Catálogos › Firmas de correo
+            post :preview, on: :collection
+            post :duplicate, on: :member
+          end
           resources :ai_follow_up_presets, only: [:index, :create, :update, :destroy]
           # Cobranza: la cartera por cortes (Excel/CSV y, después, los sistemas administrativos) y su agente
           resources :collections, only: [] do

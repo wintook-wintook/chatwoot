@@ -6,13 +6,13 @@
 #   target   info    la información completa de WhatsApp: copy con gancho, emojis con medida, viñetas, *negritas*
 #            touch   el mensaje fijo del toque N: otro ángulo, más corto
 #            reminder  Invitar: el mensaje fijo de un recordatorio del evento (kind: day_before|hour_before, pending)
-#            email   el correo N (1 = el que lleva todo; los demás, seguimiento): asunto, asunto B y bloques
+#            email   el correo N (1 = el que lleva todo; los demás, seguimiento): asunto, preencabezado y bloques
 #   number   el toque o el correo (touch: 1 = toque 1; email: 1 = primer correo)
 #   tone     cercano | profesional | entusiasta      length  corto | completo
 #   instruction  lo que pide («más corto», «resalta que es gratis»)    current  el texto de ahora, para mejorarlo
 #
 #   TrackingCampaigns::CopyWriter.new(campaign, target: 'info', tone: 'cercano').call
-#   → { text: '…' } · email: { subject:, subject_b:, blocks: [{ type:, text:, url: }] } · { error: '…' }
+#   → { text: '…' } · email: { subject:, preheader:, blocks: [{ type:, text:, url: }] } · { error: '…' }
 # Las ligas «con la información» se agregan solas al final (Skills::CampaignNotes#with_package_links): no las escribe.
 class TrackingCampaigns::CopyWriter < Cases::Ai::BaseService
   TARGETS = %w[info touch email].freeze
@@ -81,7 +81,7 @@ class TrackingCampaigns::CopyWriter < Cases::Ai::BaseService
     blocks = Array(result['bloques']).filter_map { |b| block(b.to_h) }
     return { error: 'Dali no pudo redactarlo; intenta de nuevo.' } if blocks.empty?
 
-    { subject: result['asunto'].to_s.strip.first(150), subject_b: result['asunto_b'].to_s.strip.first(150), blocks: blocks }
+    { subject: result['asunto'].to_s.strip.first(150), preheader: TrackingCampaigns::EmailPreheader.clean(result['preencabezado']), blocks: blocks }
   end
 
   BLOCK_TYPES = { 'titulo' => 'heading', 'texto' => 'text', 'boton' => 'button' }.freeze
@@ -161,12 +161,13 @@ class TrackingCampaigns::CopyWriter < Cases::Ai::BaseService
     <<~TEXT
       Escribes el #{number == 1 ? 'PRIMER CORREO: el que lleva toda la información' : "CORREO #{number}: un seguimiento a quien no contestó, más corto y con otro ángulo"}.
       - Asunto: corto (máximo 60 caracteres), concreto, sin MAYÚSCULAS ni signos de más; puede llevar {{contacto}}.
-        Asunto B: otra forma de decirlo para una prueba A/B.
+      - Preencabezado: lo que se lee junto al asunto antes de abrirlo (40 a 90 caracteres). Completa el asunto, no lo repite ni
+        repite el primer renglón; puede llevar {{contacto}} si el asunto no lo lleva.
       - Cuerpo en bloques: «titulo» (opcional, uno), «texto» (párrafos cortos; empieza con un saludo con {{contacto}}),
         «boton» (texto del botón y su url: SOLO una de estas ligas: #{ctx.package_urls.presence&.join(', ') || 'no hay; no pongas botón'}).
       - #{email_length} Cierra con #{ctx.closing}.
       - Sin firma ni despedida con nombre (se agrega sola). Emojis: ninguno o 1.#{survey_email_note}
-      Responde solo JSON: {"asunto": "...", "asunto_b": "...", "bloques": [{"tipo": "titulo|texto|boton", "texto": "...", "url": "..."}]}
+      Responde solo JSON: {"asunto": "...", "preencabezado": "...", "bloques": [{"tipo": "titulo|texto|boton", "texto": "...", "url": "..."}]}
     TEXT
   end
 

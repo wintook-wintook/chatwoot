@@ -16,6 +16,7 @@ import CatalogItemsAPI from 'dashboard/api/catalogItems';
 import WizardTabs from 'dashboard/views/readyAgents/WizardTabs.vue';
 import EmailPreview from './EmailPreview.vue';
 import EmailAttachments from './EmailAttachments.vue';
+import SignaturePicker from './SignaturePicker.vue';
 import {
   adopt,
   aiWrites,
@@ -75,6 +76,10 @@ import readOnly from './readOnly';
 // «Pruébalo y lanza»: los Casos corren solos y un solo chat; simular y la prueba real, en «Más pruebas».
 const TEST_TABS = ['cases', 'chat', 'more'];
 const FILTER_TYPE_CONTACT = 'contact';
+// «Enviar prueba a:» debajo de cada correo: oculto por ahora (2026-12-14), se prueba en «Pruébalo y lanza». true = regresa.
+const SHOW_TEST_EMAIL = false;
+// «Chat de prueba» a la derecha de las pestañas: igual, oculto por ahora; queda «Chatear» en «Pruébalo y lanza».
+const SHOW_SIDE_CHAT = false;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ATTENDEE_STATUSES = [
   'invited',
@@ -140,7 +145,6 @@ const blankForm = () => ({
   daily_cap: '',
   entry_delay_minutes: 0,
   email_subject: '',
-  email_subject_b: '',
 });
 
 const localInput = value => {
@@ -159,6 +163,7 @@ export default {
     WizardTabs,
     EmailPreview,
     EmailAttachments,
+    SignaturePicker,
     EmailEditor,
     DaliWriter,
     AudienceList,
@@ -214,6 +219,8 @@ export default {
       previewLoading: false,
       audienceKey: 0, // sube para que «A quién» (AudienceList) vuelva a contar
       checks: [],
+      rechecking: false, // cambió la fecha y falta revisar: el título no enseña la de antes
+      asked: '', // la fecha elegida, si por el horario sale en otra
       sends: '', // cuándo sale de verdad (Motor2DateCheck#sends); vacío: en cuanto se lance
       casesRun: null, // los Casos corridos (CampaignCases): siguen al regresar a «Revisar»
       checkError: false,
@@ -254,6 +261,25 @@ export default {
     }),
     currentUserEmail() {
       return this.currentUser?.email || '';
+    },
+    hasTextSignature() {
+      return !!((this.form.attend || {}).email_signature || '').trim();
+    },
+    // La de texto solo va en una campaña de antes, que no ha escogido una del catálogo.
+    textSignature() {
+      return this.form.brief.signature_id
+        ? ''
+        : (this.form.attend || {}).email_signature || '';
+    },
+    signatureHtml() {
+      const id = Number(this.form.brief.signature_id);
+      return (this.options.signatures || []).find(s => s.id === id)?.html || '';
+    },
+    showSideChat() {
+      return SHOW_SIDE_CHAT;
+    },
+    showTestEmail() {
+      return SHOW_TEST_EMAIL;
     },
     // ?view=1: ver cómo quedó una campaña que ya salió (solo lectura: nada se guarda).
     viewOnly() {
@@ -786,6 +812,7 @@ export default {
       if (this.step !== 'review' || this.viewOnly) return;
       clearTimeout(this.recheckTimer);
       if (this.scheduleProblem) return;
+      this.rechecking = true;
       this.recheckTimer = setTimeout(() => this.saveAndCheck(), 600);
     },
     'form.brief.offer_goal'() {
@@ -1101,7 +1128,7 @@ export default {
     },
     // Los archivos de la campaña; una de antes (sin `files` en sus correos) toma los que salían con el primero.
     async loadEmailFiles() {
-      if (!this.richEmail || !this.campaignId) return;
+      if (!this.campaignId) return;
       try {
         const { data } = await Motor2CampaignsAPI.files(this.campaignId);
         this.campaignFiles = data.files || [];
@@ -1109,7 +1136,7 @@ export default {
         return;
       }
       const first = this.form.touches.emails[0];
-      if (!first || first.files) return;
+      if (!this.richEmail || !first || first.files) return;
       const adopted = adopt(first, this.campaignFiles);
       this.setEmail(1, { ...adopted, body: toMarkdown(adopted.blocks) });
     },
@@ -1198,6 +1225,7 @@ export default {
       return {
         ...attend,
         display_name: '',
+        email_signature: '',
         settings: {
           ...attend.settings,
           tone: 'empresa',
@@ -1217,6 +1245,11 @@ export default {
     applyDefaults() {
       this.fixTalk();
       this.form.attend = this.startAttend();
+      this.$set(
+        this.form.brief,
+        'signature_id',
+        (this.options.signatures || []).find(s => s.principal)?.id || 'none'
+      );
       this.applyTouchDefaults(this.options.touch_defaults);
       [this.form.brief.offer_goal] = this.goals;
       this.resetLabels();
@@ -1260,6 +1293,8 @@ export default {
           ...blank.brief,
           ...data.brief,
           event_id: data.brief?.event_id || '',
+          // Un borrador con «Asunto B» (ya no existe): su texto queda como preencabezado.
+          preheader: data.brief?.preheader || data.email_subject_b || '',
           objections: (data.brief?.objections || []).map(o => ({ ...o })),
           facts: { ...(data.brief?.facts || {}) },
           links: (data.brief?.links || []).map(l => ({ ...l })),
@@ -1302,7 +1337,6 @@ export default {
         daily_cap: data.daily_cap || '',
         entry_delay_minutes: data.entry_delay_minutes || 0,
         email_subject: data.email_subject || '',
-        email_subject_b: data.email_subject_b || '',
       };
       while (this.form.touches.emails.length < this.attempts) {
         this.form.touches.emails.push({ body: '', blocks: [] });
@@ -1372,7 +1406,7 @@ export default {
         daily_cap: f.daily_cap || null,
         entry_delay_minutes: f.entry_delay_minutes || 0,
         email_subject: f.email_subject,
-        email_subject_b: f.email_subject_b,
+        email_subject_b: '', // ya no hay «Asunto B»: en su lugar, el preencabezado (brief.preheader)
       };
     },
     // El que se arma solo (o el de antes, que se quedaba en «Invitar»): se sigue armando con el evento/producto.
@@ -1437,15 +1471,19 @@ export default {
       this.checkErrorText = '';
       if (!(await this.save())) {
         this.checkError = true;
+        this.rechecking = false;
         return;
       }
       try {
         const { data } = await Motor2CampaignsAPI.check(this.campaignId);
         this.checks = data.items || [];
         this.sends = data.sends || '';
+        this.asked = data.asked || '';
       } catch (e) {
         this.checkError = true;
         this.checkErrorText = this.errorText(e);
+      } finally {
+        this.rechecking = false;
       }
     },
     // La causa que regresó el servidor, para enseñarla tal cual («No se pudo revisar la campaña: …»).
@@ -1505,8 +1543,8 @@ export default {
       list[n - 1] = name;
       this.form.touches.templates = list;
     },
-    // «Redactar con Dali» en correo: los bloques del correo y, en el primero, el asunto y el asunto B.
-    useDaliEmail({ blocks, subject, subject_b: subjectB }) {
+    // «Redactar con Dali» en correo: los bloques del correo y, en el primero, el asunto y el preencabezado.
+    useDaliEmail({ blocks, subject, preheader }) {
       // Las imágenes que ya tenía se quedan: arriba si empezaba con ellas; si no, abajo.
       const old = this.currentEmail.blocks || [];
       const text = old.findIndex(b => !isInserted(b));
@@ -1520,7 +1558,7 @@ export default {
       });
       if (this.touchTab === 1 && subject) {
         this.form.email_subject = subject;
-        if (subjectB) this.form.email_subject_b = subjectB;
+        if (preheader) this.$set(this.form.brief, 'preheader', preheader);
       }
     },
     setAttached(n, files) {
@@ -2267,6 +2305,7 @@ export default {
                 v-if="isWhatsapp"
                 :touches.sync="form.touches"
                 :brief.sync="form.brief"
+                :what="previewBrief.offer_what"
                 :templates="inbox.templates"
                 :attempts="attempts"
                 :kind="kind"
@@ -2327,13 +2366,20 @@ export default {
                     />
                   </label>
                   <label v-if="!quick" class="block">
-                    <span class="field-label">{{ t('EMAIL.SUBJECT_B') }}</span>
+                    <span class="field-label">{{ t('EMAIL.PREHEADER') }}</span>
                     <input
-                      v-model="form.email_subject_b"
+                      :value="form.brief.preheader"
                       type="text"
                       maxlength="150"
-                      :placeholder="t('EMAIL.SUBJECT_B_PLACEHOLDER')"
+                      :placeholder="t('EMAIL.PREHEADER_PLACEHOLDER')"
+                      data-test="preheader"
+                      @input="
+                        $set(form.brief, 'preheader', $event.target.value)
+                      "
                     />
+                    <span class="block text-xs text-slate-500">
+                      {{ t('EMAIL.PREHEADER_HINT') }}
+                    </span>
                   </label>
                 </div>
                 <div class="flex flex-wrap gap-2">
@@ -2385,7 +2431,7 @@ export default {
                   :key="touchTab"
                   :value="currentEmail"
                   :same-as-first="isCommunicate && touchTab > 1"
-                  :signature="form.attend ? form.attend.email_signature : ''"
+                  :signature="textSignature"
                   :vars="emailVars"
                   :rich="richEmail"
                   :files="campaignFiles"
@@ -2401,6 +2447,12 @@ export default {
                   :upload="uploadEmailFile"
                   @input="setAttached(touchTab, $event)"
                 />
+                <SignaturePicker
+                  :value="form.brief.signature_id || ''"
+                  :signatures="options.signatures || []"
+                  :has-text="hasTextSignature"
+                  @input="$set(form.brief, 'signature_id', $event)"
+                />
                 <label v-if="touchTab > 1 && !isCommunicate" class="block">
                   <span class="field-label">{{ t('EMAIL.CLICKED') }}</span>
                   <textarea
@@ -2414,7 +2466,10 @@ export default {
                     {{ t('EMAIL.CLICKED_HINT') }}
                   </span>
                 </label>
-                <div class="flex flex-wrap items-center gap-2">
+                <div
+                  v-if="showTestEmail"
+                  class="flex flex-wrap items-center gap-2"
+                >
                   <label class="flex items-center gap-2 text-sm">
                     <span class="whitespace-nowrap">{{
                       t('EMAIL.TEST_TO')
@@ -2441,7 +2496,7 @@ export default {
                     {{ t('EMAIL.TEST_TO_INVALID') }}
                   </span>
                 </div>
-                <p class="m-0 text-xs text-slate-500">
+                <p v-if="showTestEmail" class="m-0 text-xs text-slate-500">
                   {{ t('EMAIL.TEST_TO_HINT', { email: currentUserEmail }) }}
                 </p>
               </template>
@@ -2544,7 +2599,8 @@ export default {
             <LaunchPlan
               :form.sync="form"
               :sends="sends"
-              :checked="checks.length > 0"
+              :asked="asked"
+              :checked="checks.length > 0 && !rechecking"
               :count="readyCount"
               :problem="scheduleProblem"
               :note="endsNote"
@@ -2591,30 +2647,33 @@ export default {
             :brief="previewBrief"
             :kind="kind"
             :event="event"
+            :files="campaignFiles"
           />
           <EmailPreview
             v-else-if="isEmail"
             :subject="form.email_subject"
+            :preheader="form.brief.preheader || ''"
             :from="inbox ? inbox.name : ''"
             :blocks="previewEmail.blocks || []"
             :files="campaignFiles"
             :attached="richEmail ? previewEmail.files || [] : []"
             :image-text="previewEmail.image_text || 'below'"
-            :signature="form.attend ? form.attend.email_signature || '' : ''"
+            :signature="textSignature"
+            :signature-html="signatureHtml"
             :brief="form.brief"
           />
           <p v-else class="m-0 text-xs text-slate-500">
             {{ t('PREVIEW.PICK_CHANNEL') }}
           </p>
           <CampaignChat
-            v-if="step !== 'review'"
+            v-if="showSideChat && step !== 'review'"
             :title="$t('READY_AGENTS.TEST.TITLE')"
             class="flex-1"
             :payload="chatPayload"
             :opener="opener"
             :disabled="!hasChannel"
           />
-          <template v-else>
+          <template v-if="step === 'review'">
             <div
               class="flex gap-1 p-1 rounded-md bg-slate-25 dark:bg-slate-800"
               role="tablist"

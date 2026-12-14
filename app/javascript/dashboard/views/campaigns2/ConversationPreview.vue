@@ -16,8 +16,16 @@ export default {
     brief: { type: Object, required: true },
     kind: { type: String, default: 'offer' },
     event: { type: Object, default: null },
+    // Los archivos de la campaña: solo se anuncian si alguno va «cuando muestre interés».
+    files: { type: Array, default: () => [] },
   },
   computed: {
+    withImages() {
+      return (
+        this.kind !== 'survey' &&
+        this.files.some(f => f.rules && f.rules.interest)
+      );
+    },
     // Lo que pasa después: la encuesta sigue con sus preguntas; el aviso contesta dudas sin vender; lo demás, al cierre.
     afterKey() {
       if (['survey', 'communicate', 'invite', 'renew'].includes(this.kind))
@@ -100,7 +108,7 @@ export default {
         {{ t('STEP_2') }}
       </p>
       <div
-        v-if="kind !== 'survey'"
+        v-if="withImages"
         class="self-start px-2 py-1 text-xs bg-white rounded-lg dark:bg-slate-800 text-slate-500"
       >
         {{ t('IMAGES') }}

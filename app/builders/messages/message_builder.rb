@@ -43,8 +43,6 @@ class Messages::MessageBuilder
     return if @params.instance_of?(ActionController::Parameters) || @params[:campaign_touch] != true
 
     @message.content_attributes[:campaign_touch] = true
-    # Sus archivos van solo adjuntos: las imágenes a la vista ya están en el texto (TrackingCampaigns::EmailFiles).
-    @message.content_attributes[:plain_files] = true if @params[:plain_files] == true
   end
 
   # Extracts content attributes from the given params.

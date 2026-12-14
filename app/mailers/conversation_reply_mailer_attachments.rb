@@ -3,8 +3,8 @@
 # Los archivos de los mensajes van DENTRO del correo (antes solo salía «attachment [click here to view]»), hasta 10 MB en
 # total por correo. Lo que pase del tope (o no se pueda bajar) queda como liga. Dos formas:
 #   attach_message_files   los archivos del mensaje: las imágenes a la vista abajo del texto (inline, cid:) y los demás como
-#                          adjuntos. Con content_attributes.plain_files (campañas: TrackingCampaigns::EmailFiles), todos
-#                          llegan solo como adjuntos.
+#                          adjuntos. Con #plain_files? (campañas: TrackingCampaigns::EmailFiles), todos llegan solo como
+#                          adjuntos.
 #   inline_body_images     las imágenes que van en el texto de un correo de campaña, en su lugar y con su ancho.
 # Lo usan ConversationReplyMailer (email_reply y reply_without_summary) y Motor2CampaignMailer; las plantillas leen
 # @attached_files: { attachment_id => { inline: 'cid:…', width: } | { name: } }.
@@ -21,7 +21,7 @@ module ConversationReplyMailerAttachments
   def attach_message_files(messages)
     @attached_files = {}
     Array(messages).each do |message|
-      message.attachments.to_a.each { |attachment| attach_message_file(attachment, visible: !plain_files?(message)) }
+      message.attachments.to_a.each { |attachment| attach_message_file(attachment, visible: !plain_files?) }
     end
   end
 
@@ -34,7 +34,8 @@ module ConversationReplyMailerAttachments
     Rails.logger.warn "[ConversationReplyMailer] adjunto #{attachment.id} queda como liga: #{e.class}: #{e.message}"
   end
 
-  def plain_files?(message) = message.content_attributes.to_h.with_indifferent_access[:plain_files].present?
+  # ConversationReplyMailerCampaign lo dice según la campaña.
+  def plain_files? = false
 
   def attachment_budget = @attachment_budget ||= MAX_ATTACHMENTS_BYTES
 

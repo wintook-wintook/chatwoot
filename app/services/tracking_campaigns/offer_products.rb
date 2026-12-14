@@ -65,7 +65,28 @@ module TrackingCampaigns::OfferProducts
   def line(item, promo)
     price = money(item.price, item.currency)
     text = promo ? "#{price} → precio de promoción #{money(promo, item.currency)}" : price
+    text += tax_text(item, (promo || item.price).to_d)
     "- #{item.name}: #{text}#{" (#{item.description.to_s.squish.first(160)})" if item.description.present?}"
+  end
+
+  # El precio del Catálogo puede no traer el impuesto, y la cotización sí lo suma: se lo decimos a la IA (prometía $1,980 y la
+  # cotización salía en $2,296.80, 2026-12-14).
+  def tax_text(item, amount)
+    percent = item.total_tax_percent.to_d
+    return '' unless percent.positive?
+    return ' (IVA incluido)' if item.price_includes_tax?
+
+    " más IVA (#{money(amount * (1 + (percent / 100)), item.currency)} ya con IVA)"
+  end
+
+  # Cuánto es por varias piezas: «Mantenimiento preventivo: 3 × $990.00 = $2,970.00 MXN».
+  def totals(account, products, date_text, pieces, now = Time.current)
+    items = account.catalog_items.where(id: Array(products).pluck('catalog_item_id')).order(:id)
+    items.filter_map do |item|
+      price = promo_price(products, date_text, item, now) || item.price
+      amount = price.to_d * pieces
+      "#{item.name}: #{pieces} × #{money(price, item.currency)} = #{money(amount, item.currency)}#{tax_text(item, amount)}" if amount.positive?
+    end
   end
 
   def vigencia_line(date_text, now = Time.current)
@@ -75,8 +96,8 @@ module TrackingCampaigns::OfferProducts
     text = "#{date.to_date.day} de #{TrackingCampaigns::ContactFacts::MONTHS[date.to_date.month - 1]}"
     return "- Vigencia: la promoción vale hasta el #{text}." if active?(date_text, now)
 
-    "- LA PROMOCIÓN YA TERMINÓ (venció el #{text}): si pregunta, dile con amabilidad que ya terminó; no ofrezcas el " \
-      'precio de promoción, solo el precio normal.'
+    "- LA PROMOCIÓN YA TERMINÓ (venció el #{text}): si le interesa o pregunta, dile primero y con amabilidad que ya " \
+      'terminó; no ofrezcas el precio de promoción, solo el precio normal.'
   end
 
   def money(amount, currency)

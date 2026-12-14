@@ -37,5 +37,8 @@ describe('emailFiles', () => {
     const quick = { quick: true, isEmail: true };
     expect(visibleSteps('invite', quick)).not.toContain('files');
     expect(visibleSteps('renew', quick)).toContain('files');
+    expect(visibleSteps('communicate', { isEmail: true })).not.toContain(
+      'files'
+    );
   });
 });

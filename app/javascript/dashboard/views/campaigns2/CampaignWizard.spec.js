@@ -213,7 +213,7 @@ describe('CampaignWizard', () => {
         'review',
       ]);
     });
-    expect(stepsOf('communicate')).toHaveLength(8);
+    expect(stepsOf('communicate')).toHaveLength(7); // sin «Imágenes y archivos»
     w.vm.form.brief.kind = 'renew';
     await w.vm.$nextTick();
     expect(w.vm.hiddenFacts).toEqual(['what_due']);

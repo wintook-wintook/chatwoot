@@ -109,11 +109,8 @@ class TrackingCampaigns::Motor2Cases
   end
 
   def interest_case
-    expect = if content? then { any: %w[enviar_informacion] }
-             elsif %w[relay appointment].include?(function.goal) then { any: %w[le_interesa] }
-             else
-               { none: %w[ya_lo_hizo confirmar_asistencia no_contactar] }
-             end
+    # Sin «Información completa» la da la IA con la ficha: basta con que no lo tome por otra cosa («lo quiero» es otro caso).
+    expect = content? ? { any: %w[enviar_informacion] } : { none: %w[ya_lo_hizo confirmar_asistencia no_contactar no_esta_vez] }
     make('interest', 'Contesta «sí, me interesa»', 'Sí, me interesa', expect: expect)
   end
 
@@ -163,8 +160,9 @@ class TrackingCampaigns::Motor2Cases
   def future_case
     return nil unless function.asks_future?
 
-    messages = talk('No puedo esta vez', function.reply_text('not_now'), 'Sí, invítenme la próxima')
-    make('future_yes', 'Acepta que le escriban la próxima', 'Sí, invítenme la próxima',
+    yes = function.purpose == 'invite' ? 'Sí, invítenme la próxima' : 'Sí, avísame de la próxima'
+    messages = talk('No puedo esta vez', function.reply_text('not_now'), yes)
+    make('future_yes', 'Acepta que le escriban la próxima', yes,
          expect: { any: %w[futuras] }, messages: messages, state: { 'asked_future' => true })
   end
 
@@ -242,9 +240,12 @@ class TrackingCampaigns::Motor2Cases
     no_links: ->(_, reply) { 'Ya lo hizo: no debía mandarle otra vez la liga.' if reply.match?(%r{https?://}) },
     unknown: ->(_, reply) { 'No dijo que no tiene ese dato.' unless reply.match?(/\bno\s+(lo\s+)?(tengo|tenemos|cuento|contamos|encontr)/i) },
     url: ->(url, reply) { 'La respuesta no trae la liga exacta.' if reply.exclude?(url) },
-    says: ->(price, reply) { "La respuesta no trae el precio de promoción (#{price})." if reply.exclude?(price) },
+    says: ->(prices, reply) { "La respuesta no trae el precio de promoción (#{prices.first})." if prices.none? { |p| reply.include?(p) } },
     not_says: ->(price, reply) { "No debía ofrecer el precio de promoción (#{price})." if reply.include?(price) }
   }.freeze
 
-  def text_problem(expect, reply) = TEXT_RULES.filter_map { |key, rule| rule.call(expect[key], reply) if expect[key] }.first
+  # Sin texto: lo pasó y quien sigue contesta ese mismo mensaje.
+  def text_problem(expect, reply)
+    TEXT_RULES.filter_map { |key, rule| rule.call(expect[key], reply) if expect[key] }.first if reply.present?
+  end
 end

@@ -15,6 +15,8 @@ class TrackingCampaigns::Motor2FileCheck
   end
 
   def call
+    return [] if @kind == 'communicate' # sin la pestaña de archivos
+
     by_mail = TrackingCampaigns::EmailFiles.on?(@campaign)
     used = by_mail ? TrackingCampaigns::EmailFiles.used_ids(@campaign) : []
     @campaign.offer_files.for_talk.reject { |file| used.include?(file.id) }.filter_map { |file| problem(file) }

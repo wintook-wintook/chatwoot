@@ -210,8 +210,9 @@
     "EMAIL": {
       "SUBJECT": "Asunto",
       "SUBJECT_PLACEHOLDER": "{{contacto}}, una idea para {{empresa}}",
-      "SUBJECT_B": "Asunto B (prueba A/B, opcional)",
-      "SUBJECT_B_PLACEHOLDER": "Otra forma de decirlo: gana el que más contestan",
+      "PREHEADER": "Preencabezado (opcional)",
+      "PREHEADER_PLACEHOLDER": "Feliz Navidad y gracias por un año más",
+      "PREHEADER_HINT": "Se ve en gris junto al asunto, antes de abrir el correo.",
       "TOUCH": "Recordatorio {n}",
       "SEND_TEST": "Enviarme una prueba",
       "TEST_SENT": "Te mandamos la prueba a {email}.",
@@ -258,7 +259,7 @@
       "TEST_TO_PLACEHOLDER": "tu correo o el de quien lo revisará",
       "TEST_TO_HINT": "Escribe a quién le llega la prueba. Vacío, te llega a ti ({email}).",
       "FROM_PREVIEW": "Así llega: «{from}»",
-      "FROM_HINT": "El nombre es el de arriba, «Nombre con el que se presenta», y el del negocio en la bandeja de correo (Ajustes › Bandejas › Nombre del negocio).",
+      "FROM_HINT": "El nombre es el de arriba, «Nombre que ve el cliente», y el del negocio en la bandeja de correo (Ajustes › Bandejas › Nombre del negocio).",
       "FROM_PROFESSIONAL_HINT": "La bandeja muestra solo el nombre del negocio: cámbialo (o pon «Nombre amigable» para que salga el del agente) en Ajustes › Bandejas.",
       "FROM_FRIENDLY": "{agent} de {business}",
       "SUBJECT_PLACEHOLDER_communicate": "Cerramos por vacaciones del 20 de diciembre al 6 de enero",
@@ -290,6 +291,14 @@
         "IMAGE_TYPE": "La imagen debe ser JPG, PNG o GIF.",
         "ONLY_IMAGES": "Aquí va una imagen. Para un PDF u otro archivo usa «Adjuntar archivo».",
         "TOO_BIG": "Pesa más de 10 MB, lo más que lleva un correo."
+      },
+      "SIGNATURE_PICKER": {
+        "LABEL": "Firma:",
+        "PRINCIPAL": "principal",
+        "TEXT": "La de texto de esta campaña",
+        "NONE": "Sin firma",
+        "MANAGE": "Ver firmas",
+        "CREATE": "Crear una firma"
       }
     },
     "WHEN": {
@@ -615,7 +624,7 @@
         "info": "Le interesa: se manda tu información completa tal cual (una vez), con sus imágenes; luego contesta con la ficha.",
         "achieved": "Lo logra ({goal}): termina como logrado.",
         "not_now": "«No puedo esta vez»: se le pregunta si le escribimos la próxima (sí → {yes}; no → {no}).",
-        "opt_out": "«No me escriban de esto» («no me inviten»): sale de la campaña.",
+        "opt_out": "«No me escriban de esto» («no me inviten», «no más promociones»): sale de la campaña.",
         "unsubscribe": "Baja de todo («BAJA», «no me manden nada»): ya no le llega ninguna campaña.",
         "handoff_unknown": "Pregunta algo que la IA no sabe, o pide una persona: pasa a {to} y la IA se detiene.",
         "opt_out_communicate": "«No me manden estos avisos»: ya no recibe campañas de Comunicar."
@@ -733,7 +742,7 @@
         "follow": "Si deja de contestar",
         "notes": "Indicaciones"
       },
-      "DISPLAY_NAME": "Nombre con el que se presenta (opcional)",
+      "DISPLAY_NAME": "Nombre que ve el cliente (opcional)",
       "DISPLAY_NAME_PLACEHOLDER": "Ej. Ana, de Grúas del Norte",
       "SIGNATURE": "Firma de los correos",
       "SIGNATURE_PLACEHOLDER": "Ana López · Ventas\nGrúas del Norte · 81 1234 5678",
@@ -1106,6 +1115,8 @@
       "PRODUCTS_TITLE": "¿Qué ofreces?",
       "PRODUCTS_HINT": "Busca en tu Catálogo: cada producto llega con su nombre, precio, descripción y foto (la foto se agrega sola como imagen de la oferta). Pon el precio de promoción o el % de descuento.",
       "NORMAL": "Precio normal: {price}",
+      "TAX_IN": "IVA incluido",
+      "TAX_OUT": "más IVA (la promoción también)",
       "PROMO": "Precio de promoción",
       "PROMO_PLACEHOLDER": "Sin promoción",
       "REMOVE": "Quitar",
@@ -1148,6 +1159,7 @@
         "flyer": "No está en el Catálogo (de un flyer)"
       },
       "FLYER": {
+        "TAX_IN": "Estos precios ya incluyen el IVA (si no, la cotización lo suma)",
         "HINT": "Sube el flyer y «Leer el flyer con IA» llena los datos. La IA no ve la imagen: lo que dice el flyer tiene que quedar escrito aquí. Revisa los datos y pulsa «Agregar a la oferta». En WhatsApp el primer mensaje es tu plantilla: para que el flyer vaya desde ahí, ponlo en el encabezado de la plantilla.",
         "UPLOAD": "Subir el flyer",
         "OTHER": "Subir otro",
@@ -1419,10 +1431,10 @@
       "HINT": {
         "info": "Arma el copy de WhatsApp con lo que tiene la campaña (evento u oferta, ficha, preguntas, ligas y cómo habla tu empresa): gancho, emojis, viñetas y el cierre según el objetivo. La liga se agrega sola al final.",
         "opener": "Un mensaje corto para que conteste.",
-        "email": "Arma el correo con asunto, asunto B y sus bloques (texto y botón con la liga de la campaña). La firma se agrega sola.",
+        "email": "Arma el correo con asunto, preencabezado y sus bloques (texto y botón con la liga de la campaña). La firma se agrega sola.",
         "touch": "Un recordatorio corto con otro ángulo."
       },
-      "SUBJECT_B": "· B: {subject}",
+      "PREHEADER": "· Preencabezado: {text}",
       "NO_CAMPAIGN": "Primero guarda la campaña para que Dali pueda leerla.",
       "ERROR_STATUS": "Dali no pudo redactarlo (error {status} del servidor); intenta de nuevo."
     },
@@ -1459,10 +1471,12 @@
       "TITLE": "¿Por dónde sale?"
     },
     "LAUNCH_PLAN": {
+      "WARMUP_NEEDS_CAP": "Para marcarla, primero pon arriba el «Máximo de mensajes por día».",
       "CHECKING": "Revisando cuándo sale…",
       "SENDS_AT": "📅 Sale el {at}",
       "SENDS_NOW": "📅 Sale en cuanto la lances",
       "TO": "a {n} contactos",
+      "HELD_LATER": "Elegiste el {at}, fuera de horario: sale al abrir. Para que salga a esa hora, quita «Solo en horario de atención».",
       "HELD": "Ahorita es fuera de horario. Para que salga ya, quita «Solo en horario de atención».",
       "now": "En cuanto la lances",
       "later": "En otra fecha",
@@ -1528,5 +1542,85 @@
         "communicate": "Lo que se le contesta y la etiqueta que le queda. Ya viene listo."
       }
     }
+  },
+  "EMAIL_SIGNATURES": {
+    "LINK_PLACEHOLDER": "https://…",
+    "TITLE": "Firmas de correo",
+    "ABOUT": "Las firmas de tu empresa, con imagen y texto. En cada campaña por correo escoges cuál va; si cambias una aquí, los correos que falten por salir ya llevan la nueva.",
+    "NEW": "Nueva firma",
+    "EMPTY": "Todavía no tienes firmas. Arma una con tu logo, tu nombre y tus datos, y escógela en tus campañas por correo.",
+    "LOADING": "Cargando…",
+    "LOAD_ERROR": "No se pudieron cargar las firmas.",
+    "ERROR": "No se pudo guardar; intenta de nuevo.",
+    "SAVED": "Firma guardada.",
+    "PRINCIPAL": "Principal",
+    "USED_IN": "La usan: {names}",
+    "UNUSED": "Sin campañas",
+    "BLANK": "Llena los datos para ver cómo queda.",
+    "EDIT": "Editar",
+    "EDIT_TITLE": "Editar «{name}»",
+    "DUPLICATE": "Duplicar",
+    "MAKE_PRINCIPAL": "Hacer principal",
+    "DELETE": "Borrar",
+    "DELETE_TITLE": "¿Borrar la firma «{name}»?",
+    "DELETE_USED": "La usan estas campañas: {names}. ¿Con cuál se quedan?",
+    "NO_SIGNATURE": "Sin firma",
+    "CANCEL": "Cancelar",
+    "SAVE": "Guardar",
+    "NAME": "Nombre de la firma",
+    "NAME_PLACEHOLDER": "Ej. Ventas – Ana",
+    "NAME_HINT": "Solo lo ven ustedes, para escogerla.",
+    "NAME_MISSING": "Ponle un nombre a la firma.",
+    "LAYOUT": "Diseño",
+    "LAYOUTS": {
+      "left": "Imagen a la izquierda",
+      "top": "Imagen arriba",
+      "text": "Solo texto",
+      "image": "Toda en una imagen"
+    },
+    "WHOLE_HINT": "Para una firma que ya te diseñaron: sube la imagen completa.",
+    "IMAGE": "Logo o foto",
+    "WHOLE_IMAGE": "Imagen de la firma",
+    "UPLOAD": "Subir imagen",
+    "CHANGE": "Cambiar",
+    "REMOVE": "Quitar",
+    "USE_LOGO": "Usar el logo de la empresa",
+    "IMAGE_LINK": "Al hacer clic, abre… (opcional, https://…)",
+    "IMAGE_HINT": "JPG, PNG o GIF de hasta 2 MB.",
+    "IMAGE_TYPE": "La imagen debe ser JPG, PNG o GIF.",
+    "TOO_BIG": "La imagen pesa más de 2 MB.",
+    "FIELDS": {
+      "person": "Nombre",
+      "role": "Puesto",
+      "company": "Empresa",
+      "phone": "Teléfono",
+      "whatsapp": "WhatsApp",
+      "email": "Correo",
+      "website": "Página",
+      "address": "Dirección",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "linkedin": "LinkedIn",
+      "tiktok": "TikTok",
+      "youtube": "YouTube"
+    },
+    "PLACEHOLDERS": {
+      "person": "Ana López",
+      "role": "Ventas",
+      "company": "Grúas del Norte",
+      "phone": "81 1234 5678",
+      "whatsapp": "81 1234 5678",
+      "email": "ana@empresa.com",
+      "website": "www.empresa.com",
+      "address": "Av. Juárez 100, Monterrey"
+    },
+    "COLOR": "Color",
+    "SOCIALS": "Redes sociales (opcional)",
+    "BANNER": "Banner (opcional)",
+    "BANNER_HINT": "Una imagen ancha abajo de los datos, por ejemplo una promoción. No va en las respuestas de la IA.",
+    "FINAL_TEXT": "Texto final (opcional)",
+    "FINAL_TEXT_PLACEHOLDER": "Aviso de privacidad, horario…",
+    "PRINCIPAL_CHECK": "Es la principal: las campañas nuevas empiezan con ella",
+    "PREVIEW": "Así queda"
   }
 }
