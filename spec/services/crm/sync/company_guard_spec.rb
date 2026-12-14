@@ -35,13 +35,13 @@ RSpec.describe Crm::Sync::CompanyGuard do
   it 'desligar todo borra las ligas y la huella, y conserva los datos' do
     Crm::DefaultCatalogs.ensure!(account)
     guard.check!(panchitos, 'contpaq')
-    Crm::Sync::CatalogWriter.new(account).write('sellers', 'erp_id' => '1', 'name' => 'Laura')
+    Crm::Sync::CatalogWriter.new(account).write('ratings', 'erp_id' => '1', 'name' => 'Oro')
     links = Crm::Sync::Links.new(account)
     expect(links.count).to eq(1)
 
     links.unlink_all!
     expect(links.count).to eq(0)
-    expect(account.crm_sellers.find_by!(name: 'Laura').erp_id).to be_nil
+    expect(account.crm_lookups.rating.find_by!(name: 'Oro').erp_id).to be_nil
     expect(setting.reload.erp_fingerprint).to be_nil
   end
 end

@@ -592,6 +592,7 @@
       "ADMIN_ONLY": "Solo el Administrador puede sincronizar.",
       "TABS": {
         "CATALOGS": "Catálogos",
+        "SELLERS": "Vendedores",
         "ARTICLES": "Artículos",
         "CUSTOMERS": "Clientes"
       },
@@ -605,12 +606,26 @@
       "NO_DATA": "No hay datos a sincronizar.",
       "COMPANY": "Empresa: {name} · RFC {rfc}",
       "UNLINK": "Desligar todo",
-      "UNLINK_CONFIRM": "Se quitará la liga con el ERP de todos los registros (los datos se conservan) y se olvidará la empresa sincronizada. La próxima sincronización ligará de nuevo, por nombre, con la empresa de la conexión actual.",
+      "UNLINK_CONFIRM": "Se quitará la liga con el ERP de todos los registros (los datos se conservan) y se olvidará la empresa sincronizada. La próxima sincronización ligará de nuevo, por nombre, con la empresa de la conexión actual; los vendedores se ligan otra vez en su pestaña.",
       "UNLINKED": "Se quitaron las ligas con el ERP. Ya puedes sincronizar con la nueva empresa.",
+      "SELLERS": {
+        "DESCRIPTION": "Elige qué usuario de Wintook es cada vendedor del ERP. Un usuario solo puede tener un vendedor y puede haber vendedores sin usuario. Si falta alguien, dalo de alta en Agentes y después lígalo aquí.",
+        "LOADING": "Leyendo los vendedores del ERP…",
+        "EMPTY": "El ERP no tiene vendedores.",
+        "ERP_SELLER": "Vendedor del ERP",
+        "USER": "Usuario de Wintook",
+        "NO_USER": "Sin usuario",
+        "PROPOSE": "Proponer por nombre",
+        "PROPOSED": "Se propusieron {count}. Revisa y guarda.",
+        "NOTHING_PROPOSED": "Ningún vendedor sin usuario coincide por nombre.",
+        "SAVE": "Guardar ligas",
+        "SAVED": "Ligas guardadas.",
+        "RELOAD": "Volver a leer",
+        "UNSAVED": "Hay cambios sin guardar."
+      },
       "SECTIONS": {
         "PRICE_LISTS": "Listas de precios",
         "WAREHOUSES": "Almacenes",
-        "SELLERS": "Vendedores",
         "CURRENCIES": "Monedas",
         "CUSTOMER_TYPES": "Tipos de cliente",
         "RATINGS": "Calificaciones",

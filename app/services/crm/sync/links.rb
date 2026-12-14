@@ -25,8 +25,8 @@ class Crm::Sync::Links
   private
 
   def scopes
-    [@account.crm_lookups, @account.crm_sellers, @account.crm_currencies, @account.crm_warehouses,
-     @account.crm_characteristics, CrmCharacteristicValue.where(characteristic_id: @account.crm_characteristics.select(:id)),
+    [@account.crm_lookups, @account.crm_currencies, @account.crm_warehouses, @account.crm_characteristics,
+     CrmCharacteristicValue.where(characteristic_id: @account.crm_characteristics.select(:id)),
      @account.catalog_items, @account.organizations, CrmOrganizationAddress.where(account_id: @account.id)]
   end
 

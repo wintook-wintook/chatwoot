@@ -15,8 +15,8 @@ RSpec.describe Crm::Sync::CatalogWriter do
     expect(general.reload).to have_attributes(erp_id: '3', name: 'ALMACEN GENERAL', short_name: 'GRAL')
     expect(general.erp_synced_at).to be_present
 
-    writer.write('sellers', 'erp_id' => '7', 'code' => 'V7', 'name' => 'Jorge')
-    expect(account.crm_sellers.find_by!(erp_id: '7').name).to eq('Jorge')
+    writer.write('warehouses', 'erp_id' => '7', 'code' => 'NTE', 'name' => 'Norte')
+    expect(account.crm_warehouses.find_by!(erp_id: '7').name).to eq('Norte')
   end
 
   it 'el ERP pisa: la segunda vez actualiza por la liga, aunque cambie el nombre' do
@@ -58,6 +58,7 @@ RSpec.describe Crm::Sync::CatalogWriter do
     writer.write('characteristics', 'erp_id' => '1', 'name' => 'X' * 80)
     expect(account.crm_characteristics.find_by!(erp_id: '1').name.size).to eq(60)
     expect { writer.write('articles', 'erp_id' => '1', 'name' => 'X') }.to raise_error(Crm::Sync::Error)
-    expect { writer.write('sellers', 'name' => 'Sin id') }.to raise_error(Crm::Sync::Error, /id del ERP/)
+    expect { writer.write('sellers', 'erp_id' => '1', 'name' => 'Laura') }.to raise_error(Crm::Sync::Error, /Sección desconocida/)
+    expect { writer.write('warehouses', 'name' => 'Sin id') }.to raise_error(Crm::Sync::Error, /id del ERP/)
   end
 end

@@ -17,6 +17,11 @@ class Crm::Sync::Readers::Base
     raise NotImplementedError
   end
 
+  # [{ 'erp_id', 'code', 'name' }] — vendedores del ERP, para ligarlos con usuarios (Crm::Sync::SellerLinks).
+  def sellers
+    raise NotImplementedError
+  end
+
   def close
     @adapter&.close
   end

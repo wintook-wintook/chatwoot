@@ -301,6 +301,8 @@ Rails.application.routes.draw do
             # CrmZeus S1 — sincronización desde el ERP
             get 'sync/catalogs', to: 'sync#catalogs'
             put 'sync/catalogs/:section', to: 'sync#write_catalog'
+            get 'sync/sellers', to: 'sync#sellers'
+            put 'sync/sellers', to: 'sync#update_sellers'
             post 'sync/unlink', to: 'sync#unlink'
           end
           # Productos y servicios › Parámetros: categorías, impuestos y unidades

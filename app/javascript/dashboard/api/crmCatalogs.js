@@ -57,6 +57,15 @@ class CrmCatalogsAPI extends ApiClient {
     return axios.put(`${this.url}/sync/${scope}/${section}`, { row });
   }
 
+  // S1 corregido — vendedores del ERP ↔ usuarios: links = [{ erp_id, user_id }].
+  sellerLinks() {
+    return axios.get(`${this.url}/sync/sellers`);
+  }
+
+  saveSellerLinks(links) {
+    return axios.put(`${this.url}/sync/sellers`, { links });
+  }
+
   syncUnlink() {
     return axios.post(`${this.url}/sync/unlink`);
   }

@@ -35,6 +35,31 @@ export const crmAccess = (user, accountId) => {
 export const errorMessage = (error, fallback) =>
   error?.response?.data?.message || error?.response?.data?.error || fallback;
 
+// S1 — sin mayúsculas, acentos ni espacios de más, para comparar nombres del ERP con los de Wintook.
+export const normalizeName = value =>
+  String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+
+// S1 — «Proponer por nombre»: agrega a `links` ({ erp_id: user_id }) los vendedores sin usuario cuyo nombre
+// coincide con el de un solo usuario libre. Si el nombre se repite (en el ERP o en Wintook) no adivina.
+export const proposeSellerLinks = (sellers, users, links) => {
+  const taken = new Set(Object.values(links).filter(Boolean));
+  const proposed = { ...links };
+  sellers.forEach(seller => {
+    const name = normalizeName(seller.name);
+    if (!name || links[seller.erp_id]) return;
+    const sameSeller = sellers.filter(s => normalizeName(s.name) === name);
+    const sameUser = users.filter(u => normalizeName(u.name) === name);
+    if (sameSeller.length !== 1 || sameUser.length !== 1) return;
+    if (!taken.has(sameUser[0].id)) proposed[seller.erp_id] = sameUser[0].id;
+  });
+  return proposed;
+};
+
 export const defaultId = items =>
   (items.find(item => item.is_default) || {}).id || null;
 

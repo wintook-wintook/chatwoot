@@ -15,7 +15,8 @@ RSpec.describe 'CrmZeus Sync API' do
   let(:company) { { 'guid' => 'abc', 'rfc' => 'AAA010101AAA', 'name' => 'Panchitos Corp.' } }
   let(:reader) do
     instance_double(Crm::Sync::Readers::Contpaq, company: company, close: nil,
-                                                 catalogs: [{ key: 'sellers', rows: [{ 'erp_id' => '1', 'name' => 'Laura' }] }])
+                                                 sellers: [{ 'erp_id' => '1', 'code' => 'V1', 'name' => 'Laura' }],
+                                                 catalogs: [{ key: 'ratings', rows: [{ 'erp_id' => '1', 'name' => 'Oro' }] }])
   end
 
   before do
@@ -47,11 +48,11 @@ RSpec.describe 'CrmZeus Sync API' do
     CrmSetting.for_account(account).update!(external_db_connection: connection)
 
     get "#{base}/catalogs", headers: admin.create_new_auth_token, as: :json
-    expect(response.parsed_body).to include('sections' => [include('key' => 'sellers')], 'company' => include('name' => 'Panchitos Corp.'))
+    expect(response.parsed_body).to include('sections' => [include('key' => 'ratings')], 'company' => include('name' => 'Panchitos Corp.'))
 
-    put "#{base}/catalogs/sellers", params: { row: { erp_id: '1', name: 'Laura' } }, headers: admin.create_new_auth_token, as: :json
+    put "#{base}/catalogs/ratings", params: { row: { erp_id: '1', name: 'Oro' } }, headers: admin.create_new_auth_token, as: :json
     expect(response.parsed_body).to eq('ok' => true)
-    put "#{base}/catalogs/sellers", params: { row: { name: 'Sin id' } }, headers: admin.create_new_auth_token, as: :json
+    put "#{base}/catalogs/ratings", params: { row: { name: 'Sin id' } }, headers: admin.create_new_auth_token, as: :json
     expect(response.parsed_body).to include('ok' => false, 'error' => include('id del ERP'))
 
     company['guid'] = 'otra'
@@ -60,8 +61,42 @@ RSpec.describe 'CrmZeus Sync API' do
     expect(response.parsed_body).to include('company_mismatch' => true)
 
     post "#{base}/unlink", headers: admin.create_new_auth_token, as: :json
-    expect(account.crm_sellers.find_by!(name: 'Laura').erp_id).to be_nil
+    expect(account.crm_lookups.rating.find_by!(name: 'Oro').erp_id).to be_nil
     get "#{base}/catalogs", headers: admin.create_new_auth_token, as: :json
     expect(response).to have_http_status(:ok)
+  end
+
+  describe 'vendedores' do
+    let(:url) { "#{base}/sellers" }
+    let(:headers) { admin.create_new_auth_token }
+
+    before { CrmSetting.for_account(account).update!(external_db_connection: connection) }
+
+    it 'los lee con los usuarios de la cuenta y guarda la liga' do
+      get url, headers: headers, as: :json
+      expect(response.parsed_body).to include('sellers' => [include('erp_id' => '1', 'name' => 'Laura')],
+                                              'users' => [include('id' => admin.id, 'erp_seller_id' => nil)])
+
+      put url, params: { links: [{ erp_id: '1', user_id: agent.id }] }, headers: headers, as: :json
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body['users']).to include(include('id' => agent.id, 'erp_seller_id' => '1'))
+
+      put url, params: { links: [] }, headers: headers, as: :json
+      expect(agent.account_users.first.erp_seller_id).to be_nil
+    end
+
+    it 'sin `links` no borra nada; otra empresa no guarda; el agente no entra' do
+      agent.account_users.first.update!(erp_seller_id: '1')
+      put url, params: {}, headers: headers, as: :json
+      expect(response).not_to have_http_status(:ok)
+
+      CrmSetting.for_account(account.reload).update!(erp_fingerprint: company.merge('guid' => 'otra', 'erp_type' => 'contpaq'))
+      put url, params: { links: [] }, headers: headers, as: :json
+      expect(response.parsed_body).to include('company_mismatch' => true)
+
+      put url, params: { links: [] }, headers: agent.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:forbidden)
+      expect(agent.account_users.first.erp_seller_id).to eq('1')
+    end
   end
 end

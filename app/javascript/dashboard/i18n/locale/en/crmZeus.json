@@ -592,6 +592,7 @@
       "ADMIN_ONLY": "Only the Administrator can synchronize.",
       "TABS": {
         "CATALOGS": "Catalogs",
+        "SELLERS": "Sellers",
         "ARTICLES": "Articles",
         "CUSTOMERS": "Customers"
       },
@@ -605,12 +606,26 @@
       "NO_DATA": "No data to synchronize.",
       "COMPANY": "Company: {name} · RFC {rfc}",
       "UNLINK": "Unlink all",
-      "UNLINK_CONFIRM": "The ERP link will be removed from every record (data is kept) and the synced company will be forgotten. The next synchronization will link again, by name, with the company of the current connection.",
+      "UNLINK_CONFIRM": "The ERP link will be removed from every record (data is kept) and the synced company will be forgotten. The next synchronization will link again, by name, with the company of the current connection; sellers are linked again in their own tab.",
       "UNLINKED": "ERP links removed. You can now synchronize with the new company.",
+      "SELLERS": {
+        "DESCRIPTION": "Choose which Wintook user each ERP seller is. A user can only have one seller, and sellers may have no user. If someone is missing, add them in Agents and then link them here.",
+        "LOADING": "Reading sellers from the ERP…",
+        "EMPTY": "The ERP has no sellers.",
+        "ERP_SELLER": "ERP seller",
+        "USER": "Wintook user",
+        "NO_USER": "No user",
+        "PROPOSE": "Propose by name",
+        "PROPOSED": "{count} proposed. Review and save.",
+        "NOTHING_PROPOSED": "No unlinked seller matches by name.",
+        "SAVE": "Save links",
+        "SAVED": "Links saved.",
+        "RELOAD": "Read again",
+        "UNSAVED": "There are unsaved changes."
+      },
       "SECTIONS": {
         "PRICE_LISTS": "Price lists",
         "WAREHOUSES": "Warehouses",
-        "SELLERS": "Sellers",
         "CURRENCIES": "Currencies",
         "CUSTOMER_TYPES": "Customer types",
         "RATINGS": "Ratings",
