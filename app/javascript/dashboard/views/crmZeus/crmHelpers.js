@@ -189,3 +189,37 @@ export const applicableTaxIds = (taxIds, taxes, organization) => {
       : organization.charge_taxes !== false;
   });
 };
+
+// S2 — filtros de la sincronización (SyncFilters). La fecha de hoy trae lo que no se ha
+// sincronizado hoy, como master2.
+export const newSyncFilters = (now = new Date()) => ({
+  date: [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map(part => String(part).padStart(2, '0'))
+    .join('-'),
+  mode: 'all',
+  limit: 1000,
+  code: '',
+  classificationId: '',
+});
+
+// → { params } para el API o { error } con la clave del mensaje. La fecha va como el inicio
+// de ese día en la hora de quien sincroniza.
+export const syncFilterParams = filters => {
+  const params = {};
+  if (filters.classificationId) {
+    params.classification_id = filters.classificationId;
+  }
+  if (filters.mode === 'code') {
+    const code = filters.code.trim();
+    return code ? { params: { ...params, code } } : { error: 'CODE_REQUIRED' };
+  }
+  if (!filters.date) return { error: 'DATE_REQUIRED' };
+  params.before = new Date(`${filters.date}T00:00:00`).toISOString();
+  if (filters.mode === 'first') {
+    const limit = Number(filters.limit);
+    if (!Number.isInteger(limit) || limit < 1)
+      return { error: 'LIMIT_INVALID' };
+    params.limit = limit;
+  }
+  return { params };
+};

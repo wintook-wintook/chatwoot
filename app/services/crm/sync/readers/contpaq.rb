@@ -3,6 +3,8 @@
 # CrmZeus S1 — CONTPAQi Comercial (SQL Server). Consultas de master2 `contpaq.js#getSyncData` (catálogos), sin las
 # columnas de liga que master2 agrega al ERP (aquí la liga vive en Wintook).
 class Crm::Sync::Readers::Contpaq < Crm::Sync::Readers::Base
+  include Crm::Sync::Readers::ContpaqArticles
+
   PRICE_LISTS = 10 # CNOMBRELISTA1..10 de ADMPARAMETROS (tPrices de master2)
 
   def company

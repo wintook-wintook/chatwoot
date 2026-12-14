@@ -303,6 +303,9 @@ Rails.application.routes.draw do
             put 'sync/catalogs/:section', to: 'sync#write_catalog'
             get 'sync/sellers', to: 'sync#sellers'
             put 'sync/sellers', to: 'sync#update_sellers'
+            get 'sync/articles/filters', to: 'sync#article_filters'
+            get 'sync/articles', to: 'sync#articles'
+            put 'sync/articles/:section', to: 'sync#write_article', constraints: { section: /articles|retired_articles/ }
             post 'sync/unlink', to: 'sync#unlink'
           end
           # Productos y servicios › Parámetros: categorías, impuestos y unidades

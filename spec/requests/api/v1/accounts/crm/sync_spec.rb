@@ -66,6 +66,50 @@ RSpec.describe 'CrmZeus Sync API' do
     expect(response).to have_http_status(:ok)
   end
 
+  describe 'artículos' do
+    let(:headers) { admin.create_new_auth_token }
+    let(:article) do
+      { 'erp_id' => '10', 'code' => 'A1', 'name' => 'Mouse', 'stockable' => true, 'kit' => false, 'taxes' => [8.0],
+        'prices' => [{ 'erp_id' => '1', 'name' => 'Precio de lista', 'price' => 20.5 }] }
+    end
+
+    before do
+      CrmSetting.for_account(account).update!(external_db_connection: connection)
+      CatalogPriceLists.default_for(account).update!(erp_id: '1')
+      allow(reader).to receive_messages(article_classification: { 'name' => 'Línea', 'values' => [] }, articles: [article],
+                                        article_index: [{ 'erp_id' => '10', 'kit' => false }])
+    end
+
+    it 'da los filtros y los renglones, y escribe con todo lo anidado' do
+      get "#{base}/articles/filters", headers: headers
+      expect(response.parsed_body['classification']).to include('name' => 'Línea')
+      get "#{base}/articles", params: { limit: 5 }, headers: headers
+      expect(response.parsed_body['sections']).to eq([{ 'key' => 'articles', 'rows' => [article] }])
+
+      put "#{base}/articles/articles", params: { row: article }, headers: headers, as: :json
+      expect(response.parsed_body).to eq('ok' => true, 'notes' => [])
+      item = account.catalog_items.find_by!(erp_id: '10')
+      expect(item).to have_attributes(price: 20.5, updated_by_id: admin.id, tax_rate: have_attributes(percent: 8))
+    end
+
+    it 'un renglón incompleto da su error; el agente no entra' do
+      put "#{base}/articles/articles", params: { row: article.except('code') }, headers: headers, as: :json
+      expect(response.parsed_body).to include('ok' => false)
+      put "#{base}/articles/articles", params: { row: article }, headers: agent.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it 'lo que ya no está activo en el ERP viene aparte y se da de baja' do
+      keyboard = account.catalog_items.create!(name: 'Teclado', sku: 'T1', price: 1, erp_id: '20', erp_synced_at: Time.current)
+      get "#{base}/articles", headers: headers
+      retired = response.parsed_body['sections'].last
+      expect(retired).to eq('key' => 'retired_articles', 'rows' => [{ 'erp_id' => '20', 'code' => 'T1', 'name' => 'Teclado' }])
+      put "#{base}/articles/retired_articles", params: { row: retired['rows'].first }, headers: headers, as: :json
+      expect(response.parsed_body).to eq('ok' => true, 'notes' => ['dado de baja'])
+      expect(keyboard.reload.sellable?).to be(false)
+    end
+  end
+
   describe 'vendedores' do
     let(:url) { "#{base}/sellers" }
     let(:headers) { admin.create_new_auth_token }

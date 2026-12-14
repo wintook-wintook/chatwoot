@@ -623,7 +623,22 @@
         "RELOAD": "Volver a leer",
         "UNSAVED": "Hay cambios sin guardar."
       },
+      "FILTERS": {
+        "CLASSIFICATION": "Clasificación",
+        "ALL_CLASSIFICATIONS": "Todas",
+        "DATE": "Fecha de última sincronización",
+        "DATE_HINT": "Trae los artículos que nunca se han sincronizado o que se sincronizaron antes de este día.",
+        "ALL": "Todos",
+        "FIRST": "Los primeros",
+        "RECORDS": "registros",
+        "CODE": "Código",
+        "CODE_REQUIRED": "Escribe el código del artículo.",
+        "DATE_REQUIRED": "Elige la fecha de última sincronización.",
+        "LIMIT_INVALID": "Escribe una cantidad de registros mayor que cero."
+      },
       "SECTIONS": {
+        "ARTICLES": "Artículos",
+        "RETIRED_ARTICLES": "Artículos dados de baja en el ERP",
         "PRICE_LISTS": "Listas de precios",
         "WAREHOUSES": "Almacenes",
         "CURRENCIES": "Monedas",

@@ -623,7 +623,22 @@
         "RELOAD": "Read again",
         "UNSAVED": "There are unsaved changes."
       },
+      "FILTERS": {
+        "CLASSIFICATION": "Classification",
+        "ALL_CLASSIFICATIONS": "All",
+        "DATE": "Last synchronization date",
+        "DATE_HINT": "Brings articles never synchronized or last synchronized before this day.",
+        "ALL": "All",
+        "FIRST": "The first",
+        "RECORDS": "records",
+        "CODE": "Code",
+        "CODE_REQUIRED": "Enter the article code.",
+        "DATE_REQUIRED": "Choose the last synchronization date.",
+        "LIMIT_INVALID": "Enter a number of records greater than zero."
+      },
       "SECTIONS": {
+        "ARTICLES": "Articles",
+        "RETIRED_ARTICLES": "Articles deactivated in the ERP",
         "PRICE_LISTS": "Price lists",
         "WAREHOUSES": "Warehouses",
         "CURRENCIES": "Currencies",

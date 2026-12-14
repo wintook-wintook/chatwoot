@@ -5,9 +5,19 @@
 #   PUT  /crm/sync/catalogs/:section    { row: {...} } → { ok: true } o { error: "…" } (siempre 200, como master2)
 #   GET  /crm/sync/sellers              vendedores del ERP y usuarios de la cuenta con su liga
 #   PUT  /crm/sync/sellers              { links: [{ erp_id, user_id }] } → guarda las ligas (todas a la vez)
+#   GET  /crm/sync/articles/filters     clasificación para filtrar artículos (nil si el ERP no la tiene)
+#   GET  /crm/sync/articles             artículos por sincronizar y por dar de baja: before, limit, code, classification_id
+#   PUT  /crm/sync/articles/:section    articles | retired_articles { row: {...} } → { ok: true, notes: [] } o { ok: false, error: "…" }
 #   POST /crm/sync/unlink               «Desligar todo»
 class Api::V1::Accounts::Crm::SyncController < Api::V1::Accounts::Crm::BaseController
   ROW_FIELDS = %w[erp_id name code symbol amount_in_words iso_code characteristic_erp_id characteristic].freeze
+
+  ARTICLE_FIELDS = [
+    'erp_id', 'code', 'name', 'description', 'stockable', 'kit', 'weight', 'sat_code', 'unit', 'unit_sat_code', 'purchase_unit',
+    'currency_erp_id', 'currency', 'exempt',
+    { prices: %w[erp_id name price currency_erp_id], characteristics: %w[erp_id name], components: %w[erp_id name quantity],
+      taxes: [], withholdings: [] }
+  ].freeze
 
   before_action :check_admin_access
 
@@ -32,6 +42,28 @@ class Api::V1::Accounts::Crm::SyncController < Api::V1::Accounts::Crm::BaseContr
       seller_links(reader).save!(links_params)
       render json: header.merge(seller_links(reader).as_json)
     end
+  end
+
+  def article_filters
+    with_reader { |reader, header| render json: header.merge(classification: reader.article_classification) }
+  end
+
+  def articles
+    with_reader do |reader, header|
+      filters = params.permit(:before, :limit, :code, :classification_id)
+      sections = [{ key: 'articles', rows: Crm::Sync::ArticleSelection.new(Current.account, reader, filters).rows }]
+      retired = Crm::Sync::ArticleRetirement.new(Current.account).rows(reader, filters)
+      sections << { key: 'retired_articles', rows: retired } if retired.any?
+      render json: header.merge(sections: sections)
+    end
+  end
+
+  def write_article
+    writer = params[:section] == 'articles' ? Crm::Sync::ArticleWriter : Crm::Sync::ArticleRetirement
+    row = params.require(:row).permit(*ARTICLE_FIELDS).to_h
+    render json: { ok: true, notes: writer.new(Current.account, Current.user).write(row) }
+  rescue Crm::Sync::Error => e
+    render json: { ok: false, error: e.message }
   end
 
   def unlink
