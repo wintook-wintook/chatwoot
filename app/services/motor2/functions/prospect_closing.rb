@@ -28,16 +28,17 @@ class Motor2::Functions::ProspectClosing
     return nil unless function.respond_to?(:closing?)
     return booked_kind(function, sent) if booked && function.closing_on_booking?
 
-    decision_kind(function, decision&.first.to_s) || case_kind(function, case_created)
+    decision_kind(function, decision&.first.to_s, sent: sent) || case_kind(function, case_created)
   end
 
   def self.case_kind(function, created) = ('case' if created && function.closing?('case'))
 
   def self.booked_kind(function, sent) = ('qualified' if !sent && function.closing?('qualified'))
 
-  # Con citas, calificar no cierra (falta que elija horario): el mensaje va al agendar.
-  def self.decision_kind(function, kind)
-    return nil if kind == 'qualified' && function.closing_on_booking?
+  # Con citas, calificar no cierra (falta que elija horario): el mensaje va al agendar. El de calificado sale una sola vez
+  # (2026-12-15: se repetía en cada mensaje).
+  def self.decision_kind(function, kind, sent: false)
+    return nil if kind == 'qualified' && (function.closing_on_booking? || sent)
 
     kind if KINDS.include?(kind) && function.closing?(kind)
   end
@@ -68,10 +69,16 @@ class Motor2::Functions::ProspectClosing
   # Al levantar el caso, además, el folio (ya va en el mensaje final).
   CASE_SAID = /\bfolio\b|levant[ée]\s+(tu|su|el)\s+caso|caso\s+(qued[óo]|registrad)/i
 
+  # Renglón por renglón (2026-12-15): antes se juntaba todo en un párrafo y se perdían las listas y los saltos de línea.
   def self.trim_reply(reply, kind = nil)
-    sentences = reply.to_s.split(/(?<=[.!?])\s+|\n+/).grep_v(FAREWELL)
-    sentences = sentences.grep_v(CASE_SAID) if kind.to_s == 'case'
-    sentences.join(' ').squish
+    lines = reply.to_s.strip.split("\n").filter_map do |line|
+      next '' if line.strip.empty?
+
+      sentences = line.rstrip.split(/(?<=[.!?])\s+/).grep_v(FAREWELL)
+      sentences = sentences.grep_v(CASE_SAID) if kind.to_s == 'case'
+      sentences.join(' ').presence
+    end
+    lines.join("\n").gsub(/\n{3,}/, "\n\n").strip
   end
 
   # La respuesta de la IA sin su despedida y, al final, el mensaje final.

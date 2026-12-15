@@ -600,7 +600,7 @@
       },
       "ONLY_CATALOG": "Armar la cotización en el chat solo se puede con los precios de tu Catálogo (ahí están los productos, el precio y el IVA).",
       "NO_CATALOG": "Para que arme la cotización en el chat, da de alta tus productos con precio en Ventas › Catálogo.",
-      "SHEET_FAQ": "Esta hoja está en modo «Preguntas frecuentes». Para que los precios salgan exactos, pásala a modo «Datos» en Ajustes › Bases de conocimiento.",
+      "SHEET_FAQ": "Esta hoja está en modo «Preguntas frecuentes». Para que los precios salgan exactos, busque por rango de precio y pueda mandar la lista completa, pásala a modo «Datos» en Ajustes › Bases de conocimiento.",
       "WHEN_ASKED": "Cuando pide su cotización…",
       "SEND": {
         "draft": "La revisa tu vendedor y él se la manda (le avisa con una nota)",
@@ -1018,7 +1018,7 @@
         "canned": "En mis respuestas predefinidas",
         "none": "No doy precios: un asesor los da",
         "units": "En mi Inventario de unidades ({types})",
-        "SHEET_FAQ": "Esta hoja está en modo «Preguntas frecuentes». Para que los precios salgan exactos, pásala a modo «Datos» en Ajustes › Bases de conocimiento."
+        "SHEET_FAQ": "Esta hoja está en modo «Preguntas frecuentes». Para que los precios salgan exactos, busque por rango de precio y pueda mandar la lista completa, pásala a modo «Datos» en Ajustes › Bases de conocimiento."
       },
       "UNITS": {
         "TOO": "También ofrece mi Inventario de unidades ({types})",
