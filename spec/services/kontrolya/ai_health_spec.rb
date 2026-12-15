@@ -49,17 +49,27 @@ RSpec.describe Kontrolya::AiHealth, type: :request do
     expect(described_class.classify(account, 429, quota)).to eq('platform')
   end
 
-  it 'sin llave deja la causa y en la pantalla se quita sola cuando ya hay IA' do
-    allow(Kontrolya::AiTrial).to receive_messages(own_key: nil, status: { source: 'ended' })
+  it 'sin llave guarda la causa (para Dali) pero en la pantalla no sale nada; se quita sola cuando ya hay IA' do
+    allow(Kontrolya::AiTrial).to receive_messages(own_key: nil, status: { source: 'ended' }, available?: false)
     described_class.missing_key!(account)
     expect(described_class.current(account)['cause']).to eq('trial_ended')
-
-    allow(Kontrolya::AiTrial).to receive(:available?).and_return(false)
-    expect(described_class.payload(account)).to include(cause: 'trial_ended', unanswered: 0)
+    expect(described_class.payload(account)).to be_nil
 
     allow(Kontrolya::AiTrial).to receive(:available?).and_return(true)
     expect(described_class.payload(account)).to be_nil
     expect(described_class.current(account)).to be_nil
+  end
+
+  it 'conectar OpenAI no es obligatorio: sin conectar, tope del día o falla de Kontrolya no salen; sin saldo y llave mala sí' do
+    allow(Kontrolya::AiTrial).to receive(:available?).and_return(false)
+    %w[no_key daily_limit platform].each do |cause|
+      described_class.failed!(account, cause)
+      expect(described_class.payload(account)).to be_nil
+    end
+    %w[no_credits invalid_key].each do |cause|
+      described_class.failed!(account, cause)
+      expect(described_class.payload(account)).to include(cause: cause)
+    end
   end
 
   it 'en la cuenta (accounts/show) va el aviso' do

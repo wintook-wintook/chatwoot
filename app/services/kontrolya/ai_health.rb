@@ -9,12 +9,17 @@
 # trial_ended (terminaron los días de Dali incluido), daily_limit (tope del día de Dali incluido), platform (la llave de
 # Kontrolya falló: no es culpa del cliente). Lo pasajero (saturado, caído, tiempo agotado) no prende el aviso.
 #
+# 2026-12-15: el aviso rojo solo sale con OpenAI conectado que dejó de servir (SHOWN: sin saldo o llave que ya no sirve).
+# Conectar OpenAI no es obligatorio: sin conectar (o desconectado), con Dali incluido (días terminados, tope del día) o si
+# falla la llave de Kontrolya no sale nada. La causa se sigue guardando (la pausa y lo que dice Dali la usan).
+#
 # Con no_credits / invalid_key / platform no se vuelve a llamar a OpenAI en PAUSE: el siguiente mensaje real después
 # de la pausa prueba; si sale bien se quita el aviso, si no, otra pausa.
 module Kontrolya::AiHealth
   PAUSE = 10.minutes
   COUNT_TTL = 5.minutes
   BLOCKING = %w[no_credits invalid_key platform].freeze
+  SHOWN = %w[no_credits invalid_key].freeze
   NO_CREDITS_CODES = %w[insufficient_quota billing_not_active billing_hard_limit_reached].freeze
   INVALID_CODES = %w[invalid_api_key account_deactivated invalid_organization].freeze
   EVENT = 'account.ai_health'
@@ -100,12 +105,13 @@ module Kontrolya::AiHealth
     broadcast(account)
   end
 
-  # Para la pantalla (al cargar la cuenta). Lo que depende de la llave se revisa aquí: si ya conectó su llave o empezó
+  # Para la pantalla (al cargar la cuenta): solo las causas de SHOWN. Lo que depende de la llave se revisa aquí: si ya conectó su llave o empezó
   # otro día, se quita sin esperar a la siguiente llamada.
   def payload(account)
     state = current(account)
     return nil unless state
     return clear!(account) && nil if stale?(account, state['cause'])
+    return nil unless SHOWN.include?(state['cause'])
 
     { cause: state['cause'], since: state['since'], unanswered: unanswered(account, state['since']) }
   end
