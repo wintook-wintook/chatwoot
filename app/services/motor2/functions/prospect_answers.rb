@@ -11,8 +11,19 @@ module Motor2::Functions::ProspectAnswers
     raw = Motor2::Sanitizer.plain(raw)
     out = P::TEXTS.index_with { |k| raw[k].to_s.strip.first(1000) }
     P::IDS.each { |k| out[k] = raw[k].to_s.strip.presence&.to_i }
-    P::BOOLEANS.each { |k| out[k] = raw.key?(k) ? ActiveModel::Type::Boolean.new.cast(raw[k]) || false : k == 'only_prospects' }
-    out.merge(lists(raw), rows(raw), extras(raw)).compact
+    P::BOOLEANS.each { |k| out[k] = boolean(raw, k) }
+    out.merge!(lists(raw), rows(raw), extras(raw))
+    out.merge(qualify(raw)).compact
+  end
+
+  def boolean(raw, key) = raw.key?(key) ? ActiveModel::Type::Boolean.new.cast(raw[key]) || false : key == 'only_prospects'
+
+  # Al calificar (2026-12-10). Sin estas llaves (agentes de antes) quedan fuera y se lee `objective`.
+  def qualify(raw)
+    out = {}
+    out['qualify_actions'] = Array(raw['qualify_actions']).map(&:to_s) & P::ACTIONS if raw.key?('qualify_actions')
+    out['qualify_handoff'] = ActiveModel::Type::Boolean.new.cast(raw['qualify_handoff']) || false if raw.key?('qualify_handoff')
+    out
   end
 
   # Lo de «Cómo platica» y lo que comparten los tres agentes (Motor2::Functions::Extras).

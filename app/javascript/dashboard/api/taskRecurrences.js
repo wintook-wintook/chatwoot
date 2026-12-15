@@ -7,7 +7,7 @@ class TaskRecurrencesAPI extends ApiClient {
     super('task_recurrences', { accountScoped: true });
   }
 
-  // { scope: 'mine' | 'all' }
+  // { scope: 'mine' | 'all' } · { contact_id } | { organization_id }: las del cliente (su pestaña «Pendientes»)
   list(params = {}) {
     return axios.get(this.url, { params });
   }

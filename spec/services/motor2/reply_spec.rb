@@ -102,6 +102,13 @@ RSpec.describe Motor2::Reply do
     expect(tracking.reload.motor2_state['welcome_sent']).to be(true)
   end
 
+  it 'la bienvenida llena {{contacto}} y {{agente}} (2026-12-10)' do
+    template.update!(motor2: { 'welcome' => '¡Hola {{contacto}}! Soy {{agente}} de Escuela Norte.' })
+    stub_model(answer('Sí, tenemos becas.'))
+    reply_to(incoming('Hola, ¿tienen becas?'))
+    expect(sent.pick(:content)).to eq('¡Hola Mario! Soy Sofi de Escuela Norte.')
+  end
+
   it 'pasar a una persona: nota, asignación y el agente se pausa' do
     template.update!(motor2: { 'skills' => { 'handoff' => { 'user_id' => seller.id } } })
     stub_model(tool_call('pasar_a_humano', { motivo: 'Pide hablar con alguien' }), answer('Te paso con Ana.'))

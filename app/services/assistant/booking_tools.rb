@@ -27,7 +27,7 @@ module Assistant::BookingTools
   private
 
   def booking_labels(type, contact, starts)
-    { 'rows' => [['Tipo de cita', type.name], ['Cliente', contact.name], ['Cuándo', Booking::Format.time(starts.in_time_zone(@zone))]] }
+    { 'rows' => [['Tipo de cita', type.name], ['Cliente', client_name(contact)], ['Cuándo', Booking::Format.time(starts.in_time_zone(@zone))]] }
   end
 
   def booking_types = AppointmentType.active.where(account_id: @account.id).ordered

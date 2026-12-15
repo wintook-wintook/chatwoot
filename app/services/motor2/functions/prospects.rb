@@ -4,7 +4,12 @@
 # (motor2['answers']) en el prompt y las habilidades del motor 2.0. Viene de ReadyAgents::Prompt y
 # ReadyAgents::Qualification (los agentes listos de antes), con las mismas respuestas:
 #
-#   objective          handoff | opportunity | collect | appointment   (qué hace al calificarlo)
+#   objective          handoff | opportunity | collect | appointment   (lo de antes: qué hace al calificarlo; se lee
+#                      como qualify_actions + qualify_handoff si esos no vienen)
+#   qualify_actions    ['opportunity', 'appointment']   (2026-12-10) qué hace al calificarlo; se pueden juntar
+#   qualify_handoff    true | false   si al calificarlo (o al agendar) se lo pasa a una persona (handoff_user_id / _team_id)
+#   closing_message / handoff_message / discard_message   mensajes finales que manda el sistema, no la IA
+#                      (Motor2::Functions::ProspectClosing): al calificar (o al agendar), si pide una persona y al descartar
 #   tone               cercano | formal | directo | empresa (o vacío: el de «Cómo habla tu empresa», Motor2::Config#tone_key)
 #   question_list      ['¿Qué auto buscas?', …]   las preguntas para calificarlo, en orden y tal cual se
 #                      hacen (una sola lista: vienen unas de ejemplo que se quitan o cambian)
@@ -38,6 +43,7 @@ class Motor2::Functions::Prospects
   include Motor2::Functions::ProspectUnits
   include Motor2::Functions::ProspectExtras
   include Motor2::Functions::ProspectPriceFlow # al final: manda sobre quote_mode / quote_cart? de Extras
+  include Motor2::Functions::ProspectQualify
   KEY = 'prospects'
   OBJECTIVES = {
     'handoff' => 'pasárselo a una persona del equipo para que lo atienda',
@@ -70,7 +76,7 @@ class Motor2::Functions::Prospects
   MAX_QUESTIONS = 10
   TEXTS = %w[objective tone questions qualified_when discard_when hot_when appointment_kind appointment_location price_source
              business_what business_who business_coverage business_why business_practical
-             offer_count price_mode photos_mode no_match price_flow].freeze
+             offer_count price_mode photos_mode no_match price_flow closing_message handoff_message discard_message].freeze
   IDS = %w[handoff_user_id handoff_team_id client_user_id client_team_id case_type_id appointment_minutes].freeze
   BOOLEANS = %w[only_prospects business_use_catalog appointment_services units_too].freeze
 
@@ -90,8 +96,6 @@ class Motor2::Functions::Prospects
   def answer(name) = answers[name.to_s]
 
   def objective = OBJECTIVES.key?(answer(:objective)) ? answer(:objective) : 'handoff'
-
-  def appointment? = objective == 'appointment'
 
   def only_prospects? = answer(:only_prospects) != false
 
@@ -196,7 +200,7 @@ class Motor2::Functions::Prospects
     <<~TEXT
       LO QUE PIDIÓ LA EMPRESA (si contradice lo anterior, gana esto):
       - Tono: #{style}.
-      - Objetivo cuando califica: #{OBJECTIVES[objective]}.
+      - Objetivo cuando califica: #{objective_text}.
       - Está calificado cuando: #{answer(:qualified_when).presence || 'dijo qué busca y quiere avanzar'}
       - Se descarta cuando: #{answer(:discard_when).presence || 'no le interesa o no es lo que vendemos'}
     TEXT

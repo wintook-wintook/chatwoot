@@ -12,7 +12,7 @@ sources:
   - app/javascript/dashboard/routes/dashboard/settings/account/AccountAssistantSettings.vue
   - app/javascript/dashboard/routes/dashboard/settings/profile/DaliOnPhone.vue
   - app/javascript/dashboard/routes/dashboard/settings/businessProfile/BusinessProfile.vue
-reviewed: 2026-12-09
+reviewed: 2026-12-10
 ---
 ## Para qué sirve
 El asistente (se llama Dali, o el nombre que le puso tu empresa) es el ayudante de quien trabaja en la plataforma: le pides las cosas con tus palabras, escritas o dictadas, y él consulta, registra y te deja listo lo que hay que hacer.
@@ -34,6 +34,10 @@ Su alcance, por área (con un ejemplo de cómo pedirlo):
 - Equipo: contesta en el chat interno y deja notas internas que el cliente no ve. «Contéstale a Ana que ya le mandé el precio.»
 - Tu equipo: asignarle una tarea a un compañero y, si tu rol ve la Agenda de todos (Administrador, Supervisor), ver el día de una persona del equipo: sus tareas, citas y atrasadas. «Agrégale una tarea a mi compañero Luis», «¿qué tiene hoy Ana?»
 - Clientes: busca contactos, organizaciones y casos (con el mismo buscador de la lupa), cuenta qué ha pasado con un cliente y da de alta contactos nuevos. «¿Qué pasó con Acme?»
+  - Toda acción con un cliente (tarea, cita, nota, caso, llamada, seguimiento, cotización) va con un contacto. Lo encuentra por su nombre y apellidos en cualquier orden, solo el apellido, nombre y empresa («Ana de Ferretería Norte»), su correo o su teléfono; si nombras la empresa, usa su contacto principal.
+  - Si el nombre les queda a varios («Laura») te los enlista y le contestas «la de Ortiz» o «la primera»; nunca escoge uno por su cuenta. Si no dices con quién y no estás viendo un cliente, te lo pregunta.
+  - Solo ofrece dar de alta al contacto si de verdad no existe, con el nombre que tú le diste; si ya hay uno con ese correo o teléfono, usa el que existe.
+- Expediente del cliente: busca los archivos de un cliente y se los manda por su conversación con una tarjeta «Mandar archivo». «¿Qué archivos mandó Acme este mes?», «mándale a Mario el contrato» (ver [[expediente_cliente]]).
 - Registrar: notas, tareas, tareas agendadas (llamadas, reuniones, visitas) y mensajes programados al cliente. «Agéndame una llamada con Mario mañana a las 10.»
 - Tareas: cancelarlas con su motivo, pasarlas a la agenda o sacarlas de ella, reportar su avance sin completarlas y contar su historial. «Reporta avance de la T003: llamé al proveedor, 20 minutos», «¿cómo va la T004?»
 - Casos y oportunidades: crear un caso, pasarlo a otra etapa, marcarlo como ganado, perdido o cancelado, posponerlo o retomarlo, y cambiar monto, cierre estimado, probabilidad o el compromiso del cliente. «Marca ganada la oportunidad de Acme.»

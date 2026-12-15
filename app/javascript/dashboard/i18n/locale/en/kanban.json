@@ -83,6 +83,13 @@
         "SUMMARY_CONVERTS": "→ creates: {type}",
         "CONVERT_UNAVAILABLE": "Saved type (no longer available)"
       },
+      "ASSIGNEE": {
+        "LABEL": "User:",
+        "HELP": "See the cards and metrics of one user. Only within what you can see.",
+        "ALL": "Everyone",
+        "ME": "My conversations",
+        "UNASSIGNED": "Unassigned"
+      },
       "CLOSED": {
         "LABEL": "Converted and discarded:",
         "HELP": "So those columns do not grow forever. Nothing is deleted and the metrics count everything.",

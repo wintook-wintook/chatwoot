@@ -35,13 +35,28 @@ class Motor2::Functions::CampaignSellerOutcomes
     @tracking.update_columns(last_error: "#{kind}: #{e.message}".first(250), updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
   end
 
+  # 2026-12-15: al agendar cuenta como pasarlo a una persona (TrackingCampaigns::AfterBooking): asignada, esperando a
+  # esa persona (escalamiento de la bandeja) y con nota de quién sigue. Antes se asignaba en silencio.
   def booked(meeting)
     when_text = Motor2::Skills::Appointments.label(meeting.starts_at.in_time_zone(@function.config.zone))
-    note("Le interesó y agendó: #{when_text} con #{meeting.organizer&.name}.")
-    @conversation.update!(assignee_id: meeting.organizer_id) if @conversation.assignee_id.blank? && meeting.organizer_id
+    after = @function.answer(:after_booking).to_h
+    note("Le interesó y agendó: #{when_text} con #{meeting.organizer&.name}. Sigue la conversación: " \
+         "#{TrackingCampaigns::AfterBooking.person?(after) ? TrackingCampaigns::AfterBooking.who(after, @conversation.account) : who_now(meeting)}.")
+    hand_after_booking(after, meeting)
     label('achieved')
     finish("Cita #{when_text}")
   end
+
+  def hand_after_booking(after, meeting)
+    return unless @conversation
+
+    target = TrackingCampaigns::AfterBooking.target(after, meeting, @conversation)
+    assign(target) if target.values.any?(&:present?)
+    Motor2::AttendClock.start(@tracking, @conversation, @function)
+  end
+
+  # Quien queda: el responsable que ya tenía o quien atiende la cita.
+  def who_now(meeting) = @conversation&.assignee&.name || meeting.organizer&.name || 'quien atiende la cita'
 
   def note(text)
     return if @conversation.nil? # encuesta contestada desde el correo, antes de que haya plática
@@ -63,8 +78,20 @@ class Motor2::Functions::CampaignSellerOutcomes
   def achieved(text)
     note("🎯 Lo logró: #{text}")
     label('achieved')
+    attend(:confirmed)
     verify_payment(text) if @tracking.contract
     finish("Logrado: #{text}")
+    Motor2::AfterGoal.mark!(@tracking)
+  end
+
+  def remove_achieved
+    TrackingCampaigns::ContactLabels.apply(@tracking.contact, add: nil, kind: 'achieved', remove: [@function.label_for('achieved')])
+  end
+
+  # Invitar: su lugar en el evento, también si se registró por su cuenta (antes solo quedaba al confirmar en la plática, y
+  # Eventos y Resultados decían 0 confirmados).
+  def attend(status)
+    Motor2::EventSeat.call(@function.event, @tracking.contact, status, campaign: @tracking.tracking_campaign) if @function.invite?
   end
 
   # Recordar: «ya pagué» lo dice el cliente; queda una tarea para que el responsable del contrato lo verifique.
@@ -82,6 +109,8 @@ class Motor2::Functions::CampaignSellerOutcomes
   # «No esta vez»: ya contestó (no salen más toques); se queda esperando si acepta que le escriban la próxima.
   def not_now(reason)
     note("No esta vez: #{reason}. Se le preguntó si le escribimos la próxima.")
+    attend(:cancelled)
+    remove_achieved if @tracking.outcome.to_s.start_with?('Logrado:') # ya había confirmado
     @tracking.update_columns(outcome: 'not_now', motor2_state: state.merge('exit_reason' => reason.to_s.first(200)), # rubocop:disable Rails/SkipsModelValidations
                              updated_at: Time.current)
   end

@@ -56,6 +56,14 @@ export default {
         );
         return;
       }
+      // Tablero de control: un indicador se puso en amarillo o rojo → su tablero con el detalle abierto.
+      if (primaryActorType === 'BiIndicator') {
+        const board = (notification.meta || {}).dashboard_id;
+        this.$router.push(
+          `/app/accounts/${this.accountId}/control-boards?board=${board}&indicator=${primaryActorId}`
+        );
+        return;
+      }
       if (primaryActorType === 'CaseMeeting') {
         this.$router.push(
           `/app/accounts/${this.accountId}/tickets/tasks?tab=my_day`

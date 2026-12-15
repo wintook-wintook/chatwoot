@@ -77,6 +77,12 @@ export default {
         this.$router.push(
           `/app/accounts/${this.accountId}/tickets/recurring-tasks`
         );
+      } else if (primaryActorType === 'BiIndicator') {
+        // Tablero de control: el indicador que se puso en amarillo o rojo, con su detalle abierto.
+        const board = (notification.meta || {}).dashboard_id;
+        this.$router.push(
+          `/app/accounts/${this.accountId}/control-boards?board=${board}&indicator=${primaryActorId}`
+        );
       } else if (primaryActorType === 'CaseMeeting') {
         this.$router.push(
           `/app/accounts/${this.accountId}/tickets/tasks?tab=my_day`

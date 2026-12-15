@@ -44,6 +44,15 @@ import kanbanMixin from 'dashboard/mixins/kanbanMixin';
 // Embudo de contactos — cuántos días de Convertido/Descartado se ven (lo recuerda cada quien).
 // -1 = «Hoy» (desde la medianoche de quien lo ve, 2026-12-09); 0 = todas.
 const CLOSED_DAYS_KEY = 'kanban_closed_days';
+// Filtro «Usuario» (2026-12-10): 'all', 'me', 'unassigned' o el id de un usuario (lo recuerda cada quien).
+const ASSIGNEE_KEY = 'kanban_assignee';
+const readAssignee = () => {
+  try {
+    return localStorage.getItem(ASSIGNEE_KEY) || 'all';
+  } catch (e) {
+    return 'all';
+  }
+};
 const CLOSED_DAYS_OPTIONS = [-1, 7, 30, 90, 0];
 const DEFAULT_CLOSED_DAYS = 30;
 const readClosedDays = () => {
@@ -101,7 +110,7 @@ export default {
 
       // 🆕 NUEVAS PROPIEDADES PARA FILTROS
       filters: {
-        assigneeFilter: 'all', // 'all', 'me', 'unassigned', o ID específico
+        assigneeFilter: readAssignee(), // 'all', 'me', 'unassigned', o ID específico
         statusFilter: 'all', // 'all', 'open', 'pending', 'resolved', etc.
         labelFilter: null, // null o label específico
       },
@@ -116,6 +125,7 @@ export default {
     ...mapGetters({
       uiFlags: 'kanbanConversations/getUIFlags',
       agents: 'agents/getAgents',
+      currentUserId: 'getCurrentUserID',
     }),
 
     // Mapear los kanban types desde el store
@@ -180,24 +190,24 @@ export default {
     // 🆕 COMPUTED PARA OPCIONES DE FILTROS
     assigneeOptions() {
       const options = [
-        { id: 'all', name: 'Todos los usuarios' },
-        { id: 'me', name: 'Mis conversaciones' },
-        { id: 'unassigned', name: 'Sin asignar' },
+        { id: 'all', name: this.$t('KANBAN.FUNNEL.ASSIGNEE.ALL') },
+        { id: 'me', name: this.$t('KANBAN.FUNNEL.ASSIGNEE.ME') },
+        {
+          id: 'unassigned',
+          name: this.$t('KANBAN.FUNNEL.ASSIGNEE.UNASSIGNED'),
+        },
       ];
-
-      // Agregar agentes específicos
-      if (this.agents && this.agents.length > 0) {
-        options.push({ id: 'separator', name: '──────────', disabled: true });
-        this.agents.forEach(agent => {
-          options.push({
-            id: agent.id,
-            name: agent.name,
-            avatar: agent.avatar_url,
-          });
-        });
-      }
-
+      (this.agents || []).forEach(agent => {
+        options.push({ id: String(agent.id), name: agent.name });
+      });
       return options;
+    },
+    // Lo que se manda al servidor: «Mis conversaciones» = el id de quien lo ve; «Todos» = nada.
+    assigneeParam() {
+      const value = this.filters.assigneeFilter;
+      if (!value || value === 'all') return '';
+      if (value === 'me') return String(this.currentUserId || '');
+      return String(value);
     },
 
     statusOptions() {
@@ -471,7 +481,12 @@ export default {
 
     // 🆕 CAMBIAR FILTRO DE ASIGNADO
     onAssigneeFilterChange(assigneeId) {
-      this.filters.assigneeFilter = assigneeId;
+      this.filters.assigneeFilter = assigneeId || 'all';
+      try {
+        localStorage.setItem(ASSIGNEE_KEY, this.filters.assigneeFilter);
+      } catch (e) {
+        // sin localStorage: solo en esta visita
+      }
     },
 
     // 🆕 CAMBIAR FILTRO DE ESTADO
@@ -815,6 +830,27 @@ export default {
                   :value="funnel.id"
                 >
                   {{ funnel.name }}
+                </option>
+              </select>
+            </label>
+            <label
+              v-if="kanbanTypes.length"
+              class="flex items-center gap-2 pl-2 text-sm text-slate-600 dark:text-slate-300"
+              :title="$t('KANBAN.FUNNEL.ASSIGNEE.HELP')"
+              data-test="assignee-filter"
+            >
+              {{ $t('KANBAN.FUNNEL.ASSIGNEE.LABEL') }}
+              <select
+                :value="filters.assigneeFilter"
+                class="!mb-0 !py-1 !h-8 text-sm w-auto min-w-[10rem]"
+                @change="onAssigneeFilterChange($event.target.value)"
+              >
+                <option
+                  v-for="option in assigneeOptions"
+                  :key="option.id"
+                  :value="option.id"
+                >
+                  {{ option.name }}
                 </option>
               </select>
             </label>
@@ -1264,6 +1300,7 @@ export default {
       :show="showFunnelMetrics"
       :board-id="selectedProcessId"
       :board-name="selectedKanbanType ? selectedKanbanType.name : ''"
+      :assignee="assigneeParam"
       @close="showFunnelMetrics = false"
     />
 

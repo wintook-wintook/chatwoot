@@ -11,11 +11,13 @@
 #   obligation_types  ['isr_iva']                                        Obligaciones (módulo Despacho contable)
 #   contact_fields    [{ name, type text|number|date|list|checkbox, values }]   Datos extra del contacto
 #   teams             ['Ventas']                                         Equipos (para repartir conversaciones)
-#   campaigns         [{ name, kind offer|invite|reactivate|renew|survey, what }]   Campañas en borrador (sin canal ni lanzar)
+#   file_categories   ['Constancia']                                     Categorías del expediente del cliente (pestaña Archivos)
+#   email_signatures  [{ name, person, role, company, phone, whatsapp, email, website }]   Firmas de correo (para las campañas)
+#   campaigns         [{ name, kind offer|appointments|invite|renew|survey|communicate, what }]   Campañas en borrador
 module CrmBuilder::ExtraPieces # rubocop:disable Metrics/ModuleLength -- la tabla de piezas
   FIELD_TYPES = %w[text number date list checkbox].freeze
   CONTRACT_UNITS = %w[day week month year].freeze
-  CAMPAIGN_KINDS = TrackingCampaigns::CampaignKit::KINDS
+  CAMPAIGN_KINDS = TrackingCampaigns::CampaignKit::CHOOSABLE
 
   module_function
 
@@ -146,6 +148,33 @@ module CrmBuilder::ExtraPieces # rubocop:disable Metrics/ModuleLength -- la tabl
       create: ->(account, _user, row) { account.teams.create!(name: row) },
       model: Team
     },
+    'file_categories' => {
+      word: 'Categoría de archivos', max: 12,
+      clean: ->(row) { text(row.is_a?(Hash) ? row['name'] : row, 60).presence },
+      name: ->(row) { row },
+      have: ->(account) { ClientFiles::Categories.for(account).pluck(:name) }, # con las de base
+      label: ->(row) { "Categoría de archivos «#{row}» (para clasificar el expediente de cada cliente)" },
+      create: lambda { |account, _user, row|
+        account.crm_lookups.file_category.create!(name: row, position: account.crm_lookups.file_category.maximum(:position).to_i + 1)
+      },
+      model: CrmLookup
+    },
+    'email_signatures' => {
+      word: 'Firma de correo', max: 5,
+      clean: lambda { |row|
+        row = row.to_h
+        name = text(row['name'], 80)
+        keys = %w[person role company phone whatsapp email website address]
+        name.present? ? { 'name' => name }.merge(keys.index_with { |key| text(row[key], 120).presence }).compact : nil
+      },
+      name: ->(row) { row['name'] },
+      have: ->(account) { account.email_signatures.pluck(:name) },
+      label: ->(row) { "Firma de correo «#{row['name']}» (el logo o la foto los agregas en Catálogos › Firmas de correo)" },
+      create: lambda { |account, user, row|
+        account.email_signatures.create!(name: row['name'], created_by: user, data: row.except('name').merge('use_logo' => true))
+      },
+      model: EmailSignature
+    },
     'campaigns' => {
       word: 'Campaña', max: 5,
       clean: lambda { |row|
@@ -158,8 +187,12 @@ module CrmBuilder::ExtraPieces # rubocop:disable Metrics/ModuleLength -- la tabl
       have: ->(account) { account.tracking_campaigns.where(test_of_id: nil).pluck(:name) },
       label: ->(row) { "Campaña «#{row['name']}» en borrador (eliges su canal y a quién y la lanzas tú)" },
       create: lambda { |account, user, row|
-        result = TrackingCampaigns::Motor2Form.new(account, user, { name: row['name'],
-                                                                    brief: { kind: row['kind'], offer_what: row['what'] } }).save
+        # Avisar: solo el primer mensaje (es un aviso, no se insiste).
+        touches = row['kind'] == 'communicate' ? { attempts: 1 } : nil
+        brief = { kind: row['kind'], offer_what: row['what'] }
+        # Generar citas: por correo lleva los botones agendar / dudas / no, como una campaña nueva en pantalla.
+        brief[:email_choices] = { book: true, doubts: true, no: true } if row['kind'] == 'appointments'
+        result = TrackingCampaigns::Motor2Form.new(account, user, { name: row['name'], touches: touches, brief: brief }).save
         raise ActiveRecord::RecordInvalid, TrackingCampaign.new if result[:error]
 
         result[:campaign]

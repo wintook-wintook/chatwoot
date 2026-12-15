@@ -52,11 +52,22 @@ class Motor2::Skills::Files < Motor2::Skills::Base
   # Los de una regla («interest», «confirm») que aún no se le mandan, al mensaje de este turno. En correo, los de
   # «interest» ya fueron adjuntos al primer correo (ContactTrackings::AttemptFiles): no se repiten.
   def self.attach_unsent(turn, config, state, rule)
-    return [] if rule.to_s == 'interest' && sent_by_email?(turn.tracking)
-
-    names = with_rule(config, rule, config.attachments)
+    names = with_rule(config, rule, config.attachments) - already_mailed(turn.tracking, config.campaign, rule)
     ids = config.attachments.where(name: names).pluck(:name, :id).to_h
     names.reject { |name| state.files_sent.include?(ids[name]) }.first(MAX_PER_MESSAGE).each { |name| turn.attach(name) }
+  end
+
+  # Lo que ya le llegó con el primer correo: los que se le pusieron (TrackingCampaigns::EmailFiles) o, en las demás
+  # campañas, todos los de «cuando muestre interés».
+  def self.already_mailed(tracking, campaign, rule)
+    return [] unless sent_by_email?(tracking) && campaign
+    return campaign.offer_files.map(&:name) if rule.to_s == 'interest' && !TrackingCampaigns::EmailFiles.on?(campaign)
+
+    TrackingCampaigns::EmailFiles.on?(campaign) ? mailed_names(campaign) : []
+  end
+
+  def self.mailed_names(campaign)
+    (TrackingCampaigns::EmailFiles.attached(campaign, 1) + TrackingCampaigns::EmailFiles.inserted(campaign, 1)).map(&:name)
   end
 
   def self.sent_by_email?(tracking) = tracking&.inbox&.email? && tracking.attempt_count.to_i.positive?

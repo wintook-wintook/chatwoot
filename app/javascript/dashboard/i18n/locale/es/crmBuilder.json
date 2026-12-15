@@ -114,11 +114,17 @@
     "NO_PRICE": "sin precio todavía",
     "EXAMPLES_TEXT": "Al construir queda «Cliente de ejemplo» de «Empresa de ejemplo» con un caso abierto, para que veas cómo se ve todo. Lo borras cuando quieras.",
     "CAMPAIGN_KINDS": {
-      "offer": "Ofrecer algo",
+      "offer": "Vender productos",
+      "appointments": "Generar citas",
       "invite": "Invitar a un evento",
       "reactivate": "Reactivar clientes",
       "renew": "Recordar una renovación",
-      "survey": "Encuesta"
+      "survey": "Encuesta",
+      "communicate": "Comunicar algo (felicitación, aviso o flyer)"
+    },
+    "TABS": {
+      "crm": "Tu Kontrolya",
+      "tableros": "Tableros de control"
     }
   }
 }

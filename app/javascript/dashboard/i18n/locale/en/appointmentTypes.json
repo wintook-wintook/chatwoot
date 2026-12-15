@@ -55,6 +55,19 @@
       "fixed": "Fija",
       "services": "Según los servicios que elija"
     },
+    "VIDEO": {
+      "TITLE": "Video call link",
+      "PLACEHOLDER": "https://zoom.us/j/…",
+      "MEET": "Create a Google Meet link for each appointment (recommended)",
+      "MEET_HINT": "It comes from the host's Google Calendar. It goes in the confirmation, the booking page and the reminders.",
+      "FIXED": "Always use the same link",
+      "FIXED_HINT": "Your Zoom, Teams or other room. It goes in the confirmation, the booking page and the reminders.",
+      "URL": "The link",
+      "BACKUP": "Backup link (optional): used if the host has no Google connected",
+      "URL_MISSING": "Enter the link: without it, appointments have no link.",
+      "NO_GOOGLE": "{names} has no Google connected: their appointments will have no link. Connect it in Agenda › Calendar or enter a backup link.",
+      "NO_GOOGLE_BACKUP": "{names} has no Google connected: their appointments will use the backup link."
+    },
     "MODALITIES": {
       "in_person": "En la sucursal",
       "call": "Llamada",

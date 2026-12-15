@@ -57,6 +57,8 @@ import billableHours from './billableHours.json'; // Horas por cobrar (F1.3)
 import purchasesMilestones from './purchasesMilestones.json'; // Pedidos al proveedor y cobro por hitos (F1.4, F1.6)
 import caseRatings from './caseRatings.json'; // Calificaciones (F1.5)
 import obligations from './obligations.json'; // Obligaciones y documentos del cliente (F2)
+import clientFiles from './clientFiles.json'; // Expediente del cliente
+import controlBoard from './controlBoard.json'; // Tablero de control (2026-12-11)
 import travelExpenses from './travelExpenses.json'; // Control de viáticos
 import routeSales from './routeSales.json'; // Venta en ruta y reparto
 import unitSales from './unitSales.json'; // Venta de unidades
@@ -126,6 +128,8 @@ export default {
   ...billableHours, // Horas por cobrar (F1.3)
   ...purchasesMilestones, // Pedidos al proveedor y cobro por hitos (F1.4, F1.6)
   ...caseRatings, // Calificaciones (F1.5)
+  ...clientFiles, // Expediente del cliente
+  ...controlBoard, // Tablero de control (2026-12-11)
   ...obligations, // Obligaciones y documentos del cliente (F2)
   ...travelExpenses, // Control de viáticos
   ...routeSales, // Venta en ruta y reparto

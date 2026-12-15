@@ -41,6 +41,13 @@ export const routes = [
       import('../../../views/readyAgents/FollowUpPresetsPage.vue'),
   },
   {
+    // Catálogos › Firmas de correo (para las campañas por correo).
+    path: frontendURL('accounts/:accountId/email-signatures'),
+    name: 'email_signatures',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/emailSignatures/Index.vue'),
+  },
+  {
     // proyecto@contact_tracking — Agentes IA dentro del dashboard (reutiliza la vista de Settings)
     path: frontendURL('accounts/:accountId/tracking-dashboard/agents'),
     name: 'contact_trackings_agents',
@@ -248,6 +255,14 @@ export const routes = [
     name: 'profitability',
     meta: { permissions: ['administrator', 'agent'] },
     component: () => import('../../../views/profitability/Profitability.vue'),
+  },
+  // Informes › Tableros de control (Plan-Informes-BI, 2026-12-11; el servidor pide el módulo y arma los números con
+  // los permisos de cada quien)
+  {
+    path: frontendURL('accounts/:accountId/control-boards'),
+    name: 'control_boards',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/controlBoard/ControlBoards.vue'),
   },
   // Campaña con Vendedor IA (Motor 2.0): pantalla nueva (la 1.0 de arriba no cambia)
   {

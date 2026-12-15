@@ -78,7 +78,17 @@ module Motor2::Functions::ProspectRules
 
   def block(answers)
     "CÓMO PLATICAS (lo eligió la empresa; manda sobre lo anterior):\n" \
-      "#{active(answers).map { |rule, value| "- #{RULES[rule][value]}" }.join("\n")}"
+      "#{active(answers).map { |rule, value| "- #{rule_text(answers, rule, value)}" }.join("\n")}"
+  end
+
+  # 2026-12-10: con mensaje final al pasarlo (Motor2::Functions::ProspectClosing), el agente no se despide.
+  HANDOFF_BY_SYSTEM = 'Si pide hablar con una persona, pásalo de inmediato con pasar_a_humano. NO te despidas ni digas que ' \
+                      'lo atiende un asesor: el sistema le manda el mensaje final de la empresa.'
+
+  def rule_text(answers, rule, value)
+    return HANDOFF_BY_SYSTEM if rule == 'human' && value == 'now' && answers.to_h['handoff_message'].to_s.strip.present?
+
+    RULES[rule][value]
   end
 
   # Sin contestar dudas no hay búsqueda: el agente no tiene con qué buscar.

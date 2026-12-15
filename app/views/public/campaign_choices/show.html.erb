@@ -1,0 +1,45 @@
+<%# Campaña con IA — «Tengo dudas» y «No me interesa» desde el correo (Public::CampaignChoicesController) %>
+<% content_for :title, @account.name %>
+<% content_for :hide_print, true %>
+<% form_url = public_campaign_choice_path(TrackingCampaigns::EmailChoices::PATHS[@choice], @token) %>
+<% state = @demo ? @demo_answer : @tracking.motor2_state.to_h['email_choice'] %>
+<% if @demo %>
+  <p class="p-3 mt-6 text-sm rounded-md bg-amber-50 text-amber-800" data-test="campaign-choice-demo"><%= t('campaign_choices.demo') %></p>
+<% end %>
+<div class="p-6 mt-6 bg-white border rounded-xl border-slate-200" data-test="campaign-choice-<%= @choice %>">
+  <% if @done %>
+    <h1 class="text-xl font-semibold"><%= t('campaign_choices.done.title') %></h1>
+    <p class="mt-2 text-slate-600">
+      <%= t("campaign_choices.done.#{%w[doubts not_now unsubscribe booked].include?(state) ? state : 'doubts'}", name: @account.name) %>
+    </p>
+  <% elsif @choice == 'doubts' %>
+    <h1 class="text-xl font-semibold"><%= t('campaign_choices.doubts.title') %></h1>
+    <p class="mt-2 text-slate-600"><%= t('campaign_choices.doubts.body', name: @account.name) %></p>
+    <%= form_with url: form_url, method: :post, local: true, class: 'mt-5 flex flex-col gap-4' do %>
+      <label class="flex flex-col gap-1">
+        <span class="font-medium"><%= t('campaign_choices.doubts.phone') %></span>
+        <input name="phone" type="tel" maxlength="40" placeholder="<%= t('campaign_choices.doubts.phone_hint') %>" class="px-3 py-2 border rounded-md border-slate-300">
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="font-medium"><%= t('campaign_choices.doubts.question') %></span>
+        <textarea name="question" rows="3" maxlength="1000" class="px-3 py-2 border rounded-md border-slate-300"></textarea>
+      </label>
+      <button type="submit" class="self-start px-4 py-2 font-medium text-white rounded-md bg-indigo-600 hover:bg-indigo-700">
+        <%= t('campaign_choices.doubts.send') %>
+      </button>
+    <% end %>
+  <% else %>
+    <h1 class="text-xl font-semibold"><%= t('campaign_choices.no.title') %></h1>
+    <p class="mt-2 text-slate-600"><%= t('campaign_choices.no.body') %></p>
+    <div class="flex flex-col gap-3 mt-5 sm:flex-row">
+      <%= form_with url: form_url, method: :post, local: true do %>
+        <input type="hidden" name="answer" value="not_now">
+        <button type="submit" class="px-4 py-2 font-medium text-white rounded-md bg-indigo-600 hover:bg-indigo-700"><%= t('campaign_choices.no.not_now') %></button>
+      <% end %>
+      <%= form_with url: form_url, method: :post, local: true do %>
+        <input type="hidden" name="answer" value="unsubscribe">
+        <button type="submit" class="px-4 py-2 font-medium border rounded-md text-slate-700 border-slate-300 hover:bg-slate-50"><%= t('campaign_choices.no.unsubscribe') %></button>
+      <% end %>
+    </div>
+  <% end %>
+</div>

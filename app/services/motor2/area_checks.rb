@@ -113,8 +113,11 @@ module Motor2::AreaChecks
   # Si insiste, se quitan las frases que lo dicen (nunca se manda «ya levanté tu caso» sin caso).
   def without_claims(text, pattern)
     kept = text.split(/(?<=[.!?])\s+/).grep_v(pattern).join(' ').strip
-    kept.presence || 'Con gusto te ayudo con eso. ¿Me confirmas los detalles?'
+    kept.presence || nothing_left
   end
+
+  # No quedó nada que decir (las campañas traen la suya: Motor2::CampaignChecks).
+  def nothing_left = campaign_nothing_left || 'Con gusto te ayudo con eso. ¿Me confirmas los detalles?'
 
   # «Atención a prospectos»: dice que la cita ya quedó sin haberla agendado.
   BOOKED = /(\bagendé|\bte\s+agendamos|ya\s+qued[oó]\s+(agendad|tu\s+cita|la\s+cita)|tu\s+cita\s+(qued[oó]|est[aá])\s+(agendad|confirmad|lista))/i

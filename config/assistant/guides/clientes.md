@@ -42,7 +42,7 @@ El detalle completo está en la guía de la barra de arriba.
 
 ## Dudas frecuentes
 - ¿Un contacto puede ser de varias empresas? Sí: su organización principal y, en su página, «También trabaja con» (ver [[organizations]]).
-- ¿Dónde veo todo lo de un cliente? En la ficha del contacto (pestañas Resumen, Conversaciones, Ventas —Cotizaciones, Contratos, Eventos—, Servicio —Casos, Equipos, Tareas—, Notas y, con el módulo «Encuestas», Encuestas) o en la página de su organización, que junta lo de todos sus contactos.
+- ¿Dónde veo todo lo de un cliente? En la ficha del contacto (pestañas Resumen, Pendientes —sus tareas por urgencia—, Conversaciones, Ventas —Cotizaciones, Contratos, Eventos—, Servicio —Casos, Equipos—, Notas y, con el módulo «Encuestas», Encuestas) o en la página de su organización, que junta lo de todos sus contactos.
 - ¿Qué es el responsable fijo? La persona a la que le llegan siempre las conversaciones y los casos nuevos de un contacto. Ver la guía «Responsable fijo».
 - ¿Cómo paso un contacto a otra empresa? En su ficha, bloque «Organización» › «Cambiar de organización». Ver la guía «Organizaciones».
 

@@ -126,11 +126,34 @@ class Motor2CampaignsAPI extends ApiClient {
     return axios.get(`${this.url}/${id}/files`, fresh());
   }
 
-  uploadFile(id, file, about) {
+  // moment: cuándo va de entrada (first | interest | ask | confirm | email: en un correo, no en la plática); sin él, se marca después.
+  uploadFile(id, file, about, moment) {
     const data = new FormData();
     data.append('file', file);
     if (about) data.append('about', about);
+    if (moment) data.append(moment, 'true');
     return axios.post(`${this.url}/${id}/files`, data);
+  }
+
+  // Ofrecer · «No está en el Catálogo»: el flyer va con el primer correo; en WhatsApp el primer mensaje es la plantilla
+  // y no lo lleva, así que también «Cuando muestre interés».
+  uploadFlyer(id, file, about) {
+    const data = new FormData();
+    data.append('file', file);
+    data.append('about', about);
+    data.append('first', 'true');
+    data.append('interest', 'true');
+    return axios.post(`${this.url}/${id}/files`, data);
+  }
+
+  // Ofrecer: «Leer el flyer con IA» (TrackingCampaigns::FlyerReader) → { flyer }. No guarda.
+  readFlyer(id, fileId) {
+    return axios.post(`${this.url}/${id}/files/${fileId}/read`);
+  }
+
+  // Ofrecer: lo que no está en el Catálogo se graba como «No catalogado» → { catalog_item }.
+  offerItem(params) {
+    return axios.post(`${this.url}/offer_item`, params);
   }
 
   // Ofrecer: la foto del producto del Catálogo como imagen de la campaña.

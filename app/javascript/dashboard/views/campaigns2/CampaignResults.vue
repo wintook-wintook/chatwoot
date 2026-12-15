@@ -42,6 +42,16 @@ const FOLLOW_GROUPS = [
   'not_interested',
 ];
 
+// Lo que cuenta del embudo en Comunicar (hasta dónde llegó).
+const REACH_STEPS = [
+  'enrolled',
+  'sent',
+  'delivered',
+  'read',
+  'clicked',
+  'replied',
+];
+
 export default {
   name: 'CampaignResults',
   components: { DuplicateCampaignModal },
@@ -96,6 +106,21 @@ export default {
     isWhatsapp() {
       return this.data?.channel === 'whatsapp';
     },
+    // Comunicar no vende: sin interés, relevo, citas ni ventas.
+    sells() {
+      return this.kind !== 'communicate';
+    },
+    // Comunicar: ✓✓ azul lo vio · ✓✓ entregado · ✓ enviado · falló. En correo no hay «entregado».
+    reachGroups() {
+      return [
+        { key: 'seen', mark: '✓✓', color: 'text-sky-500' },
+        { key: 'arrived', mark: '✓✓', color: 'text-slate-500' },
+        { key: 'on_way', mark: '✓', color: 'text-slate-500' },
+        { key: 'send_failed', mark: '!', color: 'text-red-600' },
+      ]
+        .filter(g => this.isWhatsapp || g.key !== 'arrived')
+        .map(g => ({ ...g, n: this.kindData[g.key] || 0 }));
+    },
     // El embudo, con el % sobre lo enviado.
     steps() {
       const f = this.funnel;
@@ -112,7 +137,7 @@ export default {
         ['appointment', f.appointment, 'appointment'],
         ['quotes', f.quotes, null],
         ['won', f.won, null],
-      ];
+      ].filter(([key]) => this.sells || REACH_STEPS.includes(key));
       const base = f.sent || 0;
       return rows.map(([key, value, group]) => ({
         key,
@@ -128,6 +153,7 @@ export default {
       return this.data?.exits || {};
     },
     // El objetivo (TrackingCampaigns::CampaignKit): lo lograron, no esta vez, aceptan la próxima, no quieren.
+    // Comunicar no persigue nada: solo los que no quieren más (a quién le llegó y quién lo vio va en lo del tipo).
     goalCards() {
       const g = this.data?.goal;
       if (!g) return [];
@@ -152,7 +178,7 @@ export default {
           group: 'not_interested',
           label: labels.opt_out,
         },
-      ];
+      ].filter(c => this.kind !== 'communicate' || c.key === 'opt_out');
     },
     exitKeys() {
       const keys = [
@@ -165,7 +191,9 @@ export default {
       if (!this.isWhatsapp) keys.push('bounced');
       // Solo llegó la respuesta automática de su WhatsApp (no cuenta como que contestó).
       if (this.isWhatsapp) keys.push('auto_replied');
-      return [...keys, 'failed'];
+      return [...keys, 'failed'].filter(
+        key => this.sells || key !== 'not_interested'
+      );
     },
     touchRows() {
       return this.data?.touches || [];
@@ -181,7 +209,9 @@ export default {
     },
     followGroups() {
       return FOLLOW_GROUPS.filter(
-        g => g !== (this.isWhatsapp ? 'clicked' : 'not_read')
+        g =>
+          g !== (this.isWhatsapp ? 'clicked' : 'not_read') &&
+          (this.sells || !['interested', 'not_interested'].includes(g))
       );
     },
     savedInsights() {
@@ -227,6 +257,12 @@ export default {
         currency: this.money.currency || 'MXN',
         maximumFractionDigits: 0,
       }).format(value || 0);
+    },
+    // «Falló»: por qué (el error de Meta o del correo); en espera, hasta cuándo; si no, cómo terminó.
+    rowNote(row) {
+      if (this.group === 'held' && row.wait) return this.waitText(row);
+      if (this.group === 'send_failed') return row.error || '';
+      return this.outcomeText(row.outcome);
     },
     async openGroup(group) {
       if (!group) return;
@@ -554,6 +590,7 @@ export default {
       <!-- El objetivo: cómo terminaron y con qué etiqueta -->
       <section v-if="goalCards.length" class="mb-4">
         <h2
+          v-if="sells"
           class="m-0 mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200"
         >
           {{ t('GOAL.TITLE') }}
@@ -622,6 +659,7 @@ export default {
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <!-- Lo ganado -->
         <section
+          v-if="sells"
           class="p-3 border rounded-lg border-slate-100 dark:border-slate-700"
         >
           <h2 class="m-0 mb-2 text-sm font-semibold">{{ t('MONEY') }}</h2>
@@ -744,7 +782,9 @@ export default {
             </details>
           </template>
           <!-- Ofrecer y Reactivar: cada número abre su lista -->
-          <template v-else-if="['offer', 'reactivate'].includes(kind)">
+          <template
+            v-else-if="['offer', 'appointments', 'reactivate'].includes(kind)"
+          >
             <p v-if="kindData.what" class="m-0 text-sm text-slate-600">
               {{ kindData.what }}
             </p>
@@ -754,6 +794,10 @@ export default {
                 'relayed',
                 'appointment',
                 'achieved',
+                'choice_book',
+                'choice_doubts',
+                'choice_not_now',
+                'choice_unsubscribe',
               ]"
               v-show="kindData[key]"
               :key="key"
@@ -772,6 +816,30 @@ export default {
                   total: money$(kindData.won_total),
                 })
               }}
+            </p>
+          </template>
+          <!-- Comunicar: las palomitas; cada contacto en un grupo (TrackingCampaigns::CommunicateReach), con su lista -->
+          <template v-else-if="kind === 'communicate'">
+            <p v-if="kindData.what" class="m-0 text-sm text-slate-600">
+              {{ kindData.what }}
+            </p>
+            <button
+              v-for="g in reachGroups"
+              :key="g.key"
+              type="button"
+              class="flex items-baseline gap-2 text-sm text-left"
+              :data-test="`reach-${g.key}`"
+              @click="openGroup(g.key)"
+            >
+              <span class="w-6 font-semibold text-center" :class="g.color">
+                {{ g.mark }}
+              </span>
+              <span>
+                {{ t('KIND_COUNT', { label: t(`GROUPS.${g.key}`), n: g.n }) }}
+              </span>
+            </button>
+            <p class="m-0 text-xs text-slate-500">
+              {{ isWhatsapp ? t('REACH_HINT') : t('REACH_HINT_EMAIL') }}
             </p>
           </template>
           <!-- Recordar: pagaron, sin pagar y lo que falta por cobrar -->
@@ -934,11 +1002,7 @@ export default {
                 {{ isWhatsapp ? row.phone_number : row.email }}
               </td>
               <td class="py-1 text-xs text-slate-500">
-                {{
-                  group === 'held' && row.wait
-                    ? waitText(row)
-                    : outcomeText(row.outcome)
-                }}
+                {{ rowNote(row) }}
               </td>
             </tr>
           </tbody>

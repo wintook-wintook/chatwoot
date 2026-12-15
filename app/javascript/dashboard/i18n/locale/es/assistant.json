@@ -106,7 +106,9 @@
         "CASE": "Caso",
         "ITEM": "Qué",
         "NAME": "Nombre",
-        "OBJECTIVE": "Objetivo"
+        "OBJECTIVE": "Objetivo",
+        "FILE": "Archivo",
+        "DOC_KIND": "Tipo de archivo"
       },
       "OUTCOMES": {
         "won": "Ganada",
@@ -175,7 +177,12 @@
       "account_setup": "Armar tu cuenta",
       "booking": "Agendar la cita",
       "whatsapp_call": "Llamar por WhatsApp",
-      "CALL_HINT": "Al confirmar, la llamada sale de tu navegador y hablas tú (permite el micrófono). Si el cliente no ha permitido llamadas, se le manda la solicitud por WhatsApp."
+      "CALL_HINT": "Al confirmar, la llamada sale de tu navegador y hablas tú (permite el micrófono). Si el cliente no ha permitido llamadas, se le manda la solicitud por WhatsApp.",
+      "send_client_file": "Mandar archivo",
+      "add_client_link": "Agregar liga al expediente",
+      "create_client_doc": "Crear documento en el expediente",
+      "bi_decision": "Propuesta del tablero de control",
+      "FILE_MESSAGE": "Mensaje que acompaña el archivo"
     },
     "SETTINGS": {
       "TITLE": "Asistente",
@@ -525,6 +532,24 @@
     }
   },
   "READY_AGENTS": {
+    "AT_QUALIFY": {
+      "ACTIONS": "Cuando el prospecto califica, ¿qué hace? (puedes marcar varias)",
+      "ACTION": {
+        "opportunity": "Crear la oportunidad de venta",
+        "appointment": "Agendar una cita"
+      },
+      "ACTIONS_HINT": "Cotizar va en «Precios y cotización». La etiqueta «interesado», la nota con sus respuestas y la temperatura van siempre.",
+      "HANDOFF": "¿Lo pasa a una persona?",
+      "HANDOFF_YES": "Sí, al calificarlo (o al agendar) lo pasa a la persona o equipo de abajo",
+      "HANDOFF_NO": "No, el agente sigue atendiéndolo",
+      "HANDOFF_HINT": "La persona o equipo de abajo también es a quien lo pasa si pide hablar con alguien o se molesta.",
+      "CLOSINGS": "Mensajes finales (los manda el sistema, tal cual)",
+      "CLOSINGS_HINT": "Vacío: el agente se despide con sus palabras. Variables: {vars}. Una frase con una variable que no aplica (sin cita, sin folio) no se manda.",
+      "closing_message": "Al calificarlo (con cita, al agendarla)",
+      "handoff_message": "Si pide hablar con una persona",
+      "discard_message": "Si no califica (descartado)",
+      "EMPTY_PLACEHOLDER": "Vacío: el agente se despide con sus palabras"
+    },
     "LATER_FOLLOW": {
       "TITLE": "Después de 24 h",
       "MORE": "seguimientos más",
@@ -575,7 +600,7 @@
       },
       "ONLY_CATALOG": "Armar la cotización en el chat solo se puede con los precios de tu Catálogo (ahí están los productos, el precio y el IVA).",
       "NO_CATALOG": "Para que arme la cotización en el chat, da de alta tus productos con precio en Ventas › Catálogo.",
-      "SHEET_FAQ": "Esta hoja está en modo «Preguntas frecuentes». Para que los precios salgan exactos, pásala a modo «Datos» en Ajustes › Bases de conocimiento.",
+      "SHEET_FAQ": "Esta hoja está en modo «Preguntas frecuentes». Para que los precios salgan exactos, busque por rango de precio y pueda mandar la lista completa, pásala a modo «Datos» en Ajustes › Bases de conocimiento.",
       "WHEN_ASKED": "Cuando pide su cotización…",
       "SEND": {
         "draft": "La revisa tu vendedor y él se la manda (le avisa con una nota)",
@@ -767,15 +792,13 @@
       "APPOINTMENT_LOCATION_PLACEHOLDER": "Ej. Google Meet, sucursal Centro",
       "APPOINTMENT_HINT": "Ofrece los horarios libres de su Google dentro del horario de atención de la bandeja (o lun–vie 9 a 18). La cita queda en la Agenda y en su Google, y la conversación se le asigna.",
       "APPOINTMENT_NOTICE": "Le recuerda su cita un día antes (o 2 horas antes si es el mismo día) y, si la marcan «no llegó», le ofrece otro horario",
-      "APPOINTMENT_NOTICE_BY_TYPE": "Los avisos al cliente (confirmar un día antes y, si falta, ofrecerle otra fecha) los define el tipo de cita elegido, en Catálogos › Ventas › Tipos de cita. Así no le llegan dos.",
+      "APPOINTMENT_NOTICE_BY_TYPE": "Los avisos al cliente los define el tipo de cita elegido: el recordatorio (las horas antes que diga el tipo), «pedir que confirme» y, si falta, ofrecerle otra fecha. Se cambian en Catálogos › Ventas › Tipos de cita. Así no le llegan dos.",
       "APPOINTMENT_NOTICE_TEMPLATE": "Si ya pasaron 24 h desde su último mensaje, con esta plantilla",
       "NO_TEMPLATE": "Sin plantilla (solo si está dentro de las 24 h)",
-      "ATTEND_HOURS": "Al pasarlo, ¿en cuánto tiempo le debe escribir alguien?",
-      "ATTEND_HOURS_N": "En {n} h hábiles",
-      "ATTEND_OFF": "Sin aviso",
-      "ATTEND_BY_INBOX": "En «{inbox}» lo maneja su escalamiento: aviso al responsable a los {one} min y escala a los {two} min. Ahí el plazo del agente no corre, para no avisar dos veces.",
-      "ATTEND_BY_INBOX_LINK": "Ver la bandeja ↗",
-      "ATTEND_HINT": "Si nadie le escribe a tiempo, deja una nota con @mención al vendedor; al triple del tiempo, avisa a los administradores.",
+      "ESCALATION_TITLE": "Si nadie le contesta después de pasarlo",
+      "ESCALATION_ON": "La bandeja «{inbox}» tiene escalamiento: avisa al responsable a los {one} min y escala a los {two} min.",
+      "ESCALATION_OFF": "La bandeja «{inbox}» no tiene escalamiento: si nadie le contesta, no se avisa a nadie. Lo prende el Administrador en Ajustes › Bandejas.",
+      "ESCALATION_NO_INBOX": "Elige la bandeja para ver si avisa y escala cuando nadie le contesta.",
       "REQUIRED_CONTACT": "Datos que debe juntar antes de pasarlo",
       "DISPLAY_NAME": "Nombre que ve el cliente (opcional)",
       "DISPLAY_NAME_PLACEHOLDER": "Ej. Ana",
@@ -995,7 +1018,7 @@
         "canned": "En mis respuestas predefinidas",
         "none": "No doy precios: un asesor los da",
         "units": "En mi Inventario de unidades ({types})",
-        "SHEET_FAQ": "Esta hoja está en modo «Preguntas frecuentes». Para que los precios salgan exactos, pásala a modo «Datos» en Ajustes › Bases de conocimiento."
+        "SHEET_FAQ": "Esta hoja está en modo «Preguntas frecuentes». Para que los precios salgan exactos, busque por rango de precio y pueda mandar la lista completa, pásala a modo «Datos» en Ajustes › Bases de conocimiento."
       },
       "UNITS": {
         "TOO": "También ofrece mi Inventario de unidades ({types})",
@@ -1046,6 +1069,8 @@
       "WELCOME": "Mensaje de bienvenida (opcional)",
       "WELCOME_PLACEHOLDER": "Ej. ¡Hola! Soy Ana de Autos Guadalajara, gracias por escribirnos 🚗",
       "WELCOME_HINT": "Va tal cual al inicio de su primera respuesta, en el mismo mensaje: después contesta lo que preguntó y sigue con la pregunta 1. Mejor sin pregunta al final (la pregunta la pone tu lista); si termina en pregunta y el cliente solo saludó, ese primer mensaje no lleva la pregunta 1. Sin bienvenida, saluda con sus palabras.",
+      "WELCOME_VARS": "Usa {contact} para el nombre del cliente y {agent} para el nombre del agente. Si el cliente no tiene nombre, sale sin él.",
+      "WELCOME_PREVIEW": "Así le llega: {text}",
       "RECOMMENDED": "(recomendada)",
       "doubts": {
         "QUESTION": "Si el cliente pregunta algo en lugar de contestar:",
@@ -1070,6 +1095,10 @@
       }
     },
     "CUSTOMERS": {
+      "CLOSING": {
+        "case_message": "Al levantar su caso (con su folio)",
+        "handoff_message": "Al pasarlo al equipo o a una persona"
+      },
       "HANDOFF_MISSING": "Falta elegir a quién le pasa lo que no tiene área (Cómo platica)",
       "SUBTITLE": "Atiende a tus clientes: da soporte técnico, cotiza, agenda citas y resuelve temas administrativos. Contesta con tus fuentes y, si hace falta, levanta su caso o lo pasa a tu equipo.",
       "SUBTITLE_WORKSHOP": "Atiende a tus clientes: da soporte técnico, cotiza, agenda citas, resuelve temas administrativos y les dice cómo va su equipo en el taller. Contesta con tus fuentes y, si hace falta, levanta su caso o lo pasa a tu equipo.",

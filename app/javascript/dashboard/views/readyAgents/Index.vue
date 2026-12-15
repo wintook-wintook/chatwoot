@@ -41,6 +41,8 @@ export default {
       sources: [], // las fuentes de la cuenta y qué hay en cada una (paso «Qué sabe»)
       caseTypes: [], // «Atención a clientes»: los tipos de caso que puede levantar
       workshopActive: false, // con el taller activo, «Atención a clientes» trae el paso «Taller»
+      welcomeDefaults: {}, // la bienvenida con la que nace un agente nuevo, por función (Motor2::Welcome)
+      closingDefaults: {}, // los mensajes finales de «Atención a prospectos» { qualified, handoff }
       loading: true,
       modal: null,
       metricsFor: null, // «Atención a prospectos»: el agente cuyas métricas se ven
@@ -65,6 +67,8 @@ export default {
         this.sources = data.sources || [];
         this.caseTypes = data.case_types || [];
         this.workshopActive = !!data.workshop_active;
+        this.welcomeDefaults = data.welcome_defaults || {};
+        this.closingDefaults = data.closing_defaults || {};
         this.openFromQuery();
       } catch (e) {
         useAlert(e.response?.data?.error || this.t('LOAD_ERROR'));
@@ -390,6 +394,8 @@ export default {
       :sources="sources"
       :case-types="caseTypes"
       :workshop-active="workshopActive"
+      :welcome-default="welcomeDefaults.customers || ''"
+      :closing-defaults="closingDefaults"
       :initial-step="$route.query.step || ''"
       @close="modal = null"
       @saved="onSaved"
@@ -404,6 +410,8 @@ export default {
       :taken-inbox-ids="takenFor(modal.agent, modal.entry.kind)"
       :calendar-users="calendarUsers"
       :sources="sources"
+      :welcome-default="welcomeDefaults[modal.entry.kind] || ''"
+      :closing-defaults="closingDefaults"
       @close="modal = null"
       @saved="onSaved"
     />

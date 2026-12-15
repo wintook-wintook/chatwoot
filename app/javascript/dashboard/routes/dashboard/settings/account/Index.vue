@@ -14,10 +14,15 @@ import { FEATURE_FLAGS } from '../../../../featureFlags';
 import semver from 'semver';
 import AccountBrandSettings from './AccountBrandSettings.vue'; // feat/apariencia B1
 import AccountAssistantSettings from './AccountAssistantSettings.vue'; // Asistente (Dali)
+import AccountStorageSettings from './AccountStorageSettings.vue'; // Almacenamiento y archivos (2026-12-11)
 import { getLanguageDirection } from 'dashboard/components/widgets/conversation/advancedFilterItems/languages';
 
 export default {
-  components: { AccountBrandSettings, AccountAssistantSettings },
+  components: {
+    AccountBrandSettings,
+    AccountAssistantSettings,
+    AccountStorageSettings,
+  },
   props: {
     section: { type: String, default: '' },
   },
@@ -275,6 +280,7 @@ export default {
       />
     </form>
     <AccountBrandSettings v-if="!uiFlags.isFetchingItem && shows('brand')" />
+    <AccountStorageSettings v-if="!uiFlags.isFetchingItem && shows('brand')" />
     <!-- ID de la cuenta y versión al final (2026-12-03: en General, después de Logo y colores). -->
     <template v-if="!uiFlags.isFetchingItem && shows('data')">
       <div

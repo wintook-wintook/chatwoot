@@ -1,0 +1,115 @@
+{
+  "CLIENT_FILES": {
+    "TITLE": "Archivos",
+    "HINT": "Todo lo de este cliente en un solo lugar: lo que sube en su portal, los adjuntos de sus conversaciones, la bitácora de la orden, los reportes, los pagos y lo que subas aquí. Nada se copia: cada archivo sigue en su lugar.",
+    "UPLOAD": "Subir archivo",
+    "UPLOADING": "Subiendo…",
+    "UPLOADED": "Archivo agregado al expediente",
+    "SEARCH": "Buscar por nombre",
+    "EMPTY": "Todavía no hay archivos.",
+    "EMPTY_FILTERED": "Ningún archivo con esos filtros.",
+    "LOAD_ERROR": "No se pudieron cargar los archivos",
+    "SAVE_ERROR": "No se pudo guardar",
+    "MORE": "Ver más",
+    "TOTAL": "{count} archivos",
+    "GROUP_BY": "Agrupar por",
+    "GROUP": {
+      "source": "Origen",
+      "case": "Caso",
+      "category": "Categoría",
+      "none": "Sin agrupar"
+    },
+    "NO_CASE": "Sin caso",
+    "FILTER": {
+      "CATEGORY": "Categoría",
+      "SOURCE": "Origen",
+      "DIRECTION": "Quién",
+      "ALL": "Todos"
+    },
+    "UNCLASSIFIED": "Sin clasificar",
+    "DIRECTION": {
+      "client": "Lo mandó el cliente",
+      "team": "Nosotros"
+    },
+    "SOURCE": {
+      "upload": "Subido aquí",
+      "portal_upload": "Portal · Mis documentos",
+      "portal_task": "Portal · tareas del cliente",
+      "conversation": "Conversación",
+      "work_log": "Orden de trabajo",
+      "task_report": "Reportes",
+      "payment": "Pagos",
+      "deadline": "Vencimientos",
+      "link": "Liga agregada"
+    },
+    "VISIBLE": "El cliente lo ve en su portal",
+    "VISIBLE_SHORT": "Visible al cliente",
+    "INTERNAL": "Interno",
+    "BY": "por {name}",
+    "VIEW": "Ver",
+    "DOWNLOAD": "Descargar",
+    "CATEGORY": "Categoría",
+    "MOVE": "Caso",
+    "OPEN_CASE": "Abrir {folio}",
+    "OPEN_CONVERSATION": "Ver la conversación",
+    "DELETE": "Borrar",
+    "HIDE": "Quitar del expediente",
+    "CONFIRM_DELETE": "¿Borrar «{name}»? Se borra el archivo.",
+    "CONFIRM_HIDE": "¿Quitar «{name}» del expediente? El archivo sigue donde nació (la conversación, la tarea…).",
+    "REMOVED": "Listo",
+    "UPLOAD_MODAL": {
+      "TITLE": "Subir archivo al expediente",
+      "FILE": "Archivo",
+      "CASE": "Caso (opcional)",
+      "SAVE": "Guardar",
+      "CANCEL": "Cancelar",
+      "RULES": "PDF, Word, Excel, PowerPoint, CSV, texto o imágenes, hasta {max} MB. Se guarda en el Drive de la empresa.",
+      "URL": "Liga (Google Docs, Sheets, Drive o cualquier página)",
+      "NAME": "Nombre (opcional)",
+      "URL_PLACEHOLDER": "https://docs.google.com/…"
+    },
+    "SAVE_FROM_MESSAGE": "Guardar en el expediente",
+    "SAVED_FROM_MESSAGE": "Guardado en el expediente del cliente",
+    "PICK_DRIVE": "Buscar en Drive",
+    "ADD_LINK": "Agregar liga",
+    "DRIVE_OFF": "Para subir archivos, el Administrador conecta el Google Drive de la empresa en Ajustes › Tu empresa; mientras, agrega ligas.",
+    "TOO_BIG": "El archivo pesa {mb} MB; lo más que se acepta son {max} MB.",
+    "OPEN": "Abrir",
+    "STORAGE": {
+      "drive": "Google Drive",
+      "link": "Liga"
+    },
+    "HINT_SHORT": "Todo lo del cliente en un solo lugar: lo de su portal, sus conversaciones, órdenes, reportes, pagos y lo que agregues aquí.",
+    "PICK_HINT": "¿Ya está en el Drive de la empresa? Búscalo y escógelo; no tienes que copiar la liga.",
+    "PICK_AGAIN": "Escoger otros",
+    "LINK_TITLE": "Agregar liga",
+    "NEW": {
+      "BUTTON": "Nuevo",
+      "TITLE": {
+        "document": "Nuevo documento",
+        "spreadsheet": "Nueva hoja de cálculo",
+        "presentation": "Nueva presentación"
+      },
+      "KIND": {
+        "document": "Documento",
+        "spreadsheet": "Hoja de cálculo",
+        "presentation": "Presentación"
+      },
+      "ICON": {
+        "document": "📝",
+        "spreadsheet": "📊",
+        "presentation": "📽️"
+      },
+      "NAME": "Nombre",
+      "PLACEHOLDER": {
+        "document": "Por ejemplo: Contrato de servicio",
+        "spreadsheet": "Por ejemplo: Inventario de equipos",
+        "presentation": "Por ejemplo: Propuesta comercial"
+      },
+      "WHERE_CASE": "Se crea en el Google Drive de la empresa, en la carpeta del caso, y se abre en otra pestaña para que empieces.",
+      "WHERE_CLIENT": "Se crea en el Google Drive de la empresa, en la carpeta del cliente, y se abre en otra pestaña para que empieces.",
+      "SAVE": "Crear y abrir",
+      "CREATED": "Creado en Drive y agregado al expediente"
+    }
+  }
+}

@@ -245,6 +245,11 @@ class ActionCableConnector extends BaseActionCableConnector {
         key: 'AGENDA_PARTICIPANTS.TOAST',
         icon: 'alert',
       },
+      // Tablero de control — un indicador se puso en amarillo o rojo (el texto es su diagnóstico).
+      control_board_alert: {
+        key: 'AGENDA_PARTICIPANTS.TOAST',
+        icon: 'alert',
+      },
       // Tareas con el cliente — avanzó, comentó o completó en su portal.
       client_task_update: {
         key: 'CASE_TICKETS.TASKS.INBOX.TOAST_CLIENT_TASK',

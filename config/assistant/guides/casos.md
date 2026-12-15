@@ -5,7 +5,7 @@ areas: [sales, service]
 keywords: [caso, casos, folio, crear caso, nuevo caso, caso interno, ligar a un cliente, quitar de interno, ticket, responsable, equipo, vencimiento, vence, cambiar estado, cerrar caso, cancelar caso, reabrir, tareas pendientes, conversaciones del caso, ligar conversacion, agregar conversacion, mover conversacion, mover a otro caso, hacer principal, cambiar conversacion principal, nota, agendar, lista, tablero, dashboard, varios casos, tomar, siguiente paso, sin siguiente paso, agente, robot, sin agente, con agente, seguimiento ia, quien atiende, editar caso, copiar folio, filtros, vistas guardadas, guardar vista, buscar caso, mias, no asignadas, mostrar cerrados, casos relacionados, uso interno, tareas que se repiten, pendientes, vincular caso, documentar cierre, escalar, sla vencido, categoria, servicio afectado, prioridad]
 pages: [cases, service_cases, opportunities, case, case_types, case_folio, case_module_settings]
 sources: [app/javascript/dashboard/views/gestorTickets/Index.vue, app/javascript/dashboard/views/gestorTickets/Kanban.vue, app/javascript/dashboard/views/gestorTickets/TicketDetail.vue, app/javascript/dashboard/views/gestorTickets/CaseTicketInternalModal.vue, app/javascript/dashboard/views/gestorTickets/AssignClientModal.vue, app/javascript/dashboard/views/gestorTickets/CaseRelations.vue, app/javascript/dashboard/views/gestorTickets/CaseClassSwitcher.vue, app/javascript/dashboard/views/gestorTickets/filters/*.vue, app/javascript/dashboard/views/gestorTickets/activity/*.vue, app/javascript/dashboard/views/gestorTickets/stage/*.vue, app/javascript/dashboard/views/gestorTickets/conversation/LinkConversationModal.vue, app/controllers/api/v1/accounts/case_conversations_controller.rb, app/controllers/concerns/case_conversation_moves.rb, app/javascript/dashboard/components/contacts/CaseTicket/TicketTasks.vue, app/javascript/dashboard/helper/caseFilters.js, app/controllers/api/v1/accounts/case_tickets_controller.rb]
-reviewed: 2026-12-07
+reviewed: 2026-12-10
 ---
 ## Para qué sirve
 Un caso es un trabajo con un cliente que empieza y termina: una oportunidad de venta (Ventas) o un caso de servicio, como un ticket de soporte, una orden de trabajo o un proyecto (Servicio). Cada caso junta su folio, su etapa, el responsable, las tareas, las conversaciones y todo lo que ha pasado. Lo propio de las oportunidades (monto, Ganada, Perdida, Posponer) está en la guía de oportunidades.
@@ -16,6 +16,7 @@ Un caso es un trabajo con un cliente que empieza y termina: una oportunidad de v
 - En los dos eliges la forma de ver: Tablero (por etapas), Lista o Dashboard. Se recuerda la última que usaste, y también tus filtros.
 - Debajo eliges de quién: «Mías», «No asignadas» o «Todas» («Todos» en Soporte; «Míos», «No asignados», «Todos» en Proyectos).
 - El folio es el número del caso. Se arma solo con el prefijo del tipo de caso y un consecutivo; el administrador lo ajusta en Ajustes › Casos y etapas › Configuración de folio.
+- «Más ▾» › «Archivos»: todos los archivos del caso (lo que mandó el cliente por la conversación o su portal, la bitácora, los reportes y lo que subas). Ver [[expediente_cliente]].
 
 ## Cómo se hace
 ### Crear un caso

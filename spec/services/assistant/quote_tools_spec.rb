@@ -63,6 +63,14 @@ RSpec.describe Assistant::QuoteTools do
     expect(result[:result][:error]).to include('permiso')
   end
 
+  it 'la palabra en el nombre pesa más que en la descripción: no pregunta entre dos que no empatan' do
+    account.catalog_items.create!(name: 'Facial hidratante', kind: :service, price: 700, description: 'Limpieza e hidratación profunda')
+    deep = account.catalog_items.create!(name: 'Limpieza facial profunda', kind: :service, price: 850)
+    found = tools.call('search_catalog', { 'query' => 'limpieza facial profunda' })[:result]
+    expect(found[:items].first[:id]).to eq(deep.id)
+    expect(found[:note]).to be_nil
+  end
+
   it 'lista las cotizaciones del cliente' do
     executor.call('create_quote', propose([{ 'catalog_item_id' => service.id, 'quantity' => 1 }])[:proposal]['payload'])
     listed = tools.call('list_quotes', { 'contact_id' => contact.id })[:result][:quotes]
@@ -105,12 +113,12 @@ RSpec.describe Assistant::QuoteTools do
       item = [{ 'catalog_item_id' => service.id, 'quantity' => 1 }]
       tools.turn = { question: 'cotiza un mantenimiento', said: 'cotiza un mantenimiento' }
       blocked = tools.call('propose_create_quote', { 'contact_id' => jane.id, 'items' => item })
-      expect(blocked[:result][:error]).to include('para qué cliente')
+      expect(blocked[:result][:error]).to include('con qué cliente')
 
       tools.turn = { question: 'para mario', said: 'cotiza un mantenimiento para mario' }
       expect(propose(item)[:proposal]).to be_present
 
-      tools.turn = { question: 'cotízale esto', said: 'cotízale esto', viewing_contact: jane.id }
+      tools.turn = { question: 'cotízale esto', said: 'cotízale esto', context: { 'contact_id' => jane.id } }
       expect(tools.call('propose_create_quote', { 'contact_id' => jane.id, 'items' => item })[:proposal]).to be_present
     end
   end

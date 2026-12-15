@@ -24,6 +24,11 @@ module Motor2::CampaignPersuasion
                 'Recordatorio: retoma lo que se le mandó y destaca UN beneficio concreto de LA FICHA (precio, ahorro, lo que incluye)',
                 'Otro ángulo: adelántate a la duda u objeción más común (de las preguntas autorizadas) o usa lo de este contacto',
                 LAST_URGENCY],
+    'appointments' => ['Es el primer mensaje: preséntate en corto con lo que hace la empresa y, si hay, el gancho de LA FICHA; sin ' \
+                       'ligas ni la información completa; termina preguntando si le gustaría agendar o saber más.',
+                       'Recordatorio: retoma lo que se le mandó y destaca UN beneficio concreto (el gancho o por qué elegirnos)',
+                       'Otro ángulo: adelántate a la duda u objeción más común (de las preguntas autorizadas) o usa lo de este contacto',
+                       LAST_URGENCY],
     'invite' => ['Es el primer mensaje: corto, sin ligas ni la información completa; termina preguntando si le gustaría que le cuentes.',
                  'Recordatorio: retoma la invitación y destaca UN beneficio concreto del evento (qué va a ver, para qué le sirve)',
                  'Otro ángulo: adelántate a la duda más común (costo, duración, si se graba) de las preguntas autorizadas',
@@ -42,7 +47,12 @@ module Motor2::CampaignPersuasion
                  'mejorar); todavía no hagas la primera pregunta.',
                  'Recordatorio: es un minuto y su opinión cuenta; pregúntale si te la regala',
                  'Otro ángulo: para facilitarle, hazle directamente la PRIMERA pregunta de la encuesta',
-                 'Es el ÚLTIMO mensaje: agradécele de todos modos y déjale la puerta abierta para contestar cuando pueda']
+                 'Es el ÚLTIMO mensaje: agradécele de todos modos y déjale la puerta abierta para contestar cuando pueda'],
+    'communicate' => ['Es el primer mensaje: comunica en corto y claro lo de LA FICHA (o el saludo); no vendas ni pidas nada. ' \
+                      'Aquí NO hace falta terminar con pregunta.',
+                      'Recordatorio amable de lo que se comunicó, con el dato más útil de LA FICHA',
+                      'Otro ángulo: adelántate a la duda más común (de las preguntas autorizadas), sin vender',
+                      'Es el ÚLTIMO mensaje: recuérdalo en una frase, sin presionar']
   }.freeze
 
   # touch: el número de mensaje (1 = el primero); total: cuántos salen.
@@ -51,7 +61,7 @@ module Motor2::CampaignPersuasion
     link = how[:link].to_s
     return "Ya dio clic en la liga pero no ha contestado: pregúntale en corto si pudo hacerlo y ofrécele ayuda#{link}. #{ALWAYS}" if how[:clicked]
 
-    "No ha contestado. #{angle(touch, total, how[:kind])}#{link} #{length(how[:email])} #{ALWAYS}"
+    "No ha contestado. #{angle(touch, total, how[:kind])}#{link} #{length(how[:email])} #{always(how[:kind])}"
   end
 
   # El primer mensaje con la ventana abierta (WhatsApp), según el tipo.
@@ -66,6 +76,9 @@ module Motor2::CampaignPersuasion
   end
 
   def angles(kind) = ANGLES.fetch(kind.to_s, ANGLES['offer'])
+
+  # Comunicar no persigue nada: no hace falta cerrar con pregunta.
+  def always(kind) = kind.to_s == 'communicate' ? ALWAYS.sub(/termina con UNA sola pregunta.*\z/, 'no hace falta terminar con pregunta.') : ALWAYS
 
   def length(email) = email ? 'Más corto que el anterior: 1 o 2 párrafos.' : 'Muy corto: 1 o 2 renglones, 1 emoji como mucho.'
 end

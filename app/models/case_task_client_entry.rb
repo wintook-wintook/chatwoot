@@ -1,13 +1,8 @@
 # frozen_string_literal: true
 
-# Tareas con el cliente — lo que pasa en una tarea que trabaja el cliente en su portal:
-#   started (la empezó) · comment · file (subió un archivo) · done (la completó)
-#   returned (nosotros la regresamos a pendiente, con el porqué) · reply (le respondimos)
-# Las del cliente llevan contact; las nuestras, user. Cada una queda en la actividad del
-# caso (task_client_update). La crea ClientTasks::Recorder.
 class CaseTaskClientEntry < ApplicationRecord
   KINDS = %w[started comment file done returned reply].freeze
-  MAX_FILE_SIZE = 20.megabytes
+  MAX_FILE_SIZE = UploadRules.max_bytes(:field) # 10 MB (reglas de archivos 2026-12-11)
 
   belongs_to :account
   belongs_to :case_task
@@ -16,6 +11,8 @@ class CaseTaskClientEntry < ApplicationRecord
   belongs_to :user, optional: true
 
   has_one_attached :file
+  include UploadRulesCheck
+  upload_rules :file, context: :field # lo sube el cliente: sin tope de espacio
 
   validates :kind, inclusion: { in: KINDS }
   validates :content, length: { maximum: 5000 }
@@ -36,10 +33,7 @@ class CaseTaskClientEntry < ApplicationRecord
   private
 
   def file_rules
-    return errors.add(:file, 'es obligatorio') if kind == 'file' && !file.attached?
-    return unless file.attached?
-
-    errors.add(:file, 'es muy grande (máximo 20 MB)') if file.blob.byte_size > MAX_FILE_SIZE
+    errors.add(:file, 'es obligatorio') if kind == 'file' && !file.attached?
   end
 
   def log_on_case

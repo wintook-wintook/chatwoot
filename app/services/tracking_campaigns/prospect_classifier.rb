@@ -132,7 +132,7 @@ class TrackingCampaigns::ProspectClassifier
 
   # D15: un solo toque, a los 30 días, nunca sábado ni domingo.
   def not_now_at
-    time = (@message.created_at + NOT_NOW_DAYS.days).in_time_zone(@tracking.inbox&.timezone.presence || 'UTC')
+    time = (@message.created_at + NOT_NOW_DAYS.days).in_time_zone(TrackingCampaigns::Zone.name(@tracking.inbox))
     time += 1.day while time.saturday? || time.sunday?
     time
   end

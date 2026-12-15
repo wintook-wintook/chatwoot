@@ -85,7 +85,7 @@ class Motor2::Runner < Cases::Ai::BaseService
     content = first_answer(messages)
     return Result.new(error: ['El modelo no respondió.', @error].compact.join(' — '), trace: @trace.to_h) if content.nil?
 
-    reply = final_reply(@silent ? '' : with_welcome(polish(finish(review(messages, clean(content))))))
+    reply = final_reply(@silent ? '' : communicate_ending(with_welcome(polish(finish(review(messages, clean(content)))))))
     Result.new(reply: reply, decision: @decision, trace: @trace.to_h, attachments: @attachments, after: @after, labels: labels)
   end
 
@@ -136,12 +136,18 @@ class Motor2::Runner < Cases::Ai::BaseService
         messages << { role: 'tool', tool_call_id: call['id'], content: result.to_json }
       end
     end
-    nil
+    wrap_up(messages)
   end
 
-  def complete(messages)
+  # 2026-12-15: se acabaron las vueltas (buscó y buscó sin escribir): una última respuesta sin herramientas, con lo que ya
+  # encontró. Antes se perdía el turno y el cliente se quedaba sin respuesta.
+  WRAP_UP = 'Ya no puedes usar herramientas en este turno: contesta AHORA al cliente con lo que ya encontraste.'
+
+  def wrap_up(messages) = complete([*messages, { role: 'system', content: WRAP_UP }], tool_choice: 'none')&.dig('content').to_s.presence
+
+  def complete(messages, tool_choice: 'auto')
     body = { model: AiModels::AGENTS, messages: messages, temperature: 0.4,
-             max_tokens: MAX_TOKENS, tools: tool_definitions, tool_choice: 'auto' }
+             max_tokens: MAX_TOKENS, tools: tool_definitions, tool_choice: tool_choice }
     response = http.request(request(body))
     ai_health(response)
     return JSON.parse(response.body).dig('choices', 0, 'message') if response.is_a?(Net::HTTPSuccess)
@@ -190,10 +196,7 @@ class Motor2::Runner < Cases::Ai::BaseService
   end
 
   # --- revisiones ---------------------------------------------------------------------
-  def clean(content)
-    text = content.to_s.strip
-    text.include?(NO_MESSAGE) ? '' : text
-  end
+  def clean(content) = content.to_s.strip.then { |text| text.include?(NO_MESSAGE) ? '' : text }
 
   def review(messages, text)
     return text if text.blank?
@@ -232,11 +235,14 @@ class Motor2::Runner < Cases::Ai::BaseService
 
   # Un monto que no aparece en nada de lo que vio (instrucciones, fuentes, plática).
   def unsourced?(text)
-    seen = digits(@seen.join("\n"))
+    seen = digits(@seen.join("\n")) + said_amounts
     (text.scan(MONEY) + (find_skill('conversation') ? text.scan(MEASURE) : [])).any? { |amount| seen.exclude?(amount_key(amount)) }
   end
 
   def digits(text) = text.scan(/\d[\d,.]*/).to_set { |n| amount_key(n) }
+
+  # «200 mil» del cliente es $200,000 (2026-12-15: el presupuesto que dijo no contaba como visto y la respuesta se borraba).
+  def said_amounts = ContactTrackings::SheetNumbers.money(@seen.join("\n")).to_set { |v| amount_key(v.to_i.to_s) }
 
   # «$1,200», «1,200.0» y «1200.00» son el mismo monto: sin separadores ni centavos en cero.
   # El signo que sigue al número («245000.0,» en un JSON, «$245,000.» al final de la frase) no es parte del monto.

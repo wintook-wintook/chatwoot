@@ -49,7 +49,7 @@ Si un administrador también quiere ver todas las bandejas, debe agregarse a cad
 5. Pulsa «Guardar». «Usar los tiempos sugeridos» pone 15 y 45 minutos (en correo, 4 h y 24 h). En la lista de bandejas sale la marca «Escalamiento: 15 / 45 min» en las que lo tienen.
 Cómo funciona:
 - Cuenta desde el primer mensaje del cliente sin respuesta, o desde que el agente de IA lo pasó a una persona (su «te paso con un asesor» no cuenta como respuesta). Se reinicia cuando alguien le contesta (la respuesta de un agente de IA sí cuenta). Si el cliente vuelve a escribir, empieza de nuevo.
-- Manda sobre el plazo «Al pasarlo, ¿en cuánto tiempo le debe escribir alguien?» de los agentes listos y de las campañas: en una bandeja con escalamiento ese plazo no corre, para que nadie reciba dos avisos por la misma conversación.
+- Es lo único que avisa y escala cuando nadie le contesta a un cliente, también después de que un agente listo o una campaña lo pasa a una persona: desde el 15 de diciembre de 2026 los agentes y campañas ya no tienen su propio plazo y heredan el de la bandeja. En sus pantallas solo sale si la bandeja lo tiene prendido (con sus tiempos) o no.
 - Si la bandeja tiene «Horario de atención», solo cuenta el tiempo dentro del horario; si no, las 24 horas.
 - Si lo atiende un agente de IA y no contesta en 5 minutos, se avisa ya en el nivel 1 («La IA no ha contestado…»): algo falló.
 - Cada nivel avisa una sola vez por espera. Solo cuenta lo que empezó a esperar después de prenderlo (no avisa de golpe de las conversaciones viejas). Se revisa cada 5 minutos, sin IA.

@@ -84,8 +84,20 @@ module Motor2::Skills::AppointmentList
     add_booked_to_cart
     sourced({ ok: true, cita: local(starts_at), con: with, para: @for_whom, lugar: setting(:location).presence,
               servicios: chosen_names, desglose: services_breakdown, duracion_minutos: (length / 60).round,
-              nota: 'Confírmale día, hora, con quién y dónde; si viene «desglose», dáselo tal cual (subtotal, IVA y total) y lo ' \
-                    'que dura; pídele avisar con tiempo si no puede llegar.' }.compact)
+              nota: closing_note || 'Confírmale día, hora, con quién y dónde; si viene «desglose», dáselo tal cual (subtotal, IVA ' \
+                                    'y total) y lo que dura; pídele avisar con tiempo si no puede llegar.' }.compact)
+  end
+
+  # 2026-12-10: con mensaje final de la empresa al agendar (Motor2::Functions::ProspectClosing), el agente no se despide;
+  # si ese mensaje ya trae la cita ({{cita}}), tampoco la repite.
+  def closing_note
+    function = config.function
+    return nil unless state['closing_sent'].blank? && function.respond_to?(:closing_on_booking?) && function.closing_on_booking? &&
+                      Motor2::Skills::Finish.closing?(config, 'qualified')
+    return Motor2::Skills::Finish::CLOSING_NOTE if function.closing_template('qualified').match?(/\{\{\s*cita\s*\}\}/i)
+
+    'Confírmale día, hora, con quién y dónde (y el «desglose» si viene), sin despedirte: el sistema le manda el mensaje ' \
+      'final de la empresa.'
   end
 
   # La que quiere mover o cancelar: si solo hay una, esa; si hay varias, la que dice «cita» (hora, día, servicio o

@@ -11,6 +11,7 @@
   le enseñan y «Probar la matriz» los corre todos. Emite `saved` con el agente.
 -->
 <script>
+import closingPreview, { closingVarsText } from './closingPreview';
 import ReplyWait from './ReplyWait.vue';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
@@ -163,7 +164,8 @@ const blank = () => ({
   kind: 'customers',
   name: '',
   display_name: '',
-  enabled: true,
+  // 2026-12-10: todo agente listo nace apagado; se prende desde la lista o aquí.
+  enabled: false,
   sources: [],
   inbox_ids: [],
   files: {},
@@ -173,6 +175,9 @@ const blank = () => ({
     voice: {},
     voice_mode: 'company',
     welcome: '',
+    // Mensajes finales que manda el sistema (vacío: el agente se despide como antes).
+    case_message: '',
+    handoff_message: '',
     instructions: '',
     human: 'understand_first',
     not_client: 'serve',
@@ -233,6 +238,10 @@ export default {
     workshopActive: { type: Boolean, default: false },
     // Abrir en un paso (p. ej. ?step=workshop desde Catálogos › Tipos de taller).
     initialStep: { type: String, default: '' },
+    // La bienvenida con la que nace un agente nuevo, según su negocio (Motor2::Welcome).
+    welcomeDefault: { type: String, default: '' },
+    // Los mensajes finales con los que nace un agente nuevo { case, handoff } (Motor2::Welcome::CLOSINGS).
+    closingDefaults: { type: Object, default: () => ({}) },
   },
   emits: ['close', 'saved'],
   data() {
@@ -250,6 +259,31 @@ export default {
     };
   },
   computed: {
+    // Variables de los mensajes finales (sin {{cita}}: este agente no cierra al agendar).
+    closingVars() {
+      return {
+        vars: closingVarsText([
+          'contacto',
+          'agente',
+          'asesor',
+          'cuando',
+          'folio',
+        ]),
+      };
+    },
+    // {{contacto}} y {{agente}} para el texto de ayuda (con llaves literales).
+    welcomeVars() {
+      return { contact: '{{contacto}}', agent: '{{agente}}' };
+    },
+    // Cómo le llega la bienvenida a un cliente llamado Pedro (Motor2::Welcome hace lo mismo al mandarla).
+    welcomePreview() {
+      const text = (this.form.settings.welcome || '').trim();
+      if (!text) return '';
+      const agent = (this.form.display_name || '').trim() || 'el asistente';
+      return text
+        .replace(/\{\{\s*contacto\s*\}\}/gi, 'Pedro')
+        .replace(/\{\{\s*agente\s*\}\}/gi, agent);
+    },
     // «Qué atiende» usa todo el ancho (las áreas en dos columnas, sin el chat de prueba).
     wide() {
       return this.step === 'areas';
@@ -427,6 +461,12 @@ export default {
     c(key, params) {
       return this.$t(`${T}.CUSTOMERS.${key}`, params);
     },
+    closingPreview(text) {
+      return closingPreview(text, {
+        agent: this.form.display_name || '',
+        folio: 'C-1024',
+      });
+    },
     reset() {
       const base = blank();
       if (this.agent) {
@@ -468,6 +508,9 @@ export default {
         base.settings.quote.mode = hasCatalog ? 'draft' : 'off';
         // Lo que no tiene área va a quien lo crea (lo puede cambiar en «Cómo platica»).
         base.settings.user_id = this.currentUserId || '';
+        base.settings.welcome = this.welcomeDefault;
+        base.settings.case_message = this.closingDefaults.case || '';
+        base.settings.handoff_message = this.closingDefaults.handoff || '';
         this.form = base;
       }
       this.quick = !this.agent;
@@ -1452,7 +1495,50 @@ export default {
                 maxlength="500"
                 :placeholder="c('WELCOME_PLACEHOLDER')"
               />
+              <span class="block mt-1 text-xs text-slate-500">{{
+                t('TALK.WELCOME_VARS', welcomeVars)
+              }}</span>
+              <span
+                v-if="welcomePreview"
+                class="block mt-1 text-xs text-slate-600 dark:text-slate-300"
+              >
+                {{ t('TALK.WELCOME_PREVIEW', { text: welcomePreview }) }}
+              </span>
             </label>
+            <fieldset
+              class="flex flex-col gap-2 p-3 border rounded-lg border-slate-100 dark:border-slate-700"
+              data-test="closing-messages"
+            >
+              <legend class="px-1 text-sm font-semibold">
+                {{ t('AT_QUALIFY.CLOSINGS') }}
+              </legend>
+              <p class="m-0 text-xs text-slate-500">
+                {{ t('AT_QUALIFY.CLOSINGS_HINT', closingVars) }}
+              </p>
+              <label
+                v-for="field in ['case_message', 'handoff_message']"
+                :key="field"
+                class="block"
+              >
+                <span class="field-label">{{ c(`CLOSING.${field}`) }}</span>
+                <textarea
+                  v-model="form.settings[field]"
+                  rows="2"
+                  maxlength="500"
+                  :placeholder="t('AT_QUALIFY.EMPTY_PLACEHOLDER')"
+                />
+                <span
+                  v-if="closingPreview(form.settings[field])"
+                  class="block mt-1 text-xs text-slate-600 dark:text-slate-300"
+                >
+                  {{
+                    t('TALK.WELCOME_PREVIEW', {
+                      text: closingPreview(form.settings[field]),
+                    })
+                  }}
+                </span>
+              </label>
+            </fieldset>
             <div
               v-for="rule in ['human', 'not_client', 'identify']"
               :key="rule"

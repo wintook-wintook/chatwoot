@@ -23,11 +23,19 @@ class Motor2::Reply
     return opt_out! if opt_out_requested?
     return if TrackingCampaigns::HandoffAttention.seller_owns?(@conversation)
 
+    Motor2::AfterGoal.during(@tracking) { attend } # ya lo había logrado: se le contesta igual
+  end
+
+  private
+
+  def attend
     Motor2::FollowUp.revive!(@tracking) # contestó después del último recordatorio
     note_replied_touch!
     # Con seguimiento corto (Motor2::FollowUp), ese manda y los toques que faltaban ya no salen; si no, queda un solo
     # toque de recuperación en 3 días hábiles (ProspectReply).
-    if Motor2::FollowUp.plan_for(@config.function)
+    if TrackingCampaigns::CommunicateRepeats.applies?(@tracking.tracking_campaign)
+      # Comunicar: las repeticiones siguen programadas; al tocar cada una, SendGate decide si todavía le llega.
+    elsif Motor2::FollowUp.plan_for(@config.function)
       stop_campaign_touches!
     else
       ContactTrackings::ProspectReply.call(@tracking, at: @message.created_at)
@@ -35,8 +43,6 @@ class Motor2::Reply
     TrackingCampaigns::ProspectClassifier.call(@tracking, @message)
     @tracking.with_lock { turn }
   end
-
-  private
 
   def text = @message.content.to_s
 
@@ -117,7 +123,7 @@ class Motor2::Reply
   def welcome!
     return false if @config.welcome.blank? || state['welcome_sent']
 
-    Motor2::Delivery.send_reply(@tracking, @conversation, @config.welcome)
+    Motor2::Delivery.send_reply(@tracking, @conversation, welcome_text)
     names = Motor2::Skills::Files.welcome_names(@tracking.tracking_template)
     ContactTrackings::EventFiles.deliver(@tracking.tracking_template, @conversation, names, Motor2::Delivery.sender(@config.account))
     state.files_sent.concat(@tracking.tracking_template.ai_agent_attachments.where(name: names).ids)
@@ -130,27 +136,67 @@ class Motor2::Reply
   def combined_welcome
     return nil unless @config.function && @config.welcome.present? && !state['welcome_sent']
 
-    @config.welcome
+    welcome_text
+  end
+
+  # Con {{contacto}} y {{agente}} llenos (Motor2::Welcome, 2026-12-10).
+  def welcome_text
+    Motor2::Welcome.render(@config.welcome, contact: @tracking.contact, agent_name: @config.display_name)
   end
 
   def answer(welcome: nil)
+    booked_before = booked_count
+    case_before = state['case_folio']
     result = Motor2::Runner.new(@config, state: state, conversation: @conversation, tracking: @tracking, welcome: welcome).call
     return failed(result.error) if result.error
 
     state['welcome_sent'] = true if welcome
-    deliver(result)
+    deliver(result, booked: booked_count > booked_before, case_created: state['case_folio'].present? && state['case_folio'] != case_before)
   end
 
-  def deliver(result)
-    Motor2::Delivery.send_reply(@tracking, @conversation, result.reply, trace: result.trace,
-                                                                        attachments: result.attachments.pluck(:signed_id))
-    state.files_sent.concat(result.attachments.pluck(:id)).uniq!
-    save_state
+  def deliver(result, booked: false, case_created: false)
+    kind = closing_kind(result.decision, booked, case_created)
+    # Con mensaje final de la empresa, primero lo que hace (asignar, oportunidad) para que lleve a quién y el folio.
+    early = kind && result.decision && kind != 'discarded'
+    if early
+      save_state # lo de este turno (respuestas, temperatura) para la nota y el registro del prospecto
+      apply_decision(result)
+    end
+    send_with_files(result, with_closing(result.reply, kind, booked))
     result.after.each(&:call)
     Motor2::Labels.apply(@conversation, result.labels)
-    Motor2::Outcomes.new(@tracking, @conversation, @config).apply(*result.decision) if result.decision
+    apply_decision(result) unless early
     Motor2::FollowUp.schedule!(@tracking, @config.function, result.reply) unless result.decision # si deja de contestar
   end
+
+  def send_with_files(result, text)
+    Motor2::Delivery.send_reply(@tracking, @conversation, text, trace: result.trace, attachments: result.attachments.pluck(:signed_id))
+    state.files_sent.concat(result.attachments.pluck(:id)).uniq!
+    save_state
+  end
+
+  def apply_decision(result)
+    Motor2::Outcomes.new(@tracking, @conversation, @config).apply(*result.decision) if result.decision
+  end
+
+  # --- mensaje final de la empresa (Motor2::Functions::ProspectClosing, 2026-12-10) ---------------------------------
+  def closing_kind(decision, booked, case_created)
+    decision = Motor2::Functions::CampaignTalk.closing_decision(@config.function, decision, @tracking)
+    Motor2::Functions::ProspectClosing.kind_for(@config.function, decision, booked: booked, sent: state['closing_sent'].present?,
+                                                                            case_created: case_created)
+  end
+
+  def with_closing(reply, kind, booked)
+    return reply unless kind
+
+    closing = Motor2::Functions::ProspectClosing.new(@config.function, kind, conversation: @conversation, state: state.to_h,
+                                                                             booked: booked, outcome: @tracking.reload.outcome).text
+    state['closing_sent'] = true if kind == 'qualified' && closing
+    Motor2::Functions::ProspectClosing.join(reply, closing, kind)
+  end
+
+  # Las citas que siguen en pie en la memoria (para saber si se agendó una en este turno).
+  def booked_count = Array(state['appointments']).count { |a| !a.to_h['cancelled'] } + (state['appointment'].present? ? 1 : 0)
 
   def failed(error)
     Rails.logger.error("[Motor2] seguimiento ##{@tracking.id}: #{error}")

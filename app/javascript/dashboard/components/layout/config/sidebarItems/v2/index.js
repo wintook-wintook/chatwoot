@@ -220,7 +220,12 @@ const CATALOG_GROUPS = [
     key: 'communication',
     icon: 'chat-multiple',
     label: 'CATALOG_GROUP_COMMUNICATION',
-    items: ['whatsapp_templates_index', 'follow_up_presets', 'surveys_catalog'],
+    items: [
+      'whatsapp_templates_index',
+      'email_signatures',
+      'follow_up_presets',
+      'surveys_catalog',
+    ],
   },
   {
     key: 'data',
@@ -314,6 +319,14 @@ const catalogItems = accountId => {
       capability: 'unit_inventory',
       toState: url('unit-types'),
       toStateName: 'unit_types',
+    },
+    // Las firmas de los correos de campaña, con imagen y texto.
+    {
+      icon: 'mail',
+      label: 'EMAIL_SIGNATURES',
+      toState: url('email-signatures'),
+      toStateName: 'email_signatures',
+      area: 'campaigns',
     },
     // Las recetas del Seguimiento IA (antes pestaña de «Cómo habla tu empresa»).
     {
@@ -867,11 +880,20 @@ const informes = (accountId, route) => {
       'organizations_dashboard',
       'case_ratings',
       'profitability',
+      'control_boards',
       'conversation_analysis',
       'route_sales_report',
     ],
     menuItems: [
       byName('business_summary_reports'),
+      // Tablero de control (Plan-Informes-BI, 2026-12-11): los tableros guardados con sus semáforos (módulo).
+      {
+        icon: 'arrow-trending-lines',
+        label: 'CONTROL_BOARDS',
+        capability: 'control_board',
+        toState: frontendURL(`accounts/${accountId}/control-boards`),
+        toStateName: 'control_boards',
+      },
       dashboard(
         `tickets/${COMMERCIAL}/metrics`,
         CLASS_VIEW_ROUTES.metrics,
@@ -1036,6 +1058,7 @@ const catalogos = accountId => ({
     'contract_types',
     'obligation_types',
     'follow_up_presets',
+    'email_signatures',
     'route_fleet',
     'sales_routes',
     'surveys_catalog',

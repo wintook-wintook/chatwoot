@@ -47,6 +47,16 @@ export default {
     matching() {
       return this.result?.matching ?? 0;
     },
+    // De los de este filtro o búsqueda, cuántos ya están quitados (con varias páginas y búsqueda no se sabe: todos).
+    removedHere() {
+      if (this.matching <= PER_PAGE)
+        return this.rows.filter(c => this.excluded.includes(c.id)).length;
+      if (this.bucket === 'excluded') return this.matching;
+      return this.filtered ? 0 : this.counts.excluded || 0;
+    },
+    toRemove() {
+      return this.matching - this.removedHere;
+    },
     pages() {
       return Math.max(1, Math.ceil(this.matching / PER_PAGE));
     },
@@ -225,24 +235,24 @@ export default {
         </span>
         <span class="flex flex-wrap gap-2 ml-auto">
           <woot-button
-            v-if="matching && bucket !== 'excluded'"
+            v-if="toRemove && bucket !== 'excluded'"
             size="small"
             variant="smooth"
             color-scheme="alert"
             :is-loading="working"
             @click="bulk(true)"
           >
-            {{ t('REMOVE_ALL', { n: matching }) }}
+            {{ t('REMOVE_ALL', { n: toRemove }) }}
           </woot-button>
           <woot-button
-            v-if="matching && (bucket === 'excluded' || counts.excluded)"
+            v-if="removedHere"
             size="small"
             variant="smooth"
             color-scheme="secondary"
             :is-loading="working"
             @click="bulk(false)"
           >
-            {{ t('RESTORE_ALL', { n: matching }) }}
+            {{ t('RESTORE_ALL', { n: removedHere }) }}
           </woot-button>
           <woot-button
             v-if="matching"
@@ -320,7 +330,7 @@ export default {
           </tbody>
         </table>
         <p v-if="!rows.length" class="m-0 p-3 text-xs text-slate-500">
-          {{ t('NO_MATCH') }}
+          {{ t(filtered ? 'NO_MATCH' : 'NOBODY') }}
         </p>
       </div>
 

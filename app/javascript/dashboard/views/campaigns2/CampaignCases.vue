@@ -9,9 +9,11 @@
 <script>
 import Motor2CampaignsAPI from 'dashboard/api/motor2Campaigns';
 import { signatureOf } from './campaignFlow';
+import WaText from './waText';
 
 export default {
   name: 'CampaignCases',
+  components: { WaText },
   props: {
     payload: { type: Function, required: true },
     disabled: { type: Boolean, default: false },
@@ -99,6 +101,15 @@ export default {
       }
       this.running = false;
     },
+    // Lo que hizo, con palabras.
+    toolNames(tools) {
+      return tools
+        .map(name => {
+          const key = `CAMPAIGNS2.CASES.DID.${name}`;
+          return this.$te(key) ? this.$t(key) : name;
+        })
+        .join(', ');
+    },
     icon(result) {
       if (!result || result.running) return 'clock';
       return result.ok ? 'checkmark-circle' : 'dismiss-circle';
@@ -173,9 +184,9 @@ export default {
         <template v-if="results[c.key] && !results[c.key].running">
           <p
             v-if="results[c.key].reply"
-            class="m-0 ml-6 text-xs whitespace-pre-line text-slate-700 dark:text-slate-200"
+            class="m-0 ml-6 text-xs text-slate-700 dark:text-slate-200"
           >
-            {{ results[c.key].reply }}
+            <WaText :text="results[c.key].reply" />
           </p>
           <p
             class="m-0 ml-6 text-[11px]"
@@ -183,7 +194,7 @@ export default {
           >
             {{ results[c.key].reason }}
             <span v-if="(results[c.key].tools || []).length">
-              · {{ t('TOOLS', { names: results[c.key].tools.join(', ') }) }}
+              · {{ t('TOOLS', { names: toolNames(results[c.key].tools) }) }}
             </span>
           </p>
         </template>

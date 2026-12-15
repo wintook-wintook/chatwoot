@@ -30,4 +30,17 @@ class ExternalDb::Adapters::Base
   end
 
   def close; end
+
+  # El tope de renglones dentro de la consulta (2026-12-11): «SELECT [DISTINCT] …» → con FIRST/TOP. Lo que no empieza
+  # con SELECT (WITH …) o ya trae su tope se queda igual (el QueryRunner igual corta en Ruby).
+  def limit_rows(sql, limit)
+    return sql unless limit.to_i.positive? && sql.match?(/\A\s*select\b/i) && !sql.match?(/\A\s*select\s+(distinct\s+)?(first|top)\b/i)
+
+    sql.sub(/\A(\s*select\s+(?:distinct\s+)?)/i) { "#{Regexp.last_match(1)}#{limit_clause(limit.to_i)} " }
+  end
+
+  def limit_clause(limit) = "TOP (#{limit})"
+
+  # Segundos máximos de una consulta (options['timeout'], 20 por omisión).
+  def timeout_seconds = (@conn.options['timeout'].presence || 20).to_i.clamp(1, 300)
 end

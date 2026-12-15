@@ -45,6 +45,11 @@ pieces:
     for: "Saber cómo te califican tus clientes y no perder a los que se van (cualquier giro)"
     ask: "¿Te gustaría saber qué tan contentos quedan tus clientes después de atenderlos?"
     sets: "modules.surveys + surveys (service al cerrar casos, workshop al entregar en taller, visit al reportar visitas, purchase después de comprar, event después de un evento, renewal antes de renovar contratos, nps cada 3 meses, interview entrevista de diagnóstico)"
+  control_board:
+    name: "Módulo Tablero de control"
+    for: "Dueños y directores que quieren ver cómo va su empresa en semáforos, con avisos cuando algo se pone en rojo (cualquier giro)"
+    ask: "¿Te gustaría ver cómo va tu empresa en un tablero con metas y que te avise cuando algo se ponga en rojo?"
+    sets: "modules.control_board (los tableros se arman después en la pestaña «Tableros de control» de este Constructor; ahí se abre una plantilla como borrador —Ventas y Cobranza, Atención, Servicio, Clientes o El negocio en un vistazo—, se quitan o ajustan indicadores y se guarda)"
   appointment_types:
     name: "Tipos de cita (agenda de citas y página de reservas)"
     for: "Quien da servicio con cita: estética, spa, consultorio, barbería, gimnasio, asesorías, servicio a domicilio"
@@ -54,7 +59,7 @@ pieces:
     name: "Agente Atención a prospectos"
     for: "Quien recibe prospectos por WhatsApp, Facebook o la página"
     ask: "¿Te escriben personas interesadas en comprar? ¿Quieres que la IA las atienda, las califique y agende o te las pase?"
-    sets: "agents (kind prospects; objective handoff|appointment|opportunity|collect; price_source catalog|canned|none|units; si agenda: appointment_type = el nombre de uno de sus tipos de cita y appointment_offer slots (horarios en el chat) | link (la liga de reservas; solo si el tipo es público) | both)"
+    sets: "agents (kind prospects; qualify_actions [opportunity, appointment] (lo que hace al calificar; se pueden juntar o ninguna) y qualify_handoff true|false (si al calificar o agendar lo pasa a una persona); objective handoff|appointment|opportunity|collect solo si no usas qualify_*; los mensajes de bienvenida y finales vienen escritos solos; price_source catalog|canned|none|units; si agenda: appointment_type = el nombre de uno de sus tipos de cita y appointment_offer slots (horarios en el chat) | link (la liga de reservas; solo si el tipo es público) | both)"
   customers_agent:
     name: "Agente Atención a clientes"
     for: "Quien ya tiene clientes que escriben por soporte, compras o pagos"
@@ -106,6 +111,16 @@ pieces:
     for: "Empresas con varias personas por área (ventas, soporte, cobranza) para repartir las conversaciones"
     ask: "¿Tu gente se divide por áreas, como ventas y soporte?"
     sets: "teams ['Ventas', 'Soporte'] (los integrantes los agrega él en Ajustes › Equipos)"
+  file_categories:
+    name: "Categorías del expediente del cliente (pestaña Archivos)"
+    for: "Quien guarda documentos de sus clientes: contratos, facturas, identificaciones, planos, constancias, fotos de entrada"
+    ask: "¿Qué documentos te mandan tus clientes o les entregas? (contratos, facturas, INE, planos, constancias…)"
+    sets: "file_categories ['Constancia', 'Planos'] (cada cuenta ya trae Contrato, Factura, Identificación, Evidencia, Plano y Otro; agrega solo las de su giro)"
+  email_signatures:
+    name: "Firmas de correo"
+    for: "Quien manda campañas por correo y quiere que salgan con su firma: logo, nombre, teléfono, WhatsApp y página"
+    ask: "¿Con qué datos quieres firmar tus correos: nombre, puesto, teléfono, WhatsApp y página?"
+    sets: "email_signatures [{ name, person, role, company, phone, whatsapp, email, website, address }] (solo datos que él dio; la imagen la sube él en Catálogos › Firmas de correo)"
   campaigns:
     name: "Campañas (en borrador)"
     for: "Quien quiere escribirle a muchos clientes: ofrecer algo, invitar a un evento, reactivar a los que no compran, cobrar renovaciones o encuestar"

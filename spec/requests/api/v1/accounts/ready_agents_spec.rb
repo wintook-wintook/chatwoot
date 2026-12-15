@@ -13,7 +13,7 @@ RSpec.describe 'Ready Agents API' do
   let(:params) do
     { ready_agent: { kind: 'prospects', name: 'Prospectos Facebook', display_name: 'Sofi', enabled: true, inbox_ids: [inbox.id],
                      settings: { objective: 'handoff', questions: 'qué busca', only_prospects: 'false', instructions: 'Sé breve',
-                                 question_list: ['¿Qué buscas?'] } } }
+                                 question_list: ['¿Qué buscas?'], welcome: '' } } }
   end
 
   def create_agent(extra = {})
@@ -104,6 +104,23 @@ RSpec.describe 'Ready Agents API' do
     saved = create_agent(settings: settings).motor2['answers']
     expect(saved).to include('price_flow' => 'asked', 'price_mode' => 'asked', 'offer_count' => '2', 'photos_mode' => 'ask',
                              'no_match' => 'advisor', 'units_too' => true, 'unit_type_ids' => [5])
+  end
+
+  # 2026-12-15 (Seminuevos Valera): «No, el agente sigue atendiéndolo» volvía a «lo pasa a una persona» al guardar.
+  it 'guarda «Al calificar» y los mensajes finales de prospectos' do
+    settings = params[:ready_agent][:settings].merge(
+      qualify_handoff: false, qualify_actions: %w[appointment], closing_message: '¡Listo, {{nombre}}!',
+      handoff_message: 'Te paso con Ana.', discard_message: 'Gracias por escribir.'
+    )
+    saved = create_agent(settings: settings).motor2['answers']
+    expect(saved).to include('qualify_handoff' => false, 'qualify_actions' => %w[appointment], 'closing_message' => '¡Listo, {{nombre}}!',
+                             'handoff_message' => 'Te paso con Ana.', 'discard_message' => 'Gracias por escribir.')
+  end
+
+  it 'guarda los mensajes finales de clientes y «si no se sabe de qué empresa es»' do
+    saved = create_agent(kind: 'customers', settings: { case_message: 'Tu folio es {{folio}}.', handoff_message: 'Te paso con soporte.',
+                                                        identify: 'no' }).motor2['answers']
+    expect(saved).to include('case_message' => 'Tu folio es {{folio}}.', 'handoff_message' => 'Te paso con soporte.', 'identify' => 'no')
   end
 
   it 'prenderlo o apagarlo desde la lista no borra su configuración' do

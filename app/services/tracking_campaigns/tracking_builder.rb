@@ -113,7 +113,17 @@ class TrackingCampaigns::TrackingBuilder
   def max_attempts = template.follow_up_attempts
 
   def tracking_attributes(conversation_id)
-    base_attributes(conversation_id).merge(@campaign.motor2? ? TrackingCampaigns::Motor2Brief.tracking_touches(@campaign) : {})
+    base_attributes(conversation_id).merge(@campaign.motor2? ? campaign_touches : {})
+  end
+
+  # Comunicar: el primer mensaje y sus repeticiones en fechas (TrackingCampaigns::CommunicateRepeats).
+  def campaign_touches
+    touches = TrackingCampaigns::Motor2Brief.tracking_touches(@campaign)
+    return touches unless TrackingCampaigns::CommunicateRepeats.applies?(@campaign)
+    # En «Prueba real» no se esperan las fechas: salen cada pocos minutos, como los toques de las demás.
+    return TrackingCampaigns::CommunicateRepeats.test_touches(touches) if @campaign.test_run?
+
+    touches.merge(TrackingCampaigns::CommunicateRepeats.tracking_attributes(@campaign, @scheduled_for, touches))
   end
 
   # Campaña con Vendedor IA: los toques (cuántos, cada cuánto, plantilla de cada uno) son de la campaña.

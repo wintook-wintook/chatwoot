@@ -153,8 +153,8 @@ RSpec.describe TrackingCampaigns::Enroll do
       contact.update!(email: 'juan@dominio-muerto.mx')
       create(:conversation, account: account, inbox: inbox, contact: contact)
 
-      expect(enroll.reason).to eq('invalid_email')
-      expect(ContactTracking.count).to eq(0)
+      # Sin contar lo que dejan otras pruebas en la base (la de desarrollo es la misma).
+      expect { expect(enroll.reason).to eq('invalid_email') }.not_to change(ContactTracking, :count)
     end
 
     it 'el tope del día' do

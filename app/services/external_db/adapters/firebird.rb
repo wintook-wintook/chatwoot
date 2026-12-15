@@ -17,11 +17,17 @@ class ExternalDb::Adapters::Firebird < ExternalDb::Adapters::Base
     "Firebird OK (#{rows.size} fila de prueba)"
   end
 
+  # 2026-12-11 (BI0): con tiempo límite (antes podía quedarse colgada) — options['timeout'], 20 s por omisión.
   def select(sql, binds = [])
-    return connection.query(:hash, sql, *binds) unless legacy_charset?
+    Timeout.timeout(timeout_seconds, ConnectionError, "La consulta pasó de #{timeout_seconds} s") do
+      next connection.query(:hash, sql, *binds) unless legacy_charset?
 
-    connection.query(:hash, sql, *binds.map { |b| to_legacy(b) }).map { |row| row.transform_values { |v| from_legacy(v) } }
+      connection.query(:hash, sql, *binds.map { |b| to_legacy(b) }).map { |row| row.transform_values { |v| from_legacy(v) } }
+    end
   end
+
+  # Firebird: SELECT FIRST n … (en lugar de TOP).
+  def limit_clause(limit) = "FIRST #{limit}"
 
   def close
     @connection&.close

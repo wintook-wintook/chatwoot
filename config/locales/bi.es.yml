@@ -1,0 +1,63 @@
+es:
+  bi:
+    no_seller: Sin vendedor
+    no_client: Sin cliente
+    no_reason: Sin motivo
+    no_stage: Sin etapa
+    no_type: Sin tipo
+    no_data: sin dato
+    days: "%{n} días"
+    overdue_days: "vencido hace %{n} días"
+    lapsed_detail: "%{deals} compras · la última hace %{days} días"
+    ai_sources:
+      dali: Dali
+      constructor: Dali · Constructor
+      agents: Agentes listos y campañas
+      follow_up: Seguimiento IA
+      cases: IA de casos
+      other: Otros
+    errors:
+      unknown: "No existe la métrica «%{key}»."
+      denied: "No tienes acceso a «%{name}» (tu rol, «ver montos» o su módulo)."
+      decided: Esta propuesta ya se decidió.
+      module_off: El Tablero de control es un módulo; préndelo en Ajustes › Tu empresa › Módulos.
+      admin_only: Solo el Administrador arma tableros (en Dali · Constructor › Tableros).
+      not_visible: No tienes acceso a ese tablero.
+    how:
+      own: Solo lo tuyo (tu rol ve «solo lo suyo»).
+      seller: "Solo de %{name}."
+      all: Toda la empresa (lo que tu rol deja ver).
+      snapshot: Es una foto de ahora; el comparativo y la tendencia salen de las fotos diarias.
+    against:
+      previous: el periodo anterior
+      last_year: el año pasado
+    reasons:
+      informative: Informativo (sin meta ni regla).
+      no_data: Todavía no hay dato.
+      no_goal: Sin meta todavía (no hay presupuesto o historia para sugerirla).
+      no_history: Falta historia para comparar.
+      goal_up: "Va en %{pct}% de la meta (%{target})."
+      goal_down: "Está en %{pct}% del tope (%{target})."
+      up_vs: "%{pct}% arriba de %{against}."
+      down_vs: "%{pct}% abajo de %{against}."
+      trend: "%{n} periodos seguidos empeorando."
+    diagnosis:
+      change: "Contra el periodo anterior: %{sign}%{pct}%."
+      top: "Pesan más: %{names}."
+      list: "Hay %{n} en «%{name}»."
+    task:
+      title: "Revisar: %{name}"
+      who: "A quién:"
+      from: "Propuesta del Tablero de control «%{board}»."
+    templates_label: Plantillas
+  notifications:
+    notification_title:
+      control_board_alert_red: "🔴 %{title}"
+      control_board_alert_yellow: "🟡 %{title}"
+  external_db:
+    read_only:
+      not_select: La conexión es de solo lectura; la consulta debe empezar con SELECT o WITH.
+      one_statement: La conexión es de solo lectura; solo se permite una consulta.
+      writes: "La conexión es de solo lectura; la consulta no puede usar %{word}."
+    console:
+      disabled: La conexión al sistema administrativo no está activa en esta cuenta.

@@ -35,11 +35,15 @@ class Motor2::Search < Cases::Ai::BaseService
   attr_reader :last_check
 
   # customer_words: lo que escribió el cliente (CONTPAQi lo recibe tal cual, como en el 1.0).
-  def initialize(account, keys, conversation: nil, customer_words: nil)
+  # context: { subjects:, recent: } el sujeto en curso (lista, o algo con #call para tomarlo al buscar: el agente pudo
+  # guardarlo en este mismo turno) y los últimos mensajes, para escoger predefinidas (AiFollowUps::KnowledgeSearch).
+  def initialize(account, keys, conversation: nil, customer_words: nil, context: {})
     super(account: account)
     @keys = keys
     @conversation = conversation
     @customer_words = customer_words.to_s.strip.presence
+    @subjects = context[:subjects]
+    @recent = context[:recent].to_s
   end
 
   # Lo que escogió la búsqueda nueva de predefinidas (nil si no corrió), para la traza.
@@ -106,7 +110,14 @@ class Motor2::Search < Cases::Ai::BaseService
     source && Source.new(key: key, name: source.name, kind: type, knowledge_source_ids: [source.id], record: source)
   end
 
-  def canned = @canned ||= AiFollowUps::KnowledgeSearch.new(account: @account, conversation: @conversation)
+  # Una por sujeto: si el sujeto cambió en el turno, la siguiente búsqueda ya lo usa.
+  def canned
+    subjects = Array(@subjects.respond_to?(:call) ? @subjects.call : @subjects)
+    return @canned if @canned && @canned_subjects == subjects
+
+    @canned_subjects = subjects
+    @canned = AiFollowUps::KnowledgeSearch.new(account: @account, conversation: @conversation, subjects: subjects, recent: @recent)
+  end
 
   def search(source, question)
     return Array(canned.canned(question)[:results]) if source.kind == 'canned'
@@ -184,9 +195,31 @@ class Motor2::Search < Cases::Ai::BaseService
   def contpaq_conversation = @conversation && "acct-#{@account.id}-conv-#{@conversation.display_id}"
 
   # El resultado lo calcula Ruby sobre las filas (exacto): el modelo solo lo redacta.
+  # 2026-12-15 (Seminuevos Valera): la lista de una hoja (hasta 20 filas) se cortaba a 1,500 caracteres y salían ~6; ahora
+  # cabe la lista y, si no cabe, se corta en una fila completa y se avisa que hay más.
+  MAX_SHEET_CHARS = 5000
+
   def exact_sheet(source, question)
     result = SheetQueryService.new(source.record, question, @account).perform
-    result.present? ? [{ titulo: source.name, informacion: "Resultado exacto de la hoja: #{result}".first(MAX_CHARS) }] : []
+    result = sheet_list(source, question, result)
+    result.present? ? [{ titulo: source.name, informacion: sheet_text("Resultado exacto de la hoja: #{result}") }] : []
+  end
+
+  # «Autos entre 100 y 200 mil» lo contaba («7») en vez de enlistarlos: si salió un número suelto y no preguntó cuántos ni
+  # una suma, se pide la lista (2026-12-15).
+  COUNT_WORDS = /cu[aá]nt|total|suma|promedio|m[aá]s\s+(?:barat|car)|m[ií]nimo|m[aá]ximo/i
+
+  def sheet_list(source, question, result)
+    return result unless result.to_s.strip.match?(/\A[\d.,$\s]+\z/) && !question.to_s.match?(COUNT_WORDS)
+
+    list = SheetQueryService.new(source.record, "Lista de: #{question}", @account).perform
+    list.to_s.match?(/\A(?:Listado:\s*)?1\./) ? "#{result.strip} coinciden:\n#{list}" : result
+  end
+
+  def sheet_text(text)
+    return text if text.size <= MAX_SHEET_CHARS
+
+    "#{text.first(MAX_SHEET_CHARS).sub(/\n[^\n]*\z/, '')}\n… (hay más filas: dile que hay más y pregúntale qué busca para acotar)"
   end
 
   def semantic(source, question)

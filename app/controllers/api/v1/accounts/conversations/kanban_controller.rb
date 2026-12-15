@@ -36,9 +36,12 @@ class Api::V1::Accounts::Conversations::KanbanController < Api::V1::Accounts::Ba
     conversations = conversations.where(kanban_type_process_id: params[:kanban_type_process_id]) if params[:kanban_type_process_id].present?
     conversations = conversations.where(kanban_process_id: params[:kanban_process_id]) if params[:kanban_process_id].present?
     conversations = conversations.where(status: params[:status]) if params[:status].present?
-    conversations = conversations.where(assignee_id: params[:assignee_id]) if params[:assignee_id].present?
+    conversations = conversations.where(assignee_id: assignee_param) if params[:assignee_id].present?
     conversations
   end
+
+  # Filtro «Usuario» del embudo (2026-12-10): un usuario o «unassigned» (sin responsable). Dentro de lo que ya puede ver.
+  def assignee_param = params[:assignee_id].to_s == 'unassigned' ? nil : params[:assignee_id]
 
   # Embudo de contactos — para que «Convertido» y «Descartado» no crezcan sin fin, con
   # `closed_days` solo van las tarjetas que llegaron a esa columna en esos días (o, si

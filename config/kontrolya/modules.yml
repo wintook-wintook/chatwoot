@@ -44,3 +44,9 @@ booking_pro:
   for: Estéticas, barberías, consultorios, talleres, despachos y escuelas que viven de su agenda
   capabilities: [booking_pro]
   trial_days: 30
+control_board:
+  name: Tablero de control
+  about: "Dile a Dali qué quieres controlar y con qué meta: Kontrolya arma el tablero con semáforos, el detalle de cada indicador, te avisa cuando algo se pone en rojo y te propone qué hacer. En la compu, en el celular o preguntándole a Dali."
+  for: Dueños y directores que quieren saber cómo va su empresa sin buscar otra plataforma
+  capabilities: [control_board]
+  trial_days: 30

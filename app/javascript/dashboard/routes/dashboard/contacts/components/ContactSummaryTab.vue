@@ -2,10 +2,12 @@
   Página del contacto › Resumen: cuatro cifras (conversaciones y casos abiertos,
   oportunidades en curso, próxima tarea) y la actividad reciente mezclada.
   Los datos vienen de Contacts::SummariesController, ya acotados por el rol.
+  Arriba (2026-12-11), la línea de sus pendientes (ClientPendingLine), que abre «Pendientes».
 -->
 <script>
 import ContactSummaryAPI from 'dashboard/api/contactSummary';
 import Spinner from 'shared/components/Spinner.vue';
+import ClientPendingLine from './ClientPendingLine.vue';
 import { formatMoney } from 'dashboard/helper/caseCommercial';
 
 const ICONS = {
@@ -17,9 +19,11 @@ const ICONS = {
 
 export default {
   name: 'ContactSummaryTab',
-  components: { Spinner },
+  components: { Spinner, ClientPendingLine },
   props: {
     contactId: { type: Number, required: true },
+    // Sin casos (case_management apagado) no hay tareas.
+    showPending: { type: Boolean, default: true },
   },
   emits: ['openTab'],
   data() {
@@ -134,6 +138,11 @@ export default {
 
 <template>
   <div class="flex flex-col gap-6">
+    <ClientPendingLine
+      v-if="showPending"
+      :contact-id="contactId"
+      @open="$emit('openTab', 'tasks')"
+    />
     <Spinner v-if="loading" />
     <template v-else-if="stats">
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">

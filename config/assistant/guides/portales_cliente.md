@@ -5,7 +5,7 @@ areas: [service]
 keywords: [portales, portal de servicio, portal del cliente, portal de soporte, seguimiento de la orden, tu portal, nueva solicitud, portal, portales, portal del cliente, pagina de soporte, abrir solicitud, consultar estado, folio, cliente abre ticket, formulario publico, sin iniciar sesion, enlace del portal, url del portal, slug, canal destino, acuse, plantilla whatsapp, plantilla de acuse, tipos publicos, texto de bienvenida, portal activo, desactivar portal, tu servicio, confirmar visita, calificar servicio, tus pagos, tus vencimientos, quien eres, portal de clientes]
 pages: [client_portals, case_types, cases, case, help_center, contact, organization]
 sources: [app/javascript/dashboard/views/gestorTickets/Portals.vue, app/javascript/dashboard/views/gestorTickets/PortalsHub.vue, app/javascript/dashboard/views/gestorTickets/ClientPortalSettings.vue, app/views/public/client_portals/*.erb, app/controllers/public/client_portals_controller.rb, app/controllers/public/case_portal_controller.rb, app/views/public/case_portal/*.erb, app/models/case_portal.rb]
-reviewed: 2026-12-09
+reviewed: 2026-12-11
 ---
 ## Para qué sirve
 Hay dos portales, cada uno con un trabajo:
@@ -20,6 +20,7 @@ Además hay **ligas sueltas** a una sola cosa: el seguimiento de una orden (la q
 - Ajustes › Portales: pestaña «Portal de servicio» (crear y administrar las páginas públicas) y pestaña «Portal del cliente» (qué ve el cliente en su portal).
 - La liga del Portal del cliente de cada cliente se crea y comparte desde su organización, su contacto (botón «Portal del cliente» arriba, junto a «Editar») o el caso (arriba de las tareas del caso, y en la orden en «Ligas para el cliente»).
 - Los tipos de caso que se ofrecen (en el Portal de servicio y en «Nueva solicitud» del Portal del cliente) se marcan en Catálogos › Casos y servicio › Tipos de caso con «Visible en el portal del cliente» (solo los de Soporte).
+- En el portal del cliente, «Mis documentos»: lo que nos mandó y lo que le compartimos, y «Subir documento» (documentos o imágenes de hasta 10 MB que van al Google Drive de tu empresa; sale solo si el Administrador lo conectó). Ver [[expediente_cliente]].
 
 ## Cómo se hace
 ### Crear un portal
