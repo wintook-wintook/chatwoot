@@ -38,6 +38,22 @@ RSpec.describe Motor2::Runner do
     expect(runner.call.reply).to eq('')
   end
 
+  # 2026-12-15 (Seminuevos Valera): contestó vacío cuando el cliente dio su presupuesto.
+  it 'el monto que dijo el cliente con palabras («200 mil») cuenta como visto' do
+    said = described_class.new(Motor2::Config.new(template), state: Motor2::State.new,
+                                                             history: [{ role: 'user', content: 'tengo como 200 mil' }])
+    allow(said).to receive(:complete).and_return(answer('Con $200,000 te muestro opciones.'))
+    expect(said.call.reply).to eq('Con $200,000 te muestro opciones.')
+  end
+
+  it 'si se acaban las vueltas, contesta con lo que encontró (sin herramientas) en vez de quedarse callado' do
+    call = { 'role' => 'assistant', 'content' => nil,
+             'tool_calls' => [{ 'id' => 'c1', 'type' => 'function', 'function' => { 'name' => 'no_existe', 'arguments' => '{}' } }] }
+    allow(runner).to receive(:complete).and_return(*Array.new(described_class::MAX_ROUNDS, call), answer('Esto encontré.'))
+    expect(runner.call.reply).to eq('Esto encontré.')
+    expect(runner).to have_received(:complete).with(anything, tool_choice: 'none')
+  end
+
   it 'quita ligas que no vio' do
     allow(runner).to receive(:complete).and_return(answer("Inscríbete aquí: https://inventada.com/x\n¡Te esperamos!"))
     result = runner.call

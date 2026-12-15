@@ -23,10 +23,14 @@ class Api::V1::Accounts::ReadyAgentsController < Api::V1::Accounts::BaseControll
                 purpose offer_what offer_details offer_goal event_id low_score relay hot_when voice_mode
                 business_mode attend_hours payment_info send_hour remind_before_days every_days max_per_day min_balance
                 outreach_on weekdays_only goal goal_mode appointment_services reply_wait appointment_type_id appointment_offer
-                offer_count price_mode photos_mode no_match units_too price_flow].freeze
+                offer_count price_mode photos_mode no_match units_too price_flow qualify_handoff closing_message handoff_message
+                discard_message case_message identify].freeze
+  # 2026-12-15 (Seminuevos Valera): «¿Lo pasa a una persona?» (qualify_handoff), «Qué hace al calificar» (qualify_actions),
+  # los mensajes finales y «si no se sabe de qué empresa es» (identify) tampoco estaban y se perdían al guardar.
   # 2026-12-08: «Cómo ofrece», el Inventario (units_too, unit_type_ids) y Precios y cotización (price_flow) no estaban
   # aquí y se perdían al guardar.
   LISTS = { question_list: [], appointment_user_ids: [], required_contact: [], qualify: %i[key on text], unit_type_ids: [],
+            qualify_actions: [],
             objections: %i[objection answer], areas: {}, survey_questions: [], workshop: {},
             # Los de Motor2::Functions::Extras (cada función los limpia al guardar).
             quote: {}, follow_up: {}, voice: {}, appointment_notice: {}, templates: {} }.freeze

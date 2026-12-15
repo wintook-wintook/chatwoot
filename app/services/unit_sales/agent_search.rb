@@ -6,7 +6,7 @@
 #
 #   UnitSales::AgentSearch.new(account, type_ids: [3]).call(words: 'troca gris', price: { 'max' => 250_000 },
 #                                                           ranges: { 'year' => { 'min' => 2020 } }, sort: 'cheapest')
-#   también: type (nombre del tipo), offset y limit (3)
+#   también: type (nombre del tipo), offset y limit (3; hasta 20)
 #   → { units: [InventoryUnit…], total: 4, relaxed: [] | ['precio hasta 300000'], unknown: ['ferrari'] }
 class UnitSales::AgentSearch
   # Palabras que no dicen qué unidad busca.
@@ -33,7 +33,7 @@ class UnitSales::AgentSearch
     relaxed = []
     scope = relation(query)
     scope, relaxed = loosen(query) if scope.none?
-    limit = (params[:limit] || 3).to_i.clamp(1, 10)
+    limit = (params[:limit] || 3).to_i.clamp(1, 20) # 20: «mándame todo el inventario» (Motor2::Skills::Units::LIST_MAX)
     { units: sorted(scope, params[:sort]).offset(params[:offset].to_i).limit(limit).to_a, total: scope.count,
       relaxed: relaxed, unknown: query[:unknown], gone: query[:gone], types: query[:types] }
   end

@@ -600,7 +600,7 @@
       },
       "ONLY_CATALOG": "Building the quote in the chat only works with your Catalog prices (products, price and tax).",
       "NO_CATALOG": "To build quotes in the chat, add your products with price in Sales › Catalog.",
-      "SHEET_FAQ": "This sheet is in «FAQ» mode. For exact prices, switch it to «Data» in Settings › Knowledge bases.",
+      "SHEET_FAQ": "This sheet is in «FAQ» mode. For exact prices, price-range search and the full list, switch it to «Data» in Settings › Knowledge bases.",
       "WHEN_ASKED": "When they ask for the quote…",
       "SEND": {
         "draft": "Your seller reviews and sends it (gets a note)",
@@ -1018,7 +1018,7 @@
         "canned": "In my canned responses",
         "none": "I don't give prices: an advisor does",
         "units": "In my Unit inventory ({types})",
-        "SHEET_FAQ": "This sheet is in «FAQ» mode. For exact prices, switch it to «Data» mode in Settings › Knowledge bases."
+        "SHEET_FAQ": "This sheet is in «FAQ» mode. For exact prices, price-range search and the full list, switch it to «Data» mode in Settings › Knowledge bases."
       },
       "UNITS": {
         "TOO": "Also offers my Unit inventory ({types})",
