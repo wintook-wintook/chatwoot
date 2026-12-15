@@ -120,6 +120,7 @@ export const DISTRIBUTOR_BLOCKED = [
   'sales_conditions',
   'contract_types',
   'follow_up_presets',
+  'email_signatures',
   'obligation_types',
   'route_fleet',
   'workshop_equipment_types',

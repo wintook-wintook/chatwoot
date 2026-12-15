@@ -234,7 +234,12 @@ describe('Menú v2', () => {
       ],
       [
         'CATALOG_GROUP_COMMUNICATION',
-        ['WHATSAPP_TEMPLATES', 'FOLLOW_UP_PRESETS', 'SURVEYS_CATALOG'],
+        [
+          'WHATSAPP_TEMPLATES',
+          'EMAIL_SIGNATURES',
+          'FOLLOW_UP_PRESETS',
+          'SURVEYS_CATALOG',
+        ],
       ],
       ['CATALOG_GROUP_DATA', ['LABELS', 'CUSTOM_ATTRIBUTES']],
     ]);
@@ -245,6 +250,7 @@ describe('Menú v2', () => {
       'canned_list',
       'whatsapp_templates_index',
       'follow_up_presets',
+      'email_signatures',
       'whatsapp_templates_wrapper',
       'whatsapp_templates_new',
       'whatsapp_templates_edit',

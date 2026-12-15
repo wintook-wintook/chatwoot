@@ -17,6 +17,7 @@ export default {
     save: { type: Function, required: true },
     isWhatsapp: { type: Boolean, default: false },
     disabled: { type: Boolean, default: false },
+    isCommunicate: { type: Boolean, default: false },
   },
   data() {
     return {
@@ -117,6 +118,8 @@ export default {
       }
       const tr = c.tracking;
       if (!tr) return '';
+      // Con error no «pasó a una persona»: no salió (y la prueba se detiene).
+      if (this.failed(tr)) return this.t('STATUS.failed');
       const base = this.t(`STATUS.${tr.status}`, {
         n: tr.attempt,
         total: tr.attempts,
@@ -127,6 +130,17 @@ export default {
       const wait =
         tr.wait && tr.status === 'scheduled' ? this.t(`WAIT.${tr.wait}`) : '';
       return [base, next, wait].filter(Boolean).join(' · ');
+    },
+    // Comunicar habla de repeticiones, no de recordatorios.
+    own(key) {
+      return this.isCommunicate ? `${key}_communicate` : key;
+    },
+    failed(tr) {
+      return !!tr.error && ['paused', 'failed'].includes(tr.status);
+    },
+    // Meta 190: la conexión de la bandeja ya no sirve. Lo demás, como lo dijo WhatsApp.
+    errorText(error) {
+      return /\b190\b/.test(error) ? this.t('ERROR_TOKEN') : error;
     },
     conversationPath(c) {
       const id = c.tracking?.conversation_id;
@@ -141,7 +155,7 @@ export default {
 <template>
   <div class="flex flex-col gap-3">
     <p class="m-0 text-xs text-slate-600 dark:text-slate-300">
-      {{ t('INTRO') }}
+      {{ t(own('INTRO')) }}
     </p>
 
     <div v-if="!running" class="flex flex-col gap-2">
@@ -155,7 +169,8 @@ export default {
       >
         <input
           v-model="recipients[i]"
-          :type="isWhatsapp ? 'tel' : 'email'"
+          :type="isWhatsapp ? 'text' : 'email'"
+          :inputmode="isWhatsapp ? 'tel' : 'email'"
           class="flex-1 !mb-0"
           :placeholder="
             isWhatsapp ? t('PHONE_PLACEHOLDER') : t('EMAIL_PLACEHOLDER')
@@ -179,14 +194,14 @@ export default {
       >
         {{ t('ADD') }}
       </button>
-      <label class="flex items-center gap-2 text-xs">
-        {{ t('EVERY') }}
+      <label class="flex items-center gap-2 mb-0 text-xs whitespace-nowrap">
+        {{ t(own('EVERY')) }}
         <input
           v-model.number="everyMinutes"
           type="number"
           min="1"
           max="60"
-          class="w-16 !mb-0"
+          class="!w-20 !mb-0"
         />
         {{ t('MINUTES') }}
       </label>
@@ -207,11 +222,13 @@ export default {
         <span class="text-xs font-medium">
           {{
             running
-              ? t('RUNNING', {
+              ? t(own('RUNNING'), {
                   at: time(state.run.started_at),
                   n: state.run.every_minutes,
                 })
-              : t('FINISHED', { at: time(state.run.started_at) })
+              : t(state.run.status === 'paused' ? 'STOPPED' : 'FINISHED', {
+                  at: time(state.run.started_at),
+                })
           }}
         </span>
         <span class="flex gap-2">
@@ -265,7 +282,7 @@ export default {
           v-if="c.tracking && c.tracking.error"
           class="m-0 text-xs text-red-600"
         >
-          {{ c.tracking.error }}
+          {{ errorText(c.tracking.error) }}
         </p>
         <div
           v-for="m in c.messages"

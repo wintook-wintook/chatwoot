@@ -119,8 +119,9 @@ class TrackingCampaigns::TrackingBuilder
   # Comunicar: el primer mensaje y sus repeticiones en fechas (TrackingCampaigns::CommunicateRepeats).
   def campaign_touches
     touches = TrackingCampaigns::Motor2Brief.tracking_touches(@campaign)
+    return touches unless TrackingCampaigns::CommunicateRepeats.applies?(@campaign)
     # En «Prueba real» no se esperan las fechas: salen cada pocos minutos, como los toques de las demás.
-    return touches if @campaign.test_run? || !TrackingCampaigns::CommunicateRepeats.applies?(@campaign)
+    return TrackingCampaigns::CommunicateRepeats.test_touches(touches) if @campaign.test_run?
 
     touches.merge(TrackingCampaigns::CommunicateRepeats.tracking_attributes(@campaign, @scheduled_for, touches))
   end

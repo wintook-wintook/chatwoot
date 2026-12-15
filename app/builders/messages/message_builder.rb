@@ -43,6 +43,8 @@ class Messages::MessageBuilder
     return if @params.instance_of?(ActionController::Parameters) || @params[:campaign_touch] != true
 
     @message.content_attributes[:campaign_touch] = true
+    subject = TrackingCampaigns::EmailRepeats.subject_for(@conversation) # un recordatorio con su propio asunto
+    @message.content_attributes[:campaign_subject] = subject if subject
   end
 
   # Extracts content attributes from the given params.

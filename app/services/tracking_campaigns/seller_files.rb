@@ -30,6 +30,7 @@ class TrackingCampaigns::SellerFiles
 
   def copy!
     return 0 if @seller.nil? || !@campaign.motor2?
+    return 0 if @campaign.brief.to_h['kind'] == 'communicate' # no tiene la pestaña donde se ven
 
     rules = @seller.file_rules.to_h
     @seller.ai_agent_attachments.order(:id).count { |attachment| copy_one(attachment, rules[attachment.name].to_h) }

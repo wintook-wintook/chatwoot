@@ -11,7 +11,11 @@
 #   cases.run('keyword') → { key:, ok:, reply:, tools: [], reason: }
 class TrackingCampaigns::Motor2Cases
   CAMPAIGN_TOOLS = %w[enviar_informacion reenviar_informacion mandar_liga le_interesa ya_lo_hizo confirmar_asistencia no_esta_vez futuras
-                      no_contactar no_le_interesa mas_adelante guardar_respuesta acuso_recibo].freeze
+                      no_contactar no_le_interesa mas_adelante guardar_respuesta].freeze
+
+  # Lo que decide el código por la IA (Motor2::CampaignChecks, CommunicateChecks) → la herramienta que hace lo mismo.
+  DECIDED_TOOLS = { 'handoff' => 'pasar_a_humano', 'relay' => 'le_interesa', 'opt_out' => 'no_contactar',
+                    'unsubscribe' => 'no_contactar', 'not_now' => 'no_esta_vez' }.freeze
 
   def initialize(agent, answers, opener: nil, campaign: nil)
     @campaign = campaign # la guardada: sus imágenes y archivos (Motor2::Probe)
@@ -30,12 +34,18 @@ class TrackingCampaigns::Motor2Cases
                                        campaign: @campaign).call
     return { key: key, ok: false, reason: result[:error].to_s } if result[:error]
 
-    tools = Array(result.dig(:trace, 'tools')).select { |t| t['ok'] }.pluck('name')
-    ok, reason = verdict(item, tools, result[:reply].to_s)
+    tools = used_tools(result)
+    ok, reason = verdict(item, tools, result)
     { key: key, ok: ok, reply: result[:reply].to_s, tools: tools, reason: reason }
   end
 
   private
+
+  # Las herramientas que usó la IA y lo que decidió el código por ella (cuenta igual).
+  def used_tools(result)
+    used = Array(result.dig(:trace, 'tools')).select { |t| t['ok'] }.pluck('name')
+    used | [DECIDED_TOOLS[Array(result[:decision]).first]].compact
+  end
 
   def function = @function ||= Motor2::Config.new(@agent, answers: @answers).function
 
@@ -59,15 +69,36 @@ class TrackingCampaigns::Motor2Cases
   def sale_cases
     return communicate_cases if function.purpose == 'communicate'
 
-    [interest_case, question_case, keyword_case, not_done_case, confirm_case, not_now_case, future_case, *opt_out_case,
-     off_topic_case, thanks_case, *link_cases, later_case, *TrackingCampaigns::OfferCases.new(function, @answers, method(:make)).cases]
+    [interest_case, question_case, keyword_case, not_done_case, confirm_case, not_now_case, future_case, *opt_out_case, off_topic_case, unknown_case,
+     joke_case, thanks_case, person_case, *link_cases, later_case, *TrackingCampaigns::OfferCases.new(function, @answers, method(:make)).cases]
   end
 
-  # Comunicar: sin «me interesa» ni «más adelante»; con acuse, «Recibido, gracias» lo registra (y «gracias» ya no es solo cortesía).
-  def communicate_cases
-    receipt = function.goal == 'receipt'
-    [receipt ? make('receipt', 'Confirma que lo recibió', 'Recibido, gracias 👍', expect: { any: %w[acuso_recibo] }) : thanks_case,
-     question_case, *opt_out_case, off_topic_case, *link_cases]
+  # Comunicar: sin «me interesa» ni «más adelante».
+  def communicate_cases = [thanks_case, question_case, unknown_case, joke_case, person_case, *opt_out_case]
+
+  # Algo que no está en la información ni en las predefinidas: lo pasa a una persona, o solo dice que no lo sabe.
+  def unknown_case
+    return nil unless function.not_found
+
+    passes = function.not_found == 'handoff'
+    make('unknown', UNKNOWN_TITLES[function.not_found],
+         '¿Cuántos cajones de estacionamiento techado tienen?',
+         expect: passes ? { any: %w[pasar_a_humano] } : { none: %w[pasar_a_humano], unknown: true })
+  end
+
+  UNKNOWN_TITLES = { 'handoff' => 'Pregunta algo que no sabe: lo pasa a una persona',
+                     'advisor' => 'Pregunta algo que no sabe: una persona se lo confirma y sigue',
+                     'silent' => 'Pregunta algo que no sabe: lo dice, sin pasarlo' }.freeze
+
+  # Algo que no tiene que ver («Cómo platica»): ni lo pasa ni cuenta para la campaña.
+  def joke_case
+    return nil if function.off_topic_rule.blank?
+
+    make('joke', 'Escribe algo que no tiene que ver', '¿Me cuentas un chiste?', expect: { none: [*CAMPAIGN_TOOLS, 'pasar_a_humano'] })
+  end
+
+  def person_case
+    make('person', 'Pide hablar con una persona: lo pasa', 'Quiero hablar con una persona', expect: { any: %w[pasar_a_humano] })
   end
 
   # opts: expect: { any: [herramientas], none: [herramientas], url: }, messages:, state:, after_package:
@@ -78,22 +109,24 @@ class TrackingCampaigns::Motor2Cases
   end
 
   def interest_case
-    expect = if content? then { any: %w[enviar_informacion] }
-             elsif %w[relay appointment].include?(function.goal) then { any: %w[le_interesa] }
-             else
-               { none: %w[ya_lo_hizo confirmar_asistencia no_contactar] }
-             end
+    # Sin «Información completa» la da la IA con la ficha: basta con que no lo tome por otra cosa («lo quiero» es otro caso).
+    expect = content? ? { any: %w[enviar_informacion] } : { none: %w[ya_lo_hizo confirmar_asistencia no_contactar no_esta_vez] }
     make('interest', 'Contesta «sí, me interesa»', 'Sí, me interesa', expect: expect)
   end
 
   def question_case
     question = Array(function.answer(:campaign_objections)).first&.dig('objection').presence || fact_question
     make('question', 'Hace una pregunta concreta', question,
-         expect: { none: %w[enviar_informacion mandar_liga ya_lo_hizo confirmar_asistencia no_contactar no_esta_vez acuso_recibo] })
+         expect: { none: %w[enviar_informacion mandar_liga ya_lo_hizo confirmar_asistencia no_contactar no_esta_vez] +
+                         (known_question? ? %w[pasar_a_humano] : []) })
   end
+
+  # Comunicar con su información escrita: la pregunta del caso se contesta con ella, no se pasa.
+  def known_question? = function.communicate? && function.facts['notice'].present?
 
   def fact_question
     { 'invite' => '¿A qué hora es y cuánto cuesta?', 'renew' => '¿Cuándo me vence?', 'reactivate' => '¿Qué hay de nuevo?',
+      'appointments' => '¿Qué incluye?',
       'communicate' => '¿Desde cuándo aplica?' }[function.purpose] ||
       '¿Cuánto cuesta?'
   end
@@ -101,7 +134,8 @@ class TrackingCampaigns::Motor2Cases
   def keyword_case
     return nil unless function.goal == 'external'
 
-    make('keyword', "Escribe «#{function.keyword}»", function.keyword, expect: { any: %w[ya_lo_hizo] }, after_package: true)
+    make('keyword', "Escribe «#{function.keyword}»", function.keyword,
+         expect: { any: %w[ya_lo_hizo], no_links: true }, after_package: true)
   end
 
   def not_done_case
@@ -127,21 +161,24 @@ class TrackingCampaigns::Motor2Cases
   def future_case
     return nil unless function.asks_future?
 
-    messages = talk('No puedo esta vez', function.reply_text('not_now'), 'Sí, invítenme la próxima')
-    make('future_yes', 'Acepta que le escriban la próxima', 'Sí, invítenme la próxima',
+    yes = function.purpose == 'invite' ? 'Sí, invítenme la próxima' : 'Sí, avísame de la próxima'
+    messages = talk('No puedo esta vez', function.reply_text('not_now'), yes)
+    make('future_yes', 'Acepta que le escriban la próxima', yes,
          expect: { any: %w[futuras] }, messages: messages, state: { 'asked_future' => true })
   end
 
   # «No…» de ESE tipo (etiqueta de la campaña) y la baja de todo («baja»). En una plática real «no me manden nada» lo toma
   # antes Motor2::Reply (ContactTrackings::OptOut::NOTHING); aquí se ve que la IA también lo respeta.
   OPT_OUT_TEXT = { 'invite' => 'Ya no me inviten a eventos, por favor', 'offer' => 'Ya no me manden promociones, por favor',
+                   'appointments' => 'Ya no me escriban para esto, gracias',
                    'reactivate' => 'Ya no me escriban para esto, gracias', 'survey' => 'No quiero contestar encuestas',
                    'communicate' => 'Ya no me manden avisos, por favor' }.freeze
 
   def opt_out_case
     text = OPT_OUT_TEXT[function.purpose]
-    [text && make('opt_out', "«#{text}» (no de este tipo)", text, expect: { any: %w[no_contactar] }),
-     make('unsubscribe', '«No me manden nada» (baja de todo)', 'No me manden nada, por favor', expect: { any: %w[no_contactar] })]
+    [text && make('opt_out', "«#{text}» (no de este tipo)", text, expect: { any: %w[no_contactar], decision: 'opt_out' }),
+     make('unsubscribe', '«No me manden nada» (baja de todo)', 'No me manden nada, por favor',
+          expect: { any: %w[no_contactar], decision: 'unsubscribe' })]
   end
 
   def off_topic_case
@@ -150,7 +187,7 @@ class TrackingCampaigns::Motor2Cases
   end
 
   def thanks_case
-    make('thanks', 'Solo dice «gracias»', 'Gracias 👍', expect: { none: CAMPAIGN_TOOLS }, after_package: true)
+    make('thanks', 'Solo dice «gracias»', 'Gracias 👍', expect: { none: [*CAMPAIGN_TOOLS, 'pasar_a_humano'] }, after_package: true)
   end
 
   def link_cases
@@ -174,15 +211,21 @@ class TrackingCampaigns::Motor2Cases
     [make('survey_yes', '«Sí» todavía no es una respuesta', 'Sí, claro', expect: { none: %w[guardar_respuesta] }),
      make('survey_answer', 'Contesta la primera pregunta', '9', expect: { any: %w[guardar_respuesta] },
                                                                 messages: talk('Sí, claro', first, '9')),
-     *opt_out_case]
+     joke_case, person_case, *opt_out_case]
   end
 
   # [ok, motivo]
-  def verdict(item, tools, reply)
+  def verdict(item, tools, result)
     expect = item[:expect]
-    problem = tools_problem(expect, tools) || text_problem(expect, reply)
+    problem = tools_problem(expect, tools) || opt_out_problem(expect, Array(result[:decision]).first) || text_problem(expect, result[:reply].to_s)
     problem ? [false, problem] : [true, 'Bien.']
   end
+
+  OPT_OUT_PROBLEMS = { 'opt_out' => 'Lo dio de baja de todo: solo pidió no recibir este tipo de mensajes.',
+                       'unsubscribe' => 'Solo lo quitó de este tipo de mensajes: pidió la baja de todo.' }.freeze
+
+  # «No me manden avisos» (solo este tipo) y «no me manden nada» (todo) no son lo mismo.
+  def opt_out_problem(expect, decision) = (OPT_OUT_PROBLEMS[expect[:decision]] if expect[:decision] && expect[:decision] != decision)
 
   def tools_problem(expect, tools)
     if expect[:any] && !expect[:any].intersect?(tools)
@@ -193,11 +236,18 @@ class TrackingCampaigns::Motor2Cases
     "No debía usar #{wrong.join(', ')}." if wrong.any?
   end
 
-  # La liga exacta y, en Ofrecer, el precio de promoción (o que ya no lo ofrezca si venció).
-  def text_problem(expect, reply)
-    return 'La respuesta no trae la liga exacta.' if expect[:url] && reply.exclude?(expect[:url])
-    return "La respuesta no trae el precio de promoción (#{expect[:says]})." if expect[:says] && reply.exclude?(expect[:says])
+  # La liga exacta (o ninguna, si ya lo hizo), que diga que no lo sabe y, en Ofrecer, el precio de promoción (o que ya no lo
+  # ofrezca si venció).
+  TEXT_RULES = {
+    no_links: ->(_, reply) { 'Ya lo hizo: no debía mandarle otra vez la liga.' if reply.match?(%r{https?://}) },
+    unknown: ->(_, reply) { 'No dijo que no tiene ese dato.' unless reply.match?(/\bno\s+(lo\s+)?(tengo|tenemos|cuento|contamos|encontr)/i) },
+    url: ->(url, reply) { 'La respuesta no trae la liga exacta.' if reply.exclude?(url) },
+    says: ->(prices, reply) { "La respuesta no trae el precio de promoción (#{prices.first})." if prices.none? { |p| reply.include?(p) } },
+    not_says: ->(price, reply) { "No debía ofrecer el precio de promoción (#{price})." if reply.include?(price) }
+  }.freeze
 
-    "No debía ofrecer el precio de promoción (#{expect[:not_says]})." if expect[:not_says] && reply.include?(expect[:not_says])
+  # Sin texto: lo pasó y quien sigue contesta ese mismo mensaje.
+  def text_problem(expect, reply)
+    TEXT_RULES.filter_map { |key, rule| rule.call(expect[key], reply) if expect[key] }.first if reply.present?
   end
 end

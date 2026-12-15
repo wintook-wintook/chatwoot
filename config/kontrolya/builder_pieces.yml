@@ -116,6 +116,11 @@ pieces:
     for: "Quien guarda documentos de sus clientes: contratos, facturas, identificaciones, planos, constancias, fotos de entrada"
     ask: "¿Qué documentos te mandan tus clientes o les entregas? (contratos, facturas, INE, planos, constancias…)"
     sets: "file_categories ['Constancia', 'Planos'] (cada cuenta ya trae Contrato, Factura, Identificación, Evidencia, Plano y Otro; agrega solo las de su giro)"
+  email_signatures:
+    name: "Firmas de correo"
+    for: "Quien manda campañas por correo y quiere que salgan con su firma: logo, nombre, teléfono, WhatsApp y página"
+    ask: "¿Con qué datos quieres firmar tus correos: nombre, puesto, teléfono, WhatsApp y página?"
+    sets: "email_signatures [{ name, person, role, company, phone, whatsapp, email, website, address }] (solo datos que él dio; la imagen la sube él en Catálogos › Firmas de correo)"
   campaigns:
     name: "Campañas (en borrador)"
     for: "Quien quiere escribirle a muchos clientes: ofrecer algo, invitar a un evento, reactivar a los que no compran, cobrar renovaciones o encuestar"

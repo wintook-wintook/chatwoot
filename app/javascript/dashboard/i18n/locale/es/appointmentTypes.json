@@ -55,6 +55,19 @@
       "fixed": "Fija",
       "services": "Según los servicios que elija"
     },
+    "VIDEO": {
+      "TITLE": "Liga de la videollamada",
+      "PLACEHOLDER": "https://zoom.us/j/…",
+      "MEET": "Generar una liga de Google Meet para cada cita (recomendada)",
+      "MEET_HINT": "Sale del calendario de Google de quien atiende. Va en la confirmación, en la página de reservas y en los recordatorios.",
+      "FIXED": "Usar siempre la misma liga",
+      "FIXED_HINT": "Tu sala de Zoom, Teams u otra. Va en la confirmación, en la página de reservas y en los recordatorios.",
+      "URL": "La liga",
+      "BACKUP": "Liga de respaldo (opcional): si quien atiende no tiene Google conectado, se usa esta",
+      "URL_MISSING": "Escribe la liga: sin ella, las citas no llevan liga.",
+      "NO_GOOGLE": "{names} no tiene Google conectado: sus citas no llevarán liga. Conéctalo en Agenda › Calendario o escribe una liga de respaldo.",
+      "NO_GOOGLE_BACKUP": "{names} no tiene Google conectado: sus citas llevarán la liga de respaldo."
+    },
     "MODALITIES": {
       "in_person": "En la sucursal",
       "call": "Llamada",

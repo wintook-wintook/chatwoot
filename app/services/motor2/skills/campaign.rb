@@ -8,7 +8,7 @@
 #       confirm (Invitar)   → confirmar_asistencia (EventAttendee confirmó o canceló)
 #       external / done     → ya_lo_hizo: escribió la palabra clave o confirma que YA lo hizo
 #       answers (Encuesta)  → guardar_respuesta, una por una y en orden
-#       receipt (Comunicar) → acuso_recibo: confirma que lo recibió · none (Comunicar sin acuse): nada
+#       none (Comunicar)    → nada
 #   - no esta vez (Invitar, Ofrecer, Reactivar): no_esta_vez → la respuesta fija que pregunta si puede escribirle la
 #     próxima; futuras(acepta) con lo que conteste → etiqueta «volver a…» o «no…»;
 #   - no_contactar: no quiere que le escriban de esto (baja inmediata, sin pedir motivo);
@@ -21,7 +21,10 @@
 #            state['relay'] (a quién se pasó)
 class Motor2::Skills::Campaign < Motor2::Skills::Base
   include Motor2::Skills::CampaignAnswers
+  include Motor2::Skills::CampaignAttendance
+  include Motor2::Skills::CampaignLinks
   include Motor2::Skills::CampaignNotes
+  include Motor2::Skills::CampaignOffer
 
   def self.key = 'campaign'
 
@@ -61,8 +64,8 @@ class Motor2::Skills::Campaign < Motor2::Skills::Base
 
   def turn_note
     return attempt_note if @turn.attempt?
-    return message_note if message_note
-    return [info_note, future_note].compact_blank.join(' ') unless function.survey?
+    return [message_note, quantity_note].compact.join(' ') if message_note
+    return [wants_note || info_note, quantity_note, achieved_note, future_note].compact_blank.join(' ') unless function.survey?
 
     number, question = next_question
     return 'Ya contestó toda la encuesta: agradécele en una frase.' unless number
@@ -73,8 +76,10 @@ class Motor2::Skills::Campaign < Motor2::Skills::Base
 
   # La liga que mandó con mandar_liga va sí o sí, exacta (si la IA la cambió o no la puso, se agrega al final).
   def polish(reply)
+    attach_rule('interest') if !@turn.attempt? && !function.survey? && said_yes?
     attach_rule('confirm') if keyword_said? # se registró, compró o pagó: van sus archivos aunque la IA no use ya_lo_hizo
-    return reply if @link_url.blank? || reply.blank? || reply.include?(@link_url)
+    return @test_info if @test_info
+    return with_purchase_link(reply) unless link_missing?(reply)
 
     "#{reply.rstrip}\n\n#{@link_url}"
   end
@@ -89,8 +94,7 @@ class Motor2::Skills::Campaign < Motor2::Skills::Base
 
   CALLS = {
     'enviar_informacion' => ->(_a) { send_info! }, 'reenviar_informacion' => ->(_a) { send_info! },
-    'le_interesa' => ->(a) { interested(a['resumen']) }, 'ya_lo_hizo' => ->(a) { achieved!(a['nota']) },
-    'acuso_recibo' => ->(a) { (state['acknowledged'] = true) && achieved!(a['nota']) },
+    'le_interesa' => ->(a) { not_yet_interested || interested(a['resumen']) }, 'ya_lo_hizo' => ->(a) { achieved!(a['nota']) },
     'confirmar_asistencia' => ->(a) { attendance(a['asistira'], a['nota']) }, 'no_esta_vez' => ->(a) { not_now!(a['motivo']) },
     'futuras' => ->(a) { future!(a['acepta'], a['motivo']) }, 'mandar_liga' => ->(a) { send_link(a['liga']) },
     'no_contactar' => ->(a) { opt_out!(a['motivo'], everything: a['de_todo'] == true) },
@@ -123,6 +127,8 @@ class Motor2::Skills::Campaign < Motor2::Skills::Base
       return [fn('reenviar_informacion', 'Pide EXPRESAMENTE que le vuelvas a mandar la información completa (el flyer, la promoción).')]
     end
 
+    return [] if wants_it? # va directo al siguiente paso
+
     [fn('enviar_informacion', 'SOLO si contesta que sí, que le interesa o pide la información completa: se le manda la ' \
                               'información de la campaña tal cual, con sus imágenes. NO la uses si pregunta un dato (fecha, hora, ' \
                               'costo, para quién) ni si pregunta algo que no es de la campaña: eso se contesta con LA FICHA o tus fuentes.')]
@@ -142,11 +148,14 @@ class Motor2::Skills::Campaign < Motor2::Skills::Base
   # El texto sale aparte, tal cual, después de este turno (sin mensaje de la IA); las imágenes «con la información»
   # van en este turno (primero la imagen, luego el texto). En la prueba no se manda nada: se enseña en el chat.
   def send_info!
+    return { error: 'Ya quedó lo que pidió: contesta solo eso, sin mandarle la información.' } if @turn.decision
+
     state['content_sent'] = true
     @info_now = true # en este turno solo va la información (el relevo, cuando ya la tiene)
     trace.event(:informacion, 'La información completa de la campaña')
     attach_rule('interest')
-    return { ok: true, nota: "Es una prueba: escribe TAL CUAL este texto, sin cambiarlo:\n#{info_text}" } if test?
+    @test_info = info_text if test? # polish lo enseña tal cual, como le llegaría
+    return { ok: true, nota: 'Listo: se le manda la información tal cual. Escribe solo «ok».' } if test?
 
     text = info_text
     tracking = @turn.tracking
@@ -158,26 +167,27 @@ class Motor2::Skills::Campaign < Motor2::Skills::Base
 
   def info_text
     text = Motor2::CampaignTouch.fill(function.content, contact, @turn.tracking&.tracking_campaign)
-    with_package_links(text)
+    asking_to_confirm(with_package_links(text))
   end
 
   # ---------- lo logró ----------
 
   def goal_tools
+    return [] if state['achieved'] # ya lo logró: solo contesta (o «siempre no voy»)
+
     case function.goal
     when 'confirm'
       [fn('confirmar_asistencia', 'Dijo claramente si va o no va al evento («me interesa» no es «sí voy»).',
           { asistira: { type: 'boolean' }, nota: STR }, %w[asistira])]
     when 'external', 'done' then will_do? ? [] : [achieved_tool]
     when 'none' then []
-    when 'receipt' then state['acknowledged'] ? [] : [receipt_tool]
     else interest_tools
     end
   end
 
   # Con información completa, primero va ella: «le interesa» (el relevo) hasta que ya la tiene.
   def interest_tools
-    return [] if (content? && !state['content_sent']) || @info_now
+    return [] if (content? && !state['content_sent'] && !wants_it?) || @info_now
 
     [fn('le_interesa', "Ya lo quiere: pásalo a quien sigue (#{relay_label}). Una pregunta (precio, condiciones) NO es " \
                        "«lo quiere». #{interest_when}", { resumen: STR }, %w[resumen])]
@@ -204,13 +214,12 @@ class Motor2::Skills::Campaign < Motor2::Skills::Base
 
   def achieved!(note)
     @turn.decide('achieved', note.presence || 'Lo hizo')
+    state['achieved'] = true
     trace.event(:campana, 'Lo logró')
     # Los de «cuando lo logra» (recibo, instrucciones…); si la campaña no tiene, los de interés como antes.
     attach_rule('interest') if attach_rule('confirm').empty? && !function.invite?
     fixed('achieved')
   end
-
-  def relay_label = function.relay_to_person? ? 'tu equipo' : 'el agente que sigue o tu equipo'
 
   # Le interesa: el relevo se hace después de mandar (Motor2::Relay); quien sigue le contesta.
   def interested(summary)
@@ -226,6 +235,8 @@ class Motor2::Skills::Campaign < Motor2::Skills::Base
       return { ok: true, nota: 'Listo: quien sigue le contesta ahora mismo. Escribe solo [SIN_MENSAJE].' }
     end
 
+    return { ok: true, nota: Motor2::Skills::Finish::CLOSING_NOTE } if Motor2::Skills::Finish.closing?(config, 'handoff')
+
     { ok: true, nota: 'Listo: alguien del equipo le escribe. Dile en una frase que con gusto, que en un momento lo contactan; ' \
                       'sin preguntas ni ofrecer nada más.' }
   end
@@ -233,31 +244,10 @@ class Motor2::Skills::Campaign < Motor2::Skills::Base
   # Con el relevo a un agente, este turno no lleva mensaje (contesta quien sigue).
   def silent_relay?(target) = target&.dig(:agent).present? || (test? && !function.relay_to_person?)
 
-  def attendance(going, note)
-    status = going == true ? :confirmed : :cancelled
-    error = test? ? nil : mark_attendee(status)
-    return { error: error } if error
-
-    trace.event(:evento, status == :confirmed ? 'Confirmó su asistencia' : 'No va')
-    return not_now!(note.presence || 'No va') unless status == :confirmed
-
-    @turn.decide('achieved', ['Confirmó su asistencia', note.presence].compact.join(': '))
-    attach_rule('confirm') # mapa, agenda, boleto…
-    fixed('achieved')
-  end
-
-  # Su lugar en el evento (Eventos): confirmó o canceló. Regresa el error, o nil.
-  def mark_attendee(status)
-    event = function.event
-    return 'La campaña no tiene evento: pásalo con una persona.' unless event && contact
-
-    attendee = event.attendees.find_or_initialize_by(contact: contact) { |a| a.account_id = event.account_id }
-    attendee.source = 'agent' if attendee.new_record?
-    attendee.update!(status: status)
-    nil
-  end
-
   # Los archivos del agente con esa regla van con el mensaje de este turno.
   # Una sola vez por contacto: lo que ya se le mandó no se repite (Motor2::Skills::Files.attach_unsent).
   def attach_rule(rule) = Motor2::Skills::Files.attach_unsent(@turn, config, state, rule)
 end
+
+Motor2::Skills::Campaign.prepend(Motor2::Skills::CampaignAfterBooking) # con cita: quién lo atiende después
+Motor2::Skills::Campaign.prepend(Motor2::Skills::CampaignSurveyEnd) # encuesta: al terminar, solo el agradecimiento

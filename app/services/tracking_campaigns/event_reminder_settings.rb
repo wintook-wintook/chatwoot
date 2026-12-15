@@ -75,7 +75,7 @@ module TrackingCampaigns::EventReminderSettings
     on = KINDS.select { |kind| config[kind] }
     return ['warning', 'Sin recordatorios: a los que confirmen no les llega nada antes del evento.'] if on.empty?
     if campaign.inbox&.whatsapp? && config['template'].blank?
-      return ['warning', 'Recordatorios sin plantilla: a quien no haya escrito en 24 h no le llegarán. Elige una en «Mensajes».']
+      return ['warning', 'Avisos antes del evento sin plantilla: a quien no haya escrito en 24 h no le llegarán. Elige una en «Mensajes».']
     end
 
     ['ok', summary(campaign, config, on)]

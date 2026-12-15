@@ -87,7 +87,12 @@ class Motor2::Skills::Quote < Motor2::Skills::Base
     return { error: 'Falta qué productos quiere.' } if items.empty?
     return preview(items) if test? || @turn.conversation.nil?
 
-    created(existing_quote ? rebuild(existing_quote, items) : build(items, args['notas']))
+    made(items, args['notas'])
+  end
+
+  # Una por mensaje: el modelo la pedía dos veces y al cliente le llegaban dos cotizaciones (2026-12-14).
+  def made(items, notes)
+    @made ||= created(existing_quote ? rebuild(existing_quote, items) : build(items, notes))
   end
 
   # Atención a prospectos con «después de tus preguntas»: aunque llegue directo a un producto, primero se le hacen las
@@ -171,13 +176,24 @@ class Motor2::Skills::Quote < Motor2::Skills::Base
       price = (promo(item) || item.price).to_f
       { producto: item.name, cantidad: qty, precio: price, importe: price * qty }
     end
-    total = lines.sum { |l| l[:precio] * l[:cantidad] }
+    total = preview_total(items, lines)
     # El total también es un monto que salió de la herramienta (Motor2::Runner#unsourced?).
     @turn.seen << lines.to_json << "total #{total}"
     @turn.evidence << "Cotización armada: #{lines.to_json}, total #{total}; #{delivery_text}"
     qualify!('PRUEBA-COT')
-    { ok: true, prueba: true, partidas: lines, total: total, nota: note_for_agent }
+    { ok: true, prueba: true, folio: ('PRUEBA' if campaign?), partidas: lines, total: total, nota: note_for_agent }.compact
   end
+
+  def campaign? = function.key == 'campaign_seller'
+
+  # En las campañas, como saldrá en la cotización de verdad: con su impuesto, si el precio no lo trae.
+  def preview_total(items, lines)
+    return lines.sum { |l| l[:precio] * l[:cantidad] } unless campaign?
+
+    items.zip(lines).sum { |(item, _), line| with_tax(item, line[:importe]) }.round(2)
+  end
+
+  def with_tax(item, amount) = item.price_includes_tax? ? amount : amount * (1 + (item.total_tax_percent.to_f / 100))
 
   def build(items, notes)
     Quote.transaction do
@@ -202,11 +218,13 @@ class Motor2::Skills::Quote < Motor2::Skills::Base
     function.respond_to?(:promo_price_for) ? function.promo_price_for(item) : nil
   end
 
+  TAX_NOTE = ' Si dices el total, es ESTE total (ya con impuestos), no el precio sin IVA.'
+
   def note_for_agent
     done = prospects? ? ' Con esto queda listo: despídete (ya no hagas las preguntas que faltaban).' : ''
     return "Ya quedó: dile que se la manda su asesor en un momento (no le des el total: lo revisa el asesor).#{done}" if mode == 'draft'
 
-    "Ya se la mandamos por este chat con su liga (no por correo): dile el folio y que cualquier duda te la resuelves.#{done}"
+    "Ya se la mandamos por este chat con su liga (no por correo): dile el folio y que cualquier duda te la resuelves.#{TAX_NOTE if campaign?}#{done}"
   end
 
   # Después de mandar el mensaje: la manda (si toca) y avisa al vendedor. El seguimiento lo programa

@@ -2,6 +2,7 @@
   Cotizar (los tres agentes listos; Motor2::Skills::Quote): no cotiza, arma un borrador para el vendedor o se la
   manda con precios del Catálogo, y a los N días le pregunta si pudo revisarla (en borrador, desde que el vendedor la
   manda), con su PROPIA plantilla si ya pasaron 24 h (no la del Seguimiento).
+  simple: solo borrador o mandarla (modo rápido de una campaña) · noTemplate: sin la plantilla de WhatsApp (correo).
   v-model: { mode, follow, follow_days, template, cart }. cart: ir armando «su cuenta» en el chat (Motor2::Skills::QuoteCart).
 -->
 <script>
@@ -22,6 +23,9 @@ export default {
     labels: { type: Object, default: null },
     // Atención a clientes (2026-12-08): el seguimiento de la cotización va en la pestaña Seguimiento; aquí solo una línea.
     followElsewhere: { type: Boolean, default: false },
+    // Campaña (2026-12-15): en modo rápido solo cómo la arma; por correo, sin plantilla de WhatsApp.
+    simple: { type: Boolean, default: false },
+    noTemplate: { type: Boolean, default: false },
   },
   emits: ['input', 'goFollow'],
   methods: {
@@ -60,7 +64,7 @@ export default {
         }}</span>
       </span>
     </label>
-    <template v-if="value.mode !== 'off'">
+    <template v-if="value.mode !== 'off' && !simple">
       <label class="flex items-start gap-2 mt-2 text-sm">
         <input
           type="checkbox"
@@ -116,7 +120,9 @@ export default {
         </select>
         {{ t(value.mode === 'draft' ? 'DAYS_DRAFT' : 'DAYS') }}
       </label>
-      <template v-if="value.follow !== false && !followElsewhere">
+      <template
+        v-if="value.follow !== false && !followElsewhere && !noTemplate"
+      >
         <label class="block">
           <span class="field-label">{{ t('TEMPLATE') }}</span>
           <select

@@ -1,14 +1,16 @@
 <!--
-  Campaña con IA · Ofrecer — paso «La oferta»: los productos del Catálogo que se ofrecen (llegan con su nombre, precio,
+  Campaña con IA · Ofrecer — en «La campaña» (también Reactivar): los productos del Catálogo que se ofrecen (llegan con su nombre, precio,
   descripción y foto; la foto se pega sola como imagen de la campaña: evento photo), el precio de promoción de cada
   uno (precio o % de descuento, con el normal a la vista), la vigencia (la campaña termina sola ese día) y lo demás que
-  sabe la IA (CampaignKnowledge sin qué es/precio/vigencia si hay productos). Backend: TrackingCampaigns::OfferProducts.
+  sabe la IA va en «Qué sabe» (CampaignKnowledge, sin offerHiddenFacts). Backend: TrackingCampaigns::OfferProducts.
   Dos caminos arriba:
     catalog  «Del Catálogo»: se busca y se elige
     flyer    «No está en el Catálogo»: se sube el flyer (va con el primer mensaje), «Leer el flyer con IA» llena el
              formulario (TrackingCampaigns::FlyerReader: el vendedor no ve la imagen, lo que dice tiene que quedar
              escrito) y «Agregar a la oferta» lo graba como «No catalogado» (Motor2Campaigns::OfferItemsController), así
              la IA lo dice con su precio de promoción y lo puede cotizar.
+  2026-12-15: Ofrecer («Vender productos») queda solo con el Catálogo; lo de un flyer sin productos es «Generar citas».
+  El camino del flyer sigue solo en Reactivar y en las campañas de Ofrecer que ya traen algo de un flyer.
   .sync: brief (products [{ catalog_item_id, promo_price }], valid_until, facts…) · emite files al subir el flyer
 -->
 <script>
@@ -17,7 +19,14 @@ import CatalogPicker from 'dashboard/views/gestorTickets/catalog/CatalogPicker.v
 import { formatMoney } from 'dashboard/helper/caseCommercial';
 import { useAlert } from 'dashboard/composables';
 import Motor2CampaignsAPI from 'dashboard/api/motor2Campaigns';
-import CampaignKnowledge from './CampaignKnowledge.vue';
+
+// Lo que no se pide en la ficha: con productos, el Catálogo ya dice qué es y cuánto cuesta; la vigencia va aquí.
+export const offerHiddenFacts = (kind, products) => {
+  if (!(products || []).length) return ['valid_until'];
+  return kind === 'reactivate'
+    ? ['incentive', 'valid_until']
+    : ['what_is', 'price', 'valid_until'];
+};
 
 const round2 = n => Math.round(Number(n) * 100) / 100;
 const IMAGE_TYPES = ['image/jpeg', 'image/png'];
@@ -26,25 +35,26 @@ const blankFlyer = () => ({
   price: '',
   promo_price: '',
   description: '',
+  tax_in: true, // lo normal en un flyer al público
 });
 
 export default {
   name: 'OfferProducts',
-  components: { CatalogPicker, CampaignKnowledge },
+  components: { CatalogPicker },
   props: {
     brief: { type: Object, required: true },
     // offer | reactivate (en Reactivar, lo del Catálogo es el incentivo para que vuelva)
     kind: { type: String, default: 'offer' },
-    kit: { type: Object, default: null },
     campaignId: { type: Number, default: null },
     save: { type: Function, required: true },
-    filesVersion: { type: Number, default: 0 },
   },
   emits: ['update:brief', 'photo', 'catalog', 'files'],
   data() {
     return {
       items: {},
       source: 'catalog',
+      // Ya trae algo «No catalogado» (de un flyer): se queda el camino del flyer.
+      flyerItems: false,
       flyer: blankFlyer(),
       flyerFile: null,
       uploading: false,
@@ -53,20 +63,17 @@ export default {
     };
   },
   computed: {
+    // De dónde se agrega: Ofrecer, solo del Catálogo (salvo las que ya traen algo de un flyer).
+    sources() {
+      return this.kind === 'offer' && !this.flyerItems
+        ? ['catalog']
+        : ['catalog', 'flyer'];
+    },
     products() {
       return this.brief.products || [];
     },
     canAdd() {
       return !!this.flyer.name.trim() && !this.adding;
-    },
-    hiddenFacts() {
-      if (this.kind === 'reactivate')
-        return this.products.length
-          ? ['incentive', 'valid_until']
-          : ['valid_until'];
-      return this.products.length
-        ? ['what_is', 'price', 'valid_until']
-        : ['valid_until'];
     },
     // Los textos de Reactivar donde cambian.
     prefix() {
@@ -79,6 +86,15 @@ export default {
     this.loadItems();
   },
   methods: {
+    // «990.0» (como se guarda) → «990»; mientras escribe, tal cual.
+    plainPrice(value) {
+      return String(value || '').replace(/\.0+$/, '');
+    },
+    // El precio de promoción es como el del Catálogo: con el IVA aparte o ya incluido. La cotización lo suma.
+    taxNote(item) {
+      if (!item || !Number(item.tax_percent)) return '';
+      return ` · ${this.t(item.price_includes_tax ? 'TAX_IN' : 'TAX_OUT')}`;
+    },
     t(key, params) {
       const own = `${this.prefix}.${key}`;
       return this.$te(own)
@@ -104,8 +120,10 @@ export default {
         this.items = map;
         this.$emit('catalog', map);
         // Con algo «No catalogado» (de un flyer), se abre ese camino.
-        if (Object.values(map).some(i => i.catalog_status === 'uncatalogued'))
+        if (Object.values(map).some(i => i.catalog_status === 'uncatalogued')) {
+          this.flyerItems = true;
           this.source = 'flyer';
+        }
       } catch {
         // se ven sin sus datos
       }
@@ -144,7 +162,7 @@ export default {
           this.t('FLYER.ABOUT')
         );
         this.flyerFile = { ...data, campaignId: id };
-        this.$emit('files');
+        this.$emit('files', data);
       } catch (e) {
         useAlert(e.response?.data?.error || this.t('FLYER.UPLOAD_ERROR'));
       } finally {
@@ -171,8 +189,11 @@ export default {
     applyFlyer(read) {
       this.flyer = {
         name: read.name || this.flyer.name,
-        price: read.price || this.flyer.price,
-        promo_price: read.promo_price || this.flyer.promo_price,
+        price: this.plainPrice(read.price || this.flyer.price),
+        promo_price: this.plainPrice(
+          read.promo_price || this.flyer.promo_price
+        ),
+        tax_in: this.flyer.tax_in,
         description: read.what_is || this.flyer.description,
       };
       const facts = { ...(this.brief.facts || {}) };
@@ -194,6 +215,7 @@ export default {
           name: this.flyer.name.trim(),
           price: this.flyer.price || this.flyer.promo_price || 0,
           description: this.flyer.description,
+          price_includes_tax: this.flyer.tax_in,
         });
         const item = data.catalog_item;
         if (this.products.some(p => p.catalog_item_id === item.id)) {
@@ -257,9 +279,13 @@ export default {
       class="flex flex-col gap-2 p-3 border rounded-md border-slate-100 dark:border-slate-700"
     >
       <p class="m-0 text-sm font-semibold">{{ t('PRODUCTS_TITLE') }}</p>
-      <div class="flex flex-wrap gap-2" data-test="offer-source">
+      <div
+        v-if="sources.length > 1"
+        class="flex flex-wrap gap-2"
+        data-test="offer-source"
+      >
         <button
-          v-for="value in ['catalog', 'flyer']"
+          v-for="value in sources"
           :key="value"
           type="button"
           class="px-3 py-1 text-sm border rounded-md"
@@ -324,29 +350,35 @@ export default {
           class="object-contain h-32 rounded w-fit"
         />
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_10rem_11rem]">
-          <input
-            v-model="flyer.name"
-            type="text"
-            maxlength="200"
-            class="!mb-0"
-            :placeholder="t('FLYER.NAME')"
-          />
-          <input
-            v-model="flyer.price"
-            type="number"
-            min="0"
-            step="0.01"
-            class="!mb-0"
-            :placeholder="t('FLYER.PRICE')"
-          />
-          <input
-            v-model="flyer.promo_price"
-            type="number"
-            min="0"
-            step="0.01"
-            class="!mb-0"
-            :placeholder="t('FLYER.PROMO')"
-          />
+          <label class="block text-xs text-slate-600 dark:text-slate-300">
+            {{ t('FLYER.NAME') }}
+            <input
+              v-model="flyer.name"
+              type="text"
+              maxlength="200"
+              class="!mb-0"
+            />
+          </label>
+          <label class="block text-xs text-slate-600 dark:text-slate-300">
+            {{ t('FLYER.PRICE') }}
+            <input
+              v-model="flyer.price"
+              type="number"
+              min="0"
+              step="0.01"
+              class="!mb-0"
+            />
+          </label>
+          <label class="block text-xs text-slate-600 dark:text-slate-300">
+            {{ t('FLYER.PROMO') }}
+            <input
+              v-model="flyer.promo_price"
+              type="number"
+              min="0"
+              step="0.01"
+              class="!mb-0"
+            />
+          </label>
         </div>
         <textarea
           v-model="flyer.description"
@@ -355,6 +387,10 @@ export default {
           class="!mb-0"
           :placeholder="t('FLYER.DESCRIPTION')"
         />
+        <label class="flex items-center gap-2 mb-0 text-xs">
+          <input v-model="flyer.tax_in" type="checkbox" class="!m-0" />
+          {{ t('FLYER.TAX_IN') }}
+        </label>
         <div class="flex flex-wrap items-center gap-2">
           <woot-button
             size="small"
@@ -406,18 +442,18 @@ export default {
                   items[row.catalog_item_id]
                 ),
               })
-            }}
+            }}{{ taxNote(items[row.catalog_item_id]) }}
           </span>
         </span>
         <span class="text-xs text-slate-500 sm:text-right">
           {{ t('PROMO') }}
         </span>
         <input
-          :value="row.promo_price"
+          :value="plainPrice(row.promo_price)"
           type="number"
           min="0"
           step="0.01"
-          class="!mb-0 !h-8 !py-0 text-sm"
+          class="!mb-0 !h-8 !py-0 !px-2 text-xs"
           :placeholder="t('PROMO_PLACEHOLDER')"
           @input="setPromo(index, $event.target.value)"
         />
@@ -460,17 +496,5 @@ export default {
       />
       <span class="w-full text-xs text-slate-500">{{ t('VALID_HINT') }}</span>
     </section>
-
-    <p class="m-0 text-sm font-semibold">{{ t('KNOWLEDGE_TITLE') }}</p>
-    <CampaignKnowledge
-      :key="filesVersion"
-      :brief="brief"
-      :kind="kind"
-      :kit="kit"
-      :campaign-id="campaignId"
-      :save="save"
-      :hidden-facts="hiddenFacts"
-      @update:brief="$emit('update:brief', $event)"
-    />
   </div>
 </template>

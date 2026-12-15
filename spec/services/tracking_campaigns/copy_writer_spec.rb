@@ -39,12 +39,12 @@ RSpec.describe TrackingCampaigns::CopyWriter do
   end
 
   it 'correo: asunto, asunto B y bloques; un botón con una liga que no es de la campaña se quita' do
-    answer = { 'asunto' => '{{contacto}}, tu mantenimiento', 'asunto_b' => 'Ahorra hoy',
+    answer = { 'asunto' => '{{contacto}}, tu mantenimiento', 'preencabezado' => 'Ahorra hoy',
                'bloques' => [{ 'tipo' => 'texto', 'texto' => 'Hola {{contacto}}' },
                              { 'tipo' => 'boton', 'texto' => 'Comprar', 'url' => 'https://ejemplo.com/compra' },
                              { 'tipo' => 'boton', 'texto' => 'Otra', 'url' => 'https://inventada.com' }] }
     result = writer({ target: 'email', number: 1 }, answer).call
-    expect(result).to include(subject: '{{contacto}}, tu mantenimiento', subject_b: 'Ahorra hoy')
+    expect(result).to include(subject: '{{contacto}}, tu mantenimiento', preheader: 'Ahorra hoy')
     expect(result[:blocks]).to eq([{ type: 'text', text: 'Hola {{contacto}}', url: '' },
                                    { type: 'button', text: 'Comprar', url: 'https://ejemplo.com/compra' }])
   end

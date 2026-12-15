@@ -5,6 +5,7 @@ export const VAR_SOURCES = [
   'contact_name',
   'contact_company',
   'offer_what',
+  'offer_until',
   'event_name',
   'event_date',
   'event_place',
@@ -12,6 +13,25 @@ export const VAR_SOURCES = [
   'due_what',
   'due_date',
   'due_amount',
+  'text',
+];
+
+// Lo que cada tipo tiene para llenar {{2}}, {{3}}… en ese orden ({{1}} es el nombre). Lo demás no sale en su lista.
+const KIND_SOURCES = {
+  offer: ['offer_what', 'offer_until', 'last_purchase'],
+  appointments: ['offer_what', 'offer_until'],
+  invite: ['event_name', 'event_date', 'event_place'],
+  reactivate: ['offer_what', 'last_purchase', 'offer_until'],
+  renew: ['due_what', 'due_date', 'due_amount'],
+  survey: [],
+  communicate: ['offer_what'],
+};
+
+export const sourcesOf = kind => [
+  'contact_first_name',
+  'contact_name',
+  'contact_company',
+  ...(KIND_SOURCES[kind] || []),
   'text',
 ];
 
@@ -28,6 +48,13 @@ export const sampleValues = (brief = {}, event = null) => ({
   contact_name: 'Mario López',
   contact_company: 'Grúas del Norte',
   offer_what: (brief.offer_what || '').trim(),
+  // La vigencia como se lee: «30 de noviembre» (TrackingCampaigns::TemplateVars#offer_until).
+  offer_until: brief.valid_until
+    ? new Date(`${brief.valid_until}T12:00`).toLocaleDateString('es-MX', {
+        day: 'numeric',
+        month: 'long',
+      })
+    : '',
   // De cada contacto (TrackingCampaigns::ContactFacts): ejemplos.
   last_purchase: 'Mantenimiento de minisplit',
   due_what: 'Póliza anual',
@@ -35,12 +62,13 @@ export const sampleValues = (brief = {}, event = null) => ({
   due_amount: '$1,800 MXN',
   event_name: event?.name || '',
   event_date: event?.starts_at
-    ? new Date(event.starts_at).toLocaleString([], {
+    ? new Date(event.starts_at).toLocaleString('es-MX', {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
         hour: '2-digit',
         minute: '2-digit',
+        hourCycle: 'h23', // «10:00», como sale en el mensaje
       })
     : '',
   event_place: event?.location || '',
@@ -54,6 +82,7 @@ export const guessSource = (variable, index) => {
   if (['empresa', 'company'].includes(key)) return 'contact_company';
   if (['oferta', 'producto', 'promo', 'promocion'].includes(key))
     return 'offer_what';
+  if (['vigencia', 'hasta'].includes(key)) return 'offer_until';
   if (['fecha', 'date'].includes(key)) return 'event_date';
   if (['lugar', 'place'].includes(key)) return 'event_place';
   if (['evento', 'event'].includes(key)) return 'event_name';
@@ -62,6 +91,13 @@ export const guessSource = (variable, index) => {
   if (['compra', 'ultima_compra', 'producto_anterior'].includes(key))
     return 'last_purchase';
   return 'text';
+};
+
+// La de ese tipo: por su nombre y, si es un número, la que sigue en su lista.
+export const firstSource = (kind, variable, index) => {
+  const guess = guessSource(variable, index);
+  if (guess !== 'text') return sourcesOf(kind).includes(guess) ? guess : 'text';
+  return (KIND_SOURCES[kind] || [])[index - 1] || 'text';
 };
 
 // El texto con sus variables llenas (las que no tienen dato quedan como [variable]).

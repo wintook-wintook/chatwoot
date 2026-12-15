@@ -34,21 +34,18 @@ module Motor2::Skills::CampaignAnswers
        { acepta: { type: 'boolean' }, motivo: STR }, %w[acepta])
   end
 
-  def future_note
-    return nil unless function.asks_future? && state['asked_future']
-
-    'Ya le preguntaste si le escribimos la próxima vez: si contesta eso, usa futuras.'
-  end
-
   def not_now!(reason)
+    return { error: Motor2::CampaignIntent::NOT_A_REFUSAL } unless @turn.says_no?
+    return fixed('not_now') if @turn.decision&.first == 'not_now' # dos herramientas para lo mismo en un mensaje
     return opt_out!(reason) if state['asked_future'] # ya se le preguntó: un segundo «no» es que no
 
-    state['asked_future'] = true
+    { 'asked_future' => true, 'achieved' => false }.each { |key, value| state[key] = value }
     @turn.decide('not_now', reason.to_s)
     fixed('not_now')
   end
 
   def future!(accepts, reason)
+    return fixed('not_now') if @turn.decision&.first == 'not_now' # se le acaba de preguntar: todavía no contesta
     return opt_out!(reason) unless accepts == true
 
     @turn.decide('future_yes', reason.to_s)
@@ -65,7 +62,11 @@ module Motor2::Skills::CampaignAnswers
 
   # de_todo: baja de todo (etiqueta «baja», ninguna campaña de ningún número); si no, solo de este tipo («no…»).
   def opt_out!(reason, everything: false)
-    key = everything ? 'unsubscribe' : 'opt_out'
+    return { error: Motor2::CampaignIntent::NOT_A_REFUSAL } unless @turn.refused?
+    return not_now!(reason) if !everything && @turn.soft_no?
+
+    everything &&= !state['asked_future'] # «no» a «¿te invitamos a la próxima?» es solo de este tipo, aunque el modelo diga que de todo
+    key = ContactTrackings::OptOut.everything?(@turn.last_customer, everything) ? 'unsubscribe' : 'opt_out'
     @turn.decide(key, reason.to_s)
     fixed(key)
   end
@@ -106,7 +107,8 @@ module Motor2::Skills::CampaignAnswers
     return { error: 'Ya contestó todas: agradécele.' } unless question
     return { error: NOT_AN_ANSWER } unless answers?(question)
 
-    survey[number.to_s] = { 'respuesta' => args['respuesta'].to_s.first(500), 'calificacion' => args['calificacion'] }.compact
+    # La calificación solo en las preguntas de calificación (2026-12-15: una abierta se guardaba con el «9» de la anterior).
+    survey[number.to_s] = TrackingCampaigns::SurveyItems.answer(function.survey_items, number, args)
     state['survey'] = survey
     trace.event(:encuesta, "#{number}: #{args['respuesta']}")
     after_answer

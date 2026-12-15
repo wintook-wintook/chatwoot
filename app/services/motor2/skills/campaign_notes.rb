@@ -9,13 +9,25 @@ module Motor2::Skills::CampaignNotes
   # La nota del turno según lo que dijo (nil: ninguna de estas).
   def message_note
     return keyword_note if keyword_said?
+    return Motor2::Skills::CampaignLinks::DID_IT_NOTE if did_it?
     return LATER_NOTE if asks_time?
-    return COURTESY_NOTE if @turn.last_customer.to_s.strip.match?(COURTESY)
 
-    link_note || question_note
+    greeting_note || link_note || question_note || will_do_note
   end
 
   private
+
+  def greeting_note
+    text = @turn.last_customer.to_s.strip
+    return HOLIDAY_NOTE if function.try(:communicate?) && text.match?(HOLIDAY)
+
+    COURTESY_NOTE if text.match?(COURTESY)
+  end
+
+  # «¡Igualmente, feliz Navidad!»: se le devuelve (contestaba «¡Con gusto!»). Con pregunta, no: eso se contesta.
+  HOLIDAY = /\A(?!.*\?).*\b(?:igualmente|feliz\s+(?:navidad|a[ñn]o|d[ií]a)|felices\s+fiestas|felicidades|pr[oó]spero\s+a[ñn]o)/im
+  HOLIDAY_NOTE = 'Te devolvió la felicitación: agradécele y deséale lo mismo en una frase cálida («¡Muchas gracias! Que tú también ' \
+                 'tengas felices fiestas 😊»). Nada más: sin preguntas ni avisos.'
 
   # Solo saluda o agradece: lo de cortesía, sin preguntas ni ligas (la campaña no se empuja).
   COURTESY = /\A[\s¡!.,]*(?:hola|buen[oa]s(?:\s+(?:d[ií]as|tardes|noches))?|qu[eé]\s+tal|(?:muchas\s+|mil\s+)?gracias|ok(?:ay)?|
@@ -24,7 +36,10 @@ module Motor2::Skills::CampaignNotes
                   'saludo sin plática antes) y NADA MÁS: sin preguntas, sin ligas, sin información ni herramientas.'
 
   # Pide tiempo («¿me das hasta el viernes?», «la próxima semana»): un toque más en esa fecha.
-  ASKS_TIME = /\b(?:hasta\s+el|me\s+das|dame|pr[oó]rroga|m[aá]s\s+tiempo|pr[oó]xim[oa]\s+(?:semana|mes|quincena)|a\s+fin\s+de\s+mes)\b/i
+  ASKS_TIME = /\b(?:hasta\s+el|me\s+das|dame|pr[oó]rroga|m[aá]s\s+tiempo|pr[oó]xim[oa]\s+(?:semana|mes|quincena|a[ñn]o)|a\s+fin\s+de\s+mes|
+               (?:el|la)\s+(?:mes|a[ñn]o|semana|quincena)\s+que\s+(?:entra|viene)|
+               (?:mejor|pero|b[uú]sca\w*|escr[ií]b\w+|h[aá]bla\w*|m[aá]rca\w*|hasta)\s+(?:me\s+)?(?:en|hasta|para)\s+(?:enero|febrero|marzo|abril|
+               mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre))\b/xi
   LATER_NOTE = 'Pide tiempo: PRIMERO llama mas_adelante con los días que faltan para esa fecha (sin la herramienta no se le ' \
                'vuelve a escribir) y luego despídete en una frase diciendo que le escribes entonces.'
 
@@ -42,39 +57,31 @@ module Motor2::Skills::CampaignNotes
       'problema para entrar, usa también mandar_liga.'
   end
 
-  # Pide «la liga» o no puede entrar: mandar_liga con la que corresponde (la dirección exacta la pone el código).
-  LINK_WORDS = /\b(?:liga|link|enlace|url|acceso|no\s+me\s+lleg[oó]|no\s+(?:me\s+)?(?:abre|deja\s+entrar|puedo\s+entrar))\b/i
+  # «Ahorita lo hago»: se le espera y se le recuerda cómo avisar (antes le repetía la ficha o le volvía a ofrecer la liga).
+  def will_do_note
+    return unless %w[external done].include?(function.goal) && will_do?
+    return 'Dice que lo hará: usa mandar_liga para que la tenga a la mano y dile en una frase que aquí lo esperas.' if link_pending?
 
-  def link_note
-    return nil unless Array(function.links).any? && @turn.last_customer.to_s.match?(LINK_WORDS)
-
-    'Pide una liga o no puede entrar: usa mandar_liga con la que corresponde (no busques en tus fuentes ni mandes la ' \
-      'información completa otra vez).'
+    tell = function.goal == 'external' && function.keyword.present? ? " y que cuando termine te escriba «#{function.keyword}»" : ''
+    "Dice que lo hará: contesta SOLO una frase corta: que perfecto#{tell}. Sin datos, ligas ni preguntas."
   end
 
-  def link_tools
-    links = Array(function.links)
-    return [] if links.empty?
+  # Todavía no tiene la liga: ni con la información ni porque la pidió.
+  def link_pending? = Array(function.links).any? && !state['content_sent']
 
-    uses = links.map { |l| "«#{l['name']}»: #{Motor2::Functions::CampaignSeller::LINK_USE[l['use']]}" }.join('; ')
-    [fn('mandar_liga', "Pide una liga o tiene un problema para entrar: se le manda la que corresponde, exacta. #{uses}.",
-        { liga: { type: 'string', enum: links.pluck('name') } }, %w[liga])]
+  def relay_label = function.relay_to_person? ? 'tu equipo' : 'el agente que sigue o tu equipo'
+
+  def achieved_note
+    return unless state['achieved']
+
+    'YA LO LOGRÓ (confirmó, se registró, compró o pagó): contesta lo que pregunte y nada más; no se lo vuelvas a pedir ni le ofrezcas la ' \
+      'liga. Si dice que siempre no, usa no_esta_vez.'
   end
 
-  def send_link(name)
-    link = Array(function.links).find { |l| l['name'] == name.to_s } || Array(function.links).first
-    trace.event(:liga, link['name'])
-    @link_url = link['url']
-    attach_rule('interest') # pedir la liga ya es interés: sus imágenes van con ella (una vez)
-    { ok: true, nota: "Listo. Escribe en una frase «Aquí tienes la liga de #{link['name'].downcase}:» y la liga EXACTA, sin cambiarla: " \
-                      "#{link['url']}. Nada más (no ofrezcas la información completa)." }
-  end
+  def future_note
+    return nil unless function.asks_future? && state['asked_future']
 
-  # Las ligas que van «con la información» (registro, compra, pago) salen al final aunque no estén en el texto;
-  # si ya la escribieron en él, no se repite. En todos los tipos.
-  def with_package_links(text)
-    missing = Array(function.links).select { |l| l['use'] == 'package' && l['url'].present? && text.exclude?(l['url']) }
-    missing.reduce(text.rstrip) { |all, l| "#{all}\n\n#{l['name']}: #{l['url']}" }
+    'Ya le preguntaste si le escribimos la próxima vez: si contesta eso, usa futuras.'
   end
 
   # Una pregunta de un dato («¿a qué hora es?», «¿cuánto cuesta?») sin pedir la información: se contesta con la ficha.
@@ -106,13 +113,16 @@ module Motor2::Skills::CampaignNotes
     return first_note if n == 1
 
     total = [@turn.tracking.max_attempts.to_i, n].max
-    Motor2::CampaignPersuasion.note(n, total, kind: persuasion_kind, clicked: clicked?, email: email?, link: email? ? email_link : '')
+    Motor2::CampaignPersuasion.note(n, total, kind: voice, clicked: clicked?, email: email?, link: email? ? email_link : '')
   end
+
+  # Cómo escribe: Vender productos a clientes que ya no compran, como Reactivar.
+  def voice = function.try(:voice) || function.purpose
 
   def first_note
     return first_email_note if email?
 
-    Motor2::CampaignPersuasion.first(persuasion_kind)
+    Motor2::CampaignPersuasion.first(voice)
   end
 
   def first_email_note
@@ -127,13 +137,4 @@ module Motor2::Skills::CampaignNotes
   end
 
   def clicked? = @turn.tracking.present? && TrackingCampaignClick.exists?(contact_tracking_id: @turn.tracking.id)
-
-  # Comunicar con acuse: un «gracias» u «ok» a lo que se le mandó SÍ es acuse (no solo cortesía).
-  def receipt_tool
-    fn('acuso_recibo', 'Confirmó que recibió el mensaje: «recibido», «enterado», «ok», «gracias», «de acuerdo» o 👍 cuentan, aunque ' \
-                       'solo sea eso. Una pregunta sola todavía no. Después escribe la respuesta que te da la herramienta.', { nota: STR })
-  end
-
-  # Comunicar con acuse escribe distinto (pide confirmar); los demás, según su tipo.
-  def persuasion_kind = function.respond_to?(:persuasion_kind) ? function.persuasion_kind : function.purpose
 end

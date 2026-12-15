@@ -254,3 +254,5 @@ N-AGENTES, N-CASOS, N-CONOC (mesa de ayuda con agente de soporte).
 - Separar el taller en capacidades sueltas (C-RECEP, C-MEDIDOR…) si un giro necesita solo algunas; hoy van juntas
   en `workshop`.
 - Giros y recetas (N-GIRO, N-VOCAB): Fase G de Plan-Organizador-Sectores.
+
+- **C-FIRMA-CORREO · Firmas de correo** (2026-12-14): base, sin interruptor (parte de Campañas). Catálogos › Firmas de correo (`EmailSignature`): logo o foto, datos, redes, banner y texto final en 4 diseños. La usan las campañas por correo. Candidatos: agentes listos por correo, cotizaciones por correo, firma personal de cada usuario.

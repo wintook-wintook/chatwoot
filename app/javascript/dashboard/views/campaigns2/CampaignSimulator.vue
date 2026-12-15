@@ -8,10 +8,11 @@
 import Motor2CampaignsAPI from 'dashboard/api/motor2Campaigns';
 import ContactAPI from 'dashboard/api/contacts';
 import CampaignChat from './CampaignChat.vue';
+import WaText from './waText';
 
 export default {
   name: 'CampaignSimulator',
-  components: { CampaignChat },
+  components: { CampaignChat, WaText },
   props: {
     campaignId: { type: [Number, String], default: null },
     // Guarda la campaña antes de simular (lo que está en pantalla); true si quedó guardada.
@@ -108,8 +109,15 @@ export default {
         ? this.t('FROM_AI_WHATSAPP')
         : this.t('FROM_AI');
     },
+    // Comunicar lo dice con sus palabras.
+    outcomeKey(o) {
+      if (o.unknown) return 'handoff_unknown';
+      return this.isCommunicate && o.kind === 'opt_out'
+        ? 'opt_out_communicate'
+        : o.kind;
+    },
     outcomeText(o) {
-      const text = this.t(`OUTCOMES.${o.kind}`, {
+      const text = this.t(`OUTCOMES.${this.outcomeKey(o)}`, {
         to: o.to || this.t('NOBODY'),
         n: o.attempts,
         keyword: o.keyword || '',
@@ -155,7 +163,7 @@ export default {
   <div class="flex flex-col gap-3">
     <div class="flex flex-col gap-1">
       <p class="m-0 text-xs text-slate-600 dark:text-slate-300">
-        {{ t('INTRO') }}
+        {{ t(isCommunicate ? 'INTRO_COMMUNICATE' : 'INTRO') }}
       </p>
       <div class="flex gap-2">
         <input
@@ -251,9 +259,9 @@ export default {
           </p>
           <p
             v-if="touch.text"
-            class="m-0 mt-1 text-sm whitespace-pre-line text-slate-800 dark:text-slate-100"
+            class="m-0 mt-1 text-sm text-slate-800 dark:text-slate-100"
           >
-            {{ touch.text }}
+            <WaText :text="touch.text" />
           </p>
           <p v-else class="m-0 mt-1 text-xs italic text-slate-500">
             {{ t('AI_WRITES') }}
@@ -289,7 +297,7 @@ export default {
         <p v-if="sim.info.files.length" class="m-0 text-[11px] text-slate-600">
           {{ t('FILES', { names: sim.info.files.join(', ') }) }}
         </p>
-        <p class="m-0 mt-1 text-sm whitespace-pre-line">{{ sim.info.text }}</p>
+        <p class="m-0 mt-1 text-sm"><WaText :text="sim.info.text" /></p>
       </div>
 
       <div class="flex flex-col gap-1">

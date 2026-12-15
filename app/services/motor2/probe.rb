@@ -34,8 +34,9 @@ class Motor2::Probe
   # El mensaje final de la empresa, como se lo mandaría (Motor2::Functions::ProspectClosing): sin conversación, con a
   # quién se pasaría y la cita de prueba; sin oportunidad real, la frase del folio no sale.
   def with_closing(config, result, booked, case_created)
-    kind = Motor2::Functions::ProspectClosing.kind_for(config.function, result.decision, booked: booked, case_created: case_created,
-                                                                                         sent: @state['closing_sent'].present?)
+    decision = Motor2::Functions::CampaignTalk.closing_decision(config.function, result.decision, nil)
+    kind = Motor2::Functions::ProspectClosing.kind_for(config.function, decision, booked: booked, case_created: case_created,
+                                                                                  sent: @state['closing_sent'].present?)
     return result.reply unless kind
 
     closing = Motor2::Functions::ProspectClosing.new(config.function, kind, conversation: nil, state: @state.to_h, booked: booked).text

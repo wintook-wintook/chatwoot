@@ -1,52 +1,32 @@
 <!--
-  Campaña con IA — paso «La ficha»: lo que SABE la IA (no lo que se manda; eso está en «Mensajes»).
-    Datos        los campos del tipo (TrackingCampaigns::CampaignKit: Invitar → cuándo, dónde, costo, para quién…)
-    Preguntas    preguntas y objeciones con su respuesta autorizada
+  Campaña con IA — pestaña «Qué sabe»: lo que SABE la IA (no lo que se manda; eso está en «Mensajes»).
+    Datos        los campos del tipo (TrackingCampaigns::CampaignKit: Invitar → costo, para quién…)
+    Preguntas    preguntas y objeciones con su respuesta autorizada (no en Encuesta)
     Ligas        cada liga con cuándo se manda: con la información · solo si la pide · solo si tiene un problema
-    Encuesta     las preguntas, tal cual y en orden (en lugar de los datos)
-    Archivos     imágenes y archivos de la campaña (CampaignFiles)
-  .sync: brief (facts, objections, links, survey_questions, low_score)
+  .sync: brief (facts, objections, links)
 -->
 <script>
-import CampaignFiles from './CampaignFiles.vue';
-
 const MAX_LINKS = 6;
 const MAX_QUESTIONS = 15;
 const LINK_USES = ['package', 'request', 'problem'];
 
 export default {
   name: 'CampaignKnowledge',
-  components: { CampaignFiles },
   props: {
     brief: { type: Object, required: true },
     kind: { type: String, default: 'offer' },
     kit: { type: Object, default: null },
     event: { type: Object, default: null },
-    campaignId: { type: Number, default: null },
-    save: { type: Function, required: true },
-    // Invitar: cuándo y dónde salen del evento (InviteEvent), no se piden aquí.
+    // Lo que sale de otro lado no se pide: cuándo y dónde (evento), qué es y precio (Catálogo), qué le vence (contrato).
     hiddenFacts: { type: Array, default: () => [] },
-    // Encuesta con su propio paso de preguntas (SurveyQuestions): aquí no se piden.
-    noSurvey: { type: Boolean, default: false },
-    // Comunicar: preguntas y ligas dentro de «Más opciones», cerrado (abierto si ya tiene alguna).
-    extrasFolded: { type: Boolean, default: false },
   },
   emits: ['update:brief'],
   data() {
-    return {
-      linkUses: LINK_USES,
-      maxLinks: MAX_LINKS,
-      extrasOpen:
-        !!(this.brief.objections || []).length ||
-        !!(this.brief.links || []).length,
-    };
+    return { linkUses: LINK_USES, maxLinks: MAX_LINKS };
   },
   computed: {
     isSurvey() {
       return this.kind === 'survey';
-    },
-    showExtras() {
-      return !this.isSurvey && (!this.extrasFolded || this.extrasOpen);
     },
     fields() {
       return ((this.kit && this.kit.facts) || ['more']).filter(
@@ -128,11 +108,6 @@ export default {
         { objection: '', answer: '' },
       ]);
     },
-    setQuestion(index, value) {
-      const list = [...(this.brief.survey_questions || ['', '', ''])];
-      list[index] = value;
-      this.set('survey_questions', list);
-    },
     validUrl(url) {
       return !url || /^https?:\/\/\S+$/.test(url);
     },
@@ -142,49 +117,8 @@ export default {
 
 <template>
   <div class="flex flex-col gap-3">
-    <p v-if="!extrasFolded" class="m-0 text-xs text-slate-500">
-      {{ t('HINT') }}
-    </p>
-
-    <!-- Encuesta: las preguntas -->
-    <section
-      v-if="isSurvey && !noSurvey"
-      class="flex flex-col gap-2 p-3 border rounded-md border-slate-100 dark:border-slate-700"
-    >
-      <p class="m-0 text-sm font-semibold">{{ t('SURVEY_TITLE') }}</p>
-      <label
-        v-for="(q, i) in brief.survey_questions || []"
-        :key="i"
-        class="block"
-      >
-        <span class="field-label">
-          {{ $t('CAMPAIGNS2.OFFER.QUESTION', { n: i + 1 }) }}
-        </span>
-        <input
-          :value="q"
-          type="text"
-          class="!mb-0"
-          maxlength="300"
-          :placeholder="$t(`CAMPAIGNS2.OFFER.QUESTION_PLACEHOLDER_${i + 1}`)"
-          @input="setQuestion(i, $event.target.value)"
-        />
-      </label>
-      <label class="flex items-center gap-2 text-sm">
-        {{ $t('CAMPAIGNS2.OFFER.LOW_SCORE') }}
-        <input
-          :value="brief.low_score"
-          type="number"
-          min="1"
-          max="10"
-          class="!mb-0 !w-20"
-          @input="set('low_score', Number($event.target.value) || 7)"
-        />
-      </label>
-    </section>
-
     <!-- Los datos (lo que sabe) -->
     <section
-      v-if="fields.length"
       class="flex flex-col gap-2 p-3 border rounded-md border-slate-100 dark:border-slate-700"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -220,19 +154,9 @@ export default {
       </label>
     </section>
 
-    <button
-      v-if="extrasFolded && !isSurvey"
-      type="button"
-      class="self-start text-sm text-woot-600 hover:underline"
-      data-test="knowledge-extras"
-      @click="extrasOpen = !extrasOpen"
-    >
-      {{ extrasOpen ? t('EXTRAS_HIDE') : t('EXTRAS_SHOW') }}
-    </button>
-
     <!-- Preguntas y objeciones -->
     <section
-      v-if="showExtras"
+      v-if="!isSurvey"
       class="flex flex-col gap-2 p-3 border rounded-md border-slate-100 dark:border-slate-700"
     >
       <p class="m-0 text-sm font-semibold">{{ t('FAQ_TITLE') }}</p>
@@ -285,7 +209,7 @@ export default {
 
     <!-- Ligas -->
     <section
-      v-if="showExtras"
+      v-if="!isSurvey"
       class="flex flex-col gap-2 p-3 border rounded-md border-slate-100 dark:border-slate-700"
     >
       <p class="m-0 text-sm font-semibold">{{ t('LINKS.TITLE') }}</p>
@@ -341,7 +265,5 @@ export default {
         {{ t('LINKS.ADD') }}
       </button>
     </section>
-
-    <CampaignFiles :campaign-id="campaignId" :save="save" :kind="kind" />
   </div>
 </template>

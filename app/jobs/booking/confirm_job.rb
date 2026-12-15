@@ -11,7 +11,7 @@ class Booking::ConfirmJob < ApplicationJob
 
     text = I18n.t('booking.confirm', name: meeting.contact.name.to_s.split.first.to_s, type: meeting.appointment_type&.name,
                                      when: Booking::Format.when(meeting), company: meeting.account.name)
-    Booking::Notify.new(meeting).deliver(text)
+    Booking::Notify.new(meeting).deliver(Booking::VideoLink.with_line(text, meeting)) # videollamada: con su liga
     meeting.update_columns(confirmation_requested_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
   end
 end

@@ -45,7 +45,7 @@ module Motor2::ReplyChecks
     return text unless silent_not_found? && text.match?(ADVISOR)
 
     @trace.event(:revision, 'prometió un asesor (eligieron no hacerlo)')
-    messages << { role: 'assistant', content: text } << { role: 'system', content: NO_ADVISOR }
+    messages << { role: 'assistant', content: text } << { role: 'system', content: no_advisor_ask }
     again = clean(run(messages))
     again = text if again.blank? || unsourced?(again)
     cleaned = again.gsub(ADVISOR, '').gsub(/\s+([,.])/, '\1').gsub(/\.{2,}/, '.').squeeze(' ').strip.sub(/\A[,.\s]+/, '')
@@ -57,8 +57,11 @@ module Motor2::ReplyChecks
 
   # «Si busca y no encuentra» = sin prometer asesor, y no es que pidió una persona (ahí sí se habla de asesor).
   def silent_not_found?
+    return false unless @mode == :reply && @decision.nil?
+    return true if @config.function.try(:silent_not_found?) # las campañas (CampaignCommunicate)
+
     answers = @config.answers
-    @mode == :reply && @decision.nil? && @config.function.is_a?(Motor2::Functions::Prospects) &&
+    @config.function.is_a?(Motor2::Functions::Prospects) &&
       Motor2::Functions::ProspectRules.active(answers)['not_found'] == 'silent' && !qualify_skill&.human_requested?
   end
 

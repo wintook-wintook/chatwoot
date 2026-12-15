@@ -45,7 +45,10 @@ class Motor2::Config
   # los de su oferta.
   def attachments
     own = AiAgentAttachment.where(tracking_template_id: @template.id || @template.draft_of)
-    @campaign ? own.or(AiAgentAttachment.of_campaign(@campaign)) : own
+    # Comunicar no tiene la pestaña «Imágenes y archivos» (wizardSteps.js): la IA no manda nada que no se vea ahí.
+    return own if @campaign.nil? || @campaign.brief.to_h['kind'] == 'communicate'
+
+    own.or(AiAgentAttachment.of_campaign(@campaign).for_talk)
   end
 
   # La regla de cada archivo: los de la campaña primero (y ganan si se llaman igual), luego los del vendedor.
@@ -132,7 +135,11 @@ class Motor2::Config
   end
 
   # Las que marcó y las que pone su función (p. ej. dónde están sus productos y precios).
+  # Una función puede fijar las suyas y entonces solo consulta esas (only_sources).
   def sources
+    fixed = function.only_sources if function.respond_to?(:only_sources)
+    return fixed if fixed
+
     extra = function.respond_to?(:extra_sources) ? function.extra_sources : []
     (Array(@data['sources']) + extra).map(&:to_s).compact_blank.uniq
   end
@@ -152,7 +159,18 @@ class Motor2::Config
 
   def keyword_actions = Array(@template.keyword_actions)
 
-  def zone = ActiveSupport::TimeZone[@template.timezone.to_s] || ActiveSupport::TimeZone[inbox&.timezone.to_s] || Time.zone
+  # En una campaña, la hora del negocio (TrackingCampaigns::Zone), la misma que dicen sus plantillas y avisos: con la bandeja
+  # en UTC la plantilla decía «10:00» y la IA «16:00» del mismo evento (2026-12-14).
+  def zone
+    own = ActiveSupport::TimeZone[@template.timezone.to_s]
+    return own if own && !(for_campaign? && TrackingCampaigns::Zone::UNSET.include?(@template.timezone.to_s))
+    return TrackingCampaigns::Zone.for(inbox) if for_campaign?
+
+    ActiveSupport::TimeZone[inbox&.timezone.to_s] || Time.zone
+  end
+
+  # También la que todavía no se guarda (las pruebas del borrador llegan sin la campaña).
+  def for_campaign? = @campaign.present? || @template.agent_function.to_s == 'campaign_seller'
 
   private
 

@@ -57,15 +57,21 @@ class TrackingCampaigns::Motor2Simulation
 
   def email_touch(touch)
     body = TrackingCampaigns::Motor2Brief.email_body(@campaign, touch)
-    subject = touch == 1 ? TrackingCampaigns::EmailSubject.render(@campaign.email_subject, @contact) : nil
+    subject = if touch == 1
+                TrackingCampaigns::EmailSubject.render(@campaign.email_subject, @contact)
+              else
+                TrackingCampaigns::EmailRepeats.subject(@campaign, touch, @contact)
+              end
     return { channel: 'email', subject: subject, source: 'ai' } unless body
 
-    { channel: 'email', subject: subject, source: 'campaign', text: Motor2::CampaignTouch.fill(body, @contact) }
+    { channel: 'email', subject: subject, source: 'campaign',
+      text: TrackingCampaigns::EmailFiles.readable(Motor2::CampaignTouch.fill(body, @contact, @campaign)) }
   end
 
   # Sin plantilla para ese toque: solo sale si el contacto escribió en las últimas 24 h (lo escribe el vendedor).
   def whatsapp_touch(touch)
-    name = Array(data['templates'])[touch - 1].presence
+    # Comunicar: una repetición sin plantilla propia sale con la del primer mensaje.
+    name = Array(data['templates'])[touch - 1].presence || (Array(data['templates']).first.presence if communicate?)
     return { channel: 'whatsapp', source: 'ai', template: nil } unless name
 
     { channel: 'whatsapp', source: 'template', template: name, text: template_text(name), opener: opener_text(touch) }
@@ -82,7 +88,13 @@ class TrackingCampaigns::Motor2Simulation
     content = @campaign.brief.to_h['content'].to_s.strip
     return nil if content.blank? || !whatsapp?
 
-    { text: Motor2::CampaignTouch.fill(content, @contact, @campaign), files: interest_files }
+    { text: with_links(Motor2::CampaignTouch.fill(content, @contact, @campaign)), files: interest_files }
+  end
+
+  # Las ligas «con la información» van al final, como al mandarla (Motor2::Skills::CampaignLinks#with_package_links).
+  def with_links(text)
+    links = Array(@campaign.brief.to_h['links']).select { |l| l['use'] == 'package' && l['url'].present? && text.exclude?(l['url']) }
+    links.reduce(text.rstrip) { |all, l| "#{all}\n\n#{l['name']}: #{l['url']}" }
   end
 
   def template_text(name)
@@ -119,10 +131,9 @@ class TrackingCampaigns::Motor2Simulation
 
   def communicate? = TrackingCampaigns::CommunicateRepeats.applies?(@campaign)
 
-  # Comunicar no persigue nada: acusa recibo (si se pide), pide una persona o pide que ya no le escriban.
+  # Comunicar no persigue nada: pide que ya no le escriban o pide una persona.
   def communicate_outcomes
-    list = [*negative_outcomes.drop(1), { kind: 'handoff', to: person_name(function.handoff_target) }]
-    function.goal == 'receipt' ? [goal_outcome, *list] : list
+    [{ kind: 'handoff', to: person_name(function.handoff_target), unknown: function.not_found == 'handoff' }, *negative_outcomes.drop(1)]
   end
 
   def outcomes
@@ -133,7 +144,7 @@ class TrackingCampaigns::Motor2Simulation
     list = [goal_outcome, *negative_outcomes, { kind: 'handoff', to: person_name(function.handoff_target) }]
     list.unshift({ kind: 'info', files: interest_files }) if info
     list << { kind: 'later' } unless function.survey? || function.invite?
-    list << { kind: 'no_reply', attempts: attempts }
+    list << { kind: 'no_reply', attempts: attempts - 1 }
   end
 
   # Lo logró, según el objetivo: relevo o cita (le interesa), confirma, lo hace por su cuenta o contesta la encuesta.

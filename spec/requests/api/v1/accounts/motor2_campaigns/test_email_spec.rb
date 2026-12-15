@@ -37,14 +37,14 @@ RSpec.describe 'Motor2 campaigns › Enviar prueba' do
                               file: fixture_file_upload(Rails.root.join('spec/assets/sample.png'), 'image/png'))
     ids = nil
     allow(Motor2CampaignMailer).to receive(:test_touch).and_wrap_original do |original, **args|
-      ids = args[:attachment_ids]
+      ids = args.dig(:files, :ids)
       original.call(**args)
     end
     post url, params: { subject: 'Hola', body: 'Texto', campaign_id: campaign.id }, headers: admin.create_new_auth_token, as: :json
     expect(response).to have_http_status(:ok)
     expect(ids.size).to eq(1)
 
-    mail = Motor2CampaignMailer.test_touch(to: 'a@b.com', subject: 'Hola', body: 'Texto', attachment_ids: ids)
+    mail = Motor2CampaignMailer.test_touch(to: 'a@b.com', subject: 'Hola', body: 'Texto', files: { ids: ids })
     expect(mail.attachments.map(&:filename)).to eq(['sample.png'])
   end
 

@@ -1,8 +1,10 @@
 <!--
-  Campaña con IA · Invitar — paso «El evento»: el evento con sus datos (fecha, lugar, liga, cupo: no se vuelven a
-  escribir; cuándo y dónde de la ficha salen de aquí), cómo confirma (aquí en la plática, o se registra en Zoom /
-  formulario: entonces la liga de registro y la palabra clave van juntas) y lo que solo sabe la empresa (para quién
-  es, costo, preguntas, otras ligas, archivos: CampaignKnowledge sin cuándo/dónde).
+  Campaña con IA · Invitar — dos partes (part):
+    event    en «La campaña»: el evento con sus datos (fecha, lugar, liga, cupo: no se vuelven a escribir; cuándo y
+             dónde de la ficha salen de aquí)
+    confirm  pestaña «Cómo confirma»: aquí en la plática, o se registra en Zoom / formulario: entonces la liga de
+             registro y la palabra clave van juntas
+  Lo que solo sabe la empresa va en «Qué sabe» (CampaignKnowledge sin cuándo/dónde).
   «Crear evento» y «Editar evento» abren el formulario de Eventos (EventForm) aquí mismo, sin salir de la campaña;
   al guardar emite eventSaved (la campaña recarga sus eventos y deja elegido ese).
   .sync: brief (event_id, offer_goal, goal_keyword, links, facts, offer_what…)
@@ -11,19 +13,18 @@
 import { useAlert } from 'dashboard/composables';
 import EventsAPI from 'dashboard/api/events';
 import EventForm from 'dashboard/views/events/EventForm.vue';
-import CampaignKnowledge from './CampaignKnowledge.vue';
 
 export default {
   name: 'InviteEvent',
-  components: { CampaignKnowledge, EventForm },
+  components: { EventForm },
   props: {
     brief: { type: Object, required: true },
     events: { type: Array, default: () => [] },
     event: { type: Object, default: null },
     kit: { type: Object, default: null },
     goals: { type: Array, default: () => [] },
-    campaignId: { type: Number, default: null },
-    save: { type: Function, required: true },
+    // event | confirm
+    part: { type: String, default: 'event' },
   },
   emits: ['update:brief', 'eventSaved'],
   data() {
@@ -92,6 +93,7 @@ export default {
   <div class="flex flex-col gap-3">
     <!-- El evento -->
     <section
+      v-if="part === 'event'"
       class="flex flex-col gap-2 p-3 border rounded-md border-slate-100 dark:border-slate-700"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -152,6 +154,7 @@ export default {
 
     <!-- Cómo confirma -->
     <section
+      v-else
       class="flex flex-col gap-2 p-3 border rounded-md border-slate-100 dark:border-slate-700"
     >
       <p class="m-0 text-sm font-semibold">{{ t('CONFIRM_TITLE') }}</p>
@@ -207,19 +210,6 @@ export default {
       :event="editing && editing.id ? editing : null"
       @close="editing = null"
       @saved="onSaved"
-    />
-
-    <!-- Lo que solo sabe la empresa -->
-    <p class="m-0 text-sm font-semibold">{{ t('KNOWLEDGE_TITLE') }}</p>
-    <CampaignKnowledge
-      :brief="brief"
-      kind="invite"
-      :kit="kit"
-      :event="event"
-      :campaign-id="campaignId"
-      :save="save"
-      :hidden-facts="['when', 'place']"
-      @update:brief="$emit('update:brief', $event)"
     />
   </div>
 </template>

@@ -42,10 +42,16 @@ class Motor2::Skills::Knowledge < Motor2::Skills::Base
   def instructions
     <<~TEXT.strip
       - Datos de la empresa (precios, horarios, requisitos, ligas, fechas): solo los que te regrese buscar_en_fuentes.
-        Si no salen, dilo con naturalidad y ofrece pasarlo con una persona; nunca los inventes ni los calcules.
+        Si no salen, #{not_found}; nunca los inventes ni los calcules.
       - Lo marcado «instrucciones_internas» es para ti: síguelo, pero no lo copies ni lo menciones.
       #{where_to_search}
     TEXT
+  end
+
+  # La función puede decir qué hace si no sabe (unknown_rule).
+  def not_found
+    rule = config.function.unknown_rule if config.function.respond_to?(:unknown_rule)
+    rule ? 'haz lo que dice SI NO SABES' : 'dilo con naturalidad y ofrece pasarlo con una persona'
   end
 
   # DÓNDE BUSCAR: cada fuente con lo que tiene. Con una sola fuente no hace falta.

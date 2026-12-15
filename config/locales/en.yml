@@ -118,6 +118,11 @@ en:
   capabilities:
     turned_off: "«%{name}» is turned off: the Administrator turns its module on in Settings › Your company › Modules."
   booking:
+    video:
+      line: "Join your video call here: %{url}"
+      pending: "I'll send you the video call link in a moment."
+      later: "Here is the link to your video call on %{when}: %{url}"
+    reminder: "Hi %{name}. This is a reminder of your %{type} appointment on %{when} with %{company}. If you need to change it, let us know."
     confirm: "Hi %{name}. A reminder of your %{type} appointment on %{when} with %{company}. Can you confirm you are coming? If you need to change it, let us know."
     deposit_expired: "Your %{type} appointment on %{when} was cancelled because we did not receive the deposit. Write to us if you still want it."
     no_show: "Hi %{name}, we were waiting for you at your %{type} appointment. Want another date? Pick it here: %{url}"
@@ -593,6 +598,30 @@ en:
       not_found: 'Maintenance plan not found'
       asset_not_found: 'Equipment not found'
   # prospeccion V4 — opt-out from the link in an AI Agent email
+  campaign_choices:
+    demo: "This is a test: this is what your customer will see. Nothing is saved and nobody is notified."
+    buttons:
+      book: "Book my appointment"
+      doubts: "I have questions"
+      "no": "Not interested"
+    doubts:
+      title: "We are happy to answer your questions"
+      body: "Someone from %{name} will contact you. If you like, leave your WhatsApp and your question so we can help you faster."
+      phone: "Your WhatsApp (optional)"
+      phone_hint: "10 digits"
+      question: "Your question (optional)"
+      send: "Please contact me"
+    "no":
+      title: "Thanks for letting us know"
+      body: "What do you prefer?"
+      not_now: "Not now, maybe another time"
+      unsubscribe: "I don't want to receive more emails"
+    done:
+      title: "Done!"
+      doubts: "%{name} received your message and someone will contact you soon."
+      not_now: "We won't write to you about this anymore. %{name} may reach out another time."
+      unsubscribe: "%{name} won't send you more emails."
+      booked: "Your appointment with %{name} is booked."
   public_campaign_survey:
     title: "Your opinion matters"
     body: "Answer these questions from %{name}. It takes less than a minute."
@@ -761,6 +790,7 @@ en:
   assistant:
     unavailable: "I couldn't answer: check that the OpenAI integration is active and try again."
     review_proposal: "Review the proposal and confirm it."
+    no_answer: "I couldn't finish that answer. Could you tell me with a bit more detail (for example, the client, case or task name)?"
     roles:
       administrator: 'Administrator'
       supervisor: 'Supervisor'

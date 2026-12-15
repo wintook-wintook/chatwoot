@@ -7,10 +7,13 @@
 #   POST /reservar/:token                                  { starts_at, services[], user_id, name, phone, email } → reserva
 #   POST /reservar/:token/espera                           { name, phone, email, from_date } → lista de espera
 # Solo con el módulo prendido y el tipo marcado «Sale en la página de reservas».
+# ?r=<token> (2026-12-15): viene del botón «Agendar mi cita» de un correo de campaña (TrackingCampaigns::EmailChoices):
+# sus datos ya van llenos, la cita es de ese contacto y la campaña la cuenta como cita.
 class Public::BookingsController < PublicController
   layout 'public_document'
 
   before_action :set_type
+  before_action :set_campaign_tracking
   helper_method :last_month # el calendario no pasa de «Hasta cuántos días adelante»
   around_action :use_account_locale
   # Tipo que no es público, inactivo o sin el módulo: un aviso claro en vez de un error (2026-12-09).
@@ -24,11 +27,12 @@ class Public::BookingsController < PublicController
   end
 
   def create
-    contact = public_contact
+    contact = @campaign_tracking ? campaign_contact : public_contact
     return fail_with(I18n.t('booking.public.name')) unless contact
 
     @meeting = engine.book(starts_at: Time.zone.parse(params[:starts_at].to_s), contact: contact, services: services,
                            user_id: chosen_user, source: 'public')
+    TrackingCampaigns::EmailChoiceAnswers.booked!(@campaign_tracking, @meeting) if @campaign_tracking
     render :show
   rescue Booking::Engine::Unavailable, ArgumentError
     fail_with(I18n.t('booking.public.taken'))
@@ -53,6 +57,19 @@ class Public::BookingsController < PublicController
   end
 
   def engine = @engine ||= Booking::Engine.new(@type)
+
+  # El seguimiento de la campaña del botón del correo (solo de esta cuenta).
+  def set_campaign_tracking
+    tracking = TrackingCampaigns::EmailChoices.read(params[:r]) if params[:r].present?
+    @campaign_tracking = tracking if tracking&.account_id == @account.id && tracking.contact
+  end
+
+  # El contacto del correo; si no tenía teléfono, el que escribió.
+  def campaign_contact
+    contact = @campaign_tracking.contact
+    TrackingCampaigns::EmailChoiceAnswers.save_phone(contact, params[:phone]) if params[:phone].present?
+    contact
+  end
 
   # Por su teléfono o correo (Surveys::PublicContact); si no existe, se da de alta.
   def public_contact

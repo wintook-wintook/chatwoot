@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 # Comunicar — las repeticiones programadas: el mismo mensaje en las fechas que puso la empresa, cada una con su
-# plantilla; contestar no las detiene (solo el acuse de recibido o la baja).
+# plantilla; de entrada solo a quien no lo ha visto (palomitas azules, contestó o dio clic) o, si se elige, a todos.
 RSpec.describe TrackingCampaigns::CommunicateRepeats do
   let(:account) { create(:account) }
   let(:admin) { create(:user, account: account, role: :administrator) }
@@ -73,12 +73,17 @@ RSpec.describe TrackingCampaigns::CommunicateRepeats do
     expect(ContactTrackingJob.new.send(:whatsapp_window_open?, trk)).to be(false)
   end
 
-  it 'la revisión avisa de una repetición que cae antes del primer mensaje' do
-    camp = campaign('repeats' => [{ 'at' => at(day, 9) }])
-    expect(described_class.check(camp)).to eq(['ok', "Se repite 1 vez(ces): #{zone.parse(at(day, 9)).strftime('%d/%m %H:%M')}. " \
-                                                     'Se detiene con el acuse de recibido o si pide que ya no le escriban.'])
-    camp.update!(scheduled_for: zone.parse(at(day + 1, 9)))
-    expect(described_class.check(camp).first).to eq('warning')
+  it 'la revisión dice cuándo sale cada repetición: antes del primer mensaje o fuera de horario, avisa' do
+    monday = zone.local(2027, 1, 11, 10, 0)
+    travel_to(monday) do
+      check = ->(at, start = monday) { described_class.check(campaign('repeats' => [{ 'at' => at }]).tap { |c| c.update!(scheduled_for: start) }) }
+      expect(check['2027-01-13T09:00']).to eq(['ok', 'Se repite 1 vez(ces), solo a quien no lo haya visto: miércoles 13/01 a las 9:00.'])
+      expect(check['2027-01-13T09:00', monday + 3.days].first).to eq('warning')
+      expect(check['2027-01-17T09:00']).to eq(['warning', 'Repeticiones fuera de horario: la del domingo 17/01 a las 9:00 sale el lunes 18/01 a ' \
+                                                          'las 9:00. Para que salgan a esa hora, quita «Solo en horario de atención».'])
+      # el primero, lanzado en sábado, sale hasta el lunes: la del domingo ya no tiene caso
+      expect(check['2027-01-17T09:00', zone.local(2027, 1, 16, 10, 0)].last).to include('no van a salir')
+    end
   end
 
   describe 'el turno completo (solo la IA simulada)' do
@@ -110,18 +115,71 @@ RSpec.describe TrackingCampaigns::CommunicateRepeats do
       expect(conversation.messages.outgoing.last.content).to include('Con gusto')
     end
 
-    it 'con repeticiones: contestar las deja programadas; el acuse las detiene y la IA sigue atendiendo' do
-      trk = sent(campaign('offer_goal' => 'receipt', 'repeats' => [{ 'at' => at(day, 9) }]))
-      due = trk.scheduled_for
+    it 'con repeticiones: quien contestó ya no recibe las que faltan, y la IA lo sigue atendiendo' do
+      trk = sent(campaign('repeats' => [{ 'at' => at(day, 9) }]))
       answer_with(nil)
       Motor2::Reply.new(trk, says('¿A qué hora abren?')).call
-      expect(trk.reload).to have_attributes(status: 'scheduled', scheduled_for: be_within(1.second).of(due))
+      expect(trk.reload.status).to eq('scheduled')
 
-      answer_with(%w[achieved Recibido])
-      Motor2::Reply.new(trk, says('Recibido')).call
-      expect(trk.reload).to have_attributes(status: 'completed', outcome: 'Logrado: Recibido')
-      expect(contact.reload.label_list).to include('acuso-recibo')
+      trk.update_columns(scheduled_for: 1.minute.ago) # rubocop:disable Rails/SkipsModelValidations -- llegó su fecha
+      job = ContactTrackingJob.new
+      expect(job).not_to receive(:send_attempt_with_files)
+      job.perform(trk.id)
+      expect(trk.reload).to have_attributes(status: 'completed', attempt_count: 1)
       expect(Motor2.tracking_for(says('¿Y el lunes?'))).to eq(trk)
+    end
+  end
+
+  describe 'a quién le llegan y las palomitas (WhatsApp)' do
+    let(:wa) { create(:channel_whatsapp, account: account, sync_templates: false, validate_provider_config: false).inbox }
+    let(:now) { zone.local(2026, 12, 16, 11, 0) } # miércoles en horario
+
+    def wa_campaign(brief = {}) = campaign({ 'repeats' => [{ 'at' => at(day, 9) }] }.merge(brief)).tap { |c| c.update!(inbox: wa) }
+
+    def sent_with(camp, statuses, attrs = {})
+      person = create(:contact, account: account)
+      trk = ContactTracking.create!({ account: account, contact: person, inbox: wa, tracking_template: seller, tracking_campaign: camp,
+                                      conversation: create(:conversation, account: account, inbox: wa, contact: person),
+                                      scheduled_for: 1.day.from_now, status: 'scheduled', max_attempts: 2, attempt_count: 1,
+                                      objective: 'Comunicar', last_attempt_at: 2.days.ago }.merge(attrs))
+      Array(statuses).each do |s|
+        TrackingDelivery.create!(account: account, contact_tracking: trk, tracking_campaign: camp, status: s, kind: 'template',
+                                 attempt_number: 1, sent_at: 2.days.ago)
+      end
+      trk
+    end
+
+    def gate(trk) = TrackingCampaigns::SendGate.new(trk, now: now).call
+
+    it 'solo a quien no lo ha visto: con palomitas azules ya no; entregado sin leer, sí' do
+      camp = wa_campaign
+      expect(gate(sent_with(camp, 'read'))).to include(action: :done)
+      expect(gate(sent_with(camp, 'delivered'))).to be_nil
+      expect(gate(sent_with(camp, 'read', attempt_count: 0))).to be_nil # el primer mensaje siempre sale
+    end
+
+    it 'a todos: también a quien ya lo vio' do
+      camp = wa_campaign('repeat_to' => 'all')
+      expect(camp.brief['repeat_to']).to eq('all')
+      expect(gate(sent_with(camp, 'read'))).to be_nil
+    end
+
+    it 'Resultados pone a cada contacto en un solo grupo' do
+      camp = wa_campaign
+      seen = sent_with(camp, %w[read delivered]) # leyó el primero aunque el segundo siga gris
+      answered = sent_with(camp, 'delivered')
+      create(:message, account: account, inbox: wa, conversation: answered.conversation, message_type: :incoming, content: 'Gracias')
+      arrived = sent_with(camp, 'delivered')
+      on_way = sent_with(camp, 'sent')
+      failed = sent_with(camp, 'failed', status: 'failed', last_error: 'Meta 131026: Message undeliverable')
+
+      results = TrackingCampaigns::Motor2Results.new(camp)
+      expect(results.call[:kind]).to include(seen: 2, arrived: 1, on_way: 1, send_failed: 1)
+      ids = ->(group) { results.contacts(group).pluck(:contact_id) }
+      expect(ids['seen']).to contain_exactly(seen.contact_id, answered.contact_id)
+      expect([ids['arrived'], ids['on_way'], ids['send_failed']]).to eq([[arrived.contact_id], [on_way.contact_id], [failed.contact_id]])
+      expect(results.contacts('send_failed').first[:error]).to include('undeliverable')
+      expect(ids['in_progress']).to contain_exactly(arrived.contact_id, on_way.contact_id) # a los que aún les toca
     end
   end
 
@@ -136,7 +194,7 @@ RSpec.describe TrackingCampaigns::CommunicateRepeats do
   it 'el simulador enseña cada repetición en su fecha y solo lo que pasa en Comunicar' do
     sim = TrackingCampaigns::Motor2Simulation.new(campaign('repeats' => [{ 'at' => at(day, 9) }]), contact).call
     expect(Time.zone.parse(sim[:touches][1][:wait][:at])).to eq(zone.parse(at(day, 9)))
-    expect(sim[:outcomes].pluck(:kind)).to eq(%w[opt_out unsubscribe handoff])
+    expect(sim[:outcomes].pluck(:kind)).to eq(%w[handoff opt_out unsubscribe])
   end
 
   it 'por correo, la repetición sin texto propio es el mismo mensaje' do
