@@ -46,28 +46,32 @@
     "SCHEDULE": "Programar campaña",
     "KINDS": {
       "offer": {
-        "TITLE": "Ofrecer",
-        "ABOUT": "Un producto, servicio o promoción: que lo pida, lo cotice o compre."
+        "TITLE": "Vender productos",
+        "ABOUT": "Productos de tu Catálogo con su promoción."
+      },
+      "appointments": {
+        "TITLE": "Generar citas",
+        "ABOUT": "Presenta lo que haces para que agende una cita."
       },
       "invite": {
         "TITLE": "Invitar",
-        "ABOUT": "A un evento: que confirme o se registre (Zoom, formulario)."
+        "ABOUT": "A un evento: que confirme o se registre."
       },
       "reactivate": {
         "TITLE": "Reactivar",
-        "ABOUT": "A clientes que hace tiempo no compran: que vuelvan. Sabe qué compraba cada uno."
+        "ABOUT": "Clientes que ya no compran: que vuelvan."
       },
       "renew": {
         "TITLE": "Recordar o renovar",
-        "ABOUT": "Algo que le toca (vencimiento, pago, renovación): con su fecha y su monto."
+        "ABOUT": "Un vencimiento o pago, con su fecha y monto."
       },
       "survey": {
         "TITLE": "Encuesta",
-        "ABOUT": "Hasta 5 preguntas. Con una calificación baja levanta un caso."
+        "ABOUT": "Hasta 5 preguntas; si califica bajo, levanta un caso."
       },
       "communicate": {
         "TITLE": "Comunicar",
-        "ABOUT": "Una felicitación, una noticia, un aviso o un flyer. No vende ni persigue nada: contesta dudas y ves a quién le llegó y quién lo vio."
+        "ABOUT": "Un aviso, felicitación o flyer, sin vender."
       }
     },
     "OFFER": {
@@ -81,6 +85,7 @@
       "LOW_SCORE": "Calificación baja: menor a",
       "WHAT": {
         "offer": "Nombre corto de lo que ofreces",
+        "appointments": "Qué haces (en corto)",
         "invite": "Nombre corto del evento",
         "reactivate": "Nombre corto de la oferta para volver",
         "renew": "Nombre corto de lo que le toca",
@@ -88,6 +93,7 @@
       },
       "WHAT_PLACEHOLDER": {
         "offer": "Mantenimiento de minisplit con 20%",
+        "appointments": "Instalación y mantenimiento de aire acondicionado",
         "invite": "Lanzamiento de la nueva app",
         "reactivate": "15% en tu próxima compra",
         "renew": "Renovación de tu póliza",
@@ -142,7 +148,7 @@
       },
       "list": "Subir una lista de correos",
       "EVENT_OF": "Asistentes de este evento",
-      "inactive": "No compran desde hace…",
+      "inactive": "Clientes que ya no compran",
       "served": "Atendidos hace poco",
       "contracts": "Contratos por vencer",
       "SEARCH": "Buscar por nombre, teléfono, correo o empresa",
@@ -263,6 +269,13 @@
       "FROM_PROFESSIONAL_HINT": "La bandeja muestra solo el nombre del negocio: cámbialo (o pon «Nombre amigable» para que salga el del agente) en Ajustes › Bandejas.",
       "FROM_FRIENDLY": "{agent} de {business}",
       "SUBJECT_PLACEHOLDER_communicate": "Cerramos por vacaciones del 20 de diciembre al 6 de enero",
+      "REPEAT": {
+        "LABEL": "Repetir el correo anterior",
+        "HINT": "Sale igual, con sus imágenes, adjuntos y firma. Si cambias el original, este también cambia.",
+        "SUBJECT": "Asunto de este recordatorio (opcional)",
+        "SUBJECT_PLACEHOLDER": "¿Viste nuestra promoción?",
+        "SUBJECT_HINT": "Vacío: el mismo asunto. Con otro es más fácil que lo abran."
+      },
       "SAME_AS_FIRST": "Sale el mismo correo del primer mensaje. Agrega bloques para mandar otro.",
       "FILE": {
         "INSERT": "Insertar imagen",
@@ -379,7 +392,7 @@
       "MOTOR1_ABOUT": "Como siempre: con un Agente a medida y su ficha.",
       "BETA": "Beta",
       "KIND_TITLE": "¿Qué quieres hacer con esta campaña?",
-      "KIND_SUBTITLE": "Elige el tipo. Cada uno trae sus pasos, su ficha y sus respuestas; después ya no se cambia.",
+      "KIND_SUBTITLE": "Elige el tipo; después ya no se cambia.",
       "BACK": "‹ Atrás"
     },
     "STATUS": {
@@ -712,6 +725,7 @@
         "ask": "Cuando lo pida o le sirva",
         "confirm": "Al confirmar el evento (también con la palabra clave)",
         "confirm_offer": "Al agendar la cita o decir que ya compró (también con la palabra clave)",
+        "confirm_appointments": "Al agendar la cita",
         "confirm_reactivate": "Al agendar la cita o decir que ya compró (también con la palabra clave)",
         "confirm_renew": "Al decir que ya pagó o renovó (también con la palabra clave)",
         "first": "Desde el primer envío (va con el primer mensaje; en WhatsApp solo si no sale como plantilla)"
@@ -734,6 +748,9 @@
       "TALK_HINT": "Lo que la IA manda durante la plática. Ponle a cada uno qué es (la IA no ve la imagen) y cuándo va. Lo que va en los correos se pone en «Mensajes»."
     },
     "ATTEND": {
+      "SALES_TITLE": "Si preguntan por lo que vendes, ¿dónde busca la IA?",
+      "SALES_HINT": "No es el precio del evento: ese va arriba, en «Costo». Esto es por si un invitado pregunta por tus productos o servicios.",
+      "SOURCES_TITLE": "¿Qué otras fuentes consulta la IA?",
       "HINT": "Así contesta a los que responden. Viene con lo de tu última campaña (la primera vez, con la voz de tu empresa y todas tus fuentes); cambia solo lo que esta campaña necesite distinto.",
       "TABS": {
         "who": "Quién habla",
@@ -761,6 +778,7 @@
       "TOUCHES_NOTE": "Si contesta en cualquier momento, ya no salen los recordatorios que faltan.",
       "INFO_TITLE": {
         "offer": "Información completa · si le interesa, se manda",
+        "appointments": "Información completa · si le interesa, se manda",
         "reactivate": "Información completa · si le interesa, se manda",
         "renew": "Información completa · si pide los detalles (opcional)",
         "invite": "Información completa · si quiere saber del evento",
@@ -769,6 +787,7 @@
       },
       "INFO_HINT": {
         "offer": "Sale tal cual y una sola vez: el copy (qué es, precio, vigencia) con la liga. Una duda concreta se contesta con la ficha, sin mandar esto.",
+        "appointments": "Sale tal cual y una sola vez: qué haces, el gancho y para qué es la cita. Una duda concreta se contesta con la ficha, sin mandar esto.",
         "reactivate": "Sale tal cual y una sola vez: la oferta para que vuelva, con la liga si hay.",
         "renew": "Sale tal cual: su fecha ({{vence}}), su monto ({{monto}}) y cómo hacerlo. Si tu plantilla ya trae todo, déjalo vacío.",
         "invite": "Sale tal cual y una sola vez: el flyer, el copy y la liga de registro. Si el objetivo es registrarse, termina con «escríbeme REGISTRADO».",
@@ -776,6 +795,7 @@
       },
       "INFO_PLACEHOLDER": {
         "offer": "Mantenimiento preventivo con 30% de descuento…\n• Incluye revisión de frenos y aceite\n• Precio: $1,800 (antes $2,600)\n• Válido hasta el 30 de noviembre\n\n¿Te lo aparto?",
+        "appointments": "Revisamos tu equipo sin costo y te decimos qué necesita…\n• Diagnóstico gratis en tu domicilio\n• Técnicos certificados\n\n¿Te agendo una visita?",
         "reactivate": "Te extrañamos, {{contacto}}. Para que regreses: …\n\n¿Lo quieres?",
         "renew": "Tu póliza vence el 15 de diciembre. Para renovarla: …\n\n¿La renuevo?",
         "invite": "Expo Industrial · 30 de noviembre, 10:00 a 18:00\nLugar: Cintermex, sala B\nAgenda: …\n\n¿Te confirmo tu lugar?",
@@ -787,6 +807,7 @@
       "SURVEY_EMPTY": "Escribe las preguntas en «La campaña».",
       "AFTER": {
         "offer": "Después: la IA resuelve sus dudas y lo lleva al cierre; cuando lo quiere, pasa a quien elegiste, cotiza o agenda.",
+        "appointments": "Después: la IA resuelve sus dudas y le ofrece la cita; si prefiere, lo pasa a quien elegiste.",
         "reactivate": "Después: resuelve sus dudas y lo lleva al cierre; cuando lo quiere, pasa a quien elegiste.",
         "renew": "Después: resuelve sus dudas y lo lleva a renovar; cuando acepta, pasa a quien elegiste o cotiza.",
         "invite": "Después: resuelve sus dudas y le pregunta si va; queda «Confirmó» o «No va» en la lista del evento.",
@@ -829,6 +850,7 @@
       "TOUCH_PLACEHOLDER": {
         "invite": "{{contacto}}, ¿pudiste ver la invitación a {{oferta}}?",
         "offer": "{{contacto}}, ¿pudiste ver lo de {{oferta}}?",
+        "appointments": "{{contacto}}, ¿pudiste ver lo de {{oferta}}? ¿Te agendo?",
         "reactivate": "{{contacto}}, ¿te interesa lo que te mandamos?",
         "renew": "{{contacto}}, te recuerdo que tu {{que_vence}} vence el {{vence}}.",
         "survey": "{{contacto}}, tu opinión nos ayuda mucho. ¿Nos regalas un minuto?",
@@ -855,6 +877,9 @@
         "not_for": "Para quién NO es",
         "agenda": "Qué se verá",
         "what_is": "Qué es",
+        "services": "Qué hace la empresa (sus servicios)",
+        "hook": "El gancho para la cita",
+        "why": "Por qué elegirnos",
         "price": "Precio",
         "valid_until": "Vigencia",
         "conditions": "Condiciones",
@@ -889,6 +914,14 @@
           "conditions": "Solo Guadalajara · pago en una exhibición",
           "audience": "Clientes con equipo de hasta 2 toneladas",
           "delivery": "Agenda en 48 horas"
+        },
+        "appointments": {
+          "services": "Instalación, mantenimiento y reparación de minisplits",
+          "audience": "Casas y negocios en Guadalajara",
+          "why": "10 años de experiencia · garantía por escrito",
+          "place": "En tu domicilio o en la sucursal",
+          "conditions": "Solo zona metropolitana · una visita por cliente",
+          "more": "La visita dura unos 40 minutos."
         },
         "reactivate": {
           "news": "Nueva línea de refacciones",
@@ -948,6 +981,7 @@
       "OPT_OUT_EXAMPLES": {
         "invite": "«No me inviten», «no me interesan los eventos»",
         "offer": "«No me manden promociones», «no me interesan sus ofertas»",
+        "appointments": "«No me escriban para esto», «no me interesa»",
         "reactivate": "«No me escriban para esto», «ya no compro con ustedes»",
         "renew": "«No me recuerden esto», «ya no lo voy a renovar»",
         "survey": "«No quiero contestar encuestas»",
@@ -1102,10 +1136,10 @@
         "review": "Pruébalo y lanza"
       },
       "HINTS": {
-        "campaign": "Cómo la llaman ustedes, por dónde sale y qué ofreces: productos o flyer, precio de promoción y vigencia.",
-        "audience": "A quién le llega. Abajo ves cuántos son y a quién no le llegaría.",
+        "campaign": "Cómo la llaman ustedes, por dónde sale y qué productos de tu Catálogo ofreces, con su precio de promoción y vigencia.",
+        "audience": "A quién le llega: un segmento, una etiqueta o los clientes que ya no compran (la IA los saluda como clientes de antes y sabe qué compró cada uno). Abajo ves cuántos son.",
         "messages": "El primer mensaje, quién lo manda, cuándo sale y los recordatorios a quien no contesta.",
-        "interest": "Qué hace la IA cuando le interesa. Elige una opción; abajo sale solo lo que necesita.",
+        "interest": "Cuando el cliente diga que le interesa, ¿qué hace la IA? Elige una opción; abajo sale solo lo que necesita.",
         "knows": "Con esto contesta la IA, además de los productos de la oferta. Lo que no esté aquí ni en sus fuentes, dice que no lo tiene.",
         "talk": "Qué hace si no sabe algo, a quién pasa al que pide una persona y qué contesta en cada momento.",
         "files": "La foto, el flyer o el catálogo: ponle a cada uno qué es y cuándo va.",
@@ -1125,16 +1159,16 @@
       "VALID_HINT": "Ese día termina la campaña sola; después, la IA dice que la promoción ya terminó y cotiza al precio normal.",
       "INTEREST": {
         "CHOICES": {
-          "relay": "Lo paso a alguien",
-          "quote": "Le armo la cotización",
-          "appointment": "Le agendo una cita",
-          "external": "Compra en línea"
+          "relay": "Pasarlo a una persona",
+          "quote": "Hacerle una cotización",
+          "appointment": "Agendarle una cita",
+          "external": "Mandarle la liga para comprar"
         },
         "ABOUT": {
-          "relay": "La IA resuelve dudas y, cuando le interesa, lo pasa al agente de la bandeja o a una persona.",
-          "quote": "La IA arma la cotización con el precio de promoción (borrador o se la manda) y lo pasa.",
-          "appointment": "La IA le ofrece horarios y agenda en el calendario de quien elijas.",
-          "external": "Le mandamos la liga de compra y lo damos por logrado cuando escribe la palabra clave."
+          "relay": "Para que un vendedor cierre la venta. La IA resuelve sus dudas y lo pasa al agente de la bandeja o a quien elijas.",
+          "quote": "Si pide varias piezas o necesita un documento con IVA. La IA arma la cotización con el precio de promoción y lo pasa.",
+          "appointment": "Para visitas, demostraciones o servicios. La IA le ofrece horarios y agenda en el calendario de quien elijas.",
+          "external": "Si ya vendes en línea. La IA le manda la liga y queda logrado cuando escribe la palabra clave."
         },
         "QUOTE_PROMO": "Mientras dure la vigencia, la cotización lleva el precio de promoción de cada producto; después, el normal.",
         "RELAY_TO": "Después, lo pasa a",
@@ -1148,6 +1182,28 @@
         "QUOTE_MODES": {
           "draft": "La arma en borrador y avisa al vendedor para que la revise y la mande",
           "send": "La arma y se la manda al cliente (con el precio de promoción) y avisa al vendedor"
+        },
+        "QUOTE_NEEDS_OFFER": "Agrega primero los productos que ofreces en «La campaña»: sin eso no hay qué cotizar.",
+        "WHO": {
+          "agent": "al agente de atención de la bandeja",
+          "nobody": "nadie todavía (elígelo arriba)",
+          "person": "a {name}"
+        },
+        "SUMMARY_HOURS": ", que tiene {hours} h hábiles para escribirle",
+        "SUMMARY_QUOTE": {
+          "draft": "en borrador para que el vendedor la revise y la mande",
+          "send": "y se la manda"
+        },
+        "SUMMARY": {
+          "relay": "Cuando le interese, la IA lo pasa {who}{hours}.",
+          "quote": "Cuando le interese, la IA le arma la cotización {how}, y lo pasa {who}{hours}.",
+          "appointment": "Cuando le interese, la IA le ofrece horarios en el calendario de {names} y agenda la cita.",
+          "external": "Cuando le interese, la IA le manda la liga para comprar; queda logrado cuando escribe «{keyword}»."
+        },
+        "SUMMARY_TYPE": {
+          "slots": "Cuando le interese, la IA le ofrece horarios de «{type}» en el chat y agenda la cita.",
+          "link": "Cuando le interese, la IA le manda la liga de reservas de «{type}» para que elija día y hora.",
+          "both": "Cuando le interese, la IA le ofrece horarios de «{type}» en el chat y también la liga de reservas."
         }
       },
       "ENDS_AT_VALIDITY": "Termina sola cuando vence la promoción.",
@@ -1155,8 +1211,8 @@
       "SILENT_HINT": "Para quien ya platicó y dejó de contestar. A quien nunca contestó le llegan los de «Si no contesta».",
       "WHO": "A quién se lo ofreces",
       "SOURCES": {
-        "catalog": "Del Catálogo",
-        "flyer": "No está en el Catálogo (de un flyer)"
+        "catalog": "De tu Catálogo",
+        "flyer": "De un flyer (no lo tienes en tu Catálogo)"
       },
       "FLYER": {
         "TAX_IN": "Estos precios ya incluyen el IVA (si no, la cotización lo suma)",
@@ -1173,18 +1229,65 @@
         "PROMO": "Precio de promoción",
         "DESCRIPTION": "Qué es y qué incluye",
         "ADD": "Agregar a la oferta",
-        "ADD_HINT": "Queda como «No catalogado»: la IA lo dice con su precio y lo puede cotizar, y no sale entre tus productos del Catálogo.",
+        "ADD_HINT": "Queda como «Del flyer»: la IA lo dice con su precio y lo puede cotizar, y no sale entre los productos de tu Catálogo.",
         "ALREADY": "Ese producto ya está en la oferta.",
         "ADD_ERROR": "No se pudo agregar el producto.",
         "UPLOAD_ERROR": "No se pudo subir el flyer.",
         "IMAGE_TYPE": "WhatsApp solo acepta imágenes JPG o PNG.",
         "ABOUT": "Flyer de la oferta",
-        "TAG": "No catalogado"
+        "TAG": "Del flyer"
       },
       "TABS": {
         "touches": "El mensaje y sus recordatorios",
         "emails": "El correo y sus recordatorios",
         "info": "La información completa"
+      }
+    },
+    "APPT_FLOW": {
+      "STEPS": {
+        "campaign": "La campaña",
+        "audience": "A quién",
+        "messages": "Mensajes",
+        "interest": "Cuando le interesa",
+        "knows": "Qué sabe",
+        "talk": "Cómo platica",
+        "files": "Imágenes y archivos",
+        "business": "Tu empresa",
+        "review": "Pruébalo y lanza"
+      },
+      "HINTS": {
+        "campaign": "Cómo la llaman ustedes, por dónde sale, qué haces y el gancho para la cita (si hay).",
+        "audience": "A quién le llega. Abajo ves cuántos son y a quién no le llegaría.",
+        "messages": "El primer mensaje, quién lo manda, cuándo sale y los recordatorios a quien no contesta.",
+        "interest": "Cuando el cliente diga que le interesa, ¿qué hace la IA? Lo normal es agendarle la cita.",
+        "knows": "Con esto contesta la IA: qué haces, para quién, por qué elegirte. Lo que no esté aquí ni en sus fuentes, dice que no lo tiene.",
+        "talk": "Qué hace si no sabe algo, a quién pasa al que pide una persona y qué contesta en cada momento.",
+        "files": "El flyer o tu presentación: ponle a cada uno qué es y cuándo va. Acompañan, pero la IA no los ve.",
+        "business": "Cómo se presenta y cómo habla: igual que tu empresa o distinto en esta campaña.",
+        "review": "Cuándo sale, qué falta y pruebas antes de lanzar."
+      },
+      "WHO": "A quién le escribes",
+      "TABS": {
+        "touches": "El mensaje y sus recordatorios",
+        "emails": "El correo y sus recordatorios",
+        "info": "La información completa"
+      },
+      "PITCH": {
+        "WHAT": "¿Qué haces? (en corto)",
+        "WHAT_PLACEHOLDER": "Instalación y mantenimiento de aire acondicionado",
+        "WHAT_HINT": "Así se nombra en los mensajes ({{oferta}}). El detalle va en «Qué sabe».",
+        "HOOK": "El gancho para la cita (opcional)",
+        "HOOK_PLACEHOLDER": "Diagnóstico gratis · 50 % en la primera sesión",
+        "HOOK_HINT": "Lo que lo anima a agendar. La IA lo usa como entrada, no lo cotiza.",
+        "VALID_UNTIL": "El gancho vale hasta el (opcional)",
+        "VALID_HINT": "Ese día termina la campaña sola; antes sale el «Último aviso» a quien no contestó.",
+        "FLYER_NOTE": "¿Tienes flyer o presentación? Súbelo en «Imágenes y archivos» (o insértalo en el correo, en «Mensajes»). Acompaña, pero no es la oferta: la IA no ve la imagen, así que lo importante escríbelo aquí y en «Qué sabe»."
+      },
+      "INTEREST": {
+        "ABOUT": {
+          "appointment": "Lo normal aquí. La IA le ofrece horarios y agenda con el tipo de cita o en el calendario de quien elijas.",
+          "relay": "Si prefieres que alguien del equipo le llame y acuerde la cita. La IA resuelve sus dudas y lo pasa."
+        }
       }
     },
     "REACT_FLOW": {
@@ -1203,7 +1306,7 @@
         "campaign": "Cómo la llaman ustedes, por dónde sale y qué les ofreces para que vuelvan: productos o flyer, precio de promoción y vigencia.",
         "audience": "Los clientes que ya no compran: elige desde hace cuántos días. En la lista ves lo último que compró cada uno.",
         "messages": "El primer mensaje (puede usar {{ultima_compra}}), quién lo manda, cuándo sale y los recordatorios a quien no contesta.",
-        "interest": "Qué hace la IA cuando le interesa volver. Elige una opción; abajo sale solo lo que necesita.",
+        "interest": "Cuando el cliente diga que le interesa volver, ¿qué hace la IA? Elige una opción; abajo sale solo lo que necesita.",
         "knows": "Con esto contesta la IA, además de los productos. Si algo no está aquí ni en sus fuentes, no lo sabe.",
         "talk": "Qué hace si no sabe algo, a quién pasa al que pide una persona y qué contesta en cada momento.",
         "files": "La foto, el flyer o el catálogo: ponle a cada uno qué es y cuándo va.",
@@ -1526,6 +1629,7 @@
       "HANDOFF_HINT": "Lo manda el sistema, tal cual. Variables: {vars}. No sale si lo recibe otro agente de IA: ese sigue la plática.",
       "NOTES_EXAMPLE": {
         "offer": "Ej. no des precios de instalación; ofrece la visita gratis",
+        "appointments": "Ej. no des precios; ofrece el diagnóstico gratis y agenda",
         "reactivate": "Ej. si se fue por el precio, dile que hay plan nuevo; no hables de otros clientes",
         "invite": "Ej. si preguntan por estacionamiento, dales la liga del mapa; no prometas lugares",
         "renew": "Ej. si pide factura, dile que le llega al confirmar el pago; no ofrezcas descuentos",
@@ -1535,6 +1639,7 @@
       "TEXTS_COMMUNICATE": "Si ya no quiere mensajes",
       "TEXTS_ABOUT": {
         "offer": "Si compra en línea, si dice «esta vez no» o si ya no quiere mensajes: la respuesta y la etiqueta que le queda. Ya viene listo.",
+        "appointments": "Si agenda, si dice «esta vez no» o si ya no quiere mensajes: la respuesta y la etiqueta que le queda. Ya viene listo.",
         "reactivate": "Si compra en línea, si dice «esta vez no» o si ya no quiere mensajes: la respuesta y la etiqueta que le queda. Ya viene listo.",
         "invite": "Si confirma, si dice «esta vez no» o si ya no quiere mensajes: la respuesta y la etiqueta que le queda. Ya viene listo.",
         "renew": "Si dice que ya pagó o si ya no quiere mensajes: la respuesta y la etiqueta que le queda. Ya viene listo.",

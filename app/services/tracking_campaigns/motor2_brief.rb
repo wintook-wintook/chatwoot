@@ -73,6 +73,8 @@ module TrackingCampaigns::Motor2Brief
       'signature_id' => EmailSignatures::Campaign.clean(raw['signature_id']), # la del catálogo, o 'none'
       'objections' => objections(raw['objections']), 'content' => raw['content'].to_s.strip.first(MAX_CONTENT),
       'survey_id' => id(raw['survey_id']), # Plan-Encuestas: la encuesta del catálogo de donde salieron las preguntas
+      # Vender productos a «Clientes que ya no compran»: la IA lo trata como cliente de antes (CampaignKit.voice).
+      'winback' => (true if raw['kind'] == 'offer' && flag(raw['winback'])),
       'touch_texts' => Motor2::CampaignTouch.clean_texts(raw['touch_texts'], MAX_TEXT) }.merge(relay(raw), Motor2::Functions::CampaignTalk.brief(raw))
   end
 

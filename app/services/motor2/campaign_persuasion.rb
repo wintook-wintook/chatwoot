@@ -24,6 +24,11 @@ module Motor2::CampaignPersuasion
                 'Recordatorio: retoma lo que se le mandó y destaca UN beneficio concreto de LA FICHA (precio, ahorro, lo que incluye)',
                 'Otro ángulo: adelántate a la duda u objeción más común (de las preguntas autorizadas) o usa lo de este contacto',
                 LAST_URGENCY],
+    'appointments' => ['Es el primer mensaje: preséntate en corto con lo que hace la empresa y, si hay, el gancho de LA FICHA; sin ' \
+                       'ligas ni la información completa; termina preguntando si le gustaría agendar o saber más.',
+                       'Recordatorio: retoma lo que se le mandó y destaca UN beneficio concreto (el gancho o por qué elegirnos)',
+                       'Otro ángulo: adelántate a la duda u objeción más común (de las preguntas autorizadas) o usa lo de este contacto',
+                       LAST_URGENCY],
     'invite' => ['Es el primer mensaje: corto, sin ligas ni la información completa; termina preguntando si le gustaría que le cuentes.',
                  'Recordatorio: retoma la invitación y destaca UN beneficio concreto del evento (qué va a ver, para qué le sirve)',
                  'Otro ángulo: adelántate a la duda más común (costo, duración, si se graba) de las preguntas autorizadas',

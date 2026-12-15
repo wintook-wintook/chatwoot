@@ -17,7 +17,7 @@ module Motor2::Skills::CampaignOffer
 
   def wants_it?
     text = @turn.last_customer.to_s
-    %w[offer reactivate].include?(function.purpose) && text.match?(WANTS_IT) && !text.match?(NOT_YET)
+    TrackingCampaigns::CampaignKit::INTEREST_KINDS.include?(function.purpose) && text.match?(WANTS_IT) && !text.match?(NOT_YET)
   end
 
   # «¿Cuánto por 2?» no es «lo quiero»: lo pasaba a la persona antes de tiempo.
@@ -35,7 +35,7 @@ module Motor2::Skills::CampaignOffer
   def asks_quote? = quote_first? && @turn.last_customer.to_s.match?(/\b(?:cot[ií]za|cotizaci[oó]n|presupuesto)/i)
 
   def just_asking?
-    %w[offer reactivate].include?(function.purpose) && @turn.last_customer.to_s.include?('?') && !wants_it? &&
+    TrackingCampaigns::CampaignKit::INTEREST_KINDS.include?(function.purpose) && @turn.last_customer.to_s.include?('?') && !wants_it? &&
       !@turn.last_customer.match?(/\b(?:me|nos)\s+interesa/i) &&
       Motor2::Skills::QualifyFlow.asking_info?(@turn.last_customer)
   end

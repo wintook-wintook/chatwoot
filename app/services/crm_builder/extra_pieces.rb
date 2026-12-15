@@ -13,11 +13,11 @@
 #   teams             ['Ventas']                                         Equipos (para repartir conversaciones)
 #   file_categories   ['Constancia']                                     Categorías del expediente del cliente (pestaña Archivos)
 #   email_signatures  [{ name, person, role, company, phone, whatsapp, email, website }]   Firmas de correo (para las campañas)
-#   campaigns         [{ name, kind offer|invite|reactivate|renew|survey|communicate, what }]   Campañas en borrador (sin canal ni lanzar)
+#   campaigns         [{ name, kind offer|appointments|invite|renew|survey|communicate, what }]   Campañas en borrador
 module CrmBuilder::ExtraPieces # rubocop:disable Metrics/ModuleLength -- la tabla de piezas
   FIELD_TYPES = %w[text number date list checkbox].freeze
   CONTRACT_UNITS = %w[day week month year].freeze
-  CAMPAIGN_KINDS = TrackingCampaigns::CampaignKit::KINDS
+  CAMPAIGN_KINDS = TrackingCampaigns::CampaignKit::CHOOSABLE
 
   module_function
 

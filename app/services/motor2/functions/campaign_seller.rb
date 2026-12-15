@@ -5,7 +5,7 @@
 # resuelve 2–3 dudas y pasa el relevo (Motor2::Relay) a quien sigue. Lo que contestó en su asistente
 # (motor2['answers']):
 #
-#   purpose          invite | offer | reactivate | renew | survey | communicate (para qué es la campaña)
+#   purpose          invite | offer | appointments | reactivate | renew | survey | communicate (para qué es la campaña)
 #   offer_what       qué ofrece (o a qué invita) · facts: la ficha · links: las ligas con su uso
 #   offer_goal       qué cuenta como logrado (TrackingCampaigns::CampaignKit::GOALS) · goal_keyword
 #   replies / labels respuestas fijas y etiquetas del contacto (TrackingCampaigns::CampaignKit)
@@ -23,7 +23,7 @@ class Motor2::Functions::CampaignSeller
   include Motor2::Functions::CampaignCommunicate
 
   KEY = 'campaign_seller'
-  PURPOSES = %w[invite offer reactivate renew survey communicate].freeze
+  PURPOSES = %w[invite offer appointments reactivate renew survey communicate].freeze
   TEXTS = %w[tone purpose offer_what offer_details offer_goal relay price_source business_what business_who
              business_coverage business_why business_practical].freeze
   CHOICES = { 'purpose' => PURPOSES, 'offer_goal' => TrackingCampaigns::CampaignKit::GOALS, 'relay' => %w[agent person] }.freeze
@@ -33,6 +33,9 @@ class Motor2::Functions::CampaignSeller
   PURPOSE_TEXT = {
     'invite' => 'INVITAR a un evento.',
     'offer' => 'OFRECER algo (producto, servicio o promoción).',
+    'appointments' => 'GENERAR CITAS: presentar lo que hace la empresa (y su gancho, si lo hay) para que le interese y agende ' \
+                      'una cita. No vendes productos ni cotizas; si pregunta un precio, dilo solo si está en LA FICHA o en tus ' \
+                      'fuentes y regresa a la cita.',
     'reactivate' => 'REACTIVAR a un cliente que hace tiempo no compra: que vuelva.',
     'renew' => 'RECORDAR algo que le toca (vencimiento, pago, renovación) para que lo haga a tiempo.',
     'survey' => 'ENCUESTA de satisfacción: que conteste las preguntas (guardar_respuesta).',
@@ -75,14 +78,23 @@ class Motor2::Functions::CampaignSeller
 
   def survey? = purpose == 'survey'
 
+  # Cómo habla: Vender productos a clientes que ya no compran, como Reactivar (TrackingCampaigns::CampaignKit.voice).
+  def voice = TrackingCampaigns::CampaignKit.voice('kind' => purpose, 'winback' => answer(:winback))
+
   def invite? = purpose == 'invite'
 
   def communicate? = purpose == 'communicate'
 
+  # Recomienda y cotiza del Catálogo: no en Encuesta, Comunicar ni Generar citas.
+  def sells? = !survey? && !communicate? && purpose != 'appointments'
+
   # Comunicar no tiene seguimiento corto: las repeticiones son las que programó la empresa.
   def follow_up = communicate? ? nil : super
 
-  def appointment? = !survey? && !invite? && answer(:offer_goal) == 'appointment' && appointment_user_ids.any?
+  # Con un tipo de cita (Ofrecer, 2026-12-15) quién atiende sale del tipo: no hace falta marcar calendarios.
+  def appointment? = !survey? && !invite? && answer(:offer_goal) == 'appointment' && (appointment_user_ids.any? || booking_type?)
+
+  def booking_type? = Booking::AgentSettings.type_for(config.data, config.account).present?
 
   def appointment_user_ids = Array(answer(:appointment_user_ids)).map(&:to_i)
 
@@ -108,8 +120,8 @@ class Motor2::Functions::CampaignSeller
   def skills
     { 'campaign' => { 'on' => true },
       'knowledge' => { 'on' => !survey? },
-      'recommend' => { 'on' => !survey? && !communicate? && price_source == 'catalog' },
-      'quote' => { 'on' => !survey? && !communicate? && quote_mode != 'off' },
+      'recommend' => { 'on' => sells? && price_source == 'catalog' },
+      'quote' => { 'on' => sells? && quote_mode != 'off' },
       'handoff' => { 'on' => true, 'when' => handoff_when }.merge(handoff_target.transform_keys(&:to_s)),
       'appointments' => { 'on' => appointment?, 'kind' => 'llamada', 'when' => 'le interesa y quiere una cita',
                           'user_ids' => appointment_user_ids, 'minutes' => answer(:appointment_minutes) } }
@@ -155,7 +167,7 @@ class Motor2::Functions::CampaignSeller
 
   # LA CAMPAÑA (también la usa el entrenador del probador).
   def offer_block
-    lines = ["LA CAMPAÑA — para qué es: #{PURPOSE_TEXT[purpose]}"]
+    lines = ["LA CAMPAÑA — para qué es: #{PURPOSE_TEXT[voice]}"]
     lines << "- Qué cuenta como logrado: #{format(GOAL_TEXT[goal], kw: keyword)}"
     lines << "- Qué: #{answer(:offer_what)}" if answer(:offer_what).present?
     lines << event_line if invite? && event
@@ -195,7 +207,7 @@ class Motor2::Functions::CampaignSeller
   # Datos de ESTE contacto (lo último que compró, lo que le vence): Reactivar y Recordar.
   def contact_block(conversation)
     contact = conversation.try(:contact)
-    return '' unless contact.is_a?(Contact) && %w[reactivate renew].include?(purpose)
+    return '' unless contact.is_a?(Contact) && %w[reactivate renew].include?(voice)
 
     rows = TrackingCampaigns::ContactFacts.new(contact).lines
     rows.empty? ? '' : "DATOS DE ESTE CONTACTO (úsalos con tacto; no le recites todo):\n#{rows.join("\n")}"

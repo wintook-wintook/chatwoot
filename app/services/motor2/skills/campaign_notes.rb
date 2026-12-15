@@ -113,13 +113,16 @@ module Motor2::Skills::CampaignNotes
     return first_note if n == 1
 
     total = [@turn.tracking.max_attempts.to_i, n].max
-    Motor2::CampaignPersuasion.note(n, total, kind: function.purpose, clicked: clicked?, email: email?, link: email? ? email_link : '')
+    Motor2::CampaignPersuasion.note(n, total, kind: voice, clicked: clicked?, email: email?, link: email? ? email_link : '')
   end
+
+  # Cómo escribe: Vender productos a clientes que ya no compran, como Reactivar.
+  def voice = function.try(:voice) || function.purpose
 
   def first_note
     return first_email_note if email?
 
-    Motor2::CampaignPersuasion.first(function.purpose)
+    Motor2::CampaignPersuasion.first(voice)
   end
 
   def first_email_note

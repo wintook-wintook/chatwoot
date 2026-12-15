@@ -13,7 +13,8 @@ class TrackingCampaigns::CopyContext
     'answers' => 'que conteste la encuesta',
     'none' => 'nada: solo comunicar (no se vende ni se pide nada)'
   }.freeze
-  KINDS = { 'invite' => 'Invitar a un evento', 'offer' => 'Ofrecer un producto, servicio o promoción',
+  KINDS = { 'invite' => 'Invitar a un evento', 'offer' => 'Vender productos (del Catálogo, con su promoción)',
+            'appointments' => 'Generar citas: presentar lo que hace la empresa (y su gancho, si lo hay) para que agende una cita',
             'reactivate' => 'Reactivar a un cliente que hace tiempo no compra', 'renew' => 'Recordar un vencimiento o pago',
             'survey' => 'Encuesta de satisfacción',
             'communicate' => 'Comunicar (una felicitación, una noticia, un aviso o un flyer; no busca vender)' }.freeze
@@ -85,7 +86,12 @@ class TrackingCampaigns::CopyContext
 
   def numbered(texts, label) = texts.each_with_index.filter_map { |t, i| "#{label} #{i + 1}: #{t.to_s.first(600)}" if t.present? }
 
-  def email_bodies = Array(@campaign.touches.to_h['emails']).map { |e| TrackingCampaigns::EmailFiles.readable(e.to_h['body']) }
+  # Uno que repite el anterior no cuenta como otro (conserva guardado lo que tenía escrito).
+  def email_bodies
+    Array(@campaign.touches.to_h['emails']).each_with_index.map do |email, i|
+      TrackingCampaigns::EmailFiles.readable(email.to_h['body']) unless TrackingCampaigns::EmailRepeats.repeated?(@campaign, i + 1)
+    end
+  end
 
   def template_text(index)
     name = Array(@campaign.touches.to_h['templates'])[index].presence
@@ -120,7 +126,7 @@ class TrackingCampaigns::CopyContext
     'una pregunta fácil de contestar que lo lleve al siguiente paso'
   end
 
-  def kind = @brief['kind'].to_s
+  def kind = TrackingCampaigns::CampaignKit.voice(@brief)
 
   def keyword = @brief['goal_keyword'].presence || TrackingCampaigns::CampaignKit.kit(kind)[:keyword]
 

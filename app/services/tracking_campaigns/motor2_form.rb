@@ -109,9 +109,9 @@ class TrackingCampaigns::Motor2Form
     Events::CampaignEvent.attributes(@account, { event_id: brief['event_id'], event_status: status })
   end
 
-  # Ofrecer y Reactivar: sin fecha de fin, termina cuando vence la promoción.
+  # Ofrecer, Generar citas y Reactivar: sin fecha de fin, termina cuando vence la promoción.
   def offer_end(brief)
-    TrackingCampaigns::OfferProducts.ends_at(brief['valid_until']) if %w[offer reactivate].include?(brief['kind'])
+    TrackingCampaigns::OfferProducts.ends_at(brief['valid_until']) if TrackingCampaigns::CampaignKit::INTEREST_KINDS.include?(brief['kind'])
   end
 
   # Invitar: sin fecha de fin, termina cuando empieza el evento.

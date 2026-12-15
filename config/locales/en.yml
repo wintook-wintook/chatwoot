@@ -761,6 +761,7 @@ en:
   assistant:
     unavailable: "I couldn't answer: check that the OpenAI integration is active and try again."
     review_proposal: "Review the proposal and confirm it."
+    no_answer: "I couldn't finish that answer. Could you tell me with a bit more detail (for example, the client, case or task name)?"
     roles:
       administrator: 'Administrator'
       supervisor: 'Supervisor'

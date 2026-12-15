@@ -126,6 +126,7 @@ class TrackingCampaigns::Motor2Cases
 
   def fact_question
     { 'invite' => '¿A qué hora es y cuánto cuesta?', 'renew' => '¿Cuándo me vence?', 'reactivate' => '¿Qué hay de nuevo?',
+      'appointments' => '¿Qué incluye?',
       'communicate' => '¿Desde cuándo aplica?' }[function.purpose] ||
       '¿Cuánto cuesta?'
   end
@@ -169,6 +170,7 @@ class TrackingCampaigns::Motor2Cases
   # «No…» de ESE tipo (etiqueta de la campaña) y la baja de todo («baja»). En una plática real «no me manden nada» lo toma
   # antes Motor2::Reply (ContactTrackings::OptOut::NOTHING); aquí se ve que la IA también lo respeta.
   OPT_OUT_TEXT = { 'invite' => 'Ya no me inviten a eventos, por favor', 'offer' => 'Ya no me manden promociones, por favor',
+                   'appointments' => 'Ya no me escriban para esto, gracias',
                    'reactivate' => 'Ya no me escriban para esto, gracias', 'survey' => 'No quiero contestar encuestas',
                    'communicate' => 'Ya no me manden avisos, por favor' }.freeze
 

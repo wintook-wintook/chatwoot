@@ -15,7 +15,8 @@ export default {
     // null = este agente no pregunta cómo ofrecerla (p. ej. el Vendedor de campaña).
     offer: { type: String, default: null },
   },
-  emits: ['input', 'update:offer'],
+  // types: los tipos activos, ya cargados (la campaña dice el nombre del elegido en su resumen).
+  emits: ['input', 'update:offer', 'types'],
   data() {
     return { types: [] };
   },
@@ -28,6 +29,7 @@ export default {
     AppointmentTypesAPI.list()
       .then(({ data }) => {
         this.types = data.appointment_types.filter(t => t.active);
+        this.$emit('types', this.types);
       })
       .catch(() => {});
   },

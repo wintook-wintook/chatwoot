@@ -14,6 +14,15 @@ module TrackingCampaigns::OfferProducts
 
   module_function
 
+  # «Pruébalo y lanza» (Motor2Check): eligió «Hacerle una cotización» y no hay nada en la oferta (2026-12-15).
+  def quote_problem(brief, answers)
+    return unless %w[offer reactivate].include?(brief['kind']) && brief['offer_goal'].to_s.in?(['', 'relay'])
+    return unless %w[draft send].include?(answers.dig('quote', 'mode')) && Array(brief['products']).none? { |p| p['catalog_item_id'].present? }
+
+    ['warning', 'Elegiste «Hacerle una cotización», pero la oferta no tiene productos: la IA no tendría qué cotizar y solo lo ' \
+                'pasaría a una persona. Agrega lo que ofreces en «La campaña» o cambia la opción en «Cuando le interesa».']
+  end
+
   def sanitize(raw)
     rows = Array(raw).first(MAX).filter_map { |row| clean_row(row.respond_to?(:to_unsafe_h) ? row.to_unsafe_h : row.to_h) }
     rows.uniq { |row| row['catalog_item_id'] }

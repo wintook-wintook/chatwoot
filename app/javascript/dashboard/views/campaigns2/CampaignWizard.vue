@@ -45,6 +45,7 @@ import EventReminders from './EventReminders.vue';
 import CampaignKindPicker from './CampaignKindPicker.vue';
 import OfferProducts, { offerHiddenFacts } from './OfferProducts.vue';
 import OfferInterest from './OfferInterest.vue';
+import AppointmentsPitch from './AppointmentsPitch.vue';
 import SurveyQuestions from './SurveyQuestions.vue';
 import SurveyLow from './SurveyLow.vue';
 import RenewDue from './RenewDue.vue';
@@ -65,6 +66,13 @@ import {
 } from './wizardSteps';
 import CampaignTalk from './CampaignTalk.vue';
 import { talkChoices } from './NotFoundRule.vue';
+import EmailRepeat from './EmailRepeat.vue';
+import {
+  REPEAT_KINDS,
+  repeats as repeatsPrevious,
+  sourceOf,
+  subjectOf,
+} from './emailRepeats';
 import RepeatDate from './RepeatDate.vue';
 import RepeatPlan from './RepeatPlan.vue';
 import LaunchPlan from './LaunchPlan.vue';
@@ -182,6 +190,7 @@ export default {
     CampaignKindPicker,
     OfferProducts,
     OfferInterest,
+    AppointmentsPitch,
     SurveyQuestions,
     SurveyLow,
     RenewDue,
@@ -193,6 +202,7 @@ export default {
     ChannelSelect,
     CampaignFiles,
     StartDate,
+    EmailRepeat,
     RepeatDate,
     RepeatPlan,
     LaunchPlan,
@@ -236,6 +246,8 @@ export default {
       showKindPicker: false,
       // Ofrecer: los productos elegidos (sus datos del Catálogo) y la versión de «Imágenes y archivos» (al pegar la foto).
       offerItems: {},
+      // «Cuando le interesa»: ya eligió ahí (no se le cambia sola la opción).
+      interestPicked: false,
       filesVersion: 0,
       campaignFiles: [], // los de la campaña, para insertar y adjuntar en el correo (emailFiles.js)
       catalogCategories: [], // Reactivar: para acotar por categoría
@@ -336,8 +348,20 @@ export default {
     isReactivate() {
       return this.kind === 'reactivate';
     },
-    // Ofrecer y Reactivar: productos con promoción, «Cuando le interesa» y el seguimiento en Mensajes.
+    // Generar citas (2026-12-15): Ofrecer sin Catálogo; presenta lo que hace la empresa y su gancho para la cita.
+    isAppointments() {
+      return this.kind === 'appointments';
+    },
+    // Ofrecer, Generar citas y Reactivar: «Cuando le interesa», la vigencia y el seguimiento en Mensajes.
     offerLike() {
+      return this.isOffer || this.isReactivate || this.isAppointments;
+    },
+    // Vender productos a «Clientes que ya no compran» (antes Reactivar): la IA lo trata como cliente de antes.
+    winback() {
+      return this.isOffer && this.sourceType === 'inactive';
+    },
+    // Con productos del Catálogo (Generar citas no tiene).
+    withProducts() {
       return this.isOffer || this.isReactivate;
     },
     isSurvey() {
@@ -353,7 +377,7 @@ export default {
     emailVars() {
       const base = ['contacto', 'empresa'];
       if (this.isRenew) return [...base, 'que_vence', 'vence', 'monto'];
-      if (this.kind === 'reactivate')
+      if (this.kind === 'reactivate' || this.winback)
         return [...base, 'ultima_compra', 'oferta'];
       if (this.isSurvey || this.isInvite) return base;
       return [...base, 'oferta'];
@@ -393,6 +417,8 @@ export default {
       // Recordar: qué le vence sale de su contrato.
       if (this.isRenew) return ['what_due'];
       if (this.isSurvey) return [];
+      // Generar citas: el gancho va en «La campaña».
+      if (this.isAppointments) return ['hook'];
       return offerHiddenFacts(this.kind, this.form.brief.products);
     },
     // Lo que cambia cuándo sale: al tocarlo en «Cuándo y lanzar» se vuelve a revisar.
@@ -422,13 +448,16 @@ export default {
       const base = ['segment', 'label', 'event', 'continuous'];
       const list = this.isWhatsapp ? [] : ['list'];
       if (this.isReactivate) return ['inactive', 'segment', 'label', ...list];
+      // Vender productos: también a los clientes que ya no compran.
+      if (this.isOffer)
+        return ['segment', 'label', 'inactive', 'event', 'continuous', ...list];
       if (this.isSurvey) return ['served', ...base, ...list];
       if (this.isRenew) return ['contracts'];
       return [...base, ...list];
     },
     // Reactivar y Recordar: en la muestra sale lo último que compró o lo que le vence.
     previewFacts() {
-      return this.isReactivate || this.kind === 'renew';
+      return this.isReactivate || this.winback || this.kind === 'renew';
     },
     testTabs() {
       return TEST_TABS;
@@ -627,9 +656,24 @@ export default {
     },
     // Comunicar: una repetición vacía es el mismo correo del primer mensaje.
     previewEmail() {
-      const own = this.currentEmail;
-      const first = this.form.touches.emails[0] || {};
+      const { emails } = this.form.touches;
+      const own = this.repeatsPrevious
+        ? emails[sourceOf(emails, this.touchTab, this.kind) - 1] || {}
+        : this.currentEmail;
+      const first = emails[0] || {};
       return (own.blocks || []).length || !this.isCommunicate ? own : first;
+    },
+    // Ofrecer: este recordatorio puede repetir el correo anterior (EmailRepeat).
+    canRepeat() {
+      return this.touchTab > 1 && REPEAT_KINDS.includes(this.kind);
+    },
+    repeatsPrevious() {
+      const { emails } = this.form.touches;
+      return repeatsPrevious(emails, this.touchTab, this.kind);
+    },
+    // El asunto con que sale este correo y, para el ejemplo del campo, el del anterior.
+    previewSubject() {
+      return this.subjectFor(this.touchTab);
     },
     // Comunicar, Invitar y Ofrecer por correo: insertar imagen y adjuntar archivo, cada correo los suyos.
     richEmail() {
@@ -800,6 +844,8 @@ export default {
         this.form.audience.source = { type: 'inactive', days: 180 };
         this.loadCategories();
       }
+      // Generar citas: lo de inicio es agendar la cita.
+      if (kind === 'appointments') this.form.brief.offer_goal = 'appointment';
       if (!this.relayChoices.includes(this.form.brief.relay)) {
         [this.form.brief.relay] = this.relayChoices;
       }
@@ -881,7 +927,8 @@ export default {
       // Nueva con su tipo: se aplica ya con la pantalla lista (sus valores de fábrica).
       const { kind } = this.$route.query;
       if (!this.campaignId && KINDS.includes(kind)) this.form.brief.kind = kind;
-      if (this.isReactivate) this.loadCategories();
+      if (this.isReactivate || this.sourceType === 'inactive')
+        this.loadCategories();
     }
   },
   beforeDestroy() {
@@ -1179,13 +1226,14 @@ export default {
       }
     },
     setAudienceSource(changes) {
+      if (changes.type === 'inactive') this.loadCategories();
       this.form.audience.source = { ...this.form.audience.source, ...changes };
       this.loadPreview();
     },
     // Lo que se ve junto a cada contacto en la muestra (Reactivar y Recordar).
     factLine(c) {
       const f = c.facts || {};
-      if (this.isReactivate && f.last_purchase)
+      if ((this.isReactivate || this.winback) && f.last_purchase)
         return this.t('REACT_FLOW.LAST_PURCHASE', {
           what: f.last_purchase,
           days: f.days_since || '—',
@@ -1379,6 +1427,7 @@ export default {
             o => o.objection.trim() && o.answer.trim()
           ),
           links: (f.brief.links || []).filter(l => (l.url || '').trim()),
+          winback: this.winback,
           facts: {
             ...f.brief.facts,
             ...this.eventFacts(),
@@ -1560,6 +1609,10 @@ export default {
         this.form.email_subject = subject;
         if (preheader) this.$set(this.form.brief, 'preheader', preheader);
       }
+    },
+    subjectFor(n) {
+      const { emails } = this.form.touches;
+      return subjectOf(emails, n, this.kind, this.form.email_subject);
     },
     setAttached(n, files) {
       this.setEmail(n, { ...this.form.touches.emails[n - 1], files });
@@ -1789,7 +1842,7 @@ export default {
           />
           <!-- Ofrecer y Reactivar: qué ofreces (Catálogo o flyer), la promoción y la vigencia -->
           <OfferProducts
-            v-if="step === 'campaign' && offerLike"
+            v-if="step === 'campaign' && withProducts"
             :kind="kind"
             :brief.sync="form.brief"
             :kit="kit"
@@ -1798,6 +1851,11 @@ export default {
             @photo="attachPhoto"
             @catalog="offerItems = { ...$event }"
             @files="offerImage"
+          />
+          <!-- Generar citas: qué hace la empresa, el gancho y su vigencia -->
+          <AppointmentsPitch
+            v-if="step === 'campaign' && isAppointments"
+            :brief.sync="form.brief"
           />
           <!-- Recordar: de qué contratos · Encuesta: las preguntas -->
           <RenewDue
@@ -1827,6 +1885,7 @@ export default {
               <CampaignAttend
                 v-model="form.attend"
                 section="knows"
+                :prices-last="kind === 'invite'"
                 :sources="options.sources || []"
               />
             </section>
@@ -1873,6 +1932,11 @@ export default {
             :sources="options.sources || []"
             :templates="inboxTemplates"
             :inbox-ids="campaignInboxIds"
+            :quick="quick"
+            :is-email="isEmail"
+            :offer-items="offerItems"
+            :auto-pick="!campaignId && !interestPicked"
+            @picked="interestPicked = true"
           />
 
           <!-- Recordar · Cómo se paga -->
@@ -2365,7 +2429,7 @@ export default {
                       "
                     />
                   </label>
-                  <label v-if="!quick" class="block">
+                  <label class="block">
                     <span class="field-label">{{ t('EMAIL.PREHEADER') }}</span>
                     <input
                       :value="form.brief.preheader"
@@ -2418,7 +2482,15 @@ export default {
                     @remove="removeRepeat(touchTab - 2)"
                   />
                 </template>
+                <EmailRepeat
+                  v-if="canRepeat"
+                  :key="`repeat${touchTab}`"
+                  :value="currentEmail"
+                  :subject="subjectFor(touchTab - 1)"
+                  @input="setEmail(touchTab, $event)"
+                />
                 <DaliWriter
+                  v-if="!repeatsPrevious"
                   :key="`dali${touchTab}`"
                   target="email"
                   :number="touchTab"
@@ -2428,6 +2500,7 @@ export default {
                   @use="useDaliEmail"
                 />
                 <EmailEditor
+                  v-if="!repeatsPrevious"
                   :key="touchTab"
                   :value="currentEmail"
                   :same-as-first="isCommunicate && touchTab > 1"
@@ -2440,7 +2513,7 @@ export default {
                   @input="setEmail(touchTab, $event)"
                 />
                 <EmailAttachments
-                  v-if="richEmail && !sameAsFirst"
+                  v-if="richEmail && !sameAsFirst && !repeatsPrevious"
                   :value="currentEmail.files || []"
                   :files="campaignFiles"
                   :bytes="emailBytes"
@@ -2453,7 +2526,10 @@ export default {
                   :has-text="hasTextSignature"
                   @input="$set(form.brief, 'signature_id', $event)"
                 />
-                <label v-if="touchTab > 1 && !isCommunicate" class="block">
+                <label
+                  v-if="touchTab > 1 && !isCommunicate && !repeatsPrevious"
+                  class="block"
+                >
                   <span class="field-label">{{ t('EMAIL.CLICKED') }}</span>
                   <textarea
                     :value="currentEmail.clicked_body"
@@ -2651,7 +2727,7 @@ export default {
           />
           <EmailPreview
             v-else-if="isEmail"
-            :subject="form.email_subject"
+            :subject="previewSubject"
             :preheader="form.brief.preheader || ''"
             :from="inbox ? inbox.name : ''"
             :blocks="previewEmail.blocks || []"
@@ -2788,7 +2864,7 @@ export default {
         :header-title="t('CHOICE.KIND_TITLE')"
         :header-content="t('CHOICE.KIND_SUBTITLE')"
       />
-      <div class="px-8 pb-8">
+      <div class="px-8 pb-6">
         <CampaignKindPicker @pick="pickKind" />
       </div>
     </woot-modal>

@@ -20,6 +20,6 @@ module Motor2::Functions::CampaignOffer
   # Venció la promoción: su información y su precio ya no se dicen (con «$990, vigente hasta el 31» la IA la seguía ofreciendo).
   def over?
     until_day = answer(:valid_until)
-    until_day.present? && %w[offer reactivate].include?(purpose) && !TrackingCampaigns::OfferProducts.active?(until_day)
+    until_day.present? && TrackingCampaigns::CampaignKit::INTEREST_KINDS.include?(purpose) && !TrackingCampaigns::OfferProducts.active?(until_day)
   end
 end

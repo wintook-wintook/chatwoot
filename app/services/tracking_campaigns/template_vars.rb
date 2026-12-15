@@ -43,7 +43,8 @@ module TrackingCampaigns::TemplateVars
 
   # Sin regla: {{1}} es el nombre y las demás, lo de ese tipo (como campaignFlow.js › KIND_SOURCES).
   KIND_SOURCES = { 'invite' => %w[event_name event_date event_place], 'renew' => %w[due_what due_date due_amount],
-                   'reactivate' => %w[offer_what last_purchase offer_until], 'offer' => %w[offer_what offer_until] }.freeze
+                   'reactivate' => %w[offer_what last_purchase offer_until], 'offer' => %w[offer_what offer_until last_purchase],
+                   'appointments' => %w[offer_what offer_until] }.freeze
 
   def guess(campaign, index)
     return { 'source' => 'contact_first_name' } if index.zero?

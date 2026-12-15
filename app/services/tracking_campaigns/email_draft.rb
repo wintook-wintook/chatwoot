@@ -12,7 +12,7 @@ module TrackingCampaigns::EmailDraft
 
   def clean(raw)
     { 'body' => text(raw['body']), 'blocks' => Array(raw['blocks']).first(30).filter_map { |b| block(b.to_h) },
-      'clicked_body' => text(raw['clicked_body']).presence }.merge(files(raw)).compact
+      'clicked_body' => text(raw['clicked_body']).presence }.merge(files(raw), TrackingCampaigns::EmailRepeats.clean(raw)).compact
   end
 
   def text(value) = value.to_s.strip.first(MAX_BODY)

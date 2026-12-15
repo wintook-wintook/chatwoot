@@ -40,6 +40,9 @@ module Booking::AgentSettings
                .where(starts_at: Time.current..).order(:starts_at).first
   end
 
+  # «Pruébalo y lanza» de una campaña: con qué tipo agenda (nil sin tipo).
+  def type_text(data, account) = (type = type_for(data, account)) && "Agenda citas de «#{type.name}»."
+
   def type_for(data, account)
     id = data.to_h.dig('booking', 'appointment_type_id')
     id.present? && account ? AppointmentType.active.find_by(account_id: account.id, id: id) : nil

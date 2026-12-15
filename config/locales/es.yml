@@ -746,6 +746,7 @@ es:
   assistant:
     unavailable: "No pude responder: revisa que la integración de OpenAI esté activa e intenta de nuevo."
     review_proposal: "Revisa la propuesta y confírmala."
+    no_answer: "No alcancé a terminar esa respuesta. ¿Me lo dices con un poco más de detalle (por ejemplo, el nombre del cliente, del caso o de la tarea)?"
     roles:
       administrator: 'Administrador'
       supervisor: 'Supervisor'

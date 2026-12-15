@@ -44,8 +44,8 @@ class TrackingCampaigns::Motor2KnowledgeCheck
   private
 
   # La liga de compra, de registro o de pago va junto a la palabra clave, en la pestaña propia del tipo.
-  LINK_STEPS = { 'offer' => '«Cuando le interesa»', 'reactivate' => '«Cuando le interesa»', 'invite' => '«Cómo confirma»',
-                 'renew' => '«Cómo se paga»' }.freeze
+  LINK_STEPS = { 'offer' => '«Cuando le interesa»', 'appointments' => '«Cuando le interesa»', 'reactivate' => '«Cuando le interesa»',
+                 'invite' => '«Cómo confirma»', 'renew' => '«Cómo se paga»' }.freeze
 
   def link_step = LINK_STEPS.fetch(@brief['kind'], '«Qué sabe»')
 

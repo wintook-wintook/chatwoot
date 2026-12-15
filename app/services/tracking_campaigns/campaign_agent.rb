@@ -5,7 +5,8 @@
 #
 #   attend { display_name, sources [], email_signature,
 #            settings { tone, voice, voice_mode, business_*, price_source, quote, follow_up, attend_hours,
-#                       appointment_notice, appointment_user_ids, appointment_minutes, reply_wait, instructions } }
+#                       appointment_notice, appointment_user_ids, appointment_minutes, reply_wait, instructions,
+#                       appointment_type_id, appointment_offer (Ofrecer: el tipo de cita, Booking::AgentSettings) } }
 #   (reply_wait: los segundos que espera antes de contestar; Motor2.wait_for lo toma del agente de la campaña)
 #   (la oferta, sus objeciones, a quién pasa el interesado y los archivos de la oferta son de la campaña: brief y files)
 #
@@ -17,7 +18,9 @@ class TrackingCampaigns::CampaignAgent
   KIND = Motor2::Functions::CampaignSeller::KEY
   SETTINGS = %w[tone voice voice_mode business_what business_who business_coverage business_why business_practical
                 business_mode price_source quote follow_up attend_hours appointment_notice appointment_user_ids
-                appointment_minutes reply_wait instructions].freeze
+                appointment_minutes reply_wait instructions appointment_type_id appointment_offer].freeze
+  # Con tipo de cita (Agenda avanzada) solo Ofrecer y Generar citas, 2026-12-15: en las demás se quita aunque venga de otra campaña.
+  BOOKING_KINDS = %w[offer appointments].freeze
 
   def initialize(campaign, user)
     @campaign = campaign
@@ -136,6 +139,7 @@ class TrackingCampaigns::CampaignAgent
     settings = attend['settings'].to_h.slice(*SETTINGS)
                                  .merge('purpose' => brief['kind'], 'relay' => brief['relay'].presence || 'agent',
                                         'user_id' => brief['relay_user_id'], 'team_id' => brief['relay_team_id'])
+    settings['appointment_type_id'] = '' unless BOOKING_KINDS.include?(brief['kind'])
     { 'kind' => KIND, 'name' => "Campaña #{@campaign.id} · #{@campaign.name}".first(100), 'display_name' => attend['display_name'].to_s,
       'enabled' => false, 'sources' => Array(attend['sources']),
       'channel' => { 'inbox_id' => @campaign.inbox_id, 'email_signature' => attend['email_signature'].to_s }, 'settings' => settings }

@@ -17,6 +17,8 @@ export default {
     value: { type: Object, required: true },
     section: { type: String, default: 'knows' },
     sources: { type: Array, default: () => [] },
+    // Los precios al final y con otro título (Invitar: no son los del evento).
+    pricesLast: { type: Boolean, default: false },
     // El ejemplo de «Indicaciones» de cada tipo.
     notesExample: { type: String, default: '' },
   },
@@ -61,27 +63,47 @@ export default {
 
 <template>
   <div v-if="section === 'knows'" class="flex flex-col gap-2.5">
-    <span class="field-label">
-      {{ $t('READY_AGENTS.KNOWS.PRICES.QUESTION') }}
-    </span>
-    <label
-      v-for="option in priceOptions"
-      :key="option.value"
-      class="flex items-start gap-2 text-sm"
+    <!-- Invitar: hasta abajo, porque no es el precio del evento sino lo que vende la empresa -->
+    <div
+      class="flex flex-col gap-2.5"
+      :class="{
+        'order-last pt-3 border-t border-slate-100 dark:border-slate-700':
+          pricesLast && otherSources.length,
+      }"
+      data-test="price-source"
     >
-      <input
-        type="radio"
-        class="!m-0 mt-1"
-        :checked="settings.price_source === option.value"
-        @change="setSetting('price_source', option.value)"
-      />
-      <span>
-        {{ option.label }}
-        <span v-if="option.about" class="block text-xs text-slate-500">
-          {{ option.about }}
-        </span>
+      <span class="field-label">
+        {{
+          pricesLast
+            ? $t('CAMPAIGNS2.ATTEND.SALES_TITLE')
+            : $t('READY_AGENTS.KNOWS.PRICES.QUESTION')
+        }}
       </span>
-    </label>
+      <p v-if="pricesLast" class="m-0 text-xs text-slate-500">
+        {{ $t('CAMPAIGNS2.ATTEND.SALES_HINT') }}
+      </p>
+      <label
+        v-for="option in priceOptions"
+        :key="option.value"
+        class="flex items-start gap-2 text-sm"
+      >
+        <input
+          type="radio"
+          class="!m-0 mt-1"
+          :checked="settings.price_source === option.value"
+          @change="setSetting('price_source', option.value)"
+        />
+        <span>
+          {{ option.label }}
+          <span v-if="option.about" class="block text-xs text-slate-500">
+            {{ option.about }}
+          </span>
+        </span>
+      </label>
+    </div>
+    <span v-if="pricesLast && otherSources.length" class="field-label">
+      {{ $t('CAMPAIGNS2.ATTEND.SOURCES_TITLE') }}
+    </span>
     <label
       v-for="src in otherSources"
       :key="src.key"

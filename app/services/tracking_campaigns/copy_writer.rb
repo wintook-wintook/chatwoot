@@ -192,7 +192,7 @@ class TrackingCampaigns::CopyWriter < Cases::Ai::BaseService
 
   def ctx = @ctx ||= TrackingCampaigns::CopyContext.new(@campaign, @params)
 
-  def kind = @campaign.brief.to_h['kind'].to_s
+  def kind = TrackingCampaigns::CampaignKit.voice(@campaign.brief)
 
   def total_messages = [@campaign.touches.to_h['attempts'].to_i, number + 1].max
 

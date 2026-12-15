@@ -67,7 +67,10 @@ class TrackingCampaigns::Motor2Check
   # «Le agenda la cita» necesita con quién: los calendarios del vendedor.
   def appointment
     return nil unless @brief['offer_goal'] == 'appointment' && %w[survey invite].exclude?(@brief['kind'])
-    return item(:appointment, 'ok', 'Agenda citas en los calendarios del vendedor.') if Array(answers['appointment_user_ids']).any?
+
+    text = Booking::AgentSettings.type_text(@campaign.tracking_template&.motor2, @campaign.account) ||
+           ('Agenda citas en los calendarios del vendedor.' if Array(answers['appointment_user_ids']).any?)
+    return item(:appointment, 'ok', text) if text
 
     item(:appointment, 'error', 'La meta es agendar cita, pero no hay con quién: elige los calendarios en «Cuando le interesa».')
   end
@@ -80,7 +83,7 @@ class TrackingCampaigns::Motor2Check
       return item(:offer, 'error', 'Escribe al menos una pregunta de la encuesta.') if Array(@brief['survey_questions']).empty?
 
       item(:offer, 'ok', "Encuesta de #{@brief['survey_questions'].size} pregunta(s).")
-    else what_written
+    else [what_written, (problem = TrackingCampaigns::OfferProducts.quote_problem(@brief, answers)) && item(:offer_quote, *problem)].compact
     end
   end
 
@@ -211,12 +214,11 @@ class TrackingCampaigns::Motor2Check
 
   def email_touches
     subject = if @campaign.email_subject.present?
-                item(:subject, 'ok',
-                     'El asunto está escrito.')
+                item(:subject, 'ok', 'El asunto está escrito.')
               else
                 item(:subject, 'error', 'Escribe el asunto del correo.')
               end
-    written = (1..attempts).count { |n| TrackingCampaigns::Motor2Brief.email_body(@campaign, n) }
+    written = (1..attempts).count { |n| TrackingCampaigns::EmailRepeats.ready?(@campaign, n) }
     body = if written == attempts
              item(:bodies, 'ok', "Los #{attempts} correos están escritos.")
            else

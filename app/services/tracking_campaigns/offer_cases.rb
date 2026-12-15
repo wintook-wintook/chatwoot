@@ -14,7 +14,7 @@ class TrackingCampaigns::OfferCases
   end
 
   def cases
-    return [] unless %w[offer reactivate].include?(@function.purpose)
+    return [] unless TrackingCampaigns::CampaignKit::INTEREST_KINDS.include?(@function.purpose)
 
     [want_case, *([quote_case, expired_case] if promo)].compact
   end

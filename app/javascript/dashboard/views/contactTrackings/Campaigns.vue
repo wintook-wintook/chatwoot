@@ -1014,7 +1014,7 @@ export default {
         :header-title="$t('CAMPAIGNS2.CHOICE.KIND_TITLE')"
         :header-content="$t('CAMPAIGNS2.CHOICE.KIND_SUBTITLE')"
       />
-      <div class="px-8 pb-8">
+      <div class="px-8 pb-6">
         <CampaignKindPicker @pick="newMotor2Kind" />
       </div>
     </woot-modal>

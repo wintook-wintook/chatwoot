@@ -9,6 +9,8 @@
              formulario (TrackingCampaigns::FlyerReader: el vendedor no ve la imagen, lo que dice tiene que quedar
              escrito) y «Agregar a la oferta» lo graba como «No catalogado» (Motor2Campaigns::OfferItemsController), así
              la IA lo dice con su precio de promoción y lo puede cotizar.
+  2026-12-15: Ofrecer («Vender productos») queda solo con el Catálogo; lo de un flyer sin productos es «Generar citas».
+  El camino del flyer sigue solo en Reactivar y en las campañas de Ofrecer que ya traen algo de un flyer.
   .sync: brief (products [{ catalog_item_id, promo_price }], valid_until, facts…) · emite files al subir el flyer
 -->
 <script>
@@ -51,6 +53,8 @@ export default {
     return {
       items: {},
       source: 'catalog',
+      // Ya trae algo «No catalogado» (de un flyer): se queda el camino del flyer.
+      flyerItems: false,
       flyer: blankFlyer(),
       flyerFile: null,
       uploading: false,
@@ -59,6 +63,12 @@ export default {
     };
   },
   computed: {
+    // De dónde se agrega: Ofrecer, solo del Catálogo (salvo las que ya traen algo de un flyer).
+    sources() {
+      return this.kind === 'offer' && !this.flyerItems
+        ? ['catalog']
+        : ['catalog', 'flyer'];
+    },
     products() {
       return this.brief.products || [];
     },
@@ -110,8 +120,10 @@ export default {
         this.items = map;
         this.$emit('catalog', map);
         // Con algo «No catalogado» (de un flyer), se abre ese camino.
-        if (Object.values(map).some(i => i.catalog_status === 'uncatalogued'))
+        if (Object.values(map).some(i => i.catalog_status === 'uncatalogued')) {
+          this.flyerItems = true;
           this.source = 'flyer';
+        }
       } catch {
         // se ven sin sus datos
       }
@@ -267,9 +279,13 @@ export default {
       class="flex flex-col gap-2 p-3 border rounded-md border-slate-100 dark:border-slate-700"
     >
       <p class="m-0 text-sm font-semibold">{{ t('PRODUCTS_TITLE') }}</p>
-      <div class="flex flex-wrap gap-2" data-test="offer-source">
+      <div
+        v-if="sources.length > 1"
+        class="flex flex-wrap gap-2"
+        data-test="offer-source"
+      >
         <button
-          v-for="value in ['catalog', 'flyer']"
+          v-for="value in sources"
           :key="value"
           type="button"
           class="px-3 py-1 text-sm border rounded-md"

@@ -8,6 +8,7 @@ const AFTER = ['knows', 'talk', 'files', 'business', 'review'];
 // La pestaña propia de cada tipo.
 export const OWN_STEP = {
   offer: 'interest',
+  appointments: 'interest',
   reactivate: 'interest',
   invite: 'confirm',
   renew: 'pay',
@@ -16,6 +17,7 @@ export const OWN_STEP = {
 
 export const KINDS = [
   'offer',
+  'appointments',
   'invite',
   'reactivate',
   'renew',
@@ -46,6 +48,7 @@ export const visibleSteps = (kind, { quick = false, isEmail = false } = {}) =>
 // Los textos de cada tipo en campaigns2.json.
 export const GUIDE_KEYS = {
   offer: 'OFFER_FLOW',
+  appointments: 'APPT_FLOW',
   invite: 'INVITE',
   reactivate: 'REACT_FLOW',
   renew: 'RENEW_FLOW',
@@ -55,7 +58,7 @@ export const GUIDE_KEYS = {
 
 // Con cita, compra en línea o «ya pagó» no se elige a quién pasar en la pestaña propia: se elige en «Cómo platica».
 export const picksPerson = (kind, goal) => {
-  if (['offer', 'reactivate'].includes(kind))
+  if (['offer', 'appointments', 'reactivate'].includes(kind))
     return ['appointment', 'external'].includes(goal);
   return kind !== 'renew' || goal !== 'relay';
 };

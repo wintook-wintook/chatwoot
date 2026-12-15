@@ -18,7 +18,8 @@ export const VAR_SOURCES = [
 
 // Lo que cada tipo tiene para llenar {{2}}, {{3}}… en ese orden ({{1}} es el nombre). Lo demás no sale en su lista.
 const KIND_SOURCES = {
-  offer: ['offer_what', 'offer_until'],
+  offer: ['offer_what', 'offer_until', 'last_purchase'],
+  appointments: ['offer_what', 'offer_until'],
   invite: ['event_name', 'event_date', 'event_place'],
   reactivate: ['offer_what', 'last_purchase', 'offer_until'],
   renew: ['due_what', 'due_date', 'due_amount'],

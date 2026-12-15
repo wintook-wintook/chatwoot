@@ -57,7 +57,11 @@ class TrackingCampaigns::Motor2Simulation
 
   def email_touch(touch)
     body = TrackingCampaigns::Motor2Brief.email_body(@campaign, touch)
-    subject = touch == 1 ? TrackingCampaigns::EmailSubject.render(@campaign.email_subject, @contact) : nil
+    subject = if touch == 1
+                TrackingCampaigns::EmailSubject.render(@campaign.email_subject, @contact)
+              else
+                TrackingCampaigns::EmailRepeats.subject(@campaign, touch, @contact)
+              end
     return { channel: 'email', subject: subject, source: 'ai' } unless body
 
     { channel: 'email', subject: subject, source: 'campaign',

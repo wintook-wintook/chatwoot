@@ -124,6 +124,9 @@ class ConversationReplyMailer < ApplicationMailer
   end
 
   def mail_subject
+    own = @message.content_attributes.to_h.with_indifferent_access[:campaign_subject] if campaign_touch?
+    return own if own.present?
+
     subject = @conversation.additional_attributes['mail_subject']
     return "[##{@conversation.display_id}] #{I18n.t('conversations.reply.email_subject')}" if subject.nil?
 

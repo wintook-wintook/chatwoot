@@ -25,9 +25,9 @@ class TrackingCampaigns::Motor2DateCheck
     nil
   end
 
-  # Ofrecer y Reactivar: la vigencia de la promoción (brief valid_until).
+  # Ofrecer, Generar citas y Reactivar: la vigencia de la promoción (brief valid_until).
   def validity
-    return nil unless %w[offer reactivate].include?(@brief['kind'])
+    return nil unless TrackingCampaigns::CampaignKit::INTEREST_KINDS.include?(@brief['kind'])
 
     limit = TrackingCampaigns::OfferProducts.ends_at(@brief['valid_until'])
     return nil unless limit

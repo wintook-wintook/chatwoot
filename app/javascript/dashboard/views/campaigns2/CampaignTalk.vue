@@ -2,6 +2,7 @@
   Campaña con IA — pestaña «Cómo platica», la misma para todos los tipos (2026-12-14):
     siempre  si no encuentra la respuesta · si pide una persona, a quién · lo que contesta en cada momento
     con todos los ajustes  otro tema · esperar antes de contestar · mensaje al pasarlo a una persona · indicaciones
+  Invitar no enseña las indicaciones (2026-12-14), salvo que la campaña ya las traiga escritas.
   Comunicar no lleva indicaciones (van en «La información») y sus respuestas salen solo con todos los ajustes.
   .sync: brief (not_found, off_topic, handoff_message, relay…, replies, labels) · attend (settings.reply_wait, instructions)
   · emite go(paso) para cambiar a quién se pasa en su pestaña. Backend: Motor2::Functions::CampaignTalk.
@@ -16,6 +17,9 @@ import CampaignReplies from './CampaignReplies.vue';
 import FoldSection from './FoldSection.vue';
 import NotFoundRule, { talkChoices } from './NotFoundRule.vue';
 import { OWN_STEP, picksPerson } from './wizardSteps';
+
+// Los tipos que no enseñan «Indicaciones» si están vacías.
+const NO_NOTES = ['invite'];
 
 export default {
   name: 'CampaignTalk',
@@ -35,7 +39,16 @@ export default {
     quick: { type: Boolean, default: false },
   },
   emits: ['update:brief', 'update:attend', 'go'],
+  data() {
+    const { instructions } = (this.attend && this.attend.settings) || {};
+    // Se decide al abrir la pestaña: si las borra, el campo no desaparece mientras escribe.
+    return { hadNotes: !!(instructions || '').trim() };
+  },
   computed: {
+    showNotes() {
+      if (!this.attend || this.isCommunicate) return false;
+      return this.hadNotes || !NO_NOTES.includes(this.kind);
+    },
     kind() {
       return this.brief.kind;
     },
@@ -187,7 +200,7 @@ export default {
         <ReplyWait :value="settings.reply_wait" @input="setWait" />
       </section>
       <CampaignAttend
-        v-if="attend && !isCommunicate"
+        v-if="showNotes"
         section="notes"
         :value="attend"
         :notes-example="t(`NOTES_EXAMPLE.${kind}`)"

@@ -18,7 +18,13 @@
 #             no lo vuelve a inscribir otra campaña del mismo tipo (TrackingCampaigns::Enroll).
 #   keyword   la palabra clave de inicio para «external»
 module TrackingCampaigns::CampaignKit
-  KINDS = %w[offer invite reactivate renew survey communicate].freeze
+  KINDS = %w[offer appointments invite reactivate renew survey communicate].freeze
+  # Las que persiguen «le interesa» (pestaña «Cuando le interesa», vigencia, «Último aviso» y recordatorio de la cita).
+  # Generar citas (appointments, 2026-12-15) es Ofrecer sin Catálogo: presenta lo que hace la empresa (y su gancho) para la cita.
+  INTEREST_KINDS = %w[offer appointments reactivate].freeze
+  # Reactivar ya no se elige aparte (2026-12-15): es Vender productos con la audiencia «Clientes que ya no compran»
+  # (brief['winback']). Las de tipo reactivate que existan siguen igual. Lo que se elige al crear: CHOOSABLE.
+  CHOOSABLE = (KINDS - %w[reactivate]).freeze
   GOALS = %w[confirm external done relay appointment answers none].freeze
   REPLY_KEYS = %w[achieved not_now future_yes opt_out unsubscribe low].freeze
   LABEL_KEYS = %w[achieved future_yes opt_out].freeze
@@ -40,6 +46,10 @@ module TrackingCampaigns::CampaignKit
   module_function
 
   def kit(kind) = KIT[kind.to_s] || KIT['offer']
+
+  # Cómo habla y escribe: Vender productos a clientes que ya no compran se escribe como Reactivar (cliente de antes, lo
+  # último que compró).
+  def voice(brief) = brief.to_h['kind'] == 'offer' && brief.to_h['winback'] ? 'reactivate' : brief.to_h['kind'].to_s
 
   def goals(kind) = kit(kind)[:goals]
 
@@ -83,9 +93,7 @@ module TrackingCampaigns::CampaignKit
   def own(raw) = raw['kind'] == 'communicate' ? raw.except('objections', 'links', 'content') : raw
 
   # Comunicar: las repeticiones y qué hace si no sabe algo (TrackingCampaigns::CommunicateRepeats).
-  def communicate_parts(kind, raw)
-    kind == 'communicate' ? TrackingCampaigns::CommunicateRepeats.brief(raw) : {}
-  end
+  def communicate_parts(kind, raw) = kind == 'communicate' ? TrackingCampaigns::CommunicateRepeats.brief(raw) : {}
 
   # Encuesta: las preguntas con tipo (y el texto que se pregunta) y a quién le llega el caso por calificación baja.
   def survey_parts(kind, raw)
@@ -99,8 +107,10 @@ module TrackingCampaigns::CampaignKit
   end
 
   # Ofrecer y Reactivar: los productos del Catálogo con su precio de promoción y la vigencia (TrackingCampaigns::OfferProducts).
+  # Generar citas: solo la vigencia (no tiene productos).
   def offer_products(kind, raw)
-    return {} unless %w[offer reactivate].include?(kind)
+    return {} unless INTEREST_KINDS.include?(kind)
+    return { 'valid_until' => TrackingCampaigns::OfferProducts.valid_until(raw['valid_until']) } if kind == 'appointments'
 
     { 'products' => TrackingCampaigns::OfferProducts.sanitize(raw['products']).presence,
       'valid_until' => TrackingCampaigns::OfferProducts.valid_until(raw['valid_until']) }

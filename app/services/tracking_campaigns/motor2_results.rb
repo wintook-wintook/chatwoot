@@ -98,7 +98,7 @@ class TrackingCampaigns::Motor2Results
     case @campaign.brief.to_h['kind']
     when 'invite' then invite_results
     when 'survey' then survey_results
-    when 'offer', 'reactivate' then offer_results
+    when 'offer', 'appointments', 'reactivate' then offer_results
     when 'renew' then renew_results
     when 'communicate' then communicate_results
     else {}

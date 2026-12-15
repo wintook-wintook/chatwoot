@@ -54,9 +54,10 @@ module TrackingCampaigns::CommunicateRepeats
     Array(campaign.brief.to_h['repeats']).filter_map { |row| Time.zone.parse(row['at'].to_s) }
   end
 
-  # El correo de esa posición; en Comunicar, una repetición sin texto propio es el mismo mensaje (no uno de la IA).
+  # El correo de esa posición; en Comunicar, una repetición sin texto propio es el mismo mensaje (no uno de la IA). En
+  # Ofrecer, el que repite el anterior (TrackingCampaigns::EmailRepeats) es ese otro.
   def email(campaign, emails, index)
-    own = emails[index].to_h
+    own = emails[TrackingCampaigns::EmailRepeats.source(campaign, emails, index)].to_h
     own['body'].blank? && applies?(campaign) ? emails.first.to_h : own
   end
 

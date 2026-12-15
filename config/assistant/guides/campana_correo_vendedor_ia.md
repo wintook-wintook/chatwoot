@@ -26,7 +26,7 @@ El flujo de un vistazo:
 10. Cierre (persona): ganada o perdida; si se gana, la organización pasa a cliente.
 
 ## Dónde está
-- La campaña: Campañas › De agentes IA ([[campaigns]]) › «Agregar campaña» y eliges el tipo (Ofrecer, Invitar, Reactivar, Recordar o renovar, Encuesta). Cómo contesta la IA se arma en la misma campaña, en «Qué sabe» y «Cómo platica».
+- La campaña: Campañas › De agentes IA ([[campaigns]]) › «Agregar campaña» y eliges el tipo (Comunicar, Generar citas, Invitar, Vender productos, Recordar o renovar, Encuesta). Cómo contesta la IA se arma en la misma campaña, en «Qué sabe» y «Cómo platica».
 - El agente que recibe a los interesados: Agentes IA › Agentes listos ([[ready_agents]]) › Atención a prospectos ([[agentes_atencion_prospectos]]).
 - Los resultados: abre la campaña en la lista de Campañas (se filtran con «Con Vendedor IA»).
 

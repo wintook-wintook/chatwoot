@@ -8,10 +8,10 @@
 # Los archivos son los de la campaña (AiAgentAttachment); los subidos desde el correo llevan rules['email'] y la IA no los
 # ofrece en la plática.
 #
-# Por ahora Comunicar, Invitar y Ofrecer (KINDS). Las demás, y las que se guardaron antes (sin 'files'), siguen mandando
+# Por ahora Comunicar, Invitar, Ofrecer y Generar citas (KINDS). Las demás, y las que se guardaron antes (sin 'files'), siguen mandando
 # los de «Desde el primer envío» con el primer correo (ContactTrackings::AttemptFiles).
 module TrackingCampaigns::EmailFiles
-  KINDS = %w[communicate invite offer].freeze
+  KINDS = %w[communicate invite offer appointments].freeze
   WIDTHS = { 'small' => 240, 'medium' => 480, 'full' => 600 }.freeze
   REF = %r{archivo:(\d+)(?:/(\d+))?}
   IMAGE = /!\[([^\]]*)\]\(#{REF}\)/

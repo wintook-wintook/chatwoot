@@ -11,12 +11,12 @@
 #                    despide. No sale cuando lo recibe otro agente de IA (Motor2::Relay): ese sigue la plática.
 # Las campañas guardadas sin esto siguen como estaban.
 module Motor2::Functions::CampaignTalk
-  SALES = %w[offer invite reactivate renew].freeze
+  SALES = %w[offer appointments invite reactivate renew].freeze
   NOT_FOUND = %w[advisor silent].freeze
   OFF_TOPIC = %w[redirect answer].freeze
   MAX_MESSAGE = 500
   # Lo de la campaña que el agente recibe tal cual (TrackingCampaigns::Motor2Brief.seller_answers).
-  SAME_KEYS = %w[offer_what offer_goal goal_keyword labels event_id survey_questions low_score valid_until survey_items low_case
+  SAME_KEYS = %w[winback offer_what offer_goal goal_keyword labels event_id survey_questions low_score valid_until survey_items low_case
                  not_found off_topic handoff_message].freeze
 
   UNKNOWN = {

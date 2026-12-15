@@ -782,7 +782,9 @@ export default {
             </details>
           </template>
           <!-- Ofrecer y Reactivar: cada número abre su lista -->
-          <template v-else-if="['offer', 'reactivate'].includes(kind)">
+          <template
+            v-else-if="['offer', 'appointments', 'reactivate'].includes(kind)"
+          >
             <p v-if="kindData.what" class="m-0 text-sm text-slate-600">
               {{ kindData.what }}
             </p>
