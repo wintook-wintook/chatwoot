@@ -8,7 +8,9 @@
   Por dentro: quote = offer_goal 'relay' + attend.settings.quote.mode draft|send.
   2026-12-15: cada opción dice cuándo conviene; sin nada en la oferta no se puede cotizar; con solo lo de un flyer, una
   campaña nueva empieza en «Pasarlo a una persona»; en modo rápido solo lo esencial; abajo, el resumen.
-  Generar citas (appointments): solo «Agendarle una cita» (la de inicio) y «Pasarlo a una persona»; sin cotización ni liga.
+  Generar citas (appointments): una sola casilla, «Agendarle una cita» (marcada de inicio); sin marcarla, lo pasa a una persona.
+  2026-12-15: en Vender productos son casillas, como «Al calificar» de Agentes listos (antes radios dentro de radios):
+  cotización (se junta con lo demás) · cita o liga para comprar (una u otra) · sin cita ni liga, lo pasa a una persona.
   .sync: brief (offer_goal, goal_keyword, links, relay, relay_user_id, relay_team_id) · attend (settings)
 -->
 <script>
@@ -17,8 +19,8 @@ import AfterHandoff from 'dashboard/views/readyAgents/AfterHandoff.vue';
 import AppointmentTypePicker from 'dashboard/views/readyAgents/AppointmentTypePicker.vue';
 import RelayPicker from './RelayPicker.vue';
 
-const CHOICES = ['relay', 'quote', 'appointment', 'external'];
-const APPOINTMENT_CHOICES = ['appointment', 'relay'];
+// Vender productos: las casillas (la cotización va aparte de la meta; la cita y la liga, una u otra).
+const CHECKS = ['quote', 'appointment', 'external'];
 
 export default {
   name: 'OfferInterest',
@@ -49,8 +51,21 @@ export default {
     appointments() {
       return this.brief.kind === 'appointments';
     },
-    choices() {
-      return this.appointments ? APPOINTMENT_CHOICES : CHOICES;
+    // Generar citas: una sola casilla (sin cotización ni liga).
+    checks() {
+      return this.appointments ? ['appointment'] : CHECKS;
+    },
+    relayAlways() {
+      return this.appointments
+        ? this.$t('CAMPAIGNS2.APPT_FLOW.INTEREST.RELAY_ALWAYS')
+        : this.t('RELAY_ALWAYS');
+    },
+    quoteOn() {
+      return ['draft', 'send'].includes(this.quote.mode);
+    },
+    goal() {
+      const goal = this.brief.offer_goal;
+      return ['appointment', 'external'].includes(goal) ? goal : 'relay';
     },
     settings() {
       return (this.attend && this.attend.settings) || {};
@@ -129,12 +144,17 @@ export default {
           ''
         ).toUpperCase(),
       };
-      if (this.choice === 'appointment' && this.appointmentType)
-        return this.t(
-          `SUMMARY_TYPE.${this.settings.appointment_offer || 'slots'}`,
-          params
-        );
-      return this.t(`SUMMARY.${this.choice}`, params);
+      const base =
+        this.choice === 'appointment' && this.appointmentType
+          ? this.t(
+              `SUMMARY_TYPE.${this.settings.appointment_offer || 'slots'}`,
+              params
+            )
+          : this.t(`SUMMARY.${this.choice}`, params);
+      // Cotización junto con la cita o la liga.
+      return this.quoteOn && this.goal !== 'relay' && !this.appointments
+        ? `${this.t('SUMMARY_QUOTE_ALSO', params)} ${base}`
+        : base;
     },
     // Ofrecer (2026-12-15): el tipo de cita de Agenda avanzada pone quién atiende, duración, modalidad y lugar.
     withTypes() {
@@ -156,11 +176,26 @@ export default {
       this.pick('relay', false);
   },
   methods: {
-    disabled(choice) {
-      return choice === 'quote' && !this.hasOffer && this.choice !== 'quote';
+    checked(c) {
+      return c === 'quote' ? this.quoteOn : this.goal === c;
     },
-    choose(choice) {
-      this.pick(choice);
+    checkDisabled(c) {
+      return c === 'quote' && !this.hasOffer && !this.quoteOn;
+    },
+    // Casillas: la cotización se prende o apaga sola; la cita y la liga son la meta (una u otra; sin ninguna, lo pasa).
+    toggle(c) {
+      this.$emit('picked');
+      if (c === 'quote') {
+        const mode = this.quoteOn ? 'off' : 'draft';
+        this.setSetting('quote', { ...this.quote, mode });
+        return;
+      }
+      const goal = this.goal === c ? 'relay' : c;
+      this.setBrief({
+        offer_goal: goal,
+        relay: this.brief.relay || 'agent',
+        links: this.linksFor(goal),
+      });
     },
     // La liga de compra va con la información solo en «Compra en línea»; en las demás, solo si la pide (al regresar, vuelve).
     linksFor(goal) {
@@ -232,12 +267,13 @@ export default {
 
 <template>
   <div class="flex flex-col gap-3">
+    <!-- Casillas (Vender productos y Generar citas) -->
     <section
-      v-for="c in choices"
-      :key="c"
+      v-for="c in checks"
+      :key="`check-${c}`"
       class="flex flex-col gap-2 p-3 border rounded-md"
       :class="
-        choice === c
+        checked(c)
           ? 'border-woot-400 bg-woot-25/40 dark:bg-woot-900/10'
           : 'border-slate-100 dark:border-slate-700'
       "
@@ -245,22 +281,20 @@ export default {
       <label
         class="flex items-start gap-2 mb-0 text-sm"
         :class="
-          disabled(c) ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+          checkDisabled(c) ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
         "
       >
         <input
-          type="radio"
+          type="checkbox"
           class="!m-0 mt-1"
-          :checked="choice === c"
-          :disabled="disabled(c)"
+          :checked="checked(c)"
+          :disabled="checkDisabled(c)"
           :data-test="`interest-${c}`"
-          @change="choose(c)"
+          @change="toggle(c)"
         />
         <span>
           <span class="font-semibold">{{ t(`CHOICES.${c}`) }}</span>
-          <span class="block text-xs text-slate-500">
-            {{ about(c) }}
-          </span>
+          <span class="block text-xs text-slate-500">{{ about(c) }}</span>
           <span
             v-if="c === 'quote' && !hasOffer"
             class="block text-xs text-amber-700"
@@ -270,9 +304,7 @@ export default {
           </span>
         </span>
       </label>
-
-      <template v-if="choice === c">
-        <!-- Cotizar: borrador o mandarla (con el precio de promoción) -->
+      <template v-if="checked(c)">
         <QuoteMode
           v-if="c === 'quote'"
           :value="quote"
@@ -290,18 +322,6 @@ export default {
         <p v-if="c === 'quote' && !quick" class="m-0 text-xs text-slate-500">
           {{ t('QUOTE_PROMO') }}
         </p>
-
-        <!-- A quién lo pasa (relevo, y después de cotizar) -->
-        <RelayPicker
-          v-if="c === 'relay' || c === 'quote'"
-          :brief="brief"
-          :users="users"
-          :teams="teams"
-          :title="t('RELAY_TO')"
-          @update:brief="$emit('update:brief', $event)"
-        />
-
-        <!-- Agendar (Ofrecer): con un tipo de cita, todo sale del tipo y no se eligen calendarios -->
         <AppointmentTypePicker
           v-if="c === 'appointment' && withTypes"
           :value="appointmentType"
@@ -311,7 +331,6 @@ export default {
           @update:offer="setSetting('appointment_offer', $event)"
           @types="appointmentTypes = $event"
         />
-        <!-- Agendar: con quién -->
         <div
           v-if="c === 'appointment' && !appointmentType"
           class="flex flex-col gap-1"
@@ -334,18 +353,6 @@ export default {
             {{ u.name }}
           </label>
         </div>
-
-        <!-- En cuánto tiempo le deben escribir y el recordatorio de la cita -->
-        <AfterHandoff
-          v-if="c !== 'external' && attend && !quick"
-          :value="settings"
-          :templates="isEmail ? [] : templates"
-          :appointments="c === 'appointment'"
-          :inbox-ids="inboxIds"
-          @input="setSettings"
-        />
-
-        <!-- Compra en línea: la liga y la palabra clave, juntas -->
         <div
           v-if="c === 'external'"
           class="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_10rem]"
@@ -378,6 +385,32 @@ export default {
         </div>
       </template>
     </section>
+    <p v-if="!appointments" class="m-0 text-xs text-slate-500">
+      {{ t('ONE_GOAL') }}
+    </p>
+    <!-- Sin cita ni liga: a quién lo pasa (y su plazo) -->
+    <section
+      v-if="goal === 'relay'"
+      class="flex flex-col gap-2 p-3 border rounded-md border-slate-100 dark:border-slate-700"
+      data-test="interest-relay-block"
+    >
+      <p class="m-0 text-xs text-slate-500">{{ relayAlways }}</p>
+      <RelayPicker
+        :brief="brief"
+        :users="users"
+        :teams="teams"
+        :title="t('RELAY_TO')"
+        @update:brief="$emit('update:brief', $event)"
+      />
+    </section>
+    <AfterHandoff
+      v-if="goal !== 'external' && attend && !quick"
+      :value="settings"
+      :templates="isEmail ? [] : templates"
+      :appointments="goal === 'appointment'"
+      :inbox-ids="inboxIds"
+      @input="setSettings"
+    />
     <p
       class="p-3 m-0 text-sm rounded-md bg-slate-50 text-slate-700 dark:bg-slate-800 dark:text-slate-200"
       data-test="interest-summary"

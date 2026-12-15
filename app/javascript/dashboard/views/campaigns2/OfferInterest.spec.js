@@ -72,19 +72,53 @@ describe('OfferInterest', () => {
     );
   });
 
-  it('Generar citas: solo «Agendarle una cita» y «Pasarlo», sin cotización ni liga', () => {
+  it('Generar citas: una sola casilla «Agendarle una cita», sin cotización ni liga', () => {
     const w = mount({
       quote: 'off',
       brief: { kind: 'appointments', offer_goal: 'appointment' },
     });
-    expect(w.find('[data-test=interest-appointment]').exists()).toBe(true);
-    expect(w.find('[data-test=interest-relay]').exists()).toBe(true);
+    expect(w.find('[data-test=interest-appointment]').element.checked).toBe(
+      true
+    );
     expect(w.find('[data-test=interest-quote]').exists()).toBe(false);
     expect(w.find('[data-test=interest-external]').exists()).toBe(false);
+    expect(w.find('[data-test=interest-relay-block]').exists()).toBe(false);
   });
 
-  it('Generar citas con cotización guardada: cuenta como «Pasarlo»', () => {
+  it('Generar citas sin la casilla: lo pasa a una persona', async () => {
     const w = mount({ brief: { kind: 'appointments', offer_goal: 'relay' } });
-    expect(w.find('[data-test=interest-relay]').element.checked).toBe(true);
+    expect(w.find('[data-test=interest-relay-block]').exists()).toBe(true);
+    await w.find('[data-test=interest-appointment]').trigger('change');
+    expect(w.emitted('update:brief').pop()[0].offer_goal).toBe('appointment');
+  });
+
+  it('Vender productos: casillas; la cotización se junta con la cita', async () => {
+    const w = mount({
+      quote: 'draft',
+      brief: { offer_goal: 'appointment', products: [{ catalog_item_id: 6 }] },
+      items: catalog,
+    });
+    expect(w.find('[data-test=interest-quote]').attributes('type')).toBe(
+      'checkbox'
+    );
+    expect(w.find('[data-test=interest-quote]').element.checked).toBe(true);
+    expect(w.find('[data-test=interest-appointment]').element.checked).toBe(
+      true
+    );
+    expect(w.find('[data-test=interest-relay-block]').exists()).toBe(false);
+    expect(w.find('[data-test=interest-summary]').text()).toContain(
+      'SUMMARY_QUOTE_ALSO'
+    );
+  });
+
+  it('la cita y la liga van una u otra; sin ninguna, lo pasa a una persona', async () => {
+    const w = mount({ quote: 'off', brief: { offer_goal: 'appointment' } });
+    await w.find('[data-test=interest-external]').trigger('change');
+    expect(w.emitted('update:brief').pop()[0].offer_goal).toBe('external');
+    await w.find('[data-test=interest-appointment]').trigger('change');
+    expect(w.emitted('update:brief').pop()[0].offer_goal).toBe('relay');
+    expect(
+      mount({ quote: 'off' }).find('[data-test=interest-relay-block]').exists()
+    ).toBe(true);
   });
 });

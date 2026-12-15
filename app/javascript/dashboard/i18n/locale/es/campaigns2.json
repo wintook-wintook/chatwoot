@@ -1139,7 +1139,7 @@
         "campaign": "Cómo la llaman ustedes, por dónde sale y qué productos de tu Catálogo ofreces, con su precio de promoción y vigencia.",
         "audience": "A quién le llega: un segmento, una etiqueta o los clientes que ya no compran (la IA los saluda como clientes de antes y sabe qué compró cada uno). Abajo ves cuántos son.",
         "messages": "El primer mensaje, quién lo manda, cuándo sale y los recordatorios a quien no contesta.",
-        "interest": "Cuando el cliente diga que le interesa, ¿qué hace la IA? Elige una opción; abajo sale solo lo que necesita.",
+        "interest": "Cuando el cliente diga que le interesa, ¿qué hace la IA? Marca lo que aplique; abajo sale solo lo que necesita.",
         "knows": "Con esto contesta la IA, además de los productos de la oferta. Lo que no esté aquí ni en sus fuentes, dice que no lo tiene.",
         "talk": "Qué hace si no sabe algo, a quién pasa al que pide una persona y qué contesta en cada momento.",
         "files": "La foto, el flyer o el catálogo: ponle a cada uno qué es y cuándo va.",
@@ -1204,7 +1204,10 @@
           "slots": "Cuando le interese, la IA le ofrece horarios de «{type}» en el chat y agenda la cita.",
           "link": "Cuando le interese, la IA le manda la liga de reservas de «{type}» para que elija día y hora.",
           "both": "Cuando le interese, la IA le ofrece horarios de «{type}» en el chat y también la liga de reservas."
-        }
+        },
+        "ONE_GOAL": "Puedes juntar la cotización con lo demás. La cita y la liga para comprar van una u otra: al marcar una se quita la otra.",
+        "RELAY_ALWAYS": "Sin cita ni liga para comprar, la IA resuelve sus dudas y lo pasa a una persona:",
+        "SUMMARY_QUOTE_ALSO": "Si pide cotización, se la arma {how}."
       },
       "ENDS_AT_VALIDITY": "Termina sola cuando vence la promoción.",
       "SILENT_TITLE": "Si contestó y luego se calla",
@@ -1259,7 +1262,7 @@
         "campaign": "Cómo la llaman ustedes, por dónde sale, qué haces y el gancho para la cita (si hay).",
         "audience": "A quién le llega. Abajo ves cuántos son y a quién no le llegaría.",
         "messages": "El primer mensaje, quién lo manda, cuándo sale y los recordatorios a quien no contesta.",
-        "interest": "Cuando el cliente diga que le interesa, ¿qué hace la IA? Lo normal es agendarle la cita.",
+        "interest": "Cuando el cliente diga que le interesa, ¿qué hace la IA? Lo normal es agendarle la cita; sin marcarla, lo pasa a una persona.",
         "knows": "Con esto contesta la IA: qué haces, para quién, por qué elegirte. Lo que no esté aquí ni en sus fuentes, dice que no lo tiene.",
         "talk": "Qué hace si no sabe algo, a quién pasa al que pide una persona y qué contesta en cada momento.",
         "files": "El flyer o tu presentación: ponle a cada uno qué es y cuándo va. Acompañan, pero la IA no los ve.",
@@ -1287,7 +1290,8 @@
         "ABOUT": {
           "appointment": "Lo normal aquí. La IA le ofrece horarios y agenda con el tipo de cita o en el calendario de quien elijas.",
           "relay": "Si prefieres que alguien del equipo le llame y acuerde la cita. La IA resuelve sus dudas y lo pasa."
-        }
+        },
+        "RELAY_ALWAYS": "Sin cita, la IA resuelve sus dudas y lo pasa a una persona para que le llame y acuerde la cita:"
       }
     },
     "REACT_FLOW": {
@@ -1306,7 +1310,7 @@
         "campaign": "Cómo la llaman ustedes, por dónde sale y qué les ofreces para que vuelvan: productos o flyer, precio de promoción y vigencia.",
         "audience": "Los clientes que ya no compran: elige desde hace cuántos días. En la lista ves lo último que compró cada uno.",
         "messages": "El primer mensaje (puede usar {{ultima_compra}}), quién lo manda, cuándo sale y los recordatorios a quien no contesta.",
-        "interest": "Cuando el cliente diga que le interesa volver, ¿qué hace la IA? Elige una opción; abajo sale solo lo que necesita.",
+        "interest": "Cuando el cliente diga que le interesa volver, ¿qué hace la IA? Marca lo que aplique; abajo sale solo lo que necesita.",
         "knows": "Con esto contesta la IA, además de los productos. Si algo no está aquí ni en sus fuentes, no lo sabe.",
         "talk": "Qué hace si no sabe algo, a quién pasa al que pide una persona y qué contesta en cada momento.",
         "files": "La foto, el flyer o el catálogo: ponle a cada uno qué es y cuándo va.",

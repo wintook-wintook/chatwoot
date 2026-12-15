@@ -54,4 +54,12 @@ RSpec.describe TrackingCampaigns::CampaignAgent do
     expect(config.function.appointment?).to be(true)
     expect(config.skill('appointments')).to include('user_ids' => [host.id], 'kind' => 'llamada')
   end
+
+  it 'con «cita» pero sin calendario ni tipo de cita, lo trata como «pasarlo» (antes se quedaba callado)' do
+    camp = campaign('offer')
+    template = described_class.new(camp, admin).save!(attend('appointment_type_id' => '', 'appointment_user_ids' => []))
+    function = Motor2::Config.new(template.reload, campaign: camp).function
+    expect(function.appointment?).to be(false)
+    expect(function.goal).to eq('relay')
+  end
 end

@@ -1105,7 +1105,7 @@
         "campaign": "What you call it, which channel and which Catalog products you offer, with their promo price and validity.",
         "audience": "Who gets it: a segment, a label or customers who stopped buying (the AI greets them as returning customers and knows what each one bought). Below you see how many.",
         "messages": "The first message, who sends it, when it goes out and the reminders if they do not reply.",
-        "interest": "When the customer says they're interested, what does the AI do? Choose one; below you only see what it needs.",
+        "interest": "When the customer says they are interested, what does the AI do? Check what applies; below shows only what it needs.",
         "knows": "The AI replies with this, besides the products in the offer. If it is not here or in its sources, it says it does not have it.",
         "talk": "What it does if it does not know something, who gets the ones asking for a person and what it replies at each moment.",
         "files": "The photo, flyer or catalog: say what each one is and when it goes.",
@@ -1170,7 +1170,10 @@
           "slots": "When they're interested, the AI offers “{type}” times in the chat and books the appointment.",
           "link": "When they're interested, the AI sends the “{type}” booking link so they pick a day and time.",
           "both": "When they're interested, the AI offers “{type}” times in the chat and also the booking link."
-        }
+        },
+        "ONE_GOAL": "You can combine the quote with the rest. The appointment and the purchase link are one or the other: checking one unchecks the other.",
+        "RELAY_ALWAYS": "Without an appointment or purchase link, the AI answers questions and passes them to a person:",
+        "SUMMARY_QUOTE_ALSO": "If they ask for a quote, it builds it {how}."
       },
       "ENDS_AT_VALIDITY": "It ends on its own when the promo expires.",
       "SILENT_TITLE": "If they replied and then went silent",
@@ -1225,7 +1228,7 @@
         "campaign": "What you call it, which channel, what you do and the hook for the appointment (if any).",
         "audience": "Who gets it. Below you see how many and who would not get it.",
         "messages": "The first message, who sends it, when it goes out and the reminders to those who do not reply.",
-        "interest": "When the customer says they are interested, what does the AI do? Usually, book the appointment.",
+        "interest": "When the customer says they are interested, what does the AI do? Usually, book the appointment; unchecked, it passes them to a person.",
         "knows": "The AI answers with this: what you do, for whom, why choose you. Whatever is not here or in its sources, it says it does not have.",
         "talk": "What it does if it does not know something, who gets the ones asking for a person and what it replies at each moment.",
         "files": "The flyer or your presentation: say what each is and when it goes. They go along, but the AI cannot see them.",
@@ -1253,7 +1256,8 @@
         "ABOUT": {
           "appointment": "The usual choice. The AI offers times and books with the appointment type or in the calendar of who you choose.",
           "relay": "If you prefer someone on the team to call and set the appointment. The AI answers questions and passes them on."
-        }
+        },
+        "RELAY_ALWAYS": "Without an appointment, the AI answers questions and passes them to a person who calls and sets the appointment:"
       }
     },
     "REACT_FLOW": {
@@ -1272,7 +1276,7 @@
         "campaign": "What you call it, which channel it uses and what you offer so they come back: products or flyer, promo price and validity.",
         "audience": "Customers who stopped buying: pick since how many days. The list shows the last thing each one bought.",
         "messages": "The first message (it can use {{ultima_compra}}), who sends it, when it goes out and the reminders if they do not reply.",
-        "interest": "When the customer says they're interested in coming back, what does the AI do? Choose one; below you only see what it needs.",
+        "interest": "When the customer says they want to come back, what does the AI do? Check what applies; below shows only what it needs.",
         "knows": "The AI replies with this, besides the products. If something is not here or in its sources, it does not know it.",
         "talk": "What it does if it does not know something, who gets the ones asking for a person and what it replies at each moment.",
         "files": "The photo, flyer or catalog: say what each one is and when it goes.",

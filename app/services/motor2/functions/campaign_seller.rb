@@ -145,7 +145,12 @@ class Motor2::Functions::CampaignSeller
     'none' => 'nada: solo que le llegue. Si agradece o devuelve el saludo, contesta en corto y cálido, sin ofrecer nada.'
   }.freeze
 
-  def goal = TrackingCampaigns::CampaignKit.goal(purpose, answer(:offer_goal))
+  # Con «cita» pero sin calendario ni tipo de cita no puede agendar (2026-12-15: lo pasaba sin decirle nada): lo trata
+  # como «pasarlo a una persona», que sí le dice al cliente. «Pruébalo y lanza» avisa que falta el calendario.
+  def goal
+    value = TrackingCampaigns::CampaignKit.goal(purpose, answer(:offer_goal))
+    value == 'appointment' && !appointment? ? 'relay' : value
+  end
 
   def keyword = answer(:goal_keyword).presence || TrackingCampaigns::CampaignKit.kit(purpose)[:keyword]
 

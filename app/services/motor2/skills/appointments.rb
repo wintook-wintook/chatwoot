@@ -251,3 +251,5 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
                                                                     sender: Motor2::Delivery.sender(config.account))
   end
 end
+
+Motor2::Skills::Appointments.prepend(Motor2::Skills::AppointmentSlotsSaid) # campañas: los horarios que buscó, dichos
