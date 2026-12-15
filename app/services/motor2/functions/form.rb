@@ -46,11 +46,39 @@ class Motor2::Functions::Form
     @template.objective = Motor2::Functions.entry(kind)['objective'] if @template.objective.blank?
     assign_columns
     assign_settings(kind) if @params.key?('settings')
+    default_welcome(kind)
     assign_extras(kind)
     @template
   end
 
   private
+
+  # 2026-12-10: un agente nuevo de prospectos o de clientes nace con bienvenida según su negocio (Motor2::Welcome)
+  # (y el de prospectos, con su mensaje final),
+  # salvo que la pantalla mande la suya (aunque sea vacía: la borró a propósito). La usan el Constructor, Dali y kits.
+  def default_welcome(kind)
+    return unless @template.new_record? && Motor2::Welcome::KINDS.include?(kind)
+
+    settings = Motor2::Sanitizer.plain(@params['settings'])
+    data = @template.motor2.to_h
+    data = data.merge('welcome' => Motor2::Welcome.default_text(@account, kind, data['answers'])) unless settings.key?('welcome')
+    @template.motor2 = default_closings(kind, settings, data)
+  end
+
+  # Y sus mensajes finales (Motor2::Functions::ProspectClosing): prospectos al calificar y al pasarlo; clientes al levantar
+  # el caso y al pasarlo. Igual: solo si la pantalla no mandó el suyo.
+  CLOSING_DEFAULTS = { 'prospects' => { 'closing_message' => 'qualified', 'handoff_message' => 'handoff' },
+                       'customers' => { 'case_message' => 'case', 'handoff_message' => 'handoff' } }.freeze
+
+  def default_closings(kind, settings, data)
+    return data unless CLOSING_DEFAULTS.key?(kind)
+
+    answers = data['answers'].to_h.dup
+    CLOSING_DEFAULTS[kind].each do |field, closing|
+      answers[field] = Motor2::Welcome.default_closing(@account, closing) unless settings.key?(field)
+    end
+    data.merge('answers' => answers)
+  end
 
   # Fuentes, archivos y (Vendedor de campaña) canal y toques.
   def assign_extras(kind)

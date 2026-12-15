@@ -7,8 +7,10 @@
 #   la campaña terminó o pasó su fin        → se cancela
 #   una persona le escribió después del     → se pausa: ya lo atiende alguien
 #     último mensaje del agente
+#   Comunicar: ya lo vio y las repeticiones   → termina aquí (la IA le sigue contestando si escribe)
+#     son «solo a quien no lo ha visto»
 #   fuera de horario (horario de la bandeja → se corre a la siguiente hora en que se puede (sin horario en la bandeja,
-#     o días hábiles)                         de QUIET_START a QUIET_END de lunes a viernes, en la zona de la bandeja)
+#     o días hábiles)                         de 9 a 19 h de lunes a viernes, en la zona de la bandeja)
 #   llegó al tope de envíos del día         → al día siguiente (el tope cuenta TODOS los toques, no solo los primeros)
 #   otra campaña 2.0 le escribió hace menos → 24 h después de ese mensaje (máximo un mensaje de campañas al día por
 #     de FREQUENCY                            contacto, como Klaviyo y el tope de marketing de WhatsApp); la pantalla
@@ -16,11 +18,9 @@
 #
 # En «Prueba real» solo cuentan la baja, el fin y la persona: los toques salen cada pocos minutos.
 #
-#   TrackingCampaigns::SendGate.new(tracking).call → nil (mandar) | { action: :cancel | :pause | :wait, at:, reason: }
+#   TrackingCampaigns::SendGate.new(tracking).call → nil (mandar) | { action: :cancel | :pause | :done | :wait, at:, reason: }
 class TrackingCampaigns::SendGate
   FREQUENCY = 24.hours
-  QUIET_START = 9
-  QUIET_END = 19
   MIN_WAIT = 1.minute
 
   def initialize(tracking, now: Time.current)
@@ -32,7 +32,7 @@ class TrackingCampaigns::SendGate
   def call
     return nil unless @campaign&.motor2?
 
-    stop_reason || pause_reason || (@campaign.test_run? ? nil : wait)
+    stop_reason || pause_reason || seen_reason || (@campaign.test_run? ? nil : wait)
   end
 
   # Aplica lo que decidió #call (dentro del lock de ContactTrackingJob). true si el toque NO debe salir.
@@ -42,6 +42,7 @@ class TrackingCampaigns::SendGate
     when :wait then return reschedule(tracking, decision, previous_attempt_at)
     when :cancel then attrs = { status: 'cancelled', outcome: decision[:reason] }
     when :pause then attrs = { status: 'paused', paused_at: Time.current }
+    when :done then attrs = { status: 'completed', motor2_state: tracking.motor2_state.to_h.merge('follow_up' => true) }
     end
     tracking.update_columns(attrs.merge(last_attempt_at: previous_attempt_at, updated_at: Time.current)) # rubocop:disable Rails/SkipsModelValidations
     true
@@ -69,6 +70,11 @@ class TrackingCampaigns::SendGate
     person_wrote? ? { action: :pause, reason: 'person_wrote' } : nil
   end
 
+  # Comunicar: con palomitas azules, contestó o dio clic (TrackingCampaigns::CommunicateRepeats.skip?).
+  def seen_reason
+    TrackingCampaigns::CommunicateRepeats.skip?(@tracking) ? { action: :done, reason: 'seen' } : nil
+  end
+
   # Una persona del equipo escribió en la conversación después del último mensaje del agente.
   def person_wrote?
     conversation = @tracking.conversation
@@ -91,20 +97,8 @@ class TrackingCampaigns::SendGate
 
   def zone = schedule.zone_name
 
-  # Horario de la bandeja (o días hábiles); sin horario en la bandeja, además nunca de noche.
-  def open_at(time)
-    time = schedule.next_send_time(time) if @campaign.respect_working_hours
-    return time if time.nil? || !@campaign.respect_working_hours || @campaign.inbox&.working_hours_enabled?
-
-    quiet(time.in_time_zone(zone))
-  end
-
-  def quiet(local)
-    local = local.change(hour: QUIET_START) if local.hour < QUIET_START
-    local = (local + 1.day).change(hour: QUIET_START) if local.hour >= QUIET_END
-    local += 1.day while local.saturday? || local.sunday?
-    local
-  end
+  # Horario de la bandeja; sin horario, de 9 a 19 h de lunes a viernes (TrackingCampaigns::Schedule).
+  def open_at(time) = schedule.motor2_time(time)
 
   # El tope del día cuenta los toques de cualquier número (no solo los primeros, que reparte Enroll).
   def cap_at

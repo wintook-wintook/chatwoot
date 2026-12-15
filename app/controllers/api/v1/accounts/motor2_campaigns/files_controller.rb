@@ -13,21 +13,23 @@
 #          la foto del producto del Catálogo, sin volver a subirla; va «cuando muestre interés»)
 #   PATCH  motor2_campaigns/:motor2_campaign_id/files/:id      { rules } | { file } (multipart: «Reemplazar archivo»)
 #   DELETE motor2_campaigns/:motor2_campaign_id/files/:id
+#   POST   motor2_campaigns/:motor2_campaign_id/files/:id/read  Ofrecer: «Leer el flyer con IA» → { flyer } (no guarda)
 class Api::V1::Accounts::Motor2Campaigns::FilesController < Api::V1::Accounts::BaseController
   MAX_FILES = 10
   FLAGS = %w[first interest ask confirm].freeze
+  MAX_EMAIL_FILES = 30 # los de los correos (TrackingCampaigns::EmailFiles) cuentan aparte
 
   # Sin esto Rails copia el cuerpo JSON en params[:file] (por el nombre del controlador) y guardar la descripción o
   # «cuándo va» se confundía con «Reemplazar archivo» (500: «Could not find or build blob»).
   wrap_parameters false
 
   before_action :set_campaign
-  before_action :set_file, only: %i[update destroy]
+  before_action :set_file, only: %i[update destroy read]
 
   def index = render(json: { files: @campaign.files.order(:id).map { |f| file_json(f) } })
 
   def create
-    return render_error("Una campaña lleva hasta #{MAX_FILES} archivos.") if @campaign.files.count >= MAX_FILES
+    return render_error("Una campaña lleva hasta #{limit} archivos.") if full?
     return product_photo if params[:catalog_item_id].present?
     return render_error('Elige un archivo.') if params[:file].blank?
 
@@ -40,13 +42,19 @@ class Api::V1::Accounts::Motor2Campaigns::FilesController < Api::V1::Accounts::B
   def update
     return replace_file if uploaded_file?
 
-    @file.update!(rules: rules(params.require(:rules).permit(:about, :first, :interest, :ask, :confirm).to_h))
+    changes = rules(params.require(:rules).permit(:about, :first, :interest, :ask, :confirm).to_h)
+    @file.update!(rules: @file.rules.to_h.slice('email').merge(changes))
     render json: file_json(@file)
   end
 
   def destroy
     @file.destroy!
     head :ok
+  end
+
+  def read
+    result = TrackingCampaigns::FlyerReader.new(@campaign).call(@file)
+    result[:error] ? render_error(result[:error]) : render(json: result)
   end
 
   private
@@ -57,9 +65,19 @@ class Api::V1::Accounts::Motor2Campaigns::FilesController < Api::V1::Accounts::B
 
   def set_file = @file = @campaign.files.find(params[:id])
 
+  def for_email? = ActiveModel::Type::Boolean.new.cast(params[:email]) || false
+
+  def limit = for_email? ? MAX_EMAIL_FILES : MAX_FILES
+
+  def full?
+    talk = @campaign.files.for_talk.count
+    (for_email? ? @campaign.files.count - talk : talk) >= limit
+  end
+
   def new_file
-    file = @campaign.files.new(account: Current.account, name: unique_name(params[:file].original_filename),
-                               rules: rules(params.permit(:about, :first, :interest, :ask, :confirm).to_h))
+    moments = rules(params.permit(:about, :first, :interest, :ask, :confirm).to_h)
+    moments['email'] = true if for_email?
+    file = @campaign.files.new(account: Current.account, name: unique_name(params[:file].original_filename), rules: moments)
     file.file.attach(params[:file])
     file
   end

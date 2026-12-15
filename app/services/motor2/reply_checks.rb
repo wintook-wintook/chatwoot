@@ -45,7 +45,7 @@ module Motor2::ReplyChecks
     return text unless silent_not_found? && text.match?(ADVISOR)
 
     @trace.event(:revision, 'prometió un asesor (eligieron no hacerlo)')
-    messages << { role: 'assistant', content: text } << { role: 'system', content: NO_ADVISOR }
+    messages << { role: 'assistant', content: text } << { role: 'system', content: no_advisor_ask }
     again = clean(run(messages))
     again = text if again.blank? || unsourced?(again)
     cleaned = again.gsub(ADVISOR, '').gsub(/\s+([,.])/, '\1').gsub(/\.{2,}/, '.').squeeze(' ').strip.sub(/\A[,.\s]+/, '')
@@ -57,8 +57,11 @@ module Motor2::ReplyChecks
 
   # «Si busca y no encuentra» = sin prometer asesor, y no es que pidió una persona (ahí sí se habla de asesor).
   def silent_not_found?
+    return false unless @mode == :reply && @decision.nil?
+    return true if @config.function.try(:silent_not_found?) # las campañas (CampaignCommunicate)
+
     answers = @config.answers
-    @mode == :reply && @decision.nil? && @config.function.is_a?(Motor2::Functions::Prospects) &&
+    @config.function.is_a?(Motor2::Functions::Prospects) &&
       Motor2::Functions::ProspectRules.active(answers)['not_found'] == 'silent' && !qualify_skill&.human_requested?
   end
 
@@ -70,13 +73,26 @@ module Motor2::ReplyChecks
     return text unless @mode == :reply && @decision.nil? && flow_skill&.must_handoff?
 
     @trace.event(:revision, 'pidió una persona: se pasa')
-    messages << { role: 'assistant', content: text } << { role: 'system', content: HANDOFF_ASK }
+    messages << { role: 'assistant', content: text } << { role: 'system', content: handoff_ask }
     again = clean(run(messages))
-    return again.presence || HANDOFF_TEXT if @decision
+    return again.presence || handoff_text if @decision
 
     @decision = ['handoff', 'Pidió hablar con una persona.']
-    HANDOFF_TEXT
+    handoff_text
   end
+
+  # Con mensaje final de la empresa al pasarlo (Motor2::Functions::ProspectClosing, 2026-12-10), ese se despide: el
+  # agente no escribe la suya ni sale el respaldo.
+  def handoff_closing? = Motor2::Skills::Finish.closing?(@config, 'handoff')
+
+  def handoff_ask
+    return HANDOFF_ASK unless handoff_closing?
+
+    'Pidió hablar con una persona y ya toca pasarlo: llama pasar_a_humano (o canalizar). No te despidas: el sistema le manda ' \
+      "el mensaje final de la empresa. Escribe solo #{Motor2::Runner::NO_MESSAGE}."
+  end
+
+  def handoff_text = handoff_closing? ? '' : HANDOFF_TEXT
 
   SEARCH_FIRST = 'El cliente preguntó algo y contestaste sin buscar. Si es sobre la empresa o lo que vende, búscalo con ' \
                  'buscar_en_fuentes antes de contestar y, si no sale, no lo afirmes (sigue CÓMO PLATICAS). Si no tiene que ' \

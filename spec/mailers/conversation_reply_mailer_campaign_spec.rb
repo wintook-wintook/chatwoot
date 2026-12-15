@@ -60,10 +60,50 @@ RSpec.describe ConversationReplyMailer do
     expect(described_class.email_reply(msg).deliver_now.html_part.decoded).to include('width="200"')
   end
 
+  it 'fuera de un toque de campaña, una liga sola sigue como liga' do
+    html = described_class.email_reply(message(content: '[Ver](https://x.com)')).deliver_now.body.decoded
+    expect(html).not_to include('bgcolor=')
+    expect(html).to include('<a href="https://x.com">Ver</a>')
+  end
+
   it 'lo que pasa del tope queda como liga' do
     stub_const('ConversationReplyMailerAttachments::MAX_ATTACHMENTS_BYTES', 10)
     mail = described_class.email_reply(with_flyer(message)).deliver_now
     expect(mail.attachments).to be_empty
     expect(mail.decoded).to include('sample.png')
+  end
+
+  context 'when es un toque de campaña' do
+    before do
+      conversation.update!(additional_attributes: { 'mail_subject' => 'Webinar de diciembre' })
+      message(content: 'Primer toque', content_attributes: { campaign_touch: true })
+    end
+
+    it 'llega como correo nuevo: sin «Re:», sin In-Reply-To y sin citar el anterior' do
+      mail = described_class.email_reply(message(content: 'Segundo toque', content_attributes: { campaign_touch: true })).deliver_now
+      expect(mail.subject).to eq('Webinar de diciembre')
+      expect(mail.in_reply_to).to be_nil
+      expect(mail.header['References']).to be_nil
+      expect(mail.decoded).to include('Segundo toque')
+      expect(mail.decoded).not_to include('Primer toque')
+    end
+
+    it 'el bloque «Botón» llega como botón; las ligas dentro de un texto siguen como liga' do
+      content = "Regístrate aquí: [Registro](https://x.com/r)\n\n[REGISTRATE AQUÍ](https://x.com/r?a=1&b=2)"
+      html = described_class.email_reply(message(content: content, content_attributes: { campaign_touch: true }))
+                            .deliver_now.body.decoded
+      expect(html).to include('bgcolor="#369eff"')
+      expect(html).to match(%r{<a href="https://x.com/r\?a=1&amp;b=2"[^>]*background-color: #369eff[^>]*>REGISTRATE AQUÍ</a>})
+      expect(html).to include('Regístrate aquí: <a href="https://x.com/r">Registro</a>')
+    end
+
+    it 'cuando el contacto contesta, la respuesta va en el hilo' do
+      create(:message, account: account, conversation: conversation, message_type: 'incoming',
+                       content: 'Me interesa', content_attributes: { email: { message_id: 'abc@cliente.com' } })
+      mail = described_class.email_reply(message(content: 'Con gusto te cuento')).deliver_now
+      expect(mail.subject).to eq('Re: Webinar de diciembre')
+      expect(mail.in_reply_to).to eq('abc@cliente.com')
+      expect(mail.decoded).to include('Me interesa')
+    end
   end
 end

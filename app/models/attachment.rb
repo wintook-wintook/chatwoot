@@ -36,7 +36,13 @@ class Attachment < ApplicationRecord
   belongs_to :account
   belongs_to :message
   has_one_attached :file
+  # Reglas de archivos (2026-12-11, UploadRules :chat): lo que llega del cliente con un tipo no permitido o de más de
+  # 16 MB no se guarda (el mensaje sí entra, con «Archivo no guardado…»); lo que manda una persona del equipo se
+  # rechaza con el motivo, igual que si su empresa llegó al límite de almacenamiento (Accounts::StorageUsage).
+  before_validation :screen_incoming_file, if: :new_file?
   validate :acceptable_file
+  validate :team_file_rules, if: :new_file?
+  after_create_commit :count_team_storage
   validates :external_url, length: { maximum: Limits::URL_LENGTH_LIMIT }
   # @tiktok — `embed` es contenido alojado fuera (un vídeo de TikTok compartido en el DM):
   # no hay fichero que guardar, solo la URL. AÑADIR SIEMPRE AL FINAL: el número es lo que
@@ -131,6 +137,45 @@ class Attachment < ApplicationRecord
     return unless message.inbox.channel_type == 'Channel::WebWidget'
 
     true
+  end
+
+  def new_file? = attachment_changes['file'].present? && file.attached?
+
+  def team_file? = message.present? && !message.incoming? && message.sender_type == 'User'
+
+  def rule_error
+    blob = file.blob
+    UploadRules.error_for(name: blob.filename.to_s, content_type: blob.content_type, size: blob.byte_size, context: :chat)
+  end
+
+  # Del cliente: si no se puede guardar, queda el aviso en su lugar (fallback) y el archivo no se sube.
+  def screen_incoming_file
+    return unless message&.incoming?
+    return unless rule_error
+
+    blob = file.blob
+    mb = (blob.byte_size.to_f / 1.megabyte).round(1)
+    self.fallback_title = if blob.byte_size > UploadRules.max_bytes(:chat)
+                            I18n.t('upload_rules.too_big_title', mb: mb)
+                          else
+                            I18n.t('upload_rules.blocked_title', ext: UploadRules.extension(blob.filename.to_s).presence || '?')
+                          end
+    self.file_type = :fallback
+    attachment_changes.delete('file')
+    self.file_attachment = nil
+  end
+
+  def team_file_rules
+    return unless team_file?
+
+    error = rule_error || Accounts::StorageUsage.block_reason(account || message.account, file.blob.byte_size)
+    errors.add(:base, error) if error
+  end
+
+  def count_team_storage
+    return unless team_file? && file.attached?
+
+    Accounts::StorageUsage.new(account).add!(file.blob.byte_size)
   end
 
   def acceptable_file

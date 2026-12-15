@@ -7,6 +7,8 @@
 #
 #   skills.qualify = { 'on' => true }   (lo prende la función «Atención a prospectos»)
 #   memoria: state['answers'] = { '¿Tienes un presupuesto?' => '20 mil' }, state['temperature'] = 'caliente'
+#            state['qualified'] = true  ya se calificó (2026-12-15): no se vuelve a calificar ni a despedir; con «el agente
+#                                       sigue atendiéndolo» la plática sigue (Motor2::Functions::ProspectOutcomes)
 #
 # Las preguntas vienen numeradas de la función (Motor2::Functions::Prospects#questions) y la
 # secuencia la manda el código, no el modelo (gpt-4o-mini se las saltaba y no las guardaba):
@@ -53,20 +55,25 @@ class Motor2::Skills::Qualify < Motor2::Skills::Base
 
   def memory
     lines = []
+    lines << QUALIFIED_NOTE if state['qualified']
     if answers.any?
       lines << "LO QUE YA CONTESTÓ: #{answers.map { |q, a| "#{q} → #{a}" }.join(' | ')} (si después da una mejor respuesta a " \
                'una, guárdala otra vez con su número: reemplaza la anterior)'
     end
+    lines << pending_line unless state['qualified'] # ya calificado: no se le piden más preguntas
+    lines.compact.join("\n")
+  end
+
+  def pending_line
     numbers = pending_now.pluck(:number)
     if must_handoff?
-      lines << handoff_note
+      handoff_note
     elsif numbers.any?
-      lines << "TE FALTA PREGUNTAR (en orden; la siguiente es la #{numbers.first}): #{numbers.join(', ')}. Aunque contestes " \
-               "otra cosa, termina tu mensaje con la pregunta #{numbers.first}."
+      "TE FALTA PREGUNTAR (en orden; la siguiente es la #{numbers.first}): #{numbers.join(', ')}. Aunque contestes " \
+        "otra cosa, termina tu mensaje con la pregunta #{numbers.first}."
     elsif questions.any?
-      lines << all_answered_note
+      all_answered_note
     end
-    lines.join("\n")
   end
 
   def call(name, args)
@@ -84,6 +91,7 @@ class Motor2::Skills::Qualify < Motor2::Skills::Base
   end
 
   def turn_note
+    return QUALIFIED_NOTE if state['qualified']
     return handoff_note if must_handoff?
     return attempt_note if @turn.respond_to?(:attempt?) && @turn.attempt?
 
@@ -153,7 +161,7 @@ class Motor2::Skills::Qualify < Motor2::Skills::Base
 
   # Sin pregunta si toca pasarlo, o si la bienvenida ya pregunta y el cliente solo saludó.
   def required_question
-    return nil if must_handoff? || (@turn.respond_to?(:welcome_asks?) && @turn.welcome_asks?)
+    return nil if state['qualified'] || must_handoff? || (@turn.respond_to?(:welcome_asks?) && @turn.welcome_asks?)
 
     pending_now.first&.dig(:ask)
   end
@@ -226,12 +234,25 @@ class Motor2::Skills::Qualify < Motor2::Skills::Base
   end
 
   # Calificarlo pide antes los datos obligatorios del contacto (los que marcó la empresa).
+  QUALIFIED_NOTE = 'YA LO CALIFICASTE: no vuelvas a llamar prospecto_calificado ni te despidas otra vez; contesta lo que ' \
+                   'pregunte o pida como siempre.'
+
   def qualified(args)
+    return { ok: true, nota: 'Ya estaba calificado: no lo repitas; contesta lo que pregunte.' } if state['qualified']
+
     missing = config.function&.missing_contact(@turn.conversation&.contact, @turn.noted_contact) || []
     return { error: "Antes de calificarlo pídele su #{missing.join(' y ')} (con naturalidad) y guárdalo con actualizar_contacto." } if missing.any?
 
     self.class.note_temperature(state, args['temperatura'])
+    state['qualified'] = true
     @turn.decide('qualified', args['resumen'])
+    # Con citas, el mensaje final va al agendar.
+    return { ok: true, nota: Motor2::Skills::Finish::CLOSING_NOTE } if closing_now?
+
     { ok: true, nota: 'Listo. Ahora escribe solo el mensaje final para el cliente.' }
+  end
+
+  def closing_now?
+    Motor2::Skills::Finish.closing?(config, 'qualified') && !(config.function.respond_to?(:appointment?) && config.function.appointment?)
   end
 end

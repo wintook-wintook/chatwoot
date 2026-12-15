@@ -4,6 +4,7 @@
 #   - valida los parámetros contra params_schema (requeridos + tipo)
 #   - convierte placeholders nombrados (:rfc) en bind params (Firebird) o literales
 #     tipados y escapados (SQL Server) — nunca interpolación cruda
+#   - con read_only solo una consulta de lectura (ExternalDb::ReadOnlyGuard) y row_limit en la base (FIRST/TOP)
 #   - trunca a row_limit y mide duración
 #
 # proyecto@erp_productos — dos tipos de parámetro más (docs/erp_productos_plan.md §3.3):
@@ -34,6 +35,9 @@ class ExternalDb::QueryRunner
     typed, types = coerce_params!
     adapter = ExternalDb::AdapterFactory.build(@query.external_db_connection)
     sql, binds = bind(@query.sql_template, typed, types, adapter)
+    # 2026-12-11 (BI0): solo lectura de verdad y el tope de renglones en la base (FIRST/TOP), no después de traer todo.
+    ExternalDb::ReadOnlyGuard.check!(sql) if @query.external_db_connection.read_only
+    sql = adapter.limit_rows(sql, @query.row_limit)
 
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     rows = Array(adapter.select(sql, binds)).first(@query.row_limit)

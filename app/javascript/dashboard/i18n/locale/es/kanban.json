@@ -83,6 +83,13 @@
         "SUMMARY_CONVERTS": "→ crea: {type}",
         "CONVERT_UNAVAILABLE": "Tipo guardado (ya no disponible)"
       },
+      "ASSIGNEE": {
+        "LABEL": "Usuario:",
+        "HELP": "Ver las tarjetas y las métricas de un usuario. Solo dentro de lo que puedes ver.",
+        "ALL": "Todos",
+        "ME": "Mis conversaciones",
+        "UNASSIGNED": "Sin asignar"
+      },
       "CLOSED": {
         "LABEL": "Convertidas y descartadas:",
         "HELP": "Para que esas columnas no crezcan sin fin. No se borra nada y las métricas cuentan todo.",

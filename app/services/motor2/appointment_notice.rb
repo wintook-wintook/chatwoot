@@ -15,17 +15,26 @@ module Motor2::AppointmentNotice
   module_function
 
   def schedule!(tracking, meeting)
+    stamp = meeting.starts_at.iso8601
+    at = reminder_at(tracking, meeting)
+    Motor2::AppointmentNoticeJob.set(wait_until: at).perform_later(tracking.id, meeting.id, 'reminder', stamp) if at
     return if type_owns?(meeting) || !notice_on?(tracking)
 
-    at = meeting.starts_at - BEFORE
-    at = meeting.starts_at - SHORT_BEFORE if at < 1.hour.from_now
-    stamp = meeting.starts_at.iso8601
-    Motor2::AppointmentNoticeJob.set(wait_until: at).perform_later(tracking.id, meeting.id, 'reminder', stamp) if at.future?
     Motor2::AppointmentNoticeJob.set(wait_until: meeting.ends_at + NO_SHOW_AFTER).perform_later(tracking.id, meeting.id, 'no_show', stamp)
   end
 
-  # Un solo dueño de los avisos (2026-12-09): la cita de un tipo con Agenda avanzada la avisa el tipo (confirmación un
-  # día antes y «si falta, otra fecha»: Booking::AfterBooking / StatusJob); el agente no manda los suyos.
+  # Con tipo de cita, el tipo decide si y cuándo (Booking::Reminder, 2026-12-15); sin tipo, la casilla del agente o de la
+  # campaña: un día antes (o 2 h antes si es el mismo día).
+  def reminder_at(tracking, meeting)
+    return Booking::Reminder.at(meeting) if meeting.appointment_type
+    return nil unless notice_on?(tracking)
+
+    at = meeting.starts_at - BEFORE
+    at = meeting.starts_at - SHORT_BEFORE if at < 1.hour.from_now
+    at.future? ? at : nil
+  end
+
+  # Con tipo de cita y Agenda avanzada, el «si falta, otra fecha» es del tipo (Booking::StatusJob): el agente no manda el suyo.
   def notice_on?(tracking)
     function = Motor2::Config.for(tracking).function
     function.respond_to?(:appointment_notice) && function.appointment_notice[:on]
@@ -59,6 +68,7 @@ module Motor2::AppointmentNotice
     # Campaña con cita (Ofrecer, Reactivar): su recordatorio, de la IA al momento o fijo (TrackingCampaigns::AppointmentReminder).
     campaign_text = kind.to_s == 'reminder' ? TrackingCampaigns::AppointmentReminder.text_for(tracking, meeting) : nil
     message = campaign_text || Motor2::VoiceText.call(config, text(tracking, meeting, kind)) # con la voz de la empresa o del agente
+    message = Booking::VideoLink.with_line(message, meeting) if kind.to_s == 'reminder' # videollamada: con su liga
     template = TrackingCampaigns::AppointmentReminder.template(tracking) || config.function.appointment_notice[:template]
     sent = Motor2::LateMessage.deliver(tracking, message, template: template)
     not_sent(tracking, meeting, kind) unless sent

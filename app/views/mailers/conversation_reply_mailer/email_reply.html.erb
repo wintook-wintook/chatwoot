@@ -1,5 +1,5 @@
 <% if @message.content %>
-  <%= ChatwootMarkdownRenderer.new(@message.content).render_message %>
+  <%= @body_html || ChatwootMarkdownRenderer.new(@message.content).render_message %>
 <% end %>
 <% if @previous_message %>
   <%= content_tag :div  do %>

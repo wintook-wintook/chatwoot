@@ -88,7 +88,12 @@ export default {
     onDone(proposal) {
       this.$emitter.emit('assistant:done', proposal);
     },
+    // Una liga de fuera (el documento que Dali creó en Drive) se abre en otra pestaña.
     go(path) {
+      if (path && /^https?:\/\//.test(path)) {
+        window.open(path, '_blank', 'noopener');
+        return;
+      }
       if (path && path !== this.$route.path) this.$router.push(path);
     },
   },

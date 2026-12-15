@@ -15,7 +15,7 @@ sources:
   - app/controllers/api/v1/accounts/canned_responses_controller.rb
   - app/models/whatsapp_template.rb
   - app/models/canned_response.rb
-reviewed: 2026-12-09
+reviewed: 2026-12-10
 ---
 ## Para qué sirve
 - Respuestas predefinidas: textos guardados para contestar rápido. También son información que los agentes IA consultan para contestarle al cliente.
@@ -59,7 +59,7 @@ reviewed: 2026-12-09
 ### Que los agentes IA las encuentren
 La columna «Fuente de datos» dice si cada respuesta ya está lista para los agentes. Si dice «No está en la fuente de datos», pulsa «Vectorizar». Necesita IA: tu integración de OpenAI ([[openai_integration]]) o los días de Dali incluido.
 
-Cuando la empresa tiene prendida la búsqueda nueva, el agente junta las respuestas que podrían servir (por palabras, por significado y la ficha del producto del que se está hablando) y escoge solo las que sí contestan. Usa la «Categoría»: una «Ficha» nunca se usa para dar datos de otro producto, y una «Objeción» solo cuando el cliente objeta. Si ninguna contesta, el agente lo dice en vez de inventar, y no deja pasar montos, porcentajes ni códigos que no estén en tus respuestas.
+Cuando la empresa tiene prendida la búsqueda nueva, el agente junta las respuestas que podrían servir (por palabras, por significado y la ficha del producto del que se está hablando) y escoge solo las que sí contestan. Usa la «Categoría»: una «Ficha» nunca se usa para dar datos de otro producto, y una «Objeción» solo cuando el cliente objeta. Para saber de qué producto se habla, el agente usa lo que el cliente ya dijo en la plática: si habló de la carrera de Derecho y después pregunta «¿y cuánto cuesta?», usa la ficha de Derecho aunque no la vuelva a nombrar (en los agentes a medida y, desde 2026-12-10, también en Agentes listos y Motor 2.0, con lo que el agente guardó de la plática). Para que funcione, pon en el nombre de la ficha de cuál es (por ejemplo «Licenciatura en Derecho — Costos»). Si ninguna contesta, el agente lo dice en vez de inventar, y no deja pasar montos, porcentajes ni códigos que no estén en tus respuestas.
 
 ### Auditar las respuestas predefinidas
 1. En Catálogos › Respuestas Predefinidas abre la pestaña «Auditoría» y pulsa «Auditar ahora». Tarda un par de minutos.

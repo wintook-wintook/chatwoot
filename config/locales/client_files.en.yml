@@ -1,0 +1,31 @@
+en:
+  client_files:
+    errors:
+      no_file: 'Choose a file.'
+      too_big: 'The file is larger than %{mb} MB.'
+      nothing_to_save: 'That message has no files to save.'
+      drive_needed: 'To upload files, the Administrator connects the company Google Drive in Settings › Your company. Meanwhile, use «Add link».'
+      drive_failed: 'Google Drive did not accept the file (error %{code}). Try again.'
+      drive_expired: 'The Google Drive permission expired: the Administrator connects it again in Settings › Your company.'
+      drive_download: 'We could not fetch that document from Google Drive. Try later.'
+      picker_off: 'The Google Drive picker is not configured on this server; use «Add link».'
+      bad_url: 'The link must start with http:// or https://'
+      bad_kind: 'Choose document, spreadsheet or presentation.'
+    new_names:
+      document: 'Untitled document'
+      spreadsheet: 'Untitled spreadsheet'
+      presentation: 'Untitled presentation'
+    kinds:
+      document: 'Document'
+      spreadsheet: 'Spreadsheet'
+      presentation: 'Presentation'
+    portal:
+      title: 'My documents'
+      hint: 'What you sent us and what we shared with you. Upload here any document we need.'
+      empty: 'No documents yet.'
+      yours: 'You sent it'
+      shared: 'Shared with you'
+      upload: 'Upload document'
+      sent: 'We received your document. Thank you.'
+      too_big: 'The file is larger than %{max} MB.'
+      rules: 'PDF, Word, Excel, PowerPoint, CSV, text or images, up to %{max} MB.'

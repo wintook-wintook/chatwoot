@@ -23,6 +23,8 @@ RSpec.describe ExternalDb::QueryRunner do
 
   before do
     allow(ExternalDb::AdapterFactory).to receive(:build).and_return(adapter)
+    # 2026-12-11: el tope de renglones va dentro de la consulta (aquí no se prueba: se deja igual).
+    allow(adapter).to receive(:limit_rows) { |sql, _limit| sql }
     allow(adapter).to receive(:select) do |sql, binds|
       sent[:sql] = sql
       sent[:binds] = binds

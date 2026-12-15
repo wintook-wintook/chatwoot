@@ -47,10 +47,13 @@ RSpec.describe TrackingCampaigns::Motor2DateCheck do
   end
 
   it 'la ventana: fin antes del inicio en rojo y fin válido en verde' do
-    campaign = account.tracking_campaigns.new(scheduled_for: 2.days.from_now, ends_at: 1.day.from_now, brief: {})
-    expect(described_class.new(campaign).window).to eq([:window, 'error', 'La fecha de fin es antes del inicio.'])
+    # Un miércoles a las 10 h de México: en horario (fuera de horario la revisión avisa).
+    travel_to(Time.find_zone('America/Mexico_City').local(2027, 1, 13, 10, 0)) do
+      campaign = account.tracking_campaigns.new(scheduled_for: 2.days.from_now, ends_at: 1.day.from_now, brief: {})
+      expect(described_class.new(campaign).window).to eq([:window, 'error', 'La fecha de fin es antes del inicio.'])
 
-    campaign.ends_at = 5.days.from_now
-    expect(described_class.new(campaign).window[1]).to eq('ok')
+      campaign.ends_at = 5.days.from_now
+      expect(described_class.new(campaign).window[1]).to eq('ok')
+    end
   end
 end

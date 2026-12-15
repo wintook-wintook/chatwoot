@@ -9,6 +9,9 @@ module TrackingCampaigns::CampaignKitData
     'news' => 'Qué hay de nuevo', 'incentive' => 'Incentivo para volver', 'what_due' => 'Qué vence',
     'how' => 'Cómo hacerlo (pasos)', 'where_pay' => 'Dónde pagar o renovar', 'if_not' => 'Qué pasa si no lo hace',
     'purpose' => 'Para qué es la encuesta', 'duration' => 'Cuánto tarda', 'use' => 'Qué se hace con las respuestas',
+    'notice' => 'La información',
+    'services' => 'Qué hace la empresa (sus servicios)', 'hook' => 'El gancho para la cita (p. ej. diagnóstico gratis)',
+    'why' => 'Por qué elegirnos',
     'more' => 'Más datos'
   }.freeze
 
@@ -34,6 +37,18 @@ module TrackingCampaigns::CampaignKitData
         'opt_out' => 'Entendido, ya no te enviaremos promociones. Gracias por avisarnos.'
       },
       labels: { 'future_yes' => 'avisar-promociones', 'opt_out' => 'no-ofrecer' }
+    },
+    # Generar citas: presenta lo que hace la empresa (y su gancho, si lo hay) para que agende. Sin Catálogo ni cotización.
+    'appointments' => {
+      goals: %w[appointment relay], keyword: '',
+      facts: %w[services hook audience why place conditions more],
+      replies: {
+        'achieved' => '¡Listo, quedó tu cita! 😊 Cualquier duda aquí estoy.',
+        'not_now' => 'Entiendo, no hay problema 😊 ¿Te parece si te escribimos más adelante?',
+        'future_yes' => '¡Va! Te escribimos más adelante. 😊',
+        'opt_out' => 'Entendido, no volveremos a escribirte por esto. Gracias por avisarnos.'
+      },
+      labels: { 'future_yes' => 'volver-a-contactar', 'opt_out' => 'no-citas' }
     },
     'reactivate' => {
       goals: %w[relay appointment external], keyword: 'LISTO',
@@ -64,6 +79,17 @@ module TrackingCampaigns::CampaignKitData
                  'low' => 'Gracias por decírnoslo. Lamentamos que no haya sido una buena experiencia; alguien del equipo te va a ' \
                           'contactar para ayudarte.' },
       labels: { 'opt_out' => 'no-encuestas' }
+    },
+    # Comunicar: una felicitación, una noticia, un aviso o un flyer. No persigue nada (none): manda el mensaje y contesta
+    # con la ficha y las fuentes. A quién le llegó y quién lo vio: TrackingCampaigns::CommunicateReach.
+    'communicate' => {
+      goals: %w[none], keyword: '',
+      facts: %w[notice],
+      replies: {
+        'achieved' => '', 'not_now' => '', 'future_yes' => '',
+        'opt_out' => 'Entendido, ya no te enviaremos estos mensajes. Gracias por decirnos.'
+      },
+      labels: { 'opt_out' => 'no-avisos' }
     }
   }.freeze
 end

@@ -49,6 +49,18 @@ module TrackingCampaigns::SurveyItems
   end
 
   # ¿Esa respuesta es baja? (número de pregunta desde 1). Sin preguntas con tipo: la regla de antes (menor a low_score).
+  # ¿La pregunta n es de calificación (0–10 o 1–5)? Sin tipos (encuestas de antes, solo preguntas), sí, como antes.
+  def scored?(items, number)
+    item = Array(items)[number.to_i - 1]
+    item.nil? || %w[scale10 scale5].include?(item.to_h['type'].to_s)
+  end
+
+  # Lo que se guarda de una respuesta; la calificación solo en las de calificación (2026-12-15: una abierta se guardaba con el
+  # «9» de la anterior).
+  def answer(items, number, args)
+    { 'respuesta' => args['respuesta'].to_s.first(500), 'calificacion' => (args['calificacion'] if scored?(items, number)) }.compact
+  end
+
   def low?(items, number, value, legacy_low)
     return false if value.nil? || value.to_s.strip.empty?
 

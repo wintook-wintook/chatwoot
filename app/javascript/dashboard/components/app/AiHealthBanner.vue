@@ -1,7 +1,7 @@
 <!--
   Aviso rojo «la IA está detenida» (Kontrolya::AiHealth, 2026-12-07): sale arriba en todas las pantallas cuando los
-  agentes de IA y Dali no pueden contestar por algo que no se arregla solo (sin saldo en OpenAI, llave inválida, sin
-  conectar, terminaron los días de Dali incluido, tope del día). Llega con la cuenta y por ActionCable solo cuando
+  agentes de IA y Dali no pueden contestar porque el OpenAI conectado dejó de servir (sin saldo o llave inválida). Sin
+  OpenAI conectado no sale nada: conectarlo no es obligatorio (2026-12-15). Llega con la cuenta y por ActionCable solo cuando
   cambia: aquí no se consulta nada. «Qué hacer» abre los pasos según la causa.
 -->
 <script>
@@ -10,14 +10,8 @@ import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useAccount } from 'dashboard/composables/useAccount';
 import Banner from 'dashboard/components/ui/Banner.vue';
 
-const CAUSES = [
-  'no_credits',
-  'invalid_key',
-  'no_key',
-  'trial_ended',
-  'daily_limit',
-  'platform',
-];
+// 2026-12-15: solo con OpenAI conectado que dejó de servir; sin conectar no sale nada (Kontrolya::AiHealth::SHOWN).
+const CAUSES = ['no_credits', 'invalid_key'];
 const OPENAI_BILLING =
   'https://platform.openai.com/settings/organization/billing/overview';
 
@@ -90,7 +84,7 @@ export default {
 </script>
 
 <template>
-  <div v-if="health">
+  <div v-if="health" class="ai-health-banner">
     <Banner
       color-scheme="alert"
       :banner-message="message"

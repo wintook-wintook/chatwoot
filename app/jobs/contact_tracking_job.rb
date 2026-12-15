@@ -770,6 +770,7 @@ class ContactTrackingJob < ApplicationJob
         content: message_body,
         private: false,
         ai_agent: ContactTrackings::AgentIdentity.for(tracking.tracking_template),
+        campaign_touch: true, # en correo: llega como correo nuevo, no como respuesta en el hilo
         content_attributes: {
           automation_rule_id: nil
         }

@@ -194,7 +194,8 @@
         "WAREHOUSES": "Almacenes",
         "CHARACTERISTICS": "Características",
         "ERP_SYNC": "Sincronización",
-        "CITIES": "Ciudades"
+        "CITIES": "Ciudades",
+        "FILE_CATEGORY": "Categorías de archivos"
       },
       "COLUMNS": {
         "NAME": "Nombre",
@@ -251,7 +252,8 @@
         "WAREHOUSES": "almacén",
         "CHARACTERISTICS": "característica",
         "ERP_SYNC": "sincronización",
-        "CITIES": "ciudad"
+        "CITIES": "ciudad",
+        "FILE_CATEGORY": "categoría de archivos"
       },
       "ISO_PLACEHOLDER": "USD",
       "COUNTRY": "País",

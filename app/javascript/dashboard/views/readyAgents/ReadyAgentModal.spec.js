@@ -280,4 +280,74 @@ describe('ReadyAgentModal · productos y precios', () => {
     });
     expect(vm.form.settings.price_source).toBe('catalog');
   });
+
+  // 2026-12-10: al calificar, las acciones aparte de «¿lo pasa a una persona?», y los mensajes finales.
+  it('nuevo: nace apagado, sin acciones, lo pasa a una persona y con los mensajes finales por omisión', () => {
+    const { vm } = mountModal({
+      welcomeDefault: '¡Hola {{contacto}}!',
+      closingDefaults: {
+        qualified: '¡Gracias, {{contacto}}!',
+        handoff: 'Claro.',
+      },
+    });
+    expect(vm.form.enabled).toBe(false);
+    expect(vm.form.settings).toMatchObject({
+      welcome: '¡Hola {{contacto}}!',
+      qualify_actions: [],
+      qualify_handoff: true,
+      closing_message: '¡Gracias, {{contacto}}!',
+      handoff_message: 'Claro.',
+      discard_message: '',
+    });
+  });
+
+  it('un agente de antes (solo objective) se lee igual que funcionaba', () => {
+    const read = objective =>
+      mountModal({
+        agent: { id: 1, name: 'Sofi', inbox_ids: [1], settings: { objective } },
+      }).vm.form.settings;
+    expect(read('handoff')).toMatchObject({
+      qualify_actions: [],
+      qualify_handoff: true,
+    });
+    expect(read('collect')).toMatchObject({
+      qualify_actions: [],
+      qualify_handoff: true,
+    });
+    expect(read('opportunity')).toMatchObject({
+      qualify_actions: ['opportunity'],
+      qualify_handoff: false,
+    });
+    expect(read('appointment')).toMatchObject({
+      qualify_actions: ['appointment'],
+      qualify_handoff: false,
+    });
+  });
+
+  it('crear oportunidad y agendar, y pasarlo: se manda junto, con el objective de antes para lo que aún lo lee', () => {
+    const { vm } = mountModal();
+    vm.toggleAction('opportunity');
+    vm.toggleAction('appointment');
+    expect(vm.appointment).toBe(true);
+    const { settings } = vm.payload();
+    expect(settings).toMatchObject({
+      qualify_actions: ['opportunity', 'appointment'],
+      qualify_handoff: true,
+      objective: 'appointment',
+    });
+  });
+
+  it('«Así le llega»: llena las variables y quita la frase que no aplica', () => {
+    const { vm } = mountModal();
+    vm.form.display_name = 'Eduart';
+    const text =
+      '¡Gracias, {{contacto}}! Tu cita quedó para el {{cita}}. {{asesor}} te escribe {{cuando}}.';
+    expect(vm.closingPreview(text)).toBe(
+      '¡Gracias, Pedro! Ana te escribe en un momento.'
+    );
+    vm.toggleAction('appointment');
+    expect(vm.closingPreview(text)).toContain(
+      'Tu cita quedó para el jueves 12 de diciembre a las 10:00.'
+    );
+  });
 });

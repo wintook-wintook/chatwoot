@@ -1,0 +1,128 @@
+# Tablero de control — plantillas para no empezar en blanco (Plan-Informes-BI: 6–8 indicadores con metas de arranque).
+# Al aplicarla se crea el tablero con sus indicadores; los que la cuenta no tiene (su módulo apagado o sin permiso) se
+# brincan. Todos nacen «aprendiendo» (sin avisos ni rojos falsos las primeras 2 semanas) y el dueño ajusta las metas.
+#
+#   name / about / for   lo que ve el dueño
+#   area                 el área del tablero
+#   indicators           [{ metric, title, period, compare, pinned, control }]  control: ver Bi::Controls::Evaluate
+#                        actions: { yellow: notify|task|none, red: … } (por omisión amarillo avisa, rojo propone tarea)
+sales_collections:
+  name: Ventas y Cobranza
+  about: Lo vendido contra la meta, el embudo, las cotizaciones sin respuesta, los clientes que dejaron de comprar y lo que te deben.
+  for: Cualquier empresa que vende y cobra (la del piloto)
+  area: sales
+  indicators:
+    - metric: sales.won_amount
+      title: Ventas del mes contra la meta
+      period: this_month
+      pinned: true
+      control: { mode: goal, goal: { source: budget }, pace: true, yellow: 90, red: 75 }
+    - metric: sales.win_rate
+      title: Tasa de cierre del mes
+      period: this_month
+      control: { mode: vs_previous, drop: { yellow: 10, red: 20 } }
+    - metric: pipeline.weighted_amount
+      title: Embudo ponderado
+    - metric: pipeline.stale_deals
+      title: Oportunidades estancadas
+      control: { mode: goal, goal: { source: fixed, value: 5 }, actions: { yellow: notify, red: task } }
+    - metric: quotes.waiting
+      title: Cotizaciones sin respuesta (más de 3 días)
+      control: { mode: goal, goal: { source: fixed, value: 5 }, actions: { yellow: notify, red: task } }
+    - metric: clients.lapsed
+      title: Clientes que dejaron de comprar
+      control: { mode: goal, goal: { source: fixed, value: 10 }, actions: { yellow: notify, red: task } }
+    - metric: collections.overdue_amount
+      title: Cartera vencida
+      control: { mode: vs_previous, drop: { yellow: 10, red: 25 } }
+    - metric: collections.collected
+      title: Cobrado en el mes
+      period: this_month
+      control: { mode: vs_previous, drop: { yellow: 15, red: 30 } }
+attention:
+  name: Atención a clientes
+  about: Qué tan rápido contestan, quién está esperando respuesta ahora y cuántas conversaciones atienden.
+  for: Empresas que venden o dan servicio por WhatsApp, chat o correo
+  area: attention
+  indicators:
+    - metric: attention.unattended
+      title: Clientes esperando respuesta ahora
+      pinned: true
+      control: { mode: goal, goal: { source: fixed, value: 3 }, frequency: hourly, actions: { yellow: notify, red: notify } }
+    - metric: attention.first_response
+      title: Primera respuesta de la semana
+      period: this_week
+      control: { mode: goal, goal: { source: fixed, value: 900 } }
+    - metric: attention.handled
+      title: Conversaciones atendidas en la semana
+      period: this_week
+    - metric: tasks.overdue
+      title: Tareas vencidas
+      control: { mode: goal, goal: { source: fixed, value: 10 } }
+service:
+  name: Servicio y operación
+  about: Casos abiertos y cerrados, tareas vencidas y lo que termina el equipo.
+  for: Servicio técnico, talleres, despachos y proyectos
+  area: operation
+  indicators:
+    - metric: service.open_cases
+      title: Casos de servicio abiertos
+      pinned: true
+      control: { mode: vs_previous, drop: { yellow: 15, red: 30 } }
+    - metric: service.closed_cases
+      title: Casos cerrados en el mes
+      period: this_month
+      control: { mode: goal, goal: { source: suggested }, pace: true }
+    - metric: tasks.overdue
+      title: Tareas vencidas
+      control: { mode: goal, goal: { source: fixed, value: 10 } }
+    - metric: tasks.completed
+      title: Tareas terminadas en la semana
+      period: this_week
+clients:
+  name: Clientes
+  about: Prospectos y clientes nuevos, los que dejaron de comprar y por qué se pierden las ventas.
+  for: Empresas que quieren crecer su cartera de clientes
+  area: clients
+  indicators:
+    - metric: clients.new_prospects
+      title: Prospectos nuevos del mes
+      period: this_month
+      control: { mode: goal, goal: { source: suggested }, pace: true }
+    - metric: clients.new_customers
+      title: Clientes nuevos del mes
+      period: this_month
+      pinned: true
+      control: { mode: goal, goal: { source: suggested }, pace: true }
+    - metric: clients.lapsed
+      title: Clientes que dejaron de comprar
+      control: { mode: goal, goal: { source: fixed, value: 10 }, actions: { yellow: notify, red: task } }
+    - metric: sales.lost_by_reason
+      title: Oportunidades perdidas del mes
+      period: this_month
+owner:
+  name: El negocio en un vistazo
+  about: Lo esencial para el dueño, un indicador por área. Quién dirige lo abre a diario.
+  for: Dueños y directores
+  area: money
+  indicators:
+    - metric: sales.won_amount
+      title: Ventas del mes contra la meta
+      period: this_month
+      pinned: true
+      control: { mode: goal, goal: { source: budget }, pace: true, yellow: 90, red: 75 }
+    - metric: sales.margin
+      title: Utilidad de lo vendido en el mes
+      period: this_month
+    - metric: collections.overdue_amount
+      title: Cartera vencida
+      control: { mode: vs_previous, drop: { yellow: 10, red: 25 } }
+    - metric: attention.unattended
+      title: Clientes esperando respuesta
+      control: { mode: goal, goal: { source: fixed, value: 3 }, actions: { yellow: notify, red: notify } }
+    - metric: tasks.overdue
+      title: Tareas vencidas
+      control: { mode: goal, goal: { source: fixed, value: 10 } }
+    - metric: ai.cost
+      title: Costo de la IA del mes
+      period: this_month

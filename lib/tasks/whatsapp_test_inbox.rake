@@ -33,7 +33,12 @@ module WhatsappTestInbox
     template('toque_seguimiento', 'MARKETING',
              '{{1}}, ¿pudiste ver lo que te mandamos de {{2}}?', ['Mario', 'la promoción']),
     template('toque_ultimo', 'MARKETING',
-             'Hola {{1}}, es nuestro último mensaje sobre {{2}}. Si te interesa, contéstame aquí.', ['Mario', 'la promoción'])
+             'Hola {{1}}, es nuestro último mensaje sobre {{2}}. Si te interesa, contéstame aquí.', ['Mario', 'la promoción']),
+    template('felicitacion_navidad', 'MARKETING',
+             'Hola {{1}} 🎄 Te deseamos una feliz Navidad y un próspero año nuevo. ¡Gracias por un año más con nosotros!', ['Mario']),
+    template('aviso_clientes', 'UTILITY',
+             'Hola {{1}}, te compartimos un aviso: {{2}}. Si tienes alguna duda, contéstanos por aquí.',
+             ['Mario', 'cerramos el viernes 25 de diciembre'])
   ].freeze
 end
 

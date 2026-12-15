@@ -113,4 +113,26 @@ RSpec.describe Motor2::Skills::Units do
     expect(appointments).to include('kind' => 'visita')
     expect(appointments['label']).to start_with('prueba de manejo')
   end
+
+  def note_for(text) = skill.tap { |s| s.prepare([{ role: 'user', content: text }]) }.turn_note
+
+  # 2026-12-15 (Seminuevos Valera): el rango completo, «todo el inventario» y el catálogo en general.
+  it '«entre 100 y 200 mil» busca con mínimo y máximo (antes solo el tope)' do
+    expect(note_for('busco algo entre 100 y 200 mil')).to include('precio_min 100000 y precio_max 200000')
+    rows = tool('buscar_unidades', precio_min: 200_000, precio_max: 300_000)[:unidades]
+    expect(rows.pluck(:titulo).join).not_to include('Jetta')
+  end
+
+  it '«mándame todo el inventario»: la lista completa en renglones cortos, sin fotos' do
+    expect(note_for('mándame todo el inventario')).to include('todas: true')
+    rows = tool('buscar_unidades', todas: true)[:unidades]
+    expect(rows.size).to eq(3)
+    expect(rows.first.keys).to all(be_in(%i[numero titulo precio moneda]))
+    expect(Motor2::Skills::UnitsAsk.price_range('entre 2018 y 2020')).to be_nil
+  end
+
+  it 'si pide el catálogo o fotos en general, primero lo que la empresa dejó en sus respuestas' do
+    expect(note_for('¿tienen catálogo?')).to include('buscar_en_fuentes')
+    expect(note_for('¿y fotos del segundo?')).not_to include('buscar_en_fuentes')
+  end
 end

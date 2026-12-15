@@ -5,17 +5,28 @@
 -->
 <script>
 import Motor2CampaignsAPI from 'dashboard/api/motor2Campaigns';
+import WaText from './waText';
 
 export default {
   name: 'CampaignChat',
+  components: { WaText },
   props: {
     payload: { type: Function, required: true },
+    title: { type: String, default: '' },
     opener: { type: String, default: '' },
     disabled: { type: Boolean, default: false },
     explain: { type: Function, default: null },
   },
   data() {
     return { chat: [], chatState: {}, draft: '', testing: false };
+  },
+  computed: {
+    // Con esa decisión, en la campaña de verdad la IA ya no sigue: se avisa para no seguir probando algo que no pasaría.
+    afterText() {
+      const decided = this.chat.filter(m => m.decision).slice(-1)[0];
+      const key = decided && `CAMPAIGNS2.CHAT.AFTER.${decided.decision[0]}`;
+      return key && this.$te(key) ? this.$t(key) : '';
+    },
   },
   watch: {
     // Otro toque como punto de partida: la plática empieza de nuevo.
@@ -26,6 +37,10 @@ export default {
   methods: {
     t(key, params) {
       return this.$t(`CAMPAIGNS2.CHAT.${key}`, params);
+    },
+    decisionText(kind) {
+      const key = `CAMPAIGNS2.CHAT.DECISIONS.${kind}`;
+      return this.$te(key) ? this.$t(key) : kind;
     },
     reset() {
       this.chat = [];
@@ -84,7 +99,7 @@ export default {
       class="flex items-center justify-between px-3 py-2 border-b border-slate-100 dark:border-slate-700"
     >
       <span class="text-sm font-medium text-slate-800 dark:text-slate-100">
-        {{ t('TITLE') }}
+        {{ title || t('TITLE') }}
       </span>
       <button
         type="button"
@@ -103,26 +118,26 @@ export default {
       </p>
       <div
         v-if="opener.trim()"
-        class="self-start max-w-[85%] p-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-700 whitespace-pre-line"
+        class="self-start max-w-[85%] p-2 text-sm rounded-lg bg-slate-50 dark:bg-slate-700"
       >
-        {{ opener }}
+        <WaText :text="opener" />
       </div>
       <div
         v-for="(m, i) in chat"
         :key="i"
-        class="max-w-[85%] p-2 text-sm rounded-lg whitespace-pre-line"
+        class="max-w-[85%] p-2 text-sm rounded-lg"
         :class="{
           'self-end bg-woot-50 dark:bg-woot-800': m.role === 'user',
           'self-start bg-slate-50 dark:bg-slate-700': m.role === 'assistant',
           'self-start text-red-600': m.role === 'error',
         }"
       >
-        <span>{{ m.content }}</span>
+        <WaText :text="m.content" />
         <span
           v-if="m.decision"
           class="block mt-1 text-[11px] font-medium text-woot-700"
         >
-          {{ t('DECISION', { decision: m.decision[0] || m.decision }) }}
+          {{ t('DECISION', { decision: decisionText(m.decision[0]) }) }}
         </span>
         <span
           v-if="m.decision && explain && explain(m.decision[0])"
@@ -143,6 +158,13 @@ export default {
           />
         </span>
       </div>
+      <p
+        v-if="afterText && !testing"
+        class="self-center m-0 px-2 py-1 text-[11px] text-center rounded-md bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
+        data-test="chat-after"
+      >
+        {{ afterText }}
+      </p>
       <p v-if="testing" class="m-0 text-xs text-slate-500">
         {{ t('THINKING') }}
       </p>

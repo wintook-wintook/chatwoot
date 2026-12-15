@@ -9,6 +9,7 @@
   El agente queda en la lista de agentes. Emite `saved` con el agente.
 -->
 <script>
+import closingPreview, { closingVarsText } from './closingPreview';
 import ReplyWait from './ReplyWait.vue';
 import AppointmentTypePicker from './AppointmentTypePicker.vue'; // Plan-Agenda-Citas
 import { mapGetters } from 'vuex';
@@ -21,7 +22,7 @@ import WizardTabs from './WizardTabs.vue';
 import SubTabs from './SubTabs.vue';
 import AgentVoice from './AgentVoice.vue';
 import AgentTone from './AgentTone.vue';
-import AttendHours from './AttendHours.vue';
+import InboxEscalation from './InboxEscalation.vue';
 import AgentBusiness from './AgentBusiness.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
 import PriceQuote, { flowOf, settingsFor } from './PriceQuote.vue';
@@ -82,7 +83,8 @@ const blank = kind => ({
   kind,
   name: '',
   display_name: '',
-  enabled: true,
+  // 2026-12-10: todo agente listo nace apagado; se prende desde la lista o aquí.
+  enabled: false,
   // Fuentes que marcó en «Qué sabe» (las predefinidas van siempre, no se marcan).
   sources: [],
   // Cuándo se manda cada imagen o archivo (AgentFiles).
@@ -90,6 +92,13 @@ const blank = kind => ({
   inbox_ids: [],
   settings: {
     objective: 'handoff',
+    // Al calificar (2026-12-10): lo que hace (se pueden juntar) y, aparte, si lo pasa a una persona.
+    qualify_actions: [],
+    qualify_handoff: true,
+    // Mensajes finales que manda el sistema (vacío: la IA se despide como antes).
+    closing_message: '',
+    handoff_message: '',
+    discard_message: '',
     // [{ text }] en la pantalla; se manda como lista de textos (question_list).
     question_list: [],
     doubts: 'answer',
@@ -165,7 +174,7 @@ export default {
     TemplateEye,
     AgentVoice,
     AgentTone,
-    AttendHours,
+    InboxEscalation,
     WizardTabs,
     SubTabs,
     AgentBusiness,
@@ -182,6 +191,10 @@ export default {
     calendarUsers: { type: Array, default: () => [] },
     // Las fuentes de la cuenta con qué hay en cada una (Motor2::SourceMap).
     sources: { type: Array, default: () => [] },
+    // La bienvenida con la que nace un agente nuevo, según su negocio (Motor2::Welcome).
+    welcomeDefault: { type: String, default: '' },
+    // Los mensajes finales con los que nace un agente nuevo { qualified, handoff } (Motor2::Welcome::CLOSINGS).
+    closingDefaults: { type: Object, default: () => ({}) },
   },
   emits: ['close', 'saved'],
   data() {
@@ -203,6 +216,19 @@ export default {
     };
   },
   computed: {
+    // {{contacto}} y {{agente}} para el texto de ayuda (con llaves literales).
+    welcomeVars() {
+      return { contact: '{{contacto}}', agent: '{{agente}}' };
+    },
+    // Cómo le llega la bienvenida a un cliente llamado Pedro (Motor2::Welcome hace lo mismo al mandarla).
+    welcomePreview() {
+      const text = (this.form.settings.welcome || '').trim();
+      if (!text) return '';
+      const agent = (this.form.display_name || '').trim() || 'el asistente';
+      return text
+        .replace(/\{\{\s*contacto\s*\}\}/gi, 'Pedro')
+        .replace(/\{\{\s*agente\s*\}\}/gi, agent);
+    },
     ...mapGetters({
       agents: 'agents/getAgents',
       teams: 'teams/getTeams',
@@ -264,26 +290,23 @@ export default {
         this.$store.getters['inboxes/getWhatsAppTemplates'](inbox.id) || [];
       return [...new Set(list.map(item => item.name))];
     },
-    objectives() {
-      return ['handoff', 'appointment', 'opportunity', 'collect'];
-    },
     // «Ver la unidad» (prueba de manejo, recorrido) solo con el Inventario de unidades.
     appointmentKinds() {
       const kinds = ['llamada', 'videollamada', 'visita', 'oficina'];
       return this.unitTypes.length ? [...kinds, 'unidad'] : kinds;
     },
     appointment() {
-      return this.form.settings.objective === 'appointment';
+      return (this.form.settings.qualify_actions || []).includes('appointment');
+    },
+    // {{contacto}} … {{folio}} para el texto de ayuda de los mensajes finales (con llaves literales).
+    closingVars() {
+      return { vars: closingVarsText() };
     },
     // Con un tipo de cita y Agenda avanzada, los avisos al cliente los define el tipo (Motor2::AppointmentNotice).
     typeOwnsNotices() {
-      return (
-        !!this.form.settings.appointment_type_id &&
-        this.$store.getters['accounts/hasCapability'](
-          Number(this.$route.params.accountId),
-          'booking_pro'
-        )
-      );
+      // 2026-12-15: con tipo de cita, el tipo decide si y cuándo (Booking::Reminder), con o sin Agenda avanzada; la
+      // plantilla para después de 24 h sigue siendo la del agente.
+      return !!this.form.settings.appointment_type_id;
     },
     contactFields() {
       return CONTACT_FIELDS;
@@ -414,6 +437,7 @@ export default {
               question_list: this.questionsOf(this.agent.settings || {}),
               ...this.rulesOf(this.agent.settings || {}),
               price_source: this.priceSourceOf(this.agent.settings || {}),
+              ...this.qualifyOf(this.agent.settings || {}),
               objections: this.agent.settings?.objections || [],
               required_contact: this.agent.settings?.required_contact || [],
               // Los agentes de antes no tenían recordatorios: siguen sin ellos hasta que los prendan.
@@ -442,6 +466,9 @@ export default {
               ...base.settings,
               question_list: this.exampleQuestions(),
               price_source: this.priceSourceOf({}),
+              welcome: this.welcomeDefault,
+              closing_message: this.closingDefaults.qualified || '',
+              handoff_message: this.closingDefaults.handoff || '',
               // Quien lo crea recibe a los calificados y a los clientes sin responsable (lo puede cambiar).
               handoff_user_id: this.currentUserId || '',
               client_user_id: this.currentUserId || '',
@@ -627,8 +654,42 @@ export default {
         ? ids.filter(i => i !== id)
         : [...ids, id];
     },
+    // Los agentes de antes solo tenían «objective»: se leen igual que funcionaban (Motor2::Functions::ProspectQualify).
+    qualifyOf(settings) {
+      if (Array.isArray(settings.qualify_actions)) {
+        return {
+          qualify_actions: settings.qualify_actions,
+          qualify_handoff: settings.qualify_handoff !== false,
+        };
+      }
+      const objective = settings.objective || 'handoff';
+      return {
+        qualify_actions: ['opportunity', 'appointment'].includes(objective)
+          ? [objective]
+          : [],
+        qualify_handoff: ['handoff', 'collect'].includes(objective),
+      };
+    },
+    toggleAction(action) {
+      const list = this.form.settings.qualify_actions || [];
+      this.form.settings.qualify_actions = list.includes(action)
+        ? list.filter(a => a !== action)
+        : [...list, action];
+    },
+    // Cómo le llega a un cliente llamado Pedro (closingPreview.js).
+    closingPreview(text) {
+      return closingPreview(text, {
+        agent: this.form.display_name || '',
+        cita: this.appointment ? 'jueves 12 de diciembre a las 10:00' : '',
+      });
+    },
     payload() {
       const { settings } = this.form;
+      const actions = settings.qualify_actions || [];
+      // El «objective» de antes, para lo que todavía lo lee (Constructor, kits).
+      let objective = settings.qualify_handoff ? 'handoff' : 'collect';
+      if (actions.includes('opportunity')) objective = 'opportunity';
+      if (actions.includes('appointment')) objective = 'appointment';
       return {
         ...this.form,
         name: this.form.name.trim(),
@@ -638,6 +699,7 @@ export default {
           question_list: settings.question_list
             .map(q => q.text.trim())
             .filter(Boolean),
+          objective,
           qualify: [],
           questions: '',
           objections: settings.objections.filter(
@@ -1003,6 +1065,15 @@ export default {
               <span class="block mt-1 text-xs text-slate-500">{{
                 t('TALK.WELCOME_HINT')
               }}</span>
+              <span class="block mt-1 text-xs text-slate-500">{{
+                t('TALK.WELCOME_VARS', welcomeVars)
+              }}</span>
+              <span
+                v-if="welcomePreview"
+                class="block mt-1 text-xs text-slate-600 dark:text-slate-300"
+              >
+                {{ t('TALK.WELCOME_PREVIEW', { text: welcomePreview }) }}
+              </span>
             </label>
             <fieldset
               v-for="(values, rule) in rules"
@@ -1161,8 +1232,11 @@ export default {
               >
                 {{ t('FIELDS.APPOINTMENT_NOTICE_BY_TYPE') }}
               </p>
-              <template v-else-if="appointment">
-                <label class="flex items-start gap-2 text-sm">
+              <template v-if="appointment">
+                <label
+                  v-if="!typeOwnsNotices"
+                  class="flex items-start gap-2 text-sm"
+                >
                   <input
                     v-model="form.settings.appointment_notice.on"
                     type="checkbox"
@@ -1172,7 +1246,8 @@ export default {
                 </label>
                 <label
                   v-if="
-                    form.settings.appointment_notice.on && waTemplates.length
+                    (typeOwnsNotices || form.settings.appointment_notice.on) &&
+                    waTemplates.length
                   "
                   class="block"
                 >
@@ -1212,22 +1287,31 @@ export default {
               <h4 class="m-0 text-sm font-semibold">
                 {{ t('FOLLOW_STAGES.SELLER') }}
               </h4>
-              <AttendHours
-                v-model="form.settings.attend_hours"
-                :inbox-ids="form.inbox_ids"
-              />
+              <InboxEscalation :inbox-ids="form.inbox_ids" />
             </section>
           </template>
 
           <template v-if="step === 'qualify' && subTab === 'after'">
-            <label class="block">
-              <span class="field-label">{{ t('FIELDS.OBJECTIVE') }}</span>
-              <select v-model="form.settings.objective">
-                <option v-for="o in objectives" :key="o" :value="o">
-                  {{ t(`OBJECTIVES.${o}`) }}
-                </option>
-              </select>
-            </label>
+            <!-- Al calificar (2026-12-10): 1) qué hace, 2) si lo pasa a una persona, 3) mensajes finales -->
+            <span class="field-label !mb-0">{{ t('AT_QUALIFY.ACTIONS') }}</span>
+            <div class="flex flex-col gap-1" data-test="qualify-actions">
+              <label
+                v-for="action in ['opportunity', 'appointment']"
+                :key="action"
+                class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200"
+              >
+                <input
+                  type="checkbox"
+                  class="!m-0"
+                  :checked="form.settings.qualify_actions.includes(action)"
+                  @change="toggleAction(action)"
+                />
+                {{ t(`AT_QUALIFY.ACTION.${action}`) }}
+              </label>
+              <p class="m-0 text-xs text-slate-500">
+                {{ t('AT_QUALIFY.ACTIONS_HINT') }}
+              </p>
+            </div>
             <!-- Citas: con quién, duración, tipo y lugar -->
             <div
               v-if="appointment"
@@ -1321,6 +1405,27 @@ export default {
                 </label>
               </template>
             </div>
+            <span class="field-label !mb-0">{{ t('AT_QUALIFY.HANDOFF') }}</span>
+            <div class="flex flex-col gap-1" data-test="qualify-handoff">
+              <label
+                v-for="option in [true, false]"
+                :key="String(option)"
+                class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200"
+              >
+                <input
+                  v-model="form.settings.qualify_handoff"
+                  type="radio"
+                  class="!m-0"
+                  :value="option"
+                />
+                {{
+                  t(option ? 'AT_QUALIFY.HANDOFF_YES' : 'AT_QUALIFY.HANDOFF_NO')
+                }}
+              </label>
+              <p class="m-0 text-xs text-slate-500">
+                {{ t('AT_QUALIFY.HANDOFF_HINT') }}
+              </p>
+            </div>
             <div class="grid grid-cols-2 gap-3">
               <label class="block">
                 <span class="field-label">{{ t('FIELDS.HANDOFF_USER') }}</span>
@@ -1348,6 +1453,44 @@ export default {
             >
               {{ t('FIELDS.HANDOFF_REQUIRED') }}
             </p>
+            <fieldset
+              class="flex flex-col gap-2 p-3 border rounded-lg border-slate-100 dark:border-slate-700"
+              data-test="closing-messages"
+            >
+              <legend class="px-1 text-sm font-semibold">
+                {{ t('AT_QUALIFY.CLOSINGS') }}
+              </legend>
+              <p class="m-0 text-xs text-slate-500">
+                {{ t('AT_QUALIFY.CLOSINGS_HINT', closingVars) }}
+              </p>
+              <label
+                v-for="field in [
+                  'closing_message',
+                  'handoff_message',
+                  'discard_message',
+                ]"
+                :key="field"
+                class="block"
+              >
+                <span class="field-label">{{ t(`AT_QUALIFY.${field}`) }}</span>
+                <textarea
+                  v-model="form.settings[field]"
+                  rows="2"
+                  maxlength="500"
+                  :placeholder="t('AT_QUALIFY.EMPTY_PLACEHOLDER')"
+                />
+                <span
+                  v-if="closingPreview(form.settings[field])"
+                  class="block mt-1 text-xs text-slate-600 dark:text-slate-300"
+                >
+                  {{
+                    t('TALK.WELCOME_PREVIEW', {
+                      text: closingPreview(form.settings[field]),
+                    })
+                  }}
+                </span>
+              </label>
+            </fieldset>
             <span class="field-label">{{ t('FIELDS.REQUIRED_CONTACT') }}</span>
             <div class="flex flex-wrap gap-1.5">
               <button

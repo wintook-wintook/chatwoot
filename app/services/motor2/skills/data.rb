@@ -17,6 +17,13 @@ class Motor2::Skills::Data < Motor2::Skills::Base
   # También sin campos: guardar nombre y correo del cliente sirve a cualquier agente.
   def on? = true
 
+  # En una campaña los contactos ya son de la empresa: solo se guarda lo que él escribió (Campaña real de prueba, 2026-12-14:
+  # la IA tomaba el nombre del saludo, «Hola Mario», y lo escribía encima de «Mario Alberto Duarte»).
+  def prepare(history)
+    said = Array(history).select { |m| m[:role].to_s == 'user' }.map { |m| m[:content].to_s }
+    @customer_said = I18n.transliterate(said.join("\n")).downcase
+  end
+
   def tools
     list = [fn('actualizar_contacto', 'Guarda el nombre, correo, empresa o ciudad que el cliente dijo.',
                { nombre: STR, correo: STR, empresa: STR, ciudad: STR })]
@@ -134,7 +141,17 @@ class Motor2::Skills::Data < Motor2::Skills::Base
   def contact_data(args)
     data = args.to_h.slice(*CONTACT_FIELDS).transform_values { |v| v.to_s.strip.first(200) }.compact_blank
     data.delete('correo') unless data['correo'].to_s.match?(URI::MailTo::EMAIL_REGEXP)
-    data
+    campaign? ? data.select { |key, value| said_by_customer?(key, value) } : data
+  end
+
+  def campaign? = config.function.is_a?(Motor2::Functions::CampaignSeller)
+
+  # Lo escribió él y, si es su nombre, no es un pedazo del que ya tiene.
+  def said_by_customer?(key, value)
+    value = I18n.transliterate(value).downcase
+    return false unless @customer_said.to_s.include?(value)
+
+    key != 'nombre' || I18n.transliterate(@turn.conversation&.contact&.name.to_s).downcase.exclude?(value)
   end
 
   def write_contact(contact, data)

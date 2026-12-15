@@ -37,14 +37,21 @@ RSpec.describe 'Motor2 campaigns › Enviar prueba' do
                               file: fixture_file_upload(Rails.root.join('spec/assets/sample.png'), 'image/png'))
     ids = nil
     allow(Motor2CampaignMailer).to receive(:test_touch).and_wrap_original do |original, **args|
-      ids = args[:attachment_ids]
+      ids = args.dig(:files, :ids)
       original.call(**args)
     end
     post url, params: { subject: 'Hola', body: 'Texto', campaign_id: campaign.id }, headers: admin.create_new_auth_token, as: :json
     expect(response).to have_http_status(:ok)
     expect(ids.size).to eq(1)
 
-    mail = Motor2CampaignMailer.test_touch(to: 'a@b.com', subject: 'Hola', body: 'Texto', attachment_ids: ids)
+    mail = Motor2CampaignMailer.test_touch(to: 'a@b.com', subject: 'Hola', body: 'Texto', files: { ids: ids })
     expect(mail.attachments.map(&:filename)).to eq(['sample.png'])
+  end
+
+  it 'el bloque «Botón» llega como botón, igual que en el toque real' do
+    body = "Regístrate aquí: [Registro](https://x.com/r)\n\n[REGISTRATE AQUÍ](https://x.com/r)"
+    html = Motor2CampaignMailer.test_touch(to: 'a@b.com', subject: 'Hola', body: body).body.decoded
+    expect(html).to include('bgcolor="#369eff"').and include('>REGISTRATE AQUÍ</a>')
+    expect(html).to include('Regístrate aquí: <a href="https://x.com/r">Registro</a>')
   end
 end

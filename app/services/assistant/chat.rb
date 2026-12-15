@@ -8,9 +8,14 @@
 # Uso: Assistant::Chat.new(thread:, grant:, zone:, context:).reply('agéndame…')
 #   → el mensaje del asistente: { 'content', 'proposals' => [...], 'navigate' => ruta,
 #       'cards' => [...] (datos de ventas), 'suggestions' => [...] (preguntas para seguir) }
+# Sin respuesta (2026-12-15): si se acaban las vueltas o la IA contesta vacío, se le pide una última respuesta sin
+# herramientas (lo que alcanzó a hacer o el dato que le falta); el aviso de OpenAI solo sale si OpenAI de verdad falló.
+# Cada caso queda en el log como «[Assistant] sin respuesta (…)».
 # Modelo: el general de la cuenta; al explicar cifras de ventas, el de análisis
 # (Assistant::Settings.model_for).
 class Assistant::Chat < Cases::Ai::BaseService
+  include Assistant::ChatWrapUp
+
   HISTORY = 12
   MAX_ROUNDS = 5
   MAX_TOKENS = 700
@@ -49,9 +54,7 @@ class Assistant::Chat < Cases::Ai::BaseService
   private
 
   # Lo que se recuerda del turno para el siguiente (Assistant::History).
-  def turn_notes
-    { listed: @tools.listed_now.presence, guides: @tools.guides_now.presence, team: @tools.team_now.presence }
-  end
+  def turn_notes = %w[listed guides team clients files].to_h { |key| [key.to_sym, @tools.public_send("#{key}_now").presence] }
 
   def final_text(content, proposals)
     Assistant::PageLinks.new(@tools).call(Assistant::History.clean(content)).presence || fallback(proposals)
@@ -61,33 +64,28 @@ class Assistant::Chat < Cases::Ai::BaseService
   def start_turn(text)
     @thread.add_message(role: 'user', content: text.to_s.strip, context: @context.slice('page', 'label'))
     @tools.turn = { question: text.to_s.strip, page: @context['page'], listed: Assistant::ReplyTarget.last_listed(@thread),
-                    said: Assistant::QuoteChecks.said(@thread), viewing_contact: @context['contact_id'].presence&.to_i }
+                    said: Assistant::QuoteChecks.said(@thread), context: @context, clients: Assistant::ClientSearch.last_clients(@thread) }
   end
 
-  def run(messages)
+  def run(messages, &)
     (MAX_ROUNDS + @tools.guide_rounds).times do
       message = complete(messages)
       return ai_unavailable_text('assistant.unavailable') unless message
 
       calls = message['tool_calls']
-      return message['content'] if calls.blank?
+      return message['content'].presence || wrap_up(messages, 'vacía') if calls.blank?
 
       messages << message.slice('role', 'content', 'tool_calls')
-      calls.each do |call|
-        outcome = @tools.call(call.dig('function', 'name'), parse_args(call.dig('function', 'arguments')))
-        @analysis ||= outcome[:analysis]
-        yield outcome
-        messages << { role: 'tool', tool_call_id: call['id'], content: outcome[:result].to_json }
-      end
+      calls.each { |call| messages << use_tool(call, &) }
     end
-    nil
+    wrap_up(messages, 'se acabaron las vueltas')
   end
 
-  def complete(messages)
+  def complete(messages, tool_choice: nil)
     return nil if ai_key_missing? || ai_blocked?
 
     key = api_key
-    body = { model: model, messages: messages, tools: Assistant::Tools.definitions, tool_choice: @tools.tool_choice,
+    body = { model: model, messages: messages, tools: Assistant::Tools.definitions, tool_choice: tool_choice || @tools.tool_choice,
              temperature: 0.2, max_tokens: @analysis ? ANALYSIS_TOKENS : MAX_TOKENS }
     raw = post_raw(key, body)
     raw&.dig('choices', 0, 'message')
@@ -134,10 +132,6 @@ class Assistant::Chat < Cases::Ai::BaseService
   end
 
   def history_messages = Assistant::History.messages(@thread, HISTORY)
-
-  def fallback(proposals)
-    proposals.any? ? I18n.t('assistant.review_proposal') : ai_unavailable_text('assistant.unavailable')
-  end
 
   # Lo fijo primero y lo que cambia (cuenta, usuario, permisos, hora, pantalla) al final: OpenAI
   # cobra con descuento el inicio del prompt cuando es idéntico al de una llamada reciente
@@ -237,6 +231,8 @@ class Assistant::Chat < Cases::Ai::BaseService
     parts << "El usuario está viendo la organización con id #{@context['organization_id']}." if @context['organization_id'].present?
     parts << "El usuario está viendo la conversación número #{@context['conversation_id']}." if @context['conversation_id'].present?
     parts << "Pantalla: #{@context['page']}." if @context['page'].present?
-    parts.any? ? parts.join(' ') : 'El usuario no está viendo un registro en particular.'
+    return 'El usuario no está viendo un registro en particular.' if parts.empty?
+
+    [*parts, @tools.viewing_note(@context)].compact.join(' ')
   end
 end

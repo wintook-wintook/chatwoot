@@ -29,7 +29,7 @@ module Motor2
     ContactTracking.joins(:tracking_template)
                    .where(conversation_id: message.conversation_id)
                    .where("contact_trackings.status IN (:live) OR (contact_trackings.status = 'completed' AND " \
-                          "contact_trackings.motor2_state ->> 'follow_up' = 'true')", live: LIVE + %w[paused])
+                          "contact_trackings.motor2_state ->> 'follow_up' = 'true') OR (#{Motor2::AfterGoal::SQL})", live: LIVE + %w[paused])
                    .where(tracking_templates: { engine: ENGINE })
                    .order(created_at: :desc).first
   end

@@ -32,6 +32,19 @@ RSpec.describe CrmBuilder::Apply do
     expect(clean).not_to have_key('hack')
   end
 
+  it 'al calificar (2026-12-10): el plano lleva lo que hace y si lo pasa, y el agente nace así con sus mensajes finales' do
+    clean = CrmBuilder::Plan.normalize('agents' => [{ 'kind' => 'prospects', 'name' => 'Vendedor',
+                                                      'qualify_actions' => %w[opportunity otra], 'qualify_handoff' => true }])
+    expect(clean['agents'].first).to include('qualify_actions' => ['opportunity'], 'qualify_handoff' => true)
+
+    blueprint.update!(data: CrmBuilder::Plan.merge(blueprint.data, 'agents' => clean['agents']))
+    described_class.new(blueprint.reload, admin).call
+    agent = account.tracking_templates.find_by(name: 'Vendedor')
+    function = Motor2::Config.new(agent).function
+    expect(function).to have_attributes(qualify_actions: ['opportunity'], qualify_handoff?: true)
+    expect(agent.motor2['answers']['closing_message']).to eq(Motor2::Welcome.default_closing(account, 'qualified'))
+  end
+
   it 'el antes y el después: lo que creará, y nada de lo que ya tiene' do
     expect(changes.pluck('area')).to include('case_types', 'reasons', 'task_outcomes', 'unit_types', 'agents', 'working_hours')
     expect(changes.find { |c| c['area'] == 'agents' }['label']).to include('apagado')

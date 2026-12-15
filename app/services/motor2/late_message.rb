@@ -28,13 +28,19 @@ module Motor2::LateMessage
     last.present? && last.created_at > (24.hours - MARGIN).ago
   end
 
+  # En una campaña, por su primer nombre, como en sus demás mensajes («Hola Ana», no «Hola Ana López · Ventas»).
+  def name_for(tracking)
+    name = tracking.contact&.name
+    tracking.tracking_campaign&.motor2? ? name.to_s.split.first : name
+  end
+
   def template_send(tracking, conversation, name, text)
     templates = AiFollowUps::Templates.new(conversation)
     template = templates.find(name)
     return unless template
 
     values = Motor2::TemplateFiller.new(account: tracking.account).call(body: template[:body], variables: template[:variables],
-                                                                        facts: { 'mensaje' => text, 'cliente' => tracking.contact&.name })
+                                                                        facts: { 'mensaje' => text, 'cliente' => name_for(tracking) })
     filled = templates.fill(template[:name], template[:language], values)
     return if filled[:error]
 

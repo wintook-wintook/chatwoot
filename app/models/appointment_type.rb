@@ -14,6 +14,8 @@
 #   deposit        { on, mode: amount|percent, value, payment_url, instructions, hold_hours (cancelar si no paga) }
 #   resource_ids   cabinas, sillones… que necesita (no se empalman)
 #   public         sale en la página pública de reservas (/reservar/:public_token)
+#   rules.video_link / video_url (2026-12-15, solo modalidad video): meet (una liga de Google Meet por cita, de inicio) o
+#                  fixed (siempre la misma liga: Zoom, Teams…). Las demás modalidades ya no llevan Meet (Booking::VideoLink).
 class AppointmentType < ApplicationRecord
   MODALITIES = %w[in_person call video on_site].freeze
   ASSIGNMENTS = %w[any round_robin fixed].freeze
@@ -53,6 +55,18 @@ class AppointmentType < ApplicationRecord
 
   def public_path = "/reservar/#{public_token}"
 
+  VIDEO_LINKS = %w[meet fixed].freeze
+
+  # Videollamada: cómo sale su liga (meet de inicio); nil si no es videollamada.
+  def video_link = modality == 'video' ? rule(:video_link).presence_in(VIDEO_LINKS) || 'meet' : nil
+
+  # La liga fija (o la de respaldo si quien atiende no tiene Google). Los de antes la tenían en «Lugar o liga».
+  def video_url
+    return nil unless modality == 'video'
+
+    rule(:video_url).presence || (location if location.to_s.match?(%r{\Ahttps?://\S+\z}))
+  end
+
   private
 
   def normalize
@@ -66,6 +80,12 @@ class AppointmentType < ApplicationRecord
 
   def ids(list) = Array(list).map(&:to_i).select(&:positive?).uniq
 
+  def clean_video(raw)
+    url = raw['video_url'].to_s.strip.first(500)
+    { 'video_link' => raw['video_link'].to_s.presence_in(VIDEO_LINKS),
+      'video_url' => (url if url.match?(%r{\Ahttps?://\S+\z})) }.compact
+  end
+
   def clean_reminder
     raw = reminder.to_h
     { 'on' => raw['on'].to_s != 'false', 'hours_before' => (raw['hours_before'].presence || 24).to_i.clamp(1, 168) }
@@ -76,6 +96,7 @@ class AppointmentType < ApplicationRecord
     numbers = RULE_KEYS.index_with { |key| raw[key].presence&.to_i }.compact.transform_values { |v| v.clamp(0, 100_000) }
     numbers.merge('confirm' => raw['confirm'].to_s == 'true' || raw['confirm'] == true,
                   'no_show_offer' => raw['no_show_offer'].to_s == 'true' || raw['no_show_offer'] == true)
+           .merge(clean_video(raw))
   end
 
   def clean_deposit

@@ -4,7 +4,7 @@
   propuesta: «Usar este texto» la pone (emit use), «Otra versión» pide otra, y con texto escrito se puede mejorar.
     target   info | touch | email | reminder     number  el toque o el correo · extra  más datos
     current  el texto de ahora                 compact  solo el botón y una línea (apertura y toques)
-  emit use: { text } · email: { subject, subject_b, blocks }
+  emit use: { text } · email: { subject, preheader, blocks }
 -->
 <script>
 import { useAlert } from 'dashboard/composables';
@@ -165,8 +165,8 @@ export default {
           <template v-if="isEmail">
             <p v-if="result.subject" class="m-0 text-xs">
               <strong>{{ t('SUBJECT') }}</strong> {{ result.subject }}
-              <span v-if="result.subject_b" class="text-slate-500">
-                {{ t('SUBJECT_B', { subject: result.subject_b }) }}
+              <span v-if="result.preheader" class="text-slate-500">
+                {{ t('PREHEADER', { text: result.preheader }) }}
               </span>
             </p>
             <p

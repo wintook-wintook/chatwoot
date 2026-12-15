@@ -1,23 +1,18 @@
 <!--
   Campaña con IA · Recordar — paso «Cómo se paga»: qué cuenta como logrado (dice que ya pagó → queda una tarea al
   responsable del contrato para verificarlo; lo paso a alguien; paga en línea y avisa con la palabra clave, con la liga
-  de pago junto) y lo que sabe la IA (cómo hacerlo, dónde pagar, qué pasa si no…). Lo que le vence a cada uno sale de
+  de pago junto). Lo que sabe la IA va en «Qué sabe». Lo que le vence a cada uno sale de
   su contrato: no se escribe aquí.
   .sync: brief (offer_goal, goal_keyword, links, relay, relay_user_id, relay_team_id, facts…)
 -->
 <script>
-import CampaignKnowledge from './CampaignKnowledge.vue';
-
 export default {
   name: 'RenewPay',
-  components: { CampaignKnowledge },
   props: {
     brief: { type: Object, required: true },
     kit: { type: Object, default: null },
     users: { type: Array, default: () => [] },
     teams: { type: Array, default: () => [] },
-    campaignId: { type: Number, default: null },
-    save: { type: Function, required: true },
   },
   emits: ['update:brief'],
   computed: {
@@ -122,15 +117,5 @@ export default {
         />
       </div>
     </section>
-    <p class="m-0 text-sm font-semibold">{{ t('KNOWLEDGE_TITLE') }}</p>
-    <CampaignKnowledge
-      :brief="brief"
-      kind="renew"
-      :kit="kit"
-      :campaign-id="campaignId"
-      :save="save"
-      :hidden-facts="['what_due']"
-      @update:brief="$emit('update:brief', $event)"
-    />
   </div>
 </template>

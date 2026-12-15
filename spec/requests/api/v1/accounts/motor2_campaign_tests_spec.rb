@@ -56,7 +56,7 @@ RSpec.describe 'Motor2 campaign tests' do
       rec.update!(brief: rec.brief.merge('relay' => 'person', 'relay_user_id' => beto.id))
       post "#{api}/#{rec.id}/simulate", params: { contact_id: mario.id }, headers: headers, as: :json
       expect(response.parsed_body['outcomes'].first).to include('kind' => 'relay_person', 'to' => 'Beto Ventas')
-      expect(TrackingCampaigns::Motor2Check.new(rec).call.find { |i| i[:key] == :relay }[:text]).to include('de la campaña')
+      expect(TrackingCampaigns::Motor2Check.new(rec).call.find { |i| i[:key] == :relay }[:text]).to include('a la persona o equipo que elegiste')
 
       rec.update!(brief: rec.brief.except('relay', 'relay_user_id'))
       post "#{api}/#{rec.id}/simulate", params: { contact_id: mario.id }, headers: headers, as: :json
@@ -89,26 +89,27 @@ RSpec.describe 'Motor2 campaign tests' do
       rec = campaign
       file = upload(rec, about: 'Foto de la promo')
       expect(file).to have_attributes(name: 'sample', tracking_template_id: nil)
-      patch "#{api}/#{rec.id}/files/#{file.id}", params: { rules: { about: 'Foto de la promo', attempts: [2], interest: true } },
+      # 2026-12-15: la regla «por recordatorio» (attempts) se cambió por «Desde el primer envío» (first).
+      patch "#{api}/#{rec.id}/files/#{file.id}", params: { rules: { about: 'Foto de la promo', first: true, interest: true } },
                                                  headers: headers, as: :json
-      expect(file.reload.rules).to include('attempts' => [2], 'interest' => true, 'ask' => false)
+      expect(file.reload.rules).to include('first' => true, 'interest' => true, 'ask' => false)
       expect(upload(rec).name).to eq('sample-2') # sin repetir nombre
 
       tracking = ContactTracking.new(tracking_template: seller, tracking_campaign: rec)
-      expect(ContactTrackings::AttemptFiles.names_for(tracking, 2)).to eq(['sample'])
-      expect(ContactTrackings::AttemptFiles.names_for(tracking, 1)).to eq([])
+      expect(ContactTrackings::AttemptFiles.names_for(tracking, 1)).to eq(['sample'])
+      expect(ContactTrackings::AttemptFiles.names_for(tracking, 2)).to eq([])
       config = Motor2::Config.for(tracking)
       expect(Motor2::Skills::Files.with_rule(config, 'interest', config.attachments)).to eq(['sample'])
 
       post "#{api}/#{rec.id}/simulate", params: { contact_id: mario.id }, headers: headers, as: :json
-      expect(response.parsed_body['touches'][1]['files']).to eq(['sample'])
+      expect(response.parsed_body['touches'][0]['files']).to eq(['sample'])
       expect(response.parsed_body['outcomes'].first['files']).to eq(['sample'])
     end
 
     it 'la «Prueba real» usa los de su campaña y «Duplicar» se los lleva' do
       rec = campaign
       file = upload(rec)
-      file.update!(rules: { 'attempts' => [1] })
+      file.update!(rules: { 'first' => true })
       copy = account.tracking_campaigns.create!(rec.slice(:tracking_template_id, :inbox_id, :engine, :touches, :brief)
                                                    .merge(name: 'Prueba', status: 'running', test_of: rec, user: admin))
       expect(ContactTrackings::AttemptFiles.names_for(ContactTracking.new(tracking_template: seller, tracking_campaign: copy), 1))
@@ -116,7 +117,7 @@ RSpec.describe 'Motor2 campaign tests' do
 
       post "#{api}/#{rec.id}/duplicate", headers: headers, as: :json
       dup = TrackingCampaign.find(response.parsed_body['id'])
-      expect(dup.files.map { |f| [f.name, f.rules['attempts']] }).to eq([['sample', [1]]])
+      expect(dup.files.map { |f| [f.name, f.rules['first']] }).to eq([['sample', true]])
     end
   end
 

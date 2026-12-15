@@ -35,6 +35,15 @@ class CaseTasksAPI extends ApiClient {
     });
   }
 
+  // «Pendientes» del contacto o de la organización: { contact_id } | { organization_id } → cuántas vencidas,
+  // de hoy, próximas, sin fecha, agendadas, del cliente, que se repiten y lo que sigue.
+  clientPending(params) {
+    const base = this.url.replace(/case_tickets$/, 'case_tasks');
+    return axios.get(`${base}/client_pending`, {
+      params: { tz: browserZone(), ...params },
+    });
+  }
+
   // «Recordarle»: le escribe al cliente por su conversación con el enlace de su portal.
   remindClient(taskId) {
     const base = this.url.replace(/case_tickets$/, 'case_tasks');

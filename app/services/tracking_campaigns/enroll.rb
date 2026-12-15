@@ -53,7 +53,7 @@ class TrackingCampaigns::Enroll
     return skip('outside_window') unless send_at
 
     send_at = [send_at, @at + follow_up_delay].max if live_conversation?
-    enroll(send_at)
+    enroll(send_at).tap { |entry| mark_wait(entry, send_at) }
   rescue ActiveRecord::RecordNotUnique
     skip('already_enrolled')
   end
@@ -91,7 +91,7 @@ class TrackingCampaigns::Enroll
   def daily_cap_reached?
     return false if @campaign.daily_cap.blank? || !@campaign.continuous? || @campaign.motor2?
 
-    day = @at.in_time_zone(@campaign.inbox.timezone.presence || 'UTC')
+    day = @at.in_time_zone(TrackingCampaigns::Zone.name(@campaign.inbox))
     @campaign.entries.enrolled.where(created_at: day.all_day).count >= cap_today(day)
   end
 
@@ -199,6 +199,15 @@ class TrackingCampaigns::Enroll
       raise
     end
     entry
+  end
+
+  # Campaña con IA: si no sale luego luego (fin de semana, horario de la bandeja, tope del día), Resultados lo dice desde
+  # que se lanza («en espera»: TrackingCampaigns::SendWaits), no hasta que le toca salir.
+  def mark_wait(entry, send_at)
+    wanted = [@at + @campaign.entry_delay_minutes.to_i.minutes, @campaign.scheduled_for].compact.max
+    return if !@campaign.motor2? || live_conversation? || send_at <= wanted + 1.minute
+
+    TrackingCampaigns::SendWaits.mark!(entry.contact_tracking, batch_day_offset.positive? ? 'daily_cap' : 'hours', send_at)
   end
 
   def note

@@ -27,14 +27,29 @@ class Motor2::Skills::Handoff < Motor2::Skills::Base
                       '(si lo vuelve a pedir, entonces sí lo pasas).' }
     end
 
+    reminder = read_again
+    return { error: reminder } if reminder
+
     Motor2::Skills::Qualify.note_temperature(state, args['temperatura'])
     areas = @turn.find_skill('areas')
     state['handoff_area'] ||= areas.area_key if areas && areas.area_key != 'none'
     @turn.decide('handoff', args['motivo'])
+    return { ok: true, nota: Motor2::Skills::Finish::CLOSING_NOTE } if Motor2::Skills::Finish.closing?(config, 'handoff')
+
     { ok: true, nota: 'Listo. Ahora escribe solo la despedida para el cliente: dile que una persona le sigue.' }
   end
 
   private
+
+  # Una función puede pedir que, antes de pasarlo, revise lo que escribió la empresa (una vez por mensaje).
+  def read_again
+    return nil if !config.function.respond_to?(:before_handoff) || @turn.asked_person?
+    return config.function.off_topic_rule if @turn.other_topic?
+    return nil if @read_again
+
+    @read_again = true
+    @turn.handoff_hint
+  end
 
   # «Pide una persona» con «terminar primero» (Motor2::Skills::QualifyFlow#hold_handoff?).
   def hold?

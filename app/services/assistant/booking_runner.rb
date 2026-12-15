@@ -9,7 +9,8 @@ module Assistant::BookingRunner
     contact = @account.contacts.find(payload['contact_id'])
     meeting = Booking::Engine.new(type).book(starts_at: Time.zone.parse(payload['starts_at'].to_s), contact: contact,
                                              user_id: payload['user_id'], notes: payload['notes'], source: 'dali')
-    done("Cita agendada: #{type.name} con #{meeting.organizer&.name}", "#{base}/tickets/tasks")
+    link = Booking::VideoLink.url(meeting.reload)
+    done("Cita agendada: #{type.name} con #{meeting.organizer&.name}#{" · videollamada: #{link}" if link}", "#{base}/tickets/tasks")
   rescue Booking::Engine::Unavailable => e
     raise Assistant::Executor::Refused, e.message
   end

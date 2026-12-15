@@ -22,8 +22,17 @@ class Cases::Meetings::GoogleMirrorService
   end
 
   # Crea el evento en Google. `changes` no aplica al alta.
+  # 2026-12-15: una sola vez — la liga de una videollamada se pide al agendar (Booking::VideoLink) y el job de después
+  # ya la encuentra hecha; con el candado, dos a la vez no crean dos eventos. Meet solo si el tipo de cita lo pide (las
+  # citas sin tipo, como siempre).
   def create
     return mark_local_only unless mirrorable?
+
+    @meeting.with_lock { create_once }
+  end
+
+  def create_once
+    return true if @meeting.google_event_id.present?
 
     event = service.create_event(
       calendar_id: calendar_id,
@@ -33,7 +42,7 @@ class Cases::Meetings::GoogleMirrorService
       start_time: @meeting.starts_at,
       end_time: @meeting.ends_at,
       attendees: attendees,
-      with_meet: true,
+      with_meet: Booking::VideoLink.meet?(@meeting),
       send_updates: 'all'
     )
     # @tickets_cases F7 — alta PEREZOSA del canal de push: la primera vez que
