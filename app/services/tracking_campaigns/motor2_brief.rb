@@ -20,7 +20,8 @@
 #              touch_texts WhatsApp: lo mismo para cada toque a quien no contesta (toque 1, 2…; vacío: la IA)
 #              relay       '' (lo que diga el vendedor) | agent | person · relay_user_id / relay_team_id: quién atiende
 #                          a los de esta campaña (el interesado y el que pide una persona)
-#              not_found / off_topic / handoff_message   «Cómo platica» (Motor2::Functions::CampaignTalk) }
+#              not_found / off_topic / handoff_message   «Cómo platica» (Motor2::Functions::CampaignTalk)
+#              email_choices  Generar citas por correo: los botones agendar / dudas / no (TrackingCampaigns::EmailChoices) }
 #   touches  { attempts 1..6 · every_value / every_unit (hours | days) entre toques
 #              templates [nombre de plantilla de WhatsApp por toque] · template_vars { plantilla => { variable =>
 #                        { source, text } } }: de dónde sale cada variable (TrackingCampaigns::TemplateVars)
@@ -75,7 +76,10 @@ module TrackingCampaigns::Motor2Brief
       'survey_id' => id(raw['survey_id']), # Plan-Encuestas: la encuesta del catálogo de donde salieron las preguntas
       # Vender productos a «Clientes que ya no compran»: la IA lo trata como cliente de antes (CampaignKit.voice).
       'winback' => (true if raw['kind'] == 'offer' && flag(raw['winback'])),
-      'touch_texts' => Motor2::CampaignTouch.clean_texts(raw['touch_texts'], MAX_TEXT) }.merge(relay(raw), Motor2::Functions::CampaignTalk.brief(raw))
+      'touch_texts' => Motor2::CampaignTouch.clean_texts(raw['touch_texts'], MAX_TEXT),
+      # Generar citas por correo: los botones agendar / dudas / no (TrackingCampaigns::EmailChoices)
+      'email_choices' => (TrackingCampaigns::EmailChoices.sanitize(raw['email_choices']) if raw['kind'] == 'appointments') }
+      .merge(relay(raw), Motor2::Functions::CampaignTalk.brief(raw))
   end
 
   MAX_OBJECTIONS = 15
@@ -89,7 +93,8 @@ module TrackingCampaigns::Motor2Brief
   # si la bandeja no tiene agente).
   def relay(raw)
     { 'relay' => raw['relay'].to_s.presence_in(%w[agent person]), 'relay_user_id' => id(raw['relay_user_id']),
-      'relay_team_id' => id(raw['relay_team_id']) }
+      'relay_team_id' => id(raw['relay_team_id']),
+      'after_booking' => (TrackingCampaigns::AfterBooking.sanitize(raw['after_booking']) if raw.key?('after_booking')) }
   end
 
   def touches(raw)

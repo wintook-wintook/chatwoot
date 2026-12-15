@@ -263,7 +263,7 @@ export default {
     };
   },
   computed: {
-    // Para el plazo para atender (AttendHours): la bandeja de la campaña.
+    // La bandeja de la campaña (InboxEscalation: si avisa y escala cuando nadie le contesta).
     campaignInboxIds() {
       return this.form.inbox_id ? [Number(this.form.inbox_id)] : [];
     },
@@ -846,6 +846,18 @@ export default {
       }
       // Generar citas: lo de inicio es agendar la cita.
       if (kind === 'appointments') this.form.brief.offer_goal = 'appointment';
+      // Generar citas nueva: por correo lleva los tres botones (agendar / dudas / no); las de antes, sin ellos.
+      if (
+        kind === 'appointments' &&
+        !this.campaignId &&
+        !this.form.brief.email_choices
+      ) {
+        this.$set(this.form.brief, 'email_choices', {
+          book: true,
+          doubts: true,
+          no: true,
+        });
+      }
       if (!this.relayChoices.includes(this.form.brief.relay)) {
         [this.form.brief.relay] = this.relayChoices;
       }
@@ -1671,6 +1683,15 @@ export default {
           subject: this.form.email_subject,
           body: this.testBody(),
           ...(this.richEmail ? { files: this.currentEmail.files || [] } : {}),
+          // Generar citas: los botones del correo como están en la pantalla (sin guardar).
+          ...(this.form.brief.kind === 'appointments'
+            ? {
+                email_choices: this.form.brief.email_choices || null,
+                appointment_type_id:
+                  (this.form.attend?.settings || {}).appointment_type_id ||
+                  null,
+              }
+            : {}),
         });
         useAlert(this.t('EMAIL.TEST_SENT', { email: data.sent_to }));
       } catch (e) {
@@ -2642,6 +2663,7 @@ export default {
             <AppointmentReminder
               v-if="currentMessageTab === 'appointment'"
               :brief.sync="form.brief"
+              :attend.sync="form.attend"
               :is-whatsapp="isWhatsapp"
               :templates="inboxTemplates"
               :campaign-id="campaignId"
@@ -2667,6 +2689,7 @@ export default {
             :users="options.users"
             :teams="options.teams"
             :quick="quick"
+            :inbox-ids="campaignInboxIds"
             @go="go"
           />
 

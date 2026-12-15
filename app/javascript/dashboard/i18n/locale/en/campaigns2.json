@@ -402,6 +402,27 @@
       "paused": "Paused",
       "finished": "Finished"
     },
+    "EMAIL_CHOICES": {
+      "TITLE": "Email buttons",
+      "ABOUT": "So they can answer with one click (few people reply to an email). Replying to the email still works.",
+      "NAMES": {
+        "book": "Book my appointment",
+        "doubts": "I have questions",
+        "no": "Not interested"
+      },
+      "HINTS": {
+        "book_any": "Opens the booking page of the appointment type. Booking counts as the campaign's appointment and stops the emails.",
+        "book": "Opens the booking page of «{name}». Booking counts as the campaign's appointment and stops the emails.",
+        "doubts": "Opens a page where they can leave their WhatsApp and question; the conversation goes to a person (with the inbox escalation) and the campaign stops writing.",
+        "no": "Asks whether it is «not now» (only leaves this campaign) or no more emails (full unsubscribe)."
+      },
+      "BOOK_NO_TYPE": "Pick above an appointment type that is on the booking page; otherwise this button is not shown.",
+      "BOOK_NOT_PUBLIC": "The appointment type «{name}» is not on the booking page: turn it on in Catalogs › Appointment types (Advanced scheduling). Meanwhile this button is not shown.",
+      "BUTTON_TEXT": "Button text",
+      "NO_PERSON": "Person: the one in «who gets it»",
+      "NO_TEAM": "Team: none",
+      "DOUBTS_WHO_HINT": "Who gets it. Empty: whoever gets this campaign's leads or, if none, the campaign owner."
+    },
     "RESULTS": {
       "TITLE": "Campaign",
       "SUBTITLE": "{status} · handled by {seller} · {channel}",
@@ -507,7 +528,11 @@
         "seen": "Saw it",
         "arrived": "Delivered, unread",
         "on_way": "Sent, not delivered",
-        "send_failed": "Failed to send"
+        "send_failed": "Failed to send",
+        "choice_book": "Wanted to book (email button)",
+        "choice_doubts": "Have questions (email button)",
+        "choice_not_now": "Not now (email button)",
+        "choice_unsubscribe": "No more emails (email button)"
       },
       "CLOSE": "Close",
       "LIST_TITLE": "List «{name}»",
@@ -1173,7 +1198,16 @@
         },
         "ONE_GOAL": "You can combine the quote with the rest. The appointment and the purchase link are one or the other: checking one unchecks the other.",
         "RELAY_ALWAYS": "Without an appointment or purchase link, the AI answers questions and passes them to a person:",
-        "SUMMARY_QUOTE_ALSO": "If they ask for a quote, it builds it {how}."
+        "SUMMARY_QUOTE_ALSO": "If they ask for a quote, it builds it {how}.",
+        "AFTER_BOOKING": {
+          "TITLE": "After booking, who continues the conversation?",
+          "host": "Whoever attends the appointment (recommended)",
+          "person": "A person or team",
+          "NO_PERSON": "— Person —",
+          "NO_TEAM": "— Team —",
+          "HINT": "When booked, the conversation is assigned and waits for that person (with the inbox escalation). The AI tells the customer any change is handled here.",
+          "SUMMARY": "Then the conversation stays with {who}."
+        }
       },
       "ENDS_AT_VALIDITY": "It ends on its own when the promo expires.",
       "SILENT_TITLE": "If they replied and then went silent",
@@ -1207,8 +1241,8 @@
         "TAG": "From the flyer"
       },
       "TABS": {
-        "touches": "The message and its reminders",
-        "emails": "The email and its reminders",
+        "touches": "The message and if no reply",
+        "emails": "The email and if no reply",
         "info": "The full information"
       }
     },
@@ -1237,8 +1271,8 @@
       },
       "WHO": "Who you write to",
       "TABS": {
-        "touches": "The message and its reminders",
-        "emails": "The email and its reminders",
+        "touches": "The message and if no reply",
+        "emails": "The email and if no reply",
         "info": "The full information"
       },
       "PITCH": {
@@ -1530,14 +1564,19 @@
       "TEMPLATE_HINT": "After 24 hours WhatsApp only allows an approved template (Meta charges for it)."
     },
     "APPOINTMENT_REMINDER": {
-      "TITLE": "Notice before their appointment",
-      "HINT": "One day before the appointment (or 2 hours before if booked for the same day), to whoever booked through the campaign.",
+      "TITLE": "Before the appointment",
+      "HINT": "One day before the appointment (or 2 hours before if booked for the same day), to whoever booked with the campaign.",
       "PLACEHOLDER": "Hi {{nombre}}! Just a reminder of your appointment on {{cuando}} with {{con}}. Can you confirm you're coming?",
       "AI_HINT": "For that contact: day, time and with whom, picking up what they talked about, and asking them to confirm.",
       "FIXED_HINT": "Same for everyone. Use {{nombre}} {{cuando}} {{con}}; empty = the grey text. You can ask Dali.",
       "TEMPLATE": "Template (if they haven't written in 24 hours)",
       "NO_TEMPLATE": "No template (only to whoever wrote in 24 h)",
-      "TEMPLATE_HINT": "After 24 hours WhatsApp only allows an approved template. Without one, whoever handles the appointment is told to write to them."
+      "TEMPLATE_HINT": "After 24 hours WhatsApp only allows an approved template. Without one, whoever handles the appointment is told to write to them.",
+      "ON": "Remind them of the appointment one day before (or 2 hours before if same day) and, if they miss it, offer another time",
+      "BY_TYPE": "The «{type}» appointment type decides: it reminds them {hours} h before. Here you choose what it says. Change it in Catalogs › Sales › Appointment types.",
+      "BY_TYPE_OFF": "The «{type}» appointment type has no reminder: none is sent. Turn it on in Catalogs › Sales › Appointment types.",
+      "BY_TYPE_CONFIRM": "The «{type}» appointment type decides: one day before it asks them to confirm (that message reminds them). Change it in Catalogs › Sales › Appointment types.",
+      "BY_TYPE_LOADING": "The appointment type chosen in «When interested» decides."
     },
     "LAUNCHED_HELD": "Campaign launched, but the messages have not gone out yet.",
     "CHANNEL": {

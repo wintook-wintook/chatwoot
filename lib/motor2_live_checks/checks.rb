@@ -15,6 +15,8 @@ module Motor2LiveChecks::Checks
 
   def tool(turn, name) = [tools(turn).any? { |t| t['name'] == name }, "esperaba #{name}"]
 
+  def no_tool(turn, name) = [tools(turn).none? { |t| t['name'] == name }, "no debía usar #{name}"]
+
   def tool_arg(turn, name, arg)
     [tools(turn).any? { |t| t['name'] == name && t['args'].to_h.key?(arg) }, "esperaba #{name} con #{arg}"]
   end

@@ -173,7 +173,8 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
 
     created = create_meeting(slot, notes)
     after_booking(created)
-    confirmation(created.starts_at, created.organizer&.name, created.ends_at - created.starts_at)
+    # Videollamada: la liga va en la confirmación (Booking::VideoLink).
+    Booking::VideoLink.for_agent(confirmation(created.starts_at, created.organizer&.name, created.ends_at - created.starts_at), created)
   end
 
   # Después de mandar el mensaje: los archivos de la cita, la nota y etiqueta, y el recordatorio.

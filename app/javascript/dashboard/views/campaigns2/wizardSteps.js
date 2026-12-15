@@ -77,7 +77,7 @@ const FIX_STEPS = [
 ];
 export const fixStepOf = (key, kind, goal) => {
   const own = OWN_STEP[kind] || 'knows';
-  if (/^(keyword|links|appointment)$/.test(key)) return own;
+  if (/^(keyword|links|appointment|email_choices)$/.test(key)) return own;
   if (key === 'relay') return picksPerson(kind, goal) ? 'talk' : own;
   const found = FIX_STEPS.find(([, pattern]) => pattern.test(key));
   return found ? found[0] : '';

@@ -1,6 +1,7 @@
 <!--
   Campaña con Vendedor IA — cómo se ve el correo del toque en la bandeja del contacto (asunto, remitente, bloques y
   firma), con las variables llenas de ejemplo ({{contacto}}, {{empresa}}, {{oferta}}, {{que_vence}}…).
+  Generar citas: al final, los botones del correo (agendar / dudas / no: TrackingCampaigns::EmailChoices).
 -->
 <script>
 import { fillCampaignText, sampleValues } from './campaignFlow';
@@ -29,6 +30,19 @@ export default {
         !this.blocks.length ||
         (onlyImages(this.blocks) && this.imageText === 'above')
       );
+    },
+    // Generar citas: los botones prendidos, con su texto.
+    choices() {
+      const set = this.brief.email_choices;
+      if (this.brief.kind !== 'appointments' || !set) return [];
+      return ['book', 'doubts', 'no']
+        .filter(key => set[key])
+        .map(key => ({
+          key,
+          text:
+            (set.texts || {})[key] ||
+            this.$t(`CAMPAIGNS2.EMAIL_CHOICES.NAMES.${key}`),
+        }));
     },
     attachments() {
       return this.attached
@@ -111,6 +125,33 @@ export default {
       <p v-if="aiBelow" class="m-0 text-xs italic text-slate-500">
         {{ $t('CAMPAIGNS2.EMAIL.AI_PREVIEW') }}
       </p>
+      <div
+        v-if="choices.length"
+        class="flex flex-col items-start gap-2"
+        data-test="preview-choices"
+      >
+        <template v-for="c in choices">
+          <span
+            v-if="c.key === 'no'"
+            :key="c.key"
+            class="text-xs underline text-slate-500"
+          >
+            {{ c.text }}
+          </span>
+          <span
+            v-else
+            :key="c.key"
+            class="px-4 py-2 text-sm font-medium rounded-md"
+            :class="
+              c.key === 'book'
+                ? 'text-white bg-woot-500'
+                : 'text-woot-500 bg-white border border-woot-500'
+            "
+          >
+            {{ c.text }}
+          </span>
+        </template>
+      </div>
       <p
         v-if="signature"
         class="pt-2 m-0 text-xs whitespace-pre-line border-t text-slate-500 border-slate-100 dark:border-slate-700"

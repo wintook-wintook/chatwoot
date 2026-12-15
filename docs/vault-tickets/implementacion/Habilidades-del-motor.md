@@ -32,7 +32,7 @@
 | Citas (`appointments`) | Horarios, agendar, mover, cancelar; tipo de cita o calendarios | ✅ con cita | ✅ al calificar | ✅ por área | — | `AppointmentTypePicker`, `AfterHandoff` |
 | Cotizar (`quote`) | Cotización en borrador o se la manda | ✅ Vender productos | ✅ | ✅ comercial | — | `QuoteMode`, `QuoteFollow`, `PriceQuote` |
 | Recomendar (`recommend`) | 2 o 3 productos del Catálogo con precio y foto | ✅ Vender productos | ✅ | ✅ comercial | — | «Cómo ofrece» |
-| Pasar a una persona (`handoff`) | Pasa la plática a alguien | ✅ | ✅ | ✅ | ✅ | `RelayPicker` (campañas), `AttendHours` |
+| Pasar a una persona (`handoff`) | Pasa la plática a alguien; si nadie contesta, avisa y escala la bandeja | ✅ | ✅ | ✅ | ✅ | `RelayPicker` (campañas), `InboxEscalation` |
 | Archivos (`files`) | Manda archivos e imágenes del agente | ✅ | ✅ | ✅ | ✅ | `AgentFiles`, `CampaignFiles` |
 | Datos del cliente (`data`) | Pide y guarda datos | ✅ | ✅ | ✅ | ✅ | Datos a juntar |
 | Encuestas enviadas (`survey_invites`) | Encuestas pendientes; guarda lo que conteste | ✅ | ✅ | ✅ | ✅ | — (módulo Encuestas) |
@@ -91,3 +91,15 @@ distinto: primero en el agente del reporte; se extiende después de probarlo en 
 | 2026-12-15 | Citas | Si buscó horarios y no los escribió, el código los pone | Corrección | Todos los que agendan (Campañas, Prospectos, Clientes) |
 | 2026-12-15 | Citas | No pregunta el día, ofrece los más próximos | Comportamiento | Campañas, Prospectos, Clientes |
 | 2026-12-15 | Campaña | Cita sin calendario ni tipo → lo pasa a una persona | Corrección | Campañas |
+| 2026-12-15 | Pasar a una persona | Sin plazo propio: avisa y escala solo el escalamiento de la bandeja; en pantalla, etiqueta «tiene / no tiene escalamiento» | Comportamiento (acordado para todos; nadie lo usaba) | Todos |
+| 2026-12-15 | Campaña (con cita) | «Después de agendar, ¿quién sigue la conversación?»: quien atiende la cita o persona/equipo; cuenta como pasarlo (asignada, esperando, nota) y la IA lo dice | Comportamiento | Campañas |
+| 2026-12-15 | Campaña · Recordar | Aviso en día cerrado → día hábil anterior (nunca después del vencimiento) | Corrección | Recordar |
+| 2026-12-15 | Campaña · Encuesta | «No quiero contestar» da de baja; una respuesta por mensaje; al terminar solo agradece; calificación solo en preguntas de calificación | Corrección | Encuesta |
+| 2026-12-15 | Campaña | Recordar no recomienda ni cotiza del Catálogo; sin cita y «pasarlo» no habla de agendar; hora del evento con parte del día (Motor2::DayPeriod) | Corrección | Campañas |
+| 2026-12-15 | Revisión «Pruébalo y lanza» | Con cita y sin nadie a quién pasar: aviso, no error (TrackingCampaigns::Motor2RelayCheck) | Corrección | Campañas |
+| 2026-12-15 | Correos de campaña | Insertar imagen y adjuntar en Recordar y Encuesta; «Simular» llena {{oferta}} | Corrección | Recordar, Encuesta, todas |
+| 2026-12-15 | Citas / Agenda avanzada | El «Recordatorio N h antes» del tipo de cita por fin se manda (Booking::Reminder); con tipo, el tipo decide si y cuándo y el agente o la campaña ponen el texto; con «pedir que confirme», un solo mensaje | Corrección | Todos los que agendan con tipo |
+| 2026-12-15 | Campaña (con cita) | Todo el recordatorio en «Mensajes › Antes de su cita»; «El correo y si no contesta» | Comportamiento | Campañas |
+| 2026-12-15 | Correos de campaña | Generar citas por correo: botones «Agendar mi cita» (página de reservas, cuenta como cita), «Tengo dudas» (a una persona) y «No me interesa» (por ahora no o baja) — TrackingCampaigns::EmailChoices; usa los resultados de siempre (booked, future_yes, unsubscribe) sin cambiarlos | Comportamiento | Generar citas por correo (nuevas: prendidos; de antes: apagados) |
+| 2026-12-15 | Citas / Agenda avanzada | Liga de la videollamada en el tipo de cita (Meet por cita o liga fija; Booking::VideoLink): se pide al agendar y va en la confirmación del agente, la página de reservas, Dali y los recordatorios; si Google tarda, le llega después | Corrección | Todos los que agendan con tipo |
+| 2026-12-15 | Citas (espejo en Google) | Meet solo en los tipos de videollamada; las citas sin tipo, como siempre; el espejo ya no crea dos eventos si corre dos veces | Comportamiento | Tipos de cita presenciales, por llamada o a domicilio |

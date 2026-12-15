@@ -64,6 +64,29 @@ class Motor2LiveChecks::Setup
                              'facts' => { 'hook' => 'Diagnóstico gratis a domicilio', 'services' => 'Instalación y reparación' })
   end
 
+  def communicate
+    campaign('communicate', 'offer_what' => 'Horario de diciembre',
+                            'facts' => { 'notice' => 'Del 24 de diciembre al 1 de enero cerramos. Urgencias al 33 1234 5678.' })
+  end
+
+  def invite
+    starts = 5.days.from_now.in_time_zone('America/Mexico_City').change(hour: 10)
+    event = @account.events.create!(name: 'Demo de producto revisión', starts_at: starts,
+                                    location: 'Sucursal Centro', status: 1, description: 'Demostración en vivo y preguntas')
+    campaign('invite', 'offer_what' => event.name, 'event_id' => event.id, 'offer_goal' => 'confirm', 'facts' => { 'cost' => 'Sin costo' })
+  end
+
+  def renew
+    campaign('renew', 'offer_what' => 'Póliza anual', 'offer_goal' => 'done', 'renew_source' => { 'offsets' => [7, 1, 0] },
+                      'facts' => { 'how' => 'Transferencia y nos mandas el comprobante', 'where_pay' => 'BBVA 0123456789' })
+  end
+
+  def survey
+    campaign('survey', 'offer_what' => 'Encuesta de servicio',
+                       'survey_items' => [{ 'text' => 'Del 0 al 10, ¿qué tanto nos recomendarías?', 'type' => 'scale10', 'low' => 7 },
+                                          { 'text' => '¿Qué podemos mejorar?', 'type' => 'open' }])
+  end
+
   def prospects(settings, sources = ['canned'])
     defaults = { 'qualify_actions' => [], 'qualify_handoff' => false, 'closing_message' => CLOSING, 'welcome' => '' }
     { template: form('prospects', defaults.merge(settings), sources) }
@@ -90,7 +113,8 @@ class Motor2LiveChecks::Setup
   end
 
   def campaign(kind, brief)
-    brief = TrackingCampaigns::Motor2Brief.brief({ 'kind' => kind, 'offer_goal' => 'appointment' }.merge(brief))
+    goal = %w[offer appointments].include?(kind) ? { 'offer_goal' => 'appointment' } : {}
+    brief = TrackingCampaigns::Motor2Brief.brief({ 'kind' => kind }.merge(goal).merge(brief))
     camp = @account.tracking_campaigns.create!(name: "Revisión #{kind}", engine: '2', status: 'saved', user: admin, inbox: inbox,
                                                scheduled_for: Time.current, brief: brief)
     attend = TrackingCampaigns::CampaignAgent.starter(@account)

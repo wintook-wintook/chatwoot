@@ -189,8 +189,10 @@ module CrmBuilder::ExtraPieces # rubocop:disable Metrics/ModuleLength -- la tabl
       create: lambda { |account, user, row|
         # Avisar: solo el primer mensaje (es un aviso, no se insiste).
         touches = row['kind'] == 'communicate' ? { attempts: 1 } : nil
-        result = TrackingCampaigns::Motor2Form.new(account, user, { name: row['name'], touches: touches,
-                                                                    brief: { kind: row['kind'], offer_what: row['what'] } }).save
+        brief = { kind: row['kind'], offer_what: row['what'] }
+        # Generar citas: por correo lleva los botones agendar / dudas / no, como una campaña nueva en pantalla.
+        brief[:email_choices] = { book: true, doubts: true, no: true } if row['kind'] == 'appointments'
+        result = TrackingCampaigns::Motor2Form.new(account, user, { name: row['name'], touches: touches, brief: brief }).save
         raise ActiveRecord::RecordInvalid, TrackingCampaign.new if result[:error]
 
         result[:campaign]

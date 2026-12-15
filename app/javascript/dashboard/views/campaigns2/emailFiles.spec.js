@@ -36,7 +36,9 @@ describe('emailFiles', () => {
   it('en modo rápido por correo, «Imágenes y archivos» solo en los otros tipos', () => {
     const quick = { quick: true, isEmail: true };
     expect(visibleSteps('invite', quick)).not.toContain('files');
-    expect(visibleSteps('renew', quick)).toContain('files');
+    expect(visibleSteps('reactivate', quick)).toContain('files');
+    expect(visibleSteps('renew', quick)).not.toContain('files');
+    expect(visibleSteps('survey', quick)).not.toContain('files');
     expect(visibleSteps('communicate', { isEmail: true })).not.toContain(
       'files'
     );

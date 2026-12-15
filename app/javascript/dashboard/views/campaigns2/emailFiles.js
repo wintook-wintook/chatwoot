@@ -1,6 +1,13 @@
 // Campaña por correo — insertar (se ve al abrirlo) y adjuntar, como en Gmail (TrackingCampaigns::EmailFiles).
-// Por ahora solo estos tipos; los demás siguen mandando los de «Imágenes y archivos» con el primer correo.
-export const RICH_KINDS = ['communicate', 'invite', 'offer', 'appointments'];
+// Todos los tipos con correo menos los de antes (2026-12-15: también Recordar y Encuesta).
+export const RICH_KINDS = [
+  'communicate',
+  'invite',
+  'offer',
+  'appointments',
+  'renew',
+  'survey',
+];
 export const WIDTHS = { small: 240, medium: 480, full: 600 };
 export const MAX_BYTES = 10 * 1024 * 1024;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif'];

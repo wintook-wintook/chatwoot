@@ -248,3 +248,6 @@ class Motor2::Skills::Campaign < Motor2::Skills::Base
   # Una sola vez por contacto: lo que ya se le mandó no se repite (Motor2::Skills::Files.attach_unsent).
   def attach_rule(rule) = Motor2::Skills::Files.attach_unsent(@turn, config, state, rule)
 end
+
+Motor2::Skills::Campaign.prepend(Motor2::Skills::CampaignAfterBooking) # con cita: quién lo atiende después
+Motor2::Skills::Campaign.prepend(Motor2::Skills::CampaignSurveyEnd) # encuesta: al terminar, solo el agradecimiento

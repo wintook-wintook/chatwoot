@@ -402,6 +402,27 @@
       "paused": "Pausada",
       "finished": "Terminada"
     },
+    "EMAIL_CHOICES": {
+      "TITLE": "Botones del correo",
+      "ABOUT": "Para que conteste con un clic (casi nadie contesta un correo). Contestar el correo sigue funcionando.",
+      "NAMES": {
+        "book": "Agendar mi cita",
+        "doubts": "Tengo dudas",
+        "no": "No me interesa"
+      },
+      "HINTS": {
+        "book_any": "Lleva a la página de reservas del tipo de cita. Al agendar cuenta como cita de la campaña y ya no le escribe.",
+        "book": "Lleva a la página de reservas de «{name}». Al agendar cuenta como cita de la campaña y ya no le escribe.",
+        "doubts": "Abre una página donde puede dejar su WhatsApp y su duda; la conversación pasa a una persona (con el escalamiento de la bandeja) y la campaña deja de escribirle.",
+        "no": "Le pregunta si es «por ahora no» (solo deja esta campaña) o si ya no quiere correos (la baja de todo)."
+      },
+      "BOOK_NO_TYPE": "Elige arriba un tipo de cita que esté en la página de reservas; si no, este botón no sale.",
+      "BOOK_NOT_PUBLIC": "El tipo de cita «{name}» no está en la página de reservas: actívalo en Catálogos › Tipos de cita (Agenda avanzada). Mientras, este botón no sale.",
+      "BUTTON_TEXT": "Texto del botón",
+      "NO_PERSON": "Persona: la de «a quién lo pasa»",
+      "NO_TEAM": "Equipo: ninguno",
+      "DOUBTS_WHO_HINT": "A quién se le asigna. Sin elegir: a quien se pasan los de esta campaña o, si no hay, al dueño de la campaña."
+    },
     "RESULTS": {
       "TITLE": "Campaña",
       "SUBTITLE": "{status} · atiende {seller} · {channel}",
@@ -507,7 +528,11 @@
         "seen": "Lo vieron",
         "arrived": "Entregado, sin leer",
         "on_way": "Enviado, sin entregar",
-        "send_failed": "Falló el envío"
+        "send_failed": "Falló el envío",
+        "choice_book": "Quisieron agendar (botón del correo)",
+        "choice_doubts": "Tienen dudas (botón del correo)",
+        "choice_not_now": "Por ahora no (botón del correo)",
+        "choice_unsubscribe": "No quieren más correos (botón del correo)"
       },
       "CLOSE": "Cerrar",
       "LIST_TITLE": "Lista «{name}»",
@@ -1207,7 +1232,16 @@
         },
         "ONE_GOAL": "Puedes juntar la cotización con lo demás. La cita y la liga para comprar van una u otra: al marcar una se quita la otra.",
         "RELAY_ALWAYS": "Sin cita ni liga para comprar, la IA resuelve sus dudas y lo pasa a una persona:",
-        "SUMMARY_QUOTE_ALSO": "Si pide cotización, se la arma {how}."
+        "SUMMARY_QUOTE_ALSO": "Si pide cotización, se la arma {how}.",
+        "AFTER_BOOKING": {
+          "TITLE": "Después de agendar, ¿quién sigue la conversación?",
+          "host": "Quien atiende la cita (recomendado)",
+          "person": "Una persona o equipo",
+          "NO_PERSON": "— Persona —",
+          "NO_TEAM": "— Equipo —",
+          "HINT": "Al agendar, la conversación se le asigna y queda esperando a esa persona (con el escalamiento de la bandeja). La IA le dice al cliente que cualquier cambio se lo atiende por aquí.",
+          "SUMMARY": "Después, la conversación queda con {who}."
+        }
       },
       "ENDS_AT_VALIDITY": "Termina sola cuando vence la promoción.",
       "SILENT_TITLE": "Si contestó y luego se calla",
@@ -1241,8 +1275,8 @@
         "TAG": "Del flyer"
       },
       "TABS": {
-        "touches": "El mensaje y sus recordatorios",
-        "emails": "El correo y sus recordatorios",
+        "touches": "El mensaje y si no contesta",
+        "emails": "El correo y si no contesta",
         "info": "La información completa"
       }
     },
@@ -1271,8 +1305,8 @@
       },
       "WHO": "A quién le escribes",
       "TABS": {
-        "touches": "El mensaje y sus recordatorios",
-        "emails": "El correo y sus recordatorios",
+        "touches": "El mensaje y si no contesta",
+        "emails": "El correo y si no contesta",
         "info": "La información completa"
       },
       "PITCH": {
@@ -1564,14 +1598,19 @@
       "TEMPLATE_HINT": "Pasadas 24 horas WhatsApp solo deja mandar plantilla aprobada (Meta la cobra)."
     },
     "APPOINTMENT_REMINDER": {
-      "TITLE": "Aviso antes de su cita",
+      "TITLE": "Antes de su cita",
       "HINT": "Un día antes de la cita (o 2 horas antes si la agendó para el mismo día), a quien agendó con la campaña.",
       "PLACEHOLDER": "¡Hola {{nombre}}! Te recuerdo tu cita del {{cuando}} con {{con}}. ¿Nos confirmas que sí llegas?",
       "AI_HINT": "Para ese contacto: día, hora y con quién, retomando lo que platicó, y que confirme que sí llega.",
       "FIXED_HINT": "Sale igual para todos. Usa {{nombre}} {{cuando}} {{con}}; vacío = el texto en gris. Puedes pedírselo a Dali.",
       "TEMPLATE": "Plantilla (si no ha escrito en 24 horas)",
       "NO_TEMPLATE": "Sin plantilla (solo a quien escribió en 24 h)",
-      "TEMPLATE_HINT": "Pasadas 24 horas WhatsApp solo deja mandar plantilla aprobada. Sin plantilla, se le avisa a quien atiende la cita para que le escriba."
+      "TEMPLATE_HINT": "Pasadas 24 horas WhatsApp solo deja mandar plantilla aprobada. Sin plantilla, se le avisa a quien atiende la cita para que le escriba.",
+      "ON": "Recordarle su cita un día antes (o 2 horas antes si es el mismo día) y, si no llega, ofrecerle otro horario",
+      "BY_TYPE": "Lo decide el tipo de cita «{type}»: le recuerda su cita {hours} h antes. Aquí eliges qué le dice. Se cambia en Catálogos › Ventas › Tipos de cita.",
+      "BY_TYPE_OFF": "El tipo de cita «{type}» no tiene recordatorio: no se le manda. Se prende en Catálogos › Ventas › Tipos de cita.",
+      "BY_TYPE_CONFIRM": "Lo decide el tipo de cita «{type}»: un día antes le pide que confirme su cita (ese mensaje se lo recuerda). Se cambia en Catálogos › Ventas › Tipos de cita.",
+      "BY_TYPE_LOADING": "Lo decide el tipo de cita elegido en «Cuando le interesa»."
     },
     "LAUNCHED_HELD": "Campaña lanzada, pero todavía no salen los mensajes.",
     "CHANNEL": {

@@ -13,7 +13,8 @@ class Api::V1::Accounts::AppointmentTypesController < Api::V1::Accounts::BaseCon
   TYPE_FIELDS = [:name, :description, :color, :active, :duration_mode, :minutes, :modality, :location, :assignment,
                  :customer_chooses, :policy, :public, :position, { catalog_item_ids: [], resource_ids: [], reminder: %i[on hours_before],
                                                                    rules: %i[buffer_before buffer_after min_notice_minutes max_days_ahead
-                                                                             max_per_day slot_step_minutes confirm no_show_offer],
+                                                                             max_per_day slot_step_minutes confirm no_show_offer
+                                                                             video_link video_url],
                                                                    deposit: %i[on mode value payment_url instructions hold_hours] }].freeze
 
   before_action :check_read
@@ -26,7 +27,9 @@ class Api::V1::Accounts::AppointmentTypesController < Api::V1::Accounts::BaseCon
                    resources: BookingResource.where(account_id: Current.account.id).order(:name).as_json(only: %i[id name kind active]),
                    schedules: BookingSchedule.where(account_id: Current.account.id).where.not(user_id: nil)
                                              .as_json(only: %i[user_id weekly exceptions]),
-                   pro: pro?, can_edit: writable? }
+                   pro: pro?, can_edit: writable?,
+                   # Quién tiene Google conectado (la liga de Meet sale de su calendario: Booking::VideoLink).
+                   google_user_ids: UserCalendarIntegration.where(account_id: Current.account.id).pluck(:user_id) }
   end
 
   def create

@@ -82,6 +82,7 @@ RSpec.describe 'Motor2 campaign send rules' do # rubocop:disable RSpec/DescribeC
       camp = campaign
       trk = tracking(camp)
       now = Time.find_zone(zone).local(2026, 11, 26, 11, 0)
+      camp.update_columns(scheduled_for: now - 1.day) # rubocop:disable Rails/SkipsModelValidations -- que empezó antes de «now»
       expect(gate(trk, now)).to be_nil
 
       camp.update!(ends_at: now - 1.hour)

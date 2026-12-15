@@ -108,7 +108,10 @@ RSpec.describe TrackingCampaigns::EmailFiles do
   end
 
   it 'los otros tipos y las campañas de antes siguen igual' do
-    expect(described_class.on?(campaign([{ 'body' => 'x', 'files' => [] }], kind: 'renew'))).to be(false)
+    expect(described_class.on?(campaign([{ 'body' => 'x', 'files' => [] }], kind: 'reactivate'))).to be(false)
+    # Recordar y Encuesta, desde 2026-12-15, como los demás
+    expect(described_class.on?(campaign([{ 'body' => 'x', 'files' => [] }], kind: 'renew'))).to be(true)
+    expect(described_class.on?(campaign([{ 'body' => 'x', 'files' => [] }], kind: 'survey'))).to be(true)
     old = campaign([{ 'body' => 'x' }])
     file(old, 'flyer', { 'first' => true })
     expect(described_class.on?(old)).to be(false)

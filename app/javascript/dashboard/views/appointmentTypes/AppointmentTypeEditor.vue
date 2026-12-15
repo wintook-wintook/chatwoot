@@ -2,6 +2,8 @@
   Plan-Agenda-Citas — el editor de un tipo de cita: lo básico (duración, modalidad, quién atiende y cómo se reparte, si el
   cliente elige, recordatorio y política) y, con «Agenda avanzada», reglas, anticipo, recursos y la página de reservas.
   «Probar horarios» pide los horarios libres con estas reglas (ya guardadas).
+  2026-12-15: videollamada — «Liga de la videollamada»: Google Meet por cita (de inicio) o siempre la misma liga
+  (rules.video_link / video_url, Booking::VideoLink); avisa quién atiende sin Google conectado.
 -->
 <script>
 /* eslint-disable vue/no-mutating-props -- edita la copia que le pasa AppointmentTypes */
@@ -31,6 +33,8 @@ export default {
     pro: { type: Boolean, default: false },
     resources: { type: Array, default: () => [] },
     canEdit: { type: Boolean, default: false },
+    // Quién tiene Google conectado (la liga de Meet sale de su calendario).
+    googleUserIds: { type: Array, default: () => [] },
   },
   emits: ['close', 'saved'],
   data() {
@@ -38,6 +42,13 @@ export default {
     draft.rules = draft.rules || {};
     draft.deposit = draft.deposit || { on: false };
     draft.reminder = draft.reminder || { on: true, hours_before: 24 };
+    // Videollamada de antes con la liga en «Lugar o liga»: pasa a la liga de respaldo (ese campo ya no sale).
+    if (
+      draft.modality === 'video' &&
+      !draft.rules.video_url &&
+      /^https?:\/\/\S+$/.test(draft.location || '')
+    )
+      draft.rules.video_url = draft.location;
     return {
       draft,
       ruleFields: RULES,
@@ -51,6 +62,19 @@ export default {
   },
   computed: {
     ...mapGetters({ users: 'agents/getAgents' }),
+    isVideo() {
+      return this.draft.modality === 'video';
+    },
+    videoLink() {
+      return this.draft.rules.video_link || 'meet';
+    },
+    // Quienes atienden este tipo sin Google conectado: sus citas no llevan liga de Meet.
+    hostsWithoutGoogle() {
+      return (this.draft.hosts || [])
+        .filter(h => !this.googleUserIds.includes(h.user_id))
+        .map(h => (this.users.find(u => u.id === h.user_id) || {}).name)
+        .filter(Boolean);
+    },
     publicUrl() {
       return this.draft.public_path
         ? `${window.location.origin}${this.draft.public_path}`
@@ -66,6 +90,9 @@ export default {
     this.makeQr();
   },
   methods: {
+    setVideo(changes) {
+      this.draft.rules = { ...this.draft.rules, ...changes };
+    },
     minutesText(n) {
       return `${n} min`;
     },
@@ -225,7 +252,10 @@ export default {
                 </option>
               </select>
             </label>
-            <label v-if="draft.modality !== 'call'" class="text-sm">
+            <label
+              v-if="!['call', 'video'].includes(draft.modality)"
+              class="text-sm"
+            >
               {{ t('FIELDS.LOCATION') }}
               <input v-model="draft.location" type="text" class="!mb-0" />
             </label>
@@ -233,6 +263,67 @@ export default {
               {{ t('FIELDS.COLOR') }}
               <input v-model="draft.color" type="color" class="!mb-0 h-9" />
             </label>
+          </div>
+          <!-- Videollamada: de dónde sale su liga (Booking::VideoLink) -->
+          <div
+            v-if="isVideo"
+            class="flex flex-col gap-2 text-sm"
+            data-test="video-link"
+          >
+            <span class="font-medium">{{ t('VIDEO.TITLE') }}</span>
+            <label
+              v-for="mode in ['meet', 'fixed']"
+              :key="mode"
+              class="flex items-start gap-2 mb-0"
+            >
+              <input
+                type="radio"
+                class="!m-0 mt-1"
+                :checked="videoLink === mode"
+                :data-test="`video-link-${mode}`"
+                @change="setVideo({ video_link: mode })"
+              />
+              <span>
+                {{ t(`VIDEO.${mode.toUpperCase()}`) }}
+                <span class="block text-xs text-slate-500">
+                  {{ t(`VIDEO.${mode.toUpperCase()}_HINT`) }}
+                </span>
+              </span>
+            </label>
+            <label class="flex flex-col gap-1 mb-0">
+              <span class="text-xs text-slate-600">
+                {{ videoLink === 'fixed' ? t('VIDEO.URL') : t('VIDEO.BACKUP') }}
+              </span>
+              <input
+                :value="draft.rules.video_url || ''"
+                type="url"
+                maxlength="500"
+                class="!mb-0"
+                :placeholder="t('VIDEO.PLACEHOLDER')"
+                data-test="video-url"
+                @input="setVideo({ video_url: $event.target.value.trim() })"
+              />
+            </label>
+            <p
+              v-if="videoLink === 'fixed' && !draft.rules.video_url"
+              class="m-0 text-xs text-amber-700"
+            >
+              {{ t('VIDEO.URL_MISSING') }}
+            </p>
+            <p
+              v-if="videoLink === 'meet' && hostsWithoutGoogle.length"
+              class="m-0 text-xs text-amber-700"
+              data-test="video-no-google"
+            >
+              {{
+                t(
+                  draft.rules.video_url
+                    ? 'VIDEO.NO_GOOGLE_BACKUP'
+                    : 'VIDEO.NO_GOOGLE',
+                  { names: hostsWithoutGoogle.join(', ') }
+                )
+              }}
+            </p>
           </div>
         </section>
 

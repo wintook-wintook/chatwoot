@@ -65,7 +65,7 @@ class TrackingCampaigns::Motor2Simulation
     return { channel: 'email', subject: subject, source: 'ai' } unless body
 
     { channel: 'email', subject: subject, source: 'campaign',
-      text: TrackingCampaigns::EmailFiles.readable(Motor2::CampaignTouch.fill(body, @contact)) }
+      text: TrackingCampaigns::EmailFiles.readable(Motor2::CampaignTouch.fill(body, @contact, @campaign)) }
   end
 
   # Sin plantilla para ese toque: solo sale si el contacto escribió en las últimas 24 h (lo escribe el vendedor).

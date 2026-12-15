@@ -4,6 +4,8 @@
   v-model: el id del tipo ('' = ninguno).
   offer (.sync, 2026-12-09): cómo le ofrece la cita — slots (horarios en el chat), link (la liga de la página de reservas)
   o both. La liga solo con un tipo público (Booking::AgentSettings); si no, sale el aviso y vale «horarios».
+  2026-12-15: cada opción marca si es la elegida — los tipos llegan después de pintar la lista y, solo con :value, al
+  volver a la pestaña se veía vacía aunque el tipo seguía guardado.
 -->
 <script>
 import AppointmentTypesAPI from 'dashboard/api/appointmentTypes';
@@ -49,8 +51,13 @@ export default {
       class="!mb-0"
       @change="$emit('input', $event.target.value)"
     >
-      <option value="">{{ t('NONE') }}</option>
-      <option v-for="type in types" :key="type.id" :value="type.id">
+      <option value="" :selected="!value">{{ t('NONE') }}</option>
+      <option
+        v-for="type in types"
+        :key="type.id"
+        :value="type.id"
+        :selected="String(type.id) === String(value)"
+      >
         {{ type.name }}
       </option>
     </select>

@@ -6,6 +6,8 @@
 #   TrackingCampaigns::Motor2Check.new(campaign).call → [{ key:, level: 'ok' | 'warning' | 'error', text: }]
 #   #ready? → sin rojos
 class TrackingCampaigns::Motor2Check
+  include TrackingCampaigns::Motor2RelayCheck
+
   def initialize(campaign)
     @campaign = campaign
     @brief = campaign.brief.to_h
@@ -13,7 +15,7 @@ class TrackingCampaigns::Motor2Check
   end
 
   # Cada parte por separado: si una truena, sale como aviso (con la causa en el log) y la revisión sigue.
-  PARTS = %i[seller ai offer knowledge appointment audience channel list_items domain_items touch_items plan_whatsapp_flow
+  PARTS = %i[seller ai offer knowledge appointment email_choices audience channel list_items domain_items touch_items plan_whatsapp_flow
              plan_seller_templates plan_cost relay window validity plan_capacity reminders].freeze
 
   # Lo que pide la pantalla. sends: cuándo sale de verdad («lunes 14/12 a las 9:00»), nil si sale en cuanto se lanza.
@@ -41,7 +43,8 @@ class TrackingCampaigns::Motor2Check
 
   PART_NAMES = { domain_items: 'el dominio del correo', touch_items: 'los toques', knowledge: 'lo que sabe y sus archivos',
                  plan_whatsapp_flow: 'el flujo de WhatsApp', plan_seller_templates: 'las plantillas', plan_cost: 'el costo',
-                 plan_capacity: 'la capacidad', list_items: 'la lista', reminders: 'los recordatorios' }.freeze
+                 plan_capacity: 'la capacidad', list_items: 'la lista', reminders: 'los recordatorios',
+                 email_choices: 'los botones del correo' }.freeze
 
   %i[whatsapp_flow seller_templates cost capacity].each { |name| define_method(:"plan_#{name}") { plan.public_send(name) } }
 
@@ -73,6 +76,24 @@ class TrackingCampaigns::Motor2Check
     return item(:appointment, 'ok', text) if text
 
     item(:appointment, 'error', 'La meta es agendar cita, pero no hay con quién: elige los calendarios en «Cuando le interesa».')
+  end
+
+  # Generar citas por correo: «Agendar mi cita» necesita la página de reservas del tipo de cita (TrackingCampaigns::EmailChoices).
+  def email_choices
+    choices = TrackingCampaigns::EmailChoices
+    return nil unless choices.applies?(@campaign)
+
+    on = choices::CHOICES.select { |c| choices.settings(@campaign)[c] == true }
+    return nil if on.empty?
+
+    if on.include?('book') && choices.book_url(@campaign).blank?
+      return item(:email_choices, 'warning',
+                  'El botón «Agendar mi cita» no saldrá: el tipo de cita no está en la página de reservas (Agenda avanzada). ' \
+                  'Actívalo en el tipo de cita o apaga ese botón.')
+    end
+
+    names = on.map { |c| "«#{choices.text(@campaign, c)}»" }
+    item(:email_choices, 'ok', "El correo lleva los botones #{names.to_sentence(two_words_connector: ' y ', last_word_connector: ' y ')}.")
   end
 
   def offer
@@ -226,39 +247,6 @@ class TrackingCampaigns::Motor2Check
            end
     weight = TrackingCampaigns::EmailFiles.check(@campaign, attempts)
     [subject, body, weight && item(:touch_weight, *weight)].compact
-  end
-
-  def relay
-    return nil if @brief['kind'] == 'survey'
-
-    merged = answers.merge(TrackingCampaigns::Motor2Brief.relay_answers(@brief))
-    person = merged['user_id'].present? || merged['team_id'].present?
-    return relay_to_agent(person) unless only_person? || merged['relay'] == 'person'
-    return item(:relay, 'ok', "#{relay_when}, lo pasa a la persona o equipo que elegiste.") if person
-    return item(:relay, 'warning', 'Si alguien pide hablar con una persona, no hay a quién pasarlo: elige una persona o un equipo.') if only_person?
-
-    item(:relay, 'error', "No hay a quién pasar a los interesados: elige persona o equipo en #{relay_step}.")
-  end
-
-  # Solo se pasa al que pide una persona: Invitar, Comunicar y cuando lo hace por su cuenta (compra, paga).
-  def only_person? = %w[invite communicate].include?(@brief['kind']) || %w[external done].include?(@brief['offer_goal'])
-
-  def relay_when = only_person? ? 'Si pide hablar con una persona' : 'Si le interesa'
-
-  # Con «lo paso a alguien» se elige en la pestaña propia; si no (cita, compra en línea, ya pagó), en «Cómo platica».
-  def relay_step
-    return '«Cómo platica»' unless @brief['offer_goal'] == 'relay'
-
-    @brief['kind'] == 'renew' ? '«Cómo se paga»' : '«Cuando le interesa»'
-  end
-
-  # Al agente de la bandeja: si la bandeja no tiene agente que atienda, cae a la persona del vendedor.
-  def relay_to_agent(person)
-    agent = @campaign.inbox && Motor2::InboxRouter.principal(@campaign.account_id, @campaign.inbox_id)
-    return item(:relay, 'ok', "Si le interesa, lo pasa a «#{agent.name}», el agente de la bandeja.") if agent
-    return item(:relay, 'warning', 'La bandeja no tiene agente que atienda: los interesados pasan a la persona o equipo.') if person
-
-    item(:relay, 'error', 'La bandeja no tiene agente que atienda y no hay persona o equipo: los interesados quedarían sin nadie.')
   end
 
   def attempts = (@touches['attempts'].presence || 1).to_i

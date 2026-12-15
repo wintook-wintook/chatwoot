@@ -105,6 +105,11 @@ es:
   capabilities:
     turned_off: "«%{name}» está apagada: el Administrador prende su módulo en Ajustes › Tu empresa › Módulos."
   booking:
+    video:
+      line: "Entra aquí a tu videollamada: %{url}"
+      pending: "En un momento te mando la liga de la videollamada."
+      later: "Esta es la liga de tu videollamada del %{when}: %{url}"
+    reminder: "Hola %{name}. Te recordamos tu cita de %{type} el %{when} con %{company}. Si necesitas cambiarla, dinos."
     confirm: "Hola %{name}. Te recordamos tu cita de %{type} el %{when} con %{company}. ¿Nos confirmas que vienes? Si necesitas cambiarla, dinos."
     deposit_expired: "Tu cita de %{type} del %{when} se canceló porque no recibimos el anticipo. Si aún la quieres, escríbenos y la volvemos a agendar."
     no_show: "Hola %{name}, te esperamos en tu cita de %{type}. ¿Quieres agendar otra fecha? Aquí eliges el horario: %{url}"
@@ -578,6 +583,30 @@ es:
       not_found: 'Mantenimiento no encontrado'
       asset_not_found: 'Equipo no encontrado'
   # prospeccion V4 — baja desde el enlace de un correo del Agente IA
+  campaign_choices:
+    demo: "Es una prueba: así lo verá tu cliente. No se guarda nada ni se avisa a nadie."
+    buttons:
+      book: "Agendar mi cita"
+      doubts: "Tengo dudas"
+      "no": "No me interesa"
+    doubts:
+      title: "Con gusto resolvemos tus dudas"
+      body: "Alguien de %{name} te contactará. Si quieres, déjanos tu WhatsApp y tu duda para atenderte más rápido."
+      phone: "Tu WhatsApp (opcional)"
+      phone_hint: "10 dígitos"
+      question: "Tu duda (opcional)"
+      send: "Quiero que me contacten"
+    "no":
+      title: "Gracias por avisarnos"
+      body: "¿Qué prefieres?"
+      not_now: "Por ahora no, en otra ocasión sí"
+      unsubscribe: "No quiero recibir más correos"
+    done:
+      title: "¡Listo!"
+      doubts: "%{name} ya recibió tu mensaje y alguien te contactará pronto."
+      not_now: "No te escribiremos más sobre esto. %{name} podrá buscarte en otra ocasión."
+      unsubscribe: "%{name} ya no te enviará más correos."
+      booked: "Tu cita ya quedó agendada con %{name}."
   public_campaign_survey:
     title: "Tu opinión nos importa"
     body: "Contesta estas preguntas de %{name}. Toma menos de un minuto."

@@ -22,7 +22,7 @@ import WizardTabs from './WizardTabs.vue';
 import SubTabs from './SubTabs.vue';
 import AgentVoice from './AgentVoice.vue';
 import AgentTone from './AgentTone.vue';
-import AttendHours from './AttendHours.vue';
+import InboxEscalation from './InboxEscalation.vue';
 import AgentBusiness from './AgentBusiness.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
 import PriceQuote, { flowOf, settingsFor } from './PriceQuote.vue';
@@ -174,7 +174,7 @@ export default {
     TemplateEye,
     AgentVoice,
     AgentTone,
-    AttendHours,
+    InboxEscalation,
     WizardTabs,
     SubTabs,
     AgentBusiness,
@@ -304,13 +304,9 @@ export default {
     },
     // Con un tipo de cita y Agenda avanzada, los avisos al cliente los define el tipo (Motor2::AppointmentNotice).
     typeOwnsNotices() {
-      return (
-        !!this.form.settings.appointment_type_id &&
-        this.$store.getters['accounts/hasCapability'](
-          Number(this.$route.params.accountId),
-          'booking_pro'
-        )
-      );
+      // 2026-12-15: con tipo de cita, el tipo decide si y cuándo (Booking::Reminder), con o sin Agenda avanzada; la
+      // plantilla para después de 24 h sigue siendo la del agente.
+      return !!this.form.settings.appointment_type_id;
     },
     contactFields() {
       return CONTACT_FIELDS;
@@ -1236,8 +1232,11 @@ export default {
               >
                 {{ t('FIELDS.APPOINTMENT_NOTICE_BY_TYPE') }}
               </p>
-              <template v-else-if="appointment">
-                <label class="flex items-start gap-2 text-sm">
+              <template v-if="appointment">
+                <label
+                  v-if="!typeOwnsNotices"
+                  class="flex items-start gap-2 text-sm"
+                >
                   <input
                     v-model="form.settings.appointment_notice.on"
                     type="checkbox"
@@ -1247,7 +1246,8 @@ export default {
                 </label>
                 <label
                   v-if="
-                    form.settings.appointment_notice.on && waTemplates.length
+                    (typeOwnsNotices || form.settings.appointment_notice.on) &&
+                    waTemplates.length
                   "
                   class="block"
                 >
@@ -1287,10 +1287,7 @@ export default {
               <h4 class="m-0 text-sm font-semibold">
                 {{ t('FOLLOW_STAGES.SELLER') }}
               </h4>
-              <AttendHours
-                v-model="form.settings.attend_hours"
-                :inbox-ids="form.inbox_ids"
-              />
+              <InboxEscalation :inbox-ids="form.inbox_ids" />
             </section>
           </template>
 

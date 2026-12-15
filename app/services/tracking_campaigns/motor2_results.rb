@@ -20,7 +20,10 @@
 class TrackingCampaigns::Motor2Results
   GROUPS = %w[replied auto_replied interested relayed appointment not_interested no_reply in_progress not_read clicked confirmed declined low_score
               failed bounced achieved not_now future_yes unpaid held
-              seen arrived on_way send_failed].freeze
+              seen arrived on_way send_failed choice_book choice_doubts choice_not_now choice_unsubscribe].freeze
+  # Generar citas por correo: lo que eligió con los botones (TrackingCampaigns::EmailChoices; «booked» cuenta en «Quiso agendar»).
+  CHOICE_GROUPS = { 'choice_book' => %w[book booked], 'choice_doubts' => %w[doubts], 'choice_not_now' => %w[not_now],
+                    'choice_unsubscribe' => %w[unsubscribe] }.freeze
   MAX_LIST = 500
   ATTRIBUTION = 30.days
   FINISHED = %w[completed cancelled].freeze
@@ -108,7 +111,19 @@ class TrackingCampaigns::Motor2Results
   def offer_results
     { what: @campaign.brief.to_h['offer_what'], interested: interested.count, relayed: relayed.count,
       appointment: appointment.count, achieved: achieved.count, won: quotes.won.count, won_total: quotes.won.sum(:total).to_f }
+      .merge(choice_counts)
   end
+
+  def choice_counts
+    return {} if @campaign.brief.to_h['email_choices'].blank?
+
+    CHOICE_GROUPS.keys.index_with { |group| choice_scope(group).count }.transform_keys(&:to_sym)
+  end
+
+  def choice_scope(group) = @trackings.where("contact_trackings.motor2_state->>'email_choice' IN (?)", CHOICE_GROUPS.fetch(group))
+
+  # Los grupos de los botones (choice_book…) para abrir su lista.
+  CHOICE_GROUPS.each_key { |group| define_method(group) { choice_scope(group) } }
 
   # Recordar: pagaron (lo dijeron o la palabra clave) y lo que falta por cobrar de los contratos de los que no.
   def renew_results

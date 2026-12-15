@@ -51,7 +51,7 @@ class TrackingCampaigns::CopyContext
     event = function&.event if kind == 'invite'
     return nil unless event
 
-    when_text = Motor2::Skills::Appointments.label(event.starts_at.in_time_zone(config.zone))
+    when_text = Motor2::DayPeriod.label(event.starts_at.in_time_zone(config.zone))
     ["- El evento: «#{event.name}», #{when_text}", event.location.presence && "en #{event.location}",
      event.description.presence && "— #{event.description.to_s.squish.first(500)}"].compact.join(' ')
   end

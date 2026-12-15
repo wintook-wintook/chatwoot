@@ -69,7 +69,8 @@ class Api::V1::Accounts::Motor2CampaignsController < Api::V1::Accounts::BaseCont
   def run_case = render(json: campaign_cases.run(params[:key]))
 
   def test_email
-    data = { to: params[:to], subject: params[:subject], body: params[:body], signature: test_signature, files: params[:files] }
+    data = { to: params[:to], subject: params[:subject], body: params[:body], signature: test_signature, files: params[:files],
+             email_choices: params[:email_choices], appointment_type_id: params[:appointment_type_id] }
     result = TrackingCampaigns::TestEmail.new(current_user, data, saved_campaign).call
     result[:error] ? render_error(result[:error]) : render(json: result)
   end

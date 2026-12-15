@@ -85,8 +85,9 @@ class Motor2::Functions::CampaignSeller
 
   def communicate? = purpose == 'communicate'
 
-  # Recomienda y cotiza del Catálogo: no en Encuesta, Comunicar ni Generar citas.
-  def sells? = !survey? && !communicate? && purpose != 'appointments'
+  # Recomienda y cotiza del Catálogo: no en Encuesta, Comunicar, Generar citas ni Recordar (2026-12-15: a «me interesa
+  # renovar» buscaba en el Catálogo y contestaba «no tenemos póliza anual»).
+  def sells? = !survey? && !communicate? && %w[appointments renew].exclude?(purpose)
 
   # Comunicar no tiene seguimiento corto: las repeticiones son las que programó la empresa.
   def follow_up = communicate? ? nil : super
@@ -172,13 +173,14 @@ class Motor2::Functions::CampaignSeller
 
   # LA CAMPAÑA (también la usa el entrenador del probador).
   def offer_block
-    lines = ["LA CAMPAÑA — para qué es: #{PURPOSE_TEXT[voice]}"]
-    lines << "- Qué cuenta como logrado: #{format(GOAL_TEXT[goal], kw: keyword)}"
-    lines << "- Qué: #{answer(:offer_what)}" if answer(:offer_what).present?
-    lines << event_line if invite? && event
-    lines << content_line if content.present?
-    lines.join("\n")
+    ["LA CAMPAÑA — para qué es: #{PURPOSE_TEXT[voice]}", "- Qué cuenta como logrado: #{format(GOAL_TEXT[goal], kw: keyword)}",
+     ("- Qué: #{answer(:offer_what)}" if answer(:offer_what).present?), after_booking_line, (event_line if invite? && event),
+     (content_line if content.present?)].compact.join("\n")
   end
+
+  # Con cita: quién lo atiende después. Sin cita y «pasarlo»: que no ofrezca agendar (2026-12-15: «¿te paso con alguien para
+  # agendarlo?» sin que hubiera cita).
+  def after_booking_line = TrackingCampaigns::AfterBooking.line(answer(:after_booking), config.account, appointment?, goal)
 
   AUDIENCE_FACTS = %w[audience not_for].freeze
 
@@ -229,7 +231,7 @@ class Motor2::Functions::CampaignSeller
   private
 
   def event_line
-    when_text = Motor2::Skills::Appointments.label(event.starts_at.in_time_zone(config.zone))
+    when_text = Motor2::DayPeriod.label(event.starts_at.in_time_zone(config.zone))
     ["- El evento: «#{event.name}», #{when_text}", event_end, *event_extras].compact.join(' ')
   end
 

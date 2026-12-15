@@ -3,7 +3,7 @@
 #   arma      el agente y sus datos de prueba (Motor2LiveChecks::Setup)
 #   turnos    lo que escribe el cliente y lo que se revisa de la respuesta:
 #     not_empty · lines (con renglones) · slots_written (si buscó horarios, los escribió) · closing_once
-#     [tool, nombre] · [tool_arg, nombre, argumento] · [includes, texto] · [decision, handoff]
+#     [tool, nombre] · [no_tool, nombre] · [tool_arg, nombre, argumento] · [includes, texto] · [decision, handoff]
 #     [mentions, lista] (todos) · [only_from, lista, mínimo] (solo de esa lista y al menos N)
 #     needs_calendar (si no hay Google Calendar conectado, el turno no se revisa)
 # Listas: in_range (autos de 100 a 200 mil) · all_cars (todos los autos de prueba).
@@ -54,3 +54,37 @@
   turnos:
     - ['¿el diagnóstico de verdad es gratis?', [not_empty, [includes, gratis]]]
     - ['sí me interesa, ¿qué horarios tienes?', [needs_calendar, not_empty, slots_written]]
+- grupo: campanas
+  nombre: 'Comunicar: duda y gracias'
+  arma: communicate
+  turnos:
+    - ['¿Desde cuándo cierran?', [not_empty, [includes, '24']]]
+    - ['¿me venden un minisplit?', [not_empty]]
+    - ['gracias', [not_empty]]
+- grupo: campanas
+  nombre: 'Invitar: confirma, pregunta después y cancela'
+  arma: invite
+  turnos:
+    - ['¿A qué hora es?', [not_empty, [includes, '10']]]
+    - ['Sí voy, ahí estaré', [not_empty, [tool, confirmar_asistencia]]]
+    - ['¿hay estacionamiento?', [not_empty]]
+    - ['al final no voy a poder ir', [not_empty]]
+- grupo: campanas
+  nombre: 'Recordar: le interesa y ya pagó'
+  arma: renew
+  turnos:
+    - ['Sí, me interesa renovar', [not_empty, [no_tool, recomendar]]]
+    - ['¿Cómo pago?', [not_empty, [includes, 'BBVA']]]
+    - ['Ya pagué, te mando el comprobante', [not_empty, [tool, ya_lo_hizo]]]
+- grupo: campanas
+  nombre: 'Encuesta: contesta todo'
+  arma: survey
+  turnos:
+    - ['Sí, claro', [not_empty, [includes, '0 al 10']]]
+    - ['9', [not_empty, [tool, guardar_respuesta]]]
+    - ['Que contesten más rápido', [not_empty, [tool, guardar_respuesta]]]
+- grupo: campanas
+  nombre: 'Encuesta: no quiere contestar'
+  arma: survey
+  turnos:
+    - ['No quiero contestar encuestas', [not_empty, [tool, no_contactar]]]

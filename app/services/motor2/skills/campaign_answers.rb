@@ -107,7 +107,8 @@ module Motor2::Skills::CampaignAnswers
     return { error: 'Ya contestó todas: agradécele.' } unless question
     return { error: NOT_AN_ANSWER } unless answers?(question)
 
-    survey[number.to_s] = { 'respuesta' => args['respuesta'].to_s.first(500), 'calificacion' => args['calificacion'] }.compact
+    # La calificación solo en las preguntas de calificación (2026-12-15: una abierta se guardaba con el «9» de la anterior).
+    survey[number.to_s] = TrackingCampaigns::SurveyItems.answer(function.survey_items, number, args)
     state['survey'] = survey
     trace.event(:encuesta, "#{number}: #{args['respuesta']}")
     after_answer

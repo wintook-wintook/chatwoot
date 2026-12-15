@@ -9,6 +9,7 @@
 -->
 <script>
 import ReplyWait from 'dashboard/views/readyAgents/ReplyWait.vue';
+import InboxEscalation from 'dashboard/views/readyAgents/InboxEscalation.vue';
 import closingPreview, {
   closingVarsText,
 } from 'dashboard/views/readyAgents/closingPreview';
@@ -25,6 +26,7 @@ export default {
   name: 'CampaignTalk',
   components: {
     ReplyWait,
+    InboxEscalation,
     CampaignAttend,
     CampaignReplies,
     FoldSection,
@@ -37,6 +39,8 @@ export default {
     users: { type: Array, default: () => [] },
     teams: { type: Array, default: () => [] },
     quick: { type: Boolean, default: false },
+    // Las bandejas de la campaña: si avisan y escalan cuando nadie le contesta (InboxEscalation).
+    inboxIds: { type: Array, default: () => [] },
   },
   emits: ['update:brief', 'update:attend', 'go'],
   data() {
@@ -185,6 +189,8 @@ export default {
         </span>
       </label>
     </section>
+    <!-- Si nadie le contesta después de pasarlo: lo decide la bandeja (2026-12-15) -->
+    <InboxEscalation :inbox-ids="inboxIds" />
 
     <template v-if="!quick">
       <NotFoundRule

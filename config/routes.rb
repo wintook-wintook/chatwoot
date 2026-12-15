@@ -1660,6 +1660,9 @@ Rails.application.routes.draw do
   post 'baja/:token', to: 'public/opt_outs#create'
   # Campaña con Vendedor IA — clic en una liga de un correo de campaña (TrackingCampaigns::ClickLink)
   get 'c/:token', to: 'public/campaign_clicks#show', as: :public_campaign_click
+  # Campaña con IA — los botones del correo de Generar citas (TrackingCampaigns::EmailChoices): agendar, dudas, no
+  get  'respuesta/:choice/:token', to: 'public/campaign_choices#show', as: :public_campaign_choice, constraints: { choice: /agendar|dudas|no/ }
+  post 'respuesta/:choice/:token', to: 'public/campaign_choices#create', constraints: { choice: /agendar|dudas|no/ }
   # Campaña con IA — Encuesta por correo (TrackingCampaigns::SurveyLink): GET las preguntas, POST las guarda
   # Plan-Agenda-Citas (Agenda avanzada) — la página pública de reservas de un tipo de cita
   get  'reservar/:token', to: 'public/bookings#show', as: :public_booking

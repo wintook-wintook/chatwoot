@@ -68,8 +68,23 @@ class TrackingCampaigns::RenewEnroll
   # Las fechas de sus toques que no han pasado (si todas pasaron, ya).
   def schedule(due)
     zone = TrackingCampaigns::Zone.for(@campaign.inbox)
-    times = @source['offsets'].map { |days| zone.local(due.year, due.month, due.day, HOUR) - days.days }
-    upcoming = times.select(&:future?)
+    times = @source['offsets'].map { |days| before_closed(zone.local(due.year, due.month, due.day, HOUR) - days.days) }
+    upcoming = times.select(&:future?).uniq(&:to_date)
     upcoming.presence || [Time.current]
+  end
+
+  # Si ese día la bandeja no abre (fin de semana o día cerrado), el envío se correría al siguiente día hábil y el
+  # «vence hoy» llegaría ya vencido (2026-12-15): se adelanta al día hábil ANTERIOR.
+  MAX_BACK = 6
+
+  def before_closed(time)
+    clock = TrackingCampaigns::Schedule.new(@campaign)
+    MAX_BACK.times do
+      sent = clock.motor2_time(time)
+      return time if sent.nil? || sent.to_date == time.to_date
+
+      time -= 1.day
+    end
+    time
   end
 end

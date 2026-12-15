@@ -23,6 +23,7 @@ module Motor2::CampaignTouch
     return TrackingCampaigns::EmailRepeats.remembered(tracking) unless body
 
     body = TrackingCampaigns::SurveyLink.append(campaign, tracking, fill(body, tracking.contact, campaign))
+    body = TrackingCampaigns::EmailChoices.append(campaign, tracking, body) # Generar citas: agendar / dudas / no
     TrackingCampaigns::EmailFiles.expand(TrackingCampaigns::ClickLink.wrap(body, tracking), campaign, tracking: tracking)
   end
 
@@ -31,7 +32,8 @@ module Motor2::CampaignTouch
     campaign = tracking.tracking_campaign
     return text unless text.present? && campaign&.motor2? && tracking.inbox&.email?
 
-    text = TrackingCampaigns::ClickLink.wrap(TrackingCampaigns::SurveyLink.append(campaign, tracking, text), tracking)
+    text = TrackingCampaigns::EmailChoices.append(campaign, tracking, TrackingCampaigns::SurveyLink.append(campaign, tracking, text))
+    text = TrackingCampaigns::ClickLink.wrap(text, tracking)
     text = TrackingCampaigns::EmailFiles.around(campaign, tracking.attempt_count + 1, text)
     TrackingCampaigns::EmailRepeats.remember(tracking, TrackingCampaigns::EmailFiles.expand(text, campaign, tracking: tracking))
   end

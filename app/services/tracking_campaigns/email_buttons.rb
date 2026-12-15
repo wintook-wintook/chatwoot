@@ -31,6 +31,31 @@ class TrackingCampaigns::EmailButtons
     paragraph.replace(button_html(link['href'], link.text.strip))
   end
 
+  # Los botones de Generar citas (TrackingCampaigns::EmailChoices): «Tengo dudas» con borde y «No me interesa» como
+  # liga discreta en gris, para que no le quiten la atención a «Agendar mi cita».
+  SECONDARY = %r{/respuesta/dudas/}
+  QUIET = %r{/respuesta/no/}
+
+  def quiet_html(href, text)
+    '<p style="margin: 8px 0; font-family: Arial, Helvetica, sans-serif; font-size: 13px;">' \
+      "<a href=\"#{CGI.escapeHTML(href)}\" target=\"_blank\" style=\"color: #64748b; text-decoration: underline;\">#{CGI.escapeHTML(text)}</a></p>"
+  end
+
+  def secondary_html(href, text)
+    link_style = 'display: inline-block; padding: 9px 19px; font-family: Arial, Helvetica, sans-serif; font-size: 15px; ' \
+                 "font-weight: bold; line-height: 20px; color: #{COLOR}; text-decoration: none; " \
+                 "background-color: #{TEXT_COLOR}; border: 1px solid #{COLOR}; border-radius: 6px;"
+    <<~HTML
+      <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin: 12px 0;">
+        <tr>
+          <td align="center" bgcolor="#{TEXT_COLOR}" style="border-radius: 6px; background-color: #{TEXT_COLOR};">
+            <a href="#{CGI.escapeHTML(href)}" target="_blank" style="#{link_style}">#{CGI.escapeHTML(text)}</a>
+          </td>
+        </tr>
+      </table>
+    HTML
+  end
+
   # El párrafo trae una sola liga, sin más texto alrededor, y la liga tiene texto propio (no una imagen).
   def lone_link(paragraph)
     elements = paragraph.element_children
@@ -44,6 +69,9 @@ class TrackingCampaigns::EmailButtons
   end
 
   def button_html(href, text)
+    return quiet_html(href, text) if href.to_s.match?(QUIET)
+    return secondary_html(href, text) if href.to_s.match?(SECONDARY)
+
     link_style = 'display: inline-block; padding: 10px 20px; font-family: Arial, Helvetica, sans-serif; font-size: 15px; ' \
                  "font-weight: bold; line-height: 20px; color: #{TEXT_COLOR}; text-decoration: none; " \
                  "background-color: #{COLOR}; border-radius: 6px;"

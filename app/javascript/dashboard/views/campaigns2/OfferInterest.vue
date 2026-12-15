@@ -11,20 +11,28 @@
   Generar citas (appointments): una sola casilla, «Agendarle una cita» (marcada de inicio); sin marcarla, lo pasa a una persona.
   2026-12-15: en Vender productos son casillas, como «Al calificar» de Agentes listos (antes radios dentro de radios):
   cotización (se junta con lo demás) · cita o liga para comprar (una u otra) · sin cita ni liga, lo pasa a una persona.
-  .sync: brief (offer_goal, goal_keyword, links, relay, relay_user_id, relay_team_id) · attend (settings)
+  2026-12-15: Generar citas por correo — «Botones del correo» (EmailChoices.vue): agendar / dudas / no.
+  .sync: brief (offer_goal, goal_keyword, links, relay, relay_user_id, relay_team_id, email_choices) · attend (settings)
 -->
 <script>
 import QuoteMode from 'dashboard/views/readyAgents/QuoteMode.vue';
-import AfterHandoff from 'dashboard/views/readyAgents/AfterHandoff.vue';
+import InboxEscalation from 'dashboard/views/readyAgents/InboxEscalation.vue';
 import AppointmentTypePicker from 'dashboard/views/readyAgents/AppointmentTypePicker.vue';
 import RelayPicker from './RelayPicker.vue';
+import EmailChoices from './EmailChoices.vue';
 
 // Vender productos: las casillas (la cotización va aparte de la meta; la cita y la liga, una u otra).
 const CHECKS = ['quote', 'appointment', 'external'];
 
 export default {
   name: 'OfferInterest',
-  components: { QuoteMode, AfterHandoff, RelayPicker, AppointmentTypePicker },
+  components: {
+    QuoteMode,
+    InboxEscalation,
+    RelayPicker,
+    AppointmentTypePicker,
+    EmailChoices,
+  },
   props: {
     brief: { type: Object, required: true },
     attend: { type: Object, default: null },
@@ -34,7 +42,7 @@ export default {
     calendarUsers: { type: Array, default: () => [] },
     sources: { type: Array, default: () => [] },
     templates: { type: Array, default: () => [] },
-    // La bandeja de la campaña: con escalamiento, ese manda sobre el plazo para atender (AttendHours).
+    // La bandeja de la campaña: si avisa y escala cuando nadie le contesta (InboxEscalation).
     inboxIds: { type: Array, default: () => [] },
     quick: { type: Boolean, default: false },
     isEmail: { type: Boolean, default: false },
@@ -116,6 +124,17 @@ export default {
       const hours = Number(this.settings.attend_hours) || 0;
       return hours ? this.t('SUMMARY_HOURS', { hours }) : '';
     },
+    // Generar citas por correo: los botones agendar / dudas / no (EmailChoices.vue).
+    emailChoicesOn() {
+      return this.appointments && this.isEmail;
+    },
+    chosenType() {
+      return (
+        this.appointmentTypes.find(
+          x => String(x.id) === String(this.appointmentType)
+        ) || null
+      );
+    },
     appointmentTypeName() {
       const type = this.appointmentTypes.find(
         x => String(x.id) === String(this.appointmentType)
@@ -151,10 +170,30 @@ export default {
               params
             )
           : this.t(`SUMMARY.${this.choice}`, params);
-      // Cotización junto con la cita o la liga.
-      return this.quoteOn && this.goal !== 'relay' && !this.appointments
-        ? `${this.t('SUMMARY_QUOTE_ALSO', params)} ${base}`
-        : base;
+      // Cotización junto con la cita o la liga; con cita, quién sigue la conversación.
+      const withQuote =
+        this.quoteOn && this.goal !== 'relay' && !this.appointments
+          ? `${this.t('SUMMARY_QUOTE_ALSO', params)} ${base}`
+          : base;
+      return this.goal === 'appointment'
+        ? `${withQuote} ${this.t('AFTER_BOOKING.SUMMARY', {
+            who: this.afterBookingWho,
+          })}`
+        : withQuote;
+    },
+    // Después de agendar: quien atiende la cita (de inicio) o una persona o equipo.
+    afterBooking() {
+      return this.brief.after_booking || { to: 'host' };
+    },
+    afterBookingWho() {
+      if (this.afterBooking.to !== 'person') return this.calendarNames;
+      const user = this.users.find(
+        u => String(u.id) === String(this.afterBooking.user_id)
+      );
+      const team = this.teams.find(
+        x => String(x.id) === String(this.afterBooking.team_id)
+      );
+      return (user || team || {}).name || this.t('WHO.nobody');
     },
     // Ofrecer (2026-12-15): el tipo de cita de Agenda avanzada pone quién atiende, duración, modalidad y lugar.
     withTypes() {
@@ -214,6 +253,14 @@ export default {
       return this.appointments
         ? this.$t(`CAMPAIGNS2.APPT_FLOW.INTEREST.ABOUT.${choice}`)
         : this.t(`ABOUT.${choice}`);
+    },
+    setAfterBooking(changes) {
+      const next = { ...this.afterBooking, ...changes };
+      if (next.to === 'host') {
+        delete next.user_id;
+        delete next.team_id;
+      }
+      this.setBrief({ after_booking: next });
     },
     setBrief(changes) {
       this.$emit('update:brief', { ...this.brief, ...changes });
@@ -353,6 +400,60 @@ export default {
             {{ u.name }}
           </label>
         </div>
+        <!-- Después de agendar, quién sigue la conversación (TrackingCampaigns::AfterBooking) -->
+        <div
+          v-if="c === 'appointment'"
+          class="flex flex-col gap-1"
+          data-test="after-booking"
+        >
+          <span class="field-label">{{ t('AFTER_BOOKING.TITLE') }}</span>
+          <label
+            v-for="to in ['host', 'person']"
+            :key="to"
+            class="flex items-start gap-2 mb-0 text-sm"
+          >
+            <input
+              type="radio"
+              class="!m-0 mt-1"
+              :checked="afterBooking.to === to"
+              :data-test="`after-booking-${to}`"
+              @change="setAfterBooking({ to })"
+            />
+            {{ t(`AFTER_BOOKING.${to}`) }}
+          </label>
+          <div
+            v-if="afterBooking.to === 'person'"
+            class="grid grid-cols-1 gap-2 sm:grid-cols-2"
+          >
+            <select
+              class="!mb-0"
+              :value="afterBooking.user_id || ''"
+              @change="
+                setAfterBooking({ user_id: $event.target.value || null })
+              "
+            >
+              <option value="">{{ t('AFTER_BOOKING.NO_PERSON') }}</option>
+              <option v-for="u in users" :key="u.id" :value="u.id">
+                {{ u.name }}
+              </option>
+            </select>
+            <select
+              class="!mb-0"
+              :value="afterBooking.team_id || ''"
+              @change="
+                setAfterBooking({ team_id: $event.target.value || null })
+              "
+            >
+              <option value="">{{ t('AFTER_BOOKING.NO_TEAM') }}</option>
+              <option v-for="x in teams" :key="x.id" :value="x.id">
+                {{ x.name }}
+              </option>
+            </select>
+          </div>
+          <span class="block text-xs text-slate-500">
+            {{ t('AFTER_BOOKING.HINT') }}
+          </span>
+        </div>
         <div
           v-if="c === 'external'"
           class="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_10rem]"
@@ -403,14 +504,17 @@ export default {
         @update:brief="$emit('update:brief', $event)"
       />
     </section>
-    <AfterHandoff
-      v-if="goal !== 'external' && attend && !quick"
-      :value="settings"
-      :templates="isEmail ? [] : templates"
-      :appointments="goal === 'appointment'"
-      :inbox-ids="inboxIds"
-      @input="setSettings"
+    <!-- Generar citas por correo: los botones del correo (agendar / dudas / no) -->
+    <EmailChoices
+      v-if="emailChoicesOn"
+      :value="brief.email_choices"
+      :appointment-type="chosenType"
+      :users="users"
+      :teams="teams"
+      @input="setBrief({ email_choices: $event })"
     />
+    <!-- Si nadie le contesta después de pasarlo: lo decide la bandeja (siempre a la vista, también en modo rápido) -->
+    <InboxEscalation :inbox-ids="inboxIds" />
     <p
       class="p-3 m-0 text-sm rounded-md bg-slate-50 text-slate-700 dark:bg-slate-800 dark:text-slate-200"
       data-test="interest-summary"

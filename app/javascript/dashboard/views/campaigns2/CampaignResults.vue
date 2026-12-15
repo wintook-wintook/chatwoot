@@ -794,6 +794,10 @@ export default {
                 'relayed',
                 'appointment',
                 'achieved',
+                'choice_book',
+                'choice_doubts',
+                'choice_not_now',
+                'choice_unsubscribe',
               ]"
               v-show="kindData[key]"
               :key="key"

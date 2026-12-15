@@ -14,6 +14,10 @@ class TrackingCampaigns::TestEmail
     @signature = data[:signature]
     @campaign = campaign
     @files = data[:files] # los adjuntos de ESE correo, como están en la pantalla (nil: la campaña es de antes)
+    # Generar citas: los botones del correo como están en la pantalla (TrackingCampaigns::EmailChoicesDemo)
+    @choices = data[:email_choices].presence && Motor2::Sanitizer.plain(data[:email_choices])
+    @type_id = data[:appointment_type_id]
+    @account = Current.account || campaign&.account
   end
 
   def call
@@ -28,6 +32,7 @@ class TrackingCampaigns::TestEmail
 
   def body
     text = Motor2::CampaignTouch.fill(@body, Contact.new(name: @user.name), @campaign)
+    text = TrackingCampaigns::EmailChoicesDemo.append(@account, text, @choices, @type_id) if @choices.present? && @account
     @campaign ? TrackingCampaigns::EmailFiles.expand(text, @campaign) : text
   end
 

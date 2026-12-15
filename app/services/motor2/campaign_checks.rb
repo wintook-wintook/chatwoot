@@ -66,13 +66,18 @@ module Motor2::CampaignChecks
   end
 
   NOT_INTERESTED = /\bno\s+(?:me|nos)\s+interesa/i
+  # Encuesta (2026-12-15): «no quiero contestar encuestas» seguía con la pregunta. Solo el rechazo a CONTESTAR (no «no
+  # quiero que tarden tanto», que es una respuesta).
+  SURVEY_NO = /\bno\s+(?:quiero|deseo|voy\s+a|pienso)\s+(?:contestar|responder|hacer|llenar)\b|
+               \bno\s+(?:contesto|respondo|hago)\s+(?:encuestas?|preguntas)\b|\bno\s+me\s+interesa\s+(?:la\s+|su\s+)?encuesta/xi
 
   def wants_out?
     said = @last_customer.to_s
     return true if ContactTrackings::OptOut.hard_requested_in?(said)
     return false if Motor2::Skills::QualifyFlow.asking?(said)
 
-    ContactTrackings::OptOut.requested_in?(said) || (@config.function.communicate? && said.match?(NOT_INTERESTED))
+    ContactTrackings::OptOut.requested_in?(said) || (@config.function.communicate? && said.match?(NOT_INTERESTED)) ||
+      (@config.function.survey? && said.match?(SURVEY_NO))
   end
 
   def ensure_not_now(_messages, text)

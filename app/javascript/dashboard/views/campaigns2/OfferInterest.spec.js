@@ -121,4 +121,20 @@ describe('OfferInterest', () => {
       mount({ quote: 'off' }).find('[data-test=interest-relay-block]').exists()
     ).toBe(true);
   });
+
+  it('con cita: después de agendar, quién sigue la conversación (de inicio quien atiende la cita)', async () => {
+    const w = mount({
+      quote: 'off',
+      brief: { kind: 'appointments', offer_goal: 'appointment' },
+      users: [{ id: 9, name: 'Ana López' }],
+    });
+    expect(w.find('[data-test=after-booking-host]').element.checked).toBe(true);
+    expect(w.find('[data-test=interest-summary]').text()).toContain(
+      'AFTER_BOOKING.SUMMARY'
+    );
+    await w.find('[data-test=after-booking-person]').trigger('change');
+    expect(w.emitted('update:brief').pop()[0].after_booking).toEqual({
+      to: 'person',
+    });
+  });
 });

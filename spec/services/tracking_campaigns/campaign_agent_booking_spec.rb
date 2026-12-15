@@ -62,4 +62,12 @@ RSpec.describe TrackingCampaigns::CampaignAgent do
     expect(function.appointment?).to be(false)
     expect(function.goal).to eq('relay')
   end
+
+  it 'con cita y sin nadie a quién pasar, la revisión avisa (no impide lanzar) y habla de quien pide una persona' do
+    camp = campaign('offer')
+    described_class.new(camp, admin).save!(attend)
+    relay = TrackingCampaigns::Motor2Check.new(camp.reload).call.find { |i| i[:key] == :relay }
+    expect(relay).to include(level: 'warning')
+    expect(relay[:text]).to include('si alguien pide hablar con una persona')
+  end
 end
