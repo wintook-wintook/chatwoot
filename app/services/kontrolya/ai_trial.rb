@@ -15,12 +15,22 @@
 #   Kontrolya::AiTrial.status(account)     { source: 'own' | 'trial' | 'ended' | 'none', until:, days_left:, used_today:, limit: }
 #
 # Los Agentes a medida (Motor 1.0) no la usan: siguen con la llave de su cuenta.
+#
+# 2026-12-16 IA de cortesía, una sola vez por cuenta. En la cuenta (custom_attributes, que el cliente no puede cambiar):
+#   ai_trial_used_at   cuándo se usó (si está, o si hay ai_trial_until, ya no se ofrece otra)
+#   ai_trial_source    registro (cuenta nueva) | cliente (Integraciones › OpenAI) | super_admin
+#   ai_trial_over_own  la activó con su llave conectada que ya no servía: en sus días va primero la de Kontrolya,
+#                      hasta que vuelva a guardar su llave (la integración cambia después de activarla).
+# El estado, activarla y «Permitir otra» están en Kontrolya::AiCourtesy.
 module Kontrolya::AiTrial
   KEY = 'KONTROLYA_AI_TRIAL_KEY'
   DAYS = 'KONTROLYA_AI_TRIAL_DAYS'
   LIMIT = 'KONTROLYA_AI_TRIAL_DAILY_LIMIT'
   UNTIL_ATTR = 'ai_trial_until'
-  DEFAULT_DAYS = 15
+  USED_ATTR = 'ai_trial_used_at'
+  SOURCE_ATTR = 'ai_trial_source'
+  OVER_OWN_ATTR = 'ai_trial_over_own'
+  DEFAULT_DAYS = 16 # 2026-12-16: igual que la prueba de los planes (LicensePlan::DEFAULT_TRIAL_DAYS)
   DEFAULT_LIMIT = 300
   ENCRYPTED = 'enc:'
 
@@ -31,9 +41,8 @@ module Kontrolya::AiTrial
     return nil unless account
 
     own = own_key(account)
-    return own if own
-
-    return nil unless trial_on?(account) && under_limit?(account)
+    return own if own && !platform_first?(account)
+    return own unless trial_on?(account) && under_limit?(account)
 
     count!(account) if count
     platform_key
@@ -47,7 +56,7 @@ module Kontrolya::AiTrial
   end
 
   def status(account)
-    return { source: 'own' } if own_key(account)
+    return { source: 'own' } if own_in_use?(account)
 
     ends = trial_until(account)
     return { source: 'none' } unless ends && platform_key
@@ -57,8 +66,27 @@ module Kontrolya::AiTrial
       used_today: used_today(account), limit: daily_limit, paused: !under_limit?(account) }
   end
 
-  def own_key(account)
-    account.hooks.find_by(app_id: 'openai', status: 'enabled')&.settings&.dig('api_key').presence
+  def own_key(account) = own_hook(account)&.settings&.dig('api_key').presence
+
+  def own_hook(account) = account.hooks.find_by(app_id: 'openai', status: 'enabled')
+
+  # ¿Se usa su llave? (la tiene y no está en una cortesía que activó porque la suya ya no servía)
+  def own_in_use?(account) = own_key(account).present? && !platform_first?(account)
+
+  # Cortesía activada con su llave fallando: va primero la de Kontrolya mientras no vuelva a guardar la suya.
+  def platform_first?(account)
+    attrs = account.custom_attributes.to_h
+    return false unless attrs[OVER_OWN_ATTR] == true && trial_on?(account)
+
+    used_at = parse_time(attrs[USED_ATTR])
+    hook = own_hook(account)
+    used_at.present? && (hook.nil? || hook.updated_at <= used_at)
+  end
+
+  def parse_time(value)
+    value.present? ? Time.zone.parse(value.to_s) : nil
+  rescue ArgumentError
+    nil
   end
 
   def trial_on?(account)
@@ -66,12 +94,7 @@ module Kontrolya::AiTrial
     ends.present? && Time.current < ends && platform_key.present?
   end
 
-  def trial_until(account)
-    value = account.custom_attributes.to_h[UNTIL_ATTR]
-    value.present? ? Time.zone.parse(value.to_s) : nil
-  rescue ArgumentError
-    nil
-  end
+  def trial_until(account) = parse_time(account.custom_attributes.to_h[UNTIL_ATTR])
 
   # Al registrarse (AccountBuilder): la fecha límite queda en la cuenta, así un cambio de días después no la mueve.
   # Sin llave puesta en el Súper Administrador no hay días incluidos (no le corren días que no puede usar).
@@ -79,13 +102,24 @@ module Kontrolya::AiTrial
     return if platform_key.blank?
 
     ends = (account.created_at || Time.current) + days.days
-    account.update!(custom_attributes: account.custom_attributes.to_h.merge(UNTIL_ATTR => ends.iso8601))
+    account.update!(custom_attributes: account.custom_attributes.to_h.merge(
+      UNTIL_ATTR => ends.iso8601, USED_ATTR => Time.current.iso8601, SOURCE_ATTR => 'registro'
+    ))
   end
 
-  # Súper Administrador: nueva fecha límite (nil la quita: la cuenta ya no usa la llave de Kontrolya).
+  # Súper Administrador: nueva fecha límite (nil la quita: la cuenta ya no usa la llave de Kontrolya, y la cortesía
+  # sigue contando como usada). Si no tenía origen, queda «super_admin».
   def set_until!(account, date)
     attrs = account.custom_attributes.to_h
-    attrs = date ? attrs.merge(UNTIL_ATTR => date.end_of_day.iso8601) : attrs.except(UNTIL_ATTR)
+    used = { USED_ATTR => attrs[USED_ATTR].presence || Time.current.iso8601,
+             SOURCE_ATTR => attrs[SOURCE_ATTR].presence || (attrs[UNTIL_ATTR].present? ? 'registro' : 'super_admin') }
+    attrs = if date
+              attrs.merge(used).merge(UNTIL_ATTR => date.end_of_day.iso8601)
+            elsif attrs[UNTIL_ATTR].present?
+              attrs.except(UNTIL_ATTR).merge(used)
+            else
+              attrs
+            end
     account.update!(custom_attributes: attrs)
   end
 

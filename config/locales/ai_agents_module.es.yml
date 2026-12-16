@@ -1,0 +1,5 @@
+# Módulo «Agentes de IA» (2026-12-16): delegar seguimiento es parte del módulo.
+es:
+  ai_agents_module:
+    delegate_off: 'Delegar seguimiento viene con el módulo «Agentes de IA», que no está activo. El Administrador lo prende en Ajustes › Tu empresa › Módulos.'
+    whatsapp_off: 'Las campañas por WhatsApp vienen con el módulo «Agentes de IA», que no está activo. Por correo puedes hacerlas sin él.'

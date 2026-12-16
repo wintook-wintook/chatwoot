@@ -624,6 +624,7 @@
       }
     },
     "TABS": {
+      "CAMPAIGN_RULES": "Reglas de env\u00edo",
       "ESCALATION": "Escalamiento",
       "SETTINGS": "Ajustes",
       "COLLABORATORS": "Agentes",
@@ -702,6 +703,56 @@
       "SELECT_PLACEHOLDER": "Selecciona el centro de ayuda",
       "REMOVE": "Quitar centro de ayuda",
       "SUB_TEXT": "Vincula un centro de ayuda a la bandeja"
+    },
+    "CAMPAIGN_RULES": {
+      "TITLE": "Reglas de envío de campañas",
+      "SUBTITLE": "Las buenas prácticas para mandar campañas por esta bandeja. Cada campaña nueva nace con ellas; en la campaña se pueden cambiar solo para ella (Ver todos los ajustes).",
+      "LOADING": "Cargando…",
+      "LOAD_ERROR": "No se pudieron cargar las reglas.",
+      "SAVE": "Guardar reglas",
+      "SAVED": "Reglas guardadas.",
+      "SAVE_ERROR": "No se pudieron guardar.",
+      "ONLY_ADMIN": "Solo el Administrador cambia estas reglas.",
+      "REST": {
+        "TITLE": "Descanso entre campañas",
+        "LABEL": "No escribirle si otra campaña le escribió hace menos de",
+        "DAYS": "días (0 = sin descanso)",
+        "ALL_CHANNELS": "Contar también las campañas de otros canales (si no, solo las de este canal)",
+        "EXEMPT": "No aplica a estos tipos de campaña:",
+        "WHY": "Por qué: si a una persona le llegan varias campañas seguidas, deja de leerlas, las reporta o se da de baja. Solo cuenta a quien de verdad se le mandó un mensaje. Un aviso, una invitación a un evento o un recordatorio de pago no deben esperar: por eso Comunicar, Invitar y Recordar quedan fuera."
+      },
+      "HOURS": {
+        "TITLE": "Mandar solo en horario hábil",
+        "WHY": "Por qué: un mensaje a las 11 de la noche molesta y se contesta menos. Fuera del horario de la empresa, la campaña espera a la siguiente hora hábil."
+      },
+      "CAP": {
+        "TITLE": "Tope por día",
+        "LABEL": "Máximo de mensajes por día en cada campaña:",
+        "NONE": "Sin tope",
+        "WHY": "Por qué: mandar todo de golpe puede quemar el número o el dominio. Con tope, la campaña se reparte en varios días sola."
+      },
+      "WARMUP": {
+        "TITLE": "Calentar el dominio en campañas nuevas",
+        "WHY": "Por qué: un dominio que nunca ha mandado muchos correos se va a spam si de pronto manda cientos. Calentando, el tope arranca en 50 y se duplica cada día hasta llegar al tope.",
+        "NEEDS_CAP": "Para calentar hace falta un tope por día."
+      },
+      "TIPS": {
+        "WHATSAPP": {
+          "REST": "Recomendado en WhatsApp: 7 días. Si Meta ve que el número satura, le baja la calidad y lo puede bloquear.",
+          "HOURS": "Recomendado en WhatsApp: prendido. Es un mensaje directo al celular.",
+          "CAP": "Recomendado en WhatsApp: según el nivel de tu número en Meta (250, 1,000 o 10,000 personas al día). Un número nuevo empieza en 250."
+        },
+        "EMAIL": {
+          "REST": "Recomendado en correo: 3 a 7 días. Molesta menos que WhatsApp, pero muchos correos seguidos terminan en spam.",
+          "HOURS": "Recomendado en correo: opcional. Se lee cuando la persona abre su bandeja.",
+          "CAP": "Recomendado en correo: con un dominio propio y nuevo, 50 a 200 al día y calentar; con Gmail o Outlook personal, no más de 100 al día."
+        }
+      },
+      "HOW": {
+        "NEW": "Las campañas nuevas de esta bandeja nacen con estas reglas, también las que arman Dali o el Constructor.",
+        "OWN": "En una campaña se pueden cambiar solo para ella; «Pruébalo y lanza» dice qué reglas trae y cuántos contactos se omiten por el descanso.",
+        "OLD": "Las campañas que ya existen se quedan con lo que tenían."
+      }
     },
     "ESCALATION": {
       "TITLE": "Escalamiento",

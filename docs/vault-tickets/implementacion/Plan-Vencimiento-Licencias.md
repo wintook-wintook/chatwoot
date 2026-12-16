@@ -4,6 +4,13 @@
 
 **Estado:** solo el plan; nada empezado. Cada punto espera el «sí» del usuario.
 
+## Planes de licencia (decidido 2026-12-16)
+- **Catálogo de planes** en Súper Administrador › Planes (`LicensePlan`, tabla `license_plans` + bitácora `license_plan_events`). **Etapa P1 hecha** (rama 15dic_2): crear, editar, «Duplicar como nuevo plan», descontinuar y volver a la venta; **no se borra**. Cada cambio queda en la bitácora.
+- Un plan trae: módulos (la base siempre), usuarios incluidos (+ extra), límites (bandejas, GB, MB por archivo), días de prueba (16), «al terminar la prueba pasa a», «plan para cuentas nuevas» (solo uno), precio o «Sin costo (cortesía)», vigencia de la oferta y notas.
+- Ejemplos en la base dev: **Max** (todos los módulos, 5 usuarios, plan para cuentas nuevas, al terminar pasa a Humano N1) y **Humano N1** (Tablero, Venta de unidades, Taller y Despacho contable; 2 usuarios).
+- **Siguiente (P2): planes en las cuentas.** La cuenta guarda solo su plan (desde, hasta, prueba o activa, a qué pasa), usuarios extra, módulos extra (con fecha) y límites propios; lo que incluye se lee del catálogo, así que editar un plan aplica a todas sus cuentas. Tener acceso no prende: los módulos nacen apagados y el Administrador los prende. Al bajar de plan, lo que no cubre se apaga con candado sin borrar datos. Si rebasa usuarios no se bloquea a nadie: solo no puede invitar más. Las cuentas de hoy van a «Base (antes de licencias)». En la cuenta del Súper Administrador, la sección «Licencia» (acceso: del plan / extra / no incluido) con «+7 días» y «Dar como extra», y su bitácora.
+- La IA de cortesía y la prueba duran 16 días (`KONTROLYA_AI_TRIAL_DAYS`).
+
 ## Lo que ya existe
 - **7 módulos** en `config/kontrolya/modules.yml`, todos con `trial_days: 30`:
   - Taller;

@@ -1,4 +1,4 @@
-import { capabilityOffRoute } from '../helper/routeCapabilities';
+import { capabilityOffRoute, needsAccount } from '../helper/routeCapabilities';
 import { distributorBlocked, getUserAccess } from '../helper/accessHelper';
 import VueRouter from 'vue-router';
 
@@ -86,7 +86,15 @@ export const initalizeRouter = () => {
       name: to.name,
     });
 
-    userAuthentication.then(() => {
+    userAuthentication.then(async () => {
+      // Liga en frío a la pantalla de una capacidad: primero la cuenta, para saber si está apagada.
+      if (needsAccount(to, store.getters['accounts/getAccount'])) {
+        try {
+          await store.dispatch('accounts/get');
+        } catch (e) {
+          // sin cuenta se deja pasar, como antes (el servidor también la revisa)
+        }
+      }
       return validateAuthenticateRoutePermission(to, next, store, from);
     });
   });

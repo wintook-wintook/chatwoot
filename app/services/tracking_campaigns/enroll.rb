@@ -32,6 +32,17 @@ class TrackingCampaigns::Enroll
 
   # skip_active: false solo lo usa el lote cuando se pide explícitamente por API (la
   # pantalla siempre manda true); la automatización nunca lo desactiva.
+  # Los seguimientos de OTRAS campañas 2.0 que sí le escribieron en esos días (del mismo canal, salvo rest_all_channels).
+  # También lo usa la revisión antes de lanzar (Motor2Check: cuántos se omiten).
+  def self.recent_sends(campaign, days)
+    scope = ContactTracking.where(account_id: campaign.account_id)
+                           .where.not(tracking_campaign_id: [nil, campaign.id]).where('contact_trackings.last_attempt_at > ?', days.days.ago)
+                           .joins(:tracking_campaign).where(tracking_campaigns: { engine: '2', test_of_id: nil })
+    return scope if campaign.brief.to_h['rest_all_channels'] || campaign.inbox.nil?
+
+    scope.joins(:inbox).where(inboxes: { channel_type: campaign.inbox.channel_type })
+  end
+
   def initialize(campaign, contact, source:, conversation: nil, automation_rule: nil, agent: nil, # rubocop:disable Metrics/ParameterLists
                  at: Time.current, skip_active: true)
     @campaign = campaign
@@ -113,14 +124,14 @@ class TrackingCampaigns::Enroll
     @campaign.entries.enrolled.count / @campaign.daily_cap
   end
 
-  # Campaña con Vendedor IA: si otra campaña 2.0 ya le escribió hace menos de rest_days, se omite (no saturar).
+  # Campaña con Vendedor IA: si otra campaña 2.0 ya le ESCRIBIÓ hace menos de rest_days, se omite (no saturar).
+  # 2026-12-15: solo cuenta a quien de verdad se le mandó un mensaje (antes bastaba con estar en la lista de otra campaña,
+  # aunque nunca le saliera nada) y, de inicio, solo las campañas del mismo canal (rest_all_channels: todas).
   def recently_contacted?
     days = @campaign.motor2? && !@campaign.test_run? ? @campaign.brief.to_h['rest_days'].to_i : 0
     return false unless days.positive?
 
-    TrackingCampaignEntry.enrolled.where(contact_id: @contact.id, account_id: @campaign.account_id)
-                         .where.not(tracking_campaign_id: @campaign.id).where('tracking_campaign_entries.created_at > ?', days.days.ago)
-                         .joins(:tracking_campaign).exists?(tracking_campaigns: { engine: '2', test_of_id: nil })
+    self.class.recent_sends(@campaign, days).exists?(contact_id: @contact.id)
   end
 
   # Campaña con IA: otra le escribió hace poco, o pidió no recibir campañas de este tipo.

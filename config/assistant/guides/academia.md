@@ -9,7 +9,7 @@ sources:
   - app/services/academy/*.rb
   - app/controllers/api/v1/accounts/academy_controller.rb
   - app/javascript/dashboard/views/academy/*.vue
-reviewed: 2026-12-09
+reviewed: 2026-12-16
 ---
 ## Para qué sirve
 Para aprender Kontrolya haciendo. Cada módulo tiene lecciones cortas y ejercicios; la plataforma revisa sola si ya hiciste cada ejercicio, con lo que de verdad hay en la cuenta. No se palomea a mano.
@@ -26,7 +26,7 @@ Para aprender Kontrolya haciendo. Cada módulo tiene lecciones cortas y ejercici
 ## Cómo se hace
 ### La Bienvenida
 1. El gracias por elegir Kontrolya y qué tienes en un solo lugar.
-2. «Tus primeros pasos» (solo administradores; vale para toda la cuenta): el nombre y el logo de tu empresa, revisar los módulos en Ajustes › Tu empresa › Módulos ([[business_modules]]; vienen apagados —Taller, Venta en ruta y reparto, Despacho contable, Venta de unidades, Encuestas y Agenda avanzada—; prende los que uses o «Así está bien»), dejar lista a Dali con la cuenta de OpenAI de tu empresa (Ajustes › Integraciones › OpenAI: pega tu clave de platform.openai.com; el consumo se cobra en tu cuenta de OpenAI), conectar WhatsApp e invitar a tu equipo. Al terminarlos dice «¡Listo! Tu cuenta ya funciona» y te lleva a «Configura tu cuenta» para afinar lo demás.
+2. «Tus primeros pasos» (solo administradores; vale para toda la cuenta): el nombre y el logo de tu empresa, revisar los módulos en Ajustes › Tu empresa › Módulos ([[business_modules]]; vienen apagados —Agentes de IA, Tablero de control, Agenda avanzada, Encuestas, Venta de unidades, Taller, Venta en ruta y reparto y Despacho contable—; prende los que uses o «Así está bien»), dejar lista a Dali con la cuenta de OpenAI de tu empresa (Ajustes › Integraciones › OpenAI: pega tu clave de platform.openai.com; el consumo se cobra en tu cuenta de OpenAI), conectar WhatsApp e invitar a tu equipo. Al terminarlos dice «¡Listo! Tu cuenta ya funciona» y te lleva a «Configura tu cuenta» para afinar lo demás.
    - Si tu cuenta tiene «Dali incluido» (cuentas nuevas), arriba sale cuántos días te quedan para usar Dali y tus agentes sin conectar tu cuenta de OpenAI; al terminar dice «Tus días con Dali incluido terminaron». En los dos, «Conectar mi cuenta de OpenAI» te lleva a Ajustes › Integraciones › OpenAI ([[openai_integration]]). Solo lo ve el Administrador.
    - «Arma tu Kontrolya platicando con Dali» (solo el Administrador): «Empezar con Dali» abre Inicio › Construye tu Kontrolya con Dali ([[crm_builder]]; guía [[constructor_crm]]), donde Dali te propone procesos, etapas, módulos y agentes y tú lo construyes con un botón.
 3. «Dali, tu asistente» (todos): preguntarle algo a Dali e instalarla en tu celular.

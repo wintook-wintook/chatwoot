@@ -220,7 +220,24 @@
     "OR": "O",
     "CLICK_HERE": "haz clic aquí"
   },
+  "AI_COURTESY": {
+    "TITLE": "IA de cortesía de Kontrolya",
+    "OFFER": "Activa {days} días de IA con la cuenta de OpenAI de Kontrolya, sin costo. Dali, los agentes listos y la IA de casos funcionan mientras conectas tu propia cuenta de OpenAI. Solo se puede activar una vez.",
+    "OFFER_FAILING": "Tu cuenta de OpenAI dejó de servir. Activa {days} días de IA de cortesía para que los agentes y Dali sigan contestando mientras lo arreglas. Solo se puede activar una vez.",
+    "ACTIVATE": "Activar {days} días de cortesía",
+    "CONFIRM": "Solo tienes una cortesía. ¿Activarla ahora?",
+    "ACTIVATED": "Listo: tienes IA de cortesía por {days} días.",
+    "ACTIVE": "Usas la IA de cortesía de Kontrolya hasta el {date} (quedan {days} días). Conecta tu cuenta de OpenAI abajo para seguir después.",
+    "ACTIVE_OVER_OWN": "Mientras dure, se usa la de Kontrolya. En cuanto vuelvas a guardar tu llave de OpenAI, se usa la tuya.",
+    "USED": "Tu IA de cortesía ya se usó. Para seguir con IA conecta tu cuenta de OpenAI abajo.",
+    "ERROR": "No se pudo activar la cortesía.",
+    "ENDING": "Tu IA de cortesía termina en {days} días. Conecta tu cuenta de OpenAI para no quedarte sin agentes ni Dali.",
+    "ENDING_TODAY": "Tu IA de cortesía termina hoy. Conecta tu cuenta de OpenAI para no quedarte sin agentes ni Dali.",
+    "CONNECT": "Conectar OpenAI",
+    "HIDE": "Ocultar"
+  },
   "AI_HEALTH": {
+    "COURTESY": "Activar {days} días de IA de cortesía",
     "STOPPED": "⚠ Los agentes de IA y Dali están detenidos: {cause}.",
     "SINCE": "Desde {day} {time}.",
     "TODAY": "hoy",

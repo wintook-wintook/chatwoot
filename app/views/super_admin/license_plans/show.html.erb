@@ -1,0 +1,70 @@
+<%# Súper Administrador › Planes › un plan, con su bitácora (SuperAdmin::LicensePlansController, 2026-12-16) %>
+<% plan = @plan %>
+<% content_for(:title) { "Plan «#{plan.name}»" } %>
+<header class="main-content__header" role="banner">
+  <div>
+    <h1 class="main-content__page-title"><%= content_for(:title) %></h1>
+    <p class="text-sm text-slate-500 m-0">
+      Clave <code><%= plan.key %></code> · <%= plan.on_sale? ? 'A la venta' : 'Descontinuado: ya no se asigna a cuentas nuevas' %>
+      <%= plan.default_for_new ? '· Plan para cuentas nuevas' : '' %>
+    </p>
+  </div>
+  <div class="flex gap-2 items-start">
+    <%= link_to 'Editar', edit_super_admin_license_plan_path(plan), class: 'button' %>
+    <%= form_with url: duplicate_super_admin_license_plan_path(plan), method: :post, local: true, class: 'flex gap-1' do %>
+      <%= text_field_tag :name, "#{plan.name} (copia)", style: 'max-width: 12rem', 'aria-label': 'Nombre de la copia' %>
+      <%= submit_tag 'Duplicar como nuevo plan', class: 'button button--alt' %>
+    <% end %>
+    <% if plan.on_sale? %>
+      <%= button_to 'Descontinuar', discontinue_super_admin_license_plan_path(plan), method: :post, class: 'button button--alt',
+                    data: { confirm: 'Ya no se podrá asignar a cuentas nuevas; quien lo tenga lo conserva. ¿Descontinuar?' } %>
+    <% else %>
+      <%= button_to 'Volver a la venta', resume_super_admin_license_plan_path(plan), method: :post, class: 'button button--alt' %>
+    <% end %>
+  </div>
+</header>
+
+<section class="main-content__body">
+  <dl>
+    <dt class="attribute-label">Módulos</dt>
+    <dd class="attribute-data">Base<%= plan.module_names.any? ? " + #{plan.module_names.join(', ')}" : ' (sin módulos)' %></dd>
+    <dt class="attribute-label">Usuarios incluidos</dt>
+    <dd class="attribute-data"><%= plan.users_included %><%= plan.extra_users ? ' (se pueden agregar extra)' : ' (sin extra)' %></dd>
+    <dt class="attribute-label">Límites</dt>
+    <dd class="attribute-data">
+      Bandejas: <%= plan.limits['inboxes'] || 'sin límite' %> ·
+      Almacenamiento: <%= plan.limits['storage_gb'] ? "#{plan.limits['storage_gb']} GB" : 'lo de hoy (2 GB)' %> ·
+      Archivos: <%= plan.limits['chat_file_mb'] ? "#{plan.limits['chat_file_mb']} MB" : 'lo de hoy (16 MB)' %>
+    </dd>
+    <dt class="attribute-label">Prueba</dt>
+    <dd class="attribute-data">
+      <%= plan.trial_days.positive? ? "#{plan.trial_days} días" : 'Sin prueba' %>
+      <%= plan.next_plan ? "· al terminar pasa a «#{plan.next_plan.name}»" : '· al terminar se queda en este plan' %>
+    </dd>
+    <dt class="attribute-label">Precio</dt>
+    <dd class="attribute-data"><%= render 'price', plan: plan %></dd>
+    <dt class="attribute-label">Vigencia de la oferta</dt>
+    <dd class="attribute-data">
+      <%= plan.offer_from || plan.offer_until ? "#{plan.offer_from&.strftime('%d/%m/%Y') || '—'} a #{plan.offer_until&.strftime('%d/%m/%Y') || '—'}" : 'Sin fecha' %>
+    </dd>
+    <% if plan.notes.present? %>
+      <dt class="attribute-label">Notas internas</dt>
+      <dd class="attribute-data" style="white-space: pre-wrap"><%= plan.notes %></dd>
+    <% end %>
+  </dl>
+
+  <h2 class="mt-6 mb-2 text-lg font-medium">Bitácora</h2>
+  <% if plan.events.empty? %>
+    <p class="text-slate-500 text-sm">Sin cambios todavía.</p>
+  <% else %>
+    <table>
+      <thead><tr><th>Fecha</th><th>Quién</th><th>Qué cambió</th></tr></thead>
+      <tbody>
+        <% plan.events.each do |event| %>
+          <tr><td><%= event.created_at.strftime('%d/%m/%Y %H:%M') %></td><td><%= event.actor || '—' %></td><td><%= event.summary %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+  <p class="mt-4"><%= link_to '← Todos los planes', super_admin_license_plans_path %></p>
+</section>

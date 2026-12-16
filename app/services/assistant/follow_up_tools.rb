@@ -9,6 +9,8 @@ module Assistant::FollowUpTools
   # conversación (se reemplaza), luego la plantilla de seguimiento nombrada (preset) y encima lo
   # que dijo el usuario. Si ya hay uno vivo, arranca por omisión cuando tocaba su siguiente intento.
   def prepare_follow_up(args)
+    raise ArgumentError, I18n.t('ai_agents_module.delegate_off') unless @account.capability?(:ai_agents) # módulo (2026-12-16)
+
     conversation = delegation_conversation(args)
     raise ArgumentError, 'Necesito una conversación del cliente para delegar el seguimiento.' unless conversation
 

@@ -57,4 +57,21 @@ RSpec.describe Accounts::StorageUsage do
     expect(attachment.reload).to have_attributes(file_type: 'fallback')
     expect(attachment.file).not_to be_attached
   end
+
+  # Tope por archivo de la cuenta (2026-12-16): lo del cliente que se pasa queda como aviso; la nota privada no
+  # tiene tope de canal porque no sale al cliente.
+  it 'lo del cliente que pasa el tope de la cuenta queda como aviso con ese tope' do
+    account.update!(limits: { 'chat_file_mb' => 1 })
+    message = message_with('foto.png', png + ("\x00" * 2.megabytes))
+    message.save!
+    expect(message.attachments.reload.sole).to have_attributes(file_type: 'fallback')
+  end
+
+  it 'el equipo sí sube hasta el tope de la cuenta y no más' do
+    account.update!(limits: { 'chat_file_mb' => 1 })
+    expect(message_with('foto.png', png, type: :outgoing, sender: agent)).to be_valid
+    big = message_with('foto.png', png + ("\x00" * 2.megabytes), type: :outgoing, sender: agent)
+    expect(big).not_to be_valid
+    expect(big.errors.full_messages.join).to include('1 MB')
+  end
 end

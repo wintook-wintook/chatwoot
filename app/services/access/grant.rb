@@ -143,6 +143,18 @@ class Access::Grant
          .or(scope.where(organization_id: owned_orgs))
   end
 
+  # ¿Puede abrir la ficha de este contacto? (2026-12-15) Lo suyo (arriba) y además el de una conversación o un caso que
+  # ve (p. ej. la conversación sin asignar que puede tomar, o en la que participa): sin esto no abriría su panel.
+  def contact_visible?(contact)
+    return true if admin? || !own?(:clients)
+    return true if contacts(contact.account.contacts).exists?(id: contact.id)
+    return true if conversations(contact.conversations).exists?
+    return true if ConversationParticipant.exists?(user_id: user_id, conversation_id: contact.conversations.select(:id))
+    return true if case_tickets(CaseTicket.where(contact_id: contact.id)).exists?
+
+    assigned_with_contact?(contact.id)
+  end
+
   # ── Asignación ─────────────────────────────────────────────────────────────
   # ¿Puede dejar `current_assignee_id` → `new_assignee_id`? Sin «reasignar» solo
   # puede quedarse con algo (si es suyo o si puede tomar no asignadas).
@@ -164,6 +176,14 @@ class Access::Grant
   end
 
   private
+
+  # Una tarea, cotización, contrato o visita suya con ese contacto (para abrirlo desde Mi día, la cotización o la ruta).
+  def assigned_with_contact?(contact_id)
+    CaseTask.exists?(contact_id: contact_id, assignee_id: user_id) ||
+      Quote.exists?(contact_id: contact_id, assignee_id: user_id) ||
+      Contract.exists?(contact_id: contact_id, assignee_id: user_id) ||
+      RouteVisit.exists?(contact_id: contact_id, user_id: user_id)
+  end
 
   def own_filter(scope, area, column)
     return scope unless own?(area)

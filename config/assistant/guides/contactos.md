@@ -16,7 +16,7 @@ sources:
   - app/controllers/api/v1/accounts/actions/contact_merges_controller.rb
   - app/actions/contact_merge_action.rb
   - app/policies/contact_policy.rb
-reviewed: 2026-12-10
+reviewed: 2026-12-15
 ---
 ## Para qué sirve
 Un contacto es una persona con quien habla tu empresa. Su ficha junta sus datos, su organización, sus conversaciones, casos, cotizaciones, tareas, equipos, contratos, eventos, notas y, con el módulo «Encuestas», sus encuestas.
@@ -90,4 +90,4 @@ Un contacto es una persona con quien habla tu empresa. Su ficha junta sus datos,
 - No encuentro a un contacto: con «Solo lo suyo» en Clientes solo ves los tuyos (ver abajo). Si la búsqueda no da nada sale «No se encontraron contactos que coincidan con tu búsqueda».
 
 ## Quién puede
-Con Clientes en «Todo» ves y cambias todos los contactos; con «Solo lo suyo», los que tienen una conversación o un caso tuyo, de los que eres responsable fijo o de las organizaciones a tu cargo; con «Ve todo (sin cambiar)» solo consultas. «Fusionar contacto» pide «Todo» o «Solo lo suyo». «Eliminar contacto» e «Importar» solo los tiene el Administrador; «Exportar», quien tiene el permiso «Exportar». Cambiar el responsable fijo pide el permiso «Asignar a otra persona».
+Con Clientes en «Todo» ves y cambias todos los contactos; con «Solo lo suyo», los que tienen una conversación o un caso tuyo, de los que eres responsable fijo o de las organizaciones a tu cargo (también en los filtros; la ficha de otro no abre ni con su liga, salvo la del cliente de una conversación, tarea, cotización, contrato o visita tuya). Con «Solo lo suyo», el contacto que creas queda con tu nombre como responsable fijo, para que lo sigas viendo; si su teléfono o correo ya es de un cliente de otra persona, sale «Ese cliente ya está registrado con otra persona. Pídele a tu Administrador que te lo asigne.» (no se muestra de quién es); con «Ve todo (sin cambiar)» solo consultas. «Fusionar contacto» pide «Todo» o «Solo lo suyo». «Eliminar contacto» e «Importar» solo los tiene el Administrador; «Exportar», quien tiene el permiso «Exportar». Cambiar el responsable fijo pide el permiso «Asignar a otra persona».

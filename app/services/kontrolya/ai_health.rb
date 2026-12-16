@@ -51,7 +51,7 @@ module Kontrolya::AiHealth
 
   # Con la llave de Kontrolya (días incluidos), sin saldo o llave mala es «platform»: no es culpa del cliente.
   def classify(account, code, body)
-    cause = raw_cause(code, error_keys(body))
+    cause = raw_cause(code, error_keys(body)) # 2026-12-16: «su llave» = la que se usa (no en cortesía sobre la suya)
     cause && !own_key?(account) ? 'platform' : cause
   end
 
@@ -113,11 +113,14 @@ module Kontrolya::AiHealth
     return clear!(account) && nil if stale?(account, state['cause'])
     return nil unless SHOWN.include?(state['cause'])
 
-    { cause: state['cause'], since: state['since'], unanswered: unanswered(account, state['since']) }
+    { cause: state['cause'], since: state['since'], unanswered: unanswered(account, state['since']),
+      courtesy: Kontrolya::AiCourtesy.offer?(account) } # 2026-12-16: puede activar sus 15 días de cortesía
   end
 
   def stale?(account, cause)
     return Kontrolya::AiTrial.available?(account) if %w[no_key trial_ended daily_limit].include?(cause)
+
+    return Kontrolya::AiTrial.platform_first?(account) if SHOWN.include?(cause) # activó la cortesía: ya tiene IA
 
     cause == 'platform' && own_key?(account)
   end
@@ -139,7 +142,8 @@ module Kontrolya::AiHealth
     ActionCableBroadcastJob.perform_later(tokens, EVENT, { account_id: account.id, ai_health: payload(account) })
   end
 
-  def own_key?(account) = Kontrolya::AiTrial.own_key(account).present?
+  # La llave que se está usando es la suya (no la de Kontrolya en su cortesía).
+  def own_key?(account) = Kontrolya::AiTrial.own_in_use?(account)
 
   def key(account) = "kontrolya:ai_health:#{account.id}"
 

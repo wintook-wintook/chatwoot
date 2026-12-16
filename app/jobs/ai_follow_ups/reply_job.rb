@@ -12,13 +12,18 @@ class AiFollowUps::ReplyJob < ApplicationJob
 
     follow_up = AiFollowUp.active.find_by(conversation_id: message.conversation_id)
     return unless follow_up
-    return if TrackingCampaign.silences_conversation?(message.conversation_id) # campaña pausada a mano: lo atiende una persona
+    return if person_attends?(follow_up, message)
     return if newer_incoming?(message) || answered?(message)
 
     AiFollowUps::Runner.new(follow_up, trigger: :reply).call
   end
 
   private
+
+  # Lo atiende una persona: campaña pausada a mano o, desde 2026-12-16, sin el módulo «Agentes de IA».
+  def person_attends?(follow_up, message)
+    TrackingCampaign.silences_conversation?(message.conversation_id) || !follow_up.account.capability?(:ai_agents)
+  end
 
   def newer_incoming?(message)
     message.conversation.messages.incoming.exists?(['id > ?', message.id])

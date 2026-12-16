@@ -9,9 +9,11 @@
   Ruta: tracking-dashboard/campaigns2/new?kind=… | campaigns2/:campaignId/edit.
 -->
 <script>
+import { aiAgentsOn } from 'dashboard/helper/aiAgentsModule';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import Motor2CampaignsAPI from 'dashboard/api/motor2Campaigns';
+import CampaignRulesAPI from 'dashboard/api/campaignRules';
 import CatalogItemsAPI from 'dashboard/api/catalogItems';
 import WizardTabs from 'dashboard/views/readyAgents/WizardTabs.vue';
 import EmailPreview from './EmailPreview.vue';
@@ -237,6 +239,8 @@ export default {
       checkErrorText: '', // la causa que dio el servidor (al guardar o al revisar)
       touchDefaultsFrom: null, // { from: 'agent' | 'campaign', name }: de dónde salieron los toques de inicio
       testTo: '', // «Enviar prueba a:» vacío = al correo de quien la arma (TrackingCampaigns::TestEmail)
+      inboxRules: null, // las reglas de envío de la bandeja elegida (TrackingCampaigns::SendRules)
+      legacyWhat: '', // Comunicar de antes con «Qué comunicas» distinto del nombre: lo sigue usando
       loadFailed: false, // editando, no se pudo traer la campaña: no se guarda (crearía otra)
       touchTab: 1,
       messageTab: 'touches', // sub-pestaña de «Mensajes»
@@ -486,6 +490,31 @@ export default {
         FILTER_TYPE_CONTACT
       );
     },
+    // Lo que trae esta campaña, en una línea (TrackingCampaigns::SendRules#summary en la revisión).
+    sendRulesText() {
+      const f = this.form;
+      const days = Number(f.brief.rest_days) || 0;
+      const parts = [
+        days
+          ? this.t(
+              f.brief.rest_all_channels
+                ? 'SEND_RULES.REST_ALL'
+                : 'SEND_RULES.REST_CHANNEL',
+              { days }
+            )
+          : this.t('SEND_RULES.NO_REST'),
+        this.t(
+          f.respect_working_hours
+            ? 'SEND_RULES.HOURS_ON'
+            : 'SEND_RULES.HOURS_OFF'
+        ),
+        f.daily_cap
+          ? this.t('SEND_RULES.CAP', { n: f.daily_cap })
+          : this.t('SEND_RULES.NO_CAP'),
+      ];
+      if (f.brief.warmup) parts.push(this.t('SEND_RULES.WARMUP'));
+      return parts.join(' · ');
+    },
     inbox() {
       return this.options.inboxes.find(
         i => i.id === Number(this.form.inbox_id)
@@ -695,6 +724,8 @@ export default {
     // Lo que ofrece puede salir del producto elegido (al guardar se llena solo).
     previewBrief() {
       const { brief } = this.form;
+      if (this.isCommunicate)
+        return { ...brief, offer_what: this.communicateWhat() };
       return { ...brief, offer_what: brief.offer_what || this.offerName() };
     },
     currentEmail() {
@@ -787,6 +818,10 @@ export default {
     },
   },
   watch: {
+    // Campaña nueva: al elegir la bandeja nace con sus reglas de envío (descanso, horario, tope, calentar).
+    'form.inbox_id'() {
+      this.loadInboxRules(!this.campaignId && !this.loading);
+    },
     richEmail() {
       this.loadEmailFiles();
     },
@@ -846,6 +881,8 @@ export default {
       }
       // Generar citas: lo de inicio es agendar la cita.
       if (kind === 'appointments') this.form.brief.offer_goal = 'appointment';
+      // Las reglas de envío de la bandeja dicen qué tipos no llevan descanso.
+      if (!this.campaignId) this.applyInboxRules();
       // Generar citas nueva: por correo lleva los tres botones (agendar / dudas / no); las de antes, sin ellos.
       if (
         kind === 'appointments' &&
@@ -939,6 +976,7 @@ export default {
       // Nueva con su tipo: se aplica ya con la pantalla lista (sus valores de fábrica).
       const { kind } = this.$route.query;
       if (!this.campaignId && KINDS.includes(kind)) this.form.brief.kind = kind;
+      this.loadInboxRules(!this.campaignId);
       if (this.isReactivate || this.sourceType === 'inactive')
         this.loadCategories();
     }
@@ -1078,6 +1116,40 @@ export default {
     removeRepeat(index) {
       this.saveRepeats(this.repeatRows().filter((_r, i) => i !== index));
     },
+    // Reglas de envío de la bandeja (TrackingCampaigns::SendRules): se enseñan siempre; en una campaña nueva, además
+    // se ponen en la campaña (las que ya existen se quedan con lo suyo).
+    async loadInboxRules(apply) {
+      const inboxId = this.form.inbox_id;
+      if (!inboxId) {
+        this.inboxRules = null;
+        return;
+      }
+      try {
+        const { data } = await CampaignRulesAPI.show(inboxId);
+        if (String(this.form.inbox_id) !== String(inboxId)) return;
+        this.inboxRules = data.applies ? data.rules : null;
+        if (apply) this.applyInboxRules();
+      } catch (e) {
+        this.inboxRules = null;
+      }
+    },
+    applyInboxRules() {
+      const rules = this.inboxRules;
+      if (!rules) return;
+      const exempt = (rules.rest_exempt || []).includes(this.form.brief.kind);
+      this.form.brief.rest_days = exempt ? 0 : Number(rules.rest_days) || 0;
+      this.$set(
+        this.form.brief,
+        'rest_all_channels',
+        !!rules.rest_all_channels
+      );
+      this.form.respect_working_hours = rules.working_hours !== false;
+      // Una lista fría trae su propio tope y calentamiento.
+      if ((this.form.audience.source || {}).type === 'list') return;
+      this.form.daily_cap = rules.daily_cap || '';
+      this.form.brief.warmup =
+        this.isEmail && !!rules.warmup && !!rules.daily_cap;
+    },
     pickKind(kind) {
       this.showKindPicker = false;
       this.$router.replace({ query: { ...this.$route.query, kind } });
@@ -1141,6 +1213,18 @@ export default {
         ).toLocaleDateString('es-MX', { day: 'numeric', month: 'long' });
       }
       return facts;
+    },
+    // Lo que llena {{oferta}}: Comunicar ya no lo pide (2026-12-15), es el nombre de la campaña.
+    bodyWhat(f) {
+      if (this.isCommunicate) return this.communicateWhat();
+      if (this.isInvite && this.event)
+        return f.brief.offer_what || this.event.name;
+      return f.brief.offer_what || this.offerName();
+    },
+    communicateWhat() {
+      return (
+        this.legacyWhat || (this.form.name || '').trim() || this.defaultName()
+      );
     },
     offerName() {
       const first = (this.form.brief.products || [])[0];
@@ -1313,8 +1397,18 @@ export default {
       this.applyTouchDefaults(this.options.touch_defaults);
       [this.form.brief.offer_goal] = this.goals;
       this.resetLabels();
-      if (this.options.inboxes.length === 1) {
-        this.form.inbox_id = this.options.inboxes[0].id;
+      // Una sola bandeja: queda elegida, salvo WhatsApp sin el módulo «Agentes de IA» (2026-12-16).
+      const [only] = this.options.inboxes;
+      const locked =
+        only &&
+        this.$store &&
+        /whatsapp/i.test(only.channel_type || '') &&
+        !aiAgentsOn(
+          this.$store.getters,
+          this.$store.getters.getCurrentAccountId
+        );
+      if (this.options.inboxes.length === 1 && !locked) {
+        this.form.inbox_id = only.id;
       }
       this.form.touches.emails = this.touchNumbers.map(() => ({
         body: '',
@@ -1342,6 +1436,12 @@ export default {
         return;
       }
       this.campaignId = data.id;
+      this.legacyWhat =
+        data.brief?.kind === 'communicate' &&
+        data.brief?.offer_what &&
+        data.brief.offer_what !== data.name
+          ? data.brief.offer_what
+          : '';
       const blank = blankForm();
       const questions = [...(data.brief?.survey_questions || []), '', '', ''];
       this.form = {
@@ -1445,10 +1545,7 @@ export default {
             ...this.eventFacts(),
             ...this.offerFacts(),
           },
-          offer_what:
-            this.isInvite && this.event
-              ? f.brief.offer_what || this.event.name
-              : f.brief.offer_what || this.offerName(),
+          offer_what: this.bodyWhat(f),
         },
         touches: f.touches,
         audience: {
@@ -1848,7 +1945,12 @@ export default {
             :inboxes="options.inboxes"
             :switch-key="channelSwitchKey"
             :what.sync="form.brief.offer_what"
-            :no-what="hasGoal"
+            :no-what="hasGoal || isCommunicate"
+            :name-hint="
+              isCommunicate
+                ? t('COMMUNICATE_FLOW.CAMPAIGN.NAME_HINT_COMMUNICATE')
+                : ''
+            "
           />
           <!-- Invitar: el evento, en «La campaña», y «Cómo confirma» -->
           <InviteEvent
@@ -2253,21 +2355,51 @@ export default {
                 {{ t('AUDIENCE.PICK_FIRST') }}
               </p>
             </div>
-            <label
-              v-if="!quick"
-              class="flex flex-wrap items-center gap-2 mb-0 text-sm"
-              data-test="rest-days"
+            <!-- Reglas de envío (de la bandeja; TrackingCampaigns::SendRules): siempre a la vista -->
+            <p
+              v-if="inbox"
+              class="p-3 m-0 text-xs rounded-md bg-slate-50 text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              data-test="send-rules"
             >
-              {{ t('LAUNCH_PLAN.REST') }}
-              <input
-                v-model.number="form.brief.rest_days"
-                type="number"
-                min="0"
-                max="90"
-                class="!mb-0 !w-20"
-              />
-              {{ t('LAUNCH_PLAN.REST_DAYS') }}
-            </label>
+              <span class="font-medium">{{ t('SEND_RULES.TITLE') }}</span>
+              {{ sendRulesText }}
+              <span class="block mt-1 text-slate-500">
+                {{
+                  t(quick ? 'SEND_RULES.FROM_QUICK' : 'SEND_RULES.FROM', {
+                    inbox: inbox.name,
+                  })
+                }}
+              </span>
+            </p>
+            <template v-if="!quick">
+              <label
+                class="flex flex-wrap items-center gap-2 mb-0 text-sm"
+                data-test="rest-days"
+              >
+                {{ t('LAUNCH_PLAN.REST') }}
+                <input
+                  v-model.number="form.brief.rest_days"
+                  type="number"
+                  min="0"
+                  max="90"
+                  class="!mb-0 !w-20"
+                />
+                {{ t('LAUNCH_PLAN.REST_DAYS') }}
+              </label>
+              <label
+                class="flex items-center gap-2 mb-0 text-sm"
+                data-test="rest-all-channels"
+              >
+                <input
+                  type="checkbox"
+                  :checked="!!form.brief.rest_all_channels"
+                  @change="
+                    $set(form.brief, 'rest_all_channels', $event.target.checked)
+                  "
+                />
+                {{ t('SEND_RULES.ALL_CHANNELS') }}
+              </label>
+            </template>
           </template>
 
           <!-- 4 · Mensajes -->

@@ -423,6 +423,20 @@
       "NO_TEAM": "Team: none",
       "DOUBTS_WHO_HINT": "Who gets it. Empty: whoever gets this campaign's leads or, if none, the campaign owner."
     },
+    "SEND_RULES": {
+      "TITLE": "Sending rules:",
+      "REST_CHANNEL": "{days}-day rest (this channel only)",
+      "REST_ALL": "{days}-day rest (all channels)",
+      "NO_REST": "no rest",
+      "HOURS_ON": "business hours",
+      "HOURS_OFF": "any time",
+      "CAP": "up to {n} a day",
+      "NO_CAP": "no daily cap",
+      "WARMUP": "warming up the domain",
+      "FROM": "They come from the sending rules of the inbox «{inbox}» (Settings › Inboxes › Sending rules). Below, and in «When and launch», you change them just for this campaign.",
+      "FROM_QUICK": "They come from the sending rules of the inbox «{inbox}» (Settings › Inboxes › Sending rules). To change them just for this campaign: See all settings.",
+      "ALL_CHANNELS": "Also count campaigns from other channels"
+    },
     "RESULTS": {
       "TITLE": "Campaign",
       "SUBTITLE": "{status} · handled by {seller} · {channel}",
@@ -1496,6 +1510,7 @@
       "PACE": "It repeats on these dates: {dates}. {who}.",
       "PACE_NONE": "Only the message, no repeats.",
       "CAMPAIGN": {
+        "NAME_HINT_COMMUNICATE": "This is how it is named in the messages ({{oferta}}), the list and Results: write it the way your customer would read it, e.g. «Merry Christmas». What the AI knows to reply goes in «What it knows».",
         "NAME": "Campaign name",
         "NAME_HINT": "Only you see it, in the list and in Results. If empty, it is built automatically.",
         "WHAT": "What you communicate (short name)",
@@ -1580,7 +1595,9 @@
     },
     "LAUNCHED_HELD": "Campaign launched, but the messages have not gone out yet.",
     "CHANNEL": {
-      "TITLE": "Where does it go out?"
+      "TITLE": "Where does it go out?",
+      "MODULE_ADMIN": "WhatsApp campaigns come with the «AI agents» module, which is not active. Turn it on in Settings › Your company › Modules. You can run them by email without it.",
+      "MODULE_ASK": "WhatsApp campaigns come with the «AI agents» module, which is not active. Ask your Administrator to turn it on. You can run them by email without it."
     },
     "LAUNCH_PLAN": {
       "WARMUP_NEEDS_CAP": "To check it, first set the «Maximum messages per day» above.",

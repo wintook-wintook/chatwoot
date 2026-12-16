@@ -9,6 +9,8 @@ module Assistant::DelegationRunner
   ACTION_LABELS = { 'pause' => 'pausado', 'resume' => 'reanudado', 'cancel' => 'cancelado' }.freeze
 
   def run_delegate(payload)
+    raise Assistant::Executor::Refused, I18n.t('ai_agents_module.delegate_off') unless @account.capability?(:ai_agents) # módulo (2026-12-16)
+
     conversation = @tools.find_conversation(payload['conversation_id'])
     agent = @account.tracking_templates.listable.where(archived_at: nil).find(payload['agent_id'])
     ticket = delegate_case(payload, conversation)

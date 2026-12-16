@@ -82,6 +82,7 @@ Rails.application.routes.draw do
             post :setup, on: :collection
           end
           resources :workshop_receptions, only: [:create]
+          resource :ai_courtesy, only: [:show, :create], controller: 'ai_courtesy' # IA de cortesía, una vez (2026-12-16)
           # Plan-Constructor-CRM — «Construye tu Kontrolya con Dali»
           resource :crm_builder, only: [:show], controller: 'crm_builder' do
             post :messages
@@ -1315,6 +1316,7 @@ Rails.application.routes.draw do
             # diag/llamadas_whatsapp (F6): la pestaña «Llamadas»
             resource :whatsapp_call_settings, only: [:show, :update], module: :inboxes
             resource :escalation_settings, only: [:show, :update], module: :inboxes # escalamiento (2026-12-08)
+            resource :campaign_rules, only: [:show, :update], module: :inboxes # reglas de envío de campañas (2026-12-15)
             # feat/plantillas_whatsapp_mejoras: el archivo de una plantilla en la conversación (guardado o subido)
             resource :whatsapp_template_header, only: [:show, :create], module: :inboxes
           end
@@ -1775,9 +1777,18 @@ Rails.application.routes.draw do
         post :module_code, on: :member
         post :set_capability, on: :member # una parte suelta de un módulo (el cliente solo ve módulos)
         post :set_ai_trial, on: :member # Dali incluido: hasta cuándo usa la llave de Kontrolya
+        post :allow_ai_trial, on: :member # IA de cortesía: permitir otra (2026-12-16)
       end
       resources :users, only: [:index, :new, :create, :show, :edit, :update, :destroy] do
         delete :avatar, on: :member, action: :destroy_avatar
+      end
+      # Planes de licencia (2026-12-16): catálogo; nunca se borran, se descontinúan
+      resources :license_plans, only: [:index, :new, :create, :show, :edit, :update] do
+        member do
+          post :duplicate
+          post :discontinue
+          post :resume
+        end
       end
 
       resources :access_tokens, only: [:index, :show]
