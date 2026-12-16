@@ -74,9 +74,9 @@ module TrackingCampaigns::EventReminders
   def deliver(campaign, event, tracking, kind, pending:)
     return false unless claim(tracking, kind)
 
-    config = config(campaign)
-    message = Motor2::LateMessage.deliver(tracking, text_for(campaign, event, tracking, kind, pending: pending),
-                                          template: Settings.template_for(config, pending))
+    template = Settings.template_for(config(campaign), pending)
+    vars = TrackingCampaigns::EventReminderVars.values(config(campaign), template, tracking, link: -> { link(campaign, event, pending: pending) })
+    message = Motor2::LateMessage.deliver(tracking, text_for(campaign, event, tracking, kind, pending: pending), template: template, values: vars)
     not_sent(tracking, kind) if !message && !pending
     stop_touches(tracking, event) if message && pending
     true

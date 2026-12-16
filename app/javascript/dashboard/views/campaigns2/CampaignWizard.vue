@@ -80,7 +80,14 @@ import RepeatPlan from './RepeatPlan.vue';
 import LaunchPlan from './LaunchPlan.vue';
 import LaunchChecklist from './LaunchChecklist.vue';
 import FollowUpPlan from 'dashboard/views/readyAgents/FollowUpPlan.vue';
-import { fillTemplate, sampleValues, signatureOf } from './campaignFlow';
+import TemplateVarRows from './TemplateVarRows.vue';
+import {
+  fillTemplate,
+  sampleValues,
+  signatureOf,
+  sourcesOf,
+  firstSource,
+} from './campaignFlow';
 import readOnly from './readOnly';
 
 // «Pruébalo y lanza»: los Casos corren solos y un solo chat; simular y la prueba real, en «Más pruebas».
@@ -189,6 +196,7 @@ export default {
     ConversationPreview,
     InviteEvent,
     EventReminders,
+    TemplateVarRows,
     CampaignKindPicker,
     OfferProducts,
     OfferInterest,
@@ -342,6 +350,20 @@ export default {
     // Las plantillas aprobadas de la bandeja (para el seguimiento pasadas 24 h y el aviso de la cita).
     inboxTemplates() {
       return (this.inbox?.templates || []).map(tpl => tpl.name);
+    },
+    // «Si contestó y luego se calla»: sus plantillas elegidas, con su texto (para sus variables).
+    silentTemplates() {
+      const names = ((this.form.attend?.settings || {}).follow_up || {})
+        .templates;
+      return (names || [])
+        .map(name => (this.inbox?.templates || []).find(t => t.name === name))
+        .filter(Boolean);
+    },
+    silentSources() {
+      return sourcesOf(this.kind);
+    },
+    silentSamples() {
+      return sampleValues(this.previewBrief, this.event);
     },
     isInvite() {
       return this.kind === 'invite';
@@ -986,6 +1008,21 @@ export default {
     window.removeEventListener('focus', this.refreshOptions);
   },
   methods: {
+    silentGuess(variable, index) {
+      return firstSource(this.kind, variable, index);
+    },
+    silentRules(name) {
+      return (this.form.touches.template_vars || {})[name] || {};
+    },
+    setSilentRules(name, rules) {
+      this.form.touches = {
+        ...this.form.touches,
+        template_vars: {
+          ...(this.form.touches.template_vars || {}),
+          [name]: rules,
+        },
+      };
+    },
     t(key, params) {
       return this.$t(`CAMPAIGNS2.${key}`, params);
     },
@@ -2781,6 +2818,29 @@ export default {
                   }
                 "
               />
+              <!-- 2026-12-16: de dónde sale cada variable de sus plantillas (touches.template_vars, como el primer mensaje) -->
+              <template v-if="isWhatsapp && silentTemplates.length">
+                <p class="m-0 text-xs text-slate-500">
+                  {{ t('OFFER_FLOW.SILENT_VARS_HINT') }}
+                </p>
+                <div
+                  v-for="tpl in silentTemplates"
+                  :key="tpl.name"
+                  class="flex flex-col gap-1"
+                >
+                  <span class="text-xs font-medium text-slate-600">
+                    {{ t('OFFER_FLOW.SILENT_VARS', { name: tpl.name }) }}
+                  </span>
+                  <TemplateVarRows
+                    :template="tpl"
+                    :rules="silentRules(tpl.name)"
+                    :sources="silentSources"
+                    :samples="silentSamples"
+                    :guess="silentGuess"
+                    @update:rules="setSilentRules(tpl.name, $event)"
+                  />
+                </div>
+              </template>
             </section>
             <!-- Ofrecer y Reactivar con vigencia: el último aviso -->
             <LastCall
@@ -2807,6 +2867,8 @@ export default {
               :brief.sync="form.brief"
               :is-whatsapp="isWhatsapp"
               :templates="inboxTemplates"
+              :template-objects="inbox ? inbox.templates || [] : []"
+              :event="event"
               :campaign-id="campaignId"
               :save="save"
             />

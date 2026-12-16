@@ -12,6 +12,13 @@
 # En cada PR: lo que cambia lo que el usuario ve o hace lleva su `news:` en la capacitación; los arreglos, aquí.
 # rake academy:check revisa este archivo.
 versions:
+  - version: '2026.12.16.2'
+    date: 2026-12-16
+    summary: Arreglos a los documentos que llegan por WhatsApp y a la lupa de arriba.
+    corrections:
+      - Los documentos que manda el cliente por WhatsApp (Excel, PDF, Word) salían como «Archivo no guardado por seguridad» y no se podían descargar.
+      - El aviso de archivo no guardado salía en inglés.
+      - Al elegir un contacto en la lupa de arriba estando ya en otro contacto, la pantalla se quedaba en blanco.
   - version: '2026.12.16'
     date: 2026-12-16
     summary: Agentes de IA como módulo, IA de cortesía, Mi capacitación por rol con objetivo diario, y Novedades.

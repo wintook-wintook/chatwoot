@@ -12,6 +12,8 @@ RSpec.describe Academy::News do
 
   def news(grant = admin) = described_class.new(account: account, user: user, grant: grant)
   def keys(result) = result[:versions].flat_map { |v| v[:items].pluck(:key) }
+  # Las novedades pueden ser de una versión anterior a la más nueva (una entrega solo con arreglos).
+  def all_items(result) = result[:versions].flat_map { |v| v[:items] }
 
   it 'versiones.yml y los news: de la capacitación están en orden' do
     expect(Academy::Versions.problems).to eq([])
@@ -35,10 +37,10 @@ RSpec.describe Academy::News do
 
   it '«Ya lo vi», leer la lección y «Marcar todas» las quitan de las que no ha visto' do
     expect(news.seen!('kontrolya', 'capacitacion')).to be(true)
-    expect(news.call[:versions].first[:items].find { |i| i[:key] == 'kontrolya/capacitacion' }[:seen]).to be(true)
+    expect(all_items(news.call).find { |i| i[:key] == 'kontrolya/capacitacion' }[:seen]).to be(true)
 
     Academy::Board.new(account: account, user: user, grant: admin).start('kontrolya', 'dali')
-    expect(user.reload.ui_settings['academy_news_seen']).to include('kontrolya/dali' => version)
+    expect(user.reload.ui_settings['academy_news_seen']).to have_key('kontrolya/dali')
 
     news.seen_all!
     expect(news.call[:pending]).to eq(0)
@@ -59,7 +61,7 @@ RSpec.describe Academy::News do
       AcademyProgress.create!(account_id: account.id, user_id: user.id, module_key: mod, step_key: step, started_at: 1.day.ago,
                               completed_at: 1.day.ago)
     end
-    items = news.call[:versions].first[:items].index_by { |i| i[:key] }
+    items = all_items(news.call).index_by { |i| i[:key] }
     expect(items['conversaciones/delegar']).to include(kind: 'changed', seen: false)
     expect(items['kontrolya/capacitacion']).to include(kind: 'new', seen: true)
   end
