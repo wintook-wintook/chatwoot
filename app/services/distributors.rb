@@ -16,6 +16,16 @@ module Distributors
   QUOTE_LOCKED = %i[payment_term_id general_condition_id price_list_id assignee_id].freeze
   ORGANIZATION_LOCKED = %i[payment_term_id credit_limit hourly_rate owner_id currency_id].freeze
 
+  # Las pantallas que no abre (claves de config/assistant/pages.json), igual que DISTRIBUTOR_BLOCKED de
+  # accessHelper.js y sin nada de Catálogos. Las usa Mi capacitación (Academy::Reach) para no enseñarle lo que no abre.
+  # Al cambiar una, cambiar la otra.
+  BLOCKED_PAGES = %w[business_summary task_reports agent_tester contact_funnel route_today travel_expenses collections
+                     billable_hours contracts obligations_board unit_inventory survey_results canned_responses].freeze
+
+  def blocked_page?(page)
+    BLOCKED_PAGES.include?(page.to_s) || Assistant::Pages.label(page).to_s.start_with?('Catálogos')
+  end
+
   def lists(account) = CrmLookup.where(account_id: account.id, kind: :price_list, active: true)
 
   # Su lista: la que le asignaron (si sigue activa) o la primera marcada «Para distribuidores».

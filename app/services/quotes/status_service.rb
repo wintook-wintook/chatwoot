@@ -25,6 +25,13 @@ class Quotes::StatusService
     to = to.to_s
     raise Error, I18n.t('quotes.errors.transition') unless FROM.fetch(to, []).include?(@quote.status)
 
+    # Todo o nada (2026-12-15): si algo de lo que sigue falla, la cotización no queda ganada con su oportunidad abierta.
+    Quote.transaction { apply_all!(to, opts) }
+  end
+
+  private
+
+  def apply_all!(to, opts)
     @quote.update!(attributes_for(to, opts))
     prompt = Quotes::OpportunitySync.from_quote(@quote, actor: @actor)
     Quotes::ApplyToOrigin.call(@quote) if @quote.won?
@@ -33,8 +40,6 @@ class Quotes::StatusService
     Workshop::Flow.quote_changed(@quote, to) # Plan-Servicio-Taller-Equipos T3: la orden de taller avanza sola
     { quote: @quote, prompt: prompt }
   end
-
-  private
 
   def attributes_for(to, opts)
     case to

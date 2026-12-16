@@ -1,3 +1,3 @@
-<% JSON.parse(field.to_s).each do |k,v| %>
-<%= k %>: <%= v %> </br>
+<% JSON.parse(field.to_s).each do |k, v| %>
+<%= Enterprise::AccountLimitsField.label(k) %>: <%= v.presence || '—' %> </br>
 <% end %>

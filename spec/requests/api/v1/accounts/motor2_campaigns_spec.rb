@@ -125,6 +125,38 @@ RSpec.describe 'Motor2 campaigns API' do
     expect(response.parsed_body['error']).to include('WhatsApp o de correo')
   end
 
+  # Módulo «Agentes de IA» (2026-12-16): por WhatsApp solo con el módulo; por correo, sin límite.
+  describe 'sin el módulo Agentes de IA' do
+    before do
+      Kontrolya::Modules.new(account).set_enabled!(:ai_agents, false)
+      account.reload
+    end
+
+    it 'no deja elegir WhatsApp pero sí correo' do
+      post api, params: body(inbox_id: wa_inbox.id), headers: headers, as: :json
+      expect(response.parsed_body['error']).to eq(I18n.t('ai_agents_module.whatsapp_off'))
+
+      campaign = create_campaign
+      expect(campaign.inbox_id).to eq(email_inbox.id)
+      get "#{api}/#{campaign.id}/check", headers: headers
+      expect(response.parsed_body['items'].find { |i| i['key'] == 'channel' }['level']).to eq('ok')
+    end
+
+    it 'una de WhatsApp que ya existía se puede editar, pero la revisión no la deja lanzar' do
+      Kontrolya::Modules.new(account).set_enabled!(:ai_agents, true)
+      campaign = create_campaign(inbox_id: wa_inbox.id)
+      Kontrolya::Modules.new(account.reload).set_enabled!(:ai_agents, false)
+
+      patch "#{api}/#{campaign.id}", params: body(inbox_id: wa_inbox.id, name: 'Otra'), headers: headers, as: :json
+      expect(response).to have_http_status(:ok)
+      get "#{api}/#{campaign.id}/check", headers: headers
+      channel = response.parsed_body['items'].find { |i| i['key'] == 'channel' }
+      expect(channel).to include('level' => 'error', 'text' => I18n.t('ai_agents_module.whatsapp_off'))
+      post "#{api}/#{campaign.id}/launch", headers: headers
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+  end
+
   it 'la revisión no deja lanzar WhatsApp sin plantilla por toque' do
     campaign = create_campaign(inbox_id: wa_inbox.id, touches: { attempts: 2, templates: ['sample_shipping_confirmation', ''] })
     get "#{api}/#{campaign.id}/check", headers: headers
@@ -158,14 +190,31 @@ RSpec.describe 'Motor2 campaigns API' do
     expect(Motor2::CampaignTouch.text(tracking.reload)).to be_nil # el 2.º sin texto: lo escribe el agente
   end
 
-  it 'no le vuelve a escribir si otra campaña 2.0 le escribió hace menos de los días de descanso' do
+  it 'no le vuelve a escribir si otra campaña 2.0 le ESCRIBIÓ hace menos de los días de descanso (del mismo canal)' do
     first = create_campaign
     first.update!(status: 'running', scheduled_for: 1.minute.ago)
-    TrackingCampaigns::Enroll.new(first, contacts.first, source: 'batch', agent: admin).call.contact_tracking.update!(status: 'completed')
+    tracking = TrackingCampaigns::Enroll.new(first, contacts.first, source: 'batch', agent: admin).call.contact_tracking
     second = create_campaign(name: 'Otra', brief: body[:brief].merge(rest_days: 15))
     second.update!(status: 'running', scheduled_for: 1.minute.ago)
+    # Solo estar en la lista de otra campaña, sin que le saliera nada, no cuenta (2026-12-15).
+    expect(TrackingCampaigns::Enroll.new(second, contacts.second, source: 'batch', agent: admin).call).to have_attributes(status: 'enrolled')
+
+    tracking.update!(status: 'completed', last_attempt_at: 1.day.ago)
     entry = TrackingCampaigns::Enroll.new(second, contacts.first, source: 'batch', agent: admin).call
     expect(entry).to have_attributes(status: 'skipped', reason: 'recently_contacted')
+  end
+
+  it 'el descanso cuenta solo el mismo canal, salvo «contar también otros canales»' do
+    first = create_campaign
+    first.update!(status: 'running', scheduled_for: 1.minute.ago)
+    TrackingCampaigns::Enroll.new(first, contacts.first, source: 'batch', agent: admin).call.contact_tracking
+                             .update!(status: 'completed', last_attempt_at: 1.day.ago)
+    by_whatsapp = account.tracking_campaigns.create!(name: 'Por WhatsApp', engine: '2', status: 'running', inbox: wa_inbox, user: admin,
+                                                     tracking_template: seller, scheduled_for: 1.minute.ago,
+                                                     brief: { 'kind' => 'offer', 'rest_days' => 7 })
+    expect(TrackingCampaigns::Enroll.recent_sends(by_whatsapp, 7).exists?(contact_id: contacts.first.id)).to be(false)
+    by_whatsapp.update!(brief: by_whatsapp.brief.merge('rest_all_channels' => true))
+    expect(TrackingCampaigns::Enroll.recent_sends(by_whatsapp, 7).exists?(contact_id: contacts.first.id)).to be(true)
   end
 
   it 'tablero y seguimiento: los que no les interesó van a otra campaña Guardada' do

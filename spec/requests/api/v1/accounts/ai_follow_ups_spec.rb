@@ -121,4 +121,49 @@ RSpec.describe 'AI follow-ups API' do
     expect(AiFollowUp.last).to have_attributes(objective: 'Que confirme la cotización', case_ticket_id: ticket.id,
                                                created_by_id: admin.id, status: 'active')
   end
+
+  # Módulo «Agentes de IA» (2026-12-16): delegar seguimiento es parte del módulo.
+  describe 'sin el módulo Agentes de IA' do
+    def module!(on)
+      Kontrolya::Modules.new(account).set_enabled!(:ai_agents, on)
+      account.reload
+    end
+
+    let(:tools) do
+      Assistant::Tools.new(account: account, user: admin, grant: Access::Grant.for(admin.account_users.first),
+                           zone: ActiveSupport::TimeZone['America/Mexico_City'])
+    end
+
+    it 'no deja delegar ni por la API ni con Dali' do
+      module!(false)
+      post base, params: { case_id: ticket.id, conversation_id: conversation.display_id, objective: 'Que confirme' },
+                 headers: admin.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('ai_agents_module.delegate_off'))
+
+      outcome = tools.call('propose_follow_up', 'case_id' => ticket.id, 'objective' => 'Que confirme')
+      expect(outcome[:result][:error]).to eq(I18n.t('ai_agents_module.delegate_off'))
+      expect(AiFollowUp.where(account_id: account.id)).not_to exist
+    end
+
+    it 'el que ya corría queda en espera (no escribe) y sigue al volver a prenderlo' do
+      post base, params: { case_id: ticket.id, conversation_id: conversation.display_id, objective: 'Que confirme',
+                           starts_at: 1.hour.from_now.iso8601 },
+                 headers: admin.create_new_auth_token, as: :json
+      follow_up = AiFollowUp.find(response.parsed_body.dig('payload', 'id'))
+      follow_up.update!(next_run_at: 1.minute.ago)
+      module!(false)
+
+      expect { AiFollowUps::DueJob.perform_now }.not_to have_enqueued_job(AiFollowUps::RunJob)
+      expect(AiFollowUps::Runner).not_to receive(:new)
+      AiFollowUps::RunJob.perform_now(follow_up.id)
+      expect(follow_up.reload.status).to eq('active')
+
+      get base, params: { case_id: ticket.id }, headers: admin.create_new_auth_token, as: :json
+      expect(response.parsed_body['payload'].first['module_off']).to be(true)
+
+      module!(true)
+      expect { AiFollowUps::DueJob.perform_now }.to have_enqueued_job(AiFollowUps::RunJob).with(follow_up.id, 'scheduled')
+    end
+  end
 end

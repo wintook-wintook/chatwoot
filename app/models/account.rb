@@ -256,6 +256,11 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength -- devel
     capabilities.summary
   end
 
+  # El súper administrador: columna «IA de cortesía» (AiCourtesyField, 2026-12-16).
+  def ai_courtesy
+    Kontrolya::AiCourtesy.courtesy(self)
+  end
+
   def reload(*)
     @capabilities = nil
     @internal_org_ids = nil

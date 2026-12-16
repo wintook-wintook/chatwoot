@@ -55,8 +55,8 @@ module Assistant::ClientFileRunner
   def drive_upload(file)
     body, type, exported = GoogleDrive::Client.new(@account.drive_connection).download(file.external_id, file.mime_type)
     name = exported ? "#{File.basename(file.name, '.*')}.#{Rack::Mime::MIME_TYPES.invert[type]&.delete('.') || 'pdf'}" : file.name
-    if body.bytesize > UploadRules.max_bytes(:chat)
-      raise Assistant::Executor::Refused, "«#{file.name}» pesa más de #{UploadRules.max_mb(:chat)} MB: mándale la liga."
+    if body.bytesize > UploadRules.max_bytes(:chat, @account)
+      raise Assistant::Executor::Refused, "«#{file.name}» pesa más de #{UploadRules.max_mb(:chat, @account)} MB: mándale la liga."
     end
 
     ActionDispatch::Http::UploadedFile.new(tempfile: Tempfile.new.tap { |t| t.binmode.write(body) && t.rewind },

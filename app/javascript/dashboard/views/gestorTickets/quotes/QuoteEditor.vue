@@ -97,6 +97,13 @@ export default {
     distributor() {
       return !!this.distributorAccess;
     },
+    // El responsable solo lo cambia quien tiene «Asignar a otra persona» (2026-12-15; el servidor también lo cumple).
+    canReassign() {
+      return canDo(
+        getUserAccess(this.currentUser, this.currentAccountId),
+        'reassign'
+      );
+    },
     // Precio variable (2026-12-08): con «Cambiar precios» en su rol cambia cualquier precio; sin él, solo los productos
     // con «Precio variable» (Quotes::PriceGuard; el servidor también lo cumple).
     // «Convertir a catalogado»: quien edita el catálogo (Ventas en «Todo»; el Administrador siempre).
@@ -349,10 +356,14 @@ export default {
   },
   methods: {
     blankForm() {
+      // Se llama desde data(): aquí todavía no hay computed, se lee el store directo.
+      const { getCurrentUser: user, getCurrentAccountId: accountId } =
+        this.$store.getters;
+      const ownOnly = !canDo(getUserAccess(user, accountId), 'reassign');
       return {
         contact: null,
         organization: null, // Plan-Organizaciones O2
-        assignee_id: '',
+        assignee_id: ownOnly && user ? user.id : '',
         currency: '',
         valid_until: '',
         terms: '',
@@ -1239,7 +1250,7 @@ export default {
           {{ $t('QUOTES.EDITOR.ASSIGNEE') }}
           <select
             v-model="form.assignee_id"
-            :disabled="!editable"
+            :disabled="!editable || !canReassign"
             class="!mb-0"
           >
             <option value="">—</option>

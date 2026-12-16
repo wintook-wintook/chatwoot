@@ -13,6 +13,7 @@ import ContactTrackingModal from 'dashboard/components/contacts/ContactTracking/
 import AiFollowUpModal from 'dashboard/views/gestorTickets/conversation/AiFollowUpModal.vue';
 import AiFollowUpStatus from 'dashboard/views/gestorTickets/conversation/AiFollowUpStatus.vue';
 import { whoFollows } from 'dashboard/helper/followUpEntry';
+import { aiAgentsOn, showAiAgentsOff } from 'dashboard/helper/aiAgentsModule';
 
 const F = 'ASSISTANT.AI_FOLLOW_UP';
 
@@ -34,6 +35,13 @@ export default {
     };
   },
   computed: {
+    // Módulo «Agentes de IA» (2026-12-16): sin él, «Delegar» lleva al aviso del módulo.
+    aiAgentsOn() {
+      return aiAgentsOn(
+        this.$store.getters,
+        this.$store.getters.getCurrentAccountId
+      );
+    },
     options() {
       return this.conversations.map(c => {
         const inbox = this.$store.getters['inboxes/getInbox'](c.inbox_id);
@@ -81,6 +89,10 @@ export default {
       }
     },
     async open() {
+      if (!this.aiAgentsOn) {
+        showAiAgentsOff(this); // sin el módulo: solo el aviso (nadie se mueve de su pantalla)
+        return;
+      }
       if (!this.openaiOk) {
         useAlert(
           this.$t('CASE_TICKETS.CONVERSATION_ACTIONS.DELEGATE_MISSING', {
@@ -133,7 +145,7 @@ export default {
       v-tooltip="f('BUTTON_HINT')"
       variant="smooth"
       size="small"
-      icon="bot"
+      :icon="aiAgentsOn ? 'bot' : 'lock-closed'"
       :color-scheme="live ? 'success' : 'primary'"
       class="w-full"
       @click="open"

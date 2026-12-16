@@ -10,7 +10,7 @@ sources:
   - app/models/concerns/contact_owner_assignment.rb
   - app/javascript/dashboard/views/organizations/OrganizationForm.vue
   - app/services/access/grant.rb
-reviewed: 2026-12-09
+reviewed: 2026-12-15
 ---
 ## Para qué sirve
 El responsable fijo es la persona que atiende siempre a un contacto. Sus conversaciones y sus casos nuevos le llegan a ella, por encima de la asignación por turnos, las automatizaciones, las reglas de asignación y los Agentes IA.
@@ -25,6 +25,9 @@ El responsable fijo es la persona que atiende siempre a un contacto. Sus convers
 2. En «Responsable fijo» elige a la persona. Para quitarlo elige «Sin responsable fijo».
 3. Se guarda solo («Responsable fijo actualizado»).
 4. Si sale «No está en …», esa persona no es miembro de esas bandejas: ahí siguen las reglas normales. Pide al administrador que la agregue a la bandeja.
+
+### Se pone solo al crear un contacto
+Si tu rol tiene Clientes en «Solo lo suyo» (Vendedor, Técnico, Distribuidor), el contacto que creas (en Clientes, en una conversación o con Dali) queda contigo como responsable fijo. Así lo sigues viendo y sus conversaciones te llegan. Con Clientes en «Todo» no se pone nadie. Para pasarlo a otra persona se necesita «Asignar a otra persona» (Administrador o Supervisor).
 
 ### Ponerlo para toda una organización
 1. Abre la organización en Clientes › Organizaciones y pulsa «Editar».

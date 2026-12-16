@@ -62,11 +62,17 @@ class CrmBuilder::Diff
     required['unit_sales'] = true if new_presets('unit_types').any?
     required['workshop'] = true if new_presets('equipment_types').any?
     required['surveys'] = true if new_presets('surveys').any?
+    required['ai_agents'] = true if new_agents? # 2026-12-16: los agentes son del módulo «Agentes de IA»
     required[CrmBuilder::Appointments::MODULE] = true if CrmBuilder::Appointments.requires_module?(@now, @plan)
     required.merge(CrmBuilder::Extras.required_modules(@now, @plan))
   end
 
   def new_presets(key) = Array(@plan[key]) - @now[key].to_a
+
+  def new_agents?
+    have = @now['agents'].to_a.map { |a| a['name'].to_s.downcase }
+    Array(@plan['agents']).any? { |a| have.exclude?(a['name'].to_s.downcase) }
+  end
 
   def case_types
     have = @now['case_types'].to_a.map { |t| t['name'].downcase }

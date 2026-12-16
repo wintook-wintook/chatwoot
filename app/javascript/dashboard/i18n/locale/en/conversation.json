@@ -282,6 +282,18 @@
     "ASSIGN_LABEL_FAILED": "Label assignment failed",
     "CHANGE_TEAM": "Conversation team changed",
     "FILE_SIZE_LIMIT": "File exceeds the {MAXIMUM_SUPPORTED_FILE_UPLOAD_SIZE} MB attachment limit",
+    "FILE_SIZE_CHANNEL": "{channel} does not accept {kind} over {mb} MB. Send a link or a lighter file.",
+    "FILE_CHANNELS": {
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "sms": "SMS"
+    },
+    "FILE_KINDS": {
+      "image": "images",
+      "audio": "audio files",
+      "video": "videos",
+      "document": "documents"
+    },
     "MESSAGE_ERROR": "Unable to send this message, please try again later",
     "SENT_BY": "Sent by:",
     "BOT": "Bot",
