@@ -1434,6 +1434,12 @@ Rails.application.routes.draw do
                 get :linked_issues
               end
             end
+            # CrmZeus E1 — prueba de conexión desde el servidor
+            resource :crmzeus, controller: 'crmzeus', only: [] do
+              collection do
+                post :test_connection
+              end
+            end
           end
 
           # KANBAN0725
