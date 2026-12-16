@@ -34,6 +34,27 @@ class Crmzeus::Client
     data['TITULO'].presence || 'Conexión establecida'
   end
 
+  # Alta (sin CLIENTE_ID) o actualización (con CLIENTE_ID, CLAVE_CLIENTE_ID y DIR_CLI_ID) del cliente: regresa el body con CLIENTE_ID.
+  # Las validaciones (clave, mascarilla, duplicados…) son de CRMZeus; su mensaje llega en Error.
+  def upsert_organization(body)
+    data = post('/org/upd_Organizacion', body)
+    raise Error, 'CRMZeus no regresó el cliente' unless data.is_a?(Hash) && data['CLIENTE_ID'].present?
+
+    data
+  end
+
+  # El cliente con sus ids de clave (CLAVE_CLIENTE_ID) y domicilio principal (DIR_CLI_ID); nil si no existe.
+  def organization(cliente_id)
+    data = post('/org/get_Organizacion', { CLIENTE_ID: cliente_id.to_i })
+    data.is_a?(Array) ? data.first : data.presence
+  end
+
+  # Catálogo de CRMZeus: getLst_TipoCliente, getLst_Giro, getLst_Ciudad… → renglones con su *_ID y NOMBRE.
+  def catalog(name, filters = {})
+    data = post("/catalog/#{name}", filters)
+    data.is_a?(Array) ? data : []
+  end
+
   def post(path, body = {})
     uri = endpoint(path)
     request = Net::HTTP::Post.new(uri)
@@ -76,10 +97,12 @@ class Crmzeus::Client
     raise Error, error_message(data, response)
   end
 
-  # Formatos de error de CRMZeus: [{ error: true, opc: '…' }] (master2) y { error:, message: } (prompt de la API).
+  # Formatos de error de CRMZeus: [{ error: true, opc: '…' }] (token), '…' (upSert: 500 con el texto),
+  # { error:, message: } (prompt de la API), { error: {…} } (excepción, sin texto útil) y la traza como texto (500).
   def error_message(data, response)
     item = data.is_a?(Array) ? data.first : data
-    message = item['message'].presence || item['opc'].presence if item.is_a?(Hash)
-    message.presence || "CRMZeus respondió #{response.code}"
+    message = item.is_a?(Hash) ? item.values_at('message', 'opc', 'info').grep(String).find(&:present?) : item
+    message = message.lines.first.to_s.strip if message.is_a?(String) # una traza (err.stack) solo con su primera línea
+    message.presence.is_a?(String) ? message : "CRMZeus respondió #{response.code}"
   end
 end
