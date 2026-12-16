@@ -186,6 +186,10 @@ export default {
     isCustomer() {
       return this.organization.stage === 'customer';
     },
+    // CrmZeus E2: ligado como cliente en Kontrolya CRM Administrativo no regresa a prospecto.
+    crmzeusLinked() {
+      return !!this.organization.crmzeus?.crmzeus_id;
+    },
     rows() {
       const org = this.organization;
       return [
@@ -293,7 +297,14 @@ export default {
       try {
         const { data } = await request();
         this.organization = data.organization;
-        useAlert(this.$t('ORGANIZATIONS.SAVED'));
+        // CrmZeus E2: catálogos que no existían en CRMZeus y se mandaron con su predeterminada.
+        useAlert(
+          data.crmzeus_notes?.length
+            ? this.$t('ORGANIZATIONS.CRMZEUS_NOTES', {
+                notes: data.crmzeus_notes.join('; '),
+              })
+            : this.$t('ORGANIZATIONS.SAVED')
+        );
       } catch (error) {
         useAlert(
           error?.response?.data?.error || this.$t('ORGANIZATIONS.ERROR')
@@ -472,6 +483,12 @@ export default {
             :color-scheme="isCustomer ? 'secondary' : 'success'"
             :variant="isCustomer ? 'smooth' : 'solid'"
             :is-loading="busy"
+            :disabled="isCustomer && crmzeusLinked"
+            :title="
+              isCustomer && crmzeusLinked
+                ? $t('ORGANIZATIONS.CRMZEUS_LINKED')
+                : ''
+            "
             @click="confirmStage = true"
           >
             {{

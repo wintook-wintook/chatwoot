@@ -1,6 +1,6 @@
 # CrmZeus E1 — organización de Wintook → body de `upd_Organizacion` de CRMZeus (siempre como cliente, TIPO_ORG 1).
-# Sin crmzeus_id es alta; con él se mandan CLIENTE_ID, CLAVE_CLIENTE_ID y DIR_CLI_ID para que CRMZeus actualice
-# (sin los dos últimos insertaría otra clave y otro domicilio). Wintook no valida datos: eso lo hace CRMZeus.
+# Sin crmzeus_id es alta; con él se mandan CLIENTE_ID, CLAVE_CLIENTE_ID y DIR_CLI_ID para que CRMZeus actualice. Los vacíos
+# no se mandan (en v2 lo que no se manda no se toca). Wintook no valida datos: eso lo hace CRMZeus.
 #
 #   payload = Crmzeus::CustomerPayload.new(organization, matcher)
 #   payload.body   # => { 'TIPO_ORG' => 1, 'RAZON_SOCIAL' => …, … }

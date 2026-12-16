@@ -7,7 +7,7 @@
 #   matcher.location_ids(city)                 # => { 'CIUDAD_ID' => 5, 'ESTADO_ID' => 2, 'PAIS_ID' => 1 }
 #   matcher.notes                              # => ['Giro «Ferretería» no existe en CRMZeus: se mandó «General»']
 class Crmzeus::CatalogMatcher
-  # tipo => [endpoint, campo id, etiqueta para la nota, opcional (CRMZeus aún no lo tiene)]
+  # tipo => [endpoint, campo id, etiqueta para la nota, opcional (getLst_CondicionPago es nuevo: un CRMZeus viejo da 404)]
   CATALOGS = {
     customer_type: ['getLst_TipoCliente', 'TIPO_CLIENTE_ID', 'Tipo de cliente'],
     rating: %w[getLst_CalificacionOrganizacion CALIFICACION_ID Calificación],

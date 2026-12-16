@@ -33,6 +33,8 @@
     "MARK_CUSTOMER": "Mark as customer",
     "BACK_TO_PROSPECT": "Back to prospect",
     "CONVERT_CUSTOMER": "Convert to customer",
+    "CRMZEUS_LINKED": "Linked as a customer in Kontrolya CRM Administrativo: it cannot go back to prospect.",
+    "CRMZEUS_NOTES": "Created in Kontrolya CRM Administrativo with warnings: {notes}",
     "STAGE_CONFIRM": {
       "TO_CUSTOMER": "Convert «{name}» to a customer? It will be logged with your name.",
       "TO_PROSPECT": "Move «{name}» back to prospect? It will be logged with your name.",

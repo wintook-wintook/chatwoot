@@ -8,7 +8,7 @@
 class Crmzeus::Client
   class Error < StandardError; end
 
-  API_PREFIX = '/apiCrm/externalAccess/accessToken/api/v1'.freeze
+  API_PREFIX = '/apiCrm/externalAccess/accessToken/api'.freeze
   OPEN_TIMEOUT = 5
   READ_TIMEOUT = 30
 
@@ -28,30 +28,25 @@ class Crmzeus::Client
 
   # CRMZeus contesta 200 con ERROR '0' (todo bien) o '1' (conecta pero las bases no tienen la versión mínima).
   def test_connection
-    data = post('/test')
+    data = post('/v1/test')
     raise Error, data['TITULO'].presence || 'Conexión NO establecida: verificar credenciales' unless data.is_a?(Hash) && data['ERROR'].to_s == '0'
 
     data['TITULO'].presence || 'Conexión establecida'
   end
 
-  # Alta (sin CLIENTE_ID) o actualización (con CLIENTE_ID, CLAVE_CLIENTE_ID y DIR_CLI_ID) del cliente: regresa el body con CLIENTE_ID.
-  # Las validaciones (clave, mascarilla, duplicados…) son de CRMZeus; su mensaje llega en Error.
+  # v2 (contrato claudeDev/api_wintook_organizaciones.md): sin CLIENTE_ID es alta, con él actualización (lo que no se manda
+  # no se toca; sin CLAVE_CLIENTE_ID/DIR_CLI_ID usa los principales). Regresa { CLIENTE_ID, CLAVE (la final),
+  # CLAVE_CLIENTE_ID, DIR_CLI_ID }. Las validaciones son de CRMZeus: 422 { error, message } llega en Error.
   def upsert_organization(body)
-    data = post('/org/upd_Organizacion', body)
+    data = post('/v2/org/upd_Organizacion', body)
     raise Error, 'CRMZeus no regresó el cliente' unless data.is_a?(Hash) && data['CLIENTE_ID'].present?
 
     data
   end
 
-  # El cliente con sus ids de clave (CLAVE_CLIENTE_ID) y domicilio principal (DIR_CLI_ID); nil si no existe.
-  def organization(cliente_id)
-    data = post('/org/get_Organizacion', { CLIENTE_ID: cliente_id.to_i })
-    data.is_a?(Array) ? data.first : data.presence
-  end
-
   # Catálogo de CRMZeus: getLst_TipoCliente, getLst_Giro, getLst_Ciudad… → renglones con su *_ID y NOMBRE.
   def catalog(name, filters = {})
-    data = post("/catalog/#{name}", filters)
+    data = post("/v1/catalog/#{name}", filters)
     data.is_a?(Array) ? data : []
   end
 

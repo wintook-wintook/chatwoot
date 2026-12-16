@@ -1364,6 +1364,8 @@ en:
     errors:
       not_found: 'Organization not found'
       stage: 'The stage must be prospect or customer'
+      crmzeus: 'Kontrolya CRM Administrativo did not accept the customer: %{message}'
+      crmzeus_linked: 'It is linked as a customer in Kontrolya CRM Administrativo: it cannot go back to prospect'
     import:
       no_file: 'Choose a CSV file'
       not_found: 'There is no organization with id %{id}'
