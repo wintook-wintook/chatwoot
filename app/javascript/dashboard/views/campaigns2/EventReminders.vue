@@ -11,6 +11,21 @@
 <script>
 import MessageChoice from './MessageChoice.vue';
 import TemplateEye from '../readyAgents/TemplateEye.vue';
+import TemplateVarRows from './TemplateVarRows.vue';
+import { sampleValues } from './campaignFlow';
+
+// Lo que se puede poner en cada variable de la plantilla de los avisos (EventReminderSettings::VAR_SOURCES).
+const VAR_SOURCES = [
+  'contact_first_name',
+  'contact_name',
+  'contact_company',
+  'event_name',
+  'event_date',
+  'event_place',
+  'event_link',
+  'ai',
+  'text',
+];
 
 const DEFAULTS = {
   day_before:
@@ -27,7 +42,7 @@ const DEFAULT_WHO = { day_before: 'pending', hour_before: 'confirmed' };
 
 export default {
   name: 'EventReminders',
-  components: { MessageChoice, TemplateEye },
+  components: { MessageChoice, TemplateEye, TemplateVarRows },
   props: {
     brief: { type: Object, required: true },
     // «Redactar con Dali» en el mensaje fijo: la campaña y cómo guardarla antes.
@@ -35,12 +50,16 @@ export default {
     save: { type: Function, default: null },
     isWhatsapp: { type: Boolean, default: false },
     templates: { type: Array, default: () => [] },
+    // Las plantillas con su texto ({ name, body }), para elegir de dónde sale cada variable.
+    templateObjects: { type: Array, default: () => [] },
+    event: { type: Object, default: null },
   },
   emits: ['update:brief'],
   data() {
     return {
       kinds: ['day_before', 'hour_before'],
       whoOptions: ['confirmed', 'pending'],
+      varSources: VAR_SOURCES,
     };
   },
   computed: {
@@ -54,6 +73,20 @@ export default {
         pending_template: '',
         ...(this.brief.reminders || {}),
       };
+    },
+    samples() {
+      return {
+        ...sampleValues(this.brief, this.event),
+        event_link: (this.event && this.event.meeting_url) || 'https://…',
+      };
+    },
+    // Las plantillas elegidas (sin repetir), con su texto.
+    chosenTemplates() {
+      const names = [this.reminders.template];
+      if (this.anyPending) names.push(this.reminders.pending_template);
+      return [...new Set(names.filter(Boolean))]
+        .map(name => this.templateObjects.find(tpl => tpl.name === name))
+        .filter(Boolean);
     },
     anyPending() {
       return this.kinds.some(
@@ -86,6 +119,26 @@ export default {
     },
     aiKey(kind, pending) {
       return `${PREFIX[kind]}_${pending ? 'pending_ai' : 'ai'}`;
+    },
+    rulesOf(name) {
+      return (this.reminders.template_vars || {})[name] || {};
+    },
+    setRules(name, rules) {
+      this.set('template_vars', {
+        ...(this.reminders.template_vars || {}),
+        [name]: rules,
+      });
+    },
+    // Sin regla: {{1}} o {{nombre}} es el nombre del contacto; las demás, la IA con el texto del aviso (como antes).
+    guessVar(variable, index) {
+      const key = String(variable).toLowerCase();
+      if (index === 0 || ['nombre', 'name'].includes(key))
+        return 'contact_first_name';
+      if (['evento', 'event'].includes(key)) return 'event_name';
+      if (['cuando', 'fecha', 'date'].includes(key)) return 'event_date';
+      if (['lugar', 'place'].includes(key)) return 'event_place';
+      if (['liga', 'link', 'url'].includes(key)) return 'event_link';
+      return 'ai';
     },
     placeholder(kind, pending) {
       return DEFAULTS[pending ? `${kind}_pending` : kind];
@@ -199,6 +252,23 @@ export default {
         {{ t('TEMPLATE_HINT') }}
         <template v-if="anyPending">{{ t('COST_HINT') }}</template>
       </span>
+      <div
+        v-for="tpl in chosenTemplates"
+        :key="tpl.name"
+        class="flex flex-col gap-1 sm:col-span-2"
+      >
+        <span class="text-xs font-medium text-slate-600">
+          {{ t('TEMPLATE_VARS', { name: tpl.name }) }}
+        </span>
+        <TemplateVarRows
+          :template="tpl"
+          :rules="rulesOf(tpl.name)"
+          :sources="varSources"
+          :samples="samples"
+          :guess="guessVar"
+          @update:rules="setRules(tpl.name, $event)"
+        />
+      </div>
     </div>
   </section>
 </template>

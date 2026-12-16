@@ -866,7 +866,9 @@
         "due_what": "Lo que le toca",
         "due_date": "Su fecha de vencimiento",
         "due_amount": "Su monto",
-        "offer_until": "Vigencia de la promoción"
+        "offer_until": "Vigencia de la promoción",
+        "ai": "La IA (con el texto del aviso)",
+        "event_link": "Liga del evento"
       },
       "PREVIEW": {
         "STEP_1": "Primer mensaje",
@@ -900,7 +902,10 @@
       "REPEAT_TITLE": "Repetición {n}",
       "REPEAT_HINT": "El mismo mensaje, en otra fecha.",
       "SAME_TEMPLATE": "La misma del primer mensaje",
-      "FIXED_TEXT_EMPTY": "Falta este texto: escríbelo o elige de dónde sale."
+      "FIXED_TEXT_EMPTY": "Falta este texto: escríbelo o elige de dónde sale.",
+      "SOURCES_SAMPLE": {
+        "ai": "[lo escribe la IA]"
+      }
     },
     "KNOWLEDGE": {
       "HINT": "Es lo ÚNICO que sabe la IA de esta campaña: si le preguntan algo que no está aquí ni en sus fuentes, dice que no tiene ese dato.",
@@ -1160,7 +1165,8 @@
       "COST_HINT": " A los que no han contestado casi siempre les llega con plantilla: Meta la cobra como mensaje de marketing.",
       "AI_HINT_CONFIRMED": "Un aviso cálido para ese contacto, con cuándo y dónde (o la liga), y retomando lo último que platicó.",
       "AI_HINT_PENDING": "La última invitación para ese contacto: persuasiva con la urgencia real (mañana, en una hora) y una salida fácil.",
-      "FIXED_HINT": "Sale igual para todos. Usa {{nombre}} {{evento}} {{cuando}} {{lugar}} {{liga}}; vacío = el texto en gris. Puedes pedírselo a Dali."
+      "FIXED_HINT": "Sale igual para todos. Usa {{nombre}} {{evento}} {{cuando}} {{lugar}} {{liga}}; vacío = el texto en gris. Puedes pedírselo a Dali.",
+      "TEMPLATE_VARS": "Variables de «{name}»"
     },
     "OFFER_FLOW": {
       "STEPS": {
@@ -1292,7 +1298,9 @@
         "touches": "El mensaje y si no contesta",
         "emails": "El correo y si no contesta",
         "info": "La información completa"
-      }
+      },
+      "SILENT_VARS": "Variables de «{name}»",
+      "SILENT_VARS_HINT": "Cada plantilla que elegiste arriba: de dónde sale cada variable."
     },
     "APPT_FLOW": {
       "STEPS": {
