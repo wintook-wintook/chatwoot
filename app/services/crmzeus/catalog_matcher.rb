@@ -1,6 +1,7 @@
 # CrmZeus E1 — traduce los catálogos de Wintook a los ids de CRMZeus por nombre (sin acentos ni mayúsculas): Wintook no
 # comparte ids con CRMZeus. Sin coincidencia (o sin valor en Wintook) va la predeterminada de CRMZeus y queda una nota
-# cuando Wintook sí tenía valor. Cada catálogo se pide una sola vez por instancia (una instancia por guardado).
+# cuando Wintook sí tenía valor (en una actualización no se manda nada). Cada catálogo se pide una sola vez por
+# instancia (una instancia por guardado).
 #
 #   matcher = Crmzeus::CatalogMatcher.new(client)
 #   matcher.id_for(:customer_type, 'Mayoreo')  # => 12 (TIPO_CLIENTE_ID)
@@ -28,15 +29,14 @@ class Crmzeus::CatalogMatcher
     @notes = []
   end
 
-  def id_for(kind, name)
+  # fallback: false (actualización) → sin coincidencia regresa nil y no se manda: CRMZeus conserva lo que tenía.
+  def id_for(kind, name, fallback: true)
     endpoint, id_field, label, optional = CATALOGS.fetch(kind)
-    rows = rows_for(endpoint, optional: optional)
-    match = find_by_name(rows, name)
-    return match[id_field] if match
+    return if name.blank? && !fallback
 
-    fallback = rows.find { |row| default?(row) }
-    note_fallback(label, name, fallback) if name.present?
-    fallback&.dig(id_field)
+    rows = rows_for(endpoint, optional: optional)
+    match = find_by_name(rows, name) || default_for(rows, label, name, fallback)
+    match&.dig(id_field)
   end
 
   # Ciudad de Wintook (CrmCity con estado y país) → ids de CRMZeus: país por nombre, su estado por nombre y la ciudad dentro.
@@ -80,6 +80,13 @@ class Crmzeus::CatalogMatcher
     return if wanted.blank?
 
     rows.find { |row| self.class.normalize(row['NOMBRE']) == wanted }
+  end
+
+  # Sin coincidencia: la predeterminada (solo si fallback) y una nota si Wintook tenía valor.
+  def default_for(rows, label, name, fallback)
+    default = fallback ? rows.find { |row| default?(row) } : nil
+    note_fallback(label, name, default) if name.present?
+    default
   end
 
   def default?(row)

@@ -14,8 +14,8 @@ RSpec.describe Crmzeus::CustomerPayload do
 
   before do
     allow(matcher).to receive(:id_for).and_return(nil)
-    allow(matcher).to receive(:id_for).with(:industry, 'Ferretería').and_return(7)
-    allow(matcher).to receive(:id_for).with(:seller, 'Ana López').and_return(4)
+    allow(matcher).to receive(:id_for).with(:industry, 'Ferretería', fallback: true).and_return(7)
+    allow(matcher).to receive(:id_for).with(:seller, 'Ana López', fallback: true).and_return(4)
   end
 
   it 'arma el alta como cliente sin ids de liga' do
@@ -34,6 +34,7 @@ RSpec.describe Crmzeus::CustomerPayload do
     body = described_class.new(organization, matcher).body
 
     expect(body).to include('CLIENTE_ID' => 55, 'CLAVE_CLIENTE_ID' => 56, 'DIR_CLI_ID' => 57)
+    expect(matcher).to have_received(:id_for).with(:industry, 'Ferretería', fallback: false)
   end
 
   it 'usa la razón social = nombre si no hay razón social' do

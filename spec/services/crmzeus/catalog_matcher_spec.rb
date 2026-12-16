@@ -25,6 +25,12 @@ RSpec.describe Crmzeus::CatalogMatcher do
       expect(matcher.notes).to be_empty
     end
 
+    it 'en actualización (fallback: false) no manda la predeterminada' do
+      expect(matcher.id_for(:industry, 'Ferretería', fallback: false)).to be_nil
+      expect(matcher.notes).to eq(['Giro «Ferretería» no existe en CRMZeus'])
+      expect(matcher.id_for(:industry, nil, fallback: false)).to be_nil
+    end
+
     it 'pide cada catálogo una sola vez' do
       matcher.id_for(:industry, 'General')
       matcher.id_for(:industry, 'Construcción')

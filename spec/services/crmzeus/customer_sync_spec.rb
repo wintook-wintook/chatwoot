@@ -50,6 +50,27 @@ RSpec.describe Crmzeus::CustomerSync do
     expect(organization.reload.crmzeus_id).to be_nil
   end
 
+  describe '.on_save' do
+    let(:hook_settings) { { api_url_base: 'http://crmzeus.test', api_access_token: 't', webhook: 'http://x', webhook_id: 1 } }
+
+    it 'no hace nada con un prospecto o sin integración' do
+      expect(described_class.on_save(organization)).to be_nil
+      organization.update!(stage: :customer)
+      expect(described_class.on_save(organization)).to be_nil
+    end
+
+    it 'si CRMZeus rechaza, guarda el error y lo levanta' do
+      create(:integrations_hook, account: account, app_id: 'crmzeus', settings: hook_settings)
+      organization.update!(stage: :customer)
+      stub_request(:post, %r{crmzeus.test/.*/v1/catalog/}).to_return(status: 200, body: [].to_json)
+      stub_request(:post, %r{crmzeus.test/.*/v2/org/upd_Organizacion})
+        .to_return(status: 422, body: { error: true, message: 'misma razón social' }.to_json)
+
+      expect { described_class.on_save(organization) }.to raise_error(Crmzeus::Client::Error, 'misma razón social')
+      expect(organization.reload.crmzeus_error).to eq('misma razón social')
+    end
+  end
+
   it 'sabe si la cuenta tiene la integración activa' do
     expect(described_class.enabled?(account)).to be(false)
     create(:integrations_hook, account: account, app_id: 'crmzeus',

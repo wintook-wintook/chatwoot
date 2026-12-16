@@ -34,7 +34,7 @@
     "BACK_TO_PROSPECT": "Regresar a prospecto",
     "CONVERT_CUSTOMER": "Convertir a cliente",
     "CRMZEUS_LINKED": "Ligado como cliente en Kontrolya CRM Administrativo: no puede regresar a prospecto.",
-    "CRMZEUS_NOTES": "Se dio de alta en Kontrolya CRM Administrativo con avisos: {notes}",
+    "CRMZEUS_NOTES": "Se guardó en Kontrolya CRM Administrativo con avisos: {notes}",
     "STAGE_CONFIRM": {
       "TO_CUSTOMER": "¿Convertir a «{name}» en cliente? Quedará en la bitácora con tu nombre.",
       "TO_PROSPECT": "¿Regresar a «{name}» a prospecto? Quedará en la bitácora con tu nombre.",

@@ -181,6 +181,8 @@ Rails.application.routes.draw do
             end
             # Migración CRM Zeus F2 — domicilio y consignatarios de la organización
             resources :addresses, only: [:index, :create, :update, :destroy], controller: 'organization_addresses'
+            # CrmZeus E3 — mandar el cliente a Kontrolya CRM Administrativo después de guardarlo (y «Reintentar»)
+            resource :crmzeus_sync, only: [:create], controller: 'organization_crmzeus'
           end
           # Plan-Contratos R1 — servicios recurrentes del cliente
           resources :contract_types, only: [:index, :create, :update]

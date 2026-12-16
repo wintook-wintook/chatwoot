@@ -281,6 +281,26 @@ export default {
       );
       return { ...address, is_primary: true };
     },
+    // CrmZeus E3: un cliente se manda a Kontrolya CRM Administrativo ya con su domicilio guardado. Si CRMZeus no lo
+    // acepta, lo de Wintook ya quedó: se avisa con su mensaje. Regresa el texto de la alerta.
+    async syncCrmzeus(organization) {
+      if (organization.stage !== 'customer')
+        return this.$t('ORGANIZATIONS.SAVED');
+      try {
+        const { data } = await OrganizationsAPI.syncCrmzeus(organization.id);
+        Object.assign(organization, { key: data.key, crmzeus: data.crmzeus });
+        return data.crmzeus_notes?.length
+          ? this.$t('ORGANIZATIONS.CRMZEUS_NOTES', {
+              notes: data.crmzeus_notes.join('; '),
+            })
+          : this.$t('ORGANIZATIONS.SAVED');
+      } catch (error) {
+        const data = error?.response?.data || {};
+        if (data.crmzeus)
+          Object.assign(organization, { key: data.key, crmzeus: data.crmzeus });
+        return data.error || this.$t('ORGANIZATIONS.ERROR');
+      }
+    },
     async save() {
       if (!this.canSave) return;
       this.saving = true;
@@ -297,7 +317,8 @@ export default {
             this.addressPayload()
           );
         }
-        useAlert(this.$t('ORGANIZATIONS.SAVED'));
+        const message = await this.syncCrmzeus(data.organization);
+        useAlert(message);
         this.$emit('saved', data.organization);
       } catch (error) {
         useAlert(

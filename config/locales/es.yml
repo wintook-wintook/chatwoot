@@ -1352,6 +1352,7 @@ es:
       not_found: 'No se encontró la organización'
       stage: 'La etapa debe ser prospecto o cliente'
       crmzeus: 'Kontrolya CRM Administrativo no aceptó el cliente: %{message}'
+      crmzeus_save: 'Se guardó en Wintook, pero Kontrolya CRM Administrativo no lo aceptó: %{message}'
       crmzeus_linked: 'Está ligado como cliente en Kontrolya CRM Administrativo: no puede regresar a prospecto'
     import:
       no_file: 'Elige un archivo CSV'

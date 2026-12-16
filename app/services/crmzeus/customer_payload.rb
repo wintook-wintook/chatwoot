@@ -59,7 +59,8 @@ class Crmzeus::CustomerPayload
 
   def catalogs
     Crmzeus::CatalogMatcher::CATALOGS.to_h do |kind, (_endpoint, id_field)|
-      [id_field, matcher.id_for(kind, organization.public_send(CATALOG_ASSOCIATIONS.fetch(kind, kind))&.name)]
+      name = organization.public_send(CATALOG_ASSOCIATIONS.fetch(kind, kind))&.name
+      [id_field, matcher.id_for(kind, name, fallback: organization.crmzeus_id.blank?)] # la predeterminada solo en el alta
     end
   end
 

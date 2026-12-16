@@ -5,6 +5,7 @@
 #   Crmzeus::CustomerSync.enabled?(account)        # hay integración crmzeus activa
 #   Crmzeus::CustomerSync.new(organization).push!   # => notas de catálogos sin coincidencia
 #   Crmzeus::CustomerSync.on_convert(organization)  # => { crmzeus_id:, crmzeus_notes: } para el evento, o nil
+#   Crmzeus::CustomerSync.on_save(organization)     # => notas, o nil si no aplica (prospecto o sin integración)
 class Crmzeus::CustomerSync
   def self.enabled?(account)
     account.hooks.exists?(app_id: 'crmzeus', status: 'enabled')
@@ -17,6 +18,17 @@ class Crmzeus::CustomerSync
 
     notes = new(organization).push!
     { crmzeus_id: organization.crmzeus_id, crmzeus_notes: notes.presence }.compact
+  end
+
+  # E3 — al guardar un cliente (ligado o no) con la integración activa: alta o actualización en CRMZeus. Lo de Wintook ya
+  # quedó guardado: si CRMZeus rechaza, queda crmzeus_error (para «Reintentar») y levanta Crmzeus::Client::Error.
+  def self.on_save(organization)
+    return unless organization.customer? && enabled?(organization.account)
+
+    new(organization).push!
+  rescue Crmzeus::Client::Error => e
+    organization.update_columns(crmzeus_error: e.message) # rubocop:disable Rails/SkipsModelValidations
+    raise
   end
 
   def initialize(organization, client: nil)
