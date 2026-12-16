@@ -996,6 +996,7 @@ es:
   access_roles:
     denied: 'Tu rol no tiene acceso a esta opción.'
     reassign_denied: 'Tu rol no permite asignar a otra persona.'
+    contact_taken: 'Ese cliente ya está registrado con otra persona. Pídele a tu Administrador que te lo asigne.'
     export_denied: 'Tu rol no permite exportar.'
     delete_denied: 'Tu rol no permite borrar.'
   kanban_funnel:

@@ -1,5 +1,6 @@
 class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
   include Sift
+  include ContactsOwnScope
   sort_on :email, type: :string
   sort_on :name, internal_name: :order_on_name, type: :scope, scope_params: [:direction]
   sort_on :phone_number, type: :string
@@ -65,6 +66,11 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
     result = ::Contacts::FilterService.new(Current.account, Current.user, params.permit!).perform
     contacts = result[:contacts]
     @contacts_count = result[:count]
+    # Con Clientes en «solo lo suyo», los filtros tampoco traen contactos de otros (ContactsOwnScope, 2026-12-15).
+    if access_grant.own?(:clients)
+      contacts = own_contacts_only(contacts)
+      @contacts_count = contacts.count
+    end
     # Campaña con Vendedor IA: sin los de listas frías en cuarentena (salvo que los pidan).
     unless params[:list_prospects] == 'true'
       contacts = list_prospects_scope(contacts)
@@ -91,10 +97,14 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
   def create
     ActiveRecord::Base.transaction do
       @contact = Current.account.contacts.new(permitted_params.except(:avatar_url))
+      # Con Clientes en «solo lo suyo» (Vendedor, Técnico, Distribuidor) lo que crea queda suyo: responsable fijo (2026-12-15).
+      @contact.owner_id = Current.user.id if access_grant.own?(:clients)
       @contact.save!
       @contact_inbox = build_contact_inbox
       process_avatar_from_url
     end
+  rescue ActiveRecord::RecordInvalid => e
+    contact_taken?(e.record) ? render_error({ message: I18n.t('access_roles.contact_taken') }, :conflict) : raise
   end
 
   def update
@@ -204,6 +214,8 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
 
   def fetch_contact
     @contact = Current.account.contacts.includes(contact_inboxes: [:inbox], contact_organizations: :organization).find(params[:id])
+    # Con Clientes en «solo lo suyo», la ficha de otro no abre ni se edita por la URL directa (2026-12-15).
+    render_access_denied unless access_grant.contact_visible?(@contact)
   end
 
   def process_avatar_from_url

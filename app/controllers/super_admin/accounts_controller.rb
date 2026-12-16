@@ -35,7 +35,8 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
   #
   def resource_params
     permitted_params = super
-    permitted_params[:limits] = permitted_params[:limits].to_h.compact
+    # Vacío = el de por omisión (2026-12-16: antes quedaba "" guardado); los números como números.
+    permitted_params[:limits] = permitted_params[:limits].to_h.compact_blank.transform_values { |v| numeric_limit(v) }
     permitted_params[:selected_feature_flags] = params[:enabled_features].keys.map(&:to_sym) if params[:enabled_features].present?
     permitted_params
   end
@@ -63,7 +64,11 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
 
   # Dali incluido (Kontrolya::AiTrial): hasta qué día usa la llave de Kontrolya; vacío = ya no la usa.
   def set_ai_trial
-    date = params[:ai_trial_until].present? ? Date.parse(params[:ai_trial_until]) : nil
+    date = if params[:grant_days].present?
+             Date.current + (Kontrolya::AiTrial.days - 1) # «Dar N días desde hoy» (hoy cuenta como el primero)
+           elsif params[:ai_trial_until].present?
+             Date.parse(params[:ai_trial_until])
+           end
     Kontrolya::AiTrial.set_until!(requested_resource, date)
     # rubocop:disable Rails/I18nLocaleTexts
     redirect_back(fallback_location: [namespace, requested_resource], notice: 'Dali incluido actualizado')
@@ -71,6 +76,14 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
   rescue Date::Error
     # rubocop:disable Rails/I18nLocaleTexts
     redirect_back(fallback_location: [namespace, requested_resource], alert: 'Fecha no válida')
+    # rubocop:enable Rails/I18nLocaleTexts
+  end
+
+  # IA de cortesía (2026-12-16): borra la marca de «ya usada» para que el cliente pueda activar otra desde su Integración.
+  def allow_ai_trial
+    Kontrolya::AiCourtesy.allow_again!(requested_resource)
+    # rubocop:disable Rails/I18nLocaleTexts
+    redirect_back(fallback_location: [namespace, requested_resource], notice: 'La cuenta puede activar otra cortesía')
     # rubocop:enable Rails/I18nLocaleTexts
   end
 
@@ -125,5 +138,12 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
     overrides = kontrolya['capabilities'].to_h.except(key)
     overrides[key] = value unless value.nil?
     account.update!(custom_attributes: attrs.merge(Kontrolya::Capabilities::KEY => kontrolya.merge('capabilities' => overrides)))
+  end
+
+  def numeric_limit(value)
+    number = Float(value.to_s, exception: false)
+    return value if number.nil?
+
+    (number % 1).zero? ? number.to_i : number
   end
 end

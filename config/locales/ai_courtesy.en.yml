@@ -1,0 +1,9 @@
+# Courtesy AI (Kontrolya::AiTrial, 2026-12-16)
+en:
+  ai_courtesy:
+    already_used: 'This account already used its courtesy AI. Connect your OpenAI account to keep using AI.'
+    not_available: 'Courtesy AI is not available right now. Connect your OpenAI account.'
+  helpers:
+    label:
+      account:
+        ai_courtesy: 'IA de cortesía'

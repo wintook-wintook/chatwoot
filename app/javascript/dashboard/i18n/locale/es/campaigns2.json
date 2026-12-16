@@ -423,6 +423,20 @@
       "NO_TEAM": "Equipo: ninguno",
       "DOUBTS_WHO_HINT": "A quién se le asigna. Sin elegir: a quien se pasan los de esta campaña o, si no hay, al dueño de la campaña."
     },
+    "SEND_RULES": {
+      "TITLE": "Reglas de envío:",
+      "REST_CHANNEL": "descanso de {days} días (solo este canal)",
+      "REST_ALL": "descanso de {days} días (todos los canales)",
+      "NO_REST": "sin descanso",
+      "HOURS_ON": "en horario hábil",
+      "HOURS_OFF": "a cualquier hora",
+      "CAP": "hasta {n} al día",
+      "NO_CAP": "sin tope por día",
+      "WARMUP": "calentando el dominio",
+      "FROM": "Vienen de las reglas de envío de la bandeja «{inbox}» (Ajustes › Bandejas › Reglas de envío). Aquí abajo, y en «Cuándo y lanzar», las cambias solo para esta campaña.",
+      "FROM_QUICK": "Vienen de las reglas de envío de la bandeja «{inbox}» (Ajustes › Bandejas › Reglas de envío). Para cambiarlas solo en esta campaña: Ver todos los ajustes.",
+      "ALL_CHANNELS": "Contar también las campañas de otros canales"
+    },
     "RESULTS": {
       "TITLE": "Campaña",
       "SUBTITLE": "{status} · atiende {seller} · {channel}",
@@ -1530,6 +1544,7 @@
       "PACE": "Se repite en estas fechas: {dates}. {who}.",
       "PACE_NONE": "Solo el mensaje, sin repeticiones.",
       "CAMPAIGN": {
+        "NAME_HINT_COMMUNICATE": "Así se nombra en los mensajes ({{oferta}}), en la lista y en Resultados: escríbelo como lo leería tu cliente, por ejemplo «Feliz Navidad». Lo que la IA sabe para contestar va en «Qué sabe».",
         "NAME": "Nombre de la campaña",
         "NAME_HINT": "Solo lo ven ustedes, en la lista y en Resultados. Si lo dejas vacío se arma solo.",
         "WHAT": "Qué comunicas (nombre corto)",
@@ -1614,7 +1629,9 @@
     },
     "LAUNCHED_HELD": "Campaña lanzada, pero todavía no salen los mensajes.",
     "CHANNEL": {
-      "TITLE": "¿Por dónde sale?"
+      "TITLE": "¿Por dónde sale?",
+      "MODULE_ADMIN": "Las campañas por WhatsApp vienen con el módulo «Agentes de IA», que no está activo. Se prende en Ajustes › Tu empresa › Módulos. Por correo puedes hacerlas sin él.",
+      "MODULE_ASK": "Las campañas por WhatsApp vienen con el módulo «Agentes de IA», que no está activo. Consulta con tu Administrador para que lo active. Por correo puedes hacerlas sin él."
     },
     "LAUNCH_PLAN": {
       "WARMUP_NEEDS_CAP": "Para marcarla, primero pon arriba el «Máximo de mensajes por día».",

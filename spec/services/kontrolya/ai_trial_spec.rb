@@ -45,7 +45,7 @@ RSpec.describe Kontrolya::AiTrial do
     it 'usa la de Kontrolya, cuenta el uso y dice cuántos días le quedan' do
       expect(described_class.key_for(account)).to eq(platform)
       status = described_class.status(account)
-      expect(status).to include(source: 'trial', days_left: 15, used_today: 1)
+      expect(status).to include(source: 'trial', days_left: 16, used_today: 1)
     end
 
     it 'los embeddings no cuentan para el tope' do
@@ -69,7 +69,7 @@ RSpec.describe Kontrolya::AiTrial do
     end
 
     it 'pasados los días ya no la usa' do
-      travel_to(16.days.from_now) do
+      travel_to(17.days.from_now) do
         expect(described_class.key_for(account)).to be_nil
         expect(described_class.status(account)[:source]).to eq('ended')
       end
@@ -92,6 +92,79 @@ RSpec.describe Kontrolya::AiTrial do
   it 'al registrarse (AccountBuilder) la cuenta recibe sus días' do
     _user, created = AccountBuilder.new(account_name: 'Nueva', email: "nueva#{SecureRandom.hex(3)}@example.com",
                                         user_full_name: 'Nueva', user_password: 'Password1!', confirmed: true).perform
-    expect(described_class.status(created)).to include(source: 'trial', days_left: 15)
+    expect(described_class.status(created)).to include(source: 'trial', days_left: 16)
+  end
+
+  describe 'IA de cortesía, una sola vez (2026-12-16)' do
+    def hook!(key = 'sk-propia')
+      create(:integrations_hook, account: account, app_id: 'openai', settings: { 'api_key' => key })
+    end
+
+    it 'una cuenta que nunca la usó la tiene disponible y la activa una sola vez' do
+      expect(Kontrolya::AiCourtesy.courtesy(account)).to include(state: 'available', offer: true)
+      Kontrolya::AiCourtesy.activate!(account)
+      account.reload
+      expect(account.custom_attributes).to include('ai_trial_source' => 'cliente', 'ai_trial_over_own' => false)
+      expect(Kontrolya::AiCourtesy.courtesy(account)).to include(state: 'active', days_left: 16, offer: false)
+      expect(described_class.key_for(account)).to eq(platform)
+      expect { Kontrolya::AiCourtesy.activate!(account) }.to raise_error(Kontrolya::AiCourtesy::AlreadyUsed)
+    end
+
+    it 'la cuenta nueva usa su cortesía al registrarse' do
+      described_class.start!(account)
+      expect(account.reload.custom_attributes['ai_trial_source']).to eq('registro')
+      expect(Kontrolya::AiCourtesy.offer?(account)).to be(false)
+    end
+
+    it 'las cuentas que ya tuvieron días (antes de la marca) cuentan como usada' do
+      account.update!(custom_attributes: { 'ai_trial_until' => 2.days.ago.iso8601 })
+      expect(Kontrolya::AiCourtesy.courtesy(account)).to include(state: 'used', source: 'registro')
+      expect { Kontrolya::AiCourtesy.activate!(account) }.to raise_error(Kontrolya::AiCourtesy::AlreadyUsed)
+    end
+
+    it 'sin llave de Kontrolya no se ofrece ni se activa' do
+      put_platform_key(nil)
+      expect(Kontrolya::AiCourtesy.offer?(account)).to be(false)
+      expect { Kontrolya::AiCourtesy.activate!(account) }.to raise_error(Kontrolya::AiCourtesy::NoPlatformKey)
+    end
+
+    it 'con su llave funcionando no se ofrece' do
+      hook!
+      expect(Kontrolya::AiCourtesy.courtesy(account)).to include(state: 'own', offer: false)
+    end
+
+    it 'con su llave sin saldo se ofrece y, ya activa, va primero la de Kontrolya hasta que guarde otra vez la suya' do
+      hook = hook!
+      Kontrolya::AiHealth.failed!(account, 'no_credits')
+      expect(Kontrolya::AiCourtesy.offer?(account)).to be(true)
+
+      travel_to(1.minute.from_now) { Kontrolya::AiCourtesy.activate!(account) }
+      expect(Kontrolya::AiHealth.current(account)).to be_nil
+      travel_to(2.minutes.from_now) do
+        expect(described_class.key_for(account)).to eq(platform)
+        expect(Kontrolya::AiCourtesy.courtesy(account)).to include(state: 'active', over_own: true)
+
+        hook.update!(settings: { 'api_key' => 'sk-recargada' })
+        expect(described_class.key_for(account)).to eq('sk-recargada')
+      end
+    ensure
+      Redis::Alfred.delete(Kontrolya::AiHealth.key(account))
+    end
+
+    it 'el Súper Administrador permite otra cortesía y al dar días queda como suya' do
+      Kontrolya::AiCourtesy.activate!(account)
+      described_class.set_until!(account, nil)
+      expect(Kontrolya::AiCourtesy.courtesy(account)[:state]).to eq('used')
+      Kontrolya::AiCourtesy.allow_again!(account)
+      expect(Kontrolya::AiCourtesy.courtesy(account)).to include(state: 'available', offer: true)
+
+      described_class.set_until!(account, 10.days.from_now.to_date)
+      expect(account.reload.custom_attributes['ai_trial_source']).to eq('super_admin')
+    end
+
+    it 'quitar la fecha a una cuenta que nunca la tuvo no la marca como usada' do
+      described_class.set_until!(account, nil)
+      expect(Kontrolya::AiCourtesy.used?(account.reload)).to be(false)
+    end
   end
 end

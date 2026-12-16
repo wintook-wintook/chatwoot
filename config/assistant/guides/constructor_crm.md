@@ -5,7 +5,7 @@ areas: [settings]
 keywords: [tableros, tablero de control, armar tablero, tono de la empresa, de tu o de usted, construye tu kontrolya, constructor, constructor de crm, armar mi cuenta, armar mi crm, configurar mi cuenta, a la medida, personalizar, mi giro, para mi giro, que me recomiendas, remodelar, cambiar mi cuenta, deshacer construccion, plano, empezar, primeros pasos, modulos para mi empresa, ampliar mi kontrolya, remodelar mi kontrolya, dali constructor, ejemplo, datos de ejemplo, cliente de ejemplo, preguntas frecuentes, productos y servicios, etiquetas, contratos, obligaciones, equipos, campañas en borrador, datos del contacto]
 pages: [crm_builder, business_modules, control_boards]
 sources: [app/javascript/dashboard/views/crmBuilder/*.vue, app/controllers/api/v1/accounts/crm_builder_controller.rb, app/services/crm_builder/*.rb, config/kontrolya/builder_pieces.yml, app/javascript/dashboard/i18n/locale/es/crmBuilder.json]
-reviewed: 2026-12-11
+reviewed: 2026-12-16
 ---
 ## Para qué sirve
 Para que tu Kontrolya quede a la medida de tu empresa platicando: le cuentas a Dali a qué te dedicas y cómo trabajas, te propone cómo quedaría tu CRM (tus procesos con sus etapas, motivos de cierre, módulos, agentes de IA y horario) y tú lo construyes con un botón. Se usa sobre todo al empezar; conforme avanzas regresas a agregar lo que vas necesitando (por ejemplo, a los meses: «ahora quiero que mis clientes vean el avance» y Dali te dice que ya lo tienes y cómo empezar).
@@ -28,7 +28,7 @@ Inicio › «Construye tu Kontrolya con Dali» ([[crm_builder]]), debajo de Mi c
 ## Qué arma
 - Procesos (tipos de caso) con sus etapas; las de ganado, perdido, cerrado y en espera van solas.
 - Motivos por los que se gana o se pierde, y resultados de una tarea.
-- Módulos: Taller, Venta en ruta y reparto, Despacho contable, Venta de unidades. Dali solo prende; apagar uno lo haces tú en la pantalla.
+- Módulos: Venta de unidades, Taller, Venta en ruta y reparto, Despacho contable. Dali solo prende; apagar uno lo haces tú en la pantalla.
 - Tipos de unidad (autos, lotes, propiedades, maquinaria) y tipos de equipo del taller.
 - Encuestas para tus clientes (satisfacción al cerrar un caso, entrega en taller, visita, después de comprar o de un evento, antes de renovar, NPS, entrevista de diagnóstico), con su «cuándo se manda»; prende el módulo Encuestas ([[encuestas]]).
 - Tipos de cita: «Facial, 60 min, con Ana y Laura, que reserven solas» → el tipo con sus servicios del catálogo y quién atiende (por nombre); con página de reservas prende el módulo Agenda avanzada. Lo que no encuentre (un servicio o una persona escrita distinto) te lo avisa para que lo agregues en Tipos de cita ([[agenda_citas]]).

@@ -77,4 +77,37 @@ RSpec.describe 'Academia (Mi capacitación)' do
     post "#{base}/steps/contactos/inventado/check", **as(agent)
     expect(response).to have_http_status(:not_found)
   end
+
+  it 'la lección trae solo sus secciones y el objetivo diario se guarda (2026-12-16)' do
+    get "#{base}/steps/conversaciones/leer/lesson", **as(agent)
+    expect(response.parsed_body).to include('title' => 'Cómo se atiende una conversación', 'guide_title' => 'Conversaciones')
+    expect(response.parsed_body['content']).not_to include('### Llamar por WhatsApp')
+
+    patch "#{base}/goal", params: { minutes: 60, tz: 'America/Mexico_City' }, **as(agent)
+    expect(response.parsed_body['goal']).to include('minutes' => 60, 'chosen' => true)
+    expect(agent.reload.ui_settings['academy_goal_minutes']).to eq(60)
+
+    patch "#{base}/goal", params: { minutes: 7 }, **as(agent)
+    expect(response).to have_http_status(:unprocessable_entity)
+  end
+
+  it 'Novedades: el globito, «Ya lo vi» y «Marcar todas»; las correcciones no le llegan a quien no es Administrador' do
+    account.update!(created_at: 1.month.ago)
+    get "#{base}/news", **as(agent)
+    body = response.parsed_body
+    expect(body['version']).to eq(Academy::Versions.current.version)
+    expect(body['pending']).to be_positive
+    expect(body['versions'].first['corrections']).to eq([])
+
+    post "#{base}/steps/kontrolya/capacitacion/seen", **as(agent)
+    expect(response.parsed_body['pending']).to eq(body['pending'] - 1)
+
+    post "#{base}/steps/administra/usuarios/seen", **as(agent)
+    expect(response).to have_http_status(:not_found)
+
+    post "#{base}/news/seen", **as(agent)
+    expect(response.parsed_body['pending']).to eq(0)
+    get base, **as(agent)
+    expect(response.parsed_body.dig('news', 'pending')).to eq(0)
+  end
 end

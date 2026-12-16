@@ -1,6 +1,7 @@
 <!--
   Campaña con IA — pestaña «La campaña» (orden de los Agentes listos): el nombre (solo lo ven ustedes), por dónde sale
   y qué se manda en corto (offer_what: llena {{oferta}}). Lo que sabe la IA va en «Qué sabe».
+  2026-12-15: Comunicar ya no pide «Qué comunicas»: {{oferta}} es el nombre (nameHint lo explica).
 -->
 <script>
 import ChannelSelect from './ChannelSelect.vue';
@@ -18,6 +19,8 @@ export default {
     what: { type: String, default: '' },
     // Ofrecer: qué ofreces se elige abajo (OfferProducts).
     noWhat: { type: Boolean, default: false },
+    // Otra ayuda bajo el nombre (Comunicar: el cliente lo ve con {{oferta}}).
+    nameHint: { type: String, default: '' },
   },
   emits: ['update:name', 'update:inboxId', 'update:what'],
   methods: {
@@ -41,7 +44,9 @@ export default {
         data-test="campaign-name"
         @input="$emit('update:name', $event.target.value)"
       />
-      <span class="block text-xs text-slate-500">{{ t('NAME_HINT') }}</span>
+      <span class="block text-xs text-slate-500">
+        {{ nameHint || t('NAME_HINT') }}
+      </span>
     </label>
     <ChannelSelect
       :value="inboxId"

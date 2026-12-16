@@ -210,8 +210,10 @@ class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
   end
 
   # El distribuidor no cambia lo bloqueado (Distributors). El tipo de cambio solo con «Cambiar precios».
+  # El responsable solo con «Asignar a otra persona» (2026-12-15): sin ella, la que crea queda suya (Quotes::Builder).
   def quote_params
     permitted = permitted_quote_params
+    permitted = permitted.except(:assignee_id) unless access_grant.can?(:reassign)
     permitted = permitted.except(:exchange_rates) unless access_grant.can?(:change_prices)
     access_grant.distributor? ? Distributors.quote_params(permitted, Current.account_user, creating: action_name == 'create') : permitted
   end

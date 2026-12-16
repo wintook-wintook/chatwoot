@@ -7,6 +7,7 @@
   2B: clasificación ITIL (tipo, servicio, categoría, impacto/urgencia → prioridad por matriz).
 -->
 <script>
+import { canDo, getUserAccess } from 'dashboard/helper/accessHelper';
 import { fetchEffectiveOwnerId } from 'dashboard/helper/contactOwnerDefault';
 import CaseTasksOnCloseModal from 'dashboard/views/gestorTickets/tasks/CaseTasksOnCloseModal.vue';
 import { mapGetters } from 'vuex';
@@ -126,7 +127,19 @@ export default {
     // Solo si ese usuario figura entre los agentes de la cuenta (un superadmin
     // que no es agente no aparece en el select y dejarlo daría un valor muerto).
     // Si el contacto tiene responsable fijo (suyo o de su organización), va ese.
+    // Sin «Asignar a otra persona» (Vendedor, Distribuidor…) el caso queda suyo: solo sale él (2026-12-15; el
+    // servidor también lo cumple).
+    canReassign() {
+      const accountId = this.$store.getters.getCurrentAccountId;
+      return canDo(getUserAccess(this.currentUser, accountId), 'reassign');
+    },
+    assignableAgents() {
+      if (this.canReassign) return this.agents;
+      const id = this.currentUser?.id;
+      return this.agents.filter(ag => ag.id === id);
+    },
     defaultAssigneeId() {
+      if (!this.canReassign) return this.currentUser?.id || '';
       const owner = this.ownerAssigneeId;
       if (owner && this.agents.some(ag => ag.id === owner)) return owner;
       const id = this.currentUser?.id;
@@ -1030,10 +1043,14 @@ export default {
                 {{ $t('CASE_TICKETS.ASSIGN.AGENT_LABEL') }}
               </span>
               <select v-model="form.assignee_id" class="input">
-                <option value="">
+                <option v-if="canReassign" value="">
                   {{ $t('CASE_TICKETS.MODAL.ASSIGN_AUTO') }}
                 </option>
-                <option v-for="ag in agents" :key="ag.id" :value="ag.id">
+                <option
+                  v-for="ag in assignableAgents"
+                  :key="ag.id"
+                  :value="ag.id"
+                >
                   {{ ag.name }}
                 </option>
               </select>

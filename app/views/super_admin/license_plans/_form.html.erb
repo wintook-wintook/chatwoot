@@ -1,0 +1,116 @@
+<%# Súper Administrador › Planes — formulario de un plan (SuperAdmin::LicensePlansController, 2026-12-16) %>
+<% plan = @plan %>
+<% if plan.errors.any? %>
+  <div class="mb-4 p-3 rounded bg-red-50 text-red-700 text-sm">
+    <% plan.errors.full_messages.each do |msg| %><div><%= msg %></div><% end %>
+  </div>
+<% end %>
+<%= form_with model: plan, url: plan.persisted? ? super_admin_license_plan_path(plan) : super_admin_license_plans_path,
+              scope: :license_plan, local: true, class: 'form' do |f| %>
+  <div class="field-unit">
+    <div class="field-unit__label"><%= f.label :name, 'Nombre' %></div>
+    <div class="field-unit__field">
+      <%= f.text_field :name, required: true, maxlength: 80, placeholder: 'Humano N1' %>
+      <small class="text-slate-500">
+        <%= plan.persisted? ? "Clave: #{plan.key} (no cambia)" : 'La clave se arma sola del nombre y después ya no cambia.' %>
+      </small>
+    </div>
+  </div>
+
+  <div class="field-unit">
+    <div class="field-unit__label"><label>Módulos</label></div>
+    <div class="field-unit__field">
+      <div class="text-sm text-slate-600 mb-1">✔ Base: siempre incluida</div>
+      <%= hidden_field_tag 'license_plan[modules][]', '' %>
+      <% Kontrolya::Modules::CATALOG.each do |key, mod| %>
+        <label class="flex items-center gap-2 mb-1" style="font-weight: normal">
+          <%= check_box_tag 'license_plan[modules][]', key, plan.modules.include?(key), id: "module_#{key}" %>
+          <%= mod['name'] %>
+        </label>
+      <% end %>
+      <% if plan.persisted? %>
+        <small class="text-slate-500">Lo que agregues aquí lo tendrán todas las cuentas con este plan (cuando se asignen planes a las cuentas).</small>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="field-unit">
+    <div class="field-unit__label"><%= f.label :users_included, 'Usuarios incluidos' %></div>
+    <div class="field-unit__field">
+      <%= f.number_field :users_included, min: 1, required: true %>
+      <label class="flex items-center gap-2 mt-1" style="font-weight: normal">
+        <%= f.check_box :extra_users %> Se pueden agregar usuarios extra
+      </label>
+    </div>
+  </div>
+
+  <div class="field-unit">
+    <div class="field-unit__label"><label>Límites</label></div>
+    <div class="field-unit__field">
+      <% { 'inboxes' => 'Bandejas', 'storage_gb' => 'Almacenamiento (GB)', 'chat_file_mb' => 'MB por archivo en conversaciones' }.each do |key, label| %>
+        <label class="block mb-1" style="font-weight: normal">
+          <%= label %>
+          <%= number_field_tag "license_plan[limits][#{key}]", plan.limits.to_h[key], min: 1, max: (key == 'chat_file_mb' ? 100 : nil) %>
+        </label>
+      <% end %>
+      <small class="text-slate-500">Vacío = lo de hoy (bandejas sin límite, 5 GB, 16 MB por archivo).</small>
+    </div>
+  </div>
+
+  <div class="field-unit">
+    <div class="field-unit__label"><%= f.label :trial_days, 'Días de prueba' %></div>
+    <div class="field-unit__field"><%= f.number_field :trial_days, min: 0, max: 365, required: true %></div>
+  </div>
+
+  <div class="field-unit">
+    <div class="field-unit__label"><%= f.label :next_plan_id, 'Al terminar la prueba pasa a' %></div>
+    <div class="field-unit__field">
+      <%= f.select :next_plan_id, LicensePlan.ordered.where.not(id: plan.id).map { |p| [p.discontinued? ? "#{p.name} (descontinuado)" : p.name, p.id] },
+                   include_blank: '— Se queda en este plan —' %>
+    </div>
+  </div>
+
+  <div class="field-unit">
+    <div class="field-unit__label"><label>Cuentas nuevas</label></div>
+    <div class="field-unit__field">
+      <label class="flex items-center gap-2" style="font-weight: normal">
+        <%= f.check_box :default_for_new %> Plan para cuentas nuevas
+      </label>
+      <small class="text-slate-500">
+        Solo uno puede serlo<%= (d = LicensePlan.default_for_new) && d != plan ? ": hoy es «#{d.name}» y se le quitará" : '' %>.
+      </small>
+    </div>
+  </div>
+
+  <div class="field-unit">
+    <div class="field-unit__label"><label>Precio</label></div>
+    <div class="field-unit__field">
+      <label class="flex items-center gap-2 mb-1" style="font-weight: normal">
+        <%= f.check_box :free %> Sin costo (cortesía)
+      </label>
+      <div class="flex gap-2 items-center">
+        $ <%= text_field_tag 'license_plan[price]', plan.price, inputmode: 'decimal', placeholder: '0.00', style: 'max-width: 10rem' %>
+        <%= f.select :currency, %w[MXN USD], {}, style: 'max-width: 6rem' %>
+        <%= f.select :period, [%w[Mensual monthly], %w[Anual yearly]], {}, style: 'max-width: 8rem' %>
+      </div>
+      <small class="text-slate-500">Solo se muestra; el cobro llega después.</small>
+    </div>
+  </div>
+
+  <div class="field-unit">
+    <div class="field-unit__label"><label>Vigencia de la oferta</label></div>
+    <div class="field-unit__field flex gap-2 items-center">
+      Desde <%= f.date_field :offer_from %> hasta <%= f.date_field :offer_until %>
+    </div>
+  </div>
+
+  <div class="field-unit">
+    <div class="field-unit__label"><%= f.label :notes, 'Notas internas' %></div>
+    <div class="field-unit__field"><%= f.text_area :notes, rows: 3 %></div>
+  </div>
+
+  <div class="form-actions">
+    <%= f.submit plan.persisted? ? 'Guardar' : 'Crear plan', class: 'button' %>
+    <%= link_to 'Cancelar', plan.persisted? ? super_admin_license_plan_path(plan) : super_admin_license_plans_path, class: 'ml-2' %>
+  </div>
+<% end %>

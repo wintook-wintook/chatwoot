@@ -13,7 +13,7 @@
 #   Accounts::StorageUsage.new(account).payload   → { used, limit, percent, level, measured_at }
 #   Accounts::StorageUsage.new(account).full?(bytes_extra)
 class Accounts::StorageUsage
-  DEFAULT_GB = 2
+  DEFAULT_GB = 5 # 2026-12-16: antes 2
   STALE = 1.hour
   WARN_PERCENT = 80
 

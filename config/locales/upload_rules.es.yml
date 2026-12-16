@@ -8,3 +8,13 @@ es:
     blocked_title: 'Archivo no guardado por seguridad (.%{ext})'
     too_big_title: 'Archivo muy grande (%{mb} MB), no se guardó: pídele que lo mande por otro medio'
     expired_title: 'Archivo vencido: se borró después de %{months} meses'
+    channel_too_big: '%{channel} no acepta %{kind} de más de %{max} MB (este pesa %{mb} MB). Mándale una liga o un archivo más ligero'
+    channels:
+      whatsapp: 'WhatsApp'
+      email: 'El correo'
+      sms: 'El SMS'
+    kinds:
+      image: 'imágenes'
+      audio: 'audios'
+      video: 'videos'
+      document: 'documentos'

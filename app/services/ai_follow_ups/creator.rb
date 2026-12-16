@@ -44,6 +44,7 @@ class AiFollowUps::Creator
   private
 
   def validate!
+    validate_module!
     raise ArgumentError, 'Falta la conversación del cliente.' unless @conversation
     raise ArgumentError, 'Escribe qué quieres lograr.' if @params['objective'].blank?
     raise ArgumentError, "Esta conversación ya tiene un #{AiFollowUp::DISPLAY_NAME} activo." if AiFollowUp.live_for?(@conversation.id) && !replace?
@@ -55,6 +56,11 @@ class AiFollowUps::Creator
 
     raise ArgumentError, "Este cliente ya tiene un seguimiento activo con el agente «#{classic.tracking_template&.name}». " \
                          'Páusalo o cancélalo primero.'
+  end
+
+  # Módulo «Agentes de IA» (2026-12-16): sin él no se delega (botones, Dali y la API).
+  def validate_module!
+    raise ArgumentError, I18n.t('ai_agents_module.delegate_off') unless @account.capability?(:ai_agents)
   end
 
   def yield_ready_agent(follow_up)

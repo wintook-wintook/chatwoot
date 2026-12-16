@@ -13,7 +13,9 @@
 #              labels      { achieved, future_yes, opt_out } etiquetas que le quedan al contacto
 #              event_id    Invitar: el evento (también arma la audiencia)
 #              survey_questions [≤3] · low_score (menor a esto, de 0 a 10, es baja)
-#              rest_days   no se le escribe si otra campaña 2.0 le escribió hace menos de estos días (0 = sin regla)
+#              rest_days   no se le escribe si otra campaña 2.0 le escribió hace menos de estos días (0 = sin regla); de
+#                          inicio, los de las reglas de envío de la bandeja (TrackingCampaigns::SendRules)
+#              rest_all_channels  el descanso cuenta también las campañas de otros canales (si no, solo las del mismo)
 #              warmup      calentar el dominio: el tope diario arranca en WARMUP_START y se duplica cada día
 #              content     WhatsApp, «el paquete»: lo que se manda TAL CUAL cuando muestra interés (el copy; sus
 #                          imágenes son los archivos «con la información»). Es lo que se MANDA; lo que sabe es la ficha.
@@ -77,6 +79,7 @@ module TrackingCampaigns::Motor2Brief
       # Vender productos a «Clientes que ya no compran»: la IA lo trata como cliente de antes (CampaignKit.voice).
       'winback' => (true if raw['kind'] == 'offer' && flag(raw['winback'])),
       'touch_texts' => Motor2::CampaignTouch.clean_texts(raw['touch_texts'], MAX_TEXT),
+      'rest_all_channels' => (true if flag(raw['rest_all_channels'])), # TrackingCampaigns::SendRules
       # Generar citas por correo: los botones agendar / dudas / no (TrackingCampaigns::EmailChoices)
       'email_choices' => (TrackingCampaigns::EmailChoices.sanitize(raw['email_choices']) if raw['kind'] == 'appointments') }
       .merge(relay(raw), Motor2::Functions::CampaignTalk.brief(raw))

@@ -1011,6 +1011,7 @@ en:
   access_roles:
     denied: 'Your role does not have access to this option.'
     reassign_denied: 'Your role cannot assign to someone else.'
+    contact_taken: 'That client is already registered with someone else. Ask your Administrator to assign it to you.'
     export_denied: 'Your role cannot export.'
     delete_denied: 'Your role cannot delete.'
   kanban_funnel:

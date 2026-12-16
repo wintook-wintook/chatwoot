@@ -17,6 +17,14 @@
 #                      page:  a dónde lleva «Hazlo»; ask: o lo que se le pregunta a Dali
 #                      confirm: si se puede dar por hecho a mano, el texto del botón
 #                               (p. ej. «Así me sirve» para lo que ya trae valores de fábrica)
+#     sections: [..] → en una lección, solo esas secciones de la guía (títulos ## o ###), para que dure 3–10
+#                      minutos; sin sections, la guía completa (Academy::Lessons). minutes: si no se quiere el cálculo.
+#     screen: clave  → en una lección, la pantalla de la que habla (pages.json). Cada quien ve solo los pasos de las
+#                      pantallas que su rol abre (Academy::Reach): áreas del rol, «Distribuidor» y, en ejercicios,
+#                      poder cambiar (no solo ver).
+#   group: basics | area | modules | admin → las rutas de «Mi capacitación» (lo básico, tu área, los módulos de tu
+#          empresa, administrar la cuenta). capability: solo si la cuenta tiene ese módulo prendido.
+#   quiz:  lo que se le pide a Dali en «Ponme a prueba» (repaso con preguntas)
 #   tab: welcome    → va en la pestaña «Bienvenida» (sin tab: en «Mi capacitación»)
 #   audience: admin → solo lo ven los administradores
 #   shared: true    → el avance es de la cuenta: lo que hace o confirma un administrador vale para todos
@@ -47,7 +55,7 @@ modules:
         kind: setup
         level: required
         title: Revisa los módulos de tu empresa
-        text: En Ajustes › Tu empresa › «Módulos» vienen apagados (taller, venta en ruta y reparto, y despacho contable). Prende los que tu empresa usa para que salgan en el menú; si no necesitas ninguno, márcalo con «Así está bien».
+        text: En Ajustes › Tu empresa › «Módulos» vienen apagados (Agentes de IA, Tablero de control, Agenda avanzada, Encuestas, Venta de unidades, Taller, Venta en ruta y reparto, Despacho contable). Prende los que tu empresa usa para que salgan en el menú y en tu capacitación; si no necesitas ninguno, márcalo con «Así está bien».
         page: business_modules
         check: sector
         confirm: Así está bien
@@ -60,6 +68,7 @@ modules:
         page: openai_integration
         check: dali_ready
         hint: Todavía no hay una clave de OpenAI en Ajustes › Integraciones › OpenAI.
+        news: { version: '2026.12.16', kind: changed, text: "IA de cortesía: si tu empresa no tiene clave de OpenAI (o dejó de servir), actívala una sola vez por 16 días en Ajustes › Integraciones › OpenAI.", important: true }
       - key: whatsapp
         kind: setup
         level: required
@@ -102,7 +111,728 @@ modules:
         confirm: No lo necesito
         hint: Todavía no veo que uses Dali desde el celular (ni sus avisos activados).
 
+  # ── Mi capacitación (2026-12-16) ──────────────────────────────────────────────────────────────────────────────────
+  # Cuatro rutas: lo básico (todos) · tu área (según tu rol) · los módulos de tu empresa (solo los prendidos) ·
+  # administrar la cuenta (administradores). Lecciones de 3 a 10 minutos (secciones de la guía de Dali), un
+  # ejercicio después de leer cuando se puede revisar solo, y «Ponme a prueba» con Dali al final de cada módulo.
+
+  # ── Lo básico ─────────────────────────────────────────────────────────────────────────────────────────────────────
+  - key: kontrolya
+    group: basics
+    title: Kontrolya en 20 minutos
+    summary: Moverte en la plataforma, encontrar lo que buscas y pedirle cosas a Dali.
+    quiz: Hazme 3 preguntas cortas de opción múltiple para repasar cómo me muevo en Kontrolya (Inicio, la barra de arriba y Dali). Dime si contesté bien y explícame lo que fallé.
+    steps:
+      - key: inicio
+        kind: lesson
+        title: Inicio, Mi resumen y Mi día
+        guide: inicio
+        sections: ["Para qué sirve","Dónde está","Ver Mi resumen","Trabajar Mi día desde Inicio","Revisar notificaciones"]
+      - key: barra
+        kind: lesson
+        title: La barra de arriba (buscar, tarea rápida, reportar)
+        guide: barra_superior
+        sections: ["Para qué sirve","Buscar","Crear una tarea rápida","Reportar algo que ya hiciste"]
+      - key: dali
+        kind: lesson
+        title: Pídele cosas a Dali
+        guide: dali
+        sections: ["Para qué sirve","Pedirle algo","Confirmar lo que propone"]
+        news: { version: '2026.12.16', kind: changed, text: "Pregúntale a Dali «¿qué módulos tengo?», «¿por qué no puedo delegar?» o «¿cuántos días de IA me quedan?»: ya te contesta con cómo está tu cuenta y dónde se cambia." }
+      - key: dali_telefono
+        kind: lesson
+        title: Dali en tu celular
+        guide: dali_telefono
+        sections: ["Para qué sirve","Entrar la primera vez","Usarlo"]
+      - key: perfil
+        kind: lesson
+        title: Tu perfil y tus avisos
+        guide: mi_perfil
+        sections: ["Cambiar tu foto, nombre o correo","Tu firma en los mensajes","Qué avisos te llegan"]
+      - key: capacitacion
+        kind: lesson
+        title: Mi capacitación, tu objetivo diario y las Novedades
+        guide: academia
+        sections: ["Para qué sirve","Tu objetivo diario","Una lección","Novedades"]
+        news: { version: '2026.12.16', kind: new, text: "Mi capacitación renovada: cada quien ve solo lo de su rol, lecciones de 2 a 10 minutos, tu objetivo diario y la pestaña Novedades con el botón de la barra de arriba.", important: true }
+
+  - key: perfil
+    group: basics
+    title: Tu perfil
+    summary: Lo que cada quien deja listo una vez para trabajar a gusto.
+    steps:
+      - key: foto
+        kind: setup
+        level: required
+        title: Pon tu foto
+        text: En tu perfil (Configuración de Perfil). Así tus compañeros saben quién eres.
+        page: profile
+        check: avatar
+        hint: Todavía no tienes foto.
+      - key: firma
+        kind: setup
+        level: recommended
+        title: Pon tu firma
+        text: En tu perfil, «Firma de mensaje personal»; puedes agregarla a tus respuestas.
+        page: profile
+        check: signature
+        confirm: No la necesito
+        hint: Todavía no tienes firma.
+      - key: google
+        kind: setup
+        level: recommended
+        title: Conecta tu Google Calendar
+        text: En Inicio › Agenda, «Conectar cuenta de Google». Tus tareas agendadas salen también en tu Google Calendar.
+        page: calendar
+        check: google
+        confirm: No uso Google
+        hint: Todavía no conectas tu Google Calendar.
+
+  # ── Tu área ───────────────────────────────────────────────────────────────────────────────────────────────────────
+  - key: conversaciones
+    group: area
+    title: Conversaciones
+    summary: Contestar a tus clientes, avisarle a un compañero y no dejar a nadie sin respuesta.
+    areas: [conversations]
+    quiz: Hazme 3 preguntas cortas de opción múltiple sobre cómo atender conversaciones en Kontrolya (responder, nota privada, asignar, resolver, respuestas predefinidas). Dime si contesté bien y explícame lo que fallé.
+    steps:
+      - key: leer
+        kind: lesson
+        title: Cómo se atiende una conversación
+        guide: conversaciones
+        sections: ["Para qué sirve","Dónde está","Encontrar una conversación","Responder o dejar una nota privada","Asignar, etiquetar y resolver"]
+        news: { version: '2026.12.16', kind: changed, text: "Los archivos que se mandan en las conversaciones tienen un tope por cuenta (16 MB, salvo que se haya pedido más) y el de cada canal." }
+      - key: responder
+        kind: exercise
+        title: Contesta a un cliente
+        text: Abre una conversación de un cliente y mándale una respuesta en «Responder» (no en nota privada).
+        page: conversations
+        check: reply_sent
+        hint: Todavía no veo una respuesta tuya a un cliente desde que empezaste. Debe ir en «Responder», no en «Nota privada».
+      - key: mencion
+        kind: exercise
+        title: Avísale a un compañero con una mención
+        text: En una conversación, cambia a «Nota privada», escribe @ y elige a un compañero. El cliente no la ve; a tu compañero le llega un aviso.
+        page: conversations
+        check: mention_note
+        hint: Todavía no veo una nota privada tuya con una mención (@nombre) desde que empezaste.
+      - key: respuestas
+        kind: lesson
+        title: Respuestas predefinidas y plantillas de WhatsApp
+        guide: respuestas_plantillas
+        screen: canned_responses
+        sections: ["Para qué sirve","Usarla al responder","Usar una plantilla en la conversación"]
+      - key: panel
+        kind: lesson
+        title: El panel de la derecha, ligar a un caso y las no atendidas
+        guide: conversaciones
+        sections: ["El panel de la derecha","Ligar a un caso","No atendidas"]
+      - key: avisos
+        kind: lesson
+        title: Tus avisos y el chat interno del equipo
+        guide: chat_interno
+        sections: ["Para qué sirve","Entrar a una sala","Escribirle a un compañero"]
+      - key: delegar
+        kind: lesson
+        title: Delegar un seguimiento a la IA
+        guide: seguimiento_ia
+        sections: ["Para qué sirve","Delegar un seguimiento"]
+        news: { version: '2026.12.16', kind: changed, text: "«Delegar seguimiento» ahora es parte del módulo Agentes de IA. Si tu empresa no lo tiene, el botón sigue a la vista y solo te avisa que no está activo.", important: true }
+
+  - key: contactos
+    group: area
+    title: Contactos y organizaciones
+    summary: Dar de alta a tus clientes, ligarlos a su empresa y dejar notas de lo que platicaron.
+    areas: [clients]
+    quiz: Hazme 3 preguntas cortas de opción múltiple sobre contactos y organizaciones en Kontrolya (ficha, organización, prospecto, responsable fijo, archivos). Dime si contesté bien y explícame lo que fallé.
+    steps:
+      - key: leer
+        kind: lesson
+        title: Contactos y su ficha
+        guide: contactos
+        sections: ["Para qué sirve","Dónde está","Crear un contacto","Usar la ficha"]
+      - key: practica
+        kind: exercise
+        title: Crea tu Cliente de práctica
+        text: Es un contacto solo para practicar, a tu nombre. No tiene teléfono ni correo, así que no se le manda nada. Lo borras cuando termines.
+        check: practice_contact
+        hint: Pulsa «Crear mi Cliente de práctica».
+      - key: organizacion
+        kind: exercise
+        title: Liga tu Cliente de práctica a una organización
+        text: En la ficha de tu Cliente de práctica, ponle una organización (puedes crear una nueva, por ejemplo «Empresa de práctica»).
+        page: practice_contact
+        needs: practice_contact
+        check: practice_organization
+        hint: Tu Cliente de práctica todavía no tiene organización.
+      - key: nota
+        kind: exercise
+        title: Déjale una nota
+        text: En la ficha de tu Cliente de práctica, agrega una nota con lo que platicaron (por ejemplo «Le interesa el plan anual»).
+        page: practice_contact
+        needs: practice_contact
+        check: practice_note
+        hint: Todavía no veo una nota tuya en tu Cliente de práctica.
+      - key: leer_organizaciones
+        kind: lesson
+        title: Organizaciones (las empresas de tus clientes)
+        guide: organizaciones
+        sections: ["Para qué sirve","Crear una organización","Convertir un contacto en prospecto","Cambiar la etapa"]
+      - key: responsable
+        kind: lesson
+        title: El responsable fijo de un cliente
+        guide: responsable_fijo
+        sections: ["Para qué sirve","Ponerle responsable fijo a un contacto","Se pone solo al crear un contacto"]
+      - key: expediente
+        kind: lesson
+        title: Los archivos del cliente (expediente)
+        guide: expediente_cliente
+        sections: ["Para qué sirve","Ver y buscar","Subir un archivo (a Google Drive)"]
+      - key: duplicados
+        kind: lesson
+        title: Filtrar contactos y juntar duplicados
+        guide: contactos
+        sections: ["Filtrar y guardar el filtro","Fusionar un duplicado"]
+
+  - key: agenda
+    group: area
+    title: Tu agenda y tus tareas
+    summary: Trabajar tu día, crear y concluir tareas, agendar citas y conectar tu Google Calendar.
+    areas: [agenda]
+    quiz: Hazme 3 preguntas cortas de opción múltiple sobre la agenda de Kontrolya (Mi día, crear y concluir tareas, agendar, tareas que se repiten). Dime si contesté bien y explícame lo que fallé.
+    steps:
+      - key: mi_dia
+        kind: lesson
+        title: Trabaja tu día
+        guide: agenda
+        sections: ["Para qué sirve","Dónde está","Trabajar Mi día"]
+      - key: tareas
+        kind: lesson
+        title: Crear, concluir y reportar avance
+        guide: agenda
+        sections: ["Crear una tarea","Concluir con reporte","Reportar avance de una tarea (sin completarla)"]
+      - key: agendar
+        kind: lesson
+        title: Agendar una tarea y sus participantes
+        guide: agenda
+        sections: ["Agendar una tarea o pasarla a la agenda","Participantes de una tarea agendada"]
+      - key: google
+        kind: lesson
+        title: Tu Google Calendar
+        guide: calendario_google
+        sections: ["Para qué sirve","Conectar tu Google Calendar","Agendar desde el calendario"]
+      - key: repetir
+        kind: lesson
+        title: Tareas que se repiten
+        guide: tareas_que_se_repiten
+        sections: ["Para qué sirve","Crear una tarea que se repite"]
+
+  - key: casos
+    group: area
+    title: Casos y seguimiento
+    summary: Convertir lo que pide un cliente en un caso, con sus tareas, su etapa y su próxima llamada.
+    areas: [sales, service]
+    quiz: Hazme 3 preguntas cortas de opción múltiple sobre los casos en Kontrolya (crear, tareas, etapas, cerrar y reabrir). Dime si contesté bien y explícame lo que fallé.
+    steps:
+      - key: leer
+        kind: lesson
+        title: Qué es un caso y cómo avanza
+        guide: casos
+        sections: ["Para qué sirve","Dónde está","Crear un caso","Trabajar dentro del caso","Cambiar de etapa"]
+      - key: caso
+        kind: exercise
+        title: Crea un caso para tu Cliente de práctica
+        text: Desde la ficha de tu Cliente de práctica, crea un caso (una oportunidad de venta o una solicitud de servicio).
+        page: practice_contact
+        needs: practice_contact
+        check: practice_case
+        hint: Tu Cliente de práctica todavía no tiene un caso creado por ti.
+      - key: tarea
+        kind: exercise
+        title: Agrégale una tarea
+        text: Dentro del caso, en «Tareas», agrega lo que sigue (por ejemplo «Mandar la propuesta»).
+        page: practice_case
+        needs: practice_case
+        check: practice_task
+        hint: Todavía no veo una tarea que hayas creado en el caso de práctica.
+      - key: etapa
+        kind: exercise
+        title: Pásalo a otra etapa
+        text: Mueve el caso de práctica a la siguiente etapa (en el caso o arrastrándolo en el tablero).
+        page: practice_case
+        needs: practice_case
+        check: practice_stage
+        hint: El caso de práctica sigue en la misma etapa.
+      - key: agendar
+        kind: exercise
+        title: Agéndale una llamada
+        text: En el caso, agenda una llamada para mañana. Si tienes Google conectado, también sale en tu Google Calendar.
+        page: practice_case
+        needs: practice_case
+        check: practice_meeting
+        hint: Todavía no veo una llamada agendada por ti en el caso de práctica.
+      - key: leer_agenda
+        kind: lesson
+        title: Las tareas agendadas del caso
+        guide: agenda
+        sections: ["Tareas agendadas del caso: completar y su menú"]
+      - key: cerrar
+        kind: lesson
+        title: Cerrar, reabrir y ver cómo va cada caso
+        guide: casos
+        sections: ["Cerrar o cancelar","Reabrir","Ver de un vistazo cómo va cada caso (lista y tablero)"]
+      - key: tareas_cliente
+        kind: lesson
+        title: Tareas que hace el cliente (su portal)
+        guide: tareas_cliente
+        sections: ["Para qué sirve","Asignarle una tarea al cliente"]
+
+  - key: ventas
+    group: area
+    title: Ventas, oportunidades y embudo
+    summary: El camino de una venta, del primer mensaje a ganarla, y cómo ver lo que está atorado.
+    areas: [sales]
+    quiz: Hazme 3 preguntas cortas de opción múltiple sobre ventas en Kontrolya (oportunidades, embudo de contactos, ganar o perder, presupuesto). Dime si contesté bien y explícame lo que fallé.
+    steps:
+      - key: camino
+        kind: lesson
+        title: El camino de una venta
+        guide: ventas
+        sections: ["Para qué sirve","El camino de una venta"]
+      - key: oportunidades
+        kind: lesson
+        title: Oportunidades de venta
+        guide: oportunidades
+        screen: opportunities
+        sections: ["Para qué sirve","Crear una oportunidad","Moverla de etapa","Ganarla o perderla"]
+      - key: embudo
+        kind: lesson
+        title: El embudo de contactos
+        guide: embudo_contactos
+        screen: contact_funnel
+        sections: ["Para qué sirve","Usar el tablero","Convertir en oportunidad","Descartar"]
+      - key: dashboard
+        kind: lesson
+        title: El dashboard de ventas
+        guide: dashboard_ventas
+        screen: pipeline
+        sections: ["Leer cada pestaña","Encontrar oportunidades atoradas","Ver qué cierra pronto"]
+      - key: presupuesto
+        kind: lesson
+        title: Tu presupuesto de ventas
+        guide: presupuesto
+        sections: ["Para qué sirve","Ver el avance"]
+
+  - key: cotizar
+    group: area
+    title: Catálogo, cotizaciones y contratos
+    summary: Dar de alta lo que vendes, cotizar en minutos (también con Dali), mandarla y cerrar; contratos y cobranza.
+    areas: [sales]
+    quiz: Hazme 3 preguntas cortas de opción múltiple sobre cotizaciones en Kontrolya (catálogo, crear y enviar una cotización, lo que hace el cliente con el enlace, contratos). Dime si contesté bien y explícame lo que fallé.
+    steps:
+      - key: catalogo
+        kind: lesson
+        title: Tu catálogo de productos y servicios
+        guide: catalogo_productos
+        screen: catalog
+        sections: ["Para qué sirve","Dar de alta un producto o servicio"]
+      - key: cotizacion
+        kind: lesson
+        title: Crear una cotización
+        guide: cotizaciones
+        sections: ["Para qué sirve","Crear una cotización"]
+      - key: practica_cotizacion
+        kind: exercise
+        title: Cotízale a tu Cliente de práctica
+        text: En Ventas › Cotizaciones crea una cotización para tu Cliente de práctica con un producto (o pídesela a Dali). No hace falta mandarla.
+        page: quotes
+        needs: practice_contact
+        check: practice_quote
+        hint: Todavía no veo una cotización para tu Cliente de práctica.
+      - key: enviar
+        kind: lesson
+        title: Mandarla, lo que hace el cliente y el resultado
+        guide: cotizaciones
+        sections: ["Enviarla al cliente","Lo que hace el cliente con el enlace","Marcar el resultado"]
+      - key: con_dali
+        kind: lesson
+        title: Pídele la cotización a Dali
+        guide: cotizaciones
+        sections: ["Pedírsela a Dali"]
+      - key: condiciones
+        kind: lesson
+        title: Condiciones de pago y generales
+        guide: condiciones_venta
+        screen: sales_conditions
+        sections: ["Para qué sirve","Usarlas en una cotización"]
+      - key: contratos
+        kind: lesson
+        title: Contratos y renovaciones
+        guide: contratos
+        screen: contracts
+        sections: ["Para qué sirve","Crear un contrato","Renovaciones automáticas"]
+      - key: cobranza
+        kind: lesson
+        title: Cobranza
+        guide: cobranza
+        screen: collections
+        sections: ["Para qué sirve","Subir la cartera","Promesas de pago"]
+
+  - key: servicio
+    group: area
+    title: Servicio, órdenes de trabajo y visitas
+    summary: Atender tickets con su SLA, mandar al técnico con su orden y entregar el reporte al cliente.
+    areas: [service]
+    quiz: Hazme 3 preguntas cortas de opción múltiple sobre servicio en Kontrolya (tickets y SLA, órdenes de trabajo, agendar visitas, portal del cliente). Dime si contesté bien y explícame lo que fallé.
+    steps:
+      - key: tickets
+        kind: lesson
+        title: Tickets de servicio y SLA
+        guide: servicio
+        sections: ["Para qué sirve","Buscar y filtrar tickets en la Lista","Escalar un caso de soporte","Cerrar un ticket de soporte"]
+      - key: ordenes
+        kind: lesson
+        title: Órdenes de trabajo y reporte de servicio
+        guide: ordenes_trabajo
+        sections: ["Para qué sirve","Crear una orden","Llevar el reporte de servicio","Terminar con la conformidad del cliente"]
+      - key: visitas
+        kind: lesson
+        title: Agendar visitas y mantenimientos
+        guide: despacho_mantenimientos
+        screen: dispatch
+        sections: ["Para qué sirve","Repartir el día en Agendar visitas","Dar de alta un mantenimiento recurrente"]
+      - key: mis_visitas
+        kind: lesson
+        title: Mis visitas (en el celular del técnico)
+        guide: campo_mi_ruta
+        screen: field_route
+        sections: ["Para qué sirve","Ver tus visitas del día","Atender una visita de orden de trabajo"]
+      - key: portales
+        kind: lesson
+        title: Los portales del cliente
+        guide: portales_cliente
+        screen: client_portals
+        sections: ["Para qué sirve","Qué ve el cliente en el Portal de servicio"]
+      - key: proyectos
+        kind: lesson
+        title: Proyectos por fases
+        guide: proyectos
+        sections: ["Para qué sirve","Crear un proyecto","Cómo se calcula el avance"]
+      - key: calificaciones
+        kind: lesson
+        title: Calificaciones de los clientes
+        guide: calificaciones
+        screen: case_ratings
+        sections: ["Para qué sirve","Que se pida sola","Ver las calificaciones"]
+      - key: horas
+        kind: lesson
+        title: Horas por cobrar
+        guide: horas_cobrables
+        screen: billable_hours
+        sections: ["Para qué sirve","Marcar cómo se cobra un tiempo"]
+
+  - key: campanas
+    group: area
+    title: Campañas
+    summary: Mandar un aviso, invitar a un evento o vender por correo y WhatsApp, probarla antes y ver resultados.
+    areas: [campaigns]
+    quiz: Hazme 3 preguntas cortas de opción múltiple sobre campañas en Kontrolya (tipos de campaña, Comunicar, probar antes de lanzar, resultados, eventos). Dime si contesté bien y explícame lo que fallé.
+    steps:
+      - key: tipos
+        kind: lesson
+        title: Para qué sirven y qué tipos hay
+        guide: campanas_eventos
+        sections: ["Para qué sirve","Dónde está"]
+      - key: comunicar
+        kind: lesson
+        title: Comunicar un aviso, felicitación o flyer
+        guide: campanas_eventos
+        sections: ["Comunicar algo: felicitación, noticia, aviso o flyer (Comunicar)"]
+        news: { version: '2026.12.16', kind: changed, text: "Comunicar ya no pide «Qué comunicas»; cada bandeja tiene sus reglas de envío. Las campañas por WhatsApp necesitan el módulo Agentes de IA; por correo no hay límite." }
+      - key: practica_campana
+        kind: exercise
+        title: Arma una campaña Comunicar (sin lanzarla)
+        text: En Campañas, «Nueva campaña» › Comunicar. Ponle nombre, el canal y el mensaje, y guárdala como borrador. No la lances.
+        page: campaigns
+        check: campaign_saved
+        hint: Todavía no veo una campaña guardada por ti desde que empezaste.
+      - key: probar
+        kind: lesson
+        title: Probarla antes de lanzarla y ver resultados
+        guide: campanas_eventos
+        sections: ["Probar la campaña antes de lanzarla","Resultados de una campaña con Vendedor IA"]
+      - key: invitar
+        kind: lesson
+        title: Invitar a un evento y llevar la lista
+        guide: campanas_eventos
+        sections: ["Campaña para invitar a un evento (Invitar)","Crear un evento","Llevar la lista del evento"]
+      - key: vender
+        kind: lesson
+        title: Vender productos con una campaña
+        guide: campanas_eventos
+        sections: ["Campaña para vender productos (Vender productos, antes «Ofrecer»)"]
+      - key: citas
+        kind: lesson
+        title: Generar citas con una campaña
+        guide: campanas_eventos
+        sections: ["Campaña para generar citas (Generar citas)"]
+      - key: firmas
+        kind: lesson
+        title: Firmas de correo
+        guide: firmas_correo
+        screen: email_signatures
+        sections: ["Armar una firma","Usarla en una campaña"]
+
+  - key: informes
+    group: area
+    title: Informes
+    summary: Saber cómo va el negocio y el equipo, con números ciertos y con Dali.
+    areas: [reports]
+    quiz: Hazme 3 preguntas cortas de opción múltiple sobre los informes de Kontrolya (Resumen del negocio, En vivo, Por usuario, CSAT, análisis con Dali). Dime si contesté bien y explícame lo que fallé.
+    steps:
+      - key: cuales
+        kind: lesson
+        title: Qué informe contesta qué
+        guide: informes
+        sections: ["Para qué sirve","Qué contesta cada uno"]
+      - key: resumen
+        kind: lesson
+        title: El Resumen del negocio y En vivo
+        guide: informes
+        sections: ["Usar el Resumen del negocio","Ver En vivo"]
+      - key: personas
+        kind: lesson
+        title: Cómo atiende cada persona y la satisfacción
+        guide: informes
+        sections: ["Ver cómo atiende cada persona (Por usuario)","Ver Satisfacción (CSAT)"]
+      - key: analisis
+        kind: lesson
+        title: Análisis de conversaciones con Dali
+        guide: informes
+        sections: ["Análisis de conversaciones con Dali"]
+      - key: clientes
+        kind: lesson
+        title: Dashboard de clientes y rentabilidad
+        guide: dashboard_clientes
+        sections: ["Para qué sirve","Qué dice cada cuadro"]
+
+  # ── Los módulos de tu empresa (solo salen si el módulo está prendido) ─────────────────────────────────────────────
+  - key: agentes_ia
+    group: modules
+    capability: ai_agents
+    title: Agentes de IA
+    summary: Que la IA atienda a tus prospectos y clientes, probarla antes, enseñarle tu información y delegarle seguimientos.
+    areas: [ai_agents]
+    quiz: Hazme 3 preguntas cortas de opción múltiple sobre los agentes de IA de Kontrolya (agentes listos, cómo habla tu empresa, probador, base de conocimiento, seguimiento IA). Dime si contesté bien y explícame lo que fallé.
+    steps:
+      - key: cuales
+        kind: lesson
+        title: Los agentes listos
+        guide: agentes_listos
+        sections: ["Para qué sirve","Qué agentes hay"]
+        news: { version: '2026.12.16', kind: new, text: "Agentes de IA ahora es un módulo de Kontrolya: con él se prenden los agentes listos, Delegar seguimiento y las campañas por WhatsApp. Se prende en Ajustes › Tu empresa › Módulos." }
+      - key: crear
+        kind: lesson
+        title: Crear un agente
+        guide: agentes_listos
+        sections: ["Crear un agente"]
+      - key: prospectos
+        kind: lesson
+        title: Atención a prospectos
+        guide: agentes_atencion_prospectos
+        sections: ["Para qué sirve","Crearlo en modo rápido","Qué hace con cada prospecto"]
+      - key: voz
+        kind: lesson
+        title: Cómo habla tu empresa
+        guide: agentes_listos
+        sections: ["Cómo habla tu empresa (lo general de todos los agentes)"]
+      - key: probar
+        kind: lesson
+        title: Probar un agente antes de prenderlo
+        guide: probador_agentes
+        sections: ["Para qué sirve","Probar un agente","Cuando una respuesta está mal (quien prueba)"]
+      - key: conocimiento
+        kind: lesson
+        title: Lo que sabe tu agente (base de conocimiento)
+        guide: base_conocimiento
+        sections: ["Para qué sirve","Agregar una fuente","Probar qué encuentra"]
+      - key: seguimientos
+        kind: lesson
+        title: Seguimiento IA, pausar y ver cómo va
+        guide: seguimiento_ia
+        sections: ["Delegar un seguimiento","Ver cómo va, pausar, reanudar o cancelar"]
+      - key: detenida
+        kind: lesson
+        title: Si la IA se detiene
+        guide: ia_detenida
+
+  - key: tablero
+    group: modules
+    capability: control_board
+    title: Tablero de control
+    summary: Lo que quieres controlar con su meta y su semáforo, armado por Dali.
+    areas: [reports, settings]
+    quiz: Hazme 3 preguntas cortas de opción múltiple sobre el Tablero de control de Kontrolya (cómo se arma, la meta y los colores, qué hace en rojo). Dime si contesté bien y explícame lo que fallé.
+    steps:
+      - key: armar
+        kind: lesson
+        title: Armar tu tablero con Dali
+        guide: tablero_control
+        screen: control_boards
+        sections: ["Para qué sirve","Cómo se arma","La meta y los colores"]
+      - key: usar
+        kind: lesson
+        title: Leerlo y qué hace cuando algo se pone en rojo
+        guide: tablero_control
+        screen: control_boards
+        sections: ["El tablero","Qué hace cuando se pone en amarillo o rojo"]
+
+  - key: agenda_avanzada
+    group: modules
+    capability: booking_pro
+    title: Agenda avanzada
+    summary: Horario por persona, reglas, cabinas y la página pública de reservas.
+    areas: [agenda, settings]
+    quiz: Hazme 3 preguntas cortas de opción múltiple sobre la Agenda avanzada de Kontrolya (tipos de cita, reservas, reglas, agentes que agendan). Dime si contesté bien y explícame lo que fallé.
+    steps:
+      - key: tipos
+        kind: lesson
+        title: Tipos de cita y la Agenda avanzada
+        guide: agenda_citas
+        screen: appointment_types
+        sections: ["Para qué sirve","Agenda avanzada (módulo)"]
+      - key: agentes
+        kind: lesson
+        title: Que tus agentes agenden
+        guide: agenda_citas
+        screen: ready_agents
+        sections: ["En tus agentes"]
+
+  - key: encuestas
+    group: modules
+    capability: surveys
+    title: Encuestas
+    summary: Saber cómo te ven tus clientes y no perder a los que se van.
+    areas: [clients, service, sales]
+    quiz: Hazme 3 preguntas cortas de opción múltiple sobre las encuestas de Kontrolya (mandarlas, no cansar al cliente, resultados, la pestaña del cliente). Dime si contesté bien y explícame lo que fallé.
+    steps:
+      - key: mandar
+        kind: lesson
+        title: Mandar encuestas sin cansar al cliente
+        guide: encuestas
+        screen: surveys_catalog
+        sections: ["Para qué sirve","Mandar o llenar una encuesta a mano","Para no cansar a los clientes"]
+      - key: resultados
+        kind: lesson
+        title: Resultados y la pestaña del cliente
+        guide: encuestas
+        screen: survey_results
+        sections: ["Resultados","La pestaña Encuestas del cliente"]
+
+  - key: unidades
+    group: modules
+    capability: unit_inventory
+    title: Venta de unidades
+    summary: Tu inventario de autos, lotes, casas o maquinaria, y el agente que los ofrece.
+    areas: [sales]
+    quiz: Hazme 3 preguntas cortas de opción múltiple sobre Venta de unidades en Kontrolya (tipos de unidad, dar de alta, importar, el día a día). Dime si contesté bien y explícame lo que fallé.
+    steps:
+      - key: alta
+        kind: lesson
+        title: Tipos de unidad y dar de alta
+        guide: venta_de_unidades
+        screen: unit_inventory
+        sections: ["Para qué sirve","1. Tipos de unidad (primero)","2. Dar de alta unidades"]
+      - key: dia
+        kind: lesson
+        title: Importar, el día a día y el agente
+        guide: venta_de_unidades
+        screen: unit_inventory
+        sections: ["3. Muchas a la vez: Importar / exportar (CSV)","4. El día a día","El agente de Atención a prospectos"]
+
+  - key: taller
+    group: modules
+    capability: workshop
+    title: Taller
+    summary: Recibir equipos, la orden de taller, refacciones, garantía y lo que ve el cliente.
+    areas: [service]
+    quiz: Hazme 3 preguntas cortas de opción múltiple sobre el Taller de Kontrolya (activar, tipos de equipo, recibir un equipo, la orden de taller). Dime si contesté bien y explícame lo que fallé.
+    steps:
+      - key: activar
+        kind: lesson
+        title: Activar el taller y tus tipos de equipo
+        guide: taller
+        screen: equipment_types
+        sections: ["Para qué sirve","Activar el taller (una sola vez)","Tipos de equipo"]
+      - key: recibir
+        kind: lesson
+        title: Recibir un equipo y la orden de taller
+        guide: taller
+        screen: workshop_reception
+        sections: ["Recibir un equipo","La orden de taller"]
+      - key: cliente
+        kind: lesson
+        title: Lo que ve el cliente y la IA del taller
+        guide: taller
+        sections: ["Lo que ve el cliente","Con la IA"]
+
+  - key: ruta
+    group: modules
+    capability: route_sales
+    title: Venta en ruta y reparto
+    summary: Rutas, pedidos, repartos con la liga del chofer, liquidación y viáticos.
+    areas: [sales]
+    quiz: Hazme 3 preguntas cortas de opción múltiple sobre Venta en ruta y reparto en Kontrolya (rutas y flotilla, Ruta de hoy, repartos, liquidar, viáticos). Dime si contesté bien y explícame lo que fallé.
+    steps:
+      - key: rutas
+        kind: lesson
+        title: Flotilla y rutas
+        guide: venta_en_ruta
+        screen: sales_routes
+        sections: ["Para qué sirve","Rutas y flotilla (primero choferes y camiones, luego las rutas)"]
+      - key: dia
+        kind: lesson
+        title: Ruta de hoy, repartos y liquidar
+        guide: venta_en_ruta
+        screen: route_today
+        sections: ["El vendedor: Ruta de hoy","Repartos","Liquidar"]
+      - key: viaticos
+        kind: lesson
+        title: Control de viáticos
+        guide: viaticos
+        screen: travel_expenses
+        sections: ["Para qué sirve","Quién hace qué","Registrar un gasto","Aprobar o rechazar"]
+
+  - key: despacho
+    group: modules
+    capability: obligations
+    title: Despacho contable
+    summary: Las obligaciones de cada cliente, sus documentos del mes, vencimientos y pagos.
+    areas: [service]
+    quiz: Hazme 3 preguntas cortas de opción múltiple sobre el Despacho contable en Kontrolya (obligaciones, pedir documentos, vencimientos, pagos del cliente). Dime si contesté bien y explícame lo que fallé.
+    steps:
+      - key: obligaciones
+        kind: lesson
+        title: Tus obligaciones y asignarlas
+        guide: obligaciones
+        screen: obligations_board
+        sections: ["Para qué sirve","Dar de alta tus obligaciones","Asignarlas a tus clientes"]
+      - key: mes
+        kind: lesson
+        title: Trabajar el mes, documentos y vencimientos
+        guide: obligaciones
+        screen: obligations_board
+        sections: ["Trabajar el mes","Pedir documentos al cliente","Vencimientos: e.firma, CSD y lo demás"]
+      - key: pagos
+        kind: lesson
+        title: Pagos del cliente con comprobante
+        guide: pagos_clientes
+        screen: client_payments
+        sections: ["Para qué sirve","Registrar un pago","Confirmar o regresar el comprobante"]
+
+  # ── Administrar la cuenta (administradores) ───────────────────────────────────────────────────────────────────────
   - key: cuenta
+    group: admin
     title: Configura tu cuenta
     summary: Lo que hay que dejar listo para que tu equipo trabaje. Se marca solo cuando ya está, aunque lo haya hecho otro administrador.
     audience: admin
@@ -211,144 +941,68 @@ modules:
         kind: lesson
         title: Delega seguimientos a la IA
         guide: seguimiento_ia
+        sections: ["Para qué sirve","Dónde está"]
       - key: agentes_listos
         kind: lesson
         title: Agentes listos para tus bandejas
         guide: agentes_listos
+        sections: ["Para qué sirve","Qué agentes hay"]
 
-  - key: perfil
-    title: Tu perfil
-    summary: Lo que cada quien deja listo una vez para trabajar a gusto.
+  - key: administra
+    group: admin
+    audience: admin
+    title: Administra tu Kontrolya
+    summary: Módulos, usuarios y roles, bandejas, tipos de caso, reglas y el Constructor con Dali.
+    quiz: Hazme 3 preguntas cortas de opción múltiple sobre administrar Kontrolya (módulos, roles, bandejas, tipos de caso, reglas, Constructor). Dime si contesté bien y explícame lo que fallé.
     steps:
-      - key: foto
-        kind: setup
-        level: required
-        title: Pon tu foto
-        text: En tu perfil (Configuración de Perfil). Así tus compañeros saben quién eres.
-        page: profile
-        check: avatar
-        hint: Todavía no tienes foto.
-      - key: firma
-        kind: setup
-        level: recommended
-        title: Pon tu firma
-        text: En tu perfil, «Firma de mensaje personal»; puedes agregarla a tus respuestas.
-        page: profile
-        check: signature
-        confirm: No la necesito
-        hint: Todavía no tienes firma.
-      - key: google
-        kind: setup
-        level: recommended
-        title: Conecta tu Google Calendar
-        text: En Inicio › Agenda, «Conectar cuenta de Google». Tus tareas agendadas salen también en tu Google Calendar.
-        page: calendar
-        check: google
-        confirm: No uso Google
-        hint: Todavía no conectas tu Google Calendar.
-
-  - key: conversaciones
-    title: Conversaciones
-    summary: Contestar a tus clientes, avisarle a un compañero y no dejar a nadie sin respuesta.
-    areas: [conversations]
-    steps:
-      - key: leer
+      - key: modulos
         kind: lesson
-        title: Cómo se atiende una conversación
-        guide: conversaciones
-      - key: responder
-        kind: exercise
-        title: Contesta a un cliente
-        text: Abre una conversación de un cliente y mándale una respuesta en «Responder» (no en nota privada).
-        page: conversations
-        check: reply_sent
-        hint: Todavía no veo una respuesta tuya a un cliente desde que empezaste. Debe ir en «Responder», no en «Nota privada».
-      - key: mencion
-        kind: exercise
-        title: Avísale a un compañero con una mención
-        text: En una conversación, cambia a «Nota privada», escribe @ y elige a un compañero. El cliente no la ve; a tu compañero le llega un aviso.
-        page: conversations
-        check: mention_note
-        hint: Todavía no veo una nota privada tuya con una mención (@nombre) desde que empezaste.
-
-  - key: contactos
-    title: Contactos y organizaciones
-    summary: Dar de alta a tus clientes, ligarlos a su empresa y dejar notas de lo que platicaron.
-    areas: [clients]
-    steps:
-      - key: leer
+        title: Tu empresa y sus módulos
+        guide: tu_empresa
+        sections: ["Para qué sirve","Prender o apagar un módulo"]
+      - key: usuarios
         kind: lesson
-        title: Contactos y su ficha
-        guide: contactos
-      - key: practica
-        kind: exercise
-        title: Crea tu Cliente de práctica
-        text: Es un contacto solo para practicar, a tu nombre. No tiene teléfono ni correo, así que no se le manda nada. Lo borras cuando termines.
-        check: practice_contact
-        hint: Pulsa «Crear mi Cliente de práctica».
-      - key: organizacion
-        kind: exercise
-        title: Liga tu Cliente de práctica a una organización
-        text: En la ficha de tu Cliente de práctica, ponle una organización (puedes crear una nueva, por ejemplo «Empresa de práctica»).
-        page: practice_contact
-        needs: practice_contact
-        check: practice_organization
-        hint: Tu Cliente de práctica todavía no tiene organización.
-      - key: nota
-        kind: exercise
-        title: Déjale una nota
-        text: En la ficha de tu Cliente de práctica, agrega una nota con lo que platicaron (por ejemplo «Le interesa el plan anual»).
-        page: practice_contact
-        needs: practice_contact
-        check: practice_note
-        hint: Todavía no veo una nota tuya en tu Cliente de práctica.
-      - key: leer_organizaciones
+        title: Usuarios y roles
+        guide: usuarios_roles
+        sections: ["Para qué sirve","Dar de alta a un usuario","Ajustar lo que ve un rol","Cómo vienen los roles"]
+        news: { version: '2026.12.16', kind: changed, text: "Rol Distribuidor: solo ve lo suyo en contactos y filtros, lo que crea queda suyo y sus cotizaciones y casos llevan su nombre fijo. Cada rol ve en Mi capacitación solo lo que puede abrir." }
+      - key: bandejas
         kind: lesson
-        title: Organizaciones (las empresas de tus clientes)
-        guide: organizaciones
-
-  - key: casos
-    title: Casos y seguimiento
-    summary: Convertir lo que pide un cliente en un caso, con sus tareas, su etapa y su próxima llamada.
-    areas: [sales, service]
-    steps:
-      - key: leer
+        title: Bandejas y quién atiende
+        guide: bandejas_integraciones
+        sections: ["Para qué sirve","Agregar otro canal (una bandeja nueva)","Crear un equipo"]
+      - key: escalar
         kind: lesson
-        title: Qué es un caso y cómo avanza
-        guide: casos
-      - key: caso
-        kind: exercise
-        title: Crea un caso para tu Cliente de práctica
-        text: Desde la ficha de tu Cliente de práctica, crea un caso (una oportunidad de venta o una solicitud de servicio).
-        page: practice_contact
-        needs: practice_contact
-        check: practice_case
-        hint: Tu Cliente de práctica todavía no tiene un caso creado por ti.
-      - key: tarea
-        kind: exercise
-        title: Agrégale una tarea
-        text: Dentro del caso, en «Tareas», agrega lo que sigue (por ejemplo «Mandar la propuesta»).
-        page: practice_case
-        needs: practice_case
-        check: practice_task
-        hint: Todavía no veo una tarea que hayas creado en el caso de práctica.
-      - key: etapa
-        kind: exercise
-        title: Pásalo a otra etapa
-        text: Mueve el caso de práctica a la siguiente etapa (en el caso o arrastrándolo en el tablero).
-        page: practice_case
-        needs: practice_case
-        check: practice_stage
-        hint: El caso de práctica sigue en la misma etapa.
-      - key: agendar
-        kind: exercise
-        title: Agéndale una llamada
-        text: En el caso, agenda una llamada para mañana. Si tienes Google conectado, también sale en tu Google Calendar.
-        page: practice_case
-        needs: practice_case
-        check: practice_meeting
-        hint: Todavía no veo una llamada agendada por ti en el caso de práctica.
-      - key: leer_agenda
+        title: Que nadie se quede sin respuesta (escalar)
+        guide: bandejas_integraciones
+        sections: ["Escalar las conversaciones sin respuesta"]
+      - key: tipos_caso
         kind: lesson
-        title: Tu día y tus tareas
-        guide: agenda
+        title: Tipos de caso, etapas y SLA
+        guide: tipos_caso
+        sections: ["Para qué sirve","Crear un tipo de caso","Armar las columnas (etapas) del tablero","Crear una política SLA"]
+      - key: reglas
+        kind: lesson
+        title: Reglas de los casos e IA en los casos
+        guide: reglas_automatizacion_casos
+        sections: ["Crear una regla de automatización","Activar la IA en los casos"]
+      - key: constructor
+        kind: lesson
+        title: Construye tu Kontrolya con Dali
+        guide: constructor_crm
+        sections: ["Para qué sirve","Cómo se hace","Qué arma"]
+      - key: reglas_uso
+        kind: lesson
+        title: Reglas de uso del equipo
+        guide: reglas_de_uso
+        sections: ["Para qué sirve","Elegir qué se revisa","Ver cómo va cada quien"]
+      - key: catalogos
+        kind: lesson
+        title: Motivos, etiquetas y campos propios
+        guide: ajustes_catalogos
+        sections: ["Dar de alta motivos de cierre","Crear una etiqueta","Crear un atributo personalizado"]
+      - key: distribuidores
+        kind: lesson
+        title: Distribuidores
+        guide: distribuidores
+        sections: ["Para qué sirve","Dar de alta a un distribuidor"]

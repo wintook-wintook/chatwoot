@@ -11,7 +11,7 @@
 #   Academy::Checks.new(account:, user:, since:).call('practice_case') → CaseTicket | nil
 class Academy::Checks
   CHECKS = %w[reply_sent mention_note practice_contact practice_organization practice_note
-              practice_case practice_task practice_stage practice_meeting].freeze
+              practice_case practice_task practice_stage practice_meeting practice_quote campaign_saved].freeze
   STAGE_EVENTS = %i[column_changed status_changed stage_advanced].freeze
 
   def initialize(account:, user:, since:)
@@ -64,6 +64,21 @@ class Academy::Checks
     return nil unless (ticket = @practice.case)
 
     ticket.case_meetings.where(organizer_id: @user.id).order(:created_at).first
+  end
+
+  # ── Ventas y campañas (2026-12-16) ─────────────────────────────────────────
+  # Una cotización para su Cliente de práctica (solo él la usa).
+  def practice_quote
+    return nil unless (contact = @practice.contact)
+
+    Quote.where(account_id: @account.id, contact_id: contact.id).order(:created_at).first
+  end
+
+  # Una campaña que guardó él desde que pulsó «Hazlo» (guardada basta: no tiene que lanzarla).
+  def campaign_saved
+    return nil unless @since
+
+    TrackingCampaign.where(account_id: @account.id, user_id: @user.id).where('created_at >= ?', @since).order(:created_at).first
   end
 
   private

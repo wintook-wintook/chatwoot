@@ -12,7 +12,7 @@ sources:
   - app/javascript/dashboard/views/contactTrackings/agents/*.vue
   - app/javascript/dashboard/i18n/locale/es/trackingTemplates.json
   - app/javascript/dashboard/i18n/locale/es/trackingAssistant.json
-reviewed: 2026-12-09
+reviewed: 2026-12-15
 ---
 ## Para qué sirve
 Un agente a medida es un asistente que le escribe a tus clientes y les contesta en tu nombre, armado a tu gusto. Cada agente tiene un nombre, un objetivo, la bandeja (canal) donde trabaja y su Entrenamiento: las instrucciones que sigue y los temas que atiende, con la fuente de la que saca cada respuesta. Los usan los seguimientos, las campañas de agentes IA y las reglas de automatización.
@@ -23,7 +23,7 @@ Agentes IA › Agentes a medida ([[ai_agents]]). Arriba hay tres pestañas:
 - «Agentes»: la lista con Nombre, Objetivo, Canal, Acciones y Actualizado (los del Motor 2.0 llevan la etiqueta «2.0» y los que están en prueba, «En prueba»). Se busca por nombre y se filtra por etiqueta y por canal. Los administradores ven además la columna «Revisión» (verde «con temas», gris «conversacional» o «sin Entrenamiento», rojo «no ejecuta» si tiene errores).
 - «En construcción»: agentes que se están armando con el Asistente y no se han creado. Se retoman o se borran.
 - «Recursos»: el catálogo del motor (cada directiva con su estado en tu cuenta y su nombre exacto para copiar) y las frases de clientes.
-Al abrir un agente entras a su espacio. El administrador ve las pestañas «Recursos», «Entrenamiento», «Pruebas y diagrama», «Probar fuentes» y «Versiones». Quien no es administrador ve «Ficha de Agente IA» y «Versiones».
+Al abrir un agente entras a su espacio. El administrador ve las pestañas «Recursos», «Entrenamiento», «Pruebas y diagrama», «Probar fuentes» y «Versiones». Quien no es administrador ve «Ficha de Agente IA» y «Versiones». Sin el módulo «Agentes de IA» (Ajustes › Tu empresa › Módulos) el botón «Agentes IA» sigue en el menú, pero al abrirlo sale «El módulo «Agentes de IA» no está activo»: el Administrador ve «Prender el módulo»; los demás, «Consulta con tu Administrador para que lo active.». Las cuentas de antes lo tienen prendido; las nuevas nacen sin él. Dali, la IA de apoyo, las campañas, las bases de conocimiento y el Centro de ayuda no dependen de él.
 
 ## Cómo se hace
 ### Crear un agente

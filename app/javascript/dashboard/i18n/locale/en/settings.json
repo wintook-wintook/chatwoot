@@ -715,7 +715,10 @@
       "ASK_ADMIN": "Ask an administrator to turn the module on in Settings › Your company › Modules.",
       "TURN_ON": "Turn the module on",
       "NAMED_KONTROLYA": "«{name}» is off for your account. Ask Kontrolya to turn it on; nothing was deleted.",
-      "GENERIC": "This part of Kontrolya is turned off for your company. Nothing was deleted."
+      "GENERIC": "This part of Kontrolya is turned off for your company. Nothing was deleted.",
+      "MODULE_TITLE": "The «{module}» module is not active",
+      "MODULE_OFF": "Turn it on in Settings › Your company › Modules. Nothing was deleted: everything comes back as it was.",
+      "MODULE_ASK": "Ask your Administrator to turn it on."
     },
     "INTERNAL": {
       "TITLE": "Which organizations are your company?",

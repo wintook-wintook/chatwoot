@@ -179,6 +179,102 @@ RSpec.describe 'Roles y permisos — alcance en el servidor' do
     end
   end
 
+  # 2026-12-15: con Clientes en «solo lo suyo» (Vendedor, Técnico, Distribuidor) los contactos de otros no se ven por
+  # la URL directa, los filtros ni lo que cuelga de la ficha; lo que crea queda suyo (responsable fijo).
+  describe 'contactos con «solo lo suyo»' do
+    let(:inbox) { create(:inbox, account: account) }
+    let!(:own_contact)   { create(:contact, account: account, name: 'Cliente Mío', owner_id: agent.id) }
+    let!(:other_contact) { create(:contact, account: account, name: 'Cliente Ajeno', phone_number: '+5215550001111') }
+    let(:auth) { agent.create_new_auth_token }
+
+    before { give_role(agent, 'distributor') }
+
+    it 'la ficha de otro no abre ni se edita por la URL directa' do
+      get "#{base}/contacts/#{other_contact.id}", headers: auth, as: :json
+      expect(response).to have_http_status(:forbidden)
+
+      patch "#{base}/contacts/#{other_contact.id}", params: { name: 'Cambiado' }, headers: auth, as: :json
+      expect(response).to have_http_status(:forbidden)
+      expect(other_contact.reload.name).to eq('Cliente Ajeno')
+
+      get "#{base}/contacts/#{own_contact.id}", headers: auth, as: :json
+      expect(response).to have_http_status(:ok)
+    end
+
+    it 'lo que cuelga de la ficha de otro tampoco abre' do
+      get "#{base}/contacts/#{other_contact.id}/owner", headers: auth, as: :json
+      expect(response).to have_http_status(:forbidden)
+
+      get "#{base}/contacts/#{own_contact.id}/owner", headers: auth, as: :json
+      expect(response).to have_http_status(:ok)
+    end
+
+    it 'los filtros solo traen los suyos' do
+      payload = [{ attribute_key: 'name', filter_operator: 'contains', values: ['Cliente'], query_operator: nil }]
+      post "#{base}/contacts/filter", params: { payload: payload }, headers: auth, as: :json
+      expect(response.parsed_body['payload'].pluck('id')).to eq([own_contact.id])
+      expect(response.parsed_body['meta']['count']).to eq(1)
+    end
+
+    it 'sí abre el contacto de una conversación suya aunque no sea su responsable' do
+      chat_contact = create(:contact, account: account)
+      create(:conversation, account: account, inbox: inbox, contact: chat_contact, assignee: agent)
+      get "#{base}/contacts/#{chat_contact.id}", headers: auth, as: :json
+      expect(response).to have_http_status(:ok)
+    end
+
+    it 'sí abre el contacto de una tarea suya (desde Mi día)' do
+      task_contact = create(:contact, account: account)
+      CaseTask.create!(account: account, contact: task_contact, title: 'Llamar', assignee: agent, requester: agent)
+      get "#{base}/contacts/#{task_contact.id}", headers: auth, as: :json
+      expect(response).to have_http_status(:ok)
+    end
+
+    it 'el contacto que crea queda suyo y lo sigue viendo en su lista' do
+      post "#{base}/contacts", params: { name: 'Prospecto Nuevo', phone_number: '+5215550002222' }, headers: auth, as: :json
+      expect(response).to have_http_status(:ok)
+      created = account.contacts.find_by(name: 'Prospecto Nuevo')
+      expect(created.owner_id).to eq(agent.id)
+
+      get "#{base}/contacts", headers: auth, as: :json
+      expect(response.parsed_body['payload'].pluck('id')).to include(created.id)
+    end
+
+    it 'si el cliente ya está con otra persona le dice que lo pida, sin enseñar sus datos' do
+      post "#{base}/contacts", params: { name: 'Otro', phone_number: '+5215550001111' }, headers: auth, as: :json
+      expect(response).to have_http_status(:conflict)
+      expect(response.parsed_body['message']).to eq(I18n.t('access_roles.contact_taken'))
+      expect(response.body).not_to include('Cliente Ajeno')
+    end
+
+    it 'no puede quitarse ni pasar a otro el responsable fijo que se le puso solo' do
+      post "#{base}/contacts", params: { name: 'Suyo', phone_number: '+5215550003333' }, headers: auth, as: :json
+      created = account.contacts.find_by(name: 'Suyo')
+
+      patch "#{base}/contacts/#{created.id}/owner", params: { owner_id: other.id }, headers: auth, as: :json
+      expect(response).to have_http_status(:forbidden)
+      patch "#{base}/contacts/#{created.id}/owner", params: { owner_id: '' }, headers: auth, as: :json
+      expect(response).to have_http_status(:forbidden)
+      patch "#{base}/contacts/#{created.id}", params: { name: 'Suyo', owner_id: other.id }, headers: auth, as: :json
+      expect(created.reload.owner_id).to eq(agent.id)
+    end
+
+    it 'el Vendedor también queda como responsable de lo que crea' do
+      give_role(agent, 'seller')
+      post "#{base}/contacts", params: { name: 'De vendedor' }, headers: auth, as: :json
+      expect(account.contacts.find_by(name: 'De vendedor').owner_id).to eq(agent.id)
+    end
+
+    it 'con Clientes en «Todo» no se pone responsable y ve todos' do
+      give_role(agent, 'supervisor')
+      post "#{base}/contacts", params: { name: 'De supervisor' }, headers: auth, as: :json
+      expect(account.contacts.find_by(name: 'De supervisor').owner_id).to be_nil
+
+      get "#{base}/contacts/#{other_contact.id}", headers: auth, as: :json
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
   describe 'perfil' do
     it 'manda el rol, las áreas y las acciones al front' do
       give_role(agent, 'technician')

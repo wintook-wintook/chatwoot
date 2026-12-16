@@ -1,0 +1,24 @@
+# Versiones de Kontrolya (2026-12-16) — la versión es la fecha de la entrega: AAAA.MM.DD (una segunda entrega el mismo
+# día: AAAA.MM.DD.2). La más nueva va primero. Lo de antes de la primera es la base: no sale como novedad.
+#
+# Cada versión:
+#   version, date, summary: una frase de lo principal
+#   corrections: los arreglos de esa entrega (solo los ve el Administrador, en Mi capacitación › Novedades). Uno por
+#                renglón, dicho como lo nota el usuario. No van los cambios internos (velocidad, cosas por dentro).
+#
+# Las novedades NO se escriben aquí: van en la lección o el paso de config/academy/modules.yml que toca, con
+#   news: { version: AAAA.MM.DD, kind: new | changed, text: «qué hay de nuevo o qué cambió», important: true }
+# important: se abre sola en una ventanita la primera vez, hasta que la marque «Ya lo vi».
+# En cada PR: lo que cambia lo que el usuario ve o hace lleva su `news:` en la capacitación; los arreglos, aquí.
+# rake academy:check revisa este archivo.
+versions:
+  - version: '2026.12.16'
+    date: 2026-12-16
+    summary: Agentes de IA como módulo, IA de cortesía, Mi capacitación por rol con objetivo diario, y Novedades.
+    corrections:
+      - Al autorizar una cotización como cliente salía un error.
+      - Los agentes de IA que armaba el Constructor quedaban con candado porque no prendía el módulo Agentes de IA.
+      - Algunos avisos decían «prueba de 14 días»; la prueba y la cortesía de IA son de 16 días.
+      - Mi capacitación enseñaba lecciones de pantallas que el rol no puede abrir (por ejemplo, Catálogos al Distribuidor).
+      - Mi capacitación tardaba unos segundos en abrir.
+      - El espacio de tu empresa subió de 2 a 5 GB, y cada archivo en conversaciones puede pesar hasta 16 MB.

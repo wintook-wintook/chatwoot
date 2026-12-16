@@ -28,7 +28,8 @@ class AccountDashboard < Administrate::BaseDashboard
     status: Field::Select.with_options(collection: [%w[Active active], %w[Suspended suspended]]),
     account_users: Field::HasMany,
     internal_chat_enabled: Field::Boolean, # feat/chat_interno
-    kontrolya_profile: KontrolyaProfileField # Plan-Organizador-Sectores: sector y capacidades
+    kontrolya_profile: KontrolyaProfileField, # Plan-Organizador-Sectores: sector y capacidades
+    ai_courtesy: AiCourtesyField # IA de cortesía (2026-12-16)
   }.merge(enterprise_attribute_types).freeze
 
   # COLLECTION_ATTRIBUTES
@@ -43,6 +44,7 @@ class AccountDashboard < Administrate::BaseDashboard
     users
     conversations
     status
+    ai_courtesy
   ].freeze
 
   # SHOW_PAGE_ATTRIBUTES
@@ -82,7 +84,21 @@ class AccountDashboard < Administrate::BaseDashboard
   #   COLLECTION_FILTERS = {
   #     open: ->(resources) { resources.where(open: true) }
   #   }.freeze
-  COLLECTION_FILTERS = {}.freeze
+  # IA de cortesía (2026-12-16): «cortesia:activa», «cortesia:usada», «cortesia:disponible» en el buscador.
+  # Sobre custom_attributes (ai_trial_until / ai_trial_used_at); «disponible» = nunca la ha usado.
+  COLLECTION_FILTERS = {
+    cortesia: lambda { |resources, value|
+      until_at = "NULLIF(accounts.custom_attributes->>'ai_trial_until', '')::timestamptz"
+      used = "(COALESCE(accounts.custom_attributes->>'ai_trial_used_at', '') <> '' OR " \
+             "COALESCE(accounts.custom_attributes->>'ai_trial_until', '') <> '')"
+      case value.to_s
+      when 'activa' then resources.where("#{until_at} > ?", Time.current)
+      when 'usada' then resources.where(used).where("#{until_at} IS NULL OR #{until_at} <= ?", Time.current)
+      when 'disponible' then resources.where.not(used)
+      else resources
+      end
+    }
+  }.freeze
 
   # Overwrite this method to customize how accounts are displayed
   # across all pages of the admin dashboard.
