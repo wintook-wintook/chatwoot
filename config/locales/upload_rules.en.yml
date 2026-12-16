@@ -8,3 +8,13 @@ en:
     blocked_title: 'File not saved for security reasons (.%{ext})'
     too_big_title: 'File too large (%{mb} MB), not saved: ask them to send it another way'
     expired_title: 'Expired file: deleted after %{months} months'
+    channel_too_big: '%{channel} does not accept %{kind} over %{max} MB (this one is %{mb} MB). Send a link or a lighter file'
+    channels:
+      whatsapp: 'WhatsApp'
+      email: 'Email'
+      sms: 'SMS'
+    kinds:
+      image: 'images'
+      audio: 'audio files'
+      video: 'videos'
+      document: 'documents'

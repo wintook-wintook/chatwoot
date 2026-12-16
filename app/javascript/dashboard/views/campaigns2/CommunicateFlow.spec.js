@@ -134,6 +134,15 @@ describe('Campaña Comunicar: orden nuevo', () => {
     expect(wrapper.emitted('update:inboxId')[0]).toEqual([3]);
   });
 
+  it('Comunicar ya no pide «Qué comunicas»: bajo el nombre dice que así se nombra en los mensajes', () => {
+    const wrapper = mount(CampaignBasics, {
+      propsData: { noWhat: true, nameHint: 'Así se nombra en los mensajes' },
+      mocks,
+    });
+    expect(wrapper.find('[data-test="campaign-what"]').exists()).toBe(false);
+    expect(wrapper.text()).toContain('Así se nombra en los mensajes');
+  });
+
   it('«Qué sabe» es la información y las respuestas predefinidas, nada más', async () => {
     const make = canned =>
       mount(CommunicateKnows, {

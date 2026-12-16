@@ -17,6 +17,10 @@ json.domain @account.domain
 json.features @account.enabled_features
 # Plan-Organizador-Sectores. «hourly_billing»: ya cobra por hora (Horas por cobrar en el menú; BillableHours.in_use?).
 json.capabilities @account.capabilities.enabled + (BillableHours.in_use?(@account) ? ['hourly_billing'] : [])
+# 2026-12-15: de qué módulo es cada capacidad, para decir «El módulo … no está activo» a quien no es Administrador.
+json.capability_modules Kontrolya::Modules.names_by_capability
+# Tope por archivo en conversaciones (Súper Administrador, 2026-12-16; vacío = 16 MB). El canal puede aceptar menos.
+json.chat_file_mb UploadRules.chat_max_mb(@account)
 json.internal_org_ids @account.internal_org_ids # «Uso interno»: etiqueta en Clientes, casos y taller
 json.internal_chat_enabled @account.internal_chat_enabled # feat/chat_interno
 json.brand do # feat/apariencia B1

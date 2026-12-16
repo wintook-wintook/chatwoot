@@ -10,14 +10,14 @@ sources:
   - app/models/tracking_template.rb
   - app/services/motor2/inbox_router.rb
   - app/services/motor2/functions/*.rb
-reviewed: 2026-12-10
+reviewed: 2026-12-15
 ---
 ## Para qué sirve
 Los agentes listos vienen armados por nosotros. Cada función (por ejemplo «Atención a prospectos») trae su asistente: contestas sus preguntas paso a paso, le pones nombre, eliges en qué bandejas atiende y listo. Desde ese momento contesta solo en esas bandejas, sin automatizaciones.
 Puedes tener varios del mismo tipo (por ejemplo «Ana – Facebook» y «Recepción web»). Todos quedan en la lista de agentes con la etiqueta de su función, así que también se pueden usar en campañas, automatizaciones, asignación masiva, «Delegar seguimiento» y Dali. Usan el motor nuevo de agentes (2.0), el mismo de los agentes a medida 2.0.
 
 ## Dónde está
-En el menú «Agentes IA» › «Agentes listos» (la primera opción, [[ready_agents]]): una tarjeta por función, con los agentes que ya creaste, si está «Prendido» o «Apagado», cuántas pláticas está «atendiendo» y «Crear uno». «Cómo le va» abre sus números de los últimos días (por ejemplo, cuántos calificó o agendaron cita). También salen en «Agentes a medida» (la lista de agentes), con la etiqueta de su función; al abrir uno desde ahí se abre su mismo asistente.
+En el menú «Agentes IA» › «Agentes listos» (la primera opción, [[ready_agents]]): una tarjeta por función, con los agentes que ya creaste, si está «Prendido» o «Apagado», cuántas pláticas está «atendiendo» y «Crear uno». «Cómo le va» abre sus números de los últimos días (por ejemplo, cuántos calificó o agendaron cita). También salen en «Agentes a medida» (la lista de agentes), con la etiqueta de su función; al abrir uno desde ahí se abre su mismo asistente. Sin el módulo «Agentes de IA» (Ajustes › Tu empresa › Módulos) el botón «Agentes IA» sigue en el menú, pero al abrirlo sale «El módulo «Agentes de IA» no está activo»: el Administrador ve «Prender el módulo»; los demás, «Consulta con tu Administrador para que lo active.». Las cuentas de antes lo tienen prendido; las nuevas nacen sin él. Dali, la IA de apoyo, las campañas, las bases de conocimiento y el Centro de ayuda no dependen de él.
 
 ## Qué agentes hay
 - **Seguimiento** (el Seguimiento IA): le da seguimiento a un cliente hasta lograr un objetivo. No se activa por bandeja: se delega en cada conversación o caso con «Delegar seguimiento» (o pidiéndoselo a Dali) y eliges uno de sus tipos, que son las plantillas de seguimiento («Plantillas de seguimiento» en su tarjeta). Si la conversación la atiende otro agente listo, ese se hace a un lado mientras dura el seguimiento y la retoma al terminar. Ver [[seguimiento_ia]].

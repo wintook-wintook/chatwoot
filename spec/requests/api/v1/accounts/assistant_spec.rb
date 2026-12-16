@@ -291,7 +291,10 @@ RSpec.describe 'Assistant API' do
     end
 
     it 'da de alta un contacto' do
-      proposal = propose('propose_create_contact', name: 'Ana Ruiz', email: 'ana@example.com')
+      # El nombre lo dice el usuario (Assistant::ClientChecks, 2026-12-10): con solo «hazlo» no la propone.
+      stub_model(tool_call('propose_create_contact', name: 'Ana Ruiz', email: 'ana@example.com'), answer('Revísalo y confirma.'))
+      say('da de alta a Ana Ruiz', case_id: opp.id)
+      proposal = response.parsed_body.dig('message', 'proposals', 0)
       expect { confirm(proposal) }.to change { account.contacts.count }.by(1)
       expect(account.contacts.last.email).to eq('ana@example.com')
     end

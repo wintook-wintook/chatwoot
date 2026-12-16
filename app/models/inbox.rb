@@ -195,7 +195,7 @@ class Inbox < ApplicationRecord
   # El escalamiento vive en auto_assignment_config['escalation'] (Conversations::Escalation::Settings): guardar el tope u
   # otro ajuste de la asignación desde la pestaña «Agentes» no lo borra.
   def auto_assignment_config=(value)
-    kept = (self[:auto_assignment_config] || {}).slice('escalation')
+    kept = (self[:auto_assignment_config] || {}).slice('escalation', 'campaign_rules') # y las reglas de envío de campañas
     super(kept.merge(value.to_h.stringify_keys))
   end
 

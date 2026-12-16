@@ -103,6 +103,7 @@ export const areaForRoute = (route, secondaryMenu) => {
 // Rol «Distribuidor» (2026-12-03): vende como el vendedor pero más cerrado. Lo que NO abre (su lista blanca está en
 // app/services/distributors.rb y en la guía de Dali «distribuidores»): sin Catálogos, embudo, ruta, viáticos,
 // cobranza, horas por cobrar, contratos, obligaciones, Mi negocio, Reportes ni Probar agentes.
+// Mi capacitación usa la misma lista del lado del servidor (Distributors::BLOCKED_PAGES): al cambiar una, cambiar la otra.
 export const DISTRIBUTOR_BLOCKED = [
   'gestorTickets_business_summary',
   'gestorTickets_task_reports',

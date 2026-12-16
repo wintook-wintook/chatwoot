@@ -38,7 +38,11 @@ class Api::V1::Accounts::ReadyAgentsController < Api::V1::Accounts::BaseControll
   MAX_TEST_MESSAGES = 30
   ROLES = %w[user assistant].freeze
 
+  include RequiresCapability
+
   before_action :require_admin
+  # Módulo «Agentes de IA» (2026-12-15): sin él, Agentes listos no abre (las cuentas de antes lo tienen prendido).
+  requires_capability :ai_agents
   before_action :set_agent, only: %i[update destroy metrics]
 
   def index

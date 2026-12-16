@@ -624,6 +624,7 @@
       }
     },
     "TABS": {
+      "CAMPAIGN_RULES": "Sending rules",
       "ESCALATION": "Escalation",
       "SETTINGS": "Settings",
       "COLLABORATORS": "Collaborators",
@@ -702,6 +703,56 @@
       "SELECT_PLACEHOLDER": "Select Help Center",
       "REMOVE": "Remove Help Center",
       "SUB_TEXT": "Attach a Help Center with the inbox"
+    },
+    "CAMPAIGN_RULES": {
+      "TITLE": "Campaign sending rules",
+      "SUBTITLE": "Best practices for sending campaigns through this inbox. Every new campaign starts with them; a campaign can change them just for itself (See all settings).",
+      "LOADING": "Loading…",
+      "LOAD_ERROR": "Could not load the rules.",
+      "SAVE": "Save rules",
+      "SAVED": "Rules saved.",
+      "SAVE_ERROR": "Could not save.",
+      "ONLY_ADMIN": "Only the Administrator can change these rules.",
+      "REST": {
+        "TITLE": "Rest between campaigns",
+        "LABEL": "Don't write if another campaign wrote less than",
+        "DAYS": "days ago (0 = no rest)",
+        "ALL_CHANNELS": "Also count campaigns from other channels (otherwise, only this channel)",
+        "EXEMPT": "Does not apply to these campaign types:",
+        "WHY": "Why: when people get several campaigns in a row they stop reading, report or unsubscribe. Only people who actually received a message count. A notice, an event invitation or a payment reminder shouldn't wait: that's why Communicate, Invite and Remind are left out."
+      },
+      "HOURS": {
+        "TITLE": "Send only during business hours",
+        "WHY": "Why: a message at 11 pm annoys people and gets fewer replies. Outside business hours the campaign waits for the next business hour."
+      },
+      "CAP": {
+        "TITLE": "Daily cap",
+        "LABEL": "Maximum messages per day for each campaign:",
+        "NONE": "No cap",
+        "WHY": "Why: sending everything at once can burn the number or the domain. With a cap the campaign spreads over several days by itself."
+      },
+      "WARMUP": {
+        "TITLE": "Warm up the domain in new campaigns",
+        "WHY": "Why: a domain that has never sent many emails lands in spam if it suddenly sends hundreds. Warming up, the cap starts at 50 and doubles every day up to the cap.",
+        "NEEDS_CAP": "Warming up needs a daily cap."
+      },
+      "TIPS": {
+        "WHATSAPP": {
+          "REST": "Recommended on WhatsApp: 7 days. If Meta sees the number saturating, it lowers its quality and may block it.",
+          "HOURS": "Recommended on WhatsApp: on. It's a direct message to the phone.",
+          "CAP": "Recommended on WhatsApp: based on your number's Meta tier (250, 1,000 or 10,000 people a day). A new number starts at 250."
+        },
+        "EMAIL": {
+          "REST": "Recommended for email: 3 to 7 days. Less annoying than WhatsApp, but many emails in a row end up in spam.",
+          "HOURS": "Recommended for email: optional. It's read when the person opens their inbox.",
+          "CAP": "Recommended for email: with a new own domain, 50 to 200 a day and warm up; with a personal Gmail or Outlook, no more than 100 a day."
+        }
+      },
+      "HOW": {
+        "NEW": "New campaigns from this inbox start with these rules, including those built by Dali or the Builder.",
+        "OWN": "A campaign can change them just for itself; «Test and launch» shows which rules it has and how many contacts are skipped by the rest.",
+        "OLD": "Existing campaigns keep what they had."
+      }
     },
     "ESCALATION": {
       "TITLE": "Escalation",

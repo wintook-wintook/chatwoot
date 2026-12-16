@@ -578,14 +578,17 @@ class CaseTicket < ApplicationRecord
 
   # Cierra la oportunidad como ganada, perdida o cancelada. Pasa por transition!
   # (force: el embudo no sigue la espina ITIL), que valida motivo y deja el evento.
-  def close_with_outcome!(result, actor: nil, reason_id: nil, note: nil, accepted_quote_id: nil)
+  # by_client: la gana el cliente al aceptar la cotización en su liga (2026-12-15): él no escoge motivo, así que no se
+  # pide aunque la cuenta tenga el catálogo de motivos prendido; queda la nota «Aceptada por …».
+  # opts: accepted_quote_id, by_client
+  def close_with_outcome!(result, actor: nil, reason_id: nil, note: nil, **opts)
     raise 'Solo las oportunidades se cierran con un resultado' unless commercial?
     raise 'La oportunidad ya está cerrada; reábrela para cambiar su resultado' if closed? || cancelled?
 
-    closed = transition!('closed', actor: actor, force: true,
-                                   closure: { 'outcome' => result.to_s, 'outcome_reason_id' => reason_id, 'outcome_note' => note })
+    closure = { 'outcome' => result.to_s, 'outcome_reason_id' => reason_id, 'outcome_note' => note, 'by_client' => opts[:by_client] }
+    closed = transition!('closed', actor: actor, force: true, closure: closure)
     # Plan-Catalogo-Cotizaciones — sus cotizaciones vivas siguen el resultado.
-    Quotes::OpportunitySync.from_opportunity(self, result, actor: actor, accepted_quote_id: accepted_quote_id)
+    Quotes::OpportunitySync.from_opportunity(self, result, actor: actor, accepted_quote_id: opts[:accepted_quote_id])
     closed
   end
 
@@ -1126,7 +1129,7 @@ class CaseTicket < ApplicationRecord
     if data['outcome_reason_id'].present?
       raise 'El motivo no corresponde a este resultado' unless reasons.exists?(id: data['outcome_reason_id'])
     else
-      require_reason_or_note!(reasons, data, note_required: result != 'won')
+      require_reason_or_note!(reasons, data, note_required: result != 'won') unless result == 'won' && data['by_client']
     end
     data
   end

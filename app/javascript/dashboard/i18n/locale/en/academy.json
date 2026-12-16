@@ -53,7 +53,8 @@
     "CONFIRMED_BY": "Accepted by {name}",
     "TABS": {
       "WELCOME": "Welcome",
-      "TRAINING": "My training"
+      "TRAINING": "My training",
+      "NEWS": "What's new"
     },
     "WELCOME": {
       "TITLE": "Thanks for choosing Kontrolya, {name}!",
@@ -70,7 +71,7 @@
       "READY_GO": "Go to Set up your account",
       "HOW_TITLE": "How Kontrolya works",
       "MORE": "Learn more",
-      "MODULES_NOTE": "There are also modules you turn on if your business uses them: Workshop, Route sales and delivery, Accounting office, Unit sales, Surveys and Advanced booking (Settings › Your company › Modules).",
+      "MODULES_NOTE": "There are also modules you turn on if your business uses them: AI agents, Control board, Advanced booking, Surveys, Unit sales, Workshop, Route sales and delivery and Accounting office (Settings › Your company › Modules).",
       "CARDS": {
         "conversaciones": {
           "TITLE": "Conversations",
@@ -93,6 +94,70 @@
           "TEXT": "Your products and prices to quote in minutes and send the quote to the customer."
         }
       }
+    },
+    "MINUTES": "~{n} min",
+    "MODULE_TIME": "~{n} min",
+    "MODULE_LEFT": "~{n} min left",
+    "QUIZ": "Quiz me with Dali",
+    "QUIZ_HINT": "Dali asks you 3 questions to review: recalling what you read is what helps you remember it most.",
+    "FULL_GUIDE": "See the full guide",
+    "GROUPS": {
+      "basics": "The basics",
+      "area": "Your area",
+      "modules": "Your company's modules",
+      "admin": "Manage your account"
+    },
+    "GOAL": {
+      "TITLE": "Your daily goal",
+      "ASK": "How much time can you spend per day?",
+      "ASK_HINT": "Little and daily works best: 30 minutes a day sticks better than 4 hours at once. You can change it anytime.",
+      "OPTIONS": {
+        "15": "15 min",
+        "30": "30 min · recommended",
+        "60": "1 hour",
+        "120": "2 hours",
+        "240": "4-hour session"
+      },
+      "TODAY": "Today: {done} of {goal} min",
+      "MET": "You met today's goal!",
+      "STREAK": "🔥 {n} days in a row",
+      "STREAK_ONE": "🔥 1 day",
+      "CHANGE": "Change",
+      "PLAN": "Today's plan",
+      "PLAN_EMPTY": "No pending training left. 🎉",
+      "BREAK": "☕ {n}-minute break (stand up and stretch: attention drops after ~50 minutes)",
+      "LONG_SESSION": "In a 4-hour session we add a break every 50 minutes.",
+      "WEEK": "This week",
+      "REVIEW": "To review",
+      "REVIEW_LINE": "{title} · studied {n} days ago",
+      "LESSON": "Lesson",
+      "EXERCISE": "Exercise",
+      "SETUP": "Setup"
+    },
+    "NEWS": {
+      "BUTTON": "What's new in Kontrolya",
+      "SUBTITLE": "What's new and what changed in Kontrolya, for what you use. Mark it once you've seen it.",
+      "VERSION": "Kontrolya {version}",
+      "FILTER_UNSEEN": "Not seen ({n})",
+      "FILTER_ALL": "All",
+      "SEEN_ALL": "Mark all as seen",
+      "EMPTY": "There's nothing new for you yet.",
+      "EMPTY_UNSEEN": "You've seen everything new. 🎉",
+      "KIND": {
+        "new": "New",
+        "changed": "Changed"
+      },
+      "IMPORTANT": "Important",
+      "GO": "Take me there",
+      "LEARN": "Learn",
+      "SEEN": "Got it",
+      "ALREADY_SEEN": "Seen",
+      "CORRECTIONS": "Fixes in this version ({n})",
+      "ADMIN_ONLY": "administrators only",
+      "IMPORTANT_TITLE": "Important news",
+      "LATER": "Later",
+      "SEE_ALL": "See everything new",
+      "ERROR": "Couldn't save. Try again."
     }
   }
 }

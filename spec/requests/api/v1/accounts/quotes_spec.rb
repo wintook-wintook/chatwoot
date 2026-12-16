@@ -150,6 +150,32 @@ RSpec.describe 'Quotes API' do
       expect(opp.reload.outcome).to eq('won')
     end
 
+    # 2026-12-15: con el catálogo de motivos prendido, la oportunidad pedía «Indica el motivo del resultado» y el
+    # cliente veía un error (la cotización quedaba ganada y la oportunidad abierta).
+    it 'la acepta aunque la cuenta pida motivo al ganar: la oportunidad se gana con la nota del cliente' do
+      CaseOutcomeReason.ensure_defaults_for(account)
+      opp = opportunity
+      quote = Quote.find(create_quote(admin, opportunity_id: opp.id)['id'])
+      Quotes::StatusService.new(quote).apply!('sent')
+
+      post "/cotizacion/#{quote.public_token}/aceptar", params: { accepted_by_name: 'Jane', signature: 'data:image/png;base64,AAAA' }
+      expect(response).to have_http_status(:found)
+      expect(quote.reload).to be_won
+      expect(opp.reload.outcome).to eq('won')
+      expect(opp.outcome_note).to include('Jane')
+    end
+
+    it 'si algo falla al aceptar no deja la cotización ganada con la oportunidad abierta' do
+      opp = opportunity
+      quote = Quote.find(create_quote(admin, opportunity_id: opp.id)['id'])
+      Quotes::StatusService.new(quote).apply!('sent')
+      allow(Quotes::ApplyToOrigin).to receive(:call).and_raise('falla')
+
+      expect { Quotes::StatusService.new(quote).apply!('won', accepted_by_name: 'Jane') }.to raise_error('falla')
+      expect(quote.reload).to be_sent
+      expect(opp.reload.outcome).to be_nil
+    end
+
     it 'la rechaza con comentario' do
       quote = Quote.find(create_quote['id'])
       Quotes::StatusService.new(quote).apply!('sent')
@@ -189,6 +215,35 @@ RSpec.describe 'Quotes API' do
       venta
       quote = create_quote(admin, create_opportunity: true)
       expect(quote['opportunity']).to be_present
+    end
+  end
+
+  # 2026-12-15: el responsable de la cotización solo lo cambia quien tiene «Asignar a otra persona».
+  describe 'responsable' do
+    let(:other) { create(:user, account: account, role: :agent) }
+
+    def give_role(user, key)
+      role = AccessRole.for_account(account).find { |r| r.key == key }
+      account.account_users.find_by(user: user).update!(access_role: role)
+    end
+
+    before { contact.update!(owner_id: agent.id) }
+
+    %w[seller distributor].each do |key|
+      it "#{key}: la que crea queda suya y no la pasa a otra persona" do
+        give_role(agent, key)
+        quote = create_quote(agent, assignee_id: other.id, items: []) # el distribuidor no cotiza conceptos libres
+        expect(Quote.find(quote['id']).assignee_id).to eq(agent.id)
+
+        patch "#{url}/#{quote['id']}", params: { quote: { assignee_id: other.id } }, headers: agent.create_new_auth_token, as: :json
+        expect(Quote.find(quote['id']).assignee_id).to eq(agent.id)
+      end
+    end
+
+    it 'el Supervisor sí cambia el responsable' do
+      give_role(agent, 'supervisor')
+      quote = create_quote(agent, assignee_id: other.id)
+      expect(Quote.find(quote['id']).assignee_id).to eq(other.id)
     end
   end
 end

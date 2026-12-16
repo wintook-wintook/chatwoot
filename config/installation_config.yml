@@ -331,7 +331,7 @@
   description: 'La usan las cuentas recién registradas mientras no conectan la suya. Se guarda cifrada; déjalo vacío para no cambiarla.'
   type: secret
 - name: KONTROLYA_AI_TRIAL_DAYS
-  value: 15
+  value: 16
   display_title: 'Días incluidos desde el registro'
   description: 'Cuentan desde que se registra la cuenta, la use o no. Solo aplica a las cuentas que se registren con la llave ya puesta; las de antes usan su propia llave.'
 - name: KONTROLYA_AI_TRIAL_DAILY_LIMIT

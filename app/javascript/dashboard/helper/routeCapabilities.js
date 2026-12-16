@@ -23,6 +23,25 @@ export const ROUTE_CAPABILITIES = {
   unit_types: 'unit_inventory',
   surveys_catalog: 'surveys', // Plan-Encuestas
   survey_results: 'surveys',
+  // Módulo «Agentes de IA» (2026-12-15): el menú sigue visible; sin el módulo, cada pantalla de agentes avisa.
+  // Las campañas, Dali, las bases de conocimiento y el Centro de ayuda no se cierran.
+  ready_agents: 'ai_agents',
+  ai_voice: 'ai_agents',
+  contact_trackings_agents: 'ai_agents',
+  contact_trackings_agent: 'ai_agents',
+  motor2_agent: 'ai_agents',
+  contact_trackings_assistant: 'ai_agents',
+  contact_trackings_dashboard: 'ai_agents',
+  agent_tester: 'ai_agents',
+};
+
+// 2026-12-15: al abrir una liga en frío la cuenta todavía no está cargada (sin `capabilities`, todo pasaba): si la
+// pantalla es de una capacidad, primero hay que traer la cuenta.
+export const needsAccount = (to, getAccount) => {
+  const accountId = Number(to.params && to.params.accountId);
+  if (!ROUTE_CAPABILITIES[to.name] || !accountId) return false;
+  const account = getAccount(accountId) || {};
+  return !Array.isArray(account.capabilities);
 };
 
 // La ruta a la que hay que mandar si la capacidad de `to` está apagada (o null).

@@ -7,6 +7,7 @@
 #   #ready? → sin rojos
 class TrackingCampaigns::Motor2Check
   include TrackingCampaigns::Motor2RelayCheck
+  include TrackingCampaigns::Motor2SendRulesCheck
 
   def initialize(campaign)
     @campaign = campaign
@@ -15,7 +16,7 @@ class TrackingCampaigns::Motor2Check
   end
 
   # Cada parte por separado: si una truena, sale como aviso (con la causa en el log) y la revisión sigue.
-  PARTS = %i[seller ai offer knowledge appointment email_choices audience channel list_items domain_items touch_items plan_whatsapp_flow
+  PARTS = %i[seller ai offer knowledge appointment email_choices audience send_rules channel list_items domain_items touch_items plan_whatsapp_flow
              plan_seller_templates plan_cost relay window validity plan_capacity reminders].freeze
 
   # Lo que pide la pantalla. sends: cuándo sale de verdad («lunes 14/12 a las 9:00»), nil si sale en cuanto se lanza.
@@ -44,7 +45,7 @@ class TrackingCampaigns::Motor2Check
   PART_NAMES = { domain_items: 'el dominio del correo', touch_items: 'los toques', knowledge: 'lo que sabe y sus archivos',
                  plan_whatsapp_flow: 'el flujo de WhatsApp', plan_seller_templates: 'las plantillas', plan_cost: 'el costo',
                  plan_capacity: 'la capacidad', list_items: 'la lista', reminders: 'los recordatorios',
-                 email_choices: 'los botones del correo' }.freeze
+                 email_choices: 'los botones del correo', send_rules: 'las reglas de envío' }.freeze
 
   %i[whatsapp_flow seller_templates cost capacity].each { |name| define_method(:"plan_#{name}") { plan.public_send(name) } }
 
@@ -111,9 +112,12 @@ class TrackingCampaigns::Motor2Check
   # Ofrecer, Reactivar y Avisar: el nombre corto de lo que se ofrece o se avisa.
   def what_written
     communicate = @brief['kind'] == 'communicate'
-    return item(:offer, 'ok', communicate ? 'Lo que comunicas está escrito.' : 'La oferta está escrita.') if @brief['offer_what'].present?
+    if @brief['offer_what'].present?
+      return item(:offer, 'ok',
+                  communicate ? "Se nombra «#{@brief['offer_what']}» en los mensajes." : 'La oferta está escrita.')
+    end
 
-    item(:offer, 'error', communicate ? 'Escribe qué comunicas.' : 'Escribe qué ofreces.')
+    item(:offer, 'error', communicate ? 'Ponle nombre a la campaña: así se nombra en los mensajes.' : 'Escribe qué ofreces.')
   end
 
   def invite
@@ -218,9 +222,13 @@ class TrackingCampaigns::Motor2Check
     return item(:channel, 'error', 'Elige la bandeja de WhatsApp o de correo.') unless inbox
     # WhatsApp de prueba (rake whatsapp:test_inbox): sirve para armar y simular, no envía.
     return item(:channel, 'error', "«#{inbox.name}» es de prueba: no envía. Elige una bandeja real para lanzar.") if sandbox?(inbox)
+    # Módulo «Agentes de IA» (2026-12-16): por WhatsApp solo con el módulo; por correo, sin límite.
+    return item(:channel, 'error', I18n.t('ai_agents_module.whatsapp_off')) if whatsapp_locked?(inbox)
 
     item(:channel, 'ok', "Sale por «#{inbox.name}».")
   end
+
+  def whatsapp_locked?(inbox) = inbox.whatsapp? && !@campaign.account.capability?(:ai_agents)
 
   def touch_items
     return [] unless @campaign.inbox

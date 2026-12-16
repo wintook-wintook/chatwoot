@@ -3,6 +3,7 @@
   Vista de detalle de un CaseTicket — timeline + acciones. Tailwind + dark mode.
 -->
 <script>
+import { canDo, getUserAccess } from 'dashboard/helper/accessHelper';
 import InternalUseTag from '../organizations/InternalUseTag.vue';
 import { mapGetters } from 'vuex';
 import JourneyView from './JourneyView.vue';
@@ -876,6 +877,14 @@ export default {
     },
     // @tickets_cases — asignación con el dropdown nativo de Chatwoot (avatar + buscador).
     agentsList() {
+      // Sin «Asignar a otra persona» (Vendedor, Distribuidor…) solo sale él (2026-12-15; el servidor lo cumple).
+      const access = getUserAccess(
+        this.$store.getters.getCurrentUser,
+        this.accountId
+      );
+      if (!canDo(access, 'reassign')) {
+        return this.agents.filter(a => a.id === this.currentUserID);
+      }
       return [
         { id: 0, name: this.$t('CASE_TICKETS.ASSIGN.NONE') },
         ...this.agents,

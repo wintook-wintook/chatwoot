@@ -112,9 +112,9 @@ RSpec.describe TrackingCampaigns::CampaignKit do
       expect(keys).not_to include('interest', 'not_now', 'later')
     end
 
-    it 'la revisión pide qué comunicas y avisa si nadie atiende al que pide una persona' do
+    it 'la revisión pide el nombre (es lo que llena {{oferta}}) y avisa si nadie atiende al que pide una persona' do
       items = TrackingCampaigns::Motor2Check.new(campaign(message.merge('offer_what' => '', 'relay' => 'person'))).call.index_by { |i| i[:key] }
-      expect(items[:offer]).to include(level: 'error', text: 'Escribe qué comunicas.')
+      expect(items[:offer]).to include(level: 'error', text: 'Ponle nombre a la campaña: así se nombra en los mensajes.')
       expect(items[:relay][:level]).to eq('warning')
     end
   end

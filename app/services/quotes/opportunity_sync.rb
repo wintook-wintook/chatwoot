@@ -75,7 +75,8 @@ class Quotes::OpportunitySync
 
     @opportunity.resume!(actor: @actor) if @opportunity.postponed?
     @opportunity.update!(amount: quote.net_total, currency: quote.currency) # sin IVA
-    @opportunity.close_with_outcome!(:won, actor: @actor, reason_id: quote.outcome_reason_id, note: quote.outcome_note)
+    @opportunity.close_with_outcome!(:won, actor: @actor, reason_id: quote.outcome_reason_id, note: quote.outcome_note,
+                                           by_client: quote.accepted_by_name.present?)
     nil
   end
 
