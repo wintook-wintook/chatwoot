@@ -815,6 +815,11 @@ Rails.application.routes.draw do
             post 'steps/:module_key/:step_key/start', action: :start
             post 'steps/:module_key/:step_key/check', action: :check
             post 'steps/:module_key/:step_key/confirm', action: :confirm
+            get 'steps/:module_key/:step_key/lesson', action: :lesson # solo sus secciones (2026-12-16)
+            patch :goal, action: :goal # objetivo diario (2026-12-16)
+            get :news, action: :news # Novedades (2026-12-16)
+            post 'news/seen', action: :seen_all
+            post 'steps/:module_key/:step_key/seen', action: :seen
             get 'guides/:key', action: :guide
             post :practice, action: :create_practice
             delete :practice, action: :destroy_practice

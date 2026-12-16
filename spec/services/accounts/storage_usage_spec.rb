@@ -21,7 +21,7 @@ RSpec.describe Accounts::StorageUsage do
     message_with('foto.png', png).save!
     usage = described_class.new(account).measure!
     expect(usage.used).to eq(png.bytesize)
-    expect(usage.payload).to include(level: 'ok', limit: 2.gigabytes)
+    expect(usage.payload).to include(level: 'ok', limit: 5.gigabytes)
   end
 
   it 'al llegar al límite bloquea lo que manda el equipo, pero lo del cliente sigue entrando' do

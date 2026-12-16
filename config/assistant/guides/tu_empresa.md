@@ -38,7 +38,7 @@ reviewed: 2026-12-16
 
 ### Almacenamiento y archivos
 1. Ajustes › Tu empresa › «General» › «Almacenamiento y archivos» (solo el Administrador).
-2. «Espacio usado»: lo que tu empresa guarda en Kontrolya contra su límite (2 GB si Kontrolya no te dio otro). Cuenta lo que llega y se manda por conversaciones, las evidencias de campo (bitácora, reportes) y los comprobantes; cada archivo una vez. Lo que está en tu Google Drive no cuenta. Se mide cada noche.
+2. «Espacio usado»: lo que tu empresa guarda en Kontrolya contra su límite (5 GB si Kontrolya no te dio otro). Cuenta lo que llega y se manda por conversaciones, las evidencias de campo (bitácora, reportes) y los comprobantes; cada archivo una vez. Lo que está en tu Google Drive no cuenta. Se mide cada noche.
 3. Al 80 % al Administrador le sale un aviso arriba en todas las pantallas; al 100 % se pone rojo y ya no se pueden mandar archivos en conversaciones ni subir evidencias. Lo que mandan tus clientes sí sigue llegando.
 4. «Conectar Google Drive»: entras con la cuenta de Google de la empresa (mejor una unidad compartida, no la de una persona) y das permiso. Desde ahí lo que tu equipo sube en la pestaña «Archivos» y lo que tus clientes suben en «Mis documentos» se guarda en tu Drive, en Kontrolya / cliente / caso ([[expediente_cliente]]). Kontrolya solo ve lo que crea o lo que alguien elige. «Desconectar» no borra nada de tu Drive.
 5. «Borrar adjuntos viejos de las conversaciones»: Nunca (así viene), después de 6, 12 o 24 meses. Cada noche se borran los archivos de mensajes más viejos que eso; el mensaje se queda con «Archivo vencido». Libera espacio.

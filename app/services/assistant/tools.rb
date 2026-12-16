@@ -37,7 +37,8 @@ class Assistant::Tools
   # Calendario de obligaciones (S2), análisis de conversaciones (Informes) y lo de quien dirige.
   include Assistant::ObligationTools, Assistant::AnalysisTools, Assistant::ManagerTools, Assistant::RouteTools, Assistant::SurveyTools # rubocop:disable Style/MixinGrouping
   include Assistant::ClientFileTools # expediente del cliente (2026-12-10)
-  include Assistant::ClientLinkTools, Assistant::BiTools # rubocop:disable Style/MixinGrouping -- liga al expediente y Tablero de control (2026-12-11)
+  # Liga al expediente, Tablero de control (2026-12-11) y cómo está la cuenta: módulos, IA y topes (2026-12-16).
+  include Assistant::ClientLinkTools, Assistant::BiTools, Assistant::AccountStatusTools # rubocop:disable Style/MixinGrouping
 
   LIST_LIMIT = 6
   ACTIVITY_LINES = 15
@@ -46,7 +47,7 @@ class Assistant::Tools
                   list_case_types case_options search_guides read_guide report_gap booking_slots list_cases].freeze +
                QUOTE_READ_TOOLS + CONVERSATION_READ_TOOLS + FIELD_READ_TOOLS + EVENT_READ_TOOLS + ROUTE_READ_TOOLS + CLIENT_TASK_READ_TOOLS +
                FOLLOW_UP_PRESET_READ_TOOLS + PROGRESS_READ_TOOLS + WORKSHOP_READ_TOOLS + OBLIGATION_READ_TOOLS + MANAGER_READ_TOOLS +
-               CLIENT_FILE_READ_TOOLS
+               CLIENT_FILE_READ_TOOLS + ACCOUNT_STATUS_READ_TOOLS
   PROPOSAL_TOOLS = %w[propose_note propose_task propose_meeting propose_scheduled_message propose_draft
                       propose_delegate propose_tracking_action propose_create_case propose_move_stage
                       propose_outcome propose_postpone propose_resume_case propose_update_opportunity

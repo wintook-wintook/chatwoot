@@ -7,7 +7,7 @@ class Enterprise::AccountLimitsField < Administrate::Field::Base
   # Lo que se ve en el Súper Administrador (el valor por omisión entre paréntesis).
   LABELS = {
     'agents' => 'Usuarios', 'inboxes' => 'Bandejas',
-    'storage_gb' => 'Almacenamiento máximo (GB; vacío = 2)',
+    'storage_gb' => 'Almacenamiento máximo (GB; vacío = 5)',
     'chat_file_mb' => 'Archivos en conversaciones (MB por archivo; vacío = 16, máximo 100)'
   }.freeze
 

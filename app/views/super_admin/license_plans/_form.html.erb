@@ -53,7 +53,7 @@
           <%= number_field_tag "license_plan[limits][#{key}]", plan.limits.to_h[key], min: 1, max: (key == 'chat_file_mb' ? 100 : nil) %>
         </label>
       <% end %>
-      <small class="text-slate-500">Vacío = lo de hoy (bandejas sin límite, 2 GB, 16 MB por archivo).</small>
+      <small class="text-slate-500">Vacío = lo de hoy (bandejas sin límite, 5 GB, 16 MB por archivo).</small>
     </div>
   </div>
 
