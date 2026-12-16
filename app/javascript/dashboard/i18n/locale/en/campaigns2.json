@@ -866,7 +866,9 @@
         "due_what": "What is due",
         "due_date": "Due date",
         "due_amount": "Amount due",
-        "offer_until": "Promotion valid until"
+        "offer_until": "Promotion valid until",
+        "ai": "AI (from the reminder text)",
+        "event_link": "Event link"
       },
       "PREVIEW": {
         "STEP_1": "First message",
@@ -900,7 +902,10 @@
       "REPEAT_TITLE": "Repeat {n}",
       "REPEAT_HINT": "The same message, on another date.",
       "SAME_TEMPLATE": "Same as the first message",
-      "FIXED_TEXT_EMPTY": "This text is missing: write it or pick where it comes from."
+      "FIXED_TEXT_EMPTY": "This text is missing: write it or pick where it comes from.",
+      "SOURCES_SAMPLE": {
+        "ai": "[written by AI]"
+      }
     },
     "KNOWLEDGE": {
       "HINT": "This is ALL the AI knows about this campaign: if asked something not here or in its sources, it says it does not have it.",
@@ -1126,7 +1131,8 @@
       "COST_HINT": " Those who have not replied almost always get it with a template: Meta charges it as a marketing message.",
       "AI_HINT_CONFIRMED": "A warm reminder for that contact, with when and where (or the link), picking up the last thing they said.",
       "AI_HINT_PENDING": "The last invitation for that contact: persuasive with the real urgency (tomorrow, in an hour) and an easy way out.",
-      "FIXED_HINT": "Everyone gets the same. Use {{nombre}} {{evento}} {{cuando}} {{lugar}} {{liga}}; empty = the grey text. You can ask Dali."
+      "FIXED_HINT": "Everyone gets the same. Use {{nombre}} {{evento}} {{cuando}} {{lugar}} {{liga}}; empty = the grey text. You can ask Dali.",
+      "TEMPLATE_VARS": "Variables of «{name}»"
     },
     "OFFER_FLOW": {
       "STEPS": {
@@ -1258,7 +1264,9 @@
         "touches": "The message and if no reply",
         "emails": "The email and if no reply",
         "info": "The full information"
-      }
+      },
+      "SILENT_VARS": "Variables of «{name}»",
+      "SILENT_VARS_HINT": "Each template you chose above: where each variable comes from."
     },
     "APPT_FLOW": {
       "STEPS": {
