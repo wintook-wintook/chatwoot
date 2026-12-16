@@ -152,6 +152,11 @@ class Attachment < ApplicationRecord
 
   def rule_account = account || message&.account
 
+  def rule_locale
+    locale = rule_account&.locale.to_s
+    I18n.available_locales.map(&:to_s).include?(locale) ? locale : I18n.locale
+  end
+
   def outgoing_channel
     return if message.nil? || message.incoming? || message.private?
 
@@ -163,16 +168,21 @@ class Attachment < ApplicationRecord
     return unless message&.incoming?
     return unless rule_error
 
-    blob = file.blob
-    mb = (blob.byte_size.to_f / 1.megabyte).round(1)
-    self.fallback_title = if blob.byte_size > UploadRules.max_bytes(:chat, rule_account)
-                            I18n.t('upload_rules.too_big_title', mb: mb)
-                          else
-                            I18n.t('upload_rules.blocked_title', ext: UploadRules.extension(blob.filename.to_s).presence || '?')
-                          end
+    self.fallback_title = blocked_file_title(file.blob)
     self.file_type = :fallback
     attachment_changes.delete('file')
     self.file_attachment = nil
+  end
+
+  # 2026-12-16: en el idioma de la cuenta (llega en un job, sin idioma de pantalla: salía en inglés).
+  def blocked_file_title(blob)
+    I18n.with_locale(rule_locale) do
+      if blob.byte_size > UploadRules.max_bytes(:chat, rule_account)
+        I18n.t('upload_rules.too_big_title', mb: (blob.byte_size.to_f / 1.megabyte).round(1))
+      else
+        I18n.t('upload_rules.blocked_title', ext: UploadRules.extension(blob.filename.to_s).presence || '?')
+      end
+    end
   end
 
   def team_file_rules

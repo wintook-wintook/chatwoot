@@ -147,10 +147,20 @@ class Whatsapp::IncomingMessageBaseService
       file_type: file_content_type(message_type),
       file: {
         io: attachment_file,
-        filename: attachment_file.original_filename,
+        filename: attachment_filename(attachment_payload, attachment_file),
         content_type: attachment_file.content_type
       }
     )
+  end
+
+  # 2026-12-16: Meta manda «Content-Disposition: attachment;filename=lista.xlsx;filename*=» y Down toma todo como nombre
+  # («lista.xlsx;filename*=»); con las reglas de archivos la extensión salía «xlsx-filename*=» y el documento no se
+  # guardaba. Primero el nombre del aviso de Meta (document.filename), luego el de la descarga sin lo que va tras el «;»;
+  # gana el primero que tenga extensión.
+  def attachment_filename(attachment_payload, attachment_file)
+    downloaded = attachment_file.original_filename.to_s.split(';').first.to_s.strip
+    names = [attachment_payload[:filename].to_s.strip, downloaded].compact_blank
+    names.find { |name| File.extname(name).present? } || names.first || attachment_file.original_filename
   end
 
   def attach_location

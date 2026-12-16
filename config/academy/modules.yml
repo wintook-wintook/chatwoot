@@ -566,6 +566,7 @@ modules:
         title: Invitar a un evento y llevar la lista
         guide: campanas_eventos
         sections: ["Campaña para invitar a un evento (Invitar)","Crear un evento","Llevar la lista del evento"]
+        news: { version: '2026.12.16.2', kind: changed, text: "En WhatsApp, las plantillas de «Antes del evento» y de «Si contestó y luego se calla» ya te dejan elegir de dónde sale cada variable (nombre, evento, fecha, lugar, liga, texto fijo o la IA)." }
       - key: vender
         kind: lesson
         title: Vender productos con una campaña

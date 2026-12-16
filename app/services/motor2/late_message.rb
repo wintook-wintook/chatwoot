@@ -11,12 +11,14 @@ module Motor2::LateMessage
 
   module_function
 
-  def deliver(tracking, text, template: nil)
+  # values: las variables de la plantilla que ya trae quien manda (2026-12-16: las que eligió la empresa); la IA llena
+  # solo las que faltan.
+  def deliver(tracking, text, template: nil, values: {})
     conversation = tracking.conversation
     return unless conversation
     return Motor2::Delivery.send_reply(tracking, conversation, text) if window_open?(conversation)
 
-    template_send(tracking, conversation, template, text) if template.present?
+    template_send(tracking, conversation, template, text, values) if template.present?
   end
 
   # ¿Se le puede escribir libre? (correo: siempre; WhatsApp: hasta la hora 23 desde su último mensaje)
@@ -34,17 +36,23 @@ module Motor2::LateMessage
     tracking.tracking_campaign&.motor2? ? name.to_s.split.first : name
   end
 
-  def template_send(tracking, conversation, name, text)
+  def template_send(tracking, conversation, name, text, preset = {})
     templates = AiFollowUps::Templates.new(conversation)
     template = templates.find(name)
     return unless template
 
-    values = Motor2::TemplateFiller.new(account: tracking.account).call(body: template[:body], variables: template[:variables],
-                                                                        facts: { 'mensaje' => text, 'cliente' => name_for(tracking) })
-    filled = templates.fill(template[:name], template[:language], values)
+    preset = preset.to_h.slice(*template[:variables]).transform_values(&:to_s).compact_blank
+    missing = template[:variables] - preset.keys
+    values = missing.empty? ? {} : ai_values(tracking, template, missing, text)
+    filled = templates.fill(template[:name], template[:language], values.merge(preset))
     return if filled[:error]
 
     Messages::MessageBuilder.new(Motor2::Delivery.sender(tracking.account), conversation,
                                  { content: filled[:content], template_params: filled[:template_params], private: false }).perform
+  end
+
+  def ai_values(tracking, template, variables, text)
+    Motor2::TemplateFiller.new(account: tracking.account).call(body: template[:body], variables: variables,
+                                                               facts: { 'mensaje' => text, 'cliente' => name_for(tracking) })
   end
 end
