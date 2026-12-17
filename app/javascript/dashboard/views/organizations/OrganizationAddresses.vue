@@ -35,6 +35,7 @@ export default {
     organizationId: { type: Number, required: true },
     canEdit: { type: Boolean, default: false },
   },
+  emits: ['crmzeusSynced'], // CrmZeus E4: la ficha muestra la liga y el error
   data() {
     return {
       addresses: [],
@@ -105,6 +106,7 @@ export default {
         const { data } = await OrganizationsAPI.syncCrmzeus(
           this.organizationId
         );
+        this.$emit('crmzeusSynced', { key: data.key, crmzeus: data.crmzeus });
         if (data.crmzeus_notes?.length)
           useAlert(
             this.$t('ORGANIZATIONS.CRMZEUS_NOTES', {
@@ -112,9 +114,13 @@ export default {
             })
           );
       } catch (error) {
-        useAlert(
-          error?.response?.data?.error || this.$t('ORGANIZATIONS.ERROR')
-        );
+        const data = error?.response?.data || {};
+        if (data.crmzeus)
+          this.$emit('crmzeusSynced', {
+            key: data.key,
+            crmzeus: data.crmzeus,
+          });
+        useAlert(data.error || this.$t('ORGANIZATIONS.ERROR'));
       }
     },
     async remove(address) {

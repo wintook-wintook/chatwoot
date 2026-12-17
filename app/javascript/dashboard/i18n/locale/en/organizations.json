@@ -33,6 +33,16 @@
     "MARK_CUSTOMER": "Mark as customer",
     "BACK_TO_PROSPECT": "Back to prospect",
     "CONVERT_CUSTOMER": "Convert to customer",
+    "CRMZEUS": {
+      "TITLE": "Kontrolya CRM Administrativo",
+      "LINKED": "Linked to Kontrolya CRM Administrativo · #{id}",
+      "NOT_LINKED": "Not linked to Kontrolya CRM Administrativo yet.",
+      "LAST_SYNC": "Last sent: {date}",
+      "ERROR": "The last send was not accepted: {message}",
+      "RETRY": "Retry",
+      "RETRIED": "Sent to Kontrolya CRM Administrativo.",
+      "DISABLED": "The Kontrolya CRM Administrativo integration is not active or the organization is not a customer."
+    },
     "CRMZEUS_LINKED": "Linked as a customer in Kontrolya CRM Administrativo: it cannot go back to prospect.",
     "CRMZEUS_NOTES": "Saved in Kontrolya CRM Administrativo with warnings: {notes}",
     "STAGE_CONFIRM": {

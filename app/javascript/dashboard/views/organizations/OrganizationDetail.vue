@@ -29,6 +29,7 @@ import ClientPendingLine from 'dashboard/routes/dashboard/contacts/components/Cl
 import CaseTasksAPI from 'dashboard/api/caseTasks';
 import TaskReportsList from 'dashboard/views/gestorTickets/tasks/TaskReportsList.vue'; // lo concluido, en la Bitácora
 import OrganizationAddresses from './OrganizationAddresses.vue'; // domicilio y consignatarios (CRM Zeus)
+import CrmzeusLinkCard from './CrmzeusLinkCard.vue'; // CrmZeus E4: liga, último envío y «Reintentar»
 import ClientPortalLinkButton from 'dashboard/components/clientPortal/ClientPortalLinkButton.vue'; // portal del cliente (botón, 2026-12-09)
 import ClientObligationsCard from 'dashboard/views/obligations/ClientObligationsCard.vue'; // Plan-Organizador-Sectores F2
 import ClientPaymentsCard from 'dashboard/views/clientPayments/ClientPaymentsCard.vue'; // F2 · Pagos del cliente
@@ -92,6 +93,7 @@ export default {
     ClientFilesPanel,
     ClientPortalLinkButton,
     OrganizationAddresses,
+    CrmzeusLinkCard,
     ClientObligationsCard,
     ClientPaymentsCard,
     ClientDeadlinesPanel,
@@ -189,6 +191,10 @@ export default {
     // CrmZeus E2: ligado como cliente en Kontrolya CRM Administrativo no regresa a prospecto.
     crmzeusLinked() {
       return !!this.organization.crmzeus?.crmzeus_id;
+    },
+    // CrmZeus E4: el recuadro de la liga, con liga o con error del último envío.
+    showCrmzeus() {
+      return this.crmzeusLinked || !!this.organization.crmzeus?.crmzeus_error;
     },
     rows() {
       const org = this.organization;
@@ -406,6 +412,15 @@ export default {
       this.showForm = false;
       this.organization = { ...this.organization, ...organization };
     },
+    // CrmZeus E4: lo que regresa POST crmzeus_sync (desde «Reintentar» o al guardar el domicilio principal).
+    onCrmzeusSynced({ key, crmzeus }) {
+      if (!crmzeus) return;
+      this.organization = {
+        ...this.organization,
+        crmzeus,
+        key: key ?? this.organization.key,
+      };
+    },
     // «Pasó de Prospecto a Cliente» o «Se creó como Prospecto», y el motivo si fue automático.
     // «Luis se fue a Globex (sus cosas quedan aquí con Ana)» / «Luis llegó desde Acme».
     eventText(event) {
@@ -547,6 +562,12 @@ export default {
               </dd>
             </div>
           </dl>
+          <CrmzeusLinkCard
+            v-if="showCrmzeus"
+            :organization="organization"
+            :can-edit="access.canEdit && !distributor"
+            @synced="onCrmzeusSynced"
+          />
           <!-- Portal del cliente: desde 2026-12-09 es un botón arriba (ClientPortalLinkButton) -->
         </aside>
 
@@ -587,6 +608,7 @@ export default {
               v-if="activeTab === 'addresses'"
               :organization-id="organizationId"
               :can-edit="access.canEdit"
+              @crmzeusSynced="onCrmzeusSynced"
             />
             <!-- Contactos ligados -->
             <section v-if="activeTab === 'contacts'">
