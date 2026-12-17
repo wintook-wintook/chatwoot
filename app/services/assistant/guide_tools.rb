@@ -13,6 +13,8 @@
 # Se incluye en Assistant::Tools.
 module Assistant::GuideTools
   GUIDE_TOOLS = %w[search_guides read_guide report_gap].freeze
+  READ_NEXT = 'Ahora read_guide (con su key) de la que encaje y contesta con sus pasos. Si trae `related` y la respuesta ' \
+              'no está ahí, read_guide de la que encaje.'
 
   # Preguntas de cómo se usa la plataforma («¿cómo agendo…?», «¿dónde veo…?», «¿para qué
   # sirve…?», «¿se pueden hacer menciones…?», «¿puedo…?»). Con estas, Assistant::Chat obliga a que la primera vuelta sea search_guides:
@@ -66,7 +68,7 @@ module Assistant::GuideTools
   def tool_search_guides(args)
     results = Assistant::Guides.search(args['query'], @grant)
     (@guides_now ||= []).concat(results.pluck(:key))
-    return { guides: results, next: 'Ahora read_guide (con su key) de la que encaje y contesta con sus pasos.' } if results.any?
+    return { guides: results, next: READ_NEXT } if results.any?
 
     record_gap('no_guide')
     { guides: [], note: 'No hay guía de eso. Dilo así («eso todavía no lo tengo documentado; ya quedó anotado») y no inventes ' \

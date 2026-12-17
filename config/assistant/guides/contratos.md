@@ -75,7 +75,7 @@ Viene para todas las cuentas (es de base).
 5. El agente de Atención a clientes contesta «¿cuántas horas me quedan?» con el saldo de sus contratos. Ver [[agentes_atencion_clientes]].
 
 ### Recordarle al cliente que le vence
-Con una campaña con IA de tipo «Recordar o renovar» (Campañas › Agregar campaña): eliges de qué tipo de contrato (o todos) y cuántos días antes de que venza se le escribe (por omisión 7, 1 y el día). Toma la fecha del «Próximo cobro» de cada contrato; la campaña queda prendida y cada mañana entran los que ya les toca. La IA sabe qué le vence, cuándo y cuánto. Si dice que ya pagó, le queda una tarea al «Responsable» del contrato para verificarlo; el pago se registra aquí. Ver [[campanas_eventos]].
+Con una campaña con IA de tipo «Recordar o renovar» (Campañas › Agregar campaña): eliges de qué tipo de contrato (o todos) y cuántos días antes de que venza se le escribe (por omisión 7, 1 y el día). Toma la fecha del «Próximo cobro» de cada contrato; la campaña queda prendida y cada mañana entran los que ya les toca. La IA sabe qué le vence, cuándo y cuánto. Si dice que ya pagó, le queda una tarea al «Responsable» del contrato para verificarlo; el pago se registra aquí. Ver [[campanas_vender_citas]].
 
 ## Dudas frecuentes
 - ¿Qué significan los estados? «Al corriente»; «Por renovar» (el plazo termina dentro del mayor día de aviso de su tipo; 60 días si no se configuró); «Pago vencido» (ya pasó el próximo cobro); «Terminado» (se acabó el plazo y no se renueva solo); «Suspendido»; «Cancelado».

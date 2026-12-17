@@ -547,7 +547,7 @@ modules:
       - key: comunicar
         kind: lesson
         title: Comunicar un aviso, felicitación o flyer
-        guide: campanas_eventos
+        guide: campanas_comunicar
         sections: ["Comunicar algo: felicitación, noticia, aviso o flyer (Comunicar)"]
         news: { version: '2026.12.16', kind: changed, text: "Comunicar ya no pide «Qué comunicas»; cada bandeja tiene sus reglas de envío. Las campañas por WhatsApp necesitan el módulo Agentes de IA; por correo no hay límite." }
       - key: practica_campana
@@ -565,18 +565,18 @@ modules:
       - key: invitar
         kind: lesson
         title: Invitar a un evento y llevar la lista
-        guide: campanas_eventos
+        guide: campanas_invitar_eventos
         sections: ["Campaña para invitar a un evento (Invitar)","Crear un evento","Llevar la lista del evento"]
         news: { version: '2026.12.16.2', kind: changed, text: "En WhatsApp, las plantillas de «Antes del evento» y de «Si contestó y luego se calla» ya te dejan elegir de dónde sale cada variable (nombre, evento, fecha, lugar, liga, texto fijo o la IA)." }
       - key: vender
         kind: lesson
         title: Vender productos con una campaña
-        guide: campanas_eventos
+        guide: campanas_vender_citas
         sections: ["Campaña para vender productos (Vender productos, antes «Ofrecer»)"]
       - key: citas
         kind: lesson
         title: Conseguir prospectos con una campaña
-        guide: campanas_eventos
+        guide: campanas_vender_citas
         sections: ["Campaña para conseguir prospectos (Conseguir prospectos)"]
         news: { version: '2026.12.17', kind: changed, text: "La campaña «Generar citas» ahora es «Conseguir prospectos»: al que le interesa la IA le hace tus preguntas, le agenda la cita o lo pasa a un vendedor, y crea la oportunidad con lo que contestó. En Resultados ves cuántos prospectos y oportunidades dio. Las campañas que ya tenías siguen igual." }
       - key: firmas
