@@ -106,6 +106,29 @@ RSpec.describe 'Inventario de unidades' do
     expect(InventoryUnit.find_by(code: 'B2').title).to eq('Nissan 2020')
   end
 
+  it 'Excel: la revisión no guarda; con las columnas que eligió el usuario, importa; un archivo sin títulos lo dice' do # rubocop:disable RSpec/MultipleExpectations
+    cars = add_preset('car')
+    import = lambda do |rows, extra = {}|
+      data = Bi::XlsxWriter.new.sheet('Hoja', rows).to_s
+      file = Rack::Test::UploadedFile.new(StringIO.new(data), 'application/octet-stream', true, original_filename: 'autos.xlsx')
+      post "#{api}/inventory_units/import", params: { unit_type_id: cars.id, file: file }.merge(extra), headers: headers
+      response.parsed_body
+    end
+    rows = [%w[MARCA TIPO PRECIO], ['Ford', 'Escape', 159_800]]
+    expect(import.call(rows, preview: 'true')).to include('created' => 1, 'columns' => an_instance_of(Array))
+    expect(InventoryUnit.where(account_id: account.id)).to be_empty
+
+    expect(import.call(rows, mapping: { 0 => 'f:brand', 1 => 'f:model', 2 => 'price' }.to_json)).to include('created' => 1)
+    expect(InventoryUnit.find_by(account_id: account.id).title).to eq('Ford Escape')
+    get "#{api}/unit_types", headers: headers
+    expect(response.parsed_body['unit_types'].sole).to include('units_count' => 1, 'available_count' => 1)
+
+    expect(import.call([%w[foo bar], [1, 2]])['error']).to include('No reconocí ninguna columna')
+    expect(response).to have_http_status(:unprocessable_entity)
+    get "#{api}/inventory_units/export", params: { unit_type_id: cars.id, format_type: 'xlsx' }, headers: headers
+    expect(Receivables::XlsxReader.rows(response.body).last).to include('Ford', 'Escape', 159_800.0)
+  end
+
   it 'al editar el tipo guarda «antes / después» del título y «también le dicen» (del tipo y de sus valores)' do
     fields = [{ label: 'Manzana', type: 'text', title: true, prefix: 'Mz' },
               { label: 'Tipo', type: 'list', options: ['Pick up', 'SUV'], aliases: { 'Pick up' => 'troca, picop' } }]

@@ -20,6 +20,8 @@ class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
                  { withholdings: %i[id name percent] }, { extra_taxes: %i[id name percent] },
                  { components: %i[catalog_item_id name sku unit per_kit quantity replaceable units_editable] }].freeze
 
+  include UserTimeZone
+  around_action :use_user_time_zone, only: :summary
   before_action :check_access
   before_action :set_quote, except: %i[index create summary withholdings_default]
   before_action :check_editable, only: %i[update]
@@ -33,7 +35,9 @@ class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
   end
 
   def summary
-    render json: Quotes::Summary.new(visible_quotes.not_orders).build
+    scope = visible_quotes.not_orders.where(params.permit(:assignee_id).compact_blank)
+    since, till = params.values_at(:since, :until).map { |t| Time.zone.at(t.to_i) if t.present? }
+    render json: Quotes::Summary.new(scope, range: (since..till if since && till)).build
   end
 
   def show

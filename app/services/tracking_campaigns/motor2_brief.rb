@@ -23,7 +23,8 @@
 #              relay       '' (lo que diga el vendedor) | agent | person · relay_user_id / relay_team_id: quién atiende
 #                          a los de esta campaña (el interesado y el que pide una persona)
 #              not_found / off_topic / handoff_message   «Cómo platica» (Motor2::Functions::CampaignTalk)
-#              email_choices  Generar citas por correo: los botones agendar / dudas / no (TrackingCampaigns::EmailChoices) }
+#              lead        Conseguir prospectos: preguntas y oportunidad (TrackingCampaigns::LeadOptions)
+#              email_choices  Conseguir prospectos por correo: los botones agendar / dudas / no (TrackingCampaigns::EmailChoices) }
 #   touches  { attempts 1..6 · every_value / every_unit (hours | days) entre toques
 #              templates [nombre de plantilla de WhatsApp por toque] · template_vars { plantilla => { variable =>
 #                        { source, text } } }: de dónde sale cada variable (TrackingCampaigns::TemplateVars)
@@ -79,10 +80,16 @@ module TrackingCampaigns::Motor2Brief
       # Vender productos a «Clientes que ya no compran»: la IA lo trata como cliente de antes (CampaignKit.voice).
       'winback' => (true if raw['kind'] == 'offer' && flag(raw['winback'])),
       'touch_texts' => Motor2::CampaignTouch.clean_texts(raw['touch_texts'], MAX_TEXT),
-      'rest_all_channels' => (true if flag(raw['rest_all_channels'])), # TrackingCampaigns::SendRules
-      # Generar citas por correo: los botones agendar / dudas / no (TrackingCampaigns::EmailChoices)
-      'email_choices' => (TrackingCampaigns::EmailChoices.sanitize(raw['email_choices']) if raw['kind'] == 'appointments') }
-      .merge(relay(raw), Motor2::Functions::CampaignTalk.brief(raw))
+      'rest_all_channels' => (true if flag(raw['rest_all_channels'])) } # TrackingCampaigns::SendRules
+      .merge(relay(raw), prospects(raw), Motor2::Functions::CampaignTalk.brief(raw))
+  end
+
+  # Conseguir prospectos: las preguntas y la oportunidad (LeadOptions) y, por correo, los botones agendar / dudas / no.
+  def prospects(raw)
+    return {} unless raw['kind'] == TrackingCampaigns::LeadOptions::KIND
+
+    { 'lead' => TrackingCampaigns::LeadOptions.sanitize(raw['lead']),
+      'email_choices' => TrackingCampaigns::EmailChoices.sanitize(raw['email_choices']) }
   end
 
   MAX_OBJECTIONS = 15

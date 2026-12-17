@@ -327,6 +327,14 @@ class CaseTicket < ApplicationRecord
   # JOIN con case_types vuelve ambiguo cualquier SQL suelto que diga `created_at`
   # (las métricas del módulo tienen varios).
   scope :commercial, -> { where(case_type_id: CaseType.class_commercial.select(:id)) }
+  # Comprometida por el cliente = sigue abierta (en curso o pospuesta) y tiene la marca. Al ganarse o perderse conserva
+  # la marca (con ella se miden las «Promesas cumplidas»), pero ya no cuenta como comprometida (2026-12-17).
+  scope :committed_open, -> { where(status: PENDING_STATUSES).where.not(committed_at: nil) }
+  # Sin las organizaciones de «uso interno» (la propia empresa); los casos sin organización se quedan.
+  scope :without_internal_use, lambda { |account|
+    ids = account.internal_org_ids
+    ids.empty? ? all : where('case_tickets.organization_id IS NULL OR case_tickets.organization_id NOT IN (?)', ids)
+  }
   scope :non_commercial, -> { where(case_type_id: nil).or(where.not(case_type_id: CaseType.class_commercial.select(:id))) }
   # Plan-Clase-Orden-de-Trabajo F1 — casos cuya clase tiene la capacidad (ver
   # CaseType::CLASS_CAPABILITIES); sin tipo cuenta como Soporte.

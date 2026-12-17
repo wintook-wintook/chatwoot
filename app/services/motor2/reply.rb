@@ -205,7 +205,9 @@ class Motor2::Reply
 
   def state = @state ||= Motor2::State.new(@tracking.motor2_state)
 
+  # Con mensaje final de la empresa la decisión se aplica antes de guardar: la oportunidad que creó no se pierde.
   def save_state
-    @tracking.update_columns(motor2_state: state.to_h, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+    kept = @tracking.motor2_state.to_h.slice(TrackingCampaigns::LeadOpportunity::STATE_KEY)
+    @tracking.update_columns(motor2_state: state.to_h.merge(kept), updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
   end
 end

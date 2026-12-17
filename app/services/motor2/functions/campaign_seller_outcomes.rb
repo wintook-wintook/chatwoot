@@ -15,6 +15,8 @@
 #   unsubscribe (no_contactar de_todo)  → baja de todo (ContactTrackings::OptOut): etiqueta «baja» al contacto y a la
 #                                          conversación; ninguna campaña lo vuelve a inscribir
 class Motor2::Functions::CampaignSellerOutcomes
+  include Motor2::Functions::CampaignLeadOutcomes # conseguir prospectos: la oportunidad y quien dejó de contestar
+
   def initialize(tracking, conversation, function)
     @tracking = tracking
     @conversation = conversation
@@ -27,7 +29,7 @@ class Motor2::Functions::CampaignSellerOutcomes
                'unsubscribe' => :unsubscribe }.freeze
 
   def apply(kind, text)
-    return Motor2::Relay.new(@tracking, @conversation, @function).call(text) if kind == 'relay'
+    return relayed(text) if kind == 'relay'
 
     send(HANDLERS[kind], text) if HANDLERS.key?(kind)
   rescue StandardError => e
@@ -43,6 +45,7 @@ class Motor2::Functions::CampaignSellerOutcomes
     note("Le interesó y agendó: #{when_text} con #{meeting.organizer&.name}. Sigue la conversación: " \
          "#{TrackingCampaigns::AfterBooking.person?(after) ? TrackingCampaigns::AfterBooking.who(after, @conversation.account) : who_now(meeting)}.")
     hand_after_booking(after, meeting)
+    keep_lead("Agendó una cita: #{when_text}.")
     label('achieved')
     finish("Cita #{when_text}")
   end
@@ -111,7 +114,7 @@ class Motor2::Functions::CampaignSellerOutcomes
     note("No esta vez: #{reason}. Se le preguntó si le escribimos la próxima.")
     attend(:cancelled)
     remove_achieved if @tracking.outcome.to_s.start_with?('Logrado:') # ya había confirmado
-    @tracking.update_columns(outcome: 'not_now', motor2_state: state.merge('exit_reason' => reason.to_s.first(200)), # rubocop:disable Rails/SkipsModelValidations
+    @tracking.update_columns(outcome: 'not_now', motor2_state: state.except('lead').merge('exit_reason' => reason.to_s.first(200)), # rubocop:disable Rails/SkipsModelValidations
                              updated_at: Time.current)
   end
 
@@ -222,6 +225,7 @@ class Motor2::Functions::CampaignSellerOutcomes
     note("Pasa a una persona: #{reason}")
     assign(@function.handoff_target)
     Motor2::AttendClock.start(@tracking, @conversation, @function)
+    keep_lead(reason) if @tracking.interested_at # ya había dicho que le interesa
     @tracking.update_columns(outcome: 'handed_off', updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
     @tracking.pause!
   end

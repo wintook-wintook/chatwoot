@@ -1,7 +1,8 @@
 # Plan-Servicio-Taller-Equipos T2 — recibir un equipo en el taller (mostrador, celular o tableta):
 #   1. el cliente (el elegido o uno nuevo con nombre y teléfono);
 #   2. el equipo: el elegido, el que tiene ese identificador (si era de otro cliente, pasa a este: el historial sigue
-#      al equipo) o uno nuevo con su tipo y campos;
+#      al equipo) o uno nuevo con su tipo y campos. El tipo es obligatorio (2026-12-17): sin él no hay hoja de
+#      recepción ni medidor; a uno registrado sin tipo se le pide al recibirlo;
 #   3. la lectura del medidor (si su tipo tiene) — si es menor que la anterior se avisa, no se bloquea;
 #   4. la orden en el tipo de caso de taller (Workshop::Setup.case_type_for), con la falla, la fecha promesa y, si el
 #      equipo regresa en garantía, ligada a la orden anterior (Workshop::Warranty);
@@ -22,6 +23,7 @@ class Workshop::Reception
   def call
     type = Workshop::Setup.case_type_for(@account)
     raise Error, I18n.t('workshop.errors.no_type') unless type
+    raise Error, I18n.t('workshop.errors.no_templates') unless equipment_types.exists?
 
     order = reception = nil
     ActiveRecord::Base.transaction do
@@ -56,9 +58,20 @@ class Workshop::Reception
     asset ||= CustomerAsset.find_by_identifier(@account, data[:identifier])
     return new_asset(contact, data) unless asset
 
+    update_asset(asset, contact, data)
+  end
+
+  def update_asset(asset, contact, data)
+    asset.update!(equipment_type: chosen_type(data)) unless asset.equipment_type&.active?
     asset.update!(contact: contact, organization_id: contact.organization_id) if new_owner?(asset, contact)
     asset.update!(fields: asset.fields.to_h.merge(data[:fields].to_h)) if data[:fields].present?
     asset
+  end
+
+  def equipment_types = EquipmentType.where(account_id: @account.id, active: true)
+
+  def chosen_type(data)
+    equipment_types.find_by(id: data[:equipment_type_id]) || raise(Error, I18n.t('workshop.errors.no_equipment_type'))
   end
 
   # Cambió de dueño: lo trae otro contacto. Un equipo de la organización sin contacto que trae alguien de ella sigue
@@ -70,14 +83,14 @@ class Workshop::Reception
   def new_asset(contact, data)
     raise Error, I18n.t('workshop.errors.no_equipment') if data[:identifier].blank? && data[:name].blank?
 
-    type = EquipmentType.where(account_id: @account.id).find_by(id: data[:equipment_type_id])
+    type = chosen_type(data)
     @account.customer_assets.create!(contact: contact, organization_id: contact.organization_id, equipment_type: type,
                                      name: asset_name(type, data), identifier: data[:identifier], brand: data[:brand],
                                      model: data[:model], fields: data[:fields].to_h)
   end
 
   def asset_name(type, data)
-    data[:name].presence || [type&.name, data[:brand], data[:model]].compact_blank.join(' ').presence || data[:identifier]
+    data[:name].presence || [type.name, data[:brand], data[:model]].compact_blank.join(' ').presence || data[:identifier]
   end
 
   def check_required(asset)

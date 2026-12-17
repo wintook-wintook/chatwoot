@@ -1559,6 +1559,7 @@ Rails.application.routes.draw do
               get :velocity
               get :stalled
               get :pipeline # Plan-Clase-Comercial F5
+              get :pipeline_committed # «Comprometidas»: por la fecha que prometió el cliente
               get :pipeline_stale   # Plan-Metricas-Comercial M2 — estancadas (a pedido)
               get :pipeline_monthly # Plan-Metricas-Comercial M3 — mes a mes (a pedido)
               get :work_orders # Plan-Clase-Orden-de-Trabajo F3

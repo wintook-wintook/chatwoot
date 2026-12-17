@@ -44,7 +44,7 @@ class V2::Reports::Cases::PipelineMonthlyBuilder < V2::Reports::Cases::PipelineB
 
   # mes → [[outcome, currency, count, amount], ...]
   def decided_by_month
-    month = format(MONTH_SQL, 'case_tickets.outcome_at')
+    month = format(MONTH_SQL, local_sql('case_tickets.outcome_at'))
     commercial_tickets.where(outcome: %i[won lost], outcome_at: window)
                       .group(Arel.sql(month), 'case_tickets.outcome', 'case_tickets.currency')
                       .pluck(Arel.sql(month), 'case_tickets.outcome', 'case_tickets.currency',
@@ -53,7 +53,7 @@ class V2::Reports::Cases::PipelineMonthlyBuilder < V2::Reports::Cases::PipelineB
   end
 
   def created_by_month
-    month = format(MONTH_SQL, 'case_tickets.created_at')
+    month = format(MONTH_SQL, local_sql('case_tickets.created_at'))
     commercial_tickets.where(created_at: window).group(Arel.sql(month)).count
   end
 

@@ -746,6 +746,7 @@
       "GROUPS": "Qué piden"
     },
     "LIVE": "atendiendo {n}",
+    "MISSING_SOURCE": "Su fuente ya no existe: ábrelo y elige otra",
     "TURN_OFF": "Apagar",
     "TURN_ON": "Prender",
     "ACTIVATE": "Crear uno",
@@ -1023,7 +1024,12 @@
         "units": "En mi Inventario de unidades ({types})",
         "SHEET_FAQ": "Esta hoja está en modo «Preguntas frecuentes». Para que los precios salgan exactos, busque por rango de precio y pueda mandar la lista completa, pásala a modo «Datos» en Ajustes › Bases de conocimiento."
       },
+      "MISSING": "Este agente buscaba en una fuente que ya no existe o está apagada (por ejemplo, una hoja de Google que se borró). Marca dónde busca ahora y guarda.",
+      "MISSING_PRICES": "La fuente de donde salían tus precios ya no existe o está apagada: elige otra y guarda.",
       "UNITS": {
+        "SOURCE": "Inventario de unidades ({types})",
+        "SOURCE_ABOUT": "{n} disponibles. Busca solo las que siguen a la venta, con su precio y sus fotos. Al marcarlo también queda en «Precios y cotización».",
+        "SOURCE_EMPTY": "Todavía no tienes unidades disponibles: agrégalas en Ventas › Inventario de unidades.",
         "TOO": "También ofrece mi Inventario de unidades ({types})",
         "TYPES": "¿Qué tipos ofrece? (sin marcar: todos)",
         "HINT": "Busca solo las disponibles, entiende rangos («del 2020 para arriba»), «el más barato», «ver más» y lo que en Tipos de unidad dice «también le dicen».",

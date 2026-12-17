@@ -11,6 +11,27 @@ RSpec.describe 'Business profile API' do
 
   def caps = response.parsed_body['capabilities'].index_by { |c| c['key'] }
 
+  describe 'prender el módulo Taller' do
+    def toggle(enabled)
+      post "#{url}/toggle_module", params: { module: 'workshop', enabled: enabled }, headers: admin.create_new_auth_token, as: :json
+      response.parsed_body['workshop']
+    end
+
+    it 'lo deja activo sin plantillas; apagar no borra y prender otra vez no duplica' do
+      expect(toggle(false)).to eq('active' => false, 'equipment_types' => 0)
+      expect(toggle(true)).to eq('active' => true, 'equipment_types' => 0)
+      type = Workshop::Setup.case_type_for(account)
+      toggle(false)
+      toggle(true)
+      expect(account.case_types.where(name: 'Servicio en taller').pluck(:id)).to eq([type.id])
+    end
+
+    it 'la cuenta que ya lo tenía prendido no cambia sola, tampoco al mover otro módulo' do
+      post "#{url}/toggle_module", params: { module: 'surveys', enabled: false }, headers: admin.create_new_auth_token, as: :json
+      expect(response.parsed_body['workshop']).to eq('active' => false, 'equipment_types' => 0)
+    end
+  end
+
   it 'solo administradores' do
     get url, headers: agent.create_new_auth_token, as: :json
     expect(response).to have_http_status(:forbidden)

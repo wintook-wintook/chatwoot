@@ -6,6 +6,7 @@
 // ================================================================================
 
 import ApiClient from './ApiClient';
+import { browserTimeZone } from 'dashboard/helper/caseMetricsPeriod';
 import { browserZone } from './fieldVisits';
 
 /* global axios */
@@ -16,7 +17,9 @@ class CaseTicketsAPI extends ApiClient {
   }
 
   getAll(params = {}) {
-    return axios.get(this.url, { params });
+    return axios.get(this.url, {
+      params: { ...params, timezone: browserTimeZone() },
+    });
   }
 
   // Un caso solo de la organización, sin contacto (2026-12-07).
@@ -180,7 +183,9 @@ class CaseTicketsAPI extends ApiClient {
   }
 
   getMetrics(params = {}) {
-    return axios.get(`${this.url}/metrics`, { params });
+    return axios.get(`${this.url}/metrics`, {
+      params: { ...params, timezone: browserTimeZone() },
+    });
   }
 
   // @tickets_cases P3 — acciones en lote desde la cola

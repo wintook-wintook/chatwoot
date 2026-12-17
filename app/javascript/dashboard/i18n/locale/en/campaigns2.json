@@ -50,8 +50,8 @@
         "ABOUT": "Products from your Catalog with their promotion."
       },
       "appointments": {
-        "TITLE": "Book appointments",
-        "ABOUT": "Present what you do so they book an appointment."
+        "TITLE": "Get leads",
+        "ABOUT": "It asks those interested, books or hands off, and creates the opportunity."
       },
       "invite": {
         "TITLE": "Invite",
@@ -465,7 +465,9 @@
         "relayed": "Handed off",
         "appointment": "With appointment",
         "quotes": "Quotes",
-        "won": "Won"
+        "won": "Won",
+        "leads": "Leads",
+        "opportunities": "Opportunities"
       },
       "MONEY": "Campaign sales",
       "QUOTED": "Quoted: {total} ({n})",
@@ -546,7 +548,9 @@
         "choice_book": "Wanted to book (email button)",
         "choice_doubts": "Have questions (email button)",
         "choice_not_now": "Not now (email button)",
-        "choice_unsubscribe": "No more emails (email button)"
+        "choice_unsubscribe": "No more emails (email button)",
+        "leads": "Leads (handed off or booked)",
+        "opportunities": "Opportunities created"
       },
       "CLOSE": "Close",
       "LIST_TITLE": "List «{name}»",
@@ -607,7 +611,8 @@
       },
       "NOT_LAUNCHED_TEST": "Not launched yet; the real test is separate. That is why there is no “Pause”: launch it from “Edit › Try it and launch”.",
       "REACH_HINT": "Like the WhatsApp ticks. Replying or clicking also counts as seen, because some people turn read receipts off: they stay in \"Delivered, unread\" even if they read it.",
-      "REACH_HINT_EMAIL": "Email has no ticks: \"Saw it\" are those who replied or clicked a link."
+      "REACH_HINT_EMAIL": "Email has no ticks: \"Saw it\" are those who replied or clicked a link.",
+      "LEAD_IN_PLAY": "In opportunities: {total} ({n})"
     },
     "LIST": {
       "HINT": "For an audience that doesn't know you. The list is cleaned before creating anything: missing or malformed email, duplicates, role addresses (info@, sales@…), previously unsubscribed or bounced, and domains that don't receive mail. If the email already belongs to a contact, that one is used. New ones are quarantined: they don't show in Contacts until they reply or click; those who never reply are deleted automatically.",
@@ -846,7 +851,7 @@
       "SURVEY_EMPTY": "Write the questions in the «The file» step.",
       "AFTER": {
         "offer": "Then: the seller answers questions and leads to the close; when they want it, it hands off, quotes or books.",
-        "appointments": "Then: the AI answers questions and offers the appointment; if they prefer, it passes them to who you chose.",
+        "appointments": "Then: the AI answers questions and, if interested, does what you chose in \"When interested\".",
         "reactivate": "Then: answers questions and leads to the close; when they want it, it hands off.",
         "renew": "Then: answers questions and leads to renewal; when they accept, it hands off or quotes.",
         "invite": "Then: answers questions and asks if they are coming; marked «Confirmed» or «Not coming» on the event list.",
@@ -1284,7 +1289,7 @@
         "campaign": "What you call it, which channel, what you do and the hook for the appointment (if any).",
         "audience": "Who gets it. Below you see how many and who would not get it.",
         "messages": "The first message, who sends it, when it goes out and the reminders to those who do not reply.",
-        "interest": "When the customer says they are interested, what does the AI do? Usually, book the appointment; unchecked, it passes them to a person.",
+        "interest": "When the customer says they are interested, what does the AI do? Check what you want: ask questions, create the opportunity and book an appointment; without one, it passes them to a person.",
         "knows": "The AI answers with this: what you do, for whom, why choose you. Whatever is not here or in its sources, it says it does not have.",
         "talk": "What it does if it does not know something, who gets the ones asking for a person and what it replies at each moment.",
         "files": "The flyer or your presentation: say what each is and when it goes. They go along, but the AI cannot see them.",
@@ -1311,9 +1316,30 @@
       "INTEREST": {
         "ABOUT": {
           "appointment": "The usual choice. The AI offers times and books with the appointment type or in the calendar of who you choose.",
-          "relay": "If you prefer someone on the team to call and set the appointment. The AI answers questions and passes them on."
+          "relay": "If you prefer someone on the team to contact them. The AI answers questions and passes them on."
         },
-        "RELAY_ALWAYS": "Without an appointment, the AI answers questions and passes them to a person who calls and sets the appointment:"
+        "RELAY_ALWAYS": "Without an appointment, the AI answers questions and passes them to a person who contacts them:"
+      },
+      "LEAD": {
+        "ASK": "Ask a few questions",
+        "ASK_ABOUT": "So the seller already knows what they need. Only asked to those who said they are interested.",
+        "ASK_PLACEHOLDER": "E.g. What city are you in?",
+        "ADD": "+ Add question",
+        "REMOVE": "Remove question",
+        "NO_QUESTIONS": "Write at least one; otherwise it goes on without asking.",
+        "ASK_HINT": "Up to 4; with 2 or 3 short ones more people answer. If they stop answering, they are passed to a person with what they said.",
+        "OPPORTUNITY": "Create the opportunity",
+        "OPPORTUNITY_ABOUT": "When handed off or booked, it lands in your opportunities with the answers. If they already have an open one, that one is used.",
+        "NO_TYPES": "Your account has no sales opportunity type: add one in Settings.",
+        "TYPE": "Opportunity type",
+        "SELLER": "Who gets it?",
+        "SELLER_AUTO": "Whoever attends it (automatic)",
+        "SUGGESTED_1": "What do you need?",
+        "SUGGESTED_2": "When do you need it?",
+        "SUMMARY_ASK_ONE": "First, it asks those interested 1 question.",
+        "SUMMARY_ASK": "First, it asks those interested {n} questions.",
+        "SUMMARY_OPPORTUNITY": "It also creates the opportunity with the answers.",
+        "SUMMARY_OPPORTUNITY_FOR": "It also creates the opportunity with the answers, for {name}."
       }
     },
     "REACT_FLOW": {

@@ -14,15 +14,17 @@ import {
   compareNumbers,
 } from 'dashboard/helper/caseMetricsDelta';
 import { formatMoney } from 'dashboard/helper/caseCommercial';
+import CountLink from './CountLink.vue';
 import KpiTile from './KpiTile.vue';
 
 export default {
   name: 'OverviewTab',
-  components: { KpiTile },
+  components: { CountLink, KpiTile },
   props: {
     report: { type: Object, required: true },
     compareLabel: { type: String, default: '' },
   },
+  emits: ['open'],
   data() {
     return { assigneesTable: false };
   },
@@ -164,8 +166,12 @@ export default {
         ? '—'
         : this.$t('CASE_TICKETS.COMMERCIAL.METRICS.KPI.DAYS', { days: value });
     },
+    // Las abiertas de hoy o las decididas en el período, de ese vendedor o tipo.
+    openRow(result, filters = {}) {
+      this.$emit('open', { result, inPeriod: result !== 'open', ...filters });
+    },
     barWidth(value) {
-      return `${Math.max(2, (value / this.maxMetric) * 100)}%`;
+      return value ? `${Math.max(2, (value / this.maxMetric) * 100)}%` : '0';
     },
     assigneeName(row) {
       return (
@@ -179,8 +185,9 @@ export default {
 
 <template>
   <div class="flex flex-col gap-4">
-    <div class="grid gap-3 grid-cols-[repeat(auto-fit,minmax(190px,1fr))]">
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <KpiTile
+        :clickable="!!summary.won_count"
         :label="$t('CASE_TICKETS.COMMERCIAL.METRICS.KPI.WON')"
         :value="money(summary.won_value)"
         :sub="
@@ -189,6 +196,7 @@ export default {
           })
         "
         :delta="wonDelta"
+        @open="openRow('won')"
       />
       <KpiTile
         :label="$t('CASE_TICKETS.COMMERCIAL.METRICS.KPI.WIN_RATE')"
@@ -270,12 +278,14 @@ export default {
             {{ assigneeName(row) }}
           </span>
           <div class="flex items-center min-w-0 gap-2">
-            <div
-              class="h-5 rounded-r bg-woot-500 group-hover:bg-woot-600 flex-shrink-0"
-              :style="{ width: barWidth(row.metric) }"
-            />
+            <div class="flex-1 min-w-0">
+              <div
+                class="h-5 rounded-r bg-woot-500 group-hover:bg-woot-600"
+                :style="{ width: barWidth(row.metric) }"
+              />
+            </div>
             <span
-              class="text-xs whitespace-nowrap text-slate-700 dark:text-slate-200"
+              class="flex-shrink-0 w-[20rem] text-xs text-slate-700 dark:text-slate-200"
             >
               <strong>{{ money(row.won_value) }}</strong>
               ·
@@ -324,11 +334,32 @@ export default {
               class="border-t border-slate-50 dark:border-slate-700"
             >
               <td class="py-1.5">{{ assigneeName(row) }}</td>
-              <td class="py-1.5 text-right">{{ row.open_count }}</td>
+              <td class="py-1.5 text-right">
+                <CountLink
+                  v-if="row.assignee_id"
+                  :count="row.open_count"
+                  @open="openRow('open', { assigneeId: row.assignee_id })"
+                />
+                <template v-else>{{ row.open_count }}</template>
+              </td>
               <td class="py-1.5 text-right">{{ money(row.open_value) }}</td>
-              <td class="py-1.5 text-right">{{ row.won_count }}</td>
+              <td class="py-1.5 text-right">
+                <CountLink
+                  v-if="row.assignee_id"
+                  :count="row.won_count"
+                  @open="openRow('won', { assigneeId: row.assignee_id })"
+                />
+                <template v-else>{{ row.won_count }}</template>
+              </td>
               <td class="py-1.5 text-right">{{ money(row.won_value) }}</td>
-              <td class="py-1.5 text-right">{{ row.lost_count }}</td>
+              <td class="py-1.5 text-right">
+                <CountLink
+                  v-if="row.assignee_id"
+                  :count="row.lost_count"
+                  @open="openRow('lost', { assigneeId: row.assignee_id })"
+                />
+                <template v-else>{{ row.lost_count }}</template>
+              </td>
               <td class="py-1.5 text-right font-semibold">
                 {{ pct(row.win_rate) }}
               </td>
@@ -374,9 +405,30 @@ export default {
             class="border-t border-slate-50 dark:border-slate-700"
           >
             <td class="py-1.5">{{ row.case_type_name || '—' }}</td>
-            <td class="py-1.5 text-right">{{ row.open_count }}</td>
-            <td class="py-1.5 text-right">{{ row.won_count }}</td>
-            <td class="py-1.5 text-right">{{ row.lost_count }}</td>
+            <td class="py-1.5 text-right">
+              <CountLink
+                v-if="row.case_type_id"
+                :count="row.open_count"
+                @open="openRow('open', { caseTypeId: row.case_type_id })"
+              />
+              <template v-else>{{ row.open_count }}</template>
+            </td>
+            <td class="py-1.5 text-right">
+              <CountLink
+                v-if="row.case_type_id"
+                :count="row.won_count"
+                @open="openRow('won', { caseTypeId: row.case_type_id })"
+              />
+              <template v-else>{{ row.won_count }}</template>
+            </td>
+            <td class="py-1.5 text-right">
+              <CountLink
+                v-if="row.case_type_id"
+                :count="row.lost_count"
+                @open="openRow('lost', { caseTypeId: row.case_type_id })"
+              />
+              <template v-else>{{ row.lost_count }}</template>
+            </td>
             <td class="py-1.5 text-right font-semibold">
               {{ pct(row.win_rate) }}
             </td>

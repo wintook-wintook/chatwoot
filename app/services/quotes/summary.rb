@@ -1,22 +1,27 @@
 # Plan-Catalogo-Cotizaciones V1 — cifras de las cotizaciones (las que el rol deja
-# ver): enviadas vivas, % de aceptación y tiempo de respuesta (últimos 90 días),
-# monto en juego por moneda, vencidas y lo mismo por vendedor.
+# ver): enviadas vivas, % de aceptación y tiempo de respuesta, monto en juego por
+# moneda, vencidas y lo mismo por vendedor. Lo decidido se mide en `range` (el
+# Dashboard de ventas manda su período; sin él, los últimos 90 días). Por vendedor,
+# todo es de las decididas en ese período (2026-12-17: antes las cotizaciones eran
+# de siempre y las ganadas de 90 días).
 class Quotes::Summary
   WINDOW = 90.days
 
-  def initialize(scope)
+  def initialize(scope, range: nil)
     @scope = scope
+    @range = range || (WINDOW.ago..)
   end
 
   def build
-    decided = @scope.where(status: %w[won lost], decided_at: WINDOW.ago..)
+    decided = @scope.where(status: %w[won lost], decided_at: @range)
     {
       sent: @scope.sent.count,
       expired: @scope.expired.count,
       acceptance_rate: rate(decided),
       avg_response_days: avg_days(decided.where.not(sent_at: nil)),
       in_play: amounts(@scope.where(status: %w[draft sent])),
-      won_amounts: amounts(@scope.won.where(decided_at: WINDOW.ago..)),
+      won_amounts: amounts(decided.won), won_count: decided.won.count,
+      decided_count: decided.count,
       by_assignee: by_assignee(decided)
     }
   end
@@ -38,7 +43,7 @@ class Quotes::Summary
   end
 
   def by_assignee(decided)
-    sent = @scope.where(status: %w[sent won lost postponed]).group(:assignee_id).count
+    sent = decided.group(:assignee_id).count
     won = decided.won.group(:assignee_id).count
     lost = decided.lost.group(:assignee_id).count
     names = User.where(id: sent.keys.compact).pluck(:id, :name).to_h

@@ -374,7 +374,7 @@ export default {
     isReactivate() {
       return this.kind === 'reactivate';
     },
-    // Generar citas (2026-12-15): Ofrecer sin Catálogo; presenta lo que hace la empresa y su gancho para la cita.
+    // Conseguir prospectos (2026-12-15): Ofrecer sin Catálogo; presenta lo que hace la empresa y su gancho para la cita.
     isAppointments() {
       return this.kind === 'appointments';
     },
@@ -443,7 +443,7 @@ export default {
       // Recordar: qué le vence sale de su contrato.
       if (this.isRenew) return ['what_due'];
       if (this.isSurvey) return [];
-      // Generar citas: el gancho va en «La campaña».
+      // Conseguir prospectos: el gancho va en «La campaña».
       if (this.isAppointments) return ['hook'];
       return offerHiddenFacts(this.kind, this.form.brief.products);
     },
@@ -901,11 +901,11 @@ export default {
         this.form.audience.source = { type: 'inactive', days: 180 };
         this.loadCategories();
       }
-      // Generar citas: lo de inicio es agendar la cita.
+      // Conseguir prospectos (antes Generar citas): lo de inicio es agendar la cita.
       if (kind === 'appointments') this.form.brief.offer_goal = 'appointment';
       // Las reglas de envío de la bandeja dicen qué tipos no llevan descanso.
       if (!this.campaignId) this.applyInboxRules();
-      // Generar citas nueva: por correo lleva los tres botones (agendar / dudas / no); las de antes, sin ellos.
+      // Conseguir prospectos nueva: por correo lleva los tres botones (agendar / dudas / no); las de antes, sin ellos.
       if (
         kind === 'appointments' &&
         !this.campaignId &&
@@ -915,6 +915,20 @@ export default {
           book: true,
           doubts: true,
           no: true,
+        });
+      }
+      // Y con dos preguntas cortas y la oportunidad prendida (si la cuenta tiene un tipo de venta). Se quitan o cambian.
+      if (
+        kind === 'appointments' &&
+        !this.campaignId &&
+        !this.form.brief.lead
+      ) {
+        this.$set(this.form.brief, 'lead', {
+          ask: true,
+          questions: [1, 2].map(n =>
+            this.$t(`CAMPAIGNS2.APPT_FLOW.LEAD.SUGGESTED_${n}`)
+          ),
+          opportunity: (this.options.opportunity_types || []).length > 0,
         });
       }
       if (!this.relayChoices.includes(this.form.brief.relay)) {
@@ -1817,7 +1831,7 @@ export default {
           subject: this.form.email_subject,
           body: this.testBody(),
           ...(this.richEmail ? { files: this.currentEmail.files || [] } : {}),
-          // Generar citas: los botones del correo como están en la pantalla (sin guardar).
+          // Conseguir prospectos: los botones del correo como están en la pantalla (sin guardar).
           ...(this.form.brief.kind === 'appointments'
             ? {
                 email_choices: this.form.brief.email_choices || null,
@@ -2095,6 +2109,7 @@ export default {
             :quick="quick"
             :is-email="isEmail"
             :offer-items="offerItems"
+            :opportunity-types="options.opportunity_types || []"
             :auto-pick="!campaignId && !interestPicked"
             @picked="interestPicked = true"
           />

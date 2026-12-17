@@ -45,7 +45,7 @@ module Assistant::SalesCards
     { title: t('pipeline_title', who: data[:seller] || t('everyone')),
       tiles: [{ label: t('open'), kind: 'money', value: value[:amount], currency: value[:currency] },
               { label: t('weighted'), kind: 'money', value: value[:weighted], currency: value[:currency] },
-              { label: t('committed_overdue'), kind: 'number', value: data[:committed_overdue].size },
+              { label: t('committed_overdue'), kind: 'number', value: data[:committed_overdue_count] },
               { label: t('stale', days: data.dig(:stale, :threshold_days)), kind: 'number', value: data.dig(:stale, :count) }]
         .reject { |tile| tile[:value].nil? },
       table: deals_table(data[:committed_overdue] + data[:close_overdue], base),

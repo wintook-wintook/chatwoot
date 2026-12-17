@@ -49,7 +49,14 @@ module Motor2::CampaignIntent
              ya\s+(?:tengo|tenemos|cuento\s+con)\s+(?:a\s+)?(?:quien|quién|alguien|proveedor|t[eé]cnico|uno|una|otro|otra)\b|
              tengo\s+otro\s+compromiso)/xi
 
+  # Contestando una pregunta de la campaña, «ya tengo proveedor» es su respuesta; «no, gracias» sí es que no.
+  PLAIN_NO = /\bgracias\b|\binteresa\b|\bahor(?:a|ita)\s+no\b/i
+
+  def answering_lead? = find_skill('lead')&.answering? && !@last_customer.to_s.match?(PLAIN_NO)
+
   def soft_no?
+    return false if answering_lead?
+
     function = @config.function
     campaign? && function.asks_future? && !state['asked_future'] && @last_customer.to_s.match?(SOFT_NO) &&
       !Motor2::Skills::QualifyFlow.asking?(@last_customer) && !ContactTrackings::OptOut.requested_in?(@last_customer)

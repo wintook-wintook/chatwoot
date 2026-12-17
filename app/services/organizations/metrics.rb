@@ -1,7 +1,7 @@
 # Plan-Organizaciones O5 — Informes › Dashboard de clientes: cuántos prospectos y clientes
 # hay, cuántos llegaron en el periodo, la conversión (de los que entraron como prospecto en
 # el periodo, cuántos ya son clientes), los días promedio de prospecto a cliente y la
-# serie por mes. Sobre las organizaciones que el usuario puede ver.
+# serie por mes. Sobre las organizaciones que el usuario puede ver, sin las de «Uso interno» (la propia empresa).
 class Organizations::Metrics
   def initialize(scope:, months: 6, today: Time.zone.today)
     @scope = scope
@@ -63,6 +63,7 @@ class Organizations::Metrics
   end
 
   def count_by_month(column)
-    in_period(column).group(Arel.sql("TO_CHAR(#{column}, 'YYYY-MM')")).count
+    zone = ActiveRecord::Base.connection.quote(Time.zone.tzinfo.name) # el mes de quien mira (UserTimeZone)
+    in_period(column).group(Arel.sql("TO_CHAR((#{column} AT TIME ZONE 'UTC') AT TIME ZONE #{zone}, 'YYYY-MM')")).count
   end
 end

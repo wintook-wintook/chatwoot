@@ -1,5 +1,5 @@
 <!--
-  Campaña con IA · Generar citas (2026-12-15) — en «La campaña»: qué hace la empresa en corto (offer_what: llena
+  Campaña con IA · Conseguir prospectos (2026-12-15) — en «La campaña»: qué hace la empresa en corto (offer_what: llena
   {{oferta}}), el gancho para la cita (facts.hook: diagnóstico gratis, 50 % en la primera sesión…) y hasta cuándo vale el
   gancho (valid_until: la campaña termina sola ese día). Sin Catálogo ni cotización. El flyer o la presentación
   acompañan (Imágenes y archivos, o el correo), pero la IA no los ve: lo que importa va escrito aquí y en «Qué sabe».

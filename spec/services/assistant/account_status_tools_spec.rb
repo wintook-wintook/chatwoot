@@ -24,11 +24,13 @@ RSpec.describe Assistant::AccountStatusTools do
 
   it '«¿qué hay de nuevo?»: las novedades de su rol, sin las correcciones si no es Administrador' do
     account.update!(created_at: 1.month.ago)
-    result = tools.call('whats_new', {})[:result]
+    result = tools.call('whats_new', { 'all' => true })[:result]
     expect(result[:kontrolya_version]).to eq(Academy::Versions.current.version)
     latest = result[:versions].first
-    expect(latest[:news].pluck(:title)).to include('Mi capacitación, tu objetivo diario y las Novedades')
-    expect(latest[:news].pluck(:title)).not_to include('Usuarios y roles') # es del Administrador
+    all = result[:versions].flat_map { |version| version[:news].pluck(:title) }
+    expect(all).to include('Mi capacitación, tu objetivo diario y las Novedades')
+    expect(latest[:news]).to be_present
+    expect(all).not_to include('Usuarios y roles') # es del Administrador
     expect(latest).not_to have_key(:corrections)
     expect(result[:not_seen]).to be_positive
   end

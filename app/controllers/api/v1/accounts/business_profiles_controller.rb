@@ -18,7 +18,7 @@ class Api::V1::Accounts::BusinessProfilesController < Api::V1::Accounts::BaseCon
 
   # Módulos (Kontrolya::Modules): el administrador activa la prueba de un módulo (una vez; se apaga sola al vencer).
   def start_trial
-    Kontrolya::Modules.new(Current.account).start_trial!(params[:module], Current.user)
+    with_workshop_setup { Kontrolya::Modules.new(Current.account).start_trial!(params[:module], Current.user) }
     render json: profile_json(Current.account.reload)
   rescue ArgumentError => e
     render json: { error: e.message }, status: :unprocessable_entity
@@ -26,7 +26,8 @@ class Api::V1::Accounts::BusinessProfilesController < Api::V1::Accounts::BaseCon
 
   # El Administrador prende o apaga un módulo con licencia (apagar solo oculta).
   def toggle_module
-    Kontrolya::Modules.new(Current.account).set_enabled!(params[:module], ActiveModel::Type::Boolean.new.cast(params[:enabled]))
+    enabled = ActiveModel::Type::Boolean.new.cast(params[:enabled])
+    with_workshop_setup { Kontrolya::Modules.new(Current.account).set_enabled!(params[:module], enabled) }
     render json: profile_json(Current.account.reload)
   rescue ArgumentError => e
     render json: { error: e.message }, status: :unprocessable_entity
@@ -34,7 +35,7 @@ class Api::V1::Accounts::BusinessProfilesController < Api::V1::Accounts::BaseCon
 
   # El Administrador activa un módulo con el código que le dio Kontrolya.
   def redeem_code
-    Kontrolya::Modules.new(Current.account).redeem!(params[:code], Current.user)
+    with_workshop_setup { Kontrolya::Modules.new(Current.account).redeem!(params[:code], Current.user) }
     render json: profile_json(Current.account.reload)
   rescue ArgumentError => e
     render json: { error: e.message }, status: :unprocessable_entity
@@ -49,9 +50,20 @@ class Api::V1::Accounts::BusinessProfilesController < Api::V1::Accounts::BaseCon
 
   private
 
+  # 2026-12-17: prender el módulo Taller (aquí, con prueba o con código) lo deja activo: crea «Servicio en taller» y la
+  # mano de obra. Las cuentas que ya lo tenían prendido no cambian: lo activan en Taller tipos equipo.
+  def with_workshop_setup
+    before = Current.account.capability?(:workshop)
+    ActiveRecord::Base.transaction do
+      yield
+      Current.account.reload
+      Workshop::Setup.new(Current.account).call if !before && Current.account.capability?(:workshop)
+    end
+  end
+
   def profile_json(account = Current.account)
     internal = account.organizations.internal_use.ordered.map { |o| { id: o.id, name: o.name } }
-    Kontrolya::Capabilities.new(account).as_json.merge(internal_orgs: internal)
+    Kontrolya::Capabilities.new(account).as_json.merge(internal_orgs: internal, workshop: Workshop::Setup.status(account))
   end
 
   def profile_data(attrs)

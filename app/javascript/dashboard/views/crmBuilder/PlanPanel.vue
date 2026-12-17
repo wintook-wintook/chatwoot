@@ -97,6 +97,18 @@ export default {
         ),
       };
     },
+    // Al construir se activa el taller y nadie ha dicho qué equipos recibe: sin eso no podrá recibir.
+    workshopNeedsTypes() {
+      const setup = (this.state.changes || []).some(
+        c => c.area === 'workshop_setup'
+      );
+      const now = (this.state.snapshot && this.state.snapshot.workshop) || {};
+      return (
+        setup &&
+        !(this.plan.equipment_types || []).length &&
+        !now.equipment_types
+      );
+    },
     accountId() {
       return this.$route.params.accountId;
     },
@@ -604,6 +616,13 @@ export default {
           {{ change.label }}
         </li>
       </ul>
+      <p
+        v-if="workshopNeedsTypes"
+        class="m-0 mb-2 text-xs text-amber-700"
+        data-test="workshop-needs-types"
+      >
+        {{ t('WORKSHOP_NEEDS_TYPES', { name }) }}
+      </p>
       <woot-button
         :disabled="!state.changes.length"
         :is-loading="building"

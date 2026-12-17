@@ -1,5 +1,5 @@
 <!--
-  Campaña con IA · Generar citas por CORREO — «Botones del correo» (2026-12-15, TrackingCampaigns::EmailChoices):
+  Campaña con IA · Conseguir prospectos por CORREO — «Botones del correo» (2026-12-15, TrackingCampaigns::EmailChoices):
     book    «Agendar mi cita»  → la página de reservas del tipo de cita (necesita un tipo público, Agenda avanzada)
     doubts  «Tengo dudas»      → la conversación pasa a una persona o equipo y la campaña deja de escribirle
     no      «No me interesa»   → le pregunta: por ahora no (solo deja esta campaña) o ya no quiere correos (baja)

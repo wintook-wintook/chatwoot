@@ -33,7 +33,8 @@ module Assistant::SalesToolDefinitions
                     top: int('Cuántos, máximo 20')),
        %w[dimension]),
     fn('deal_list',
-       'Oportunidades para actuar: las que cierran esta semana o este mes, vencidas, compromisos vencidos, estancadas, ' \
+       'Oportunidades para actuar: las que cierran esta semana o este mes, vencidas, las comprometidas por el cliente (committed: ' \
+       'todas por fecha; committed_this_week: lo que prometió pagar esta semana; committed_overdue: vencidas), estancadas, ' \
        'las abiertas más grandes o las ganadas este mes.',
        { filter: { type: 'string', enum: Sales::Insights::DEAL_FILTERS }, seller: SELLER,
          min_amount: { type: 'number', description: 'Monto mínimo' } },

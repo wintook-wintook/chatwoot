@@ -49,7 +49,7 @@
     - ['ok, ¿y puedo agendar para verlo?', [needs_calendar, not_empty, slots_written]]
     - ['el primero', [needs_calendar, [tool, agendar_cita]]]
 - grupo: campanas
-  nombre: 'Generar citas con gancho'
+  nombre: 'Conseguir prospectos con gancho y cita'
   arma: book
   turnos:
     - ['¿el diagnóstico de verdad es gratis?', [not_empty, [includes, gratis]]]

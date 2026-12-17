@@ -12,6 +12,28 @@
 # En cada PR: lo que cambia lo que el usuario ve o hace lleva su `news:` en la capacitación; los arreglos, aquí.
 # rake academy:check revisa este archivo.
 versions:
+  - version: '2026.12.17'
+    date: 2026-12-17
+    summary: Tu inventario de unidades se sube directo de Excel, campañas para conseguir prospectos con su oportunidad, el Taller queda listo al prender su módulo, y las cifras de los dashboards cuadran entre sí y con las listas que abren.
+    corrections:
+      - Con el módulo Taller prendido, «Recibir equipo» no salía en el menú ni se decía que faltaba activar el taller.
+      - El Constructor prendía el Taller pero no lo dejaba activo.
+      - Se podía recibir un equipo sin tipo, y entonces no pedía la hoja de recepción ni el kilometraje.
+      - «Solo comprometidas» en la lista y el tablero de oportunidades incluía las ganadas y perdidas.
+      - En el Dashboard de ventas, el clic en «Comprometido por tipo» solo abría las de fecha vencida.
+      - Con un tipo elegido, la lista, el tablero y el dashboard de casos y oportunidades perdían al abrir los filtros que habías dejado.
+      - En Mi negocio, «Ver» en las promesas vencidas dejaba fuera las pospuestas.
+      - En el Dashboard de Soporte, «Casos activos» sumaba los ya resueltos y no coincidía con Mi negocio ni con la lista.
+      - En el Dashboard de Soporte, «Resueltos», el tiempo de resolución y el cumplimiento de SLA solo contaban los casos creados en el período; ahora cuentan los que se resolvieron en él.
+      - Órdenes y Proyectos contaban como abiertos los ya terminados que esperan conformidad o entrega; ahora van aparte.
+      - En Mi negocio, la flecha de «Vendido» comparaba dos cuentas distintas.
+      - Después de las 6 de la tarde, lo que vencía hoy salía vencido en los dashboards.
+      - Presupuesto y Dashboard de clientes contaban lo de Uso interno.
+      - En los dashboards, algunas barras y tablas se salían de su recuadro o se cortaban.
+      - Dali decía cuando mucho 8 compromisos vencidos aunque hubiera más.
+      - Dali mandaba al Centro de ayuda a quien preguntaba cómo agregar su inventario de autos; no conocía las funciones más nuevas.
+      - Al importar unidades, un archivo separado con punto y coma o con renglones vacíos creaba unidades en blanco sin avisar.
+      - Un agente cuya hoja de Google se borró seguía atendiendo sin fuente y no se avisaba.
   - version: '2026.12.16.2'
     date: 2026-12-16
     summary: Arreglos a los documentos que llegan por WhatsApp y a la lupa de arriba.

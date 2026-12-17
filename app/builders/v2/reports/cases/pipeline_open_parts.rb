@@ -19,6 +19,10 @@ module V2::Reports::Cases::PipelineOpenParts
   # monto primero (las estancadas se suman en el front tras «Calcular»). Primero
   # las PROMESAS vencidas (el cliente se comprometió y no pagó: lo más cerca del
   # dinero), luego los cierres estimados vencidos. `reason` dice cuál es.
+  def attention_count
+    open_scope.where(expected_close_at: ...Time.zone.today).count
+  end
+
   def attention
     overdue = open_scope.where(expected_close_at: ...Time.zone.today).includes(:assignee, :case_type_column)
                         .order(Arel.sql('case_tickets.amount DESC NULLS LAST'), :expected_close_at)

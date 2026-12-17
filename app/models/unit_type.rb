@@ -113,8 +113,8 @@ class UnitType < ApplicationRecord
   def fields_are_valid
     keys = fields.pluck('key')
     errors.add(:base, 'Hay dos campos con el mismo nombre.') if keys.uniq.size != keys.size
-    base = UnitSales::Csv::BASE.keys.map { |column| UnitSales::Csv.key(column) } + [UnitSales::Csv.key(location_label)]
-    taken = fields.pluck('label').select { |label| base.include?(UnitSales::Csv.key(label)) }
+    base = (UnitSales::ImportColumns::BASE.except('location').values + [location_label]).map { |label| UnitSales::ImportColumns.plain(label) }
+    taken = fields.pluck('label').select { |label| base.include?(UnitSales::ImportColumns.plain(label)) }
     errors.add(:base, "El campo «#{taken.first}» se llama igual que una columna de siempre; cámbiale el nombre.") if taken.any?
   end
 end

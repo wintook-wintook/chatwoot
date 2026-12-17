@@ -5,10 +5,11 @@
     · fila 3, todos los controles a 32 px de alto y alineados:
       slot `before` (el Tipo) · combo de estado (Pendientes · Cerrados · Todos,
       solo en la Lista de Soporte) o de resultado (En curso · Ganadas · Perdidas ·
-      Pospuestas · Canceladas · Todas, Comercial; ver statusForResult) · slot por
+      Pospuestas · Canceladas · Abiertas · Todas, Comercial; ver statusForResult) · slot por
       defecto (búsqueda y filtros finos) · en Comercial, la casilla «Solo
       comprometidas» (Plan-Metricas-Comercial: se suma a todo lo demás, también
-      al aviso «Cierre vencido», que entonces cuenta las comprometidas vencidas)
+      al aviso «Cierre vencido», que entonces cuenta las comprometidas vencidas; son
+      abiertas, así que no sale en Ganadas, Perdidas ni Canceladas)
       · el aviso «SLA vencido (n)» al final: es una alerta, no un «¿de quién?».
 -->
 <script>
@@ -17,6 +18,7 @@ import {
   COMMERCIAL_RESULTS,
   SCOPES,
   alertApplies,
+  committedApplies,
   hasStages,
   stageKeys,
 } from 'dashboard/helper/caseFilters';
@@ -131,7 +133,7 @@ export default {
       return ALERT_LABELS[this.caseClass] || ALERT_LABELS.support;
     },
     showCommitted() {
-      return this.caseClass === 'commercial';
+      return committedApplies(this.caseClass, this.outcome);
     },
   },
   methods: {

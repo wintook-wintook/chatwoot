@@ -4,11 +4,12 @@
 # prompt: las busca (search_guides) y lee solo la que necesita (read_guide).
 #
 # De dónde salen (`all`):
+# De los dos lugares, la más nueva de cada una (Assistant::GuidePortalSource.newest):
 # 1. Del Centro de ayuda «Guías de Dali» (Assistant::GuidePublisher.portal, slug `ayuda-dali`):
 #    sus artículos publicados en español con meta.guide_key. Es el mismo portal para TODAS las
 #    cuentas: se busca solo por su slug, nunca por Current.account ni por un id de cuenta.
-# 2. Si no hay portal (o no tiene guías): de los archivos config/assistant/guides/*.md
-#    (`load_files`), que también son la fuente de `rake assistant:guides:publish`.
+# 2. De los archivos config/assistant/guides/*.md (`load_files`): las que el portal no tiene o tiene
+#    viejas. También son la fuente de `rake assistant:guides:publish`.
 #
 # Cada archivo empieza con una cabecera YAML (en el portal va en article.meta):
 #   ---
@@ -115,11 +116,9 @@ module Assistant::Guides
   end
 
   def load_all
-    guides = load_portal
-    return guides if guides.any?
-
-    warn_once("[Assistant::Guides] sin portal #{Assistant::GuidePublisher.portal_slug}: usando archivos")
-    load_files
+    portal = load_portal
+    warn_once("[Assistant::Guides] sin portal #{Assistant::GuidePublisher.portal_slug}: usando archivos") if portal.empty?
+    Assistant::GuidePortalSource.newest(portal, load_files)
   end
 
   # Las guías del portal «Guías de Dali» (Assistant::GuidePortalSource).

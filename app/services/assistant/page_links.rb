@@ -41,8 +41,11 @@ class Assistant::PageLinks
   def call(content)
     return content if content.blank?
 
-    menu_paths(markers(without_made_up_urls(content)))
+    menu_paths(markers(without_made_up_urls(content)).gsub(MENU_IN_BRACKETS, '\\1'))
   end
+
+  # «[[Ventas › Inventario de unidades]]»: puso el nombre del menú en vez de la clave (2026-12-17: salía con los corchetes).
+  MENU_IN_BRACKETS = %r{\[\[([^\]|/]+ › [^\]|/]+)\]\]}
 
   WEB_LINK = %r{\[([^\]]{1,120})\]\((https?://[^)\s]+)\)}
 

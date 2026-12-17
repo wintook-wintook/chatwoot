@@ -389,6 +389,8 @@ es:
       internal: 'Uso interno («%{event}»): es un equipo de tu empresa, no se le avisa a un cliente.'
     errors:
       no_type: 'Activa el taller en Catálogos › Taller tipos equipo.'
+      no_templates: 'Falta definir qué equipos recibe tu taller: agrega una plantilla en Catálogos › Casos y servicio › Taller tipos equipo (la agrega quien edita el catálogo).'
+      no_equipment_type: 'Elige el tipo de equipo.'
       no_contact: 'Elige el cliente o escribe su nombre.'
       no_equipment: 'Elige el equipo o escribe su identificador.'
       required_item: 'Falta «%{label}» en la hoja de recepción.'
@@ -862,6 +864,8 @@ es:
         deals_closing_this_week: 'Cierran esta semana'
         deals_closing_this_month: 'Cierran este mes'
         deals_overdue: 'Cierre vencido'
+        deals_committed: 'Comprometidas por el cliente'
+        deals_committed_this_week: 'Comprometidas esta semana'
         deals_committed_overdue: 'Compromisos vencidos'
         deals_stale: 'Estancadas'
         deals_top_open: 'Abiertas más grandes'

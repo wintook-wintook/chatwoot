@@ -1,6 +1,7 @@
 /* global axios */
 // Plan-Catalogo-Cotizaciones V1 — Ventas › Cotizaciones.
 import ApiClient from './ApiClient';
+import { browserTimeZone } from 'dashboard/helper/caseMetricsPeriod';
 
 class QuotesAPI extends ApiClient {
   constructor() {
@@ -12,8 +13,11 @@ class QuotesAPI extends ApiClient {
     return axios.get(this.url, { params });
   }
 
-  summary() {
-    return axios.get(`${this.url}/summary`);
+  // { since, until, assignee_id } — sin período, los últimos 90 días.
+  summary(params = {}) {
+    return axios.get(`${this.url}/summary`, {
+      params: { ...params, timezone: browserTimeZone() },
+    });
   }
 
   // Retenciones: { apply } si el cliente (o su organización) es persona moral.

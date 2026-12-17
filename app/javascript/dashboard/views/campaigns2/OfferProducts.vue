@@ -9,7 +9,7 @@
              formulario (TrackingCampaigns::FlyerReader: el vendedor no ve la imagen, lo que dice tiene que quedar
              escrito) y «Agregar a la oferta» lo graba como «No catalogado» (Motor2Campaigns::OfferItemsController), así
              la IA lo dice con su precio de promoción y lo puede cotizar.
-  2026-12-15: Ofrecer («Vender productos») queda solo con el Catálogo; lo de un flyer sin productos es «Generar citas».
+  2026-12-15: Ofrecer («Vender productos») queda solo con el Catálogo; lo de un flyer sin productos es «Conseguir prospectos».
   El camino del flyer sigue solo en Reactivar y en las campañas de Ofrecer que ya traen algo de un flyer.
   .sync: brief (products [{ catalog_item_id, promo_price }], valid_until, facts…) · emite files al subir el flyer
 -->

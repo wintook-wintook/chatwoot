@@ -198,7 +198,10 @@ export default {
           class="p-3 border rounded-lg border-slate-200 dark:border-slate-700"
         >
           <p class="m-0 text-xs text-slate-500">{{ t('LOSSES') }}</p>
-          <p class="m-0 text-lg font-semibold text-red-700">
+          <p
+            class="m-0 text-lg font-semibold"
+            :class="report.totals.losses ? 'text-red-700' : ''"
+          >
             {{ report.totals.losses }}
           </p>
         </div>

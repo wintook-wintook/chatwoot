@@ -52,6 +52,9 @@ const REACH_STEPS = [
   'replied',
 ];
 
+// Conseguir prospectos: lo que cuenta es a quién se entregó (pasado o con cita) y sus oportunidades.
+const LEAD_STEPS = ['leads', 'opportunities'];
+
 export default {
   name: 'CampaignResults',
   components: { DuplicateCampaignModal },
@@ -110,6 +113,9 @@ export default {
     sells() {
       return this.kind !== 'communicate';
     },
+    leadsCampaign() {
+      return this.kind === 'appointments';
+    },
     // Comunicar: ✓✓ azul lo vio · ✓✓ entregado · ✓ enviado · falló. En correo no hay «entregado».
     reachGroups() {
       return [
@@ -133,11 +139,18 @@ export default {
           : ['clicked', f.clicked, 'clicked'],
         ['replied', f.replied, 'replied'],
         ['interested', f.interested, 'interested'],
+        ['leads', f.leads, 'leads'],
         ['relayed', f.relayed, 'relayed'],
         ['appointment', f.appointment, 'appointment'],
+        ['opportunities', f.opportunities, 'opportunities'],
         ['quotes', f.quotes, null],
         ['won', f.won, null],
-      ].filter(([key]) => this.sells || REACH_STEPS.includes(key));
+      ].filter(([key]) =>
+        this.leadsCampaign
+          ? key !== 'relayed' && (!['quotes', 'won'].includes(key) || f[key])
+          : !LEAD_STEPS.includes(key) &&
+            (this.sells || REACH_STEPS.includes(key))
+      );
       const base = f.sent || 0;
       return rows.map(([key, value, group]) => ({
         key,
@@ -257,6 +270,18 @@ export default {
         currency: this.money.currency || 'MXN',
         maximumFractionDigits: 0,
       }).format(value || 0);
+    },
+    // Cada moneda aparte: no se suman pesos con dólares.
+    amounts(rows) {
+      return (rows || [])
+        .map(r =>
+          new Intl.NumberFormat('es-MX', {
+            style: 'currency',
+            currency: r.currency || 'MXN',
+            maximumFractionDigits: 0,
+          }).format(r.amount)
+        )
+        .join(' + ');
     },
     // «Falló»: por qué (el error de Meta o del correo); en espera, hasta cuándo; si no, cómo terminó.
     rowNote(row) {
@@ -663,7 +688,16 @@ export default {
           class="p-3 border rounded-lg border-slate-100 dark:border-slate-700"
         >
           <h2 class="m-0 mb-2 text-sm font-semibold">{{ t('MONEY') }}</h2>
-          <p class="m-0 text-sm">
+          <!-- Conseguir prospectos no cotiza: lo que suman sus oportunidades -->
+          <p v-if="leadsCampaign" class="m-0 text-sm" data-test="lead-money">
+            {{
+              t('LEAD_IN_PLAY', {
+                total: amounts(kindData.opportunities_value) || money$(0),
+                n: kindData.opportunities || 0,
+              })
+            }}
+          </p>
+          <p v-if="!leadsCampaign || funnel.quotes" class="m-0 text-sm">
             {{
               t('QUOTED', {
                 total: money$(money.quoted_total),
@@ -673,7 +707,16 @@ export default {
           </p>
           <p class="m-0 text-sm font-semibold text-green-700">
             {{
-              t('WON', { total: money$(money.won_total), n: funnel.won || 0 })
+              leadsCampaign && !funnel.won
+                ? t('WON', {
+                    total:
+                      amounts(kindData.opportunities_won_value) || money$(0),
+                    n: kindData.opportunities_won || 0,
+                  })
+                : t('WON', {
+                    total: money$(money.won_total),
+                    n: funnel.won || 0,
+                  })
             }}
           </p>
         </section>
@@ -791,6 +834,7 @@ export default {
             <button
               v-for="key in [
                 'interested',
+                'leads',
                 'relayed',
                 'appointment',
                 'achieved',
@@ -807,6 +851,21 @@ export default {
             >
               {{
                 t('KIND_COUNT', { label: t(`GROUPS.${key}`), n: kindData[key] })
+              }}
+            </button>
+            <!-- Conseguir prospectos: sus oportunidades y cuánto suman, por moneda -->
+            <button
+              v-if="kindData.opportunities"
+              type="button"
+              class="block text-sm text-left"
+              data-test="lead-opportunities"
+              @click="openGroup('opportunities')"
+            >
+              {{
+                t('KIND_COUNT', {
+                  label: t('GROUPS.opportunities'),
+                  n: kindData.opportunities,
+                })
               }}
             </button>
             <p v-if="kindData.won" class="m-0 text-sm">

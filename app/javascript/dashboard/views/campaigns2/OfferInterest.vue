@@ -8,11 +8,12 @@
   Por dentro: quote = offer_goal 'relay' + attend.settings.quote.mode draft|send.
   2026-12-15: cada opción dice cuándo conviene; sin nada en la oferta no se puede cotizar; con solo lo de un flyer, una
   campaña nueva empieza en «Pasarlo a una persona»; en modo rápido solo lo esencial; abajo, el resumen.
-  Generar citas (appointments): una sola casilla, «Agendarle una cita» (marcada de inicio); sin marcarla, lo pasa a una persona.
+  Conseguir prospectos (appointments, antes Generar citas; 2026-12-17): arriba, sus preguntas y la oportunidad (LeadOptions.vue).
+  De las metas, una sola casilla, «Agendarle una cita» (marcada de inicio); sin marcarla, lo pasa a una persona.
   2026-12-15: en Vender productos son casillas, como «Al calificar» de Agentes listos (antes radios dentro de radios):
   cotización (se junta con lo demás) · cita o liga para comprar (una u otra) · sin cita ni liga, lo pasa a una persona.
-  2026-12-15: Generar citas por correo — «Botones del correo» (EmailChoices.vue): agendar / dudas / no.
-  .sync: brief (offer_goal, goal_keyword, links, relay, relay_user_id, relay_team_id, email_choices) · attend (settings)
+  2026-12-15: Conseguir prospectos por correo — «Botones del correo» (EmailChoices.vue): agendar / dudas / no.
+  .sync: brief (offer_goal, goal_keyword, links, relay, relay_user_id, relay_team_id, email_choices, lead) · attend (settings)
 -->
 <script>
 import QuoteMode from 'dashboard/views/readyAgents/QuoteMode.vue';
@@ -20,6 +21,7 @@ import InboxEscalation from 'dashboard/views/readyAgents/InboxEscalation.vue';
 import AppointmentTypePicker from 'dashboard/views/readyAgents/AppointmentTypePicker.vue';
 import RelayPicker from './RelayPicker.vue';
 import EmailChoices from './EmailChoices.vue';
+import LeadOptions from './LeadOptions.vue';
 
 // Vender productos: las casillas (la cotización va aparte de la meta; la cita y la liga, una u otra).
 const CHECKS = ['quote', 'appointment', 'external'];
@@ -32,6 +34,7 @@ export default {
     RelayPicker,
     AppointmentTypePicker,
     EmailChoices,
+    LeadOptions,
   },
   props: {
     brief: { type: Object, required: true },
@@ -48,6 +51,8 @@ export default {
     isEmail: { type: Boolean, default: false },
     // Los productos de la oferta (del Catálogo o de un flyer, «No catalogado»): { id: item }.
     offerItems: { type: Object, default: () => ({}) },
+    // Conseguir prospectos: los tipos de oportunidad de venta de la cuenta.
+    opportunityTypes: { type: Array, default: () => [] },
     // Campaña nueva en la que todavía no elige aquí: con solo lo de un flyer (o nada) se empieza en «Pasarlo».
     autoPick: { type: Boolean, default: false },
   },
@@ -59,7 +64,7 @@ export default {
     appointments() {
       return this.brief.kind === 'appointments';
     },
-    // Generar citas: una sola casilla (sin cotización ni liga).
+    // Conseguir prospectos: una sola casilla (sin cotización ni liga).
     checks() {
       return this.appointments ? ['appointment'] : CHECKS;
     },
@@ -124,7 +129,7 @@ export default {
       const hours = Number(this.settings.attend_hours) || 0;
       return hours ? this.t('SUMMARY_HOURS', { hours }) : '';
     },
-    // Generar citas por correo: los botones agendar / dudas / no (EmailChoices.vue).
+    // Conseguir prospectos por correo: los botones agendar / dudas / no (EmailChoices.vue).
     emailChoicesOn() {
       return this.appointments && this.isEmail;
     },
@@ -175,11 +180,34 @@ export default {
         this.quoteOn && this.goal !== 'relay' && !this.appointments
           ? `${this.t('SUMMARY_QUOTE_ALSO', params)} ${base}`
           : base;
-      return this.goal === 'appointment'
-        ? `${withQuote} ${this.t('AFTER_BOOKING.SUMMARY', {
-            who: this.afterBookingWho,
-          })}`
-        : withQuote;
+      const closing =
+        this.goal === 'appointment'
+          ? `${withQuote} ${this.t('AFTER_BOOKING.SUMMARY', {
+              who: this.afterBookingWho,
+            })}`
+          : withQuote;
+      const [ask, opportunity] = this.leadSummary;
+      return [ask, closing, opportunity].filter(Boolean).join(' ');
+    },
+    // Conseguir prospectos: cuántas preguntas le hace antes y si crea la oportunidad.
+    leadSummary() {
+      const lead = (this.appointments && this.brief.lead) || {};
+      const n = (lead.questions || []).filter(q => (q || '').trim()).length;
+      const seller = this.users.find(
+        u => String(u.id) === String(lead.user_id)
+      );
+      const t = (key, params) =>
+        this.$t(`CAMPAIGNS2.APPT_FLOW.LEAD.${key}`, params);
+      return [
+        lead.ask && n
+          ? t(n === 1 ? 'SUMMARY_ASK_ONE' : 'SUMMARY_ASK', { n })
+          : '',
+        lead.opportunity && this.opportunityTypes.length
+          ? t(seller ? 'SUMMARY_OPPORTUNITY_FOR' : 'SUMMARY_OPPORTUNITY', {
+              name: (seller || {}).name,
+            })
+          : '',
+      ];
     },
     // Después de agendar: quien atiende la cita (de inicio) o una persona o equipo.
     afterBooking() {
@@ -248,7 +276,7 @@ export default {
     t(key, params) {
       return this.$t(`CAMPAIGNS2.OFFER_FLOW.INTEREST.${key}`, params);
     },
-    // Generar citas tiene su propia explicación de cada opción.
+    // Conseguir prospectos tiene su propia explicación de cada opción.
     about(choice) {
       return this.appointments
         ? this.$t(`CAMPAIGNS2.APPT_FLOW.INTEREST.ABOUT.${choice}`)
@@ -314,7 +342,14 @@ export default {
 
 <template>
   <div class="flex flex-col gap-3">
-    <!-- Casillas (Vender productos y Generar citas) -->
+    <LeadOptions
+      v-if="appointments"
+      :value="brief.lead"
+      :types="opportunityTypes"
+      :users="users"
+      @input="setBrief({ lead: $event })"
+    />
+    <!-- Casillas (Vender productos y Conseguir prospectos) -->
     <section
       v-for="c in checks"
       :key="`check-${c}`"
@@ -504,7 +539,7 @@ export default {
         @update:brief="$emit('update:brief', $event)"
       />
     </section>
-    <!-- Generar citas por correo: los botones del correo (agendar / dudas / no) -->
+    <!-- Conseguir prospectos por correo: los botones del correo (agendar / dudas / no) -->
     <EmailChoices
       v-if="emailChoicesOn"
       :value="brief.email_choices"
