@@ -131,7 +131,8 @@ class Assistant::GuidePublisher
       'tags' => Array(guide.keywords).first(MAX_TAGS),
       'pages' => Array(guide.pages),
       'sources' => Array(guide.sources),
-      'reviewed' => guide.reviewed.presence }.compact
+      'reviewed' => guide.reviewed.presence,
+      'part_of' => guide.part_of.presence }.compact
   end
 
   def same?(article, attrs)
