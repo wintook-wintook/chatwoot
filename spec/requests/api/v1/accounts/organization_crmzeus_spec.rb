@@ -33,9 +33,13 @@ RSpec.describe 'Organization CRMZeus sync API' do
     expect(response.parsed_body['crmzeus']).to include('crmzeus_id' => 15_883, 'crmzeus_error' => nil)
   end
 
-  it 'en actualización no manda catálogos vacíos (no pisa lo de CRMZeus)' do
+  # 2026-12-17: lo borrado en Wintook va en null (CRMZeus lo borra); los obligatorios de CRMZeus vacíos no se mandan.
+  it 'en actualización borra los catálogos opcionales vacíos y no manda vacíos los obligatorios' do
     stub = stub_request(:post, "#{api}/v2/org/upd_Organizacion")
-           .with { |request| !JSON.parse(request.body).key?('GIRO_ID') }
+           .with do |request|
+             body = JSON.parse(request.body)
+             body.key?('GIRO_ID') && body['GIRO_ID'].nil? && !body.key?('TIPO_CLIENTE_ID') && !body.key?('MONEDA_ID')
+           end
            .to_return(status: 200, body: { error: false, CLIENTE_ID: 15_883 }.to_json)
 
     post url, headers: admin.create_new_auth_token, as: :json

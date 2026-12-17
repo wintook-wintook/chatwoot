@@ -1,12 +1,21 @@
 # CrmZeus E1 — organización de Wintook → body de `upd_Organizacion` de CRMZeus (siempre como cliente, TIPO_ORG 1).
-# Sin crmzeus_id es alta; con él se mandan CLIENTE_ID, CLAVE_CLIENTE_ID y DIR_CLI_ID para que CRMZeus actualice. Los vacíos
-# no se mandan (en v2 lo que no se manda no se toca). Wintook no valida datos: eso lo hace CRMZeus.
+# Sin crmzeus_id es alta; con él se mandan CLIENTE_ID, CLAVE_CLIENTE_ID y DIR_CLI_ID para que CRMZeus actualice. Wintook no
+# valida datos: eso lo hace CRMZeus.
+# Vacíos (v2: lo que no se manda no se toca; lo que va en null se borra):
+#   - alta: no se mandan.
+#   - actualización: van en null para borrarlos en CRMZeus (decisión del usuario 2026-12-17), salvo KEEP_WHEN_BLANK (los que
+#     la pantalla de CRMZeus exige; la API no los valida) y los ids de la liga (con null CRMZeus crearía otra clave u otro
+#     domicilio). La CLAVE vacía tampoco: CRMZeus le asignaría otro consecutivo. Un catálogo con valor en Wintook que no
+#     existe en CRMZeus no se manda (conserva el suyo); sin domicilio principal no se manda ningún dato de domicilio.
 #
 #   payload = Crmzeus::CustomerPayload.new(organization, matcher)
 #   payload.body   # => { 'TIPO_ORG' => 1, 'RAZON_SOCIAL' => …, … }
 class Crmzeus::CustomerPayload
   # Catálogo del matcher → asociación de la organización (el vendedor es el responsable).
   CATALOG_ASSOCIATIONS = { seller: :owner }.freeze
+  # Obligatorios en la pantalla de CRMZeus (crm/orgs/form.js): vacíos en Wintook no se mandan ni en la actualización.
+  KEEP_WHEN_BLANK = %w[CLIENTE_ID CLAVE_CLIENTE_ID DIR_CLI_ID CLAVE RAZON_SOCIAL NOMBRE_COMERCIAL TIPO_CLIENTE_ID MONEDA_ID
+                       COND_PAGO_ID NOMBRE_CALLE CIUDAD_ID ESTADO_ID PAIS_ID].freeze
 
   def initialize(organization, matcher)
     @organization = organization
@@ -14,12 +23,26 @@ class Crmzeus::CustomerPayload
   end
 
   def body
-    @body ||= link.merge(general).merge(taxes_and_credit).merge(catalogs).merge(address).compact
+    @body ||= link.merge(general).merge(taxes_and_credit).merge(catalogs).merge(address)
+                  .transform_values { |value| value.is_a?(String) ? value.presence : value }
+                  .reject { |field, value| value.nil? && !clear?(field) }
   end
 
   private
 
   attr_reader :organization, :matcher
+
+  def update?
+    organization.crmzeus_id.present?
+  end
+
+  # En la actualización un vacío va en null (se borra en CRMZeus), salvo los obligatorios y los catálogos sin coincidencia.
+  # El vendedor es obligatorio en CRMZeus si se respeta el vendedor.
+  def clear?(field)
+    return false if !update? || KEEP_WHEN_BLANK.include?(field) || @unmatched.include?(field)
+
+    !(field == 'VENDEDOR_ID' && organization.respect_seller)
+  end
 
   def link
     {
@@ -58,9 +81,12 @@ class Crmzeus::CustomerPayload
   end
 
   def catalogs
+    @unmatched = []
     Crmzeus::CatalogMatcher::CATALOGS.to_h do |kind, (_endpoint, id_field)|
       name = organization.public_send(CATALOG_ASSOCIATIONS.fetch(kind, kind))&.name
-      [id_field, matcher.id_for(kind, name, fallback: organization.crmzeus_id.blank?)] # la predeterminada solo en el alta
+      id = matcher.id_for(kind, name, fallback: !update?) # la predeterminada solo en el alta
+      @unmatched << id_field if id.nil? && name.present?
+      [id_field, id]
     end
   end
 

@@ -39,6 +39,8 @@
       "NOT_LINKED": "Todavía no está ligado a Kontrolya CRM Administrativo.",
       "LAST_SYNC": "Último envío: {date}",
       "ERROR": "El último envío no se aceptó: {message}",
+      "STREET_REQUIRED": "La calle es requerida en Kontrolya CRM Administrativo.",
+      "CITY_REQUIRED": "La ciudad es requerida en Kontrolya CRM Administrativo.",
       "RETRY": "Reintentar",
       "RETRIED": "Se mandó a Kontrolya CRM Administrativo.",
       "DISABLED": "La integración con Kontrolya CRM Administrativo no está activa o la organización no es cliente."

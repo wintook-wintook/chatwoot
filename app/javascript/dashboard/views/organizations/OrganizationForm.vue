@@ -130,6 +130,17 @@ export default {
     hasHomeAddress() {
       return ADDRESS_FIELDS.concat(['city_id']).some(field => this.home[field]);
     },
+    // CrmZeus (2026-12-17): ligado a Kontrolya CRM Administrativo, el domicilio exige calle y ciudad (el servidor también
+    // lo valida). Se revisa antes de guardar la organización para no dejarla guardada a medias.
+    crmzeusAddressError() {
+      if (!this.organization?.crmzeus?.crmzeus_id) return '';
+      if (!this.hasHomeAddress && !this.home.id) return '';
+      if (!(this.home.street || '').trim())
+        return this.$t('ORGANIZATIONS.CRMZEUS.STREET_REQUIRED');
+      if (!this.home.city_id)
+        return this.$t('ORGANIZATIONS.CRMZEUS.CITY_REQUIRED');
+      return '';
+    },
   },
   watch: {
     show: {
@@ -303,6 +314,11 @@ export default {
     },
     async save() {
       if (!this.canSave) return;
+      if (this.crmzeusAddressError) {
+        this.tab = 'address';
+        useAlert(this.crmzeusAddressError);
+        return;
+      }
       this.saving = true;
       try {
         const { data } = this.isEdit

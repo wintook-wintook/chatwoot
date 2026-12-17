@@ -1354,6 +1354,8 @@ es:
       crmzeus: 'Kontrolya CRM Administrativo no aceptó el cliente: %{message}'
       crmzeus_save: 'Se guardó en Wintook, pero Kontrolya CRM Administrativo no lo aceptó: %{message}'
       crmzeus_linked: 'Está ligado como cliente en Kontrolya CRM Administrativo: no puede regresar a prospecto'
+      crmzeus_street_required: 'La calle es requerida en Kontrolya CRM Administrativo'
+      crmzeus_city_required: 'La ciudad es requerida en Kontrolya CRM Administrativo'
     import:
       no_file: 'Elige un archivo CSV'
       not_found: 'No existe la organización con id %{id}'

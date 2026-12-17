@@ -56,4 +56,58 @@ RSpec.describe Crmzeus::CustomerPayload do
                             'CIUDAD_ID' => 900, 'ESTADO_ID' => 19, 'PAIS_ID' => 1,
                             'RFC_CURP' => 'XAXX010101000', 'TELEFONO1' => '8122222222')
   end
+
+  describe 'campos borrados en Wintook' do
+    let(:blank_attributes) do
+      { tax_id: nil, phone_number: '', email: nil, invoice_email: nil, cfdi_use: nil, sat_payment_form: nil, key: nil,
+        industry: nil, owner: nil, respect_seller: false }
+    end
+
+    it 'en el alta no se mandan' do
+      organization.update!(blank_attributes)
+      body = described_class.new(organization, matcher).body
+
+      expect(body.keys).not_to include('RFC_CURP', 'TELEFONO1', 'EMAIL', 'CORREO_ENVIO', 'USO_CFDI', 'GIRO_ID', 'VENDEDOR_ID', 'CLAVE')
+    end
+
+    it 'en la actualización van en null para borrarlos en CRMZeus' do
+      organization.update!(blank_attributes.merge(crmzeus_id: 55))
+      body = described_class.new(organization, matcher).body
+
+      expect(body).to include('RFC_CURP' => nil, 'TELEFONO1' => nil, 'TELEFONO2' => nil, 'EMAIL' => nil, 'CORREO_ENVIO' => nil,
+                              'USO_CFDI' => nil, 'FORMA_PAGO_SAT' => nil, 'FECHA_SUSP' => nil, 'CAUSA_SUSP' => nil,
+                              'GIRO_ID' => nil, 'CALIFICACION_ID' => nil, 'ORIGEN_ID' => nil, 'ZONA_CLIENTE_ID' => nil,
+                              'VENDEDOR_ID' => nil)
+    end
+
+    it 'en la actualización no manda vacíos los obligatorios de CRMZeus, la CLAVE ni los ids de la liga' do
+      organization.update!(blank_attributes.merge(crmzeus_id: 55))
+      body = described_class.new(organization, matcher).body
+
+      expect(body.keys).not_to include('CLAVE', 'CLAVE_CLIENTE_ID', 'DIR_CLI_ID', 'TIPO_CLIENTE_ID', 'MONEDA_ID', 'COND_PAGO_ID',
+                                       'NOMBRE_CALLE', 'CIUDAD_ID', 'ESTADO_ID', 'PAIS_ID')
+    end
+
+    it 'en la actualización un catálogo sin coincidencia en CRMZeus no se manda (conserva el suyo)' do
+      organization.update!(crmzeus_id: 55)
+      body = described_class.new(organization, matcher).body # Ferretería sin coincidencia con fallback: false
+
+      expect(body.keys).not_to include('GIRO_ID')
+    end
+
+    it 'con «respetar vendedor» el vendedor vacío no se manda' do
+      organization.update!(blank_attributes.merge(crmzeus_id: 55, respect_seller: true))
+      expect(described_class.new(organization, matcher).body.keys).not_to include('VENDEDOR_ID')
+    end
+
+    it 'con domicilio principal borra sus datos vacíos menos la calle y la ciudad' do
+      organization.addresses.create!(account: account, consignee_name: 'Principal', is_primary: true, street: 'Av. Juárez')
+      organization.update!(crmzeus_id: 55) # sin ciudad: se liga después (ligado, el domicilio exige ciudad)
+      body = described_class.new(organization.reload, matcher).body
+
+      expect(body).to include('NOMBRE_CALLE' => 'Av. Juárez', 'NUM_EXTERIOR' => nil, 'NUM_INTERIOR' => nil, 'COLONIA' => nil,
+                              'POBLACION' => nil, 'REFERENCIA' => nil, 'CODIGO_POSTAL' => nil)
+      expect(body.keys).not_to include('CIUDAD_ID')
+    end
+  end
 end
