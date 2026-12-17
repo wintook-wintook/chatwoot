@@ -251,3 +251,4 @@ end
 
 Motor2::Skills::Campaign.prepend(Motor2::Skills::CampaignAfterBooking) # con cita: quién lo atiende después
 Motor2::Skills::Campaign.prepend(Motor2::Skills::CampaignSurveyEnd) # encuesta: al terminar, solo el agradecimiento
+Motor2::Skills::Campaign.prepend(Motor2::Skills::CampaignLead) # conseguir prospectos: sus preguntas antes de pasarlo

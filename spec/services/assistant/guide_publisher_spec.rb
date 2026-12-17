@@ -85,8 +85,12 @@ RSpec.describe Assistant::GuidePublisher do
     expect(publish([guide('agenda', areas: %w[sales])]).updated).to eq(['agenda'])
   end
 
-  it 'publica las guías reales del repo sin errores' do
+  it 'publica las guías reales del repo; las que no caben en un artículo las lee Dali del archivo' do
     result = described_class.new(portal: portal).call
-    expect(result.created.size).to eq(Assistant::Guides.all.size)
+    files = Assistant::Guides.load_files
+    too_long = files.select { |guide| guide.body.length > 20_000 }.map(&:key)
+    expect(result.created.size).to eq(files.size - too_long.size)
+    expect(result.failed.map { |line| line.split(':').first }).to match_array(too_long)
+    expect(Assistant::Guides.all.map(&:key)).to match_array(files.map(&:key))
   end
 end

@@ -42,6 +42,7 @@
 | Calificar (`qualify`) | Preguntas y calificar | — | ✅ | — | — | «Al calificar» |
 | Inventario de unidades (`units`) | Autos, lotes, casas con rangos y fotos | — | ✅ | — | — | «Cómo ofrece», tipos de unidad |
 | Campaña (`campaign`) | Oferta, liga, palabra clave, relevo | ✅ | — | — | — | Asistente de campañas |
+| Preguntas al interesado (`lead`) | Hasta 4 preguntas a quien ya mostró interés, antes de pasarlo o agendar; a las 3 h sin respuesta se pasa | ✅ Conseguir prospectos | — | — | — | `LeadOptions` |
 | Áreas (`areas`) | Soporte, comercial, administrativo | — | — | ✅ | — | Áreas de Clientes |
 | Identidad (`identity`) | De qué empresa es | — | — | ✅ | — | «Si no se sabe de qué empresa es» |
 | Meta (`goal`) | Lleva a agendar o cotizar | — | — | ✅ | — | «¿Qué quieres que logre?» |
@@ -105,3 +106,4 @@ distinto: primero en el agente del reporte; se extiende después de probarlo en 
 | 2026-12-15 | Citas (espejo en Google) | Meet solo en los tipos de videollamada; las citas sin tipo, como siempre; el espejo ya no crea dos eventos si corre dos veces | Comportamiento | Tipos de cita presenciales, por llamada o a domicilio |
 | 2026-12-15 | Inscripción de campañas (descanso) | El descanso solo cuenta a quien de verdad se le mandó un mensaje y, de fábrica, solo campañas del mismo canal (TrackingCampaigns::Enroll.recent_sends) | Corrección | Todas las campañas |
 | 2026-12-15 | Reglas de envío por bandeja | Descanso, horario hábil, tope por día y calentar se deciden en la bandeja (TrackingCampaigns::SendRules); las campañas nuevas nacen con ellas; Comunicar, Invitar y Recordar sin descanso | Comportamiento | Campañas nuevas |
+| 2026-12-17 | Preguntas al interesado | Nueva: Conseguir prospectos (antes Generar citas) le hace sus preguntas al interesado, lo pasa o agenda y crea la oportunidad (`TrackingCampaigns::LeadOpportunity`); apagada en las campañas de antes | Comportamiento | Campañas (Conseguir prospectos) |

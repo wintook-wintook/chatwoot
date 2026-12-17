@@ -38,6 +38,22 @@ describe('PlanPanel', () => {
     expect(wrapper.vm.isEmpty).toBe(false);
   });
 
+  it('avisa que falta elegir qué equipos recibe el taller que se va a activar', async () => {
+    const wrapper = mountPanel({ modules: { workshop: true } });
+    const find = () => wrapper.find('[data-test="workshop-needs-types"]');
+    expect(find().exists()).toBe(false);
+    const state = {
+      ...wrapper.props('state'),
+      changes: [{ area: 'workshop_setup', label: 'Activar el taller' }],
+    };
+    await wrapper.setProps({ state });
+    expect(find().exists()).toBe(true);
+    await wrapper.setProps({
+      state: { ...state, plan: { equipment_types: ['vehicle'] } },
+    });
+    expect(find().exists()).toBe(false);
+  });
+
   it('quitar el ejemplo o una pieza manda el plano sin eso', () => {
     const wrapper = mountPanel({
       labels: ['vip', 'mayoreo'],

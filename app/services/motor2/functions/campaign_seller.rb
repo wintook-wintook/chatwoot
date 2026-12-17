@@ -21,6 +21,7 @@ class Motor2::Functions::CampaignSeller
   include Motor2::Functions::CampaignOffer # los productos, la vigencia y si ya venció
   include Motor2::Functions::Extras
   include Motor2::Functions::CampaignCommunicate
+  include Motor2::Functions::CampaignProspects # sus preguntas y la oportunidad
 
   KEY = 'campaign_seller'
   PURPOSES = %w[invite offer appointments reactivate renew survey communicate].freeze
@@ -119,7 +120,7 @@ class Motor2::Functions::CampaignSeller
   end
 
   def skills
-    { 'campaign' => { 'on' => true },
+    { 'campaign' => { 'on' => true }, 'lead' => { 'on' => lead_questions.any? },
       'knowledge' => { 'on' => !survey? },
       'recommend' => { 'on' => sells? && price_source == 'catalog' },
       'quote' => { 'on' => sells? && quote_mode != 'off' },
@@ -173,7 +174,7 @@ class Motor2::Functions::CampaignSeller
 
   # LA CAMPAÑA (también la usa el entrenador del probador).
   def offer_block
-    ["LA CAMPAÑA — para qué es: #{PURPOSE_TEXT[voice]}", "- Qué cuenta como logrado: #{format(GOAL_TEXT[goal], kw: keyword)}",
+    ["LA CAMPAÑA — para qué es: #{purpose_text}", "- Qué cuenta como logrado: #{format(GOAL_TEXT[goal], kw: keyword)}",
      ("- Qué: #{answer(:offer_what)}" if answer(:offer_what).present?), after_booking_line, (event_line if invite? && event),
      (content_line if content.present?)].compact.join("\n")
   end

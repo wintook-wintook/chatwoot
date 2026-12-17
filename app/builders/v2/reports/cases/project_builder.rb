@@ -35,8 +35,14 @@ class V2::Reports::Cases::ProjectBuilder < V2::Reports::Cases::BaseBuilder
     filtered_tickets.of_class('project')
   end
 
+  # Abiertos = pendientes, lo mismo que «Abiertos» en la Lista y en Mi negocio (2026-12-17). Los que están en Entrega
+  # (terminados, por validar o cerrar) se cuentan aparte y salen como última fase en `stages`.
   def open_scope
-    projects.where(status: CaseTicket::PENDING_STATUSES + %w[resolved validating])
+    projects.where(status: CaseTicket::PENDING_STATUSES)
+  end
+
+  def delivery_scope
+    projects.where(status: %w[resolved validating])
   end
 
   def finished_scope
@@ -47,10 +53,10 @@ class V2::Reports::Cases::ProjectBuilder < V2::Reports::Cases::BaseBuilder
   # Una fila por proyecto abierto: su salud, avance y horas (el avance y las
   # horas salen del resumen del propio proyecto, el mismo de la ficha).
   def open_rows
-    @open_rows ||= open_scope.includes(:case_type_column, case_type: :case_type_columns).map do |project|
+    @open_rows ||= open_scope.map do |project|
       summary = project.project_progress_summary
       { assignee_id: project.assignee_id, case_type_id: project.case_type_id, health: health_of(project, summary),
-        stage: stage_label(project), actual_hours: summary[:actual_hours], budget_hours: project.budget_hours.to_f }
+        actual_hours: summary[:actual_hours], budget_hours: project.budget_hours.to_f }
     end
   end
 
@@ -84,6 +90,7 @@ class V2::Reports::Cases::ProjectBuilder < V2::Reports::Cases::BaseBuilder
     counts = health_tally(open_rows)
     {
       open_count: open_rows.size,
+      in_delivery_count: delivery_scope.count,
       late_count: counts['late'],
       at_risk_count: counts['at_risk'],
       overdue_milestones_count: overdue_milestones_count,
@@ -122,18 +129,18 @@ class V2::Reports::Cases::ProjectBuilder < V2::Reports::Cases::BaseBuilder
   # ── Fases ────────────────────────────────────────────────────────────────────
 
   def stages
-    open_rows.group_by { |r| r[:stage]&.label }.map { |label, rows| stage_row(label, rows) }
-             .sort_by { |row| [row[:position], row[:label].to_s] }
+    columns = open_scope.or(delivery_scope).includes(:case_type_column, case_type: :case_type_columns).map { |p| stage_column(p) }
+    columns.group_by { |col| col&.label }.map { |label, cols| stage_row(label, cols) }
+           .sort_by { |row| [row[:position], row[:label].to_s] }
   end
 
-  def stage_row(label, rows)
-    positions = rows.filter_map { |r| r[:stage]&.position }
-    { label: label, position: positions.min || 999, count: rows.size }
+  def stage_row(label, cols)
+    { label: label, position: cols.compact.map(&:position).min || 999, count: cols.size }
   end
 
   # La columna que pinta el Tablero: la guardada si cubre el estado, si no la
   # primera del tipo que lo cubre.
-  def stage_label(project)
+  def stage_column(project)
     pointed = project.case_type_column
     return pointed if pointed&.statuses&.include?(project.status)
 

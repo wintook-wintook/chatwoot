@@ -50,8 +50,8 @@
         "ABOUT": "Productos de tu Catálogo con su promoción."
       },
       "appointments": {
-        "TITLE": "Generar citas",
-        "ABOUT": "Presenta lo que haces para que agende una cita."
+        "TITLE": "Conseguir prospectos",
+        "ABOUT": "Al que le interesa le pregunta, le agenda o lo pasa, y crea la oportunidad."
       },
       "invite": {
         "TITLE": "Invitar",
@@ -465,7 +465,9 @@
         "relayed": "Pasaron al relevo",
         "appointment": "Con cita",
         "quotes": "Cotizaciones",
-        "won": "Ganadas"
+        "won": "Ganadas",
+        "leads": "Prospectos",
+        "opportunities": "Oportunidades"
       },
       "MONEY": "Ventas de la campaña",
       "QUOTED": "Cotizado: {total} ({n})",
@@ -546,7 +548,9 @@
         "choice_book": "Quisieron agendar (botón del correo)",
         "choice_doubts": "Tienen dudas (botón del correo)",
         "choice_not_now": "Por ahora no (botón del correo)",
-        "choice_unsubscribe": "No quieren más correos (botón del correo)"
+        "choice_unsubscribe": "No quieren más correos (botón del correo)",
+        "leads": "Prospectos (pasados o con cita)",
+        "opportunities": "Oportunidades creadas"
       },
       "CLOSE": "Cerrar",
       "LIST_TITLE": "Lista «{name}»",
@@ -607,7 +611,8 @@
       },
       "NOT_LAUNCHED_TEST": "Aún no se ha lanzado; la prueba real es aparte. Por eso no hay «Pausar»: lánzala desde «Editar › Pruébalo y lanza».",
       "REACH_HINT": "Como las palomitas de WhatsApp. También cuenta como visto si contestó o dio clic, porque hay quien apaga la confirmación de lectura: esos salen en «Entregado, sin leer» aunque lo hayan leído.",
-      "REACH_HINT_EMAIL": "En correo no hay palomitas: «Lo vieron» son los que contestaron o dieron clic en una liga."
+      "REACH_HINT_EMAIL": "En correo no hay palomitas: «Lo vieron» son los que contestaron o dieron clic en una liga.",
+      "LEAD_IN_PLAY": "En oportunidades: {total} ({n})"
     },
     "LIST": {
       "HINT": "Para una audiencia que no te conoce. La lista se limpia antes de crear nada: sin correo o mal escrito, repetidos, de rol (info@, ventas@…), que se dieron de baja o rebotaron antes y dominios que no reciben correo. Si el correo ya es de un contacto tuyo, se usa ese. Los nuevos quedan en cuarentena: no salen en Contactos hasta que contestan o dan clic; los que nunca contestan se borran solos.",
@@ -846,7 +851,7 @@
       "SURVEY_EMPTY": "Escribe las preguntas en «La campaña».",
       "AFTER": {
         "offer": "Después: la IA resuelve sus dudas y lo lleva al cierre; cuando lo quiere, pasa a quien elegiste, cotiza o agenda.",
-        "appointments": "Después: la IA resuelve sus dudas y le ofrece la cita; si prefiere, lo pasa a quien elegiste.",
+        "appointments": "Después: la IA resuelve sus dudas y, si le interesa, sigue lo que elegiste en «Cuando le interesa».",
         "reactivate": "Después: resuelve sus dudas y lo lleva al cierre; cuando lo quiere, pasa a quien elegiste.",
         "renew": "Después: resuelve sus dudas y lo lleva a renovar; cuando acepta, pasa a quien elegiste o cotiza.",
         "invite": "Después: resuelve sus dudas y le pregunta si va; queda «Confirmó» o «No va» en la lista del evento.",
@@ -1318,7 +1323,7 @@
         "campaign": "Cómo la llaman ustedes, por dónde sale, qué haces y el gancho para la cita (si hay).",
         "audience": "A quién le llega. Abajo ves cuántos son y a quién no le llegaría.",
         "messages": "El primer mensaje, quién lo manda, cuándo sale y los recordatorios a quien no contesta.",
-        "interest": "Cuando el cliente diga que le interesa, ¿qué hace la IA? Lo normal es agendarle la cita; sin marcarla, lo pasa a una persona.",
+        "interest": "Cuando el cliente diga que le interesa, ¿qué hace la IA? Marca lo que quieras: preguntarle, crear la oportunidad y agendarle una cita; sin cita, lo pasa a una persona.",
         "knows": "Con esto contesta la IA: qué haces, para quién, por qué elegirte. Lo que no esté aquí ni en sus fuentes, dice que no lo tiene.",
         "talk": "Qué hace si no sabe algo, a quién pasa al que pide una persona y qué contesta en cada momento.",
         "files": "El flyer o tu presentación: ponle a cada uno qué es y cuándo va. Acompañan, pero la IA no los ve.",
@@ -1345,9 +1350,30 @@
       "INTEREST": {
         "ABOUT": {
           "appointment": "Lo normal aquí. La IA le ofrece horarios y agenda con el tipo de cita o en el calendario de quien elijas.",
-          "relay": "Si prefieres que alguien del equipo le llame y acuerde la cita. La IA resuelve sus dudas y lo pasa."
+          "relay": "Si prefieres que alguien del equipo lo contacte. La IA resuelve sus dudas y lo pasa."
         },
-        "RELAY_ALWAYS": "Sin cita, la IA resuelve sus dudas y lo pasa a una persona para que le llame y acuerde la cita:"
+        "RELAY_ALWAYS": "Sin cita, la IA resuelve sus dudas y lo pasa a una persona para que lo contacte:"
+      },
+      "LEAD": {
+        "ASK": "Hacerle unas preguntas",
+        "ASK_ABOUT": "Para que el vendedor ya sepa qué necesita. Solo se las hace a quien ya dijo que le interesa.",
+        "ASK_PLACEHOLDER": "Ej. ¿En qué ciudad estás?",
+        "ADD": "+ Agregar pregunta",
+        "REMOVE": "Quitar la pregunta",
+        "NO_QUESTIONS": "Escribe al menos una; si no, sigue sin preguntarle.",
+        "ASK_HINT": "Hasta 4; con 2 o 3 cortas contesta más gente. Si deja de contestar, se pasa a una persona con lo que alcanzó a decir.",
+        "OPPORTUNITY": "Crear la oportunidad",
+        "OPPORTUNITY_ABOUT": "Al pasarlo o agendar, queda en tus oportunidades con lo que contestó. Si ya tiene una abierta, se usa esa.",
+        "NO_TYPES": "Tu cuenta no tiene un tipo de oportunidad de venta: agrégalo en Ajustes.",
+        "TYPE": "Tipo de oportunidad",
+        "SELLER": "¿A quién se le asigna?",
+        "SELLER_AUTO": "A quien la atienda (automático)",
+        "SUGGESTED_1": "¿Qué es lo que necesitas?",
+        "SUGGESTED_2": "¿Para cuándo lo necesitas?",
+        "SUMMARY_ASK_ONE": "Primero, al que le interesa le hace 1 pregunta.",
+        "SUMMARY_ASK": "Primero, al que le interesa le hace {n} preguntas.",
+        "SUMMARY_OPPORTUNITY": "También crea la oportunidad con lo que contestó.",
+        "SUMMARY_OPPORTUNITY_FOR": "También crea la oportunidad con lo que contestó, para {name}."
       }
     },
     "REACT_FLOW": {

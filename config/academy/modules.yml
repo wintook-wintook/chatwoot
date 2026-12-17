@@ -417,6 +417,7 @@ modules:
         guide: dashboard_ventas
         screen: pipeline
         sections: ["Leer cada pestaña","Encontrar oportunidades atoradas","Ver qué cierra pronto"]
+        news: { version: '2026.12.17', kind: new, text: "Nueva pestaña Comprometidas: lo que el cliente prometió pagar en columnas (Vencidas, Esta semana, Resto del mes, Después) o en lista, con sus totales. Además, las tarjetas con una flechita y los números de las tablas abren la lista con esas mismas oportunidades (Ganado, En proceso, Comprometido, Perdidas, por tipo, por mes…). Cotizaciones ya usa el período y el vendedor." }
       - key: presupuesto
         kind: lesson
         title: Tu presupuesto de ventas
@@ -574,9 +575,10 @@ modules:
         sections: ["Campaña para vender productos (Vender productos, antes «Ofrecer»)"]
       - key: citas
         kind: lesson
-        title: Generar citas con una campaña
+        title: Conseguir prospectos con una campaña
         guide: campanas_eventos
-        sections: ["Campaña para generar citas (Generar citas)"]
+        sections: ["Campaña para conseguir prospectos (Conseguir prospectos)"]
+        news: { version: '2026.12.17', kind: changed, text: "La campaña «Generar citas» ahora es «Conseguir prospectos»: al que le interesa la IA le hace tus preguntas, le agenda la cita o lo pasa a un vendedor, y crea la oportunidad con lo que contestó. En Resultados ves cuántos prospectos y oportunidades dio. Las campañas que ya tenías siguen igual." }
       - key: firmas
         kind: lesson
         title: Firmas de correo
@@ -601,6 +603,7 @@ modules:
         title: El Resumen del negocio y En vivo
         guide: informes
         sections: ["Usar el Resumen del negocio","Ver En vivo"]
+        news: { version: '2026.12.17', kind: changed, text: "En Mi negocio y en los dashboards de Soporte, Órdenes y Proyectos, las tarjetas con una flechita abren la lista con esos mismos casos. El de Soporte se reacomodó: Hoy, En el período y ¿Qué llegó?" }
       - key: personas
         kind: lesson
         title: Cómo atiende cada persona y la satisfacción
@@ -749,7 +752,8 @@ modules:
         title: Importar, el día a día y el agente
         guide: venta_de_unidades
         screen: unit_inventory
-        sections: ["3. Muchas a la vez: Importar / exportar (CSV)","4. El día a día","El agente de Atención a prospectos"]
+        sections: ["Tengo mi inventario en un Excel: los 4 pasos","3. Muchas a la vez: Importar / exportar (Excel o CSV)","4. El día a día","El agente de Atención a prospectos"]
+        news: { version: '2026.12.17', kind: changed, text: "Tu inventario se sube directo de tu Excel: antes de guardar ves qué es cada columna y cuántas unidades entrarán. Y en tu agente de Atención a prospectos, «Inventario de unidades» ya se marca en «Qué sabe»." }
 
   - key: taller
     group: modules
@@ -765,6 +769,7 @@ modules:
         guide: taller
         screen: equipment_types
         sections: ["Para qué sirve","Activar el taller (una sola vez)","Tipos de equipo"]
+        news: { version: '2026.12.17', kind: changed, text: "Al prender el módulo Taller ya queda activo, y «Recibir equipo» sale en el menú. Si falta definir qué equipos recibes, la pantalla te dice dónde agregarlo." }
       - key: recibir
         kind: lesson
         title: Recibir un equipo y la orden de taller

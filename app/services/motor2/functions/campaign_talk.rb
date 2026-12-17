@@ -16,8 +16,8 @@ module Motor2::Functions::CampaignTalk
   OFF_TOPIC = %w[redirect answer].freeze
   MAX_MESSAGE = 500
   # Lo de la campaña que el agente recibe tal cual (TrackingCampaigns::Motor2Brief.seller_answers).
-  SAME_KEYS = %w[after_booking winback offer_what offer_goal goal_keyword labels event_id survey_questions low_score valid_until survey_items low_case
-                 not_found off_topic handoff_message].freeze
+  SAME_KEYS = %w[lead after_booking winback offer_what offer_goal goal_keyword labels event_id survey_questions low_score valid_until
+                 survey_items low_case not_found off_topic handoff_message].freeze
 
   UNKNOWN = {
     'advisor' => 'SI NO SABES (no está en LA FICHA ni en tus fuentes): dile que no tienes ese dato a la mano y que una persona del equipo ' \

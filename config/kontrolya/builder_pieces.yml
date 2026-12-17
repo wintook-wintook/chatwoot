@@ -23,8 +23,8 @@ pieces:
   workshop:
     name: "Módulo Taller"
     for: "Talleres y servicio técnico que reciben equipos (autos, motos, celulares, cómputo, maquinaria)"
-    ask: "¿Recibes equipos de tus clientes para repararlos o darles servicio?"
-    sets: "modules.workshop + equipment_types (vehicle, machinery, computer)"
+    ask: "¿Recibes equipos de tus clientes para repararlos o darles servicio? Si dice que sí: ¿qué recibes: vehículos, montacargas o computadoras? (pueden ser varios)"
+    sets: "modules.workshop + equipment_types (vehicle, machinery, computer); al construir se activa el taller con su proceso «Servicio en taller» (no agregues otro de reparación)"
   route_sales:
     name: "Módulo Venta en ruta y reparto"
     for: "Distribuidoras con vendedores que visitan una ruta y camiones que reparten"
@@ -39,7 +39,7 @@ pieces:
     name: "Módulo Venta de unidades"
     for: "Lo que se vende una sola vez (autos seminuevos, lotes, casas, maquinaria)"
     ask: "¿Lo que vendes es único, como autos, terrenos o casas?"
-    sets: "modules.unit_sales + unit_types (car, lot, property, machinery)"
+    sets: "modules.unit_sales + unit_types (car, lot, property, machinery). Sus unidades las sube él después con su Excel en Ventas › Inventario de unidades › Importar / exportar; si tiene un agente de prospectos, price_source units"
   surveys:
     name: "Módulo Encuestas"
     for: "Saber cómo te califican tus clientes y no perder a los que se van (cualquier giro)"
@@ -123,9 +123,9 @@ pieces:
     sets: "email_signatures [{ name, person, role, company, phone, whatsapp, email, website, address }] (solo datos que él dio; la imagen la sube él en Catálogos › Firmas de correo)"
   campaigns:
     name: "Campañas (en borrador)"
-    for: "Quien quiere escribirle a muchos clientes: ofrecer algo, invitar a un evento, reactivar a los que no compran, cobrar renovaciones o encuestar"
-    ask: "¿Te gustaría mandar campañas por WhatsApp o correo? ¿De qué: promoción, invitación, reactivar clientes?"
-    sets: "campaigns [{ name, kind offer|invite|reactivate|renew|survey, what (qué ofrece o a qué invita) }]: se crean en borrador; él elige el canal, a quién y la lanza en Campañas"
+    for: "Quien quiere escribirle a muchos clientes: ofrecer algo, conseguir prospectos, invitar a un evento, reactivar a los que no compran, cobrar renovaciones o encuestar"
+    ask: "¿Te gustaría mandar campañas por WhatsApp o correo? ¿De qué: promoción, conseguir prospectos, invitación, reactivar clientes?"
+    sets: "campaigns [{ name, kind offer|appointments (Conseguir prospectos: presentar lo que hace la empresa)|invite|reactivate|renew|survey, what (qué ofrece o a qué invita), questions (solo appointments: hasta 4 preguntas al interesado) }]: se crean en borrador; él elige el canal, a quién y la lanza en Campañas"
   examples:
     name: "Un ejemplo para aprender"
     for: "Todas (sobre todo si es su primera vez): al construir queda el contacto «Cliente de ejemplo» de «Empresa de ejemplo» con un caso abierto en su primer proceso, para que vea cómo se ve todo"

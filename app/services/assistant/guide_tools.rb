@@ -26,7 +26,15 @@ module Assistant::GuideTools
     \bpor\s+qu[eé]\s+no\s+(?:me\s+)?(?:deja|puedo|sale|aparece|veo)
   /xi
 
-  def self.how_to?(text) = HOW_TO.match?(text.to_s)
+  # Subir lo que ya tiene en un Excel o CSV («necesito agregar un inventario que tengo en un excel»): también es de las guías
+  # (2026-12-17). «Hoy llevo todo en Excel, arma mi cuenta» no: es del Constructor.
+  FILE = /\b(?:excel|csv|xlsx|hoja\s+de\s+c[aá]lculo)\b/i
+  FILE_DATA = /inventari|producto|cat[aá]logo|contacto|client|refaccion|unidades|\bautos?\b|lotes|lista\s+de\s+precio/i
+  UPLOAD = /\b(?:tengo|traigo|sub[oaei]|subir|import|carg[aou]|cargar|agreg|pas[oae]r?|met[oea]r?|ped[ií])/i
+
+  def self.import_file?(text) = [FILE, FILE_DATA, UPLOAD].all? { |pattern| pattern.match?(text.to_s) }
+
+  def self.how_to?(text) = HOW_TO.match?(text.to_s) || import_file?(text)
 
   # Lo que el usuario escribió en este turno y dónde estaba (lo pone Assistant::Chat). Un turno
   # nuevo olvida las propuestas del anterior (Tools#proposal no repite una en el mismo turno).

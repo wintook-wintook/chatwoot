@@ -7,6 +7,7 @@
 # Usa @mode, @decision, @trace, @config, @last_customer, #run y #clean.
 module Motor2::CommunicateChecks
   include Motor2::CampaignChecks # «Cómo platica» de todas las campañas
+  include Motor2::LeadChecks # Conseguir prospectos: contestó la última pregunta
   include Motor2::CommunicateKnown # lo que sí sabe
 
   # Dice que no sabe («no tengo ese dato»), no que algo no existe («no tenemos estacionamiento»).

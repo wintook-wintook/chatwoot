@@ -746,6 +746,7 @@
       "GROUPS": "What they ask for"
     },
     "LIVE": "attending {n}",
+    "MISSING_SOURCE": "Its source no longer exists: open it and choose another",
     "TURN_OFF": "Turn off",
     "TURN_ON": "Turn on",
     "ACTIVATE": "Create one",
@@ -1023,7 +1024,12 @@
         "units": "In my Unit inventory ({types})",
         "SHEET_FAQ": "This sheet is in «FAQ» mode. For exact prices, price-range search and the full list, switch it to «Data» mode in Settings › Knowledge bases."
       },
+      "MISSING": "This agent searched a source that no longer exists or is off (for example, a deleted Google sheet). Check where it searches now and save.",
+      "MISSING_PRICES": "The source of your prices no longer exists or is off: choose another and save.",
       "UNITS": {
+        "SOURCE": "Unit inventory ({types})",
+        "SOURCE_ABOUT": "{n} available. Searches only those still for sale, with price and photos. Checking it also sets it in «Prices and quotes».",
+        "SOURCE_EMPTY": "You have no available units yet: add them in Sales › Unit inventory.",
         "TOO": "Also offers my Unit inventory ({types})",
         "TYPES": "Which types does it offer? (none checked: all)",
         "HINT": "Searches only available units, understands ranges («2020 and up»), «the cheapest», «show more» and the «also called» words from Unit types.",

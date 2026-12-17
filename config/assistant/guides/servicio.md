@@ -5,7 +5,7 @@ areas: [service]
 keywords: [servicio, soporte, ticket, tickets, sla, sla vencido, en riesgo, politicas sla, primera respuesta, resolucion, tipo de caso, clase de caso, ordenes, proyectos, clasificacion, categoria, subcategoria, servicio afectado, itil, impacto, urgencia, naturaleza, escalar, nivel de escalamiento, centro de ayuda, dashboard de servicio, metricas de soporte, filtros, vistas guardadas, mias, no asignadas, pendientes, cerrados, buscar caso, origen, uso interno, recibir equipo, equipos, agendar visitas, mantenimientos, documentar cierre, causa, solucion, clasificacion sugerida, respuesta sugerida, resumen y causa raiz, repetidos, problema, cambio]
 pages: [service_cases, cases, case, service_dashboard, reports, case_types, classifications, sla_policies, help_center, workshop_reception, equipment, dispatch, maintenance]
 sources: [app/javascript/dashboard/views/gestorTickets/Index.vue, app/javascript/dashboard/views/gestorTickets/Kanban.vue, app/javascript/dashboard/views/gestorTickets/Metrics.vue, app/javascript/dashboard/views/gestorTickets/ClassMetrics.vue, app/javascript/dashboard/views/gestorTickets/CaseClassSwitcher.vue, app/javascript/dashboard/views/gestorTickets/filters/*.vue, app/javascript/dashboard/helper/caseFilters.js, app/javascript/dashboard/views/gestorTickets/TicketDetail.vue, app/jobs/case_sla_monitor_job.rb]
-reviewed: 2026-12-09
+reviewed: 2026-12-17
 ---
 ## Para qué sirve
 Servicio › Casos junta lo que se atiende a los clientes después de la venta. Cada caso pertenece a una clase:
@@ -68,7 +68,7 @@ Si el administrador la activó (Ajustes › Casos y etapas › Inteligencia Arti
 - Un caso de Soporte en «Resuelto» se cierra solo a las 72 horas.
 - En el Tablero, «Mostrar cerrados:» decide si ves los cerrados de los últimos 7, 30 o 90 días, todo el historial o ninguno; los abiertos siempre se ven.
 - Los casos de naturaleza Problema tienen «Detalles del problema» (causa raíz y solución temporal) y los de Cambio, «Detalles del cambio» (riesgo, aprobación, plan de reversión y ventana programada, con «Aprobar» o «Rechazar»).
-- El Dashboard de Soporte se filtra por tipo y «Período». Muestra casos del período y activos, SLA vencidos y en riesgo, cumplimiento SLA, 1ª respuesta y resolución promedio, resueltos, reabiertos, problemas abiertos y cambios pendientes (con ITIL), CSAT y gráficas de creados vs resueltos, por estado, tipo, prioridad, estado SLA, categoría, servicio afectado y responsable. En Órdenes y Proyectos muestra sus propias métricas.
+- El Dashboard de Soporte se filtra por tipo, responsable, equipo y «Período», y tiene tres partes. «Hoy»: Casos abiertos (sin los ya resueltos), SLA vencido, SLA en riesgo y, con ITIL, Problemas abiertos y Cambios pendientes. «En el período»: Casos nuevos, Resueltos (por el día en que se resolvieron, aunque hayan llegado antes), Cumplimiento de SLA, Primera respuesta, Tiempo de resolución, Reabiertos y Satisfacción, más la gráfica de los que llegaron y se resolvieron por día. «¿Qué llegó en el período?»: por responsable, tipo, estado, prioridad, categoría y servicio afectado. Las tarjetas con flechita abren su lista. No cuenta lo de Uso interno.
 
 ## Quién puede
 - Ver y trabajar casos de Servicio: según tu rol, todo, solo lo tuyo, ver sin cambiar o nada (el Técnico, por omisión, solo lo suyo).

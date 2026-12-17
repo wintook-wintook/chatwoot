@@ -4,11 +4,14 @@
 #     etapas del taller (STAGES, cubren los 13 estados);
 #   · las plantillas de equipo que pidió (Workshop::Presets) si aún no hay uno igual;
 #   · «Mano de obra (hora)» en el Catálogo, para cotizar horas × tarifa.
-# Se puede repetir: no duplica lo que ya existe.
+# Se puede repetir: no duplica lo que ya existe. Desde 2026-12-17 también se activa solo al prender el módulo Taller
+# (Ajustes › Tu empresa › Módulos y el Constructor); las plantillas siempre las elige una persona.
 #
-#   Workshop::Setup.new(account, presets: %w[vehicle]).call → { case_type:, created_types: [...], labor: catalog_item }
+#   Workshop::Setup.new(account, presets: %w[vehicle]).call → { case_type:, created_types: [...], labor: catalog_item,
+#                                                                 activated: true | false, labor_created: true | false }
 class Workshop::Setup
   TYPE_NAME = 'Servicio en taller'.freeze
+  SPARE_NAME = "#{TYPE_NAME} (taller)".freeze
   STAGES = [
     { label: 'Recibido', color: '#64748b', statuses: %w[open classified] },
     { label: 'En diagnóstico', color: '#3b82f6', statuses: %w[assigned in_diagnosis] },
@@ -31,7 +34,10 @@ class Workshop::Setup
 
   def call
     ActiveRecord::Base.transaction do
-      { case_type: case_type, created_types: create_presets, labor: labor_item }
+      activated = self.class.case_type_for(@account).nil?
+      type = case_type
+      labor = labor_item
+      { case_type: type, created_types: create_presets, labor: labor, activated: activated, labor_created: labor.previously_new_record? }
     end
   end
 
@@ -45,10 +51,23 @@ class Workshop::Setup
     account.capability?(:workshop) && case_type_for(account).present?
   end
 
+  # Cómo va el taller: si ya tiene su tipo de caso y cuántos tipos de equipo activos hay (sin uno no se puede recibir).
+  def self.status(account)
+    { 'active' => case_type_for(account).present?, 'equipment_types' => EquipmentType.where(account_id: account.id, active: true).count }
+  end
+
   private
 
   def case_type
-    self.class.case_type_for(@account) || create_case_type
+    self.class.case_type_for(@account) || reopen_case_type || create_case_type
+  end
+
+  # El que se retiró al deshacer una construcción (tenía órdenes): se vuelve a usar en lugar de crear otro igual.
+  def reopen_case_type
+    type = @account.case_types.where(case_class: :work_order, name: [TYPE_NAME, SPARE_NAME]).where.not(retired_at: nil).order(:id).find(&:workshop?)
+    return if type.nil? || name_taken?(type.name)
+
+    type.tap { |t| t.update!(retired_at: nil) }
   end
 
   def create_case_type
@@ -62,8 +81,10 @@ class Workshop::Setup
 
   def unique_name
     taken = @account.case_types.pluck(:name).map(&:downcase)
-    taken.include?(TYPE_NAME.downcase) ? "#{TYPE_NAME} (taller)" : TYPE_NAME
+    taken.include?(TYPE_NAME.downcase) ? SPARE_NAME : TYPE_NAME
   end
+
+  def name_taken?(name) = @account.case_types.active.exists?(['LOWER(name) = ?', name.downcase])
 
   def create_presets
     have = equipment_types.pluck(:preset, :name)

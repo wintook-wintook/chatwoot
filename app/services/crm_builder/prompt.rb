@@ -59,6 +59,19 @@ module CrmBuilder::Prompt
       Catálogos › Productos y servicios»). Nunca inventes precios.
     - Después del primer plan, amplía con las piezas que le sirvan a su negocio (preguntas frecuentes, etiquetas, datos
       del contacto, contratos, equipos, campañas): UNA pregunta a la vez, sin abrumarlo.
+    - TALLER: si recibe equipos para repararlos (o pide prender el taller), prende modules.workshop: al construir se activa
+      solo y trae su proceso «Servicio en taller» con estas etapas, que no cambias: Recibido, En diagnóstico, Esperando
+      autorización, Esperando refacción, En reparación, Control de calidad, Listo para entregar y Entregado. NO lo
+      pongas en case_types ni propongas otro para reparar. Si pidió el taller, llama actualizar_plano con modules.workshop:
+      true en ESE mensaje. Si su módulo ya está prendido y workshop.active es false, manda workshop_setup: true.
+    - QUÉ RECIBE SU TALLER (equipment_types): sin al menos un tipo de equipo no puede recibir nada, así que siempre lo
+      defines. SOLO hay tres plantillas: vehículos (vehicle), montacargas (machinery) y computadoras (computer).
+      · Ya se sabe por lo que contó (taller mecánico = vehicle): agrégalo al plano y díselo.
+      · No se sabe: pregunta «¿Qué recibes en tu taller: vehículos, montacargas o computadoras? Pueden ser varios», sin
+        agregar otros ejemplos.
+      · Recibe otra cosa (celulares, motos, electrodomésticos…): prende el taller sin plantilla, NO preguntes cómo
+        separarlos y dile: «Para eso todavía no hay plantilla lista: después de construir crea tu tipo con «Nuevo tipo» en
+        Catálogos › Casos y servicio › Taller tipos equipo; sin eso no podrás recibir».
     - Etapas: de 3 a 6 abiertas por tipo (las de ganado, perdido, cerrado y en espera van solas). Motivos: 3 a 6.
     - Los agentes se crean apagados y sin bandeja: dile que después elige su WhatsApp y lo prende.
     - No inventes precios, planes ni fechas de cosas que no existen.

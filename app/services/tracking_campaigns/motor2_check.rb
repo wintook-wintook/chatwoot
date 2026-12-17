@@ -5,9 +5,10 @@
 #
 #   TrackingCampaigns::Motor2Check.new(campaign).call → [{ key:, level: 'ok' | 'warning' | 'error', text: }]
 #   #ready? → sin rojos
-class TrackingCampaigns::Motor2Check
+class TrackingCampaigns::Motor2Check # rubocop:disable Metrics/ClassLength
   include TrackingCampaigns::Motor2RelayCheck
   include TrackingCampaigns::Motor2SendRulesCheck
+  include TrackingCampaigns::Motor2LeadCheck
 
   def initialize(campaign)
     @campaign = campaign
@@ -16,8 +17,8 @@ class TrackingCampaigns::Motor2Check
   end
 
   # Cada parte por separado: si una truena, sale como aviso (con la causa en el log) y la revisión sigue.
-  PARTS = %i[seller ai offer knowledge appointment email_choices audience send_rules channel list_items domain_items touch_items plan_whatsapp_flow
-             plan_seller_templates plan_cost relay window validity plan_capacity reminders].freeze
+  PARTS = %i[seller ai offer knowledge appointment lead email_choices audience send_rules channel list_items domain_items touch_items
+             plan_whatsapp_flow plan_seller_templates plan_cost relay window validity plan_capacity reminders].freeze
 
   # Lo que pide la pantalla. sends: cuándo sale de verdad («lunes 14/12 a las 9:00»), nil si sale en cuanto se lanza.
   def report = { items: call, sends: dates.sends, asked: dates.asked }
@@ -44,8 +45,8 @@ class TrackingCampaigns::Motor2Check
 
   PART_NAMES = { domain_items: 'el dominio del correo', touch_items: 'los toques', knowledge: 'lo que sabe y sus archivos',
                  plan_whatsapp_flow: 'el flujo de WhatsApp', plan_seller_templates: 'las plantillas', plan_cost: 'el costo',
-                 plan_capacity: 'la capacidad', list_items: 'la lista', reminders: 'los recordatorios',
-                 email_choices: 'los botones del correo', send_rules: 'las reglas de envío' }.freeze
+                 plan_capacity: 'la capacidad', list_items: 'la lista', reminders: 'los recordatorios', send_rules: 'las reglas de envío',
+                 email_choices: 'los botones del correo', lead: 'las preguntas y la oportunidad' }.freeze
 
   %i[whatsapp_flow seller_templates cost capacity].each { |name| define_method(:"plan_#{name}") { plan.public_send(name) } }
 
@@ -79,7 +80,7 @@ class TrackingCampaigns::Motor2Check
     item(:appointment, 'error', 'La meta es agendar cita, pero no hay con quién: elige los calendarios en «Cuando le interesa».')
   end
 
-  # Generar citas por correo: «Agendar mi cita» necesita la página de reservas del tipo de cita (TrackingCampaigns::EmailChoices).
+  # Conseguir prospectos por correo: «Agendar mi cita» necesita la página de reservas del tipo de cita (TrackingCampaigns::EmailChoices).
   def email_choices
     choices = TrackingCampaigns::EmailChoices
     return nil unless choices.applies?(@campaign)
