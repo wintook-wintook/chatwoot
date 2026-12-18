@@ -23,6 +23,7 @@ import SubTabs from './SubTabs.vue';
 import AgentVoice from './AgentVoice.vue';
 import AgentTone from './AgentTone.vue';
 import InboxEscalation from './InboxEscalation.vue';
+import ShareDemoButton from 'dashboard/components/agentDemos/ShareDemoButton.vue'; // liga de prueba para prospectos
 import AgentBusiness from './AgentBusiness.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
 import PriceQuote, { flowOf, settingsFor } from './PriceQuote.vue';
@@ -164,6 +165,7 @@ const blank = kind => ({
 export default {
   name: 'ReadyAgentModal',
   components: {
+    ShareDemoButton,
     AppointmentTypePicker,
     ReplyWait,
     AgentFiles,
@@ -1731,6 +1733,11 @@ export default {
               class="text-sm font-medium text-slate-800 dark:text-slate-100"
               >{{ t('TEST.TITLE') }}</span
             >
+            <ShareDemoButton
+              :agent-id="agent ? agent.id : null"
+              :agent-name="agent ? agent.name : ''"
+              class="ml-auto mr-2"
+            />
             <button
               type="button"
               class="text-xs text-woot-600 hover:underline"

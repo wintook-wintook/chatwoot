@@ -108,7 +108,9 @@
         "NAME": "Name",
         "OBJECTIVE": "Objective",
         "FILE": "File",
-        "DOC_KIND": "File type"
+        "DOC_KIND": "File type",
+        "AGENT": "Agent",
+        "DAYS": "Days valid"
       },
       "OUTCOMES": {
         "won": "Won",
@@ -182,7 +184,8 @@
       "add_client_link": "Add link to client files",
       "create_client_doc": "Create a document in the client file",
       "bi_decision": "Control board proposal",
-      "FILE_MESSAGE": "Message with the file"
+      "FILE_MESSAGE": "Message with the file",
+      "agent_demo_link": "Agent test link"
     },
     "SETTINGS": {
       "TITLE": "Assistant",

@@ -16,6 +16,7 @@
     "ASSIGNEE_TYPE_TABS": {
       "me": "Mine",
       "unassigned": "Unassigned",
+      "campaign": "In campaign",
       "all": "All"
     },
     "CHAT_STATUS_FILTER_ITEMS": {

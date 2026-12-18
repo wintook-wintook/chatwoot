@@ -8,11 +8,13 @@
 -->
 <script>
 import ReadyAgentsAPI from 'dashboard/api/readyAgents';
+import ShareDemoButton from 'dashboard/components/agentDemos/ShareDemoButton.vue'; // liga de prueba para prospectos
 
 const T = 'READY_AGENTS';
 
 export default {
   name: 'ReadyAgentChat',
+  components: { ShareDemoButton },
   props: {
     payload: { type: Function, required: true },
     agentId: { type: Number, default: null },
@@ -122,6 +124,7 @@ export default {
       <span class="text-sm font-medium text-slate-800 dark:text-slate-100">
         {{ t('TEST.TITLE') }}
       </span>
+      <ShareDemoButton :agent-id="agentId" class="ml-auto mr-2" />
       <button
         type="button"
         class="text-xs text-woot-600 hover:underline"

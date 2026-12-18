@@ -10,6 +10,7 @@
 #  contact_type          :integer          default("visitor")
 #  country_code          :string           default("")
 #  custom_attributes     :jsonb
+#  driver_token          :string
 #  email                 :string
 #  email_bounce_reason   :string
 #  email_bounced_at      :datetime
@@ -35,6 +36,7 @@
 #  index_contacts_on_account_id                          (account_id)
 #  index_contacts_on_account_id_and_last_activity_at     (account_id,last_activity_at DESC NULLS LAST)
 #  index_contacts_on_blocked                             (blocked)
+#  index_contacts_on_driver_token                        (driver_token) UNIQUE WHERE (driver_token IS NOT NULL)
 #  index_contacts_on_list_quarantine                     (account_id,list_quarantine) WHERE list_quarantine
 #  index_contacts_on_lower_email_account_id              (lower((email)::text), account_id)
 #  index_contacts_on_name_email_phone_number_identifier  (name,email,phone_number,identifier) USING gin
@@ -69,6 +71,8 @@ class Contact < ApplicationRecord # rubocop:disable Metrics/ClassLength -- ya pa
             format: { with: /\+[1-9]\d{1,14}\z/, message: I18n.t('errors.contacts.phone_number.invalid') }
 
   belongs_to :account
+  # Cuentas alternas: hasta 50 contactos (los que llegan por un mensaje sí entran: Alternates::Limits.inbound)
+  validate :alternate_contact_limit, on: :create
   # Responsable fijo: sus conversaciones y sus casos nuevos van con esta persona
   # (ver ContactOwnerAssignment). Se limpia si sale de la cuenta.
   belongs_to :owner, class_name: 'User', optional: true
@@ -277,6 +281,13 @@ class Contact < ApplicationRecord # rubocop:disable Metrics/ClassLength -- ya pa
 
   # ¿Trabaja con esa organización (principal o relacionada)?
   def works_with?(organization_id) = organization_id.present? && organization_ids_all.include?(organization_id.to_i)
+
+  def alternate_contact_limit
+    return if Alternates::Limits.inbound? || !account&.alternate?
+    return if account.contacts.count < Alternates::CONTACT_LIMIT
+
+    errors.add(:base, I18n.t('alternates.errors.contacts', limit: Alternates::CONTACT_LIMIT))
+  end
 
   private
 

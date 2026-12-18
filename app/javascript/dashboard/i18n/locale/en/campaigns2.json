@@ -195,6 +195,9 @@
       "HOURS": "hours",
       "DAYS": "days",
       "TOUCHES_HINT": "0 = only the first message. As soon as they reply, no more reminders go out: the seller takes over.",
+      "RESOLVE_DAYS": "If they never reply, their conversation resolves itself after",
+      "RESOLVE_DAYS_UNIT": "days from the last message",
+      "RESOLVE_DAYS_HINT": "So they don't stay open in Conversations › «In campaign». 0 = never. If they reply later, the conversation reopens and the AI handles it.",
       "TEMPLATE_FOR": "Template for reminder {n}",
       "TEMPLATE_PICK": "Choose the approved template",
       "NO_TEMPLATES": "This inbox has no approved templates. Create them in Settings › Inboxes › Templates (or «Create with Dali»).",
@@ -433,9 +436,17 @@
       "CAP": "up to {n} a day",
       "NO_CAP": "no daily cap",
       "WARMUP": "warming up the domain",
-      "FROM": "They come from the sending rules of the inbox «{inbox}» (Settings › Inboxes › Sending rules). Below, and in «When and launch», you change them just for this campaign.",
-      "FROM_QUICK": "They come from the sending rules of the inbox «{inbox}» (Settings › Inboxes › Sending rules). To change them just for this campaign: See all settings.",
-      "ALL_CHANNELS": "Also count campaigns from other channels"
+      "FROM_QUICK": "Taken from the «{inbox}» inbox. To change them for this campaign only: See all settings.",
+      "ALL_CHANNELS": "Also count campaigns from other channels",
+      "BOX_TITLE": "Sending rules",
+      "FROM_INBOX": "Taken from the «{inbox}» inbox (Settings › Inboxes › Sending rules). Change them here for this campaign only.",
+      "OWN_ONLY": "This campaign's own (choose the channel to take its inbox's rules).",
+      "OWN": "This campaign only",
+      "BACK": "back to the inbox's: {value}",
+      "DIFFERS": "This campaign has {n} rule(s) different from its inbox.",
+      "USE_INBOX": "Use all of the inbox's",
+      "NO_WARMUP": "no domain warm-up",
+      "RESTING": "{n} of those it reaches won't get it: another campaign wrote to them less than {days} days ago. Change the rest in «Test and launch» › Sending rules."
     },
     "RESULTS": {
       "TITLE": "Campaign",
@@ -873,7 +884,13 @@
         "due_amount": "Amount due",
         "offer_until": "Promotion valid until",
         "ai": "AI (from the reminder text)",
-        "event_link": "Event link"
+        "event_link": "Event link",
+        "notice_when": "When it ends (today or tomorrow)",
+        "campaign_link": "Campaign link",
+        "appointment_date": "Appointment day and time",
+        "appointment_with": "Who the appointment is with",
+        "appointment_place": "Appointment place",
+        "appointment_link": "Video call link"
       },
       "PREVIEW": {
         "STEP_1": "First message",
@@ -909,7 +926,11 @@
       "SAME_TEMPLATE": "Same as the first message",
       "FIXED_TEXT_EMPTY": "This text is missing: write it or pick where it comes from.",
       "SOURCES_SAMPLE": {
-        "ai": "[written by AI]"
+        "ai": "[written by AI]",
+        "notice_when": "mañana",
+        "appointment_date": "viernes 18 de diciembre, 10:00",
+        "appointment_with": "Ana",
+        "appointment_place": "Your address"
       }
     },
     "KNOWLEDGE": {
@@ -1645,7 +1666,7 @@
       "later": "On another date",
       "HOURS": "Only during working hours",
       "HOURS_HINT": "The inbox's; if it has none, 9 am to 7 pm Monday to Friday.",
-      "LIMITS": "Limits (optional)",
+      "LIMITS": "When it ends (optional)",
       "CAP": "Maximum messages per day",
       "NO_CAP": "No maximum",
       "REST": "Do not message if another campaign did less than",

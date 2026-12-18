@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_18_110000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_18_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -105,6 +105,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_18_110000) do
     t.jsonb "limits", default: {}
     t.jsonb "custom_attributes", default: {}
     t.integer "status", default: 0
+    t.integer "parent_account_id"
+    t.index ["parent_account_id"], name: "index_accounts_on_parent_account_id"
     t.index ["status"], name: "index_accounts_on_status"
   end
 
@@ -164,6 +166,44 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_18_110000) do
     t.integer "bot_type", default: 0
     t.jsonb "bot_config", default: {}
     t.index ["account_id"], name: "index_agent_bots_on_account_id"
+  end
+
+  create_table "agent_demo_chats", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "agent_demo_link_id", null: false
+    t.bigint "conversation_id"
+    t.bigint "contact_id"
+    t.string "token", null: false
+    t.string "ip_digest"
+    t.jsonb "state", default: {}, null: false
+    t.integer "messages_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_agent_demo_chats_on_account_id"
+    t.index ["agent_demo_link_id"], name: "index_agent_demo_chats_on_agent_demo_link_id"
+    t.index ["contact_id"], name: "index_agent_demo_chats_on_contact_id"
+    t.index ["conversation_id"], name: "index_agent_demo_chats_on_conversation_id"
+    t.index ["token"], name: "index_agent_demo_chats_on_token", unique: true
+  end
+
+  create_table "agent_demo_links", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "tracking_template_id", null: false
+    t.bigint "created_by_id"
+    t.string "name", null: false
+    t.string "token", null: false
+    t.datetime "expires_at", null: false
+    t.integer "max_messages", default: 40, null: false
+    t.integer "daily_chats", default: 30, null: false
+    t.boolean "active", default: true, null: false
+    t.integer "opens_count", default: 0, null: false
+    t.integer "chats_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_agent_demo_links_on_account_id"
+    t.index ["created_by_id"], name: "index_agent_demo_links_on_created_by_id"
+    t.index ["token"], name: "index_agent_demo_links_on_token", unique: true
+    t.index ["tracking_template_id"], name: "index_agent_demo_links_on_tracking_template_id"
   end
 
   create_table "agent_test_batches", force: :cascade do |t|
@@ -4730,8 +4770,16 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_18_110000) do
   add_foreign_key "account_users", "access_roles", on_delete: :nullify
   add_foreign_key "account_users", "contacts", column: "agent_contact_id"
   add_foreign_key "account_users", "crm_lookups", column: "price_list_id", on_delete: :nullify
+  add_foreign_key "accounts", "accounts", column: "parent_account_id", on_delete: :nullify
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "agent_demo_chats", "accounts", on_delete: :cascade
+  add_foreign_key "agent_demo_chats", "agent_demo_links", on_delete: :cascade
+  add_foreign_key "agent_demo_chats", "contacts", on_delete: :nullify
+  add_foreign_key "agent_demo_chats", "conversations", on_delete: :nullify
+  add_foreign_key "agent_demo_links", "accounts", on_delete: :cascade
+  add_foreign_key "agent_demo_links", "tracking_templates", on_delete: :cascade
+  add_foreign_key "agent_demo_links", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "agent_test_batches", "accounts"
   add_foreign_key "agent_test_batches", "tracking_templates"
   add_foreign_key "agent_test_batches", "users", column: "created_by_id"

@@ -66,9 +66,22 @@ class AccountUser < ApplicationRecord
   # feat/chat_interno (plan v2): si la cuenta ya tiene «Interno», el agente nuevo entra a él.
   after_create_commit -> { InternalChannel::Setup.new(account).call if Channel::Internal.exists?(account_id: account_id) }
   after_destroy :notify_deletion, :remove_user_from_account, :remove_internal_chat_memberships
+  # Cuentas alternas: quien sale de la principal sale también de sus alternas.
+  after_destroy_commit -> { Alternates::Membership.leave_principal!(self) unless account&.alternate? }
   after_save :update_presence_in_redis, if: :saved_change_to_availability?
 
   validates :user_id, uniqueness: { scope: :account_id }
+  validate :alternate_member, on: :create # Cuentas alternas: solo usuarios de la principal, puestos por su Administrador
+
+  # Cuentas alternas (2026-12-18): en una alterna nadie invita (ni su Administrador); los usuarios los escoge el
+  # Administrador de la principal (Alternates::Manager) y solo pueden ser usuarios de la principal.
+  def alternate_member
+    return unless account&.alternate?
+    return errors.add(:base, I18n.t('alternates.errors.invite')) unless Alternates::Membership.allowed?
+    return if account.parent_account_id && AccountUser.exists?(account_id: account.parent_account_id, user_id: user_id)
+
+    errors.add(:base, I18n.t('alternates.errors.invite'))
+  end
 
   def create_notification_setting
     setting = user.notification_settings.new(account_id: account.id)

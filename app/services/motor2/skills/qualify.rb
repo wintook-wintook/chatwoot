@@ -241,7 +241,7 @@ class Motor2::Skills::Qualify < Motor2::Skills::Base
     return { ok: true, nota: 'Ya estaba calificado: no lo repitas; contesta lo que pregunte.' } if state['qualified']
 
     missing = config.function&.missing_contact(@turn.conversation&.contact, @turn.noted_contact) || []
-    return { error: "Antes de calificarlo pídele su #{missing.join(' y ')} (con naturalidad) y guárdalo con actualizar_contacto." } if missing.any?
+    return { error: missing_note(missing) } if missing.any?
 
     self.class.note_temperature(state, args['temperatura'])
     state['qualified'] = true
@@ -250,6 +250,15 @@ class Motor2::Skills::Qualify < Motor2::Skills::Base
     return { ok: true, nota: Motor2::Skills::Finish::CLOSING_NOTE } if closing_now?
 
     { ok: true, nota: 'Listo. Ahora escribe solo el mensaje final para el cliente.' }
+  end
+
+  # 2026-12-17 (Seminuevos Valera): pedía los datos en lugar de contestar («¿dónde están?» → «¿me das tu nombre?»). Primero
+  # lo que preguntó, con lo que trajeron las fuentes; los datos, al final del mismo mensaje.
+  def missing_note(missing)
+    data = missing.join(' y ')
+    "Todavía no lo califiques: falta su #{data}. En ESTE mensaje primero contesta lo que preguntó o pidió, con lo que " \
+      'encontraste (si una respuesta de la empresa trae una liga, mándala tal cual); al final pídele su ' \
+      "#{data} con naturalidad. Cuando lo dé, guárdalo con actualizar_contacto y entonces califícalo."
   end
 
   def closing_now?

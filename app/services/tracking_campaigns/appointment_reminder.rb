@@ -6,13 +6,15 @@
 # si no, el mensaje fijo (con {{nombre}} {{cuando}} {{con}}; vacío, el de fábrica). Pasadas 24 h, su plantilla (o la del
 # aviso de la cita del vendedor; Motor2::LateMessage). Solo el recordatorio: el «¿otro horario?» si no llegó sigue igual.
 #
-#   brief['appointment_reminder'] = { 'ai' => true, 'text' => '', 'template' => '' }
+#   brief['appointment_reminder'] = { 'ai' => true, 'text' => '', 'template' => '', 'template_vars' => { … } }
+#     template_vars  de dónde sale cada variable de esa plantilla (TrackingCampaigns::NoticeVars, 2026-12-17)
 #   TrackingCampaigns::AppointmentReminder.text_for(tracking, meeting) → '…' | nil (no es de una campaña así)
 module TrackingCampaigns::AppointmentReminder
   KEY = 'appointment_reminder'
   KINDS = %w[offer appointments reactivate].freeze
   DEFAULT = '¡Hola {{nombre}}! Te recuerdo tu cita del {{cuando}} con {{con}}. ¿Nos confirmas que sí llegas?'
   MAX_TEXT = 600
+  VAR_SOURCES = %w[offer_what appointment_date appointment_with appointment_place appointment_link].freeze
   BOOL = ActiveModel::Type::Boolean.new
 
   module_function
@@ -20,13 +22,24 @@ module TrackingCampaigns::AppointmentReminder
   def sanitize(raw)
     raw = raw.is_a?(Hash) ? raw.stringify_keys : {}
     { 'ai' => raw.key?('ai') ? BOOL.cast(raw['ai']) || false : true, 'text' => raw['text'].to_s.strip.first(MAX_TEXT),
-      'template' => raw['template'].to_s.strip.first(200) }
+      'template' => raw['template'].to_s.strip.first(200),
+      'template_vars' => TrackingCampaigns::NoticeVars.sanitize(raw['template_vars'], VAR_SOURCES) }
   end
 
   # La plantilla para quien no ha escrito en 24 h (nil: la del vendedor).
   def template(tracking)
     campaign = tracking.tracking_campaign
     applies?(campaign) ? config(campaign)['template'].presence : nil
+  end
+
+  # Las variables de esa plantilla que eligió la empresa, con los datos de la cita.
+  def template_values(tracking, meeting)
+    return {} unless template(tracking)
+
+    config = config(tracking.tracking_campaign)
+    own = { 'appointment_date' => -> { values(tracking, meeting)['cuando'] }, 'appointment_with' => -> { values(tracking, meeting)['con'] },
+            'appointment_place' => -> { meeting.location }, 'appointment_link' => -> { meeting.meeting_url } }
+    TrackingCampaigns::NoticeVars.values(config, config['template'], tracking, own)
   end
 
   def config(campaign) = sanitize(campaign.brief.to_h[KEY])

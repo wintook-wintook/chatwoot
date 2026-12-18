@@ -8,6 +8,7 @@ import { BUS_EVENTS } from 'shared/constants/busEvents';
 import WootKeyShortcutModal from 'dashboard/components/widgets/modal/WootKeyShortcutModal.vue';
 import AddAccountModal from 'dashboard/components/layout/sidebarComponents/AddAccountModal.vue';
 import AccountSelector from 'dashboard/components/layout/sidebarComponents/AccountSelector.vue';
+import AlternateBanner from 'dashboard/components/alternates/AlternateBanner.vue'; // Cuentas alternas: la franja
 import AddLabelModal from 'dashboard/routes/dashboard/settings/labels/AddLabel.vue';
 import NotificationPanel from 'dashboard/routes/dashboard/notifications/components/NotificationPanel.vue';
 import { useUISettings } from 'dashboard/composables/useUISettings';
@@ -25,6 +26,7 @@ export default {
     CommandBar,
     WootKeyShortcutModal,
     AddAccountModal,
+    AlternateBanner,
     AccountSelector,
     AddLabelModal,
     NotificationPanel,
@@ -221,6 +223,7 @@ export default {
           class="shrink-0"
         />
       </button>
+      <AlternateBanner />
       <!-- Dali siempre a la vista; la pantalla toma el alto que queda. -->
       <AssistantTopBar />
       <div class="flex flex-1 w-full min-h-0 overflow-hidden">

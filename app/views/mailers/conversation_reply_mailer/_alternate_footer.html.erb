@@ -1,0 +1,4 @@
+<%# Cuentas alternas (2026-12-18): lo que sale de una cuenta de prueba lo dice al pie. %>
+<% if @account&.alternate? %>
+  <p style="margin-top: 24px; font-size: 12px; color: #64748b;"><%= t('alternates.email_footer') %></p>
+<% end %>

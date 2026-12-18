@@ -31,4 +31,13 @@ RSpec.describe KnowledgeBase::LinkGuard do
     expect(quitadas).to eq(['https://neoclase.com/plan-ri.pdf'])
     expect(texto).to eq('Revisa el plan de estudios de la carrera.')
   end
+
+  # 2026-12-17 (Seminuevos Valera): lo que regresa la búsqueda se ve en JSON; la liga del catálogo de WhatsApp va seguida de
+  # un salto de línea («\\n») y se quitaba aunque el agente la copió de la respuesta de la empresa.
+  it 'una liga que vio dentro de un JSON (seguida de \\n) no se quita' do
+    seen = [{ texto: "Te comparto nuestro catálogo.\n\nhttps://wa.me/c/5213324497975\n\n¿Te interesa alguna unidad?" }].to_json
+    reply = "Claro que sí. Te comparto nuestro catálogo.\n\nhttps://wa.me/c/5213324497975"
+
+    expect(described_class.call(reply, seen)).to eq([reply, []])
+  end
 end

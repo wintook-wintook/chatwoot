@@ -150,6 +150,12 @@ describe('OfferInterest', () => {
     const text = w.find('[data-test=interest-summary]').text();
     expect(text).toContain('SUMMARY_ASK_ONE');
     expect(text).toContain('SUMMARY_OPPORTUNITY');
-    expect(mount().find('leadoptions-stub').exists()).toBe(false);
+    // 2026-12-18: Vender productos (offer) también las tiene; Reactivar, no.
+    expect(mount().find('leadoptions-stub').exists()).toBe(true);
+    expect(
+      mount({ brief: { kind: 'reactivate' } })
+        .find('leadoptions-stub')
+        .exists()
+    ).toBe(false);
   });
 });

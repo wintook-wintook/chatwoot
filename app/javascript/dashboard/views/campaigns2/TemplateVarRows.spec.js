@@ -1,6 +1,8 @@
 import { shallowMount, mount } from '@vue/test-utils';
 import TemplateVarRows from './TemplateVarRows.vue';
 import EventReminders from './EventReminders.vue';
+import LastCall from './LastCall.vue';
+import AppointmentReminder from './AppointmentReminder.vue';
 
 // 2026-12-16: en «Antes del evento» y «Si contestó y luego se calla» se elige de dónde sale cada variable.
 const tpl = { name: 'aviso_evento', body: 'Hola {{1}}, {{2}} en {{3}}' };
@@ -71,5 +73,71 @@ describe('Antes del evento', () => {
       2: { source: 'ai', text: '' },
     });
     expect(brief.reminders.template).toBe('aviso_evento');
+  });
+});
+
+// 2026-12-17: lo mismo en «Último aviso» y «Antes de su cita» (Conseguir prospectos, Vender productos y Reactivar).
+describe('Los avisos con plantilla', () => {
+  const body = 'Hola {{1}}, {{oferta}} {{cuando}} {{liga}} {{5}}';
+  const notice = (component, brief, extra = {}) =>
+    mount(component, {
+      propsData: {
+        brief,
+        isWhatsapp: true,
+        templates: ['aviso'],
+        templateObjects: [
+          { name: 'aviso', body },
+          { name: 'sin_variables', body: 'Hola' },
+        ],
+        ...extra,
+      },
+      mocks: {
+        $t: key => key,
+        $route: { params: { accountId: 1 } },
+        $store: { getters: { 'accounts/hasCapability': () => false } },
+      },
+      stubs: { MessageChoice: true, TemplateEye: true },
+    });
+
+  it('Último aviso: salen sus variables y se guardan en last_call', async () => {
+    const w = notice(LastCall, {
+      valid_until: '2026-12-20',
+      offer_what: 'Clima',
+      last_call: { template: 'aviso' },
+    });
+    const saved = w.emitted('update:brief')[0][0].last_call;
+    expect(saved.template).toBe('aviso');
+    const sources = Object.values(saved.template_vars.aviso).map(r => r.source);
+    expect(sources.sort()).toEqual(
+      [
+        'contact_first_name',
+        'offer_what',
+        'notice_when',
+        'campaign_link',
+        'ai',
+      ].sort()
+    );
+    await w.setProps({
+      brief: {
+        valid_until: '2026-12-20',
+        last_call: { template: 'sin_variables' },
+      },
+    });
+    expect(w.find('[data-test=template-vars]').exists()).toBe(false);
+  });
+
+  it('Antes de su cita: con los datos de la cita', () => {
+    const w = notice(
+      AppointmentReminder,
+      { appointment_reminder: { template: 'aviso' } },
+      { attend: { settings: {} } }
+    );
+    const saved = w.emitted('update:brief')[0][0].appointment_reminder;
+    expect(saved.template_vars.aviso.cuando.source).toBe('appointment_date');
+    expect(saved.template_vars.aviso.liga.source).toBe('appointment_link');
+    const options = w.findAll('select').at(1).findAll('option');
+    expect(options.wrappers.map(o => o.element.value)).toContain(
+      'appointment_with'
+    );
   });
 });

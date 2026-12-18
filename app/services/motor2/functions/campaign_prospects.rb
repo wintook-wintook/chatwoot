@@ -12,7 +12,8 @@ module Motor2::Functions::CampaignProspects
 
   def purpose_text = prospects? ? PROSPECTS_TEXT : self.class::PURPOSE_TEXT[voice]
 
-  def lead = purpose == TrackingCampaigns::LeadOptions::KIND ? answer(:lead).to_h : {}
+  # Las preguntas y la oportunidad: Conseguir prospectos y, desde 2026-12-18, Ofrecer y Vender productos.
+  def lead = TrackingCampaigns::LeadOptions.kind?(purpose) ? answer(:lead).to_h : {}
 
   def lead_questions
     return [] unless lead['ask']

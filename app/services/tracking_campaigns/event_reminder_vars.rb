@@ -9,16 +9,6 @@ module TrackingCampaigns::EventReminderVars
   module_function
 
   def values(config, template, tracking, link:)
-    rules = config.to_h.dig('template_vars', template.to_s).to_h
-    rules.transform_values { |rule| value(rule, tracking, link) }.compact_blank
-  end
-
-  def value(rule, tracking, link)
-    case rule['source']
-    when 'ai' then nil
-    when 'event_link' then link.call
-    when 'text' then rule['text'].to_s.strip
-    else TrackingCampaigns::TemplateVars.value(tracking.tracking_campaign, tracking.contact, rule)
-    end
+    TrackingCampaigns::NoticeVars.values(config, template, tracking, { 'event_link' => link })
   end
 end

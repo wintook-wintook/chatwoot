@@ -45,6 +45,6 @@ class Surveys::PublicContact
     attrs = { name: name.to_s.strip.first(120).presence || phone || email, email: email, phone_number: phone }
     attrs[:contact_type] = :lead if lead
     attrs[:owner_id] = owner_id if owner_id && @account.users.exists?(id: owner_id)
-    @account.contacts.create!(attrs)
+    Alternates::Limits.inbound { @account.contacts.create!(attrs) } # cuenta alterna: quien llega por la página entra
   end
 end

@@ -182,6 +182,35 @@ RSpec.describe Motor2::Skills::Lead do
     end
   end
 
+  # 2026-12-18: Ofrecer y Vender productos (kind offer) también pueden llevar preguntas y oportunidad.
+  context 'when es Vender productos con preguntas y oportunidad' do
+    let(:brief) { { 'kind' => 'offer', 'offer_goal' => 'relay', 'relay' => 'person', 'relay_user_id' => seller.id, 'lead' => lead } }
+
+    it 'le hace sus preguntas, lo pasa y crea la oportunidad; Resultados lo cuenta como logrado' do
+      expect(campaign.brief['lead']).to include('ask' => true, 'opportunity' => true)
+      expect(interested!).to end_with('¿Qué necesitas?')
+
+      extracted(1 => 'veinte cajas', 2 => 'esta semana')
+      says('veinte cajas, esta semana', answer('¡Perfecto!'))
+      expect(tracking.reload.outcome).to eq('relayed: person')
+      expect(opportunities.sole.description).to include('¿Qué necesitas? veinte cajas')
+      expect(TrackingCampaigns::Motor2Results.new(campaign).call[:kind]).to include(achieved: 1, opportunities: 1)
+    end
+  end
+
+  context 'when es Vender productos sin preguntas (como antes)' do
+    let(:brief) { { 'kind' => 'offer', 'offer_goal' => 'relay', 'relay' => 'person', 'relay_user_id' => seller.id } }
+
+    it 'lo pasa de inmediato y «Lo lograron» ya cuenta al que se pasó' do
+      says('me interesa', tool_call('le_interesa', resumen: 'Quiere cajas'), answer('¡Con gusto! En un momento te contactan.'))
+      expect(tracking.reload.outcome).to eq('relayed: person')
+      expect(opportunities).to be_empty
+      results = TrackingCampaigns::Motor2Results.new(campaign).call
+      expect(results[:kind]).to include(achieved: 1)
+      expect(results[:funnel]).not_to have_key(:opportunities)
+    end
+  end
+
   context 'when lo recibe un agente que ya crea la oportunidad' do
     let(:brief) { { 'kind' => 'appointments', 'offer_goal' => 'relay', 'relay' => 'agent', 'lead' => lead.merge('ask' => false) } }
 

@@ -68,6 +68,11 @@ Rails.application.routes.draw do
           resources :agents, only: [:index, :create, :update, :destroy] do
             post :bulk_create, on: :collection
           end
+          # Cuentas alternas (2026-12-18): desde la principal y, dentro de la alterna, la entrada con su rol
+          resources :alternate_accounts, only: [:index, :create, :update, :destroy]
+          resource :alternate_entry, only: [:show, :create]
+          # Liga de prueba de un agente (2026-12-18): «Compartir prueba» en el probador
+          resources :agent_demo_links, only: [:index, :create, :update]
           # Plan-Roles-Permisos — Ajustes › Roles
           resources :access_roles, only: [:index, :update] do
             post :restore, on: :member
@@ -1693,6 +1698,12 @@ Rails.application.routes.draw do
   get  'respuesta/:choice/:token', to: 'public/campaign_choices#show', as: :public_campaign_choice, constraints: { choice: /agendar|dudas|no/ }
   post 'respuesta/:choice/:token', to: 'public/campaign_choices#create', constraints: { choice: /agendar|dudas|no/ }
   # Campaña con IA — Encuesta por correo (TrackingCampaigns::SurveyLink): GET las preguntas, POST las guarda
+  # Liga de prueba de un agente (2026-12-18): el prospecto platica con el agente sin canal (Public::AgentDemosController)
+  get  'prueba/:token', to: 'public/agent_demos#show', as: :public_agent_demo
+  post 'prueba/:token/platica', to: 'public/agent_demos#start'
+  post 'prueba/:token/mensajes', to: 'public/agent_demos#say'
+  get  'prueba/:token/mensajes', to: 'public/agent_demos#poll'
+  post 'prueba/:token/datos', to: 'public/agent_demos#visitor'
   # Plan-Agenda-Citas (Agenda avanzada) — la página pública de reservas de un tipo de cita
   get  'reservar/:token', to: 'public/bookings#show', as: :public_booking
   post 'reservar/:token', to: 'public/bookings#create'

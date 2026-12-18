@@ -12,6 +12,24 @@
 # En cada PR: lo que cambia lo que el usuario ve o hace lleva su `news:` en la capacitación; los arreglos, aquí.
 # rake academy:check revisa este archivo.
 versions:
+  - version: '2026.12.18'
+    date: 2026-12-18
+    summary: Cuentas alternas para practicar, probar roles y hacer demos, y una liga para que un prospecto pruebe tu agente de IA sin WhatsApp.
+    corrections:
+      - En el selector de empresa, «Nueva cuenta» dejaba a cualquier usuario crear una empresa aparte, sin relación con la suya ni licencia; ahora ahí el Administrador crea cuentas alternas.
+      - En los Resultados de Vender productos (y Reactivar), «Lo lograron» no contaba a los que se pasaron a una persona ni a los que agendaron cita: con esas metas salía casi en cero.
+      - Atención a prospectos, cuando faltaban los datos obligatorios, pedía el nombre en lugar de contestar al preguntar por horarios; ahora primero contesta y al final pide los datos.
+  - version: '2026.12.17.2'
+    date: 2026-12-17
+    summary: Las plantillas de los avisos de tus campañas ya te dejan elegir qué lleva cada variable.
+    corrections:
+      - En Conseguir prospectos y Vender productos, al elegir una plantilla en «Último aviso» o en «Antes de su cita» no se podía elegir qué llevaba cada variable.
+      - En las campañas por correo, el asunto propio del segundo correo (y los siguientes) se borraba al volver a abrir la campaña y guardarla.
+      - Si a un contacto que ya había pasado a una persona le llegaba otra campaña, su correo contaba como «la vendedora ya lo atendió» y el Agente IA dejaba de contestarle.
+      - La nota «… atendió al interesado» salía en inglés.
+      - Atención a prospectos no mandaba las respuestas predefinidas de la empresa: al pedir fotos ofrecía la visita en vez de la liga del catálogo, decía no tener la dirección y pedía nombre y ciudad en lugar de contestar.
+      - La página de reservas y los Agentes IA decían que no había horarios si quien atiende tenía palomeado en su Calendario un calendario de Google como «Días festivos en México».
+      - En la ficha del contacto, el aviso «No está en …: ahí siguen las reglas normales» no se entendía; ahora dice que el responsable fijo no es miembro de esa bandeja, qué pasa y cómo arreglarlo.
   - version: '2026.12.17'
     date: 2026-12-17
     summary: Tu inventario de unidades se sube directo de Excel, campañas para conseguir prospectos con su oportunidad, el Taller queda listo al prender su módulo, y las cifras de los dashboards cuadran entre sí y con las listas que abren.

@@ -31,7 +31,7 @@ module TrackingCampaigns::EventReminderSettings
   MAX_TEXT = 600
   BOOL = ActiveModel::Type::Boolean.new
   AI_KEYS = %w[ai pending_ai].freeze
-  VAR_SOURCES = %w[ai contact_first_name contact_name contact_company event_name event_date event_place event_link text].freeze
+  VAR_SOURCES = %w[event_name event_date event_place event_link].freeze # además de NoticeVars::COMMON
 
   module_function
 
@@ -59,17 +59,7 @@ module TrackingCampaigns::EventReminderSettings
       'template_vars' => template_vars(raw['template_vars']) }
   end
 
-  def template_vars(raw)
-    Motor2::Sanitizer.plain(raw).to_h.first(4).to_h do |name, vars|
-      rules = Motor2::Sanitizer.plain(vars).to_h.first(20).to_h
-      [name.to_s.first(200), rules.to_h { |var, rule| [var.to_s.first(60), var_rule(rule)] }]
-    end
-  end
-
-  def var_rule(raw)
-    raw = Motor2::Sanitizer.plain(raw).to_h
-    { 'source' => raw['source'].to_s.presence_in(VAR_SOURCES) || 'ai', 'text' => raw['text'].to_s.first(200) }
-  end
+  def template_vars(raw) = TrackingCampaigns::NoticeVars.sanitize(raw, VAR_SOURCES)
 
   # El texto (propio o de fábrica) para ese recordatorio y ese grupo.
   def text_for(config, kind, pending)
