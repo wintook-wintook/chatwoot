@@ -642,7 +642,9 @@
         "CUSTOMER_TYPES": "Tipos de cliente",
         "RATINGS": "Calificaciones",
         "CHARACTERISTICS": "Características",
-        "CHARACTERISTIC_VALUES": "Valores de características"
+        "CHARACTERISTIC_VALUES": "Valores de características",
+        "CUSTOMERS": "Clientes",
+        "RETIRED_CUSTOMERS": "Clientes dados de baja en el ERP"
       }
     }
   }

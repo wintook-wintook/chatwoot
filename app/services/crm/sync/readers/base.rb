@@ -37,6 +37,16 @@ class Crm::Sync::Readers::Base
     raise NotImplementedError
   end
 
+  # [{ 'erp_id' }] — los clientes activos (S3).
+  def customer_index(code: nil)
+    raise NotImplementedError
+  end
+
+  # Los clientes completos con sus domicilios, en el orden de `ids` (forma: ContpaqCustomers#customer_hash).
+  def customers(ids)
+    raise NotImplementedError
+  end
+
   def close
     @adapter&.close
   end

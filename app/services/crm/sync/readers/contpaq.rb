@@ -4,6 +4,7 @@
 # columnas de liga que master2 agrega al ERP (aquí la liga vive en Wintook).
 class Crm::Sync::Readers::Contpaq < Crm::Sync::Readers::Base
   include Crm::Sync::Readers::ContpaqArticles
+  include Crm::Sync::Readers::ContpaqCustomers
 
   PRICE_LISTS = 10 # CNOMBRELISTA1..10 de ADMPARAMETROS (tPrices de master2)
 

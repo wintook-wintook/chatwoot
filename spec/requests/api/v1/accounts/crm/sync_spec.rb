@@ -111,6 +111,50 @@ RSpec.describe 'CrmZeus Sync API' do
     end
   end
 
+  describe 'clientes (S3)' do
+    let(:headers) { admin.create_new_auth_token }
+    let(:customer) do
+      { 'erp_id' => '28', 'code' => 'C1', 'name' => 'Abarrotes Diana', 'tax_id' => 'XAXX010101000', 'credit_days' => 0,
+        'addresses' => [{ 'erp_id' => '104', 'primary' => true, 'street' => 'Calle 1', 'city' => 'Colima', 'state' => 'Colima',
+                          'country' => 'México' }] }
+    end
+
+    before do
+      connect_erp
+      account.payment_terms.create!(name: 'Contado')
+      allow(reader).to receive_messages(customers: [customer], customer_index: [{ 'erp_id' => '28' }])
+    end
+
+    it 'da los renglones y escribe el cliente con su domicilio' do
+      get "#{base}/customers", params: { limit: 5 }, headers: headers
+      expect(response.parsed_body['sections']).to eq([{ 'key' => 'customers', 'rows' => [customer] }])
+
+      put "#{base}/customers/customers", params: { row: customer }, headers: headers, as: :json
+      expect(response.parsed_body).to eq('ok' => true, 'notes' => ['se agregó la ciudad «Colima, Colima, México»'])
+      organization = account.organizations.find_by!(erp_id: '28')
+      expect(organization).to have_attributes(name: 'Abarrotes Diana', tax_id: nil, stage: 'customer', updated_by_id: admin.id)
+      expect(organization.addresses.sole).to have_attributes(street: 'Calle 1', erp_id: '104')
+    end
+
+    it 'lo que ya no está activo en el ERP viene aparte y queda Inactivo' do
+      gone = account.organizations.create!(name: 'Se fue', key: 'X9', erp_id: '90', erp_synced_at: Time.current)
+
+      get "#{base}/customers", headers: headers
+      retired = response.parsed_body['sections'].last
+      expect(retired).to eq('key' => 'retired_customers', 'rows' => [{ 'erp_id' => '90', 'code' => 'X9', 'name' => 'Se fue' }])
+      put "#{base}/customers/retired_customers", params: { row: retired['rows'].first }, headers: headers, as: :json
+      expect(response.parsed_body).to eq('ok' => true, 'notes' => ['dado de baja'])
+      expect(gone.reload).to have_attributes(status: 'inactive', suspension_reason: 'Dado de baja en el ERP')
+    end
+
+    it 'un renglón incompleto da su error; el agente no entra' do
+      put "#{base}/customers/customers", params: { row: customer.except('code') }, headers: headers, as: :json
+      expect(response.parsed_body).to include('ok' => false, 'error' => 'La clave no ha sido definida.')
+      get "#{base}/customers", headers: agent.create_new_auth_token
+      expect(response).to have_http_status(:forbidden)
+    end
+  end
+
   describe 'vendedores' do
     let(:url) { "#{base}/sellers" }
     let(:headers) { admin.create_new_auth_token }

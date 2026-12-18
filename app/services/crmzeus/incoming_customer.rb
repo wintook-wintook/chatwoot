@@ -174,25 +174,11 @@ class Crmzeus::IncomingCustomer
   end
 
   def assign_city
-    return if text('CIUDAD').nil?
+    city, created = Crm::Locations.city(account, city: text('CIUDAD'), state: text('ESTADO'), country: text('PAIS'))
+    return unless city
 
-    states = all_by_name(CrmCountry.where(account_id: account.id), text('PAIS'))
-             .flat_map { |country| all_by_name(country.states, text('ESTADO')) }
-    city = states.lazy.filter_map { |state| find_by_name(state.cities, text('CIUDAD')) }.first
-    address.city = city || new_city(states.first)
-  end
-
-  # La ciudad que falta (y su estado y país si tampoco están). Se guarda en #save_new_city.
-  def new_city(state)
-    @notes << "Se agregó la ciudad «#{place}» a Wintook"
-    state ||= new_state
-    state.cities.build(account: account, name: text('CIUDAD', 50))
-  end
-
-  def new_state
-    country = find_by_name(CrmCountry.where(account_id: account.id), text('PAIS')) ||
-              CrmCountry.new(account: account, name: (text('PAIS', 50) || 'México'))
-    country.states.build(account: account, name: (text('ESTADO', 50) || text('CIUDAD', 50)))
+    @notes << "Se agregó la ciudad «#{place}» a Wintook" if created
+    address.city = city
   end
 
   def place = [text('CIUDAD'), text('ESTADO'), text('PAIS')].compact.join(', ')

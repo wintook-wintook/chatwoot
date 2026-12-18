@@ -8,6 +8,8 @@
 #   GET  /crm/sync/articles/filters     clasificación para filtrar artículos (nil si el ERP no la tiene)
 #   GET  /crm/sync/articles             artículos por sincronizar y por dar de baja: before, limit, code, classification_id
 #   PUT  /crm/sync/articles/:section    articles | retired_articles { row: {...} } → { ok: true, notes: [] } o { ok: false, error: "…" }
+#   GET  /crm/sync/customers            S3: clientes por sincronizar y por dar de baja: before, limit, code
+#   PUT  /crm/sync/customers/:section   customers | retired_customers { row: {...} } → igual que artículos
 #   POST /crm/sync/unlink               «Desligar todo»
 class Api::V1::Accounts::Crm::SyncController < Api::V1::Accounts::Crm::BaseController
   ROW_FIELDS = %w[erp_id name code symbol amount_in_words iso_code characteristic_erp_id characteristic].freeze
@@ -17,6 +19,14 @@ class Api::V1::Accounts::Crm::SyncController < Api::V1::Accounts::Crm::BaseContr
     'currency_erp_id', 'currency', 'exempt',
     { prices: %w[erp_id name price currency_erp_id], characteristics: %w[erp_id name], components: %w[erp_id name quantity],
       taxes: [], withholdings: [] }
+  ].freeze
+
+  CUSTOMER_FIELDS = [
+    'erp_id', 'code', 'name', 'legal_name', 'tax_id', 'seller_erp_id', 'seller', 'currency_erp_id', 'currency', 'credit_days',
+    'credit_limit', 'customer_type_erp_id', 'customer_type', 'rating_erp_id', 'rating', 'invoice_email', 'cfdi_use',
+    'sat_payment_form',
+    { addresses: %w[erp_id primary street exterior_number interior_number neighborhood town city state country postal_code
+                    phone phone2 email] }
   ].freeze
 
   before_action :check_admin_access
@@ -61,6 +71,24 @@ class Api::V1::Accounts::Crm::SyncController < Api::V1::Accounts::Crm::BaseContr
   def write_article
     writer = params[:section] == 'articles' ? Crm::Sync::ArticleWriter : Crm::Sync::ArticleRetirement
     row = params.require(:row).permit(*ARTICLE_FIELDS).to_h
+    render json: { ok: true, notes: writer.new(Current.account, Current.user).write(row) }
+  rescue Crm::Sync::Error => e
+    render json: { ok: false, error: e.message }
+  end
+
+  def customers
+    with_reader do |reader, header|
+      filters = params.permit(:before, :limit, :code)
+      sections = [{ key: 'customers', rows: Crm::Sync::CustomerSelection.new(Current.account, reader, filters).rows }]
+      retired = Crm::Sync::CustomerRetirement.new(Current.account).rows(reader, filters)
+      sections << { key: 'retired_customers', rows: retired } if retired.any?
+      render json: header.merge(sections: sections)
+    end
+  end
+
+  def write_customer
+    writer = params[:section] == 'customers' ? Crm::Sync::CustomerWriter : Crm::Sync::CustomerRetirement
+    row = params.require(:row).permit(*CUSTOMER_FIELDS).to_h
     render json: { ok: true, notes: writer.new(Current.account, Current.user).write(row) }
   rescue Crm::Sync::Error => e
     render json: { ok: false, error: e.message }

@@ -1,6 +1,6 @@
 <!--
   CrmZeus S1 — sincronización desde el ERP, como la pantalla syncUM de master2:
-  pestañas Catálogos · Vendedores · Artículos · Clientes (la última, pendiente).
+  pestañas Catálogos · Vendedores · Artículos · Clientes (S3).
   Vendedores no importa: liga los del ERP con usuarios (SellerLinks). «Sincronizar»
   trae los datos del ERP y manda un renglón a la vez, con bitácora («Sincronizado» o
   el error) y avance n / total. Antes revisa que el ERP sea la misma empresa; si no,
@@ -17,7 +17,7 @@ const TABS = [
   { id: 'catalogs', ready: true },
   { id: 'sellers', ready: true },
   { id: 'articles', ready: true },
-  { id: 'customers', ready: false },
+  { id: 'customers', ready: true },
 ];
 
 export default {
@@ -30,7 +30,7 @@ export default {
     return {
       tabs: TABS,
       tab: 'catalogs',
-      filters: newSyncFilters(), // artículos
+      filters: { articles: newSyncFilters(), customers: newSyncFilters() },
       running: false,
       action: '',
       done: 0,
@@ -65,8 +65,10 @@ export default {
       });
     },
     async run() {
-      const { params, error: invalid } =
-        this.tab === 'articles' ? syncFilterParams(this.filters) : {};
+      const tabFilters = this.filters[this.tab];
+      const { params, error: invalid } = tabFilters
+        ? syncFilterParams(tabFilters)
+        : {};
       if (invalid) {
         this.action = this.$t(`CRM_ZEUS.SYNC.FILTERS.${invalid}`);
         return;
@@ -188,10 +190,11 @@ export default {
       </div>
 
       <SyncFilters
-        v-if="tab === 'articles'"
-        :key="`articles-${unlinks}`"
-        v-model="filters"
+        v-if="filters[tab]"
+        :key="`${tab}-${unlinks}`"
+        v-model="filters[tab]"
         :disabled="running"
+        :with-classification="tab === 'articles'"
         @mismatch="mismatch = $event"
       />
       <div v-if="tab !== 'sellers'" class="flex items-center gap-3">

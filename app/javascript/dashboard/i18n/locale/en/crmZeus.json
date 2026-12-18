@@ -642,7 +642,9 @@
         "CUSTOMER_TYPES": "Customer types",
         "RATINGS": "Ratings",
         "CHARACTERISTICS": "Characteristics",
-        "CHARACTERISTIC_VALUES": "Characteristic values"
+        "CHARACTERISTIC_VALUES": "Characteristic values",
+        "CUSTOMERS": "Customers",
+        "RETIRED_CUSTOMERS": "Customers retired in the ERP"
       }
     }
   }

@@ -13,11 +13,14 @@ export default {
     // { date, mode: 'all' | 'first' | 'code', limit, code, classificationId }
     value: { type: Object, required: true },
     disabled: { type: Boolean, default: false },
+    // S3: los clientes no tienen el filtro por clasificación (no se lee del ERP).
+    withClassification: { type: Boolean, default: true },
   },
   data() {
     return { classification: null, error: '' };
   },
   async mounted() {
+    if (!this.withClassification) return;
     try {
       const { data } = await CrmCatalogs.syncArticleFilters();
       this.classification = data.classification;
