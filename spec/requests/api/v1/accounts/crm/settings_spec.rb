@@ -37,30 +37,17 @@ RSpec.describe 'CrmZeus Settings API' do
                                    database: 'adEmpresa')
     end
 
-    it 'ofrece solo las de Contpaq, MyBusiness, Microsip y SAE de la cuenta, sin credenciales, y guarda la elegida' do
+    # S0.1: se configura en Ajustes › Integraciones › Sistema administrativo (ERP); aquí solo se muestra.
+    it 'muestra la conexión ERP pero ya no la cambia' do
       contpaq = connection('Contpaq Matriz', :contpaq)
-      connection('Genérica', :generic)
-      connection('MyBusiness', :mybusiness)
-      connection('De otra cuenta', :contpaq, create(:account))
+      CrmSetting.for_account(account).update!(external_db_connection: contpaq)
+      other = connection('MyBusiness', :mybusiness)
 
-      get url, headers: admin.create_new_auth_token, as: :json
-      expect(response.parsed_body['erp_connections'].pluck('name')).to eq(['Contpaq Matriz', 'MyBusiness'])
-      expect(response.parsed_body['erp_connections'].first.keys).to contain_exactly('id', 'name', 'erp_type', 'engine', 'active')
+      patch url, params: { settings: { external_db_connection_id: other.id } }, headers: admin.create_new_auth_token, as: :json
 
-      patch url, params: { settings: { external_db_connection_id: contpaq.id } }, headers: admin.create_new_auth_token, as: :json
       expect(response.parsed_body['settings']).to include('external_db_connection_id' => contpaq.id,
                                                           'erp_connection' => include('name' => 'Contpaq Matriz', 'erp_type' => 'contpaq'))
-
-      contpaq.destroy!
-      expect(CrmSetting.for_account(account).reload.external_db_connection_id).to be_nil
-    end
-
-    it 'rechaza una conexión genérica o de otra cuenta' do
-      [connection('Genérica', :generic), connection('Ajena', :contpaq, create(:account))].each do |item|
-        patch url, params: { settings: { external_db_connection_id: item.id } }, headers: admin.create_new_auth_token, as: :json
-        expect(response).to have_http_status(:unprocessable_entity)
-      end
-      expect(CrmSetting.for_account(account).external_db_connection_id).to be_nil
+      expect(response.parsed_body).not_to have_key('erp_connections')
     end
   end
 

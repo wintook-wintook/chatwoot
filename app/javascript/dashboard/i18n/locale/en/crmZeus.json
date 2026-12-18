@@ -573,21 +573,16 @@
       "SHOW_KIT_COMPONENTS": "Show kit components on the quote the customer sees",
       "SHOW_KIT_COMPONENTS_HINT": "On the quote page (Print / PDF and the link sent to the customer) each kit lists its components underneath, without prices. When off, only the kit shows.",
       "ERP_TITLE": "ERP synchronization",
-      "ERP_CONNECTION": "ERP connection to sync from",
-      "ERP_NONE": "— No synchronization —",
-      "ERP_INACTIVE": "(inactive)",
-      "ERP_CONNECTION_HINT": "The ERP type (Contpaq, MyBusiness POS, Microsip or SAE) comes from the connection. Every synced record is linked to that connection's database: do not switch it to another company's.",
-      "ERP_NO_CONNECTIONS": "There are no Contpaq, MyBusiness POS, Microsip or SAE connections. Add one in Knowledge bases → ERP connection.",
+      "ERP_CONNECTION": "ERP connection",
+      "ERP_NONE": "There is no ERP connection yet.",
+      "ERP_CONFIGURE": "Set it up in Settings › Integrations › Business system (ERP)",
       "QUOTES_TITLE": "Quotes",
       "ERP_TYPES": {
         "CONTPAQ": "CONTPAQi",
         "MYBUSINESS": "MyBusiness POS",
         "MICROSIP": "Microsip",
         "SAE": "Aspel SAE"
-      },
-      "ERP_CHANGE_TITLE": "Change the ERP connection",
-      "ERP_CHANGE_OK": "Change",
-      "ERP_CHANGE_CONFIRM": "There are already {count} records linked to the ERP. If the new connection is the same company (e.g. the server changed), nothing changes. If it is another company, synchronization will stop until you use «Unlink all»."
+      }
     },
     "SYNC": {
       "DESCRIPTION": "Brings catalogs, articles and customers from the ERP set in Parameters. The ERP wins: existing Wintook records are updated and linked to the ERP record.",

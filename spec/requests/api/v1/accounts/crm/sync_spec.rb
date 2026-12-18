@@ -35,10 +35,10 @@ RSpec.describe 'CrmZeus Sync API' do
     expect(CrmSetting.for_account(account).erp_fingerprint).to be_nil
   end
 
-  it 'sin conexión en Parámetros avisa; solo el Administrador sincroniza' do
+  it 'sin conexión del ERP avisa; solo el Administrador sincroniza' do
     get "#{base}/catalogs", headers: admin.create_new_auth_token, as: :json
     expect(response).to have_http_status(:unprocessable_entity)
-    expect(response.parsed_body['message']).to include('Parámetros')
+    expect(response.parsed_body['message']).to include('Sistema administrativo (ERP)')
 
     get "#{base}/catalogs", headers: agent.create_new_auth_token, as: :json
     expect(response).to have_http_status(:forbidden)

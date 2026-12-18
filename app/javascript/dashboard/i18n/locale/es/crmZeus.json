@@ -573,21 +573,16 @@
       "SHOW_KIT_COMPONENTS": "Mostrar los componentes de los kits en la cotización que ve el cliente",
       "SHOW_KIT_COMPONENTS_HINT": "En la página de la cotización (Imprimir / PDF y el enlace que se le manda) cada kit lista sus componentes debajo, sin precio. Si está apagado solo se ve el kit.",
       "ERP_TITLE": "Sincronización con el ERP",
-      "ERP_CONNECTION": "Conexión ERP de la que se sincroniza",
-      "ERP_NONE": "— Sin sincronización —",
-      "ERP_INACTIVE": "(inactiva)",
-      "ERP_CONNECTION_HINT": "El tipo de ERP (Contpaq, MyBusiness POS, Microsip o SAE) sale de la conexión. Cada registro sincronizado queda ligado a la base de esa conexión: no la cambies por la de otra empresa.",
-      "ERP_NO_CONNECTIONS": "No hay conexiones de Contpaq, MyBusiness POS, Microsip o SAE. Dalas de alta en Bases de conocimiento → Conexión ERP.",
+      "ERP_CONNECTION": "Conexión con el ERP",
+      "ERP_NONE": "Todavía no hay conexión con el ERP.",
+      "ERP_CONFIGURE": "Se configura en Ajustes › Integraciones › Sistema administrativo (ERP)",
       "QUOTES_TITLE": "Cotizaciones",
       "ERP_TYPES": {
         "CONTPAQ": "CONTPAQi",
         "MYBUSINESS": "MyBusiness POS",
         "MICROSIP": "Microsip",
         "SAE": "Aspel SAE"
-      },
-      "ERP_CHANGE_TITLE": "Cambiar la conexión ERP",
-      "ERP_CHANGE_OK": "Cambiar",
-      "ERP_CHANGE_CONFIRM": "Ya hay {count} registros ligados al ERP. Si la nueva conexión es de la misma empresa (por ejemplo, cambió el servidor), todo sigue igual. Si es de otra empresa, la sincronización se detendrá hasta que uses «Desligar todo»."
+      }
     },
     "SYNC": {
       "DESCRIPTION": "Trae del ERP de Parámetros los catálogos, artículos y clientes. El ERP manda: lo que ya existe en Wintook se actualiza y queda ligado al registro del ERP.",

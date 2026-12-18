@@ -12,10 +12,11 @@ class Crm::Sync::CompanyGuard
     @setting = setting
   end
 
-  # La conexión de Parámetros, lista para leer; si no hay o está inactiva → Crm::Sync::Error.
+  # La de Ajustes › Integraciones › Sistema administrativo (ERP), lista para leer; si no hay o está inactiva →
+  # Crm::Sync::Error.
   def connection
     connection = @setting.external_db_connection
-    raise Crm::Sync::Error, 'No hay una conexión ERP elegida en Catálogos → Parámetros.' unless connection
+    raise Crm::Sync::Error, 'Configura el ERP en Ajustes → Integraciones → Sistema administrativo (ERP).' unless connection
     raise Crm::Sync::Error, "La conexión «#{connection.name}» está inactiva." unless connection.active?
 
     connection

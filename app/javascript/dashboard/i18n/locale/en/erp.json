@@ -133,6 +133,43 @@
       "MICROSIP": "Microsip",
       "CONTPAQ": "CONTPAQi",
       "MYBUSINESS": "MyBusiness POS"
+    },
+    "INTEGRATION": {
+      "TITLE": "Business system (ERP)",
+      "DESCRIPTION": "The connection to the company's business system. Used to sync catalogs, items and customers.",
+      "LOADING": "Loading the connection…",
+      "LOAD_ERROR": "Could not load the ERP connection.",
+      "CONNECTED": "Connected",
+      "ERP_TYPE": "Business system",
+      "ENGINE": "Database engine",
+      "SERVER": "Server",
+      "HOST": "Server (host or IP)",
+      "PORT": "Port",
+      "DATABASE": "Database",
+      "USERNAME": "User",
+      "PASSWORD": "Password",
+      "COMPANY_SUFFIX": "Company number (SAE)",
+      "COMPANY": "Company",
+      "ENGINES": {
+        "FIREBIRD": "Firebird",
+        "MSSQL": "SQL Server"
+      },
+      "FORM_HINT": "Microsip uses Firebird; Aspel SAE, Firebird or SQL Server; CONTPAQi and MyBusiness POS, SQL Server. The connection is read-only.",
+      "SAVE": "Save and test",
+      "CANCEL": "Cancel",
+      "EDIT": "Edit",
+      "TEST": "Test connection",
+      "TEST_OK": "The connection works.",
+      "TEST_FAILED": "Could not connect: {error}",
+      "SAVED": "Connection saved.",
+      "SAVE_ERROR": "Could not save the connection.",
+      "DISCONNECT": "Disconnect",
+      "DISCONNECT_TITLE": "Disconnect the ERP",
+      "DISCONNECT_CONFIRM": "Sync will stop working until it is connected again.",
+      "DISCONNECT_LINKED": "There are {count} records linked to the ERP: they keep their link. Sync will stop working until it is connected again.",
+      "DISCONNECTED": "ERP disconnected.",
+      "LINKED": "{count} Wintook records are linked to this ERP.",
+      "EDIT_WARNING": "There are {count} records linked to this ERP. If you change the server of the same company everything stays the same; if you point to another company, sync will stop until you use «Unlink all»."
     }
   }
 }

@@ -29,7 +29,7 @@ RSpec.describe Crm::Sync::CompanyGuard do
   end
 
   it 'pide una conexión activa' do
-    expect { guard.connection }.to raise_error(Crm::Sync::Error, /Parámetros/)
+    expect { guard.connection }.to raise_error(Crm::Sync::Error, /Sistema administrativo \(ERP\)/)
   end
 
   it 'desligar todo borra las ligas y la huella, y conserva los datos' do

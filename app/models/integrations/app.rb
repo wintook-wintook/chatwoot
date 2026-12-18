@@ -42,7 +42,7 @@ class Integrations::App
       account.feature_enabled?('linear_integration')
     when 'captain'
       account.feature_enabled?('captain_integration') && GlobalConfigService.load('CAPTAIN_API_URL', '').present?
-      #account.feature_enabled?('captain_integration') && InstallationConfig.find_by(name: 'CAPTAIN_APP_URL').present?
+      # account.feature_enabled?('captain_integration') && InstallationConfig.find_by(name: 'CAPTAIN_APP_URL').present?
     else
       true
     end
@@ -54,6 +54,8 @@ class Integrations::App
       account.webhooks.exists?
     when 'dashboard_apps'
       account.dashboard_apps.exists?
+    when 'erp' # CrmZeus S0.1: la conexión con el ERP de la cuenta
+      account.crm_setting&.external_db_connection_id.present?
     else
       account.hooks.exists?(app_id: id)
     end

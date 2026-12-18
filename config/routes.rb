@@ -1460,6 +1460,10 @@ Rails.application.routes.draw do
             end
             # CrmZeus E5 — CRMZeus avisa que cambió un cliente ligado
             post 'crmzeus/customers', to: 'crmzeus_customers#create'
+            # CrmZeus S0.1 — «Sistema administrativo (ERP)»: la conexión con el ERP de la cuenta
+            resource :erp, controller: 'erp', only: [:show, :update, :destroy] do
+              post :test
+            end
           end
 
           # KANBAN0725

@@ -6,6 +6,7 @@ const Webhook = () => import('./Webhooks/Index.vue');
 const Bots = () => import('./Bots/Index.vue');
 const DashboardApps = () => import('./DashboardApps/Index.vue');
 const Captain = () => import('./Captain/Index.vue');
+const Erp = () => import('./Erp/Index.vue'); // CrmZeus S0.1
 const Slack = () => import('./Slack.vue');
 const SettingsContent = () => import('../Wrapper.vue');
 
@@ -52,6 +53,14 @@ export default {
           path: 'captain',
           component: Captain,
           name: 'settings_integrations_captain',
+          meta: {
+            permissions: ['administrator'],
+          },
+        },
+        {
+          path: 'erp',
+          component: Erp,
+          name: 'settings_integrations_erp',
           meta: {
             permissions: ['administrator'],
           },
