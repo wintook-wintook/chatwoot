@@ -15,6 +15,15 @@ RSpec.describe 'Organizations API con CRMZeus' do
     create(:integrations_hook, account: account, app_id: 'crmzeus',
                                settings: { api_url_base: 'http://crmzeus.test:3000', api_access_token: 'tok', webhook: 'http://x', webhook_id: 1 })
     stub_request(:post, %r{#{api}/v1/catalog/}).to_return(status: 200, body: [].to_json)
+    stub_location
+    country = CrmCountry.create!(account: account, name: 'México')
+    city = CrmCity.create!(account: account, state: CrmState.create!(account: account, country: country, name: 'Colima'), name: 'Colima')
+    organization.addresses.create!(account: account, consignee_name: 'Principal', is_primary: true, street: 'Av. Juárez', city: city)
+  end
+
+  def stub_location
+    { 'Pais' => { PAIS_ID: 1, NOMBRE: 'MEXICO' }, 'Estado' => { ESTADO_ID: 6, NOMBRE: 'COLIMA' }, 'Ciudad' => { CIUDAD_ID: 60, NOMBRE: 'COLIMA' } }
+      .each { |name, row| stub_request(:post, "#{api}/v1/catalog/getLst_#{name}").to_return(status: 200, body: [row].to_json) }
   end
 
   it 'da de alta en CRMZeus, convierte y deja la liga en la ficha y en la bitácora' do
@@ -49,6 +58,18 @@ RSpec.describe 'Organizations API con CRMZeus' do
     post url, params: { stage: 'customer' }, headers: admin.create_new_auth_token, as: :json
 
     expect(response.parsed_body['crmzeus_notes']).to eq(['Giro «Ferretería» no existe en CRMZeus: se mandó «OTROS»'])
+  end
+
+  it 'sin calle no llama a CRMZeus, no convierte y dice qué falta' do
+    organization.addresses.first.update!(street: nil)
+
+    post url, params: { stage: 'customer' }, headers: admin.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:unprocessable_entity)
+    missing = I18n.t('organizations.errors.crmzeus_missing_street')
+    expect(response.parsed_body['error']).to eq(I18n.t('organizations.errors.crmzeus_address', missing: missing))
+    expect(a_request(:post, "#{api}/v2/org/upd_Organizacion")).not_to have_been_made
+    expect(organization.reload).to be_prospect
   end
 
   it 'no deja regresar a prospecto un cliente ligado' do

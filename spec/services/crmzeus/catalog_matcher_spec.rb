@@ -49,6 +49,48 @@ RSpec.describe Crmzeus::CatalogMatcher do
       expect(matcher.notes).to eq(['Condición de pago «Contado» no existe en CRMZeus'])
     end
 
+    context 'with un catálogo obligatorio sin predeterminada (SAE)' do
+      let(:terms) do
+        [{ 'COND_PAGO_ID' => 343, 'NOMBRE' => '15 Días', 'DIAS_PLAZO' => 15, 'ES_PREDET' => 'N' },
+         { 'COND_PAGO_ID' => 62_118, 'NOMBRE' => '0 dias', 'DIAS_PLAZO' => 0, 'ES_PREDET' => 'N' },
+         { 'COND_PAGO_ID' => 900, 'NOMBRE' => 'Contado', 'DIAS_PLAZO' => 0, 'ES_PREDET' => 'N' }]
+      end
+
+      before { allow(client).to receive(:catalog).with('getLst_CondicionPago', {}).and_return(terms) }
+
+      it 'manda la de contado (por nombre) y deja nota aunque Wintook no tenga valor' do
+        expect(matcher.id_for(:payment_term, nil)).to eq(900)
+        expect(matcher.notes).to eq(['Condición de pago: CRMZeus no tiene predeterminada, se mandó «Contado»'])
+      end
+
+      it 'sin «Contado» manda la primera de 0 días' do
+        terms.pop
+        expect(matcher.id_for(:payment_term, 'Anticipo')).to eq(62_118)
+        expect(matcher.notes).to eq(['Condición de pago «Anticipo» no existe en CRMZeus y no tiene predeterminada, se mandó «0 dias»'])
+      end
+
+      it 'sin DIAS_PLAZO (otros catálogos) manda la primera' do
+        allow(client).to receive(:catalog).with('getLst_TipoCliente', {})
+                                          .and_return([{ 'TIPO_CLIENTE_ID' => 5, 'NOMBRE' => 'Cliente', 'ES_PREDET' => 'N' }])
+        expect(matcher.id_for(:customer_type, nil)).to eq(5)
+      end
+
+      it 'la coincidencia por nombre gana' do
+        expect(matcher.id_for(:payment_term, '15 dias')).to eq(343)
+        expect(matcher.notes).to be_empty
+      end
+
+      it 'en actualización no manda sustituta' do
+        expect(matcher.id_for(:payment_term, nil, fallback: false)).to be_nil
+        expect(matcher.id_for(:payment_term, 'Anticipo', fallback: false)).to be_nil
+      end
+
+      it 'un catálogo opcional sin predeterminada no manda nada' do
+        allow(client).to receive(:catalog).with('getLst_Giro', {}).and_return([{ 'GIRO_ID' => 7, 'NOMBRE' => 'Construcción' }])
+        expect(matcher.id_for(:industry, nil)).to be_nil
+      end
+    end
+
     it 'deja pasar los errores de los catálogos obligatorios' do
       allow(client).to receive(:catalog).with('getLst_Moneda', {}).and_raise(Crmzeus::Client::Error, 'sin red')
       expect { matcher.id_for(:currency, 'Peso') }.to raise_error(Crmzeus::Client::Error, 'sin red')
@@ -69,6 +111,17 @@ RSpec.describe Crmzeus::CatalogMatcher do
     it 'traduce país, estado y ciudad' do
       allow(client).to receive(:catalog).with('getLst_Ciudad', { ESTADO_ID: 19 }).and_return([{ 'CIUDAD_ID' => 900, 'NOMBRE' => 'MONTERREY' }])
       expect(matcher.location_ids(city)).to eq('PAIS_ID' => 1, 'ESTADO_ID' => 19, 'CIUDAD_ID' => 900)
+    end
+
+    it 'con países y estados repetidos busca la ciudad en todos' do
+      allow(client).to receive(:catalog).with('getLst_Pais', {})
+                                        .and_return([{ 'PAIS_ID' => 1, 'NOMBRE' => 'MEXICO' }, { 'PAIS_ID' => 182, 'NOMBRE' => 'México' }])
+      allow(client).to receive(:catalog).with('getLst_Estado', { PAIS_ID: 182 }).and_return([{ 'ESTADO_ID' => 10, 'NOMBRE' => 'Nuevo León' }])
+      allow(client).to receive(:catalog).with('getLst_Ciudad', { ESTADO_ID: 19 }).and_return([{ 'CIUDAD_ID' => 1, 'NOMBRE' => 'Apodaca' }])
+      allow(client).to receive(:catalog).with('getLst_Ciudad', { ESTADO_ID: 10 }).and_return([{ 'CIUDAD_ID' => 900, 'NOMBRE' => 'Monterrey' }])
+
+      expect(matcher.location_ids(city)).to eq('PAIS_ID' => 182, 'ESTADO_ID' => 10, 'CIUDAD_ID' => 900)
+      expect(matcher.notes).to be_empty
     end
 
     it 'deja nota si la ciudad no existe' do

@@ -7,6 +7,16 @@
 #   Crmzeus::CustomerSync.on_convert(organization)  # => { crmzeus_id:, crmzeus_notes: } para el evento, o nil
 #   Crmzeus::CustomerSync.on_save(organization)     # => notas, o nil si no aplica (prospecto o sin integración)
 class Crmzeus::CustomerSync
+  # Alta sin calle o sin ciudad (o con una ciudad que CRMZeus no tiene): no se manda. CRMZeus las exige en su pantalla pero
+  # su API no las valida y con SAE truena con un error de SQL (2026-12-17). Hereda de Client::Error para que los rescates
+  # actuales lo atrapen.
+  class MissingAddress < Crmzeus::Client::Error
+    # No es un rechazo de CRMZeus: «<key>_not_sent» si existe (p. ej. crmzeus_save_not_sent), si no el mensaje tal cual.
+    def user_message(key)
+      I18n.t("#{key}_not_sent", message: message, default: message)
+    end
+  end
+
   def self.enabled?(account)
     account.hooks.exists?(app_id: 'crmzeus', status: 'enabled')
   end
@@ -38,7 +48,9 @@ class Crmzeus::CustomerSync
 
   def push!
     matcher = Crmzeus::CatalogMatcher.new(@client)
-    result = @client.upsert_organization(Crmzeus::CustomerPayload.new(@organization, matcher).body)
+    payload = Crmzeus::CustomerPayload.new(@organization, matcher)
+    check_address!(payload) if @organization.crmzeus_id.blank?
+    result = @client.upsert_organization(payload.body)
     save_link(crmzeus_id: result['CLIENTE_ID'].to_i, crmzeus_key_id: result['CLAVE_CLIENTE_ID'].presence&.to_i,
               crmzeus_address_id: result['DIR_CLI_ID'].presence&.to_i, crmzeus_synced_at: Time.current, crmzeus_error: nil)
     adopt_key(result['CLAVE'], matcher.notes)
@@ -46,6 +58,27 @@ class Crmzeus::CustomerSync
   end
 
   private
+
+  def check_address!(payload)
+    missing = missing_address(payload.body, payload.primary_address)
+    return if missing.empty?
+
+    # Conector propio: es.yml no tiene support.array y to_sentence caería en el «and» de inglés.
+    and_word = I18n.t('organizations.errors.crmzeus_and')
+    missing = missing.to_sentence(two_words_connector: and_word, last_word_connector: and_word)
+    raise MissingAddress, I18n.t('organizations.errors.crmzeus_address', missing: missing)
+  end
+
+  def missing_address(body, address)
+    missing = []
+    missing << I18n.t('organizations.errors.crmzeus_missing_street') if body['NOMBRE_CALLE'].blank?
+    if address&.city.nil?
+      missing << I18n.t('organizations.errors.crmzeus_missing_city')
+    elsif body['CIUDAD_ID'].blank?
+      missing << I18n.t('organizations.errors.crmzeus_unknown_city', city: address.city.name)
+    end
+    missing
+  end
 
   # La clave final es la de CRMZeus (consecutivo o mascarilla; Microsip la rellena con espacios a la izquierda).
   def adopt_key(clave, notes)

@@ -65,4 +65,15 @@ RSpec.describe 'Organization CRMZeus sync API' do
 
     expect(response.parsed_body).to include('synced' => false)
   end
+
+  it 'alta sin domicilio: no llama a CRMZeus y dice que se guardó pero no se mandó' do
+    unlinked = account.organizations.create!(name: 'Sin domicilio', stage: :customer)
+
+    post "/api/v1/accounts/#{account.id}/organizations/#{unlinked.id}/crmzeus_sync", headers: admin.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response.parsed_body['error']).to start_with(I18n.t('organizations.errors.crmzeus_save_not_sent', message: ''))
+    expect(a_request(:post, "#{api}/v2/org/upd_Organizacion")).not_to have_been_made
+    expect(unlinked.reload.crmzeus_error).to include(I18n.t('organizations.errors.crmzeus_missing_street'))
+  end
 end

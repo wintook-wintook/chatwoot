@@ -122,7 +122,7 @@ class Api::V1::Accounts::OrganizationsController < Api::V1::Accounts::BaseContro
     @organization.change_stage!(params[:stage], Current.user, data: crmzeus || {})
     render_organization(crmzeus_notes: crmzeus&.dig(:crmzeus_notes))
   rescue Crmzeus::Client::Error, ActiveRecord::RecordInvalid => e # CRMZeus no aceptó / cliente ligado no regresa a prospecto
-    render_errors_message(e.respond_to?(:record) ? errors_of(e.record) : I18n.t('organizations.errors.crmzeus', message: e.message))
+    render_errors_message(e.respond_to?(:record) ? errors_of(e.record) : e.user_message('organizations.errors.crmzeus'))
   end
 
   # Solo a quien no tiene organización: al que está en otra se le cambia desde su ficha.

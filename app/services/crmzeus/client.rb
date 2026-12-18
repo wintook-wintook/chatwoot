@@ -6,7 +6,12 @@
 #
 # Cualquier falla (red, token, respuesta) se levanta como Crmzeus::Client::Error con un mensaje para mostrar.
 class Crmzeus::Client
-  class Error < StandardError; end
+  class Error < StandardError
+    # El mensaje para el usuario: el de CRMZeus dentro del texto de `key` (p. ej. organizations.errors.crmzeus).
+    def user_message(key)
+      I18n.t(key, message: message)
+    end
+  end
 
   API_PREFIX = '/apiCrm/externalAccess/accessToken/api'.freeze
   OPEN_TIMEOUT = 5

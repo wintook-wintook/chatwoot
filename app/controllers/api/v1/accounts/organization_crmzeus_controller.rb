@@ -13,7 +13,7 @@ class Api::V1::Accounts::OrganizationCrmzeusController < Api::V1::Accounts::Base
     notes = Crmzeus::CustomerSync.on_save(@organization)
     render json: link_json.merge(synced: !notes.nil?, crmzeus_notes: notes.presence).compact
   rescue Crmzeus::Client::Error => e
-    render json: link_json.merge(error: I18n.t('organizations.errors.crmzeus_save', message: e.message)),
+    render json: link_json.merge(error: e.user_message('organizations.errors.crmzeus_save')),
            status: :unprocessable_entity
   end
 

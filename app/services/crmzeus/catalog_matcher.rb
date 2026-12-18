@@ -1,6 +1,7 @@
 # CrmZeus E1 — traduce los catálogos de Wintook a los ids de CRMZeus por nombre (sin acentos ni mayúsculas): Wintook no
 # comparte ids con CRMZeus. Sin coincidencia (o sin valor en Wintook) va la predeterminada de CRMZeus y queda una nota
-# cuando Wintook sí tenía valor (en una actualización no se manda nada). Cada catálogo se pide una sola vez por
+# cuando Wintook sí tenía valor (en una actualización no se manda nada). En un catálogo obligatorio sin predeterminada el alta
+# manda la de contado o la primera, con nota. Cada catálogo se pide una sola vez por
 # instancia (una instancia por guardado).
 #
 #   matcher = Crmzeus::CatalogMatcher.new(client)
@@ -20,6 +21,10 @@ class Crmzeus::CatalogMatcher
     payment_term: ['getLst_CondicionPago', 'COND_PAGO_ID', 'Condición de pago', true]
   }.freeze
   DEFAULT_FLAGS = %w[ES_PREDET ES_DEFAULT].freeze
+  # Obligatorios en CRMZeus: si el ERP no marca ninguna predeterminada (SAE no la tiene en condiciones de pago) el alta manda
+  # una elegida por Wintook (#substitute_for) en lugar de nada, para que no falle con «COND_PAGO_ID null».
+  REQUIRED = %i[customer_type currency payment_term].freeze
+  CASH_NAME = 'contado'.freeze
 
   attr_reader :notes
 
@@ -35,7 +40,7 @@ class Crmzeus::CatalogMatcher
     return if name.blank? && !fallback
 
     rows = rows_for(endpoint, optional: optional)
-    match = find_by_name(rows, name) || default_for(rows, label, name, fallback)
+    match = find_by_name(rows, name) || default_for(rows, label, name, fallback: fallback, required: fallback && REQUIRED.include?(kind))
     match&.dig(id_field)
   end
 
@@ -63,12 +68,23 @@ class Crmzeus::CatalogMatcher
     @rows[[endpoint, filters]] = []
   end
 
+  # CRMZeus puede tener el mismo país o estado repetido («MEXICO», «México», «MÉXICO»…, 2026-12-18): se prueban todos los
+  # que coinciden hasta encontrar la ciudad; si no está en ninguno, el primer país y estado que coinciden.
   def find_location(city)
-    state = city.state
-    pais = find_by_name(rows_for('getLst_Pais'), state&.country&.name)
-    estado = pais && find_by_name(rows_for('getLst_Estado', { PAIS_ID: pais['PAIS_ID'] }), state&.name)
-    ciudad = estado && find_by_name(rows_for('getLst_Ciudad', { ESTADO_ID: estado['ESTADO_ID'] }), city.name)
-    [pais, estado, ciudad]
+    paises = all_by_name(rows_for('getLst_Pais'), city.state&.country&.name)
+    pairs = state_pairs(paises, city.state&.name)
+    pairs.each do |pais, estado|
+      ciudad = find_by_name(rows_for('getLst_Ciudad', { ESTADO_ID: estado['ESTADO_ID'] }), city.name)
+      return [pais, estado, ciudad] if ciudad
+    end
+    pairs.first || [paises.first]
+  end
+
+  # [[país, estado], …] de los estados que se llaman como el de Wintook en cada país que coincide.
+  def state_pairs(paises, state_name)
+    paises.flat_map do |pais|
+      all_by_name(rows_for('getLst_Estado', { PAIS_ID: pais['PAIS_ID'] }), state_name).map { |estado| [pais, estado] }
+    end
   end
 
   def place_name(city)
@@ -76,17 +92,37 @@ class Crmzeus::CatalogMatcher
   end
 
   def find_by_name(rows, name)
-    wanted = self.class.normalize(name)
-    return if wanted.blank?
-
-    rows.find { |row| self.class.normalize(row['NOMBRE']) == wanted }
+    all_by_name(rows, name).first
   end
 
-  # Sin coincidencia: la predeterminada (solo si fallback) y una nota si Wintook tenía valor.
-  def default_for(rows, label, name, fallback)
+  def all_by_name(rows, name)
+    wanted = self.class.normalize(name)
+    return [] if wanted.blank?
+
+    rows.select { |row| self.class.normalize(row['NOMBRE']) == wanted }
+  end
+
+  # Sin coincidencia: la predeterminada (solo si fallback) y una nota si Wintook tenía valor. En un catálogo obligatorio sin
+  # predeterminada (SAE en condiciones de pago) va una sustituta y la nota siempre: la eligió Wintook, no el ERP.
+  def default_for(rows, label, name, fallback:, required:)
     default = fallback ? rows.find { |row| default?(row) } : nil
+    return substitute_for(rows, label, name) if default.nil? && required && rows.any?
+
     note_fallback(label, name, default) if name.present?
     default
+  end
+
+  # La de contado (DIAS_PLAZO 0, mejor si se llama «Contado») o, si no hay, la primera.
+  def substitute_for(rows, label, name)
+    cash = rows.select { |row| row.key?('DIAS_PLAZO') && row['DIAS_PLAZO'].to_i.zero? }
+    pick = cash.find { |row| self.class.normalize(row['NOMBRE']) == CASH_NAME } || cash.first || rows.first
+    note_substitute(label, name, pick)
+    pick
+  end
+
+  def note_substitute(label, name, pick)
+    missing = name.present? ? "#{label} «#{name}» no existe en CRMZeus y no tiene predeterminada" : "#{label}: CRMZeus no tiene predeterminada"
+    @notes << (pick ? "#{missing}, se mandó «#{pick['NOMBRE']}»" : missing)
   end
 
   def default?(row)

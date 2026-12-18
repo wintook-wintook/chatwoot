@@ -28,6 +28,11 @@ class Crmzeus::CustomerPayload
                   .reject { |field, value| value.nil? && !clear?(field) }
   end
 
+  # El de CRMZeus: el principal o, si no hay, el primero (Crmzeus::CustomerSync lo revisa antes del alta).
+  def primary_address
+    @primary_address ||= organization.addresses.find(&:is_primary?) || organization.addresses.first
+  end
+
   private
 
   attr_reader :organization, :matcher
@@ -107,9 +112,5 @@ class Crmzeus::CustomerPayload
   # El dato del domicilio principal y, si no lo tiene, el de la organización.
   def address_or(attribute, fallback)
     primary_address&.public_send(attribute).presence || fallback
-  end
-
-  def primary_address
-    @primary_address ||= organization.addresses.find(&:is_primary?) || organization.addresses.first
   end
 end
