@@ -31,8 +31,10 @@ class Motor2::Prompt
     [ours, function, company, agent, moment].compact_blank.join("\n\n")
   end
 
+  # Con lo que ya pasó con el cliente después de lograrlo (Motor2::AfterGoal: agendó, pidió que lo contacten).
   def turn_message(mode, attempt: nil)
-    format(TURNS.fetch(mode), n: attempt&.first, total: attempt&.last)
+    text = format(TURNS.fetch(mode), n: attempt&.first, total: attempt&.last)
+    [text, Motor2::AfterGoal.turn_note(@turn.try(:tracking))].compact_blank.join("\n")
   end
 
   # La conversación como mensajes reales (cliente = user, nosotros = assistant), sin notas privadas.

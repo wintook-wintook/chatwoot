@@ -56,6 +56,22 @@ RSpec.describe TrackingCampaigns::EmailRepeats do
       .to eq(['Promoción', 'Promoción', 'Mario, ¿viste la promoción?', 'Mario, ¿viste la promoción?'])
   end
 
+  # 2026-12-18: cada recordatorio con su asunto aunque no repita el anterior, también en Comunicar.
+  it 'un recordatorio que no repite también lleva su propio asunto' do
+    camp = campaign([first, { 'body' => 'Dos', 'subject' => 'Último aviso, {{contacto}}' }, { 'body' => 'Tres' }], kind: 'communicate')
+    tracking = tracking_for(camp, 1)
+    expect((1..3).map { |n| mail_subject_of(tracking.tap { |t| t.update!(attempt_count: n - 1) }) })
+      .to eq(['Promoción', 'Último aviso, Mario', 'Promoción'])
+  end
+
+  # 2026-12-18: el contacto ya tenía conversación de otra campaña; antes salía con el asunto de aquella.
+  it 'en una conversación de una campaña pasada sale con el asunto de esta y lo que siga contesta con ese' do
+    tracking = tracking_for(campaign([first]), 1)
+    tracking.conversation.update!(additional_attributes: { 'mail_subject' => '¿Cuántas ventas estás perdiendo?' })
+    expect(mail_subject_of(tracking)).to eq('Promoción')
+    expect(tracking.conversation.reload.additional_attributes['mail_subject']).to eq('Promoción')
+  end
+
   it 'si el anterior lo escribió la IA, le llega el mismo texto (no uno nuevo)' do
     camp = campaign([{ 'body' => '', 'files' => [] }, { 'repeat' => true }, { 'repeat' => true }])
     tracking = tracking_for(camp, 1)

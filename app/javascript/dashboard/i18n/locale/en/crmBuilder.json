@@ -25,6 +25,8 @@
     "PLAN_HINT": "Items marked «New» are created when you build. What you already have is not touched.",
     "NEW": "New",
     "HAVE": "You have it",
+    "UPDATE": "Will be updated",
+    "QUESTIONS_COUNT": "{n} questions",
     "TURNS_ON": "turns on",
     "TURNS_OFF": "turns off",
     "REQUIRED": "(It stays on while the plan has its unit or equipment types: remove them first.)",
@@ -36,6 +38,7 @@
     },
     "ESCALATION_TEXT": "If nobody replies: notify the assignee after {one} min and escalate to you after {two} min",
     "SECTIONS": {
+      "survey_forms": "Surveys with your questions",
       "modules": "Modules",
       "case_types": "Your processes (stages)",
       "reasons": "Close reasons",

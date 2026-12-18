@@ -13,6 +13,10 @@
       "INPUT": "Search for People, Chats, Saved Replies .."
     },
     "FILTER_ALL": "All",
+    "UNASSIGNED_MENU": {
+      "UNASSIGNED": "Unassigned",
+      "CAMPAIGN": "In campaign"
+    },
     "ASSIGNEE_TYPE_TABS": {
       "me": "Mine",
       "unassigned": "Unassigned",

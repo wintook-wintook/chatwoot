@@ -1,0 +1,3 @@
+en:
+  take_from_ai:
+    forbidden: 'Your role does not let you take this conversation.'

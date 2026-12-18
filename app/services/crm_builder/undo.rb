@@ -16,7 +16,7 @@ class CrmBuilder::Undo
   def call
     ActiveRecord::Base.transaction do
       # Primero el ejemplo y las piezas de catálogo: así su caso no deja «con casos» al tipo que se creó.
-      CrmBuilder::ExtrasUndo.undo!(@account, @result['extras'], @result['example'], @report)
+      catalog_pieces
       modules
       case_types
       workshop_labor
@@ -34,6 +34,12 @@ class CrmBuilder::Undo
   end
 
   private
+
+  # El ejemplo, las piezas de catálogo y las encuestas con preguntas propias.
+  def catalog_pieces
+    CrmBuilder::ExtrasUndo.undo!(@account, @result['extras'], @result['example'], @report)
+    CrmBuilder::SurveyForms.undo!(@account, @result['survey_forms'], @report)
+  end
 
   def modules
     access = Kontrolya::Modules.new(@account)

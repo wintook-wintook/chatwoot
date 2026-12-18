@@ -19,6 +19,11 @@ versions:
       - En el selector de empresa, «Nueva cuenta» dejaba a cualquier usuario crear una empresa aparte, sin relación con la suya ni licencia; ahora ahí el Administrador crea cuentas alternas.
       - En los Resultados de Vender productos (y Reactivar), «Lo lograron» no contaba a los que se pasaron a una persona ni a los que agendaron cita: con esas metas salía casi en cero.
       - Atención a prospectos, cuando faltaban los datos obligatorios, pedía el nombre en lugar de contestar al preguntar por horarios; ahora primero contesta y al final pide los datos.
+      - Al pedirle al Constructor una encuesta con tus preguntas, decía que quedaba registrada pero no las guardaba, y si la encuesta ya existía el botón «Construir» no se habilitaba.
+      - Si el contacto ya tenía conversación de una campaña pasada, el correo de la campaña nueva llegaba con el asunto de la anterior.
+      - En la página de reservas, si las bandejas de la cuenta seguían en hora UTC, la cita quedaba 6 horas antes de la que eligió el cliente (escogía las 9 y quedaba a las 3).
+      - Si una persona había atendido al contacto en una campaña pasada, la IA de la campaña nueva ya no le contestaba en esa conversación.
+      - En «Pruébalo y lanza», una campaña con cita y la persona ya elegida en «Cómo platica» avisaba que «la bandeja no tiene agente que atienda».
   - version: '2026.12.17.2'
     date: 2026-12-17
     summary: Las plantillas de los avisos de tus campañas ya te dejan elegir qué lleva cada variable.

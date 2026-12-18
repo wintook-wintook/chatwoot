@@ -27,7 +27,10 @@ class CrmBuilder::Diff
 
   def account_wide = working_hours + escalation + company_tone + format_notes
 
-  def extras = CrmBuilder::Extras.changes(@now, @plan) { |area, name| keep(area, name) }
+  # 2026-12-18: también las encuestas con preguntas propias (CrmBuilder::SurveyForms).
+  def extras = CrmBuilder::Extras.changes(@now, @plan) { |area, name| keep(area, name) } + survey_forms
+
+  def survey_forms = CrmBuilder::SurveyForms.changes(@now, @plan) { |name| keep('surveys', name) }
 
   def kept
     changes
@@ -61,7 +64,7 @@ class CrmBuilder::Diff
     required = {}
     required['unit_sales'] = true if new_presets('unit_types').any?
     required['workshop'] = true if new_presets('equipment_types').any?
-    required['surveys'] = true if new_presets('surveys').any?
+    required['surveys'] = true if new_presets('surveys').any? || CrmBuilder::SurveyForms.any?(@now, @plan)
     required['ai_agents'] = true if new_agents? # 2026-12-16: los agentes son del módulo «Agentes de IA»
     required[CrmBuilder::Appointments::MODULE] = true if CrmBuilder::Appointments.requires_module?(@now, @plan)
     required.merge(CrmBuilder::Extras.required_modules(@now, @plan))

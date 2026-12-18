@@ -197,7 +197,7 @@
       "TOUCHES_HINT": "0 = solo el primer mensaje. En cuanto contesta, ya no salen más recordatorios: lo atiende la IA.",
       "RESOLVE_DAYS": "Si nunca contesta, su conversación se resuelve sola a los",
       "RESOLVE_DAYS_UNIT": "días del último mensaje",
-      "RESOLVE_DAYS_HINT": "Así no se quedan abiertas en Conversaciones › «En campaña». 0 = no se resuelve sola. Si después contesta, la conversación se reabre y la IA la atiende.",
+      "RESOLVE_DAYS_HINT": "Así no se quedan abiertas en Conversaciones › «No asignadas ▾» › «En campaña». 0 = no se resuelve sola. Si después contesta, la conversación se reabre y la IA la atiende.",
       "TEMPLATE_FOR": "Plantilla del recordatorio {n}",
       "TEMPLATE_PICK": "Elige la plantilla aprobada",
       "NO_TEMPLATES": "Esta bandeja no tiene plantillas aprobadas. Créalas en Ajustes › Bandejas › Plantillas (o con «Crear con Dali»).",

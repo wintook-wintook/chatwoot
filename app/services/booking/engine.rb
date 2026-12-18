@@ -18,9 +18,12 @@ class Booking::Engine
   DEFAULT_DAYS = 14
   MIN_NOTICE = 60.minutes
 
+  # La hora del negocio: la de una bandeja con zona elegida. Las que siguen en UTC (nadie la eligió) no cuentan, como en
+  # las campañas (TrackingCampaigns::Zone): con UTC, «martes a las 9» quedaba a las 3 de la mañana (2026-12-18).
   def self.zone(account)
-    name = Inbox.where(account_id: account.id).where.not(timezone: [nil, '']).pick(:timezone)
-    ActiveSupport::TimeZone[name.to_s] || ActiveSupport::TimeZone['America/Mexico_City']
+    name = Inbox.where(account_id: account.id).where.not(timezone: [nil, *TrackingCampaigns::Zone::UNSET])
+                .order(:id).pick(:timezone)
+    ActiveSupport::TimeZone[name.to_s] || ActiveSupport::TimeZone[TrackingCampaigns::Zone::DEFAULT]
   end
 
   def initialize(type)

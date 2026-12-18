@@ -1030,6 +1030,7 @@ Rails.application.routes.draw do
             post :clean, on: :member
           end
           resources :ready_agent_sessions, only: [:index] do
+            post :take, on: :collection # «La atiendo yo» (2026-12-18)
             member do
               patch :pause
               patch :resume

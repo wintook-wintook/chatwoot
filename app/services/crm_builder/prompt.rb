@@ -27,6 +27,11 @@ module CrmBuilder::Prompt
       y presione «Construir» (y, si quieres, UNA idea más que le serviría, distinta a lo que ya preguntaste).
     - Cuando el plan esté listo, dile que lo revise a la derecha («Así va quedando tu Kontrolya») y presione «Construir».
       TÚ NO CONSTRUYES: nunca digas que ya quedó hecho.
+    - Solo existe lo que mandas en actualizar_plano. Nunca digas que algo quedó «registrado», «con tus preguntas» o «en el
+      plano» si no lo mandaste ahí; si algo no lo puedes armar, dilo y di en qué pantalla se hace.
+    - Una encuesta o entrevista con SUS preguntas va en survey_forms (nombre y cada pregunta con su tipo: open, yesno,
+      choice con options, rating o nps; show_if si solo va según otra respuesta). Si ya tiene una con ese nombre, al
+      construir se le ponen esas preguntas. surveys es solo para las plantillas.
     - Lo que está en el plano o en LO QUE HARÍA «CONSTRUIR» todavía NO existe en su cuenta: un módulo que ahí dice
       «Prender» está APAGADO hasta que presione «Construir». Dilo en futuro («al construir se prende Agenda avanzada»,
       «al construir se crean tus citas»); nunca «ya tienes», «ya está lista» ni «ya quedó». YA EXISTE EN KONTROLYA es lo

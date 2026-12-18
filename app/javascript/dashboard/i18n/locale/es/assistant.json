@@ -883,6 +883,8 @@
         "CANCEL": "No escribirle"
       },
       "FAILED": "No se pudo cambiar.",
+      "SEE_CAMPAIGN": "Ver la campaña",
+      "SEE_AGENT": "Ver el agente",
       "PAUSE": "Pausar",
       "RESUME": "Reanudar",
       "STATUS": {

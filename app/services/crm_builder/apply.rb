@@ -117,6 +117,9 @@ class CrmBuilder::Apply
   # campañas en borrador) y el ejemplo para aprender (CrmBuilder::Extras).
   def apply_extras(list) = @result['extras'] = CrmBuilder::Extras.apply!(@account, @user, list, @result)
 
+  # Encuestas con preguntas propias: crea o actualiza por nombre (CrmBuilder::SurveyForms).
+  def apply_survey_forms(list) = @result['survey_forms'] = CrmBuilder::SurveyForms.apply!(@account, @user, list, @result)
+
   def apply_examples(_list) = @result['example'] = CrmBuilder::Extras.apply_example!(@account, @user, @result)
 
   def apply_agents(list)

@@ -243,6 +243,7 @@ modules:
         title: El panel de la derecha, ligar a un caso y las no atendidas
         guide: conversaciones
         sections: ["El panel de la derecha","Ligar a un caso","No atendidas"]
+        news: { version: '2026.12.18', kind: changed, text: "En cada conversación, el bloque «Agente IA» junta todo: quién la atiende (agente, campaña o Seguimiento IA), «Delegar seguimiento», pausar y reanudar, y el botón «La atiendo yo», que pausa a la IA y te asigna la conversación." }
       - key: avisos
         kind: lesson
         title: Tus avisos y el chat interno del equipo
@@ -560,13 +561,13 @@ modules:
         title: Para qué sirven y qué tipos hay
         guide: campanas_eventos
         sections: ["Para qué sirve","Dónde está"]
-        news: { version: '2026.12.17.2', kind: changed, text: "Las reglas de envío de tu campaña (descanso, horario, máximo por día y calentar el dominio) ahora están juntas en «Pruébalo y lanza». Vienen de la bandeja; lo que cambies ahí dice «Solo esta campaña» y con un clic regresa al de la bandeja. «A quién» te dice cuántos deja fuera el descanso." }
+        news: { version: '2026.12.18', kind: changed, text: "En la pantalla de la campaña, las explicaciones de cada campo ahora están en el ⓘ junto a su título: pasa el mouse para leerlas." }
       - key: comunicar
         kind: lesson
         title: Comunicar un aviso, felicitación o flyer
         guide: campanas_comunicar
         sections: ["Comunicar algo: felicitación, noticia, aviso o flyer (Comunicar)"]
-        news: { version: '2026.12.16', kind: changed, text: "Comunicar ya no pide «Qué comunicas»; cada bandeja tiene sus reglas de envío. Las campañas por WhatsApp necesitan el módulo Agentes de IA; por correo no hay límite." }
+        news: { version: '2026.12.18', kind: changed, text: "En tus campañas por correo, cada recordatorio (o repetición, en Comunicar) puede llevar su propio asunto, aunque no repita el correo anterior." }
       - key: practica_campana
         kind: exercise
         title: Arma una campaña Comunicar (sin lanzarla)
@@ -579,7 +580,7 @@ modules:
         title: Probarla antes de lanzarla y ver resultados
         guide: campanas_eventos
         sections: ["Probar la campaña antes de lanzarla","Resultados de una campaña con Vendedor IA"]
-        news: { version: '2026.12.18', kind: new, text: "Las conversaciones de tus campañas ya no se juntan en el chat: van en la pestaña «En campaña» de Conversaciones (Administrador y Supervisor) hasta que se le asignan a alguien. Las que nunca contestan se resuelven solas a los 3 días (cámbialo en «El mensaje y si no contesta»).", important: true }
+        news: { version: '2026.12.18', kind: new, text: "Las conversaciones de tus campañas ya no se juntan en el chat: van aparte, en Conversaciones › «No asignadas ▾» › «En campaña» (Administrador y Supervisor) hasta que se le asignan a alguien. Las que nunca contestan se resuelven solas a los 3 días (cámbialo en «El mensaje y si no contesta»).", important: true }
       - key: invitar
         kind: lesson
         title: Invitar a un evento y llevar la lista
@@ -597,7 +598,7 @@ modules:
         title: Conseguir prospectos con una campaña
         guide: campanas_vender_citas
         sections: ["Campaña para conseguir prospectos (Conseguir prospectos)"]
-        news: { version: '2026.12.17', kind: changed, text: "La campaña «Generar citas» ahora es «Conseguir prospectos»: al que le interesa la IA le hace tus preguntas, le agenda la cita o lo pasa a un vendedor, y crea la oportunidad con lo que contestó. En Resultados ves cuántos prospectos y oportunidades dio. Las campañas que ya tenías siguen igual." }
+        news: { version: '2026.12.18', kind: changed, text: "En Conseguir prospectos, si el cliente escribe después de agendar o de apretar «Tengo dudas», la IA le contesta sus dudas sabiendo lo que ya pasó (sin ofrecerle otra cita) hasta que la persona le escribe." }
       - key: firmas
         kind: lesson
         title: Firmas de correo
@@ -751,6 +752,7 @@ modules:
         guide: encuestas
         screen: surveys_catalog
         sections: ["Para qué sirve","Mandar o llenar una encuesta a mano","Para no cansar a los clientes"]
+        news: { version: '2026.12.18', kind: new, text: "Tus encuestas aceptan hasta 25 preguntas y una pregunta puede salir solo según otra respuesta («¿Cuáles son tus dudas?» solo si contestó «No»). Y al Constructor ya le puedes dictar una encuesta con tus preguntas: la crea o actualiza la que ya tienes." }
       - key: resultados
         kind: lesson
         title: Resultados y la pestaña del cliente

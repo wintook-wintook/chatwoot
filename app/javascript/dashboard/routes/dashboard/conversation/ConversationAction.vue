@@ -57,7 +57,6 @@ import messageAPI from 'dashboard/api/inbox/message';
 import ContactDetailsItem from './ContactDetailsItem.vue';
 import MultiselectDropdown from 'shared/components/ui/MultiselectDropdown.vue';
 import ConversationLabels from './labels/LabelBox.vue';
-import ConversationAiAgentField from './ConversationAiAgentField.vue';
 import ConversationCaseLinks from './ConversationCaseLinks.vue';
 import { CONVERSATION_PRIORITY } from '../../../../shared/constants/messages';
 import { CONVERSATION_EVENTS } from '../../../helper/AnalyticsHelper/events';
@@ -69,7 +68,6 @@ export default {
     ContactDetailsItem,
     MultiselectDropdown,
     ConversationLabels,
-    ConversationAiAgentField,
     ConversationCaseLinks,
   },
   props: {
@@ -78,8 +76,6 @@ export default {
       required: true,
     },
   },
-  // delegateAi: «Pasar a Seguimiento IA» (ContactPanel abre «Delegar a agente») · aiChanged: se pausó el agente IA.
-  emits: ['delegateAi', 'aiChanged'],
   setup() {
     const { agentsList } = useAgentsList();
     return {
@@ -854,14 +850,7 @@ export default {
         @click="onClickAssignAgent"
       />
     </div>
-    <!-- «Agente IA» (Plan-Agente-IA-en-Conversaciones): aparte del responsable, que la IA nunca mueve. Fase 2: se
-         cambia desde aquí («Sin agente» / «Pasar a Seguimiento IA»). -->
-    <ConversationAiAgentField
-      :conversation-id="conversationId"
-      :read-only="readOnly"
-      @delegate="$emit('delegateAi')"
-      @changed="$emit('aiChanged')"
-    />
+    <!-- «Agente IA»: desde 2026-12-18 va en un solo bloque arriba del panel (ConversationAiBlock, en ContactPanel). -->
     <!-- Los casos a los que está ligada: «Mover a otro caso» y «Desligar del caso». -->
     <ConversationCaseLinks :conversation-id="conversationId" />
     <div class="multiselect-wrap--small">

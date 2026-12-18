@@ -883,6 +883,8 @@
         "CANCEL": "Stop reminders"
       },
       "FAILED": "Could not change it.",
+      "SEE_CAMPAIGN": "See the campaign",
+      "SEE_AGENT": "See the agent",
       "PAUSE": "Pause",
       "RESUME": "Resume",
       "STATUS": {
