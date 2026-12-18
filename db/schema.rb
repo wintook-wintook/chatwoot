@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_17_110000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_18_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -3474,8 +3474,14 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_17_110000) do
     t.bigint "created_by_id"
     t.bigint "updated_by_id"
     t.bigint "primary_contact_id"
+    t.bigint "crmzeus_id"
+    t.bigint "crmzeus_key_id"
+    t.bigint "crmzeus_address_id"
+    t.datetime "crmzeus_synced_at"
+    t.text "crmzeus_error"
     t.index "account_id, lower((key)::text)", name: "index_organizations_unique_key", unique: true, where: "(key IS NOT NULL)"
     t.index "account_id, lower((name)::text)", name: "index_organizations_unique_company_name", unique: true, where: "(kind = 0)"
+    t.index ["account_id", "crmzeus_id"], name: "index_organizations_on_crmzeus_id", unique: true, where: "(crmzeus_id IS NOT NULL)"
     t.index ["account_id", "stage"], name: "index_organizations_on_account_id_and_stage"
     t.index ["account_id", "tax_id"], name: "index_organizations_on_account_id_and_tax_id", unique: true, where: "(tax_id IS NOT NULL)"
     t.index ["account_id"], name: "index_organizations_internal_use", where: "internal_use"

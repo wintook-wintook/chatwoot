@@ -33,6 +33,20 @@
     "MARK_CUSTOMER": "Marcar como cliente",
     "BACK_TO_PROSPECT": "Regresar a prospecto",
     "CONVERT_CUSTOMER": "Convertir a cliente",
+    "CRMZEUS": {
+      "TITLE": "Kontrolya CRM Administrativo",
+      "LINKED": "Ligado a Kontrolya CRM Administrativo · #{id}",
+      "NOT_LINKED": "Todavía no está ligado a Kontrolya CRM Administrativo.",
+      "LAST_SYNC": "Último envío: {date}",
+      "ERROR": "El último envío no se aceptó: {message}",
+      "STREET_REQUIRED": "La calle es requerida en Kontrolya CRM Administrativo.",
+      "CITY_REQUIRED": "La ciudad es requerida en Kontrolya CRM Administrativo.",
+      "RETRY": "Reintentar",
+      "RETRIED": "Se mandó a Kontrolya CRM Administrativo.",
+      "DISABLED": "La integración con Kontrolya CRM Administrativo no está activa o la organización no es cliente."
+    },
+    "CRMZEUS_LINKED": "Ligado como cliente en Kontrolya CRM Administrativo: no puede regresar a prospecto.",
+    "CRMZEUS_NOTES": "Se guardó en Kontrolya CRM Administrativo con avisos: {notes}",
     "STAGE_CONFIRM": {
       "TO_CUSTOMER": "¿Convertir a «{name}» en cliente? Quedará en la bitácora con tu nombre.",
       "TO_PROSPECT": "¿Regresar a «{name}» a prospecto? Quedará en la bitácora con tu nombre.",
@@ -97,6 +111,9 @@
       "EMAIL": "Correo"
     },
     "EVENTS": {
+      "CRMZEUS_UPDATE": "Actualizado desde Kontrolya CRM Administrativo ({count} datos)",
+      "CRMZEUS_CREATED": "Registrado desde Kontrolya CRM Administrativo",
+      "CRMZEUS_LINKED": "Ligado con Kontrolya CRM Administrativo ({count} datos)",
       "STAGE": "Pasó de {from} a {to}",
       "CREATED": "Se creó como {to}",
       "JOINED": "{contact} llegó desde {from}",

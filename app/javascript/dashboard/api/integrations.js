@@ -33,6 +33,17 @@ class IntegrationsAPI extends ApiClient {
     return axios.delete(`${this.baseUrl()}/integrations/hooks/${hookId}`);
   }
 
+  // CrmZeus E1 — la prueba de conexión la hace el servidor (CRMZeus va en http y Wintook en https).
+  testCrmzeusConnection({ apiUrlBase, apiAccessToken }) {
+    return axios.post(
+      `${this.baseUrl()}/integrations/crmzeus/test_connection`,
+      {
+        api_url_base: apiUrlBase,
+        api_access_token: apiAccessToken,
+      }
+    );
+  }
+
   fetchCaptainURL() {
     return axios.get(`${this.baseUrl()}/integrations/captain/sso_url`);
   }
