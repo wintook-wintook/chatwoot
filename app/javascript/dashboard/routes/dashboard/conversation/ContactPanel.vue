@@ -9,6 +9,7 @@
 -->
 
 <script>
+import { aiAgentsOn, showAiAgentsOff } from 'dashboard/helper/aiAgentsModule';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import { useUISettings } from 'dashboard/composables/useUISettings';
@@ -103,6 +104,13 @@ export default {
     };
   },
   computed: {
+    // Módulo «Agentes de IA» (2026-12-16): sin él, «Delegar» lleva al aviso del módulo.
+    aiAgentsOn() {
+      return aiAgentsOn(
+        this.$store.getters,
+        this.$store.getters.getCurrentAccountId
+      );
+    },
     ...mapGetters({
       currentChat: 'getSelectedChat',
     }),
@@ -321,6 +329,10 @@ export default {
      */
     // Seguimiento IA: solo necesita OpenAI activo.
     async openAiFollowUp() {
+      if (!this.aiAgentsOn) {
+        showAiAgentsOff(this); // sin el módulo: solo el aviso (nadie se mueve de su pantalla)
+        return;
+      }
       const openai = (
         this.$store.getters['integrations/getAppIntegrations'] || []
       ).find(a => a.id === 'openai');
@@ -445,7 +457,7 @@ export default {
           :color-scheme="
             aiFollowUpLive || activeTrackingsCount > 0 ? 'success' : 'secondary'
           "
-          icon="bot"
+          :icon="aiAgentsOn ? 'bot' : 'lock-closed'"
           class="tracking-button"
           @click="openAiFollowUp"
         >

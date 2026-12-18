@@ -1,8 +1,10 @@
 <!--
   Aviso rojo «la IA está detenida» (Kontrolya::AiHealth, 2026-12-07): sale arriba en todas las pantallas cuando los
-  agentes de IA y Dali no pueden contestar por algo que no se arregla solo (sin saldo en OpenAI, llave inválida, sin
-  conectar, terminaron los días de Dali incluido, tope del día). Llega con la cuenta y por ActionCable solo cuando
+  agentes de IA y Dali no pueden contestar porque el OpenAI conectado dejó de servir (sin saldo o llave inválida). Sin
+  OpenAI conectado no sale nada: conectarlo no es obligatorio (2026-12-15). Llega con la cuenta y por ActionCable solo cuando
   cambia: aquí no se consulta nada. «Qué hacer» abre los pasos según la causa.
+  2026-12-16: si la cuenta no ha usado su IA de cortesía, «Activar N días» lleva a Integraciones › OpenAI; y al
+  Administrador le avisa (amarillo) cuando a su cortesía le quedan 7 días o menos (se oculta por ese día).
 -->
 <script>
 import { mapGetters } from 'vuex';
@@ -10,14 +12,8 @@ import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useAccount } from 'dashboard/composables/useAccount';
 import Banner from 'dashboard/components/ui/Banner.vue';
 
-const CAUSES = [
-  'no_credits',
-  'invalid_key',
-  'no_key',
-  'trial_ended',
-  'daily_limit',
-  'platform',
-];
+// 2026-12-15: solo con OpenAI conectado que dejó de servir; sin conectar no sale nada (Kontrolya::AiHealth::SHOWN).
+const CAUSES = ['no_credits', 'invalid_key'];
 const OPENAI_BILLING =
   'https://platform.openai.com/settings/organization/billing/overview';
 
@@ -29,10 +25,32 @@ export default {
     return { isAdmin, accountId };
   },
   data() {
-    return { showSteps: false };
+    return { showSteps: false, hiddenDay: this.readHiddenDay() };
   },
   computed: {
     ...mapGetters({ getAccount: 'accounts/getAccount' }),
+    courtesy() {
+      const account = this.getAccount(this.accountId);
+      return (account && account.ai_courtesy) || {};
+    },
+    canActivateCourtesy() {
+      return this.isAdmin && !!(this.health && this.health.courtesy);
+    },
+    // Le quedan 7 días o menos de cortesía (solo al Administrador; sin aviso rojo encima).
+    ending() {
+      const { state, days_left: left } = this.courtesy;
+      if (this.health || !this.isAdmin || state !== 'active') return false;
+      return left <= 7 && this.hiddenDay !== this.today;
+    },
+    endingMessage() {
+      const left = this.courtesy.days_left;
+      return left <= 1
+        ? this.$t('AI_COURTESY.ENDING_TODAY')
+        : this.$t('AI_COURTESY.ENDING', { days: left });
+    },
+    today() {
+      return new Date().toDateString();
+    },
     health() {
       const account = this.getAccount(this.accountId);
       const health = account && account.ai_health;
@@ -75,6 +93,24 @@ export default {
     },
   },
   methods: {
+    readHiddenDay() {
+      try {
+        return window.localStorage.getItem('kontrolya.aiCourtesyEndingHidden');
+      } catch (error) {
+        return null;
+      }
+    },
+    hideEnding() {
+      this.hiddenDay = this.today;
+      try {
+        window.localStorage.setItem(
+          'kontrolya.aiCourtesyEndingHidden',
+          this.today
+        );
+      } catch (error) {
+        // sin almacenamiento: solo se oculta en esta pantalla
+      }
+    },
     openIntegration() {
       this.showSteps = false;
       this.$router.push({
@@ -90,7 +126,18 @@ export default {
 </script>
 
 <template>
-  <div v-if="health" class="ai-health-banner">
+  <div v-if="ending" class="ai-health-banner">
+    <Banner
+      color-scheme="primary"
+      :banner-message="endingMessage"
+      :action-button-label="$t('AI_COURTESY.CONNECT')"
+      has-action-button
+      has-close-button
+      @click="openIntegration"
+      @close="hideEnding"
+    />
+  </div>
+  <div v-else-if="health" class="ai-health-banner">
     <Banner
       color-scheme="alert"
       :banner-message="message"
@@ -115,6 +162,14 @@ export default {
           @click="openBilling"
         >
           {{ $t('AI_HEALTH.OPEN_BILLING') }}
+        </woot-button>
+        <woot-button
+          v-if="canActivateCourtesy"
+          size="small"
+          color-scheme="primary"
+          @click="openIntegration"
+        >
+          {{ $t('AI_HEALTH.COURTESY', { days: courtesy.days }) }}
         </woot-button>
         <woot-button
           v-if="isAdmin"

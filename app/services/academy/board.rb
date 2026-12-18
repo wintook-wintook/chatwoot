@@ -14,7 +14,8 @@ class Academy::Board
   class NotFound < StandardError; end
   CONFIRMED = 'confirmed' # evidence_type de un paso que se dio por hecho a mano
 
-  def initialize(account:, user:, grant:)
+  def initialize(account:, user:, grant:, zone: nil)
+    @zone = zone
     @account = account
     @user = user
     @grant = grant
@@ -25,9 +26,21 @@ class Academy::Board
 
   def call
     fresh!
-    mods = Academy::Catalog.for(@grant).map { |mod| module_json(mod) }
-    { modules: mods, practice: practice_json,
-      done: mods.sum { |m| m[:done] }, total: mods.sum { |m| m[:total] } }
+    mods = Academy::Catalog.for(@grant, @account).map { |mod| module_json(mod) }
+    { modules: mods, practice: practice_json, goal: Academy::Goal.new(user: @user, zone: @zone, modules: mods).call,
+      done: mods.sum { |m| m[:done] }, total: mods.sum { |m| m[:total] }, news: news.call }
+  end
+
+  # El texto de una lección (solo sus secciones de la guía, si las tiene).
+  def lesson(module_key, step_key)
+    _mod, step = find!(module_key, step_key)
+    raise NotFound, 'Ese paso no es una lección' unless step.lesson?
+
+    guide = Assistant::Guides.find(step.guide, @grant)
+    raise NotFound, 'Esa guía no existe' unless guide
+
+    { key: guide.key, title: step.title, guide_title: guide.title, content: Academy::Lessons.text(guide.body, step.sections),
+      minutes: Academy::Lessons.minutes(step), url: Assistant::GuidePublisher.article_url(guide.key) }.compact
   end
 
   def start(module_key, step_key)
@@ -36,6 +49,7 @@ class Academy::Board
     row.started_at ||= Time.current
     row.completed_at ||= Time.current if step.lesson?
     row.save!
+    Academy::News.mark_read(@user, mod, step) if step.lesson? # leerla = ya vio su novedad
     step_json(mod, step, row)
   end
 
@@ -128,7 +142,7 @@ class Academy::Board
   end
 
   def find!(module_key, step_key)
-    mod = Academy::Catalog.for(@grant).find { |m| m.key == module_key.to_s }
+    mod = Academy::Catalog.for(@grant, @account).find { |m| m.key == module_key.to_s }
     step = mod&.step(step_key)
     raise NotFound, 'Ese paso no existe' unless step
 
@@ -140,6 +154,10 @@ class Academy::Board
 
     step.hint
   end
+
+  def news = Academy::News.new(account: @account, user: @user, grant: @grant)
+
+  def guides = @guides ||= Assistant::Guides.all.index_by(&:key)
 
   def rows
     @rows ||= AcademyProgress.where(account_id: @account.id, user_id: @user.id).index_by { |r| [r.module_key, r.step_key] }
@@ -153,8 +171,9 @@ class Academy::Board
   def module_json(mod)
     steps = mod.steps.map { |step| step_json(mod, step, rows[[mod.key, step.key]]) }
     done = steps.count { |s| s[:status] == 'done' }
-    { key: mod.key, tab: mod.tab, title: mod.title, summary: mod.summary, steps: steps, done: done, total: steps.size,
-      status: module_status(done, steps) }
+    { key: mod.key, tab: mod.tab, group: mod.group, title: mod.title, summary: mod.summary, quiz: mod.quiz, steps: steps,
+      done: done, total: steps.size, status: module_status(done, steps), minutes: steps.sum { |s| s[:minutes] },
+      minutes_left: steps.reject { |s| s[:status] == 'done' }.sum { |s| s[:minutes] } }.compact
   end
 
   def module_status(done, steps)
@@ -166,6 +185,7 @@ class Academy::Board
 
   def step_json(mod, step, row)
     json = { key: step.key, kind: step.kind, title: step.title, text: step.text, guide: step.guide,
+             sections: step.sections.presence, minutes: Academy::Lessons.minutes(step, guides),
              path: path_for(step), needs: step.needs, blocked: blocked?(step), status: status_of(row),
              started_at: row&.started_at, completed_at: row&.completed_at, attempts: row&.attempts.to_i }
     json.merge!(setup_json(mod, step, row)) if step.setup?

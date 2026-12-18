@@ -117,4 +117,32 @@ RSpec.describe Kontrolya::Modules do
     modules = described_class.new(fresh.reload)
     expect([modules.open?(:workshop), modules.open?(:route_sales), modules.reviewed?]).to eq([true, false, true])
   end
+
+  # Módulo «Agentes de IA» (2026-12-15): las cuentas de antes lo conservan; las nuevas nacen sin él.
+  describe 'Agentes de IA' do
+    it 'una cuenta de antes lo tiene y, al acomodar sus módulos, lo conserva aunque su sector no lo traiga' do
+      profile('sector' => 'trading', 'capabilities' => { 'route_sales' => true })
+      expect(on?(:ai_agents)).to be(true)
+      described_class.new(account).grandfather!
+      expect(described_class.new(account.reload).enabled?(:ai_agents)).to be(true)
+      expect(on?(:ai_agents)).to be(true)
+    end
+
+    it 'una cuenta que ya acomodó sus módulos antes de que existiera lo tiene prendido' do
+      profile('sector' => 'general', 'modules' => { 'workshop' => { 'status' => 'active', 'enabled' => false } })
+      expect(on?(:ai_agents)).to be(true)
+    end
+
+    it 'una cuenta nueva nace sin él; el Administrador lo prende' do
+      _user, fresh = AccountBuilder.new(account_name: 'Nueva IA', email: "ia#{SecureRandom.hex(4)}@example.com",
+                                        user_full_name: 'Dueña', user_password: 'Password1!').perform
+      expect(Kontrolya::Capabilities.new(fresh.reload).on?(:ai_agents)).to be(false)
+      described_class.new(fresh).set_enabled!(:ai_agents, true)
+      expect(Kontrolya::Capabilities.new(fresh.reload).on?(:ai_agents)).to be(true)
+    end
+
+    it 'la cuenta dice de qué módulo es cada capacidad (para el aviso a quien no es Administrador)' do
+      expect(described_class.names_by_capability['ai_agents']).to eq('Agentes de IA')
+    end
+  end
 end

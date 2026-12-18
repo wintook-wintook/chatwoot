@@ -12,6 +12,9 @@
 #   day_ai / hour_ai / day_pending_ai / hour_pending_ai   con la ventana abierta, lo escribe la IA al momento para
 #                                     cada contacto (TrackingCampaigns::ReminderWriter); de fábrica, sí. En false, el texto.
 #   template / pending_template       plantillas de WhatsApp (pasadas 24 h); sin la segunda, se usa la primera
+#   template_vars                     (2026-12-16) de dónde sale cada variable de esas plantillas:
+#                                     { 'aviso_evento' => { '1' => { 'source' => 'contact_first_name' }, '2' => { 'source' => 'ai' } } }
+#                                     'ai' o sin regla: la llena la IA con el texto del aviso (como antes); event_link: la liga.
 # Textos con {{nombre}} {{evento}} {{cuando}} {{lugar}} {{liga}}; vacíos = los de fábrica (DEFAULTS).
 module TrackingCampaigns::EventReminderSettings
   KINDS = %w[day_before hour_before].freeze
@@ -28,6 +31,7 @@ module TrackingCampaigns::EventReminderSettings
   MAX_TEXT = 600
   BOOL = ActiveModel::Type::Boolean.new
   AI_KEYS = %w[ai pending_ai].freeze
+  VAR_SOURCES = %w[ai contact_first_name contact_name contact_company event_name event_date event_place event_link text].freeze
 
   module_function
 
@@ -51,7 +55,20 @@ module TrackingCampaigns::EventReminderSettings
   def flag(raw, key) = raw.key?(key) ? BOOL.cast(raw[key]) || false : true
 
   def templates(raw)
-    { 'template' => raw['template'].to_s.strip.first(200), 'pending_template' => raw['pending_template'].to_s.strip.first(200) }
+    { 'template' => raw['template'].to_s.strip.first(200), 'pending_template' => raw['pending_template'].to_s.strip.first(200),
+      'template_vars' => template_vars(raw['template_vars']) }
+  end
+
+  def template_vars(raw)
+    Motor2::Sanitizer.plain(raw).to_h.first(4).to_h do |name, vars|
+      rules = Motor2::Sanitizer.plain(vars).to_h.first(20).to_h
+      [name.to_s.first(200), rules.to_h { |var, rule| [var.to_s.first(60), var_rule(rule)] }]
+    end
+  end
+
+  def var_rule(raw)
+    raw = Motor2::Sanitizer.plain(raw).to_h
+    { 'source' => raw['source'].to_s.presence_in(VAR_SOURCES) || 'ai', 'text' => raw['text'].to_s.first(200) }
   end
 
   # El texto (propio o de fábrica) para ese recordatorio y ese grupo.
@@ -75,7 +92,7 @@ module TrackingCampaigns::EventReminderSettings
     on = KINDS.select { |kind| config[kind] }
     return ['warning', 'Sin recordatorios: a los que confirmen no les llega nada antes del evento.'] if on.empty?
     if campaign.inbox&.whatsapp? && config['template'].blank?
-      return ['warning', 'Recordatorios sin plantilla: a quien no haya escrito en 24 h no le llegarán. Elige una en «Mensajes».']
+      return ['warning', 'Avisos antes del evento sin plantilla: a quien no haya escrito en 24 h no le llegarán. Elige una en «Mensajes».']
     end
 
     ['ok', summary(campaign, config, on)]

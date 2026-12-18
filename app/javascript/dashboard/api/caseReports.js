@@ -1,6 +1,7 @@
 /* global axios */
 // proyecto@metricas_casos
 import ApiClient from './ApiClient';
+import { browserTimeZone } from 'dashboard/helper/caseMetricsPeriod';
 
 const getTimeOffset = () => -new Date().getTimezoneOffset() / 60;
 
@@ -30,6 +31,7 @@ const filterParams = ({
   close,
   threshold_days: thresholdDays,
   span,
+  timezone: browserTimeZone(),
 });
 
 class CaseReportsAPI extends ApiClient {
@@ -68,6 +70,13 @@ class CaseReportsAPI extends ApiClient {
   // Plan-Clase-Comercial F5 — métricas del embudo comercial.
   getPipeline(filters = {}) {
     return axios.get(`${this.url}/pipeline`, { params: filterParams(filters) });
+  }
+
+  // «Comprometidas»: por la fecha que prometió el cliente.
+  getPipelineCommitted(filters = {}) {
+    return axios.get(`${this.url}/pipeline_committed`, {
+      params: filterParams(filters),
+    });
   }
 
   // Plan-Metricas-Comercial — a pedido (botón «Calcular»).

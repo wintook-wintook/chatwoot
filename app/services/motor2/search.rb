@@ -195,9 +195,31 @@ class Motor2::Search < Cases::Ai::BaseService
   def contpaq_conversation = @conversation && "acct-#{@account.id}-conv-#{@conversation.display_id}"
 
   # El resultado lo calcula Ruby sobre las filas (exacto): el modelo solo lo redacta.
+  # 2026-12-15 (Seminuevos Valera): la lista de una hoja (hasta 20 filas) se cortaba a 1,500 caracteres y salían ~6; ahora
+  # cabe la lista y, si no cabe, se corta en una fila completa y se avisa que hay más.
+  MAX_SHEET_CHARS = 5000
+
   def exact_sheet(source, question)
     result = SheetQueryService.new(source.record, question, @account).perform
-    result.present? ? [{ titulo: source.name, informacion: "Resultado exacto de la hoja: #{result}".first(MAX_CHARS) }] : []
+    result = sheet_list(source, question, result)
+    result.present? ? [{ titulo: source.name, informacion: sheet_text("Resultado exacto de la hoja: #{result}") }] : []
+  end
+
+  # «Autos entre 100 y 200 mil» lo contaba («7») en vez de enlistarlos: si salió un número suelto y no preguntó cuántos ni
+  # una suma, se pide la lista (2026-12-15).
+  COUNT_WORDS = /cu[aá]nt|total|suma|promedio|m[aá]s\s+(?:barat|car)|m[ií]nimo|m[aá]ximo/i
+
+  def sheet_list(source, question, result)
+    return result unless result.to_s.strip.match?(/\A[\d.,$\s]+\z/) && !question.to_s.match?(COUNT_WORDS)
+
+    list = SheetQueryService.new(source.record, "Lista de: #{question}", @account).perform
+    list.to_s.match?(/\A(?:Listado:\s*)?1\./) ? "#{result.strip} coinciden:\n#{list}" : result
+  end
+
+  def sheet_text(text)
+    return text if text.size <= MAX_SHEET_CHARS
+
+    "#{text.first(MAX_SHEET_CHARS).sub(/\n[^\n]*\z/, '')}\n… (hay más filas: dile que hay más y pregúntale qué busca para acotar)"
   end
 
   def semantic(source, question)

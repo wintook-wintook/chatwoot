@@ -20,7 +20,7 @@ module ContactTrackings::AttemptFiles
 
   # Campaña con Vendedor IA: primero los de la campaña (solo en el primer correo), luego los del vendedor para ese toque.
   def names_for(tracking, numero)
-    (campaign_names(tracking, numero) + agent_names(tracking.tracking_template, numero)).uniq
+    (offer_names(tracking, numero) + agent_names(tracking.tracking_template, numero)).uniq
   end
 
   # Los del agente para ese toque; «Desde el primer envío» (first) va en el toque 1 aunque no tenga el toque marcado.
@@ -28,6 +28,14 @@ module ContactTrackings::AttemptFiles
     names = template.files_for_attempt(numero)
     names += template.file_rules.select { |_name, rule| rule.to_h['first'].present? }.keys if numero.to_i == 1
     names
+  end
+
+  # Comunicar, Invitar y Ofrecer por correo: los que se adjuntaron a ESE correo (TrackingCampaigns::EmailFiles).
+  def offer_names(tracking, numero)
+    campaign = tracking.tracking_campaign
+    return campaign_names(tracking, numero) unless TrackingCampaigns::EmailFiles.on?(campaign)
+
+    TrackingCampaigns::EmailFiles.attached(campaign, numero).map(&:name)
   end
 
   def campaign_names(tracking, numero)

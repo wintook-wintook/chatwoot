@@ -36,7 +36,13 @@ class Attachment < ApplicationRecord
   belongs_to :account
   belongs_to :message
   has_one_attached :file
+  # Reglas de archivos (2026-12-11, UploadRules :chat): lo que llega del cliente con un tipo no permitido o de más de
+  # 16 MB no se guarda (el mensaje sí entra, con «Archivo no guardado…»); lo que manda una persona del equipo se
+  # rechaza con el motivo, igual que si su empresa llegó al límite de almacenamiento (Accounts::StorageUsage).
+  before_validation :screen_incoming_file, if: :new_file?
   validate :acceptable_file
+  validate :team_file_rules, if: :new_file?
+  after_create_commit :count_team_storage
   validates :external_url, length: { maximum: Limits::URL_LENGTH_LIMIT }
   # @tiktok — `embed` es contenido alojado fuera (un vídeo de TikTok compartido en el DM):
   # no hay fichero que guardar, solo la URL. AÑADIR SIEMPRE AL FINAL: el número es lo que
@@ -133,6 +139,65 @@ class Attachment < ApplicationRecord
     true
   end
 
+  def new_file? = attachment_changes['file'].present? && file.attached?
+
+  def team_file? = message.present? && !message.incoming? && message.sender_type == 'User'
+
+  # Tope de la cuenta (Súper Administrador, 2026-12-16) y, en lo que el equipo manda al cliente, el del canal.
+  def rule_error
+    blob = file.blob
+    UploadRules.error_for(name: blob.filename.to_s, content_type: blob.content_type, size: blob.byte_size, context: :chat,
+                          account: rule_account, channel: outgoing_channel)
+  end
+
+  def rule_account = account || message&.account
+
+  def rule_locale
+    locale = rule_account&.locale.to_s
+    I18n.available_locales.map(&:to_s).include?(locale) ? locale : I18n.locale
+  end
+
+  def outgoing_channel
+    return if message.nil? || message.incoming? || message.private?
+
+    UploadRules.channel_kind(message.inbox)
+  end
+
+  # Del cliente: si no se puede guardar, queda el aviso en su lugar (fallback) y el archivo no se sube.
+  def screen_incoming_file
+    return unless message&.incoming?
+    return unless rule_error
+
+    self.fallback_title = blocked_file_title(file.blob)
+    self.file_type = :fallback
+    attachment_changes.delete('file')
+    self.file_attachment = nil
+  end
+
+  # 2026-12-16: en el idioma de la cuenta (llega en un job, sin idioma de pantalla: salía en inglés).
+  def blocked_file_title(blob)
+    I18n.with_locale(rule_locale) do
+      if blob.byte_size > UploadRules.max_bytes(:chat, rule_account)
+        I18n.t('upload_rules.too_big_title', mb: (blob.byte_size.to_f / 1.megabyte).round(1))
+      else
+        I18n.t('upload_rules.blocked_title', ext: UploadRules.extension(blob.filename.to_s).presence || '?')
+      end
+    end
+  end
+
+  def team_file_rules
+    return unless team_file?
+
+    error = rule_error || Accounts::StorageUsage.block_reason(account || message.account, file.blob.byte_size)
+    errors.add(:base, error) if error
+  end
+
+  def count_team_storage
+    return unless team_file? && file.attached?
+
+    Accounts::StorageUsage.new(account).add!(file.blob.byte_size)
+  end
+
   def acceptable_file
     return unless should_validate_file?
 
@@ -145,7 +210,8 @@ class Attachment < ApplicationRecord
   end
 
   def validate_file_size(byte_size)
-    errors.add(:file, 'size is too big') if byte_size > 40.megabytes
+    # Era 40 MB fijo (de Chatwoot, solo chat web); 2026-12-16: el tope de la cuenta.
+    errors.add(:file, 'size is too big') if byte_size > UploadRules.max_bytes(:chat, rule_account)
   end
 
   def media_file?(file_content_type)

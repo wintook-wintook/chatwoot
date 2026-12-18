@@ -151,7 +151,11 @@ class Cases::Ai::BaseService
   end
 
   # Aviso rojo «la IA está detenida» (Kontrolya::AiHealth): lo deja la respuesta real de OpenAI, sin revisar aparte.
-  def ai_health(response) = Kontrolya::AiHealth.record(@account, response)
+  # 2026-12-11 (Tablero de control, BI0): la misma respuesta suma el consumo de IA del día (Kontrolya::AiUsage).
+  def ai_health(response)
+    Kontrolya::AiHealth.record(@account, response)
+    Kontrolya::AiUsage.record(@account, response, Kontrolya::AiUsage.source_for(self.class))
+  end
 
   # Sin saldo o con la llave mala, no se llama a OpenAI durante la pausa.
   def ai_blocked? = Kontrolya::AiHealth.blocked?(@account)

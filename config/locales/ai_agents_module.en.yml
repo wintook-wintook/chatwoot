@@ -1,0 +1,5 @@
+# «AI agents» module (2026-12-16): delegating follow-ups is part of the module.
+en:
+  ai_agents_module:
+    delegate_off: 'Delegating follow-ups comes with the «AI agents» module, which is not active. The Administrator turns it on in Settings › Your company › Modules.'
+    whatsapp_off: 'WhatsApp campaigns come with the «AI agents» module, which is not active. You can run them by email without it.'

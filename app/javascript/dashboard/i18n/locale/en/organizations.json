@@ -33,6 +33,20 @@
     "MARK_CUSTOMER": "Mark as customer",
     "BACK_TO_PROSPECT": "Back to prospect",
     "CONVERT_CUSTOMER": "Convert to customer",
+    "CRMZEUS": {
+      "TITLE": "Kontrolya CRM Administrativo",
+      "LINKED": "Linked to Kontrolya CRM Administrativo · #{id}",
+      "NOT_LINKED": "Not linked to Kontrolya CRM Administrativo yet.",
+      "LAST_SYNC": "Last sent: {date}",
+      "ERROR": "The last send was not accepted: {message}",
+      "STREET_REQUIRED": "The street is required in Kontrolya CRM Administrativo.",
+      "CITY_REQUIRED": "The city is required in Kontrolya CRM Administrativo.",
+      "RETRY": "Retry",
+      "RETRIED": "Sent to Kontrolya CRM Administrativo.",
+      "DISABLED": "The Kontrolya CRM Administrativo integration is not active or the organization is not a customer."
+    },
+    "CRMZEUS_LINKED": "Linked as a customer in Kontrolya CRM Administrativo: it cannot go back to prospect.",
+    "CRMZEUS_NOTES": "Saved in Kontrolya CRM Administrativo with warnings: {notes}",
     "STAGE_CONFIRM": {
       "TO_CUSTOMER": "Convert «{name}» to a customer? It will be logged with your name.",
       "TO_PROSPECT": "Move «{name}» back to prospect? It will be logged with your name.",
@@ -97,6 +111,9 @@
       "EMAIL": "Email"
     },
     "EVENTS": {
+      "CRMZEUS_UPDATE": "Updated from Kontrolya CRM Administrativo ({count} fields)",
+      "CRMZEUS_CREATED": "Added from Kontrolya CRM Administrativo",
+      "CRMZEUS_LINKED": "Linked with Kontrolya CRM Administrativo ({count} fields)",
       "STAGE": "Moved from {from} to {to}",
       "CREATED": "Created as {to}",
       "JOINED": "{contact} arrived from {from}",
@@ -292,7 +309,9 @@
       "sales": "Sales",
       "service": "Service",
       "compliance": "Compliance",
-      "history": "History"
+      "history": "History",
+      "files": "Files",
+      "tasks": "To do"
     },
     "ADDRESSES": {
       "HINT": "The main address and the other addresses (consignees). Only one is for billing.",

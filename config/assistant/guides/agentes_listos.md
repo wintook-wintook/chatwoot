@@ -10,14 +10,14 @@ sources:
   - app/models/tracking_template.rb
   - app/services/motor2/inbox_router.rb
   - app/services/motor2/functions/*.rb
-reviewed: 2026-12-10
+reviewed: 2026-12-15
 ---
 ## Para qué sirve
 Los agentes listos vienen armados por nosotros. Cada función (por ejemplo «Atención a prospectos») trae su asistente: contestas sus preguntas paso a paso, le pones nombre, eliges en qué bandejas atiende y listo. Desde ese momento contesta solo en esas bandejas, sin automatizaciones.
 Puedes tener varios del mismo tipo (por ejemplo «Ana – Facebook» y «Recepción web»). Todos quedan en la lista de agentes con la etiqueta de su función, así que también se pueden usar en campañas, automatizaciones, asignación masiva, «Delegar seguimiento» y Dali. Usan el motor nuevo de agentes (2.0), el mismo de los agentes a medida 2.0.
 
 ## Dónde está
-En el menú «Agentes IA» › «Agentes listos» (la primera opción, [[ready_agents]]): una tarjeta por función, con los agentes que ya creaste, si está «Prendido» o «Apagado», cuántas pláticas está «atendiendo» y «Crear uno». «Cómo le va» abre sus números de los últimos días (por ejemplo, cuántos calificó o agendaron cita). También salen en «Agentes a medida» (la lista de agentes), con la etiqueta de su función; al abrir uno desde ahí se abre su mismo asistente.
+En el menú «Agentes IA» › «Agentes listos» (la primera opción, [[ready_agents]]): una tarjeta por función, con los agentes que ya creaste, si está «Prendido» o «Apagado», cuántas pláticas está «atendiendo» y «Crear uno». «Cómo le va» abre sus números de los últimos días (por ejemplo, cuántos calificó o agendaron cita). También salen en «Agentes a medida» (la lista de agentes), con la etiqueta de su función; al abrir uno desde ahí se abre su mismo asistente. Sin el módulo «Agentes de IA» (Ajustes › Tu empresa › Módulos) el botón «Agentes IA» sigue en el menú, pero al abrirlo sale «El módulo «Agentes de IA» no está activo»: el Administrador ve «Prender el módulo»; los demás, «Consulta con tu Administrador para que lo active.». Las cuentas de antes lo tienen prendido; las nuevas nacen sin él. Dali, la IA de apoyo, las campañas, las bases de conocimiento y el Centro de ayuda no dependen de él.
 
 ## Qué agentes hay
 - **Seguimiento** (el Seguimiento IA): le da seguimiento a un cliente hasta lograr un objetivo. No se activa por bandeja: se delega en cada conversación o caso con «Delegar seguimiento» (o pidiéndoselo a Dali) y eliges uno de sus tipos, que son las plantillas de seguimiento («Plantillas de seguimiento» en su tarjeta). Si la conversación la atiende otro agente listo, ese se hace a un lado mientras dura el seguimiento y la retoma al terminar. Ver [[seguimiento_ia]].
@@ -44,7 +44,7 @@ Junto a cada plantilla que eliges (seguimiento corto, aviso de cita, cotización
 - A cada uno ponle una descripción («foto del paquete Básico con su precio», «mapa para llegar al evento»). El agente no ve lo que hay dentro de la imagen: con la descripción sabe cuándo sirve y no inventa lo que trae.
 - Cuándo se manda (puedes marcar varias):
   - Todos: «Cuando lo pida o le sirva».
-  - Vendedor de campaña: «Cuando muestre interés (una vez)» (sale una sola vez, en la primera muestra de interés: cuando se le manda la información, le interesa y pasa el relevo, pide cotización, pide la liga o dice que ya lo hizo; en correo va adjunta al primer correo), «Al confirmar el evento» (solo en Invitar; también si confirma con la palabra clave) y «Cuando lo pida o le sirva». En Invitar, «Cuando muestre interés» sale con la información del evento. La apertura y los toques no llevan archivos: en WhatsApp salen como plantilla; si quieres una imagen ahí, ponla en el encabezado de la plantilla. «Revisar y lanzar» avisa de la imagen que nunca se mandaría.
+  - Vendedor de campaña: «Cuando muestre interés (una vez)» (sale una sola vez, en la primera muestra de interés: cuando se le manda la información, le interesa y pasa el relevo, pide cotización, pide la liga o dice que ya lo hizo; en correo va adjunta al primer correo), «Al confirmar el evento» (solo en Invitar; también si confirma con la palabra clave) y «Cuando lo pida o le sirva». En Invitar, «Cuando muestre interés» sale con la información del evento. La apertura y los toques no llevan archivos: en WhatsApp salen como plantilla; si quieres una imagen ahí, ponla en el encabezado de la plantilla. «Pruébalo y lanza» avisa de la imagen que nunca se mandaría.
   - Atención a prospectos: «Con la bienvenida» y «Al agendar la cita». Además, «Cuando se hable de…»: escribe palabras separadas por coma (financiamiento, crédito, enganche) y, si el cliente dice una, se manda sola una vez en la plática (por ejemplo, la imagen de la caja o banco con el que financias).
   - Atención a clientes: «Al levantar un caso» (va con el folio).
 - La imagen del primer mensaje de una campaña no va aquí: va como encabezado de la plantilla de WhatsApp (Catálogos › Plantillas de WhatsApp, [[whatsapp_templates]]).

@@ -13,6 +13,8 @@
 # Se incluye en Assistant::Tools.
 module Assistant::GuideTools
   GUIDE_TOOLS = %w[search_guides read_guide report_gap].freeze
+  READ_NEXT = 'Ahora read_guide (con su key) de la que encaje y contesta con sus pasos. Si trae `related` y la respuesta ' \
+              'no está ahí, read_guide de la que encaje.'
 
   # Preguntas de cómo se usa la plataforma («¿cómo agendo…?», «¿dónde veo…?», «¿para qué
   # sirve…?», «¿se pueden hacer menciones…?», «¿puedo…?»). Con estas, Assistant::Chat obliga a que la primera vuelta sea search_guides:
@@ -26,7 +28,15 @@ module Assistant::GuideTools
     \bpor\s+qu[eé]\s+no\s+(?:me\s+)?(?:deja|puedo|sale|aparece|veo)
   /xi
 
-  def self.how_to?(text) = HOW_TO.match?(text.to_s)
+  # Subir lo que ya tiene en un Excel o CSV («necesito agregar un inventario que tengo en un excel»): también es de las guías
+  # (2026-12-17). «Hoy llevo todo en Excel, arma mi cuenta» no: es del Constructor.
+  FILE = /\b(?:excel|csv|xlsx|hoja\s+de\s+c[aá]lculo)\b/i
+  FILE_DATA = /inventari|producto|cat[aá]logo|contacto|client|refaccion|unidades|\bautos?\b|lotes|lista\s+de\s+precio/i
+  UPLOAD = /\b(?:tengo|traigo|sub[oaei]|subir|import|carg[aou]|cargar|agreg|pas[oae]r?|met[oea]r?|ped[ií])/i
+
+  def self.import_file?(text) = [FILE, FILE_DATA, UPLOAD].all? { |pattern| pattern.match?(text.to_s) }
+
+  def self.how_to?(text) = HOW_TO.match?(text.to_s) || import_file?(text)
 
   # Lo que el usuario escribió en este turno y dónde estaba (lo pone Assistant::Chat). Un turno
   # nuevo olvida las propuestas del anterior (Tools#proposal no repite una en el mismo turno).
@@ -58,7 +68,7 @@ module Assistant::GuideTools
   def tool_search_guides(args)
     results = Assistant::Guides.search(args['query'], @grant)
     (@guides_now ||= []).concat(results.pluck(:key))
-    return { guides: results, next: 'Ahora read_guide (con su key) de la que encaje y contesta con sus pasos.' } if results.any?
+    return { guides: results, next: READ_NEXT } if results.any?
 
     record_gap('no_guide')
     { guides: [], note: 'No hay guía de eso. Dilo así («eso todavía no lo tengo documentado; ya quedó anotado») y no inventes ' \

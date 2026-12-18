@@ -1,0 +1,31 @@
+es:
+  client_files:
+    errors:
+      no_file: 'Elige un archivo.'
+      too_big: 'El archivo pesa más de %{mb} MB.'
+      nothing_to_save: 'Ese mensaje no tiene archivos para guardar.'
+      drive_needed: 'Para subir archivos, el Administrador conecta el Google Drive de la empresa en Ajustes › Tu empresa. Mientras, usa «Agregar liga».'
+      drive_failed: 'Google Drive no aceptó el archivo (error %{code}). Inténtalo de nuevo.'
+      drive_expired: 'Se venció el permiso de Google Drive: el Administrador lo conecta otra vez en Ajustes › Tu empresa.'
+      drive_download: 'No pudimos traer ese documento de Google Drive. Inténtalo más tarde.'
+      picker_off: 'El selector de Google Drive no está configurado en este servidor; usa «Agregar liga».'
+      bad_url: 'La liga debe empezar con http:// o https://'
+      bad_kind: 'Escoge documento, hoja de cálculo o presentación.'
+    new_names:
+      document: 'Documento sin título'
+      spreadsheet: 'Hoja de cálculo sin título'
+      presentation: 'Presentación sin título'
+    kinds:
+      document: 'Documento'
+      spreadsheet: 'Hoja de cálculo'
+      presentation: 'Presentación'
+    portal:
+      title: 'Mis documentos'
+      hint: 'Lo que nos has mandado y lo que te compartimos. Súbenos aquí cualquier documento que necesitemos.'
+      empty: 'Todavía no hay documentos.'
+      yours: 'Lo mandaste tú'
+      shared: 'Te lo compartimos'
+      upload: 'Subir documento'
+      sent: 'Recibimos tu documento. Gracias.'
+      too_big: 'El archivo pesa más de %{max} MB.'
+      rules: 'PDF, Word, Excel, PowerPoint, CSV, texto o imágenes, hasta %{max} MB.'

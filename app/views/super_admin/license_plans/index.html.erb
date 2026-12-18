@@ -1,0 +1,50 @@
+<%# Súper Administrador › Planes (SuperAdmin::LicensePlansController, 2026-12-16) %>
+<% content_for(:title) { 'Planes' } %>
+<header class="main-content__header" role="banner">
+  <div>
+    <h1 class="main-content__page-title" id="page-title"><%= content_for(:title) %></h1>
+    <p class="text-sm text-slate-500 m-0">
+      Los planes de licencia. Un plan no se borra: se descontinúa (ya no se asigna a cuentas nuevas) y quien lo tiene lo conserva.
+      Todavía no se asignan a las cuentas.
+    </p>
+  </div>
+  <div><%= link_to 'Nuevo plan', new_super_admin_license_plan_path, class: 'button' %></div>
+</header>
+
+<section class="main-content__body">
+  <% if @missing.any? %>
+    <div class="mb-4 p-3 rounded bg-amber-50 text-amber-800 text-sm" data-test="modules-without-plan">
+      <%= @missing.size == 1 ? 'Hay 1 módulo que no está en ningún plan' : "Hay #{@missing.size} módulos que no están en ningún plan" %>:
+      <strong><%= LicensePlan.module_list(@missing) %></strong>. <%= @missing.size == 1 ? 'Agrégalo al plan que lo deba traer.' : 'Agrégalos a los planes que los deban traer.' %>
+    </div>
+  <% end %>
+
+  <% if @plans.empty? %>
+    <p class="text-slate-500">Todavía no hay planes. Crea el primero con «Nuevo plan».</p>
+  <% else %>
+    <table aria-labelledby="page-title">
+      <thead>
+        <tr><th>Plan</th><th>Estado</th><th>Módulos</th><th>Usuarios</th><th>Prueba</th><th>Precio</th><th></th></tr>
+      </thead>
+      <tbody>
+        <% @plans.each do |plan| %>
+          <tr class="align-top <%= 'opacity-60' if plan.discontinued? %>">
+            <td>
+              <%= link_to plan.name, super_admin_license_plan_path(plan), class: 'font-medium' %>
+              <% if plan.default_for_new %><br><span class="text-xs text-woot-600">Plan para cuentas nuevas</span><% end %>
+            </td>
+            <td><%= plan.on_sale? ? 'A la venta' : 'Descontinuado' %></td>
+            <td style="max-width: 22rem">Base<%= plan.module_names.any? ? " + #{plan.module_names.join(', ')}" : '' %></td>
+            <td><%= plan.users_included %><%= plan.extra_users ? ' + extra' : '' %></td>
+            <td>
+              <%= plan.trial_days.positive? ? "#{plan.trial_days} días" : 'Sin prueba' %>
+              <% if plan.next_plan %><br><span class="text-xs text-slate-500">luego pasa a <%= plan.next_plan.name %></span><% end %>
+            </td>
+            <td><%= render 'price', plan: plan %></td>
+            <td><%= link_to 'Editar', edit_super_admin_license_plan_path(plan) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>

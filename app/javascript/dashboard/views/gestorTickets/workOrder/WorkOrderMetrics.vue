@@ -11,6 +11,9 @@ import { mapGetters } from 'vuex';
 import CaseReportsAPI from 'dashboard/api/caseReports';
 import { formatMoney } from 'dashboard/helper/caseCommercial';
 import { formatHours } from 'dashboard/helper/caseWorkOrder';
+import { dashboardType, openCaseList } from 'dashboard/helper/caseListLinks';
+import CountLink from '../commercial/metrics/CountLink.vue';
+import KpiTile from '../commercial/metrics/KpiTile.vue';
 import CaseClassSwitcher from '../CaseClassSwitcher.vue';
 import CaseTypeSelect from '../filters/CaseTypeSelect.vue';
 import CalendarPeriodPicker from '../filters/CalendarPeriodPicker.vue';
@@ -23,7 +26,13 @@ const BASE = 'CASE_TICKETS.WORK_ORDER.METRICS';
 
 export default {
   name: 'WorkOrderMetrics',
-  components: { CaseClassSwitcher, CaseTypeSelect, CalendarPeriodPicker },
+  components: {
+    CaseClassSwitcher,
+    CaseTypeSelect,
+    CalendarPeriodPicker,
+    CountLink,
+    KpiTile,
+  },
   mixins: [caseMetricsPeriodMixin],
   props: {
     caseClass: { type: String, default: 'work_order' },
@@ -47,6 +56,76 @@ export default {
     summary() {
       return this.report?.summary || {};
     },
+    tiles() {
+      const s = this.summary;
+      return [
+        {
+          key: 'OPEN',
+          value: s.open_count || 0,
+          params: { toSchedule: s.to_schedule_count || 0 },
+          open: {},
+        },
+        {
+          key: 'OVERDUE',
+          value: s.overdue_visits_count || 0,
+          warn: s.overdue_visits_count > 0,
+          open: { alert: true },
+        },
+        {
+          key: 'SIGNOFF',
+          value: s.awaiting_signoff_count || 0,
+          open: { stage: 'finished' },
+        },
+        {
+          key: 'ON_TIME',
+          value: this.pct(s.on_time_rate),
+          params: {
+            onTime: s.on_time_count || 0,
+            late: s.late_count || 0,
+            noVisit: s.no_visit_count || 0,
+          },
+        },
+        {
+          key: 'HOURS',
+          value: this.variance(s.hours_variance),
+          params: {
+            actual: this.hours(s.actual_hours),
+            estimated: this.hours(s.estimated_hours),
+            count: s.hours_orders_count || 0,
+          },
+        },
+        {
+          key: 'REWORK',
+          value: this.pct(s.rework_rate),
+          params: {
+            count: s.rework_count || 0,
+            finished: s.finished_count || 0,
+          },
+        },
+        // Plan-Trabajo-Campo R5 — a la primera y calificación del cliente
+        {
+          key: 'FIRST_TIME_FIX',
+          value: this.pct(s.first_time_fix_rate),
+          params: {
+            count: s.first_time_fix_count || 0,
+            revisits: s.revisit_count || 0,
+          },
+        },
+        {
+          key: 'CSAT',
+          value: s.csat_average ? `${s.csat_average} / 5` : '—',
+          params: { count: s.csat_count || 0 },
+        },
+        {
+          key: 'BILLABLE',
+          value: this.money(s.billable_materials),
+          params: {
+            count: s.billable_count || 0,
+            cancelled: s.cancelled_count || 0,
+          },
+        },
+      ];
+    },
     stages() {
       return this.report?.stages || [];
     },
@@ -58,12 +137,14 @@ export default {
         {
           key: 'assignee',
           title: this.$t(`${BASE}.BY_TECHNICIAN`),
+          column: this.$t(`${BASE}.TECHNICIAN`),
           rows: this.report?.by_assignee || [],
           empty: this.$t(`${BASE}.UNASSIGNED`),
         },
         {
           key: 'type',
           title: this.$t(`${BASE}.BY_TYPE`),
+          column: this.$t('CASE_TICKETS.FILTERS.TYPE'),
           rows: this.report?.by_type || [],
           empty: this.$t(`${BASE}.NO_TYPE`),
         },
@@ -84,7 +165,10 @@ export default {
       );
     },
   },
-  mounted() {
+  // created y no mounted: el selector de tipo (hijo) avisa su tipo antes del
+  // mounted, y con eso se guardaban los valores de entrada encima de lo que la
+  // pantalla iba a recuperar (2026-12-17).
+  created() {
     this.$store.dispatch('caseTickets/fetchTypes');
     this.$store.dispatch('caseTickets/fetchSettings');
     this.$store.dispatch('agents/get');
@@ -92,7 +176,7 @@ export default {
     // Vuelve con el tipo, período, técnico y equipo que dejaste.
     const st = loadCaseState(this.$route.params.accountId, this.caseClass);
     const saved = st.metrics || {};
-    this.caseTypeId = st.type ?? '';
+    this.caseTypeId = dashboardType(st);
     this.restorePeriod(saved);
     this.assigneeId = saved.assigneeId || '';
     this.teamId = saved.teamId || '';
@@ -137,6 +221,20 @@ export default {
         this.isLoading = false;
       }
     },
+    // La lista con los mismos casos que suma la cifra (abiertos, con los filtros de la página).
+    openList(filters = {}) {
+      openCaseList(this.$router, this.$route.params.accountId, this.caseClass, {
+        caseTypeId: this.caseTypeId,
+        assigneeId: this.assigneeId,
+        teamId: this.teamId,
+        ...filters,
+      });
+    },
+    // En las tablas: los de ese responsable o de ese tipo.
+    openRow(block, row, filters = {}) {
+      const key = block.key === 'assignee' ? 'assigneeId' : 'caseTypeId';
+      this.openList({ [key]: row.id, ...filters });
+    },
     onTypeChange(id) {
       this.caseTypeId = id;
       this.fetch();
@@ -156,7 +254,7 @@ export default {
       return formatMoney(value || 0, this.caseSettings?.default_currency);
     },
     barWidth(count, max) {
-      return `${Math.max(2, (count / max) * 100)}%`;
+      return count ? `${Math.max(2, (count / max) * 100)}%` : '0';
     },
     stageLabel(stage) {
       return stage.label || this.t('NO_STAGE');
@@ -240,167 +338,18 @@ export default {
       class="flex flex-col flex-1 gap-4 px-6 py-4 overflow-y-auto"
       :class="isLoading ? 'opacity-60' : ''"
     >
-      <!-- KPIs -->
+      <!-- KPIs: con flechita, abren su lista -->
       <div class="grid gap-3 grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
-        <div
-          class="p-4 bg-white border rounded-lg dark:bg-slate-800 border-slate-75 dark:border-slate-700"
-        >
-          <p class="m-0 text-xs uppercase text-slate-500 dark:text-slate-400">
-            {{ t('KPI.OPEN') }}
-          </p>
-          <p
-            class="m-0 mt-1 text-2xl font-bold tabular-nums text-slate-800 dark:text-slate-100"
-          >
-            {{ summary.open_count || 0 }}
-          </p>
-          <p class="m-0 mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {{
-              t('KPI.OPEN_SUB', {
-                toSchedule: summary.to_schedule_count || 0,
-                signoff: summary.awaiting_signoff_count || 0,
-              })
-            }}
-          </p>
-        </div>
-        <div
-          class="p-4 bg-white border rounded-lg dark:bg-slate-800 border-slate-75 dark:border-slate-700"
-        >
-          <p class="m-0 text-xs uppercase text-slate-500 dark:text-slate-400">
-            {{ t('KPI.OVERDUE') }}
-          </p>
-          <p
-            class="flex items-center gap-2 m-0 mt-1 text-2xl font-bold tabular-nums text-slate-800 dark:text-slate-100"
-          >
-            <fluent-icon
-              v-if="summary.overdue_visits_count"
-              icon="warning"
-              size="18"
-              class="text-red-600 dark:text-red-400"
-            />
-            {{ summary.overdue_visits_count || 0 }}
-          </p>
-          <p class="m-0 mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {{ t('KPI.OVERDUE_SUB') }}
-          </p>
-        </div>
-        <div
-          class="p-4 bg-white border rounded-lg dark:bg-slate-800 border-slate-75 dark:border-slate-700"
-        >
-          <p class="m-0 text-xs uppercase text-slate-500 dark:text-slate-400">
-            {{ t('KPI.ON_TIME') }}
-          </p>
-          <p
-            class="m-0 mt-1 text-2xl font-bold tabular-nums text-slate-800 dark:text-slate-100"
-          >
-            {{ pct(summary.on_time_rate) }}
-          </p>
-          <p class="m-0 mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {{
-              t('KPI.ON_TIME_SUB', {
-                onTime: summary.on_time_count || 0,
-                late: summary.late_count || 0,
-                noVisit: summary.no_visit_count || 0,
-              })
-            }}
-          </p>
-        </div>
-        <div
-          class="p-4 bg-white border rounded-lg dark:bg-slate-800 border-slate-75 dark:border-slate-700"
-        >
-          <p class="m-0 text-xs uppercase text-slate-500 dark:text-slate-400">
-            {{ t('KPI.HOURS') }}
-          </p>
-          <p
-            class="m-0 mt-1 text-2xl font-bold tabular-nums text-slate-800 dark:text-slate-100"
-          >
-            {{ variance(summary.hours_variance) }}
-          </p>
-          <p class="m-0 mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {{
-              t('KPI.HOURS_SUB', {
-                actual: hours(summary.actual_hours),
-                estimated: hours(summary.estimated_hours),
-                count: summary.hours_orders_count || 0,
-              })
-            }}
-          </p>
-        </div>
-        <div
-          class="p-4 bg-white border rounded-lg dark:bg-slate-800 border-slate-75 dark:border-slate-700"
-        >
-          <p class="m-0 text-xs uppercase text-slate-500 dark:text-slate-400">
-            {{ t('KPI.REWORK') }}
-          </p>
-          <p
-            class="m-0 mt-1 text-2xl font-bold tabular-nums text-slate-800 dark:text-slate-100"
-          >
-            {{ pct(summary.rework_rate) }}
-          </p>
-          <p class="m-0 mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {{
-              t('KPI.REWORK_SUB', {
-                count: summary.rework_count || 0,
-                finished: summary.finished_count || 0,
-              })
-            }}
-          </p>
-        </div>
-        <!-- Plan-Trabajo-Campo R5 — a la primera y calificación del cliente -->
-        <div
-          class="p-4 bg-white border rounded-lg dark:bg-slate-800 border-slate-75 dark:border-slate-700"
-        >
-          <p class="m-0 text-xs uppercase text-slate-500 dark:text-slate-400">
-            {{ t('KPI.FIRST_TIME_FIX') }}
-          </p>
-          <p
-            class="m-0 mt-1 text-2xl font-bold tabular-nums text-slate-800 dark:text-slate-100"
-          >
-            {{ pct(summary.first_time_fix_rate) }}
-          </p>
-          <p class="m-0 mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {{
-              t('KPI.FIRST_TIME_FIX_SUB', {
-                count: summary.first_time_fix_count || 0,
-                revisits: summary.revisit_count || 0,
-              })
-            }}
-          </p>
-        </div>
-        <div
-          class="p-4 bg-white border rounded-lg dark:bg-slate-800 border-slate-75 dark:border-slate-700"
-        >
-          <p class="m-0 text-xs uppercase text-slate-500 dark:text-slate-400">
-            {{ t('KPI.CSAT') }}
-          </p>
-          <p
-            class="m-0 mt-1 text-2xl font-bold tabular-nums text-slate-800 dark:text-slate-100"
-          >
-            {{ summary.csat_average ? `${summary.csat_average} / 5` : '—' }}
-          </p>
-          <p class="m-0 mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {{ t('KPI.CSAT_SUB', { count: summary.csat_count || 0 }) }}
-          </p>
-        </div>
-        <div
-          class="p-4 bg-white border rounded-lg dark:bg-slate-800 border-slate-75 dark:border-slate-700"
-        >
-          <p class="m-0 text-xs uppercase text-slate-500 dark:text-slate-400">
-            {{ t('KPI.BILLABLE') }}
-          </p>
-          <p
-            class="m-0 mt-1 text-lg font-bold tabular-nums text-slate-800 dark:text-slate-100"
-          >
-            {{ money(summary.billable_materials) }}
-          </p>
-          <p class="m-0 mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {{
-              t('KPI.BILLABLE_SUB', {
-                count: summary.billable_count || 0,
-                cancelled: summary.cancelled_count || 0,
-              })
-            }}
-          </p>
-        </div>
+        <KpiTile
+          v-for="tile in tiles"
+          :key="tile.key"
+          :label="t(`KPI.${tile.key}`)"
+          :sub="t(`KPI.${tile.key}_SUB`, tile.params)"
+          :value="tile.value"
+          :warn="tile.warn"
+          :clickable="!!tile.open && tile.value > 0"
+          @open="openList(tile.open)"
+        />
       </div>
 
       <div class="grid gap-4 lg:grid-cols-2">
@@ -439,12 +388,14 @@ export default {
                 {{ stageLabel(stage) }}
               </span>
               <div class="flex items-center min-w-0 gap-2">
-                <div
-                  class="flex-shrink-0 h-5 rounded-r bg-teal-500 group-hover:bg-teal-600 dark:bg-teal-400 dark:group-hover:bg-teal-300"
-                  :style="{ width: barWidth(stage.count, maxStageCount) }"
-                />
+                <div class="flex-1 min-w-0">
+                  <div
+                    class="h-5 rounded-r bg-teal-500 group-hover:bg-teal-600 dark:bg-teal-400 dark:group-hover:bg-teal-300"
+                    :style="{ width: barWidth(stage.count, maxStageCount) }"
+                  />
+                </div>
                 <strong
-                  class="text-xs tabular-nums text-slate-700 dark:text-slate-200"
+                  class="flex-shrink-0 w-8 text-xs tabular-nums text-slate-700 dark:text-slate-200"
                   >{{ stage.count }}</strong
                 >
               </div>
@@ -501,12 +452,14 @@ export default {
                 {{ timingLabel(row.key) }}
               </span>
               <div class="flex items-center min-w-0 gap-2">
-                <div
-                  class="flex-shrink-0 h-5 rounded-r bg-teal-500 group-hover:bg-teal-600 dark:bg-teal-400 dark:group-hover:bg-teal-300"
-                  :style="{ width: barWidth(row.count, maxTimingCount) }"
-                />
+                <div class="flex-1 min-w-0">
+                  <div
+                    class="h-5 rounded-r bg-teal-500 group-hover:bg-teal-600 dark:bg-teal-400 dark:group-hover:bg-teal-300"
+                    :style="{ width: barWidth(row.count, maxTimingCount) }"
+                  />
+                </div>
                 <strong
-                  class="text-xs tabular-nums text-slate-700 dark:text-slate-200"
+                  class="flex-shrink-0 w-8 text-xs tabular-nums text-slate-700 dark:text-slate-200"
                   >{{ row.count }}</strong
                 >
               </div>
@@ -536,7 +489,7 @@ export default {
       <section
         v-for="block in breakdowns"
         :key="block.key"
-        class="p-4 overflow-x-auto bg-white border rounded-lg dark:bg-slate-800 border-slate-75 dark:border-slate-700"
+        class="flex-shrink-0 p-4 overflow-x-auto bg-white border rounded-lg dark:bg-slate-800 border-slate-75 dark:border-slate-700"
       >
         <h2
           class="m-0 mb-3 text-sm font-semibold text-slate-800 dark:text-slate-100"
@@ -552,7 +505,7 @@ export default {
         <table v-else class="w-full text-sm">
           <thead>
             <tr class="text-xs text-left uppercase text-slate-500">
-              <th class="py-1">{{ block.title }}</th>
+              <th class="py-1">{{ block.column }}</th>
               <th class="py-1 text-right">{{ t('COLS.OPEN') }}</th>
               <th class="py-1 text-right">{{ t('COLS.FINISHED') }}</th>
               <th class="py-1 text-right">{{ t('COLS.ON_TIME') }}</th>
@@ -571,7 +524,12 @@ export default {
             >
               <td class="py-1.5">{{ row.name || block.empty }}</td>
               <td class="py-1.5 text-right tabular-nums">
-                {{ row.open_count }}
+                <CountLink
+                  v-if="row.id"
+                  :count="row.open_count"
+                  @open="openRow(block, row)"
+                />
+                <template v-else>{{ row.open_count }}</template>
               </td>
               <td class="py-1.5 text-right tabular-nums">
                 {{ row.finished_count }}

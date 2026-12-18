@@ -8,16 +8,18 @@
 import Motor2CampaignsAPI from 'dashboard/api/motor2Campaigns';
 import ContactAPI from 'dashboard/api/contacts';
 import CampaignChat from './CampaignChat.vue';
+import WaText from './waText';
 
 export default {
   name: 'CampaignSimulator',
-  components: { CampaignChat },
+  components: { CampaignChat, WaText },
   props: {
     campaignId: { type: [Number, String], default: null },
     // Guarda la campaña antes de simular (lo que está en pantalla); true si quedó guardada.
     save: { type: Function, required: true },
     payload: { type: Function, required: true },
     disabled: { type: Boolean, default: false },
+    isCommunicate: { type: Boolean, default: false },
   },
   data() {
     return {
@@ -31,6 +33,10 @@ export default {
     };
   },
   computed: {
+    // Comunicar: las repeticiones salen en su fecha, conteste o no (touch.wait.at).
+    byDate() {
+      return (this.sim?.touches || []).some(x => x.wait && 'at' in x.wait);
+    },
     opener() {
       const touch = this.sim?.touches.find(t => t.n === this.replyTo);
       return touch?.text || '';
@@ -83,6 +89,13 @@ export default {
     },
     waitText(touch) {
       if (!touch.wait) return this.t('FIRST');
+      if (this.byDate)
+        return touch.wait.at
+          ? new Date(touch.wait.at).toLocaleString([], {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+            })
+          : '—';
       return this.t('AFTER', {
         n: touch.wait.value,
         unit: this.t(`UNITS.${touch.wait.unit}`),
@@ -96,8 +109,15 @@ export default {
         ? this.t('FROM_AI_WHATSAPP')
         : this.t('FROM_AI');
     },
+    // Comunicar lo dice con sus palabras.
+    outcomeKey(o) {
+      if (o.unknown) return 'handoff_unknown';
+      return this.isCommunicate && o.kind === 'opt_out'
+        ? 'opt_out_communicate'
+        : o.kind;
+    },
     outcomeText(o) {
-      const text = this.t(`OUTCOMES.${o.kind}`, {
+      const text = this.t(`OUTCOMES.${this.outcomeKey(o)}`, {
         to: o.to || this.t('NOBODY'),
         n: o.attempts,
         keyword: o.keyword || '',
@@ -143,7 +163,7 @@ export default {
   <div class="flex flex-col gap-3">
     <div class="flex flex-col gap-1">
       <p class="m-0 text-xs text-slate-600 dark:text-slate-300">
-        {{ t('INTRO') }}
+        {{ t(isCommunicate ? 'INTRO_COMMUNICATE' : 'INTRO') }}
       </p>
       <div class="flex gap-2">
         <input
@@ -220,7 +240,7 @@ export default {
               {{
                 touch.n === 1
                   ? t('OPENER_TITLE')
-                  : t('TOUCH', { n: touch.n - 1 })
+                  : t(byDate ? 'REPEAT' : 'TOUCH', { n: touch.n - 1 })
               }}
               · {{ waitText(touch) }}
             </span>
@@ -239,9 +259,9 @@ export default {
           </p>
           <p
             v-if="touch.text"
-            class="m-0 mt-1 text-sm whitespace-pre-line text-slate-800 dark:text-slate-100"
+            class="m-0 mt-1 text-sm text-slate-800 dark:text-slate-100"
           >
-            {{ touch.text }}
+            <WaText :text="touch.text" />
           </p>
           <p v-else class="m-0 mt-1 text-xs italic text-slate-500">
             {{ t('AI_WRITES') }}
@@ -260,7 +280,12 @@ export default {
           </p>
         </li>
       </ol>
-      <p class="m-0 text-xs text-slate-500">{{ t('STOPS_ON_REPLY') }}</p>
+      <p
+        v-if="sim.touches.length > 1 || !isCommunicate"
+        class="m-0 text-xs text-slate-500"
+      >
+        {{ isCommunicate ? t('REPEATS_GO_ON') : t('STOPS_ON_REPLY') }}
+      </p>
 
       <div
         v-if="sim.info"
@@ -272,7 +297,7 @@ export default {
         <p v-if="sim.info.files.length" class="m-0 text-[11px] text-slate-600">
           {{ t('FILES', { names: sim.info.files.join(', ') }) }}
         </p>
-        <p class="m-0 mt-1 text-sm whitespace-pre-line">{{ sim.info.text }}</p>
+        <p class="m-0 mt-1 text-sm"><WaText :text="sim.info.text" /></p>
       </div>
 
       <div class="flex flex-col gap-1">

@@ -15,6 +15,7 @@ import ConfigurationPage from './settingsPage/ConfigurationPage.vue';
 import QuestionsPage from './settingsPage/QuestionsPage.vue';
 import CollaboratorsPage from './settingsPage/CollaboratorsPage.vue';
 import EscalationPage from './settingsPage/EscalationPage.vue'; // escalamiento (2026-12-08)
+import CampaignRulesPage from './settingsPage/CampaignRulesPage.vue'; // reglas de envío de campañas (2026-12-15)
 import MicrosoftReauthorize from './channels/microsoft/Reauthorize.vue';
 import TiktokReauthorize from './channels/tiktok/Reauthorize.vue';
 import WidgetBuilder from './WidgetBuilder.vue';
@@ -34,6 +35,7 @@ export default {
     BotConfiguration,
     CollaboratorsPage,
     EscalationPage,
+    CampaignRulesPage,
     ConfigurationPage,
     QuestionsPage,
     FacebookReauthorize,
@@ -127,6 +129,17 @@ export default {
           name: this.$t('INBOX_MGMT.TABS.ESCALATION'),
         },
       ];
+
+      // Reglas de envío de campañas: solo WhatsApp y correo (los canales de las campañas).
+      if (this.isAWhatsAppChannel || this.isAnEmailChannel) {
+        visibleToAllChannelTabs = [
+          ...visibleToAllChannelTabs,
+          {
+            key: 'campaign_rules',
+            name: this.$t('INBOX_MGMT.TABS.CAMPAIGN_RULES'),
+          },
+        ];
+      }
 
       if (this.isAWebWidgetInbox) {
         visibleToAllChannelTabs = [
@@ -896,6 +909,9 @@ export default {
 
     <div v-if="selectedTabKey === 'collaborators'" class="mx-8">
       <CollaboratorsPage :inbox="inbox" />
+    </div>
+    <div v-if="selectedTabKey === 'campaign_rules'">
+      <CampaignRulesPage :inbox="inbox" />
     </div>
     <div v-if="selectedTabKey === 'escalation'">
       <EscalationPage :inbox="inbox" />

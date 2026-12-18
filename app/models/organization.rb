@@ -159,16 +159,26 @@ class Organization < ApplicationRecord
   end
 
   # reason: la regla automática que lo hizo (Organizations::StageRules); sin ella, a mano.
-  def change_stage!(new_stage, user, reason: nil)
+  # data: lo extra del evento (CrmZeus E2: crmzeus_id y notas del alta en Kontrolya CRM Administrativo).
+  def change_stage!(new_stage, user, reason: nil, data: {})
     return if stage == new_stage.to_s
 
+    ensure_can_go_back_to_prospect!(new_stage)
     from = stage
     self.stage = new_stage
     self.became_customer_at ||= Time.current if customer?
     transaction do
       save!
-      events.create!(user: user, action: 'stage', data: { from: from, to: stage, reason: reason }.compact)
+      events.create!(user: user, action: 'stage', data: { from: from, to: stage, reason: reason }.compact.merge(data))
     end
+  end
+
+  # CrmZeus E2: un cliente ligado a Kontrolya CRM Administrativo no regresa a prospecto (allá ya es cliente).
+  def ensure_can_go_back_to_prospect!(new_stage)
+    return unless new_stage.to_s == 'prospect' && crmzeus_id.present?
+
+    errors.add(:base, I18n.t('organizations.errors.crmzeus_linked'))
+    raise ActiveRecord::RecordInvalid, self
   end
 
   # «Estatus» en palabras (Dali, agentes): «activa», «morosa»…

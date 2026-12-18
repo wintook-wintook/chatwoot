@@ -16,6 +16,8 @@ export default {
   model: { prop: 'value', event: 'input' },
   props: {
     value: { type: Object, required: true },
+    // Sin el combo «usar el de la empresa»: ya se eligió afuera (CampaignCompany).
+    bare: { type: Boolean, default: false },
   },
   emits: ['input'],
   data() {
@@ -80,11 +82,16 @@ export default {
     <span class="text-sm font-medium text-slate-800 dark:text-slate-100">
       {{ t('AGENT_BUSINESS.TITLE') }}
     </span>
-    <select class="!mb-0" :value="mode" @change="setMode($event.target.value)">
+    <select
+      v-if="!bare"
+      class="!mb-0"
+      :value="mode"
+      @change="setMode($event.target.value)"
+    >
       <option value="company">{{ t('AGENT_BUSINESS.MODE_COMPANY') }}</option>
       <option value="own">{{ t('AGENT_BUSINESS.MODE_OWN') }}</option>
     </select>
-    <p class="m-0 text-xs text-slate-500">
+    <p v-if="!bare" class="m-0 text-xs text-slate-500">
       {{
         mode === 'own'
           ? t('AGENT_BUSINESS.HINT_OWN')

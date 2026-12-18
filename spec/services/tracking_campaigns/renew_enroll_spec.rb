@@ -34,14 +34,25 @@ RSpec.describe TrackingCampaigns::RenewEnroll do
     tracking = campaign.contact_trackings.last
     due = contract.next_charge_on
     expect(tracking.contract_id).to eq(contract.id)
-    # 7 días antes ya pasó: quedan 1 día antes y el día (si el horario de la bandeja movió el primero al día, solo ese)
-    expect(tracking.scheduled_for.to_date).to be_between(due - 1, due)
+    # 7 días antes ya pasó: quedan 1 día antes y el día; si caen en fin de semana, se adelantan al día hábil anterior
+    expect(tracking.scheduled_for.to_date).to be <= due
+    expect(tracking.scheduled_for.to_date).to be_on_weekday
     expect(tracking.max_attempts).to eq(1 + tracking.motor2_state['schedule'].size)
-    if tracking.motor2_state['schedule'].any?
-      tracking.update_columns(attempt_count: 1) # rubocop:disable Rails/SkipsModelValidations
-      expect(tracking.reload.next_scheduled_time.to_date).to eq(due)
-    end
+    expect(tracking.motor2_state['schedule'].map { |at| Time.zone.parse(at).to_date }).to all(be <= due)
     expect(described_class.new(campaign).call).to eq(0)
+  end
+
+  # 2026-12-15: vencía en domingo y el aviso «vence hoy» salía el lunes, ya vencido.
+  it 'si el aviso cae en fin de semana, sale el día hábil anterior (nunca después del vencimiento)' do
+    travel_to Time.zone.local(2026, 12, 14, 8) do # lunes
+      contract.update!(next_charge_on: Date.new(2026, 12, 20)) # domingo
+      described_class.new(campaign).call
+      tracking = campaign.contact_trackings.last
+      days = [tracking.scheduled_for, *tracking.motor2_state['schedule'].map { |at| Time.zone.parse(at) }].map(&:to_date)
+      expect(days).to all(be <= Date.new(2026, 12, 20))
+      expect(days).to all(be_on_weekday)
+      expect(days).to include(Date.new(2026, 12, 18)) # el viernes: el de un día antes y el del día, juntos
+    end
   end
 
   it 'lo que le vence sale de SU contrato y «ya pagué» deja una tarea al responsable' do

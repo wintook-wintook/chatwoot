@@ -350,4 +350,74 @@ describe('ReadyAgentModal · productos y precios', () => {
       'Tu cita quedó para el jueves 12 de diciembre a las 10:00.'
     );
   });
+
+  describe('Inventario de unidades en «Qué sabe»', () => {
+    const catalog = { key: 'catalog', kind: 'catalog', name: 'Catálogo' };
+    const modal = (settings, extra = {}, list = []) => {
+      const wrapper = mountModal({
+        sources: list,
+        agent: { id: 1, name: 'Sofi', inbox_ids: [1], settings, ...extra },
+      });
+      wrapper.setData({
+        step: 'knows',
+        unitTypes: [{ id: 1, plural_name: 'Autos', available_count: 61 }],
+      });
+      return wrapper;
+    };
+
+    it('sin otra fuente de productos, de ahí salen también los precios; al quitarlo, regresa', async () => {
+      const { vm } = modal({ price_source: 'canned' });
+      vm.toggleUnits();
+      expect(vm.payload().settings.price_source).toBe('units');
+      expect(vm.unitsOn).toBe(true);
+      vm.toggleUnits();
+      expect(vm.payload().settings.price_source).toBe('canned');
+      expect(vm.unitsOn).toBe(false);
+    });
+
+    it('con Catálogo, va además y no lo cambia', () => {
+      const { vm } = modal({ price_source: 'catalog' }, {}, [catalog]);
+      vm.toggleUnits();
+      expect(vm.payload().settings).toMatchObject({
+        price_source: 'catalog',
+        units_too: true,
+      });
+      vm.toggleUnits();
+      expect(vm.payload().settings).toMatchObject({
+        price_source: 'catalog',
+        units_too: false,
+      });
+    });
+
+    it('«no doy precios»: las ofrece sin dar el precio', () => {
+      const { vm } = modal({ price_source: 'none' });
+      vm.toggleUnits();
+      expect(vm.payload().settings).toMatchObject({
+        price_source: 'units',
+        price_flow: 'none',
+        price_mode: 'advisor',
+      });
+    });
+
+    it('si su hoja ya no existe lo avisa, y al marcar el Inventario queda arreglado', async () => {
+      const gone = 'google_sheet:9';
+      const wrapper = modal(
+        { price_source: gone },
+        { sources: ['canned_response', gone], missing_sources: [gone] }
+      );
+      await wrapper.vm.$nextTick();
+      expect(wrapper.find('[data-test=missing-sources]').exists()).toBe(true);
+      expect(wrapper.vm.priceSourceGone).toBe(true);
+      await wrapper.find('[data-test=source-units]').trigger('change');
+      const payload = wrapper.vm.payload();
+      expect(payload.settings.price_source).toBe('units');
+      expect(payload.sources).toEqual(['canned_response']);
+    });
+
+    it('un agente que no lo usa no cambia nada al abrirlo y guardar', () => {
+      const { vm } = modal({ price_source: 'catalog' }, {}, [catalog]);
+      expect(vm.payload().settings.units_too).toBeFalsy();
+      expect(vm.payload().settings.price_source).toBe('catalog');
+    });
+  });
 });

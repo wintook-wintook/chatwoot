@@ -1,6 +1,7 @@
 class ConversationReplyMailer < ApplicationMailer
   include ConversationReplyMailerHelper
   include ConversationReplyMailerAttachments
+  include ConversationReplyMailerCampaign # después: dice si los archivos van solo adjuntos (#plain_files?)
   default from: ENV.fetch('MAILER_SENDER_EMAIL', 'Chatwoot <accounts@chatwoot.com>')
   layout :choose_layout
 
@@ -40,6 +41,7 @@ class ConversationReplyMailer < ApplicationMailer
     @previous_message = @conversation.messages.chat.where.not(id: message).last unless campaign_touch?
     # Y sus bloques «Botón» llegan como botón, no como liga (TrackingCampaigns::EmailButtons).
     @campaign_touch = campaign_touch?
+    @body_html = campaign_html
     attach_message_files([message])
     reply_mail_object = prepare_mail(true)
     message.update(source_id: reply_mail_object.message_id)
@@ -122,6 +124,9 @@ class ConversationReplyMailer < ApplicationMailer
   end
 
   def mail_subject
+    own = @message.content_attributes.to_h.with_indifferent_access[:campaign_subject] if campaign_touch?
+    return own if own.present?
+
     subject = @conversation.additional_attributes['mail_subject']
     return "[##{@conversation.display_id}] #{I18n.t('conversations.reply.email_subject')}" if subject.nil?
 

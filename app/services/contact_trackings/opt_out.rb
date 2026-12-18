@@ -75,12 +75,33 @@ module ContactTrackings::OptOut
     \bno\s+quiero\s+recibir\s+(?:m[aá]s\s+)?(?:mensajes|nada|informaci[oó]n|publicidad|promociones\s+ni\s+nada)\b |
     \bqu[ií]t[ae]n?me\s+de\s+(?:su|tu|la|esta|sus)\s+lista |
     \b(?:borr|elimin)\w*\s+mis\s+datos |
+    \b(?:ya\s+)?dej(?:a|e|en)\s+de\s+(?:molestar|fastidiar|chingar|estar\s+molestando|escribir)(?:me|nos)?\s*(?:[.!,;]|\z) |
     \bunsubscribe\b
   /xi
 
   def hard_requested_in?(text)
     text = text.to_s
     text.match?(ONLY_WORD) || text.match?(HARD) || text.match?(NOTHING)
+  end
+
+  # Cualquier forma de decir que no quiere estos mensajes. «¿Cuándo me entregan mi pedido?» no lo es, aunque el modelo lo
+  # tome como baja (caso real, 2026-12-14).
+  REFUSAL = /
+    \bno\s+(?:me\s+|nos\s+)?(?:interes|invit|molest|llam|recuerd|insist)\w* |
+    \bno\s+quiero\b | \bdej(?:a|e|en)\s+de\b | \bspam\b | \bqu[ií]t(?:ar|en|a|e)\w*\s+de\b | \bno\s+gracias\b | \bhart[oa]s?\b |
+    \bya\s+no\b[^.?!]*\b(?:mensajes?|avisos?|promoci\w*|invit\w*|encuestas?|recordatorios?|correos?)\b
+  /xi
+
+  def refusal?(text) = requested_in?(text) || hard_requested_in?(text) || text.to_s.match?(REFUSAL)
+
+  # Dice de qué: «ya no me manden avisos», «no me inviten a eventos».
+  ONLY_THIS = /\b(?:avisos?|promoci[oó]n(?:es)?|ofertas?|invit\w*|eventos?|encuestas?|recordatorios?|de\s+esto|para\s+esto|
+                 est[oea]s?\s+(?:mensajes?|informaci[oó]n))\b/xi
+
+  # Campaña con IA: ¿la baja es de todo o solo de ese tipo? «BAJA» y «no me manden nada» son de todo; con un «de qué», solo
+  # de ese tipo aunque el modelo la marque de todo (caso real, 2026-12-14).
+  def everything?(text, model_says)
+    hard_requested_in?(text) || (model_says && !text.to_s.match?(ONLY_THIS))
   end
 
   # Token corto «<id del contacto>-<firma de 12>» (HMAC con secret_key_base, propósito opt_out): no se puede adivinar ni

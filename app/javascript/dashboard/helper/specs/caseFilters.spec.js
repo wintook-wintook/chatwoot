@@ -199,6 +199,7 @@ describe('caseFilters', () => {
       'lost',
       'postponed',
       'cancelled',
+      'open',
     ]);
     expect(statusForResult('active')).toBe('pending');
     expect(statusForResult('postponed')).toBe('pending');

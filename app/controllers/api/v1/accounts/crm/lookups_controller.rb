@@ -6,6 +6,7 @@ class Api::V1::Accounts::Crm::LookupsController < Api::V1::Accounts::Crm::Catalo
 
   def relation
     scope = Current.account.crm_lookups
+    ClientFiles::Categories.for(Current.account) if params[:kind] == 'file_category' # las de base, la primera vez
     CrmLookup.kinds.key?(params[:kind].to_s) ? scope.where(kind: params[:kind]) : scope
   end
 
@@ -28,6 +29,7 @@ class Api::V1::Accounts::Crm::LookupsController < Api::V1::Accounts::Crm::Catalo
   def usage_parts(record)
     return price_list_parts(record) if record.price_list?
     return [[CrmArticleLine.where(account_id: record.account_id, group_id: record.id).count, 'línea', 'líneas']] if record.line_group?
+    return [[ClientFile.where(account_id: record.account_id, category_id: record.id).count, 'archivo', 'archivos']] if record.file_category?
 
     super
   end

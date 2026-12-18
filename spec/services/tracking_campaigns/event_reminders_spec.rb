@@ -37,6 +37,24 @@ RSpec.describe TrackingCampaigns::EventReminders do
     expect(stale.reload.motor2_state['event_reminders']).to eq(['day_before'])
   end
 
+  # 2026-12-16: las variables de la plantilla que eligió la empresa; las de «La IA» se quedan para Motor2::LateMessage.
+  it 'manda las variables de la plantilla que eligió la empresa' do
+    reminders = { 'template' => 'aviso_evento', 'template_vars' => { 'aviso_evento' => {
+      '1' => { 'source' => 'contact_first_name' }, '2' => { 'source' => 'event_place' }, '3' => { 'source' => 'event_link' },
+      '4' => { 'source' => 'text', 'text' => 'Trae tu INE' }, '5' => { 'source' => 'ai' }, '6' => { 'source' => 'no_existe' }
+    } } }
+    campaign.update!(brief: campaign.brief.merge('reminders' => reminders))
+    confirmed = tracking('Logrado: confirmó')
+    allow(Motor2::LateMessage).to receive(:deliver).and_return(true)
+
+    expect(described_class.run(campaign)).to eq(1)
+    expect(Motor2::LateMessage).to have_received(:deliver).with(
+      confirmed, kind_of(String), template: 'aviso_evento',
+                                  values: { '1' => 'Mario', '2' => 'Hotel Fiesta', '3' => 'https://zoom.us/j/1', '4' => 'Trae tu INE' }
+    )
+    expect(TrackingCampaigns::EventReminderSettings.sanitize(reminders)['template_vars']['aviso_evento']['6']['source']).to eq('ai')
+  end
+
   it 'vienen prendidos y el que toca depende de cuánto falta' do
     expect(campaign.brief['reminders']).to include('day_before' => true, 'hour_before' => true)
     expect(described_class.due_kind(event)).to eq('day_before')
@@ -52,7 +70,8 @@ RSpec.describe TrackingCampaigns::EventReminders do
     expect(described_class.run(campaign)).to eq(1)
     expect(described_class.run(campaign)).to eq(0)
     expect(Motor2::LateMessage).to have_received(:deliver).once
-                                                          .with(confirmed, a_string_including('Mario', 'Lanzamiento', 'Hotel Fiesta'), template: nil)
+                                                          .with(confirmed, a_string_including('Mario', 'Lanzamiento',
+                                                                                              'Hotel Fiesta'), template: nil, values: {})
     expect(confirmed.reload.motor2_state['event_reminders']).to eq(['day_before'])
 
     text = described_class.text(campaign, event, confirmed, 'hour_before')
@@ -96,7 +115,7 @@ RSpec.describe TrackingCampaigns::EventReminders do
 
     expect(described_class.run(campaign)).to eq(1)
     expect(Motor2::LateMessage).to have_received(:deliver).with(silent, a_string_including('¿Te apartamos tu lugar?', 'https://zoom.us/r'),
-                                                                template: nil)
+                                                                template: nil, values: {})
     expect(silent.reload.scheduled_for).to be > event.starts_at # ya no salen sus toques
     expect(answered.reload.motor2_state.to_h['event_reminders']).to be_nil
     expect(just_touched.reload.motor2_state.to_h['event_reminders']).to be_nil

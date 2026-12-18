@@ -88,8 +88,16 @@ class Motor2::Functions::ProspectOutcomes
     # 2026-12-10: las acciones (oportunidad…) y, aparte, si se pasa a una persona.
     ticket = create_opportunity(detail) if @function.opportunity?
     note(ticket ? "Prospecto calificado. Se creó la oportunidad #{ticket.folio}.\n#{detail}" : "Prospecto calificado.\n#{detail}")
-    hand_over if @function.qualify_handoff?
-    finish('qualified', ticket ? "Oportunidad #{ticket.folio}" : summary)
+    outcome = ticket ? "Oportunidad #{ticket.folio}" : summary
+    # 2026-12-15: «No, el agente sigue atendiéndolo»: queda calificado pero la plática sigue (antes se cerraba y dejaba de contestar).
+    return keep_attending(outcome) unless @function.qualify_handoff?
+
+    hand_over
+    finish('qualified', outcome)
+  end
+
+  def keep_attending(text)
+    @tracking.update_columns(outcome: ['qualified', text].compact_blank.join(': ').first(250), updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
   end
 
   # 2026-12-10: con «¿lo pasa a una persona?» en sí, la cita va a esa persona o equipo; si no, a quien atiende la cita.

@@ -167,7 +167,8 @@ class Api::V1::Accounts::AiFollowUpsController < Api::V1::Accounts::BaseControll
     follow_up.slice(*ATTRS).merge(
       name: AiFollowUp::DISPLAY_NAME, last_template: last_template(follow_up), created_by: follow_up.created_by&.name,
       conversation_id: follow_up.conversation.display_id, case_id: follow_up.case_ticket_id,
-      log: Array(follow_up.log).last(15).reverse
+      log: Array(follow_up.log).last(15).reverse,
+      module_off: !Current.account.capability?(:ai_agents) # 2026-12-16: en espera hasta que se prenda «Agentes de IA»
     )
   end
 

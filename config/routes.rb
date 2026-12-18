@@ -82,6 +82,7 @@ Rails.application.routes.draw do
             post :setup, on: :collection
           end
           resources :workshop_receptions, only: [:create]
+          resource :ai_courtesy, only: [:show, :create], controller: 'ai_courtesy' # IA de cortesía, una vez (2026-12-16)
           # Plan-Constructor-CRM — «Construye tu Kontrolya con Dali»
           resource :crm_builder, only: [:show], controller: 'crm_builder' do
             post :messages
@@ -181,6 +182,8 @@ Rails.application.routes.draw do
             end
             # Migración CRM Zeus F2 — domicilio y consignatarios de la organización
             resources :addresses, only: [:index, :create, :update, :destroy], controller: 'organization_addresses'
+            # CrmZeus E3 — mandar el cliente a Kontrolya CRM Administrativo después de guardarlo (y «Reintentar»)
+            resource :crmzeus_sync, only: [:create], controller: 'organization_crmzeus'
           end
           # Plan-Contratos R1 — servicios recurrentes del cliente
           resources :contract_types, only: [:index, :create, :update]
@@ -533,6 +536,10 @@ Rails.application.routes.draw do
             end
           end
           # Plantillas de seguimiento: la receta de un Seguimiento IA para volver a usarla
+          resources :email_signatures, only: [:index, :create, :update, :destroy] do # Catálogos › Firmas de correo
+            post :preview, on: :collection
+            post :duplicate, on: :member
+          end
           resources :ai_follow_up_presets, only: [:index, :create, :update, :destroy]
           # Cobranza: la cartera por cortes (Excel/CSV y, después, los sistemas administrativos) y su agente
           resources :collections, only: [] do
@@ -564,6 +571,7 @@ Rails.application.routes.draw do
               post :test_email
               post :cases
               post :run_case
+              post :offer_item, to: 'motor2_campaigns/offer_items#create' # Ofrecer: lo que no está en el Catálogo (No catalogado)
             end
             member do
               post :list
@@ -581,7 +589,9 @@ Rails.application.routes.draw do
               delete :test_run, action: :stop_test_run
               post :copy, to: 'motor2_campaigns/copies#create' # «Redactar con Dali» (TrackingCampaigns::CopyWriter)
             end
-            resources :files, only: [:index, :create, :update, :destroy], controller: 'motor2_campaigns/files'
+            resources :files, only: [:index, :create, :update, :destroy], controller: 'motor2_campaigns/files' do
+              post :read, on: :member # Ofrecer: «Leer el flyer con IA» (TrackingCampaigns::FlyerReader)
+            end
           end
           resources :tracking_campaigns, only: [:index, :show, :create, :update, :destroy] do
             get :entries, on: :member # proyecto@automatizacion_campanas: inscritos y omitidos
@@ -812,6 +822,11 @@ Rails.application.routes.draw do
             post 'steps/:module_key/:step_key/start', action: :start
             post 'steps/:module_key/:step_key/check', action: :check
             post 'steps/:module_key/:step_key/confirm', action: :confirm
+            get 'steps/:module_key/:step_key/lesson', action: :lesson # solo sus secciones (2026-12-16)
+            patch :goal, action: :goal # objetivo diario (2026-12-16)
+            get :news, action: :news # Novedades (2026-12-16)
+            post 'news/seen', action: :seen_all
+            post 'steps/:module_key/:step_key/seen', action: :seen
             get 'guides/:key', action: :guide
             post :practice, action: :create_practice
             delete :practice, action: :destroy_practice
@@ -855,6 +870,7 @@ Rails.application.routes.draw do
           resources :case_tasks, only: [:index], controller: 'case_tasks_index' do
             put :my_day_plan, on: :collection # Plan-Bandeja-Prioridad F2 — orden propio de «Mi día»
             post :my_day_ai, on: :collection  # Plan-Bandeja-Prioridad F4 — «Plan de mi día» con IA
+            get :client_pending, on: :collection # «Pendientes» del contacto y de la organización
           end
           # Tareas con el cliente — «Esperando al cliente» en Mi día y «Recordarle»
           get 'case_tasks/client_watch', to: 'client_task_watches#index'
@@ -932,6 +948,44 @@ Rails.application.routes.draw do
               get :board
             end
           end
+          # Expediente del cliente (2026-12-10): pestaña «Archivos» del caso, la organización y el contacto
+          resources :client_files, only: [:index, :create, :update, :destroy] do
+            collection do
+              post :from_message
+              post :link # 2026-12-11: «Agregar liga» / «Elegir de Drive»
+            end
+          end
+          # 2026-12-11: Google Drive de la empresa y almacenamiento de la cuenta (Ajustes › Tu empresa)
+          resource :drive_connection, only: [:show, :create, :destroy] do
+            get :picker_token
+          end
+          resource :storage, only: [:show, :update], controller: 'storage'
+          # Tablero de control (Plan-Informes-BI, 2026-12-11): Informes › Tableros de control y Constructor › Tableros
+          resources :control_boards, only: [:index, :show, :create, :update, :destroy] do
+            get :export, on: :member
+            patch :layout, on: :member
+          end
+          resources :control_board_indicators, only: [:show, :create, :update, :destroy] do
+            collection do
+              get :metrics
+              post :preview
+              post :suggest_goal
+              post :reorder
+            end
+          end
+          resource :control_board_builder, only: [:show], controller: 'control_board_builder' do
+            post :messages
+            patch :draft
+            post :save
+            post :reset
+          end
+          resources :bi_interventions, only: [:index] do
+            member do
+              post :approve
+              post :reject
+            end
+          end
+          resources :bi_requests, only: [:index, :update]
           resources :document_requests, only: [:index, :create, :update, :destroy] do
             collection do
               get :status
@@ -1274,6 +1328,7 @@ Rails.application.routes.draw do
             # diag/llamadas_whatsapp (F6): la pestaña «Llamadas»
             resource :whatsapp_call_settings, only: [:show, :update], module: :inboxes
             resource :escalation_settings, only: [:show, :update], module: :inboxes # escalamiento (2026-12-08)
+            resource :campaign_rules, only: [:show, :update], module: :inboxes # reglas de envío de campañas (2026-12-15)
             # feat/plantillas_whatsapp_mejoras: el archivo de una plantilla en la conversación (guardado o subido)
             resource :whatsapp_template_header, only: [:show, :create], module: :inboxes
           end
@@ -1397,6 +1452,14 @@ Rails.application.routes.draw do
                 get :linked_issues
               end
             end
+            # CrmZeus E1 — prueba de conexión desde el servidor
+            resource :crmzeus, controller: 'crmzeus', only: [] do
+              collection do
+                post :test_connection
+              end
+            end
+            # CrmZeus E5 — CRMZeus avisa que cambió un cliente ligado
+            post 'crmzeus/customers', to: 'crmzeus_customers#create'
           end
 
           # KANBAN0725
@@ -1511,6 +1574,7 @@ Rails.application.routes.draw do
               get :velocity
               get :stalled
               get :pipeline # Plan-Clase-Comercial F5
+              get :pipeline_committed # «Comprometidas»: por la fecha que prometió el cliente
               get :pipeline_stale   # Plan-Metricas-Comercial M2 — estancadas (a pedido)
               get :pipeline_monthly # Plan-Metricas-Comercial M3 — mes a mes (a pedido)
               get :work_orders # Plan-Clase-Orden-de-Trabajo F3
@@ -1619,6 +1683,9 @@ Rails.application.routes.draw do
   post 'baja/:token', to: 'public/opt_outs#create'
   # Campaña con Vendedor IA — clic en una liga de un correo de campaña (TrackingCampaigns::ClickLink)
   get 'c/:token', to: 'public/campaign_clicks#show', as: :public_campaign_click
+  # Campaña con IA — los botones del correo de Generar citas (TrackingCampaigns::EmailChoices): agendar, dudas, no
+  get  'respuesta/:choice/:token', to: 'public/campaign_choices#show', as: :public_campaign_choice, constraints: { choice: /agendar|dudas|no/ }
+  post 'respuesta/:choice/:token', to: 'public/campaign_choices#create', constraints: { choice: /agendar|dudas|no/ }
   # Campaña con IA — Encuesta por correo (TrackingCampaigns::SurveyLink): GET las preguntas, POST las guarda
   # Plan-Agenda-Citas (Agenda avanzada) — la página pública de reservas de un tipo de cita
   get  'reservar/:token', to: 'public/bookings#show', as: :public_booking
@@ -1643,6 +1710,8 @@ Rails.application.routes.draw do
   post 'cliente/:token/lectura/:asset_id', to: 'public/client_portals#reading', as: :public_client_portal_reading # Plan-Servicio-Taller-Equipos T6
   post 'cliente/:token/solicitud', to: 'public/client_portals#request_case', as: :public_client_portal_request # Ajustes › Portales
   post 'cliente/:token/pagos/:payment_id', to: 'public/client_portals#payment', as: :public_client_portal_payment # Plan-Organizador-Sectores F2
+  post 'cliente/:token/documentos', to: 'public/client_portals#document', as: :public_client_portal_document # Expediente del cliente
+  get 'cliente/:token/documentos/:file_id', to: 'public/client_portals#document_file', as: :public_client_portal_document_file # Drive
   post 'servicio/:token/visita',     to: 'public/service_portals#visit', as: :public_service_portal_visit
   post 'servicio/:token/calificar',  to: 'public/service_portals#rate',  as: :public_service_portal_rate
   # Venta en ruta: la liga del chofer (sin usuario) para marcar entregas y cobros
@@ -1729,9 +1798,18 @@ Rails.application.routes.draw do
         post :module_code, on: :member
         post :set_capability, on: :member # una parte suelta de un módulo (el cliente solo ve módulos)
         post :set_ai_trial, on: :member # Dali incluido: hasta cuándo usa la llave de Kontrolya
+        post :allow_ai_trial, on: :member # IA de cortesía: permitir otra (2026-12-16)
       end
       resources :users, only: [:index, :new, :create, :show, :edit, :update, :destroy] do
         delete :avatar, on: :member, action: :destroy_avatar
+      end
+      # Planes de licencia (2026-12-16): catálogo; nunca se borran, se descontinúan
+      resources :license_plans, only: [:index, :new, :create, :show, :edit, :update] do
+        member do
+          post :duplicate
+          post :discontinue
+          post :resume
+        end
       end
 
       resources :access_tokens, only: [:index, :show]

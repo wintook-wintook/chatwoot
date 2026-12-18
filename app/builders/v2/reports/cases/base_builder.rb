@@ -24,10 +24,13 @@ class V2::Reports::Cases::BaseBuilder
 
   # «Uso interno»: lo de la propia empresa no cuenta en ventas, soporte ni Mi negocio.
   def without_internal_use(tickets)
-    ids = account.internal_org_ids
-    return tickets if ids.empty?
+    tickets.without_internal_use(account)
+  end
 
-    tickets.where('case_tickets.organization_id IS NULL OR case_tickets.organization_id NOT IN (?)', ids)
+  # Una fecha con hora en la zona de quien mira (Time.zone, ver UserTimeZone), para agruparla por día o por mes en SQL.
+  def local_sql(column)
+    zone = ActiveRecord::Base.connection.quote(Time.zone.tzinfo.name)
+    "((#{column} AT TIME ZONE 'UTC') AT TIME ZONE #{zone})"
   end
 
   # `filtered_tickets` acotado por `created_at` — el filtro de fecha por defecto

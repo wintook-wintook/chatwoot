@@ -20,6 +20,8 @@ class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
                  { withholdings: %i[id name percent] }, { extra_taxes: %i[id name percent] },
                  { components: %i[catalog_item_id name sku unit per_kit quantity replaceable units_editable] }].freeze
 
+  include UserTimeZone
+  around_action :use_user_time_zone, only: :summary
   before_action :check_access
   before_action :set_quote, except: %i[index create summary withholdings_default]
   before_action :check_editable, only: %i[update]
@@ -33,7 +35,9 @@ class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
   end
 
   def summary
-    render json: Quotes::Summary.new(visible_quotes.not_orders).build
+    scope = visible_quotes.not_orders.where(params.permit(:assignee_id).compact_blank)
+    since, till = params.values_at(:since, :until).map { |t| Time.zone.at(t.to_i) if t.present? }
+    render json: Quotes::Summary.new(scope, range: (since..till if since && till)).build
   end
 
   def show
@@ -210,8 +214,10 @@ class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
   end
 
   # El distribuidor no cambia lo bloqueado (Distributors). El tipo de cambio solo con «Cambiar precios».
+  # El responsable solo con «Asignar a otra persona» (2026-12-15): sin ella, la que crea queda suya (Quotes::Builder).
   def quote_params
     permitted = permitted_quote_params
+    permitted = permitted.except(:assignee_id) unless access_grant.can?(:reassign)
     permitted = permitted.except(:exchange_rates) unless access_grant.can?(:change_prices)
     access_grant.distributor? ? Distributors.quote_params(permitted, Current.account_user, creating: action_name == 'create') : permitted
   end

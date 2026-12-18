@@ -4,9 +4,11 @@
   cambia la etapa, lo demás queda igual) y la bitácora de quién lo cambió.
   Reacomodo 2026-12-01 (como la página del contacto): a la izquierda los datos (el portal es un botón arriba, 2026-12-09); a la derecha 5 pestañas
   por área (como el menú), cada una con sus sub-pestañas (en la dirección: ?tab=grupo&sub=parte):
-    Contactos (N) · Ventas (Oportunidades, Cotizaciones, Contratos) · Servicio (Casos, Equipos, Tareas) ·
+    Contactos (N) · Pendientes (N) · Ventas (Oportunidades, Cotizaciones, Contratos) · Servicio (Casos, Equipos) ·
     Obligaciones (Obligaciones y documentos, Pagos del cliente, Vencimientos; solo con su capacidad) · Bitácora.
   ?tab= con una parte (p. ej. ?tab=deadlines) también abre su grupo.
+  «Pendientes» (2026-12-11, antes Servicio › Tareas; conserva la clave `tasks`): las tareas de la organización y de
+  sus contactos. Al entrar, en Contactos, la línea de qué onda con ellas; lo concluido va en la Bitácora.
 -->
 <script>
 import { getUserAccess, isDistributor } from 'dashboard/helper/accessHelper';
@@ -22,12 +24,17 @@ import OrganizationActivity from './OrganizationActivity.vue';
 import CaseTicketInternalModal from 'dashboard/views/gestorTickets/CaseTicketInternalModal.vue'; // casos de la organización
 import ContactContractsTab from 'dashboard/routes/dashboard/contacts/components/ContactContractsTab.vue'; // contratos, también sin contacto
 import ContactAssetsTab from 'dashboard/routes/dashboard/contacts/components/ContactAssetsTab.vue'; // equipos, también sin contacto
-import ContactTasksTab from 'dashboard/routes/dashboard/contacts/components/ContactTasksTab.vue';
+import ContactTasksTab from 'dashboard/routes/dashboard/contacts/components/ContactTasksTab.vue'; // «Pendientes»
+import ClientPendingLine from 'dashboard/routes/dashboard/contacts/components/ClientPendingLine.vue';
+import CaseTasksAPI from 'dashboard/api/caseTasks';
+import TaskReportsList from 'dashboard/views/gestorTickets/tasks/TaskReportsList.vue'; // lo concluido, en la Bitácora
 import OrganizationAddresses from './OrganizationAddresses.vue'; // domicilio y consignatarios (CRM Zeus)
+import CrmzeusLinkCard from './CrmzeusLinkCard.vue'; // CrmZeus E4: liga, último envío y «Reintentar»
 import ClientPortalLinkButton from 'dashboard/components/clientPortal/ClientPortalLinkButton.vue'; // portal del cliente (botón, 2026-12-09)
 import ClientObligationsCard from 'dashboard/views/obligations/ClientObligationsCard.vue'; // Plan-Organizador-Sectores F2
 import ClientPaymentsCard from 'dashboard/views/clientPayments/ClientPaymentsCard.vue'; // F2 · Pagos del cliente
 import ClientDeadlinesPanel from 'dashboard/views/clientDeadlines/ClientDeadlinesPanel.vue'; // Vencimientos del cliente
+import ClientFilesPanel from 'dashboard/components/clientFiles/ClientFilesPanel.vue'; // Expediente del cliente (2026-12-10)
 import {
   formatDate,
   organizationAccess,
@@ -51,10 +58,12 @@ const ACTIVITY_TABS = [
 // Las pestañas por área y sus partes (sub-pestañas), en orden.
 const GROUPS = [
   { key: 'contacts', subs: [] },
+  { key: 'tasks', subs: [] }, // «Pendientes» (2026-12-11)
   { key: 'addresses', subs: [] }, // Migración CRM Zeus F3
   { key: 'sales', subs: ['opportunities', 'quotes', 'contracts'] },
-  { key: 'service', subs: ['cases', 'assets', 'tasks'] },
+  { key: 'service', subs: ['cases', 'assets'] },
   { key: 'compliance', subs: ['obligations', 'payments', 'deadlines'] },
+  { key: 'files', subs: [] }, // Expediente del cliente: los de sus contactos y sus casos
   { key: 'history', subs: [] },
 ];
 // La capacidad de cada parte de Obligaciones.
@@ -79,8 +88,12 @@ export default {
     ContactContractsTab,
     CaseTicketInternalModal,
     ContactTasksTab,
+    ClientPendingLine,
+    TaskReportsList,
+    ClientFilesPanel,
     ClientPortalLinkButton,
     OrganizationAddresses,
+    CrmzeusLinkCard,
     ClientObligationsCard,
     ClientPaymentsCard,
     ClientDeadlinesPanel,
@@ -95,6 +108,7 @@ export default {
       picked: null,
       busy: false,
       summary: null,
+      pendingSummary: null, // «Pendientes»: su cuenta y la línea de Contactos
       // Confirmación de «Convertir a cliente» / «Regresar a prospecto»
       confirmStage: false,
     };
@@ -137,6 +151,10 @@ export default {
                   : 0,
               })
             : this.$t(`ORGANIZATIONS.DETAIL_GROUPS.${group.key}`),
+        count:
+          group.key === 'tasks' && this.pendingSummary
+            ? this.pendingSummary.total || 0
+            : 0,
       }));
     },
     activeGroup() {
@@ -169,6 +187,14 @@ export default {
     },
     isCustomer() {
       return this.organization.stage === 'customer';
+    },
+    // CrmZeus E2: ligado como cliente en Kontrolya CRM Administrativo no regresa a prospecto.
+    crmzeusLinked() {
+      return !!this.organization.crmzeus?.crmzeus_id;
+    },
+    // CrmZeus E4: el recuadro de la liga, con liga o con error del último envío.
+    showCrmzeus() {
+      return this.crmzeusLinked || !!this.organization.crmzeus?.crmzeus_error;
     },
     rows() {
       const org = this.organization;
@@ -251,6 +277,17 @@ export default {
         this.loading = false;
       }
       this.fetchSummary();
+      this.fetchPending();
+    },
+    async fetchPending() {
+      try {
+        const { data } = await CaseTasksAPI.clientPending({
+          organization_id: this.organizationId,
+        });
+        this.pendingSummary = data.pending;
+      } catch {
+        this.pendingSummary = null;
+      }
     },
     // Lo de sus contactos, una vez: los números de las sub-pestañas y cada lista (OrganizationActivity).
     async fetchSummary() {
@@ -266,7 +303,14 @@ export default {
       try {
         const { data } = await request();
         this.organization = data.organization;
-        useAlert(this.$t('ORGANIZATIONS.SAVED'));
+        // CrmZeus E2: catálogos que no existían en CRMZeus y se mandaron con su predeterminada.
+        useAlert(
+          data.crmzeus_notes?.length
+            ? this.$t('ORGANIZATIONS.CRMZEUS_NOTES', {
+                notes: data.crmzeus_notes.join('; '),
+              })
+            : this.$t('ORGANIZATIONS.SAVED')
+        );
       } catch (error) {
         useAlert(
           error?.response?.data?.error || this.$t('ORGANIZATIONS.ERROR')
@@ -368,12 +412,32 @@ export default {
       this.showForm = false;
       this.organization = { ...this.organization, ...organization };
     },
+    // CrmZeus E4: lo que regresa POST crmzeus_sync (desde «Reintentar» o al guardar el domicilio principal).
+    onCrmzeusSynced({ key, crmzeus }) {
+      if (!crmzeus) return;
+      this.organization = {
+        ...this.organization,
+        crmzeus,
+        key: key ?? this.organization.key,
+      };
+    },
     // «Pasó de Prospecto a Cliente» o «Se creó como Prospecto», y el motivo si fue automático.
     // «Luis se fue a Globex (sus cosas quedan aquí con Ana)» / «Luis llegó desde Acme».
     eventText(event) {
       const { from, to, reason } = event.data || {};
       if (event.action === 'contact_left' || event.action === 'contact_joined')
         return this.contactEventText(event);
+      // CrmZeus E5: «Actualizado desde Kontrolya CRM Administrativo (3 datos)», «Registrado desde…» (alta) o
+      // «Ligado desde…» (ya existía sin ligar), y lo que no se pudo tomar.
+      if (event.action === 'crmzeus_update') {
+        const { fields = [], notes = [], mode } = event.data || {};
+        const key = { created: 'CRMZEUS_CREATED', linked: 'CRMZEUS_LINKED' };
+        const updated = this.$t(
+          `ORGANIZATIONS.EVENTS.${key[mode] || 'CRMZEUS_UPDATE'}`,
+          { count: fields.length }
+        );
+        return notes.length ? `${updated}. ${notes.join('. ')}` : updated;
+      }
       const text =
         event.action === 'created'
           ? this.$t('ORGANIZATIONS.EVENTS.CREATED', {
@@ -445,6 +509,12 @@ export default {
             :color-scheme="isCustomer ? 'secondary' : 'success'"
             :variant="isCustomer ? 'smooth' : 'solid'"
             :is-loading="busy"
+            :disabled="isCustomer && crmzeusLinked"
+            :title="
+              isCustomer && crmzeusLinked
+                ? $t('ORGANIZATIONS.CRMZEUS_LINKED')
+                : ''
+            "
             @click="confirmStage = true"
           >
             {{
@@ -503,6 +573,12 @@ export default {
               </dd>
             </div>
           </dl>
+          <CrmzeusLinkCard
+            v-if="showCrmzeus"
+            :organization="organization"
+            :can-edit="access.canEdit && !distributor"
+            @synced="onCrmzeusSynced"
+          />
           <!-- Portal del cliente: desde 2026-12-09 es un botón arriba (ClientPortalLinkButton) -->
         </aside>
 
@@ -512,7 +588,8 @@ export default {
               v-for="tab in tabs"
               :key="tab.key"
               :name="tab.name"
-              :show-badge="false"
+              :count="tab.count"
+              :show-badge="tab.count > 0"
             />
           </woot-tabs>
           <div class="flex-1 p-4 md:overflow-y-auto">
@@ -542,9 +619,17 @@ export default {
               v-if="activeTab === 'addresses'"
               :organization-id="organizationId"
               :can-edit="access.canEdit"
+              @crmzeusSynced="onCrmzeusSynced"
             />
             <!-- Contactos ligados -->
             <section v-if="activeTab === 'contacts'">
+              <!-- Qué onda con sus tareas (abre «Pendientes») -->
+              <ClientPendingLine
+                class="mb-4"
+                :summary="pendingSummary"
+                :organization-id="organization.id"
+                @open="openSub('tasks')"
+              />
               <!-- Plan-Encuestas — la opinión de los contactos de la organización -->
               <SurveyOpinion class="mb-4" :organization-id="organization.id" />
               <p
@@ -679,10 +764,14 @@ export default {
               :preloaded="summary"
             />
 
-            <!-- Plan-Agenda — sus tareas, con caso o sin él -->
+            <!-- «Pendientes»: sus tareas y las de sus contactos, con caso o sin él -->
             <ContactTasksTab
               v-else-if="activeTab === 'tasks'"
               :organization-id="organizationId"
+              :organization-record="organization"
+              :contacts="organization.contacts"
+              :show-history="false"
+              @summary="pendingSummary = $event"
             />
 
             <!-- Plan-Organizador-Sectores F2 — obligaciones y documentos que manda -->
@@ -708,6 +797,12 @@ export default {
               :can-edit="access.canEdit"
             />
 
+            <!-- Archivos (expediente del cliente) -->
+            <ClientFilesPanel
+              v-else-if="activeTab === 'files'"
+              :organization-id="organizationId"
+            />
+
             <!-- Bitácora -->
             <section v-else-if="activeTab === 'history'">
               <p
@@ -731,6 +826,13 @@ export default {
                   </template>
                 </li>
               </ul>
+              <!-- Lo concluido de sus tareas (antes al pie de Servicio › Tareas) -->
+              <h4
+                class="mt-6 mb-2 text-xs font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400"
+              >
+                {{ $t('TASK_REPORT.HISTORY') }}
+              </h4>
+              <TaskReportsList :filters="{ organization_id: organizationId }" />
             </section>
           </div>
         </main>

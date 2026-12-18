@@ -105,6 +105,11 @@ es:
   capabilities:
     turned_off: "«%{name}» está apagada: el Administrador prende su módulo en Ajustes › Tu empresa › Módulos."
   booking:
+    video:
+      line: "Entra aquí a tu videollamada: %{url}"
+      pending: "En un momento te mando la liga de la videollamada."
+      later: "Esta es la liga de tu videollamada del %{when}: %{url}"
+    reminder: "Hola %{name}. Te recordamos tu cita de %{type} el %{when} con %{company}. Si necesitas cambiarla, dinos."
     confirm: "Hola %{name}. Te recordamos tu cita de %{type} el %{when} con %{company}. ¿Nos confirmas que vienes? Si necesitas cambiarla, dinos."
     deposit_expired: "Tu cita de %{type} del %{when} se canceló porque no recibimos el anticipo. Si aún la quieres, escríbenos y la volvemos a agendar."
     no_show: "Hola %{name}, te esperamos en tu cita de %{type}. ¿Quieres agendar otra fecha? Aquí eliges el horario: %{url}"
@@ -384,6 +389,8 @@ es:
       internal: 'Uso interno («%{event}»): es un equipo de tu empresa, no se le avisa a un cliente.'
     errors:
       no_type: 'Activa el taller en Catálogos › Taller tipos equipo.'
+      no_templates: 'Falta definir qué equipos recibe tu taller: agrega una plantilla en Catálogos › Casos y servicio › Taller tipos equipo (la agrega quien edita el catálogo).'
+      no_equipment_type: 'Elige el tipo de equipo.'
       no_contact: 'Elige el cliente o escribe su nombre.'
       no_equipment: 'Elige el equipo o escribe su identificador.'
       required_item: 'Falta «%{label}» en la hoja de recepción.'
@@ -578,6 +585,30 @@ es:
       not_found: 'Mantenimiento no encontrado'
       asset_not_found: 'Equipo no encontrado'
   # prospeccion V4 — baja desde el enlace de un correo del Agente IA
+  campaign_choices:
+    demo: "Es una prueba: así lo verá tu cliente. No se guarda nada ni se avisa a nadie."
+    buttons:
+      book: "Agendar mi cita"
+      doubts: "Tengo dudas"
+      "no": "No me interesa"
+    doubts:
+      title: "Con gusto resolvemos tus dudas"
+      body: "Alguien de %{name} te contactará. Si quieres, déjanos tu WhatsApp y tu duda para atenderte más rápido."
+      phone: "Tu WhatsApp (opcional)"
+      phone_hint: "10 dígitos"
+      question: "Tu duda (opcional)"
+      send: "Quiero que me contacten"
+    "no":
+      title: "Gracias por avisarnos"
+      body: "¿Qué prefieres?"
+      not_now: "Por ahora no, en otra ocasión sí"
+      unsubscribe: "No quiero recibir más correos"
+    done:
+      title: "¡Listo!"
+      doubts: "%{name} ya recibió tu mensaje y alguien te contactará pronto."
+      not_now: "No te escribiremos más sobre esto. %{name} podrá buscarte en otra ocasión."
+      unsubscribe: "%{name} ya no te enviará más correos."
+      booked: "Tu cita ya quedó agendada con %{name}."
   public_campaign_survey:
     title: "Tu opinión nos importa"
     body: "Contesta estas preguntas de %{name}. Toma menos de un minuto."
@@ -746,6 +777,7 @@ es:
   assistant:
     unavailable: "No pude responder: revisa que la integración de OpenAI esté activa e intenta de nuevo."
     review_proposal: "Revisa la propuesta y confírmala."
+    no_answer: "No alcancé a terminar esa respuesta. ¿Me lo dices con un poco más de detalle (por ejemplo, el nombre del cliente, del caso o de la tarea)?"
     roles:
       administrator: 'Administrador'
       supervisor: 'Supervisor'
@@ -760,9 +792,12 @@ es:
       delegate: 'Delegar a un agente IA para que le dé seguimiento a un cliente, y preguntar cómo va o pausarlo.'
       sales: 'Ventas: ¿cómo vamos contra la meta?, ranking de vendedores y clientes, qué oportunidades cierran o están vencidas o estancadas, y la salud del embudo (cifras sin IVA).'
       sales_own: 'Tus ventas: ¿cómo vas contra tu meta?, tus mejores clientes, qué oportunidades tuyas cierran o están vencidas o estancadas (cifras sin IVA).'
+      bi: 'Cualquier cifra del negocio con su «¿cómo se calculó?»: ventas, utilidad, embudo, cotizaciones, clientes, atención, cobranza, tareas, servicio y costo de la IA; contra el periodo anterior o el año pasado y por vendedor, cliente o producto. Si un dato no existe, lo anoto para que lo tengas.'
+      control_board: 'Tus tableros de control: ¿qué está en rojo?, cómo va cada tablero y aprobar con un toque lo que proponen sus indicadores. Para armar o agregar a un tablero te llevo a Dali · Constructor › Tableros.'
       setup: 'Armar tu cuenta: los tipos de caso con sus etapas y los motivos de cierre según tu negocio (p. ej. «ayúdame a armar mis etapas, vendemos paneles solares»).'
       guide: 'Aprender a usar la plataforma: cómo se hace algo, dónde está cada cosa y para qué sirve (p. ej. «¿cómo creo un contrato?», «¿para qué sirve el embudo?»).'
       quotes: 'Cotizaciones: armarlas con los productos y precios del catálogo, mandárselas al cliente y ver las que tiene abiertas (p. ej. «cotízale a Mario 3 mantenimientos de minisplit»).'
+      files: 'Expediente del cliente: buscar los archivos de un cliente (lo que mandó por WhatsApp o su portal, contratos, facturas, fotos de la orden…) y mandárselos por su conversación, o agregar a su expediente una liga de Google Docs, Sheets o Drive (p. ej. «¿qué archivos mandó Acme este mes?», «mándale a Mario el contrato», «agrega al expediente de Acme esta hoja https://…»).'
       reply: 'Contestar a tus clientes: qué conversaciones esperan respuesta, qué dijeron, y la respuesta lista en una tarjeta para mandarla; también llamarles por WhatsApp si la bandeja tiene llamadas (p. ej. «¿quién me escribió?», «dile a Mario que llega el jueves», «llámale a Mario»).'
       field: 'Tus visitas: tus visitas del día, cuál sigue, qué se le hizo la última vez al cliente, avisarle «voy en camino» y dictar el reporte de la visita (p. ej. «¿qué visitas tengo hoy?», «reporta la visita: cambié el capacitor»).'
       nfc: 'Captar en la expo: el enlace NFC del evento para grabarlo en una etiqueta («acercar el celular») y cuántos se captaron (p. ej. «quiero grabar la etiqueta NFC de la expo para Ana»).'
@@ -829,6 +864,8 @@ es:
         deals_closing_this_week: 'Cierran esta semana'
         deals_closing_this_month: 'Cierran este mes'
         deals_overdue: 'Cierre vencido'
+        deals_committed: 'Comprometidas por el cliente'
+        deals_committed_this_week: 'Comprometidas esta semana'
         deals_committed_overdue: 'Compromisos vencidos'
         deals_stale: 'Estancadas'
         deals_top_open: 'Abiertas más grandes'
@@ -963,6 +1000,7 @@ es:
   access_roles:
     denied: 'Tu rol no tiene acceso a esta opción.'
     reassign_denied: 'Tu rol no permite asignar a otra persona.'
+    contact_taken: 'Ese cliente ya está registrado con otra persona. Pídele a tu Administrador que te lo asigne.'
     export_denied: 'Tu rol no permite exportar.'
     delete_denied: 'Tu rol no permite borrar.'
   kanban_funnel:
@@ -1348,6 +1386,22 @@ es:
     errors:
       not_found: 'No se encontró la organización'
       stage: 'La etapa debe ser prospecto o cliente'
+      crmzeus: 'Kontrolya CRM Administrativo no aceptó el cliente: %{message}'
+      crmzeus_save: 'Se guardó en Wintook, pero Kontrolya CRM Administrativo no lo aceptó: %{message}'
+      crmzeus_save_not_sent: 'Se guardó en Wintook, pero no se mandó a Kontrolya CRM Administrativo. %{message}'
+      crmzeus_linked: 'Está ligado como cliente en Kontrolya CRM Administrativo: no puede regresar a prospecto'
+      crmzeus_street_required: 'La calle es requerida en Kontrolya CRM Administrativo'
+      crmzeus_city_required: 'La ciudad es requerida en Kontrolya CRM Administrativo'
+      crmzeus_address: 'Para darlo de alta en Kontrolya CRM Administrativo falta en la pestaña Domicilio: %{missing}'
+      crmzeus_missing_street: 'la calle'
+      crmzeus_missing_city: 'la ciudad'
+      crmzeus_unknown_city: 'una ciudad que exista allá («%{city}» no existe)'
+      crmzeus_and: ' y '
+    crmzeus_incoming:
+      forbidden: 'El usuario no puede editar Clientes en Wintook'
+      not_enabled: 'La cuenta no tiene configurada la integración con Kontrolya CRM Administrativo'
+      not_linked: 'El cliente %{id} no está entre las organizaciones que el usuario puede ver en Wintook'
+      linked_to_other: 'La organización «%{name}» de Wintook ya está ligada al cliente %{id} de Kontrolya CRM Administrativo'
     import:
       no_file: 'Elige un archivo CSV'
       not_found: 'No existe la organización con id %{id}'

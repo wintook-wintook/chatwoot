@@ -31,6 +31,9 @@ class AiAgentAttachment < ApplicationRecord
   # Los de la oferta de una campaña (en «Prueba real», los de la campaña de verdad).
   scope :of_campaign, ->(campaign) { where(tracking_campaign_id: campaign.test_of_id || campaign.id) }
 
+  # Sin los que se subieron desde un correo de la campaña (TrackingCampaigns::EmailFiles): esos van ahí, no en la plática.
+  scope :for_talk, -> { where("COALESCE(ai_agent_attachments.rules ->> 'email', '') <> 'true'") }
+
   has_one_attached :file
 
   # Slug inequívoco para que el token {{name}} termine sin ambigüedad al parsearse.
@@ -67,8 +70,18 @@ class AiAgentAttachment < ApplicationRecord
     errors.add(:file, 'debe adjuntarse un archivo') unless file.attached?
   end
 
+  EMAIL_IMAGES = %w[image/jpeg image/png image/gif].freeze
+
+  # El que va en un correo: lo que cabe en un correo y se ve en cualquier programa.
+  def email_limits
+    type = file.content_type.to_s
+    errors.add(:file, 'la imagen debe ser JPG, PNG o GIF') if type.start_with?('image/') && EMAIL_IMAGES.exclude?(type)
+    errors.add(:file, 'pesa más de 10 MB (lo más que lleva un correo)') if file.byte_size.to_i > TrackingCampaigns::EmailFiles::MAX_BYTES
+  end
+
   def whatsapp_limits
     return unless file.attached?
+    return email_limits if rules.to_h['email']
 
     type = file.content_type.to_s
     errors.add(:file, 'la imagen debe ser JPG o PNG (WhatsApp no manda otras)') if type.start_with?('image/') && IMAGE_TYPES.exclude?(type)

@@ -3,8 +3,9 @@
     · Encabezado: nombre, medios de contacto, responsable fijo, etiquetas y
       acciones con nombre (ContactInfo con layout="header").
     · Columna «Datos»: datos fijos y atributos personalizados, siempre a la vista.
-    · Pestañas (2026-12-01, por área como la organización y el menú): Resumen · Conversaciones ·
-      Ventas (Cotizaciones, Contratos, Eventos) · Servicio (Casos, Equipos, Tareas) · Notas. Lo elegido queda
+    · Pestañas (2026-12-01, por área como la organización y el menú): Resumen · Pendientes · Conversaciones ·
+      Ventas (Cotizaciones, Contratos, Eventos) · Servicio (Casos, Equipos) · Notas. «Pendientes» (2026-12-11,
+      antes Servicio › Tareas) lleva su cuenta y conserva la clave `tasks` (?tab=tasks de antes sigue sirviendo). Lo elegido queda
       en la dirección (?tab=área&sub=parte); ?tab= con una parte (ligas de antes, el Resumen) abre su área.
       Cotizaciones, Casos, Tareas y Equipos solo con case_management (Equipos: Plan-Trabajo-Campo R4).
   En pantallas angostas las tres partes quedan una debajo de otra.
@@ -20,12 +21,14 @@ import ContactDataColumn from '../components/ContactDataColumn.vue';
 import ContactFollowUpAction from '../components/ContactFollowUpAction.vue'; // Seguimiento IA
 import ContactSummaryTab from '../components/ContactSummaryTab.vue';
 import ContactCasesTab from '../components/ContactCasesTab.vue';
-import ContactTasksTab from '../components/ContactTasksTab.vue';
+import ContactTasksTab from '../components/ContactTasksTab.vue'; // «Pendientes»
+import CaseTasksAPI from 'dashboard/api/caseTasks';
 import ContactAssetsTab from '../components/ContactAssetsTab.vue';
 import ContactQuotesTab from '../components/ContactQuotesTab.vue';
 import ContactContractsTab from '../components/ContactContractsTab.vue'; // Plan-Contratos R1
 import ContactEventsTab from '../components/ContactEventsTab.vue'; // Plan-Eventos E1
 import ContactSurveysTab from '../components/ContactSurveysTab.vue'; // Plan-Encuestas (2026-12-08)
+import ClientFilesPanel from 'dashboard/components/clientFiles/ClientFilesPanel.vue'; // Expediente del cliente (2026-12-10)
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import {
   visibleGroups,
@@ -38,10 +41,12 @@ const CASE_TABS = ['cases', 'quotes', 'tasks', 'assets'];
 // Las pestañas por área y sus partes (sub-pestañas), en orden.
 const GROUPS = [
   { key: 'summary', subs: [] },
+  { key: 'tasks', subs: [] }, // «Pendientes» (2026-12-11)
   { key: 'conversations', subs: [] },
   { key: 'sales', subs: ['quotes', 'contracts', 'events'] },
-  { key: 'service', subs: ['cases', 'assets', 'tasks'] },
+  { key: 'service', subs: ['cases', 'assets'] },
   { key: 'notes', subs: [] },
+  { key: 'files', subs: [] }, // Expediente del cliente: los suyos y los de sus casos
   // Plan-Encuestas (2026-12-08): lo que ha contestado, con el diagnóstico de Dali (solo con el módulo Encuestas).
   { key: 'surveys', subs: [] },
 ];
@@ -63,6 +68,7 @@ export default {
     ContactContractsTab,
     ContactEventsTab,
     ContactSurveysTab,
+    ClientFilesPanel,
   },
   // Si se llegó desde otra pantalla de la app, «Regresar» vuelve ahí (con sus
   // filtros); abierto directo (enlace, pestaña nueva) va a la lista de contactos.
@@ -78,7 +84,7 @@ export default {
     },
   },
   data() {
-    return { cameFromApp: false };
+    return { cameFromApp: false, pendingCount: 0 };
   },
   computed: {
     ...mapGetters({
@@ -101,7 +107,11 @@ export default {
     },
     groups() {
       return visibleGroups(
-        GROUPS.filter(group => group.key !== 'surveys' || this.hasSurveys),
+        GROUPS.filter(
+          group =>
+            (group.key !== 'surveys' || this.hasSurveys) &&
+            (group.key !== 'tasks' || this.hasCases)
+        ),
         key => this.hasCases || !CASE_TABS.includes(key)
       );
     },
@@ -109,6 +119,7 @@ export default {
       return this.groups.map(group => ({
         key: group.key,
         name: this.$t(`CONTACT_PAGE.TABS.${group.key.toUpperCase()}`),
+        count: group.key === 'tasks' ? this.pendingCount : 0,
       }));
     },
     activeGroup() {
@@ -143,8 +154,17 @@ export default {
         : this.$t('CONTACT_PROFILE.BACK_BUTTON');
     },
   },
+  watch: {
+    // 2026-12-16: la lupa de arriba (y cualquier liga) puede llevar de un contacto a otro sin salir de la ficha: el
+    // componente se reutiliza, así que el contacto nuevo se pide aquí o la ficha se queda en blanco.
+    contactId() {
+      this.fetchContactDetails();
+      this.fetchPendingCount();
+    },
+  },
   mounted() {
     this.fetchContactDetails();
+    this.fetchPendingCount();
   },
   methods: {
     onClickTabChange(index) {
@@ -160,6 +180,18 @@ export default {
       this.$router.replace({
         query: queryFor(this.groups, key, this.$route.query),
       });
+    },
+    // La cuenta de «Pendientes» en la pestaña (la pestaña la actualiza al cambiar algo).
+    async fetchPendingCount() {
+      if (!this.hasCases) return;
+      try {
+        const { data } = await CaseTasksAPI.clientPending({
+          contact_id: this.numericContactId,
+        });
+        this.pendingCount = data.pending.total || 0;
+      } catch {
+        this.pendingCount = 0;
+      }
     },
     fetchContactDetails() {
       const { contactId: id } = this;
@@ -188,6 +220,7 @@ export default {
     </div>
     <div
       v-else-if="contact.id"
+      :key="numericContactId"
       class="flex flex-col flex-1 min-h-0 overflow-y-auto md:overflow-hidden"
     >
       <ContactInfo
@@ -214,7 +247,8 @@ export default {
               v-for="tab in tabs"
               :key="tab.key"
               :name="tab.name"
-              :show-badge="false"
+              :count="tab.count"
+              :show-badge="tab.count > 0"
             />
           </woot-tabs>
           <div
@@ -241,6 +275,7 @@ export default {
             <ContactSummaryTab
               v-if="activeTab === 'summary'"
               :contact-id="numericContactId"
+              :show-pending="hasCases"
               @openTab="openTab"
             />
             <ContactConversations
@@ -259,6 +294,8 @@ export default {
             <ContactTasksTab
               v-else-if="activeTab === 'tasks'"
               :contact-id="numericContactId"
+              :contact-record="contact"
+              @summary="pendingCount = $event.total || 0"
             />
             <ContactAssetsTab
               v-else-if="activeTab === 'assets'"
@@ -274,6 +311,10 @@ export default {
             />
             <ContactSurveysTab
               v-else-if="activeTab === 'surveys'"
+              :contact-id="numericContactId"
+            />
+            <ClientFilesPanel
+              v-else-if="activeTab === 'files'"
               :contact-id="numericContactId"
             />
             <ContactNotes v-else :contact-id="numericContactId" />

@@ -10,11 +10,14 @@ class TrackingCampaigns::CopyContext
     'done' => 'que lo haga y avise que ya lo hizo',
     'relay' => 'que diga que le interesa (lo atiende alguien del equipo)',
     'appointment' => 'que agende una cita',
-    'answers' => 'que conteste la encuesta'
+    'answers' => 'que conteste la encuesta',
+    'none' => 'nada: solo comunicar (no se vende ni se pide nada)'
   }.freeze
-  KINDS = { 'invite' => 'Invitar a un evento', 'offer' => 'Ofrecer un producto, servicio o promoción',
+  KINDS = { 'invite' => 'Invitar a un evento', 'offer' => 'Vender productos (del Catálogo, con su promoción)',
+            'appointments' => 'Conseguir prospectos: presentar lo que hace la empresa (y su gancho) para que le interese y dé el siguiente paso',
             'reactivate' => 'Reactivar a un cliente que hace tiempo no compra', 'renew' => 'Recordar un vencimiento o pago',
-            'survey' => 'Encuesta de satisfacción' }.freeze
+            'survey' => 'Encuesta de satisfacción',
+            'communicate' => 'Comunicar (una felicitación, una noticia, un aviso o un flyer; no busca vender)' }.freeze
   VARIABLES = { 'reactivate' => %w[ultima_compra], 'renew' => %w[que_vence vence monto] }.freeze
 
   def initialize(campaign, params = {})
@@ -48,7 +51,7 @@ class TrackingCampaigns::CopyContext
     event = function&.event if kind == 'invite'
     return nil unless event
 
-    when_text = Motor2::Skills::Appointments.label(event.starts_at.in_time_zone(config.zone))
+    when_text = Motor2::DayPeriod.label(event.starts_at.in_time_zone(config.zone))
     ["- El evento: «#{event.name}», #{when_text}", event.location.presence && "en #{event.location}",
      event.description.presence && "— #{event.description.to_s.squish.first(500)}"].compact.join(' ')
   end
@@ -83,7 +86,12 @@ class TrackingCampaigns::CopyContext
 
   def numbered(texts, label) = texts.each_with_index.filter_map { |t, i| "#{label} #{i + 1}: #{t.to_s.first(600)}" if t.present? }
 
-  def email_bodies = Array(@campaign.touches.to_h['emails']).map { |e| e.to_h['body'] }
+  # Uno que repite el anterior no cuenta como otro (conserva guardado lo que tenía escrito).
+  def email_bodies
+    Array(@campaign.touches.to_h['emails']).each_with_index.map do |email, i|
+      TrackingCampaigns::EmailFiles.readable(email.to_h['body']) unless TrackingCampaigns::EmailRepeats.repeated?(@campaign, i + 1)
+    end
+  end
 
   def template_text(index)
     name = Array(@campaign.touches.to_h['templates'])[index].presence
@@ -118,7 +126,7 @@ class TrackingCampaigns::CopyContext
     'una pregunta fácil de contestar que lo lleve al siguiente paso'
   end
 
-  def kind = @brief['kind'].to_s
+  def kind = TrackingCampaigns::CampaignKit.voice(@brief)
 
   def keyword = @brief['goal_keyword'].presence || TrackingCampaigns::CampaignKit.kit(kind)[:keyword]
 

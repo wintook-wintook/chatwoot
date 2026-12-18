@@ -74,9 +74,9 @@ module TrackingCampaigns::EventReminders
   def deliver(campaign, event, tracking, kind, pending:)
     return false unless claim(tracking, kind)
 
-    config = config(campaign)
-    message = Motor2::LateMessage.deliver(tracking, text_for(campaign, event, tracking, kind, pending: pending),
-                                          template: Settings.template_for(config, pending))
+    template = Settings.template_for(config(campaign), pending)
+    vars = TrackingCampaigns::EventReminderVars.values(config(campaign), template, tracking, link: -> { link(campaign, event, pending: pending) })
+    message = Motor2::LateMessage.deliver(tracking, text_for(campaign, event, tracking, kind, pending: pending), template: template, values: vars)
     not_sent(tracking, kind) if !message && !pending
     stop_touches(tracking, event) if message && pending
     true
@@ -101,18 +101,21 @@ module TrackingCampaigns::EventReminders
   end
 
   def values(campaign, event, tracking, pending: false)
-    zone = tracking.inbox&.timezone.presence || 'America/Mexico_City'
+    zone = TrackingCampaigns::Zone.name(tracking.inbox)
     name = tracking.contact&.name.to_s.split.first
     { 'nombre' => (name if name.present? && !name.match?(/\A[+\d]/)).to_s, 'evento' => event.name.to_s,
       'cuando' => Motor2::Skills::Appointments.label(event.starts_at.in_time_zone(zone)),
       'lugar' => event.location.to_s, 'liga' => link(campaign, event, pending: pending).to_s }
   end
 
-  # La liga: al que no ha contestado y se registra por su cuenta, la de registro; a los demás, la del evento.
+  # La liga: al que no ha contestado y se registra por su cuenta, la de registro; a los demás, la del evento. A quien ya se
+  # registró no se le manda otra vez la de registro («aquí está la liga para que entres», 2026-12-14).
   def link(campaign, event, pending: false)
-    links = Array(campaign.brief.to_h['links'])
-    registration = registration_link(campaign, links) if pending
-    registration || event.meeting_url.presence || links.filter_map { |l| l['url'].presence }.first
+    links = Array(campaign.brief.to_h['links']).reject { |l| l['use'] == 'problem' } # la de «si tiene problemas» no es del evento
+    registration = registration_link(campaign, links)
+    return registration if pending && registration
+
+    event.meeting_url.presence || links.filter_map { |l| l['url'].presence }.without(registration).first
   end
 
   def registration_link(campaign, links)

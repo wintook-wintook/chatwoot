@@ -6,7 +6,8 @@
   Las pantallas de campo (Mi ruta) no usan Dashboard.vue y no la muestran.
 
   A la derecha, los accesos rápidos (Tarea, Reportar actividad, Buscar, Nuevo
-  contacto, Ayuda), que antes estaban en el menú del logo. Sus ventanas viven aquí.
+  contacto, Novedades, Ayuda), que antes estaban en el menú del logo. Sus ventanas viven aquí. Novedades (2026-12-16):
+  el megáfono con el globito de las que no ha visto (NewsButton).
   En pantallas angostas solo se ve el ícono. Al final, el logo de Kontrolya
   (public/brand-assets/kontrolya/logo.png), oculto en pantallas angostas.
 -->
@@ -14,6 +15,7 @@
 import { mapGetters } from 'vuex';
 import CreateContact from 'dashboard/routes/dashboard/conversation/contact/CreateContact.vue';
 import QuickTaskModal from 'dashboard/views/gestorTickets/tasks/QuickTaskModal.vue';
+import NewsButton from 'dashboard/components/academy/NewsButton.vue';
 import QuickSearchModal from 'dashboard/views/gestorTickets/tasks/QuickSearchModal.vue';
 import ActivityReportModal from 'dashboard/views/gestorTickets/tasks/ActivityReportModal.vue';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
@@ -33,6 +35,7 @@ export default {
     QuickTaskModal,
     QuickSearchModal,
     ActivityReportModal,
+    NewsButton,
   },
   data() {
     return {
@@ -204,6 +207,7 @@ export default {
           {{ $t(action.text === true ? action.label : action.text) }}
         </span>
       </button>
+      <NewsButton />
       <a
         v-tooltip.bottom="$t('SIDEBAR.DOCS')"
         :href="helpDocsURL"

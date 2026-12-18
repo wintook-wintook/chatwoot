@@ -2,7 +2,7 @@
 key: contactos
 title: Contactos y su ficha
 areas: [clients]
-keywords: [no puedo borrar el contacto, no se puede borrar, borrar contacto con conversaciones, fusionar duplicado, contacto, contactos, nuevo contacto, crear contacto, ficha del contacto, editar contacto, filtrar, filtro, segmento, editar segmento, eliminar filtro, etiqueta, etiquetas, atributos personalizados, importar contactos, exportar contactos, csv, fusionar, duplicado, eliminar contacto, nota ia, nota para ia, notas, agregar nota, delegar seguimiento, nueva nota privada, mensaje, ordenar, columnas, ver detalles, pidio no ser contactado, no contactar, correo reboto, portal del cliente, filtrar por evento, bloqueado, identificador]
+keywords: [pendientes del contacto, que tenemos pendiente, tareas del contacto, tareas vencidas del cliente, sin siguiente paso, posponer tarea, no puedo borrar el contacto, no se puede borrar, borrar contacto con conversaciones, fusionar duplicado, contacto, contactos, nuevo contacto, crear contacto, ficha del contacto, editar contacto, filtrar, filtro, segmento, editar segmento, eliminar filtro, etiqueta, etiquetas, atributos personalizados, importar contactos, exportar contactos, csv, fusionar, duplicado, eliminar contacto, nota ia, nota para ia, notas, agregar nota, delegar seguimiento, nueva nota privada, mensaje, ordenar, columnas, ver detalles, pidio no ser contactado, no contactar, correo reboto, portal del cliente, filtrar por evento, bloqueado, identificador]
 pages: [contacts, contact, custom_attributes, labels]
 sources:
   - app/javascript/dashboard/routes/dashboard/contacts/**/*.vue
@@ -16,7 +16,7 @@ sources:
   - app/controllers/api/v1/accounts/actions/contact_merges_controller.rb
   - app/actions/contact_merge_action.rb
   - app/policies/contact_policy.rb
-reviewed: 2026-12-09
+reviewed: 2026-12-15
 ---
 ## Para qué sirve
 Un contacto es una persona con quien habla tu empresa. Su ficha junta sus datos, su organización, sus conversaciones, casos, cotizaciones, tareas, equipos, contratos, eventos, notas y, con el módulo «Encuestas», sus encuestas.
@@ -25,6 +25,7 @@ Un contacto es una persona con quien habla tu empresa. Su ficha junta sus datos,
 - Clientes › Contactos ([[contacts]]): la lista, con el buscador «Buscar contactos» (escribe y pulsa «Buscar» o Enter). En el menú también salen «Segmentos» (filtros guardados) y «Etiquetas» (los contactos de cada etiqueta).
 - Columnas de la lista: «Nombre», «Dirección de correo electrónico», «Número de teléfono», «Organización» (la ligada, con su etapa, Prospecto o Cliente; el contacto ya no tiene campo «Empresa»), «Ciudad», «País», «Perfiles sociales», «Última actividad» y «Creado en». Pulsa el título de una columna para ordenar (todas menos Organización y Perfiles sociales). Salen 15 por página.
 - Al pulsar el nombre de un contacto se abre su ficha; «Ver detalles» abre un panel a un lado sin salir de la lista.
+- Pestaña «Archivos»: el expediente del contacto, con lo suyo y lo de sus casos. Ver [[expediente_cliente]].
 
 ## Cómo se hace
 ### Crear un contacto
@@ -50,11 +51,12 @@ Un contacto es una persona con quien habla tu empresa. Su ficha junta sus datos,
 1. Arriba: correo, teléfono, «Responsable fijo», «Etiquetas» (con «Agregar») y los botones «Mensaje» (conversación nueva con el cliente), «Nueva nota privada» (conversación interna, el cliente no la ve) y «Editar», y «Portal del cliente» (su enlace, en un menú: «Copiar enlace», «Abrir», «Renovar» y «Desactivar»; sin enlace, «Crear enlace», que además lo copia; si tiene organización es el de la organización). En «⋯» están «Fusionar contacto» y «Eliminar contacto».
 2. Si el cliente pidió no ser contactado sale el aviso «Pidió no ser contactado» (con «Quitar» para volver a contactarlo); si su correo rebotó sale «Su correo rebotó» (se quita al corregir el correo).
 3. A la izquierda: «Delegar seguimiento» (un agente IA le da seguimiento por ti), su «Organización» (con su etapa), «También trabaja con» (otras organizaciones con su papel; ver [[organizations]]) y sus «Datos»: Ubicación, Alta, Último contacto, Descripción y los atributos personalizados. Ya no hay «Empresa»: la empresa del contacto es su organización.
-4. Pestañas por área, como el menú: «Resumen», «Conversaciones», «Ventas» (con sus partes Cotizaciones, Contratos y Eventos), «Servicio» (Casos, Equipos y Tareas), «Notas» y, solo con el módulo «Encuestas», «Encuestas» (lo que contestó, las pendientes con su liga, «Mandar encuesta», «Llenar con el cliente» y «Analizar con Dali»; ver [[encuestas]]). Cotizaciones, Casos, Equipos y Tareas solo salen si tu empresa usa casos (sin ellos no sale «Servicio»). Lo elegido queda en la dirección, así que una liga puede abrir directo una parte.
-5. El Resumen muestra «Conversaciones abiertas», «Casos abiertos», «Oportunidades en curso», la «Próxima tarea» y la «Actividad reciente».
-6. Para crear algo para el contacto usa su pestaña: «Nuevo caso» (en Casos, con «Ver también los cerrados»), «+ Cotización», «Nuevo equipo» y «Nuevo mantenimiento» (en Equipos) o «Nuevo contrato». En Tareas eliges «Pendientes» o «Todas».
-7. En Notas escribe en «Agregar una nota» y pulsa «Agregar» (o Shift + Enter). Cada nota tiene «Editar nota» y «Eliminar nota».
-8. Los equipos y contratos de la empresa que no son de un contacto («Sin contacto (de la empresa)») se dan de alta y se editan en la página de su organización ([[organizations]]).
+4. Pestañas por área, como el menú: «Resumen», «Pendientes (N)», «Conversaciones», «Ventas» (con sus partes Cotizaciones, Contratos y Eventos), «Servicio» (Casos y Equipos), «Notas» y, solo con el módulo «Encuestas», «Encuestas» (lo que contestó, las pendientes con su liga, «Mandar encuesta», «Llenar con el cliente» y «Analizar con Dali»; ver [[encuestas]]). Pendientes, Cotizaciones, Casos y Equipos solo salen si tu empresa usa casos (sin ellos no salen «Pendientes» ni «Servicio»). Lo elegido queda en la dirección, así que una liga puede abrir directo una parte.
+5. El Resumen muestra arriba la línea de sus pendientes (por ejemplo «2 vencida(s) · 1 para hoy · Lo que sigue: Llamar, 15 ene»; si no hay nada, «Sin siguiente paso»; clic abre «Pendientes») y luego «Conversaciones abiertas», «Casos abiertos», «Oportunidades en curso», la «Próxima tarea» y la «Actividad reciente».
+6. Para crear algo para el contacto usa su pestaña: «Nuevo caso» (en Casos, con «Ver también los cerrados»), «+ Cotización», «Nuevo equipo» y «Nuevo mantenimiento» (en Equipos) o «Nuevo contrato».
+7. «Pendientes» (como la del caso) dice qué onda con sus tareas: arriba la misma línea del Resumen y «+ Nueva tarea» (ya con el contacto puesto; con hora queda agendada y con «Se repite», que se repite). Abajo eliges «Tareas», «Agendadas», «Esperando al cliente» (solo si hay; con «Recordarle») o «Se repiten». Las tareas salen por urgencia: Vencidas, Hoy, Próximas y Sin fecha, las suyas sin caso y las de sus casos; cada una con «Reportar avance», «Posponer» («Para mañana» o «Para la próxima semana»: mueve la fecha), «Abrir el caso» y ✓ «Concluir» (pide el reporte de cierre). Clic en el título abre su historial. Al final, «Ver concluidas y reportes» (cerrado de entrada).
+8. En Notas escribe en «Agregar una nota» y pulsa «Agregar» (o Shift + Enter). Cada nota tiene «Editar nota» y «Eliminar nota».
+9. Los equipos y contratos de la empresa que no son de un contacto («Sin contacto (de la empresa)») se dan de alta y se editan en la página de su organización ([[organizations]]).
 9. «Regresar» (arriba) te devuelve a la pantalla de donde venías.
 
 ### Fusionar un duplicado
@@ -88,4 +90,4 @@ Un contacto es una persona con quien habla tu empresa. Su ficha junta sus datos,
 - No encuentro a un contacto: con «Solo lo suyo» en Clientes solo ves los tuyos (ver abajo). Si la búsqueda no da nada sale «No se encontraron contactos que coincidan con tu búsqueda».
 
 ## Quién puede
-Con Clientes en «Todo» ves y cambias todos los contactos; con «Solo lo suyo», los que tienen una conversación o un caso tuyo, de los que eres responsable fijo o de las organizaciones a tu cargo; con «Ve todo (sin cambiar)» solo consultas. «Fusionar contacto» pide «Todo» o «Solo lo suyo». «Eliminar contacto» e «Importar» solo los tiene el Administrador; «Exportar», quien tiene el permiso «Exportar». Cambiar el responsable fijo pide el permiso «Asignar a otra persona».
+Con Clientes en «Todo» ves y cambias todos los contactos; con «Solo lo suyo», los que tienen una conversación o un caso tuyo, de los que eres responsable fijo o de las organizaciones a tu cargo (también en los filtros; la ficha de otro no abre ni con su liga, salvo la del cliente de una conversación, tarea, cotización, contrato o visita tuya). Con «Solo lo suyo», el contacto que creas queda con tu nombre como responsable fijo, para que lo sigas viendo; si su teléfono o correo ya es de un cliente de otra persona, sale «Ese cliente ya está registrado con otra persona. Pídele a tu Administrador que te lo asigne.» (no se muestra de quién es); con «Ve todo (sin cambiar)» solo consultas. «Fusionar contacto» pide «Todo» o «Solo lo suyo». «Eliminar contacto» e «Importar» solo los tiene el Administrador; «Exportar», quien tiene el permiso «Exportar». Cambiar el responsable fijo pide el permiso «Asignar a otra persona».

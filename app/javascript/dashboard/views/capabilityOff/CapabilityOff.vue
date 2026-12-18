@@ -3,6 +3,8 @@
   pantalla de algo apagado. 2026-12-03: el cliente solo maneja módulos. Si es de un módulo apagado, el
   administrador va a Ajustes › Tu empresa › Módulos a prenderlo; si el módulo está prendido, la apagó Kontrolya
   (súper administrador) y se le pide a Kontrolya. Los demás ven a quién pedírselo.
+  2026-12-15 (módulo «Agentes de IA»): cuando la capacidad ES el módulo (mismo nombre), el título es «El módulo «…» no
+  está activo»; quien no es Administrador también ve qué módulo falta (account.capability_modules) y que lo consulte.
 -->
 <script>
 import { mapGetters } from 'vuex';
@@ -16,12 +18,34 @@ export default {
     return { name: '', moduleName: '', moduleOpen: false };
   },
   computed: {
-    ...mapGetters({ currentRole: 'getCurrentRole' }),
+    ...mapGetters({
+      currentRole: 'getCurrentRole',
+      getAccount: 'accounts/getAccount',
+    }),
     isAdmin() {
       return this.currentRole === 'administrator';
     },
+    // El módulo de la capacidad apagada (lo sabe cualquiera: viene en la cuenta).
+    accountModule() {
+      const account = this.getAccount(this.accountId) || {};
+      const names = account.capability_modules || {};
+      return names[this.$route.query.capability] || '';
+    },
+    // La capacidad es el módulo entero (p. ej. Agentes de IA): se habla del módulo, no de «una parte».
+    wholeModule() {
+      if (!this.accountModule) return false;
+      if (!this.isAdmin) return true;
+      return this.name === this.moduleName && !this.moduleOpen;
+    },
+    title() {
+      return this.wholeModule
+        ? this.t('MODULE_TITLE', { module: this.accountModule })
+        : this.t('TITLE');
+    },
     // De un módulo apagado: se prende el módulo; de un módulo prendido: la apagó Kontrolya.
     message() {
+      if (this.wholeModule)
+        return this.t(this.isAdmin ? 'MODULE_OFF' : 'MODULE_ASK');
       if (!this.name) return this.t('GENERIC');
       if (this.moduleName && !this.moduleOpen)
         return this.t('NAMED', { name: this.name, module: this.moduleName });
@@ -69,7 +93,7 @@ export default {
     >
       <fluent-icon icon="lock-closed" size="28" class="text-slate-400" />
       <h1 class="m-0 text-lg font-semibold text-slate-800 dark:text-slate-100">
-        {{ t('TITLE') }}
+        {{ title }}
       </h1>
       <p class="m-0 text-sm text-slate-600 dark:text-slate-300">
         {{ message }}
@@ -81,7 +105,9 @@ export default {
       >
         {{ t('TURN_ON') }}
       </woot-button>
-      <p v-else class="m-0 text-xs text-slate-500">{{ t('ASK_ADMIN') }}</p>
+      <p v-else-if="!wholeModule" class="m-0 text-xs text-slate-500">
+        {{ t('ASK_ADMIN') }}
+      </p>
     </div>
   </div>
 </template>

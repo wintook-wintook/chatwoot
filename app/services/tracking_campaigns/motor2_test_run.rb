@@ -67,9 +67,15 @@ class TrackingCampaigns::Motor2TestRun
 
   def setup_error
     return 'Elige el canal de la campaña.' unless @campaign.tracking_template && @campaign.inbox
-    return 'Para WhatsApp, el primer toque necesita una plantilla aprobada.' if whatsapp? && Array(@campaign.touches.to_h['templates']).first.blank?
 
-    nil
+    template_error if whatsapp?
+  end
+
+  # Sin plantilla, ese mensaje no saldría: se dice antes de empezar (la prueba se quedaba «Por salir» para siempre).
+  def template_error
+    attempts = (@campaign.touches.to_h['attempts'].presence || 2).to_i
+    bad = TrackingCampaigns::Motor2TouchCheck.new(@campaign, attempts).call.select { |item| item[:level] == 'error' }
+    "No se puede probar todavía. #{bad.pluck(:text).join(' ')}" if bad.any?
   end
 
   # Los contactos de prueba: uno que ya existe, o uno por su correo / teléfono (se busca y, si no está, se crea).

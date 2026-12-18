@@ -25,6 +25,15 @@ module Assistant::GuidePortalSource
     lists = LISTS.index_with { |field| Array(meta[field]).map(&:to_s) }
     Assistant::Guides::Guide.new(key: meta['guide_key'].to_s, title: article.title.to_s, **lists.symbolize_keys,
                                  category: article.category&.name, reviewed: meta['reviewed'].to_s.presence,
-                                 body: article.content.to_s)
+                                 part_of: meta['part_of'].to_s.presence, body: article.content.to_s)
+  end
+
+  # La versión más nueva de cada guía (2026-12-17). Si nadie corrió `rake assistant:guides:publish` al desplegar, el portal
+  # queda viejo y Dali no conocía lo nuevo («¿dónde agrego un inventario de autos?» → Centro de ayuda). El portal solo gana si
+  # su `reviewed` es posterior: a mano no se edita (se reescribe al publicar).
+  def newest(portal, files)
+    by_key = files.index_by(&:key)
+    portal.each { |guide| by_key[guide.key] = guide if by_key[guide.key].nil? || guide.reviewed.to_s > by_key[guide.key].reviewed.to_s }
+    by_key.values.sort_by(&:key)
   end
 end

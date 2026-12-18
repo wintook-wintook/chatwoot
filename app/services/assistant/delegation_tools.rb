@@ -32,6 +32,8 @@ module Assistant::DelegationTools
   end
 
   def prepare_delegate(args)
+    raise ArgumentError, I18n.t('ai_agents_module.delegate_off') unless @account.capability?(:ai_agents) # módulo (2026-12-16)
+
     conversation = delegation_conversation(args)
     raise ArgumentError, 'Necesito una conversación del cliente para delegar el seguimiento.' unless conversation
 

@@ -28,7 +28,9 @@ class Cases::MeetingSyncJob < ApplicationJob
     mirror = Cases::Meetings::GoogleMirrorService.new(meeting)
 
     case operation.to_s
-    when 'create' then mirror.create
+    when 'create'
+      mirror.create
+      Booking::VideoLink.sent_later(meeting.reload) # la liga que no estuvo lista al agendar
     when 'update' then mirror.update(changes: changes)
     when 'cancel' then mirror.cancel
     end

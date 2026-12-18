@@ -26,6 +26,29 @@ RSpec.describe Assistant::History do
     end
   end
 
+  context 'with clients found by search in the reply' do
+    let(:messages) do
+      [msg('user', 'cotízale a laura'),
+       msg('assistant', '¿A cuál?', 'clients' => [{ 'id' => 7, 'name' => 'Laura Ortiz' }, { 'id' => 8, 'name' => 'Laura Méndez' }])]
+    end
+
+    it 'deja su contact_id para «la de Ortiz» o «la primera» (antes mandaba un id inventado)' do
+      expect(described_class.messages(thread, 12).last[:content])
+        .to eq("¿A cuál?\n[Clientes: Laura Ortiz = contact_id 7; Laura Méndez = contact_id 8]")
+      expect(described_class.clean("Listo.\n[Clientes: Laura Ortiz = contact_id 7]")).to eq('Listo.')
+    end
+  end
+
+  context 'with client files listed in the reply' do
+    let(:messages) do
+      [msg('user', '¿qué archivos tiene acme?'), msg('assistant', 'Tiene uno', 'files' => [{ 'id' => 75, 'name' => 'COT-0007.pdf' }])]
+    end
+
+    it 'deja su file_id para «mándale ese»' do
+      expect(described_class.messages(thread, 12).last[:content]).to eq("Tiene uno\n[Archivos: COT-0007.pdf = file_id 75]")
+    end
+  end
+
   context 'with a team member found in the reply' do
     let(:messages) do
       [msg('user', 'pásame la agenda de jose luis'),

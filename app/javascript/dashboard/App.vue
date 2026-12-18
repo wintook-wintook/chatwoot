@@ -8,6 +8,7 @@ import CaseToastNotification from './components/CaseToastNotification.vue';
 import UpdateBanner from './components/app/UpdateBanner.vue';
 import UpgradeBanner from './components/app/UpgradeBanner.vue';
 import AiHealthBanner from './components/app/AiHealthBanner.vue';
+import StorageBanner from './components/app/StorageBanner.vue'; // aviso de almacenamiento (2026-12-11)
 import PaymentPendingBanner from './components/app/PaymentPendingBanner.vue';
 import PendingEmailVerificationBanner from './components/app/PendingEmailVerificationBanner.vue';
 import vueActionCable from './helper/actionCable';
@@ -41,6 +42,7 @@ export default {
     WootSnackbarBox,
     UpgradeBanner,
     AiHealthBanner,
+    StorageBanner,
     PendingEmailVerificationBanner,
     Webphone,
     WhatsappCallWidget,
@@ -181,6 +183,7 @@ export default {
       <PaymentPendingBanner v-if="hideOnOnboardingView" />
       <UpgradeBanner />
       <AiHealthBanner />
+      <StorageBanner />
     </template>
     <transition name="fade" mode="out-in">
       <router-view />

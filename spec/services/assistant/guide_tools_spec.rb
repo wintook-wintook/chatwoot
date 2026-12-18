@@ -107,4 +107,12 @@ RSpec.describe Assistant::GuideTools do
       expect(tools.guide_rounds).to eq(2)
     end
   end
+
+  it 'subir un Excel de sus datos es pregunta de uso; armar la cuenta o pedir un reporte, no' do
+    ['necesito agregar un inventario que tengo en un excel', 'tengo mis productos en un excel, quiero subirlos',
+     'importa mis contactos de este csv'].each { |text| expect(described_class.how_to?(text)).to be(true), text }
+    ['hoy llevo todo en excel, arma mi cuenta', 'dame un excel de mis ventas', 'agrega un contacto nuevo'].each do |text|
+      expect(described_class.how_to?(text)).to be(false), text
+    end
+  end
 end

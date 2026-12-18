@@ -6,6 +6,8 @@
   2026-12-07: es «Dali · Constructor». Si Dali, el asistente, le pasa algo de construir, llega en ?pedir= y se manda solo;
   lo que no es de construir (message.ask) se le pasa al asistente: se abre su panel con la pregunta. Al construir, los
   bloques se van marcando uno por uno (BuildProgress).
+  2026-12-11: dos pestañas: «Tu Kontrolya» (lo de siempre) y «Tableros» (Tablero de control, BoardsBuilder; ?tab=tableros,
+  con el módulo prendido). El ?pedir= de la pestaña Tableros lo toma BoardsBuilder.
 -->
 <script>
 import { useAlert } from 'dashboard/composables';
@@ -13,10 +15,11 @@ import CrmBuilderAPI from 'dashboard/api/crmBuilder';
 import { toggleAssistant } from 'dashboard/helper/assistantState';
 import PlanPanel from './PlanPanel.vue';
 import BuildProgress from './BuildProgress.vue';
+import BoardsBuilder from './BoardsBuilder.vue';
 
 export default {
   name: 'CrmBuilder',
-  components: { PlanPanel, BuildProgress },
+  components: { PlanPanel, BuildProgress, BoardsBuilder },
   data() {
     return {
       state: null,
@@ -39,11 +42,22 @@ export default {
     starters() {
       return ['S1', 'S2', 'S3'].map(k => this.t(`STARTERS.${k}`));
     },
+    tab() {
+      return this.$route.query.tab === 'tableros' && this.boardsOn
+        ? 'tableros'
+        : 'crm';
+    },
+    // Tablero de control: es un módulo (el servidor lo vuelve a revisar).
+    boardsOn() {
+      const has = this.$store.getters['accounts/hasCapability'];
+      const accountId = Number(this.$route.params.accountId);
+      return has ? has(accountId, 'control_board') : true;
+    },
   },
   watch: {
     // Dali, el asistente, abrió el Constructor con un pedido estando ya aquí.
     '$route.query.pedir'(text) {
-      if (text && this.state) this.takeRequest();
+      if (text && this.state && this.tab === 'crm') this.takeRequest();
     },
   },
   mounted() {
@@ -62,7 +76,7 @@ export default {
     // El pedido que mandó Dali, el asistente (?pedir=): se manda solo y se quita de la dirección.
     takeRequest() {
       const text = this.$route.query.pedir;
-      if (!text) return;
+      if (!text || this.tab !== 'crm') return;
       this.$router.replace({ query: {} });
       if (this.state.available) this.send(String(text));
       else this.draft = String(text);
@@ -152,6 +166,11 @@ export default {
       };
       return this.$refs.confirmModal.showConfirmation();
     },
+    setTab(tab) {
+      this.$router
+        .replace({ query: tab === 'tableros' ? { tab } : {} })
+        .catch(() => {});
+    },
     scroll() {
       this.$nextTick(() => {
         const box = this.$refs.chat;
@@ -179,7 +198,7 @@ export default {
       </div>
       <!-- «Empezar de nuevo»: lo que lleva no le gustó; la plática se guarda y el plano vuelve a como está su cuenta -->
       <woot-button
-        v-if="state"
+        v-if="state && tab === 'crm'"
         variant="smooth"
         color-scheme="secondary"
         icon="arrow-rotate-counter-clockwise"
@@ -190,8 +209,28 @@ export default {
       </woot-button>
     </header>
 
+    <!-- Pestañas: Tu Kontrolya | Tableros (Tablero de control) -->
+    <nav v-if="boardsOn" class="flex gap-1 px-6 pb-3">
+      <button
+        v-for="key in ['crm', 'tableros']"
+        :key="key"
+        type="button"
+        class="px-3 py-1 text-sm rounded-full border"
+        :class="
+          tab === key
+            ? 'border-woot-500 bg-woot-50 text-woot-700'
+            : 'border-slate-200 text-slate-600 bg-white dark:bg-slate-800 dark:text-slate-200'
+        "
+        @click="setTab(key)"
+      >
+        {{ t(`TABS.${key}`) }}
+      </button>
+    </nav>
+
+    <BoardsBuilder v-if="tab === 'tableros'" />
+
     <div
-      v-if="state"
+      v-if="state && tab === 'crm'"
       class="grid flex-1 min-h-0 gap-4 px-6 pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
     >
       <!-- La plática con Dali · Constructor -->

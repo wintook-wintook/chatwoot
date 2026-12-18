@@ -33,14 +33,31 @@ export const usesPractice = modules =>
 // Pestañas (2026-12-04): «Bienvenida» (módulos con tab welcome) y «Mi capacitación» (los demás).
 export const WELCOME = 'welcome';
 export const TRAINING = 'training';
+export const NEWS = 'news'; // 2026-12-16: «Novedades» (las lecciones con news:, Academy::News)
 
 export const modulesOf = (modules, tab) =>
   (modules || []).filter(mod => (mod.tab || TRAINING) === tab);
 
 // Con qué pestaña abre: «Mi capacitación»; «Bienvenida» solo si la liga lo pide (?tab=welcome: la
-// primera vez en una cuenta nueva) y el usuario tiene módulos de ahí.
-export const defaultTab = (modules, asked) =>
-  asked === WELCOME && modulesOf(modules, WELCOME).length ? WELCOME : TRAINING;
+// primera vez en una cuenta nueva) y el usuario tiene módulos de ahí; «Novedades» con ?tab=news (el megáfono).
+export const defaultTab = (modules, asked) => {
+  if (asked === NEWS) return NEWS;
+  return asked === WELCOME && modulesOf(modules, WELCOME).length
+    ? WELCOME
+    : TRAINING;
+};
+
+// Novedades: las de una versión según el filtro («unseen»: solo las que no ha visto).
+export const newsItems = (version, filter) =>
+  ((version && version.items) || []).filter(
+    item => filter !== 'unseen' || !item.seen
+  );
+
+// Las versiones que se pintan: con «Sin ver», solo las que tienen algo sin ver.
+export const newsVersions = (news, filter) =>
+  ((news && news.versions) || []).filter(
+    version => filter !== 'unseen' || newsItems(version, filter).length
+  );
 
 // Las tarjetas de «Cómo funciona Kontrolya»: la clave del texto y la guía de Dali que abre «Ver más».
 export const HOW_CARDS = [
@@ -61,3 +78,9 @@ export const shouldShowWelcome = ({ uiSettings, account, now }) => {
   const today = (now || new Date()).getTime();
   return today - created <= WELCOME_DAYS * 24 * 60 * 60 * 1000;
 };
+
+// 2026-12-16: las rutas de «Mi capacitación», en orden. Sale el título de la ruta antes de su primer módulo.
+export const GROUPS = ['basics', 'area', 'modules', 'admin'];
+export const groupStarts = (modules, index) =>
+  index === 0 ||
+  (modules[index].group || 'basics') !== (modules[index - 1].group || 'basics');

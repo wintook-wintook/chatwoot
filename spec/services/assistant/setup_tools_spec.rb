@@ -77,4 +77,14 @@ RSpec.describe Assistant::SetupTools do
     expect(out[:navigate]).to be_nil
     expect(out[:result][:error]).to include('administrador')
   end
+
+  it 'subir su inventario de un Excel no abre el Constructor: regresa la guía; armar la cuenta sí' do
+    tools.turn = { question: 'necesito agregar un inventario de autos que tengo en un excel' }
+    out = tools.call('open_builder', { 'pedido' => 'agregar inventario' })
+    expect(out[:navigate]).to be_nil
+    expect(out[:result][:guides].first[:key]).to eq('venta_de_unidades')
+
+    tools.turn = { question: 'hoy llevo todo en excel, arma mi cuenta para un taller' }
+    expect(tools.call('open_builder', { 'pedido' => 'arma mi cuenta' })[:navigate]).to include('/constructor')
+  end
 end

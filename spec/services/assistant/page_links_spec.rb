@@ -48,4 +48,9 @@ RSpec.describe Assistant::PageLinks do
     text = links('Ve a **Ajustes** > **Bandejas de Entrada**. Ver [la guía](https://www.kontrolya.com/guia/x).')
     expect(text).to eq("Ve a [[#{prefix}/settings/inboxes/list|Ajustes › Bandejas de Entrada]]. Ver la guía.")
   end
+
+  it 'con el nombre del menú entre corchetes también sale la liga' do
+    out = described_class.new(tools).call('Ve a [[Ventas › Oportunidades]] y a [[Algo › Que no existe]].')
+    expect(out).to match(%r{Ve a \[\[/app/[^|]+\|Ventas › Oportunidades\]\] y a Algo › Que no existe\.})
+  end
 end

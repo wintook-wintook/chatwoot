@@ -15,6 +15,14 @@ module Motor2::Skills::AppointmentServices
 
   def before_slots(args) = missing_contact || choose(args)
 
+  # Lo que va antes de los horarios: las preguntas de la campaña (Motor2::Skills::CampaignLead) y, si no las lleva, saber
+  # qué busca (Motor2::Skills::Conversation).
+  def slots_first = lead_gate || (stage_gate unless state['lead'] == 'done')
+
+  def agendar(args) = before_slots(args) || book(args['inicio'], args['notas'], args['para'])
+
+  def lead_gate = @turn.find_skill('campaign')&.lead_gate
+
   # La etapa de la plática (Motor2::Skills::Conversation#slots_gate): no ofrece horarios antes de entender qué busca.
   def stage_gate = @turn.find_skill('conversation')&.slots_gate
 

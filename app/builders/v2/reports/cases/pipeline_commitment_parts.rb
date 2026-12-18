@@ -41,7 +41,7 @@ module V2::Reports::Cases::PipelineCommitmentParts
     moved = CaseEvent.where(account_id: account.id, event_type: :commitment_changed)
                      .where("case_events.payload->>'action' = 'moved'").select(:case_ticket_id)
     kept = scope.where(outcome: :won)
-                .where('case_tickets.outcome_at::date <= case_tickets.expected_close_at')
+                .where("#{local_sql('case_tickets.outcome_at')}::date <= case_tickets.expected_close_at")
                 .where.not(id: moved).count
     { promises_decided: decided, promises_kept: kept, promises_rate: rate(kept, decided) }
   end

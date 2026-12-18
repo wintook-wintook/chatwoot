@@ -13,6 +13,8 @@
 #   task_outcomes    ['Contestó', 'No contestó']
 #   unit_types       ['car', 'lot']                             plantillas de UnitSales::Presets
 #   equipment_types  ['vehicle']                                plantillas de Workshop::Presets
+#   workshop_setup   true                                       activar el taller aunque su módulo ya esté prendido (al
+#                                                               prender el módulo se activa solo, 2026-12-17)
 #   surveys          ['service', 'nps']                         plantillas de Surveys::Presets (con su «cuándo se manda»)
 #   appointment_types [{ name, minutes, modality, services, hosts, customer_chooses, public }]   CrmBuilder::Appointments
 #   agents           [{ kind, name, objective, price_source, qualify_actions, qualify_handoff }]  prospects | customers
@@ -25,7 +27,8 @@
 #   format_notes     'separado y claro, sin caritas'            «Indicaciones del formato» de los mensajes de sus agentes
 #                                                               (AgentBase::MessageFormat; los combos se quedan como estén)
 #   requests         ['facturación electrónica']                lo que pidió y no existe
-#   products, canned_responses, labels, contract_types, obligation_types, contact_fields, teams, campaigns, examples
+#   products, canned_responses, labels, contract_types, obligation_types, contact_fields, teams, file_categories,
+#   email_signatures, campaigns, examples
 #                    las piezas de catálogo y el ejemplo (2026-12-09): CrmBuilder::ExtraPieces y CrmBuilder::Extras
 #   features         ['tareas_cliente']                         lo que ya existe en Kontrolya y va a usar (claves de las
 #                                                               guías de Dali); no se construye: se usa en su pantalla
@@ -49,9 +52,11 @@ module CrmBuilder::Plan
     raw = raw.to_h.deep_stringify_keys
     { 'business' => business(raw['business']), 'modules' => modules(raw['modules']), 'case_types' => case_types(raw['case_types']),
       'reasons' => reasons(raw['reasons']), 'task_outcomes' => labels(raw['task_outcomes'], 8),
-      'modules_off' => Array(raw['modules_off']).map(&:to_s) & Kontrolya::Modules.keys }
+      'modules_off' => Array(raw['modules_off']).map(&:to_s) & Kontrolya::Modules.keys, 'workshop_setup' => workshop_setup?(raw) }
       .merge(types_and_more(raw)).merge(account_wide(raw)).merge(CrmBuilder::Extras.normalize(raw))
   end
+
+  def workshop_setup?(raw) = raw['workshop_setup'] == true && Array(raw['modules_off']).exclude?('workshop')
 
   def types_and_more(raw)
     { 'unit_types' => presets(raw['unit_types'], UnitSales::Presets.all), 'equipment_types' => presets(raw['equipment_types'], Workshop::Presets.all),

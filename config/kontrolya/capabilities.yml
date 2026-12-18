@@ -233,3 +233,18 @@ profitability:
   general: true
   depends: [time, contracts]
   sectors: [S1]
+control_board:
+  code: C-TABLERO
+  name: Tablero de control
+  about: "Tableros con semáforo: qué controlar, su meta y qué hacer en cada color; el dashboard se genera solo, con detalle por indicador, avisos y propuestas, vista de celular y Dali. Se arma en Dali · Constructor › Tableros."
+  status: ready
+  beta: true
+  sectors: [S1, S2, S3, S4, S5, S6, S7]
+# Agentes de IA (2026-12-15): la capacidad del módulo «Agentes de IA». Las cuentas de antes lo conservan prendido
+# (modules.yml legacy_on); las nuevas nacen con él apagado. Por ahora solo cierra las pantallas de los agentes.
+ai_agents:
+  code: C-AGENTES-IA
+  name: Agentes de IA
+  about: Agentes listos, agentes a medida, Seguimiento IA y «Cómo habla tu empresa».
+  status: ready
+  sectors: [S1, S2, S3, S4, S5, S6, S7]

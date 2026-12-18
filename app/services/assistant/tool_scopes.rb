@@ -27,6 +27,21 @@ module Assistant::ToolScopes
     raise ArgumentError, 'No tienes permiso para escribir en Clientes.' unless @grant.writable?(:clients)
   end
 
+  # 2026-12-10: Dali daba de alta a alguien que ya estaba (otra forma de escribir su nombre): con el mismo correo o
+  # teléfono (últimos 8 dígitos) se usa el que existe.
+  def contact_exists!(args)
+    same = @account.contacts.where('LOWER(email) = ?', args['email'].to_s.strip.downcase) if args['email'].present?
+    phone = args['phone'].to_s.gsub(/\D/, '').last(8)
+    same ||= @account.contacts.where("regexp_replace(coalesce(phone_number, ''), '[^0-9]', '', 'g') LIKE ?", "%#{phone}") if phone.length == 8
+    found = same&.first
+    return unless found
+
+    visible = contacts.exists?(found.id)
+    raise ArgumentError, "Ya existe #{client_name(found)} (contact_id #{found.id}) con ese correo o teléfono: úsalo, no lo des de alta." if visible
+
+    raise ArgumentError, 'Ya existe un contacto con ese correo o teléfono, pero no lo tienes a tu cargo: pídeselo a tu supervisor.'
+  end
+
   # Una tarea o tarea agendada sin caso es de la Agenda: hay que poder escribir ahí (como Tarea rápida).
   def writable_target(args)
     target = target_for(args)

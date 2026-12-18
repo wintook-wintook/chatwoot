@@ -457,6 +457,7 @@ import {
   stageToParams,
   hasStages,
   alertApplies,
+  committedApplies,
   classAlertParams,
   DEFAULT_COMMERCIAL_RESULT,
   DEFAULT_WORK_ORDER_STAGE,
@@ -1129,9 +1130,14 @@ export default {
       this.setSortConfig();
     },
   },
+  // created y no mounted: el selector de tipo (hijo) avisa su tipo antes del
+  // mounted, y con eso se guardaban los valores de entrada encima de lo que la
+  // pantalla iba a recuperar (2026-12-17).
+  created() {
+    this.restoreState();
+  },
   mounted() {
     this.$emitter.on('caseConflictResolved', this.onConflictResolved); // K1
-    this.restoreState();
     this.setSortConfig();
     this.$store.dispatch('caseTickets/fetchSettings'); // modo simple/ITIL
     this.$store.dispatch('agents/get'); // @tickets_cases P3 — para asignar y mostrar nombre
@@ -1266,7 +1272,8 @@ export default {
       if (this.isCommercialList && this.outcomeFilter) {
         if (this.outcomeFilter === 'postponed') filters.postponed = true;
         else if (this.outcomeFilter === 'active') filters.postponed = false;
-        else filters.outcome = this.outcomeFilter;
+        else if (this.outcomeFilter !== 'open')
+          filters.outcome = this.outcomeFilter;
       }
       // Plan-Clase-Orden-de-Trabajo F2b — en Órdenes y Proyectos la etapa manda
       // sobre el estado.
@@ -1275,7 +1282,11 @@ export default {
         Object.assign(filters, stageToParams(this.stageFilter, this.caseClass));
       }
       // Plan-Metricas-Comercial — se suma a todo (también al aviso de cierre vencido).
-      if (this.isCommercialList && this.committedOnly) filters.committed = true;
+      if (
+        this.committedOnly &&
+        committedApplies(this.caseClass, this.outcomeFilter)
+      )
+        filters.committed = true;
       if (this.noNextStepOnly) filters.next_step = 'none';
       if (this.agentFilter) filters.agent = this.agentFilter;
       // Aviso rojo de Órdenes / Comercial (el de Soporte va arriba, por SLA).

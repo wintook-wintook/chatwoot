@@ -23,8 +23,8 @@ pieces:
   workshop:
     name: "Módulo Taller"
     for: "Talleres y servicio técnico que reciben equipos (autos, motos, celulares, cómputo, maquinaria)"
-    ask: "¿Recibes equipos de tus clientes para repararlos o darles servicio?"
-    sets: "modules.workshop + equipment_types (vehicle, machinery, computer)"
+    ask: "¿Recibes equipos de tus clientes para repararlos o darles servicio? Si dice que sí: ¿qué recibes: vehículos, montacargas o computadoras? (pueden ser varios)"
+    sets: "modules.workshop + equipment_types (vehicle, machinery, computer); al construir se activa el taller con su proceso «Servicio en taller» (no agregues otro de reparación)"
   route_sales:
     name: "Módulo Venta en ruta y reparto"
     for: "Distribuidoras con vendedores que visitan una ruta y camiones que reparten"
@@ -39,12 +39,17 @@ pieces:
     name: "Módulo Venta de unidades"
     for: "Lo que se vende una sola vez (autos seminuevos, lotes, casas, maquinaria)"
     ask: "¿Lo que vendes es único, como autos, terrenos o casas?"
-    sets: "modules.unit_sales + unit_types (car, lot, property, machinery)"
+    sets: "modules.unit_sales + unit_types (car, lot, property, machinery). Sus unidades las sube él después con su Excel en Ventas › Inventario de unidades › Importar / exportar; si tiene un agente de prospectos, price_source units"
   surveys:
     name: "Módulo Encuestas"
     for: "Saber cómo te califican tus clientes y no perder a los que se van (cualquier giro)"
     ask: "¿Te gustaría saber qué tan contentos quedan tus clientes después de atenderlos?"
     sets: "modules.surveys + surveys (service al cerrar casos, workshop al entregar en taller, visit al reportar visitas, purchase después de comprar, event después de un evento, renewal antes de renovar contratos, nps cada 3 meses, interview entrevista de diagnóstico)"
+  control_board:
+    name: "Módulo Tablero de control"
+    for: "Dueños y directores que quieren ver cómo va su empresa en semáforos, con avisos cuando algo se pone en rojo (cualquier giro)"
+    ask: "¿Te gustaría ver cómo va tu empresa en un tablero con metas y que te avise cuando algo se ponga en rojo?"
+    sets: "modules.control_board (los tableros se arman después en la pestaña «Tableros de control» de este Constructor; ahí se abre una plantilla como borrador —Ventas y Cobranza, Atención, Servicio, Clientes o El negocio en un vistazo—, se quitan o ajustan indicadores y se guarda)"
   appointment_types:
     name: "Tipos de cita (agenda de citas y página de reservas)"
     for: "Quien da servicio con cita: estética, spa, consultorio, barbería, gimnasio, asesorías, servicio a domicilio"
@@ -106,11 +111,21 @@ pieces:
     for: "Empresas con varias personas por área (ventas, soporte, cobranza) para repartir las conversaciones"
     ask: "¿Tu gente se divide por áreas, como ventas y soporte?"
     sets: "teams ['Ventas', 'Soporte'] (los integrantes los agrega él en Ajustes › Equipos)"
+  file_categories:
+    name: "Categorías del expediente del cliente (pestaña Archivos)"
+    for: "Quien guarda documentos de sus clientes: contratos, facturas, identificaciones, planos, constancias, fotos de entrada"
+    ask: "¿Qué documentos te mandan tus clientes o les entregas? (contratos, facturas, INE, planos, constancias…)"
+    sets: "file_categories ['Constancia', 'Planos'] (cada cuenta ya trae Contrato, Factura, Identificación, Evidencia, Plano y Otro; agrega solo las de su giro)"
+  email_signatures:
+    name: "Firmas de correo"
+    for: "Quien manda campañas por correo y quiere que salgan con su firma: logo, nombre, teléfono, WhatsApp y página"
+    ask: "¿Con qué datos quieres firmar tus correos: nombre, puesto, teléfono, WhatsApp y página?"
+    sets: "email_signatures [{ name, person, role, company, phone, whatsapp, email, website, address }] (solo datos que él dio; la imagen la sube él en Catálogos › Firmas de correo)"
   campaigns:
     name: "Campañas (en borrador)"
-    for: "Quien quiere escribirle a muchos clientes: ofrecer algo, invitar a un evento, reactivar a los que no compran, cobrar renovaciones o encuestar"
-    ask: "¿Te gustaría mandar campañas por WhatsApp o correo? ¿De qué: promoción, invitación, reactivar clientes?"
-    sets: "campaigns [{ name, kind offer|invite|reactivate|renew|survey, what (qué ofrece o a qué invita) }]: se crean en borrador; él elige el canal, a quién y la lanza en Campañas"
+    for: "Quien quiere escribirle a muchos clientes: ofrecer algo, conseguir prospectos, invitar a un evento, reactivar a los que no compran, cobrar renovaciones o encuestar"
+    ask: "¿Te gustaría mandar campañas por WhatsApp o correo? ¿De qué: promoción, conseguir prospectos, invitación, reactivar clientes?"
+    sets: "campaigns [{ name, kind offer|appointments (Conseguir prospectos: presentar lo que hace la empresa)|invite|reactivate|renew|survey, what (qué ofrece o a qué invita), questions (solo appointments: hasta 4 preguntas al interesado) }]: se crean en borrador; él elige el canal, a quién y la lanza en Campañas"
   examples:
     name: "Un ejemplo para aprender"
     for: "Todas (sobre todo si es su primera vez): al construir queda el contacto «Cliente de ejemplo» de «Empresa de ejemplo» con un caso abierto en su primer proceso, para que vea cómo se ve todo"

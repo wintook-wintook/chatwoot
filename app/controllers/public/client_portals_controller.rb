@@ -58,6 +58,32 @@ class Public::ClientPortalsController < PublicController
     redirect_payment(e.message)
   end
 
+  # Expediente del cliente (2026-12-10) — «Mis documentos»: sube un archivo a su expediente. Desde 2026-12-11 va
+  # directo al Google Drive de la empresa (ClientFiles::Upload); sin Drive conectado no se ofrece.
+  def document
+    return redirect_documents(I18n.t('client_portal.errors.who')) if needs_person?
+    return redirect_documents(too_big_message) if body_too_big?
+
+    ClientFiles::Portal.upload(@link, current_person, params[:file])
+    flash[:client_portal_notice] = I18n.t('client_files.portal.sent')
+    redirect_documents
+  rescue ArgumentError => e
+    redirect_documents(e.message)
+  end
+
+  # Un documento suyo que está en el Drive de la empresa: lo bajamos de Google y se lo pasamos (él no tiene acceso a
+  # ese Drive). Docs y Sheets de Google se exportan (PDF / Excel).
+  def document_file
+    doc = ClientFiles::Portal.for(@link).find(params[:file_id])
+    return redirect_to(doc.external_url, allow_other_host: true) unless doc.drive? && doc.external_id && @link.account.drive_connection
+
+    body, type, exported = GoogleDrive::Client.new(@link.account.drive_connection).download(doc.external_id, doc.mime_type)
+    name = exported ? "#{File.basename(doc.name, '.*')}#{Rack::Mime::MIME_TYPES.invert[type] || '.pdf'}" : doc.name
+    send_data body, filename: name, type: type, disposition: 'attachment'
+  rescue GoogleDrive::Client::Error
+    redirect_documents(I18n.t('client_files.errors.drive_download'))
+  end
+
   def task
     task = CaseTask.client_facing.where(case_ticket_id: @link.cases.select(:id)).find(params[:task_id])
     return redirect_back_to(task, I18n.t('client_portal.errors.who')) if needs_person?
@@ -106,6 +132,17 @@ class Public::ClientPortalsController < PublicController
   def redirect_payment(error = nil)
     flash[:client_portal_error] = error if error
     redirect_to "#{public_client_portal_path(params[:token])}#pagos"
+  end
+
+  def body_too_big? = request.content_length.to_i > UploadRules.max_bytes(:document) + 1.megabyte
+
+  def too_big_message
+    I18n.t('upload_rules.too_big', mb: (request.content_length.to_f / 1.megabyte).round(1), max: UploadRules.max_mb(:document))
+  end
+
+  def redirect_documents(error = nil)
+    flash[:client_portal_error] = error if error
+    redirect_to "#{public_client_portal_path(params[:token])}#documentos"
   end
 
   def redirect_back_to(task, error = nil)

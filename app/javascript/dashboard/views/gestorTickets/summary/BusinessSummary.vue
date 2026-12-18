@@ -27,12 +27,7 @@ import {
   loadCaseState,
   saveCaseState,
 } from 'dashboard/helper/caseClasses';
-import {
-  DEFAULT_COMMERCIAL_RESULT,
-  DEFAULT_WORK_ORDER_STAGE,
-  emptyFineFilters,
-  hasStages,
-} from 'dashboard/helper/caseFilters';
+import { openCaseList, periodFilter } from 'dashboard/helper/caseListLinks';
 import CalendarPeriodPicker from '../filters/CalendarPeriodPicker.vue';
 import KpiTile from '../commercial/metrics/KpiTile.vue';
 
@@ -99,6 +94,14 @@ export default {
     },
     previousSales() {
       return (this.sales && this.sales.previous) || null;
+    },
+    // Con las cotizaciones ganadas sin oportunidad, que también son venta.
+    wonSub() {
+      const count = this.sales.won_count || 0;
+      const quotes = this.sales.loose_quotes_count || 0;
+      return quotes
+        ? this.t('SALES.WON_SUB_QUOTES', { count, quotes })
+        : this.t('SALES.WON_SUB', { count });
     },
     wonDelta() {
       if (!this.previousSales) return null;
@@ -273,44 +276,41 @@ export default {
         amount: item.values ? this.money(item.values) : '',
       });
     },
-    // Abre la Lista de la clase ya filtrada: todos, abiertos, el aviso de
-    // vencidos, «Sin uso interno» (el resumen no cuenta lo de la propia empresa)
-    // y, en promesas, «Solo comprometidas»; en cierre vencido, «Sin compromiso»
-    // (las comprometidas ya van en promesas). Así la Lista da el mismo número. Se deja en el estado que la
-    // Lista restaura al abrir (como si el dueño lo hubiera elegido ahí).
+    // Abre la Lista de la clase en lo vencido: en promesas, «Solo comprometidas»; en
+    // cierre vencido, «Sin compromiso» (las comprometidas ya van en promesas). Así la
+    // Lista da el mismo número (ver caseListLinks).
     openAttention(item) {
       // Conversaciones sin atender: la vista de Chatwoot que ya las filtra, en
       // «Todas» (el aviso cuenta las de todo el equipo, no solo las mías).
       if (item.case_class === 'conversations') {
-        this.$router.push({
-          name: 'conversation_unattended',
-          params: { accountId: this.accountId },
-          query: { assignee: 'all' },
-        });
+        this.openUnattended();
         return;
       }
-      const caseClass = item.case_class;
-      const st = loadCaseState(this.accountId, caseClass);
-      const list = { ...(st.list || {}), status: 'pending', currentPage: 1 };
-      list.viewId = '';
-      if (caseClass === 'commercial') list.outcome = DEFAULT_COMMERCIAL_RESULT;
-      list.stage = hasStages(caseClass) ? DEFAULT_WORK_ORDER_STAGE : '';
-      saveCaseState(this.accountId, caseClass, {
-        scope: 'all',
-        sla: true,
+      this.openList(item.case_class, {
+        alert: true,
         committed: item.key === 'promises_overdue',
-        search: '',
-        type: '',
-        fine: {
-          ...emptyFineFilters(),
-          internal_use: 'exclude',
-          commitment: item.key === 'close_overdue' ? 'no' : '',
-        },
-        list,
+        commitment: item.key === 'close_overdue' ? 'no' : '',
       });
+    },
+    // La lista con los mismos casos que suma una tarjeta.
+    openList(caseClass, filters = {}) {
+      openCaseList(this.$router, this.accountId, caseClass, filters);
+    },
+    openWon(filters = {}) {
+      this.openList('commercial', {
+        result: 'won',
+        ...periodFilter('closed', this.shownRange),
+        ...filters,
+      });
+    },
+    openCommitted(preset) {
+      this.openList('commercial', { committed: true, preset });
+    },
+    openUnattended() {
       this.$router.push({
-        name: CLASS_VIEW_ROUTES.list,
-        params: { accountId: this.accountId, caseClass },
+        name: 'conversation_unattended',
+        params: { accountId: this.accountId },
+        query: { assignee: 'all' },
       });
     },
     openMetrics(caseClass) {
@@ -494,10 +494,12 @@ export default {
               class="grid gap-3 grid-cols-[repeat(auto-fit,minmax(190px,1fr))]"
             >
               <KpiTile
+                :clickable="!!sales.won_count"
                 :label="t('SALES.WON')"
                 :value="money(sales.won_value)"
-                :sub="t('SALES.WON_SUB', { count: sales.won_count || 0 })"
+                :sub="wonSub"
                 :delta="wonDelta"
+                @open="openWon()"
               />
               <KpiTile
                 :label="t('SALES.WIN_RATE')"
@@ -505,6 +507,7 @@ export default {
                 :delta="rateDelta"
               />
               <KpiTile
+                clickable
                 :label="t('SALES.COMMITTED_WEEK')"
                 :value="money(sales.committed_week)"
                 :sub="
@@ -512,8 +515,10 @@ export default {
                     count: countOf(sales.committed_week),
                   })
                 "
+                @open="openCommitted('this_week')"
               />
               <KpiTile
+                clickable
                 :label="t('SALES.COMMITTED_MONTH')"
                 :value="money(sales.committed_month)"
                 :sub="
@@ -521,8 +526,10 @@ export default {
                     count: countOf(sales.committed_overdue),
                   })
                 "
+                @open="openCommitted('this_month')"
               />
               <KpiTile
+                clickable
                 :label="t('SALES.OPEN')"
                 :value="money(sales.open_value)"
                 :sub="
@@ -531,6 +538,7 @@ export default {
                     weighted: money(sales.open_value, 'weighted'),
                   })
                 "
+                @open="openList('commercial')"
               />
             </div>
           </section>
@@ -555,16 +563,21 @@ export default {
               class="grid gap-3 grid-cols-[repeat(auto-fit,minmax(190px,1fr))]"
             >
               <KpiTile
+                clickable
                 :label="t('SUPPORT.OPEN')"
                 :value="support.open_count"
                 :sub="
                   t('SUPPORT.CREATED_SUB', { count: support.created_count })
                 "
+                @open="openList('support')"
               />
               <KpiTile
+                :clickable="!!support.sla_overdue"
+                :warn="!!support.sla_overdue"
                 :label="t('SUPPORT.SLA_OVERDUE')"
                 :value="support.sla_overdue"
                 :sub="t('SUPPORT.AT_RISK_SUB', { count: support.sla_at_risk })"
+                @open="openList('support', { alert: true })"
               />
               <KpiTile
                 :label="t('SUPPORT.FIRST_RESPONSE')"
@@ -599,6 +612,7 @@ export default {
               class="grid gap-3 grid-cols-[repeat(auto-fit,minmax(190px,1fr))]"
             >
               <KpiTile
+                clickable
                 :label="t('WORK_ORDERS.OPEN')"
                 :value="workOrders.open_count"
                 :sub="
@@ -606,10 +620,14 @@ export default {
                     count: workOrders.to_schedule_count,
                   })
                 "
+                @open="openList('work_order')"
               />
               <KpiTile
+                :clickable="!!workOrders.overdue_visits_count"
+                :warn="!!workOrders.overdue_visits_count"
                 :label="t('WORK_ORDERS.VISITS_OVERDUE')"
                 :value="workOrders.overdue_visits_count"
+                @open="openList('work_order', { alert: true })"
               />
               <KpiTile
                 :label="t('WORK_ORDERS.ON_TIME')"
@@ -621,8 +639,11 @@ export default {
                 "
               />
               <KpiTile
+                :clickable="!!workOrders.awaiting_signoff_count"
+                :sub="t('WORK_ORDERS.SIGNOFF_SUB')"
                 :label="t('WORK_ORDERS.SIGNOFF')"
                 :value="workOrders.awaiting_signoff_count"
+                @open="openList('work_order', { stage: 'finished' })"
               />
             </div>
           </section>
@@ -647,10 +668,14 @@ export default {
               class="grid gap-3 grid-cols-[repeat(auto-fit,minmax(190px,1fr))]"
             >
               <KpiTile
+                clickable
                 :label="t('PROJECTS.OPEN')"
                 :value="projects.open_count"
+                @open="openList('project')"
               />
               <KpiTile
+                :clickable="!!projects.late_count"
+                :warn="!!projects.late_count"
                 :label="t('PROJECTS.LATE')"
                 :value="projects.late_count"
                 :sub="
@@ -658,6 +683,7 @@ export default {
                     count: projects.overdue_milestones_count,
                   })
                 "
+                @open="openList('project', { alert: true })"
               />
               <KpiTile
                 :label="t('PROJECTS.AT_RISK')"
@@ -691,6 +717,8 @@ export default {
                 :delta="newConversationsDelta"
               />
               <KpiTile
+                :clickable="!!conversations.now.unattended"
+                :warn="!!conversations.now.unattended"
                 :label="t('CONVERSATIONS.UNATTENDED')"
                 :value="conversations.now.unattended"
                 :sub="
@@ -699,6 +727,7 @@ export default {
                     unassigned: conversations.now.unassigned || 0,
                   })
                 "
+                @open="openUnattended()"
               />
               <KpiTile
                 :label="t('CONVERSATIONS.FIRST_RESPONSE')"
@@ -822,7 +851,14 @@ export default {
                   :key="s.assignee_id"
                   class="py-0.5"
                 >
-                  <strong>{{ s.assignee_name }}</strong>
+                  <button
+                    type="button"
+                    class="font-bold text-woot-600 dark:text-woot-300 hover:underline"
+                    :title="$t('CASE_TICKETS.METRICS.SEE_LIST')"
+                    @click="openWon({ assigneeId: s.assignee_id })"
+                  >
+                    {{ s.assignee_name }}
+                  </button>
                   · {{ money(s.won_value) }}
                   <span class="text-slate-500 dark:text-slate-400">
                     ({{ t('PEOPLE.WON', { count: s.won_count }) }})

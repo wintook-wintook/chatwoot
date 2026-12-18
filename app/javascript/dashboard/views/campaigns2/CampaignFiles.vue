@@ -19,6 +19,10 @@ export default {
     campaignId: { type: [Number, String], default: null },
     save: { type: Function, required: true },
     kind: { type: String, default: 'offer' },
+    isEmail: { type: Boolean, default: false },
+    // Por correo, en los tipos donde cada correo lleva los suyos (emailFiles.js): aquí solo los que la IA manda en la
+    // plática; los del correo se ponen en «Mensajes».
+    talkOnly: { type: Boolean, default: false },
   },
   data() {
     return { files: [], uploading: false, replacingId: null };
@@ -29,7 +33,25 @@ export default {
     flags() {
       // «confirm» = cuando lo logra: confirma el evento, agenda o compra, paga (cada tipo con su texto).
       if (this.kind === 'survey') return ['first', 'ask'];
-      return ['first', 'interest', 'confirm', 'ask'];
+      // Comunicar no persigue nada: con el mensaje o cuando lo pida.
+      // Por WhatsApp el mensaje sale con su plantilla y ningún archivo va con él (va en su encabezado).
+      if (this.kind === 'communicate')
+        return this.isEmail && !this.talkOnly ? ['first', 'ask'] : ['ask'];
+      const own = ['interest', 'confirm', 'ask'];
+      return this.talkOnly ? own : ['first', ...own];
+    },
+    hintText() {
+      if (this.talkOnly) return this.t('TALK_HINT');
+      if (this.kind !== 'communicate') return this.t('HINT');
+      return this.t(
+        this.isEmail ? 'COMMUNICATE.EMAIL' : 'COMMUNICATE.WHATSAPP'
+      );
+    },
+    // Con qué momento entra el archivo: sin ninguno marcado nunca se mandaría. Se puede cambiar.
+    startMoment() {
+      if (this.kind === 'communicate')
+        return this.isEmail && !this.talkOnly ? 'first' : 'ask';
+      return this.kind === 'survey' ? 'ask' : 'interest';
     },
     canAdd() {
       return this.files.length < MAX_FILES;
@@ -47,6 +69,12 @@ export default {
     t(key, params) {
       return this.$t(`CAMPAIGNS2.FILES.${key}`, params);
     },
+    // Los que solo van en un correo.
+    mailOnly(file) {
+      const rules = file.rules || {};
+      const talks = rules.interest || rules.ask || rules.confirm;
+      return !!rules.email || (this.talkOnly && !!rules.first && !talks);
+    },
     whenLabel(key) {
       if (key === 'confirm' && this.kind !== 'invite') {
         return this.t(`WHEN.confirm_${this.kind}`);
@@ -56,7 +84,7 @@ export default {
     async load() {
       try {
         const { data } = await Motor2CampaignsAPI.files(this.campaignId);
-        this.files = data.files || [];
+        this.files = (data.files || []).filter(f => !this.mailOnly(f));
       } catch (e) {
         this.files = [];
       }
@@ -82,7 +110,12 @@ export default {
         for (const file of picked.slice(0, MAX_FILES - this.files.length)) {
           // Uno por uno: cada uno trae su error (tamaño o tipo que WhatsApp no acepta).
           // eslint-disable-next-line no-await-in-loop
-          const { data } = await Motor2CampaignsAPI.uploadFile(id, file);
+          const { data } = await Motor2CampaignsAPI.uploadFile(
+            id,
+            file,
+            '',
+            this.startMoment
+          );
           this.files.push(data);
         }
       } catch (e) {
@@ -157,8 +190,10 @@ export default {
 
 <template>
   <div class="flex flex-col gap-2">
-    <span class="field-label">{{ t('TITLE') }}</span>
-    <p class="m-0 text-xs text-slate-500">{{ t('HINT') }}</p>
+    <span class="field-label">
+      {{ kind === 'communicate' ? t('COMMUNICATE.TITLE') : t('TITLE') }}
+    </span>
+    <p class="m-0 text-xs text-slate-500">{{ hintText }}</p>
     <div
       v-for="file in files"
       :key="file.id"
@@ -236,6 +271,12 @@ export default {
         @change="onPick"
       />
     </label>
-    <p class="m-0 text-[11px] text-slate-500">{{ t('LIMITS') }}</p>
+    <p class="m-0 text-[11px] text-slate-500">
+      {{
+        kind === 'communicate' || talkOnly
+          ? t('COMMUNICATE.LIMITS')
+          : t('LIMITS')
+      }}
+    </p>
   </div>
 </template>

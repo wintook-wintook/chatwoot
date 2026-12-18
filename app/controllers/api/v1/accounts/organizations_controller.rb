@@ -31,6 +31,8 @@ class Api::V1::Accounts::OrganizationsController < Api::V1::Accounts::BaseContro
 
   include DistributorOrganizationRules
 
+  include UserTimeZone
+  around_action :use_user_time_zone, only: %i[metrics]
   before_action :set_organization, except: %i[index create suggestions apply_suggestions template import export metrics
                                               change_preview change_contact]
   before_action :set_contact, only: %i[add_contact remove_contact]
@@ -89,7 +91,7 @@ class Api::V1::Accounts::OrganizationsController < Api::V1::Accounts::BaseContro
   end
 
   def metrics
-    render json: Organizations::Metrics.new(scope: scope, months: params[:months] || 6).as_json
+    render json: Organizations::Metrics.new(scope: scope.where(internal_use: false), months: params[:months] || 6).as_json
   end
 
   def template
@@ -118,8 +120,11 @@ class Api::V1::Accounts::OrganizationsController < Api::V1::Accounts::BaseContro
   def change_stage
     return render_errors_message(I18n.t('organizations.errors.stage')) unless Organization.stages.key?(params[:stage].to_s)
 
-    @organization.change_stage!(params[:stage], Current.user)
-    render_organization
+    crmzeus = Crmzeus::CustomerSync.on_convert(@organization) if params[:stage].to_s == 'customer' # CrmZeus E2
+    @organization.change_stage!(params[:stage], Current.user, data: crmzeus || {})
+    render_organization(crmzeus_notes: crmzeus&.dig(:crmzeus_notes))
+  rescue Crmzeus::Client::Error, ActiveRecord::RecordInvalid => e # CRMZeus no aceptó / cliente ligado no regresa a prospecto
+    render_errors_message(e.respond_to?(:record) ? errors_of(e.record) : e.user_message('organizations.errors.crmzeus'))
   end
 
   # Solo a quien no tiene organización: al que está en otra se le cambia desde su ficha.
@@ -227,17 +232,15 @@ class Api::V1::Accounts::OrganizationsController < Api::V1::Accounts::BaseContro
     distributor_safe(permitted)
   end
 
-  def render_organization
-    render json: { organization: organization_json(@organization.reload, detail: true) }
+  def render_organization(extra = {})
+    render json: { organization: organization_json(@organization.reload, detail: true) }.merge(extra.compact)
   end
 
   def render_errors_message(message)
     render json: { error: message }, status: :unprocessable_entity
   end
 
-  def errors_of(record)
-    record.errors.full_messages.join(', ')
-  end
+  def errors_of(record) = record.errors.full_messages.join(', ')
 
   def organization_json(organization, detail: false)
     return Organizations::Json.detail(organization) if detail

@@ -232,7 +232,7 @@ export default {
         this.profile = data;
         // El menú se acomoda con el módulo prendido o apagado, sin recargar la página.
         this.$store.dispatch('accounts/refresh');
-        useAlert(message);
+        useAlert(typeof message === 'function' ? message(data) : message);
         return true;
       } catch (error) {
         useAlert(error?.response?.data?.error || this.t('MODULES.ERROR'));
@@ -245,8 +245,21 @@ export default {
       const enabled = !mod.enabled;
       this.moduleCall(
         () => BusinessProfileAPI.toggleModule(mod.key, enabled),
-        this.t(enabled ? 'MODULES.TURNED_ON' : 'MODULES.TURNED_OFF', mod)
+        // Prender el Taller también lo activa (2026-12-17).
+        enabled && mod.key === 'workshop'
+          ? data =>
+              this.t(
+                this.workshopNeedsTypes(data)
+                  ? 'MODULES.WORKSHOP_ON_NO_TYPES'
+                  : 'MODULES.WORKSHOP_ON'
+              )
+          : this.t(enabled ? 'MODULES.TURNED_ON' : 'MODULES.TURNED_OFF', mod)
       );
+    },
+    // El taller ya está activo pero nadie ha definido qué equipos recibe.
+    workshopNeedsTypes(profile) {
+      const { active, equipment_types: types } = profile.workshop || {};
+      return !!active && !types;
     },
     async redeem() {
       const code = this.moduleCode.trim();
@@ -663,6 +676,24 @@ export default {
                 list: mod.capabilities.map(capName).join(', '),
               })
             }}
+          </span>
+          <span
+            v-if="
+              mod.key === 'workshop' &&
+              mod.enabled &&
+              licensed(mod) &&
+              workshopNeedsTypes(profile)
+            "
+            class="text-xs text-amber-700"
+            data-test="workshop-needs-types"
+          >
+            {{ t('MODULES.WORKSHOP_NEEDS_TYPES') }}
+            <router-link
+              class="font-medium text-woot-600"
+              :to="{ name: 'workshop_equipment_types' }"
+            >
+              {{ `${t('MODULES.WORKSHOP_ADD_TYPES')} →` }}
+            </router-link>
           </span>
           <span v-if="mod.expiring" class="text-xs text-amber-700">
             {{ t('MODULES.EXPIRING', { until: mod.until }) }}
