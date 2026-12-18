@@ -100,6 +100,53 @@ export const firstSource = (kind, variable, index) => {
   return (KIND_SOURCES[kind] || [])[index - 1] || 'text';
 };
 
+// Los avisos por plantilla (LastCall::VAR_SOURCES y AppointmentReminder::VAR_SOURCES).
+const NOTICE_SOURCES = {
+  last_call: ['offer_what', 'offer_until', 'notice_when', 'campaign_link'],
+  appointment: [
+    'appointment_date',
+    'appointment_with',
+    'appointment_place',
+    'appointment_link',
+    'offer_what',
+  ],
+};
+
+export const noticeSources = kind => [
+  'contact_first_name',
+  'contact_name',
+  'contact_company',
+  ...NOTICE_SOURCES[kind],
+  'ai',
+  'text',
+];
+
+// Por su nombre; si es un número, {{1}} es el contacto y las demás la IA con el texto del aviso (como salía antes).
+const NOTICE_NAMES = {
+  empresa: 'contact_company',
+  oferta: 'offer_what',
+  servicio: 'offer_what',
+  vigencia: 'offer_until',
+  con: 'appointment_with',
+  asesor: 'appointment_with',
+  fecha: 'appointment_date',
+  hora: 'appointment_date',
+  lugar: 'appointment_place',
+  direccion: 'appointment_place',
+};
+export const noticeGuess = (kind, variable, index) => {
+  const key = String(variable).toLowerCase();
+  if (index === 0 && /^\d+$/.test(key)) return 'contact_first_name';
+  if (['nombre', 'name', 'contacto'].includes(key)) return 'contact_first_name';
+  const own = {
+    ...NOTICE_NAMES,
+    cuando: kind === 'last_call' ? 'notice_when' : 'appointment_date',
+    liga: kind === 'last_call' ? 'campaign_link' : 'appointment_link',
+  };
+  if (kind === 'last_call') own.fecha = 'offer_until';
+  return noticeSources(kind).includes(own[key]) ? own[key] : 'ai';
+};
+
 // El texto con sus variables llenas (las que no tienen dato quedan como [variable]).
 // Sin regla todavía, la idea de inicio (guessSource): {{1}} es el nombre del contacto.
 export const fillTemplate = (text, rules = {}, samples = {}) => {

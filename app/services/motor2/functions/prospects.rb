@@ -234,8 +234,9 @@ class Motor2::Functions::Prospects
     return '' if fields.empty?
 
     "DATOS OBLIGATORIOS: cuando ya califique, si falta su #{fields.to_sentence(last_word_connector: ' y ', two_words_connector: ' y ')}, " \
-      'pídelo con naturalidad ANTES de prospecto_calificado y antes de despedirte; cuando lo dé, guárdalo con ' \
-      'actualizar_contacto y entonces califícalo.'
+      'pídelo con naturalidad ANTES de prospecto_calificado y antes de despedirte, al final de tu mensaje: primero contesta lo ' \
+      'que pregunte (pedir el dato nunca va en lugar de la respuesta); cuando lo dé, guárdalo con actualizar_contacto y ' \
+      'entonces califícalo.'
   end
 
   def appointment_block

@@ -3,6 +3,7 @@ export default {
   ASSIGNEE_TYPE: {
     ME: 'me',
     UNASSIGNED: 'unassigned',
+    CAMPAIGN: 'campaign', // «En campaña» (2026-12-18)
     ALL: 'all',
   },
   STATUS_TYPE: {

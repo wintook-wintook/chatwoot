@@ -2,6 +2,11 @@ import { MESSAGE_TYPE } from 'shared/constants/messages';
 import { applyPageFilters, sortComparator } from './helpers';
 import filterQueryGenerator from 'dashboard/helper/filterQueryGenerator';
 
+// «En campaña»: la campaña la sigue atendiendo (marca ai_campaign) y nadie la tiene.
+export const isInCampaign = conversation =>
+  !conversation.meta.assignee &&
+  !!(conversation.additional_attributes || {}).ai_campaign;
+
 export const getSelectedChatConversation = ({
   allConversations,
   selectedChatId,
@@ -65,13 +70,21 @@ const getters = {
     return _state.allConversations.filter(conversation => {
       const isUnAssigned = !conversation.meta.assignee;
       const shouldFilter = applyPageFilters(conversation, activeFilters);
-      return isUnAssigned && shouldFilter;
+      return isUnAssigned && shouldFilter && !isInCampaign(conversation);
     });
+  },
+  // «En campaña» (2026-12-18): sin responsable y con la marca de la campaña; no salen en «No asignadas» ni «Todas».
+  getCampaignChats: _state => activeFilters => {
+    return _state.allConversations.filter(
+      conversation =>
+        isInCampaign(conversation) &&
+        applyPageFilters(conversation, activeFilters)
+    );
   },
   getAllStatusChats: _state => activeFilters => {
     return _state.allConversations.filter(conversation => {
       const shouldFilter = applyPageFilters(conversation, activeFilters);
-      return shouldFilter;
+      return shouldFilter && !isInCampaign(conversation);
     });
   },
   getChatListLoadingStatus: ({ listLoadingStatus }) => listLoadingStatus,

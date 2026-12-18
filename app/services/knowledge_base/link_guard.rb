@@ -63,8 +63,12 @@ module KnowledgeBase::LinkGuard
     line.strip.empty? || line.strip.end_with?(':')
   end
 
+  # 2026-12-17: lo visto puede venir en JSON (los resultados de una búsqueda): ahí el salto de línea es «\\n» y la liga
+  # quedaba pegada a lo que sigue («https://wa.me/c/521…\\n\\n¿Te…»), no coincidía y se quitaba la liga de la empresa.
+  JSON_ESCAPES = /\\[nrt]|\\"/
+
   def urls_in(text)
-    text.to_s.scan(URL_RE).map { |raw| raw.sub(TRAILING, '') }
+    text.to_s.gsub(JSON_ESCAPES, ' ').scan(URL_RE).map { |raw| raw.sub(TRAILING, '') }
   end
 
   def normalize(url)

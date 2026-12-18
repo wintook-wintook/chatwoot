@@ -7,13 +7,13 @@ pages: [profile, business_profile]
 sources:
   - app/javascript/dashboard/routes/dashboard/settings/profile/*.vue
   - app/javascript/dashboard/components/layout/sidebarComponents/OptionsMenu.vue
-reviewed: 2026-12-09
+reviewed: 2026-12-18
 ---
 ## Para qué sirve
 Tu perfil es lo tuyo como usuario: tu nombre, foto, correo y contraseña, la firma de tus mensajes, cómo se ve la plataforma, a qué pantalla entras y qué avisos te llegan. Lo que cambies aquí solo te afecta a ti.
 
 ## Dónde está
-- Abajo a la izquierda, en tu foto (o tus iniciales): se abre un menú con tu «Disponibilidad», «Cambiar Cuenta» (si estás en varias empresas), «Atajos de Teclado», «Configuración de Perfil», «Cambiar Apariencia» y «Cerrar Sesión».
+- Abajo a la izquierda, en tu foto (o tus iniciales): se abre un menú con tu «Disponibilidad», «Cambiar Cuenta» (si estás en varias empresas o eres Administrador; ahí también están las cuentas alternas, ver [[cuentas_alternas]]), «Atajos de Teclado», «Configuración de Perfil», «Cambiar Apariencia» y «Cerrar Sesión».
 - «Configuración de Perfil» abre la página ([[profile]]), con estas secciones en orden: foto y datos, «Usar Dali en mi teléfono», «Firma de mensaje personal», «Tecla de acceso rápido para enviar mensajes», «Apariencia», «Al iniciar sesión, ir a», «Contraseña», «Notificaciones de Audio», «Preferencias de notificación» y «Token de Acceso».
 - También se lo puedes pedir a Dali: «abre mi perfil».
 

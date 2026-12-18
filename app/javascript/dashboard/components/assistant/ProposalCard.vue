@@ -63,6 +63,8 @@ const ICONS = {
   whatsapp_call: 'call',
   // Nota interna en una conversación (para el equipo; el cliente no la ve)
   internal_note: 'document',
+  // Liga de prueba de un agente para un prospecto (AgentDemos)
+  agent_demo_link: 'share',
 };
 
 // Igual que el servidor (Quotes::Withholdings.totals): descuento por partida, IVA y retenciones de la partida.

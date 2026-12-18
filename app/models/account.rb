@@ -14,10 +14,16 @@
 #  support_email         :string(100)
 #  created_at            :datetime         not null
 #  updated_at            :datetime         not null
+#  parent_account_id     :integer
 #
 # Indexes
 #
-#  index_accounts_on_status  (status)
+#  index_accounts_on_parent_account_id  (parent_account_id)
+#  index_accounts_on_status             (status)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (parent_account_id => accounts.id) ON DELETE => nullify
 #
 
 # KANBAN0725-MODEL
@@ -32,6 +38,12 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength -- devel
   include CrmZeusAccount # CrmZeus — tablas crm_* (app/models/concerns/crm_zeus_account.rb)
 
   has_many :scheduled_messages, dependent: :destroy
+
+  # Cuentas alternas (2026-12-18): cuenta de práctica o demo de una principal (Alternates::Manager).
+  belongs_to :parent_account, class_name: 'Account', optional: true
+  has_many :alternate_accounts, class_name: 'Account', foreign_key: :parent_account_id, inverse_of: :parent_account,
+                                dependent: :nullify
+  has_many :agent_demo_links, dependent: :destroy # Liga de prueba de un agente (AgentDemos)
 
   # KANBAN0725
   has_many :kanban_type_processes, dependent: :destroy
@@ -174,6 +186,8 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength -- devel
   before_create :start_with_included
   after_create_commit :notify_creation
   after_destroy :remove_account_sequences
+
+  def alternate? = Alternates.alternate?(self)
 
   def agents
     users.where(account_users: { role: :agent })

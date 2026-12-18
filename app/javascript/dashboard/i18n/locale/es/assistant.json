@@ -108,7 +108,9 @@
         "NAME": "Nombre",
         "OBJECTIVE": "Objetivo",
         "FILE": "Archivo",
-        "DOC_KIND": "Tipo de archivo"
+        "DOC_KIND": "Tipo de archivo",
+        "AGENT": "Agente",
+        "DAYS": "Días de vigencia"
       },
       "OUTCOMES": {
         "won": "Ganada",
@@ -182,7 +184,8 @@
       "add_client_link": "Agregar liga al expediente",
       "create_client_doc": "Crear documento en el expediente",
       "bi_decision": "Propuesta del tablero de control",
-      "FILE_MESSAGE": "Mensaje que acompaña el archivo"
+      "FILE_MESSAGE": "Mensaje que acompaña el archivo",
+      "agent_demo_link": "Liga de prueba del agente"
     },
     "SETTINGS": {
       "TITLE": "Asistente",

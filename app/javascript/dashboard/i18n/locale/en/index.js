@@ -52,6 +52,8 @@ import erp from './erp.json'; // @query_databases
 import bulkTrackingAssign from './bulkTrackingAssign.json'; // proyecto@bulk_tracking_assign
 import trackingCampaigns from './trackingCampaigns.json'; // @campanas_vendedor
 import campaigns2 from './campaigns2.json'; // Campaña con Vendedor IA (Motor 2.0)
+import alternates from './alternates.json'; // Cuentas alternas (2026-12-18)
+import agentDemos from './agentDemos.json'; // Liga de prueba de un agente (2026-12-18)
 import collections from './collections.json'; // Cobranza
 import billableHours from './billableHours.json'; // Horas por cobrar (F1.3)
 import purchasesMilestones from './purchasesMilestones.json'; // Pedidos al proveedor y cobro por hitos (F1.4, F1.6)
@@ -124,6 +126,8 @@ export default {
   ...bulkTrackingAssign, // proyecto@bulk_tracking_assign
   ...trackingCampaigns, // @campanas_vendedor
   ...campaigns2, // Campaña con Vendedor IA (Motor 2.0)
+  ...alternates, // Cuentas alternas (2026-12-18)
+  ...agentDemos, // Liga de prueba de un agente (2026-12-18)
   ...collections, // Cobranza
   ...billableHours, // Horas por cobrar (F1.3)
   ...purchasesMilestones, // Pedidos al proveedor y cobro por hitos (F1.4, F1.6)

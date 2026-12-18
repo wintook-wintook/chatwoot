@@ -103,8 +103,9 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
     missing = function.missing_contact(@turn.conversation&.contact, @turn.noted_contact)
     return unless missing.any?
 
-    { error: "Antes de ofrecerle horarios pídele su #{missing.join(' y ')} (con naturalidad, en una pregunta) y guárdalo con " \
-             'actualizar_contacto.' }
+    # 2026-12-18: como al calificar (Motor2::Skills::Qualify#missing_note), primero contesta lo que preguntó; los datos, al final.
+    { error: "Todavía no le des horarios ni digas si hay lugar: falta su #{data = missing.join(' y ')}; primero contesta lo demás que " \
+             "preguntó, con lo que encontraste, y al final pídele su #{data} con naturalidad (guárdalo con actualizar_contacto)." }
   end
 
   def integration_ids

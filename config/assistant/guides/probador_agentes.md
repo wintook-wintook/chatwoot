@@ -2,15 +2,17 @@
 key: probador_agentes
 title: Probar agentes (probador)
 areas: [ai_agents]
-keywords: [probar agentes, en prueba, poner en prueba, modo prueba, probador, probar agente, probar mi agente, prueba del agente, contesta mal, error del agente, por que contesto, pulgar abajo, corregir respuesta, lote de pruebas, lotes, correr pruebas, bitacora, error del prompt, error del contenido, error del modelo, error del motor, reporte, canal de pruebas, motor 1.0, motor 2.0, busqueda nueva, busqueda de siempre, comparar busquedas, importar preguntas, pegar preguntas, pila del agente, empeoraron, mejoraron, cambiar categoria, agregar al inicio, datos inventados, revision, revisar respuestas, que debio responder, pulgar arriba, no es error, otro diagnostico, probar de nuevo, ver diagnostico al momento]
+keywords: [compartir prueba, liga de prueba, probar agentes, en prueba, poner en prueba, modo prueba, probador, probar agente, probar mi agente, prueba del agente, contesta mal, error del agente, por que contesto, pulgar abajo, corregir respuesta, lote de pruebas, lotes, correr pruebas, bitacora, error del prompt, error del contenido, error del modelo, error del motor, reporte, canal de pruebas, motor 1.0, motor 2.0, busqueda nueva, busqueda de siempre, comparar busquedas, importar preguntas, pegar preguntas, pila del agente, empeoraron, mejoraron, cambiar categoria, agregar al inicio, datos inventados, revision, revisar respuestas, que debio responder, pulgar arriba, no es error, otro diagnostico, probar de nuevo, ver diagnostico al momento]
 pages: [agent_tester, ai_agents, ready_agents, canned_responses, knowledge_sources]
 sources:
   - app/javascript/dashboard/views/agentTester/*.vue
   - app/javascript/dashboard/i18n/locale/es/agentTester.json
-reviewed: 2026-12-03
+reviewed: 2026-12-18
 ---
 ## Para qué sirve
 Para probar cualquier agente (a medida con Motor 1.0 o 2.0, o un agente listo) como si fueras el cliente, sin usar WhatsApp. Contesta el motor de verdad, igual que con un cliente, pero en un canal de pruebas: no sale nada a ningún lado. Quien prueba solo marca lo que estuvo mal y qué debió responder; quien entrena el agente revisa después la causa y la corrige.
+
+- Para que un **prospecto** pruebe el agente sin WhatsApp ni Telegram, usa «Compartir prueba» arriba del chat de prueba: una liga con los días de vigencia que escojas (ver [[prueba_agentes_prospectos]]).
 
 ## Dónde está
 Inicio › Probar agentes ([[agent_tester]]): lo ve cualquier usuario. La pantalla se llama «Probador de agentes» y tiene la pestaña «Probar». Solo salen los agentes que están «En prueba»; si no hay ninguno, dice «No hay agentes en prueba por ahora».

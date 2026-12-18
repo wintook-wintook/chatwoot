@@ -229,6 +229,7 @@ export default {
       mineChatsList: 'getMineChats',
       allChatList: 'getAllStatusChats',
       unAssignedChatsList: 'getUnAssignedChats',
+      campaignChatsList: 'getCampaignChats',
       chatListLoading: 'getChatListLoadingStatus',
       activeInbox: 'getSelectedInbox',
       conversationStats: 'conversationStats/getStats',
@@ -426,6 +427,8 @@ export default {
           conversationList = [...this.mineChatsList(filters)];
         } else if (this.activeAssigneeTab === 'unassigned') {
           conversationList = [...this.unAssignedChatsList(filters)];
+        } else if (this.activeAssigneeTab === 'campaign') {
+          conversationList = [...this.campaignChatsList(filters)];
         } else {
           conversationList = [...this.allChatList(filters)];
         }

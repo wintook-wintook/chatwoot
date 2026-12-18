@@ -148,7 +148,9 @@ export default {
       ].filter(([key]) =>
         this.leadsCampaign
           ? key !== 'relayed' && (!['quotes', 'won'].includes(key) || f[key])
-          : !LEAD_STEPS.includes(key) &&
+          : // Ofrecer y Vender productos con «Crear la oportunidad» (2026-12-18): sus oportunidades.
+            (!LEAD_STEPS.includes(key) ||
+              (key === 'opportunities' && !!f.opportunities)) &&
             (this.sells || REACH_STEPS.includes(key))
       );
       const base = f.sent || 0;

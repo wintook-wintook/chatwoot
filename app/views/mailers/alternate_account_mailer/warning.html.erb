@@ -1,0 +1,4 @@
+<p><%= @user.name.presence || @user.email %>:</p>
+<p><strong><%= t('alternates.mailer.warning_title', name: @account.name) %></strong></p>
+<p><%= t('alternates.mailer.warning_body', name: @account.name, parent: @parent_name, idle: @idle_days, days: @days_left) %></p>
+<p><%= t('alternates.mailer.warning_keep') %></p>

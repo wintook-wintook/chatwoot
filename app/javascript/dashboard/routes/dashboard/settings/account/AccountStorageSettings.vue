@@ -8,9 +8,11 @@
 <script>
 import { useAlert } from 'dashboard/composables';
 import DriveConnectionAPI from 'dashboard/api/driveConnection';
+import AlternateGoogleNotice from 'dashboard/components/alternates/AlternateGoogleNotice.vue'; // cuentas alternas
 
 export default {
   name: 'AccountStorageSettings',
+  components: { AlternateGoogleNotice },
   data() {
     return { storage: null, drive: null, busy: false };
   },
@@ -98,6 +100,7 @@ export default {
         {{ $t('GENERAL_SETTINGS.STORAGE.TITLE') }}
       </h4>
       <p>{{ $t('GENERAL_SETTINGS.STORAGE.NOTE') }}</p>
+      <AlternateGoogleNotice />
     </div>
     <div
       v-if="storage && drive"

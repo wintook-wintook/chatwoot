@@ -10,6 +10,7 @@
 #     ai        con la ventana abierta lo escribe la IA al momento para cada contacto (TrackingCampaigns::ReminderWriter);
 #               en false, el texto (con {{nombre}} {{oferta}} {{cuando}} {{liga}}; vacío, el de fábrica)
 #     template  plantilla de WhatsApp para quien no ha escrito en 24 h
+#     template_vars  de dónde sale cada variable de esa plantilla (TrackingCampaigns::NoticeVars, 2026-12-17)
 # Cada uno una sola vez (motor2_state['event_reminders'] lleva 'last_call'); sin baja y sin un toque reciente.
 module TrackingCampaigns::LastCall
   KEY = 'last_call'
@@ -18,6 +19,7 @@ module TrackingCampaigns::LastCall
   # Cuándo sale: desde 30 h hasta 4 h antes de que termine (el día antes por la tarde o el mismo día temprano).
   WINDOW = [30.hours, 4.hours].freeze
   MAX_TEXT = 600
+  VAR_SOURCES = %w[offer_what offer_until notice_when campaign_link].freeze
   BOOL = ActiveModel::Type::Boolean.new
   Reminders = TrackingCampaigns::EventReminders
 
@@ -26,7 +28,8 @@ module TrackingCampaigns::LastCall
   def sanitize(raw)
     raw = raw.is_a?(Hash) ? raw.stringify_keys : {}
     { 'on' => flag(raw, 'on'), 'ai' => flag(raw, 'ai'), 'text' => raw['text'].to_s.strip.first(MAX_TEXT),
-      'template' => raw['template'].to_s.strip.first(200) }
+      'template' => raw['template'].to_s.strip.first(200),
+      'template_vars' => TrackingCampaigns::NoticeVars.sanitize(raw['template_vars'], VAR_SOURCES) }
   end
 
   def flag(raw, key) = raw.key?(key) ? BOOL.cast(raw[key]) || false : true
@@ -52,13 +55,21 @@ module TrackingCampaigns::LastCall
   def deliver(campaign, tracking, now)
     return false unless Reminders.claim(tracking, KEY) # apartado antes de mandarlo (2026-12-04)
 
-    Motor2::LateMessage.deliver(tracking, text_for(campaign, tracking, now), template: config(campaign)['template'].presence)
+    template = config(campaign)['template'].presence
+    Motor2::LateMessage.deliver(tracking, text_for(campaign, tracking, now), template: template, values: template_values(campaign, tracking, now))
     true
   rescue StandardError => e
     Rails.logger.warn("[LastCall] tracking #{tracking.id}: #{e.class}: #{e.message}")
     false
   ensure
     Reminders.mark(tracking, KEY)
+  end
+
+  # Las variables de la plantilla que eligió la empresa.
+  def template_values(campaign, tracking, now = Time.current)
+    config = config(campaign)
+    own = { 'notice_when' => -> { when_text(campaign, now) }, 'campaign_link' => -> { link(campaign) } }
+    TrackingCampaigns::NoticeVars.values(config, config['template'], tracking, own)
   end
 
   # Con la ventana abierta y «La IA lo escribe al momento»: para ese contacto (si falla, el texto).

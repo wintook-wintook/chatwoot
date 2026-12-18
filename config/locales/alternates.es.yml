@@ -1,0 +1,20 @@
+es:
+  alternates:
+    demo_banner: 'Página de demostración: es una cuenta de prueba de %{name}.'
+    email_footer: 'Enviado desde una cuenta de prueba.'
+    errors:
+      forbidden: 'Solo el Administrador de la cuenta principal puede hacer esto.'
+      unconfirmed: 'Confirma tu correo para crear cuentas alternas.'
+      name: 'Ponle un nombre a la cuenta alterna.'
+      confirm_name: 'Escribe el nombre de la cuenta alterna para borrarla.'
+      role: 'Ese rol no se puede escoger.'
+      invite: 'En una cuenta alterna solo entran usuarios de la cuenta principal y los escoge su Administrador desde la principal.'
+      contacts: 'Llegaste a %{limit} contactos, el tope de una cuenta alterna. Borra alguno para agregar otro.'
+      inboxes: 'Una cuenta alterna puede tener hasta %{limit} bandejas.'
+      dali: 'Ya hiciste las %{limit} preguntas a Dali de hoy en esta cuenta alterna. Mañana se reinician.'
+      nested: 'Una cuenta alterna no puede tener sus propias alternas.'
+    mailer:
+      warning_subject: 'La cuenta alterna «%{name}» se borrará en %{days} días'
+      warning_title: 'Nadie ha entrado a la cuenta alterna «%{name}»'
+      warning_body: 'Nadie ha entrado a la cuenta alterna «%{name}» de %{parent} en %{idle} días. Si nadie entra, se borrará con todo lo que tiene en %{days} días.'
+      warning_keep: 'Para conservarla, basta con entrar una vez desde el selector de empresa.'

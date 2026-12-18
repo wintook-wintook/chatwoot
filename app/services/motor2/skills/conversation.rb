@@ -146,9 +146,30 @@ class Motor2::Skills::Conversation < Motor2::Skills::Base
 
   def unit_note
     unit = focus_unit
+    return general_photos_note if wants == 'foto' && unit.nil?
     return unless unit && %w[foto detalle].include?(wants)
     return "Pregunta un dato de «#{unit.title}»: usa ver_unidad con numero #{focus_number} y dile solo lo que diga la ficha." if wants == 'detalle'
     return "Pide fotos de «#{unit.title}»: usa ver_unidad con numero #{focus_number} (las fotos se mandan solas)." if unit.photos.attached?
+
+    no_photos_note(unit)
+  end
+
+  # 2026-12-17: pide fotos sin que se sepa de cuál (todavía no se le ofreció nada): lo que la empresa dejó en sus respuestas.
+  def general_photos_note
+    return unless config.skill_on?(:knowledge)
+
+    'Pide fotos en general: PRIMERO usa buscar_en_fuentes con «catálogo fotos» y, si la empresa tiene una respuesta con su ' \
+      'catálogo o una liga para ver fotos, mándala tal cual (con su liga).'
+  end
+
+  # 2026-12-17: sin fotos en el inventario, primero lo que la empresa dejó en sus respuestas (la liga de su catálogo o de
+  # sus fotos); antes se le decía que no había y se ofrecía la visita aunque la empresa sí tuviera dónde verlas.
+  def no_photos_note(unit)
+    if config.skill_on?(:knowledge)
+      return "«#{unit.title}» no tiene fotos en el inventario. PRIMERO usa buscar_en_fuentes con «catálogo fotos»: si la " \
+             'empresa tiene una respuesta con su catálogo o una liga para ver fotos, mándala tal cual (con su liga). Solo si no ' \
+             'hay, díselo con naturalidad y ofrece otra cosa (un dato, verla en persona). No mandes otro archivo en su lugar.'
+    end
 
     "«#{unit.title}» no tiene fotos en el inventario: díselo con naturalidad y ofrece otra cosa (un dato, verla en " \
       'persona). No mandes otro archivo en su lugar.'

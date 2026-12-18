@@ -1,4 +1,5 @@
 class ConversationFinder
+  include ConversationFinderCampaignTab # «En campaña» (2026-12-18)
   attr_reader :current_user, :current_account, :params
 
   DEFAULT_STATUS = 'open'.freeze
@@ -38,10 +39,13 @@ class ConversationFinder
   def perform
     set_up
 
+    campaign_count = in_campaign_count
+    separate_campaign_conversations
     mine_count, unassigned_count, all_count, = set_count_for_all_conversations
     assigned_count = all_count - unassigned_count
 
     filter_by_assignee_type
+    @conversations = @campaign_list if @campaign_list
 
     {
       conversations: conversations,
@@ -50,6 +54,7 @@ class ConversationFinder
         assigned_count: assigned_count,
         unassigned_count: unassigned_count,
         all_count: all_count,
+        campaign_count: campaign_count,
         ai_agents: ai_agent_counts
       }
     }

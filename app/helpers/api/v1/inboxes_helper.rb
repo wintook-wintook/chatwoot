@@ -112,6 +112,12 @@ module Api::V1::InboxesHelper
   end
 
   def validate_limit
+    # Cuentas alternas: 2 bandejas (el chat interno no cuenta)
+    if Alternates::Limits.inboxes_full?(Current.account)
+      return render_payment_required(I18n.t('alternates.errors.inboxes', limit: Alternates::INBOX_LIMIT))
+    end
+
+    return if Current.account.alternate?
     return unless Current.account.inboxes.count >= Current.account.usage_limits[:inboxes]
 
     render_payment_required('Account limit exceeded. Upgrade to a higher plan')

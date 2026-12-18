@@ -177,7 +177,7 @@ class Api::V1::Accounts::ReadyAgentsController < Api::V1::Accounts::BaseControll
   end
 
   def inboxes
-    Current.account.inboxes.where.not(channel_type: 'Channel::Internal').order(:name)
+    Current.account.inboxes.where.not(channel_type: 'Channel::Internal').where.not(id: AgentDemos::Inbox.id_for(Current.account)).order(:name)
            .map { |i| { id: i.id, name: i.name, channel_type: i.channel_type } }
   end
 
