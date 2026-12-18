@@ -309,6 +309,13 @@ Rails.application.routes.draw do
             # CrmZeus S1 — sincronización desde el ERP
             get 'sync/catalogs', to: 'sync#catalogs'
             put 'sync/catalogs/:section', to: 'sync#write_catalog'
+            get 'sync/sellers', to: 'sync#sellers'
+            put 'sync/sellers', to: 'sync#update_sellers'
+            get 'sync/articles/filters', to: 'sync#article_filters'
+            get 'sync/articles', to: 'sync#articles'
+            put 'sync/articles/:section', to: 'sync#write_article', constraints: { section: /articles|retired_articles/ }
+            get 'sync/customers', to: 'sync#customers' # S3
+            put 'sync/customers/:section', to: 'sync#write_customer', constraints: { section: /customers|retired_customers/ }
             post 'sync/unlink', to: 'sync#unlink'
           end
           # Productos y servicios › Parámetros: categorías, impuestos y unidades
@@ -1460,6 +1467,10 @@ Rails.application.routes.draw do
             end
             # CrmZeus E5 — CRMZeus avisa que cambió un cliente ligado
             post 'crmzeus/customers', to: 'crmzeus_customers#create'
+            # CrmZeus S0.1 — «Sistema administrativo (ERP)»: la conexión con el ERP de la cuenta
+            resource :erp, controller: 'erp', only: [:show, :update, :destroy] do
+              post :test
+            end
           end
 
           # KANBAN0725

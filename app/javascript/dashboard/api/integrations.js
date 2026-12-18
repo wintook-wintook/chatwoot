@@ -44,6 +44,23 @@ class IntegrationsAPI extends ApiClient {
     );
   }
 
+  // CrmZeus S0.1 — «Sistema administrativo (ERP)»: la conexión con el ERP de la cuenta (una sola).
+  erp() {
+    return axios.get(`${this.baseUrl()}/integrations/erp`);
+  }
+
+  updateErp(connection) {
+    return axios.put(`${this.baseUrl()}/integrations/erp`, { connection });
+  }
+
+  testErp() {
+    return axios.post(`${this.baseUrl()}/integrations/erp/test`);
+  }
+
+  disconnectErp() {
+    return axios.delete(`${this.baseUrl()}/integrations/erp`);
+  }
+
   fetchCaptainURL() {
     return axios.get(`${this.baseUrl()}/integrations/captain/sso_url`);
   }

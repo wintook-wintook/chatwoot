@@ -8,7 +8,7 @@
 #   4. si no hay, se crea.
 # Los textos se recortan al largo de la columna (master2 `utils.left`).
 class Crm::Sync::CatalogWriter
-  SECTIONS = %w[price_lists warehouses sellers currencies customer_types ratings characteristics characteristic_values].freeze
+  SECTIONS = %w[price_lists warehouses currencies customer_types ratings characteristics characteristic_values].freeze
   LOOKUP_KINDS = { 'price_lists' => :price_list, 'customer_types' => :customer_type, 'ratings' => :rating }.freeze
 
   def initialize(account)
@@ -53,12 +53,6 @@ class Crm::Sync::CatalogWriter
   def write_warehouses(row)
     record = target(@account.crm_warehouses, row)
     record.assign_attributes(name: left(row['name'], 50), short_name: left(row['code'].presence || row['name'], 30))
-    record
-  end
-
-  def write_sellers(row)
-    record = target(@account.crm_sellers, row)
-    record.name = left(row['name'], 100)
     record
   end
 

@@ -164,9 +164,7 @@ export default {
           data-test="alternate-save"
         >
           {{
-            editing
-              ? $t('ALTERNATES.FORM.SAVE')
-              : $t('ALTERNATES.FORM.CREATE')
+            editing ? $t('ALTERNATES.FORM.SAVE') : $t('ALTERNATES.FORM.CREATE')
           }}
         </woot-button>
       </div>

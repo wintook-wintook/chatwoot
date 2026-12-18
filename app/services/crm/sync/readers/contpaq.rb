@@ -3,6 +3,9 @@
 # CrmZeus S1 — CONTPAQi Comercial (SQL Server). Consultas de master2 `contpaq.js#getSyncData` (catálogos), sin las
 # columnas de liga que master2 agrega al ERP (aquí la liga vive en Wintook).
 class Crm::Sync::Readers::Contpaq < Crm::Sync::Readers::Base
+  include Crm::Sync::Readers::ContpaqArticles
+  include Crm::Sync::Readers::ContpaqCustomers
+
   PRICE_LISTS = 10 # CNOMBRELISTA1..10 de ADMPARAMETROS (tPrices de master2)
 
   def company
@@ -10,19 +13,25 @@ class Crm::Sync::Readers::Contpaq < Crm::Sync::Readers::Base
     { 'guid' => row['CGUIDEMPRESA'], 'rfc' => row['CRFCEMPRESA'], 'name' => row['CNOMBREEMPRESA'] }
   end
 
-  # Mismo orden que master2: listas, almacenes, vendedores, monedas, tipos de cliente, calificaciones, características
-  # y sus valores.
+  # Mismo orden que master2: listas, almacenes, monedas, tipos de cliente, calificaciones, características y sus
+  # valores. Los vendedores van aparte (`sellers`): no se importan, se ligan con usuarios.
   def catalogs
     [
       { key: 'price_lists', rows: price_lists },
       { key: 'warehouses', rows: warehouses },
-      { key: 'sellers', rows: sellers },
       { key: 'currencies', rows: currencies },
       { key: 'customer_types', rows: classification_values(7) },
       { key: 'ratings', rows: classification_values(8) },
       { key: 'characteristics', rows: characteristics },
       { key: 'characteristic_values', rows: characteristic_values }
     ]
+  end
+
+  # Agentes de venta (1) y de venta-cobro (2), como master2.
+  def sellers
+    select('SELECT CIDAGENTE, CCODIGOAGENTE, CNOMBREAGENTE FROM ADMAGENTES WHERE CIDAGENTE > 0 AND CTIPOAGENTE IN (1, 2) ' \
+           'ORDER BY CIDAGENTE')
+      .map { |row| { 'erp_id' => row['CIDAGENTE'].to_s, 'code' => row['CCODIGOAGENTE'], 'name' => row['CNOMBREAGENTE'] } }
   end
 
   private
@@ -37,13 +46,6 @@ class Crm::Sync::Readers::Contpaq < Crm::Sync::Readers::Base
   def warehouses
     select('SELECT CIDALMACEN, CCODIGOALMACEN, CNOMBREALMACEN FROM ADMALMACENES WHERE CIDALMACEN > 0 ORDER BY CIDALMACEN')
       .map { |row| { 'erp_id' => row['CIDALMACEN'].to_s, 'code' => row['CCODIGOALMACEN'], 'name' => row['CNOMBREALMACEN'] } }
-  end
-
-  # Agentes de venta (1) y de venta-cobro (2), como master2.
-  def sellers
-    select('SELECT CIDAGENTE, CCODIGOAGENTE, CNOMBREAGENTE FROM ADMAGENTES WHERE CIDAGENTE > 0 AND CTIPOAGENTE IN (1, 2) ' \
-           'ORDER BY CIDAGENTE')
-      .map { |row| { 'erp_id' => row['CIDAGENTE'].to_s, 'code' => row['CCODIGOAGENTE'], 'name' => row['CNOMBREAGENTE'] } }
   end
 
   def currencies

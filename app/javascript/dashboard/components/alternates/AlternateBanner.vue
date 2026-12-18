@@ -34,9 +34,7 @@ export default {
       return roleLabel(this.$t.bind(this), this.status && this.status.role);
     },
     contactsFull() {
-      return (
-        !!this.status && this.status.contacts >= this.status.contact_limit
-      );
+      return !!this.status && this.status.contacts >= this.status.contact_limit;
     },
     aiFull() {
       return !!this.status && this.status.ai_used >= this.status.ai_limit;

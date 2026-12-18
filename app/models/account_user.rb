@@ -15,6 +15,7 @@
 #  account_id       :bigint
 #  agent_contact_id :bigint
 #  custom_role_id   :bigint
+#  erp_seller_id    :string
 #  inviter_id       :bigint
 #  price_list_id    :bigint
 #  user_id          :bigint
@@ -25,6 +26,7 @@
 #  index_account_users_on_account_id        (account_id)
 #  index_account_users_on_agent_contact_id  (agent_contact_id)
 #  index_account_users_on_custom_role_id    (custom_role_id)
+#  index_account_users_on_erp_seller_id     (account_id,erp_seller_id) UNIQUE WHERE (erp_seller_id IS NOT NULL)
 #  index_account_users_on_price_list_id     (price_list_id)
 #  index_account_users_on_user_id           (user_id)
 #  uniq_user_id_per_account_id              (account_id,user_id) UNIQUE

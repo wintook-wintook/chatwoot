@@ -213,11 +213,15 @@ export default {
             class="text-xs underline"
             :href="whatsappUrl(link)"
             target="_blank"
-            rel="noopener"
+            rel="noopener noreferrer"
           >
             {{ t('WHATSAPP') }}
           </a>
-          <button type="button" class="text-xs underline" @click="toggleQr(link)">
+          <button
+            type="button"
+            class="text-xs underline"
+            @click="toggleQr(link)"
+          >
             {{ t('QR') }}
           </button>
           <span class="flex items-center gap-1 text-xs">

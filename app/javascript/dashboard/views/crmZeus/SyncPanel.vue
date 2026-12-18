@@ -1,6 +1,7 @@
 <!--
   CrmZeus S1 — sincronización desde el ERP, como la pantalla syncUM de master2:
-  pestañas Catálogos · Artículos · Clientes (por ahora solo Catálogos). «Sincronizar»
+  pestañas Catálogos · Vendedores · Artículos · Clientes (S3).
+  Vendedores no importa: liga los del ERP con usuarios (SellerLinks). «Sincronizar»
   trae los datos del ERP y manda un renglón a la vez, con bitácora («Sincronizado» o
   el error) y avance n / total. Antes revisa que el ERP sea la misma empresa; si no,
   ofrece «Desligar todo». Solo el Administrador.
@@ -8,16 +9,20 @@
 <script>
 import { useAlert } from 'dashboard/composables';
 import CrmCatalogs from 'dashboard/api/crmCatalogs';
-import { errorMessage } from './crmHelpers';
+import SellerLinks from './SellerLinks.vue';
+import SyncFilters from './SyncFilters.vue';
+import { errorMessage, newSyncFilters, syncFilterParams } from './crmHelpers';
 
 const TABS = [
   { id: 'catalogs', ready: true },
-  { id: 'articles', ready: false },
-  { id: 'customers', ready: false },
+  { id: 'sellers', ready: true },
+  { id: 'articles', ready: true },
+  { id: 'customers', ready: true },
 ];
 
 export default {
   name: 'CrmSyncPanel',
+  components: { SellerLinks, SyncFilters },
   props: {
     isAdmin: { type: Boolean, default: false },
   },
@@ -25,6 +30,7 @@ export default {
     return {
       tabs: TABS,
       tab: 'catalogs',
+      filters: { articles: newSyncFilters(), customers: newSyncFilters() },
       running: false,
       action: '',
       done: 0,
@@ -32,6 +38,7 @@ export default {
       log: [],
       company: null,
       mismatch: '',
+      unlinks: 0, // «Desligar todo» vuelve a leer la pestaña Vendedores
       counts: { ok: 0, errors: 0 },
     };
   },
@@ -41,6 +48,12 @@ export default {
     },
   },
   methods: {
+    selectTab(id) {
+      if (this.tab === id) return;
+      this.tab = id;
+      this.action = '';
+      this.log = [];
+    },
     sectionTitle(key) {
       return this.$t(`CRM_ZEUS.SYNC.SECTIONS.${key.toUpperCase()}`);
     },
@@ -52,13 +65,21 @@ export default {
       });
     },
     async run() {
+      const tabFilters = this.filters[this.tab];
+      const { params, error: invalid } = tabFilters
+        ? syncFilterParams(tabFilters)
+        : {};
+      if (invalid) {
+        this.action = this.$t(`CRM_ZEUS.SYNC.FILTERS.${invalid}`);
+        return;
+      }
       this.running = true;
       this.log = [];
       this.mismatch = '';
       this.counts = { ok: 0, errors: 0 };
       this.action = this.$t('CRM_ZEUS.SYNC.FETCHING');
       try {
-        const { data } = await CrmCatalogs.syncData(this.tab);
+        const { data } = await CrmCatalogs.syncData(this.tab, params);
         this.company = data.company;
         // eslint-disable-next-line no-restricted-syntax
         for (const section of data.sections) {
@@ -110,16 +131,23 @@ export default {
         this.addLog({
           type: result.ok ? 'ok' : 'error',
           text: `${row.erp_id} - ${label}`,
-          result: result.ok ? this.$t('CRM_ZEUS.SYNC.SYNCED') : result.error,
+          result: result.ok ? this.syncedText(result) : result.error,
         });
         this.done += 1;
       }
+    },
+    // «Sincronizado», con los avisos del servidor si los hay.
+    syncedText({ notes = [] }) {
+      const synced = this.$t('CRM_ZEUS.SYNC.SYNCED');
+      return notes.length ? `${synced} (${notes.join('; ')})` : synced;
     },
     async unlink() {
       if (!(await this.$refs.unlinkDialog.showConfirmation())) return;
       try {
         await CrmCatalogs.syncUnlink();
         this.mismatch = '';
+        this.company = null;
+        this.unlinks += 1;
         this.action = this.$t('CRM_ZEUS.SYNC.UNLINKED');
         useAlert(this.$t('CRM_ZEUS.SYNC.UNLINKED'));
       } catch (error) {
@@ -152,7 +180,7 @@ export default {
           "
           :disabled="running || !item.ready"
           :title="item.ready ? '' : $t('CRM_ZEUS.SYNC.SOON')"
-          @click="tab = item.id"
+          @click="selectTab(item.id)"
         >
           {{ $t(`CRM_ZEUS.SYNC.TABS.${item.id.toUpperCase()}`) }}
           <span v-if="!item.ready" class="text-xs">
@@ -161,7 +189,15 @@ export default {
         </button>
       </div>
 
-      <div class="flex items-center gap-3">
+      <SyncFilters
+        v-if="filters[tab]"
+        :key="`${tab}-${unlinks}`"
+        v-model="filters[tab]"
+        :disabled="running"
+        :with-classification="tab === 'articles'"
+        @mismatch="mismatch = $event"
+      />
+      <div v-if="tab !== 'sellers'" class="flex items-center gap-3">
         <woot-button
           size="small"
           icon="arrow-clockwise"
@@ -197,7 +233,14 @@ export default {
         </woot-button>
       </div>
 
+      <SellerLinks
+        v-if="tab === 'sellers'"
+        :key="unlinks"
+        @company="company = $event"
+        @mismatch="mismatch = $event"
+      />
       <div
+        v-else
         ref="log"
         class="flex-1 min-h-[12rem] max-h-[28rem] overflow-auto p-3 text-sm rounded-md bg-slate-25 dark:bg-slate-800 border border-slate-100 dark:border-slate-700"
       >

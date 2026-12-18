@@ -29,6 +29,8 @@
 #  suspension_reason  :string(250)
 #  website            :string
 #  withholds_taxes    :boolean          default(FALSE), not null
+#  erp_id             :string
+#  erp_synced_at      :datetime
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #  account_id         :bigint           not null
@@ -48,6 +50,7 @@
 # Indexes
 #
 #  index_organizations_internal_use              (account_id) WHERE internal_use
+#  index_organizations_on_erp_id                 (account_id,erp_id) UNIQUE WHERE (erp_id IS NOT NULL)
 #  index_organizations_on_account_id             (account_id)
 #  index_organizations_on_account_id_and_stage   (account_id,stage)
 #  index_organizations_on_account_id_and_tax_id  (account_id,tax_id) UNIQUE WHERE (tax_id IS NOT NULL)

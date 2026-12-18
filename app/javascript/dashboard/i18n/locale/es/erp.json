@@ -133,6 +133,43 @@
       "MICROSIP": "Microsip",
       "CONTPAQ": "CONTPAQi",
       "MYBUSINESS": "MyBusiness POS"
+    },
+    "INTEGRATION": {
+      "TITLE": "Sistema administrativo (ERP)",
+      "DESCRIPTION": "La conexión con el sistema administrativo de la empresa. La usa la sincronización de catálogos, artículos y clientes.",
+      "LOADING": "Cargando la conexión…",
+      "LOAD_ERROR": "No se pudo cargar la conexión con el ERP.",
+      "CONNECTED": "Conectado",
+      "ERP_TYPE": "Sistema administrativo",
+      "ENGINE": "Motor de base de datos",
+      "SERVER": "Servidor",
+      "HOST": "Servidor (host o IP)",
+      "PORT": "Puerto",
+      "DATABASE": "Base de datos",
+      "USERNAME": "Usuario",
+      "PASSWORD": "Contraseña",
+      "COMPANY_SUFFIX": "Número de empresa (SAE)",
+      "COMPANY": "Empresa",
+      "ENGINES": {
+        "FIREBIRD": "Firebird",
+        "MSSQL": "SQL Server"
+      },
+      "FORM_HINT": "Microsip usa Firebird; Aspel SAE, Firebird o SQL Server; CONTPAQi y MyBusiness POS, SQL Server. La conexión es de solo lectura.",
+      "SAVE": "Guardar y probar",
+      "CANCEL": "Cancelar",
+      "EDIT": "Editar",
+      "TEST": "Probar conexión",
+      "TEST_OK": "La conexión funciona.",
+      "TEST_FAILED": "No se pudo conectar: {error}",
+      "SAVED": "Conexión guardada.",
+      "SAVE_ERROR": "No se pudo guardar la conexión.",
+      "DISCONNECT": "Desconectar",
+      "DISCONNECT_TITLE": "Desconectar el ERP",
+      "DISCONNECT_CONFIRM": "La sincronización dejará de funcionar hasta que se vuelva a conectar.",
+      "DISCONNECT_LINKED": "Hay {count} registros ligados al ERP: conservan su liga. La sincronización dejará de funcionar hasta que se vuelva a conectar.",
+      "DISCONNECTED": "ERP desconectado.",
+      "LINKED": "{count} registros de Wintook están ligados a este ERP.",
+      "EDIT_WARNING": "Hay {count} registros ligados a este ERP. Si cambias el servidor de la misma empresa todo sigue igual; si apuntas a otra empresa, la sincronización se detendrá hasta usar «Desligar todo»."
     }
   }
 }
