@@ -74,6 +74,40 @@ export default {
           below: (prev.low || SCORED[prev.type]) + 1,
         });
     },
+    // 2026-12-18: «Solo si en «…» contestó …»: las respuestas de las preguntas de sí/no u opciones de antes.
+    answerRules(index) {
+      return this.draft.questions
+        .slice(0, index)
+        .filter(q => ['yesno', 'choice'].includes(q.type) && q.text)
+        .flatMap(q => {
+          const answers =
+            q.type === 'yesno'
+              ? [
+                  ['yes', this.t('Q.ANSWER_YES')],
+                  ['no', this.t('Q.ANSWER_NO')],
+                ]
+              : (q.options || []).map(o => [o, o]);
+          return answers.map(([value, label]) => ({
+            value: `${q.key}::${value}`,
+            label: this.t('Q.SHOW_IF_ANSWER', {
+              question: q.text.slice(0, 40),
+              answer: label,
+            }),
+          }));
+        });
+    },
+    answerRule(question) {
+      const rule = question.show_if;
+      return rule && rule.equals ? `${rule.key}::${rule.equals}` : '';
+    },
+    setAnswerRule(question, value) {
+      if (!value) {
+        this.$delete(question, 'show_if');
+        return;
+      }
+      const [key, ...rest] = value.split('::');
+      this.$set(question, 'show_if', { key, equals: rest.join('::') });
+    },
     setType(question, type) {
       question.type = type;
       if (this.scored(question)) this.$set(question, 'low', SCORED[type]);
@@ -193,6 +227,24 @@ export default {
           :disabled="!canEdit"
           @change="setOptions(question, $event.target.value)"
         />
+      </label>
+      <label v-if="answerRules(i).length" class="text-xs">
+        {{ t('Q.SHOW_IF_WHEN') }}
+        <select
+          class="!mb-0"
+          :value="answerRule(question)"
+          :disabled="!canEdit"
+          @change="setAnswerRule(question, $event.target.value)"
+        >
+          <option value="">{{ t('Q.SHOW_IF_ALWAYS') }}</option>
+          <option
+            v-for="rule in answerRules(i)"
+            :key="rule.value"
+            :value="rule.value"
+          >
+            {{ rule.label }}
+          </option>
+        </select>
       </label>
       <label v-if="previousScored(i)" class="flex items-center gap-2 text-xs">
         <input

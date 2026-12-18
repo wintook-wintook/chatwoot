@@ -25,6 +25,8 @@
     "PLAN_HINT": "Lo marcado «Nuevo» se crea al construir. Lo que ya tienes no se toca.",
     "NEW": "Nuevo",
     "HAVE": "Ya lo tienes",
+    "UPDATE": "Se actualiza",
+    "QUESTIONS_COUNT": "{n} preguntas",
     "TURNS_ON": "se prende",
     "TURNS_OFF": "se apaga",
     "REQUIRED": "(No se apaga mientras el plano tenga sus tipos de unidad o de equipo: quítalos primero.)",
@@ -36,6 +38,7 @@
     },
     "ESCALATION_TEXT": "Si nadie contesta: aviso al responsable a los {one} min y te llega a ti a los {two} min",
     "SECTIONS": {
+      "survey_forms": "Encuestas con tus preguntas",
       "modules": "Módulos",
       "case_types": "Tus procesos (etapas)",
       "reasons": "Motivos de cierre",

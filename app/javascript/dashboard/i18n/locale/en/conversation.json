@@ -304,6 +304,16 @@
       "WITHOUT": "Handled by people",
       "WITH": "AI agent only"
     },
+    "AI_BLOCK": {
+      "TITLE": "AI agent",
+      "ATTENDING": "Handled by: {name}",
+      "NONE": "No AI agent",
+      "TAKE": "I'll take it",
+      "TAKE_HINT": "Pauses the AI and assigns the conversation to you (moves to «Mine»). You can resume the AI from its row.",
+      "TAKEN": "Done: the conversation is yours and the AI is paused.",
+      "TAKE_FAILED": "The conversation could not be taken.",
+      "CUSTOM_SEE": "See its follow-ups"
+    },
     "AI_AGENT_FUNCTIONS": {
       "customers": "Customer care",
       "prospects": "Prospect care",

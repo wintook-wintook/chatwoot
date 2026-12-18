@@ -69,6 +69,7 @@ import {
 import CampaignTalk from './CampaignTalk.vue';
 import { talkChoices } from './NotFoundRule.vue';
 import EmailRepeat from './EmailRepeat.vue';
+import InfoTip from 'dashboard/components/widgets/InfoTip.vue';
 import {
   REPEAT_KINDS,
   repeats as repeatsPrevious,
@@ -214,6 +215,7 @@ export default {
     CampaignFiles,
     StartDate,
     EmailRepeat,
+    InfoTip,
     RepeatDate,
     RepeatPlan,
     LaunchPlan,
@@ -2147,7 +2149,10 @@ export default {
             </p>
             <!-- Encuesta: los que atendimos en los últimos N días -->
             <label v-if="sourceType === 'served'" class="block">
-              <span class="field-label">{{ t('SURVEY_FLOW.DAYS') }}</span>
+              <span class="field-label">
+                {{ t('SURVEY_FLOW.DAYS') }}
+                <InfoTip :text="t('SURVEY_FLOW.DAYS_HINT')" />
+              </span>
               <input
                 :value="form.audience.source.days || 30"
                 type="number"
@@ -2158,9 +2163,6 @@ export default {
                   setAudienceSource({ days: Number($event.target.value) || 30 })
                 "
               />
-              <span class="block text-xs text-slate-500">
-                {{ t('SURVEY_FLOW.DAYS_HINT') }}
-              </span>
             </label>
             <!-- Reactivar: no compran desde hace N días (y, si quieres, de una categoría) -->
             <div
@@ -2168,7 +2170,10 @@ export default {
               class="grid grid-cols-1 gap-2 sm:grid-cols-2"
             >
               <label class="block">
-                <span class="field-label">{{ t('REACT_FLOW.DAYS') }}</span>
+                <span class="field-label">
+                  {{ t('REACT_FLOW.DAYS') }}
+                  <InfoTip :text="t('REACT_FLOW.DAYS_HINT')" />
+                </span>
                 <input
                   :value="form.audience.source.days || 180"
                   type="number"
@@ -2201,9 +2206,6 @@ export default {
                   </option>
                 </select>
               </label>
-              <p class="m-0 text-xs text-slate-500 sm:col-span-2">
-                {{ t('REACT_FLOW.DAYS_HINT') }}
-              </p>
             </div>
             <label v-if="sourceType === 'segment'" class="block">
               <span class="field-label">{{ t('AUDIENCE.SEGMENT') }}</span>
@@ -2465,6 +2467,13 @@ export default {
               >
                 <span class="field-label">
                   {{ t('ATTEND.DISPLAY_NAME') }}
+                  <InfoTip
+                    :text="
+                      isEmail
+                        ? t('COMMUNICATE_FLOW.SENDER_EMAIL')
+                        : t('COMMUNICATE_FLOW.SENDER_WHATSAPP')
+                    "
+                  />
                 </span>
                 <input
                   v-model="form.attend.display_name"
@@ -2473,19 +2482,15 @@ export default {
                   class="!mb-0"
                   :placeholder="t('ATTEND.DISPLAY_NAME_PLACEHOLDER')"
                 />
-                <span class="block text-xs text-slate-500">
-                  {{
-                    isEmail
-                      ? t('COMMUNICATE_FLOW.SENDER_EMAIL')
-                      : t('COMMUNICATE_FLOW.SENDER_WHATSAPP')
-                  }}
-                </span>
               </label>
               <!-- Recordar: los mensajes salen en sus días antes de vencer (no «cada N días») -->
               <RenewDue v-if="isRenew" part="days" :brief.sync="form.brief" />
               <template v-else-if="!isCommunicate">
                 <div class="flex flex-wrap items-center gap-2 text-sm">
-                  {{ t('MESSAGES.TOUCHES') }}
+                  <span>
+                    {{ t('MESSAGES.TOUCHES') }}
+                    <InfoTip :text="t('MESSAGES.TOUCHES_HINT')" />
+                  </span>
                   <select v-model.number="followUps" class="!mb-0 !w-20">
                     <option v-for="n in [0, 1, 2, 3, 4, 5]" :key="n" :value="n">
                       {{ n }}
@@ -2509,9 +2514,6 @@ export default {
                     </select>
                   </template>
                 </div>
-                <p class="m-0 text-xs text-slate-500">
-                  {{ t('MESSAGES.TOUCHES_HINT') }}
-                </p>
                 <p v-if="touchDefaultsFrom" class="m-0 text-xs text-slate-500">
                   {{ touchDefaultsText }}
                 </p>
@@ -2531,10 +2533,8 @@ export default {
                   class="!mb-0 !w-16"
                 />
                 {{ t('MESSAGES.RESOLVE_DAYS_UNIT') }}
+                <InfoTip :text="t('MESSAGES.RESOLVE_DAYS_HINT')" />
               </div>
-              <p class="m-0 text-xs text-slate-500">
-                {{ t('MESSAGES.RESOLVE_DAYS_HINT') }}
-              </p>
               <p
                 v-if="isCommunicate && isWhatsapp"
                 class="p-2 m-0 text-xs rounded-md bg-slate-25 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
@@ -2607,7 +2607,10 @@ export default {
                     />
                   </label>
                   <label class="block">
-                    <span class="field-label">{{ t('EMAIL.PREHEADER') }}</span>
+                    <span class="field-label">
+                      {{ t('EMAIL.PREHEADER') }}
+                      <InfoTip :text="t('EMAIL.PREHEADER_HINT')" />
+                    </span>
                     <input
                       :value="form.brief.preheader"
                       type="text"
@@ -2618,9 +2621,6 @@ export default {
                         $set(form.brief, 'preheader', $event.target.value)
                       "
                     />
-                    <span class="block text-xs text-slate-500">
-                      {{ t('EMAIL.PREHEADER_HINT') }}
-                    </span>
                   </label>
                 </div>
                 <div class="flex flex-wrap gap-2">
@@ -2660,9 +2660,10 @@ export default {
                   />
                 </template>
                 <EmailRepeat
-                  v-if="canRepeat"
+                  v-if="touchTab > 1"
                   :key="`repeat${touchTab}`"
                   :value="currentEmail"
+                  :can-repeat="canRepeat"
                   :subject="subjectFor(touchTab - 1)"
                   @input="setEmail(touchTab, $event)"
                 />
@@ -2707,7 +2708,10 @@ export default {
                   v-if="touchTab > 1 && !isCommunicate && !repeatsPrevious"
                   class="block"
                 >
-                  <span class="field-label">{{ t('EMAIL.CLICKED') }}</span>
+                  <span class="field-label">
+                    {{ t('EMAIL.CLICKED') }}
+                    <InfoTip :text="t('EMAIL.CLICKED_HINT')" />
+                  </span>
                   <textarea
                     :value="currentEmail.clicked_body"
                     rows="3"
@@ -2715,9 +2719,6 @@ export default {
                     :placeholder="t('EMAIL.CLICKED_PLACEHOLDER')"
                     @input="setClickedBody($event.target.value)"
                   />
-                  <span class="block text-xs text-slate-500">
-                    {{ t('EMAIL.CLICKED_HINT') }}
-                  </span>
                 </label>
                 <div
                   v-if="showTestEmail"
@@ -2784,9 +2785,7 @@ export default {
             >
               <p class="m-0 text-sm font-semibold">
                 {{ t('OFFER_FLOW.SILENT_TITLE') }}
-              </p>
-              <p class="m-0 text-xs text-slate-500">
-                {{ t('OFFER_FLOW.SILENT_HINT') }}
+                <InfoTip :text="t('OFFER_FLOW.SILENT_HINT')" />
               </p>
               <FollowUpPlan
                 :value="

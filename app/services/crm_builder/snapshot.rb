@@ -15,6 +15,7 @@ class CrmBuilder::Snapshot
       'company_tone' => AgentBase::CompanyVoice.get(@account)['tone'].presence,
       'format_notes' => AgentBase::MessageFormat.get(@account)['notes'].presence }
       .merge(CrmBuilder::Extras.snapshot(@account))
+      .merge(CrmBuilder::SurveyForms::KEY => CrmBuilder::SurveyForms.snapshot(@account))
   end
 
   private

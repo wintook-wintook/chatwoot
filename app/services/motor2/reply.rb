@@ -21,7 +21,7 @@ class Motor2::Reply
 
     ProspectLists.promote!(@conversation.contact) # contestó: deja la cuarentena de la lista fría (aunque sea para darse de baja)
     return opt_out! if opt_out_requested?
-    return if TrackingCampaigns::HandoffAttention.seller_owns?(@conversation)
+    return if TrackingCampaigns::HandoffAttention.seller_owns?(@conversation, since: @tracking.created_at)
 
     Motor2::AfterGoal.during(@tracking) { attend } # ya lo había logrado: se le contesta igual
   end

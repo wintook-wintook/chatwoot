@@ -43,8 +43,19 @@ class Messages::MessageBuilder
     return if @params.instance_of?(ActionController::Parameters) || @params[:campaign_touch] != true
 
     @message.content_attributes[:campaign_touch] = true
-    subject = TrackingCampaigns::EmailRepeats.subject_for(@conversation) # un recordatorio con su propio asunto
-    @message.content_attributes[:campaign_subject] = subject if subject
+    subject = TrackingCampaigns::EmailRepeats.subject_for(@conversation) # el de este correo o el de su campaña
+    return unless subject
+
+    @message.content_attributes[:campaign_subject] = subject
+    remember_thread_subject(subject)
+  end
+
+  # Lo que se conteste después en esa conversación sale con «Re: …» de este asunto, no del de una campaña pasada.
+  def remember_thread_subject(subject)
+    attrs = @conversation.additional_attributes.to_h
+    return if attrs['mail_subject'] == subject
+
+    @conversation.update_columns(additional_attributes: attrs.merge('mail_subject' => subject)) # rubocop:disable Rails/SkipsModelValidations
   end
 
   # Extracts content attributes from the given params.

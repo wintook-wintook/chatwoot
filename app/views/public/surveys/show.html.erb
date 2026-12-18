@@ -23,7 +23,7 @@
       <% @survey.questions.each do |q| %>
         <% given = params.dig(:answers, q['key']).to_s %>
         <div class="flex flex-col gap-2 survey-q" data-key="<%= q['key'] %>"
-             <% if q['show_if'] %>data-show-key="<%= q['show_if']['key'] %>" data-show-below="<%= q['show_if']['below'] %>" style="display:none"<% end %>>
+             <% if q['show_if'] %>data-show-key="<%= q['show_if']['key'] %>" data-show-below="<%= q['show_if']['below'] %>" data-show-equals="<%= q['show_if']['equals'] %>" style="display:none"<% end %>>
           <span class="font-medium"><%= q['text'] %> <% unless q['required'] %><span class="text-sm font-normal text-slate-400"><%= t('surveys.public.optional') %></span><% end %></span>
           <% case q['type'] %>
           <% when 'nps', 'ces', 'rating' %>
@@ -77,7 +77,9 @@
         function refresh() {
           form.querySelectorAll('.survey-q[data-show-key]').forEach(function (el) {
             var picked = form.querySelector('input[name="answers[' + el.dataset.showKey + ']"]:checked');
-            el.style.display = picked && Number(picked.value) < Number(el.dataset.showBelow) ? '' : 'none';
+            var equals = el.dataset.showEquals;
+            var show = picked && (equals ? picked.value.toLowerCase() === equals.toLowerCase() : Number(picked.value) < Number(el.dataset.showBelow));
+            el.style.display = show ? '' : 'none';
           });
         }
         form.addEventListener('change', refresh);

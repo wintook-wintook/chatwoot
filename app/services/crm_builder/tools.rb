@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Plan-Constructor-CRM K2 — las herramientas de Dali en modo Constructor (formato de OpenAI). Solo editan el plano.
-module CrmBuilder::Tools
+module CrmBuilder::Tools # rubocop:disable Metrics/ModuleLength -- la definición de la herramienta (2026-12-18: + survey_forms)
   STR = { type: 'string' }.freeze
   LIST = { type: 'array', items: STR }.freeze
 
@@ -27,6 +27,7 @@ module CrmBuilder::Tools
                                                     'false (al prender el módulo se activa solo)' },
     surveys: { type: 'array', description: 'Encuestas para sus clientes (plantillas; prende el módulo Encuestas)',
                items: { type: 'string', enum: Surveys::Presets.all.pluck('preset') } },
+    survey_forms: CrmBuilder::SurveyForms::SCHEMA, # encuestas con sus preguntas (2026-12-18)
     appointment_types: { type: 'array', description: 'Tipos de cita (lista completa): con qué servicios de su catálogo y quién ' \
                                                      'atiende, por nombre; public = página de reservas (prende Agenda avanzada)',
                          items: { type: 'object', required: %w[name],

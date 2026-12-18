@@ -197,7 +197,7 @@
       "TOUCHES_HINT": "0 = only the first message. As soon as they reply, no more reminders go out: the seller takes over.",
       "RESOLVE_DAYS": "If they never reply, their conversation resolves itself after",
       "RESOLVE_DAYS_UNIT": "days from the last message",
-      "RESOLVE_DAYS_HINT": "So they don't stay open in Conversations › «In campaign». 0 = never. If they reply later, the conversation reopens and the AI handles it.",
+      "RESOLVE_DAYS_HINT": "So they don't stay open in Conversations › «Unassigned ▾» › «In campaign». 0 = never. If they reply later, the conversation reopens and the AI handles it.",
       "TEMPLATE_FOR": "Template for reminder {n}",
       "TEMPLATE_PICK": "Choose the approved template",
       "NO_TEMPLATES": "This inbox has no approved templates. Create them in Settings › Inboxes › Templates (or «Create with Dali»).",

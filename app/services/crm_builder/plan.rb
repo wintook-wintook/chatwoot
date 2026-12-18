@@ -61,6 +61,7 @@ module CrmBuilder::Plan
   def types_and_more(raw)
     { 'unit_types' => presets(raw['unit_types'], UnitSales::Presets.all), 'equipment_types' => presets(raw['equipment_types'], Workshop::Presets.all),
       'surveys' => presets(raw['surveys'], Surveys::Presets.all), 'appointment_types' => CrmBuilder::Appointments.normalize(raw['appointment_types']),
+      CrmBuilder::SurveyForms::KEY => CrmBuilder::SurveyForms.normalize(raw[CrmBuilder::SurveyForms::KEY]), # preguntas propias (2026-12-18)
       'agents' => agents(raw['agents']), 'working_hours' => working_hours(raw['working_hours']),
       'requests' => labels(raw['requests'], 20, 200), 'features' => features(raw['features']),
       'summary' => raw['summary'].to_s.strip.first(2000) }

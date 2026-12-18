@@ -120,4 +120,12 @@ RSpec.describe Booking::Engine do
     expect(BookingWaitlistEntry.last).to be_offered
     expect(delivery).to have_received(:deliver).with(include('Pedro').and(include('/reservar/')), subject: anything)
   end
+
+  # 2026-12-18: una bandeja que sigue en UTC no manda; con UTC «martes a las 9» quedaba a las 3 de la mañana.
+  it 'la hora del negocio no toma una bandeja en UTC' do
+    create(:inbox, account: account, timezone: 'UTC')
+    expect(described_class.zone(account).tzinfo.name).to eq('America/Mexico_City')
+    create(:inbox, account: account, timezone: 'America/Bogota')
+    expect(described_class.zone(account).tzinfo.name).to eq('America/Bogota')
+  end
 end

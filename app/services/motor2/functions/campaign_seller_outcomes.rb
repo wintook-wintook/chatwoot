@@ -48,6 +48,9 @@ class Motor2::Functions::CampaignSellerOutcomes
     keep_lead("Agendó una cita: #{when_text}.")
     label('achieved')
     finish("Cita #{when_text}")
+    # Generar citas: si después escribe («¿me das más información?»), la IA le contesta (Motor2::AfterGoal, 2026-12-18).
+    Motor2::AfterGoal.mark!(@tracking, note: "Ya agendó su cita: #{when_text} con #{meeting.organizer&.name || 'el equipo'}.") if
+      Motor2::AfterGoal.booking_kind?(@tracking)
   end
 
   def hand_after_booking(after, meeting)

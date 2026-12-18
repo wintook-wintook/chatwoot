@@ -27,8 +27,12 @@ module TrackingCampaigns::HandoffAttention
     pending.exists?(conversation_id: conversation_id)
   end
 
-  def seller_owns?(conversation)
-    ContactTracking.where(conversation_id: conversation.id).where.not(handoff_attended_at: nil).exists?
+  # since: solo lo atendido desde entonces. Motor2::Reply pasa cuándo empezó su seguimiento: que una persona atendiera
+  # a ese contacto en una campaña pasada no calla a la de hoy (2026-12-18).
+  def seller_owns?(conversation, since: nil)
+    scope = ContactTracking.where(conversation_id: conversation.id).where.not(handoff_attended_at: nil)
+    scope = scope.where(handoff_attended_at: since..) if since
+    scope.exists?
   end
 
   # true si ya lo atendieron (y se marcó).

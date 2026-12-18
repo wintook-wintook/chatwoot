@@ -6,8 +6,11 @@
   .sync: brief (offer_what, facts.hook, valid_until)
 -->
 <script>
+import InfoTip from 'dashboard/components/widgets/InfoTip.vue';
+
 export default {
   name: 'AppointmentsPitch',
+  components: { InfoTip },
   props: {
     brief: { type: Object, required: true },
   },
@@ -37,7 +40,10 @@ export default {
     data-test="appointments-pitch"
   >
     <label class="block mb-0">
-      <span class="field-label">{{ t('WHAT') }}</span>
+      <span class="field-label">
+        {{ t('WHAT') }}
+        <InfoTip :text="t('WHAT_HINT')" />
+      </span>
       <input
         :value="brief.offer_what"
         type="text"
@@ -47,10 +53,12 @@ export default {
         data-test="appointments-what"
         @input="set('offer_what', $event.target.value)"
       />
-      <span class="block text-xs text-slate-500">{{ t('WHAT_HINT') }}</span>
     </label>
     <label class="block mb-0">
-      <span class="field-label">{{ t('HOOK') }}</span>
+      <span class="field-label">
+        {{ t('HOOK') }}
+        <InfoTip :text="t('HOOK_HINT')" />
+      </span>
       <input
         :value="facts.hook"
         type="text"
@@ -60,10 +68,12 @@ export default {
         data-test="appointments-hook"
         @input="setHook($event.target.value)"
       />
-      <span class="block text-xs text-slate-500">{{ t('HOOK_HINT') }}</span>
     </label>
     <label class="flex flex-wrap items-center gap-2 mb-0">
-      <span class="text-sm font-semibold">{{ t('VALID_UNTIL') }}</span>
+      <span class="text-sm font-semibold">
+        {{ t('VALID_UNTIL') }}
+        <InfoTip :text="t('VALID_HINT')" />
+      </span>
       <input
         :value="brief.valid_until"
         type="date"
@@ -71,9 +81,6 @@ export default {
         data-test="appointments-valid"
         @input="set('valid_until', $event.target.value)"
       />
-      <span class="block w-full text-xs text-slate-500">
-        {{ t('VALID_HINT') }}
-      </span>
     </label>
     <p class="m-0 text-xs text-slate-500">{{ t('FLYER_NOTE') }}</p>
   </section>
