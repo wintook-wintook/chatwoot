@@ -12,6 +12,7 @@
 #   fuera de horario (horario de la bandeja → se corre a la siguiente hora en que se puede (sin horario en la bandeja,
 #     o días hábiles)                         de 9 a 19 h de lunes a viernes, en la zona de la bandeja)
 #   llegó al tope de envíos del día         → al día siguiente (el tope cuenta TODOS los toques, no solo los primeros)
+#     (en una cuenta alterna, además 20 al día en toda la cuenta)
 #   otra campaña 2.0 le escribió hace menos → 24 h después de ese mensaje (máximo un mensaje de campañas al día por
 #     de FREQUENCY                            contacto, como Klaviyo y el tope de marketing de WhatsApp); la pantalla
 #                                             lo muestra y «Mandar ya» lo salta una vez (TrackingCampaigns::SendWaits)
@@ -86,7 +87,8 @@ class TrackingCampaigns::SendGate
   end
 
   def wait
-    candidates = [[open_at(@now), 'hours'], [cap_at, 'daily_cap'], [frequency_at, 'frequency']].select { |at, _| at && at > @now + MIN_WAIT }
+    candidates = [[open_at(@now), 'hours'], [cap_at, 'daily_cap'], [alternate_cap_at, 'daily_cap'], [frequency_at, 'frequency']]
+    candidates = candidates.select { |at, _| at && at > @now + MIN_WAIT }
     at, reason = candidates.max_by(&:first)
     return nil unless at
 
@@ -109,6 +111,9 @@ class TrackingCampaigns::SendGate
     sent = @campaign.contact_trackings.where(last_attempt_at: today).where.not(id: @tracking.id).count
     sent >= cap ? today.last + 1.second : nil
   end
+
+  # Cuentas alternas: 20 toques de campaña al día en toda la cuenta (Alternates::Limits).
+  def alternate_cap_at = Alternates::Limits.sends_wait_until(@tracking, now: @now, zone: zone)
 
   # Otra campaña 2.0 (de verdad) le escribió hace menos de FREQUENCY. «Mandar ya» (TrackingCampaigns::SendWaits) la salta.
   def frequency_at

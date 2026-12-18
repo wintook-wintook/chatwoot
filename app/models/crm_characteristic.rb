@@ -42,13 +42,22 @@ class CrmCharacteristic < ApplicationRecord
     I18n.transliterate(value.to_s.squish).downcase
   end
 
-  # Artículos que la usan en cualquiera de sus tres lugares.
-  def articles
-    CrmArticle.where(account_id: account_id)
-              .where('characteristic1_id = :id OR characteristic2_id = :id OR characteristic3_id = :id', id: id)
+  # Productos del catálogo que la usan en cualquiera de sus tres lugares.
+  def catalog_items
+    using_it(CatalogItem)
+  end
+
+  # Para no borrarla: los productos y, mientras exista la tabla, los crm_articles (también la apuntan).
+  def articles_count
+    catalog_items.count + using_it(CrmArticle).count
   end
 
   private
+
+  def using_it(model)
+    model.where(account_id: account_id)
+         .where('characteristic1_id = :id OR characteristic2_id = :id OR characteristic3_id = :id', id: id)
+  end
 
   # master2 `utils.validate`: «Color» y «Cólor» son la misma (las mayúsculas ya las cuida CrmCatalogEntry).
   def name_unique_without_accents

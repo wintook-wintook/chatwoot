@@ -1,0 +1,30 @@
+{
+  "AGENT_DEMOS": {
+    "BUTTON": "Share test",
+    "TITLE": "Share a test of the agent",
+    "DESCRIPTION": "A link so a prospect can chat with this agent from their phone or computer, without WhatsApp or Telegram. Appointments are simulated and each chat is saved in Conversations, in the «Agent tests» inbox.",
+    "NAME": "For whom (optional)",
+    "NAME_PLACEHOLDER": "E.g. Demo for Pérez Workshop",
+    "DAYS": "Days valid",
+    "DAYS_SHORT": "days",
+    "MAX_MESSAGES": "Messages per chat",
+    "CREATE": "Create link",
+    "HINT": "The link is copied when created. If you reply in its conversation, the agent goes quiet and your message shows on the prospect's page.",
+    "EMPTY": "This agent has no links yet.",
+    "UNTIL": "Expires on {date}",
+    "EXPIRED": "Expired",
+    "OFF": "Off",
+    "STATS": "{opens} opens · {chats} chats",
+    "COPY": "Copy link",
+    "COPIED": "Link copied",
+    "WHATSAPP": "Send by WhatsApp",
+    "WHATSAPP_TEXT": "Here is a test of our agent {agent}: chat with it as if you were a customer. {url}",
+    "QR": "QR code",
+    "EXTEND": "Extend",
+    "TURN_OFF": "Turn off",
+    "TURN_ON": "Turn on",
+    "SAVED": "Link saved",
+    "ERROR": "The link could not be saved",
+    "SEE_CHATS": "See the chats in Conversations"
+  }
+}

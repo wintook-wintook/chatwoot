@@ -42,6 +42,12 @@ export const ASSIGNEE_TYPE_TAB_PERMISSIONS = {
       CONVERSATION_UNASSIGNED_PERMISSIONS,
     ],
   },
+  // «En campaña» (2026-12-18): las conversaciones que una campaña sigue atendiendo; solo Administrador y Supervisor
+  // (allowedAssigneeTabs). El servidor también lo revisa.
+  campaign: {
+    count: 'campaignCount',
+    permissions: [...ROLES, MANAGE_ALL_CONVERSATION_PERMISSIONS],
+  },
   all: {
     count: 'allCount',
     permissions: [

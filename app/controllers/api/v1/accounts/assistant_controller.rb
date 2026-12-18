@@ -27,7 +27,11 @@ class Api::V1::Accounts::AssistantController < Api::V1::Accounts::BaseController
     content = params[:content].to_s.strip.first(MAX_CONTENT)
     return render json: { error: 'Escribe algo' }, status: :unprocessable_entity if content.blank?
 
-    message = Assistant::Chat.new(thread: @thread, grant: access_grant, zone: zone, context: context_params).reply(content)
+    return render json: { error: alternate_dali_limit }, status: :unprocessable_entity if alternate_dali_full?
+
+    message = Alternates::Limits.dali do
+      Assistant::Chat.new(thread: @thread, grant: access_grant, zone: zone, context: context_params).reply(content)
+    end
     render json: { message: message, messages: @thread.messages.last(2) }
   end
 
@@ -101,6 +105,17 @@ class Api::V1::Accounts::AssistantController < Api::V1::Accounts::BaseController
   end
 
   private
+
+  # Cuentas alternas: 50 preguntas a Dali al día (cada pregunta cuenta una vez).
+  def alternate_dali_full?
+    return false unless Current.account.alternate?
+    return true unless Alternates.ai_available?(Current.account, :dali)
+
+    Alternates.count_ai!(Current.account, :dali)
+    false
+  end
+
+  def alternate_dali_limit = I18n.t('alternates.errors.dali', limit: Alternates::DALI_DAILY)
 
   def set_thread
     @thread = AssistantThread.current_for(Current.account, current_user)

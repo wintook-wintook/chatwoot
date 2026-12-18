@@ -50,8 +50,8 @@
         "ABOUT": "Productos de tu Catálogo con su promoción."
       },
       "appointments": {
-        "TITLE": "Generar citas",
-        "ABOUT": "Presenta lo que haces para que agende una cita."
+        "TITLE": "Conseguir prospectos",
+        "ABOUT": "Al que le interesa le pregunta, le agenda o lo pasa, y crea la oportunidad."
       },
       "invite": {
         "TITLE": "Invitar",
@@ -195,6 +195,9 @@
       "HOURS": "horas",
       "DAYS": "días",
       "TOUCHES_HINT": "0 = solo el primer mensaje. En cuanto contesta, ya no salen más recordatorios: lo atiende la IA.",
+      "RESOLVE_DAYS": "Si nunca contesta, su conversación se resuelve sola a los",
+      "RESOLVE_DAYS_UNIT": "días del último mensaje",
+      "RESOLVE_DAYS_HINT": "Así no se quedan abiertas en Conversaciones › «No asignadas ▾» › «En campaña». 0 = no se resuelve sola. Si después contesta, la conversación se reabre y la IA la atiende.",
       "TEMPLATE_FOR": "Plantilla del recordatorio {n}",
       "TEMPLATE_PICK": "Elige la plantilla aprobada",
       "NO_TEMPLATES": "Esta bandeja no tiene plantillas aprobadas. Créalas en Ajustes › Bandejas › Plantillas (o con «Crear con Dali»).",
@@ -433,9 +436,17 @@
       "CAP": "hasta {n} al día",
       "NO_CAP": "sin tope por día",
       "WARMUP": "calentando el dominio",
-      "FROM": "Vienen de las reglas de envío de la bandeja «{inbox}» (Ajustes › Bandejas › Reglas de envío). Aquí abajo, y en «Cuándo y lanzar», las cambias solo para esta campaña.",
-      "FROM_QUICK": "Vienen de las reglas de envío de la bandeja «{inbox}» (Ajustes › Bandejas › Reglas de envío). Para cambiarlas solo en esta campaña: Ver todos los ajustes.",
-      "ALL_CHANNELS": "Contar también las campañas de otros canales"
+      "FROM_QUICK": "Tomadas de la bandeja «{inbox}». Para cambiarlas solo en esta campaña: Ver todos los ajustes.",
+      "ALL_CHANNELS": "Contar también las campañas de otros canales",
+      "BOX_TITLE": "Reglas de envío",
+      "FROM_INBOX": "Tomadas de la bandeja «{inbox}» (Ajustes › Bandejas › Reglas de envío). Cámbialas aquí solo para esta campaña.",
+      "OWN_ONLY": "Las de esta campaña (elige el canal para tomar las de su bandeja).",
+      "OWN": "Solo esta campaña",
+      "BACK": "regresar al de la bandeja: {value}",
+      "DIFFERS": "Esta campaña tiene {n} regla(s) distinta(s) a su bandeja.",
+      "USE_INBOX": "Usar todas las de la bandeja",
+      "NO_WARMUP": "sin calentar el dominio",
+      "RESTING": "{n} de los que le llegan no la recibirán: otra campaña les escribió hace menos de {days} días. El descanso se cambia en «Pruébalo y lanza» › Reglas de envío."
     },
     "RESULTS": {
       "TITLE": "Campaña",
@@ -465,7 +476,9 @@
         "relayed": "Pasaron al relevo",
         "appointment": "Con cita",
         "quotes": "Cotizaciones",
-        "won": "Ganadas"
+        "won": "Ganadas",
+        "leads": "Prospectos",
+        "opportunities": "Oportunidades"
       },
       "MONEY": "Ventas de la campaña",
       "QUOTED": "Cotizado: {total} ({n})",
@@ -546,7 +559,9 @@
         "choice_book": "Quisieron agendar (botón del correo)",
         "choice_doubts": "Tienen dudas (botón del correo)",
         "choice_not_now": "Por ahora no (botón del correo)",
-        "choice_unsubscribe": "No quieren más correos (botón del correo)"
+        "choice_unsubscribe": "No quieren más correos (botón del correo)",
+        "leads": "Prospectos (pasados o con cita)",
+        "opportunities": "Oportunidades creadas"
       },
       "CLOSE": "Cerrar",
       "LIST_TITLE": "Lista «{name}»",
@@ -607,7 +622,8 @@
       },
       "NOT_LAUNCHED_TEST": "Aún no se ha lanzado; la prueba real es aparte. Por eso no hay «Pausar»: lánzala desde «Editar › Pruébalo y lanza».",
       "REACH_HINT": "Como las palomitas de WhatsApp. También cuenta como visto si contestó o dio clic, porque hay quien apaga la confirmación de lectura: esos salen en «Entregado, sin leer» aunque lo hayan leído.",
-      "REACH_HINT_EMAIL": "En correo no hay palomitas: «Lo vieron» son los que contestaron o dieron clic en una liga."
+      "REACH_HINT_EMAIL": "En correo no hay palomitas: «Lo vieron» son los que contestaron o dieron clic en una liga.",
+      "LEAD_IN_PLAY": "En oportunidades: {total} ({n})"
     },
     "LIST": {
       "HINT": "Para una audiencia que no te conoce. La lista se limpia antes de crear nada: sin correo o mal escrito, repetidos, de rol (info@, ventas@…), que se dieron de baja o rebotaron antes y dominios que no reciben correo. Si el correo ya es de un contacto tuyo, se usa ese. Los nuevos quedan en cuarentena: no salen en Contactos hasta que contestan o dan clic; los que nunca contestan se borran solos.",
@@ -846,7 +862,7 @@
       "SURVEY_EMPTY": "Escribe las preguntas en «La campaña».",
       "AFTER": {
         "offer": "Después: la IA resuelve sus dudas y lo lleva al cierre; cuando lo quiere, pasa a quien elegiste, cotiza o agenda.",
-        "appointments": "Después: la IA resuelve sus dudas y le ofrece la cita; si prefiere, lo pasa a quien elegiste.",
+        "appointments": "Después: la IA resuelve sus dudas y, si le interesa, sigue lo que elegiste en «Cuando le interesa».",
         "reactivate": "Después: resuelve sus dudas y lo lleva al cierre; cuando lo quiere, pasa a quien elegiste.",
         "renew": "Después: resuelve sus dudas y lo lleva a renovar; cuando acepta, pasa a quien elegiste o cotiza.",
         "invite": "Después: resuelve sus dudas y le pregunta si va; queda «Confirmó» o «No va» en la lista del evento.",
@@ -868,7 +884,13 @@
         "due_amount": "Su monto",
         "offer_until": "Vigencia de la promoción",
         "ai": "La IA (con el texto del aviso)",
-        "event_link": "Liga del evento"
+        "event_link": "Liga del evento",
+        "notice_when": "Cuándo termina (hoy o mañana)",
+        "campaign_link": "Liga de la campaña",
+        "appointment_date": "Día y hora de la cita",
+        "appointment_with": "Con quién es la cita",
+        "appointment_place": "Lugar de la cita",
+        "appointment_link": "Liga de la videollamada"
       },
       "PREVIEW": {
         "STEP_1": "Primer mensaje",
@@ -904,7 +926,11 @@
       "SAME_TEMPLATE": "La misma del primer mensaje",
       "FIXED_TEXT_EMPTY": "Falta este texto: escríbelo o elige de dónde sale.",
       "SOURCES_SAMPLE": {
-        "ai": "[lo escribe la IA]"
+        "ai": "[lo escribe la IA]",
+        "notice_when": "mañana",
+        "appointment_date": "viernes 18 de diciembre, 10:00",
+        "appointment_with": "Ana",
+        "appointment_place": "Tu domicilio"
       }
     },
     "KNOWLEDGE": {
@@ -1318,7 +1344,7 @@
         "campaign": "Cómo la llaman ustedes, por dónde sale, qué haces y el gancho para la cita (si hay).",
         "audience": "A quién le llega. Abajo ves cuántos son y a quién no le llegaría.",
         "messages": "El primer mensaje, quién lo manda, cuándo sale y los recordatorios a quien no contesta.",
-        "interest": "Cuando el cliente diga que le interesa, ¿qué hace la IA? Lo normal es agendarle la cita; sin marcarla, lo pasa a una persona.",
+        "interest": "Cuando el cliente diga que le interesa, ¿qué hace la IA? Marca lo que quieras: preguntarle, crear la oportunidad y agendarle una cita; sin cita, lo pasa a una persona.",
         "knows": "Con esto contesta la IA: qué haces, para quién, por qué elegirte. Lo que no esté aquí ni en sus fuentes, dice que no lo tiene.",
         "talk": "Qué hace si no sabe algo, a quién pasa al que pide una persona y qué contesta en cada momento.",
         "files": "El flyer o tu presentación: ponle a cada uno qué es y cuándo va. Acompañan, pero la IA no los ve.",
@@ -1345,9 +1371,30 @@
       "INTEREST": {
         "ABOUT": {
           "appointment": "Lo normal aquí. La IA le ofrece horarios y agenda con el tipo de cita o en el calendario de quien elijas.",
-          "relay": "Si prefieres que alguien del equipo le llame y acuerde la cita. La IA resuelve sus dudas y lo pasa."
+          "relay": "Si prefieres que alguien del equipo lo contacte. La IA resuelve sus dudas y lo pasa."
         },
-        "RELAY_ALWAYS": "Sin cita, la IA resuelve sus dudas y lo pasa a una persona para que le llame y acuerde la cita:"
+        "RELAY_ALWAYS": "Sin cita, la IA resuelve sus dudas y lo pasa a una persona para que lo contacte:"
+      },
+      "LEAD": {
+        "ASK": "Hacerle unas preguntas",
+        "ASK_ABOUT": "Para que el vendedor ya sepa qué necesita. Solo se las hace a quien ya dijo que le interesa.",
+        "ASK_PLACEHOLDER": "Ej. ¿En qué ciudad estás?",
+        "ADD": "+ Agregar pregunta",
+        "REMOVE": "Quitar la pregunta",
+        "NO_QUESTIONS": "Escribe al menos una; si no, sigue sin preguntarle.",
+        "ASK_HINT": "Hasta 4; con 2 o 3 cortas contesta más gente. Si deja de contestar, se pasa a una persona con lo que alcanzó a decir.",
+        "OPPORTUNITY": "Crear la oportunidad",
+        "OPPORTUNITY_ABOUT": "Al pasarlo o agendar, queda en tus oportunidades con lo que contestó. Si ya tiene una abierta, se usa esa.",
+        "NO_TYPES": "Tu cuenta no tiene un tipo de oportunidad de venta: agrégalo en Ajustes.",
+        "TYPE": "Tipo de oportunidad",
+        "SELLER": "¿A quién se le asigna?",
+        "SELLER_AUTO": "A quien la atienda (automático)",
+        "SUGGESTED_1": "¿Qué es lo que necesitas?",
+        "SUGGESTED_2": "¿Para cuándo lo necesitas?",
+        "SUMMARY_ASK_ONE": "Primero, al que le interesa le hace 1 pregunta.",
+        "SUMMARY_ASK": "Primero, al que le interesa le hace {n} preguntas.",
+        "SUMMARY_OPPORTUNITY": "También crea la oportunidad con lo que contestó.",
+        "SUMMARY_OPPORTUNITY_FOR": "También crea la oportunidad con lo que contestó, para {name}."
       }
     },
     "REACT_FLOW": {
@@ -1653,7 +1700,7 @@
       "later": "En otra fecha",
       "HOURS": "Solo en horario de atención",
       "HOURS_HINT": "El de la bandeja; si no tiene, de 9 a 19 h de lunes a viernes.",
-      "LIMITS": "Límites (opcional)",
+      "LIMITS": "Cuándo termina (opcional)",
       "CAP": "Máximo de mensajes por día",
       "NO_CAP": "Sin máximo",
       "REST": "No escribirle si otra campaña le escribió hace menos de",

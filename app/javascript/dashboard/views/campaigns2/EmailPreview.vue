@@ -1,7 +1,7 @@
 <!--
   Campaña con Vendedor IA — cómo se ve el correo del toque en la bandeja del contacto (asunto, remitente, bloques y
   firma), con las variables llenas de ejemplo ({{contacto}}, {{empresa}}, {{oferta}}, {{que_vence}}…).
-  Generar citas: al final, los botones del correo (agendar / dudas / no: TrackingCampaigns::EmailChoices).
+  Conseguir prospectos: al final, los botones del correo (agendar / dudas / no: TrackingCampaigns::EmailChoices).
 -->
 <script>
 import { fillCampaignText, sampleValues } from './campaignFlow';
@@ -31,7 +31,7 @@ export default {
         (onlyImages(this.blocks) && this.imageText === 'above')
       );
     },
-    // Generar citas: los botones prendidos, con su texto.
+    // Conseguir prospectos: los botones prendidos, con su texto.
     choices() {
       const set = this.brief.email_choices;
       if (this.brief.kind !== 'appointments' || !set) return [];

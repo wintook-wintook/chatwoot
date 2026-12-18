@@ -1,0 +1,51 @@
+{
+  "ALTERNATES": {
+    "BADGE": "Alternate",
+    "ADD": "+ Alternate account",
+    "MANAGE": "Manage",
+    "ENTER": "Enter",
+    "NO_ACCESS": "You are not on the list",
+    "UNCONFIRMED": "Confirm your email to create alternate accounts.",
+    "HINT": "An alternate account is for practice or demos without touching your main account. Up to 50 contacts.",
+    "FORM": {
+      "CREATE_TITLE": "New alternate account",
+      "EDIT_TITLE": "Alternate account «{name}»",
+      "DESCRIPTION": "To practice, try how each role sees things or run demos. It uses the AI of your main account and has limits: 50 contacts, 2 inboxes and 20 campaign sends a day. If nobody enters in 30 days you get a notice, and after 45 it is deleted.",
+      "NAME": "Name",
+      "NAME_PLACEHOLDER": "E.g. Workshop demo, Sales practice",
+      "USERS": "Who can enter",
+      "USERS_HINT": "Only users of this account. When entering, each one chooses a role.",
+      "YOU": "you",
+      "SAVE": "Save",
+      "CREATE": "Create alternate account",
+      "CANCEL": "Cancel",
+      "CREATED": "Alternate account created",
+      "SAVED": "Alternate account saved",
+      "ERROR": "The alternate account could not be saved",
+      "CONTACTS": "{count} of {limit} contacts",
+      "LAST_USED": "Last used: {date}"
+    },
+    "DELETE": {
+      "BUTTON": "Delete alternate account",
+      "TITLE": "Delete «{name}»",
+      "MESSAGE": "It is deleted with everything in it (contacts, conversations, settings). This cannot be undone. Type its name to confirm.",
+      "CONFIRM": "Delete",
+      "DONE": "The alternate account is being deleted",
+      "ERROR": "The alternate account could not be deleted"
+    },
+    "ROLE": {
+      "TITLE": "Which role do you want to enter with?",
+      "DESCRIPTION": "You enter «{name}» seeing what that role sees. You can change it anytime from the bar above.",
+      "ERROR": "Could not enter with that role"
+    },
+    "BANNER": {
+      "TEXT": "Alternate account of {parent}",
+      "ROLE": "You entered as {role}",
+      "CHANGE_ROLE": "Change role",
+      "BACK": "Back to {parent}",
+      "CONTACTS_FULL": "You reached {limit} contacts, the limit of an alternate account.",
+      "AI_FULL": "Today's AI uses in this alternate account are used up; they reset tomorrow."
+    },
+    "GOOGLE_NOTICE": "You are in an alternate account: what you connect here is your real Google and creates real events or files."
+  }
+}

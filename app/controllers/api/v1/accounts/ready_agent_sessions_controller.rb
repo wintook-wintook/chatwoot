@@ -3,6 +3,7 @@
 # El agente listo en una conversación: «Atendida por Sofi» con Pausar / Reanudar.
 # GET   /ready_agent_sessions?conversation_id=   la plática viva o la última (o nada)
 # PATCH /ready_agent_sessions/:id/pause | resume | cancel_follow_up (no más recordatorios: Motor2::FollowUp)
+# POST  /ready_agent_sessions/take { conversation_id }   «La atiendo yo» (Conversations::TakeFromAi)
 # Desde §11.14.5 los agentes de función (motor 2.0) atienden con un contact_tracking: su id viaja
 # como «t<id>». Las sesiones de antes (ready_agent_sessions) se siguen viendo mientras existan.
 class Api::V1::Accounts::ReadyAgentSessionsController < Api::V1::Accounts::BaseController
@@ -25,6 +26,15 @@ class Api::V1::Accounts::ReadyAgentSessionsController < Api::V1::Accounts::BaseC
     change(:resume)
   end
 
+  # «La atiendo yo» (2026-12-18): POST /ready_agent_sessions/take { conversation_id } — pausa a la IA y te la asigna.
+  def take
+    conversation = visible_conversations.find_by!(display_id: params[:conversation_id])
+    return render json: { error: I18n.t('take_from_ai.forbidden') }, status: :forbidden unless can_take?(conversation)
+
+    paused = Conversations::TakeFromAi.new(conversation, current_user).call
+    render json: { paused: paused, assignee_id: current_user.id }
+  end
+
   def cancel_follow_up
     tracking = function_trackings.find(params[:id].to_s[TRACKING, 1])
     return render_access_denied unless visible_conversations.exists?(id: tracking.conversation_id)
@@ -37,6 +47,13 @@ class Api::V1::Accounts::ReadyAgentSessionsController < Api::V1::Accounts::BaseC
 
   def visible_conversations
     access_grant.conversations(Current.account.conversations)
+  end
+
+  # Tomarla sin dueño pide «tomar las sin asignar»; quitársela a otro, «asignar a otra persona».
+  def can_take?(conversation)
+    return true if access_grant.admin? || conversation.assignee_id == current_user.id
+
+    conversation.assignee_id.nil? ? access_grant.can?(:take_unassigned) : access_grant.can?(:reassign)
   end
 
   def function_trackings
@@ -88,6 +105,7 @@ class Api::V1::Accounts::ReadyAgentSessionsController < Api::V1::Accounts::BaseC
     state = tracking.motor2_state.to_h
     { id: "t#{tracking.id}", status: status, outcome: tracking.outcome, answers: state['answers'].to_h, updated_at: tracking.updated_at,
       agent: { id: template.id, name: template.name, kind: template.agent_function }, log: [],
+      campaign: tracking.tracking_campaign && { id: tracking.tracking_campaign_id, name: tracking.tracking_campaign.name },
       next_touch: Motor2::FollowUp.next_touch(tracking) }
   end
 

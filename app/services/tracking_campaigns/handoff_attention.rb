@@ -27,8 +27,12 @@ module TrackingCampaigns::HandoffAttention
     pending.exists?(conversation_id: conversation_id)
   end
 
-  def seller_owns?(conversation)
-    ContactTracking.where(conversation_id: conversation.id).where.not(handoff_attended_at: nil).exists?
+  # since: solo lo atendido desde entonces. Motor2::Reply pasa cuándo empezó su seguimiento: que una persona atendiera
+  # a ese contacto en una campaña pasada no calla a la de hoy (2026-12-18).
+  def seller_owns?(conversation, since: nil)
+    scope = ContactTracking.where(conversation_id: conversation.id).where.not(handoff_attended_at: nil)
+    scope = scope.where(handoff_attended_at: since..) if since
+    scope.exists?
   end
 
   # true si ya lo atendieron (y se marcó).
@@ -46,11 +50,21 @@ module TrackingCampaigns::HandoffAttention
     [first_human_message(tracking), first_manual_move(tracking)].compact.min
   end
 
+  # 2026-12-17: lo que manda la IA o cualquier campaña (ai_agent, campaign_touch) tampoco es una persona. Antes el toque
+  # de OTRA campaña a la misma conversación contaba como «Kareli atendió al interesado» y la IA dejaba de contestar.
+  AI_MARKS = %w[ai_agent campaign_touch].freeze
+
   def first_human_message(tracking)
-    touches = TrackingDelivery.where(contact_tracking_id: tracking.id).where.not(message_id: nil).select(:message_id)
+    trackings = ContactTracking.where(conversation_id: tracking.conversation_id).select(:id)
+    touches = TrackingDelivery.where(contact_tracking_id: trackings).where.not(message_id: nil).select(:message_id)
     tracking.conversation.messages.outgoing.where(private: false, sender_type: 'User')
             .where('messages.created_at > ?', tracking.handed_off_at).where.not(id: touches).order(:created_at)
-            .detect { |message| !message.content_attributes.to_h.keys.map(&:to_s).intersect?(BOT_MARKS) }&.created_at
+            .detect { |message| human?(message) }&.created_at
+  end
+
+  def human?(message)
+    attributes = message.content_attributes.to_h
+    !attributes.keys.map(&:to_s).intersect?(BOT_MARKS) && AI_MARKS.none? { |key| attributes[key] || attributes[key.to_sym] }
   end
 
   # La entrega misma mueve la tarjeta a la columna de entrega: esa no cuenta.
@@ -63,8 +77,12 @@ module TrackingCampaigns::HandoffAttention
 
   def note(tracking)
     conversation = tracking.conversation
-    seller = conversation.assignee&.name || I18n.t('tracking_campaigns.hand_off.someone')
+    # En el idioma de la cuenta (corre en un job: sin esto salía en inglés).
+    content = I18n.with_locale(conversation.account.locale.presence || I18n.default_locale) do
+      seller = conversation.assignee&.name || I18n.t('tracking_campaigns.hand_off.someone')
+      I18n.t('tracking_campaigns.hand_off.attended', seller: seller)
+    end
     conversation.messages.create!(account_id: conversation.account_id, inbox_id: conversation.inbox_id, message_type: :activity,
-                                  content: I18n.t('tracking_campaigns.hand_off.attended', seller: seller))
+                                  content: content)
   end
 end

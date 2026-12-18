@@ -39,19 +39,22 @@ class InventoryUnitsAPI extends ApiClient {
     return axios.post(`${this.url}/${id}/photos/${photoId}/cover`);
   }
 
-  exportUrl(unitTypeId) {
-    return `${this.url}/export?unit_type_id=${unitTypeId}`;
+  // Excel (.xlsx) con las unidades, o la plantilla vacía con las columnas del tipo.
+  exportXlsx(unitTypeId) {
+    return axios.get(
+      `${this.url}/export?unit_type_id=${unitTypeId}&format_type=xlsx`,
+      { responseType: 'blob' }
+    );
   }
 
-  exportCsv(unitTypeId) {
-    return axios.get(this.exportUrl(unitTypeId), { responseType: 'blob' });
-  }
-
-  // → { created, updated, errors: [{ line, error }] }
-  importCsv(unitTypeId, file) {
+  // Excel o CSV. mapping { índice: destino }: lo que el usuario eligió para cada columna. preview: no guarda.
+  // → { created, updated, skipped, errors: [{ line, error }], warnings, [preview] columns, targets, rows }
+  importFile(unitTypeId, file, { mapping = null, preview = false } = {}) {
     const form = new FormData();
     form.append('unit_type_id', unitTypeId);
     form.append('file', file);
+    if (mapping) form.append('mapping', JSON.stringify(mapping));
+    if (preview) form.append('preview', 'true');
     return axios.post(`${this.url}/import`, form);
   }
 }

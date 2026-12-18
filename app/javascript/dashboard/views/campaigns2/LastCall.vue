@@ -5,15 +5,19 @@
 -->
 <script>
 import MessageChoice from './MessageChoice.vue';
+import NoticeTemplateVars from './NoticeTemplateVars.vue';
+import { sampleValues } from './campaignFlow';
 import TemplateEye from '../readyAgents/TemplateEye.vue';
 
 export default {
   name: 'LastCall',
-  components: { MessageChoice, TemplateEye },
+  components: { MessageChoice, NoticeTemplateVars, TemplateEye },
   props: {
     brief: { type: Object, required: true },
     isWhatsapp: { type: Boolean, default: false },
     templates: { type: Array, default: () => [] },
+    // Las plantillas con su texto ({ name, body }), para elegir de dónde sale cada variable.
+    templateObjects: { type: Array, default: () => [] },
     campaignId: { type: Number, default: null },
     save: { type: Function, default: null },
   },
@@ -25,6 +29,14 @@ export default {
       return Number.isNaN(date.getTime())
         ? this.brief.valid_until
         : date.toLocaleDateString('es-MX', { day: 'numeric', month: 'long' });
+    },
+    samples() {
+      const link = (this.brief.links || []).find(l => l.use === 'package');
+      return {
+        ...sampleValues(this.brief),
+        notice_when: this.$t('CAMPAIGNS2.FLOW.SOURCES_SAMPLE.notice_when'),
+        campaign_link: (link && link.url) || '',
+      };
     },
     config() {
       return {
@@ -109,6 +121,15 @@ export default {
           {{ t('TEMPLATE_HINT') }}
         </span>
       </label>
+      <NoticeTemplateVars
+        v-if="isWhatsapp"
+        kind="last_call"
+        :name="config.template"
+        :templates="templateObjects"
+        :value="config.template_vars"
+        :samples="samples"
+        @input="set('template_vars', $event)"
+      />
     </template>
   </section>
 </template>

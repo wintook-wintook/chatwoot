@@ -22,8 +22,13 @@ module Motor2::Functions::AgentJson
     { id: template.id, kind: template.agent_function, name: template.name, display_name: template.customer_display_name,
       enabled: template.attending, inbox_ids: Array(template.attend_inbox_ids).map(&:to_i), testing: template.testing,
       settings: settings(motor2),
-      sources: Array(motor2['sources']), created_at: template.created_at }
+      sources: Array(motor2['sources']), missing_sources: missing_sources(template, motor2), created_at: template.created_at }
       .merge(sessions(template)).merge(channel(template))
+  end
+
+  # Fuentes que ya no existen (2026-12-17): se avisa en su tarjeta y en su asistente.
+  def missing_sources(template, motor2)
+    Motor2::SourceMap.new(template.account).missing(Array(motor2['sources']) + [motor2.dig('answers', 'price_source')])
   end
 
   # «Vendedor de campaña»: por dónde escribe y sus toques (Motor2::Functions::Form#assign_channel).

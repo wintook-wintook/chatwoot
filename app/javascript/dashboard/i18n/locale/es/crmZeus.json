@@ -573,27 +573,23 @@
       "SHOW_KIT_COMPONENTS": "Mostrar los componentes de los kits en la cotización que ve el cliente",
       "SHOW_KIT_COMPONENTS_HINT": "En la página de la cotización (Imprimir / PDF y el enlace que se le manda) cada kit lista sus componentes debajo, sin precio. Si está apagado solo se ve el kit.",
       "ERP_TITLE": "Sincronización con el ERP",
-      "ERP_CONNECTION": "Conexión ERP de la que se sincroniza",
-      "ERP_NONE": "— Sin sincronización —",
-      "ERP_INACTIVE": "(inactiva)",
-      "ERP_CONNECTION_HINT": "El tipo de ERP (Contpaq, MyBusiness POS, Microsip o SAE) sale de la conexión. Cada registro sincronizado queda ligado a la base de esa conexión: no la cambies por la de otra empresa.",
-      "ERP_NO_CONNECTIONS": "No hay conexiones de Contpaq, MyBusiness POS, Microsip o SAE. Dalas de alta en Bases de conocimiento → Conexión ERP.",
+      "ERP_CONNECTION": "Conexión con el ERP",
+      "ERP_NONE": "Todavía no hay conexión con el ERP.",
+      "ERP_CONFIGURE": "Se configura en Ajustes › Integraciones › Sistema administrativo (ERP)",
       "QUOTES_TITLE": "Cotizaciones",
       "ERP_TYPES": {
         "CONTPAQ": "CONTPAQi",
         "MYBUSINESS": "MyBusiness POS",
         "MICROSIP": "Microsip",
         "SAE": "Aspel SAE"
-      },
-      "ERP_CHANGE_TITLE": "Cambiar la conexión ERP",
-      "ERP_CHANGE_OK": "Cambiar",
-      "ERP_CHANGE_CONFIRM": "Ya hay {count} registros ligados al ERP. Si la nueva conexión es de la misma empresa (por ejemplo, cambió el servidor), todo sigue igual. Si es de otra empresa, la sincronización se detendrá hasta que uses «Desligar todo»."
+      }
     },
     "SYNC": {
       "DESCRIPTION": "Trae del ERP de Parámetros los catálogos, artículos y clientes. El ERP manda: lo que ya existe en Wintook se actualiza y queda ligado al registro del ERP.",
       "ADMIN_ONLY": "Solo el Administrador puede sincronizar.",
       "TABS": {
         "CATALOGS": "Catálogos",
+        "SELLERS": "Vendedores",
         "ARTICLES": "Artículos",
         "CUSTOMERS": "Clientes"
       },
@@ -607,17 +603,48 @@
       "NO_DATA": "No hay datos a sincronizar.",
       "COMPANY": "Empresa: {name} · RFC {rfc}",
       "UNLINK": "Desligar todo",
-      "UNLINK_CONFIRM": "Se quitará la liga con el ERP de todos los registros (los datos se conservan) y se olvidará la empresa sincronizada. La próxima sincronización ligará de nuevo, por nombre, con la empresa de la conexión actual.",
+      "UNLINK_CONFIRM": "Se quitará la liga con el ERP de todos los registros (los datos se conservan) y se olvidará la empresa sincronizada. La próxima sincronización ligará de nuevo, por nombre, con la empresa de la conexión actual; los vendedores se ligan otra vez en su pestaña.",
       "UNLINKED": "Se quitaron las ligas con el ERP. Ya puedes sincronizar con la nueva empresa.",
+      "SELLERS": {
+        "DESCRIPTION": "Elige qué usuario de Wintook es cada vendedor del ERP. Un usuario solo puede tener un vendedor y puede haber vendedores sin usuario. Si falta alguien, dalo de alta en Agentes y después lígalo aquí.",
+        "LOADING": "Leyendo los vendedores del ERP…",
+        "EMPTY": "El ERP no tiene vendedores.",
+        "ERP_SELLER": "Vendedor del ERP",
+        "USER": "Usuario de Wintook",
+        "NO_USER": "Sin usuario",
+        "PROPOSE": "Proponer por nombre",
+        "PROPOSED": "Se propusieron {count}. Revisa y guarda.",
+        "NOTHING_PROPOSED": "Ningún vendedor sin usuario coincide por nombre.",
+        "SAVE": "Guardar ligas",
+        "SAVED": "Ligas guardadas.",
+        "RELOAD": "Volver a leer",
+        "UNSAVED": "Hay cambios sin guardar."
+      },
+      "FILTERS": {
+        "CLASSIFICATION": "Clasificación",
+        "ALL_CLASSIFICATIONS": "Todas",
+        "DATE": "Fecha de última sincronización",
+        "DATE_HINT": "Trae los artículos que nunca se han sincronizado o que se sincronizaron antes de este día.",
+        "ALL": "Todos",
+        "FIRST": "Los primeros",
+        "RECORDS": "registros",
+        "CODE": "Código",
+        "CODE_REQUIRED": "Escribe el código del artículo.",
+        "DATE_REQUIRED": "Elige la fecha de última sincronización.",
+        "LIMIT_INVALID": "Escribe una cantidad de registros mayor que cero."
+      },
       "SECTIONS": {
+        "ARTICLES": "Artículos",
+        "RETIRED_ARTICLES": "Artículos dados de baja en el ERP",
         "PRICE_LISTS": "Listas de precios",
         "WAREHOUSES": "Almacenes",
-        "SELLERS": "Vendedores",
         "CURRENCIES": "Monedas",
         "CUSTOMER_TYPES": "Tipos de cliente",
         "RATINGS": "Calificaciones",
         "CHARACTERISTICS": "Características",
-        "CHARACTERISTIC_VALUES": "Valores de características"
+        "CHARACTERISTIC_VALUES": "Valores de características",
+        "CUSTOMERS": "Clientes",
+        "RETIRED_CUSTOMERS": "Clientes dados de baja en el ERP"
       }
     }
   }

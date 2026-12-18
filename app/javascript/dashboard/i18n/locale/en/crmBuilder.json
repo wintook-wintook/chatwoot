@@ -25,6 +25,8 @@
     "PLAN_HINT": "Items marked «New» are created when you build. What you already have is not touched.",
     "NEW": "New",
     "HAVE": "You have it",
+    "UPDATE": "Will be updated",
+    "QUESTIONS_COUNT": "{n} questions",
     "TURNS_ON": "turns on",
     "TURNS_OFF": "turns off",
     "REQUIRED": "(It stays on while the plan has its unit or equipment types: remove them first.)",
@@ -36,6 +38,7 @@
     },
     "ESCALATION_TEXT": "If nobody replies: notify the assignee after {one} min and escalate to you after {two} min",
     "SECTIONS": {
+      "survey_forms": "Surveys with your questions",
       "modules": "Modules",
       "case_types": "Your processes (stages)",
       "reasons": "Close reasons",
@@ -80,6 +83,7 @@
     "EMPTY": "No plan yet. Tell {name} what your business does.",
     "CHANGES": "When you build",
     "NO_CHANGES": "Nothing to build: your account already matches the plan.",
+    "WORKSHOP_NEEDS_TYPES": "You have not chosen what equipment your shop receives, so you will not be able to receive any. Tell {name} (vehicles, forklifts or computers) or add it later in Catalogs › Cases and service › Workshop equipment types.",
     "BUILD": "Build",
     "BUILD_CONFIRM": "{n} change(s) will be made. Nothing is deleted and you can undo it. Build?",
     "BUILT": "Done! Your Kontrolya is built.",
@@ -115,7 +119,7 @@
     "EXAMPLES_TEXT": "Building leaves «Cliente de ejemplo» from «Empresa de ejemplo» with an open case so you can see how it looks. Delete it whenever you want.",
     "CAMPAIGN_KINDS": {
       "offer": "Sell products",
-      "appointments": "Book appointments",
+      "appointments": "Get leads",
       "invite": "Invite to an event",
       "reactivate": "Win back clients",
       "renew": "Renewal reminder",

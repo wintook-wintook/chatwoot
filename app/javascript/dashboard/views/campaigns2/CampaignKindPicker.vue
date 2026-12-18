@@ -1,5 +1,5 @@
 <!--
-  Campaña con IA — elegir el tipo antes de entrar al asistente (Vender productos, Generar citas, Invitar, Reactivar, Recordar o renovar,
+  Campaña con IA — elegir el tipo antes de entrar al asistente (Vender productos, Conseguir prospectos, Invitar, Reactivar, Recordar o renovar,
   Encuesta, Avisar): tarjetas con su descripción; un clic y listo (emite pick). Lo usan el cuadro de «Nueva campaña»
   (Campaigns.vue, después de elegir Motor 2.0) y el asistente si llega sin tipo. El tipo ya no se cambia adentro.
 -->

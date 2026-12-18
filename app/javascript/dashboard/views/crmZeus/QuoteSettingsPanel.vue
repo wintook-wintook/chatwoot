@@ -3,10 +3,12 @@
   empresa en CRMZeus), dentro de Catálogos. Cada casilla se guarda al cambiarla.
   Solo el Administrador las cambia; los demás las ven deshabilitadas.
   S0: arriba, la «Conexión ERP» de la que CrmZeus sincroniza (Contpaq, MyBusiness POS,
-  Microsip o SAE); el tipo de ERP sale de la conexión.
+  Microsip o SAE). S0.1 (2026-12-18): ya no se elige aquí; se configura en Ajustes ›
+  Integraciones › Sistema administrativo (ERP) y aquí solo se muestra.
 -->
 <script>
 import { useAlert } from 'dashboard/composables';
+import { frontendURL } from 'dashboard/helper/URLHelper';
 import CrmCatalogs from 'dashboard/api/crmCatalogs';
 import Spinner from 'shared/components/Spinner.vue';
 import { errorMessage } from './crmHelpers';
@@ -26,25 +28,22 @@ export default {
     isAdmin: { type: Boolean, default: false },
   },
   data() {
-    return { settings: null, connections: [], saving: false, keys: KEYS };
+    return { settings: null, saving: false, keys: KEYS };
+  },
+  computed: {
+    erpConnection() {
+      return this.settings ? this.settings.erp_connection : null;
+    },
+    integrationURL() {
+      return frontendURL(
+        `accounts/${this.$route.params.accountId}/settings/integrations/erp`
+      );
+    },
   },
   mounted() {
     this.fetch();
   },
   methods: {
-    // S1 — con registros ya ligados, cambiar la conexión se confirma: si es otra empresa,
-    // la sincronización se detiene hasta «Desligar todo».
-    async changeConnection(event) {
-      const value = event.target.value || null;
-      if (this.settings.erp_linked_count) {
-        const ok = await this.$refs.connectionDialog.showConfirmation();
-        if (!ok) {
-          event.target.value = this.settings.external_db_connection_id || '';
-          return;
-        }
-      }
-      this.toggle('external_db_connection_id', value);
-    },
     erpLabel(connection) {
       return this.$t(
         `CRM_ZEUS.QUOTE_SETTINGS.ERP_TYPES.${connection.erp_type.toUpperCase()}`
@@ -54,7 +53,6 @@ export default {
       try {
         const { data } = await CrmCatalogs.settings();
         this.settings = data.settings;
-        this.connections = data.erp_connections;
       } catch (error) {
         useAlert(errorMessage(error, this.$t('CRM_ZEUS.ERROR')));
       }
@@ -66,7 +64,6 @@ export default {
       try {
         const { data } = await CrmCatalogs.updateSettings({ [key]: value });
         this.settings = data.settings;
-        this.connections = data.erp_connections;
         useAlert(this.$t('CRM_ZEUS.CATALOGS.SAVED'));
       } catch (error) {
         this.settings[key] = previous;
@@ -88,37 +85,20 @@ export default {
       >
         {{ $t('CRM_ZEUS.QUOTE_SETTINGS.ERP_TITLE') }}
       </h3>
-      <label class="block max-w-xl mb-6 text-sm">
-        {{ $t('CRM_ZEUS.QUOTE_SETTINGS.ERP_CONNECTION') }}
-        <select
-          :value="settings.external_db_connection_id || ''"
-          :disabled="!isAdmin || saving"
-          @change="changeConnection($event)"
+      <p class="max-w-xl m-0 mb-6 text-sm text-slate-700 dark:text-slate-200">
+        <template v-if="erpConnection">
+          {{ $t('CRM_ZEUS.QUOTE_SETTINGS.ERP_CONNECTION') }}:
+          <strong>{{ erpConnection.name }}</strong>
+          · {{ erpLabel(erpConnection) }}
+        </template>
+        <template v-else>{{ $t('CRM_ZEUS.QUOTE_SETTINGS.ERP_NONE') }}</template>
+        <router-link
+          :to="integrationURL"
+          class="block text-xs text-woot-600 dark:text-woot-400"
         >
-          <option value="">{{ $t('CRM_ZEUS.QUOTE_SETTINGS.ERP_NONE') }}</option>
-          <option
-            v-for="connection in connections"
-            :key="connection.id"
-            :value="connection.id"
-          >
-            {{ connection.name }} · {{ erpLabel(connection) }}
-            {{
-              connection.active
-                ? ''
-                : $t('CRM_ZEUS.QUOTE_SETTINGS.ERP_INACTIVE')
-            }}
-          </option>
-        </select>
-        <span class="block text-xs text-slate-500">
-          {{
-            $t(
-              connections.length
-                ? 'CRM_ZEUS.QUOTE_SETTINGS.ERP_CONNECTION_HINT'
-                : 'CRM_ZEUS.QUOTE_SETTINGS.ERP_NO_CONNECTIONS'
-            )
-          }}
-        </span>
-      </label>
+          {{ $t('CRM_ZEUS.QUOTE_SETTINGS.ERP_CONFIGURE') }}
+        </router-link>
+      </p>
 
       <h3
         class="m-0 mb-1 text-sm font-semibold text-slate-800 dark:text-slate-100"
@@ -150,16 +130,5 @@ export default {
         </span>
       </label>
     </div>
-    <woot-confirm-modal
-      ref="connectionDialog"
-      :title="$t('CRM_ZEUS.QUOTE_SETTINGS.ERP_CHANGE_TITLE')"
-      :description="
-        $t('CRM_ZEUS.QUOTE_SETTINGS.ERP_CHANGE_CONFIRM', {
-          count: settings ? settings.erp_linked_count : 0,
-        })
-      "
-      :confirm-label="$t('CRM_ZEUS.QUOTE_SETTINGS.ERP_CHANGE_OK')"
-      :cancel-label="$t('CRM_ZEUS.CANCEL')"
-    />
   </div>
 </template>

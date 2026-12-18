@@ -87,6 +87,16 @@ modules:
         check: team
         confirm: Trabajo solo
         hint: En la cuenta todavía solo estás tú.
+      - key: alterna
+        kind: setup
+        level: recommended
+        title: Crea una cuenta alterna para practicar
+        text: Desde el selector de empresa (arriba) pulsa «+ Cuenta alterna» y escoge quién puede entrar. Ahí tu equipo practica y prueba cómo ve cada rol sin tocar tus clientes reales; usa la misma licencia y la IA de tu cuenta, con hasta 50 contactos.
+        ask: ¿Cómo creo una cuenta alterna para que mi equipo practique?
+        check: alternates
+        confirm: No la necesito
+        hint: Todavía no hay ninguna cuenta alterna.
+        news: { version: '2026.12.18', kind: new, text: "Cuentas alternas: el Administrador crea desde el selector de empresa cuentas de práctica o demo, escoge quién entra y cada quien entra con el rol que quiera probar. Usan la misma licencia y la IA de tu cuenta, con hasta 50 contactos.", important: true }
 
   - key: bienvenida_dali
     tab: welcome
@@ -123,6 +133,12 @@ modules:
     summary: Moverte en la plataforma, encontrar lo que buscas y pedirle cosas a Dali.
     quiz: Hazme 3 preguntas cortas de opción múltiple para repasar cómo me muevo en Kontrolya (Inicio, la barra de arriba y Dali). Dime si contesté bien y explícame lo que fallé.
     steps:
+      - key: alterna
+        kind: lesson
+        title: Practica en una cuenta alterna, no en la principal
+        guide: cuentas_alternas
+        sections: ["Para qué sirve","Dónde está","Entrar y escoger el rol","Topes de una cuenta alterna"]
+        news: { version: '2026.12.18', kind: new, text: "Practica en una cuenta alterna: entra desde el selector de empresa (arriba), escoge con qué rol y haz tus ejercicios sin tocar los clientes reales. Si no ves ninguna, pídele una a tu Administrador." }
       - key: inicio
         kind: lesson
         title: Inicio, Mi resumen y Mi día
@@ -227,6 +243,7 @@ modules:
         title: El panel de la derecha, ligar a un caso y las no atendidas
         guide: conversaciones
         sections: ["El panel de la derecha","Ligar a un caso","No atendidas"]
+        news: { version: '2026.12.18', kind: changed, text: "En cada conversación, el bloque «Agente IA» junta todo: quién la atiende (agente, campaña o Seguimiento IA), «Delegar seguimiento», pausar y reanudar, y el botón «La atiendo yo», que pausa a la IA y te asigna la conversación." }
       - key: avisos
         kind: lesson
         title: Tus avisos y el chat interno del equipo
@@ -417,6 +434,7 @@ modules:
         guide: dashboard_ventas
         screen: pipeline
         sections: ["Leer cada pestaña","Encontrar oportunidades atoradas","Ver qué cierra pronto"]
+        news: { version: '2026.12.17', kind: new, text: "Nueva pestaña Comprometidas: lo que el cliente prometió pagar en columnas (Vencidas, Esta semana, Resto del mes, Después) o en lista, con sus totales. Además, las tarjetas con una flechita y los números de las tablas abren la lista con esas mismas oportunidades (Ganado, En proceso, Comprometido, Perdidas, por tipo, por mes…). Cotizaciones ya usa el período y el vendedor." }
       - key: presupuesto
         kind: lesson
         title: Tu presupuesto de ventas
@@ -543,12 +561,13 @@ modules:
         title: Para qué sirven y qué tipos hay
         guide: campanas_eventos
         sections: ["Para qué sirve","Dónde está"]
+        news: { version: '2026.12.18', kind: changed, text: "En la pantalla de la campaña, las explicaciones de cada campo ahora están en el ⓘ junto a su título: pasa el mouse para leerlas." }
       - key: comunicar
         kind: lesson
         title: Comunicar un aviso, felicitación o flyer
-        guide: campanas_eventos
+        guide: campanas_comunicar
         sections: ["Comunicar algo: felicitación, noticia, aviso o flyer (Comunicar)"]
-        news: { version: '2026.12.16', kind: changed, text: "Comunicar ya no pide «Qué comunicas»; cada bandeja tiene sus reglas de envío. Las campañas por WhatsApp necesitan el módulo Agentes de IA; por correo no hay límite." }
+        news: { version: '2026.12.18', kind: changed, text: "En tus campañas por correo, cada recordatorio (o repetición, en Comunicar) puede llevar su propio asunto, aunque no repita el correo anterior." }
       - key: practica_campana
         kind: exercise
         title: Arma una campaña Comunicar (sin lanzarla)
@@ -561,22 +580,25 @@ modules:
         title: Probarla antes de lanzarla y ver resultados
         guide: campanas_eventos
         sections: ["Probar la campaña antes de lanzarla","Resultados de una campaña con Vendedor IA"]
+        news: { version: '2026.12.18', kind: new, text: "Las conversaciones de tus campañas ya no se juntan en el chat: van aparte, en Conversaciones › «No asignadas ▾» › «En campaña» (Administrador y Supervisor) hasta que se le asignan a alguien. Las que nunca contestan se resuelven solas a los 3 días (cámbialo en «El mensaje y si no contesta»).", important: true }
       - key: invitar
         kind: lesson
         title: Invitar a un evento y llevar la lista
-        guide: campanas_eventos
+        guide: campanas_invitar_eventos
         sections: ["Campaña para invitar a un evento (Invitar)","Crear un evento","Llevar la lista del evento"]
         news: { version: '2026.12.16.2', kind: changed, text: "En WhatsApp, las plantillas de «Antes del evento» y de «Si contestó y luego se calla» ya te dejan elegir de dónde sale cada variable (nombre, evento, fecha, lugar, liga, texto fijo o la IA)." }
       - key: vender
         kind: lesson
         title: Vender productos con una campaña
-        guide: campanas_eventos
+        guide: campanas_vender_citas
         sections: ["Campaña para vender productos (Vender productos, antes «Ofrecer»)"]
+        news: { version: '2026.12.18', kind: new, text: "Vender productos, en «Cuando le interesa», ya puede hacerle unas preguntas al interesado y crear la oportunidad, como Conseguir prospectos. Y en Resultados, «Lo lograron» ya cuenta a los que se pasaron a una persona o agendaron cita." }
       - key: citas
         kind: lesson
-        title: Generar citas con una campaña
-        guide: campanas_eventos
-        sections: ["Campaña para generar citas (Generar citas)"]
+        title: Conseguir prospectos con una campaña
+        guide: campanas_vender_citas
+        sections: ["Campaña para conseguir prospectos (Conseguir prospectos)"]
+        news: { version: '2026.12.18', kind: changed, text: "En Conseguir prospectos, si el cliente escribe después de agendar o de apretar «Tengo dudas», la IA le contesta sus dudas sabiendo lo que ya pasó (sin ofrecerle otra cita) hasta que la persona le escribe." }
       - key: firmas
         kind: lesson
         title: Firmas de correo
@@ -601,6 +623,7 @@ modules:
         title: El Resumen del negocio y En vivo
         guide: informes
         sections: ["Usar el Resumen del negocio","Ver En vivo"]
+        news: { version: '2026.12.17', kind: changed, text: "En Mi negocio y en los dashboards de Soporte, Órdenes y Proyectos, las tarjetas con una flechita abren la lista con esos mismos casos. El de Soporte se reacomodó: Hoy, En el período y ¿Qué llegó?" }
       - key: personas
         kind: lesson
         title: Cómo atiende cada persona y la satisfacción
@@ -652,6 +675,12 @@ modules:
         title: Probar un agente antes de prenderlo
         guide: probador_agentes
         sections: ["Para qué sirve","Probar un agente","Cuando una respuesta está mal (quien prueba)"]
+      - key: compartir
+        kind: lesson
+        title: Compartir la prueba de un agente con un prospecto
+        guide: prueba_agentes_prospectos
+        sections: ["Para qué sirve","Crear una liga","Las pláticas en Conversaciones"]
+        news: { version: '2026.12.18', kind: new, text: "«Compartir prueba» en el probador de cada agente: una liga (con QR) para que un prospecto platique con tu agente desde su celular, sin WhatsApp ni Telegram. Tú escoges los días de vigencia, cada plática queda en Conversaciones y puedes contestar en vivo.", important: true }
       - key: conocimiento
         kind: lesson
         title: Lo que sabe tu agente (base de conocimiento)
@@ -723,6 +752,7 @@ modules:
         guide: encuestas
         screen: surveys_catalog
         sections: ["Para qué sirve","Mandar o llenar una encuesta a mano","Para no cansar a los clientes"]
+        news: { version: '2026.12.18', kind: new, text: "Tus encuestas aceptan hasta 25 preguntas y una pregunta puede salir solo según otra respuesta («¿Cuáles son tus dudas?» solo si contestó «No»). Y al Constructor ya le puedes dictar una encuesta con tus preguntas: la crea o actualiza la que ya tienes." }
       - key: resultados
         kind: lesson
         title: Resultados y la pestaña del cliente
@@ -749,7 +779,8 @@ modules:
         title: Importar, el día a día y el agente
         guide: venta_de_unidades
         screen: unit_inventory
-        sections: ["3. Muchas a la vez: Importar / exportar (CSV)","4. El día a día","El agente de Atención a prospectos"]
+        sections: ["Tengo mi inventario en un Excel: los 4 pasos","3. Muchas a la vez: Importar / exportar (Excel o CSV)","4. El día a día","El agente de Atención a prospectos"]
+        news: { version: '2026.12.17', kind: changed, text: "Tu inventario se sube directo de tu Excel: antes de guardar ves qué es cada columna y cuántas unidades entrarán. Y en tu agente de Atención a prospectos, «Inventario de unidades» ya se marca en «Qué sabe»." }
 
   - key: taller
     group: modules
@@ -765,6 +796,7 @@ modules:
         guide: taller
         screen: equipment_types
         sections: ["Para qué sirve","Activar el taller (una sola vez)","Tipos de equipo"]
+        news: { version: '2026.12.17', kind: changed, text: "Al prender el módulo Taller ya queda activo, y «Recibir equipo» sale en el menú. Si falta definir qué equipos recibes, la pantalla te dice dónde agregarlo." }
       - key: recibir
         kind: lesson
         title: Recibir un equipo y la orden de taller

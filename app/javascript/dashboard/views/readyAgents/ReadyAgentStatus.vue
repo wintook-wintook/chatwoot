@@ -6,6 +6,7 @@
 <script>
 import { useAlert } from 'dashboard/composables';
 import ReadyAgentSessionsAPI from 'dashboard/api/readyAgentSessions';
+import { frontendURL } from 'dashboard/helper/URLHelper';
 
 const T = 'READY_AGENTS.SESSION';
 
@@ -18,6 +19,17 @@ export default {
     return { session: null, busy: false };
   },
   computed: {
+    // 2026-12-18: a su campaña (Resultados) o a Agentes listos.
+    linkTo() {
+      const s = this.session;
+      if (!s) return '';
+      const accountId = this.$route.params.accountId;
+      return s.campaign
+        ? frontendURL(
+            `accounts/${accountId}/tracking-dashboard/campaigns2/${s.campaign.id}`
+          )
+        : frontendURL(`accounts/${accountId}/tracking-dashboard/ready-agents`);
+    },
     tooltip() {
       const s = this.session;
       if (!s) return '';
@@ -76,14 +88,21 @@ export default {
   <div
     v-if="session"
     v-tooltip.top="tooltip"
-    class="flex items-center w-full min-w-0 gap-1.5 px-2 py-1 text-xs rounded-md bg-slate-50 dark:bg-slate-800"
+    class="flex flex-wrap items-center w-full min-w-0 gap-x-1.5 gap-y-1 px-2 py-1 text-xs rounded-md bg-slate-50 dark:bg-slate-800"
   >
     <fluent-icon icon="bot" size="14" class="flex-shrink-0 text-woot-600" />
-    <span class="min-w-0 truncate text-slate-600 dark:text-slate-300">
+    <span class="min-w-0 text-slate-600 dark:text-slate-300">
       <span class="font-medium text-slate-700 dark:text-slate-200">
-        {{ session.agent.name }}
+        {{ session.campaign ? session.campaign.name : session.agent.name }}
       </span>
       · {{ t(`STATUS.${session.status}`) }}
+      <router-link
+        :to="linkTo"
+        class="ml-1 text-woot-600 hover:underline"
+        data-test="ai-agent-link"
+      >
+        {{ session.campaign ? t('SEE_CAMPAIGN') : t('SEE_AGENT') }}
+      </router-link>
     </span>
     <div
       v-if="['active', 'paused'].includes(session.status)"

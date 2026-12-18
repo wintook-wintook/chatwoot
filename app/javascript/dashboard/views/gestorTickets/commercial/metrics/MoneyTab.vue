@@ -1,16 +1,17 @@
 <!--
   @tickets_cases — Plan-Metricas-Comercial M2: «Dinero en juego».
-  Lo abierto HOY: indicadores (con lo COMPROMETIDO por el cliente esta semana y
-  este mes, y «Cierra este mes» partido en confirmado + probable), el embudo
+  Lo abierto HOY: indicadores (con el total COMPROMETIDO por el cliente,
+  y «Cierra este mes» partido en confirmado + probable), el embudo
   (CommercialFunnel), «Calcular estancadas» (a pedido, con memoria: ver CalcGate
   / caseMetricsCalc) que marca ⚠ en cada franja, la lista «Requieren atención»
   (promesas vencidas primero, luego cierres vencidos, del reporte; + estancadas,
   si se calcularon) y el pronóstico por mes con su parte comprometida.
-  2026-12-04: «Comprometido total» (todo lo comprometido abierto) y el cuadro
-  «Comprometido por tipo de oportunidad» (CommittedByType).
+  2026-12-17: lo comprometido tiene su pestaña (CommittedTab); aquí queda el total,
+  que lleva a ella.
 -->
 <script>
 import CaseReportsAPI from 'dashboard/api/caseReports';
+import { dayString } from 'dashboard/helper/caseMetricsPeriod';
 import { formatDay, moneyList } from 'dashboard/helper/caseCommercial';
 import {
   filtersKey,
@@ -19,19 +20,25 @@ import {
 } from 'dashboard/helper/caseMetricsCalc';
 import CommercialFunnel from '../CommercialFunnel.vue';
 import CalcGate from './CalcGate.vue';
-import CommittedByType from './CommittedByType.vue';
+import CountLink from './CountLink.vue';
 import KpiTile from './KpiTile.vue';
 
 const THRESHOLDS = [7, 15, 30];
 
 export default {
   name: 'MoneyTab',
-  components: { CommercialFunnel, CalcGate, KpiTile, CommittedByType },
+  components: {
+    CommercialFunnel,
+    CalcGate,
+    CountLink,
+    KpiTile,
+  },
   props: {
     report: { type: Object, required: true },
     baseFilters: { type: Object, required: true },
     caseClass: { type: String, default: 'commercial' },
   },
+  emits: ['open', 'committed'],
   data() {
     return { threshold: 15, staleEntry: null, staleLoading: false };
   },
@@ -128,6 +135,21 @@ export default {
         ? this.money([{ currency: row.currency, amount: row.committed }])
         : '—';
     },
+    // La lista con las mismas oportunidades que suma la cifra (abiertas).
+    openOpen(filters = {}) {
+      this.$emit('open', { result: 'open', ...filters });
+    },
+    // Las que cierran ese mes, en la moneda del renglón.
+    openMonth(row, filters = {}) {
+      const [y, m] = row.month.split('-').map(Number);
+      this.openOpen({
+        currency: row.currency,
+        preset: 'custom',
+        from: dayString(new Date(y, m - 1, 1)),
+        to: dayString(new Date(y, m, 0)),
+        ...filters,
+      });
+    },
     day(value) {
       return formatDay(value);
     },
@@ -160,8 +182,9 @@ export default {
 
 <template>
   <div class="flex flex-col gap-4">
-    <div class="grid gap-3 grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
+    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <KpiTile
+        clickable
         :label="$t('CASE_TICKETS.COMMERCIAL.METRICS.KPI.OPEN_VALUE')"
         :value="money(summary.open_value)"
         :sub="
@@ -170,6 +193,7 @@ export default {
             postponed: summary.postponed_count || 0,
           })
         "
+        @open="openOpen()"
       />
       <KpiTile
         :label="$t('CASE_TICKETS.COMMERCIAL.METRICS.KPI.WEIGHTED')"
@@ -177,6 +201,7 @@ export default {
         :sub="$t('CASE_TICKETS.COMMERCIAL.METRICS.KPI.WEIGHTED_SUB')"
       />
       <KpiTile
+        clickable
         :label="$t('CASE_TICKETS.COMMERCIAL.METRICS.MONEY.COMMITTED_TOTAL')"
         :value="money(commitments.total)"
         :sub="
@@ -185,27 +210,11 @@ export default {
             overdue: countOf(commitments.overdue),
           })
         "
+        :hint="$t('CASE_TICKETS.COMMERCIAL.METRICS.COMMITTED.GO')"
+        @open="$emit('committed')"
       />
       <KpiTile
-        :label="$t('CASE_TICKETS.COMMERCIAL.METRICS.MONEY.COMMITTED_WEEK')"
-        :value="money(commitments.this_week)"
-        :sub="
-          $t('CASE_TICKETS.COMMERCIAL.METRICS.MONEY.COMMITTED_WEEK_SUB', {
-            count: countOf(commitments.this_week),
-          })
-        "
-      />
-      <KpiTile
-        :label="$t('CASE_TICKETS.COMMERCIAL.METRICS.MONEY.COMMITTED_MONTH')"
-        :value="money(commitments.this_month)"
-        :sub="
-          $t('CASE_TICKETS.COMMERCIAL.METRICS.MONEY.COMMITTED_MONTH_SUB', {
-            count: countOf(commitments.this_month),
-            overdue: countOf(commitments.overdue),
-          })
-        "
-      />
-      <KpiTile
+        clickable
         :label="$t('CASE_TICKETS.COMMERCIAL.METRICS.MONEY.CLOSING')"
         :value="money(summary.closing_this_month)"
         :sub="
@@ -215,11 +224,9 @@ export default {
             probable: money(commitments.probable_this_month, 'weighted'),
           })
         "
+        @open="openOpen({ preset: 'this_month' })"
       />
     </div>
-
-    <!-- Comprometido por tipo de oportunidad -->
-    <CommittedByType :rows="report.committed_by_type || []" />
 
     <!-- El embudo (con sus propios filtros de moneda y cierre). -->
     <section
@@ -285,6 +292,25 @@ export default {
       </h2>
       <p class="m-0 mb-3 text-xs text-slate-500 dark:text-slate-400">
         {{ $t('CASE_TICKETS.COMMERCIAL.METRICS.MONEY.ATTENTION_HELP') }}
+      </p>
+      <p
+        v-if="report.attention_count > (report.attention || []).length"
+        class="m-0 mb-3 text-xs"
+        data-test="attention-more"
+      >
+        {{
+          $t('CASE_TICKETS.COMMERCIAL.METRICS.MONEY.ATTENTION_MORE', {
+            shown: (report.attention || []).length,
+            count: report.attention_count,
+          })
+        }}
+        <button
+          type="button"
+          class="font-semibold text-woot-600 dark:text-woot-300 hover:underline"
+          @click="openOpen({ alert: true })"
+        >
+          {{ $t('CASE_TICKETS.COMMERCIAL.METRICS.MONEY.ATTENTION_ALL') }}
+        </button>
       </p>
       <p
         v-if="!attention.length"
@@ -427,7 +453,9 @@ export default {
                 {{ $t('CASE_TICKETS.COMMERCIAL.METRICS.FORECAST.PAST') }}
               </span>
             </td>
-            <td class="py-1.5 text-right">{{ row.count }}</td>
+            <td class="py-1.5 text-right">
+              <CountLink :count="row.count" @open="openMonth(row)" />
+            </td>
             <td class="py-1.5 text-right">{{ money([row]) }}</td>
             <td class="py-1.5 text-right text-teal-800 dark:text-teal-200">
               {{ committedOf(row) }}

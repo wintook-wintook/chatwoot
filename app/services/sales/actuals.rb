@@ -6,7 +6,8 @@
 #     ganada: Quotes::OpportunitySync cancela las demás).
 #   · Cotización suelta (sin oportunidad) ganada → subtotal − descuento. Fecha: cuando
 #     se decidió; vendedor y cliente: los de la cotización.
-# `rows` devuelve { user_id, organization_id, contact_id, currency, amount, period, at }.
+# Lo de «Uso interno» (la propia empresa) no es venta: no cuenta (2026-12-17), como en el Dashboard de ventas.
+# `rows` devuelve { user_id, organization_id, contact_id, currency, amount, period, at, loose_quote }.
 # Por meses (from/to: Date) o por un rango exacto (range: Time..Time). Sin moneda, todas
 # (cada renglón dice la suya: nunca se suman monedas distintas).
 class Sales::Actuals
@@ -29,7 +30,7 @@ class Sales::Actuals
   private
 
   def opportunity_rows
-    opportunities = @account.case_tickets.commercial.outcome_won.where(outcome_at: @range)
+    opportunities = @account.case_tickets.commercial.outcome_won.without_internal_use(@account).where(outcome_at: @range)
     opportunities = opportunities.where(assignee_id: @user_ids) if @user_ids
     list = opportunities.select(:id, :assignee_id, :organization_id, :contact_id, :amount, :currency, :outcome_at).to_a
     won = won_quotes_for(list.map(&:id))
@@ -53,11 +54,14 @@ class Sales::Actuals
 
   def loose_quote_rows
     quotes = @account.quotes.won.where(opportunity_id: nil, decided_at: @range)
+    quotes = quotes.where('quotes.organization_id IS NULL OR quotes.organization_id NOT IN (?)', internal_ids) if internal_ids.any?
     quotes = quotes.where(currency: @currency) if @currency
     quotes = quotes.where(assignee_id: @user_ids) if @user_ids
     quotes.pluck(:assignee_id, :organization_id, :contact_id, Arel.sql('subtotal - discount_total'), :decided_at, :currency)
-          .map { |values| row(*values) } # mismo orden que `row`
+          .map { |values| row(*values).merge(loose_quote: true) } # mismo orden que `row`
   end
+
+  def internal_ids = @account.internal_org_ids
 
   def currency_match?(currency)
     @currency.nil? || currency.to_s.upcase == @currency

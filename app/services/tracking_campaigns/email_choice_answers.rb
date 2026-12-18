@@ -23,6 +23,17 @@ module TrackingCampaigns::EmailChoiceAnswers
     TrackingCampaigns::EmailChoices.mark!(tracking, 'doubts')
     tracking.update_columns(outcome: 'handed_off', updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
     tracking.pause! unless tracking.paused?
+    after_doubts(tracking)
+  end
+
+  DOUBTS_NOTE = 'Pidió con el botón del correo que lo contacte una persona del equipo y ya se le avisó; si pregunta, dile que ' \
+                'pronto lo contactan.'
+
+  # Generar citas: si mientras tanto escribe, la IA le contesta sus dudas (Motor2::AfterGoal, 2026-12-18).
+  def after_doubts(tracking)
+    return unless Motor2::AfterGoal.booking_kind?(tracking)
+
+    Motor2::AfterGoal.mark!(tracking.reload, note: DOUBTS_NOTE)
   end
 
   # A quién: la persona o equipo de los botones; si no, el de «a quién lo pasa» de la campaña; si no, su dueño.

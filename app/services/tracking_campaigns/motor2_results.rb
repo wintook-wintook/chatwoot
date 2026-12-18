@@ -18,8 +18,10 @@
 #   TrackingCampaigns::Motor2Results.new(campaign).call
 #   TrackingCampaigns::Motor2Results.new(campaign).contacts(group) → [{ contact_id, name, … }] (los de un grupo)
 class TrackingCampaigns::Motor2Results
-  GROUPS = %w[replied auto_replied interested relayed appointment not_interested no_reply in_progress not_read clicked confirmed declined low_score
-              failed bounced achieved not_now future_yes unpaid held
+  include TrackingCampaigns::Motor2LeadResults # conseguir prospectos: prospectos y oportunidades
+
+  GROUPS = %w[replied auto_replied interested leads opportunities relayed appointment not_interested no_reply
+              in_progress not_read clicked confirmed declined low_score failed bounced achieved not_now future_yes unpaid held
               seen arrived on_way send_failed choice_book choice_doubts choice_not_now choice_unsubscribe].freeze
   # Generar citas por correo: lo que eligió con los botones (TrackingCampaigns::EmailChoices; «booked» cuenta en «Quiso agendar»).
   CHOICE_GROUPS = { 'choice_book' => %w[book booked], 'choice_doubts' => %w[doubts], 'choice_not_now' => %w[not_now],
@@ -35,7 +37,7 @@ class TrackingCampaigns::Motor2Results
   end
 
   def call
-    { funnel: funnel, touches: touches, exits: exits, kind: kind_results, money: money, reasons: reasons, list: list_summary,
+    { funnel: funnel.merge(lead_funnel), touches: touches, exits: exits, kind: kind_results, money: money, reasons: reasons, list: list_summary,
       goal: goal_results, waiting: TrackingCampaigns::SendWaits.new(@campaign).summary,
       channel: @campaign.inbox&.whatsapp? ? 'whatsapp' : 'email' }
   end
@@ -111,7 +113,7 @@ class TrackingCampaigns::Motor2Results
   def offer_results
     { what: @campaign.brief.to_h['offer_what'], interested: interested.count, relayed: relayed.count,
       appointment: appointment.count, achieved: achieved.count, won: quotes.won.count, won_total: quotes.won.sum(:total).to_f }
-      .merge(choice_counts)
+      .merge(choice_counts, lead_results)
   end
 
   def choice_counts
@@ -169,7 +171,7 @@ class TrackingCampaigns::Motor2Results
       labels: TrackingCampaigns::CampaignKit::LABEL_KEYS.index_with { |k| TrackingCampaigns::CampaignKit.label(brief, k).presence } }
   end
 
-  def achieved = @trackings.where('outcome LIKE ?', 'Logrado:%')
+  def achieved = with_leads(@trackings.where('outcome LIKE ?', 'Logrado:%'))
 
   def not_now = @trackings.where(outcome: %w[not_now])
 

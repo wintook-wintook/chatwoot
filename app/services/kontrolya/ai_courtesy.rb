@@ -26,6 +26,7 @@ module Kontrolya::AiCourtesy
 
   # ¿Se le ofrece el botón? No la ha usado, hay llave de Kontrolya y no tiene IA propia que sirva.
   def offer?(account)
+    return false if account.alternate? # usa la de su principal (Kontrolya::AiTrial.alternate_key)
     return false if used?(account) || TRIAL.platform_key.blank?
 
     TRIAL.own_key(account).blank? || own_failing?(account)
@@ -37,6 +38,8 @@ module Kontrolya::AiCourtesy
   end
 
   def courtesy(account)
+    return courtesy(account.parent_account).merge(offer: false, alternate: true) if account.alternate? && account.parent_account
+
     ends = TRIAL.trial_until(account)
     state = state(account, ends)
     base = info(account, ends).merge(state: state)
@@ -64,7 +67,7 @@ module Kontrolya::AiCourtesy
     raise NoPlatformKey if TRIAL.platform_key.blank?
 
     account.with_lock do
-      raise AlreadyUsed if used?(account)
+      raise AlreadyUsed if used?(account) || account.alternate?
 
       now = Time.current
       account.update!(custom_attributes: account.custom_attributes.to_h.merge(

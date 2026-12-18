@@ -33,6 +33,34 @@ class IntegrationsAPI extends ApiClient {
     return axios.delete(`${this.baseUrl()}/integrations/hooks/${hookId}`);
   }
 
+  // CrmZeus E1 — la prueba de conexión la hace el servidor (CRMZeus va en http y Wintook en https).
+  testCrmzeusConnection({ apiUrlBase, apiAccessToken }) {
+    return axios.post(
+      `${this.baseUrl()}/integrations/crmzeus/test_connection`,
+      {
+        api_url_base: apiUrlBase,
+        api_access_token: apiAccessToken,
+      }
+    );
+  }
+
+  // CrmZeus S0.1 — «Sistema administrativo (ERP)»: la conexión con el ERP de la cuenta (una sola).
+  erp() {
+    return axios.get(`${this.baseUrl()}/integrations/erp`);
+  }
+
+  updateErp(connection) {
+    return axios.put(`${this.baseUrl()}/integrations/erp`, { connection });
+  }
+
+  testErp() {
+    return axios.post(`${this.baseUrl()}/integrations/erp/test`);
+  }
+
+  disconnectErp() {
+    return axios.delete(`${this.baseUrl()}/integrations/erp`);
+  }
+
   fetchCaptainURL() {
     return axios.get(`${this.baseUrl()}/integrations/captain/sso_url`);
   }

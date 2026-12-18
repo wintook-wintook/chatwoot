@@ -77,6 +77,22 @@ RSpec.describe Assistant::Guides do
       expect(described_class.search('como instalo la app en mi selular', admin).first[:key]).to eq('dali_telefono')
     end
 
+    it 'las partes de una guía dividida ocupan un solo lugar: la que mejor encaja y las demás en related' do
+      result = described_class.search('cómo mando una felicitación de navidad a mis clientes', admin)
+      parts = %w[campanas_eventos campanas_vender_citas campanas_invitar_eventos campanas_comunicar]
+      expect(result.first[:key]).to eq('campanas_comunicar')
+      expect(result.first[:related].pluck(:key)).to match_array(parts - ['campanas_comunicar'])
+      expect(result.drop(1).pluck(:key) & parts).to be_empty
+    end
+
+    it 'part_of apunta a una guía que existe y que no es parte de otra' do
+      by_key = guides.index_by(&:key)
+      guides.select(&:part_of).each do |guide|
+        expect(by_key[guide.part_of]).to be_present, "#{guide.key}: part_of #{guide.part_of} no existe"
+        expect(by_key[guide.part_of].part_of).to be_nil
+      end
+    end
+
     it 'el verbo poder no cuenta («puedo», «pueden», «puedem»)' do
       expect(described_class.words_of('¿se pueden hacer menciones? puedem podemos')).to eq(%w[menciones])
     end
@@ -118,7 +134,7 @@ RSpec.describe Assistant::Guides do
       expect(described_class.all.map(&:key)).to eq(described_class.load_files.map(&:key))
     end
 
-    it 'con portal usa sus artículos publicados con clave, ordenados por clave, sin importar la cuenta' do
+    it 'con portal suma sus artículos publicados con clave, ordenados por clave, sin importar la cuenta' do
       portal = create(:portal, slug: slug, account_id: owner.id, config: { allowed_locales: ['es'], default_locale: 'es' })
       publish_guide(portal, 'zeta', 'areas' => %w[sales], 'pages' => %w[case], 'sources' => ['a.rb'], 'reviewed' => '2026-11-20')
       publish_guide(portal, 'alfa')
@@ -126,7 +142,7 @@ RSpec.describe Assistant::Guides do
       # Uno sin clave (p. ej. de antes): el portal le pone clave a lo nuevo, así que se le quita a mano.
       create(:article, portal: portal, account_id: owner.id, author_id: author.id, locale: 'es').update_column(:meta, {}) # rubocop:disable Rails/SkipsModelValidations
 
-      expect(described_class.all.map(&:key)).to eq(%w[alfa zeta])
+      expect(described_class.all.map(&:key)).to eq((described_class.load_files.map(&:key) + %w[alfa zeta]).sort)
       zeta = described_class.all.last
       expect(zeta).to have_attributes(title: 'Zeta', areas: %w[sales], keywords: ['palabra'], pages: %w[case],
                                       sources: ['a.rb'], reviewed: '2026-11-20', body: "## Para qué sirve\nTexto de zeta.")
@@ -135,6 +151,19 @@ RSpec.describe Assistant::Guides do
       expect(described_class.search('palabra zeta', admin).pluck(:key)).to include('zeta')
     ensure
       Current.reset
+    end
+
+    it 'si el portal quedó viejo (nadie publicó al desplegar), gana el archivo; si es más nuevo, gana el portal' do
+      portal = create(:portal, slug: slug, account_id: owner.id, config: { allowed_locales: ['es'], default_locale: 'es' })
+      publish_guide(portal, 'centro_ayuda', 'reviewed' => '2026-11-24', 'keywords' => %w[inventario autos agregar])
+      publish_guide(portal, 'contratos', 'reviewed' => '2099-01-01')
+
+      guides = described_class.all.index_by(&:key)
+      expect(guides['centro_ayuda'].body).not_to include('Texto de centro_ayuda')
+      expect(guides['contratos'].body).to include('Texto de contratos')
+      ['¿En dónde puedo agregar un inventario de autos?', 'cómo funcionan los inventarios', 'tengo mi inventario en un excel'].each do |question|
+        expect(described_class.search(question, admin).first[:key]).to eq('venta_de_unidades'), question
+      end
     end
 
     it 'si el portal no tiene guías vuelve a los archivos' do

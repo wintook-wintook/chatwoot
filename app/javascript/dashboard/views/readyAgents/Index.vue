@@ -278,6 +278,13 @@ export default {
                 </template>
                 · {{ followLine(agent) }}
               </p>
+              <p
+                v-if="(agent.missing_sources || []).length"
+                class="m-0 text-xs text-red-700"
+                data-test="missing-source"
+              >
+                {{ t('MISSING_SOURCE') }}
+              </p>
             </div>
             <woot-button
               size="tiny"

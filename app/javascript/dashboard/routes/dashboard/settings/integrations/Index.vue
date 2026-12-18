@@ -20,6 +20,7 @@ const INTEGRATION_ORDER = [
   'tracking_bot',
   'daiko',
   'crmzeus',
+  'erp',
   'discourse',
   'webhook',
   'openai',

@@ -31,7 +31,7 @@ class V2::Reports::Cases::PipelineBuilder < V2::Reports::Cases::BaseBuilder
       currencies: currencies,
       summary: summary,
       previous: previous_summary,
-      attention: attention,
+      attention: attention, attention_count: attention_count, # la lista va con tope
       stages: stages,
       loss_reasons: loss_reasons,
       by_assignee: by_assignee,

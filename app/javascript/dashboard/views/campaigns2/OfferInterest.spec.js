@@ -72,7 +72,7 @@ describe('OfferInterest', () => {
     );
   });
 
-  it('Generar citas: una sola casilla «Agendarle una cita», sin cotización ni liga', () => {
+  it('Conseguir prospectos: una sola casilla «Agendarle una cita», sin cotización ni liga', () => {
     const w = mount({
       quote: 'off',
       brief: { kind: 'appointments', offer_goal: 'appointment' },
@@ -85,7 +85,7 @@ describe('OfferInterest', () => {
     expect(w.find('[data-test=interest-relay-block]').exists()).toBe(false);
   });
 
-  it('Generar citas sin la casilla: lo pasa a una persona', async () => {
+  it('Conseguir prospectos sin la casilla: lo pasa a una persona', async () => {
     const w = mount({ brief: { kind: 'appointments', offer_goal: 'relay' } });
     expect(w.find('[data-test=interest-relay-block]').exists()).toBe(true);
     await w.find('[data-test=interest-appointment]').trigger('change');
@@ -136,5 +136,26 @@ describe('OfferInterest', () => {
     expect(w.emitted('update:brief').pop()[0].after_booking).toEqual({
       to: 'person',
     });
+  });
+
+  it('Conseguir prospectos: el resumen dice las preguntas y la oportunidad', () => {
+    const w = mount({
+      brief: {
+        kind: 'appointments',
+        offer_goal: 'relay',
+        lead: { ask: true, questions: ['¿Qué?', ''], opportunity: true },
+      },
+      opportunityTypes: [{ id: 8, name: 'Venta' }],
+    });
+    const text = w.find('[data-test=interest-summary]').text();
+    expect(text).toContain('SUMMARY_ASK_ONE');
+    expect(text).toContain('SUMMARY_OPPORTUNITY');
+    // 2026-12-18: Vender productos (offer) también las tiene; Reactivar, no.
+    expect(mount().find('leadoptions-stub').exists()).toBe(true);
+    expect(
+      mount({ brief: { kind: 'reactivate' } })
+        .find('leadoptions-stub')
+        .exists()
+    ).toBe(false);
   });
 });

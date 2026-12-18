@@ -95,7 +95,8 @@ class Motor2::Functions::Form
   end
 
   def assign_inboxes
-    ids = @account.inboxes.where(id: Array(@params['inbox_ids'])).where.not(channel_type: 'Channel::Internal').ids
+    ids = @account.inboxes.where(id: Array(@params['inbox_ids'])).where.not(channel_type: 'Channel::Internal')
+                  .where.not(id: AgentDemos::Inbox.id_for(@account)).ids # «Pruebas de agentes» no se atiende
     ordered = Array(@params['inbox_ids']).map(&:to_i) & ids
     @template.attend_inbox_ids = ordered
     @template.inbox_id = ordered.first

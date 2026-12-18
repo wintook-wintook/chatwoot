@@ -31,9 +31,9 @@ module Motor2::QuestionGuard
   # Las revisiones de la plática, en orden: buscó si le preguntaron, no prometió sin decidir, termina
   # con la pregunta pendiente.
   def guard_turn(messages, text)
-    checks = %i[ensure_handoff ensure_person ensure_opt_out ensure_not_now ensure_going ensure_unknown ensure_searched
+    checks = %i[ensure_handoff ensure_person ensure_opt_out ensure_not_now ensure_lead ensure_going ensure_unknown ensure_searched
                 ensure_no_advisor ensure_defer ensure_decision ensure_area_action ensure_quote ensure_file_claim ensure_no_guessing ensure_evidence
-                ensure_question ensure_bridge ensure_promised_pass ensure_known ensure_communicate ensure_unknown]
+                ensure_question ensure_bridge ensure_promised_pass ensure_known ensure_communicate ensure_unknown ensure_lead]
     text = checks.reduce(text) do |current, check|
       current.present? ? send(check, messages, current) : current
     end

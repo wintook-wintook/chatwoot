@@ -517,7 +517,8 @@
     "NONE": "Sin responsable fijo",
     "INHERITED": "Aplica el de su organización {organization}: {name}.",
     "HINT": "Sus conversaciones y casos nuevos van siempre con esta persona, sin importar las reglas de asignación.",
-    "MISSING_INBOXES": "No está en {inboxes}: ahí siguen las reglas normales.",
+    "MISSING_INBOXES": "{name} no es miembro de la bandeja {inboxes}: lo que llegue por ahí no se le asigna. Agrégala a la bandeja si debe atenderlo.",
+    "MISSING_INBOXES_MANY": "{name} no es miembro de las bandejas {inboxes}: lo que llegue por ahí no se le asigna. Agrégala a esas bandejas si debe atenderlo.",
     "SAVED": "Responsable fijo actualizado",
     "ERROR": "No se pudo cambiar el responsable fijo"
   },

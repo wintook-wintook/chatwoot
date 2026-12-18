@@ -25,6 +25,8 @@
     "PLAN_HINT": "Lo marcado «Nuevo» se crea al construir. Lo que ya tienes no se toca.",
     "NEW": "Nuevo",
     "HAVE": "Ya lo tienes",
+    "UPDATE": "Se actualiza",
+    "QUESTIONS_COUNT": "{n} preguntas",
     "TURNS_ON": "se prende",
     "TURNS_OFF": "se apaga",
     "REQUIRED": "(No se apaga mientras el plano tenga sus tipos de unidad o de equipo: quítalos primero.)",
@@ -36,6 +38,7 @@
     },
     "ESCALATION_TEXT": "Si nadie contesta: aviso al responsable a los {one} min y te llega a ti a los {two} min",
     "SECTIONS": {
+      "survey_forms": "Encuestas con tus preguntas",
       "modules": "Módulos",
       "case_types": "Tus procesos (etapas)",
       "reasons": "Motivos de cierre",
@@ -80,6 +83,7 @@
     "EMPTY": "Todavía no hay plan. Platícale a {name} a qué te dedicas.",
     "CHANGES": "Al construir",
     "NO_CHANGES": "Nada por construir: tu cuenta ya es igual al plano.",
+    "WORKSHOP_NEEDS_TYPES": "Falta elegir qué equipos recibe tu taller: sin eso no podrás recibir. Díselo a {name} (vehículos, montacargas o computadoras) o agrégalo después en Catálogos › Casos y servicio › Taller tipos equipo.",
     "BUILD": "Construir",
     "BUILD_CONFIRM": "Se van a hacer {n} cambio(s). No se borra nada y puedes deshacerlo. ¿Construir?",
     "BUILT": "¡Listo! Tu Kontrolya quedó construido.",
@@ -115,7 +119,7 @@
     "EXAMPLES_TEXT": "Al construir queda «Cliente de ejemplo» de «Empresa de ejemplo» con un caso abierto, para que veas cómo se ve todo. Lo borras cuando quieras.",
     "CAMPAIGN_KINDS": {
       "offer": "Vender productos",
-      "appointments": "Generar citas",
+      "appointments": "Conseguir prospectos",
       "invite": "Invitar a un evento",
       "reactivate": "Reactivar clientes",
       "renew": "Recordar una renovación",

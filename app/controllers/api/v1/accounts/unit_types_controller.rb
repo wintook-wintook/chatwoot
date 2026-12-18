@@ -17,8 +17,11 @@ class Api::V1::Accounts::UnitTypesController < Api::V1::Accounts::BaseController
 
   def index
     types = scope.ordered
-    counts = InventoryUnit.where(account_id: Current.account.id, unit_type_id: types.select(:id)).group(:unit_type_id).count
-    render json: { unit_types: types.map { |t| type_json(t, counts[t.id].to_i) }, presets: UnitSales::Presets.all,
+    units = InventoryUnit.where(account_id: Current.account.id, unit_type_id: types.select(:id)).group(:unit_type_id)
+    counts = units.count
+    available = units.available.count # lo que ofrece un agente
+    rows = types.map { |t| type_json(t, counts[t.id].to_i).merge(available_count: available[t.id].to_i) }
+    render json: { unit_types: rows, presets: UnitSales::Presets.all,
                    can_edit: access_grant.catalog_writable? }
   end
 

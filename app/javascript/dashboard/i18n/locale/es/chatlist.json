@@ -13,9 +13,14 @@
       "INPUT": "Buscar personas, chats, respuestas guardadas .."
     },
     "FILTER_ALL": "Todo",
+    "UNASSIGNED_MENU": {
+      "UNASSIGNED": "Sin asignar",
+      "CAMPAIGN": "En campaña"
+    },
     "ASSIGNEE_TYPE_TABS": {
       "me": "Mías",
       "unassigned": "No asignadas",
+      "campaign": "En campaña",
       "all": "Todas"
     },
     "CHAT_STATUS_FILTER_ITEMS": {

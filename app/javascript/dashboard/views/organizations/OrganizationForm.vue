@@ -130,6 +130,17 @@ export default {
     hasHomeAddress() {
       return ADDRESS_FIELDS.concat(['city_id']).some(field => this.home[field]);
     },
+    // CrmZeus (2026-12-17): ligado a Kontrolya CRM Administrativo, el domicilio exige calle y ciudad (el servidor también
+    // lo valida). Se revisa antes de guardar la organización para no dejarla guardada a medias.
+    crmzeusAddressError() {
+      if (!this.organization?.crmzeus?.crmzeus_id) return '';
+      if (!this.hasHomeAddress && !this.home.id) return '';
+      if (!(this.home.street || '').trim())
+        return this.$t('ORGANIZATIONS.CRMZEUS.STREET_REQUIRED');
+      if (!this.home.city_id)
+        return this.$t('ORGANIZATIONS.CRMZEUS.CITY_REQUIRED');
+      return '';
+    },
   },
   watch: {
     show: {
@@ -281,8 +292,33 @@ export default {
       );
       return { ...address, is_primary: true };
     },
+    // CrmZeus E3: un cliente se manda a Kontrolya CRM Administrativo ya con su domicilio guardado. Si CRMZeus no lo
+    // acepta, lo de Wintook ya quedó: se avisa con su mensaje. Regresa el texto de la alerta.
+    async syncCrmzeus(organization) {
+      if (organization.stage !== 'customer')
+        return this.$t('ORGANIZATIONS.SAVED');
+      try {
+        const { data } = await OrganizationsAPI.syncCrmzeus(organization.id);
+        Object.assign(organization, { key: data.key, crmzeus: data.crmzeus });
+        return data.crmzeus_notes?.length
+          ? this.$t('ORGANIZATIONS.CRMZEUS_NOTES', {
+              notes: data.crmzeus_notes.join('; '),
+            })
+          : this.$t('ORGANIZATIONS.SAVED');
+      } catch (error) {
+        const data = error?.response?.data || {};
+        if (data.crmzeus)
+          Object.assign(organization, { key: data.key, crmzeus: data.crmzeus });
+        return data.error || this.$t('ORGANIZATIONS.ERROR');
+      }
+    },
     async save() {
       if (!this.canSave) return;
+      if (this.crmzeusAddressError) {
+        this.tab = 'address';
+        useAlert(this.crmzeusAddressError);
+        return;
+      }
       this.saving = true;
       try {
         const { data } = this.isEdit
@@ -297,7 +333,8 @@ export default {
             this.addressPayload()
           );
         }
-        useAlert(this.$t('ORGANIZATIONS.SAVED'));
+        const message = await this.syncCrmzeus(data.organization);
+        useAlert(message);
         this.$emit('saved', data.organization);
       } catch (error) {
         useAlert(

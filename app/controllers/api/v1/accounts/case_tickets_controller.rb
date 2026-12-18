@@ -24,6 +24,8 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
                    CaseTicket::WORK_ORDER_FIELDS + CaseTicket::PROJECT_FIELDS).freeze
   FROZEN_MSG    = 'Ticket cerrado: no se puede editar. Reábrelo si necesitas cambiarlo.'
 
+  include UserTimeZone # «hoy» es el de quien mira: vencidas, fechas de los filtros y métricas
+  around_action :use_user_time_zone, only: %i[index metrics]
   before_action :set_ticket,
                 only: %i[show update transition move assign escalate change_approval generate_article
                          apply_ai_suggestion dismiss_ai_suggestion suggest_reply summarize
@@ -40,8 +42,10 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
     # Plan-Clase-Comercial F5 (hallazgo #9): estas métricas son de atención (SLA,
     # resolución, CSAT), solo de las clases con SLA (Soporte); las oportunidades y
     # las órdenes de trabajo tienen las suyas.
-    open_tickets = report_case_tickets.with_capability(:sla).where.not(status: %w[closed cancelled])
-    open_tickets = filter_metrics_scope(open_tickets)
+    # 2026-12-17: abiertos = pendientes, como la Lista y Mi negocio (antes sumaba los resueltos); y lo resuelto, el
+    # tiempo y el cumplimiento son de lo que se TERMINÓ en el período (antes, solo de lo creado en él).
+    open_tickets = filter_metrics_scope(report_support_tickets.where(status: CaseTicket::PENDING_STATUSES))
+    finished = finished_tickets_for_metrics
 
     render json: {
       period: { from: date_from, to: date_to },
@@ -50,11 +54,11 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
         total_open: open_tickets.count,
         sla_overdue: open_tickets.overdue.count,
         sla_at_risk: open_tickets.at_risk.count,
-        avg_resolution_minutes: avg_resolution_minutes(tickets),
+        avg_resolution_minutes: avg_resolution_minutes(finished),
         avg_first_response_minutes: avg_first_response_minutes(tickets), # @tickets_cases 2J
-        sla_compliance_rate: sla_compliance_rate(tickets),
-        resolved_this_period: tickets.resolved.count + tickets.closed.count,
-        reopened: reopened_count(tickets), # @tickets_cases 2J
+        sla_compliance_rate: sla_compliance_rate(finished),
+        resolved_this_period: finished.count,
+        reopened: reopened_count, # @tickets_cases 2J
         open_problems: open_tickets.kind_problem.count, # @tickets_cases 2J
         pending_changes: pending_changes_count(open_tickets), # @tickets_cases 2J
         csat_avg: csat_stats(tickets)[:avg], # @tickets_cases 2J
@@ -67,7 +71,7 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
       by_category: category_counts(tickets), # @tickets_cases 2J
       by_service: service_counts(tickets), # @tickets_cases 2J
       by_assignee: assignee_counts(tickets), # @tickets_cases 2J
-      daily: daily_series(tickets) # @tickets_cases 2J
+      daily: daily_series(tickets, finished) # @tickets_cases 2J
     }
   end
 
@@ -1486,7 +1490,13 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
       postponed = ActiveModel::Type::Boolean.new.cast(params[:postponed])
       tickets = postponed ? tickets.where.not(postponed_until: nil) : tickets.where(postponed_until: nil)
     end
-    apply_committed_filter(tickets)
+    apply_committed_filter(apply_team_and_currency(tickets))
+  end
+
+  # Con los que abre la lista una cifra del Dashboard de ventas (2026-12-17).
+  def apply_team_and_currency(tickets)
+    tickets = tickets.where(team_id: params[:team_id]) if params[:team_id].present?
+    params[:currency].present? ? tickets.where(currency: params[:currency].to_s.upcase) : tickets
   end
 
   # internal_use=exclude → sin las organizaciones de «uso interno» (como las cuenta el
@@ -1502,12 +1512,12 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
     tickets.where('case_tickets.organization_id IS NULL OR case_tickets.organization_id NOT IN (?)', ids)
   end
 
-  # committed=true → solo comprometidas por el cliente; false → sin compromiso.
+  # committed=true → solo comprometidas por el cliente (abiertas, ver CaseTicket.committed_open); false → sin compromiso.
   def apply_committed_filter(tickets)
     return tickets if params[:committed].blank?
 
     committed = ActiveModel::Type::Boolean.new.cast(params[:committed])
-    committed ? tickets.where.not(committed_at: nil) : tickets.where(committed_at: nil)
+    committed ? tickets.committed_open : tickets.where(committed_at: nil)
   end
 
   # Plan-Clase-Proyecto P1 — fecha objetivo (`project_due_from`/`project_due_to`).
@@ -1635,16 +1645,29 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
   end
 
   def date_to
-    params[:date_to].present? ? Date.parse(params[:date_to]) : Date.today
+    params[:date_to].present? ? Date.parse(params[:date_to]) : Date.current
   rescue ArgumentError
-    Date.today
+    Date.current
   end
 
   def scoped_tickets_for_metrics
-    tickets = report_case_tickets
-              .with_capability(:sla)
-              .where(created_at: date_from.beginning_of_day..date_to.end_of_day)
-    filter_metrics_scope(tickets)
+    filter_metrics_scope(report_support_tickets.where(created_at: metrics_range))
+  end
+
+  # Los de las clases con SLA (Soporte), sin lo de Uso interno (como los demás dashboards).
+  def report_support_tickets
+    report_case_tickets.with_capability(:sla).without_internal_use(Current.account)
+  end
+
+  def metrics_range = date_from.beginning_of_day..date_to.end_of_day
+
+  # Resueltos o cerrados en el período, por el día en que se resolvieron (si no, en que se cerraron).
+  FINISHED_AT = 'COALESCE(case_tickets.resolved_at, case_tickets.closed_at)'.freeze
+
+  def finished_tickets_for_metrics
+    range = metrics_range
+    tickets = report_support_tickets.where(status: %w[resolved validating closed])
+    filter_metrics_scope(tickets.where("#{FINISHED_AT} BETWEEN ? AND ?", range.begin, range.end))
   end
 
   # Plan-Casos E1.1/E1.3 — tipo (junto al selector de clase), responsable y equipo.
@@ -1673,18 +1696,15 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
   end
 
   def avg_resolution_minutes(tickets)
-    result = tickets.where(status: %w[resolved closed])
-                    .where.not(resolved_at: nil)
-                    .average('EXTRACT(EPOCH FROM (resolved_at - created_at)) / 60')
+    result = tickets.average("EXTRACT(EPOCH FROM (#{FINISHED_AT} - case_tickets.created_at)) / 60")
     result&.round(1)
   end
 
   def sla_compliance_rate(tickets)
-    finished = tickets.where(status: %w[resolved closed])
-    total    = finished.count
+    total = tickets.count
     return nil if total.zero?
 
-    on_time = finished.where(sla_status: %w[on_time at_risk]).count
+    on_time = tickets.where(sla_status: %w[on_time at_risk]).count
     ((on_time.to_f / total) * 100).round(1)
   end
 
@@ -1695,8 +1715,10 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
     result&.round(1)
   end
 
-  def reopened_count(tickets)
-    CaseEvent.where(case_ticket_id: tickets.select(:id), event_type: :reopened).count
+  # Las veces que se reabrió un caso en el período (sea cual sea el día en que se creó).
+  def reopened_count
+    CaseEvent.where(case_ticket_id: filter_metrics_scope(report_support_tickets).select(:id), event_type: :reopened,
+                    created_at: metrics_range).count
   end
 
   # Cambios abiertos que requieren aprobación y aún no están aprobados.
@@ -1736,9 +1758,11 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
   end
 
   # Serie diaria: creados vs resueltos por día dentro del período.
-  def daily_series(tickets)
-    created  = tickets.group('DATE(case_tickets.created_at)').count
-    resolved = tickets.where.not(resolved_at: nil).group('DATE(case_tickets.resolved_at)').count
+  def daily_series(tickets, finished)
+    zone = ActiveRecord::Base.connection.quote(Time.zone.tzinfo.name)
+    local_day = ->(column) { Arel.sql("DATE((#{column} AT TIME ZONE 'UTC') AT TIME ZONE #{zone})") }
+    created  = tickets.group(local_day.call('case_tickets.created_at')).count
+    resolved = finished.group(local_day.call(FINISHED_AT)).count
 
     (date_from..date_to).map do |day|
       key = day.to_s

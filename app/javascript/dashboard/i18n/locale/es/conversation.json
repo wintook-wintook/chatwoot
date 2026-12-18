@@ -342,6 +342,16 @@
       "WITHOUT": "Atendidos por personas",
       "WITH": "Solo agente IA"
     },
+    "AI_BLOCK": {
+      "TITLE": "Agente IA",
+      "ATTENDING": "La atiende: {name}",
+      "NONE": "Sin agente IA",
+      "TAKE": "La atiendo yo",
+      "TAKE_HINT": "Pausa a la IA y te asigna la conversación (pasa a tu «Mías»). Puedes reanudar a la IA desde su renglón.",
+      "TAKEN": "Listo: la conversación es tuya y la IA quedó en pausa.",
+      "TAKE_FAILED": "No se pudo tomar la conversación.",
+      "CUSTOM_SEE": "Ver sus seguimientos"
+    },
     "AI_AGENT_FUNCTIONS": {
       "customers": "Atención a clientes",
       "prospects": "Atención a prospectos",

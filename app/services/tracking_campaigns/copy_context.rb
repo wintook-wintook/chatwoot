@@ -14,7 +14,7 @@ class TrackingCampaigns::CopyContext
     'none' => 'nada: solo comunicar (no se vende ni se pide nada)'
   }.freeze
   KINDS = { 'invite' => 'Invitar a un evento', 'offer' => 'Vender productos (del Catálogo, con su promoción)',
-            'appointments' => 'Generar citas: presentar lo que hace la empresa (y su gancho, si lo hay) para que agende una cita',
+            'appointments' => 'Conseguir prospectos: presentar lo que hace la empresa (y su gancho) para que le interese y dé el siguiente paso',
             'reactivate' => 'Reactivar a un cliente que hace tiempo no compra', 'renew' => 'Recordar un vencimiento o pago',
             'survey' => 'Encuesta de satisfacción',
             'communicate' => 'Comunicar (una felicitación, una noticia, un aviso o un flyer; no busca vender)' }.freeze

@@ -104,6 +104,9 @@ RSpec.describe 'Botones del correo de Generar citas' do
       expect(tracking.outcome).to start_with('Cita ')
       expect(tracking.motor2_state['email_choice']).to eq('booked')
       expect(TrackingCampaigns::Motor2Results.new(campaign).call[:kind][:choice_book]).to eq(1)
+      # 2026-12-18: si después escribe, la IA le contesta sabiendo que ya agendó (Motor2::AfterGoal)
+      expect(tracking.motor2_state).to include('after_goal' => true)
+      expect(tracking.motor2_state['after_goal_note']).to start_with('Ya agendó su cita:')
     end
   end
 
@@ -122,6 +125,8 @@ RSpec.describe 'Botones del correo de Generar citas' do
       expect(tracking.reload).to have_attributes(status: 'paused', outcome: 'handed_off')
       expect(contact.reload.phone_number).to eq('+525512345678')
       expect(conversation.messages.where(private: true).last.content).to include('¿Cuánto cuesta?', '+525512345678')
+      # 2026-12-18: mientras lo contactan, la IA le contesta si escribe (Motor2::AfterGoal)
+      expect(tracking.reload.motor2_state).to include('after_goal' => true, 'after_goal_note' => TrackingCampaigns::EmailChoiceAnswers::DOUBTS_NOTE)
     end
   end
 

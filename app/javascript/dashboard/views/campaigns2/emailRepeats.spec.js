@@ -20,6 +20,13 @@ describe('emailRepeats', () => {
     ).toEqual(['Promo', '¿Lo viste?', '¿Lo viste?', 'Promo']);
   });
 
+  it('un recordatorio que no repite también lleva su asunto (Comunicar incluido)', () => {
+    const list = [{ body: 'Uno' }, { body: 'Dos', subject: 'Último aviso' }];
+    expect([1, 2].map(n => subjectOf(list, n, 'communicate', 'Promo'))).toEqual(
+      ['Promo', 'Último aviso']
+    );
+  });
+
   it('solo en Ofrecer, y el primero nunca', () => {
     expect(repeats(emails, 2, 'invite')).toBe(false);
     expect(repeats([{ repeat: true }], 1, 'offer')).toBe(false);

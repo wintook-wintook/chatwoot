@@ -5,6 +5,8 @@
   3. la lectura del medidor, la hoja de recepción del tipo, la falla con sus palabras, fecha promesa, técnico,
      fotos y la firma del cliente;
   4. «Recibir y crear la orden» (Workshop::Reception) → abre la orden.
+  Sin el taller activo o sin tipos de equipo no se recibe (2026-12-17): se avisa qué falta y dónde; la liga solo sale a
+  quien puede editar el catálogo (can_edit). A un equipo registrado sin tipo se le pide elegirlo.
   Ruta: tickets/workshop/receive.
 -->
 <script>
@@ -32,6 +34,7 @@ export default {
     return {
       loading: true,
       workshop: null,
+      canEdit: false,
       types: [],
       identifier: '',
       searched: false,
@@ -53,11 +56,28 @@ export default {
   },
   computed: {
     ...mapGetters({ agents: 'agents/getAgents' }),
+    // Lo que falta para poder recibir: activar el taller o definir qué equipos recibe.
+    missing() {
+      if (!this.workshop) return 'NO_WORKSHOP';
+      return this.types.length ? '' : 'NO_TYPES';
+    },
+    foundType() {
+      return (
+        (this.found &&
+          this.types.find(t => t.id === this.found.equipment_type_id)) ||
+        null
+      );
+    },
+    // Ya está registrado pero sin tipo (o con uno que se quitó): hay que elegirlo.
+    needsType() {
+      return !!this.found && !this.foundType;
+    },
     type() {
-      const id = this.found
-        ? this.found.equipment_type_id
-        : this.asset.equipment_type_id;
-      return this.types.find(t => t.id === id) || null;
+      return (
+        this.foundType ||
+        this.types.find(t => t.id === this.asset.equipment_type_id) ||
+        null
+      );
     },
     levels() {
       return this.$t('WORKSHOP.RECEPTION.LEVELS').split('|');
@@ -71,7 +91,7 @@ export default {
         ? this.found.contact_id || this.contact
         : this.contact || this.contactForm.name;
       const hasAsset = this.found || this.identifier.trim();
-      return hasContact && hasAsset && !this.saving;
+      return hasContact && hasAsset && !!this.type && !this.saving;
     },
   },
   mounted() {
@@ -86,6 +106,7 @@ export default {
       try {
         const { data } = await EquipmentTypesAPI.list();
         this.workshop = data.workshop;
+        this.canEdit = data.can_edit;
         this.types = data.equipment_types.filter(t => t.active);
         if (this.types.length === 1)
           this.asset.equipment_type_id = this.types[0].id;
@@ -120,6 +141,11 @@ export default {
           'contact_id',
           this.found.contact_id || (this.contact && this.contact.id)
         );
+        if (this.needsType)
+          put(
+            'asset',
+            JSON.stringify({ equipment_type_id: this.asset.equipment_type_id })
+          );
       } else {
         if (this.contact) put('contact_id', this.contact.id);
         else put('contact', JSON.stringify(this.contactForm));
@@ -179,14 +205,24 @@ export default {
     </header>
 
     <woot-loading-state v-if="loading" />
-    <div v-else-if="!workshop" class="px-4 sm:px-6">
-      <p class="m-0 text-sm">{{ t('NO_WORKSHOP') }}</p>
-      <router-link
-        class="text-sm text-woot-600"
-        :to="{ name: 'workshop_equipment_types' }"
+    <div v-else-if="missing" class="px-4 sm:px-6" data-test="missing">
+      <div
+        class="max-w-2xl p-4 bg-white border rounded-lg border-slate-100 dark:bg-slate-800 dark:border-slate-700"
       >
-        {{ `${t('GO_SETUP')} →` }}
-      </router-link>
+        <h2 class="m-0 mb-1 text-base font-semibold">
+          {{ t(`${missing}.TITLE`) }}
+        </h2>
+        <p class="m-0 text-sm text-slate-600 dark:text-slate-300">
+          {{ canEdit ? t(`${missing}.EDITOR`) : t(`${missing}.OTHERS`) }}
+        </p>
+        <router-link
+          v-if="canEdit"
+          class="inline-block mt-2 text-sm font-medium text-woot-600"
+          :to="{ name: 'workshop_equipment_types' }"
+        >
+          {{ `${t('GO_SETUP')} →` }}
+        </router-link>
+      </div>
     </div>
 
     <form
@@ -229,12 +265,22 @@ export default {
             :organization-id="found.organization_id"
           />
         </div>
-        <p
-          v-else-if="searched && !found"
-          class="m-0 mt-2 text-sm text-amber-700"
-        >
+        <p v-if="searched && !found" class="m-0 mt-2 text-sm text-amber-700">
           {{ t('NOT_FOUND') }}
         </p>
+        <label
+          v-if="needsType"
+          class="flex flex-col gap-1 mt-2 text-sm"
+          data-test="pick-type"
+        >
+          {{ t('NEEDS_TYPE') }}
+          <select v-model="asset.equipment_type_id" class="!mb-0">
+            <option :value="null">{{ t('TYPE') }}</option>
+            <option v-for="eq in types" :key="eq.id" :value="eq.id">
+              {{ eq.name }}
+            </option>
+          </select>
+        </label>
       </section>
 
       <!-- 2. Cliente y equipo nuevos -->

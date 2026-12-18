@@ -11,6 +11,7 @@
 #  currency              :string(3)        default("MXN"), not null
 #  description           :text
 #  duration_minutes      :integer
+#  erp_synced_at         :datetime
 #  extra_tax_rate_ids    :bigint           default([]), not null, is an Array
 #  is_kit                :boolean          default(FALSE), not null
 #  is_stockable          :boolean          default(TRUE), not null
@@ -28,6 +29,7 @@
 #  suspension_reason     :string(250)
 #  unit                  :string
 #  unit_weight           :decimal(18, 5)   default(0.0), not null
+#  uses_characteristics  :boolean          default(FALSE), not null
 #  variable_price        :boolean          default(FALSE), not null
 #  withholding_rate_ids  :bigint           default([]), not null, is an Array
 #  created_at            :datetime         not null
@@ -35,8 +37,12 @@
 #  account_id            :bigint           not null
 #  catalog_category_id   :bigint
 #  catalog_unit_id       :bigint
+#  characteristic1_id    :bigint
+#  characteristic2_id    :bigint
+#  characteristic3_id    :bigint
 #  created_by_id         :bigint
 #  currency_id           :bigint
+#  erp_id                :string
 #  tax_rate_id           :bigint
 #  updated_by_id         :bigint
 #
@@ -48,7 +54,11 @@
 #  index_catalog_items_on_account_id_and_sku              (account_id,sku) UNIQUE WHERE (sku IS NOT NULL)
 #  index_catalog_items_on_catalog_category_id             (catalog_category_id)
 #  index_catalog_items_on_catalog_unit_id                 (catalog_unit_id)
+#  index_catalog_items_on_characteristic1_id              (characteristic1_id)
+#  index_catalog_items_on_characteristic2_id              (characteristic2_id)
+#  index_catalog_items_on_characteristic3_id              (characteristic3_id)
 #  index_catalog_items_on_currency_id                     (currency_id)
+#  index_catalog_items_on_erp_id                          (account_id,erp_id) UNIQUE WHERE (erp_id IS NOT NULL)
 #  index_catalog_items_on_tax_rate_id                     (tax_rate_id)
 #  index_catalog_items_unique_name                        (account_id, lower((name)::text)) UNIQUE
 #
@@ -57,6 +67,9 @@
 #  fk_rails_...  (account_id => accounts.id)
 #  fk_rails_...  (catalog_category_id => catalog_categories.id)
 #  fk_rails_...  (catalog_unit_id => catalog_units.id)
+#  fk_rails_...  (characteristic1_id => crm_characteristics.id) ON DELETE => nullify
+#  fk_rails_...  (characteristic2_id => crm_characteristics.id) ON DELETE => nullify
+#  fk_rails_...  (characteristic3_id => crm_characteristics.id) ON DELETE => nullify
 #  fk_rails_...  (created_by_id => users.id) ON DELETE => nullify
 #  fk_rails_...  (currency_id => crm_currencies.id) ON DELETE => nullify
 #  fk_rails_...  (tax_rate_id => tax_rates.id)
@@ -88,6 +101,7 @@ class CatalogItem < ApplicationRecord
   after_save :sync_default_list_price, if: -> { saved_change_to_price? || saved_change_to_currency_id? }
   include CatalogItemParameters
   include CatalogItemZeus # Migración CRM Zeus: estatus, por catalogar, kits, listas de precios, impuestos adicionales
+  include CatalogItemCharacteristics # CrmZeus K0.3: características que usa el producto
 
   validates :name, presence: true, length: { maximum: 200 }
   validates :sku, uniqueness: { scope: :account_id }, allow_nil: true

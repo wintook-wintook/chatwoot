@@ -186,6 +186,8 @@ export default {
     return {
       showNewInternalChat: false, // feat/chat_interno
       activeAssigneeTab: wootConstants.ASSIGNEE_TYPE.ME,
+      // 2026-12-18: lo que muestra «No asignadas» para Administrador y Supervisor: sin asignar o en campaña (se recuerda).
+      unassignedView: this.savedUnassignedView(),
       activeStatus: wootConstants.STATUS_TYPE.OPEN,
       activeSortBy: wootConstants.SORT_BY_TYPE.LAST_ACTIVITY_AT_DESC,
       // «Agente IA»: '' todos · without · with · una función. Se recuerda por usuario (o viene en ?ai_agent=).
@@ -229,6 +231,7 @@ export default {
       mineChatsList: 'getMineChats',
       allChatList: 'getAllStatusChats',
       unAssignedChatsList: 'getUnAssignedChats',
+      campaignChatsList: 'getCampaignChats',
       chatListLoading: 'getChatListLoadingStatus',
       activeInbox: 'getSelectedInbox',
       conversationStats: 'conversationStats/getStats',
@@ -309,7 +312,7 @@ export default {
           allowed.includes(key)
         )
       );
-      return filterItemsByPermission(
+      const items = filterItemsByPermission(
         tabs,
         this.userPermissions,
         item => item.permissions
@@ -318,6 +321,7 @@ export default {
         name: this.$t(`CHAT_LIST.ASSIGNEE_TYPE_TABS.${key}`),
         count: this.conversationStats[countKey] || 0,
       }));
+      return this.withUnassignedMenu(items);
     },
     showAssigneeInConversationCard() {
       return (
@@ -426,6 +430,8 @@ export default {
           conversationList = [...this.mineChatsList(filters)];
         } else if (this.activeAssigneeTab === 'unassigned') {
           conversationList = [...this.unAssignedChatsList(filters)];
+        } else if (this.activeAssigneeTab === 'campaign') {
+          conversationList = [...this.campaignChatsList(filters)];
         } else {
           conversationList = [...this.allChatList(filters)];
         }
@@ -526,6 +532,8 @@ export default {
     // → «conversaciones sin atender» cuenta las de todo el equipo). Si el rol no
     // tiene esa pestaña, se queda en «Mías».
     const wanted = this.$route?.query?.assignee;
+    if (['unassigned', 'campaign'].includes(wanted))
+      this.unassignedView = wanted;
     if (wanted && this.assigneeTabItems.some(t => t.key === wanted)) {
       this.activeAssigneeTab = wanted;
     }
@@ -746,7 +754,42 @@ export default {
         })
         .then(this.emitConversationLoaded);
     },
+    // «En campaña» va dentro de «No asignadas» (un menú) para que quepan las pestañas: Mías · No asignadas ▾ · Todas.
+    withUnassignedMenu(items) {
+      const unassigned = items.find(i => i.key === 'unassigned');
+      const campaign = items.find(i => i.key === 'campaign');
+      if (!unassigned || !campaign) return items;
+      const options = [
+        {
+          ...unassigned,
+          name: this.$t('CHAT_LIST.UNASSIGNED_MENU.UNASSIGNED'),
+        },
+        { ...campaign, name: this.$t('CHAT_LIST.UNASSIGNED_MENU.CAMPAIGN') },
+      ];
+      const current =
+        this.unassignedView === 'campaign' ? campaign : unassigned;
+      return items
+        .filter(i => i.key !== 'campaign')
+        .map(i => (i.key === 'unassigned' ? { ...current, options } : i));
+    },
+    savedUnassignedView() {
+      try {
+        return localStorage.getItem('kontrolya_unassigned_view') === 'campaign'
+          ? 'campaign'
+          : 'unassigned';
+      } catch (e) {
+        return 'unassigned';
+      }
+    },
     updateAssigneeTab(selectedTab) {
+      if (['unassigned', 'campaign'].includes(selectedTab)) {
+        this.unassignedView = selectedTab;
+        try {
+          localStorage.setItem('kontrolya_unassigned_view', selectedTab);
+        } catch (e) {
+          // sin localStorage, solo en esta sesión
+        }
+      }
       if (this.activeAssigneeTab !== selectedTab) {
         this.resetBulkActions();
         this.$emitter.emit('clearSearchInput');

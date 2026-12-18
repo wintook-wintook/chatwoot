@@ -48,7 +48,7 @@ class Bi::Datasets::Pipeline < Bi::Datasets::Base
     ids ? scope.where(assignee_id: ids) : scope
   end
 
-  def committed_overdue(open) = open.where.not(committed_at: nil).where(expected_close_at: ...ctx.today)
+  def committed_overdue(open) = open.committed_open.without_internal_use(@account).where(expected_close_at: ...ctx.today)
 
   def weighted_sql = Arel.sql('amount * COALESCE(probability, 0) / 100.0')
 

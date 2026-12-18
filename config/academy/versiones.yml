@@ -12,6 +12,51 @@
 # En cada PR: lo que cambia lo que el usuario ve o hace lleva su `news:` en la capacitación; los arreglos, aquí.
 # rake academy:check revisa este archivo.
 versions:
+  - version: '2026.12.18'
+    date: 2026-12-18
+    summary: Cuentas alternas para practicar, probar roles y hacer demos, y una liga para que un prospecto pruebe tu agente de IA sin WhatsApp.
+    corrections:
+      - En el selector de empresa, «Nueva cuenta» dejaba a cualquier usuario crear una empresa aparte, sin relación con la suya ni licencia; ahora ahí el Administrador crea cuentas alternas.
+      - En los Resultados de Vender productos (y Reactivar), «Lo lograron» no contaba a los que se pasaron a una persona ni a los que agendaron cita: con esas metas salía casi en cero.
+      - Atención a prospectos, cuando faltaban los datos obligatorios, pedía el nombre en lugar de contestar al preguntar por horarios; ahora primero contesta y al final pide los datos.
+      - Al pedirle al Constructor una encuesta con tus preguntas, decía que quedaba registrada pero no las guardaba, y si la encuesta ya existía el botón «Construir» no se habilitaba.
+      - Si el contacto ya tenía conversación de una campaña pasada, el correo de la campaña nueva llegaba con el asunto de la anterior.
+      - En la página de reservas, si las bandejas de la cuenta seguían en hora UTC, la cita quedaba 6 horas antes de la que eligió el cliente (escogía las 9 y quedaba a las 3).
+      - Si una persona había atendido al contacto en una campaña pasada, la IA de la campaña nueva ya no le contestaba en esa conversación.
+      - En «Pruébalo y lanza», una campaña con cita y la persona ya elegida en «Cómo platica» avisaba que «la bandeja no tiene agente que atienda».
+  - version: '2026.12.17.2'
+    date: 2026-12-17
+    summary: Las plantillas de los avisos de tus campañas ya te dejan elegir qué lleva cada variable.
+    corrections:
+      - En Conseguir prospectos y Vender productos, al elegir una plantilla en «Último aviso» o en «Antes de su cita» no se podía elegir qué llevaba cada variable.
+      - En las campañas por correo, el asunto propio del segundo correo (y los siguientes) se borraba al volver a abrir la campaña y guardarla.
+      - Si a un contacto que ya había pasado a una persona le llegaba otra campaña, su correo contaba como «la vendedora ya lo atendió» y el Agente IA dejaba de contestarle.
+      - La nota «… atendió al interesado» salía en inglés.
+      - Atención a prospectos no mandaba las respuestas predefinidas de la empresa: al pedir fotos ofrecía la visita en vez de la liga del catálogo, decía no tener la dirección y pedía nombre y ciudad en lugar de contestar.
+      - La página de reservas y los Agentes IA decían que no había horarios si quien atiende tenía palomeado en su Calendario un calendario de Google como «Días festivos en México».
+      - En la ficha del contacto, el aviso «No está en …: ahí siguen las reglas normales» no se entendía; ahora dice que el responsable fijo no es miembro de esa bandeja, qué pasa y cómo arreglarlo.
+  - version: '2026.12.17'
+    date: 2026-12-17
+    summary: Tu inventario de unidades se sube directo de Excel, campañas para conseguir prospectos con su oportunidad, el Taller queda listo al prender su módulo, y las cifras de los dashboards cuadran entre sí y con las listas que abren.
+    corrections:
+      - Con el módulo Taller prendido, «Recibir equipo» no salía en el menú ni se decía que faltaba activar el taller.
+      - El Constructor prendía el Taller pero no lo dejaba activo.
+      - Se podía recibir un equipo sin tipo, y entonces no pedía la hoja de recepción ni el kilometraje.
+      - «Solo comprometidas» en la lista y el tablero de oportunidades incluía las ganadas y perdidas.
+      - En el Dashboard de ventas, el clic en «Comprometido por tipo» solo abría las de fecha vencida.
+      - Con un tipo elegido, la lista, el tablero y el dashboard de casos y oportunidades perdían al abrir los filtros que habías dejado.
+      - En Mi negocio, «Ver» en las promesas vencidas dejaba fuera las pospuestas.
+      - En el Dashboard de Soporte, «Casos activos» sumaba los ya resueltos y no coincidía con Mi negocio ni con la lista.
+      - En el Dashboard de Soporte, «Resueltos», el tiempo de resolución y el cumplimiento de SLA solo contaban los casos creados en el período; ahora cuentan los que se resolvieron en él.
+      - Órdenes y Proyectos contaban como abiertos los ya terminados que esperan conformidad o entrega; ahora van aparte.
+      - En Mi negocio, la flecha de «Vendido» comparaba dos cuentas distintas.
+      - Después de las 6 de la tarde, lo que vencía hoy salía vencido en los dashboards.
+      - Presupuesto y Dashboard de clientes contaban lo de Uso interno.
+      - En los dashboards, algunas barras y tablas se salían de su recuadro o se cortaban.
+      - Dali decía cuando mucho 8 compromisos vencidos aunque hubiera más.
+      - Dali mandaba al Centro de ayuda a quien preguntaba cómo agregar su inventario de autos; no conocía las funciones más nuevas.
+      - Al importar unidades, un archivo separado con punto y coma o con renglones vacíos creaba unidades en blanco sin avisar.
+      - Un agente cuya hoja de Google se borró seguía atendiendo sin fuente y no se avisaba.
   - version: '2026.12.16.2'
     date: 2026-12-16
     summary: Arreglos a los documentos que llegan por WhatsApp y a la lupa de arriba.

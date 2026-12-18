@@ -573,27 +573,23 @@
       "SHOW_KIT_COMPONENTS": "Show kit components on the quote the customer sees",
       "SHOW_KIT_COMPONENTS_HINT": "On the quote page (Print / PDF and the link sent to the customer) each kit lists its components underneath, without prices. When off, only the kit shows.",
       "ERP_TITLE": "ERP synchronization",
-      "ERP_CONNECTION": "ERP connection to sync from",
-      "ERP_NONE": "— No synchronization —",
-      "ERP_INACTIVE": "(inactive)",
-      "ERP_CONNECTION_HINT": "The ERP type (Contpaq, MyBusiness POS, Microsip or SAE) comes from the connection. Every synced record is linked to that connection's database: do not switch it to another company's.",
-      "ERP_NO_CONNECTIONS": "There are no Contpaq, MyBusiness POS, Microsip or SAE connections. Add one in Knowledge bases → ERP connection.",
+      "ERP_CONNECTION": "ERP connection",
+      "ERP_NONE": "There is no ERP connection yet.",
+      "ERP_CONFIGURE": "Set it up in Settings › Integrations › Business system (ERP)",
       "QUOTES_TITLE": "Quotes",
       "ERP_TYPES": {
         "CONTPAQ": "CONTPAQi",
         "MYBUSINESS": "MyBusiness POS",
         "MICROSIP": "Microsip",
         "SAE": "Aspel SAE"
-      },
-      "ERP_CHANGE_TITLE": "Change the ERP connection",
-      "ERP_CHANGE_OK": "Change",
-      "ERP_CHANGE_CONFIRM": "There are already {count} records linked to the ERP. If the new connection is the same company (e.g. the server changed), nothing changes. If it is another company, synchronization will stop until you use «Unlink all»."
+      }
     },
     "SYNC": {
       "DESCRIPTION": "Brings catalogs, articles and customers from the ERP set in Parameters. The ERP wins: existing Wintook records are updated and linked to the ERP record.",
       "ADMIN_ONLY": "Only the Administrator can synchronize.",
       "TABS": {
         "CATALOGS": "Catalogs",
+        "SELLERS": "Sellers",
         "ARTICLES": "Articles",
         "CUSTOMERS": "Customers"
       },
@@ -607,17 +603,48 @@
       "NO_DATA": "No data to synchronize.",
       "COMPANY": "Company: {name} · RFC {rfc}",
       "UNLINK": "Unlink all",
-      "UNLINK_CONFIRM": "The ERP link will be removed from every record (data is kept) and the synced company will be forgotten. The next synchronization will link again, by name, with the company of the current connection.",
+      "UNLINK_CONFIRM": "The ERP link will be removed from every record (data is kept) and the synced company will be forgotten. The next synchronization will link again, by name, with the company of the current connection; sellers are linked again in their own tab.",
       "UNLINKED": "ERP links removed. You can now synchronize with the new company.",
+      "SELLERS": {
+        "DESCRIPTION": "Choose which Wintook user each ERP seller is. A user can only have one seller, and sellers may have no user. If someone is missing, add them in Agents and then link them here.",
+        "LOADING": "Reading sellers from the ERP…",
+        "EMPTY": "The ERP has no sellers.",
+        "ERP_SELLER": "ERP seller",
+        "USER": "Wintook user",
+        "NO_USER": "No user",
+        "PROPOSE": "Propose by name",
+        "PROPOSED": "{count} proposed. Review and save.",
+        "NOTHING_PROPOSED": "No unlinked seller matches by name.",
+        "SAVE": "Save links",
+        "SAVED": "Links saved.",
+        "RELOAD": "Read again",
+        "UNSAVED": "There are unsaved changes."
+      },
+      "FILTERS": {
+        "CLASSIFICATION": "Classification",
+        "ALL_CLASSIFICATIONS": "All",
+        "DATE": "Last synchronization date",
+        "DATE_HINT": "Brings articles never synchronized or last synchronized before this day.",
+        "ALL": "All",
+        "FIRST": "The first",
+        "RECORDS": "records",
+        "CODE": "Code",
+        "CODE_REQUIRED": "Enter the article code.",
+        "DATE_REQUIRED": "Choose the last synchronization date.",
+        "LIMIT_INVALID": "Enter a number of records greater than zero."
+      },
       "SECTIONS": {
+        "ARTICLES": "Articles",
+        "RETIRED_ARTICLES": "Articles deactivated in the ERP",
         "PRICE_LISTS": "Price lists",
         "WAREHOUSES": "Warehouses",
-        "SELLERS": "Sellers",
         "CURRENCIES": "Currencies",
         "CUSTOMER_TYPES": "Customer types",
         "RATINGS": "Ratings",
         "CHARACTERISTICS": "Characteristics",
-        "CHARACTERISTIC_VALUES": "Characteristic values"
+        "CHARACTERISTIC_VALUES": "Characteristic values",
+        "CUSTOMERS": "Customers",
+        "RETIRED_CUSTOMERS": "Customers retired in the ERP"
       }
     }
   }

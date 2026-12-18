@@ -117,6 +117,27 @@ RSpec.describe Motor2::Skills::Conversation do
       expect(conv.photo_request?).to be(true)
     end
 
+    # 2026-12-17 (Seminuevos Valera): sin fotos en el inventario se ofrecía la visita aunque la empresa tenía la liga de
+    # su catálogo en una predefinida.
+    context 'with respuestas de la empresa para contestar dudas' do
+      let(:settings) { { 'price_source' => 'units', 'doubts' => 'answer' } }
+
+      before { allow(runner.config).to receive(:skill_on?).and_call_original }
+
+      it 'sin fotos en el inventario: primero busca el catálogo o la liga de fotos de la empresa' do
+        allow(runner.config).to receive(:skill_on?).with(:knowledge).and_return(true)
+        understood(quiere: 'foto', sobre: 1)
+        expect(say('mándame una foto').turn_note).to include('no tiene fotos en el inventario', 'buscar_en_fuentes con «catálogo fotos»')
+      end
+
+      it 'pide fotos sin que se sepa de cuál: también busca primero el catálogo' do
+        allow(runner.config).to receive(:skill_on?).with(:knowledge).and_return(true)
+        state['unidades'] = []
+        understood(quiere: 'foto')
+        expect(say('¿tienes fotos?').turn_note).to include('Pide fotos en general', 'buscar_en_fuentes')
+      end
+    end
+
     it '«¿qué me ofreces?»: buscar todo lo disponible, no solo un tipo' do
       understood(quiere: 'ver_todo')
       expect(say('¿qué me puedes ofrecer?').turn_note).to include('buscar_unidades sin lo_que_busca')

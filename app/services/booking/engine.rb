@@ -18,9 +18,12 @@ class Booking::Engine
   DEFAULT_DAYS = 14
   MIN_NOTICE = 60.minutes
 
+  # La hora del negocio: la de una bandeja con zona elegida. Las que siguen en UTC (nadie la eligió) no cuentan, como en
+  # las campañas (TrackingCampaigns::Zone): con UTC, «martes a las 9» quedaba a las 3 de la mañana (2026-12-18).
   def self.zone(account)
-    name = Inbox.where(account_id: account.id).where.not(timezone: [nil, '']).pick(:timezone)
-    ActiveSupport::TimeZone[name.to_s] || ActiveSupport::TimeZone['America/Mexico_City']
+    name = Inbox.where(account_id: account.id).where.not(timezone: [nil, *TrackingCampaigns::Zone::UNSET])
+                .order(:id).pick(:timezone)
+    ActiveSupport::TimeZone[name.to_s] || ActiveSupport::TimeZone[TrackingCampaigns::Zone::DEFAULT]
   end
 
   def initialize(type)
@@ -98,16 +101,29 @@ class Booking::Engine
 
   def busy_range(busy) = { start: Time.zone.parse(busy['start']), end: Time.zone.parse(busy['end']) }
 
+  # 2026-12-17: los calendarios públicos de Google (días festivos, deportes: «…@group.v.calendar.google.com») a veces
+  # no se dejan leer (notFound) y por uno de ellos la página de reservas se quedaba sin ningún horario. Esos se saltan
+  # (ahí nunca se crea una cita); si el que falla es uno de la persona, nada, como siempre.
+  PUBLIC_CALENDAR = ContactTrackings::AvailabilitySlotService::PUBLIC_CALENDAR
+
   def google_busy(integration, from, till)
     found = google_calendars(integration, from, till)
-    return nil if found.nil? || found.any? { |c| c['errors'].present? }
+    return nil if found.nil?
 
-    found.flat_map { |c| Array(c['busy']).map { |b| busy_range(b) } }
+    failed = found.select { |_id, c| c['errors'].present? }.keys
+    return nil unless failed.all? { |id| id.to_s.match?(PUBLIC_CALENDAR) }
+
+    warn_unread(integration, failed)
+    found.except(*failed).values.flat_map { |c| Array(c['busy']).map { |b| busy_range(b) } }
+  end
+
+  def warn_unread(integration, ids)
+    Rails.logger.warn("[Booking::Engine] Google de #{integration.user_id}: sin leer #{ids.join(', ')}") if ids.any?
   end
 
   def google_calendars(integration, from, till)
     calendars = integration.enabled_calendar_ids.presence || ['primary']
-    (GoogleCalendarService.new(integration).free_busy(calendars: calendars, time_min: from, time_max: till)['calendars'] || {}).values
+    GoogleCalendarService.new(integration).free_busy(calendars: calendars, time_min: from, time_max: till)['calendars'] || {}
   rescue StandardError => e
     Rails.logger.warn("[Booking::Engine] Google de #{integration.user_id}: #{e.message}")
     nil

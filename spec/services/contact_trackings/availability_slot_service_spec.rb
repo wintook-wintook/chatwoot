@@ -183,4 +183,26 @@ RSpec.describe ContactTrackings::AvailabilitySlotService do
       expect(service.calendars_unreadable?).to be(false)
     end
   end
+
+  # 2026-12-17 (dev.wintook.com): con «Días festivos en México» palomeado, Google contesta notFound y nadie ofrecía horarios.
+  describe '#fetch_busy_periods con un calendario que no se deja leer' do
+    let(:integration) { instance_double(UserCalendarIntegration, id: 7) }
+    let(:holiday) { 'es-419.mexican#holiday@group.v.calendar.google.com' }
+    let(:busy) { { 'start' => '2026-12-14T15:00:00Z', 'end' => '2026-12-14T16:00:00Z' } }
+
+    def periods(calendars)
+      allow(GoogleCalendarService).to receive(:new).and_return(instance_double(GoogleCalendarService, free_busy: { 'calendars' => calendars }))
+      service.send(:fetch_busy_periods, integration, ['ana@example.com', holiday], Time.current, 1.day.from_now)
+    end
+
+    it 'un calendario público de Google se salta y lo ocupado de la persona sigue contando' do
+      result = periods('ana@example.com' => { 'busy' => [busy] }, holiday => { 'errors' => [{ 'reason' => 'notFound' }] })
+
+      expect(result).to eq([{ start: Time.zone.parse(busy['start']), end: Time.zone.parse(busy['end']) }])
+    end
+
+    it 'si el que falla es el de la persona: no se pudo leer (nil)' do
+      expect(periods('ana@example.com' => { 'errors' => [{ 'reason' => 'notFound' }] }, holiday => { 'busy' => [] })).to be_nil
+    end
+  end
 end

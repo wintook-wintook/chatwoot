@@ -2,10 +2,12 @@
 # vendedor). Vive aparte de Api::V2::Accounts::ReportsController porque el dominio
 # (CaseTicket) no tiene reporting_events ni comparte builders con Conversation.
 class Api::V2::Accounts::CaseReportsController < Api::V1::Accounts::BaseController
+  include UserTimeZone
   SUMMARY_ACTIONS = %i[business_summary business_summary_ai business_summary_conversations_ai].freeze
   # Plan-Roles-Permisos — de qué área es cada dashboard (el resto son de Ventas).
   SERVICE_ACTIONS = %i[work_orders projects].freeze
 
+  around_action :use_user_time_zone
   before_action :check_authorization, except: SUMMARY_ACTIONS
   # «Resumen del negocio»: administradores y los agentes que ellos autoricen.
   before_action :check_summary_access, only: SUMMARY_ACTIONS
@@ -42,6 +44,11 @@ class Api::V2::Accounts::CaseReportsController < Api::V1::Accounts::BaseControll
   # Plan-Metricas-Comercial — a pedido (botón «Calcular»): estancadas (M2) y mes a mes (M3).
   def pipeline_stale
     render json: V2::Reports::Cases::PipelineStaleBuilder.new(account: Current.account, params: permitted_params).build
+  end
+
+  # Dashboard de ventas › Comprometidas (2026-12-17).
+  def pipeline_committed
+    render json: V2::Reports::Cases::PipelineCommittedBuilder.new(account: Current.account, params: permitted_params).build
   end
 
   def pipeline_monthly

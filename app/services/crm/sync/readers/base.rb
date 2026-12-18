@@ -17,6 +17,36 @@ class Crm::Sync::Readers::Base
     raise NotImplementedError
   end
 
+  # [{ 'erp_id', 'code', 'name' }] — vendedores del ERP, para ligarlos con usuarios (Crm::Sync::SellerLinks).
+  def sellers
+    raise NotImplementedError
+  end
+
+  # { 'name', 'values' => [{ 'erp_id', 'name' }] } — filtro por clasificación del artículo; nil si el ERP no lo tiene.
+  def article_classification
+    nil
+  end
+
+  # [{ 'erp_id', 'kit' }] — los artículos activos, en el orden del ERP.
+  def article_index(code: nil, classification_id: nil)
+    raise NotImplementedError
+  end
+
+  # Los artículos completos, en el orden de `ids` (forma: ContpaqArticles#article_hash).
+  def articles(ids)
+    raise NotImplementedError
+  end
+
+  # [{ 'erp_id' }] — los clientes activos (S3).
+  def customer_index(code: nil)
+    raise NotImplementedError
+  end
+
+  # Los clientes completos con sus domicilios, en el orden de `ids` (forma: ContpaqCustomers#customer_hash).
+  def customers(ids)
+    raise NotImplementedError
+  end
+
   def close
     @adapter&.close
   end

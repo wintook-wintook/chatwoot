@@ -63,6 +63,7 @@ class CrmOrganizationAddress < ApplicationRecord
   validates :tax_id, length: { maximum: 18 }
   validate :single_home_address
   validate :city_belongs_to_account
+  validate :crmzeus_required_fields, if: :is_primary?
 
   scope :consignees, -> { where(is_primary: false) }
 
@@ -107,6 +108,15 @@ class CrmOrganizationAddress < ApplicationRecord
 
     errors.add(:base, 'el domicilio no se puede borrar, solo editar')
     throw :abort
+  end
+
+  # CrmZeus (2026-12-17): ligado a Kontrolya CRM Administrativo, el domicilio exige calle y ciudad como la pantalla de CRMZeus.
+  # Vacíos no se mandan a CRMZeus (conservaría los anteriores), así que no se dejan vaciar y Wintook no se separa de CRMZeus.
+  def crmzeus_required_fields
+    return if organization&.crmzeus_id.blank?
+
+    errors.add(:base, I18n.t('organizations.errors.crmzeus_street_required')) if street.blank?
+    errors.add(:base, I18n.t('organizations.errors.crmzeus_city_required')) if city_id.blank?
   end
 
   def city_belongs_to_account

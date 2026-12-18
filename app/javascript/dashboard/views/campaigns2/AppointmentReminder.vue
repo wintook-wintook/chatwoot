@@ -8,16 +8,20 @@
 -->
 <script>
 import MessageChoice from './MessageChoice.vue';
+import NoticeTemplateVars from './NoticeTemplateVars.vue';
+import { sampleValues } from './campaignFlow';
 import TemplateEye from '../readyAgents/TemplateEye.vue';
 import AppointmentTypesAPI from 'dashboard/api/appointmentTypes';
 
 export default {
   name: 'AppointmentReminder',
-  components: { MessageChoice, TemplateEye },
+  components: { MessageChoice, NoticeTemplateVars, TemplateEye },
   props: {
     brief: { type: Object, required: true },
     isWhatsapp: { type: Boolean, default: false },
     templates: { type: Array, default: () => [] },
+    // Las plantillas con su texto ({ name, body }), para elegir de dónde sale cada variable.
+    templateObjects: { type: Array, default: () => [] },
     campaignId: { type: Number, default: null },
     save: { type: Function, default: null },
     attend: { type: Object, default: null },
@@ -61,6 +65,17 @@ export default {
         type: this.type.name,
         hours: (this.type.reminder || {}).hours_before || 24,
       });
+    },
+    samples() {
+      const sample = key => this.$t(`CAMPAIGNS2.FLOW.SOURCES_SAMPLE.${key}`);
+      return {
+        ...sampleValues(this.brief),
+        appointment_date: sample('appointment_date'),
+        appointment_with: sample('appointment_with'),
+        appointment_place:
+          (this.type && this.type.location) || sample('appointment_place'),
+        appointment_link: 'https://meet.google.com/…',
+      };
     },
     config() {
       return {
@@ -173,5 +188,14 @@ export default {
         {{ t('TEMPLATE_HINT') }}
       </span>
     </label>
+    <NoticeTemplateVars
+      v-if="on && isWhatsapp"
+      kind="appointment"
+      :name="config.template"
+      :templates="templateObjects"
+      :value="config.template_vars"
+      :samples="samples"
+      @input="set('template_vars', $event)"
+    />
   </section>
 </template>

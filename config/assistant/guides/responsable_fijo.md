@@ -2,7 +2,7 @@
 key: responsable_fijo
 title: Responsable fijo del contacto
 areas: [clients]
-keywords: [responsable fijo, responsable, dueno, dueno del cliente, ejecutivo de cuenta, vendedor asignado, asignar contacto, siempre le llega, sus conversaciones, casos nuevos, reglas de asignacion, reasignar, responsable de la organizacion, heredar, sin responsable fijo, asignar a otra persona, vendedor, vendedor responsable]
+keywords: [responsable fijo, responsable, dueno, dueno del cliente, ejecutivo de cuenta, vendedor asignado, asignar contacto, siempre le llega, sus conversaciones, casos nuevos, reglas de asignacion, reasignar, responsable de la organizacion, heredar, sin responsable fijo, asignar a otra persona, vendedor, vendedor responsable, no es miembro de la bandeja, no esta en la bandeja, reglas normales, aviso amarillo, agregar a la bandeja]
 pages: [contact, organization, contacts, organizations]
 sources:
   - app/javascript/dashboard/routes/dashboard/conversation/contact/ContactOwnerField.vue
@@ -10,7 +10,7 @@ sources:
   - app/models/concerns/contact_owner_assignment.rb
   - app/javascript/dashboard/views/organizations/OrganizationForm.vue
   - app/services/access/grant.rb
-reviewed: 2026-12-15
+reviewed: 2026-12-17
 ---
 ## Para qué sirve
 El responsable fijo es la persona que atiende siempre a un contacto. Sus conversaciones y sus casos nuevos le llegan a ella, por encima de la asignación por turnos, las automatizaciones, las reglas de asignación y los Agentes IA.
@@ -24,7 +24,7 @@ El responsable fijo es la persona que atiende siempre a un contacto. Sus convers
 1. Abre la ficha del contacto (Clientes › Contactos y pulsa su nombre).
 2. En «Responsable fijo» elige a la persona. Para quitarlo elige «Sin responsable fijo».
 3. Se guarda solo («Responsable fijo actualizado»).
-4. Si sale «No está en …», esa persona no es miembro de esas bandejas: ahí siguen las reglas normales. Pide al administrador que la agregue a la bandeja.
+4. Si debajo sale en amarillo «… no es miembro de la bandeja …», revisa el siguiente apartado.
 
 ### Se pone solo al crear un contacto
 Si tu rol tiene Clientes en «Solo lo suyo» (Vendedor, Técnico, Distribuidor), el contacto que creas (en Clientes, en una conversación o con Dali) queda contigo como responsable fijo. Así lo sigues viendo y sus conversaciones te llegan. Con Clientes en «Todo» no se pone nadie. Para pasarlo a otra persona se necesita «Asignar a otra persona» (Administrador o Supervisor).
@@ -33,6 +33,14 @@ Si tu rol tiene Clientes en «Solo lo suyo» (Vendedor, Técnico, Distribuidor),
 1. Abre la organización en Clientes › Organizaciones y pulsa «Editar».
 2. En la pestaña «General», elige el «Vendedor (responsable)» (o «Sin responsable») y pulsa «Guardar».
 3. Sus contactos que no tienen responsable fijo propio usan este. El propio del contacto gana sobre el de la organización.
+
+### El aviso «… no es miembro de la bandeja …»
+Sale en la ficha del contacto, debajo de «Responsable fijo», cuando el contacto escribe por una bandeja de la que el responsable no es miembro. Por ejemplo: «Ana no es miembro de la bandeja Ventas WhatsApp: lo que llegue por ahí no se le asigna. Agrégala a la bandeja si debe atenderlo».
+- Qué significa: las conversaciones de ese contacto que lleguen por esa bandeja no van con el responsable fijo, porque no la vería. Ahí se asignan como cualquier otra conversación: por turnos, por las automatizaciones o por el Agente IA de la bandeja; si la bandeja no tiene ninguna regla, quedan sin asignar.
+- En las bandejas donde sí es miembro, el responsable fijo funciona igual.
+- Si el contacto no tiene responsable propio, el aviso habla del responsable de su organización.
+- Para quitarlo, si esa persona debe atenderlo: un administrador la agrega en Ajustes › Bandejas de entrada › esa bandeja › Colaboradores. Desde entonces, las conversaciones de ese contacto que se abran o se reabran por ahí le llegan a ella.
+- Si no le toca esa bandeja, déjalo así: es solo un aviso, no un error.
 
 ## Qué pasa con las conversaciones
 - Cuando una conversación del contacto se abre (nueva o reabierta) se le asigna al responsable fijo, y queda una nota: «Asignada a … (responsable fijo del contacto)».
@@ -46,6 +54,7 @@ Si tu rol tiene Clientes en «Solo lo suyo» (Vendedor, Técnico, Distribuidor),
 - Los casos que ya existían no cambian de responsable.
 
 ## Dudas frecuentes
+- Antes el aviso decía «No está en …: ahí siguen las reglas normales». Es el mismo aviso del apartado anterior.
 - En la ficha dice «Sin responsable fijo» y debajo «Aplica el de su organización …»: el contacto no tiene uno propio y usa el «Responsable» de su organización.
 - No puedo cambiarlo, solo veo el nombre: tu rol no tiene «Asignar a otra persona». Si sale «No se pudo cambiar el responsable fijo», intenta de nuevo o revisa tu permiso.
 - Al fusionar dos contactos, si el que se queda no tiene responsable fijo, toma el del que se elimina.
