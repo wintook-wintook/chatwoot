@@ -41,6 +41,13 @@ export const routes = [
       import('../../../views/readyAgents/FollowUpPresetsPage.vue'),
   },
   {
+    // Catálogos › Firmas de correo (para las campañas por correo).
+    path: frontendURL('accounts/:accountId/email-signatures'),
+    name: 'email_signatures',
+    meta: { permissions: ['administrator', 'agent'] },
+    component: () => import('../../../views/emailSignatures/Index.vue'),
+  },
+  {
     // proyecto@contact_tracking — Agentes IA dentro del dashboard (reutiliza la vista de Settings)
     path: frontendURL('accounts/:accountId/tracking-dashboard/agents'),
     name: 'contact_trackings_agents',

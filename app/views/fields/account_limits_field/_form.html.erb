@@ -2,8 +2,11 @@
   <%= f.label field.attribute %>
 </div>
 <div class="field-unit__field">
-
-  <% JSON.parse(field.to_s).each do |key,val| %>
-    <%= key %>: <%= number_field "account[limits]", key, value: val %> </br>
+  <%# 2026-12-16: con su nombre y su valor por omisión; el tope de archivos en conversaciones junto al almacenamiento. %>
+  <% JSON.parse(field.to_s).each do |key, val| %>
+    <div style="margin-bottom: 8px;">
+      <label for="account_limits_<%= key %>" style="display: block;"><%= Enterprise::AccountLimitsField.label(key) %></label>
+      <%= number_field "account[limits]", key, value: val, min: (key == 'chat_file_mb' ? 1 : 0), max: (key == 'chat_file_mb' ? UploadRules::CHAT_MAX_MB : nil), step: (key == 'storage_gb' ? 'any' : 1) %>
+    </div>
   <% end %>
 </div>

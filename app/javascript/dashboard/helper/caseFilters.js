@@ -22,6 +22,8 @@ export const emptyFineFilters = () => ({
   billable: '', // Orden de trabajo: yes | no
   internal_use: '', // exclude | only — organizaciones de «uso interno» (la propia empresa)
   commitment: '', // Comercial: no = sin compromiso del cliente
+  team_id: '',
+  currency: '', // Comercial: la pone el Dashboard al abrir una cifra de una moneda
   date_field: '',
   date_preset: '',
   date_from: '',
@@ -40,9 +42,18 @@ export const FINE_FILTERS_BY_CLASS = {
     'category_id',
     'ticket_kind',
     'assignee_id',
+    'team_id',
     'internal_use',
   ],
-  commercial: ['date', 'priority', 'commitment', 'assignee_id', 'internal_use'],
+  commercial: [
+    'date',
+    'priority',
+    'commitment',
+    'assignee_id',
+    'team_id',
+    'currency',
+    'internal_use',
+  ],
   // Plan-Clase-Orden-de-Trabajo — como Soporte sin origen ni naturaleza ITIL,
   // más facturable (F2b).
   work_order: [
@@ -52,9 +63,10 @@ export const FINE_FILTERS_BY_CLASS = {
     'affected_service_id',
     'category_id',
     'assignee_id',
+    'team_id',
     'internal_use',
   ],
-  project: ['date', 'priority', 'assignee_id', 'internal_use'],
+  project: ['date', 'priority', 'assignee_id', 'team_id', 'internal_use'],
 };
 
 // «¿Qué fecha?» por clase; la primera es la que se ofrece de entrada.
@@ -96,13 +108,15 @@ export const datePresetsFor = field =>
 
 // Plan-Casos E1.3 — resultado de una oportunidad en la Lista (combo), en este
 // orden (decisión del usuario). «En curso» (active) = abiertas sin pospuestas;
-// «Pospuestas» también es abierta; las otras tres, cerradas. '' = Todas.
+// «Pospuestas» también es abierta; las otras tres, cerradas; «Abiertas» (open) junta
+// En curso y Pospuestas, como las cuentan los dashboards (2026-12-17). '' = Todas.
 export const COMMERCIAL_RESULTS = [
   'active',
   'won',
   'lost',
   'postponed',
   'cancelled',
+  'open',
 ];
 export const DEFAULT_COMMERCIAL_RESULT = 'active';
 
@@ -170,7 +184,7 @@ export const stageToParams = (stage, caseClass = 'work_order') => {
   return list ? { statuses: list.join(',') } : {};
 };
 export const statusForResult = result =>
-  ['active', 'postponed'].includes(result) ? 'pending' : 'closed';
+  ['active', 'postponed', 'open'].includes(result) ? 'pending' : 'closed';
 
 // Plan-Casos E1.3 — cerrados en el Tablero: ocultar, por días o todos.
 export const BOARD_CLOSED_OPTIONS = ['hide', '7', '30', '90', 'all'];
@@ -182,8 +196,13 @@ export const INTERNAL_USE_OPTIONS = ['exclude', 'only'];
 // Compromiso (Comercial): solo «sin compromiso»; «Solo comprometidas» ya es un botón.
 export const COMMITMENT_OPTIONS = ['no'];
 
-const OPEN_RESULTS = ['active', 'postponed'];
+const OPEN_RESULTS = ['active', 'postponed', 'open'];
 const CLOSED_RESULTS = ['won', 'lost', 'cancelled'];
+
+// «Solo comprometidas» son abiertas (en curso o pospuestas): en Ganadas, Perdidas
+// y Canceladas la casilla no sale ni cuenta (2026-12-17).
+export const committedApplies = (caseClass, outcome = '') =>
+  caseClass === 'commercial' && !CLOSED_RESULTS.includes(outcome);
 
 // ¿Esa fecha tiene sentido con lo que se está viendo?
 //   · Cierre / promesa: solo si puede haber abiertas (no en Ganadas/Perdidas/Canceladas).

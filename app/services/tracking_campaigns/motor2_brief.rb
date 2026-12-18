@@ -13,13 +13,18 @@
 #              labels      { achieved, future_yes, opt_out } etiquetas que le quedan al contacto
 #              event_id    Invitar: el evento (también arma la audiencia)
 #              survey_questions [≤3] · low_score (menor a esto, de 0 a 10, es baja)
-#              rest_days   no se le escribe si otra campaña 2.0 le escribió hace menos de estos días (0 = sin regla)
+#              rest_days   no se le escribe si otra campaña 2.0 le escribió hace menos de estos días (0 = sin regla); de
+#                          inicio, los de las reglas de envío de la bandeja (TrackingCampaigns::SendRules)
+#              rest_all_channels  el descanso cuenta también las campañas de otros canales (si no, solo las del mismo)
 #              warmup      calentar el dominio: el tope diario arranca en WARMUP_START y se duplica cada día
 #              content     WhatsApp, «el paquete»: lo que se manda TAL CUAL cuando muestra interés (el copy; sus
 #                          imágenes son los archivos «con la información»). Es lo que se MANDA; lo que sabe es la ficha.
 #              touch_texts WhatsApp: lo mismo para cada toque a quien no contesta (toque 1, 2…; vacío: la IA)
 #              relay       '' (lo que diga el vendedor) | agent | person · relay_user_id / relay_team_id: quién atiende
-#                          a los de esta campaña (el interesado y el que pide una persona) }
+#                          a los de esta campaña (el interesado y el que pide una persona)
+#              not_found / off_topic / handoff_message   «Cómo platica» (Motor2::Functions::CampaignTalk)
+#              lead        Conseguir prospectos: preguntas y oportunidad (TrackingCampaigns::LeadOptions)
+#              email_choices  Conseguir prospectos por correo: los botones agendar / dudas / no (TrackingCampaigns::EmailChoices) }
 #   touches  { attempts 1..6 · every_value / every_unit (hours | days) entre toques
 #              templates [nombre de plantilla de WhatsApp por toque] · template_vars { plantilla => { variable =>
 #                        { source, text } } }: de dónde sale cada variable (TrackingCampaigns::TemplateVars)
@@ -55,7 +60,7 @@ module TrackingCampaigns::Motor2Brief
   end
 
   def brief(raw)
-    raw = Motor2::Sanitizer.plain(raw)
+    raw = TrackingCampaigns::CampaignKit.own(Motor2::Sanitizer.plain(raw))
     kind = raw['kind'].to_s.presence_in(KINDS) || 'offer'
     goal = TrackingCampaigns::CampaignKit.goal(kind, raw['offer_goal'])
     {
@@ -68,9 +73,23 @@ module TrackingCampaigns::Motor2Brief
 
   # Cómo atiende a los de ESTA campaña, encima del vendedor: objeciones de la oferta y el relevo.
   def talk(raw)
-    { 'objections' => objections(raw['objections']), 'content' => raw['content'].to_s.strip.first(MAX_CONTENT),
+    { 'preheader' => TrackingCampaigns::EmailPreheader.clean(raw['preheader']),
+      'signature_id' => EmailSignatures::Campaign.clean(raw['signature_id']), # la del catálogo, o 'none'
+      'objections' => objections(raw['objections']), 'content' => raw['content'].to_s.strip.first(MAX_CONTENT),
       'survey_id' => id(raw['survey_id']), # Plan-Encuestas: la encuesta del catálogo de donde salieron las preguntas
-      'touch_texts' => Motor2::CampaignTouch.clean_texts(raw['touch_texts'], MAX_TEXT) }.merge(relay(raw))
+      # Vender productos a «Clientes que ya no compran»: la IA lo trata como cliente de antes (CampaignKit.voice).
+      'winback' => (true if raw['kind'] == 'offer' && flag(raw['winback'])),
+      'touch_texts' => Motor2::CampaignTouch.clean_texts(raw['touch_texts'], MAX_TEXT),
+      'rest_all_channels' => (true if flag(raw['rest_all_channels'])) } # TrackingCampaigns::SendRules
+      .merge(relay(raw), prospects(raw), Motor2::Functions::CampaignTalk.brief(raw))
+  end
+
+  # Conseguir prospectos: las preguntas y la oportunidad (LeadOptions) y, por correo, los botones agendar / dudas / no.
+  def prospects(raw)
+    return {} unless raw['kind'] == TrackingCampaigns::LeadOptions::KIND
+
+    { 'lead' => TrackingCampaigns::LeadOptions.sanitize(raw['lead']),
+      'email_choices' => TrackingCampaigns::EmailChoices.sanitize(raw['email_choices']) }
   end
 
   MAX_OBJECTIONS = 15
@@ -80,12 +99,12 @@ module TrackingCampaigns::Motor2Brief
     Array(list).filter_map { |o| Motor2::Functions::ProspectAnswers.objection_row(Motor2::Sanitizer.plain(o)) }.first(MAX_OBJECTIONS)
   end
 
-  # Vacío: el relevo del vendedor. Con persona, la persona y el equipo de la campaña.
+  # Vacío: el relevo del vendedor. La persona y el equipo van siempre: con «agente» son para quien pide una persona (y por
+  # si la bandeja no tiene agente).
   def relay(raw)
-    mode = raw['relay'].to_s.presence_in(%w[agent person])
-    return { 'relay' => mode } unless mode == 'person'
-
-    { 'relay' => mode, 'relay_user_id' => id(raw['relay_user_id']), 'relay_team_id' => id(raw['relay_team_id']) }
+    { 'relay' => raw['relay'].to_s.presence_in(%w[agent person]), 'relay_user_id' => id(raw['relay_user_id']),
+      'relay_team_id' => id(raw['relay_team_id']),
+      'after_booking' => (TrackingCampaigns::AfterBooking.sanitize(raw['after_booking']) if raw.key?('after_booking')) }
   end
 
   def touches(raw)
@@ -94,20 +113,8 @@ module TrackingCampaigns::Motor2Brief
     { 'attempts' => attempts, 'every_value' => number(raw['every_value'], 2, 1..30),
       'every_unit' => raw['every_unit'].to_s.presence_in(UNITS) || 'days',
       'templates' => Array(raw['templates']).map { |t| t.to_s.strip.first(200) }.first(attempts),
-      'emails' => Array(raw['emails']).first(attempts).map { |e| email(e.to_h) },
+      'emails' => Array(raw['emails']).first(attempts).map { |e| TrackingCampaigns::EmailDraft.clean(e.to_h) },
       'template_vars' => TrackingCampaigns::TemplateVars.sanitize(raw['template_vars']) }
-  end
-
-  BLOCKS = %w[heading text button image].freeze
-
-  # Un correo: su texto (markdown, el que sale) y los bloques del editor (para volver a abrirlo igual).
-  def email(raw)
-    blocks = Array(raw['blocks']).first(30).filter_map do |b|
-      b = b.to_h
-      { 'type' => b['type'], 'text' => b['text'].to_s.first(MAX_BODY), 'url' => b['url'].to_s.strip.first(2000) } if BLOCKS.include?(b['type'])
-    end
-    { 'body' => raw['body'].to_s.strip.first(MAX_BODY), 'blocks' => blocks,
-      'clicked_body' => raw['clicked_body'].to_s.strip.first(MAX_BODY).presence }.compact
   end
 
   def questions(list) = Array(list).map { |q| q.to_s.squish.first(300) }.compact_blank.first(MAX_QUESTIONS)
@@ -123,7 +130,7 @@ module TrackingCampaigns::Motor2Brief
   # Lo que el «Vendedor de campaña» usa como si viniera de su asistente (Motor2::Functions::CampaignSeller).
   def seller_answers(campaign)
     data = campaign.brief.to_h
-    same = data.slice(*%w[offer_what offer_goal goal_keyword labels event_id survey_questions low_score valid_until survey_items low_case])
+    same = data.slice(*Motor2::Functions::CampaignTalk::SAME_KEYS)
     { 'purpose' => data['kind'], 'facts' => data['facts'].presence, 'links' => data['links'].presence, 'replies' => data['replies'].presence,
       'campaign_objections' => data['objections'].presence, 'content' => data['content'].presence,
       'products' => data['products'].presence }.merge(same, relay_answers(data)).compact
@@ -131,11 +138,9 @@ module TrackingCampaigns::Motor2Brief
 
   # El relevo de la campaña encima del del vendedor (solo si la campaña lo eligió).
   def relay_answers(data)
-    case data['relay']
-    when 'agent' then { 'relay' => 'agent' }
-    when 'person' then { 'relay' => 'person', 'user_id' => data['relay_user_id'], 'team_id' => data['relay_team_id'] }
-    else {}
-    end
+    return {} unless %w[agent person].include?(data['relay'])
+
+    { 'relay' => data['relay'], 'user_id' => data['relay_user_id'], 'team_id' => data['relay_team_id'] }
   end
 
   # Los intentos y su ritmo para cada seguimiento (TrackingCampaigns::TrackingBuilder).
@@ -160,6 +165,8 @@ module TrackingCampaigns::Motor2Brief
   # campaña (sale su versión «si ya dio clic», si la tiene).
   def email_body(campaign, touch, clicked: false)
     email = TrackingCampaigns::CommunicateRepeats.email(campaign, Array(campaign.touches.to_h['emails']), touch.to_i - 1)
-    (clicked && email['clicked_body'].presence) || email['body'].presence
+    return email['clicked_body'] if clicked && email['clicked_body'].present?
+
+    email['body'].presence unless TrackingCampaigns::EmailFiles.on?(campaign) && TrackingCampaigns::EmailFiles.ai_writes?(email)
   end
 end

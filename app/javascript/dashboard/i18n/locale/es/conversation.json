@@ -320,6 +320,18 @@
     "ASSIGN_LABEL_FAILED": "Asignación de etiqueta fallida",
     "CHANGE_TEAM": "Equipo de la conversación cambiado",
     "FILE_SIZE_LIMIT": "El archivo excede el límite de tamaño de archivo adjunto de {MAXIMUM_SUPPORTED_FILE_UPLOAD_SIZE} MB",
+    "FILE_SIZE_CHANNEL": "{channel} no acepta {kind} de más de {mb} MB. Mándale una liga o un archivo más ligero.",
+    "FILE_CHANNELS": {
+      "whatsapp": "WhatsApp",
+      "email": "El correo",
+      "sms": "El SMS"
+    },
+    "FILE_KINDS": {
+      "image": "imágenes",
+      "audio": "audios",
+      "video": "videos",
+      "document": "documentos"
+    },
     "MESSAGE_ERROR": "No se pudo enviar este mensaje, por favor intenta de nuevo más tarde",
     "SENT_BY": "Enviado por:",
     "BOT": "Bot",

@@ -21,6 +21,8 @@ class Kontrolya::Modules
   # prenderlo (KONTROLYA_MODULE_LICENSING=true) vuelven la prueba, el código de activación y los vencimientos.
   def self.licensing? = ENV.fetch('KONTROLYA_MODULE_LICENSING', 'false') == 'true'
   def self.module_of(capability) = BY_CAPABILITY[capability.to_s]
+  # Capacidad → nombre de su módulo (para el aviso «El módulo … no está activo» a quien no es Administrador).
+  def self.names_by_capability = BY_CAPABILITY.transform_values { |key| CATALOG.dig(key, 'name') }
 
   def initialize(account)
     @account = account
@@ -118,13 +120,13 @@ class Kontrolya::Modules
   end
 
   # Las cuentas de antes: prendido todo módulo del que ya tenían alguna capacidad prendida; los demás, apagados
-  # (para que no les aparezca nada nuevo).
+  # (para que no les aparezca nada nuevo). Los legacy_on (Agentes de IA, 2026-12-15) ya los usaban todos: prendidos.
   def grandfather!
     return unless legacy?
 
     capabilities = Kontrolya::Capabilities.new(@account, ignore_modules: true, by_sector: true)
     modules = CATALOG.to_h do |key, mod|
-      used = Array(mod['capabilities']).any? { |cap| capabilities.on?(cap) }
+      used = mod['legacy_on'] == true || Array(mod['capabilities']).any? { |cap| capabilities.on?(cap) }
       [key, { 'status' => 'active', 'enabled' => used, 'at' => Time.current.iso8601, 'grandfathered' => true }]
     end
     store('modules' => modules)

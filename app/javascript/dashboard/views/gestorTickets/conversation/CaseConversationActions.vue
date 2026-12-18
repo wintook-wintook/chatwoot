@@ -17,6 +17,7 @@ import LinkConversationModal from './LinkConversationModal.vue';
 import AiFollowUpModal from './AiFollowUpModal.vue';
 import AiFollowUpStatus from './AiFollowUpStatus.vue';
 import { whoFollows } from 'dashboard/helper/followUpEntry';
+import { aiAgentsOn, showAiAgentsOff } from 'dashboard/helper/aiAgentsModule';
 
 const T = 'CASE_TICKETS.CONVERSATION_ACTIONS';
 const F = 'ASSISTANT.AI_FOLLOW_UP';
@@ -54,6 +55,13 @@ export default {
     }),
     displayId() {
       return this.ticket.conversation_display_id || null;
+    },
+    // Módulo «Agentes de IA» (2026-12-16): sin él, «Delegar» lleva al aviso del módulo.
+    aiAgentsOn() {
+      return aiAgentsOn(
+        this.$store.getters,
+        this.$store.getters.getCurrentAccountId
+      );
     },
     hasContact() {
       return !!this.ticket.contact_id;
@@ -143,6 +151,10 @@ export default {
       this.pendingAction = null;
     },
     async run(action) {
+      if (action !== 'schedule' && !this.aiAgentsOn) {
+        showAiAgentsOff(this); // sin el módulo: solo el aviso (nadie se mueve de su pantalla)
+        return;
+      }
       if (!this.displayId) {
         this.openLink(action);
         return;
@@ -198,7 +210,7 @@ export default {
       size="small"
       variant="smooth"
       :color-scheme="followUpLive ? 'success' : 'secondary'"
-      icon="bot"
+      :icon="aiAgentsOn ? 'bot' : 'lock-closed'"
       @click="run('delegate')"
     >
       {{ f('BUTTON') }}

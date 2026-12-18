@@ -13,6 +13,7 @@ import AgentBusiness from './AgentBusiness.vue';
 import AgentVoice from './AgentVoice.vue';
 import AgentTone from './AgentTone.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
+import InboxEscalation from './InboxEscalation.vue';
 import TemplateEye from './TemplateEye.vue';
 import ReadyAgentChat from './ReadyAgentChat.vue';
 
@@ -72,6 +73,7 @@ export default {
     AgentVoice,
     AgentTone,
     FollowUpPlan,
+    InboxEscalation,
     ReadyAgentChat,
     TemplateEye,
   },
@@ -492,6 +494,9 @@ export default {
               v-model="form.settings.follow_up"
               :templates="waTemplates"
               kind="collections"
+            />
+            <InboxEscalation
+              :inbox-ids="form.inbox_id ? [Number(form.inbox_id)] : []"
             />
           </template>
 

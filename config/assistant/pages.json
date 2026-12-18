@@ -115,6 +115,7 @@
     "labels": { "path": "settings/labels/list", "label": "Catálogos › Etiquetas" },
     "custom_attributes": { "path": "settings/custom-attributes/list", "label": "Catálogos › Atributos personalizados" },
     "canned_responses": { "path": "settings/canned-response/list", "label": "Catálogos › Respuestas predefinidas" },
+    "email_signatures": { "path": "email-signatures", "label": "Catálogos › Firmas de correo" },
     "whatsapp_templates": { "path": "settings/whatsapp-templates/list", "label": "Catálogos › Plantillas de WhatsApp" },
     "contact_funnels": { "path": "settings/kanban", "label": "Ajustes › Embudos de contactos" },
 

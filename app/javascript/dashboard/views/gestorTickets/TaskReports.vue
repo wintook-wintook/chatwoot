@@ -79,13 +79,13 @@ export default {
         <input
           v-model="from"
           type="date"
-          class="!mb-0 text-sm w-40"
+          class="!mb-0 text-sm !w-40"
           :aria-label="$t('TASK_REPORT.FROM')"
         />
         <input
           v-model="to"
           type="date"
-          class="!mb-0 text-sm w-40"
+          class="!mb-0 text-sm !w-40"
           :aria-label="$t('TASK_REPORT.TO')"
         />
       </div>

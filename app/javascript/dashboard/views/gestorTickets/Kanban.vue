@@ -285,12 +285,17 @@ export default {
       this.loadBoard();
     },
   },
+  // created y no mounted: el selector de tipo (hijo) avisa su tipo antes del
+  // mounted, y con eso se guardaban los valores de entrada encima de lo que la
+  // pantalla iba a recuperar (2026-12-17).
+  created() {
+    this.restoreState();
+  },
   mounted() {
     this.$emitter.on('caseConflictResolved', this.onConflictResolved); // K1
     this.$store.dispatch('caseTickets/fetchServices');
     this.$store.dispatch('agents/get');
     this.$store.dispatch('caseTickets/fetchSettings'); // modo simple/ITIL
-    this.restoreState();
     this.loadBoard();
   },
   beforeDestroy() {

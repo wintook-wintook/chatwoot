@@ -337,12 +337,13 @@ RSpec.describe Motor2::Functions::Customers do
       expect { reply_to(incoming('gracias')) }.not_to have_enqueued_job(Motor2::FollowUpJob)
     end
 
-    it 'al pasarlo a un área arranca el plazo del equipo' do
+    it 'al pasarlo a un área queda la entrega; el plazo lo pone la bandeja, no el agente (2026-12-15)' do
       save_agent(settings.merge('attend_hours' => 2), template: agent)
       triage('admin', intencion: 'corregir RFC')
       stub_model(tool_call('canalizar', { motivo: 'RFC' }), answer('Te paso con administración.'))
       reply_to(incoming('Mi factura tiene mal el RFC'))
-      expect(tracking.reload.handoff_due_at).to be > tracking.handed_off_at
+      expect(tracking.reload.handed_off_at).to be_present
+      expect(tracking.handoff_due_at).to be_nil
     end
 
     it 'métricas: por las etiquetas, qué pide y qué se hizo, y el % que resolvió sin pasarlo' do

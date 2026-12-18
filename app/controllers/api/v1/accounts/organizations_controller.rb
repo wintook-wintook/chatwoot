@@ -31,6 +31,8 @@ class Api::V1::Accounts::OrganizationsController < Api::V1::Accounts::BaseContro
 
   include DistributorOrganizationRules
 
+  include UserTimeZone
+  around_action :use_user_time_zone, only: %i[metrics]
   before_action :set_organization, except: %i[index create suggestions apply_suggestions template import export metrics
                                               change_preview change_contact]
   before_action :set_contact, only: %i[add_contact remove_contact]
@@ -89,7 +91,7 @@ class Api::V1::Accounts::OrganizationsController < Api::V1::Accounts::BaseContro
   end
 
   def metrics
-    render json: Organizations::Metrics.new(scope: scope, months: params[:months] || 6).as_json
+    render json: Organizations::Metrics.new(scope: scope.where(internal_use: false), months: params[:months] || 6).as_json
   end
 
   def template

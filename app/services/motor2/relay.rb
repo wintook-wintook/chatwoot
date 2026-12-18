@@ -39,6 +39,12 @@ class Motor2::Relay
     target&.dig(:agent) ? to_agent(target[:agent], summary) : to_person(summary)
   end
 
+  # A una persona aunque la bandeja tenga agente (TrackingCampaigns::QuietLeads: hace horas que no contesta).
+  def person!(summary)
+    interested!
+    to_person(summary)
+  end
+
   private
 
   def interested!

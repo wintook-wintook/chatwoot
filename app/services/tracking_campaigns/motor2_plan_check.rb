@@ -55,7 +55,8 @@ class TrackingCampaigns::Motor2PlanCheck
   def whatsapp_flow
     return [] unless @campaign.inbox&.whatsapp?
 
-    [*unmapped_variables, content_item].compact
+    # Comunicar no lleva «información completa».
+    [*unmapped_variables, (content_item unless @campaign.brief.to_h['kind'] == 'communicate')].compact
   end
 
   private
@@ -69,14 +70,21 @@ class TrackingCampaigns::Motor2PlanCheck
       missing = missing_variables(template, name)
       next if missing.empty?
 
-      item(:"vars_#{i + 1}", 'warning', "Toque #{i + 1}: elige de dónde sale #{missing.map { |v| "{{#{v}}}" }.join(', ')} " \
-                                        '(si no, se llena con los datos del contacto que se puedan).')
+      item(:"vars_#{i + 1}", 'warning', missing_text(i + 1, missing))
     end
   end
 
+  # Lo que saldría es TemplateVars#filled.
+  def missing_text(number, missing)
+    "#{TrackingCampaigns::Motor2TouchCheck.label(number, repeats: repeats?)}: falta de dónde sale #{missing.map { |v| "{{#{v}}}" }.join(', ')}; " \
+      "si no, saldría «#{@campaign.brief.to_h['offer_what'].presence || 'el dato del contacto'}»."
+  end
+
+  def repeats? = TrackingCampaigns::CommunicateRepeats.applies?(@campaign)
+
   def missing_variables(template, name)
     rules = TrackingCampaigns::TemplateVars.mapping(@campaign, name)
-    TrackingCampaigns::TemplateVars.variables(template).reject { |var| rules[var].present? }
+    TrackingCampaigns::TemplateVars.variables(template).select { |var| TrackingCampaigns::TemplateVars.missing?(rules[var]) }
   end
 
   def content_item

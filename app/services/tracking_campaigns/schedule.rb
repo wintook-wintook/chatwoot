@@ -12,7 +12,7 @@
 #       tiene activado: fuera de horario → la siguiente apertura
 #     ¿después del FIN (ends_at)?  → nil: fuera de la ventana
 #
-# El horario se lee en la zona horaria del inbox, que es la del negocio.
+# El horario se lee en la zona horaria del negocio (TrackingCampaigns::Zone: la del inbox; UTC = hora de México).
 # ================================================================================
 class TrackingCampaigns::Schedule
   # Una semana alcanza para encontrar la siguiente apertura; si no la hay, el inbox está
@@ -39,9 +39,29 @@ class TrackingCampaigns::Schedule
   # ventana de la campaña. La usa TrackingCampaigns::SendGate para los toques 2 en adelante.
   def next_send_time(time = Time.current) = open_time(time)
 
+  # Sin horario en la bandeja, una campaña con IA solo escribe de QUIET_START a QUIET_END de lunes a viernes.
+  QUIET_START = 9
+  QUIET_END = 19
+
+  # Campaña con IA: la hora a la que de verdad sale algo que toca en `time` (la usan SendGate y la revisión). nil si la
+  # bandeja está cerrada toda la semana.
+  def motor2_time(time = Time.current)
+    time = open_time(time)
+    return time if time.nil? || !@campaign.respect_working_hours || working_hours?
+
+    quiet(time.in_time_zone(zone))
+  end
+
   def zone_name = zone
 
   private
+
+  def quiet(local)
+    local = local.change(hour: QUIET_START) if local.hour < QUIET_START
+    local = (local + 1.day).change(hour: QUIET_START) if local.hour >= QUIET_END
+    local += 1.day while local.saturday? || local.sunday?
+    local
+  end
 
   # Dentro del horario de la bandeja; sin horario, con «días hábiles» al menos nunca en fin de semana.
   def open_time(time)
@@ -69,7 +89,7 @@ class TrackingCampaigns::Schedule
   end
 
   def zone
-    @inbox&.timezone.presence || 'UTC'
+    TrackingCampaigns::Zone.name(@inbox)
   end
 
   def working_hours?
@@ -77,7 +97,7 @@ class TrackingCampaigns::Schedule
   end
 
   def next_open(time)
-    local = time.in_time_zone(@inbox.timezone.presence || 'UTC')
+    local = time.in_time_zone(zone)
     hours = @inbox.working_hours.index_by(&:day_of_week)
 
     DAYS_AHEAD.times do |offset|

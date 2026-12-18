@@ -126,19 +126,23 @@ class Motor2CampaignsAPI extends ApiClient {
     return axios.get(`${this.url}/${id}/files`, fresh());
   }
 
-  uploadFile(id, file, about) {
+  // moment: cuándo va de entrada (first | interest | ask | confirm | email: en un correo, no en la plática); sin él, se marca después.
+  uploadFile(id, file, about, moment) {
     const data = new FormData();
     data.append('file', file);
     if (about) data.append('about', about);
+    if (moment) data.append(moment, 'true');
     return axios.post(`${this.url}/${id}/files`, data);
   }
 
-  // Ofrecer · «No está en el Catálogo»: el flyer va con el primer mensaje («Desde el primer envío»).
+  // Ofrecer · «No está en el Catálogo»: el flyer va con el primer correo; en WhatsApp el primer mensaje es la plantilla
+  // y no lo lleva, así que también «Cuando muestre interés».
   uploadFlyer(id, file, about) {
     const data = new FormData();
     data.append('file', file);
     data.append('about', about);
     data.append('first', 'true');
+    data.append('interest', 'true');
     return axios.post(`${this.url}/${id}/files`, data);
   }
 

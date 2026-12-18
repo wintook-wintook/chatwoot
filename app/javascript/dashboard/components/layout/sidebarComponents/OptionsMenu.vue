@@ -4,6 +4,7 @@ import Auth from '../../../api/auth';
 import WootDropdownItem from 'shared/components/ui/dropdown/DropdownItem.vue';
 import WootDropdownMenu from 'shared/components/ui/dropdown/DropdownMenu.vue';
 import AvailabilityStatus from 'dashboard/components/layout/AvailabilityStatus.vue';
+import { newsState } from 'dashboard/helper/academyNews';
 
 export default {
   components: {
@@ -16,6 +17,9 @@ export default {
       type: Boolean,
       default: false,
     },
+  },
+  data() {
+    return { news: newsState }; // la versión de Kontrolya (2026-12-16), la llena el megáfono de la barra de arriba
   },
   computed: {
     ...mapGetters({
@@ -54,6 +58,15 @@ export default {
     },
     onClickAway() {
       if (this.show) this.$emit('close');
+    },
+    // «Kontrolya 2026.12.16» → Mi capacitación › Novedades.
+    openNews() {
+      this.$emit('close');
+      this.$router.push({
+        name: 'academy',
+        params: { accountId: this.accountId },
+        query: { tab: 'news' },
+      });
     },
     openAppearanceOptions() {
       const ninja = document.querySelector('ninja-keys');
@@ -166,6 +179,14 @@ export default {
           </woot-button>
         </WootDropdownItem>
       </WootDropdownMenu>
+      <button
+        v-if="news.version"
+        type="button"
+        class="w-full px-3 pt-2 mt-1 text-xs text-left border-t text-slate-400 hover:text-woot-600 border-slate-50 dark:border-slate-700"
+        @click="openNews"
+      >
+        {{ $t('ACADEMY.NEWS.VERSION', { version: news.version }) }}
+      </button>
     </div>
   </transition>
 </template>

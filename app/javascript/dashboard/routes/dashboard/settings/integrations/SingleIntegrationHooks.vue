@@ -1,6 +1,9 @@
 <script>
 import { useIntegrationHook } from 'dashboard/composables/useIntegrationHook';
+import AiCourtesyCard from './AiCourtesyCard.vue'; // IA de cortesía en OpenAI (2026-12-16)
+
 export default {
+  components: { AiCourtesyCard },
   props: {
     integrationId: {
       type: String,
@@ -19,6 +22,7 @@ export default {
 <template>
   <div class="flex-shrink flex-grow overflow-auto p-4">
     <div class="flex flex-col">
+      <AiCourtesyCard v-if="integrationId === 'openai'" />
       <div
         class="bg-white dark:bg-slate-800 border border-solid border-slate-75 dark:border-slate-700/50 rounded-xl mb-4 p-4"
       >

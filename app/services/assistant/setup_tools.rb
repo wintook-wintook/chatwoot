@@ -12,7 +12,23 @@ module Assistant::SetupTools
 
   # Lo de armar o cambiar la cuenta lo hace Dali · Constructor: se abre su pantalla con el pedido ya escrito (la pantalla
   # lo manda sola). Solo administradores.
+  # «Tengo mi inventario en un Excel, ¿cómo lo agrego?» no es de armar la cuenta (2026-12-17): se importa en su pantalla. El
+  # modelo abría el Constructor aunque la regla lo decía: se le regresan las guías una vez.
+  def import_guides(text)
+    return if @import_guides_given || !Assistant::GuideTools.import_file?(text)
+
+    @import_guides_given = true
+    guides = Assistant::Guides.search(text, @grant)
+    (@guides_now ||= []).concat(guides.pluck(:key))
+    guides.presence
+  end
+
   def open_builder(args)
+    guides = import_guides("#{turn.to_h[:question]} #{args['pedido']}")
+    if guides
+      return { result: { error: 'Su Excel sí se puede importar, pero en la pantalla de esos datos, no en el Constructor. Lee AHORA con ' \
+                                'read_guide la guía que encaje y dale sus pasos tal cual.', guides: guides } }
+    end
     return { result: { error: 'Armar o cambiar la cuenta lo hace un administrador, en «Construye tu Kontrolya con Dali».' } } unless @grant.admin?
 
     text = args['pedido'].to_s.squish.first(500)

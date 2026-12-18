@@ -1,8 +1,8 @@
 <!--
-  Campaña con IA · Recordar — paso «Qué recuerdas»: de qué contratos (todos o un tipo) y en qué días antes de que
-  venzan salen los mensajes (hasta 4: de fábrica 7, 1 y el día). Cada contacto recibe los suyos según SU fecha
-  (TrackingCampaigns::RenewEnroll + ContactTrackings::DueSchedule); la campaña queda prendida y cada mañana mete a
-  los contratos que ya entran. Debajo: el canal y la muestra (quién y qué le vence).
+  Campaña con IA · Recordar — dos partes (part): de qué contratos, todos o un tipo («La campaña»), y en qué días antes de
+  que venzan salen los mensajes («Mensajes»; hasta 4, de fábrica 7, 1 y el día). Cada contacto recibe los suyos según SU
+  fecha (TrackingCampaigns::RenewEnroll + ContactTrackings::DueSchedule); la campaña queda prendida y cada mañana mete a
+  los contratos que ya entran.
   .sync: brief (renew_source { contract_type_id, offsets })
 -->
 <script>
@@ -13,6 +13,8 @@ export default {
   props: {
     brief: { type: Object, required: true },
     contractTypes: { type: Array, default: () => [] },
+    // type: de qué contratos («La campaña») · days: en qué días sale («Mensajes»)
+    part: { type: String, default: 'type' },
   },
   emits: ['update:brief'],
   computed: {
@@ -70,7 +72,7 @@ export default {
   <section
     class="flex flex-col gap-3 p-3 border rounded-md border-slate-100 dark:border-slate-700"
   >
-    <label class="block">
+    <label v-if="part === 'type'" class="block mb-0">
       <span class="field-label">{{ t('TYPE') }}</span>
       <select
         :value="source.contract_type_id || ''"
@@ -83,7 +85,7 @@ export default {
         </option>
       </select>
     </label>
-    <div class="flex flex-col gap-1">
+    <div v-else class="flex flex-col gap-1">
       <span class="field-label">{{ t('WHEN_TITLE') }}</span>
       <div class="flex flex-wrap items-center gap-2">
         <span

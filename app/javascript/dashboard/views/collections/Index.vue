@@ -150,6 +150,7 @@ export default {
               >
                 {{ money(v, c) }}
               </p>
+              <p v-if="!overdue.length" class="m-0 text-lg font-semibold">—</p>
             </div>
             <div
               class="p-3 border rounded-lg border-slate-100 dark:border-slate-700"

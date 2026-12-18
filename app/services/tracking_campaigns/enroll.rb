@@ -32,6 +32,17 @@ class TrackingCampaigns::Enroll
 
   # skip_active: false solo lo usa el lote cuando se pide explícitamente por API (la
   # pantalla siempre manda true); la automatización nunca lo desactiva.
+  # Los seguimientos de OTRAS campañas 2.0 que sí le escribieron en esos días (del mismo canal, salvo rest_all_channels).
+  # También lo usa la revisión antes de lanzar (Motor2Check: cuántos se omiten).
+  def self.recent_sends(campaign, days)
+    scope = ContactTracking.where(account_id: campaign.account_id)
+                           .where.not(tracking_campaign_id: [nil, campaign.id]).where('contact_trackings.last_attempt_at > ?', days.days.ago)
+                           .joins(:tracking_campaign).where(tracking_campaigns: { engine: '2', test_of_id: nil })
+    return scope if campaign.brief.to_h['rest_all_channels'] || campaign.inbox.nil?
+
+    scope.joins(:inbox).where(inboxes: { channel_type: campaign.inbox.channel_type })
+  end
+
   def initialize(campaign, contact, source:, conversation: nil, automation_rule: nil, agent: nil, # rubocop:disable Metrics/ParameterLists
                  at: Time.current, skip_active: true)
     @campaign = campaign
@@ -53,7 +64,7 @@ class TrackingCampaigns::Enroll
     return skip('outside_window') unless send_at
 
     send_at = [send_at, @at + follow_up_delay].max if live_conversation?
-    enroll(send_at)
+    enroll(send_at).tap { |entry| mark_wait(entry, send_at) }
   rescue ActiveRecord::RecordNotUnique
     skip('already_enrolled')
   end
@@ -91,7 +102,7 @@ class TrackingCampaigns::Enroll
   def daily_cap_reached?
     return false if @campaign.daily_cap.blank? || !@campaign.continuous? || @campaign.motor2?
 
-    day = @at.in_time_zone(@campaign.inbox.timezone.presence || 'UTC')
+    day = @at.in_time_zone(TrackingCampaigns::Zone.name(@campaign.inbox))
     @campaign.entries.enrolled.where(created_at: day.all_day).count >= cap_today(day)
   end
 
@@ -113,14 +124,14 @@ class TrackingCampaigns::Enroll
     @campaign.entries.enrolled.count / @campaign.daily_cap
   end
 
-  # Campaña con Vendedor IA: si otra campaña 2.0 ya le escribió hace menos de rest_days, se omite (no saturar).
+  # Campaña con Vendedor IA: si otra campaña 2.0 ya le ESCRIBIÓ hace menos de rest_days, se omite (no saturar).
+  # 2026-12-15: solo cuenta a quien de verdad se le mandó un mensaje (antes bastaba con estar en la lista de otra campaña,
+  # aunque nunca le saliera nada) y, de inicio, solo las campañas del mismo canal (rest_all_channels: todas).
   def recently_contacted?
     days = @campaign.motor2? && !@campaign.test_run? ? @campaign.brief.to_h['rest_days'].to_i : 0
     return false unless days.positive?
 
-    TrackingCampaignEntry.enrolled.where(contact_id: @contact.id, account_id: @campaign.account_id)
-                         .where.not(tracking_campaign_id: @campaign.id).where('tracking_campaign_entries.created_at > ?', days.days.ago)
-                         .joins(:tracking_campaign).exists?(tracking_campaigns: { engine: '2', test_of_id: nil })
+    self.class.recent_sends(@campaign, days).exists?(contact_id: @contact.id)
   end
 
   # Campaña con IA: otra le escribió hace poco, o pidió no recibir campañas de este tipo.
@@ -199,6 +210,15 @@ class TrackingCampaigns::Enroll
       raise
     end
     entry
+  end
+
+  # Campaña con IA: si no sale luego luego (fin de semana, horario de la bandeja, tope del día), Resultados lo dice desde
+  # que se lanza («en espera»: TrackingCampaigns::SendWaits), no hasta que le toca salir.
+  def mark_wait(entry, send_at)
+    wanted = [@at + @campaign.entry_delay_minutes.to_i.minutes, @campaign.scheduled_for].compact.max
+    return if !@campaign.motor2? || live_conversation? || send_at <= wanted + 1.minute
+
+    TrackingCampaigns::SendWaits.mark!(entry.contact_tracking, batch_day_offset.positive? ? 'daily_cap' : 'hours', send_at)
   end
 
   def note

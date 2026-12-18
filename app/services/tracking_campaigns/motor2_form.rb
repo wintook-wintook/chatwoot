@@ -32,6 +32,7 @@ class TrackingCampaigns::Motor2Form
     end
     return { error: @campaign.errors.full_messages.to_sentence } if @campaign.errors.any? || !@campaign.persisted?
 
+    TrackingCampaigns::EmailDraft.prune!(@campaign)
     { campaign: @campaign }
   end
 
@@ -56,17 +57,41 @@ class TrackingCampaigns::Motor2Form
 
   # Sin canal se guarda igual (la revisión antes de lanzar lo pide); uno que no es WhatsApp ni correo, no.
   def inbox_error
-    return nil if @params[:inbox_id].blank? || inbox
+    return nil if @params[:inbox_id].blank?
+    return 'Elige el canal: una bandeja de WhatsApp o de correo.' unless inbox
 
-    'Elige el canal: una bandeja de WhatsApp o de correo.'
+    I18n.t('ai_agents_module.whatsapp_off') if whatsapp_locked?
+  end
+
+  # Módulo «Agentes de IA» (2026-12-16): sin él no se elige WhatsApp; una campaña que ya lo tenía se puede seguir
+  # editando (la revisión antes de lanzar la detiene).
+  def whatsapp_locked?
+    inbox.whatsapp? && !@account.capability?(:ai_agents) && @campaign&.inbox_id != inbox.id
   end
 
   def attributes
     brief = TrackingCampaigns::Motor2Brief.brief(@params[:brief])
-    { name: @params[:name].to_s.strip.presence || 'Campaña sin nombre', inbox: inbox,
-      mode: brief['renew_source'] ? 'continuous' : (@params[:mode].to_s.presence_in(TrackingCampaign::MODES) || 'batch'),
-      purpose: 'prospecting', brief: brief, touches: TrackingCampaigns::Motor2Brief.touches(@params[:touches]),
-      audience: audience }.merge(window(brief), event(brief), subjects)
+    attrs = { name: @params[:name].to_s.strip.presence || 'Campaña sin nombre', inbox: inbox,
+              mode: brief['renew_source'] ? 'continuous' : (@params[:mode].to_s.presence_in(TrackingCampaign::MODES) || 'batch'),
+              purpose: 'prospecting', touches: TrackingCampaigns::Motor2Brief.touches(@params[:touches]),
+              audience: audience }.merge(window(brief), event(brief), subjects)
+    brief, attrs = send_rules(brief, attrs)
+    attrs.merge(brief: communicate_what(brief, attrs[:name]))
+  end
+
+  # Comunicar ya no pide «Qué comunicas» (2026-12-15): {{oferta}}, las plantillas y Resultados usan el nombre.
+  def communicate_what(brief, name)
+    brief['kind'] == 'communicate' && brief['offer_what'].blank? ? brief.merge('offer_what' => name) : brief
+  end
+
+  # Campaña nueva: lo que no trae (Dali, el Constructor) sale de las reglas de envío de su bandeja
+  # (TrackingCampaigns::SendRules). La pantalla ya las trae llenas; las que ya existían no cambian.
+  def send_rules(brief, attrs)
+    return [brief, attrs] if @campaign.persisted?
+
+    given = (@params[:brief] || {}).keys.map(&:to_s) & %w[rest_days rest_all_channels warmup]
+    given += %w[respect_working_hours daily_cap].select { |key| @params.key?(key) }
+    TrackingCampaigns::SendRules.fill(brief, attrs, inbox, given)
   end
 
   def audience
@@ -108,9 +133,9 @@ class TrackingCampaigns::Motor2Form
     Events::CampaignEvent.attributes(@account, { event_id: brief['event_id'], event_status: status })
   end
 
-  # Ofrecer y Reactivar: sin fecha de fin, termina cuando vence la promoción.
+  # Ofrecer, Generar citas y Reactivar: sin fecha de fin, termina cuando vence la promoción.
   def offer_end(brief)
-    TrackingCampaigns::OfferProducts.ends_at(brief['valid_until']) if %w[offer reactivate].include?(brief['kind'])
+    TrackingCampaigns::OfferProducts.ends_at(brief['valid_until']) if TrackingCampaigns::CampaignKit::INTEREST_KINDS.include?(brief['kind'])
   end
 
   # Invitar: sin fecha de fin, termina cuando empieza el evento.

@@ -21,7 +21,11 @@ RSpec.describe Academy::Board do
 
   it 'muestra los módulos con sus pasos pendientes' do
     result = board.call
-    expect(result[:modules].pluck(:key)).to eq(%w[bienvenida bienvenida_dali cuenta perfil conversaciones contactos casos])
+    # 2026-12-16: las rutas (lo básico, tu área, los módulos de la empresa, administrar); con el cobro apagado y sin nada
+    # apagado a mano, todos los módulos de Kontrolya cuentan como prendidos.
+    expect(result[:modules].pluck(:key)).to eq(%w[bienvenida bienvenida_dali kontrolya perfil conversaciones contactos agenda casos
+                                                  ventas cotizar servicio campanas informes agentes_ia tablero agenda_avanzada
+                                                  encuestas unidades taller ruta despacho cuenta administra])
     tabs = result[:modules].to_h { |m| [m[:key], m[:tab]] }
     expect(tabs).to include('bienvenida' => 'welcome', 'bienvenida_dali' => 'welcome', 'cuenta' => 'training')
     expect(result[:done]).to eq(0)
@@ -186,11 +190,71 @@ RSpec.describe Academy::Board do
     au = account.account_users.find_by(user: other)
     au.update!(access_role: role)
     keys = described_class.new(account: account, user: other, grant: Access::Grant.for(au)).call[:modules].pluck(:key)
-    expect(keys).to eq(%w[bienvenida_dali perfil conversaciones contactos casos]) # los primeros pasos y «Configura tu cuenta», de administradores
+    # los primeros pasos y administrar la cuenta son de administradores; los módulos de Kontrolya, según sus áreas
+    expect(keys).to eq(%w[bienvenida_dali kontrolya perfil conversaciones contactos agenda casos servicio agenda_avanzada encuestas
+                          taller despacho])
 
     viewer = AccessRole.for_account(account).find { |r| r.key == 'viewer' }
     au.update!(access_role: viewer)
     viewer_keys = described_class.new(account: account, user: other, grant: Access::Grant.for(au.reload)).call[:modules].pluck(:key)
-    expect(viewer_keys).to eq(%w[bienvenida_dali perfil])
+    expect(viewer_keys).to eq(%w[bienvenida_dali kontrolya perfil informes tablero]) # Consulta ve Informes
+  end
+
+  describe 'rutas, minutos y objetivo diario (2026-12-16)' do
+    it 'un módulo de Kontrolya apagado no sale en la capacitación' do
+      Kontrolya::Modules.new(account).set_enabled!(:workshop, false)
+      keys = described_class.new(account: account.reload, user: user, grant: admin).call[:modules].pluck(:key)
+      expect(keys).not_to include('taller')
+      expect(keys).to include('encuestas')
+    end
+
+    it 'cada paso trae sus minutos y cada módulo su total' do
+      mod = board.call[:modules].find { |m| m[:key] == 'cotizar' }
+      expect(mod[:group]).to eq('area')
+      expect(mod[:steps].pluck(:minutes)).to all(be_between(2, 10))
+      expect(mod[:minutes]).to eq(mod[:steps].sum { |s| s[:minutes] })
+    end
+
+    it 'una lección trae solo sus secciones de la guía' do
+      lesson = board.lesson('cotizar', 'cotizacion')
+      expect(lesson[:content]).to include('## Para qué sirve', '### Crear una cotización')
+      expect(lesson[:content]).not_to include('### Enviarla al cliente')
+      expect(lesson[:guide_title]).to eq('Cotizaciones')
+    end
+
+    it 'objetivo diario: lo de hoy cabe en su tiempo, cuenta lo de hoy y la racha' do
+      Academy::Goal.set!(user, 15)
+      goal = board.call[:goal]
+      expect(goal).to include(minutes: 15, chosen: true, today_minutes: 0, streak: 0)
+      expect(goal[:plan].sum { |i| i[:minutes].to_i }).to be >= 1
+      expect(goal[:plan].sum { |i| i[:minutes].to_i } - goal[:plan].last[:minutes].to_i).to be < 15
+
+      board.start('kontrolya', 'inicio')
+      travel_to(1.day.ago) { described_class.new(account: account, user: user, grant: admin).start('kontrolya', 'barra') }
+      goal = described_class.new(account: account, user: user, grant: admin).call[:goal]
+      expect(goal[:today_minutes]).to be_positive
+      expect(goal[:streak]).to eq(2)
+      expect { Academy::Goal.set!(user, 45) }.to raise_error(ArgumentError)
+    end
+
+    it 'en sesiones largas pone descansos cada 50 minutos' do
+      Academy::Goal.set!(user, 240)
+      plan = board.call[:goal][:plan]
+      expect(plan.pluck(:kind)).to include('break')
+      stretch = 0
+      plan.each do |item|
+        next stretch = 0 if item[:kind] == 'break'
+
+        stretch += item[:minutes].to_i
+        expect(stretch).to be <= 50 + item[:minutes].to_i
+      end
+    end
+
+    it 'para repasar: los módulos estudiados hace 3 a 14 días, con su pregunta para Dali' do
+      travel_to(5.days.ago) { described_class.new(account: account, user: user, grant: admin).start('conversaciones', 'leer') }
+      review = board.call[:goal][:review]
+      expect(review.first).to include(module_key: 'conversaciones', days_ago: 5)
+      expect(review.first[:quiz]).to include('preguntas')
+    end
   end
 end

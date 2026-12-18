@@ -8,7 +8,7 @@ sources:
   - config/academy/modules.yml
   - app/javascript/dashboard/components/layout/config/sidebarItems/v2/index.js
   - app/javascript/dashboard/views/academy/AcademyIndex.vue
-reviewed: 2026-12-09
+reviewed: 2026-12-16
 ---
 ## Para qué sirve
 Saber por dónde empezar con Kontrolya. Los primeros pasos están en Inicio › Mi capacitación, pestaña «Bienvenida» (guía «Mi capacitación»): ahí cada paso se marca solo cuando ya lo hiciste. La primera vez que entras a una cuenta nueva te lleva sola ahí.
@@ -28,7 +28,8 @@ En el menú de Inicio, la opción «Mi capacitación» ([[academy]]), o el botó
 ## Dudas frecuentes
 - ¿Dónde quedó el panel «Primeros pasos»? Se juntó con Mi capacitación: la pestaña «Bienvenida» tiene los primeros pasos. Entra por el botón «Mi capacitación» de Mi resumen o por el menú de Inicio.
 - ¿Por qué Dali necesita mi cuenta de OpenAI? Dali, los agentes y los seguimientos con IA usan la cuenta de OpenAI de cada empresa; el consumo se cobra ahí.
-- ¿Dali funciona sin mi clave? Si tu cuenta se registró con «Dali incluido», la Bienvenida dice «Tienes Dali incluido: te quedan N días…»: mientras duren (con un tope de usos al día) Dali y tus agentes usan la IA de Kontrolya. Cuando terminan dice «Tus días con Dali incluido terminaron» con el botón «Conectar mi cuenta de OpenAI». Sin días incluidos y sin tu clave, Dali no contesta (ver [[ia_detenida]]). En cuanto conectas tu clave, se usa siempre la tuya.
+- ¿Dali funciona sin mi clave? Si tu cuenta se registró con «Dali incluido», la Bienvenida dice «Tienes Dali incluido: te quedan N días…»: mientras duren (con un tope de usos al día) Dali y tus agentes usan la IA de Kontrolya. Cuando terminan dice «Tus días con Dali incluido terminaron» con el botón «Conectar mi cuenta de OpenAI». Sin días incluidos y sin tu clave, Dali no contesta (te lo dice si le escribes) y no sale ningún aviso rojo: conectar OpenAI es opcional (ver [[ia_detenida]]). En cuanto conectas tu clave, se usa siempre la tuya.
+- Mi cuenta es de antes y no tiene días incluidos, ¿puedo probar Dali? Sí, una vez: el Administrador entra a Ajustes › Integraciones › OpenAI y pulsa «Activar 16 días de cortesía». En esos días conecta tu cuenta de OpenAI para seguir después.
 - El paso «Deja lista a Dali con tu cuenta de OpenAI» se marca solo cuando conectas tu propia clave, aunque tengas días de Dali incluido.
 - ¿Se marca con lo que hizo otro? En «Tus primeros pasos» y en «Configura tu cuenta», sí: es la configuración de la cuenta. En «Tu perfil» y en los ejercicios, tiene que ser tuyo.
 

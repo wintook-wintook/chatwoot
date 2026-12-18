@@ -77,6 +77,20 @@ RSpec.describe Motor2::Functions::ProspectClosing do
       reply_to(incoming('Sí, lo quiero'))
       expect(conversation.reload).to have_attributes(assignee_id: nil, label_list: include('interesado'))
     end
+
+    # 2026-12-15 (Seminuevos Valera): con «No, el agente sigue atendiéndolo» se cerraba y ya no contestaba.
+    it 'sin pasarlo, la plática sigue: el seguimiento no se cierra y no se vuelve a calificar' do
+      save_agent('qualify_actions' => [], 'qualify_handoff' => false, 'closing_message' => '¡Gracias, {{contacto}}!')
+      stub_model(tool_call('prospecto_calificado', { resumen: 'Quiere paneles', temperatura: 'tibio' }), answer('Va.'))
+      reply_to(incoming('Sí, lo quiero'))
+      tracking = ContactTracking.find_by(conversation_id: conversation.id)
+      expect(tracking).to have_attributes(status: 'active', outcome: start_with('qualified'))
+      expect(tracking.motor2_state).to include('qualified' => true, 'closing_sent' => true)
+
+      stub_model(tool_call('prospecto_calificado', { resumen: 'Otra vez', temperatura: 'tibio' }), answer('El Aveo es 2019.'))
+      reply_to(incoming('¿Y el Aveo de qué año es?'))
+      expect(last_sent).to eq('El Aveo es 2019.')
+    end
   end
 
   describe 'mensaje final' do
@@ -169,6 +183,20 @@ RSpec.describe Motor2::Functions::ProspectClosing do
         .to eq("Cerramos a las 6 pm.\n\nClaro.")
       expect(described_class.join('Ya levanté tu caso con folio *C-12*. El equipo de soporte te ayudará pronto.',
                                   'Tu folio es C-12.', 'case')).to eq('Tu folio es C-12.')
+    end
+
+    it 'conserva los renglones y las listas de lo que contestó (financiamiento en un solo bloque, 2026-12-15)' do
+      reply = "Manejamos estas opciones:\n\n*1. Crédito bancario*\n- Enganche desde 20%\n- Plazos de 12 a 60 meses\n\n" \
+              "*2. Crédito directo*\n- Sin checar buró\n\nUn asesor te da seguimiento."
+      expect(described_class.join(reply, 'Ana te escribe.'))
+        .to eq("Manejamos estas opciones:\n\n*1. Crédito bancario*\n- Enganche desde 20%\n- Plazos de 12 a 60 meses\n\n" \
+               "*2. Crédito directo*\n- Sin checar buró\n\nAna te escribe.")
+    end
+
+    it 'el de calificado sale una sola vez (se repetía en cada mensaje)' do
+      fn = function('closing_message' => '¡Gracias!')
+      expect(described_class.kind_for(fn, %w[qualified x], booked: false, sent: false)).to eq('qualified')
+      expect(described_class.kind_for(fn, %w[qualified x], booked: false, sent: true)).to be_nil
     end
 
     it 'sin persona ni equipo elegidos, al pasarlo dice «un asesor» (no se queda en «Claro.»)' do

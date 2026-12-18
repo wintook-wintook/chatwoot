@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Campaña con IA · Ofrecer y Reactivar — el «Último aviso»: un día antes de que termine la promoción (brief valid_until),
+# Campaña con IA · Ofrecer, Generar citas y Reactivar — el «Último aviso»: un día antes de que termine la promoción (brief valid_until),
 # a quien recibió la oferta y nunca contestó. Es lo mismo que la última invitación de Invitar
 # (TrackingCampaigns::EventReminders), con la vigencia en lugar de la fecha del evento. Lo corre
 # TrackingCampaigns::EventReminderJob cada 10 min.
@@ -13,7 +13,7 @@
 # Cada uno una sola vez (motor2_state['event_reminders'] lleva 'last_call'); sin baja y sin un toque reciente.
 module TrackingCampaigns::LastCall
   KEY = 'last_call'
-  KINDS = %w[offer reactivate].freeze
+  KINDS = %w[offer appointments reactivate].freeze
   DEFAULT = '¡Hola {{nombre}}! La promoción de {{oferta}} termina {{cuando}}. ¿Te la aparto? {{liga}}'
   # Cuándo sale: desde 30 h hasta 4 h antes de que termine (el día antes por la tarde o el mismo día temprano).
   WINDOW = [30.hours, 4.hours].freeze

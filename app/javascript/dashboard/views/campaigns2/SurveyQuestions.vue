@@ -1,11 +1,10 @@
 <!--
-  Campaña con IA · Encuesta — paso «Las preguntas»: hasta 5, cada una con su tipo (0–10, 1–5, sí/no o abierta) y,
+  Campaña con IA · Encuesta — «La campaña»: hasta 5, cada una con su tipo (0–10, 1–5, sí/no o abierta) y,
   en las de calificación, desde cuánto es baja (menor a…). Backend: TrackingCampaigns::SurveyItems (arma el texto que
-  se pregunta con su rango). Debajo, lo que sabe la IA (para qué es, cuánto tarda…).
-  .sync: brief (survey_items [{ text, type, low }], facts)
+  se pregunta con su rango). Lo que sabe la IA (para qué es, cuánto tarda…) va en «Qué sabe».
+  .sync: brief (survey_items [{ text, type, low }], survey_id)
 -->
 <script>
-import CampaignKnowledge from './CampaignKnowledge.vue';
 import SurveysAPI from 'dashboard/api/surveys';
 
 const MAX = 5;
@@ -14,12 +13,8 @@ const DEFAULT_LOW = { scale10: 7, scale5: 3 };
 
 export default {
   name: 'SurveyQuestions',
-  components: { CampaignKnowledge },
   props: {
     brief: { type: Object, required: true },
-    kit: { type: Object, default: null },
-    campaignId: { type: Number, default: null },
-    save: { type: Function, required: true },
   },
   emits: ['update:brief'],
   data() {
@@ -192,16 +187,5 @@ export default {
         {{ t('ADD') }}
       </button>
     </section>
-
-    <p class="m-0 text-sm font-semibold">{{ t('KNOWLEDGE_TITLE') }}</p>
-    <CampaignKnowledge
-      :brief="brief"
-      kind="survey"
-      :kit="kit"
-      :campaign-id="campaignId"
-      :save="save"
-      no-survey
-      @update:brief="$emit('update:brief', $event)"
-    />
   </div>
 </template>

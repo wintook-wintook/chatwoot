@@ -403,6 +403,7 @@
     "SALES_CONDITIONS": "Condiciones de venta",
     "PRODUCT_CATALOGS": "Catálogos para productos y servicios",
     "ORGANIZATION_CATALOGS": "Catálogos para organización",
+    "EMAIL_SIGNATURES": "Firmas de correo",
     "FOLLOW_UP_PRESETS": "Plantillas de seguimiento",
     "OBLIGATIONS": "Obligaciones",
     "CLIENT_PAYMENTS": "Pagos de clientes",
@@ -714,7 +715,10 @@
       "ASK_ADMIN": "Pídele a un administrador que prenda el módulo en Ajustes › Tu empresa › Módulos.",
       "TURN_ON": "Prender el módulo",
       "NAMED_KONTROLYA": "«{name}» está apagada para tu cuenta. Para prenderla, pídeselo a Kontrolya; no se borró nada.",
-      "GENERIC": "Esta parte de Kontrolya está apagada para tu empresa. No se borró nada."
+      "GENERIC": "Esta parte de Kontrolya está apagada para tu empresa. No se borró nada.",
+      "MODULE_TITLE": "El módulo «{module}» no está activo",
+      "MODULE_OFF": "Se prende en Ajustes › Tu empresa › Módulos. No se borró nada: al prenderlo todo vuelve como estaba.",
+      "MODULE_ASK": "Consulta con tu Administrador para que lo active."
     },
     "INTERNAL": {
       "TITLE": "¿Cuáles organizaciones son tu empresa?",
@@ -726,6 +730,10 @@
       "OFF": "Apagado",
       "TURNED_ON": "«{name}» prendido: sus opciones regresan al menú.",
       "TURNED_OFF": "«{name}» apagado: sus opciones se ocultan; no se borra nada.",
+      "WORKSHOP_ON": "Taller prendido y activo: ya puedes usar Servicio › Recibir equipo.",
+      "WORKSHOP_ON_NO_TYPES": "Taller prendido y activo. Falta agregar qué equipos recibes.",
+      "WORKSHOP_NEEDS_TYPES": "Falta definir qué equipos recibe tu taller: sin eso no se puede recibir.",
+      "WORKSHOP_ADD_TYPES": "Agregar en Taller tipos equipo",
       "CODE_LABEL": "¿Tienes un código de Kontrolya?",
       "CODE_PLACEHOLDER": "KYA-XXXX-XXXX-XXXX",
       "CODE_BUTTON": "Activar",

@@ -5,7 +5,7 @@
 # «4 en espera hasta hoy 18:07» y no parezca que no salió; «Mandar ya» (solo administradores) adelanta los de
 # frecuencia una vez: SKIP en su motor2_state y SendGate no revisa la frecuencia para ese seguimiento.
 #
-# En espera = scheduled, con send_wait y su scheduled_for es la hora a la que lo corrió SendGate (send_wait_until).
+# En espera = por salir, con send_wait y su scheduled_for es la hora a la que lo corrió SendGate (send_wait_until).
 # Al salir el toque, Motor2::CampaignSendHook quita esas marcas.
 #
 #   TrackingCampaigns::SendWaits.new(campaign).summary   → [{ reason:, count:, until: }]
@@ -17,13 +17,19 @@ class TrackingCampaigns::SendWaits
   STATE_KEYS = ['send_wait', 'send_wait_until', SKIP].freeze
   REASON_SQL = Arel.sql("contact_trackings.motor2_state->>'send_wait'")
 
+  # Deja un seguimiento «en espera» con su motivo hasta `time`.
+  def self.mark!(tracking, reason, time)
+    state = tracking.motor2_state.to_h.merge('send_wait' => reason, 'send_wait_until' => time.to_i)
+    tracking.update_columns(motor2_state: state) # rubocop:disable Rails/SkipsModelValidations
+  end
+
   def initialize(campaign, now: Time.current)
     @campaign = campaign
     @now = now
   end
 
   def scope
-    ContactTracking.where(tracking_campaign_id: @campaign.id, status: 'scheduled')
+    ContactTracking.where(tracking_campaign_id: @campaign.id, status: %w[pending scheduled])
                    .where('contact_trackings.scheduled_for > ?', @now)
                    .where("#{REASON_SQL} IN (?)", REASONS)
                    .where("(contact_trackings.motor2_state->>'send_wait_until')::bigint = " \

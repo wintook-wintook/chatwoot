@@ -1,6 +1,7 @@
 /* global axios */
 // Plan-Organizaciones O1 — prospectos y clientes con sus contactos ligados.
 import ApiClient from './ApiClient';
+import { browserTimeZone } from 'dashboard/helper/caseMetricsPeriod';
 
 class OrganizationsAPI extends ApiClient {
   constructor() {
@@ -62,7 +63,9 @@ class OrganizationsAPI extends ApiClient {
 
   // Plan-Organizaciones O5 — Informes › Dashboard de clientes ({ months })
   metrics(params = {}) {
-    return axios.get(`${this.url}/metrics`, { params });
+    return axios.get(`${this.url}/metrics`, {
+      params: { ...params, timezone: browserTimeZone() },
+    });
   }
 
   // Plan-Organizaciones O4 — asistente (vista previa y aplicar) e importación CSV.

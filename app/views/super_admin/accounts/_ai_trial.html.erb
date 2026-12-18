@@ -1,22 +1,38 @@
-<%# Dali incluido al registrarse (Kontrolya::AiTrial): si la cuenta usa la llave de OpenAI de Kontrolya y hasta cuándo. %>
+<%# IA de cortesía / Dali incluido (Kontrolya::AiTrial): si la cuenta usa la llave de OpenAI de Kontrolya, hasta cuándo,
+    de dónde vino (registro, cliente, súper admin) y si ya usó su única cortesía (2026-12-16). %>
 <% account = page.resource %>
-<% trial = Kontrolya::AiTrial.status(account) %>
+<% c = Kontrolya::AiCourtesy.courtesy(account) %>
 <% ends = Kontrolya::AiTrial.trial_until(account) %>
+<% sources = { 'registro' => 'al registrarse', 'cliente' => 'la activó el cliente', 'super_admin' => 'la diste desde aquí' } %>
 <section class="main-content__body">
   <hr/>
-  <h2>Dali incluido (llave de OpenAI de Kontrolya)</h2>
+  <h2>IA de cortesía (llave de OpenAI de Kontrolya)</h2>
   <p>
-    <% case trial[:source] %>
+    <% case c[:state] %>
     <% when 'own' %>
       Usa su propia cuenta de OpenAI.
-    <% when 'trial' %>
-      Usa la de Kontrolya hasta el <strong><%= trial[:until] %></strong> (quedan <%= trial[:days_left] %> días).
-      Hoy lleva <%= trial[:used_today] %> de <%= trial[:limit] %> usos<%= trial[:paused] ? ': pausada hasta mañana' : '' %>.
+      <%= c[:source] ? "Su cortesía ya se usó (#{sources[c[:source]]})." : 'No ha usado su cortesía.' %>
+    <% when 'active' %>
+      Usa la de Kontrolya hasta el <strong><%= c[:until] %></strong> (quedan <%= c[:days_left] %> días), <%= sources[c[:source]] %>.
+      Hoy lleva <%= c[:used_today] %> de <%= c[:limit] %> usos<%= c[:paused] ? ': pausada hasta mañana' : '' %>.
+      <%= c[:over_own] ? 'La activó porque su llave dejó de servir: se usa la de Kontrolya hasta que vuelva a guardar la suya.' : '' %>
+    <% when 'used' %>
+      Ya usó su cortesía (<%= sources[c[:source]] || 'antes' %>)<%= ends ? ", terminó el #{ends.to_date}" : '' %>.
     <% else %>
-      <%= ends ? "Sus días terminaron el #{ends.to_date}." : 'No tiene días incluidos (cuenta de antes o creada aquí).' %>
-      <%= Kontrolya::AiTrial.platform_key.blank? ? 'Además falta poner la llave en Configuración.' : '' %>
+      Disponible: no la ha usado. El Administrador de la cuenta la puede activar en Integraciones › OpenAI.
     <% end %>
+    <%= c[:key_missing] ? 'Falta poner la llave de Kontrolya en Configuración: no está funcionando.' : '' %>
   </p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    <% unless c[:state] == 'active' %>
+      <%= button_to "Dar #{Kontrolya::AiTrial.days} días desde hoy", set_ai_trial_super_admin_account_path(account),
+                    params: { grant_days: 1 }, method: :post %>
+    <% end %>
+    <% if c[:state] == 'used' || (c[:state] == 'own' && c[:source]) %>
+      <%= button_to 'Permitir otra cortesía', allow_ai_trial_super_admin_account_path(account), method: :post,
+                    data: { confirm: 'El cliente podrá activar otra vez su cortesía desde Integraciones. ¿Seguro?' } %>
+    <% end %>
+  </div>
   <%= form_with url: set_ai_trial_super_admin_account_path(account), method: :post, local: true do %>
     <%= label_tag :ai_trial_until, 'Usa la llave de Kontrolya hasta' %>
     <%= date_field_tag :ai_trial_until, ends&.to_date %>

@@ -13,9 +13,10 @@
 class TrackingCampaigns::BusinessClock
   DAYS_AHEAD = 60
 
-  def initialize(inbox)
+  # zone: la hora del negocio en las campañas (TrackingCampaigns::Zone); si no viene, la de la bandeja.
+  def initialize(inbox, zone: nil)
     @inbox = inbox
-    @zone = inbox&.timezone.presence || 'UTC'
+    @zone = zone || inbox&.timezone.presence || 'UTC'
   end
 
   def add(from, hours)

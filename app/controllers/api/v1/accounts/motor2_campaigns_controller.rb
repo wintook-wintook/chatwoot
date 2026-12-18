@@ -39,6 +39,7 @@ class Api::V1::Accounts::Motor2CampaignsController < Api::V1::Accounts::BaseCont
   # Encuesta (tipo del caso por calificación baja) y Recordar (de qué contratos).
   def kind_lists
     { case_types: names(Current.account.case_types.active), contract_types: names(Current.account.contract_types),
+      opportunity_types: names(TrackingCampaigns::LeadOptions.types(Current.account)), signatures: EmailSignatures::Campaign.options(Current.account),
       touch_defaults: TrackingCampaigns::CampaignAgent.touch_defaults(Current.account) }
   end
 
@@ -68,7 +69,8 @@ class Api::V1::Accounts::Motor2CampaignsController < Api::V1::Accounts::BaseCont
   def run_case = render(json: campaign_cases.run(params[:key]))
 
   def test_email
-    data = { to: params[:to], subject: params[:subject], body: params[:body], signature: test_signature }
+    data = { to: params[:to], subject: params[:subject], body: params[:body], signature: test_signature, files: params[:files],
+             email_choices: params[:email_choices], appointment_type_id: params[:appointment_type_id] }
     result = TrackingCampaigns::TestEmail.new(current_user, data, saved_campaign).call
     result[:error] ? render_error(result[:error]) : render(json: result)
   end
@@ -96,7 +98,7 @@ class Api::V1::Accounts::Motor2CampaignsController < Api::V1::Accounts::BaseCont
     render json: { list: result[:list].summary, campaign: campaign_json(@campaign.reload) }
   end
 
-  def check = render(json: { items: TrackingCampaigns::Motor2Check.new(@campaign).call })
+  def check = render(json: TrackingCampaigns::Motor2Check.new(@campaign).report)
 
   def launch
     check = TrackingCampaigns::Motor2Check.new(@campaign)
@@ -161,9 +163,7 @@ class Api::V1::Accounts::Motor2CampaignsController < Api::V1::Accounts::BaseCont
 
   def audience_page = TrackingCampaigns::AudiencePage.new(Current.account, current_user, params.permit!.to_h)
 
-  def set_campaign
-    @campaign = Current.account.tracking_campaigns.real.where(engine: '2').find(params[:id])
-  end
+  def set_campaign = @campaign = Current.account.tracking_campaigns.real.where(engine: '2').find(params[:id])
 
   # Con quién se pueden agendar citas: quien tiene Google Calendar conectado.
   def calendar_users
@@ -227,13 +227,12 @@ class Api::V1::Accounts::Motor2CampaignsController < Api::V1::Accounts::BaseCont
 
   # Los archivos de la oferta van con la copia (el mismo archivo guardado, sin subirlo otra vez).
   def copy_files(from, to)
-    from.files.each do |file|
-      next unless file.file.attached?
-
+    ids = from.files.order(:id).select { |file| file.file.attached? }.to_h do |file|
       copy = to.files.new(account: Current.account, name: file.name, rules: file.rules)
       copy.file.attach(file.file.blob)
-      copy.save!
+      copy.save! && [file.id, copy.id]
     end
+    TrackingCampaigns::EmailDraft.remap!(to, ids)
   end
 
   def test_messages

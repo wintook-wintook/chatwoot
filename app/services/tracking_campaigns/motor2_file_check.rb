@@ -15,7 +15,11 @@ class TrackingCampaigns::Motor2FileCheck
   end
 
   def call
-    @campaign.offer_files.filter_map { |file| problem(file) }
+    return [] if @kind == 'communicate' # sin la pestaña de archivos
+
+    by_mail = TrackingCampaigns::EmailFiles.on?(@campaign)
+    used = by_mail ? TrackingCampaigns::EmailFiles.used_ids(@campaign) : []
+    @campaign.offer_files.for_talk.reject { |file| used.include?(file.id) }.filter_map { |file| problem(file) }
   end
 
   private
@@ -50,11 +54,14 @@ class TrackingCampaigns::Motor2FileCheck
   # WhatsApp: el primer toque casi siempre sale como plantilla (ventana cerrada) y ahí no va el archivo.
   def first_text(moments)
     return nil unless moments.include?('first') && @campaign.inbox&.whatsapp?
-    return nil if moments.intersect?(%w[interest ask])
+    return nil if moments.intersect?(%w[interest ask]) && @kind != 'communicate'
+    return NO_FLYER if @kind == 'communicate'
 
     'va «desde el primer envío», pero en WhatsApp la apertura suele salir como plantilla y ahí no va: ponlo en el ' \
       'encabezado de la plantilla o márcale también «Cuando muestre interés».'
   end
+
+  NO_FLYER = 'por WhatsApp el mensaje sale con su plantilla y este archivo NO va con él: ponlo en el encabezado de la plantilla.'
 
   def relay? = TrackingCampaigns::CampaignKit.goal(@kind, @campaign.brief.to_h['offer_goal']) == 'relay'
 

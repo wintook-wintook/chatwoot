@@ -9,12 +9,17 @@
 # trial_ended (terminaron los días de Dali incluido), daily_limit (tope del día de Dali incluido), platform (la llave de
 # Kontrolya falló: no es culpa del cliente). Lo pasajero (saturado, caído, tiempo agotado) no prende el aviso.
 #
+# 2026-12-15: el aviso rojo solo sale con OpenAI conectado que dejó de servir (SHOWN: sin saldo o llave que ya no sirve).
+# Conectar OpenAI no es obligatorio: sin conectar (o desconectado), con Dali incluido (días terminados, tope del día) o si
+# falla la llave de Kontrolya no sale nada. La causa se sigue guardando (la pausa y lo que dice Dali la usan).
+#
 # Con no_credits / invalid_key / platform no se vuelve a llamar a OpenAI en PAUSE: el siguiente mensaje real después
 # de la pausa prueba; si sale bien se quita el aviso, si no, otra pausa.
 module Kontrolya::AiHealth
   PAUSE = 10.minutes
   COUNT_TTL = 5.minutes
   BLOCKING = %w[no_credits invalid_key platform].freeze
+  SHOWN = %w[no_credits invalid_key].freeze
   NO_CREDITS_CODES = %w[insufficient_quota billing_not_active billing_hard_limit_reached].freeze
   INVALID_CODES = %w[invalid_api_key account_deactivated invalid_organization].freeze
   EVENT = 'account.ai_health'
@@ -46,7 +51,7 @@ module Kontrolya::AiHealth
 
   # Con la llave de Kontrolya (días incluidos), sin saldo o llave mala es «platform»: no es culpa del cliente.
   def classify(account, code, body)
-    cause = raw_cause(code, error_keys(body))
+    cause = raw_cause(code, error_keys(body)) # 2026-12-16: «su llave» = la que se usa (no en cortesía sobre la suya)
     cause && !own_key?(account) ? 'platform' : cause
   end
 
@@ -100,18 +105,22 @@ module Kontrolya::AiHealth
     broadcast(account)
   end
 
-  # Para la pantalla (al cargar la cuenta). Lo que depende de la llave se revisa aquí: si ya conectó su llave o empezó
+  # Para la pantalla (al cargar la cuenta): solo las causas de SHOWN. Lo que depende de la llave se revisa aquí: si ya conectó su llave o empezó
   # otro día, se quita sin esperar a la siguiente llamada.
   def payload(account)
     state = current(account)
     return nil unless state
     return clear!(account) && nil if stale?(account, state['cause'])
+    return nil unless SHOWN.include?(state['cause'])
 
-    { cause: state['cause'], since: state['since'], unanswered: unanswered(account, state['since']) }
+    { cause: state['cause'], since: state['since'], unanswered: unanswered(account, state['since']),
+      courtesy: Kontrolya::AiCourtesy.offer?(account) } # 2026-12-16: puede activar sus 15 días de cortesía
   end
 
   def stale?(account, cause)
     return Kontrolya::AiTrial.available?(account) if %w[no_key trial_ended daily_limit].include?(cause)
+
+    return Kontrolya::AiTrial.platform_first?(account) if SHOWN.include?(cause) # activó la cortesía: ya tiene IA
 
     cause == 'platform' && own_key?(account)
   end
@@ -133,7 +142,8 @@ module Kontrolya::AiHealth
     ActionCableBroadcastJob.perform_later(tokens, EVENT, { account_id: account.id, ai_health: payload(account) })
   end
 
-  def own_key?(account) = Kontrolya::AiTrial.own_key(account).present?
+  # La llave que se está usando es la suya (no la de Kontrolya en su cortesía).
+  def own_key?(account) = Kontrolya::AiTrial.own_in_use?(account)
 
   def key(account) = "kontrolya:ai_health:#{account.id}"
 

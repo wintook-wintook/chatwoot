@@ -42,7 +42,8 @@ module Enterprise::Account
       'properties' => {
         'inboxes' => { 'type': 'number' },
         'agents' => { 'type': 'number' },
-        'storage_gb' => { 'type': 'number' } # almacenamiento por cuenta en GB (Accounts::StorageUsage, 2026-12-11)
+        'storage_gb' => { 'type': 'number' }, # almacenamiento por cuenta en GB (Accounts::StorageUsage, 2026-12-11)
+        'chat_file_mb' => { 'type': 'number' } # MB por archivo en conversaciones (UploadRules.chat_max_mb, 2026-12-16)
       },
       'required' => [],
       'additionalProperties' => false

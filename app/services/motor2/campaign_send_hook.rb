@@ -5,7 +5,20 @@
 # campañas al día por contacto), se pausa (ya lo atiende una persona) o se cancela (baja, campaña terminada). Con
 # :aborted el job no cuenta el intento ni lo reprograma (ver CASO 1 en ContactTrackingJob#deliver).
 module Motor2::CampaignSendHook
+  def perform(tracking_id, *)
+    super.tap { fail_if_stuck(tracking_id) }
+  end
+
   private
+
+  # Un seguimiento que no pasa sus validaciones (p. ej. le falta una plantilla) no se podía marcar como fallido: se quedaba
+  # «Por salir», reintentando cada minuto sin decir por qué (2026-12-14).
+  def fail_if_stuck(tracking_id)
+    tracking = ContactTracking.where(status: %w[pending scheduled]).find_by('id = ? AND scheduled_for <= ?', tracking_id, Time.current)
+    return if tracking.nil? || !tracking.tracking_campaign&.motor2? || tracking.valid?
+
+    tracking.update_columns(status: 'failed', last_error: tracking.errors.full_messages.to_sentence.first(250), updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+  end
 
   def deliver(tracking)
     decision = TrackingCampaigns::SendGate.new(tracking).call
@@ -16,11 +29,11 @@ module Motor2::CampaignSendHook
     :aborted
   end
 
-  # Comunicar: salió el último mensaje (muchas veces el único). Queda terminado, pero si el contacto contesta la IA lo
-  # retoma para responderle o registrar su acuse (Motor2.tracking_for y Motor2::FollowUp.revive!).
+  # Salió el último mensaje: el seguimiento queda terminado, pero si el contacto contesta después, el vendedor de la
+  # campaña lo retoma (Motor2.tracking_for y Motor2::FollowUp.revive!). Sin esto nadie le respondía (2026-12-12).
   def after_send(tracking, success)
     super.tap do
-      next unless tracking.status == 'completed' && TrackingCampaigns::CommunicateRepeats.applies?(tracking.tracking_campaign)
+      next unless tracking.status == 'completed' && tracking.tracking_campaign&.motor2?
 
       tracking.update_columns(motor2_state: tracking.motor2_state.to_h.merge('follow_up' => true)) # rubocop:disable Rails/SkipsModelValidations
     end

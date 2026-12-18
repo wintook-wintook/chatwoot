@@ -35,23 +35,43 @@ describe('CommittedByType', () => {
     expect(totals.map(t => t.currency)).toEqual(['MXN', 'USD']);
   });
 
-  it('pinta cada tipo y abre su lista al picarlo', async () => {
-    const push = vi.fn();
+  it('el tipo abre sus comprometidas; la fecha, solo las de esa fecha; el total, las de su moneda', async () => {
     const wrapper = shallowMount(CommittedByType, {
       propsData: { rows: [row('Oportunidad Big', 'MXN')] },
-      mocks: {
-        $t: key => key.split('.').pop(),
-        $route: { params: { accountId: 1 } },
-        $router: { push },
-      },
+      mocks: { $t: key => key.split('.').pop() },
     });
     expect(wrapper.text()).toContain('Oportunidad Big');
-    await wrapper.find('tbody tr').trigger('click');
-    expect(push).toHaveBeenCalledWith(
-      expect.objectContaining({
-        params: { accountId: 1, caseClass: 'commercial' },
-      })
-    );
+    const rows = wrapper.findAll('tbody tr');
+    const last = () => wrapper.emitted('open').pop()[0];
+    await rows.at(0).trigger('click');
+    expect(last()).toEqual({ caseTypeId: 15, currency: 'MXN' });
+    // 3 = Vencido; sin burbujear al renglón
+    await rows.at(0).findAll('td').at(3).trigger('click');
+    expect(wrapper.emitted('open').length).toBe(1);
+    expect(last()).toEqual({
+      caseTypeId: 15,
+      currency: 'MXN',
+      preset: 'overdue',
+    });
+    await rows.at(1).trigger('click');
+    expect(last()).toEqual({ currency: 'MXN' });
+  });
+
+  it('las columnas de fecha no se enciman', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 16, 12)); // miércoles
+    const { dates } = CommittedByType.methods;
+    expect(dates('this_week')).toEqual({
+      preset: 'custom',
+      from: '2026-12-16',
+      to: '2026-12-20',
+    });
+    expect(dates('rest_of_month')).toMatchObject({
+      from: '2026-12-21',
+      to: '2026-12-31',
+    });
+    expect(dates('later')).toEqual({ preset: 'custom', from: '2027-01-01' });
+    vi.useRealTimers();
   });
 
   it('sin oportunidades abiertas lo dice', () => {

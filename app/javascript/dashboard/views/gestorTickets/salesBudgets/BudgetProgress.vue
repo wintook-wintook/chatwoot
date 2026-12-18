@@ -96,9 +96,10 @@ export default {
     barHeight(value) {
       return `${Math.round((value / this.chartMax) * 100)}%`;
     },
-    // Ancho de la barra de avance (tope 100 %; el número dice si se pasó).
+    // Ancho de la barra de avance (tope 100 %; el número dice si se pasó). Sin meta no
+    // hay avance que medir: sin barra (antes salía llena, 2026-12-17).
     progressWidth(row) {
-      if (!row.budget) return row.actual ? '100%' : '0%';
+      if (!row.budget) return '0%';
       return `${Math.min(100, (row.actual / row.budget) * 100)}%`;
     },
     percent(row) {

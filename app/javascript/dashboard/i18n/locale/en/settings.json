@@ -403,6 +403,7 @@
     "SALES_CONDITIONS": "Sales conditions",
     "PRODUCT_CATALOGS": "Product and service catalogs",
     "ORGANIZATION_CATALOGS": "Organization catalogs",
+    "EMAIL_SIGNATURES": "Email signatures",
     "FOLLOW_UP_PRESETS": "Follow-up templates",
     "OBLIGATIONS": "Obligations",
     "CLIENT_PAYMENTS": "Customer payments",
@@ -714,7 +715,10 @@
       "ASK_ADMIN": "Ask an administrator to turn the module on in Settings › Your company › Modules.",
       "TURN_ON": "Turn the module on",
       "NAMED_KONTROLYA": "«{name}» is off for your account. Ask Kontrolya to turn it on; nothing was deleted.",
-      "GENERIC": "This part of Kontrolya is turned off for your company. Nothing was deleted."
+      "GENERIC": "This part of Kontrolya is turned off for your company. Nothing was deleted.",
+      "MODULE_TITLE": "The «{module}» module is not active",
+      "MODULE_OFF": "Turn it on in Settings › Your company › Modules. Nothing was deleted: everything comes back as it was.",
+      "MODULE_ASK": "Ask your Administrator to turn it on."
     },
     "INTERNAL": {
       "TITLE": "Which organizations are your company?",
@@ -726,6 +730,10 @@
       "OFF": "Off",
       "TURNED_ON": "«{name}» is on: its options are back in the menu.",
       "TURNED_OFF": "«{name}» is off: its options are hidden; nothing is deleted.",
+      "WORKSHOP_ON": "Shop is on and ready: you can now use Service › Receive equipment.",
+      "WORKSHOP_ON_NO_TYPES": "Shop is on and ready. You still need to add what equipment you receive.",
+      "WORKSHOP_NEEDS_TYPES": "Your shop has no equipment types yet: nothing can be received without them.",
+      "WORKSHOP_ADD_TYPES": "Add them in Workshop equipment types",
       "CODE_LABEL": "Do you have a Kontrolya code?",
       "CODE_PLACEHOLDER": "KYA-XXXX-XXXX-XXXX",
       "CODE_BUTTON": "Activate",

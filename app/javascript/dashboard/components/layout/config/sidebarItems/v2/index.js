@@ -220,7 +220,12 @@ const CATALOG_GROUPS = [
     key: 'communication',
     icon: 'chat-multiple',
     label: 'CATALOG_GROUP_COMMUNICATION',
-    items: ['whatsapp_templates_index', 'follow_up_presets', 'surveys_catalog'],
+    items: [
+      'whatsapp_templates_index',
+      'email_signatures',
+      'follow_up_presets',
+      'surveys_catalog',
+    ],
   },
   {
     key: 'data',
@@ -314,6 +319,14 @@ const catalogItems = accountId => {
       capability: 'unit_inventory',
       toState: url('unit-types'),
       toStateName: 'unit_types',
+    },
+    // Las firmas de los correos de campaña, con imagen y texto.
+    {
+      icon: 'mail',
+      label: 'EMAIL_SIGNATURES',
+      toState: url('email-signatures'),
+      toStateName: 'email_signatures',
+      area: 'campaigns',
     },
     // Las recetas del Seguimiento IA (antes pestaña de «Cómo habla tu empresa»).
     {
@@ -779,17 +792,17 @@ const servicio = (accountId, route) => {
       const current = caseClassOf(route_, accountId);
       return !!current && current !== COMMERCIAL;
     },
-    // Por uso diario: casos, recibir equipo (solo con taller), equipos, agendar rutas,
+    // Por uso diario: casos, recibir equipo (con el módulo Taller), equipos, agendar rutas,
     // mantenimientos (2026-11-28).
     menuItems: [
       casesItem(accountId, klass, 'SERVICE_CASES', 'list'),
-      // Plan-Servicio-Taller-Equipos T2 — recibir un equipo en el taller (solo con el taller activo).
+      // Plan-Servicio-Taller-Equipos T2 — recibir un equipo en el taller. Sale con el módulo Taller; si falta activarlo
+      // o definir qué equipos recibe, la pantalla lo dice (2026-12-17).
       {
         icon: 'mail-inbox',
         label: 'WORKSHOP_RECEPTION',
         capability: 'workshop',
         featureFlag: FEATURE_FLAGS.CASE_MANAGEMENT,
-        visibleGetter: 'caseTickets/getWorkshopActive',
         toState: frontendURL(`accounts/${accountId}/tickets/workshop/receive`),
         toStateName: 'workshop_reception',
       },
@@ -1045,6 +1058,7 @@ const catalogos = accountId => ({
     'contract_types',
     'obligation_types',
     'follow_up_presets',
+    'email_signatures',
     'route_fleet',
     'sales_routes',
     'surveys_catalog',

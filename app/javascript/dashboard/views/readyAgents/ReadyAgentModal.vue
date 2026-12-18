@@ -22,7 +22,7 @@ import WizardTabs from './WizardTabs.vue';
 import SubTabs from './SubTabs.vue';
 import AgentVoice from './AgentVoice.vue';
 import AgentTone from './AgentTone.vue';
-import AttendHours from './AttendHours.vue';
+import InboxEscalation from './InboxEscalation.vue';
 import AgentBusiness from './AgentBusiness.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
 import PriceQuote, { flowOf, settingsFor } from './PriceQuote.vue';
@@ -174,7 +174,7 @@ export default {
     TemplateEye,
     AgentVoice,
     AgentTone,
-    AttendHours,
+    InboxEscalation,
     WizardTabs,
     SubTabs,
     AgentBusiness,
@@ -304,13 +304,9 @@ export default {
     },
     // Con un tipo de cita y Agenda avanzada, los avisos al cliente los define el tipo (Motor2::AppointmentNotice).
     typeOwnsNotices() {
-      return (
-        !!this.form.settings.appointment_type_id &&
-        this.$store.getters['accounts/hasCapability'](
-          Number(this.$route.params.accountId),
-          'booking_pro'
-        )
-      );
+      // 2026-12-15: con tipo de cita, el tipo decide si y cuándo (Booking::Reminder), con o sin Agenda avanzada; la
+      // plantilla para después de 24 h sigue siendo la del agente.
+      return !!this.form.settings.appointment_type_id;
     },
     contactFields() {
       return CONTACT_FIELDS;
@@ -334,6 +330,27 @@ export default {
         s => s.key !== 'canned_response' && s.kind !== 'catalog'
       );
     },
+    // El Inventario de unidades como una fuente más de «Qué sabe» (2026-12-17: solo estaba en «Precios y cotización»).
+    unitNames() {
+      return this.unitTypes.map(u => u.plural_name).join(', ');
+    },
+    unitsAvailable() {
+      return this.unitTypes.reduce((n, u) => n + (u.available_count || 0), 0);
+    },
+    unitsOn() {
+      const { settings } = this.form;
+      return (
+        settings.price_source === 'units' ||
+        (!!settings.units_too && settings.price_source !== 'none')
+      );
+    },
+    // Fuentes que tenía y ya no existen (Motor2::SourceMap#missing).
+    missingSources() {
+      return (this.agent && this.agent.missing_sources) || [];
+    },
+    priceSourceGone() {
+      return this.missingSources.includes(this.form.settings.price_source);
+    },
     // ¿Dónde están tus productos y precios?: catálogo, cada hoja, predefinidas o no da precios.
     priceOptions() {
       const options = this.sources
@@ -350,7 +367,7 @@ export default {
             {
               value: 'units',
               label: this.t('KNOWS.PRICES.units', {
-                types: this.unitTypes.map(u => u.plural_name).join(', '),
+                types: this.unitNames,
               }),
             },
           ]
@@ -483,6 +500,10 @@ export default {
               },
             },
           };
+      // Las que ya no existen no se vuelven a guardar.
+      this.form.sources = this.form.sources.filter(
+        key => !this.missingSources.includes(key)
+      );
       // Precios y cotización: la elección de cómo maneja los precios, con lo que eso implica (PriceQuote).
       this.form.settings = settingsFor(
         { ...this.form.settings, price_flow: flowOf(this.form.settings) },
@@ -544,6 +565,33 @@ export default {
       this.form.sources = list.includes(key)
         ? list.filter(k => k !== key)
         : addSource(list, key);
+    },
+    // Con Catálogo o una hoja viva, el Inventario va además; si no, de ahí salen los productos y los precios.
+    toggleUnits() {
+      const { settings } = this.form;
+      const sells = this.sources.some(
+        s =>
+          s.key === settings.price_source &&
+          ['catalog', 'google_sheet'].includes(s.kind)
+      );
+      let changes = { price_source: 'units', units_too: false };
+      if (this.unitsOn) {
+        const hasCatalog = this.hasCatalog ? 'catalog' : 'canned';
+        changes = {
+          units_too: false,
+          price_source:
+            settings.price_source === 'units'
+              ? hasCatalog
+              : settings.price_source,
+        };
+      } else if (sells) {
+        changes = { units_too: true };
+      }
+      const next = { ...settings, ...changes };
+      this.form.settings = settingsFor(
+        next,
+        next.price_source === 'catalog' && this.hasCatalog
+      );
     },
     resetChat() {
       this.chat = [];
@@ -897,6 +945,18 @@ export default {
             </label>
           </template>
 
+          <!-- Una fuente que ya no existe: al abrirlo y en «Qué sabe» -->
+          <p
+            v-if="
+              missingSources.length &&
+              !unitsOn &&
+              ['agent', 'knows'].includes(step)
+            "
+            class="p-2 m-0 text-xs text-red-700 rounded-md bg-red-50 dark:bg-red-900/20 dark:text-red-200"
+            data-test="missing-sources"
+          >
+            {{ t('KNOWS.MISSING') }}
+          </p>
           <!-- 2 · Tu negocio -->
           <template v-if="step === 'business'">
             <AgentBusiness v-model="form.settings" />
@@ -920,7 +980,38 @@ export default {
                 t('KNOWS.NO_CANNED')
               }}</span>
             </div>
-            <p v-if="!otherSources.length" class="m-0 text-xs text-slate-500">
+            <label
+              v-if="unitTypes.length"
+              class="flex items-start gap-2 p-2 border rounded-md cursor-pointer border-slate-100 dark:border-slate-700"
+            >
+              <input
+                type="checkbox"
+                class="!m-0 mt-0.5 shrink-0"
+                :checked="unitsOn"
+                :disabled="!answersDoubts"
+                data-test="source-units"
+                @change="toggleUnits"
+              />
+              <span class="text-sm">
+                <span class="block font-medium">
+                  {{ t('KNOWS.UNITS.SOURCE', { types: unitNames }) }}
+                </span>
+                <span
+                  class="block text-xs"
+                  :class="unitsAvailable ? 'text-slate-500' : 'text-amber-700'"
+                >
+                  {{
+                    unitsAvailable
+                      ? t('KNOWS.UNITS.SOURCE_ABOUT', { n: unitsAvailable })
+                      : t('KNOWS.UNITS.SOURCE_EMPTY')
+                  }}
+                </span>
+              </span>
+            </label>
+            <p
+              v-if="!otherSources.length && !unitTypes.length"
+              class="m-0 text-xs text-slate-500"
+            >
               {{ t('KNOWS.NO_OTHERS') }}
             </p>
             <label
@@ -1169,6 +1260,13 @@ export default {
           <!-- 7 · Qué hacer al calificar y a quién -->
           <!-- Precios y cotización: de dónde salen, cómo los da y la cotización (Motor2::Functions::ProspectPriceFlow) -->
           <template v-if="step === 'prices'">
+            <p
+              v-if="priceSourceGone"
+              class="p-2 m-0 text-xs text-red-700 rounded-md bg-red-50 dark:bg-red-900/20 dark:text-red-200"
+              data-test="price-source-gone"
+            >
+              {{ t('KNOWS.MISSING_PRICES') }}
+            </p>
             <PriceQuote
               v-model="form.settings"
               :price-options="priceOptions"
@@ -1236,8 +1334,11 @@ export default {
               >
                 {{ t('FIELDS.APPOINTMENT_NOTICE_BY_TYPE') }}
               </p>
-              <template v-else-if="appointment">
-                <label class="flex items-start gap-2 text-sm">
+              <template v-if="appointment">
+                <label
+                  v-if="!typeOwnsNotices"
+                  class="flex items-start gap-2 text-sm"
+                >
                   <input
                     v-model="form.settings.appointment_notice.on"
                     type="checkbox"
@@ -1247,7 +1348,8 @@ export default {
                 </label>
                 <label
                   v-if="
-                    form.settings.appointment_notice.on && waTemplates.length
+                    (typeOwnsNotices || form.settings.appointment_notice.on) &&
+                    waTemplates.length
                   "
                   class="block"
                 >
@@ -1287,10 +1389,7 @@ export default {
               <h4 class="m-0 text-sm font-semibold">
                 {{ t('FOLLOW_STAGES.SELLER') }}
               </h4>
-              <AttendHours
-                v-model="form.settings.attend_hours"
-                :inbox-ids="form.inbox_ids"
-              />
+              <InboxEscalation :inbox-ids="form.inbox_ids" />
             </section>
           </template>
 

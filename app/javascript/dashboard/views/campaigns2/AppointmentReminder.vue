@@ -2,11 +2,14 @@
   Campaña con Vendedor IA · Ofrecer y Reactivar con objetivo «cita» — el recordatorio de la cita
   (TrackingCampaigns::AppointmentReminder): un día antes (o 2 h antes si es el mismo día). Con la ventana abierta, la IA
   lo escribe al momento o un mensaje fijo (MessageChoice, con «Redactar con Dali»); pasadas 24 h, la plantilla del aviso
-  de la cita que elijas aquí. .sync: brief (brief.appointment_reminder).
+  de la cita que elijas aquí. .sync: brief (brief.appointment_reminder) · attend (settings.appointment_notice.on).
+  2026-12-15: todo el recordatorio en un solo lugar (antes la casilla estaba en «Cuando le interesa»). Con tipo de cita,
+  SI y CUÁNDO lo decide el tipo (Booking::Reminder): aquí solo se dice y se elige qué dice.
 -->
 <script>
 import MessageChoice from './MessageChoice.vue';
 import TemplateEye from '../readyAgents/TemplateEye.vue';
+import AppointmentTypesAPI from 'dashboard/api/appointmentTypes';
 
 export default {
   name: 'AppointmentReminder',
@@ -17,9 +20,48 @@ export default {
     templates: { type: Array, default: () => [] },
     campaignId: { type: Number, default: null },
     save: { type: Function, default: null },
+    attend: { type: Object, default: null },
   },
-  emits: ['update:brief'],
+  emits: ['update:brief', 'update:attend'],
+  data() {
+    return { types: [] };
+  },
   computed: {
+    settings() {
+      return (this.attend && this.attend.settings) || {};
+    },
+    typeId() {
+      return this.settings.appointment_type_id || '';
+    },
+    type() {
+      return this.types.find(t => String(t.id) === String(this.typeId));
+    },
+    // Con tipo, lo decide el tipo; sin tipo, la casilla.
+    on() {
+      if (this.typeId) return !!this.type && this.typeReminder;
+      return (this.settings.appointment_notice || { on: true }).on !== false;
+    },
+    // «Pedir que confirme» solo corre con Agenda avanzada (Booking::AfterBooking).
+    pro() {
+      return this.$store.getters['accounts/hasCapability'](
+        Number(this.$route.params.accountId),
+        'booking_pro'
+      );
+    },
+    typeReminder() {
+      return !!this.type && (this.type.reminder || {}).on !== false;
+    },
+    typeLine() {
+      if (!this.type) return '';
+      if (this.type.rules && this.type.rules.confirm && this.pro)
+        return this.t('BY_TYPE_CONFIRM', { type: this.type.name });
+      if (!this.typeReminder)
+        return this.t('BY_TYPE_OFF', { type: this.type.name });
+      return this.t('BY_TYPE', {
+        type: this.type.name,
+        hours: (this.type.reminder || {}).hours_before || 24,
+      });
+    },
     config() {
       return {
         ai: true,
@@ -29,7 +71,25 @@ export default {
       };
     },
   },
+  mounted() {
+    if (!this.typeId) return;
+    AppointmentTypesAPI.list()
+      .then(({ data }) => {
+        this.types = data.appointment_types || [];
+      })
+      .catch(() => {});
+  },
   methods: {
+    setOn(value) {
+      const notice = this.settings.appointment_notice || {};
+      this.$emit('update:attend', {
+        ...this.attend,
+        settings: {
+          ...this.settings,
+          appointment_notice: { ...notice, on: value },
+        },
+      });
+    },
     t(key, params) {
       return this.$t(`CAMPAIGNS2.APPOINTMENT_REMINDER.${key}`, params);
     },
@@ -49,9 +109,32 @@ export default {
   >
     <div>
       <p class="m-0 text-sm font-semibold">{{ t('TITLE') }}</p>
-      <p class="m-0 text-xs text-slate-500">{{ t('HINT') }}</p>
+      <p v-if="!typeId" class="m-0 text-xs text-slate-500">{{ t('HINT') }}</p>
     </div>
+    <!-- Con tipo de cita: lo decide el tipo -->
+    <p
+      v-if="typeId"
+      class="p-2 m-0 text-xs rounded-md bg-slate-50 text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+      data-test="reminder-by-type"
+    >
+      {{ typeLine || t('BY_TYPE_LOADING') }}
+    </p>
+    <!-- Sin tipo: se prende o se apaga aquí -->
+    <label
+      v-else-if="attend"
+      class="flex items-start gap-2 mb-0 text-sm"
+      data-test="reminder-on"
+    >
+      <input
+        type="checkbox"
+        class="!m-0 mt-1"
+        :checked="on"
+        @change="setOn($event.target.checked)"
+      />
+      {{ t('ON') }}
+    </label>
     <MessageChoice
+      v-if="on"
       :value="config.text"
       :ai="config.ai !== false"
       :placeholder="t('PLACEHOLDER')"
@@ -67,7 +150,7 @@ export default {
       @update:value="set('text', $event)"
       @update:ai="set('ai', $event)"
     />
-    <label v-if="isWhatsapp" class="block">
+    <label v-if="on && isWhatsapp" class="block">
       <span class="field-label">{{ t('TEMPLATE') }}</span>
       <span class="flex items-center gap-2">
         <select

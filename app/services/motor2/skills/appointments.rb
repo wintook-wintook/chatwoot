@@ -86,8 +86,8 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
   def call(name, args)
     case name
     # La etapa de la plática (Motor2::Skills::Conversation#slots_gate): no ofrece horarios antes de entender qué busca.
-    when 'ver_horarios' then stage_gate || before_slots(args) || slots(args['desde'])
-    when 'agendar_cita' then before_slots(args) || book(args['inicio'], args['notas'], args['para'])
+    when 'ver_horarios' then slots_first || before_slots(args) || slots(args['desde'])
+    when 'agendar_cita' then lead_gate || agendar(args)
     when 'mover_cita' then move(args['inicio'], args['cita'])
     else cancel(args['motivo'], args['cita'])
     end
@@ -173,7 +173,8 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
 
     created = create_meeting(slot, notes)
     after_booking(created)
-    confirmation(created.starts_at, created.organizer&.name, created.ends_at - created.starts_at)
+    # Videollamada: la liga va en la confirmación (Booking::VideoLink).
+    Booking::VideoLink.for_agent(confirmation(created.starts_at, created.organizer&.name, created.ends_at - created.starts_at), created)
   end
 
   # Después de mandar el mensaje: los archivos de la cita, la nota y etiqueta, y el recordatorio.
@@ -251,3 +252,5 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
                                                                     sender: Motor2::Delivery.sender(config.account))
   end
 end
+
+Motor2::Skills::Appointments.prepend(Motor2::Skills::AppointmentSlotsSaid) # campañas: los horarios que buscó, dichos

@@ -8,8 +8,21 @@ class AcademyAPI extends ApiClient {
     super('academy', { accountScoped: true });
   }
 
+  // tz: para contar «hoy» en el objetivo diario.
   get() {
-    return axios.get(this.url);
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return axios.get(this.url, { params: { tz } });
+  }
+
+  // El texto de una lección (solo sus secciones de la guía).
+  lesson(moduleKey, stepKey) {
+    return axios.get(`${this.url}/steps/${moduleKey}/${stepKey}/lesson`);
+  }
+
+  // Objetivo diario: 15, 30, 60, 120 o 240 minutos.
+  setGoal(minutes) {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return axios.patch(`${this.url}/goal`, { minutes, tz });
   }
 
   // «Leer» (lección) o «Hazlo» (ejercicio: desde aquí cuenta lo que haga).
@@ -27,6 +40,21 @@ class AcademyAPI extends ApiClient {
     return axios.post(`${this.url}/steps/${moduleKey}/${stepKey}/confirm`, {
       undo,
     });
+  }
+
+  // Novedades (2026-12-16): { version, pending, important, versions }
+  news() {
+    return axios.get(`${this.url}/news`);
+  }
+
+  // «Ya lo vi» en una novedad.
+  seen(moduleKey, stepKey) {
+    return axios.post(`${this.url}/steps/${moduleKey}/${stepKey}/seen`);
+  }
+
+  // «Marcar todas como vistas».
+  seenAll() {
+    return axios.post(`${this.url}/news/seen`);
   }
 
   guide(key) {

@@ -327,6 +327,14 @@ class CaseTicket < ApplicationRecord
   # JOIN con case_types vuelve ambiguo cualquier SQL suelto que diga `created_at`
   # (las métricas del módulo tienen varios).
   scope :commercial, -> { where(case_type_id: CaseType.class_commercial.select(:id)) }
+  # Comprometida por el cliente = sigue abierta (en curso o pospuesta) y tiene la marca. Al ganarse o perderse conserva
+  # la marca (con ella se miden las «Promesas cumplidas»), pero ya no cuenta como comprometida (2026-12-17).
+  scope :committed_open, -> { where(status: PENDING_STATUSES).where.not(committed_at: nil) }
+  # Sin las organizaciones de «uso interno» (la propia empresa); los casos sin organización se quedan.
+  scope :without_internal_use, lambda { |account|
+    ids = account.internal_org_ids
+    ids.empty? ? all : where('case_tickets.organization_id IS NULL OR case_tickets.organization_id NOT IN (?)', ids)
+  }
   scope :non_commercial, -> { where(case_type_id: nil).or(where.not(case_type_id: CaseType.class_commercial.select(:id))) }
   # Plan-Clase-Orden-de-Trabajo F1 — casos cuya clase tiene la capacidad (ver
   # CaseType::CLASS_CAPABILITIES); sin tipo cuenta como Soporte.
@@ -578,14 +586,17 @@ class CaseTicket < ApplicationRecord
 
   # Cierra la oportunidad como ganada, perdida o cancelada. Pasa por transition!
   # (force: el embudo no sigue la espina ITIL), que valida motivo y deja el evento.
-  def close_with_outcome!(result, actor: nil, reason_id: nil, note: nil, accepted_quote_id: nil)
+  # by_client: la gana el cliente al aceptar la cotización en su liga (2026-12-15): él no escoge motivo, así que no se
+  # pide aunque la cuenta tenga el catálogo de motivos prendido; queda la nota «Aceptada por …».
+  # opts: accepted_quote_id, by_client
+  def close_with_outcome!(result, actor: nil, reason_id: nil, note: nil, **opts)
     raise 'Solo las oportunidades se cierran con un resultado' unless commercial?
     raise 'La oportunidad ya está cerrada; reábrela para cambiar su resultado' if closed? || cancelled?
 
-    closed = transition!('closed', actor: actor, force: true,
-                                   closure: { 'outcome' => result.to_s, 'outcome_reason_id' => reason_id, 'outcome_note' => note })
+    closure = { 'outcome' => result.to_s, 'outcome_reason_id' => reason_id, 'outcome_note' => note, 'by_client' => opts[:by_client] }
+    closed = transition!('closed', actor: actor, force: true, closure: closure)
     # Plan-Catalogo-Cotizaciones — sus cotizaciones vivas siguen el resultado.
-    Quotes::OpportunitySync.from_opportunity(self, result, actor: actor, accepted_quote_id: accepted_quote_id)
+    Quotes::OpportunitySync.from_opportunity(self, result, actor: actor, accepted_quote_id: opts[:accepted_quote_id])
     closed
   end
 
@@ -1126,7 +1137,7 @@ class CaseTicket < ApplicationRecord
     if data['outcome_reason_id'].present?
       raise 'El motivo no corresponde a este resultado' unless reasons.exists?(id: data['outcome_reason_id'])
     else
-      require_reason_or_note!(reasons, data, note_required: result != 'won')
+      require_reason_or_note!(reasons, data, note_required: result != 'won') unless result == 'won' && data['by_client']
     end
     data
   end

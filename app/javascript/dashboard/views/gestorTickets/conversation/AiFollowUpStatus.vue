@@ -28,11 +28,19 @@ export default {
         this.followUp && ['active', 'paused'].includes(this.followUp.status)
       );
     },
+    // 2026-12-16: sin el módulo «Agentes de IA» los que corren esperan.
+    moduleOff() {
+      return !!(this.followUp && this.live && this.followUp.module_off);
+    },
+    statusLabel() {
+      if (this.moduleOff) return this.f('MODULE_OFF');
+      return this.followUp ? this.f(`STATUS.${this.followUp.status}`) : '';
+    },
     tooltip() {
       const fu = this.followUp;
       if (!fu) return '';
       return [
-        this.f('STATUS_LINE', { status: this.f(`STATUS.${fu.status}`) }),
+        this.f('STATUS_LINE', { status: this.statusLabel }),
         fu.objective,
         fu.outcome,
         fu.last_error && this.f('LAST_ERROR', { error: fu.last_error }),
@@ -114,7 +122,7 @@ export default {
     <fluent-icon icon="bot" size="14" class="flex-shrink-0 text-woot-600" />
     <span class="min-w-0 truncate text-slate-600 dark:text-slate-300">
       <span class="font-medium text-slate-700 dark:text-slate-200">
-        {{ f(`STATUS.${followUp.status}`) }}
+        {{ statusLabel }}
       </span>
       <template v-if="contactId">
         · {{ f('IN_CONVERSATION', { id: followUp.conversation_id }) }}

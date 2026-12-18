@@ -82,6 +82,7 @@ Rails.application.routes.draw do
             post :setup, on: :collection
           end
           resources :workshop_receptions, only: [:create]
+          resource :ai_courtesy, only: [:show, :create], controller: 'ai_courtesy' # IA de cortesía, una vez (2026-12-16)
           # Plan-Constructor-CRM — «Construye tu Kontrolya con Dali»
           resource :crm_builder, only: [:show], controller: 'crm_builder' do
             post :messages
@@ -530,6 +531,10 @@ Rails.application.routes.draw do
             end
           end
           # Plantillas de seguimiento: la receta de un Seguimiento IA para volver a usarla
+          resources :email_signatures, only: [:index, :create, :update, :destroy] do # Catálogos › Firmas de correo
+            post :preview, on: :collection
+            post :duplicate, on: :member
+          end
           resources :ai_follow_up_presets, only: [:index, :create, :update, :destroy]
           # Cobranza: la cartera por cortes (Excel/CSV y, después, los sistemas administrativos) y su agente
           resources :collections, only: [] do
@@ -812,6 +817,11 @@ Rails.application.routes.draw do
             post 'steps/:module_key/:step_key/start', action: :start
             post 'steps/:module_key/:step_key/check', action: :check
             post 'steps/:module_key/:step_key/confirm', action: :confirm
+            get 'steps/:module_key/:step_key/lesson', action: :lesson # solo sus secciones (2026-12-16)
+            patch :goal, action: :goal # objetivo diario (2026-12-16)
+            get :news, action: :news # Novedades (2026-12-16)
+            post 'news/seen', action: :seen_all
+            post 'steps/:module_key/:step_key/seen', action: :seen
             get 'guides/:key', action: :guide
             post :practice, action: :create_practice
             delete :practice, action: :destroy_practice
@@ -1313,6 +1323,7 @@ Rails.application.routes.draw do
             # diag/llamadas_whatsapp (F6): la pestaña «Llamadas»
             resource :whatsapp_call_settings, only: [:show, :update], module: :inboxes
             resource :escalation_settings, only: [:show, :update], module: :inboxes # escalamiento (2026-12-08)
+            resource :campaign_rules, only: [:show, :update], module: :inboxes # reglas de envío de campañas (2026-12-15)
             # feat/plantillas_whatsapp_mejoras: el archivo de una plantilla en la conversación (guardado o subido)
             resource :whatsapp_template_header, only: [:show, :create], module: :inboxes
           end
@@ -1558,6 +1569,7 @@ Rails.application.routes.draw do
               get :velocity
               get :stalled
               get :pipeline # Plan-Clase-Comercial F5
+              get :pipeline_committed # «Comprometidas»: por la fecha que prometió el cliente
               get :pipeline_stale   # Plan-Metricas-Comercial M2 — estancadas (a pedido)
               get :pipeline_monthly # Plan-Metricas-Comercial M3 — mes a mes (a pedido)
               get :work_orders # Plan-Clase-Orden-de-Trabajo F3
@@ -1666,6 +1678,9 @@ Rails.application.routes.draw do
   post 'baja/:token', to: 'public/opt_outs#create'
   # Campaña con Vendedor IA — clic en una liga de un correo de campaña (TrackingCampaigns::ClickLink)
   get 'c/:token', to: 'public/campaign_clicks#show', as: :public_campaign_click
+  # Campaña con IA — los botones del correo de Generar citas (TrackingCampaigns::EmailChoices): agendar, dudas, no
+  get  'respuesta/:choice/:token', to: 'public/campaign_choices#show', as: :public_campaign_choice, constraints: { choice: /agendar|dudas|no/ }
+  post 'respuesta/:choice/:token', to: 'public/campaign_choices#create', constraints: { choice: /agendar|dudas|no/ }
   # Campaña con IA — Encuesta por correo (TrackingCampaigns::SurveyLink): GET las preguntas, POST las guarda
   # Plan-Agenda-Citas (Agenda avanzada) — la página pública de reservas de un tipo de cita
   get  'reservar/:token', to: 'public/bookings#show', as: :public_booking
@@ -1778,9 +1793,18 @@ Rails.application.routes.draw do
         post :module_code, on: :member
         post :set_capability, on: :member # una parte suelta de un módulo (el cliente solo ve módulos)
         post :set_ai_trial, on: :member # Dali incluido: hasta cuándo usa la llave de Kontrolya
+        post :allow_ai_trial, on: :member # IA de cortesía: permitir otra (2026-12-16)
       end
       resources :users, only: [:index, :new, :create, :show, :edit, :update, :destroy] do
         delete :avatar, on: :member, action: :destroy_avatar
+      end
+      # Planes de licencia (2026-12-16): catálogo; nunca se borran, se descontinúan
+      resources :license_plans, only: [:index, :new, :create, :show, :edit, :update] do
+        member do
+          post :duplicate
+          post :discontinue
+          post :resume
+        end
       end
 
       resources :access_tokens, only: [:index, :show]

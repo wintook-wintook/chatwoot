@@ -143,9 +143,24 @@ class Attachment < ApplicationRecord
 
   def team_file? = message.present? && !message.incoming? && message.sender_type == 'User'
 
+  # Tope de la cuenta (Súper Administrador, 2026-12-16) y, en lo que el equipo manda al cliente, el del canal.
   def rule_error
     blob = file.blob
-    UploadRules.error_for(name: blob.filename.to_s, content_type: blob.content_type, size: blob.byte_size, context: :chat)
+    UploadRules.error_for(name: blob.filename.to_s, content_type: blob.content_type, size: blob.byte_size, context: :chat,
+                          account: rule_account, channel: outgoing_channel)
+  end
+
+  def rule_account = account || message&.account
+
+  def rule_locale
+    locale = rule_account&.locale.to_s
+    I18n.available_locales.map(&:to_s).include?(locale) ? locale : I18n.locale
+  end
+
+  def outgoing_channel
+    return if message.nil? || message.incoming? || message.private?
+
+    UploadRules.channel_kind(message.inbox)
   end
 
   # Del cliente: si no se puede guardar, queda el aviso en su lugar (fallback) y el archivo no se sube.
@@ -153,16 +168,21 @@ class Attachment < ApplicationRecord
     return unless message&.incoming?
     return unless rule_error
 
-    blob = file.blob
-    mb = (blob.byte_size.to_f / 1.megabyte).round(1)
-    self.fallback_title = if blob.byte_size > UploadRules.max_bytes(:chat)
-                            I18n.t('upload_rules.too_big_title', mb: mb)
-                          else
-                            I18n.t('upload_rules.blocked_title', ext: UploadRules.extension(blob.filename.to_s).presence || '?')
-                          end
+    self.fallback_title = blocked_file_title(file.blob)
     self.file_type = :fallback
     attachment_changes.delete('file')
     self.file_attachment = nil
+  end
+
+  # 2026-12-16: en el idioma de la cuenta (llega en un job, sin idioma de pantalla: salía en inglés).
+  def blocked_file_title(blob)
+    I18n.with_locale(rule_locale) do
+      if blob.byte_size > UploadRules.max_bytes(:chat, rule_account)
+        I18n.t('upload_rules.too_big_title', mb: (blob.byte_size.to_f / 1.megabyte).round(1))
+      else
+        I18n.t('upload_rules.blocked_title', ext: UploadRules.extension(blob.filename.to_s).presence || '?')
+      end
+    end
   end
 
   def team_file_rules
@@ -190,7 +210,8 @@ class Attachment < ApplicationRecord
   end
 
   def validate_file_size(byte_size)
-    errors.add(:file, 'size is too big') if byte_size > 40.megabytes
+    # Era 40 MB fijo (de Chatwoot, solo chat web); 2026-12-16: el tope de la cuenta.
+    errors.add(:file, 'size is too big') if byte_size > UploadRules.max_bytes(:chat, rule_account)
   end
 
   def media_file?(file_content_type)

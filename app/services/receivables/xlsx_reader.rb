@@ -16,7 +16,10 @@ module Receivables::XlsxReader
 
   module_function
 
-  def rows(input)
+  def rows(input) = numbered_rows(input).map(&:last)
+
+  # Con el número de renglón de Excel: los vacíos no vienen en el archivo (UnitSales::SheetFile).
+  def numbered_rows(input)
     data = input.respond_to?(:read) ? input.read : input.to_s
     entries = zip_entries(data.b)
     shared = shared_strings(entries['xl/sharedStrings.xml'] && extract(data.b, entries['xl/sharedStrings.xml']))
@@ -64,10 +67,9 @@ module Receivables::XlsxReader
   end
 
   def sheet_rows(xml, shared)
-    Nokogiri::XML(xml).remove_namespaces!.xpath('//sheetData/row').map do |row|
-      row.xpath('c').each_with_object([]) do |cell, line|
-        line[column_index(cell['r'])] = cell_value(cell, shared)
-      end
+    Nokogiri::XML(xml).remove_namespaces!.xpath('//sheetData/row').each_with_index.map do |row, index|
+      cells = row.xpath('c').each_with_object([]) { |cell, line| line[column_index(cell['r'])] = cell_value(cell, shared) }
+      [row['r'].present? ? row['r'].to_i : index + 1, cells]
     end
   end
 

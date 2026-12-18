@@ -1,0 +1,1 @@
+<% if plan.free %>Cortesía (sin costo)<% elsif plan.price %>$<%= number_with_delimiter(format('%.2f', plan.price)) %> <%= plan.currency %> <%= plan.period == 'yearly' ? 'al año' : 'al mes' %><% else %><span class="text-slate-400">Sin precio</span><% end %>

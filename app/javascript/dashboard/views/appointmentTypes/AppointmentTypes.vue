@@ -202,6 +202,7 @@ export default {
       :type="editing"
       :pro="pro"
       :resources="data.resources"
+      :google-user-ids="data.google_user_ids || []"
       :can-edit="canEdit"
       @close="editing = null"
       @saved="onSaved"

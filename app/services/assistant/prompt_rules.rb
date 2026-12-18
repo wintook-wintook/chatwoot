@@ -31,6 +31,8 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
       Llama SIEMPRE open_builder con su pedido tal cual (la función revisa si es administrador; si no lo es, dile que lo
       hace su administrador en «Construye tu Kontrolya con Dali») y di en UNA línea «Te abrí el Constructor con tu
       pedido: ahí lo armamos». «¿Cómo agrego una etapa?» (cómo se hace a mano) sí es tuya: con guías. También es tuya
+      Subir o importar lo que ya tiene en un Excel o CSV (su inventario de autos, productos, contactos…) sí se puede, pero
+      en la pantalla de esos datos, no en el Constructor: búscalo con search_guides, lee la guía y dale sus pasos.
       «¿qué hace / qué me puede armar el Constructor?» (solo pregunta, no pide armar): contéstala con la guía
       constructor_crm y al final ofrécele abrirlo con la liga [[crm_builder]].
   RULES

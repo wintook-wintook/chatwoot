@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Campaña con IA · Ofrecer y Reactivar con objetivo «cita» — el recordatorio de la cita (Motor2::AppointmentNotice lo
+# Campaña con IA · Ofrecer, Generar citas y Reactivar con objetivo «cita» — el recordatorio de la cita (Motor2::AppointmentNotice lo
 # manda un día antes, o 2 h antes si es el mismo día). Igual que los recordatorios de Invitar: con la ventana abierta y
 # «La IA lo escribe al momento», la IA lo escribe para ese contacto con lo que platicó (TrackingCampaigns::ReminderWriter);
 # si no, el mensaje fijo (con {{nombre}} {{cuando}} {{con}}; vacío, el de fábrica). Pasadas 24 h, su plantilla (o la del
@@ -10,7 +10,7 @@
 #   TrackingCampaigns::AppointmentReminder.text_for(tracking, meeting) → '…' | nil (no es de una campaña así)
 module TrackingCampaigns::AppointmentReminder
   KEY = 'appointment_reminder'
-  KINDS = %w[offer reactivate].freeze
+  KINDS = %w[offer appointments reactivate].freeze
   DEFAULT = '¡Hola {{nombre}}! Te recuerdo tu cita del {{cuando}} con {{con}}. ¿Nos confirmas que sí llegas?'
   MAX_TEXT = 600
   BOOL = ActiveModel::Type::Boolean.new

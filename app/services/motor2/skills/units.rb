@@ -14,7 +14,11 @@
 #   memoria: state['unidades'] = [{ 'id', 'titulo' }]  lo que se le ofreció, numerado (máx. 30)
 #            state['unidades_busqueda'] = { 'args' => {…}, 'shown' => n }  la última búsqueda (para «ver más»)
 class Motor2::Skills::Units < Motor2::Skills::Base
+  include Motor2::Skills::UnitsNotes
+
   MAX_OFFERED = 30
+  # «Mándame todo el inventario» (2026-12-15): una lista corta de hasta 20 (título y precio), sin fotos.
+  LIST_MAX = 20
   MAX_PHOTOS = 3
   SORTS = %w[cheapest priciest newest].freeze
 
@@ -37,6 +41,8 @@ class Motor2::Skills::Units < Motor2::Skills::Base
         (marca, modelo, color, tipo: «troca gris», «kia forte»); los años, precios y medidas van en sus rangos, no en el texto.
         Si no dijo un dato (año, color…), no se lo pidas antes de buscar: busca con lo que dio.
         Propón las que regrese (máximo #{count}), cada una con su título#{price_rule} y en una línea por qué le sirve.
+        Si pide TODO el inventario o todas las opciones, busca con todas: true y dale TODAS las que regrese, sin omitir
+        ninguna, un renglón por unidad (título#{price_rule}), sin «por qué le sirve»; si quedan más, dile cuántas.
         Si regresa unidades, NUNCA digas que no hay. Si viene «se aflojó», dile primero qué no hay y que estas son lo más
         parecido. Lo que no venga en la ficha (garantía, historial, si acepta cambio…) no lo sabes: no lo inventes.
       - «¿Qué otras tienes?» o «ver más»: ver_mas_unidades (no repitas las que ya le diste). «El segundo», «el gris»: son de
@@ -51,14 +57,6 @@ class Motor2::Skills::Units < Motor2::Skills::Base
   end
 
   # Lo último que lee el modelo: con un presupuesto en el mensaje, primero las opciones (antes de calificarlo o pasarlo).
-  def turn_note
-    amount = ContactTrackings::SheetNumbers.money(@customer_text.to_s).max
-    return '' unless amount
-
-    "El cliente dijo un monto (#{amount.to_i}): antes de calificarlo o pasarlo, usa buscar_unidades con precio_max " \
-      "#{amount.to_i} y dale en este mensaje las que hay (o lo más parecido)."
-  end
-
   def memory
     offered = Array(state['unidades'])
     return '' if offered.empty?
@@ -82,7 +80,8 @@ class Motor2::Skills::Units < Motor2::Skills::Base
   private
 
   def search(args)
-    state['unidades_busqueda'] = { 'args' => args.slice('lo_que_busca', 'tipo', 'precio_min', 'precio_max', 'rangos', 'orden'), 'shown' => 0 }
+    keys = %w[lo_que_busca tipo precio_min precio_max rangos orden todas]
+    state['unidades_busqueda'] = { 'args' => args.slice(*keys), 'shown' => 0 }
     page
   end
 
@@ -100,12 +99,13 @@ class Motor2::Skills::Units < Motor2::Skills::Base
 
     shown = saved['shown'].to_i + result[:units].size
     state['unidades_busqueda'] = saved.merge('shown' => shown)
-    { unidades: offer(result[:units]), total: result[:total], quedan: [result[:total] - shown, 0].max }.merge(notes(result))
+    { unidades: shown_rows(saved, result[:units]), total: result[:total], quedan: [result[:total] - shown, 0].max }.merge(notes(result))
   end
 
   def run(args, offset)
     finder.call(words: args['lo_que_busca'].to_s, type: args['tipo'], price: { 'min' => args['precio_min'], 'max' => args['precio_max'] },
-                ranges: ranges(args['rangos']), sort: args['orden'].to_s.presence_in(SORTS), offset: offset, limit: count)
+                ranges: ranges(args['rangos']), sort: args['orden'].to_s.presence_in(SORTS), offset: offset,
+                limit: args['todas'] ? LIST_MAX : count)
   end
 
   def notes(result)
@@ -213,7 +213,9 @@ class Motor2::Skills::Units < Motor2::Skills::Base
 
   def search_properties
     props = { lo_que_busca: { type: 'string', description: 'Solo lo concreto: marca, modelo, color o tipo («troca gris»)' },
-              precio_min: { type: 'number' }, precio_max: { type: 'number', description: 'Su presupuesto, si lo dijo (solo el número)' },
+              precio_min: { type: 'number', description: 'El mínimo, si dio un rango («entre 100 y 200 mil» → 100000)' },
+              precio_max: { type: 'number', description: 'Su presupuesto o el máximo del rango (solo el número)' },
+              todas: { type: 'boolean', description: 'true si pide ver TODO el inventario o todas las opciones' },
               orden: { type: 'string', enum: SORTS, description: 'cheapest = el más barato, priciest = el más caro, newest = el más nuevo' } }
     props[:tipo] = { type: 'string', enum: finder.types.map(&:plural_name) } if finder.types.size > 1
     if number_fields.any?

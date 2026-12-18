@@ -12,11 +12,12 @@
 #   contact_fields    [{ name, type text|number|date|list|checkbox, values }]   Datos extra del contacto
 #   teams             ['Ventas']                                         Equipos (para repartir conversaciones)
 #   file_categories   ['Constancia']                                     Categorías del expediente del cliente (pestaña Archivos)
-#   campaigns         [{ name, kind offer|invite|reactivate|renew|survey|communicate, what }]   Campañas en borrador (sin canal ni lanzar)
+#   email_signatures  [{ name, person, role, company, phone, whatsapp, email, website }]   Firmas de correo (para las campañas)
+#   campaigns         [{ name, kind offer|appointments|invite|renew|survey|communicate, what }]   Campañas en borrador
 module CrmBuilder::ExtraPieces # rubocop:disable Metrics/ModuleLength -- la tabla de piezas
   FIELD_TYPES = %w[text number date list checkbox].freeze
   CONTRACT_UNITS = %w[day week month year].freeze
-  CAMPAIGN_KINDS = TrackingCampaigns::CampaignKit::KINDS
+  CAMPAIGN_KINDS = TrackingCampaigns::CampaignKit::CHOOSABLE
 
   module_function
 
@@ -158,13 +159,32 @@ module CrmBuilder::ExtraPieces # rubocop:disable Metrics/ModuleLength -- la tabl
       },
       model: CrmLookup
     },
+    'email_signatures' => {
+      word: 'Firma de correo', max: 5,
+      clean: lambda { |row|
+        row = row.to_h
+        name = text(row['name'], 80)
+        keys = %w[person role company phone whatsapp email website address]
+        name.present? ? { 'name' => name }.merge(keys.index_with { |key| text(row[key], 120).presence }).compact : nil
+      },
+      name: ->(row) { row['name'] },
+      have: ->(account) { account.email_signatures.pluck(:name) },
+      label: ->(row) { "Firma de correo «#{row['name']}» (el logo o la foto los agregas en Catálogos › Firmas de correo)" },
+      create: lambda { |account, user, row|
+        account.email_signatures.create!(name: row['name'], created_by: user, data: row.except('name').merge('use_logo' => true))
+      },
+      model: EmailSignature
+    },
     'campaigns' => {
       word: 'Campaña', max: 5,
       clean: lambda { |row|
         row = row.to_h
         name = text(row['name'], 120)
         kind = row['kind'].to_s.presence_in(CAMPAIGN_KINDS) || 'offer'
-        name.length >= 2 ? { 'name' => name, 'kind' => kind, 'what' => text(row['what'], 500) } : nil
+        next if name.length < 2
+
+        asks = kind == 'appointments' ? { 'questions' => Array(row['questions']).first(4) }.compact_blank : {}
+        { 'name' => name, 'kind' => kind, 'what' => text(row['what'], 500) }.merge(asks)
       },
       name: ->(row) { row['name'] },
       have: ->(account) { account.tracking_campaigns.where(test_of_id: nil).pluck(:name) },
@@ -172,8 +192,10 @@ module CrmBuilder::ExtraPieces # rubocop:disable Metrics/ModuleLength -- la tabl
       create: lambda { |account, user, row|
         # Avisar: solo el primer mensaje (es un aviso, no se insiste).
         touches = row['kind'] == 'communicate' ? { attempts: 1 } : nil
-        result = TrackingCampaigns::Motor2Form.new(account, user, { name: row['name'], touches: touches,
-                                                                    brief: { kind: row['kind'], offer_what: row['what'] } }).save
+        brief = { kind: row['kind'], offer_what: row['what'] }
+        # Conseguir prospectos: como una campaña nueva en pantalla, con sus preguntas, la oportunidad y los botones del correo.
+        brief.merge!(TrackingCampaigns::LeadOptions.starter(account, row['questions'])) if row['kind'] == 'appointments'
+        result = TrackingCampaigns::Motor2Form.new(account, user, { name: row['name'], touches: touches, brief: brief }).save
         raise ActiveRecord::RecordInvalid, TrackingCampaign.new if result[:error]
 
         result[:campaign]

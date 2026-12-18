@@ -64,7 +64,7 @@ class TrackingCampaigns::HandOff
   def clock(now)
     return { handoff_due_at: nil, handoff_escalate_at: nil } if Conversations::Escalation::Settings.on?(@tracking.inbox)
 
-    business = TrackingCampaigns::BusinessClock.new(@tracking.inbox)
+    business = TrackingCampaigns::BusinessClock.new(@tracking.inbox, zone: TrackingCampaigns::Zone.name(@tracking.inbox))
     { handoff_due_at: business.add(now, @campaign&.handoff_due_hours),
       handoff_escalate_at: business.add(now, @campaign&.handoff_escalate_hours) }
   end
@@ -84,6 +84,6 @@ class TrackingCampaigns::HandOff
   end
 
   def zone
-    @tracking.inbox&.timezone.presence || 'UTC'
+    TrackingCampaigns::Zone.name(@tracking.inbox)
   end
 end

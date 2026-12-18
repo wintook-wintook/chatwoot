@@ -155,7 +155,12 @@ export default {
     },
   },
   watch: {
-    contactId: 'fetchPendingCount',
+    // 2026-12-16: la lupa de arriba (y cualquier liga) puede llevar de un contacto a otro sin salir de la ficha: el
+    // componente se reutiliza, así que el contacto nuevo se pide aquí o la ficha se queda en blanco.
+    contactId() {
+      this.fetchContactDetails();
+      this.fetchPendingCount();
+    },
   },
   mounted() {
     this.fetchContactDetails();
@@ -215,6 +220,7 @@ export default {
     </div>
     <div
       v-else-if="contact.id"
+      :key="numericContactId"
       class="flex flex-col flex-1 min-h-0 overflow-y-auto md:overflow-hidden"
     >
       <ContactInfo

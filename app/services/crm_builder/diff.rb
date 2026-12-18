@@ -19,7 +19,7 @@ class CrmBuilder::Diff
   end
 
   def changes
-    @changes ||= modules + case_types + reasons + task_outcomes + type_presets('unit_types', UnitSales::Presets, 'unit_sales') +
+    @changes ||= modules + case_types + workshop_setup + reasons + task_outcomes + type_presets('unit_types', UnitSales::Presets, 'unit_sales') +
                  type_presets('equipment_types', Workshop::Presets, 'workshop') + type_presets('surveys', Surveys::Presets, 'surveys') +
                  # Los productos antes que los tipos de cita (que buscan sus servicios por nombre); el ejemplo al último.
                  extras + appointment_types + agents + account_wide + CrmBuilder::Extras.example_change(@now, @plan)
@@ -62,16 +62,39 @@ class CrmBuilder::Diff
     required['unit_sales'] = true if new_presets('unit_types').any?
     required['workshop'] = true if new_presets('equipment_types').any?
     required['surveys'] = true if new_presets('surveys').any?
+    required['ai_agents'] = true if new_agents? # 2026-12-16: los agentes son del módulo «Agentes de IA»
     required[CrmBuilder::Appointments::MODULE] = true if CrmBuilder::Appointments.requires_module?(@now, @plan)
     required.merge(CrmBuilder::Extras.required_modules(@now, @plan))
   end
 
+  # 2026-12-17: prender el módulo Taller también lo activa (Workshop::Setup). Si el módulo ya estaba prendido sin activar
+  # (cuentas de antes), solo con algo que lo pida: workshop_setup o un tipo de equipo nuevo.
+  def workshop_setup
+    return [] unless sets_up_workshop?
+
+    [{ 'area' => 'workshop_setup', 'action' => 'add', 'name' => Workshop::Setup::TYPE_NAME,
+       'label' => "Activar el taller: «#{Workshop::Setup::TYPE_NAME}» con sus etapas y «#{Workshop::Setup::LABOR}» en el Catálogo" }]
+  end
+
+  def sets_up_workshop?
+    on_now = @now['modules'].to_h['workshop'] == true
+    return false if @now.dig('workshop', 'active') || !wanted_modules.fetch('workshop', on_now)
+
+    !on_now || @plan['workshop_setup'] == true || new_presets('equipment_types').any?
+  end
+
   def new_presets(key) = Array(@plan[key]) - @now[key].to_a
+
+  def new_agents?
+    have = @now['agents'].to_a.map { |a| a['name'].to_s.downcase }
+    Array(@plan['agents']).any? { |a| have.exclude?(a['name'].to_s.downcase) }
+  end
 
   def case_types
     have = @now['case_types'].to_a.map { |t| t['name'].downcase }
     Array(@plan['case_types']).filter_map do |type|
       next keep('case_types', type['name']) if have.include?(type['name'].downcase)
+      next if sets_up_workshop? && type['name'].casecmp?(Workshop::Setup::TYPE_NAME) # ese lo crea el taller, con sus etapas
 
       { 'area' => 'case_types', 'action' => 'add', 'name' => type['name'], 'case_class' => type['case_class'],
         'stages' => type['stages'], 'label' => "Tipo de caso «#{type['name']}»: #{type['stages'].join(' → ')}" }

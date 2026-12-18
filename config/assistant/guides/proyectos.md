@@ -5,7 +5,7 @@ areas: [service]
 keywords: [proyecto, proyectos, nuevo proyecto, crear proyecto, fases, fase, planeacion, ejecucion, entrega, pausado, fecha objetivo, inicio, presupuesto, horas presupuestadas, avance, porcentaje de avance, atrasado, atrasados, en riesgo, hito, hitos, es un hito del proyecto, casos del proyecto, ligar caso al proyecto, quitar del proyecto, linea de tiempo, cerrar proyecto, resumen de cierre, metricas de proyectos, dashboard de proyectos, entregas a tiempo, proyecto desde oportunidad]
 pages: [service_cases, case, service_dashboard, case_types]
 sources: [app/javascript/dashboard/views/gestorTickets/project/*.vue, app/javascript/dashboard/helper/caseProject.js, app/javascript/dashboard/views/gestorTickets/CaseTicketInternalModal.vue, app/javascript/dashboard/views/gestorTickets/TicketDetail.vue, app/views/public/client_portals/show.html.erb]
-reviewed: 2026-12-09
+reviewed: 2026-12-17
 ---
 ## Para qué sirve
 Un proyecto es un trabajo largo con un cliente que avanza por fases (Planeación, Ejecución, Entrega…), con fecha de inicio, fecha objetivo, presupuesto de horas y de dinero, y su avance en %. Puede juntar órdenes de trabajo y tickets de Soporte («Casos del proyecto») e hitos. Viene para todas las cuentas (es de base). Lo común a todos los casos (crear, pestañas, cambiar de etapa, reabrir) está en la guía de casos.
@@ -58,7 +58,7 @@ La lista muestra la «Fecha objetivo», el «Avance» y la «Fase».
 ## Dudas frecuentes
 - ¿Qué es «Atrasado»? Un proyecto abierto con la fecha objetivo ya pasada.
 - ¿Qué es «en riesgo»? En el Dashboard, un proyecto cuyo avance va más de 20 puntos detrás del tiempo que ya pasó.
-- El Dashboard de Proyectos muestra «Abiertos» (atrasados y en riesgo), «Hitos vencidos», «Horas usadas del presupuesto», «Entregas a tiempo», y los abiertos por fase, por responsable y por tipo.
+- El Dashboard de Proyectos muestra «Abiertos» (y cuántos están en entrega, que van aparte), «Atrasados» (y cuántos en riesgo), «Hitos vencidos», «Horas usadas del presupuesto», «Entregas a tiempo», y los proyectos por salud, por fase, por responsable y por tipo. Las tarjetas con flechita y los números de «Abiertos» y «Atrasados» en las tablas abren su lista.
 - ¿Lo ve el cliente? En su Portal del cliente, en «Tus casos y proyectos», ve el avance (%), las fases, los hitos y los casos del proyecto. Ver [[portales_cliente]].
 - Los proyectos no piden calificación al cliente al cerrar. Con el módulo Encuestas, el bloque «Opinión» del caso (si tiene contacto) deja «Mandar encuesta» o «Llenar con el cliente» (ver [[encuestas]]).
 

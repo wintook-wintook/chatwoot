@@ -220,7 +220,24 @@
     "OR": "Or",
     "CLICK_HERE": "click here"
   },
+  "AI_COURTESY": {
+    "TITLE": "Kontrolya courtesy AI",
+    "OFFER": "Turn on {days} days of AI with Kontrolya's OpenAI account, free. Dali, ready agents and case AI work while you connect your own OpenAI account. It can only be turned on once.",
+    "OFFER_FAILING": "Your OpenAI account stopped working. Turn on {days} days of courtesy AI so agents and Dali keep answering while you fix it. It can only be turned on once.",
+    "ACTIVATE": "Turn on {days} courtesy days",
+    "CONFIRM": "You only get one courtesy. Turn it on now?",
+    "ACTIVATED": "Done: you have courtesy AI for {days} days.",
+    "ACTIVE": "You are using Kontrolya's courtesy AI until {date} ({days} days left). Connect your OpenAI account below to continue afterwards.",
+    "ACTIVE_OVER_OWN": "While it lasts, Kontrolya's key is used. As soon as you save your OpenAI key again, yours is used.",
+    "USED": "Your courtesy AI was already used. To keep using AI, connect your OpenAI account below.",
+    "ERROR": "Could not turn on the courtesy.",
+    "ENDING": "Your courtesy AI ends in {days} days. Connect your OpenAI account so you don't lose agents and Dali.",
+    "ENDING_TODAY": "Your courtesy AI ends today. Connect your OpenAI account so you don't lose agents and Dali.",
+    "CONNECT": "Connect OpenAI",
+    "HIDE": "Hide"
+  },
   "AI_HEALTH": {
+    "COURTESY": "Turn on {days} days of courtesy AI",
     "STOPPED": "⚠ AI agents and Dali are stopped: {cause}.",
     "SINCE": "Since {day} {time}.",
     "TODAY": "today",

@@ -666,7 +666,8 @@ RSpec.describe Motor2::Functions::Prospects do
   end
 
   describe 'después de pasarlo o agendarlo' do
-    it 'al pasarlo arranca el reloj: si nadie le escribe a tiempo, se avisa (TrackingCampaigns::HandoffSweepJob)' do
+    # 2026-12-15: el plazo ya no es del agente: avisa y escala solo la bandeja (Conversations::Escalation).
+    it 'al pasarlo queda la entrega y espera a una persona; el agente no pone plazos aunque tenga uno de antes' do
       save_agent(settings.merge('attend_hours' => 1), template: agent)
       stub_model(tool_call('pasar_a_humano', { motivo: 'Quiere hablar con alguien' }), answer('En un momento te atiende Ana.'))
       reply_to(incoming('quiero hablar con alguien ya'))
@@ -674,9 +675,10 @@ RSpec.describe Motor2::Functions::Prospects do
 
       expect(tracking.reload).to have_attributes(status: 'paused')
       expect(tracking.handed_off_at).to be_present
-      expect(tracking.handoff_due_at).to be > tracking.handed_off_at
-      TrackingCampaigns::HandoffSweepJob.new.perform(tracking.handoff_escalate_at + 1.minute)
-      expect(conversation.messages.where(private: true).pluck(:content).join).to include('⏰', '🚨', 'Prospectos Facebook')
+      expect([tracking.handoff_due_at, tracking.handoff_escalate_at]).to eq([nil, nil])
+      expect(conversation.reload.additional_attributes['handoff_at']).to be_present
+      TrackingCampaigns::HandoffSweepJob.new.perform(1.day.from_now)
+      expect(conversation.messages.where(private: true).pluck(:content).join).not_to include('⏰', '🚨')
     end
 
     it 'con escalamiento en la bandeja, ese manda: queda la entrega pero el agente no pone plazos ni avisa' do
@@ -709,7 +711,7 @@ RSpec.describe Motor2::Functions::Prospects do
       stub_model(answer('¿Qué buscas?'))
       reply_to(incoming('hola'))
       meeting = instance_double(CaseMeeting, starts_at: Time.zone.parse('2026-11-27 10:00'), organizer: seller,
-                                             scheduled?: true, rescheduled?: false, no_show?: false)
+                                             scheduled?: true, rescheduled?: false, no_show?: false, appointment_type: nil)
       Motor2::AppointmentNotice.deliver(tracking, meeting, 'reminder')
 
       expect(conversation.messages.outgoing.where(private: false).last.content)

@@ -2,9 +2,10 @@
 key: barra_superior
 title: La barra de arriba (preguntar, buscar y accesos rápidos)
 areas: []
-keywords: [barra de arriba, calendario, atajo calendario, se repite, participantes, logo de kontrolya, barra superior, preguntale, buscar, lupa, busqueda, buscar cliente, buscar caso, folio, rfc, tarea rapida, nueva tarea, reportar actividad, reportar avance, guardar avance, actividad interna, nuevo contacto, ayuda, signo de interrogacion, ctrl j, ctrl k, ctrl shift k, barra de comandos, accesos rapidos, abiertos hace poco, doble clic, fecha programada, fecha de vencimiento, visita, evidencia]
+keywords: [novedades, megafono, que hay de nuevo, barra de arriba, calendario, atajo calendario, se repite, participantes, logo de kontrolya, barra superior, preguntale, buscar, lupa, busqueda, buscar cliente, buscar caso, folio, rfc, tarea rapida, nueva tarea, reportar actividad, reportar avance, guardar avance, actividad interna, nuevo contacto, ayuda, signo de interrogacion, ctrl j, ctrl k, ctrl shift k, barra de comandos, accesos rapidos, abiertos hace poco, doble clic, fecha programada, fecha de vencimiento, visita, evidencia]
 pages: [contacts, organizations, cases, tasks, task_reports, my_day, calendar]
 sources:
+  - app/javascript/dashboard/components/academy/NewsButton.vue
   - app/javascript/dashboard/components/assistant/AssistantTopBar.vue
   - app/javascript/dashboard/views/gestorTickets/tasks/QuickTaskModal.vue
   - app/javascript/dashboard/views/gestorTickets/tasks/QuickSearchModal.vue
@@ -19,7 +20,7 @@ reviewed: 2026-12-09
 La barra de arriba está en todas las pantallas. Desde ahí le preguntas al asistente, buscas cualquier cliente o caso y haces lo más común (crear una tarea, reportar algo que hiciste o dar de alta un contacto) sin cambiar de pantalla.
 
 ## Dónde está
-Arriba de todo. A la izquierda la caja «Pregúntale a …» (con el nombre del asistente de tu empresa) y a la derecha los botones Buscar, Calendario, Tarea, Reportar actividad, Nuevo contacto y el «?» de ayuda; al final, el logo de Kontrolya. En pantallas angostas los botones solo muestran su ícono (y el logo no sale); al pasar el mouse sale su nombre. En Mis visitas no aparece esta barra.
+Arriba de todo. A la izquierda la caja «Pregúntale a …» (con el nombre del asistente de tu empresa) y a la derecha los botones Buscar, Calendario, Tarea, Reportar actividad, Nuevo contacto, Novedades (el megáfono, con un globito de las que no has visto; te lleva a Mi capacitación › Novedades, [[academy]]) y el «?» de ayuda; al final, el logo de Kontrolya. En pantallas angostas los botones solo muestran su ícono (y el logo no sale); al pasar el mouse sale su nombre. En Mis visitas no aparece esta barra.
 
 ## Cómo se hace
 ### Preguntarle al asistente

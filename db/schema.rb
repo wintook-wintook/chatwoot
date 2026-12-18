@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_16_100000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_18_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -2755,6 +2755,20 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_16_100000) do
     t.index ["account_id"], name: "index_drive_connections_on_account_id", unique: true
   end
 
+  create_table "email_signatures", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "created_by_id"
+    t.string "name", null: false
+    t.boolean "principal", default: false, null: false
+    t.string "layout", default: "left", null: false
+    t.string "color", default: "#1f5fbf", null: false
+    t.jsonb "data", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "account_id, lower((name)::text)", name: "index_email_signatures_on_account_and_name", unique: true
+    t.index ["account_id"], name: "index_email_signatures_on_account_id"
+  end
+
   create_table "email_suppressions", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.string "email", null: false
@@ -3149,6 +3163,40 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_16_100000) do
     t.datetime "updated_at", precision: nil, null: false
     t.index ["account_id"], name: "index_labels_on_account_id"
     t.index ["title", "account_id"], name: "index_labels_on_title_and_account_id", unique: true
+  end
+
+  create_table "license_plan_events", force: :cascade do |t|
+    t.bigint "license_plan_id", null: false
+    t.string "actor"
+    t.string "summary", null: false
+    t.jsonb "changes_made", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.index ["license_plan_id"], name: "index_license_plan_events_on_license_plan_id"
+  end
+
+  create_table "license_plans", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "name", null: false
+    t.string "status", default: "on_sale", null: false
+    t.jsonb "modules", default: [], null: false
+    t.integer "users_included"
+    t.boolean "extra_users", default: true, null: false
+    t.jsonb "limits", default: {}, null: false
+    t.integer "trial_days", default: 16, null: false
+    t.bigint "next_plan_id"
+    t.boolean "default_for_new", default: false, null: false
+    t.boolean "free", default: false, null: false
+    t.integer "price_cents"
+    t.string "currency", default: "MXN", null: false
+    t.string "period", default: "monthly", null: false
+    t.date "offer_from"
+    t.date "offer_until"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["default_for_new"], name: "index_license_plans_one_default", unique: true, where: "default_for_new"
+    t.index ["key"], name: "index_license_plans_on_key", unique: true
+    t.index ["next_plan_id"], name: "index_license_plans_on_next_plan_id"
   end
 
   create_table "macros", force: :cascade do |t|
@@ -4952,6 +5000,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_16_100000) do
   add_foreign_key "document_requests", "accounts", on_delete: :cascade
   add_foreign_key "drive_connections", "accounts"
   add_foreign_key "drive_connections", "users", on_delete: :nullify
+  add_foreign_key "email_signatures", "accounts", on_delete: :cascade
+  add_foreign_key "email_signatures", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "email_suppressions", "accounts"
   add_foreign_key "equipment_readings", "accounts", on_delete: :cascade
   add_foreign_key "equipment_readings", "case_tickets", on_delete: :nullify
@@ -4984,6 +5034,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_16_100000) do
   add_foreign_key "knowledge_items", "accounts"
   add_foreign_key "knowledge_items", "knowledge_sources"
   add_foreign_key "knowledge_sources", "accounts"
+  add_foreign_key "license_plan_events", "license_plans", on_delete: :cascade
+  add_foreign_key "license_plans", "license_plans", column: "next_plan_id", on_delete: :nullify
   add_foreign_key "maintenance_plans", "accounts"
   add_foreign_key "maintenance_plans", "case_types"
   add_foreign_key "maintenance_plans", "contacts", on_delete: :cascade

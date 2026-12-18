@@ -114,4 +114,8 @@ export const formatRange = (from, to, now = new Date()) => {
   return `${start} – ${end.getDate()} ${mon(end)}${year(end)}`;
 };
 
+// America/Mexico_City: el servidor calcula «hoy» con la zona de quien mira (UserTimeZone).
+export const browserTimeZone = () =>
+  Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
+
 export const toEpoch = date => Math.floor(date.getTime() / 1000);
