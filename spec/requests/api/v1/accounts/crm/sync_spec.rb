@@ -5,18 +5,20 @@ require 'rails_helper'
 # CrmZeus S1 — API de sincronización (el lector del ERP se sustituye: no hay ERP en las pruebas).
 RSpec.describe 'CrmZeus Sync API' do
   let(:account) { create(:account, locale: 'es') }
-  let(:admin)   { create(:user, account: account, role: :administrator) }
-  let(:agent)   { create(:user, account: account, role: :agent) }
-  let(:base)    { "/api/v1/accounts/#{account.id}/crm/sync" }
-  let(:connection) do
-    ExternalDbConnection.create!(account: account, name: 'Contpaq', engine: :mssql, erp_type: :contpaq, host: 'erp.test', port: 1433,
-                                 database: 'adEmpresa')
-  end
   let(:company) { { 'guid' => 'abc', 'rfc' => 'AAA010101AAA', 'name' => 'Panchitos Corp.' } }
   let(:reader) do
     instance_double(Crm::Sync::Readers::Contpaq, company: company, close: nil,
                                                  sellers: [{ 'erp_id' => '1', 'code' => 'V1', 'name' => 'Laura' }],
                                                  catalogs: [{ key: 'ratings', rows: [{ 'erp_id' => '1', 'name' => 'Oro' }] }])
+  end
+  let(:admin)   { create(:user, account: account, role: :administrator) }
+  let(:agent)   { create(:user, account: account, role: :agent) }
+  let(:base)    { "/api/v1/accounts/#{account.id}/crm/sync" }
+
+  # S0.1: la conexión es la de la integración «Sistema administrativo (ERP)» (crm_settings.erp_connection).
+  def connect_erp(erp_type: 'contpaq', engine: 'mssql', port: 1433)
+    Crm::Sync::ErpConnection.save!(account, 'erp_type' => erp_type, 'engine' => engine, 'host' => 'erp.test', 'port' => port,
+                                            'database' => 'adEmpresa', 'password' => 'secreta')
   end
 
   before do
@@ -26,8 +28,7 @@ RSpec.describe 'CrmZeus Sync API' do
 
   it 'un ERP que aún no se sincroniza avisa sin leer ni tocar nada' do
     allow(Crm::Sync::Readers).to receive(:for).and_call_original
-    connection.update!(erp_type: :microsip, engine: :firebird)
-    CrmSetting.for_account(account).update!(external_db_connection: connection)
+    connect_erp(erp_type: 'microsip', engine: 'firebird', port: 3050)
 
     get "#{base}/catalogs", headers: admin.create_new_auth_token, as: :json
     expect(response).to have_http_status(:unprocessable_entity)
@@ -45,7 +46,7 @@ RSpec.describe 'CrmZeus Sync API' do
   end
 
   it 'trae las secciones, escribe renglón por renglón y bloquea otra empresa hasta desligar' do
-    CrmSetting.for_account(account).update!(external_db_connection: connection)
+    connect_erp
 
     get "#{base}/catalogs", headers: admin.create_new_auth_token, as: :json
     expect(response.parsed_body).to include('sections' => [include('key' => 'ratings')], 'company' => include('name' => 'Panchitos Corp.'))
@@ -74,7 +75,7 @@ RSpec.describe 'CrmZeus Sync API' do
     end
 
     before do
-      CrmSetting.for_account(account).update!(external_db_connection: connection)
+      connect_erp
       CatalogPriceLists.default_for(account).update!(erp_id: '1')
       allow(reader).to receive_messages(article_classification: { 'name' => 'Línea', 'values' => [] }, articles: [article],
                                         article_index: [{ 'erp_id' => '10', 'kit' => false }])
@@ -114,7 +115,7 @@ RSpec.describe 'CrmZeus Sync API' do
     let(:url) { "#{base}/sellers" }
     let(:headers) { admin.create_new_auth_token }
 
-    before { CrmSetting.for_account(account).update!(external_db_connection: connection) }
+    before { connect_erp }
 
     it 'los lee con los usuarios de la cuenta y guarda la liga' do
       get url, headers: headers, as: :json

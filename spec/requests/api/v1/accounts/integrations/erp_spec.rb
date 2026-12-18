@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-# CrmZeus S0.1 — Ajustes › Integraciones › «Sistema administrativo (ERP)».
+# CrmZeus S0.1 — Ajustes › Integraciones › «Sistema administrativo (ERP)»: independiente de Conexiones ERP.
 RSpec.describe 'Integración Sistema administrativo (ERP)' do
   let(:account) { create(:account) }
   let(:admin) { create(:user, account: account, role: :administrator) }
@@ -17,7 +17,8 @@ RSpec.describe 'Integración Sistema administrativo (ERP)' do
     put url, params: { connection: values }, headers: admin.create_new_auth_token, as: :json
   end
 
-  def setting = CrmSetting.for_account(account.reload)
+  def stored = account.reload.crm_setting&.erp_connection
+  def connection = Crm::Sync::ErpConnection.for(account.reload)
 
   it 'sin conexión responde vacío y la integración aparece sin conectar' do
     get url, headers: admin.create_new_auth_token, as: :json
@@ -26,37 +27,46 @@ RSpec.describe 'Integración Sistema administrativo (ERP)' do
     expect(Integrations::App.find(id: 'erp').enabled?(account)).to be(false)
   end
 
-  it 'al conectar crea la conexión, la deja como la del ERP y nunca devuelve la contraseña' do
+  it 'se conecta sin ninguna Conexión ERP y no aparece en esa lista; la contraseña va cifrada y nunca sale' do
     put_form
 
     expect(response).to have_http_status(:ok)
-    connection = setting.external_db_connection
-    expect(connection).to have_attributes(name: 'Sistema administrativo (ERP)', erp_type: 'contpaq', engine: 'mssql',
-                                          host: 'erp.test', port: 1433, database: 'adPanchitos', username: 'sa', read_only: true)
+    expect(account.external_db_connections.count).to eq(0)
+    expect(stored).to include('erp_type' => 'contpaq', 'engine' => 'mssql', 'host' => 'erp.test', 'port' => 1433,
+                              'database' => 'adPanchitos', 'username' => 'sa', 'tds_version' => '7.4')
+    expect(stored['password']).to start_with('enc:')
     expect(connection.password).to eq('secreta')
-    expect(connection.options).to include('tds_version' => '7.4', 'erp_integration' => true)
-    expect(response.parsed_body['connection']).to include('host' => 'erp.test', 'has_password' => true)
-    expect(response.body).not_to include('secreta')
+    expect(response.body).not_to include('secreta', 'enc:')
+  end
+
+  it 'ya conectada la muestra y la integración aparece conectada' do
+    put_form
+
+    expect(response.parsed_body['connection']).to include('name' => 'Sistema administrativo (ERP)', 'has_password' => true)
     expect(Integrations::App.find(id: 'erp').enabled?(account)).to be(true)
   end
 
-  it 'al editar conserva la contraseña si viene vacía y no crea otra conexión' do
+  it 'borrar Conexiones ERP no la toca' do
+    other = account.external_db_connections.create!(name: 'Otra', engine: :mssql, erp_type: :contpaq, host: 'a.test', port: 1433,
+                                                    database: 'adA')
+    put_form
+    other.destroy!
+
+    expect(connection).to have_attributes(host: 'erp.test', database: 'adPanchitos')
+  end
+
+  it 'al editar conserva la contraseña si viene vacía' do
     put_form
     put_form(form.merge(host: 'nuevo.test', password: ''))
 
-    expect(account.external_db_connections.count).to eq(1)
-    expect(setting.external_db_connection).to have_attributes(host: 'nuevo.test', password: 'secreta')
+    expect(connection).to have_attributes(host: 'nuevo.test', password: 'secreta')
   end
 
-  it 'edita la conexión que ya estaba elegida (antes se elegía en Parámetros)' do
-    old = account.external_db_connections.create!(name: 'Contpaq Matriz', engine: :mssql, erp_type: :contpaq, host: 'a.test',
-                                                  port: 1433, database: 'adA')
-    CrmSetting.for_account(account).update!(external_db_connection: old)
-
+  it 'pide contraseña la primera vez' do
     put_form(form.merge(password: ''))
 
-    expect(old.reload).to have_attributes(name: 'Contpaq Matriz', host: 'erp.test')
-    expect(account.external_db_connections.count).to eq(1)
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(stored).to be_nil
   end
 
   it 'rechaza un ERP que no se sincroniza y un motor que no le corresponde' do
@@ -66,15 +76,21 @@ RSpec.describe 'Integración Sistema administrativo (ERP)' do
     put_form(form.merge(erp_type: 'microsip', engine: 'mssql'))
     expect(response).to have_http_status(:unprocessable_entity)
     expect(response.parsed_body['error']).to include('Firebird')
-    expect(setting.external_db_connection).to be_nil
+
+    put_form(form.merge(engine: 'oracle'))
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(stored).to be_nil
   end
 
-  it 'SAE acepta Firebird o SQL Server' do
+  it 'SAE acepta Firebird con su número de empresa; los demás no lo guardan' do
     put_form(form.merge(erp_type: 'sae', engine: 'firebird', port: 3050, database: '/sae/SAE80EMPRE01.FDB', company_suffix: '01'))
 
     expect(response).to have_http_status(:ok)
-    expect(setting.external_db_connection).to have_attributes(engine: 'firebird', company_suffix: '01')
-    expect(setting.external_db_connection.options).not_to have_key('tds_version')
+    expect(stored).to include('engine' => 'firebird', 'company_suffix' => '01')
+    expect(stored).not_to have_key('tds_version')
+
+    put_form(form.merge(company_suffix: '01'))
+    expect(stored).not_to have_key('company_suffix')
   end
 
   it 'probar la conexión dice a qué empresa apunta' do
@@ -99,24 +115,14 @@ RSpec.describe 'Integración Sistema administrativo (ERP)' do
     expect(response.parsed_body).to eq('ok' => false, 'error' => 'Login failed')
   end
 
-  it 'al desconectar borra la conexión que creó si nada más la usa' do
+  it 'al desconectar se borra la conexión' do
     put_form
 
     delete url, headers: admin.create_new_auth_token, as: :json
 
-    expect(setting.external_db_connection_id).to be_nil
-    expect(account.external_db_connections.count).to eq(0)
-  end
-
-  it 'al desconectar conserva la conexión si tiene consultas' do
-    put_form
-    setting.external_db_connection.external_db_queries.create!(account: account, name: 'saldo_cliente', sql_template: 'SELECT 1',
-                                                               row_limit: 10)
-
-    delete url, headers: admin.create_new_auth_token, as: :json
-
-    expect(setting.external_db_connection_id).to be_nil
-    expect(account.external_db_connections.count).to eq(1)
+    expect(response.parsed_body['connection']).to be_nil
+    expect(stored).to be_nil
+    expect(Integrations::App.find(id: 'erp').enabled?(account.reload)).to be(false)
   end
 
   it 'solo el Administrador' do

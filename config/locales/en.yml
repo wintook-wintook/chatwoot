@@ -1304,6 +1304,8 @@ en:
       description: "Connection to the company business system (CONTPAQi, Microsip, Aspel SAE or MyBusiness POS) to sync catalogs, items and customers."
       not_connected: 'The account does not have a business system (ERP) configured'
       invalid_type: 'The business system must be CONTPAQi, Microsip, Aspel SAE or MyBusiness POS'
+      invalid_engine: 'Choose the database engine'
+      password_required: 'The password is required'
     # DEV0002      
     linear:
       name: "Linear"

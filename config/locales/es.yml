@@ -1287,6 +1287,8 @@ es:
       description: "Conexión con el sistema administrativo de la empresa (CONTPAQi, Microsip, Aspel SAE o MyBusiness POS) para sincronizar catálogos, artículos y clientes."
       not_connected: 'La cuenta no tiene configurado el sistema administrativo (ERP)'
       invalid_type: 'El sistema administrativo debe ser CONTPAQi, Microsip, Aspel SAE o MyBusiness POS'
+      invalid_engine: 'Elige el motor de base de datos'
+      password_required: 'La contraseña es requerida'
     # DEV0002
     tracking_bot:
       name: "Activación agente seguimiento"

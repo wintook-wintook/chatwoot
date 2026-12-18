@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_18_100000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_18_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -2515,10 +2515,9 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_18_100000) do
     t.datetime "updated_at", null: false
     t.boolean "show_article_notes", default: true, null: false
     t.boolean "show_kit_components", default: false, null: false
-    t.bigint "external_db_connection_id"
     t.jsonb "erp_fingerprint"
+    t.jsonb "erp_connection"
     t.index ["account_id"], name: "index_crm_settings_on_account_id", unique: true
-    t.index ["external_db_connection_id"], name: "index_crm_settings_on_external_db_connection_id"
   end
 
   create_table "crm_states", force: :cascade do |t|
@@ -5000,7 +4999,6 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_18_100000) do
   add_foreign_key "crm_sellers", "accounts"
   add_foreign_key "crm_sellers", "users", on_delete: :nullify
   add_foreign_key "crm_settings", "accounts"
-  add_foreign_key "crm_settings", "external_db_connections", on_delete: :nullify
   add_foreign_key "crm_states", "accounts"
   add_foreign_key "crm_states", "crm_countries", column: "country_id", on_delete: :cascade
   add_foreign_key "crm_taxes", "accounts"

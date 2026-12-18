@@ -55,7 +55,7 @@ class Integrations::App
     when 'dashboard_apps'
       account.dashboard_apps.exists?
     when 'erp' # CrmZeus S0.1: la conexión con el ERP de la cuenta
-      account.crm_setting&.external_db_connection_id.present?
+      account.crm_setting&.erp_connection.present?
     else
       account.hooks.exists?(app_id: id)
     end
