@@ -1,22 +1,16 @@
 <!--
-  «Comprometido por tipo de oportunidad» (Dinero en juego, 2026-12-04): por tipo y
+  «Comprometido por tipo de oportunidad» (pestaña Comprometidas; nació en Dinero en juego, 2026-12-04): por tipo y
   moneda, lo abierto, lo comprometido por el cliente partido por la fecha que
   prometió (vencido · esta semana · resto del mes · después), lo probable (lo no
   comprometido, ponderado) y qué parte está comprometida. Una fila de total por
-  moneda. Clic en un tipo: su lista ya filtrada en «Solo comprometidas».
+  moneda. Clic en un tipo (o en el total): emite open con los filtros de la lista
+  que suma lo mismo; en una columna de fecha, solo las de esas fechas (CommercialMetrics le
+  agrega el vendedor y el equipo de la página y la abre, ver helper/committedList).
   Datos: report.committed_by_type (PipelineCommittedByType).
 -->
 <script>
-import { moneyList } from 'dashboard/helper/caseCommercial';
-import {
-  CLASS_VIEW_ROUTES,
-  loadCaseState,
-  saveCaseState,
-} from 'dashboard/helper/caseClasses';
-import {
-  DEFAULT_COMMERCIAL_RESULT,
-  emptyFineFilters,
-} from 'dashboard/helper/caseFilters';
+import { isoDayFromToday, moneyList } from 'dashboard/helper/caseCommercial';
+import { dateRange } from 'dashboard/helper/caseFilters';
 
 const T = 'CASE_TICKETS.COMMERCIAL.METRICS.COMMITTED_BY_TYPE';
 const SUMS = [
@@ -30,6 +24,12 @@ const SUMS = [
   'later',
   'probable',
 ];
+
+// '2026-12-31' → '2027-01-01'
+const nextDay = day => {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+};
 
 // Una fila de total por moneda (nunca se suman pesos con dólares).
 export const totalsByCurrency = rows => {
@@ -54,12 +54,10 @@ export default {
   props: {
     rows: { type: Array, default: () => [] },
   },
+  emits: ['open'],
   computed: {
     totals() {
       return totalsByCurrency(this.rows);
-    },
-    accountId() {
-      return this.$route.params.accountId;
     },
   },
   methods: {
@@ -82,30 +80,30 @@ export default {
         ? '—'
         : `${row.committed_percent}%`;
     },
-    // La lista de oportunidades de ese tipo, solo las comprometidas (como «Lo que necesita tu atención»).
-    openType(row) {
-      const caseClass = 'commercial';
-      const st = loadCaseState(this.accountId, caseClass);
-      saveCaseState(this.accountId, caseClass, {
-        scope: 'all',
-        sla: true,
-        committed: true,
-        search: '',
-        type: row.case_type_id ? String(row.case_type_id) : '',
-        fine: { ...emptyFineFilters(), internal_use: 'exclude' },
-        list: {
-          ...(st.list || {}),
-          status: 'pending',
-          outcome: DEFAULT_COMMERCIAL_RESULT,
-          stage: '',
-          currentPage: 1,
-          viewId: '',
+    // Las comprometidas de ese tipo y moneda (en la fila de total, de todos los
+    // tipos); en una columna de fecha, solo las de esas fechas.
+    openRow(row, column = '') {
+      this.$emit('open', {
+        ...(row.case_type_id ? { caseTypeId: row.case_type_id } : {}),
+        currency: row.currency,
+        ...this.dates(column),
+      });
+    },
+    // Los mismos cortes que PipelineCommittedByType: ninguna cae en dos columnas.
+    dates(column) {
+      const week = dateRange('this_week');
+      const month = dateRange('this_month');
+      const monthEnd = month.to > week.to ? month.to : week.to;
+      return {
+        overdue: { preset: 'overdue' },
+        this_week: { preset: 'custom', from: isoDayFromToday(0), to: week.to },
+        rest_of_month: {
+          preset: 'custom',
+          from: nextDay(week.to),
+          to: monthEnd,
         },
-      });
-      this.$router.push({
-        name: CLASS_VIEW_ROUTES.list,
-        params: { accountId: this.accountId, caseClass },
-      });
+        later: { preset: 'custom', from: nextDay(monthEnd) },
+      }[column];
     },
   },
 };
@@ -153,7 +151,7 @@ export default {
             :key="`${row.case_type_id}-${row.currency}`"
             class="border-t cursor-pointer border-slate-50 dark:border-slate-700 hover:bg-slate-25 dark:hover:bg-slate-700/40"
             :title="t('OPEN_LIST')"
-            @click="openType(row)"
+            @click="openRow(row)"
           >
             <td class="py-1.5 pr-3 font-medium text-woot-600">
               {{ row.case_type_name || t('NO_TYPE') }}
@@ -169,16 +167,30 @@ export default {
             <td
               class="py-1.5 pr-3 text-right"
               :class="{ 'text-red-600 font-semibold': row.overdue }"
+              @click.stop="openRow(row, row.overdue ? 'overdue' : '')"
             >
               {{ amount(row, 'overdue') }}
             </td>
-            <td class="py-1.5 pr-3 text-right">
+            <td
+              class="py-1.5 pr-3 text-right"
+              @click.stop="openRow(row, row.this_week ? 'this_week' : '')"
+            >
               {{ amount(row, 'this_week') }}
             </td>
-            <td class="py-1.5 pr-3 text-right">
+            <td
+              class="py-1.5 pr-3 text-right"
+              @click.stop="
+                openRow(row, row.rest_of_month ? 'rest_of_month' : '')
+              "
+            >
               {{ amount(row, 'rest_of_month') }}
             </td>
-            <td class="py-1.5 pr-3 text-right">{{ amount(row, 'later') }}</td>
+            <td
+              class="py-1.5 pr-3 text-right"
+              @click.stop="openRow(row, row.later ? 'later' : '')"
+            >
+              {{ amount(row, 'later') }}
+            </td>
             <td class="py-1.5 pr-3 text-right text-slate-500">
               {{ amount(row, 'probable') }}
             </td>
@@ -187,7 +199,9 @@ export default {
           <tr
             v-for="total in totals"
             :key="`total-${total.currency}`"
-            class="font-semibold border-t-2 border-slate-100 dark:border-slate-600"
+            class="font-semibold border-t-2 cursor-pointer border-slate-100 dark:border-slate-600 hover:bg-slate-25 dark:hover:bg-slate-700/40"
+            :title="t('OPEN_LIST')"
+            @click="openRow(total)"
           >
             <td class="py-1.5 pr-3">
               {{ t('TOTAL', { currency: total.currency || '' }) }}
@@ -201,16 +215,28 @@ export default {
             <td
               class="py-1.5 pr-3 text-right"
               :class="{ 'text-red-600': total.overdue }"
+              @click.stop="openRow(total, total.overdue ? 'overdue' : '')"
             >
               {{ amount(total, 'overdue') }}
             </td>
-            <td class="py-1.5 pr-3 text-right">
+            <td
+              class="py-1.5 pr-3 text-right"
+              @click.stop="openRow(total, total.this_week ? 'this_week' : '')"
+            >
               {{ amount(total, 'this_week') }}
             </td>
-            <td class="py-1.5 pr-3 text-right">
+            <td
+              class="py-1.5 pr-3 text-right"
+              @click.stop="
+                openRow(total, total.rest_of_month ? 'rest_of_month' : '')
+              "
+            >
               {{ amount(total, 'rest_of_month') }}
             </td>
-            <td class="py-1.5 pr-3 text-right">
+            <td
+              class="py-1.5 pr-3 text-right"
+              @click.stop="openRow(total, total.later ? 'later' : '')"
+            >
               {{ amount(total, 'later') }}
             </td>
             <td class="py-1.5 pr-3 text-right text-slate-500">

@@ -85,8 +85,31 @@ RSpec.describe Assistant::GuidePublisher do
     expect(publish([guide('agenda', areas: %w[sales])]).updated).to eq(['agenda'])
   end
 
+  it 'guarda de qué guía es parte y el portal la lee igual' do
+    publish([guide('general'), guide('parte', part_of: 'general')])
+    expect(portal.articles.find_by(slug: "#{prefix}general").meta).not_to have_key('part_of')
+    expect(Assistant::GuidePortalSource.load.to_h { |g| [g.key, g.part_of] }).to eq('general' => nil, 'parte' => 'general')
+  end
+
+  it 'acepta guías largas, hasta DaliGuideArticle::MAX_CONTENT' do
+    max = DaliGuideArticle::MAX_CONTENT
+    result = publish([guide('larga', body: 'a' * max), guide('enorme', body: 'a' * (max + 1))])
+    expect(result.created).to eq(['larga'])
+    expect(result.failed).to contain_exactly(a_string_starting_with('enorme: '))
+  end
+
+  it 'deja el tope general en los artículos de los demás portales' do
+    other = create(:portal, account_id: account.id)
+    article = build(:article, portal: other, account_id: account.id, author_id: admin.id, content: 'a' * 20_001)
+    expect(article).not_to be_valid
+    expect(article.errors[:content]).to be_present
+  end
+
   it 'publica las guías reales del repo sin errores' do
     result = described_class.new(portal: portal).call
-    expect(result.created.size).to eq(Assistant::Guides.all.size)
+    files = Assistant::Guides.load_files
+    expect(result.failed).to be_empty
+    expect(result.created.size).to eq(files.size)
+    expect(Assistant::Guides.all.map(&:key)).to match_array(files.map(&:key))
   end
 end

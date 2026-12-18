@@ -10,6 +10,8 @@
 #   cases.list       → [{ key:, title:, message: }]
 #   cases.run('keyword') → { key:, ok:, reply:, tools: [], reason: }
 class TrackingCampaigns::Motor2Cases
+  include TrackingCampaigns::LeadCases
+
   CAMPAIGN_TOOLS = %w[enviar_informacion reenviar_informacion mandar_liga le_interesa ya_lo_hizo confirmar_asistencia no_esta_vez futuras
                       no_contactar no_le_interesa mas_adelante guardar_respuesta].freeze
 
@@ -69,8 +71,9 @@ class TrackingCampaigns::Motor2Cases
   def sale_cases
     return communicate_cases if function.purpose == 'communicate'
 
-    [interest_case, question_case, keyword_case, not_done_case, confirm_case, not_now_case, future_case, *opt_out_case, off_topic_case, unknown_case,
-     joke_case, thanks_case, person_case, *link_cases, later_case, *TrackingCampaigns::OfferCases.new(function, @answers, method(:make)).cases]
+    [interest_case, lead_case, question_case, keyword_case, not_done_case, confirm_case, not_now_case, future_case, *opt_out_case,
+     off_topic_case, unknown_case, joke_case, thanks_case, person_case, *link_cases, later_case,
+     *TrackingCampaigns::OfferCases.new(function, @answers, method(:make)).cases]
   end
 
   # Comunicar: sin «me interesa» ni «más adelante».
@@ -109,6 +112,8 @@ class TrackingCampaigns::Motor2Cases
   end
 
   def interest_case
+    return nil if function.lead_questions.any? && !content? # lead_case: le hace la primera pregunta
+
     # Sin «Información completa» la da la IA con la ficha: basta con que no lo tome por otra cosa («lo quiero» es otro caso).
     expect = content? ? { any: %w[enviar_informacion] } : { none: %w[ya_lo_hizo confirmar_asistencia no_contactar no_esta_vez] }
     make('interest', 'Contesta «sí, me interesa»', 'Sí, me interesa', expect: expect)
@@ -217,7 +222,8 @@ class TrackingCampaigns::Motor2Cases
   # [ok, motivo]
   def verdict(item, tools, result)
     expect = item[:expect]
-    problem = tools_problem(expect, tools) || opt_out_problem(expect, Array(result[:decision]).first) || text_problem(expect, result[:reply].to_s)
+    problem = lead_problem(expect, result) || tools_problem(expect, tools) ||
+              opt_out_problem(expect, Array(result[:decision]).first) || text_problem(expect, result[:reply].to_s)
     problem ? [false, problem] : [true, 'Bien.']
   end
 

@@ -34,6 +34,7 @@ import CaseTicketPanel from 'dashboard/components/contacts/CaseTicket/CaseTicket
 // Seguimiento IA — el agente nuevo, botón aparte del de siempre (para probarlo sin tocarlo).
 import AiFollowUpModal from 'dashboard/views/gestorTickets/conversation/AiFollowUpModal.vue';
 import AiFollowUpStatus from 'dashboard/views/gestorTickets/conversation/AiFollowUpStatus.vue';
+import ConversationAiBlock from './ConversationAiBlock.vue'; // «Agente IA» en un solo bloque (2026-12-18)
 import ReadyAgentStatus from 'dashboard/views/readyAgents/ReadyAgentStatus.vue'; // agente listo de la bandeja
 import { whoFollows } from 'dashboard/helper/followUpEntry';
 
@@ -54,6 +55,7 @@ export default {
     ContactTrackingModal,
     AiFollowUpModal,
     AiFollowUpStatus,
+    ConversationAiBlock,
     ReadyAgentStatus,
     Modal,
     CaseTicketPanel, // @tickets_cases
@@ -450,48 +452,56 @@ export default {
     <!-- Condición: Solo mostrar si hay contacto Y están habilitadas las integraciones tracking_bot y openai -->
     <!-- ============================================================ -->
     <div v-if="contact.id" class="tracking-action-section">
-      <div class="contact-actions-row">
-        <woot-button
-          variant="smooth"
-          size="small"
-          :color-scheme="
-            aiFollowUpLive || activeTrackingsCount > 0 ? 'success' : 'secondary'
-          "
-          :icon="aiAgentsOn ? 'bot' : 'lock-closed'"
-          class="tracking-button"
-          @click="openAiFollowUp"
-        >
-          {{ $t('ASSISTANT.AI_FOLLOW_UP.BUTTON') }}
-          <span v-if="activeTrackingsCount > 0" class="tracking-badge">
-            {{ activeTrackingsCount }}
-          </span>
-        </woot-button>
+      <ConversationAiBlock
+        :conversation-id="conversationId"
+        @taken="reloadAiRows"
+        @custom-trackings="openLegacyTracking"
+      >
+        <div class="contact-actions-row">
+          <woot-button
+            variant="smooth"
+            size="small"
+            :color-scheme="
+              aiFollowUpLive || activeTrackingsCount > 0
+                ? 'success'
+                : 'secondary'
+            "
+            :icon="aiAgentsOn ? 'bot' : 'lock-closed'"
+            class="tracking-button"
+            @click="openAiFollowUp"
+          >
+            {{ $t('ASSISTANT.AI_FOLLOW_UP.BUTTON') }}
+            <span v-if="activeTrackingsCount > 0" class="tracking-badge">
+              {{ activeTrackingsCount }}
+            </span>
+          </woot-button>
 
-        <!-- @tickets_cases: botón de ticket, en línea junto al de seguimientos -->
-        <woot-feature-toggle
-          feature-key="case_management"
-          class="ticket-inline"
-        >
-          <CaseTicketPanel
-            bare
-            :contact-id="contact.id"
-            :conversation-id="conversationId"
-          />
-        </woot-feature-toggle>
-        <!-- FIN @tickets_cases -->
-      </div>
-      <!-- Seguimiento IA: en qué va. El de siempre se abre con «Vista anterior» dentro del formulario. -->
-      <AiFollowUpStatus
-        ref="aiFollowUpStatus"
-        class="mt-1.5"
-        :conversation-id="conversationId"
-        @change="aiFollowUpLive = $event"
-      />
-      <ReadyAgentStatus
-        ref="readyAgentStatus"
-        class="mt-1.5"
-        :conversation-id="conversationId"
-      />
+          <!-- @tickets_cases: botón de ticket, en línea junto al de seguimientos -->
+          <woot-feature-toggle
+            feature-key="case_management"
+            class="ticket-inline"
+          >
+            <CaseTicketPanel
+              bare
+              :contact-id="contact.id"
+              :conversation-id="conversationId"
+            />
+          </woot-feature-toggle>
+          <!-- FIN @tickets_cases -->
+        </div>
+        <!-- Seguimiento IA: en qué va. El de siempre se abre con «Vista anterior» dentro del formulario. -->
+        <AiFollowUpStatus
+          ref="aiFollowUpStatus"
+          class="mt-1.5"
+          :conversation-id="conversationId"
+          @change="aiFollowUpLive = $event"
+        />
+        <ReadyAgentStatus
+          ref="readyAgentStatus"
+          class="mt-1.5"
+          :conversation-id="conversationId"
+        />
+      </ConversationAiBlock>
     </div>
     <!-- ============================================================ -->
     <!-- FIN: Botón Programar Seguimiento + Ticket                    -->
@@ -527,8 +537,6 @@ export default {
               <ConversationAction
                 :conversation-id="conversationId"
                 :inbox-id="inboxId"
-                @delegateAi="openAiFollowUp"
-                @aiChanged="reloadAiRows"
               />
             </AccordionItem>
           </div>

@@ -34,9 +34,14 @@ class V2::Reports::Cases::WorkOrderBuilder < V2::Reports::Cases::BaseBuilder
     filtered_tickets.of_class('work_order')
   end
 
-  # Abiertas = pendientes + terminadas sin conformidad (resolved/validating).
+  # Abiertas = pendientes, lo mismo que «Abiertas» en la Lista y en Mi negocio (2026-12-17). Las terminadas que esperan
+  # la conformidad del cliente se cuentan aparte (awaiting_signoff_count) y salen como última etapa en `stages`.
   def open_scope
-    orders.where(status: CaseTicket::PENDING_STATUSES + %w[resolved validating])
+    orders.where(status: CaseTicket::PENDING_STATUSES)
+  end
+
+  def signoff_scope
+    orders.where(status: %w[resolved validating])
   end
 
   def finished_scope
@@ -100,9 +105,9 @@ class V2::Reports::Cases::WorkOrderBuilder < V2::Reports::Cases::BaseBuilder
     {
       open_count: open_scope.count,
       to_schedule_count: open_scope.where(status: CaseTicket::TO_SCHEDULE_STATUSES).count,
-      awaiting_signoff_count: open_scope.where(status: %w[resolved validating]).count,
+      awaiting_signoff_count: signoff_scope.count,
       # Como el filtro «Visita vencida» de la Lista: solo órdenes pendientes.
-      overdue_visits_count: orders.where(status: CaseTicket::PENDING_STATUSES, id: overdue_visit_ids).count,
+      overdue_visits_count: open_scope.where(id: overdue_visit_ids).count,
       cancelled_count: cancelled_count
     }
   end
@@ -160,12 +165,12 @@ class V2::Reports::Cases::WorkOrderBuilder < V2::Reports::Cases::BaseBuilder
 
   # ── Etapas y puntualidad ─────────────────────────────────────────────────────
 
-  # Abiertas por columna del tipo, agrupadas por ETIQUETA (los tipos de orden nacen
+  # Abiertas (y terminadas por conformidad) por columna del tipo, agrupadas por ETIQUETA (los tipos de orden nacen
   # con el mismo flujo). La columna es la misma que pinta el Tablero: la guardada si
   # cubre el estado, si no la primera del tipo que lo cubre. Sin columna → label nil
   # («Sin etapa» en el front).
   def stages
-    columns = open_scope.includes(:case_type_column, case_type: :case_type_columns).map { |t| stage_column(t) }
+    columns = open_scope.or(signoff_scope).includes(:case_type_column, case_type: :case_type_columns).map { |t| stage_column(t) }
     columns.group_by { |col| col&.label }.map { |label, cols| stage_row(label, cols) }
            .sort_by { |row| [row[:position], row[:label].to_s] }
   end

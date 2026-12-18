@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Plan-Constructor-CRM K2 — las herramientas de Dali en modo Constructor (formato de OpenAI). Solo editan el plano.
-module CrmBuilder::Tools
+module CrmBuilder::Tools # rubocop:disable Metrics/ModuleLength -- la definición de la herramienta (2026-12-18: + survey_forms)
   STR = { type: 'string' }.freeze
   LIST = { type: 'array', items: STR }.freeze
 
@@ -23,8 +23,11 @@ module CrmBuilder::Tools
     task_outcomes: LIST,
     unit_types: { type: 'array', items: { type: 'string', enum: UnitSales::Presets.all.pluck('preset') } },
     equipment_types: { type: 'array', items: { type: 'string', enum: Workshop::Presets.all.pluck('preset') } },
+    workshop_setup: { type: 'boolean', description: 'true = activar el taller cuando su módulo YA está prendido pero workshop.active es ' \
+                                                    'false (al prender el módulo se activa solo)' },
     surveys: { type: 'array', description: 'Encuestas para sus clientes (plantillas; prende el módulo Encuestas)',
                items: { type: 'string', enum: Surveys::Presets.all.pluck('preset') } },
+    survey_forms: CrmBuilder::SurveyForms::SCHEMA, # encuestas con sus preguntas (2026-12-18)
     appointment_types: { type: 'array', description: 'Tipos de cita (lista completa): con qué servicios de su catálogo y quién ' \
                                                      'atiende, por nombre; public = página de reservas (prende Agenda avanzada)',
                          items: { type: 'object', required: %w[name],
@@ -85,7 +88,9 @@ module CrmBuilder::Tools
                  items: { type: 'object', required: %w[name kind],
                           properties: { name: STR, kind: { type: 'string', enum: CrmBuilder::ExtraPieces::CAMPAIGN_KINDS },
                                         what: { type: 'string',
-                                                description: 'Qué ofrece, a qué invita o qué pregunta (appointments: lo que hace la empresa)' } } } },
+                                                description: 'Qué ofrece, a qué invita o qué pregunta (appointments: lo que hace la empresa)' },
+                                        questions: { type: 'array', items: STR,
+                                                     description: 'Solo appointments (Conseguir prospectos): hasta 4 preguntas al interesado' } } } },
     examples: { type: 'boolean', description: 'true = al construir deja un ejemplo (contacto, empresa y un caso) para que aprenda viéndolo' },
     features: { type: 'array', items: STR,
                 description: 'Claves (key) de lo que YA EXISTE EN KONTROLYA y el cliente va a usar; se suman a las de antes' },

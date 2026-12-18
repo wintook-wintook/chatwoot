@@ -389,6 +389,8 @@ es:
       internal: 'Uso interno («%{event}»): es un equipo de tu empresa, no se le avisa a un cliente.'
     errors:
       no_type: 'Activa el taller en Catálogos › Taller tipos equipo.'
+      no_templates: 'Falta definir qué equipos recibe tu taller: agrega una plantilla en Catálogos › Casos y servicio › Taller tipos equipo (la agrega quien edita el catálogo).'
+      no_equipment_type: 'Elige el tipo de equipo.'
       no_contact: 'Elige el cliente o escribe su nombre.'
       no_equipment: 'Elige el equipo o escribe su identificador.'
       required_item: 'Falta «%{label}» en la hoja de recepción.'
@@ -862,6 +864,8 @@ es:
         deals_closing_this_week: 'Cierran esta semana'
         deals_closing_this_month: 'Cierran este mes'
         deals_overdue: 'Cierre vencido'
+        deals_committed: 'Comprometidas por el cliente'
+        deals_committed_this_week: 'Comprometidas esta semana'
         deals_committed_overdue: 'Compromisos vencidos'
         deals_stale: 'Estancadas'
         deals_top_open: 'Abiertas más grandes'
@@ -1278,6 +1282,13 @@ es:
     crmzeus:
       name: "Kontrolya CRM Administrativo"
       description: "Integración de Kontrolya para la sincronización de contactos."
+    erp:
+      name: "Sistema administrativo (ERP)"
+      description: "Conexión con el sistema administrativo de la empresa (CONTPAQi, Microsip, Aspel SAE o MyBusiness POS) para sincronizar catálogos, artículos y clientes."
+      not_connected: 'La cuenta no tiene configurado el sistema administrativo (ERP)'
+      invalid_type: 'El sistema administrativo debe ser CONTPAQi, Microsip, Aspel SAE o MyBusiness POS'
+      invalid_engine: 'Elige el motor de base de datos'
+      password_required: 'La contraseña es requerida'
     # DEV0002
     tracking_bot:
       name: "Activación agente seguimiento"
@@ -1382,6 +1393,22 @@ es:
     errors:
       not_found: 'No se encontró la organización'
       stage: 'La etapa debe ser prospecto o cliente'
+      crmzeus: 'Kontrolya CRM Administrativo no aceptó el cliente: %{message}'
+      crmzeus_save: 'Se guardó en Wintook, pero Kontrolya CRM Administrativo no lo aceptó: %{message}'
+      crmzeus_save_not_sent: 'Se guardó en Wintook, pero no se mandó a Kontrolya CRM Administrativo. %{message}'
+      crmzeus_linked: 'Está ligado como cliente en Kontrolya CRM Administrativo: no puede regresar a prospecto'
+      crmzeus_street_required: 'La calle es requerida en Kontrolya CRM Administrativo'
+      crmzeus_city_required: 'La ciudad es requerida en Kontrolya CRM Administrativo'
+      crmzeus_address: 'Para darlo de alta en Kontrolya CRM Administrativo falta en la pestaña Domicilio: %{missing}'
+      crmzeus_missing_street: 'la calle'
+      crmzeus_missing_city: 'la ciudad'
+      crmzeus_unknown_city: 'una ciudad que exista allá («%{city}» no existe)'
+      crmzeus_and: ' y '
+    crmzeus_incoming:
+      forbidden: 'El usuario no puede editar Clientes en Wintook'
+      not_enabled: 'La cuenta no tiene configurada la integración con Kontrolya CRM Administrativo'
+      not_linked: 'El cliente %{id} no está entre las organizaciones que el usuario puede ver en Wintook'
+      linked_to_other: 'La organización «%{name}» de Wintook ya está ligada al cliente %{id} de Kontrolya CRM Administrativo'
     import:
       no_file: 'Elige un archivo CSV'
       not_found: 'No existe la organización con id %{id}'

@@ -23,15 +23,18 @@
 #              relay       '' (lo que diga el vendedor) | agent | person · relay_user_id / relay_team_id: quién atiende
 #                          a los de esta campaña (el interesado y el que pide una persona)
 #              not_found / off_topic / handoff_message   «Cómo platica» (Motor2::Functions::CampaignTalk)
-#              email_choices  Generar citas por correo: los botones agendar / dudas / no (TrackingCampaigns::EmailChoices) }
+#              lead        Conseguir prospectos: preguntas y oportunidad (TrackingCampaigns::LeadOptions)
+#              email_choices  Conseguir prospectos por correo: los botones agendar / dudas / no (TrackingCampaigns::EmailChoices) }
 #   touches  { attempts 1..6 · every_value / every_unit (hours | days) entre toques
 #              templates [nombre de plantilla de WhatsApp por toque] · template_vars { plantilla => { variable =>
 #                        { source, text } } }: de dónde sale cada variable (TrackingCampaigns::TemplateVars)
+#              resolve_days  si nunca contesta, su conversación se resuelve sola a los N días del último mensaje (0 = no;
+#                        TrackingCampaigns::NoReplyResolve)
 #              emails    [{ body, blocks, clicked_body }] por toque (el asunto del primero es email_subject / _b);
 #                        un cuerpo vacío lo escribe el agente con IA; clicked_body: el que sale si ya dio clic }
 #
 # El agente lo recibe como si lo hubiera contestado en su asistente (seller_answers → Motor2::Config).
-module TrackingCampaigns::Motor2Brief
+module TrackingCampaigns::Motor2Brief # rubocop:disable Metrics/ModuleLength -- 2026-12-18: + resolve_days (TrackingCampaigns::NoReplyResolve)
   KINDS = TrackingCampaigns::CampaignKit::KINDS
   GOALS = TrackingCampaigns::CampaignKit::GOALS
   UNITS = %w[hours days].freeze
@@ -79,10 +82,19 @@ module TrackingCampaigns::Motor2Brief
       # Vender productos a «Clientes que ya no compran»: la IA lo trata como cliente de antes (CampaignKit.voice).
       'winback' => (true if raw['kind'] == 'offer' && flag(raw['winback'])),
       'touch_texts' => Motor2::CampaignTouch.clean_texts(raw['touch_texts'], MAX_TEXT),
-      'rest_all_channels' => (true if flag(raw['rest_all_channels'])), # TrackingCampaigns::SendRules
-      # Generar citas por correo: los botones agendar / dudas / no (TrackingCampaigns::EmailChoices)
-      'email_choices' => (TrackingCampaigns::EmailChoices.sanitize(raw['email_choices']) if raw['kind'] == 'appointments') }
-      .merge(relay(raw), Motor2::Functions::CampaignTalk.brief(raw))
+      'rest_all_channels' => (true if flag(raw['rest_all_channels'])) } # TrackingCampaigns::SendRules
+      .merge(relay(raw), prospects(raw), Motor2::Functions::CampaignTalk.brief(raw))
+  end
+
+  # Conseguir prospectos, Ofrecer y Vender productos: las preguntas y la oportunidad (LeadOptions); Conseguir prospectos,
+  # además, por correo, los botones agendar / dudas / no.
+  def prospects(raw)
+    return {} unless TrackingCampaigns::LeadOptions.kind?(raw['kind'])
+
+    lead = { 'lead' => TrackingCampaigns::LeadOptions.sanitize(raw['lead']) }.compact
+    return lead unless raw['kind'] == TrackingCampaigns::LeadOptions::KIND
+
+    lead.merge('email_choices' => TrackingCampaigns::EmailChoices.sanitize(raw['email_choices']))
   end
 
   MAX_OBJECTIONS = 15
@@ -107,7 +119,8 @@ module TrackingCampaigns::Motor2Brief
       'every_unit' => raw['every_unit'].to_s.presence_in(UNITS) || 'days',
       'templates' => Array(raw['templates']).map { |t| t.to_s.strip.first(200) }.first(attempts),
       'emails' => Array(raw['emails']).first(attempts).map { |e| TrackingCampaigns::EmailDraft.clean(e.to_h) },
-      'template_vars' => TrackingCampaigns::TemplateVars.sanitize(raw['template_vars']) }
+      'template_vars' => TrackingCampaigns::TemplateVars.sanitize(raw['template_vars']),
+      'resolve_days' => number(raw['resolve_days'], TrackingCampaigns::NoReplyResolve::DEFAULT_DAYS, 0..TrackingCampaigns::NoReplyResolve::MAX_DAYS) }
   end
 
   def questions(list) = Array(list).map { |q| q.to_s.squish.first(300) }.compact_blank.first(MAX_QUESTIONS)

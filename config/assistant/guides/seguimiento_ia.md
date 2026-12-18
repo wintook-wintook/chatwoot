@@ -14,7 +14,7 @@ sources:
   - app/controllers/api/v1/accounts/ai_follow_up_presets_controller.rb
   - app/models/ai_follow_up.rb
   - app/services/ai_follow_ups/*.rb
-reviewed: 2026-12-16
+reviewed: 2026-12-18
 ---
 ## Para qué sirve
 Seguimiento IA es un agente que le escribe al cliente por ti hasta lograr un objetivo concreto, por ejemplo «que confirme la cotización 1520 o saber por qué no». Insiste las veces que le digas, contesta las dudas del cliente y te avisa cómo terminó. Es uno de los agentes listos: sale como «Seguimiento» en Agentes IA › Agentes listos ([[ready_agents]]), y sus plantillas son los tipos de seguimiento que eliges al delegar.
@@ -24,7 +24,7 @@ El botón «Delegar seguimiento» está en tres lugares:
 - En la conversación, en el panel del contacto de la derecha.
 - En el caso, en la pestaña Conversación (junto a «Programar mensaje»). Si el caso no tiene conversación, primero te pide ligar una.
 - En la ficha del contacto. Ahí eliges en cuál de sus conversaciones trabaja el agente. Si todavía no tiene ninguna, eliges la bandeja (WhatsApp, SMS o correo) y al pulsar «Delegar» se abre la conversación ahí, asignada a ti.
-- También desde el combo «Agente IA» de la conversación (opción «Delegar») y pidiéndoselo a Dali.
+- También desde el bloque «Agente IA» de la conversación (botón «Delegar seguimiento») y pidiéndoselo a Dali.
 Delegar seguimiento es parte del módulo «Agentes de IA» (Ajustes › Tu empresa › Módulos, [[business_modules]]). Sin el módulo, el botón sale con un candado y al pulsarlo solo sale un aviso abajo de que el módulo no está activo; te quedas donde estás. Al Administrador le dice que se prende en Ajustes › Tu empresa › Módulos; a los demás, que lo consulten con su Administrador. Dali tampoco delega sin el módulo. Si se apaga el módulo, los seguimientos que estaban trabajando quedan «En pausa: módulo Agentes de IA apagado» (no le escriben al cliente y lo que conteste lo atiende una persona) y siguen solos en cuanto se vuelve a prender.
 El botón se pone verde cuando hay un seguimiento trabajando. Para usarlo, la empresa necesita IA: su integración de OpenAI en Ajustes › Integraciones › OpenAI ([[openai_integration]]) o, en sus primeros días, Dali incluido.
 

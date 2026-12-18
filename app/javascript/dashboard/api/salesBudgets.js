@@ -1,6 +1,7 @@
 /* global axios */
 // Presupuesto de ventas — metas por vendedor y vendedor + cliente, y su avance.
 import ApiClient from './ApiClient';
+import { browserTimeZone } from 'dashboard/helper/caseMetricsPeriod';
 
 class SalesBudgetsAPI extends ApiClient {
   constructor() {
@@ -40,7 +41,9 @@ class SalesBudgetsAPI extends ApiClient {
 
   // { from: 'YYYY-MM', to: 'YYYY-MM', currency }
   report(params) {
-    return axios.get(`${this.url}/report`, { params });
+    return axios.get(`${this.url}/report`, {
+      params: { ...params, timezone: browserTimeZone() },
+    });
   }
 }
 

@@ -15,9 +15,19 @@
 <script>
 import { mapGetters } from 'vuex';
 import CaseReportsAPI from 'dashboard/api/caseReports';
+import CommittedTab from './metrics/CommittedTab.vue';
 import CaseClassSwitcher from '../CaseClassSwitcher.vue'; // Plan-Casos E1
 import CaseTypeSelect from '../filters/CaseTypeSelect.vue'; // Plan-Casos E1.1
-import { loadCaseState, saveCaseState } from 'dashboard/helper/caseClasses';
+import {
+  loadCaseState,
+  saveCaseState,
+  rememberCaseType,
+} from 'dashboard/helper/caseClasses';
+import {
+  dashboardType,
+  openCaseList,
+  periodFilter,
+} from 'dashboard/helper/caseListLinks';
 // Plan-Metricas-Comercial — período de calendario con comparación justa.
 import { formatRange, toEpoch } from 'dashboard/helper/caseMetricsPeriod';
 import caseMetricsPeriodMixin from 'dashboard/mixins/caseMetricsPeriodMixin';
@@ -28,15 +38,16 @@ import MonthlyTab from './metrics/MonthlyTab.vue';
 import LossesTab from './metrics/LossesTab.vue';
 import QuotesTab from './metrics/QuotesTab.vue'; // Plan-Catalogo-Cotizaciones
 
-const TABS = ['overview', 'money', 'monthly', 'losses', 'quotes'];
+const TABS = ['overview', 'money', 'committed', 'monthly', 'losses', 'quotes'];
 // Pestañas guardadas con los nombres anteriores (Generales / Embudo).
 const LEGACY_TABS = { general: 'overview', funnel: 'money' };
 // Pestañas a las que les aplica el período de arriba (lo decidido).
-const PERIOD_TABS = ['overview', 'losses'];
+const PERIOD_TABS = ['overview', 'losses', 'quotes'];
 
 export default {
   name: 'CommercialMetrics',
   components: {
+    CommittedTab,
     QuotesTab,
     CaseClassSwitcher,
     CaseTypeSelect,
@@ -113,14 +124,18 @@ export default {
       );
     },
   },
-  mounted() {
+  // created y no mounted: el selector de tipo (hijo) avisa su tipo antes del
+  // mounted, y con eso se guardaban los valores de entrada encima de lo que la
+  // pantalla iba a recuperar (2026-12-17).
+  created() {
     this.$store.dispatch('caseTickets/fetchTypes');
     this.$store.dispatch('agents/get');
     this.$store.dispatch('teams/get');
     // Plan-Casos E1.2 — vuelve con el tipo, período, vendedor y pestaña que dejaste.
     const st = loadCaseState(this.$route.params.accountId, this.caseClass);
     const saved = st.metrics || {};
-    this.caseTypeId = st.type ?? '';
+    this.caseTypeId = dashboardType(st);
+    this.persistType();
     this.restorePeriod(saved);
     this.assigneeId = saved.assigneeId || '';
     this.teamId = saved.teamId || '';
@@ -143,6 +158,14 @@ export default {
         f.prevTo = toEpoch(r.prevTo);
       }
       return f;
+    },
+    // El selector de tipo lee el tipo recordado al crearse: tiene que ser este.
+    persistType() {
+      rememberCaseType(
+        this.$route.params.accountId,
+        this.caseClass,
+        this.caseTypeId
+      );
     },
     persist() {
       saveCaseState(this.$route.params.accountId, this.caseClass, {
@@ -171,6 +194,20 @@ export default {
       } finally {
         this.isLoading = false;
       }
+    },
+    // La lista con las mismas oportunidades que suma una cifra: con los filtros de la
+    // página y, si es de lo decidido (`inPeriod`), las fechas del período mostrado.
+    openList({ inPeriod = false, ...filters } = {}) {
+      openCaseList(this.$router, this.$route.params.accountId, this.caseClass, {
+        caseTypeId: this.caseTypeId,
+        assigneeId: this.assigneeId,
+        teamId: this.teamId,
+        ...(inPeriod ? periodFilter('closed', this.shownRange) : {}),
+        ...filters,
+      });
+    },
+    openCommittedTab() {
+      this.setTab(TABS.indexOf('committed'));
     },
     setTab(index) {
       this.tab = TABS[index] || 'overview';
@@ -203,6 +240,7 @@ export default {
           />
           <!-- E1.1 — el tipo, junto a la clase -->
           <CaseTypeSelect
+            v-show="tab !== 'quotes'"
             :case-class="caseClass"
             :value="caseTypeId"
             @input="onTypeChange"
@@ -221,7 +259,13 @@ export default {
               {{ a.name }}
             </option>
           </select>
-          <select v-model="teamId" class="!mb-0 text-sm w-40" @change="fetch">
+          <!-- Una cotización no tiene equipo ni tipo: ahí no se ofrecen -->
+          <select
+            v-if="tab !== 'quotes'"
+            v-model="teamId"
+            class="!mb-0 text-sm w-40"
+            @change="fetch"
+          >
             <option value="">{{ $t('CASE_TICKETS.FILTERS.ALL_TEAMS') }}</option>
             <option v-for="t in teams" :key="t.id" :value="t.id">
               {{ t.name }}
@@ -236,7 +280,7 @@ export default {
             @custom="setCustom"
           />
           <span
-            v-else-if="tab === 'money'"
+            v-else-if="['money', 'committed'].includes(tab)"
             class="px-2.5 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200"
             :title="$t('CASE_TICKETS.COMMERCIAL.METRICS.SNAPSHOT_HINT')"
           >
@@ -274,7 +318,12 @@ export default {
       </p>
 
       <!-- Mes a mes: su propio reporte, a pedido (no espera al general). -->
-      <QuotesTab v-if="tab === 'quotes'" />
+      <QuotesTab v-if="tab === 'quotes'" :base-filters="baseFilters" />
+      <CommittedTab
+        v-else-if="tab === 'committed'"
+        :base-filters="baseFilters"
+        @open="openList"
+      />
       <MonthlyTab
         v-else-if="tab === 'monthly'"
         :base-filters="baseFilters"
@@ -298,14 +347,17 @@ export default {
             v-if="tab === 'overview'"
             :report="report"
             :compare-label="compareLabel"
+            @open="openList"
           />
           <MoneyTab
             v-else-if="tab === 'money'"
             :report="report"
             :base-filters="baseFilters"
             :case-class="caseClass"
+            @open="openList"
+            @committed="openCommittedTab"
           />
-          <LossesTab v-else :report="report" />
+          <LossesTab v-else :report="report" @open="openList" />
         </div>
       </template>
     </div>

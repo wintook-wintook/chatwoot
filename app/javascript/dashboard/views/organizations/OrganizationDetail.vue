@@ -29,6 +29,7 @@ import ClientPendingLine from 'dashboard/routes/dashboard/contacts/components/Cl
 import CaseTasksAPI from 'dashboard/api/caseTasks';
 import TaskReportsList from 'dashboard/views/gestorTickets/tasks/TaskReportsList.vue'; // lo concluido, en la Bitácora
 import OrganizationAddresses from './OrganizationAddresses.vue'; // domicilio y consignatarios (CRM Zeus)
+import CrmzeusLinkCard from './CrmzeusLinkCard.vue'; // CrmZeus E4: liga, último envío y «Reintentar»
 import ClientPortalLinkButton from 'dashboard/components/clientPortal/ClientPortalLinkButton.vue'; // portal del cliente (botón, 2026-12-09)
 import ClientObligationsCard from 'dashboard/views/obligations/ClientObligationsCard.vue'; // Plan-Organizador-Sectores F2
 import ClientPaymentsCard from 'dashboard/views/clientPayments/ClientPaymentsCard.vue'; // F2 · Pagos del cliente
@@ -92,6 +93,7 @@ export default {
     ClientFilesPanel,
     ClientPortalLinkButton,
     OrganizationAddresses,
+    CrmzeusLinkCard,
     ClientObligationsCard,
     ClientPaymentsCard,
     ClientDeadlinesPanel,
@@ -185,6 +187,14 @@ export default {
     },
     isCustomer() {
       return this.organization.stage === 'customer';
+    },
+    // CrmZeus E2: ligado como cliente en Kontrolya CRM Administrativo no regresa a prospecto.
+    crmzeusLinked() {
+      return !!this.organization.crmzeus?.crmzeus_id;
+    },
+    // CrmZeus E4: el recuadro de la liga, con liga o con error del último envío.
+    showCrmzeus() {
+      return this.crmzeusLinked || !!this.organization.crmzeus?.crmzeus_error;
     },
     rows() {
       const org = this.organization;
@@ -293,7 +303,14 @@ export default {
       try {
         const { data } = await request();
         this.organization = data.organization;
-        useAlert(this.$t('ORGANIZATIONS.SAVED'));
+        // CrmZeus E2: catálogos que no existían en CRMZeus y se mandaron con su predeterminada.
+        useAlert(
+          data.crmzeus_notes?.length
+            ? this.$t('ORGANIZATIONS.CRMZEUS_NOTES', {
+                notes: data.crmzeus_notes.join('; '),
+              })
+            : this.$t('ORGANIZATIONS.SAVED')
+        );
       } catch (error) {
         useAlert(
           error?.response?.data?.error || this.$t('ORGANIZATIONS.ERROR')
@@ -395,12 +412,32 @@ export default {
       this.showForm = false;
       this.organization = { ...this.organization, ...organization };
     },
+    // CrmZeus E4: lo que regresa POST crmzeus_sync (desde «Reintentar» o al guardar el domicilio principal).
+    onCrmzeusSynced({ key, crmzeus }) {
+      if (!crmzeus) return;
+      this.organization = {
+        ...this.organization,
+        crmzeus,
+        key: key ?? this.organization.key,
+      };
+    },
     // «Pasó de Prospecto a Cliente» o «Se creó como Prospecto», y el motivo si fue automático.
     // «Luis se fue a Globex (sus cosas quedan aquí con Ana)» / «Luis llegó desde Acme».
     eventText(event) {
       const { from, to, reason } = event.data || {};
       if (event.action === 'contact_left' || event.action === 'contact_joined')
         return this.contactEventText(event);
+      // CrmZeus E5: «Actualizado desde Kontrolya CRM Administrativo (3 datos)», «Registrado desde…» (alta) o
+      // «Ligado desde…» (ya existía sin ligar), y lo que no se pudo tomar.
+      if (event.action === 'crmzeus_update') {
+        const { fields = [], notes = [], mode } = event.data || {};
+        const key = { created: 'CRMZEUS_CREATED', linked: 'CRMZEUS_LINKED' };
+        const updated = this.$t(
+          `ORGANIZATIONS.EVENTS.${key[mode] || 'CRMZEUS_UPDATE'}`,
+          { count: fields.length }
+        );
+        return notes.length ? `${updated}. ${notes.join('. ')}` : updated;
+      }
       const text =
         event.action === 'created'
           ? this.$t('ORGANIZATIONS.EVENTS.CREATED', {
@@ -472,6 +509,12 @@ export default {
             :color-scheme="isCustomer ? 'secondary' : 'success'"
             :variant="isCustomer ? 'smooth' : 'solid'"
             :is-loading="busy"
+            :disabled="isCustomer && crmzeusLinked"
+            :title="
+              isCustomer && crmzeusLinked
+                ? $t('ORGANIZATIONS.CRMZEUS_LINKED')
+                : ''
+            "
             @click="confirmStage = true"
           >
             {{
@@ -530,6 +573,12 @@ export default {
               </dd>
             </div>
           </dl>
+          <CrmzeusLinkCard
+            v-if="showCrmzeus"
+            :organization="organization"
+            :can-edit="access.canEdit && !distributor"
+            @synced="onCrmzeusSynced"
+          />
           <!-- Portal del cliente: desde 2026-12-09 es un botón arriba (ClientPortalLinkButton) -->
         </aside>
 
@@ -570,6 +619,7 @@ export default {
               v-if="activeTab === 'addresses'"
               :organization-id="organizationId"
               :can-edit="access.canEdit"
+              @crmzeusSynced="onCrmzeusSynced"
             />
             <!-- Contactos ligados -->
             <section v-if="activeTab === 'contacts'">

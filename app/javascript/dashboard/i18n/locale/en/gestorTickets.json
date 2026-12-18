@@ -262,12 +262,23 @@
       "CLIENTS": "By seller and client"
     },
     "PROGRESS": {
-      "RANGES": { "MONTH": "This month", "QUARTER": "Quarter", "YEAR": "Year" },
+      "RANGES": {
+        "MONTH": "This month",
+        "QUARTER": "Quarter",
+        "YEAR": "Year"
+      },
       "FROM": "From",
       "TO": "To",
-      "TILES": { "BUDGET": "Budget", "ACTUAL": "Achieved", "PERCENT": "Attainment", "DIFF": "Difference" },
+      "TILES": {
+        "BUDGET": "Budget",
+        "ACTUAL": "Achieved",
+        "PERCENT": "Attainment",
+        "DIFF": "Difference"
+      },
       "BY_MONTH": "By month",
-      "COLUMNS": { "SELLER": "Seller" },
+      "COLUMNS": {
+        "SELLER": "Seller"
+      },
       "NO_SELLER": "No seller",
       "OTHER_CLIENTS": "Other clients (no budget)",
       "TOTAL": "Total",
@@ -316,7 +327,11 @@
       "DALI_QUESTION": "Where does «{q}» appear?",
       "OWNER": "Owner: {name}",
       "NO_ASSIGNEE": "Unassigned",
-      "OUTCOMES": {"won": "Won", "lost": "Lost", "cancelled": "Cancelled"},
+      "OUTCOMES": {
+        "won": "Won",
+        "lost": "Lost",
+        "cancelled": "Cancelled"
+      },
       "TITLE": "Search contacts, organizations and cases",
       "PLACEHOLDER": "Type a word: name, folio, tax ID, something in the description…",
       "MIN": "Type at least 3 letters.",
@@ -451,40 +466,79 @@
       "RULES": "Automation rules"
     },
     "METRICS": {
-      "TITLE": "Case Metrics",
-      "BACK": "Back",
+      "TITLE": "Case metrics",
       "LOADING": "Loading metrics...",
       "EMPTY": "No data for the selected period",
-      "NO_DATA": "No data",
-      "GROUP_VOLUME": "Volume",
-      "GROUP_SLA": "SLA",
-      "GROUP_TIMES": "Handling times",
-      "GROUP_ITIL": "ITIL & quality",
-      "GROUP_QUALITY": "Quality",
-      "TOTAL_PERIOD": "Cases in period",
-      "TOTAL_OPEN": "Active cases",
-      "SLA_OVERDUE": "SLA overdue",
-      "SLA_AT_RISK": "SLA at risk",
-      "SLA_COMPLIANCE": "SLA compliance",
-      "AVG_RESOLUTION": "Avg. resolution time",
-      "AVG_FIRST_RESPONSE": "Avg. first response",
-      "RESOLVED_PERIOD": "Resolved in period",
-      "REOPENED": "Reopened",
-      "OPEN_PROBLEMS": "Open problems",
-      "PENDING_CHANGES": "Pending changes",
-      "CSAT": "CSAT (avg.)",
-      "BY_STATUS": "By status",
+      "SEE_LIST": "See the list",
+      "HELP": "Today is a snapshot of this moment. The period counts what came in and what was resolved on those dates. Tiles with an arrow open their list.",
+      "TODAY": "Today",
+      "IN_PERIOD": "In the period · {range}",
+      "BREAKDOWN": "What came in during the period?",
+      "DURATION": {
+        "DAYS": "{d} d {h} h",
+        "HOURS": "{h} h {m} min",
+        "MINUTES": "{m} min",
+        "ONLY_DAYS": "{d} days"
+      },
+      "TILES": {
+        "OPEN": {
+          "LABEL": "Open cases",
+          "SUB": "not counting resolved ones"
+        },
+        "SLA_OVERDUE": {
+          "LABEL": "SLA overdue",
+          "SUB": "open and past their time"
+        },
+        "SLA_AT_RISK": {
+          "LABEL": "SLA at risk",
+          "SUB": "open and about to expire"
+        },
+        "OPEN_PROBLEMS": {
+          "LABEL": "Open problems",
+          "SUB": "root causes not solved yet"
+        },
+        "PENDING_CHANGES": {
+          "LABEL": "Pending changes",
+          "SUB": "waiting for approval"
+        },
+        "CREATED": {
+          "LABEL": "New cases",
+          "SUB": "came in during the period"
+        },
+        "RESOLVED": {
+          "LABEL": "Resolved",
+          "SUB": "even if they came in earlier"
+        },
+        "COMPLIANCE": {
+          "LABEL": "SLA compliance",
+          "SUB": "of the resolved ones, on time"
+        },
+        "FIRST_RESPONSE": {
+          "LABEL": "First response",
+          "SUB": "average for new cases"
+        },
+        "RESOLUTION": {
+          "LABEL": "Resolution time",
+          "SUB": "average for resolved cases"
+        },
+        "REOPENED": {
+          "LABEL": "Reopened",
+          "SUB": "were resolved and came back"
+        },
+        "CSAT": {
+          "LABEL": "Satisfaction",
+          "SUB": "{count} surveys"
+        }
+      },
+      "BY_STATUS": "Where they are today",
       "BY_TYPE": "By type",
       "BY_PRIORITY": "By priority",
-      "BY_SLA": "SLA status",
       "BY_CATEGORY": "By category",
       "BY_SERVICE": "By affected service",
-      "BY_ASSIGNEE": "By assignee",
-      "DAILY": "Created vs resolved (daily)",
-      "DAILY_CREATED": "Created",
-      "DAILY_RESOLVED": "Resolved",
-      "PERIOD_FROM": "Period:",
-      "PERIOD_TO": "to"
+      "BY_ASSIGNEE": "By owner",
+      "DAILY": "Came in and resolved, per day",
+      "DAILY_CREATED": "Came in",
+      "DAILY_RESOLVED": "Resolved"
     },
     "KANBAN": {
       "TITLE": "Case board",
@@ -861,7 +915,11 @@
       "REFRESH": "Refresh",
       "FILTER_PLACEHOLDER": "Search tasks (title, assignee)…",
       "NO_MATCHES": "No matches for the filter.",
-      "UNASSIGNED_CONFIRM": { "TEXT": "The task has no assignee: it will not show in anyone's My day. Save it unassigned?", "CHOOSE": "Choose assignee", "SAVE": "Save unassigned" },
+      "UNASSIGNED_CONFIRM": {
+        "TEXT": "The task has no assignee: it will not show in anyone's My day. Save it unassigned?",
+        "CHOOSE": "Choose assignee",
+        "SAVE": "Save unassigned"
+      },
       "NOTES_NONE": "No notes",
       "NOTES_COUNT_TITLE": "{count} note(s) — view",
       "NOTES_NONE_TOAST": "Task {folio} has no notes yet.",
@@ -1602,7 +1660,10 @@
     "PORTALS": {
       "TITLE": "Service portal",
       "HELP": "The public door: anyone not identified opens a request or checks their case with its number, without an account.",
-      "TABS": { "SERVICE": "Service portal", "CLIENT": "Customer portal" },
+      "TABS": {
+        "SERVICE": "Service portal",
+        "CLIENT": "Customer portal"
+      },
       "CLIENT": {
         "HELP": "Each customer's «home»: a single link where they see their cases and orders (with their stage, visit and report), their tasks and what you decide here. Each customer's link is shared from their organization, contact or case.",
         "ALWAYS": "Always sees",
@@ -2226,11 +2287,11 @@
         "ERROR": "Could not load the metrics",
         "KPI": {
           "OPEN_VALUE": "In progress",
-          "OPEN_SUB": "{count} open · {postponed} postponed",
+          "OPEN_SUB": "open: {count} · of them, postponed: {postponed}",
           "WEIGHTED": "Weighted forecast",
           "WEIGHTED_SUB": "Amount × probability",
           "WON": "Won in period",
-          "WON_SUB": "{count} won",
+          "WON_SUB": "opportunities won: {count}",
           "WIN_RATE": "Win rate",
           "WIN_RATE_SUB": "{won} won out of {decided} decided",
           "CYCLE": "Average cycle",
@@ -2266,7 +2327,7 @@
         },
         "COMMITTED_BY_TYPE": {
           "TITLE": "Committed by opportunity type",
-          "HELP": "What the customer already committed to pay, by the promised date, against what is open for each type. Click a type to see its committed opportunities.",
+          "HELP": "What the customer already committed to pay, by the promised date, against what is open for each type. Click a type, or one of its dates, to see those opportunities.",
           "EMPTY": "No open opportunities.",
           "TYPE": "Type",
           "OPEN": "Open",
@@ -2280,7 +2341,7 @@
           "PERCENT": "% comm.",
           "TOTAL": "Total {currency}",
           "NO_TYPE": "No type",
-          "OPEN_LIST": "See its committed opportunities"
+          "OPEN_LIST": "See these committed opportunities"
         },
         "FORECAST": {
           "TITLE": "Forecast by expected close month",
@@ -2297,16 +2358,18 @@
         "TABS": {
           "overview": "How are we doing?",
           "money": "Money at stake",
+          "committed": "Committed",
           "monthly": "Month by month",
           "losses": "Why do we lose?",
           "quotes": "Quotes"
         },
         "TAB_HELP": {
-          "overview": "What was decided in the period",
+          "overview": "What was decided in the period. Click a figure with an arrow, or a number in the tables, to see those opportunities",
           "money": "What is open today: how much, in which stage and what needs attention. To see what's coming, filter by expected close.",
           "monthly": "Month against month, with its own window (independent of the period). Calculated on demand.",
           "losses": "What was lost and cancelled in the period, by reason",
-          "quotes": "Quotes sent, how many customers accept and how much is in play; includes quotes without an opportunity."
+          "quotes": "What customers accepted or rejected in the period and what is still alive today. Amounts include tax; quotes without an opportunity count too.",
+          "committed": "What customers already promised to pay or sign, by the date they gave. Start with the overdue ones: they are the first to call."
         },
         "CALC": {
           "CALCULATE": "Calculate",
@@ -2344,13 +2407,11 @@
           "CLOSE_OVERDUE": "Close overdue ({date})",
           "STALE_DAYS": "{days} days without moving",
           "COMMITTED_TOTAL": "Total committed",
-          "COMMITTED_TOTAL_SUB": "{count} opportunities · {overdue} past their date",
-          "COMMITTED_WEEK": "Committed this week",
-          "COMMITTED_WEEK_SUB": "{count} the customer promised to pay this week",
-          "COMMITTED_MONTH": "Committed this month",
-          "COMMITTED_MONTH_SUB": "{count} promised this month · {overdue} overdue promises",
-          "CLOSING_SPLIT": "{count} opportunities · confirmed {confirmed} · probable {probable} (weighted)",
-          "PROMISE_OVERDUE": "Promised to pay on {date}"
+          "COMMITTED_TOTAL_SUB": "opportunities: {count} · past their date: {overdue}",
+          "CLOSING_SPLIT": "opportunities: {count} · confirmed {confirmed} · probable {probable} (weighted)",
+          "PROMISE_OVERDUE": "Promised to pay on {date}",
+          "ATTENTION_MORE": "Showing {shown} of {count} with an overdue date.",
+          "ATTENTION_ALL": "See all"
         },
         "MONTHLY": {
           "TITLE": {
@@ -2389,7 +2450,55 @@
         },
         "SNAPSHOT": "Today's snapshot",
         "SNAPSHOT_HINT": "What is open today does not depend on a period: an opportunity opened months ago is still in play. Filter by expected close below.",
-        "COMPARED_WITH": "compared with {range}"
+        "COMPARED_WITH": "compared with {range}",
+        "COMMITTED": {
+          "GO": "See the Committed tab",
+          "COLUMNS": "Columns",
+          "LIST": "List",
+          "ALL_CURRENCIES": "All currencies",
+          "SEARCH": "Search customer, folio or opportunity",
+          "TOTAL": "Total committed",
+          "TOTAL_SUB": "opportunities: {count}",
+          "OVERDUE": "Overdue",
+          "OVERDUE_SUB": "to recover: {count}",
+          "SOON": "Due this month",
+          "SOON_SUB": "from today to month end: {count}",
+          "SHARE": "Share of open",
+          "SHARE_SUB": "of what is open is already committed",
+          "BUCKETS": {
+            "overdue": "Overdue",
+            "this_week": "This week",
+            "rest_of_month": "Rest of the month",
+            "later": "Later"
+          },
+          "RANGE": {
+            "overdue": "before today",
+            "later": "from {from}",
+            "between": "{from} – {to}"
+          },
+          "EMPTY_COLUMN": "Nothing here.",
+          "EMPTY": "No one has a committed date. Set it in the opportunity with «Committed by the customer».",
+          "NO_MATCH": "None matches the search.",
+          "LATE": "{days} days late",
+          "LATE_ONE": "1 day late",
+          "TODAY": "Today",
+          "MOVED": "Date moved: {n}",
+          "MOVED_HINT": "Times the customer changed the promised date",
+          "MORE": "See all {count} in the list",
+          "OPEN_LIST": "See the list",
+          "UNASSIGNED": "No seller",
+          "SUBTOTAL": "{count} · {amount}",
+          "COLS": {
+            "DATE": "Promised date",
+            "OPPORTUNITY": "Opportunity",
+            "CLIENT": "Customer",
+            "SELLER": "Seller",
+            "STAGE": "Stage",
+            "AMOUNT": "Amount",
+            "NOTE": "Note"
+          },
+          "ERROR": "Could not load committed opportunities"
+        }
       },
       "FUNNEL": {
         "TITLE": "Sales funnel",
@@ -2502,7 +2611,7 @@
         "STAGE": "Stage"
       },
       "METRICS": {
-        "HELP": "Open work is a snapshot of today. Finished work counts by the day it was finished within the period. On time = finished no later than the day of its last visit.",
+        "HELP": "Open is a snapshot of today. Finished counts by the day it was finished within the period. On time = finished no later than the day of its last visit. Tiles with an arrow open their list.",
         "LOADING": "Loading metrics…",
         "EMPTY": "There are no work orders to show yet.",
         "ERROR": "Could not load the work order metrics",
@@ -2513,15 +2622,15 @@
         "NO_STAGE": "No stage",
         "BY_TECHNICIAN": "By technician",
         "BY_TYPE": "By type",
-        "STAGES": "Open by stage",
+        "STAGES": "Orders by stage (not counting closed)",
         "STAGE": "Stage",
         "CHART_VIEW": "Show chart",
         "TABLE_VIEW": "Show table",
         "KPI": {
           "OPEN": "Open",
-          "OPEN_SUB": "{toSchedule} to schedule · {signoff} awaiting sign-off",
+          "OPEN_SUB": "{toSchedule} to schedule",
           "OVERDUE": "Overdue visits",
-          "OVERDUE_SUB": "Open orders with a visit whose time has passed",
+          "OVERDUE_SUB": "open with a visit that did not happen",
           "ON_TIME": "On-time rate",
           "ON_TIME_SUB": "{onTime} on time · {late} late · {noVisit} no visit",
           "HOURS": "Actual vs. estimated hours",
@@ -2533,7 +2642,9 @@
           "FIRST_TIME_FIX": "First-time fix",
           "FIRST_TIME_FIX_SUB": "{count} with a single visit · {revisits} revisits",
           "CSAT": "Customer rating",
-          "CSAT_SUB": "{count} ratings from the portal"
+          "CSAT_SUB": "{count} ratings from the portal",
+          "SIGNOFF": "Awaiting sign-off",
+          "SIGNOFF_SUB": "finished, not accepted by the customer yet"
         },
         "TIMING": {
           "TITLE": "Timeliness of finished work",
@@ -2650,6 +2761,8 @@
         "category_id": "Category",
         "ticket_kind": "Kind",
         "assignee_id": "Owner",
+        "team_id": "Team",
+        "currency": "Currency",
         "billable": "Billable",
         "date": "Date",
         "internal_use": "Internal use",
@@ -2662,7 +2775,8 @@
         "won": "Won",
         "lost": "Lost",
         "postponed": "Postponed",
-        "cancelled": "Cancelled"
+        "cancelled": "Cancelled",
+        "open": "Open"
       },
       "BOARD_CLOSED": {
         "hide": "Don't show",
@@ -2693,7 +2807,9 @@
         "exclude": "Without internal use",
         "only": "Internal use only"
       },
-      "COMMITMENT": { "no": "Not committed" },
+      "COMMITMENT": {
+        "no": "Not committed"
+      },
       "BOARD_CLOSED_HINT": "Only affects the final columns (closed, won, cancelled…): open cases are always shown.",
       "VISIT_OVERDUE_ALERT": "Overdue visits ({count})",
       "CLOSE_OVERDUE_ALERT": "Overdue close ({count})",
@@ -2721,13 +2837,13 @@
         "INVALID": "«From» must be before «To»"
       },
       "NO_NEXT_STEP": "No next step",
-        "NO_NEXT_STEP_HINT": "Only open cases with no pending tasks, nothing scheduled, no repeating tasks and no agent answering",
-        "AGENT_WITH": "With agent",
-        "AGENT_WITH_HINT": "Only open cases whose conversation an agent is handling (AI follow-up or AI Agents)",
-        "AGENT_NONE": "No agent",
-        "AGENT_NONE_HINT": "Only open cases no automatic agent is handling",
-        "COMMITTED_ONLY": "Committed only",
-      "COMMITTED_ONLY_HINT": "Only opportunities the customer already committed to pay. Combines with the other filters and the overdue-close alert.",
+      "NO_NEXT_STEP_HINT": "Only open cases with no pending tasks, nothing scheduled, no repeating tasks and no agent answering",
+      "AGENT_WITH": "With agent",
+      "AGENT_WITH_HINT": "Only open cases whose conversation an agent is handling (AI follow-up or AI Agents)",
+      "AGENT_NONE": "No agent",
+      "AGENT_NONE_HINT": "Only open cases no automatic agent is handling",
+      "COMMITTED_ONLY": "Committed only",
+      "COMMITTED_ONLY_HINT": "Only open opportunities (in progress or postponed) the customer already committed to pay; won or lost ones no longer count. Combines with the other filters and the overdue-close alert.",
       "DATE_FIELD": "Which date?",
       "DATE_WHEN": "When?",
       "DATE_FIELDS": {
@@ -2843,7 +2959,7 @@
         }
       },
       "METRICS": {
-        "HELP": "Open work is a snapshot of today. At risk = its progress is more than 20 points behind the elapsed time. Finished work counts by the day it was finished within the period.",
+        "HELP": "Open is a snapshot of today. At risk = its progress is more than 20 points behind the elapsed time. Finished counts by the day it was finished within the period. Tiles with an arrow open their list.",
         "LOADING": "Loading metrics…",
         "EMPTY": "There are no projects to show yet.",
         "ERROR": "Could not load the project metrics",
@@ -2854,18 +2970,20 @@
         "NO_STAGE": "No phase",
         "BY_ASSIGNEE": "By owner",
         "BY_TYPE": "By type",
-        "STAGES": "Open by phase",
+        "STAGES": "Projects by phase (not counting closed)",
         "CHART_VIEW": "Show chart",
         "TABLE_VIEW": "Show table",
         "KPI": {
           "OPEN": "Open",
-          "OPEN_SUB": "{late} late · {risk} at risk",
+          "OPEN_SUB": "plus {delivery} in delivery",
           "MILESTONES": "Overdue milestones",
           "MILESTONES_SUB": "Pending milestones past their date",
           "HOURS": "Budget hours used",
           "HOURS_SUB": "{actual} actual / {budget} budgeted · {over} over budget",
           "DELIVERY": "On-time delivery",
-          "DELIVERY_SUB": "{onTime} on time · {late} late of {finished} finished"
+          "DELIVERY_SUB": "{onTime} on time · {late} late of {finished} finished",
+          "LATE": "Late",
+          "LATE_SUB": "past their target date · {risk} at risk"
         },
         "HEALTH": {
           "TITLE": "Health of open projects",
@@ -3058,12 +3176,12 @@
       "ATTENTION_TITLE": "What needs your attention",
       "ATTENTION_NONE": "Nothing urgent: all up to date.",
       "ATTENTION": {
-        "promises_overdue": "{count} overdue payment promises ({amount})",
-        "sla_overdue": "{count} support cases past SLA",
-        "visits_overdue": "{count} overdue visits not done",
-        "projects_late": "{count} late projects",
-        "close_overdue": "{count} opportunities with an overdue expected close (review date)",
-        "unattended_conversations": "{count} unattended conversations"
+        "promises_overdue": "Overdue payment promises: {count} ({amount})",
+        "sla_overdue": "Support cases with SLA overdue: {count}",
+        "visits_overdue": "Overdue visits not done: {count}",
+        "projects_late": "Late projects: {count}",
+        "close_overdue": "Opportunities past their estimated close: {count} (check the date)",
+        "unattended_conversations": "Unattended conversations: {count}"
       },
       "AI": {
         "TITLE": "Explain my week",
@@ -3079,14 +3197,15 @@
       "SALES": {
         "TITLE": "Sales · how much did we sell and what's coming?",
         "WON": "Sold (won)",
-        "WON_SUB": "{count} won opportunities",
+        "WON_SUB": "opportunities won: {count}",
         "WIN_RATE": "Win rate",
         "COMMITTED_WEEK": "Coming this week",
-        "COMMITTED_SUB": "{count} committed by the customer",
+        "COMMITTED_SUB": "committed by the customer: {count}",
         "COMMITTED_MONTH": "Coming this month",
-        "OVERDUE_SUB": "{count} overdue promises",
+        "OVERDUE_SUB": "overdue promises: {count}",
         "OPEN": "In play",
-        "OPEN_SUB": "{count} open · weighted {weighted}"
+        "OPEN_SUB": "open: {count} · weighted {weighted}",
+        "WON_SUB_QUOTES": "opportunities: {count} · stand-alone quotes: {quotes}"
       },
       "SUPPORT": {
         "TITLE": "Support · are we serving well?",
@@ -3105,7 +3224,8 @@
         "VISITS_OVERDUE": "Overdue visits",
         "ON_TIME": "Finished on time",
         "FINISHED_SUB": "{count} finished in the period",
-        "SIGNOFF": "Awaiting sign-off"
+        "SIGNOFF": "Awaiting sign-off",
+        "SIGNOFF_SUB": "finished, not accepted by the customer yet"
       },
       "PROJECTS": {
         "TITLE": "Projects · on time?",
@@ -3687,8 +3807,17 @@
         },
         "LINES": "Below the line",
         "FIELDS": {
-          "seller": { "name": "Name", "phone": "Mobile", "email": "Email", "company": "Company" },
-          "client": { "tax_id": "Tax ID", "phone": "Phone", "email": "Email" }
+          "seller": {
+            "name": "Name",
+            "phone": "Mobile",
+            "email": "Email",
+            "company": "Company"
+          },
+          "client": {
+            "tax_id": "Tax ID",
+            "phone": "Phone",
+            "email": "Email"
+          }
         },
         "TEXT_PLACEHOLDER": {
           "seller": "Custom text (up to 3 lines), e.g. Sales executive",
@@ -3882,8 +4011,26 @@
     "SEARCH": "Search by name or code",
     "ALL_KINDS": "All types",
     "ALL_CATEGORIES": "All categories",
-    "PRODUCT_CATALOGS": {"TITLE": "Product and service catalogs", "DESCRIPTION": "The lists you pick in each product. Categories, units, taxes and withholdings are changed by whoever edits the catalog; price lists and currencies, by the Administrator.", "SECTIONS": {"categories": "Categories", "units": "Units of measure", "transfer": "Taxes", "withholding": "Withholdings", "price_list": "Price lists", "currencies": "Currencies"}},
-    "STOCK": {"ALL": "Stocked or not", "product": "Stocked", "service": "Not stocked", "COLUMN": "Stocked", "YES": "Yes", "NO": "—"},
+    "PRODUCT_CATALOGS": {
+      "TITLE": "Product and service catalogs",
+      "DESCRIPTION": "The lists you pick in each product. Categories, units, taxes and withholdings are changed by whoever edits the catalog; price lists and currencies, by the Administrator.",
+      "SECTIONS": {
+        "categories": "Categories",
+        "units": "Units of measure",
+        "transfer": "Taxes",
+        "withholding": "Withholdings",
+        "price_list": "Price lists",
+        "currencies": "Currencies"
+      }
+    },
+    "STOCK": {
+      "ALL": "Stocked or not",
+      "product": "Stocked",
+      "service": "Not stocked",
+      "COLUMN": "Stocked",
+      "YES": "Yes",
+      "NO": "—"
+    },
     "ACTIVE": {
       "true": "Active",
       "false": "Inactive",
@@ -4072,7 +4219,37 @@
       "NONE": "—",
       "BY_ASSIGNEE": "By assignee",
       "QUOTES": "Quotes",
-      "WON": "Won"
+      "WON": "Won",
+      "DASHBOARD": {
+        "TODAY": "Today",
+        "PERIOD": "In the period",
+        "DECIDED": "Decided",
+        "BY_ASSIGNEE": "By owner, in the period",
+        "SENT": {
+          "LABEL": "Sent",
+          "SUB": "waiting for the customer"
+        },
+        "IN_PLAY": {
+          "LABEL": "Amount in play",
+          "SUB": "drafts and sent"
+        },
+        "EXPIRED": {
+          "LABEL": "Expired",
+          "SUB": "no answer before the due date"
+        },
+        "WON": {
+          "LABEL": "Accepted",
+          "SUB": "{count} quotes"
+        },
+        "ACCEPTANCE": {
+          "LABEL": "Acceptance",
+          "SUB": "{won} of {decided} decided"
+        },
+        "RESPONSE": {
+          "LABEL": "Customer response",
+          "SUB": "from sent to decided"
+        }
+      }
     },
     "EDITOR": {
       "FORMAT_DEFAULT_NAME": "{name} (default)",
@@ -4282,7 +4459,7 @@
     "FROM_PLAN": "From maintenance “{title}”"
   },
   "FIELD": {
-    "ERROR": "Could not save. Try again.",
+    "ERROR": "Could not save",
     "ETA_OPTION": "{n} min",
     "NO_LOCATION": "No location: check the browser permission",
     "TITLE": "My visits",
@@ -4339,7 +4516,6 @@
     "EXTRA_SENT": "Quote sent",
     "QTY": "Qty",
     "OPEN_IN_APP": "Open in Kontrolya",
-    "ERROR": "Could not save",
     "SEND_TO_TECH": "Send to technician",
     "SENT_TO_TECH": "Link sent to the technician",
     "MENU": "My visits",
@@ -4663,8 +4839,18 @@
     "RECEPTION": {
       "TITLE": "Receive equipment",
       "SUBTITLE": "Look the equipment up by its identifier; if it's new, register it with its customer.",
-      "NO_WORKSHOP": "First turn the shop on in Catalogs › Shop types.",
-      "GO_SETUP": "Go to Shop types",
+      "NO_WORKSHOP": {
+        "TITLE": "The shop is not set up yet",
+        "EDITOR": "Turn it on in Catalogs › Cases and service › Workshop equipment types. It creates the «Servicio en taller» process with its stages and an hourly labor item in the Catalog.",
+        "OTHERS": "Ask an administrator to turn it on: equipment cannot be received until then."
+      },
+      "NO_TYPES": {
+        "TITLE": "Your shop has no equipment types yet",
+        "EDITOR": "Add a template (Vehicle, Forklift or Computer) or create your own type in Catalogs › Cases and service › Workshop equipment types. The details and intake sheet asked here come from it.",
+        "OTHERS": "Ask an administrator to add an equipment template: equipment cannot be received until then."
+      },
+      "NEEDS_TYPE": "This equipment has no type: pick it so we can ask what needs to be checked.",
+      "GO_SETUP": "Go to Workshop equipment types",
       "SEARCH": "Plates, unit number or serial",
       "FIND": "Search",
       "FOUND": "Belongs to {name}",

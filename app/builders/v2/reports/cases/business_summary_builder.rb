@@ -10,13 +10,12 @@
 #   proyectos ¿van a tiempo? (atrasados, en riesgo, sobre presupuesto)
 #   conversaciones ¿cómo atendemos por chat? (BusinessSummaryConversations)
 #   personas  ¿quién está jalando? (top vendedores) y quién tiene más vencido
-#   attention «lo que necesita tu atención»: máx. 5, lo más grave primero
+#   attention «lo que necesita tu atención»: lo más grave primero
 # Período: `since`/`until` (+ `prev_since`/`prev_until`, como Comercial). Lo
 # abierto es foto de hoy. Una clase sin tipos en la cuenta no aparece.
 class V2::Reports::Cases::BusinessSummaryBuilder < V2::Reports::Cases::BaseBuilder
   include V2::Reports::Cases::BusinessSummaryConversations
 
-  ATTENTION_LIMIT = 5
   TOP = 3
   # [clave, clase] de lo más grave a lo menos.
   # `conversations` no es una clase de caso: aparece si la cuenta tiene bandejas.
@@ -60,7 +59,8 @@ class V2::Reports::Cases::BusinessSummaryBuilder < V2::Reports::Cases::BaseBuild
     commitments = s[:commitments]
     {
       won_value: won_value(s), won_count: s[:won_count], win_rate: s[:win_rate],
-      previous: pipeline[:previous]&.slice(:won_value, :won_count, :win_rate),
+      loose_quotes_count: actual_rows(range).count { |r| r[:loose_quote] },
+      previous: previous_sales,
       open_value: s[:open_value], open_count: s[:open_count],
       committed_week: commitments[:this_week], committed_month: commitments[:this_month],
       committed_overdue: commitments[:overdue],
@@ -73,10 +73,26 @@ class V2::Reports::Cases::BusinessSummaryBuilder < V2::Reports::Cases::BaseBuild
   def won_value(summary)
     return summary[:won_value] unless range
 
-    rows = Sales::Actuals.new(account: account, range: range,
-                              user_ids: params[:assignee_id].presence && [params[:assignee_id].to_i]).rows
-    rows.group_by { |row| row[:currency] }
-        .map { |currency, list| { currency: currency, amount: list.sum { |r| r[:amount] }.to_f.round(2), count: list.size } }
+    actual_value(range)
+  end
+
+  def actual_rows(period)
+    return [] unless period
+
+    (@actual_rows ||= {})[period] ||=
+      Sales::Actuals.new(account: account, range: period, user_ids: params[:assignee_id].presence && [params[:assignee_id].to_i]).rows
+  end
+
+  def actual_value(period)
+    actual_rows(period).group_by { |row| row[:currency] }.map do |currency, list|
+      { currency: currency, amount: list.sum { |r| r[:amount] }.to_f.round(2), count: list.size }
+    end
+  end
+
+  # Lo vendido antes se mide igual que lo de ahora (Sales::Actuals): si no, la flecha comparaba dos cuentas distintas.
+  def previous_sales
+    before = pipeline[:previous]&.slice(:won_value, :won_count, :win_rate)
+    before && previous_range ? before.merge(won_value: actual_value(previous_range)) : before
   end
 
   def top_sellers
@@ -86,6 +102,7 @@ class V2::Reports::Cases::BusinessSummaryBuilder < V2::Reports::Cases::BaseBuild
 
   # ── Soporte ───────────────────────────────────────────────────────────────────
 
+  # «Abiertos» y sus vencidos, como el Dashboard de Soporte y la Lista: los pendientes (resueltos y en validación, no).
   def support_tickets
     filtered_tickets.with_capability(:sla)
   end
@@ -165,7 +182,7 @@ class V2::Reports::Cases::BusinessSummaryBuilder < V2::Reports::Cases::BaseBuild
   # visitas que no se hicieron, proyectos atrasados y, al final, pronósticos viejos.
   def attention(classes)
     ATTENTION_ORDER.filter_map { |key, case_class| attention_item(key, case_class) if classes.include?(case_class) }
-                   .select { |i| i[:count].positive? }.first(ATTENTION_LIMIT)
+                   .select { |i| i[:count].positive? }
   end
 
   def attention_item(key, case_class)

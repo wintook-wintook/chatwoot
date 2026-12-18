@@ -8,13 +8,14 @@
 #   type   nps (0–10) · rating (1–5, caritas o estrellas) · ces (1–7, qué tan fácil fue) · yesno · choice (una opción)
 #          · open (texto) · staff («¿quién te atendió?»: elige a alguien del equipo; califica a esa persona)
 #   low    calificación que ya cuenta como baja (nps ≤ 6, rating ≤ 2, ces ≤ 3 de fábrica; yesno: «no» si low = 'no')
-#   show_if  se pregunta solo si la de `key` salió menor a `below` («¿qué falló?» después de una calificación baja)
+#   show_if  se pregunta solo si la de `key` salió menor a `below` («¿qué falló?» después de una calificación baja) o, desde
+#            2026-12-18, si contestó `equals` (un sí/no: 'yes' | 'no', o una de sus opciones)
 module Surveys::Questions
   TYPES = %w[nps rating ces yesno choice open staff].freeze
   SCORED = %w[nps rating ces].freeze
   RANGES = { 'nps' => 0..10, 'rating' => 1..5, 'ces' => 1..7 }.freeze
   DEFAULT_LOW = { 'nps' => 6, 'rating' => 2, 'ces' => 3 }.freeze
-  MAX = 10
+  MAX = 25 # 2026-12-18: antes 10 (una entrevista de diagnóstico trae ~20)
   MAX_OPTIONS = 8
 
   module_function
@@ -22,7 +23,10 @@ module Surveys::Questions
   def normalize(list)
     rows = Array(list).first(MAX).filter_map.with_index { |row, i| question(row.to_h.stringify_keys, i) }
     keys = rows.pluck('key')
-    rows.each { |row| row.delete('show_if') unless row['show_if'] && keys.index(row['show_if']['key']).to_i < keys.index(row['key']) }
+    rows.each do |row|
+      row.delete('show_if') unless row['show_if'] && keys.index(row['show_if']['key']).to_i < keys.index(row['key'])
+      fit_show_if(row, rows)
+    end
     rows.uniq { |row| row['key'] }
   end
 
@@ -53,10 +57,33 @@ module Surveys::Questions
 
   def show_if(raw)
     raw = raw.to_h.stringify_keys
-    return if raw['key'].blank? || raw['below'].blank?
+    return if raw['key'].blank?
+    return { 'key' => raw['key'].to_s, 'equals' => raw['equals'].to_s.squish.first(80) } if raw['equals'].present?
+    return if raw['below'].blank?
 
     { 'key' => raw['key'].to_s, 'below' => raw['below'].to_i }
   end
+
+  # La condición según la pregunta de la que depende: con calificación, «salió menor a»; con sí/no, 'yes' | 'no'; con
+  # opciones, una de ellas tal cual. Si no cuadra, la pregunta se hace siempre.
+  def fit_show_if(row, rows)
+    rule = row['show_if']
+    return unless rule
+
+    source = rows.find { |q| q['key'] == rule['key'] }
+    fitted = source && fitted_rule(source, rule)
+    fitted ? row['show_if'] = fitted : row.delete('show_if')
+  end
+
+  def fitted_rule(source, rule)
+    case source['type']
+    when *SCORED then rule['below'] ? rule.slice('key', 'below') : nil
+    when 'yesno' then equals(rule, yes_no(rule['equals']))
+    when 'choice' then equals(rule, source['options'].find { |o| o.casecmp?(rule['equals'].to_s) })
+    end
+  end
+
+  def equals(rule, answer) = answer && { 'key' => rule['key'], 'equals' => answer }
 
   # ¿Se hace esta pregunta con lo que ya contestó? (show_if)
   def asked?(question, answers)
@@ -64,6 +91,8 @@ module Surveys::Questions
     return true unless rule
 
     value = answers.dig(rule['key'], 'value')
+    return value.to_s.casecmp?(rule['equals'].to_s) if rule['equals']
+
     value.is_a?(Numeric) && value < rule['below']
   end
 

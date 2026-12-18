@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 # CrmZeus K0.3 — características con sus valores (master2 `apiCrm/characteristics`) y su uso en el artículo
-# (ARTICULOS_DETALLES).
+# (ARTICULOS_DETALLES), ahora en catalog_items (S0 corregido).
 RSpec.describe CrmCharacteristic do
   let(:account) { create(:account) }
 
@@ -58,38 +58,39 @@ RSpec.describe CrmCharacteristic do
     expect(color).not_to be_valid
   end
 
-  describe 'en el artículo' do
+  describe 'en el producto (catalog_items)' do
     let(:color) { characteristic('Color', %w[Rojo]) }
     let(:size) { characteristic('Talla', %w[CH]) }
 
     def article(attrs = {})
-      account.crm_articles.create!({ name: 'Playera', uses_characteristics: true }.merge(attrs))
+      account.catalog_items.create!({ name: 'Playera', uses_characteristics: true }.merge(attrs))
     end
 
     it 'guarda hasta tres, recorridas a los primeros lugares y sin repetirse' do
       shirt = article(characteristic2_id: size.id, characteristic3_id: size.id)
       expect([shirt.characteristic1_id, shirt.characteristic2_id, shirt.characteristic3_id]).to eq([size.id, nil, nil])
-      expect(color.articles).to be_empty
-      expect(size.articles).to eq([shirt])
+      expect(color.catalog_items).to be_empty
+      expect(size.catalog_items).to eq([shirt])
+      expect(size.articles_count).to eq(1)
     end
 
     it 'solo en almacenables que no son kit, y si las usa pide al menos una' do
       expect(article(characteristic1_id: color.id, is_stockable: false)).to have_attributes(uses_characteristics: false,
                                                                                             characteristic1_id: nil)
       expect(article(name: 'Kit', characteristic1_id: color.id, is_kit: true).characteristic1_id).to be_nil
-      expect(account.crm_articles.build(name: 'Gorra', uses_characteristics: true)).not_to be_valid
-      expect(account.crm_articles.build(name: 'Gorra', characteristic1_id: color.id).characteristic1_id).to eq(color.id)
-      expect(account.crm_articles.create!(name: 'Gorra', characteristic1_id: color.id).characteristic1_id).to be_nil
+      expect(account.catalog_items.build(name: 'Gorra', uses_characteristics: true)).not_to be_valid
+      expect(account.catalog_items.build(name: 'Gorra', characteristic1_id: color.id).characteristic1_id).to eq(color.id)
+      expect(account.catalog_items.create!(name: 'Gorra', characteristic1_id: color.id).characteristic1_id).to be_nil
     end
 
     it 'no acepta características de otra cuenta' do
       foreign = create(:account).crm_characteristics.create!(name: 'Color')
-      expect(account.crm_articles.build(name: 'Gorra', uses_characteristics: true, characteristic1_id: foreign.id)).not_to be_valid
+      expect(account.catalog_items.build(name: 'Gorra', uses_characteristics: true, characteristic1_id: foreign.id)).not_to be_valid
     end
 
     it 'no se cambian si el artículo ya está en cotizaciones' do
       shirt = article(characteristic1_id: color.id)
-      allow(CrmQuoteItem).to receive(:exists?).with(article_id: shirt.id).and_return(true)
+      allow(QuoteItem).to receive(:exists?).with(catalog_item_id: shirt.id).and_return(true)
       expect(shirt.update(characteristic2_id: size.id)).to be(false)
       expect(shirt.errors.full_messages.join).to include('ya está en cotizaciones')
       expect(shirt.reload.update(notes: 'otra nota')).to be(true)

@@ -403,7 +403,9 @@ en:
       no_conversation: 'Notice pending («%{event}»): the customer has no conversation. %{text}'
       internal: 'Internal use («%{event}»): it is your company''s equipment, no customer is notified.'
     errors:
-      no_type: 'Turn the shop on in Catalogs › Shop types.'
+      no_type: 'Turn the shop on in Catalogs › Workshop equipment types.'
+      no_templates: 'Your shop has no equipment types yet: add a template in Catalogs › Cases and service › Workshop equipment types (whoever edits the catalog can add it).'
+      no_equipment_type: 'Pick the equipment type.'
       no_contact: 'Pick the customer or type their name.'
       no_equipment: 'Pick the equipment or type its identifier.'
       required_item: '«%{label}» is missing in the intake sheet.'
@@ -877,6 +879,8 @@ en:
         deals_closing_this_week: 'Closing this week'
         deals_closing_this_month: 'Closing this month'
         deals_overdue: 'Overdue close'
+        deals_committed: 'Committed by the customer'
+        deals_committed_this_week: 'Committed this week'
         deals_committed_overdue: 'Overdue commitments'
         deals_stale: 'Stalled'
         deals_top_open: 'Largest open'
@@ -1295,6 +1299,13 @@ en:
     crmzeus:
       name: "Kontrolya CRM Administrativo"
       description: "Kontrolya Integration for Contact Synchronization."
+    erp:
+      name: "Business system (ERP)"
+      description: "Connection to the company business system (CONTPAQi, Microsip, Aspel SAE or MyBusiness POS) to sync catalogs, items and customers."
+      not_connected: 'The account does not have a business system (ERP) configured'
+      invalid_type: 'The business system must be CONTPAQi, Microsip, Aspel SAE or MyBusiness POS'
+      invalid_engine: 'Choose the database engine'
+      password_required: 'The password is required'
     # DEV0002      
     linear:
       name: "Linear"
@@ -1395,6 +1406,22 @@ en:
     errors:
       not_found: 'Organization not found'
       stage: 'The stage must be prospect or customer'
+      crmzeus: 'Kontrolya CRM Administrativo did not accept the customer: %{message}'
+      crmzeus_save: 'Saved in Wintook, but Kontrolya CRM Administrativo did not accept it: %{message}'
+      crmzeus_save_not_sent: 'Saved in Wintook, but it was not sent to Kontrolya CRM Administrativo. %{message}'
+      crmzeus_linked: 'It is linked as a customer in Kontrolya CRM Administrativo: it cannot go back to prospect'
+      crmzeus_street_required: 'The street is required in Kontrolya CRM Administrativo'
+      crmzeus_city_required: 'The city is required in Kontrolya CRM Administrativo'
+      crmzeus_address: 'To add it to Kontrolya CRM Administrativo the Address tab is missing: %{missing}'
+      crmzeus_missing_street: 'the street'
+      crmzeus_missing_city: 'the city'
+      crmzeus_unknown_city: 'a city that exists there («%{city}» does not)'
+      crmzeus_and: ' and '
+    crmzeus_incoming:
+      forbidden: 'The user cannot edit Clients in Wintook'
+      not_enabled: 'The account does not have the Kontrolya CRM Administrativo integration configured'
+      not_linked: 'Customer %{id} is not among the organizations the user can see in Wintook'
+      linked_to_other: 'The Wintook organization «%{name}» is already linked to Kontrolya CRM Administrativo customer %{id}'
     import:
       no_file: 'Choose a CSV file'
       not_found: 'There is no organization with id %{id}'

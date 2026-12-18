@@ -14,6 +14,8 @@
 # Consulta— solo sus metas y su avance (Inicio › Mi presupuesto).
 # ================================================================================
 class Api::V1::Accounts::SalesBudgetsController < Api::V1::Accounts::BaseController
+  include UserTimeZone # los meses son los de quien mira, como en el Dashboard de ventas
+  around_action :use_user_time_zone, only: %i[report]
   before_action :check_view
   before_action :check_capture, only: %i[bulk copy client]
 

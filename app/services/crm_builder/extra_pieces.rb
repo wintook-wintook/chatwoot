@@ -181,7 +181,10 @@ module CrmBuilder::ExtraPieces # rubocop:disable Metrics/ModuleLength -- la tabl
         row = row.to_h
         name = text(row['name'], 120)
         kind = row['kind'].to_s.presence_in(CAMPAIGN_KINDS) || 'offer'
-        name.length >= 2 ? { 'name' => name, 'kind' => kind, 'what' => text(row['what'], 500) } : nil
+        next if name.length < 2
+
+        asks = kind == 'appointments' ? { 'questions' => Array(row['questions']).first(4) }.compact_blank : {}
+        { 'name' => name, 'kind' => kind, 'what' => text(row['what'], 500) }.merge(asks)
       },
       name: ->(row) { row['name'] },
       have: ->(account) { account.tracking_campaigns.where(test_of_id: nil).pluck(:name) },
@@ -190,8 +193,8 @@ module CrmBuilder::ExtraPieces # rubocop:disable Metrics/ModuleLength -- la tabl
         # Avisar: solo el primer mensaje (es un aviso, no se insiste).
         touches = row['kind'] == 'communicate' ? { attempts: 1 } : nil
         brief = { kind: row['kind'], offer_what: row['what'] }
-        # Generar citas: por correo lleva los botones agendar / dudas / no, como una campaña nueva en pantalla.
-        brief[:email_choices] = { book: true, doubts: true, no: true } if row['kind'] == 'appointments'
+        # Conseguir prospectos: como una campaña nueva en pantalla, con sus preguntas, la oportunidad y los botones del correo.
+        brief.merge!(TrackingCampaigns::LeadOptions.starter(account, row['questions'])) if row['kind'] == 'appointments'
         result = TrackingCampaigns::Motor2Form.new(account, user, { name: row['name'], touches: touches, brief: brief }).save
         raise ActiveRecord::RecordInvalid, TrackingCampaign.new if result[:error]
 

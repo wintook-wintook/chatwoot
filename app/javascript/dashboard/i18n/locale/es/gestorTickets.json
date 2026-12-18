@@ -262,12 +262,23 @@
       "CLIENTS": "Por vendedor y cliente"
     },
     "PROGRESS": {
-      "RANGES": { "MONTH": "Este mes", "QUARTER": "Trimestre", "YEAR": "Año" },
+      "RANGES": {
+        "MONTH": "Este mes",
+        "QUARTER": "Trimestre",
+        "YEAR": "Año"
+      },
       "FROM": "Desde",
       "TO": "Hasta",
-      "TILES": { "BUDGET": "Presupuesto", "ACTUAL": "Logrado", "PERCENT": "Avance", "DIFF": "Diferencia" },
+      "TILES": {
+        "BUDGET": "Presupuesto",
+        "ACTUAL": "Logrado",
+        "PERCENT": "Avance",
+        "DIFF": "Diferencia"
+      },
       "BY_MONTH": "Por mes",
-      "COLUMNS": { "SELLER": "Vendedor" },
+      "COLUMNS": {
+        "SELLER": "Vendedor"
+      },
       "NO_SELLER": "Sin vendedor",
       "OTHER_CLIENTS": "Otros clientes (sin meta)",
       "TOTAL": "Total",
@@ -316,7 +327,11 @@
       "DALI_QUESTION": "¿Dónde aparece «{q}»?",
       "OWNER": "Responsable: {name}",
       "NO_ASSIGNEE": "Sin responsable",
-      "OUTCOMES": {"won": "Ganada", "lost": "Perdida", "cancelled": "Cancelada"},
+      "OUTCOMES": {
+        "won": "Ganada",
+        "lost": "Perdida",
+        "cancelled": "Cancelada"
+      },
       "TITLE": "Buscar en contactos, organizaciones y casos",
       "PLACEHOLDER": "Escribe una palabra: nombre, folio, RFC, algo de la descripción…",
       "MIN": "Escribe al menos 3 letras.",
@@ -452,39 +467,78 @@
     },
     "METRICS": {
       "TITLE": "Métricas de Casos",
-      "BACK": "Volver",
       "LOADING": "Cargando métricas...",
       "EMPTY": "Sin datos para el período seleccionado",
-      "NO_DATA": "Sin datos",
-      "GROUP_VOLUME": "Volumen",
-      "GROUP_SLA": "SLA",
-      "GROUP_TIMES": "Tiempos de atención",
-      "GROUP_ITIL": "ITIL y calidad",
-      "GROUP_QUALITY": "Calidad",
-      "TOTAL_PERIOD": "Casos en el período",
-      "TOTAL_OPEN": "Casos activos",
-      "SLA_OVERDUE": "SLA vencidos",
-      "SLA_AT_RISK": "SLA en riesgo",
-      "SLA_COMPLIANCE": "Cumplimiento SLA",
-      "AVG_RESOLUTION": "Tiempo promedio resolución",
-      "AVG_FIRST_RESPONSE": "1ª respuesta promedio",
-      "RESOLVED_PERIOD": "Resueltos en el período",
-      "REOPENED": "Reabiertos",
-      "OPEN_PROBLEMS": "Problemas abiertos",
-      "PENDING_CHANGES": "Cambios pendientes",
-      "CSAT": "CSAT (prom.)",
-      "BY_STATUS": "Por estado",
+      "SEE_LIST": "Ver la lista",
+      "HELP": "Lo de hoy es una foto de este momento. Lo del período cuenta lo que llegó y lo que se resolvió en esas fechas. Las tarjetas con flecha abren su lista.",
+      "TODAY": "Hoy",
+      "IN_PERIOD": "En el período · {range}",
+      "BREAKDOWN": "¿Qué llegó en el período?",
+      "DURATION": {
+        "DAYS": "{d} d {h} h",
+        "HOURS": "{h} h {m} min",
+        "MINUTES": "{m} min",
+        "ONLY_DAYS": "{d} días"
+      },
+      "TILES": {
+        "OPEN": {
+          "LABEL": "Casos abiertos",
+          "SUB": "sin los ya resueltos"
+        },
+        "SLA_OVERDUE": {
+          "LABEL": "SLA vencido",
+          "SUB": "abiertos que ya pasaron su tiempo"
+        },
+        "SLA_AT_RISK": {
+          "LABEL": "SLA en riesgo",
+          "SUB": "abiertos a punto de vencer"
+        },
+        "OPEN_PROBLEMS": {
+          "LABEL": "Problemas abiertos",
+          "SUB": "causas de fondo sin resolver"
+        },
+        "PENDING_CHANGES": {
+          "LABEL": "Cambios pendientes",
+          "SUB": "esperan aprobación"
+        },
+        "CREATED": {
+          "LABEL": "Casos nuevos",
+          "SUB": "llegaron en el período"
+        },
+        "RESOLVED": {
+          "LABEL": "Resueltos",
+          "SUB": "aunque hayan llegado antes"
+        },
+        "COMPLIANCE": {
+          "LABEL": "Cumplimiento de SLA",
+          "SUB": "de los resueltos, a tiempo"
+        },
+        "FIRST_RESPONSE": {
+          "LABEL": "Primera respuesta",
+          "SUB": "promedio de los casos nuevos"
+        },
+        "RESOLUTION": {
+          "LABEL": "Tiempo de resolución",
+          "SUB": "promedio de los resueltos"
+        },
+        "REOPENED": {
+          "LABEL": "Reabiertos",
+          "SUB": "se habían resuelto y volvieron"
+        },
+        "CSAT": {
+          "LABEL": "Satisfacción",
+          "SUB": "{count} encuestas"
+        }
+      },
+      "BY_STATUS": "Cómo van hoy",
       "BY_TYPE": "Por tipo",
       "BY_PRIORITY": "Por prioridad",
-      "BY_SLA": "Estado SLA",
       "BY_CATEGORY": "Por categoría",
       "BY_SERVICE": "Por servicio afectado",
       "BY_ASSIGNEE": "Por responsable",
-      "DAILY": "Creados vs resueltos (diario)",
-      "DAILY_CREATED": "Creados",
-      "DAILY_RESOLVED": "Resueltos",
-      "PERIOD_FROM": "Período:",
-      "PERIOD_TO": "al"
+      "DAILY": "Llegaron y se resolvieron, por día",
+      "DAILY_CREATED": "Llegaron",
+      "DAILY_RESOLVED": "Resueltos"
     },
     "NOTIFICATIONS": {
       "TOAST_TICKET_ASSIGNED": "Caso asignado: {folio} · {task}"
@@ -871,7 +925,11 @@
       "REFRESH": "Actualizar",
       "FILTER_PLACEHOLDER": "Buscar en tareas (título, responsable)…",
       "NO_MATCHES": "Sin coincidencias con el filtro.",
-      "UNASSIGNED_CONFIRM": { "TEXT": "La tarea no tiene responsable: no le aparecerá a nadie en su Mi día. ¿Guardarla sin asignar?", "CHOOSE": "Elegir responsable", "SAVE": "Guardar sin asignar" },
+      "UNASSIGNED_CONFIRM": {
+        "TEXT": "La tarea no tiene responsable: no le aparecerá a nadie en su Mi día. ¿Guardarla sin asignar?",
+        "CHOOSE": "Elegir responsable",
+        "SAVE": "Guardar sin asignar"
+      },
       "NOTES_NONE": "Sin notas",
       "NOTES_COUNT_TITLE": "{count} nota(s) — ver",
       "NOTES_NONE_TOAST": "La tarea {folio} aún no tiene notas.",
@@ -1605,7 +1663,10 @@
     "PORTALS": {
       "TITLE": "Portal de servicio",
       "HELP": "La puerta pública: quien no está identificado abre una solicitud o consulta su caso con su folio, sin tener cuenta.",
-      "TABS": { "SERVICE": "Portal de servicio", "CLIENT": "Portal del cliente" },
+      "TABS": {
+        "SERVICE": "Portal de servicio",
+        "CLIENT": "Portal del cliente"
+      },
       "CLIENT": {
         "HELP": "La «casa» de cada cliente: una sola liga donde ve sus casos y órdenes (con su etapa, visita y reporte), sus tareas y lo que tú decidas aquí. La liga de cada cliente se comparte desde su organización, su contacto o el caso.",
         "ALWAYS": "Siempre ve",
@@ -2237,11 +2298,11 @@
         "ERROR": "No se pudieron cargar las métricas",
         "KPI": {
           "OPEN_VALUE": "En proceso",
-          "OPEN_SUB": "{count} abiertas · {postponed} pospuestas",
+          "OPEN_SUB": "abiertas: {count} · de ellas, pospuestas: {postponed}",
           "WEIGHTED": "Pronóstico ponderado",
           "WEIGHTED_SUB": "Monto × probabilidad",
           "WON": "Ganado en el período",
-          "WON_SUB": "{count} ganadas",
+          "WON_SUB": "oportunidades ganadas: {count}",
           "WIN_RATE": "Tasa de cierre",
           "WIN_RATE_SUB": "{won} ganadas de {decided} decididas",
           "CYCLE": "Ciclo promedio",
@@ -2277,7 +2338,7 @@
         },
         "COMMITTED_BY_TYPE": {
           "TITLE": "Comprometido por tipo de oportunidad",
-          "HELP": "Lo que el cliente ya se comprometió a pagar, por la fecha que prometió, contra lo abierto de cada tipo. Clic en un tipo para ver sus oportunidades comprometidas.",
+          "HELP": "Lo que el cliente ya se comprometió a pagar, por la fecha que prometió, contra lo abierto de cada tipo. Clic en un tipo, o en una de sus fechas, para ver esas oportunidades.",
           "EMPTY": "No hay oportunidades abiertas.",
           "TYPE": "Tipo",
           "OPEN": "Abiertas",
@@ -2291,7 +2352,7 @@
           "PERCENT": "% compr.",
           "TOTAL": "Total {currency}",
           "NO_TYPE": "Sin tipo",
-          "OPEN_LIST": "Ver sus oportunidades comprometidas"
+          "OPEN_LIST": "Ver estas oportunidades comprometidas"
         },
         "FORECAST": {
           "TITLE": "Pronóstico por mes de cierre estimado",
@@ -2308,16 +2369,18 @@
         "TABS": {
           "overview": "¿Cómo vamos?",
           "money": "Dinero en juego",
+          "committed": "Comprometidas",
           "monthly": "Mes a mes",
           "losses": "¿Por qué perdemos?",
           "quotes": "Cotizaciones"
         },
         "TAB_HELP": {
-          "overview": "Lo decidido en el período",
+          "overview": "Lo decidido en el período. Haz clic en una cifra con flecha o en un número de las tablas para ver esas oportunidades",
           "money": "Lo abierto hoy: cuánto hay, en qué etapa y qué requiere atención. Para ver qué viene, filtra por cierre estimado.",
           "monthly": "Mes contra mes, con su propia ventana (no depende del período). Se calcula a pedido.",
           "losses": "Lo perdido y cancelado en el período, por motivo",
-          "quotes": "Cotizaciones enviadas, cuántas acepta el cliente y cuánto hay en juego; incluye las que no tienen oportunidad."
+          "quotes": "Lo que el cliente aceptó o rechazó en el período y lo que sigue vivo hoy. Montos con IVA; incluye las cotizaciones que no tienen oportunidad.",
+          "committed": "Lo que el cliente ya prometió pagar o firmar, por la fecha que dio. Empieza por las vencidas: son las primeras a las que hay que llamar."
         },
         "CALC": {
           "CALCULATE": "Calcular",
@@ -2355,13 +2418,11 @@
           "CLOSE_OVERDUE": "Cierre vencido ({date})",
           "STALE_DAYS": "{days} días sin moverse",
           "COMMITTED_TOTAL": "Comprometido total",
-          "COMMITTED_TOTAL_SUB": "{count} oportunidades · {overdue} con la fecha vencida",
-          "COMMITTED_WEEK": "Comprometido esta semana",
-          "COMMITTED_WEEK_SUB": "{count} que el cliente prometió pagar esta semana",
-          "COMMITTED_MONTH": "Comprometido este mes",
-          "COMMITTED_MONTH_SUB": "{count} con fecha prometida este mes · {overdue} promesas vencidas",
-          "CLOSING_SPLIT": "{count} oportunidades · confirmado {confirmed} · probable {probable} (ponderado)",
-          "PROMISE_OVERDUE": "Prometió pagar el {date}"
+          "COMMITTED_TOTAL_SUB": "oportunidades: {count} · con la fecha vencida: {overdue}",
+          "CLOSING_SPLIT": "oportunidades: {count} · confirmado {confirmed} · probable {probable} (ponderado)",
+          "PROMISE_OVERDUE": "Prometió pagar el {date}",
+          "ATTENTION_MORE": "Se muestran {shown} de {count} con la fecha vencida.",
+          "ATTENTION_ALL": "Ver todas"
         },
         "MONTHLY": {
           "TITLE": {
@@ -2400,7 +2461,55 @@
         },
         "SNAPSHOT": "Foto de hoy",
         "SNAPSHOT_HINT": "Lo abierto hoy no depende de un período: una oportunidad abierta hace meses sigue en juego. Filtra por cierre estimado abajo.",
-        "COMPARED_WITH": "comparado con {range}"
+        "COMPARED_WITH": "comparado con {range}",
+        "COMMITTED": {
+          "GO": "Ver la pestaña Comprometidas",
+          "COLUMNS": "Columnas",
+          "LIST": "Lista",
+          "ALL_CURRENCIES": "Todas las monedas",
+          "SEARCH": "Buscar cliente, folio u oportunidad",
+          "TOTAL": "Comprometido total",
+          "TOTAL_SUB": "oportunidades: {count}",
+          "OVERDUE": "Vencido",
+          "OVERDUE_SUB": "por recuperar: {count}",
+          "SOON": "Por entrar este mes",
+          "SOON_SUB": "de hoy a fin de mes: {count}",
+          "SHARE": "Parte de lo abierto",
+          "SHARE_SUB": "de lo abierto ya está comprometido",
+          "BUCKETS": {
+            "overdue": "Vencidas",
+            "this_week": "Esta semana",
+            "rest_of_month": "Resto del mes",
+            "later": "Después"
+          },
+          "RANGE": {
+            "overdue": "antes de hoy",
+            "later": "desde el {from}",
+            "between": "{from} – {to}"
+          },
+          "EMPTY_COLUMN": "Nada aquí.",
+          "EMPTY": "Nadie tiene una fecha comprometida. Márcala en la oportunidad con «Comprometida por el cliente».",
+          "NO_MATCH": "Ninguna coincide con la búsqueda.",
+          "LATE": "{days} días tarde",
+          "LATE_ONE": "1 día tarde",
+          "TODAY": "Hoy",
+          "MOVED": "Movió la fecha: {n}",
+          "MOVED_HINT": "Veces que el cliente ha cambiado la fecha que prometió",
+          "MORE": "Ver las {count} en la lista",
+          "OPEN_LIST": "Ver la lista",
+          "UNASSIGNED": "Sin vendedor",
+          "SUBTOTAL": "{count} · {amount}",
+          "COLS": {
+            "DATE": "Fecha prometida",
+            "OPPORTUNITY": "Oportunidad",
+            "CLIENT": "Cliente",
+            "SELLER": "Vendedor",
+            "STAGE": "Etapa",
+            "AMOUNT": "Monto",
+            "NOTE": "Nota"
+          },
+          "ERROR": "No se pudieron cargar las comprometidas"
+        }
       },
       "FUNNEL": {
         "TITLE": "Embudo de ventas",
@@ -2513,7 +2622,7 @@
         "STAGE": "Etapa"
       },
       "METRICS": {
-        "HELP": "Lo abierto es foto de hoy. Lo terminado cuenta por el día en que se terminó dentro del período. A tiempo = terminada a más tardar el día de su última visita.",
+        "HELP": "Lo abierto es foto de hoy. Lo terminado cuenta por el día en que se terminó dentro del período. A tiempo = terminada a más tardar el día de su última visita. Las tarjetas con flecha abren su lista.",
         "LOADING": "Cargando métricas…",
         "EMPTY": "Aún no hay órdenes de trabajo para mostrar.",
         "ERROR": "No se pudieron cargar las métricas de órdenes",
@@ -2524,15 +2633,15 @@
         "NO_STAGE": "Sin etapa",
         "BY_TECHNICIAN": "Por técnico",
         "BY_TYPE": "Por tipo",
-        "STAGES": "Abiertas por etapa",
+        "STAGES": "Órdenes por etapa (sin las cerradas)",
         "STAGE": "Etapa",
         "CHART_VIEW": "Ver gráfica",
         "TABLE_VIEW": "Ver tabla",
         "KPI": {
           "OPEN": "Abiertas",
-          "OPEN_SUB": "{toSchedule} por programar · {signoff} por conformidad",
+          "OPEN_SUB": "{toSchedule} por programar",
           "OVERDUE": "Visitas vencidas",
-          "OVERDUE_SUB": "Órdenes abiertas con una visita cuya hora ya pasó",
+          "OVERDUE_SUB": "abiertas con una visita que no se hizo",
           "ON_TIME": "Cumplimiento",
           "ON_TIME_SUB": "{onTime} a tiempo · {late} tarde · {noVisit} sin visita",
           "HOURS": "Horas real vs. estimado",
@@ -2544,7 +2653,9 @@
           "FIRST_TIME_FIX": "A la primera",
           "FIRST_TIME_FIX_SUB": "{count} con una sola visita · {revisits} revisitas",
           "CSAT": "Calificación del cliente",
-          "CSAT_SUB": "{count} calificaciones desde el portal"
+          "CSAT_SUB": "{count} calificaciones desde el portal",
+          "SIGNOFF": "Por conformidad",
+          "SIGNOFF_SUB": "terminadas que el cliente aún no acepta"
         },
         "TIMING": {
           "TITLE": "Puntualidad de lo terminado",
@@ -2661,6 +2772,8 @@
         "category_id": "Categoría",
         "ticket_kind": "Naturaleza",
         "assignee_id": "Responsable",
+        "team_id": "Equipo",
+        "currency": "Moneda",
         "billable": "Facturable",
         "date": "Fecha",
         "internal_use": "Uso interno",
@@ -2673,7 +2786,8 @@
         "won": "Ganadas",
         "lost": "Perdidas",
         "postponed": "Pospuestas",
-        "cancelled": "Canceladas"
+        "cancelled": "Canceladas",
+        "open": "Abiertas"
       },
       "BOARD_CLOSED": {
         "hide": "No mostrar",
@@ -2704,7 +2818,9 @@
         "exclude": "Sin uso interno",
         "only": "Solo uso interno"
       },
-      "COMMITMENT": { "no": "Sin compromiso" },
+      "COMMITMENT": {
+        "no": "Sin compromiso"
+      },
       "BOARD_CLOSED_HINT": "Solo afecta a las columnas finales (cerrados, ganadas, canceladas…): los casos abiertos siempre se ven.",
       "VISIT_OVERDUE_ALERT": "Visitas vencidas ({count})",
       "CLOSE_OVERDUE_ALERT": "Cierre vencido ({count})",
@@ -2732,13 +2848,13 @@
         "INVALID": "«Desde» debe ser antes de «Hasta»"
       },
       "NO_NEXT_STEP": "Sin siguiente paso",
-        "NO_NEXT_STEP_HINT": "Solo los casos abiertos sin tareas pendientes, nada agendado, tareas que se repitan ni un agente contestando",
-        "AGENT_WITH": "Con agente",
-        "AGENT_WITH_HINT": "Solo los casos abiertos cuya conversación atiende un agente (Seguimiento IA o Agentes IA)",
-        "AGENT_NONE": "Sin agente",
-        "AGENT_NONE_HINT": "Solo los casos abiertos que ningún agente automático está atendiendo",
-        "COMMITTED_ONLY": "Solo comprometidas",
-      "COMMITTED_ONLY_HINT": "Solo las oportunidades que el cliente ya se comprometió a pagar. Se combina con los demás filtros y con el aviso de cierre vencido.",
+      "NO_NEXT_STEP_HINT": "Solo los casos abiertos sin tareas pendientes, nada agendado, tareas que se repitan ni un agente contestando",
+      "AGENT_WITH": "Con agente",
+      "AGENT_WITH_HINT": "Solo los casos abiertos cuya conversación atiende un agente (Seguimiento IA o Agentes IA)",
+      "AGENT_NONE": "Sin agente",
+      "AGENT_NONE_HINT": "Solo los casos abiertos que ningún agente automático está atendiendo",
+      "COMMITTED_ONLY": "Solo comprometidas",
+      "COMMITTED_ONLY_HINT": "Solo las oportunidades abiertas (en curso o pospuestas) que el cliente ya se comprometió a pagar; las ganadas o perdidas ya no cuentan. Se combina con los demás filtros y con el aviso de cierre vencido.",
       "DATE_FIELD": "¿Qué fecha?",
       "DATE_WHEN": "¿Cuándo?",
       "DATE_FIELDS": {
@@ -2854,7 +2970,7 @@
         }
       },
       "METRICS": {
-        "HELP": "Lo abierto es foto de hoy. En riesgo = su avance va más de 20 puntos detrás del tiempo transcurrido. Lo terminado cuenta por el día en que se terminó dentro del período.",
+        "HELP": "Lo abierto es foto de hoy. En riesgo = su avance va más de 20 puntos detrás del tiempo transcurrido. Lo terminado cuenta por el día en que se terminó dentro del período. Las tarjetas con flecha abren su lista.",
         "LOADING": "Cargando métricas…",
         "EMPTY": "Aún no hay proyectos para mostrar.",
         "ERROR": "No se pudieron cargar las métricas de proyectos",
@@ -2865,18 +2981,20 @@
         "NO_STAGE": "Sin fase",
         "BY_ASSIGNEE": "Por responsable",
         "BY_TYPE": "Por tipo",
-        "STAGES": "Abiertos por fase",
+        "STAGES": "Proyectos por fase (sin los cerrados)",
         "CHART_VIEW": "Ver gráfica",
         "TABLE_VIEW": "Ver tabla",
         "KPI": {
           "OPEN": "Abiertos",
-          "OPEN_SUB": "{late} atrasados · {risk} en riesgo",
+          "OPEN_SUB": "y {delivery} en entrega",
           "MILESTONES": "Hitos vencidos",
           "MILESTONES_SUB": "Hitos pendientes con la fecha ya pasada",
           "HOURS": "Horas usadas del presupuesto",
           "HOURS_SUB": "{actual} reales / {budget} presupuestadas · {over} pasados de presupuesto",
           "DELIVERY": "Entregas a tiempo",
-          "DELIVERY_SUB": "{onTime} a tiempo · {late} tarde de {finished} terminados"
+          "DELIVERY_SUB": "{onTime} a tiempo · {late} tarde de {finished} terminados",
+          "LATE": "Atrasados",
+          "LATE_SUB": "pasaron su fecha objetivo · {risk} en riesgo"
         },
         "HEALTH": {
           "TITLE": "Salud de los abiertos",
@@ -3069,12 +3187,12 @@
       "ATTENTION_TITLE": "Lo que necesita tu atención",
       "ATTENTION_NONE": "Nada urgente: todo al día.",
       "ATTENTION": {
-        "promises_overdue": "{count} promesas de pago vencidas ({amount})",
-        "sla_overdue": "{count} casos de soporte con SLA vencido",
-        "visits_overdue": "{count} visitas vencidas sin realizar",
-        "projects_late": "{count} proyectos atrasados",
-        "close_overdue": "{count} oportunidades con el cierre estimado vencido (revisar fecha)",
-        "unattended_conversations": "{count} conversaciones sin atender"
+        "promises_overdue": "Promesas de pago vencidas: {count} ({amount})",
+        "sla_overdue": "Casos de soporte con SLA vencido: {count}",
+        "visits_overdue": "Visitas vencidas sin realizar: {count}",
+        "projects_late": "Proyectos atrasados: {count}",
+        "close_overdue": "Oportunidades con el cierre estimado vencido: {count} (revisa su fecha)",
+        "unattended_conversations": "Conversaciones sin atender: {count}"
       },
       "AI": {
         "TITLE": "Explícame la semana",
@@ -3090,14 +3208,15 @@
       "SALES": {
         "TITLE": "Ventas · ¿cuánto vendimos y cuánto entra?",
         "WON": "Vendido (ganado)",
-        "WON_SUB": "{count} oportunidades ganadas",
+        "WON_SUB": "oportunidades ganadas: {count}",
         "WIN_RATE": "Tasa de cierre",
         "COMMITTED_WEEK": "Entra esta semana",
-        "COMMITTED_SUB": "{count} comprometidas por el cliente",
+        "COMMITTED_SUB": "comprometidas por el cliente: {count}",
         "COMMITTED_MONTH": "Entra este mes",
-        "OVERDUE_SUB": "{count} promesas vencidas",
+        "OVERDUE_SUB": "promesas vencidas: {count}",
         "OPEN": "En juego",
-        "OPEN_SUB": "{count} abiertas · ponderado {weighted}"
+        "OPEN_SUB": "abiertas: {count} · ponderado {weighted}",
+        "WON_SUB_QUOTES": "oportunidades: {count} · cotizaciones sueltas: {quotes}"
       },
       "SUPPORT": {
         "TITLE": "Soporte · ¿estamos atendiendo bien?",
@@ -3116,7 +3235,8 @@
         "VISITS_OVERDUE": "Visitas vencidas",
         "ON_TIME": "Terminadas a tiempo",
         "FINISHED_SUB": "{count} terminadas en el período",
-        "SIGNOFF": "Esperando conformidad"
+        "SIGNOFF": "Esperando conformidad",
+        "SIGNOFF_SUB": "terminadas que el cliente aún no acepta"
       },
       "PROJECTS": {
         "TITLE": "Proyectos · ¿van a tiempo?",
@@ -3698,8 +3818,17 @@
         },
         "LINES": "Debajo de la línea",
         "FIELDS": {
-          "seller": { "name": "Nombre", "phone": "Celular", "email": "Correo", "company": "Empresa" },
-          "client": { "tax_id": "RFC", "phone": "Teléfono", "email": "Correo" }
+          "seller": {
+            "name": "Nombre",
+            "phone": "Celular",
+            "email": "Correo",
+            "company": "Empresa"
+          },
+          "client": {
+            "tax_id": "RFC",
+            "phone": "Teléfono",
+            "email": "Correo"
+          }
         },
         "TEXT_PLACEHOLDER": {
           "seller": "Texto personalizado (hasta 3 renglones), p. ej. Ejecutivo de ventas",
@@ -3893,8 +4022,26 @@
     "SEARCH": "Buscar por nombre o clave",
     "ALL_KINDS": "Todos los tipos",
     "ALL_CATEGORIES": "Todas las categorías",
-    "PRODUCT_CATALOGS": {"TITLE": "Catálogos para productos y servicios", "DESCRIPTION": "Las listas que se eligen en cada producto. Categorías, unidades, impuestos y retenciones los cambia quien edita el catálogo; listas de precios y monedas, el Administrador.", "SECTIONS": {"categories": "Categorías", "units": "Unidades de medida", "transfer": "Impuestos", "withholding": "Retenciones", "price_list": "Listas de precios", "currencies": "Monedas"}},
-    "STOCK": {"ALL": "Inventariables y no", "product": "Inventariables", "service": "No inventariables", "COLUMN": "Inventariable", "YES": "Sí", "NO": "—"},
+    "PRODUCT_CATALOGS": {
+      "TITLE": "Catálogos para productos y servicios",
+      "DESCRIPTION": "Las listas que se eligen en cada producto. Categorías, unidades, impuestos y retenciones los cambia quien edita el catálogo; listas de precios y monedas, el Administrador.",
+      "SECTIONS": {
+        "categories": "Categorías",
+        "units": "Unidades de medida",
+        "transfer": "Impuestos",
+        "withholding": "Retenciones",
+        "price_list": "Listas de precios",
+        "currencies": "Monedas"
+      }
+    },
+    "STOCK": {
+      "ALL": "Inventariables y no",
+      "product": "Inventariables",
+      "service": "No inventariables",
+      "COLUMN": "Inventariable",
+      "YES": "Sí",
+      "NO": "—"
+    },
     "ACTIVE": {
       "true": "Activos",
       "false": "Inactivos",
@@ -4083,7 +4230,37 @@
       "NONE": "—",
       "BY_ASSIGNEE": "Por responsable",
       "QUOTES": "Cotizaciones",
-      "WON": "Ganadas"
+      "WON": "Ganadas",
+      "DASHBOARD": {
+        "TODAY": "Hoy",
+        "PERIOD": "En el período",
+        "DECIDED": "Decididas",
+        "BY_ASSIGNEE": "Por responsable, en el período",
+        "SENT": {
+          "LABEL": "Enviadas",
+          "SUB": "esperan la respuesta del cliente"
+        },
+        "IN_PLAY": {
+          "LABEL": "Monto en juego",
+          "SUB": "borradores y enviadas"
+        },
+        "EXPIRED": {
+          "LABEL": "Vencidas",
+          "SUB": "pasó su vigencia sin respuesta"
+        },
+        "WON": {
+          "LABEL": "Aceptadas",
+          "SUB": "{count} cotizaciones"
+        },
+        "ACCEPTANCE": {
+          "LABEL": "Aceptación",
+          "SUB": "{won} de {decided} decididas"
+        },
+        "RESPONSE": {
+          "LABEL": "Respuesta del cliente",
+          "SUB": "de que se envía a que decide"
+        }
+      }
     },
     "EDITOR": {
       "FORMAT_DEFAULT_NAME": "{name} (predeterminado)",
@@ -4293,7 +4470,7 @@
     "FROM_PLAN": "Del mantenimiento «{title}»"
   },
   "FIELD": {
-    "ERROR": "No se pudo guardar. Inténtalo de nuevo.",
+    "ERROR": "No se pudo guardar",
     "ETA_OPTION": "{n} min",
     "NO_LOCATION": "Sin ubicación: revisa el permiso del navegador",
     "TITLE": "Mis visitas",
@@ -4350,7 +4527,6 @@
     "EXTRA_SENT": "Cotización enviada",
     "QTY": "Cant.",
     "OPEN_IN_APP": "Abrir en Kontrolya",
-    "ERROR": "No se pudo guardar",
     "SEND_TO_TECH": "Enviar al técnico",
     "SENT_TO_TECH": "Enlace enviado al técnico",
     "MENU": "Mis visitas",
@@ -4674,7 +4850,17 @@
     "RECEPTION": {
       "TITLE": "Recibir equipo",
       "SUBTITLE": "Busca el equipo por su identificador; si es nuevo, dalo de alta con su cliente.",
-      "NO_WORKSHOP": "Primero activa el taller en Catálogos › Taller tipos equipo.",
+      "NO_WORKSHOP": {
+        "TITLE": "Falta activar el taller",
+        "EDITOR": "Actívalo en Catálogos › Casos y servicio › Taller tipos equipo. Se crea el proceso «Servicio en taller» con sus etapas y «Mano de obra (hora)» en el Catálogo.",
+        "OTHERS": "Pídele a un administrador que lo active: hasta entonces no se puede recibir equipo."
+      },
+      "NO_TYPES": {
+        "TITLE": "Falta definir qué equipos recibe tu taller",
+        "EDITOR": "Agrega una plantilla (Vehículo, Montacargas o Computadora) o crea tu tipo en Catálogos › Casos y servicio › Taller tipos equipo. De ahí salen los datos y la hoja de recepción que se piden aquí.",
+        "OTHERS": "Pídele a un administrador que agregue una plantilla de equipo: hasta entonces no se puede recibir."
+      },
+      "NEEDS_TYPE": "Este equipo no tiene tipo: elígelo para pedirte lo que toca revisar.",
       "GO_SETUP": "Ir a Taller tipos equipo",
       "SEARCH": "Placas, número económico o serie",
       "FIND": "Buscar",

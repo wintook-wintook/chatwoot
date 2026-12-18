@@ -55,6 +55,7 @@ export default {
       services: 'caseTickets/getServices',
       categories: 'caseTickets/getCategories',
       agents: 'agents/getAgents',
+      teams: 'teams/getTeams',
     }),
     context() {
       return {
@@ -131,6 +132,7 @@ export default {
     this.$store.dispatch('caseTickets/fetchServices');
     this.$store.dispatch('caseTickets/fetchCategories');
     this.$store.dispatch('agents/get');
+    this.$store.dispatch('teams/get');
   },
   methods: {
     set(key, val) {
@@ -216,6 +218,10 @@ export default {
           ).replace(/^— /, '')}`;
         case 'assignee_id':
           return `${name}: ${this.findName(this.agents, v.assignee_id)}`;
+        case 'team_id':
+          return `${name}: ${this.findName(this.teams, v.team_id)}`;
+        case 'currency':
+          return `${name}: ${v.currency}`;
         case 'date': {
           const when =
             v.date_preset === 'custom'
@@ -485,6 +491,22 @@ export default {
             <option value="">{{ $t('CASE_TICKETS.FILTERS.ANY') }}</option>
             <option v-for="a in agents" :key="a.id" :value="a.id">
               {{ a.name }}
+            </option>
+          </select>
+        </label>
+
+        <label v-if="available.includes('team_id')" class="flex flex-col gap-1">
+          <span class="text-xs text-slate-500 dark:text-slate-400">
+            {{ fieldLabel('team_id') }}
+          </span>
+          <select
+            :value="value.team_id"
+            class="text-sm"
+            @change="set('team_id', $event.target.value)"
+          >
+            <option value="">{{ $t('CASE_TICKETS.FILTERS.ANY') }}</option>
+            <option v-for="team in teams" :key="team.id" :value="team.id">
+              {{ team.name }}
             </option>
           </select>
         </label>

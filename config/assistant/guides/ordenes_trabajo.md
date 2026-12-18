@@ -5,7 +5,7 @@ areas: [service]
 keywords: [orden de trabajo, ordenes, crear orden, tecnico, visita, programar visita, visita vencida, visitas vencidas, por programar, programadas, en ejecucion, checklist, lista de verificacion, bitacora, fotos antes despues, horas reales, horas estimadas, cronometro, materiales, refacciones, firma, conformidad, quien recibio, reporte de servicio, enviar reporte, trabajo adicional, cotizar en sitio, tecnico externo, facturable, enviar al tecnico, equipo de la orden, metricas de ordenes, retrabajos, a la primera, tiempo cobrable, horas cobrables]
 pages: [case, cases, service_cases, quotes, dispatch, field_route, maintenance, workshop_reception]
 sources: [app/javascript/dashboard/views/gestorTickets/workOrder/*.vue, app/javascript/dashboard/views/gestorTickets/CaseTicketInternalModal.vue, app/javascript/dashboard/views/gestorTickets/Index.vue, app/javascript/dashboard/helper/caseFilters.js, app/javascript/dashboard/views/gestorTickets/typeDetail/FieldWorkTab.vue]
-reviewed: 2026-12-09
+reviewed: 2026-12-17
 ---
 ## Para qué sirve
 Una orden de trabajo es un trabajo planeado para un cliente: tiene técnico (su responsable), dirección, visitas, horas, materiales y, al final, un reporte de servicio con la conformidad de quien recibió. Lo común a todos los casos está en la guía de casos.
@@ -70,7 +70,7 @@ En la computadora: «Más ▾› Cotizaciones» › «Cotizar trabajo adicional�
 - «Enviar al técnico» necesita el contacto del técnico en Ajustes › Usuarios.
 - Técnico sin usuario: en «Técnico externo» pulsa «Dar enlace», pon nombre y WhatsApp (opcional) y «Crear enlace». Luego «Enviar por WhatsApp» o «Quitar enlace». Sirve hasta que termina la visita o 7 días.
 - «Ligas para el cliente» (Copiar enlace): el seguimiento de esta orden, donde el cliente ve en qué va, confirma la visita o pide otra fecha y califica al terminar. La tarjeta dice «Confirmó la visita» o «Pide otra fecha: …».
-- El Dashboard de Órdenes (filtro «Todos los técnicos» o uno) muestra abiertas, visitas vencidas, cumplimiento, horas real vs. estimado, retrabajos, materiales facturables, «A la primera» y la calificación del cliente, por técnico y por tipo.
+- El Dashboard de Órdenes (filtro «Todos los técnicos» o uno) muestra abiertas, visitas vencidas, «Por conformidad» (terminadas que el cliente aún no acepta: no cuentan como abiertas), cumplimiento, horas real vs. estimado, retrabajos, «A la primera», la calificación del cliente y materiales facturables; abajo, por etapa, por técnico y por tipo. Las tarjetas con flechita y los números de «Abiertas» en las tablas abren su lista.
 - Una orden cerrada queda en solo lectura.
 - Si el equipo se trae al taller, la orden tiene además la pestaña «Taller» (equipo, recepción, lecturas y refacciones). Ver [[taller]].
 

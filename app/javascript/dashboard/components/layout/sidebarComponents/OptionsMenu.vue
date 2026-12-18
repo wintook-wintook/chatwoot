@@ -35,7 +35,8 @@ export default {
       }
 
       const { accounts = [] } = this.currentUser;
-      return accounts.length > 1;
+      // Cuentas alternas: el Administrador crea las suyas desde el selector, aunque solo tenga una cuenta.
+      return accounts.length > 1 || this.currentRole === 'administrator';
     },
     hideProfileForAgents() {
       return (

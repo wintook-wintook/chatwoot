@@ -22,7 +22,7 @@
 #   ai_trial_over_own  la activó con su llave conectada que ya no servía: en sus días va primero la de Kontrolya,
 #                      hasta que vuelva a guardar su llave (la integración cambia después de activarla).
 # El estado, activarla y «Permitir otra» están en Kontrolya::AiCourtesy.
-module Kontrolya::AiTrial
+module Kontrolya::AiTrial # rubocop:disable Metrics/ModuleLength -- 2026-12-18: + cuentas alternas (la lógica va en Alternates::Limits)
   KEY = 'KONTROLYA_AI_TRIAL_KEY'
   DAYS = 'KONTROLYA_AI_TRIAL_DAYS'
   LIMIT = 'KONTROLYA_AI_TRIAL_DAILY_LIMIT'
@@ -39,7 +39,12 @@ module Kontrolya::AiTrial
   # count: false para lo que se llama muchas veces y cuesta casi nada (embeddings de la base de conocimiento).
   def key_for(account, count: true)
     return nil unless account
+    return Alternates::Limits.ai_key(account, count) if account.alternate? # usa la IA de su principal
 
+    own_or_platform_key(account, count)
+  end
+
+  def own_or_platform_key(account, count)
     own = own_key(account)
     return own if own && !platform_first?(account)
     return own unless trial_on?(account) && under_limit?(account)
@@ -51,11 +56,13 @@ module Kontrolya::AiTrial
   # Ya: su llave, o la de Kontrolya en sus días y sin pasar el tope de hoy.
   def available?(account)
     return false unless account
+    return Alternates::Limits.ai_available?(account) if account.alternate?
 
     own_key(account).present? || (trial_on?(account) && under_limit?(account))
   end
 
   def status(account)
+    return status(account.parent_account).merge(alternate: true) if account.alternate? && account.parent_account
     return { source: 'own' } if own_in_use?(account)
 
     ends = trial_until(account)

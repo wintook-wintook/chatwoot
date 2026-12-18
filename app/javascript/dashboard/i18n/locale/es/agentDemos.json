@@ -1,0 +1,30 @@
+{
+  "AGENT_DEMOS": {
+    "BUTTON": "Compartir prueba",
+    "TITLE": "Compartir una prueba del agente",
+    "DESCRIPTION": "Una liga para que un prospecto platique con este agente desde su celular o computadora, sin WhatsApp ni Telegram. Las citas se simulan y cada plática queda en Conversaciones, en la bandeja «Pruebas de agentes».",
+    "NAME": "Para quién (opcional)",
+    "NAME_PLACEHOLDER": "Ej. Demo para Taller Pérez",
+    "DAYS": "Días de vigencia",
+    "DAYS_SHORT": "días",
+    "MAX_MESSAGES": "Mensajes por plática",
+    "CREATE": "Crear liga",
+    "HINT": "Al crearla se copia la liga. Si contestas en su conversación, el agente se calla y tu mensaje le sale al prospecto en la página.",
+    "EMPTY": "Todavía no hay ligas de este agente.",
+    "UNTIL": "Vence el {date}",
+    "EXPIRED": "Vencida",
+    "OFF": "Apagada",
+    "STATS": "{opens} aperturas · {chats} pláticas",
+    "COPY": "Copiar liga",
+    "COPIED": "Liga copiada",
+    "WHATSAPP": "Mandar por WhatsApp",
+    "WHATSAPP_TEXT": "Te comparto una prueba de nuestro agente {agent}: platica con él como si fueras un cliente. {url}",
+    "QR": "Código QR",
+    "EXTEND": "Alargar",
+    "TURN_OFF": "Apagar",
+    "TURN_ON": "Prender",
+    "SAVED": "Liga guardada",
+    "ERROR": "No se pudo guardar la liga",
+    "SEE_CHATS": "Ver las pláticas en Conversaciones"
+  }
+}

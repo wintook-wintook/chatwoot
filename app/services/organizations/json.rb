@@ -29,7 +29,8 @@ module Organizations::Json
       contacts: contacts(organization),
       events: events(organization), currency: named(organization.currency),
       created_by: named(organization.created_by), updated_by: named(organization.updated_by),
-      addresses: organization.addresses.includes(city: { state: :country }).map { |a| Crm::OrganizationJson.address(a) }
+      addresses: organization.addresses.includes(city: { state: :country }).map { |a| Crm::OrganizationJson.address(a) },
+      crmzeus: organization.slice(:crmzeus_id, :crmzeus_synced_at, :crmzeus_error) # CrmZeus E2: liga con CRMZeus
     )
   end
 

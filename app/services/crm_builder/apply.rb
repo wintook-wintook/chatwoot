@@ -4,6 +4,7 @@
 # deshacerlo (CrmBuilder::Undo). Nunca borra: lo que sobra se queda; apagar un módulo solo lo oculta.
 #   módulos            Kontrolya::Modules#set_enabled!
 #   tipos de caso      Cases::QuickSetup (el de «Arma tu cuenta con Dali»)
+#   taller             Workshop::Setup (al prender su módulo: «Servicio en taller» y la mano de obra)
 #   motivos / tareas   case_outcome_reasons / task_outcomes
 #   unidades / equipo  las plantillas de UnitSales::Presets y Workshop::Presets
 #   tipos de cita      CrmBuilder::Appointments (servicios y quién atiende por nombre)
@@ -52,6 +53,16 @@ class CrmBuilder::Apply
     created = setup.call[:created]
     @result['case_type_ids'] = @account.case_types.where(name: created).pluck(:id)
     list.each { |c| done(c) }
+  end
+
+  def apply_workshop_setup(list)
+    change = list.first
+    return skip(change, 'el módulo Taller no quedó prendido') unless Kontrolya::Modules.new(@account).open?('workshop')
+
+    setup = Workshop::Setup.new(@account).call
+    @result['case_type_ids'] = Array(@result['case_type_ids']) + [setup[:case_type].id] if setup[:activated]
+    @result['workshop_labor_id'] = setup[:labor].id if setup[:labor_created]
+    done(change)
   end
 
   def apply_reasons(list)
@@ -105,6 +116,9 @@ class CrmBuilder::Apply
   # Las piezas de catálogo (productos, respuestas, etiquetas, contratos, obligaciones, datos del contacto, equipos y
   # campañas en borrador) y el ejemplo para aprender (CrmBuilder::Extras).
   def apply_extras(list) = @result['extras'] = CrmBuilder::Extras.apply!(@account, @user, list, @result)
+
+  # Encuestas con preguntas propias: crea o actualiza por nombre (CrmBuilder::SurveyForms).
+  def apply_survey_forms(list) = @result['survey_forms'] = CrmBuilder::SurveyForms.apply!(@account, @user, list, @result)
 
   def apply_examples(_list) = @result['example'] = CrmBuilder::Extras.apply_example!(@account, @user, @result)
 
@@ -204,7 +218,8 @@ class CrmBuilder::Apply
   # Con los módulos como quedaron (un módulo que prendió una pieza, p. ej. Agenda avanzada, ya no sale «Apagar» al
   # volver a construir) y un mensaje de que ya se construyó (antes la plática seguía en «presiona Construir»).
   def next_draft
-    data = @blueprint.data.merge('modules' => @blueprint.data['modules'].to_h.merge(CrmBuilder::Snapshot.new(@account.reload).call['modules']))
+    modules = @blueprint.data['modules'].to_h.merge(CrmBuilder::Snapshot.new(@account.reload).call['modules'])
+    data = @blueprint.data.merge('workshop_setup' => false, 'modules' => modules)
     AccountBlueprint.create!(account_id: @account.id, user: @user, data: data, messages: @blueprint.messages + [built_message])
   end
 

@@ -40,7 +40,7 @@ RSpec.describe TrackingCampaigns::LastCall do
     expect(described_class.run(campaign, now)).to eq(1)
     expect(described_class.run(campaign, now)).to eq(0)
     expect(Motor2::LateMessage).to have_received(:deliver)
-      .with(silent, '¡Hola Mario! La promoción de Mantenimiento termina mañana. ¿Te la aparto? https://ejemplo.com/c', template: nil).once
+      .with(silent, '¡Hola Mario! La promoción de Mantenimiento termina mañana. ¿Te la aparto? https://ejemplo.com/c', template: nil, values: {}).once
   end
 
   it 'con la ventana abierta lo escribe la IA para ese contacto' do
@@ -49,5 +49,18 @@ RSpec.describe TrackingCampaigns::LastCall do
     writer = instance_double(TrackingCampaigns::ReminderWriter, for_contact: 'Mario, mañana termina tu promo')
     allow(TrackingCampaigns::ReminderWriter).to receive(:new).with(campaign, kind: 'last_call', pending: true).and_return(writer)
     expect(described_class.text_for(campaign, silent, now)).to eq('Mario, mañana termina tu promo')
+  end
+
+  it 'la plantilla sale con lo que eligió para cada variable (nombre, qué ofreces, cuándo termina, liga)' do
+    rules = { '1' => 'contact_first_name', '2' => 'offer_what', '3' => 'notice_when', '4' => 'campaign_link', '5' => 'ai' }
+            .transform_values { |source| { 'source' => source } }
+    last_call = { 'template' => 'ultimo', 'template_vars' => { 'ultimo' => rules } }
+    brief = TrackingCampaigns::Motor2Brief.brief(campaign.brief.merge('last_call' => last_call))
+    campaign.update!(brief: brief)
+    silent = tracking
+    allow(Motor2::LateMessage).to receive(:deliver).and_return(true)
+    described_class.run(campaign, now)
+    expect(Motor2::LateMessage).to have_received(:deliver)
+      .with(silent, anything, template: 'ultimo', values: { '1' => 'Mario', '2' => 'Mantenimiento', '3' => 'mañana', '4' => 'https://ejemplo.com/c' })
   end
 end

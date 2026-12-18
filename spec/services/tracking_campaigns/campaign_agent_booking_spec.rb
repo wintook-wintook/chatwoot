@@ -70,4 +70,13 @@ RSpec.describe TrackingCampaigns::CampaignAgent do
     expect(relay).to include(level: 'warning')
     expect(relay[:text]).to include('si alguien pide hablar con una persona')
   end
+
+  # 2026-12-18: con cita y la persona elegida en «Cómo platica», ya no avisa que «la bandeja no tiene agente».
+  it 'con cita y la persona elegida, la revisión queda en verde con su nombre' do
+    camp = campaign('offer')
+    camp.update!(brief: camp.brief.merge('relay' => 'agent', 'relay_user_id' => host.id))
+    described_class.new(camp, admin).save!(attend)
+    relay = TrackingCampaigns::Motor2Check.new(camp.reload).call.find { |i| i[:key] == :relay }
+    expect(relay).to include(level: 'ok', text: "Si pide hablar con una persona, lo pasa a «#{host.name}».")
+  end
 end

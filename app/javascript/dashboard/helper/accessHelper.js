@@ -82,7 +82,14 @@ export const canDispatch = access =>
 
 // Pestañas de «de quién» (Mías / No asignadas / Todas) que el rol deja ver en un
 // área: con «solo lo suyo» no hay «Todas», y «No asignadas» solo si puede tomarlas.
+// «En campaña» es de marketing: solo Administrador y Supervisor.
+const CAMPAIGN_TAB_ROLES = ['administrator', 'supervisor'];
+
 export const allowedAssigneeTabs = (access, area, tabs) => {
+  const role = access && access.role;
+  if (role && !CAMPAIGN_TAB_ROLES.includes(role)) {
+    tabs = tabs.filter(tab => tab !== 'campaign');
+  }
   if (!seesOnlyOwn(access, area)) return tabs;
   return tabs.filter(tab => {
     if (tab === 'all') return false;

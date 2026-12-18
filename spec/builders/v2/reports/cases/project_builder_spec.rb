@@ -46,6 +46,12 @@ RSpec.describe V2::Reports::Cases::ProjectBuilder do
     expect(report[:summary]).to include(budget_hours: 10.0, actual_hours: 12.0, hours_used: 120, over_budget_count: 1)
   end
 
+  it 'los que están en Entrega no cuentan como abiertos, pero se ven en su fase' do
+    project(project_due_on: 1.day.ago.to_date).update_columns(status: CaseTicket.statuses[:resolved], resolved_at: Time.current)
+    expect(report[:summary]).to include(open_count: 4, late_count: 1, in_delivery_count: 1)
+    expect(report[:stages].to_h { |s| [s[:label], s[:count]] }).to include('Ejecución' => 4, 'Entrega' => 1)
+  end
+
   it 'mide entregas a tiempo de lo terminado y agrupa por responsable' do
     expect(report[:summary]).to include(finished_count: 2, delivered_on_time_count: 1, delivered_late_count: 1,
                                         on_time_rate: 50)

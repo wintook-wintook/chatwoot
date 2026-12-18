@@ -16,9 +16,10 @@ class CrmBuilder::Undo
   def call
     ActiveRecord::Base.transaction do
       # Primero el ejemplo y las piezas de catálogo: así su caso no deja «con casos» al tipo que se creó.
-      CrmBuilder::ExtrasUndo.undo!(@account, @result['extras'], @result['example'], @report)
+      catalog_pieces
       modules
       case_types
+      workshop_labor
       outcomes(@account.case_outcome_reasons, @result['reason_ids'], :case_tickets, 'motivo')
       outcomes(@account.task_outcomes, @result['task_outcome_ids'], nil, 'resultado de tarea')
       types(UnitType, @result['unit_type_ids'], :inventory_units, 'tipo de unidad')
@@ -33,6 +34,12 @@ class CrmBuilder::Undo
   end
 
   private
+
+  # El ejemplo, las piezas de catálogo y las encuestas con preguntas propias.
+  def catalog_pieces
+    CrmBuilder::ExtrasUndo.undo!(@account, @result['extras'], @result['example'], @report)
+    CrmBuilder::SurveyForms.undo!(@account, @result['survey_forms'], @report)
+  end
 
   def modules
     access = Kontrolya::Modules.new(@account)
@@ -54,6 +61,12 @@ class CrmBuilder::Undo
         @report['undone'] << "tipo de caso «#{type.name}»"
       end
     end
+  end
+
+  # «Mano de obra (hora)» que dejó el taller al activarse; si ya se cotizó con ella, se desactiva.
+  def workshop_labor
+    item = @account.catalog_items.find_by(id: @result['workshop_labor_id'])
+    CrmBuilder::ExtrasUndo.undo_record(item, "«#{item.name}» del Catálogo", @report) if item
   end
 
   def outcomes(scope, ids, used_by, word)

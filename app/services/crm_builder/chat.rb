@@ -25,6 +25,7 @@ class CrmBuilder::Chat < Cases::Ai::BaseService
     @handoff = nil
     content = run(messages) || ai_unavailable_text('crm_builder.unavailable')
     note_request(text, content)
+    turn_on_workshop(text)
     @blueprint.add_message('assistant', content, 'ask' => @handoff)
   end
 
@@ -52,6 +53,19 @@ class CrmBuilder::Chat < Cases::Ai::BaseService
     return if @requested || !content.to_s.match?(ANNOTATED)
 
     add_request(text.to_s.squish.first(200))
+  end
+
+  ASKED_WORKSHOP = /\b(prend|activ|enciend|encend)\w*\s+(el\s+|mi\s+)?(m[óo]dulo\s+)?(de\s+)?taller\b/i
+
+  # Si pidió prender el taller y Dali lo explicó sin pasarlo al plano, se pone (2026-12-17): que no diga que al construir
+  # se prende algo que no está. Sin efecto si ya está en el plano, si lo preguntó («¿cómo prendo…?») o si dijo que no.
+  def turn_on_workshop(text)
+    return if @handoff || !text.to_s.match?(ASKED_WORKSHOP) || text.to_s.match?(/\b(no|c[óo]mo)\b/i)
+
+    data = @blueprint.data
+    asked = snapshot.dig('modules', 'workshop') ? { 'workshop_setup' => true } : { 'modules' => { 'workshop' => true } }
+    asked['modules_off'] = Array(data['modules_off']) - ['workshop']
+    @blueprint.update!(data: CrmBuilder::Plan.merge(data, asked))
   end
 
   def run(messages)

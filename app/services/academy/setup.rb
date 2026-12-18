@@ -11,7 +11,7 @@
 class Academy::Setup
   CHECKS = %w[company sector dali_ready whatsapp team roles inbox_members case_stages close_reasons task_outcomes
               canned_responses whatsapp_templates working_hours catalog budget contacts_import
-              avatar signature google phone dali].freeze
+              avatar signature google phone dali alternates].freeze
 
   def initialize(account:, user:)
     @account = account
@@ -39,6 +39,9 @@ class Academy::Setup
   def whatsapp? = whatsapp_inboxes.exists?
 
   def team? = @account.account_users.count > 1
+
+  # Cuentas alternas (2026-12-18): ya tiene una para practicar (o esta misma es una alterna).
+  def alternates? = @account.alternate? || @account.alternate_accounts.exists?
 
   # Cada compañero que no es administrador tiene su rol elegido (no el de por omisión).
   def roles?

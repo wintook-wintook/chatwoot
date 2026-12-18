@@ -83,6 +83,17 @@ RSpec.describe 'Workshop API' do
     expect(receive_equipment(meter_value: 40_000)['warnings'].first['lower_reading']).to include('40000')
   end
 
+  it 'sin plantillas no se puede recibir; un equipo nuevo o registrado sin tipo pide elegirlo' do
+    expect(receive_equipment(asset: { equipment_type_id: nil })['error']).to eq('Elige el tipo de equipo.')
+    old = account.customer_assets.create!(contact: contact, name: 'Versa', identifier: 'XYZ-9')
+    expect(receive_equipment(asset: { identifier: 'XYZ-9', equipment_type_id: nil })['error']).to eq('Elige el tipo de equipo.')
+    expect(receive_equipment(asset: { identifier: 'XYZ-9' })['case_ticket_id']).to be_present
+    expect(old.reload.equipment_type).to eq(vehicle)
+
+    vehicle.update!(active: false)
+    expect(receive_equipment['error']).to include('Taller tipos equipo')
+  end
+
   it 'el cliente reporta los km desde su portal' do
     order = CaseTicket.find(receive_equipment['case_ticket_id'])
     link = ClientPortalLink.for!(account: account, contact: contact)

@@ -29,6 +29,8 @@
 #  suspension_reason  :string(250)
 #  website            :string
 #  withholds_taxes    :boolean          default(FALSE), not null
+#  erp_id             :string
+#  erp_synced_at      :datetime
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #  account_id         :bigint           not null
@@ -48,6 +50,7 @@
 # Indexes
 #
 #  index_organizations_internal_use              (account_id) WHERE internal_use
+#  index_organizations_on_erp_id                 (account_id,erp_id) UNIQUE WHERE (erp_id IS NOT NULL)
 #  index_organizations_on_account_id             (account_id)
 #  index_organizations_on_account_id_and_stage   (account_id,stage)
 #  index_organizations_on_account_id_and_tax_id  (account_id,tax_id) UNIQUE WHERE (tax_id IS NOT NULL)
@@ -156,16 +159,26 @@ class Organization < ApplicationRecord
   end
 
   # reason: la regla automática que lo hizo (Organizations::StageRules); sin ella, a mano.
-  def change_stage!(new_stage, user, reason: nil)
+  # data: lo extra del evento (CrmZeus E2: crmzeus_id y notas del alta en Kontrolya CRM Administrativo).
+  def change_stage!(new_stage, user, reason: nil, data: {})
     return if stage == new_stage.to_s
 
+    ensure_can_go_back_to_prospect!(new_stage)
     from = stage
     self.stage = new_stage
     self.became_customer_at ||= Time.current if customer?
     transaction do
       save!
-      events.create!(user: user, action: 'stage', data: { from: from, to: stage, reason: reason }.compact)
+      events.create!(user: user, action: 'stage', data: { from: from, to: stage, reason: reason }.compact.merge(data))
     end
+  end
+
+  # CrmZeus E2: un cliente ligado a Kontrolya CRM Administrativo no regresa a prospecto (allá ya es cliente).
+  def ensure_can_go_back_to_prospect!(new_stage)
+    return unless new_stage.to_s == 'prospect' && crmzeus_id.present?
+
+    errors.add(:base, I18n.t('organizations.errors.crmzeus_linked'))
+    raise ActiveRecord::RecordInvalid, self
   end
 
   # «Estatus» en palabras (Dali, agentes): «activa», «morosa»…

@@ -70,7 +70,9 @@ module Motor2::AppointmentNotice
     message = campaign_text || Motor2::VoiceText.call(config, text(tracking, meeting, kind)) # con la voz de la empresa o del agente
     message = Booking::VideoLink.with_line(message, meeting) if kind.to_s == 'reminder' # videollamada: con su liga
     template = TrackingCampaigns::AppointmentReminder.template(tracking) || config.function.appointment_notice[:template]
-    sent = Motor2::LateMessage.deliver(tracking, message, template: template)
+    # «No llegó» usa la misma plantilla, pero dice otra cosa: ahí la llena la IA.
+    values = kind.to_s == 'reminder' ? TrackingCampaigns::AppointmentReminder.template_values(tracking, meeting) : {}
+    sent = Motor2::LateMessage.deliver(tracking, message, template: template, values: values)
     not_sent(tracking, meeting, kind) unless sent
   end
 

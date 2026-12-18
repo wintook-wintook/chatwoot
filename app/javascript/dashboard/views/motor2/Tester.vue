@@ -4,8 +4,10 @@
 // fuente consultó y qué encontró, qué dato guardó, qué oferta dio, qué revisó el código.
 // La memoria del cliente (datos, escalón, cita) va y viene en cada turno.
 import Motor2AgentsAPI from 'dashboard/api/motor2Agents';
+import ShareDemoButton from 'dashboard/components/agentDemos/ShareDemoButton.vue'; // liga de prueba para prospectos
 
 export default {
+  components: { ShareDemoButton },
   props: {
     templateId: { type: Number, default: null },
     // () => payload de la ficha en la pantalla.
@@ -127,6 +129,7 @@ export default {
       class="flex items-center justify-between px-3 py-2 border-b border-slate-100 dark:border-slate-700"
     >
       <span class="text-sm font-medium">{{ t('TITLE') }}</span>
+      <ShareDemoButton :agent-id="templateId" class="ml-auto mr-2" />
       <woot-button
         variant="clear"
         size="tiny"

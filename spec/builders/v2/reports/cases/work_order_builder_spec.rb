@@ -38,8 +38,9 @@ RSpec.describe V2::Reports::Cases::WorkOrderBuilder do
     CaseTicket.create!(account: account, title: 'Falla', contact: contact, case_type: soporte) # no cuenta
   end
 
+  # 2026-12-17: abiertas = pendientes (como la Lista); las que esperan conformidad van aparte.
   it 'resume lo abierto como foto de hoy' do
-    expect(report[:summary]).to include(open_count: 5, to_schedule_count: 1, awaiting_signoff_count: 3,
+    expect(report[:summary]).to include(open_count: 2, to_schedule_count: 1, awaiting_signoff_count: 3,
                                         overdue_visits_count: 1)
   end
 
@@ -64,7 +65,7 @@ RSpec.describe V2::Reports::Cases::WorkOrderBuilder do
 
   it 'agrupa por técnico y por tipo, y las etapas por columna' do
     row = report[:by_assignee].first
-    expect(row).to include(id: tech.id, name: 'Técnica', finished_count: 3, open_count: 5, on_time_rate: 50)
+    expect(row).to include(id: tech.id, name: 'Técnica', finished_count: 3, open_count: 2, on_time_rate: 50)
     expect(report[:by_type].first).to include(name: 'Visita técnica')
     expect(report[:stages].pluck(:label)).to include('Por programar', 'Programada', 'Terminada')
   end
@@ -73,6 +74,6 @@ RSpec.describe V2::Reports::Cases::WorkOrderBuilder do
     since = 2.days.ago.to_i.to_s
     scoped = described_class.new(account: account, params: { since: since, until: Time.current.to_i.to_s }).build
     expect(scoped[:summary][:finished_count]).to eq(2)
-    expect(scoped[:summary][:open_count]).to eq(5)
+    expect(scoped[:summary][:open_count]).to eq(2)
   end
 end

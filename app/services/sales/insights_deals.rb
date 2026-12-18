@@ -16,15 +16,23 @@ module Sales::InsightsDeals
   end
 
   def deal_filter(scope, filter, ids)
+    return committed_deals(scope, filter) if filter.start_with?('committed')
+
     case filter
     when 'closing_this_week' then scope.where(expected_close_at: today.all_week).order(:expected_close_at)
     when 'overdue' then scope.where(expected_close_at: ...today).order(:expected_close_at)
-    when 'committed_overdue' then scope.where.not(committed_at: nil).where(expected_close_at: ...today)
     when 'stale' then scope.where(id: stale_ids(ids))
     when 'top_open' then scope.order(Arel.sql('amount DESC NULLS LAST'))
     when 'won_recent' then scope.order(outcome_at: :desc)
     else scope.where(expected_close_at: today.all_month).order(Arel.sql('amount DESC NULLS LAST'))
     end
+  end
+
+  # Como la pestaña «Comprometidas» del Dashboard: por la fecha que prometió el cliente.
+  def committed_deals(scope, filter)
+    scope = scope.committed_open.without_internal_use(@account).order(:expected_close_at)
+    dates = { 'committed_this_week' => today..today.end_of_week, 'committed_overdue' => ...today }[filter]
+    dates ? scope.where(expected_close_at: dates) : scope
   end
 
   def stale_ids(ids)
@@ -50,8 +58,7 @@ module Sales::InsightsDeals
   # Lo comprometido por el cliente, por tipo de oportunidad (como «Dinero en juego» › Comprometido por tipo, 2026-12-04):
   # sin lo de Uso interno, por moneda; overdue = lo de fecha prometida ya pasada.
   def committed_by_type(open)
-    internal = @account.internal_org_ids
-    open = open.where('case_tickets.organization_id IS NULL OR case_tickets.organization_id NOT IN (?)', internal) if internal.any?
+    open = open.without_internal_use(@account)
     names = @account.case_types.pluck(:id, :name).to_h
     keys = %i[open_count open_amount committed_count committed_amount committed_overdue]
     open.group(:case_type_id, :currency).pluck(:case_type_id, :currency, *committed_sums).map do |row|

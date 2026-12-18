@@ -32,6 +32,7 @@ const WITH_ITEMS = [
   'unit_types',
   'equipment_types',
   'surveys',
+  'survey_forms',
   'appointment_types',
   'agents',
   'requests',
@@ -90,12 +91,26 @@ export default {
       return {
         unit_sales: !!fresh('unit_types'),
         workshop: !!fresh('equipment_types'),
-        surveys: !!fresh('surveys'),
+        surveys:
+          !!fresh('surveys') ||
+          (this.state.changes || []).some(c => c.area === 'survey_forms'),
         // Un tipo de cita nuevo con página de reservas prende Agenda avanzada.
         booking_pro: (this.plan.appointment_types || []).some(
           a => a.public && !haveTypes.includes(a.name.toLowerCase())
         ),
       };
+    },
+    // Al construir se activa el taller y nadie ha dicho qué equipos recibe: sin eso no podrá recibir.
+    workshopNeedsTypes() {
+      const setup = (this.state.changes || []).some(
+        c => c.area === 'workshop_setup'
+      );
+      const now = (this.state.snapshot && this.state.snapshot.workshop) || {};
+      return (
+        setup &&
+        !(this.plan.equipment_types || []).length &&
+        !now.equipment_types
+      );
     },
     accountId() {
       return this.$route.params.accountId;
@@ -134,6 +149,16 @@ export default {
   methods: {
     t(key, params) {
       return this.$t(`CRM_BUILDER.${key}`, params);
+    },
+    // Encuesta con preguntas propias (2026-12-18): se crea, se actualiza o ya la tiene igual.
+    formStatus(form) {
+      const change = (this.state.changes || []).find(
+        c =>
+          c.area === 'survey_forms' &&
+          String(c.name).toLowerCase() === form.name.toLowerCase()
+      );
+      if (!change) return 'HAVE';
+      return change.action === 'update' ? 'UPDATE' : 'NEW';
     },
     isNew(area, key) {
       return !!this.newNames[`${area}:${String(key).toLowerCase()}`];
@@ -403,6 +428,40 @@ export default {
       </span>
     </div>
 
+    <!-- Encuestas con sus preguntas (2026-12-18) -->
+    <div v-if="(plan.survey_forms || []).length" data-test="plan-survey_forms">
+      <h3 class="m-0 mb-1 text-sm font-medium">
+        {{ t('SECTIONS.survey_forms') }}
+      </h3>
+      <div
+        v-for="(form, i) in plan.survey_forms"
+        :key="form.name"
+        class="flex items-start justify-between gap-2 py-1 text-sm border-b border-slate-50 dark:border-slate-700"
+      >
+        <span class="flex-1 min-w-0">
+          <span class="font-medium">{{ form.name }}</span>
+          <span
+            class="ml-1 text-xs"
+            :class="
+              formStatus(form) === 'HAVE' ? 'text-slate-500' : 'text-green-700'
+            "
+          >
+            {{ t(formStatus(form)) }}
+          </span>
+          <span class="block text-xs text-slate-500">
+            {{ t('QUESTIONS_COUNT', { n: form.questions.length }) }}
+          </span>
+        </span>
+        <button
+          type="button"
+          class="text-xs text-slate-400 hover:text-red-600"
+          @click="remove('survey_forms', i)"
+        >
+          {{ t('REMOVE') }}
+        </button>
+      </div>
+    </div>
+
     <!-- Tipos de cita (con sus servicios y quién atiende) -->
     <div v-if="(plan.appointment_types || []).length">
       <h3 class="m-0 mb-1 text-sm font-medium">
@@ -604,6 +663,13 @@ export default {
           {{ change.label }}
         </li>
       </ul>
+      <p
+        v-if="workshopNeedsTypes"
+        class="m-0 mb-2 text-xs text-amber-700"
+        data-test="workshop-needs-types"
+      >
+        {{ t('WORKSHOP_NEEDS_TYPES', { name }) }}
+      </p>
       <woot-button
         :disabled="!state.changes.length"
         :is-loading="building"

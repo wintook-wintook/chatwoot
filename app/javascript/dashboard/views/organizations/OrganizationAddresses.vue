@@ -35,6 +35,7 @@ export default {
     organizationId: { type: Number, required: true },
     canEdit: { type: Boolean, default: false },
   },
+  emits: ['crmzeusSynced'], // CrmZeus E4: la ficha muestra la liga y el error
   data() {
     return {
       addresses: [],
@@ -88,6 +89,7 @@ export default {
         );
         if (this.editing.id) address.id = this.editing.id;
         await OrganizationsAPI.saveAddress(this.organizationId, address);
+        if (this.editing.is_primary) await this.syncCrmzeus();
         this.editing = null;
         this.fetch();
       } catch (error) {
@@ -96,6 +98,29 @@ export default {
         );
       } finally {
         this.saving = false;
+      }
+    },
+    // CrmZeus E3: el domicilio principal es el de Kontrolya CRM Administrativo; el servidor ignora a los prospectos.
+    async syncCrmzeus() {
+      try {
+        const { data } = await OrganizationsAPI.syncCrmzeus(
+          this.organizationId
+        );
+        this.$emit('crmzeusSynced', { key: data.key, crmzeus: data.crmzeus });
+        if (data.crmzeus_notes?.length)
+          useAlert(
+            this.$t('ORGANIZATIONS.CRMZEUS_NOTES', {
+              notes: data.crmzeus_notes.join('; '),
+            })
+          );
+      } catch (error) {
+        const data = error?.response?.data || {};
+        if (data.crmzeus)
+          this.$emit('crmzeusSynced', {
+            key: data.key,
+            crmzeus: data.crmzeus,
+          });
+        useAlert(data.error || this.$t('ORGANIZATIONS.ERROR'));
       }
     },
     async remove(address) {

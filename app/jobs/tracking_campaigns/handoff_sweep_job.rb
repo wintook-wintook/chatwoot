@@ -17,6 +17,7 @@ class TrackingCampaigns::HandoffSweepJob < ApplicationJob
   LOOKBACK = 30.days
 
   def perform(now = Time.current)
+    TrackingCampaigns::QuietLeads.call(now) # Conseguir prospectos: le interesa y dejó de contestar las preguntas
     pending.find_each do |tracking|
       sweep(tracking, now)
     rescue StandardError => e

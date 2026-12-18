@@ -5,10 +5,11 @@
 -->
 <script>
 import ChannelSelect from './ChannelSelect.vue';
+import InfoTip from 'dashboard/components/widgets/InfoTip.vue';
 
 export default {
   name: 'CampaignBasics',
-  components: { ChannelSelect },
+  components: { ChannelSelect, InfoTip },
   props: {
     name: { type: String, default: '' },
     // El nombre que se arma solo si lo deja vacío.
@@ -34,7 +35,10 @@ export default {
 <template>
   <div class="flex flex-col gap-4">
     <label class="block mb-0">
-      <span class="field-label">{{ t('NAME') }}</span>
+      <span class="field-label">
+        {{ t('NAME') }}
+        <InfoTip v-if="!nameHint" :text="t('NAME_HINT')" />
+      </span>
       <input
         :value="name"
         type="text"
@@ -44,8 +48,9 @@ export default {
         data-test="campaign-name"
         @input="$emit('update:name', $event.target.value)"
       />
-      <span class="block text-xs text-slate-500">
-        {{ nameHint || t('NAME_HINT') }}
+      <!-- Comunicar: el nombre sale en los mensajes; eso se queda a la vista -->
+      <span v-if="nameHint" class="block text-xs text-slate-500">
+        {{ nameHint }}
       </span>
     </label>
     <ChannelSelect
@@ -55,7 +60,10 @@ export default {
       @input="$emit('update:inboxId', $event)"
     />
     <label v-if="!noWhat" class="block mb-0">
-      <span class="field-label">{{ t('WHAT') }}</span>
+      <span class="field-label">
+        {{ t('WHAT') }}
+        <InfoTip :text="t('WHAT_HINT')" />
+      </span>
       <input
         :value="what"
         type="text"
@@ -65,7 +73,6 @@ export default {
         data-test="campaign-what"
         @input="$emit('update:what', $event.target.value)"
       />
-      <span class="block text-xs text-slate-500">{{ t('WHAT_HINT') }}</span>
     </label>
   </div>
 </template>

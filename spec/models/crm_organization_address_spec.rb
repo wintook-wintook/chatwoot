@@ -80,4 +80,24 @@ RSpec.describe CrmOrganizationAddress do
     expect(record).not_to be_valid
     expect(record.errors[:city]).to be_present
   end
+
+  # CrmZeus 2026-12-17 — ligado a Kontrolya CRM Administrativo, el domicilio exige calle y ciudad (vacíos no se mandan).
+  describe 'domicilio de un cliente ligado a CRMZeus' do
+    let(:customer) { Organization.create!(account: account, name: 'Cliente ligado', stage: :customer, crmzeus_id: 15_883) }
+
+    it 'no deja vaciar la calle ni la ciudad del domicilio' do
+      home = customer.addresses.create!(account: account, is_primary: true, street: 'Av. Juárez', city: torreon)
+
+      expect(home.update(street: ' ')).to be(false)
+      expect(home.errors.full_messages).to include(I18n.t('organizations.errors.crmzeus_street_required'))
+      expect(home.reload.update(city: nil)).to be(false)
+      expect(home.errors.full_messages).to include(I18n.t('organizations.errors.crmzeus_city_required'))
+    end
+
+    it 'no aplica a los consignatarios ni a organizaciones sin liga' do
+      expect(customer.addresses.create(account: account, consignee_name: 'Bodega')).to be_persisted
+      prospect = Organization.create!(account: account, name: 'Sin liga')
+      expect(prospect.addresses.create(account: account, is_primary: true)).to be_persisted
+    end
+  end
 end

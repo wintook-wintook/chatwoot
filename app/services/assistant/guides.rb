@@ -4,11 +4,12 @@
 # prompt: las busca (search_guides) y lee solo la que necesita (read_guide).
 #
 # De dónde salen (`all`):
+# De los dos lugares, la más nueva de cada una (Assistant::GuidePortalSource.newest):
 # 1. Del Centro de ayuda «Guías de Dali» (Assistant::GuidePublisher.portal, slug `ayuda-dali`):
 #    sus artículos publicados en español con meta.guide_key. Es el mismo portal para TODAS las
 #    cuentas: se busca solo por su slug, nunca por Current.account ni por un id de cuenta.
-# 2. Si no hay portal (o no tiene guías): de los archivos config/assistant/guides/*.md
-#    (`load_files`), que también son la fuente de `rake assistant:guides:publish`.
+# 2. De los archivos config/assistant/guides/*.md (`load_files`): las que el portal no tiene o tiene
+#    viejas. También son la fuente de `rake assistant:guides:publish`.
 #
 # Cada archivo empieza con una cabecera YAML (en el portal va en article.meta):
 #   ---
@@ -19,6 +20,7 @@
 #   pages: [cases, pipeline]        # pantallas de open_page que menciona
 #   category: Primeros pasos        # opcional: categoría en el Centro de ayuda (Assistant::GuidePublisher)
 #   sources: [app/javascript/dashboard/routes/dashboard/contracts/**/*.vue]  # el código que explica
+#   part_of: campanas_eventos       # opcional: guía general de la que es parte (una guía larga dividida por temas)
 #   reviewed: 2026-11-14            # última revisión contra las pantallas (aunque no cambiara el texto)
 #   ---
 #   ## Para qué sirve …
@@ -39,7 +41,7 @@ module Assistant::Guides
                  dali favor ayuda ayudas usar uso creo crear cambio cambiar cambia pongo poner marco marcar
                  doy hago donde].freeze
 
-  Guide = Struct.new(:key, :title, :areas, :keywords, :pages, :body, :category, :sources, :reviewed,
+  Guide = Struct.new(:key, :title, :areas, :keywords, :pages, :body, :category, :sources, :reviewed, :part_of,
                      keyword_init: true) do
     def visible_to?(grant)
       areas.empty? || areas.any? { |area| grant.allowed?(area) }
@@ -48,6 +50,8 @@ module Assistant::Guides
     def summary
       body[/^##[^\n]*\n+([^\n]+)/, 1].to_s.truncate(160)
     end
+
+    def family = part_of.presence || key
   end
 
   module_function
@@ -66,18 +70,15 @@ module Assistant::Guides
     guide if guide&.visible_to?(grant)
   end
 
-  # → [{ key:, title:, summary: }] de las que mejor coinciden (nada si ninguna).
+  # → [{ key:, title:, summary:, related: }] de las que mejor coinciden (nada si ninguna).
+  # Las partes de una guía dividida (part_of) ocupan un solo lugar: Assistant::GuideFamily.
   def search(text, grant, limit: MAX_RESULTS)
     words = words_of(text)
     return [] if words.empty?
 
-    scored = all.select { |g| g.visible_to?(grant) }.filter_map do |guide|
-      score = score(guide, words)
-      [guide, score] if score >= MIN_SCORE
-    end
-    scored.sort_by { |(_g, score)| -score }.first(limit).map do |(guide, _score)|
-      { key: guide.key, title: guide.title, summary: guide.summary }
-    end
+    scored = Assistant::GuideFamily.scored(all.select { |g| g.visible_to?(grant) }, words)
+    best = scored.select { |(_p, score)| score >= MIN_SCORE }.sort_by { |(_p, score)| -score }.first(limit)
+    best.map { |(parts, _score)| Assistant::GuideFamily.result(parts, words) }
   end
 
   def normalize(text)
@@ -115,11 +116,9 @@ module Assistant::Guides
   end
 
   def load_all
-    guides = load_portal
-    return guides if guides.any?
-
-    warn_once("[Assistant::Guides] sin portal #{Assistant::GuidePublisher.portal_slug}: usando archivos")
-    load_files
+    portal = load_portal
+    warn_once("[Assistant::Guides] sin portal #{Assistant::GuidePublisher.portal_slug}: usando archivos") if portal.empty?
+    Assistant::GuidePortalSource.newest(portal, load_files)
   end
 
   # Las guías del portal «Guías de Dali» (Assistant::GuidePortalSource).
@@ -160,6 +159,6 @@ module Assistant::Guides
     lists = %w[areas keywords pages sources].index_with { |field| Array(meta[field]).map(&:to_s) }
     Guide.new(key: meta['key'].to_s, title: meta['title'].to_s, **lists.symbolize_keys,
               category: meta['category'].to_s.presence, reviewed: meta['reviewed'].to_s.presence,
-              body: raw.sub(FRONT_MATTER, '').strip)
+              part_of: meta['part_of'].to_s.presence, body: raw.sub(FRONT_MATTER, '').strip)
   end
 end

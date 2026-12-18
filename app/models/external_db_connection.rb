@@ -10,22 +10,28 @@
 #
 # Table name: external_db_connections
 #
-#  id             :bigint           not null, primary key
-#  active         :boolean          default(TRUE), not null
-#  company_suffix :string
-#  database       :string           not null
-#  engine         :integer          default("firebird"), not null
-#  erp_type       :integer          default("generic"), not null
-#  host           :string           not null
-#  name           :string           not null
-#  options        :jsonb            not null
-#  password       :string
-#  port           :integer          not null
-#  read_only      :boolean          default(TRUE), not null
-#  username       :string
-#  created_at     :datetime         not null
-#  updated_at     :datetime         not null
-#  account_id     :bigint           not null
+#  id                     :bigint           not null, primary key
+#  active                 :boolean          default(TRUE), not null
+#  company_suffix         :string
+#  complementary_database :string
+#  crm_database           :string
+#  crm_host               :string
+#  crm_password           :string
+#  crm_port               :integer
+#  crm_username           :string
+#  database               :string           not null
+#  engine                 :integer          default("firebird"), not null
+#  erp_type               :integer          default("generic"), not null
+#  host                   :string           not null
+#  name                   :string           not null
+#  options                :jsonb            not null
+#  password               :string
+#  port                   :integer          not null
+#  read_only              :boolean          default(TRUE), not null
+#  username               :string
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  account_id             :bigint           not null
 #
 # Indexes
 #
@@ -38,7 +44,6 @@ class ExternalDbConnection < ApplicationRecord
   enum engine: { firebird: 0, mssql: 1 }
   # Tipo de ERP → determina la librería de consultas a sembrar (F6).
   enum erp_type: { generic: 0, sae: 1, microsip: 2, contpaq: 3, mybusiness: 4 }, _prefix: :erp # 4: CrmZeus S0
-  has_many :crm_settings, dependent: :nullify # CrmZeus S0: la que usa CrmZeus para sincronizar
 
   validates :name, presence: true, uniqueness: { scope: :account_id }
   validates :engine, presence: true

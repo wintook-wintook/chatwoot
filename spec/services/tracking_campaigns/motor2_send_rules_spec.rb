@@ -296,7 +296,8 @@ RSpec.describe 'Motor2 campaign send rules' do # rubocop:disable RSpec/DescribeC
       camp = campaign
       tracking(camp, status: 'completed', outcome: 'relayed: a Ana', interested_at: 1.hour.ago)
       data = TrackingCampaigns::Motor2Results.new(camp).call
-      expect(data[:kind]).to include(what: 'Mantenimiento', interested: 1, relayed: 1, achieved: 0)
+      # 2026-12-18: pasado a alguien cuenta como logrado (antes solo en Conseguir prospectos).
+      expect(data[:kind]).to include(what: 'Mantenimiento', interested: 1, relayed: 1, achieved: 1)
     end
 
     it 'Recordar: pagaron, sin pagar y lo que falta por cobrar' do

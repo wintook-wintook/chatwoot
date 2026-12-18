@@ -10,7 +10,7 @@ class Sales::Insights
 
   class Denied < StandardError; end
 
-  DEAL_FILTERS = %w[closing_this_week closing_this_month overdue committed_overdue stale top_open won_recent].freeze
+  DEAL_FILTERS = %w[closing_this_week closing_this_month overdue committed committed_this_week committed_overdue stale top_open won_recent].freeze
   LIMIT = 8
 
   def initialize(account:, user:, grant:, zone: Time.zone)
@@ -50,10 +50,12 @@ class Sales::Insights
   # ── Salud del embudo ────────────────────────────────────────────────────────────
   def pipeline_health(seller_id: nil)
     ids = user_ids(seller_id)
-    open = open_opportunities(ids)
+    open = open_opportunities(ids).without_internal_use(@account) # como «Dinero en juego» del Dashboard
+    promised = open.committed_open.where(expected_close_at: ...today)
+    estimated = open.where(committed_at: nil).where(expected_close_at: ...today)
     { seller: seller_name(ids), open_count: open.count, open_value: money_rows(open), stages: stage_counts(open),
-      committed_overdue: deal_rows(open.where.not(committed_at: nil).where(expected_close_at: ...today)),
-      close_overdue: deal_rows(open.where(committed_at: nil).where(expected_close_at: ...today)),
+      committed_overdue_count: promised.count, committed_overdue: deal_rows(promised.order(:expected_close_at)), # la lista va con tope
+      close_overdue_count: estimated.count, close_overdue: deal_rows(estimated.order(:expected_close_at)),
       without_close_date: open.where(expected_close_at: nil).count, stale: stale_block(ids),
       committed_by_type: committed_by_type(open) }
   end

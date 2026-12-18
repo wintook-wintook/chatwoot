@@ -23,6 +23,10 @@ export default {
     facts: { type: Boolean, default: false },
     isWhatsapp: { type: Boolean, default: false },
     factLine: { type: Function, default: () => '' },
+    // El descanso de la campaña (en pantalla): cuenta cuántos no la recibirán (counts.resting).
+    restDays: { type: Number, default: 0 },
+    restAllChannels: { type: Boolean, default: false },
+    campaignId: { type: [Number, String], default: null },
   },
   emits: ['update:excluded', 'loaded', 'loading'],
   data() {
@@ -103,6 +107,9 @@ export default {
         page: this.page,
         per_page: PER_PAGE,
         facts: this.facts ? 1 : undefined,
+        rest_days: this.restDays || undefined,
+        rest_all_channels: this.restAllChannels || undefined,
+        campaign_id: this.campaignId || undefined,
         ...extra,
       };
     },

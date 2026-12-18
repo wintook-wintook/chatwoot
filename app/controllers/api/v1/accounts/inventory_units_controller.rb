@@ -9,6 +9,7 @@
 #   POST   /inventory_units/import             file + unit_type_id (UnitSales::Csv)
 class Api::V1::Accounts::InventoryUnitsController < Api::V1::Accounts::BaseController
   PER_PAGE = 50
+  XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'.freeze
   FIELDS = [:unit_type_id, :code, :custom_title, :status, :price, :currency, :description, :location, :map_url,
             :owner_contact_id, :listed_on, { values: {} }].freeze
 
@@ -68,23 +69,35 @@ class Api::V1::Accounts::InventoryUnitsController < Api::V1::Accounts::BaseContr
     render json: { inventory_unit: unit_json(@unit) }
   end
 
+  # format_type=xlsx: un Excel (el que ofrece la pantalla); si no, CSV.
   def export
     type = type_scope.find(params[:unit_type_id])
-    csv = UnitSales::Csv.new(Current.account, type).export
-    send_data "\uFEFF#{csv}", filename: "#{type.plural_name.parameterize}.csv", type: 'text/csv'
+    file = UnitSales::Csv.new(Current.account, type)
+    name = type.plural_name.parameterize
+    return send_data(file.xlsx, filename: "#{name}.xlsx", type: XLSX) if params[:format_type] == 'xlsx'
+
+    send_data "\uFEFF#{file.export}", filename: "#{name}.csv", type: 'text/csv'
   end
 
+  # Excel o CSV (UnitSales::Import). preview=true: qué reconoció y cuántas entrarían, sin guardar. mapping (JSON): lo que el
+  # usuario corrigió de cada columna { "0": "code", "4": "" }.
   def import
     type = type_scope.find_by(id: params[:unit_type_id])
     return render(json: { error: 'Elige el tipo de unidad.' }, status: :unprocessable_entity) unless type
     return render(json: { error: 'Falta el archivo.' }, status: :unprocessable_entity) if params[:file].blank?
 
-    render json: UnitSales::Csv.new(Current.account, type).import(params[:file].read, user: current_user)
-  rescue CSV::MalformedCSVError => e
+    import = UnitSales::Import.new(Current.account, type, params[:file].read, user: current_user, mapping: import_mapping)
+    render json: params[:preview].to_s == 'true' ? import.preview : import.call
+  rescue UnitSales::Import::Invalid, JSON::ParserError => e
     render json: { error: e.message }, status: :unprocessable_entity
   end
 
   private
+
+  def import_mapping
+    data = JSON.parse(params[:mapping]) if params[:mapping].present?
+    data if data.is_a?(Hash)
+  end
 
   def type_scope = UnitType.where(account_id: Current.account.id)
 

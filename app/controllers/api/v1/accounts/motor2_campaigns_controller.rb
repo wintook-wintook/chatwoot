@@ -39,7 +39,7 @@ class Api::V1::Accounts::Motor2CampaignsController < Api::V1::Accounts::BaseCont
   # Encuesta (tipo del caso por calificación baja) y Recordar (de qué contratos).
   def kind_lists
     { case_types: names(Current.account.case_types.active), contract_types: names(Current.account.contract_types),
-      signatures: EmailSignatures::Campaign.options(Current.account),
+      opportunity_types: names(TrackingCampaigns::LeadOptions.types(Current.account)), signatures: EmailSignatures::Campaign.options(Current.account),
       touch_defaults: TrackingCampaigns::CampaignAgent.touch_defaults(Current.account) }
   end
 

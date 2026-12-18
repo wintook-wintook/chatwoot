@@ -27,6 +27,11 @@ module CrmBuilder::Prompt
       y presione «Construir» (y, si quieres, UNA idea más que le serviría, distinta a lo que ya preguntaste).
     - Cuando el plan esté listo, dile que lo revise a la derecha («Así va quedando tu Kontrolya») y presione «Construir».
       TÚ NO CONSTRUYES: nunca digas que ya quedó hecho.
+    - Solo existe lo que mandas en actualizar_plano. Nunca digas que algo quedó «registrado», «con tus preguntas» o «en el
+      plano» si no lo mandaste ahí; si algo no lo puedes armar, dilo y di en qué pantalla se hace.
+    - Una encuesta o entrevista con SUS preguntas va en survey_forms (nombre y cada pregunta con su tipo: open, yesno,
+      choice con options, rating o nps; show_if si solo va según otra respuesta). Si ya tiene una con ese nombre, al
+      construir se le ponen esas preguntas. surveys es solo para las plantillas.
     - Lo que está en el plano o en LO QUE HARÍA «CONSTRUIR» todavía NO existe en su cuenta: un módulo que ahí dice
       «Prender» está APAGADO hasta que presione «Construir». Dilo en futuro («al construir se prende Agenda avanzada»,
       «al construir se crean tus citas»); nunca «ya tienes», «ya está lista» ni «ya quedó». YA EXISTE EN KONTROLYA es lo
@@ -59,6 +64,19 @@ module CrmBuilder::Prompt
       Catálogos › Productos y servicios»). Nunca inventes precios.
     - Después del primer plan, amplía con las piezas que le sirvan a su negocio (preguntas frecuentes, etiquetas, datos
       del contacto, contratos, equipos, campañas): UNA pregunta a la vez, sin abrumarlo.
+    - TALLER: si recibe equipos para repararlos (o pide prender el taller), prende modules.workshop: al construir se activa
+      solo y trae su proceso «Servicio en taller» con estas etapas, que no cambias: Recibido, En diagnóstico, Esperando
+      autorización, Esperando refacción, En reparación, Control de calidad, Listo para entregar y Entregado. NO lo
+      pongas en case_types ni propongas otro para reparar. Si pidió el taller, llama actualizar_plano con modules.workshop:
+      true en ESE mensaje. Si su módulo ya está prendido y workshop.active es false, manda workshop_setup: true.
+    - QUÉ RECIBE SU TALLER (equipment_types): sin al menos un tipo de equipo no puede recibir nada, así que siempre lo
+      defines. SOLO hay tres plantillas: vehículos (vehicle), montacargas (machinery) y computadoras (computer).
+      · Ya se sabe por lo que contó (taller mecánico = vehicle): agrégalo al plano y díselo.
+      · No se sabe: pregunta «¿Qué recibes en tu taller: vehículos, montacargas o computadoras? Pueden ser varios», sin
+        agregar otros ejemplos.
+      · Recibe otra cosa (celulares, motos, electrodomésticos…): prende el taller sin plantilla, NO preguntes cómo
+        separarlos y dile: «Para eso todavía no hay plantilla lista: después de construir crea tu tipo con «Nuevo tipo» en
+        Catálogos › Casos y servicio › Taller tipos equipo; sin eso no podrás recibir».
     - Etapas: de 3 a 6 abiertas por tipo (las de ganado, perdido, cerrado y en espera van solas). Motivos: 3 a 6.
     - Los agentes se crean apagados y sin bandeja: dile que después elige su WhatsApp y lo prende.
     - No inventes precios, planes ni fechas de cosas que no existen.

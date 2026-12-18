@@ -35,6 +35,16 @@ class Motor2::SourceMap
     entries(keys)
   end
 
+  # Las que el agente tiene marcadas y ya no existen o están apagadas (la hoja se borró): no tiene dónde buscar. El Catálogo
+  # y las predefinidas no son de Bases de conocimiento: no cuentan.
+  def missing(keys)
+    keys = Array(keys).map(&:to_s).uniq.select { |key| TYPES.include?(key.split(':').first) && key.include?(':') }
+    return [] if keys.empty?
+
+    alive = @account.knowledge_sources.active.where(source_type: TYPES).map { |source| "#{source.source_type}:#{source.id}" }
+    keys - alive
+  end
+
   def entries(keys)
     ([CANNED] + Array(keys)).uniq.filter_map { |key| entry(key) }
   end

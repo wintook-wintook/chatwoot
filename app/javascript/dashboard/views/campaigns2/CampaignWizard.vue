@@ -69,6 +69,7 @@ import {
 import CampaignTalk from './CampaignTalk.vue';
 import { talkChoices } from './NotFoundRule.vue';
 import EmailRepeat from './EmailRepeat.vue';
+import InfoTip from 'dashboard/components/widgets/InfoTip.vue';
 import {
   REPEAT_KINDS,
   repeats as repeatsPrevious,
@@ -152,6 +153,7 @@ const blankForm = () => ({
     templates: [],
     template_vars: {},
     emails: [],
+    resolve_days: 3, // si nunca contesta, su conversación se resuelve sola (TrackingCampaigns::NoReplyResolve)
   },
   audience: { source: { type: 'segment' }, excluded_contact_ids: [] },
   event_status: 'invited',
@@ -213,6 +215,7 @@ export default {
     CampaignFiles,
     StartDate,
     EmailRepeat,
+    InfoTip,
     RepeatDate,
     RepeatPlan,
     LaunchPlan,
@@ -374,7 +377,7 @@ export default {
     isReactivate() {
       return this.kind === 'reactivate';
     },
-    // Generar citas (2026-12-15): Ofrecer sin Catálogo; presenta lo que hace la empresa y su gancho para la cita.
+    // Conseguir prospectos (2026-12-15): Ofrecer sin Catálogo; presenta lo que hace la empresa y su gancho para la cita.
     isAppointments() {
       return this.kind === 'appointments';
     },
@@ -443,7 +446,7 @@ export default {
       // Recordar: qué le vence sale de su contrato.
       if (this.isRenew) return ['what_due'];
       if (this.isSurvey) return [];
-      // Generar citas: el gancho va en «La campaña».
+      // Conseguir prospectos: el gancho va en «La campaña».
       if (this.isAppointments) return ['hook'];
       return offerHiddenFacts(this.kind, this.form.brief.products);
     },
@@ -512,30 +515,12 @@ export default {
         FILTER_TYPE_CONTACT
       );
     },
-    // Lo que trae esta campaña, en una línea (TrackingCampaigns::SendRules#summary en la revisión).
-    sendRulesText() {
-      const f = this.form;
-      const days = Number(f.brief.rest_days) || 0;
-      const parts = [
-        days
-          ? this.t(
-              f.brief.rest_all_channels
-                ? 'SEND_RULES.REST_ALL'
-                : 'SEND_RULES.REST_CHANNEL',
-              { days }
-            )
-          : this.t('SEND_RULES.NO_REST'),
-        this.t(
-          f.respect_working_hours
-            ? 'SEND_RULES.HOURS_ON'
-            : 'SEND_RULES.HOURS_OFF'
-        ),
-        f.daily_cap
-          ? this.t('SEND_RULES.CAP', { n: f.daily_cap })
-          : this.t('SEND_RULES.NO_CAP'),
-      ];
-      if (f.brief.warmup) parts.push(this.t('SEND_RULES.WARMUP'));
-      return parts.join(' · ');
+    // «A quién»: cuántos de los que le llegan no la recibirán por el descanso (TrackingCampaigns::AudiencePage).
+    restingText() {
+      const n = (this.preview?.counts || {}).resting || 0;
+      const days = Number(this.form.brief.rest_days) || 0;
+      if (!n || !days) return '';
+      return this.t('SEND_RULES.RESTING', { n, days });
     },
     inbox() {
       return this.options.inboxes.find(
@@ -836,7 +821,9 @@ export default {
       };
     },
     readyCount() {
-      return this.preview?.counts?.ready ?? null;
+      const counts = this.preview?.counts;
+      if (!counts || counts.ready == null) return null;
+      return Math.max(counts.ready - (counts.resting || 0), 0);
     },
   },
   watch: {
@@ -901,11 +888,11 @@ export default {
         this.form.audience.source = { type: 'inactive', days: 180 };
         this.loadCategories();
       }
-      // Generar citas: lo de inicio es agendar la cita.
+      // Conseguir prospectos (antes Generar citas): lo de inicio es agendar la cita.
       if (kind === 'appointments') this.form.brief.offer_goal = 'appointment';
       // Las reglas de envío de la bandeja dicen qué tipos no llevan descanso.
       if (!this.campaignId) this.applyInboxRules();
-      // Generar citas nueva: por correo lleva los tres botones (agendar / dudas / no); las de antes, sin ellos.
+      // Conseguir prospectos nueva: por correo lleva los tres botones (agendar / dudas / no); las de antes, sin ellos.
       if (
         kind === 'appointments' &&
         !this.campaignId &&
@@ -915,6 +902,20 @@ export default {
           book: true,
           doubts: true,
           no: true,
+        });
+      }
+      // Y con dos preguntas cortas y la oportunidad prendida (si la cuenta tiene un tipo de venta). Se quitan o cambian.
+      if (
+        kind === 'appointments' &&
+        !this.campaignId &&
+        !this.form.brief.lead
+      ) {
+        this.$set(this.form.brief, 'lead', {
+          ask: true,
+          questions: [1, 2].map(n =>
+            this.$t(`CAMPAIGNS2.APPT_FLOW.LEAD.SUGGESTED_${n}`)
+          ),
+          opportunity: (this.options.opportunity_types || []).length > 0,
         });
       }
       if (!this.relayChoices.includes(this.form.brief.relay)) {
@@ -1508,7 +1509,10 @@ export default {
           ...blank.touches,
           ...data.touches,
           templates: data.touches?.templates || [],
+          // Todo lo que guardó cada correo (su asunto propio, de qué toma el texto…): antes solo se tomaban algunos
+          // campos y el asunto del 2.º correo se perdía al volver a abrirla y guardar (2026-12-17).
           emails: (data.touches?.emails || []).map(e => ({
+            ...e,
             body: e.body || '',
             blocks: e.blocks || [],
             clicked_body: e.clicked_body || '',
@@ -1817,7 +1821,7 @@ export default {
           subject: this.form.email_subject,
           body: this.testBody(),
           ...(this.richEmail ? { files: this.currentEmail.files || [] } : {}),
-          // Generar citas: los botones del correo como están en la pantalla (sin guardar).
+          // Conseguir prospectos: los botones del correo como están en la pantalla (sin guardar).
           ...(this.form.brief.kind === 'appointments'
             ? {
                 email_choices: this.form.brief.email_choices || null,
@@ -2095,6 +2099,7 @@ export default {
             :quick="quick"
             :is-email="isEmail"
             :offer-items="offerItems"
+            :opportunity-types="options.opportunity_types || []"
             :auto-pick="!campaignId && !interestPicked"
             @picked="interestPicked = true"
           />
@@ -2144,7 +2149,10 @@ export default {
             </p>
             <!-- Encuesta: los que atendimos en los últimos N días -->
             <label v-if="sourceType === 'served'" class="block">
-              <span class="field-label">{{ t('SURVEY_FLOW.DAYS') }}</span>
+              <span class="field-label">
+                {{ t('SURVEY_FLOW.DAYS') }}
+                <InfoTip :text="t('SURVEY_FLOW.DAYS_HINT')" />
+              </span>
               <input
                 :value="form.audience.source.days || 30"
                 type="number"
@@ -2155,9 +2163,6 @@ export default {
                   setAudienceSource({ days: Number($event.target.value) || 30 })
                 "
               />
-              <span class="block text-xs text-slate-500">
-                {{ t('SURVEY_FLOW.DAYS_HINT') }}
-              </span>
             </label>
             <!-- Reactivar: no compran desde hace N días (y, si quieres, de una categoría) -->
             <div
@@ -2165,7 +2170,10 @@ export default {
               class="grid grid-cols-1 gap-2 sm:grid-cols-2"
             >
               <label class="block">
-                <span class="field-label">{{ t('REACT_FLOW.DAYS') }}</span>
+                <span class="field-label">
+                  {{ t('REACT_FLOW.DAYS') }}
+                  <InfoTip :text="t('REACT_FLOW.DAYS_HINT')" />
+                </span>
                 <input
                   :value="form.audience.source.days || 180"
                   type="number"
@@ -2198,9 +2206,6 @@ export default {
                   </option>
                 </select>
               </label>
-              <p class="m-0 text-xs text-slate-500 sm:col-span-2">
-                {{ t('REACT_FLOW.DAYS_HINT') }}
-              </p>
             </div>
             <label v-if="sourceType === 'segment'" class="block">
               <span class="field-label">{{ t('AUDIENCE.SEGMENT') }}</span>
@@ -2384,6 +2389,9 @@ export default {
                 :facts="previewFacts"
                 :is-whatsapp="isWhatsapp"
                 :fact-line="factLine"
+                :rest-days="Number(form.brief.rest_days) || 0"
+                :rest-all-channels="!!form.brief.rest_all_channels"
+                :campaign-id="campaignId"
                 @update:excluded="setExcluded"
                 @loaded="preview = $event"
                 @loading="previewLoading = $event"
@@ -2392,51 +2400,14 @@ export default {
                 {{ t('AUDIENCE.PICK_FIRST') }}
               </p>
             </div>
-            <!-- Reglas de envío (de la bandeja; TrackingCampaigns::SendRules): siempre a la vista -->
+            <!-- 2026-12-17: las reglas de envío se ven y cambian en «Pruébalo y lanza» (SendRulesBox); aquí, su efecto -->
             <p
-              v-if="inbox"
+              v-if="restingText"
               class="p-3 m-0 text-xs rounded-md bg-slate-50 text-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              data-test="send-rules"
+              data-test="audience-resting"
             >
-              <span class="font-medium">{{ t('SEND_RULES.TITLE') }}</span>
-              {{ sendRulesText }}
-              <span class="block mt-1 text-slate-500">
-                {{
-                  t(quick ? 'SEND_RULES.FROM_QUICK' : 'SEND_RULES.FROM', {
-                    inbox: inbox.name,
-                  })
-                }}
-              </span>
+              {{ restingText }}
             </p>
-            <template v-if="!quick">
-              <label
-                class="flex flex-wrap items-center gap-2 mb-0 text-sm"
-                data-test="rest-days"
-              >
-                {{ t('LAUNCH_PLAN.REST') }}
-                <input
-                  v-model.number="form.brief.rest_days"
-                  type="number"
-                  min="0"
-                  max="90"
-                  class="!mb-0 !w-20"
-                />
-                {{ t('LAUNCH_PLAN.REST_DAYS') }}
-              </label>
-              <label
-                class="flex items-center gap-2 mb-0 text-sm"
-                data-test="rest-all-channels"
-              >
-                <input
-                  type="checkbox"
-                  :checked="!!form.brief.rest_all_channels"
-                  @change="
-                    $set(form.brief, 'rest_all_channels', $event.target.checked)
-                  "
-                />
-                {{ t('SEND_RULES.ALL_CHANNELS') }}
-              </label>
-            </template>
           </template>
 
           <!-- 4 · Mensajes -->
@@ -2496,6 +2467,13 @@ export default {
               >
                 <span class="field-label">
                   {{ t('ATTEND.DISPLAY_NAME') }}
+                  <InfoTip
+                    :text="
+                      isEmail
+                        ? t('COMMUNICATE_FLOW.SENDER_EMAIL')
+                        : t('COMMUNICATE_FLOW.SENDER_WHATSAPP')
+                    "
+                  />
                 </span>
                 <input
                   v-model="form.attend.display_name"
@@ -2504,19 +2482,15 @@ export default {
                   class="!mb-0"
                   :placeholder="t('ATTEND.DISPLAY_NAME_PLACEHOLDER')"
                 />
-                <span class="block text-xs text-slate-500">
-                  {{
-                    isEmail
-                      ? t('COMMUNICATE_FLOW.SENDER_EMAIL')
-                      : t('COMMUNICATE_FLOW.SENDER_WHATSAPP')
-                  }}
-                </span>
               </label>
               <!-- Recordar: los mensajes salen en sus días antes de vencer (no «cada N días») -->
               <RenewDue v-if="isRenew" part="days" :brief.sync="form.brief" />
               <template v-else-if="!isCommunicate">
                 <div class="flex flex-wrap items-center gap-2 text-sm">
-                  {{ t('MESSAGES.TOUCHES') }}
+                  <span>
+                    {{ t('MESSAGES.TOUCHES') }}
+                    <InfoTip :text="t('MESSAGES.TOUCHES_HINT')" />
+                  </span>
                   <select v-model.number="followUps" class="!mb-0 !w-20">
                     <option v-for="n in [0, 1, 2, 3, 4, 5]" :key="n" :value="n">
                       {{ n }}
@@ -2540,14 +2514,27 @@ export default {
                     </select>
                   </template>
                 </div>
-                <p class="m-0 text-xs text-slate-500">
-                  {{ t('MESSAGES.TOUCHES_HINT') }}
-                </p>
                 <p v-if="touchDefaultsFrom" class="m-0 text-xs text-slate-500">
                   {{ touchDefaultsText }}
                 </p>
               </template>
 
+              <!-- 2026-12-18: «En campaña» no se llena de conversaciones de quien nunca contestó -->
+              <div
+                class="flex flex-wrap items-center gap-2 text-sm"
+                data-test="campaign-resolve-days"
+              >
+                {{ t('MESSAGES.RESOLVE_DAYS') }}
+                <input
+                  v-model.number="form.touches.resolve_days"
+                  type="number"
+                  min="0"
+                  max="30"
+                  class="!mb-0 !w-16"
+                />
+                {{ t('MESSAGES.RESOLVE_DAYS_UNIT') }}
+                <InfoTip :text="t('MESSAGES.RESOLVE_DAYS_HINT')" />
+              </div>
               <p
                 v-if="isCommunicate && isWhatsapp"
                 class="p-2 m-0 text-xs rounded-md bg-slate-25 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
@@ -2620,7 +2607,10 @@ export default {
                     />
                   </label>
                   <label class="block">
-                    <span class="field-label">{{ t('EMAIL.PREHEADER') }}</span>
+                    <span class="field-label">
+                      {{ t('EMAIL.PREHEADER') }}
+                      <InfoTip :text="t('EMAIL.PREHEADER_HINT')" />
+                    </span>
                     <input
                       :value="form.brief.preheader"
                       type="text"
@@ -2631,9 +2621,6 @@ export default {
                         $set(form.brief, 'preheader', $event.target.value)
                       "
                     />
-                    <span class="block text-xs text-slate-500">
-                      {{ t('EMAIL.PREHEADER_HINT') }}
-                    </span>
                   </label>
                 </div>
                 <div class="flex flex-wrap gap-2">
@@ -2673,9 +2660,10 @@ export default {
                   />
                 </template>
                 <EmailRepeat
-                  v-if="canRepeat"
+                  v-if="touchTab > 1"
                   :key="`repeat${touchTab}`"
                   :value="currentEmail"
+                  :can-repeat="canRepeat"
                   :subject="subjectFor(touchTab - 1)"
                   @input="setEmail(touchTab, $event)"
                 />
@@ -2720,7 +2708,10 @@ export default {
                   v-if="touchTab > 1 && !isCommunicate && !repeatsPrevious"
                   class="block"
                 >
-                  <span class="field-label">{{ t('EMAIL.CLICKED') }}</span>
+                  <span class="field-label">
+                    {{ t('EMAIL.CLICKED') }}
+                    <InfoTip :text="t('EMAIL.CLICKED_HINT')" />
+                  </span>
                   <textarea
                     :value="currentEmail.clicked_body"
                     rows="3"
@@ -2728,9 +2719,6 @@ export default {
                     :placeholder="t('EMAIL.CLICKED_PLACEHOLDER')"
                     @input="setClickedBody($event.target.value)"
                   />
-                  <span class="block text-xs text-slate-500">
-                    {{ t('EMAIL.CLICKED_HINT') }}
-                  </span>
                 </label>
                 <div
                   v-if="showTestEmail"
@@ -2797,9 +2785,7 @@ export default {
             >
               <p class="m-0 text-sm font-semibold">
                 {{ t('OFFER_FLOW.SILENT_TITLE') }}
-              </p>
-              <p class="m-0 text-xs text-slate-500">
-                {{ t('OFFER_FLOW.SILENT_HINT') }}
+                <InfoTip :text="t('OFFER_FLOW.SILENT_HINT')" />
               </p>
               <FollowUpPlan
                 :value="
@@ -2848,6 +2834,7 @@ export default {
               :brief.sync="form.brief"
               :is-whatsapp="isWhatsapp"
               :templates="inboxTemplates"
+              :template-objects="inbox ? inbox.templates || [] : []"
               :campaign-id="campaignId"
               :save="save"
             />
@@ -2858,6 +2845,7 @@ export default {
               :attend.sync="form.attend"
               :is-whatsapp="isWhatsapp"
               :templates="inboxTemplates"
+              :template-objects="inbox ? inbox.templates || [] : []"
               :campaign-id="campaignId"
               :save="save"
             />
@@ -2900,6 +2888,9 @@ export default {
               :quick="quick"
               :is-email="isEmail"
               :continuous="continuous"
+              :rules="inboxRules"
+              :inbox-name="inbox ? inbox.name : ''"
+              :kind="kind"
             >
               <LaunchChecklist
                 :items="planItems"

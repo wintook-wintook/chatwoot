@@ -35,6 +35,31 @@ export const crmAccess = (user, accountId) => {
 export const errorMessage = (error, fallback) =>
   error?.response?.data?.message || error?.response?.data?.error || fallback;
 
+// S1 — sin mayúsculas, acentos ni espacios de más, para comparar nombres del ERP con los de Wintook.
+export const normalizeName = value =>
+  String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+
+// S1 — «Proponer por nombre»: agrega a `links` ({ erp_id: user_id }) los vendedores sin usuario cuyo nombre
+// coincide con el de un solo usuario libre. Si el nombre se repite (en el ERP o en Wintook) no adivina.
+export const proposeSellerLinks = (sellers, users, links) => {
+  const taken = new Set(Object.values(links).filter(Boolean));
+  const proposed = { ...links };
+  sellers.forEach(seller => {
+    const name = normalizeName(seller.name);
+    if (!name || links[seller.erp_id]) return;
+    const sameSeller = sellers.filter(s => normalizeName(s.name) === name);
+    const sameUser = users.filter(u => normalizeName(u.name) === name);
+    if (sameSeller.length !== 1 || sameUser.length !== 1) return;
+    if (!taken.has(sameUser[0].id)) proposed[seller.erp_id] = sameUser[0].id;
+  });
+  return proposed;
+};
+
 export const defaultId = items =>
   (items.find(item => item.is_default) || {}).id || null;
 
@@ -163,4 +188,38 @@ export const applicableTaxIds = (taxIds, taxes, organization) => {
       ? !!organization.withholds_taxes
       : organization.charge_taxes !== false;
   });
+};
+
+// S2 — filtros de la sincronización (SyncFilters). La fecha de hoy trae lo que no se ha
+// sincronizado hoy, como master2.
+export const newSyncFilters = (now = new Date()) => ({
+  date: [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map(part => String(part).padStart(2, '0'))
+    .join('-'),
+  mode: 'all',
+  limit: 1000,
+  code: '',
+  classificationId: '',
+});
+
+// → { params } para el API o { error } con la clave del mensaje. La fecha va como el inicio
+// de ese día en la hora de quien sincroniza.
+export const syncFilterParams = filters => {
+  const params = {};
+  if (filters.classificationId) {
+    params.classification_id = filters.classificationId;
+  }
+  if (filters.mode === 'code') {
+    const code = filters.code.trim();
+    return code ? { params: { ...params, code } } : { error: 'CODE_REQUIRED' };
+  }
+  if (!filters.date) return { error: 'DATE_REQUIRED' };
+  params.before = new Date(`${filters.date}T00:00:00`).toISOString();
+  if (filters.mode === 'first') {
+    const limit = Number(filters.limit);
+    if (!Number.isInteger(limit) || limit < 1)
+      return { error: 'LIMIT_INVALID' };
+    params.limit = limit;
+  }
+  return { params };
 };

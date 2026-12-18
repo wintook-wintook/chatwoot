@@ -312,9 +312,9 @@ describe('Menú v2', () => {
       'gestorTickets_dispatch',
       'gestorTickets_maintenance',
     ]);
-    expect(servicio.menuItems[1].visibleGetter).toBe(
-      'caseTickets/getWorkshopActive'
-    );
+    // Con el módulo basta: si falta activar el taller, lo dice la pantalla (2026-12-17).
+    expect(servicio.menuItems[1].capability).toBe('workshop');
+    expect(servicio.menuItems[1].visibleGetter).toBeUndefined();
     [
       'gestorTickets_dispatch',
       'workshop_reception',

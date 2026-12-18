@@ -19,6 +19,11 @@ class ReadyAgentSessionsAPI extends ApiClient {
     return axios.patch(`${this.url}/${id}/resume`);
   }
 
+  // «La atiendo yo» (2026-12-18): pausa a la IA de la conversación y te la asigna.
+  take(conversationId) {
+    return axios.post(`${this.url}/take`, { conversation_id: conversationId });
+  }
+
   // No más recordatorios de su seguimiento corto (alguien del equipo lo va a atender).
   cancelFollowUp(id) {
     return axios.patch(`${this.url}/${id}/cancel_follow_up`);

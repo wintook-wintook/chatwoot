@@ -16,6 +16,7 @@ export default {
   props: {
     report: { type: Object, required: true },
   },
+  emits: ['open'],
   data() {
     return { tableView: { lost: false, cancelled: false } };
   },
@@ -49,6 +50,9 @@ export default {
     money(values) {
       return moneyList(values);
     },
+    total(count, values) {
+      return count ? `${count} · ${this.money(values)}` : 0;
+    },
     label(r) {
       return (
         r.label || this.$t('CASE_TICKETS.COMMERCIAL.METRICS.REASONS.NO_REASON')
@@ -67,24 +71,26 @@ export default {
   <div class="flex flex-col gap-4">
     <div class="grid gap-3 grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
       <KpiTile
+        :clickable="!!summary.lost_count"
         :label="$t('CASE_TICKETS.COMMERCIAL.METRICS.LOSSES.LOST')"
-        :value="`${summary.lost_count || 0} · ${money(summary.lost_value)}`"
+        :value="total(summary.lost_count, summary.lost_value)"
         :sub="
           $t('CASE_TICKETS.COMMERCIAL.METRICS.LOSSES.SHARE', {
             pct: share(summary.lost_count || 0),
           })
         "
+        @open="$emit('open', { result: 'lost', inPeriod: true })"
       />
       <KpiTile
+        :clickable="!!summary.cancelled_count"
         :label="$t('CASE_TICKETS.COMMERCIAL.METRICS.LOSSES.CANCELLED')"
-        :value="`${summary.cancelled_count || 0} · ${money(
-          summary.cancelled_value
-        )}`"
+        :value="total(summary.cancelled_count, summary.cancelled_value)"
         :sub="
           $t('CASE_TICKETS.COMMERCIAL.METRICS.LOSSES.SHARE', {
             pct: share(summary.cancelled_count || 0),
           })
         "
+        @open="$emit('open', { result: 'cancelled', inPeriod: true })"
       />
     </div>
 
@@ -129,12 +135,14 @@ export default {
               {{ label(r) }}
             </span>
             <div class="flex items-center min-w-0 gap-2">
-              <div
-                class="h-5 rounded-r bg-slate-500 dark:bg-slate-400 group-hover:bg-slate-600 flex-shrink-0"
-                :style="{ width: barWidth(r.count, outcome) }"
-              />
+              <div class="flex-1 min-w-0">
+                <div
+                  class="h-5 rounded-r bg-slate-500 dark:bg-slate-400 group-hover:bg-slate-600"
+                  :style="{ width: barWidth(r.count, outcome) }"
+                />
+              </div>
               <span
-                class="text-xs whitespace-nowrap text-slate-700 dark:text-slate-200"
+                class="flex-shrink-0 w-[11rem] text-xs text-slate-700 dark:text-slate-200"
               >
                 <strong>{{ r.count }}</strong> · {{ money(r.values) }}
               </span>
