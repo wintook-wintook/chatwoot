@@ -34,7 +34,7 @@ class DataImportJob < ApplicationJob
 
     csv.each do |row|
       current_contact = @contact_manager.build_contact(row.to_h.with_indifferent_access)
-      if current_contact.valid?
+      if current_contact.valid? && alternate_room?(current_contact)
         contacts << current_contact
       else
         append_rejected_contact(row, current_contact, rejected_contacts)
@@ -42,6 +42,20 @@ class DataImportJob < ApplicationJob
     end
 
     [contacts, rejected_contacts]
+  end
+
+  # Cuentas alternas: hasta 50 contactos; los nuevos que ya no caben se rechazan con el motivo (los que ya existían se
+  # actualizan). La validación del contacto no alcanza: se importan juntos.
+  def alternate_room?(contact)
+    return true unless contact.new_record? && @data_import.account.alternate?
+
+    @alternate_room = Alternates::CONTACT_LIMIT - @data_import.account.contacts.count if @alternate_room.nil?
+    if @alternate_room.positive?
+      @alternate_room -= 1
+      return true
+    end
+    contact.errors.add(:base, I18n.t('alternates.errors.contacts', limit: Alternates::CONTACT_LIMIT))
+    false
   end
 
   # proyecto@importar_contactos — se lee y limpia una sola vez: el CSV de rechazados usa los mismos encabezados

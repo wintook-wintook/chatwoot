@@ -1,0 +1,51 @@
+{
+  "ALTERNATES": {
+    "BADGE": "Alterna",
+    "ADD": "+ Cuenta alterna",
+    "MANAGE": "Administrar",
+    "ENTER": "Entrar",
+    "NO_ACCESS": "No estás en la lista",
+    "UNCONFIRMED": "Confirma tu correo para crear cuentas alternas.",
+    "HINT": "Una cuenta alterna sirve para practicar o hacer demos sin tocar tu cuenta principal. Hasta 50 contactos.",
+    "FORM": {
+      "CREATE_TITLE": "Nueva cuenta alterna",
+      "EDIT_TITLE": "Cuenta alterna «{name}»",
+      "DESCRIPTION": "Para practicar, probar cómo ve cada rol o hacer demos. Usa la IA de tu cuenta principal y tiene topes: 50 contactos, 2 bandejas y 20 envíos de campaña al día. Si nadie entra en 30 días se avisa, y a los 45 se borra.",
+      "NAME": "Nombre",
+      "NAME_PLACEHOLDER": "Ej. Demo taller, Práctica ventas",
+      "USERS": "Quién puede entrar",
+      "USERS_HINT": "Solo usuarios de esta cuenta. Al entrar cada quien escoge con qué rol.",
+      "YOU": "tú",
+      "SAVE": "Guardar",
+      "CREATE": "Crear cuenta alterna",
+      "CANCEL": "Cancelar",
+      "CREATED": "Cuenta alterna creada",
+      "SAVED": "Cuenta alterna guardada",
+      "ERROR": "No se pudo guardar la cuenta alterna",
+      "CONTACTS": "{count} de {limit} contactos",
+      "LAST_USED": "Último uso: {date}"
+    },
+    "DELETE": {
+      "BUTTON": "Borrar cuenta alterna",
+      "TITLE": "Borrar «{name}»",
+      "MESSAGE": "Se borra con todo lo que tiene (contactos, conversaciones, configuración). No se puede deshacer. Escribe su nombre para confirmar.",
+      "CONFIRM": "Borrar",
+      "DONE": "La cuenta alterna se está borrando",
+      "ERROR": "No se pudo borrar la cuenta alterna"
+    },
+    "ROLE": {
+      "TITLE": "¿Con qué rol quieres entrar?",
+      "DESCRIPTION": "Entras a «{name}» viendo lo que ve ese rol. Puedes cambiarlo cuando quieras desde la franja de arriba.",
+      "ERROR": "No se pudo entrar con ese rol"
+    },
+    "BANNER": {
+      "TEXT": "Cuenta alterna de {parent}",
+      "ROLE": "Entraste como {role}",
+      "CHANGE_ROLE": "Cambiar rol",
+      "BACK": "Volver a {parent}",
+      "CONTACTS_FULL": "Llegaste a {limit} contactos, el tope de una cuenta alterna.",
+      "AI_FULL": "Se acabaron los usos de IA de hoy en esta cuenta alterna; mañana se reinician."
+    },
+    "GOOGLE_NOTICE": "Estás en una cuenta alterna: lo que conectes aquí es tu Google real y crea eventos o archivos reales."
+  }
+}

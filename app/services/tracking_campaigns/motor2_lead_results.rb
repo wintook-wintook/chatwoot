@@ -7,11 +7,21 @@ module TrackingCampaigns::Motor2LeadResults
 
   def lead_campaign? = @campaign.brief.to_h['kind'] == TrackingCampaigns::LeadOptions::KIND
 
-  def lead_funnel = lead_campaign? ? { leads: leads.count, opportunities: opportunities.count } : {}
+  # 2026-12-18: Ofrecer y Vender productos con «Crear la oportunidad» también cuentan sus oportunidades.
+  def lead_opportunities? = lead_campaign? || @campaign.brief.to_h.dig('lead', 'opportunity') == true
 
-  # Conseguir prospectos: los que se entregaron (pasados a alguien o con cita) y sus oportunidades, con su monto por moneda.
+  # Los tipos donde pasarlo a alguien o darle cita es lograrlo (Ofrecer, Vender productos, Conseguir prospectos y Reactivar).
+  def handoff_counts? = TrackingCampaigns::CampaignKit::INTEREST_KINDS.include?(@campaign.brief.to_h['kind'].to_s)
+
+  def lead_funnel
+    return { leads: leads.count, opportunities: opportunities.count } if lead_campaign?
+
+    lead_opportunities? ? { opportunities: opportunities.count } : {}
+  end
+
+  # Los que se entregaron (pasados a alguien o con cita) y sus oportunidades, con su monto por moneda.
   def lead_results
-    return {} unless lead_campaign?
+    return {} unless lead_opportunities?
 
     tickets = lead_tickets
     { leads: leads.count, opportunities: opportunities.count, opportunities_won: tickets.outcome_won.count,
@@ -26,8 +36,9 @@ module TrackingCampaigns::Motor2LeadResults
     tickets.where.not(amount: nil).group(:currency).sum(:amount).map { |currency, amount| { currency: currency, amount: amount.to_f.round(2) } }
   end
 
-  # Lo lograron: también los que se entregaron (pasados a alguien o con cita).
-  def with_leads(done) = lead_campaign? ? leads.or(done) : done
+  # Lo lograron: también los que se entregaron (pasados a alguien o con cita). 2026-12-18: antes solo en Conseguir
+  # prospectos; en Ofrecer y Vender productos con meta «Lo paso a alguien» o «Cita» la cifra salía casi en cero.
+  def with_leads(done) = handoff_counts? ? leads.or(done) : done
 
   def leads = @trackings.where(id: relayed.select(:id)).or(@trackings.where(id: appointment.select(:id)))
 

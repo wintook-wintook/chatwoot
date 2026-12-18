@@ -87,6 +87,16 @@ modules:
         check: team
         confirm: Trabajo solo
         hint: En la cuenta todavía solo estás tú.
+      - key: alterna
+        kind: setup
+        level: recommended
+        title: Crea una cuenta alterna para practicar
+        text: Desde el selector de empresa (arriba) pulsa «+ Cuenta alterna» y escoge quién puede entrar. Ahí tu equipo practica y prueba cómo ve cada rol sin tocar tus clientes reales; usa la misma licencia y la IA de tu cuenta, con hasta 50 contactos.
+        ask: ¿Cómo creo una cuenta alterna para que mi equipo practique?
+        check: alternates
+        confirm: No la necesito
+        hint: Todavía no hay ninguna cuenta alterna.
+        news: { version: '2026.12.18', kind: new, text: "Cuentas alternas: el Administrador crea desde el selector de empresa cuentas de práctica o demo, escoge quién entra y cada quien entra con el rol que quiera probar. Usan la misma licencia y la IA de tu cuenta, con hasta 50 contactos.", important: true }
 
   - key: bienvenida_dali
     tab: welcome
@@ -123,6 +133,12 @@ modules:
     summary: Moverte en la plataforma, encontrar lo que buscas y pedirle cosas a Dali.
     quiz: Hazme 3 preguntas cortas de opción múltiple para repasar cómo me muevo en Kontrolya (Inicio, la barra de arriba y Dali). Dime si contesté bien y explícame lo que fallé.
     steps:
+      - key: alterna
+        kind: lesson
+        title: Practica en una cuenta alterna, no en la principal
+        guide: cuentas_alternas
+        sections: ["Para qué sirve","Dónde está","Entrar y escoger el rol","Topes de una cuenta alterna"]
+        news: { version: '2026.12.18', kind: new, text: "Practica en una cuenta alterna: entra desde el selector de empresa (arriba), escoge con qué rol y haz tus ejercicios sin tocar los clientes reales. Si no ves ninguna, pídele una a tu Administrador." }
       - key: inicio
         kind: lesson
         title: Inicio, Mi resumen y Mi día
@@ -544,6 +560,7 @@ modules:
         title: Para qué sirven y qué tipos hay
         guide: campanas_eventos
         sections: ["Para qué sirve","Dónde está"]
+        news: { version: '2026.12.17.2', kind: changed, text: "Las reglas de envío de tu campaña (descanso, horario, máximo por día y calentar el dominio) ahora están juntas en «Pruébalo y lanza». Vienen de la bandeja; lo que cambies ahí dice «Solo esta campaña» y con un clic regresa al de la bandeja. «A quién» te dice cuántos deja fuera el descanso." }
       - key: comunicar
         kind: lesson
         title: Comunicar un aviso, felicitación o flyer
@@ -562,6 +579,7 @@ modules:
         title: Probarla antes de lanzarla y ver resultados
         guide: campanas_eventos
         sections: ["Probar la campaña antes de lanzarla","Resultados de una campaña con Vendedor IA"]
+        news: { version: '2026.12.18', kind: new, text: "Las conversaciones de tus campañas ya no se juntan en el chat: van en la pestaña «En campaña» de Conversaciones (Administrador y Supervisor) hasta que se le asignan a alguien. Las que nunca contestan se resuelven solas a los 3 días (cámbialo en «El mensaje y si no contesta»).", important: true }
       - key: invitar
         kind: lesson
         title: Invitar a un evento y llevar la lista
@@ -573,6 +591,7 @@ modules:
         title: Vender productos con una campaña
         guide: campanas_eventos
         sections: ["Campaña para vender productos (Vender productos, antes «Ofrecer»)"]
+        news: { version: '2026.12.18', kind: new, text: "Vender productos, en «Cuando le interesa», ya puede hacerle unas preguntas al interesado y crear la oportunidad, como Conseguir prospectos. Y en Resultados, «Lo lograron» ya cuenta a los que se pasaron a una persona o agendaron cita." }
       - key: citas
         kind: lesson
         title: Conseguir prospectos con una campaña
@@ -655,6 +674,12 @@ modules:
         title: Probar un agente antes de prenderlo
         guide: probador_agentes
         sections: ["Para qué sirve","Probar un agente","Cuando una respuesta está mal (quien prueba)"]
+      - key: compartir
+        kind: lesson
+        title: Compartir la prueba de un agente con un prospecto
+        guide: prueba_agentes_prospectos
+        sections: ["Para qué sirve","Crear una liga","Las pláticas en Conversaciones"]
+        news: { version: '2026.12.18', kind: new, text: "«Compartir prueba» en el probador de cada agente: una liga (con QR) para que un prospecto platique con tu agente desde su celular, sin WhatsApp ni Telegram. Tú escoges los días de vigencia, cada plática queda en Conversaciones y puedes contestar en vivo.", important: true }
       - key: conocimiento
         kind: lesson
         title: Lo que sabe tu agente (base de conocimiento)

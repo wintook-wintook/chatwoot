@@ -1,0 +1,112 @@
+<%# Liga de prueba de un agente (2026-12-18): el prospecto platica con el agente como si fuera un cliente. %>
+<% content_for :title, t('agent_demos.public.title') %>
+<% content_for :hide_print, true %>
+<% content_for :logo_url, rails_blob_path(@account.brand_logo, only_path: true) if @account.brand_logo.attached? %>
+<div id="demo" class="flex flex-col bg-white border rounded-xl border-slate-200" style="height: calc(100vh - 10.5rem); min-height: 420px;"
+     data-base="<%= "/prueba/#{@link.token}" %>" data-key="<%= "kontrolya_demo_#{@link.token}" %>">
+  <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-100">
+    <div>
+      <p class="font-semibold"><%= @link.tracking_template.name %></p>
+      <p class="text-xs text-slate-500"><%= t('agent_demos.public.subtitle') %></p>
+    </div>
+    <span class="px-2 py-0.5 text-xs font-medium rounded bg-amber-100 text-amber-800"><%= t('agent_demos.public.badge') %></span>
+  </div>
+  <details id="visitor" class="px-4 py-2 text-sm border-b border-slate-100 bg-slate-50">
+    <summary class="cursor-pointer text-slate-600"><%= t('agent_demos.public.visitor_title') %></summary>
+    <form id="visitor-form" class="flex flex-wrap gap-2 mt-2">
+      <input name="name" maxlength="120" placeholder="<%= t('agent_demos.public.visitor_name') %>" class="flex-1 min-w-[140px] px-2 py-1 border rounded border-slate-300" />
+      <input name="phone" maxlength="40" inputmode="tel" placeholder="<%= t('agent_demos.public.visitor_phone') %>" class="flex-1 min-w-[140px] px-2 py-1 border rounded border-slate-300" />
+      <button class="px-3 py-1 text-white bg-indigo-600 rounded"><%= t('agent_demos.public.visitor_save') %></button>
+    </form>
+    <p id="visitor-ok" class="hidden mt-1 text-xs text-green-700"><%= t('agent_demos.public.visitor_ok') %></p>
+  </details>
+  <div id="messages" class="flex-1 p-4 space-y-2 overflow-y-auto bg-slate-50">
+    <p class="text-sm text-center text-slate-500"><%= t('agent_demos.public.hint') %></p>
+  </div>
+  <p id="notice" class="hidden px-4 py-2 text-sm text-amber-900 bg-amber-50"></p>
+  <form id="send" class="flex gap-2 p-3 border-t border-slate-100">
+    <input id="text" maxlength="1500" autocomplete="off" placeholder="<%= t('agent_demos.public.placeholder') %>" class="flex-1 px-3 py-2 border rounded-lg border-slate-300" />
+    <button id="send-btn" class="px-4 py-2 text-white bg-indigo-600 rounded-lg disabled:opacity-50"><%= t('agent_demos.public.send') %></button>
+  </form>
+  <p class="px-4 pb-2 text-xs text-slate-400"><%= t('agent_demos.public.simulated') %></p>
+</div>
+<%# El agente es de Kontrolya: su marca abajo del chat %>
+<div class="flex items-center justify-center gap-2 mt-3 text-xs text-slate-500" data-test="kontrolya-brand">
+  <%= t('agent_demos.public.powered_by') %>
+  <img src="/brand-assets/kontrolya/logo.png" alt="Kontrolya" class="object-contain h-7" />
+</div>
+<script>
+(function () {
+  var root = document.getElementById('demo');
+  var base = root.dataset.base, key = root.dataset.key;
+  var box = document.getElementById('messages'), notice = document.getElementById('notice');
+  var input = document.getElementById('text'), btn = document.getElementById('send-btn');
+  var T = <%= raw({ typing: t('agent_demos.public.typing'), limit: t('agent_demos.public.limit'),
+                    closed: t('agent_demos.public.closed'), error: t('agent_demos.public.error'),
+                    person: t('agent_demos.public.person') }.to_json) %>;
+  var chat = null, lastId = 0, shown = {};
+  var csrf = (document.querySelector('meta[name=csrf-token]') || {}).content;
+
+  function api(path, method, body) {
+    var opts = { method: method, headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf } };
+    if (body) opts.body = JSON.stringify(body);
+    return fetch(base + path, opts).then(function (r) { return r.json(); });
+  }
+  function bubble(m) {
+    if (shown[m.id]) return;
+    shown[m.id] = true; lastId = Math.max(lastId, m.id);
+    var row = document.createElement('div');
+    row.className = 'flex ' + (m.role === 'user' ? 'justify-end' : 'justify-start');
+    var b = document.createElement('div');
+    b.className = 'max-w-[85%] px-3 py-2 text-sm rounded-lg whitespace-pre-line ' +
+      (m.role === 'user' ? 'bg-indigo-600 text-white' : (m.role === 'person' ? 'bg-green-50 border border-green-200' : 'bg-white border border-slate-200'));
+    if (m.role === 'person' && m.sender) {
+      var who = document.createElement('span'); who.className = 'block mb-1 text-xs font-medium text-green-800';
+      who.textContent = m.sender + ' · ' + T.person; b.appendChild(who);
+    }
+    b.appendChild(document.createTextNode(m.content || ''));
+    (m.files || []).forEach(function (f) {
+      if (f.image) { var img = document.createElement('img'); img.src = f.url; img.alt = f.name; img.className = 'mt-2 rounded max-h-60'; b.appendChild(img); }
+      else { var a = document.createElement('a'); a.href = f.url; a.target = '_blank'; a.className = 'block mt-1 underline'; a.textContent = '📎 ' + f.name; b.appendChild(a); }
+    });
+    row.appendChild(b); box.appendChild(row); box.scrollTop = box.scrollHeight;
+  }
+  function show(list) { (list || []).forEach(bubble); }
+  function end(reason) {
+    if (!reason) return;
+    notice.textContent = T[reason] || T.error; notice.classList.remove('hidden');
+    if (reason !== 'error') { input.disabled = true; btn.disabled = true; }
+  }
+  function start() {
+    api('/platica', 'POST', { chat: localStorage.getItem(key) }).then(function (d) {
+      if (d.error) { end(d.ended || 'closed'); notice.textContent = d.error; return; }
+      chat = d.chat; localStorage.setItem(key, chat); show(d.messages); end(d.ended);
+    });
+  }
+  document.getElementById('send').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = input.value.trim(); if (!text || !chat) return;
+    input.value = ''; btn.disabled = true; notice.classList.add('hidden');
+    var mine = document.createElement('div'); mine.className = 'flex justify-end';
+    mine.innerHTML = '<div class="max-w-[85%] px-3 py-2 text-sm text-white bg-indigo-600 rounded-lg whitespace-pre-line opacity-70"></div>';
+    mine.firstChild.textContent = text;
+    var typing = document.createElement('p'); typing.className = 'text-xs text-slate-400'; typing.textContent = T.typing;
+    box.appendChild(mine); box.appendChild(typing); box.scrollTop = box.scrollHeight;
+    api('/mensajes', 'POST', { chat: chat, content: text }).then(function (d) {
+      mine.remove(); typing.remove(); show(d.messages); end(d.ended); btn.disabled = input.disabled;
+    }).catch(function () { typing.remove(); end('error'); btn.disabled = false; });
+  });
+  document.getElementById('visitor-form').addEventListener('submit', function (e) {
+    e.preventDefault(); if (!chat) return;
+    var f = e.target;
+    api('/datos', 'POST', { chat: chat, name: f.name.value, phone: f.phone.value }).then(function (d) {
+      if (!d.error) document.getElementById('visitor-ok').classList.remove('hidden');
+    });
+  });
+  setInterval(function () {
+    if (!chat || document.hidden) return;
+    api('/mensajes?chat=' + encodeURIComponent(chat) + '&after=' + lastId, 'GET').then(function (d) { show(d.messages); });
+  }, 5000);
+  start();
+})();
+</script>

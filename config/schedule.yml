@@ -390,6 +390,22 @@ accounts_unconfirmed_cleanup:
   queue: scheduled_jobs
   description: "Warn (day 5) and delete (day 7) self-signup accounts whose users never confirmed their email"
 
+# Cuentas alternas sin uso (2026-12-18): aviso a los 30 días sin que nadie entre y se borran a los 45; también las que
+# se quedaron sin principal. Ver Alternates::SweepJob.
+alternates_sweep:
+  cron: "50 3 * * *"
+  class: "Alternates::SweepJob"
+  queue: scheduled_jobs
+  description: "Warn (30 days idle) and delete (45 days idle) alternate accounts"
+
+# Campañas (2026-12-18): las conversaciones de campaña que nunca contestaron se resuelven a los N días del último mensaje
+# (3 por omisión, en la campaña). Ver TrackingCampaigns::NoReplyResolve.
+tracking_campaigns_no_reply_resolve:
+  cron: "25 * * * *"
+  class: "TrackingCampaigns::NoReplyResolveJob"
+  queue: scheduled_jobs
+  description: "Resolve campaign conversations that never got a reply after N days"
+
 # Plan-Encuestas: encuestas de «antes de renovar» (contratos que vencen en N días) e invitaciones vencidas
 surveys_daily_job:
   cron: '20 9 * * *'

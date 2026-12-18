@@ -85,6 +85,8 @@ module ContactTrackings
     # [desde, hasta). Google no acepta rangos de más de 90 días en freeBusy
     # («timeRangeTooLong», medido el 26/09/2026): se consulta en tramos.
     PERIOD_CHUNK = 60.days
+    # Los calendarios públicos de Google (festivos, deportes): solo se leen, nunca se agenda en ellos.
+    PUBLIC_CALENDAR = /@group\.v\.calendar\.google\.com\z/
 
     def free_for_period(desde, hasta)
       UserCalendarIntegration.where(id: @calendar_integration_ids).flat_map do |integration|
@@ -220,9 +222,13 @@ module ContactTrackings
 
       # Google devuelve `errors` por calendario (no encontrado, sin permiso, etc.);
       # ante eso no podemos confiar en la disponibilidad → nil (no ofrecer).
-      return nil if calendars.values.any? { |c| c['errors'].present? }
+      # 2026-12-17: salvo los calendarios públicos de Google (días festivos, deportes): esos a veces dan notFound y por
+      # uno de ellos nadie ofrecía horarios; ahí nunca se crea una cita, así que se saltan.
+      failed = calendars.select { |_id, c| c['errors'].present? }.keys
+      return nil unless failed.all? { |id| id.to_s.match?(PUBLIC_CALENDAR) }
 
-      calendars.flat_map do |_cal_id, cal_data|
+      Rails.logger.warn "[AvailabilitySlotService] integración ##{integration.id}: sin leer #{failed.join(', ')}" if failed.any?
+      calendars.except(*failed).flat_map do |_cal_id, cal_data|
         (cal_data['busy'] || []).map do |busy|
           { start: Time.parse(busy['start']), end: Time.parse(busy['end']) }
         end

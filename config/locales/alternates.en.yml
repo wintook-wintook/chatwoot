@@ -1,0 +1,20 @@
+en:
+  alternates:
+    demo_banner: 'Demo page: this is a test account of %{name}.'
+    email_footer: 'Sent from a test account.'
+    errors:
+      forbidden: 'Only the Administrator of the main account can do this.'
+      unconfirmed: 'Confirm your email to create alternate accounts.'
+      name: 'Give the alternate account a name.'
+      confirm_name: 'Type the name of the alternate account to delete it.'
+      role: 'That role cannot be chosen.'
+      invite: 'Only users of the main account can enter an alternate account, chosen by its Administrator from the main account.'
+      contacts: 'You reached %{limit} contacts, the limit of an alternate account. Delete one to add another.'
+      inboxes: 'An alternate account can have up to %{limit} inboxes.'
+      dali: 'You already asked Dali the %{limit} questions of today in this alternate account. They reset tomorrow.'
+      nested: 'An alternate account cannot have its own alternate accounts.'
+    mailer:
+      warning_subject: 'The alternate account «%{name}» will be deleted in %{days} days'
+      warning_title: 'Nobody has entered the alternate account «%{name}»'
+      warning_body: 'Nobody has entered the alternate account «%{name}» of %{parent} in %{idle} days. If nobody enters, it will be deleted with everything in it in %{days} days.'
+      warning_keep: 'To keep it, just enter once from the company selector.'

@@ -42,7 +42,7 @@
 | Calificar (`qualify`) | Preguntas y calificar | — | ✅ | — | — | «Al calificar» |
 | Inventario de unidades (`units`) | Autos, lotes, casas con rangos y fotos | — | ✅ | — | — | «Cómo ofrece», tipos de unidad |
 | Campaña (`campaign`) | Oferta, liga, palabra clave, relevo | ✅ | — | — | — | Asistente de campañas |
-| Preguntas al interesado (`lead`) | Hasta 4 preguntas a quien ya mostró interés, antes de pasarlo o agendar; a las 3 h sin respuesta se pasa | ✅ Conseguir prospectos | — | — | — | `LeadOptions` |
+| Preguntas al interesado (`lead`) | Hasta 4 preguntas a quien ya mostró interés, antes de pasarlo o agendar; a las 3 h sin respuesta se pasa | ✅ Conseguir prospectos, Ofrecer y Vender productos | — | — | — | `LeadOptions` |
 | Áreas (`areas`) | Soporte, comercial, administrativo | — | — | ✅ | — | Áreas de Clientes |
 | Identidad (`identity`) | De qué empresa es | — | — | ✅ | — | «Si no se sabe de qué empresa es» |
 | Meta (`goal`) | Lleva a agendar o cotizar | — | — | ✅ | — | «¿Qué quieres que logre?» |
@@ -93,6 +93,12 @@ distinto: primero en el agente del reporte; se extiende después de probarlo en 
 | 2026-12-15 | Citas | No pregunta el día, ofrece los más próximos | Comportamiento | Campañas, Prospectos, Clientes |
 | 2026-12-15 | Campaña | Cita sin calendario ni tipo → lo pasa a una persona | Corrección | Campañas |
 | 2026-12-15 | Pasar a una persona | Sin plazo propio: avisa y escala solo el escalamiento de la bandeja; en pantalla, etiqueta «tiene / no tiene escalamiento» | Comportamiento (acordado para todos; nadie lo usaba) | Todos |
+| 2026-12-17 | Plática guiada | Fotos sin foto en el inventario (o en general): primero el catálogo o liga de fotos de las predefinidas | Corrección | Fotos de una unidad: Prospectos (único con inventario). Fotos en general: todos los que buscan en fuentes (corregido 2026-12-18) |
+| 2026-12-17 | Calificar | Faltan datos obligatorios: primero contesta lo que preguntó y al final pide los datos | Corrección | Prospectos |
+| 2026-12-17 | Buscar en fuentes | Predefinidas: si con lo que buscó la IA no sale nada, otra vez con las palabras del cliente | Corrección | Todos |
+| 2026-12-17 | Revisiones del motor | «Te comparto el catálogo» con su liga ya no cuenta como archivo prometido; la liga vista en los resultados (JSON) ya no se quita | Corrección | Todos (la de ligas también Agentes a medida) |
+| 2026-12-17 | Horarios de Google | Un calendario público de Google (días festivos) que no se deja leer ya no deja sin horarios | Corrección | Todos los que agendan y la página de reservas |
+| 2026-12-18 | Citas | Faltan datos obligatorios antes de los horarios: primero contesta lo que preguntó y al final pide los datos (como Calificar) | Corrección | Prospectos (único con datos obligatorios) |
 | 2026-12-15 | Campaña (con cita) | «Después de agendar, ¿quién sigue la conversación?»: quien atiende la cita o persona/equipo; cuenta como pasarlo (asignada, esperando, nota) y la IA lo dice | Comportamiento | Campañas |
 | 2026-12-15 | Campaña · Recordar | Aviso en día cerrado → día hábil anterior (nunca después del vencimiento) | Corrección | Recordar |
 | 2026-12-15 | Campaña · Encuesta | «No quiero contestar» da de baja; una respuesta por mensaje; al terminar solo agradece; calificación solo en preguntas de calificación | Corrección | Encuesta |
@@ -107,3 +113,5 @@ distinto: primero en el agente del reporte; se extiende después de probarlo en 
 | 2026-12-15 | Inscripción de campañas (descanso) | El descanso solo cuenta a quien de verdad se le mandó un mensaje y, de fábrica, solo campañas del mismo canal (TrackingCampaigns::Enroll.recent_sends) | Corrección | Todas las campañas |
 | 2026-12-15 | Reglas de envío por bandeja | Descanso, horario hábil, tope por día y calentar se deciden en la bandeja (TrackingCampaigns::SendRules); las campañas nuevas nacen con ellas; Comunicar, Invitar y Recordar sin descanso | Comportamiento | Campañas nuevas |
 | 2026-12-17 | Preguntas al interesado | Nueva: Conseguir prospectos (antes Generar citas) le hace sus preguntas al interesado, lo pasa o agenda y crea la oportunidad (`TrackingCampaigns::LeadOpportunity`); apagada en las campañas de antes | Comportamiento | Campañas (Conseguir prospectos) |
+| 2026-12-18 | Preguntas al interesado | También en Ofrecer y Vender productos (kind offer), apagadas hasta que se prenden en «Cuando le interesa»; la oportunidad sale en Resultados | Comportamiento | Campañas (Ofrecer, Vender productos, Conseguir prospectos) |
+| 2026-12-18 | Resultados de campaña | «Lo lograron» cuenta a los pasados a alguien y con cita también en Ofrecer, Vender productos y Reactivar (antes solo Conseguir prospectos) | Corrección | Campañas de interés |

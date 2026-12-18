@@ -77,6 +77,38 @@ RSpec.describe Booking::Engine do
     end
   end
 
+  # 2026-12-17 (dev.wintook.com): con «Días festivos en México» palomeado, Google contesta notFound para ese calendario
+  # y la página de reservas decía que no había horarios.
+  describe 'con Google, en la página de reservas (till)' do
+    let(:integration) do
+      UserCalendarIntegration.create!(account: account, user: ana, google_email: 'ana@example.com',
+                                      tokens: { 'access_token' => 'x', 'refresh_token' => 'y' },
+                                      enabled_calendar_ids: ['ana@example.com', 'es-419.mexican#holiday@group.v.calendar.google.com'])
+    end
+    let(:busy) { [{ 'start' => zone.parse('2026-12-14 09:00').utc.iso8601, 'end' => zone.parse('2026-12-14 12:00').utc.iso8601 }] }
+
+    def slots_with(calendars)
+      integration
+      service = instance_double(GoogleCalendarService, free_busy: { 'calendars' => calendars })
+      allow(GoogleCalendarService).to receive(:new).and_return(service)
+      described_class.new(type).slots(limit: 3, till: zone.parse('2026-12-14 23:59'))
+    end
+
+    it 'un calendario público de Google que no se deja leer no tira los horarios' do
+      slots = slots_with('ana@example.com' => { 'busy' => busy },
+                         'es-419.mexican#holiday@group.v.calendar.google.com' => { 'errors' => [{ 'reason' => 'notFound' }] })
+
+      expect(slots.pluck(:starts_at).map { |t| t.in_time_zone(zone).strftime('%H:%M') }).to eq(%w[12:00 12:30 13:00])
+    end
+
+    it 'si el que no se lee es uno de la persona, no ofrece nada (no se podría agendar)' do
+      slots = slots_with('ana@example.com' => { 'errors' => [{ 'reason' => 'notFound' }] },
+                         'es-419.mexican#holiday@group.v.calendar.google.com' => { 'busy' => [] })
+
+      expect(slots).to be_empty
+    end
+  end
+
   it 'al cancelar se le ofrece el horario a la lista de espera' do
     waiting = create(:contact, account: account, name: 'Pedro')
     Booking::Waitlist.new(type).add(waiting)

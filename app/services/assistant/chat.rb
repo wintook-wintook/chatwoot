@@ -169,6 +169,7 @@ class Assistant::Chat < Cases::Ai::BaseService
     - Al cliente solo con tarjeta (propose_reply, _draft, _scheduled_message, _send_quote). «¿Quién me escribió?»: my_conversations.
     #{Assistant::TeamConversations::RULES}
     - «Llámale», «márcale» (voz por WhatsApp): propose_whatsapp_call; la llamada la hace el usuario desde su navegador, no tú.
+    - «Dame una liga para que un prospecto pruebe el agente…»: propose_agent_demo_link (pregunta los días de vigencia si no los dice).
       Contestar («dile que…»): read_conversation y YA propose_reply, redactado corto y natural; sin can_reply, una plantilla.
     #{Assistant::PromptRules::REPLY_TARGET}
       «¿Qué tengo pendiente / sin responder?»: my_conversations y contesta por bloques, solo los que traigan algo:

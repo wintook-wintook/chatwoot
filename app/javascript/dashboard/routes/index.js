@@ -1,5 +1,6 @@
 import { capabilityOffRoute, needsAccount } from '../helper/routeCapabilities';
 import { distributorBlocked, getUserAccess } from '../helper/accessHelper';
+import { alternateBlockedRoute } from '../helper/alternateAccounts';
 import VueRouter from 'vue-router';
 
 import { frontendURL } from '../helper/URLHelper';
@@ -59,6 +60,13 @@ export const validateAuthenticateRoutePermission = (
   if (!to.name) {
     return next(frontendURL(`accounts/${user.account_id}/dashboard`));
   }
+
+  // Cuentas alternas: solo se entra desde el selector de empresa (escogiendo el rol).
+  const alternateBlocked = alternateBlockedRoute(
+    user,
+    to.params && to.params.accountId
+  );
+  if (alternateBlocked) return next(frontendURL(alternateBlocked));
 
   const landing = landingRoute(to, from, user);
   if (landing) return next(landing);

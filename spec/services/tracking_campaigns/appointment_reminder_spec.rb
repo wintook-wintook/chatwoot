@@ -41,7 +41,25 @@ RSpec.describe TrackingCampaigns::AppointmentReminder do
 
   it 'la campaña lo guarda (CampaignKit.sanitize)' do
     data = TrackingCampaigns::CampaignKit.sanitize('offer', { 'appointment_reminder' => { 'ai' => '0', 'text' => ' Hola ' } })
-    expect(data['appointment_reminder']).to eq('ai' => false, 'text' => 'Hola', 'template' => '')
+    expect(data['appointment_reminder']).to eq('ai' => false, 'text' => 'Hola', 'template' => '', 'template_vars' => {})
     expect(TrackingCampaigns::CampaignKit.sanitize('invite', {})['appointment_reminder']).to be_nil
+  end
+
+  it 'pasadas 24 h, la plantilla sale con lo que eligió para cada variable; lo que va con la IA o sin dato no se manda vacío' do
+    rules = { '1' => { 'source' => 'contact_first_name' }, '2' => { 'source' => 'appointment_date' }, '3' => { 'source' => 'appointment_with' },
+              '4' => { 'source' => 'appointment_place' }, '5' => { 'source' => 'text', 'text' => 'Trae tu INE' }, '6' => { 'source' => 'ai' },
+              '7' => { 'source' => 'no_existe' } }
+    brief = TrackingCampaigns::Motor2Brief.brief('kind' => 'appointments', 'offer_goal' => 'appointment',
+                                                 'appointment_reminder' => { 'ai' => false, 'template' => 'cita',
+                                                                             'template_vars' => { 'cita' => rules } })
+    trk = tracking(brief)
+    allow(Motor2::LateMessage).to receive(:deliver).and_return(true)
+    Motor2::AppointmentNotice.deliver(trk, meeting, 'reminder')
+    expect(Motor2::LateMessage).to have_received(:deliver)
+      .with(trk, anything, template: 'cita', values: { '1' => 'Mario', '2' => described_class.values(trk, meeting)['cuando'], '3' => 'Ana',
+                                                       '5' => 'Trae tu INE' })
+
+    Motor2::AppointmentNotice.deliver(trk, meeting, 'no_show')
+    expect(Motor2::LateMessage).to have_received(:deliver).with(trk, anything, template: 'cita', values: {})
   end
 end

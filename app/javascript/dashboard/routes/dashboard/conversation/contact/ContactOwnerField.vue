@@ -2,7 +2,8 @@
   Responsable fijo del contacto: sus conversaciones y casos nuevos van siempre
   con esta persona (ver ContactOwnerAssignment en el servidor). Lo ve quien ve
   el contacto; lo cambia quien tiene «Asignar a otra persona» (`can_edit`).
-  Avisa en qué bandejas del contacto no está el responsable: ahí siguen las reglas.
+  Avisa en qué bandejas del contacto no está el responsable: lo que llegue por ahí no se le asigna (2026-12-17: dice
+  su nombre y qué hacer; antes «ahí siguen las reglas normales», que no se entendía).
 -->
 <script>
 import { mapGetters } from 'vuex';
@@ -24,6 +25,10 @@ export default {
     };
   },
   computed: {
+    // Quien aplica: el suyo o el de su organización (el aviso dice su nombre, 2026-12-17).
+    ownerName() {
+      return (this.owner || this.inherited || {}).name || '';
+    },
     ...mapGetters({ agents: 'agents/getAgents' }),
     ownerId() {
       return this.owner ? this.owner.id : '';
@@ -114,9 +119,15 @@ export default {
       class="mb-0 text-xs text-yellow-800 dark:text-yellow-300"
     >
       {{
-        $t('CONTACT_OWNER.MISSING_INBOXES', {
-          inboxes: missingInboxes.join(', '),
-        })
+        $t(
+          missingInboxes.length === 1
+            ? 'CONTACT_OWNER.MISSING_INBOXES'
+            : 'CONTACT_OWNER.MISSING_INBOXES_MANY',
+          {
+            name: ownerName,
+            inboxes: missingInboxes.join(', '),
+          }
+        )
       }}
     </p>
   </div>

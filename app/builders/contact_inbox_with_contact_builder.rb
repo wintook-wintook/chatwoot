@@ -51,7 +51,12 @@ class ContactInboxWithContactBuilder
     ::Avatar::AvatarFromUrlJob.set(wait: 30.seconds).perform_later(contact, contact_attributes[:avatar_url]) if contact_attributes[:avatar_url]
   end
 
+  # Cuentas alternas: el que escribe entra aunque ya haya 50 contactos (el mensaje no se pierde).
   def create_contact
+    Alternates::Limits.inbound { new_contact! }
+  end
+
+  def new_contact!
     account.contacts.create!(
       name: contact_attributes[:name] || ::Haikunator.haikunate(1000),
       phone_number: contact_attributes[:phone_number],

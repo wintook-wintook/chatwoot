@@ -64,6 +64,11 @@ export default {
     appointments() {
       return this.brief.kind === 'appointments';
     },
+    // Preguntas al interesado y crear la oportunidad: Conseguir prospectos y, desde 2026-12-18, Ofrecer y Vender
+    // productos (apagadas hasta que las prendes).
+    leadKind() {
+      return ['appointments', 'offer'].includes(this.brief.kind);
+    },
     // Conseguir prospectos: una sola casilla (sin cotización ni liga).
     checks() {
       return this.appointments ? ['appointment'] : CHECKS;
@@ -189,9 +194,9 @@ export default {
       const [ask, opportunity] = this.leadSummary;
       return [ask, closing, opportunity].filter(Boolean).join(' ');
     },
-    // Conseguir prospectos: cuántas preguntas le hace antes y si crea la oportunidad.
+    // Conseguir prospectos, Ofrecer y Vender productos: cuántas preguntas le hace antes y si crea la oportunidad.
     leadSummary() {
-      const lead = (this.appointments && this.brief.lead) || {};
+      const lead = (this.leadKind && this.brief.lead) || {};
       const n = (lead.questions || []).filter(q => (q || '').trim()).length;
       const seller = this.users.find(
         u => String(u.id) === String(lead.user_id)
@@ -343,7 +348,7 @@ export default {
 <template>
   <div class="flex flex-col gap-3">
     <LeadOptions
-      v-if="appointments"
+      v-if="leadKind"
       :value="brief.lead"
       :types="opportunityTypes"
       :users="users"

@@ -17,7 +17,7 @@ class Motor2::Options
     sources = cards.select { |c| SOURCE_KINDS.include?(c[:kind]) } + [products_card].compact
     { sources: sources, calendars: cards.select { |c| c[:kind] == 'calendar' },
       **people, case_types: case_types, business: AgentBase::BusinessData.lines(@account),
-      inboxes: @account.inboxes.order(:name).map { |i| { id: i.id, name: i.name, channel_type: i.channel_type } } }
+      inboxes: attendable_inboxes.map { |i| { id: i.id, name: i.name, channel_type: i.channel_type } } }
   end
 
   # «¿Listo para atender?» del 1.0 con las fuentes que marcó la ficha 2.0.
@@ -53,4 +53,7 @@ class Motor2::Options
     entry && { key: entry[:key], kind: 'catalog', name: entry[:name], summary: entry[:about], status: 'ready', warning: nil,
                fix: nil, examples: [], parts: nil }
   end
+
+  # «Pruebas de agentes» (AgentDemos::Inbox) no la atiende un agente: ahí contesta la liga de prueba.
+  def attendable_inboxes = @account.inboxes.where.not(id: AgentDemos::Inbox.id_for(@account)).order(:name)
 end

@@ -110,6 +110,16 @@ class Motor2::Search < Cases::Ai::BaseService
     source && Source.new(key: key, name: source.name, kind: type, knowledge_source_ids: [source.id], record: source)
   end
 
+  # 2026-12-17 (Seminuevos Valera): la IA busca con una palabra («ubicación») y no llegaba al parecido mínimo, aunque la
+  # predefinida con la dirección sí sale con lo que preguntó el cliente («¿en dónde están ubicados?»). Si con lo suyo no
+  # sale nada, otra vez con las palabras del cliente.
+  def canned_results(question)
+    found = Array(canned.canned(question)[:results])
+    return found if found.any? || @customer_words.blank? || @customer_words.casecmp?(question.to_s.strip)
+
+    Array(canned.canned(@customer_words)[:results])
+  end
+
   # Una por sujeto: si el sujeto cambió en el turno, la siguiente búsqueda ya lo usa.
   def canned
     subjects = Array(@subjects.respond_to?(:call) ? @subjects.call : @subjects)
@@ -120,7 +130,7 @@ class Motor2::Search < Cases::Ai::BaseService
   end
 
   def search(source, question)
-    return Array(canned.canned(question)[:results]) if source.kind == 'canned'
+    return canned_results(question) if source.kind == 'canned'
     return catalog_results(question) if source.kind == 'catalog'
     return exact_sheet(source, question) if data_sheet?(source)
     return contpaq(source, question) if source.kind == 'contpaq_support'

@@ -32,7 +32,8 @@ class Assistant::Tools
   include Assistant::ProgressTools # reportar avance de una tarea
   include Assistant::PendingTools # menciones, chat interno y sin asignar
   include Assistant::SetupTools # «Arma tu cuenta con Dali»
-  include Assistant::CallTools # llamar por WhatsApp
+  # Llamar por WhatsApp y la liga de prueba de un agente.
+  include Assistant::CallTools, Assistant::AgentDemoTools # rubocop:disable Style/MixinGrouping
   include Assistant::WorkshopTools # taller: equipos por identificador y órdenes
   # Calendario de obligaciones (S2), análisis de conversaciones (Informes) y lo de quien dirige.
   include Assistant::ObligationTools, Assistant::AnalysisTools, Assistant::ManagerTools, Assistant::RouteTools, Assistant::SurveyTools # rubocop:disable Style/MixinGrouping
@@ -55,7 +56,7 @@ class Assistant::Tools
                    QUOTE_PROPOSAL_TOOLS + CONVERSATION_PROPOSAL_TOOLS + FIELD_PROPOSAL_TOOLS + EVENT_PROPOSAL_TOOLS +
                    CLIENT_TASK_PROPOSAL_TOOLS + CANCEL_PROPOSAL_TOOLS + CONVERT_PROPOSAL_TOOLS + FOLLOW_UP_PRESET_PROPOSAL_TOOLS +
                    PROGRESS_PROPOSAL_TOOLS + PENDING_PROPOSAL_TOOLS + SETUP_PROPOSAL_TOOLS + CALL_PROPOSAL_TOOLS + ROUTE_PROPOSAL_TOOLS +
-                   CLIENT_FILE_PROPOSAL_TOOLS + BI_PROPOSAL_TOOLS
+                   CLIENT_FILE_PROPOSAL_TOOLS + BI_PROPOSAL_TOOLS + AGENT_DEMO_PROPOSAL_TOOLS
 
   def self.definitions = Assistant::ToolDefinitions.all
 

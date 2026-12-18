@@ -308,6 +308,20 @@ RSpec.describe Motor2::Functions::Prospects do
         .to include('services' => true, 'when' => 'quiere agendar un servicio o ya califica')
     end
 
+    # 2026-12-18: como al calificar, primero contesta lo que preguntó y al final pide los datos (no los pide en su lugar).
+    it 'con datos obligatorios: antes de los horarios le dice que primero conteste y al final pida el dato' do
+      save_agent(settings.merge('appointment_user_ids' => [seller.id.to_s], 'required_contact' => %w[email]), template: agent)
+      replies = [tool_call('ver_horarios', {}), answer('Estamos en Monterrey. ¿Me compartes tu correo?')]
+      sent = []
+      allow_any_instance_of(Motor2::Runner).to receive(:complete) do |_runner, messages| # rubocop:disable RSpec/AnyInstance
+        sent << messages.last[:content].to_s
+        replies.shift
+      end
+      Motor2::Probe.new(agent.reload, messages: [{ role: 'user', content: '¿Dónde están y qué horarios tienen?' }]).call
+
+      expect(sent.join("\n")).to include('Todavía no le des horarios ni digas si hay lugar', 'primero contesta lo demás', 'al final pídele su')
+    end
+
     it 'sin acceso al calendario: lo pasa a una persona con nota de a quién reconectar' do
       allow_any_instance_of(ContactTrackings::AvailabilitySlotService).to receive_messages( # rubocop:disable RSpec/AnyInstance
         call: [], calendars_unreadable?: true, unreadable_users: ['Ana López']

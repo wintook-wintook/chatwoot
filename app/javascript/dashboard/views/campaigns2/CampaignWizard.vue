@@ -152,6 +152,7 @@ const blankForm = () => ({
     templates: [],
     template_vars: {},
     emails: [],
+    resolve_days: 3, // si nunca contesta, su conversación se resuelve sola (TrackingCampaigns::NoReplyResolve)
   },
   audience: { source: { type: 'segment' }, excluded_contact_ids: [] },
   event_status: 'invited',
@@ -512,30 +513,12 @@ export default {
         FILTER_TYPE_CONTACT
       );
     },
-    // Lo que trae esta campaña, en una línea (TrackingCampaigns::SendRules#summary en la revisión).
-    sendRulesText() {
-      const f = this.form;
-      const days = Number(f.brief.rest_days) || 0;
-      const parts = [
-        days
-          ? this.t(
-              f.brief.rest_all_channels
-                ? 'SEND_RULES.REST_ALL'
-                : 'SEND_RULES.REST_CHANNEL',
-              { days }
-            )
-          : this.t('SEND_RULES.NO_REST'),
-        this.t(
-          f.respect_working_hours
-            ? 'SEND_RULES.HOURS_ON'
-            : 'SEND_RULES.HOURS_OFF'
-        ),
-        f.daily_cap
-          ? this.t('SEND_RULES.CAP', { n: f.daily_cap })
-          : this.t('SEND_RULES.NO_CAP'),
-      ];
-      if (f.brief.warmup) parts.push(this.t('SEND_RULES.WARMUP'));
-      return parts.join(' · ');
+    // «A quién»: cuántos de los que le llegan no la recibirán por el descanso (TrackingCampaigns::AudiencePage).
+    restingText() {
+      const n = (this.preview?.counts || {}).resting || 0;
+      const days = Number(this.form.brief.rest_days) || 0;
+      if (!n || !days) return '';
+      return this.t('SEND_RULES.RESTING', { n, days });
     },
     inbox() {
       return this.options.inboxes.find(
@@ -836,7 +819,9 @@ export default {
       };
     },
     readyCount() {
-      return this.preview?.counts?.ready ?? null;
+      const counts = this.preview?.counts;
+      if (!counts || counts.ready == null) return null;
+      return Math.max(counts.ready - (counts.resting || 0), 0);
     },
   },
   watch: {
@@ -1522,7 +1507,10 @@ export default {
           ...blank.touches,
           ...data.touches,
           templates: data.touches?.templates || [],
+          // Todo lo que guardó cada correo (su asunto propio, de qué toma el texto…): antes solo se tomaban algunos
+          // campos y el asunto del 2.º correo se perdía al volver a abrirla y guardar (2026-12-17).
           emails: (data.touches?.emails || []).map(e => ({
+            ...e,
             body: e.body || '',
             blocks: e.blocks || [],
             clicked_body: e.clicked_body || '',
@@ -2399,6 +2387,9 @@ export default {
                 :facts="previewFacts"
                 :is-whatsapp="isWhatsapp"
                 :fact-line="factLine"
+                :rest-days="Number(form.brief.rest_days) || 0"
+                :rest-all-channels="!!form.brief.rest_all_channels"
+                :campaign-id="campaignId"
                 @update:excluded="setExcluded"
                 @loaded="preview = $event"
                 @loading="previewLoading = $event"
@@ -2407,51 +2398,14 @@ export default {
                 {{ t('AUDIENCE.PICK_FIRST') }}
               </p>
             </div>
-            <!-- Reglas de envío (de la bandeja; TrackingCampaigns::SendRules): siempre a la vista -->
+            <!-- 2026-12-17: las reglas de envío se ven y cambian en «Pruébalo y lanza» (SendRulesBox); aquí, su efecto -->
             <p
-              v-if="inbox"
+              v-if="restingText"
               class="p-3 m-0 text-xs rounded-md bg-slate-50 text-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              data-test="send-rules"
+              data-test="audience-resting"
             >
-              <span class="font-medium">{{ t('SEND_RULES.TITLE') }}</span>
-              {{ sendRulesText }}
-              <span class="block mt-1 text-slate-500">
-                {{
-                  t(quick ? 'SEND_RULES.FROM_QUICK' : 'SEND_RULES.FROM', {
-                    inbox: inbox.name,
-                  })
-                }}
-              </span>
+              {{ restingText }}
             </p>
-            <template v-if="!quick">
-              <label
-                class="flex flex-wrap items-center gap-2 mb-0 text-sm"
-                data-test="rest-days"
-              >
-                {{ t('LAUNCH_PLAN.REST') }}
-                <input
-                  v-model.number="form.brief.rest_days"
-                  type="number"
-                  min="0"
-                  max="90"
-                  class="!mb-0 !w-20"
-                />
-                {{ t('LAUNCH_PLAN.REST_DAYS') }}
-              </label>
-              <label
-                class="flex items-center gap-2 mb-0 text-sm"
-                data-test="rest-all-channels"
-              >
-                <input
-                  type="checkbox"
-                  :checked="!!form.brief.rest_all_channels"
-                  @change="
-                    $set(form.brief, 'rest_all_channels', $event.target.checked)
-                  "
-                />
-                {{ t('SEND_RULES.ALL_CHANNELS') }}
-              </label>
-            </template>
           </template>
 
           <!-- 4 · Mensajes -->
@@ -2563,6 +2517,24 @@ export default {
                 </p>
               </template>
 
+              <!-- 2026-12-18: «En campaña» no se llena de conversaciones de quien nunca contestó -->
+              <div
+                class="flex flex-wrap items-center gap-2 text-sm"
+                data-test="campaign-resolve-days"
+              >
+                {{ t('MESSAGES.RESOLVE_DAYS') }}
+                <input
+                  v-model.number="form.touches.resolve_days"
+                  type="number"
+                  min="0"
+                  max="30"
+                  class="!mb-0 !w-16"
+                />
+                {{ t('MESSAGES.RESOLVE_DAYS_UNIT') }}
+              </div>
+              <p class="m-0 text-xs text-slate-500">
+                {{ t('MESSAGES.RESOLVE_DAYS_HINT') }}
+              </p>
               <p
                 v-if="isCommunicate && isWhatsapp"
                 class="p-2 m-0 text-xs rounded-md bg-slate-25 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
@@ -2863,6 +2835,7 @@ export default {
               :brief.sync="form.brief"
               :is-whatsapp="isWhatsapp"
               :templates="inboxTemplates"
+              :template-objects="inbox ? inbox.templates || [] : []"
               :campaign-id="campaignId"
               :save="save"
             />
@@ -2873,6 +2846,7 @@ export default {
               :attend.sync="form.attend"
               :is-whatsapp="isWhatsapp"
               :templates="inboxTemplates"
+              :template-objects="inbox ? inbox.templates || [] : []"
               :campaign-id="campaignId"
               :save="save"
             />
@@ -2915,6 +2889,9 @@ export default {
               :quick="quick"
               :is-email="isEmail"
               :continuous="continuous"
+              :rules="inboxRules"
+              :inbox-name="inbox ? inbox.name : ''"
+              :kind="kind"
             >
               <LaunchChecklist
                 :items="planItems"

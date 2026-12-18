@@ -488,7 +488,8 @@
     "NONE": "No contact owner",
     "INHERITED": "Their organization {organization} applies: {name}.",
     "HINT": "Their conversations and new cases always go to this person, regardless of assignment rules.",
-    "MISSING_INBOXES": "Not a member of {inboxes}: the usual rules apply there.",
+    "MISSING_INBOXES": "{name} is not a member of the {inboxes} inbox: conversations there are not assigned to them. Add them to the inbox if they should handle this contact.",
+    "MISSING_INBOXES_MANY": "{name} is not a member of the {inboxes} inboxes: conversations there are not assigned to them. Add them to those inboxes if they should handle this contact.",
     "SAVED": "Contact owner updated",
     "ERROR": "Could not change the contact owner"
   },

@@ -43,4 +43,14 @@ RSpec.describe Motor2::Search do
     found = described_class.new(account, keys).call('¿cómo timbro?')
     expect(found.pluck(:fuente)).to eq(['Respuestas predefinidas', 'CONTPAQi'])
   end
+
+  # 2026-12-17 (Seminuevos Valera): «ubicación» sola no llegaba al parecido mínimo; con lo que preguntó el cliente, sí.
+  it 'predefinidas: si con lo que buscó la IA no sale nada, otra vez con las palabras del cliente' do
+    allow_any_instance_of(AiFollowUps::KnowledgeSearch).to receive(:canned) do |_s, q| # rubocop:disable RSpec/AnyInstance
+      q == '¿en dónde están ubicados?' ? { results: [{ codigo: 'visita', informacion: 'Tuxpan No. 30' }] } : { results: [] }
+    end
+    found = described_class.new(account, ['canned_response'], customer_words: '¿en dónde están ubicados?').call('ubicación')
+
+    expect(found.first[:resultados].first).to include(codigo: 'visita')
+  end
 end

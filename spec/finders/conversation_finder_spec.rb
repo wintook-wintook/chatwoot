@@ -101,6 +101,7 @@ describe ConversationFinder do
                                        assigned_count: 3,
                                        unassigned_count: 1,
                                        all_count: 4,
+                                       campaign_count: 0, # «En campaña» (2026-12-18)
                                        ai_agents: {} # «Agente IA»: cuántas tiene cada agente de IA
                                      })
       end

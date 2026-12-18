@@ -38,6 +38,34 @@ RSpec.describe TrackingCampaigns::HandoffAttention do
     expect(conversation.messages.activity.last.content).to start_with('🤝 Ana')
   end
 
+  # 2026-12-17 (dev.wintook.com): el correo de OTRA campaña a la misma conversación salía con el nombre de la vendedora
+  # y contaba como «atendió al interesado»: la IA dejaba de contestar.
+  it 'lo que manda la IA o el toque de otra campaña no cuenta como que lo atendió una persona' do
+    reply(content_attributes: { ai_agent: true, ai_agent_name: 'Ana', campaign_touch: true })
+    reply(content_attributes: { ai_agent: true })
+
+    expect(described_class.check(tracking)).to be(false)
+    expect(described_class.seller_owns?(conversation)).to be(false)
+  end
+
+  it 'el toque de otro seguimiento en la misma conversación tampoco' do
+    tracking.update_columns(status: 'cancelled') # rubocop:disable Rails/SkipsModelValidations -- su campaña ya terminó
+    other = create(:contact_tracking, account: account, inbox: inbox, contact: conversation.contact, conversation: conversation,
+                                      status: 'scheduled')
+    TrackingDelivery.create!(account_id: account.id, contact_tracking_id: other.id, message_id: reply.id, attempt_number: 1,
+                             kind: TrackingDelivery::KINDS.first)
+
+    expect(described_class.check(tracking)).to be(false)
+  end
+
+  it 'la nota sale en el idioma de la cuenta' do
+    account.update!(locale: 'es')
+    reply
+    I18n.with_locale(:en) { described_class.check(tracking) }
+
+    expect(conversation.messages.activity.last.content).to include('atendió al interesado')
+  end
+
   it 'sin nadie del equipo todavía: sigue pendiente y la IA sigue' do
     reply(content_attributes: { sentiment_auto_reply: true })
 

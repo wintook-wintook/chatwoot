@@ -5,12 +5,16 @@
 #                     'opportunity' => true, 'case_type_id' => 8, 'user_id' => 3 }   crear la oportunidad
 # Las preguntas las lleva Motor2::Skills::Lead, solo después de que mostró interés; la oportunidad la crea
 # TrackingCampaigns::LeadOpportunity al pasarlo a una persona o al agendar. Una campaña sin `lead` (las de antes) sigue igual.
+# 2026-12-18: también Ofrecer y Vender productos (kind offer), apagado hasta que se prende en «Cuando le interesa».
 module TrackingCampaigns::LeadOptions
   KIND = 'appointments'
+  KINDS = [KIND, 'offer'].freeze
   MAX_QUESTIONS = 4
   MAX_LENGTH = 160
 
   module_function
+
+  def kind?(kind) = KINDS.include?(kind.to_s)
 
   def sanitize(raw)
     return nil unless raw.is_a?(Hash)

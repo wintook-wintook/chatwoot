@@ -33,6 +33,17 @@ RSpec.describe TrackingCampaigns::AudiencePage do
     expect(second[:contacts]).to eq([])
   end
 
+  # 2026-12-17: «A quién» dice cuántos no la recibirán por el descanso (el de la pantalla, aunque no se haya guardado).
+  it 'con descanso: cuántos de los que le llegan no la recibirán porque otra campaña les escribió hace poco' do
+    other = create(:tracking_campaign, account: account, inbox: inbox, engine: '2')
+    create(:contact_tracking, account: account, inbox: inbox, contact: contacts[1], tracking_campaign: other,
+                              status: 'completed', last_attempt_at: 2.days.ago)
+
+    expect(page(rest_days: 7)[:counts]).to include(ready: 5, resting: 1)
+    expect(page(rest_days: 1)[:counts]).to include(resting: 0)
+    expect(page[:counts]).not_to have_key(:resting)
+  end
+
   it 'filtra por grupo y por búsqueda, y da los ids de todo lo filtrado' do
     expect(page(bucket: 'unreachable')[:contacts].pluck(:name)).to eq(['Sin correo'])
     expect(page(q: 'empresa 3')[:contacts].pluck(:name)).to eq(['Cliente 3'])

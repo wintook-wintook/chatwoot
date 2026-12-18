@@ -9,9 +9,15 @@ export default {
     ...mapGetters({
       account: 'getCurrentAccount',
       userAccounts: 'getUserAccounts',
+      currentRole: 'getCurrentRole',
     }),
+    // Cuentas alternas: el Administrador llega al selector («+ Cuenta alterna») aunque solo tenga una cuenta.
     showShowCurrentAccountContext() {
-      return this.userAccounts.length > 1 && this.account.name;
+      return (
+        (this.userAccounts.length > 1 ||
+          this.currentRole === 'administrator') &&
+        this.account.name
+      );
     },
   },
   methods: {

@@ -1,5 +1,7 @@
 json.access_token resource.access_token.token
-json.account_id resource.active_account_user&.account_id
+# Cuentas alternas: al iniciar sesión nunca se cae en una alterna, sino en su principal.
+active_account = resource.active_account_user&.account
+json.account_id active_account&.parent_account_id || active_account&.id
 json.available_name resource.available_name
 json.avatar_url resource.avatar_url
 json.confirmed resource.confirmed?
@@ -23,6 +25,8 @@ json.accounts do
     json.id account_user.account_id
     json.name account_user.account.name
     json.status account_user.account.status
+    # Cuentas alternas: de qué principal es (el selector las pone debajo de ella)
+    json.parent_account_id account_user.account.parent_account_id
     json.active_at account_user.active_at
     json.role account_user.role
     json.permissions account_user.permissions
