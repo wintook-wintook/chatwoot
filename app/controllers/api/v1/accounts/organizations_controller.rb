@@ -240,9 +240,7 @@ class Api::V1::Accounts::OrganizationsController < Api::V1::Accounts::BaseContro
     render json: { error: message }, status: :unprocessable_entity
   end
 
-  def errors_of(record)
-    record.errors.full_messages.join(', ')
-  end
+  def errors_of(record) = record.errors.full_messages.join(', ')
 
   def organization_json(organization, detail: false)
     return Organizations::Json.detail(organization) if detail
