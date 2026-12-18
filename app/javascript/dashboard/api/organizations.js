@@ -47,6 +47,11 @@ class OrganizationsAPI extends ApiClient {
       : axios.post(url, { address });
   }
 
+  // CrmZeus E3 — manda el cliente a Kontrolya CRM Administrativo (después de guardar y para «Reintentar»)
+  syncCrmzeus(id) {
+    return axios.post(`${this.url}/${id}/crmzeus_sync`);
+  }
+
   removeAddress(id, addressId) {
     return axios.delete(`${this.url}/${id}/addresses/${addressId}`);
   }

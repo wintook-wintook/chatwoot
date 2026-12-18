@@ -1386,6 +1386,22 @@ es:
     errors:
       not_found: 'No se encontró la organización'
       stage: 'La etapa debe ser prospecto o cliente'
+      crmzeus: 'Kontrolya CRM Administrativo no aceptó el cliente: %{message}'
+      crmzeus_save: 'Se guardó en Wintook, pero Kontrolya CRM Administrativo no lo aceptó: %{message}'
+      crmzeus_save_not_sent: 'Se guardó en Wintook, pero no se mandó a Kontrolya CRM Administrativo. %{message}'
+      crmzeus_linked: 'Está ligado como cliente en Kontrolya CRM Administrativo: no puede regresar a prospecto'
+      crmzeus_street_required: 'La calle es requerida en Kontrolya CRM Administrativo'
+      crmzeus_city_required: 'La ciudad es requerida en Kontrolya CRM Administrativo'
+      crmzeus_address: 'Para darlo de alta en Kontrolya CRM Administrativo falta en la pestaña Domicilio: %{missing}'
+      crmzeus_missing_street: 'la calle'
+      crmzeus_missing_city: 'la ciudad'
+      crmzeus_unknown_city: 'una ciudad que exista allá («%{city}» no existe)'
+      crmzeus_and: ' y '
+    crmzeus_incoming:
+      forbidden: 'El usuario no puede editar Clientes en Wintook'
+      not_enabled: 'La cuenta no tiene configurada la integración con Kontrolya CRM Administrativo'
+      not_linked: 'El cliente %{id} no está entre las organizaciones que el usuario puede ver en Wintook'
+      linked_to_other: 'La organización «%{name}» de Wintook ya está ligada al cliente %{id} de Kontrolya CRM Administrativo'
     import:
       no_file: 'Elige un archivo CSV'
       not_found: 'No existe la organización con id %{id}'

@@ -77,6 +77,22 @@ RSpec.describe Assistant::Guides do
       expect(described_class.search('como instalo la app en mi selular', admin).first[:key]).to eq('dali_telefono')
     end
 
+    it 'las partes de una guía dividida ocupan un solo lugar: la que mejor encaja y las demás en related' do
+      result = described_class.search('cómo mando una felicitación de navidad a mis clientes', admin)
+      parts = %w[campanas_eventos campanas_vender_citas campanas_invitar_eventos campanas_comunicar]
+      expect(result.first[:key]).to eq('campanas_comunicar')
+      expect(result.first[:related].pluck(:key)).to match_array(parts - ['campanas_comunicar'])
+      expect(result.drop(1).pluck(:key) & parts).to be_empty
+    end
+
+    it 'part_of apunta a una guía que existe y que no es parte de otra' do
+      by_key = guides.index_by(&:key)
+      guides.select(&:part_of).each do |guide|
+        expect(by_key[guide.part_of]).to be_present, "#{guide.key}: part_of #{guide.part_of} no existe"
+        expect(by_key[guide.part_of].part_of).to be_nil
+      end
+    end
+
     it 'el verbo poder no cuenta («puedo», «pueden», «puedem»)' do
       expect(described_class.words_of('¿se pueden hacer menciones? puedem podemos')).to eq(%w[menciones])
     end
