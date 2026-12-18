@@ -1442,6 +1442,8 @@ Rails.application.routes.draw do
                 post :test_connection
               end
             end
+            # CrmZeus E5 — CRMZeus avisa que cambió un cliente ligado
+            post 'crmzeus/customers', to: 'crmzeus_customers#create'
           end
 
           # KANBAN0725

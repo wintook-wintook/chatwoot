@@ -111,6 +111,9 @@
       "EMAIL": "Email"
     },
     "EVENTS": {
+      "CRMZEUS_UPDATE": "Updated from Kontrolya CRM Administrativo ({count} fields)",
+      "CRMZEUS_CREATED": "Added from Kontrolya CRM Administrativo",
+      "CRMZEUS_LINKED": "Linked with Kontrolya CRM Administrativo ({count} fields)",
       "STAGE": "Moved from {from} to {to}",
       "CREATED": "Created as {to}",
       "JOINED": "{contact} arrived from {from}",

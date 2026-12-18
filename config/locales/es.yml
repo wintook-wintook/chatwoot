@@ -1362,6 +1362,11 @@ es:
       crmzeus_missing_city: 'la ciudad'
       crmzeus_unknown_city: 'una ciudad que exista allá («%{city}» no existe)'
       crmzeus_and: ' y '
+    crmzeus_incoming:
+      forbidden: 'El usuario no puede editar Clientes en Wintook'
+      not_enabled: 'La cuenta no tiene configurada la integración con Kontrolya CRM Administrativo'
+      not_linked: 'El cliente %{id} no está entre las organizaciones que el usuario puede ver en Wintook'
+      linked_to_other: 'La organización «%{name}» de Wintook ya está ligada al cliente %{id} de Kontrolya CRM Administrativo'
     import:
       no_file: 'Elige un archivo CSV'
       not_found: 'No existe la organización con id %{id}'

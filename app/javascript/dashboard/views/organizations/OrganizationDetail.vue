@@ -427,6 +427,17 @@ export default {
       const { from, to, reason } = event.data || {};
       if (event.action === 'contact_left' || event.action === 'contact_joined')
         return this.contactEventText(event);
+      // CrmZeus E5: «Actualizado desde Kontrolya CRM Administrativo (3 datos)», «Registrado desde…» (alta) o
+      // «Ligado desde…» (ya existía sin ligar), y lo que no se pudo tomar.
+      if (event.action === 'crmzeus_update') {
+        const { fields = [], notes = [], mode } = event.data || {};
+        const key = { created: 'CRMZEUS_CREATED', linked: 'CRMZEUS_LINKED' };
+        const updated = this.$t(
+          `ORGANIZATIONS.EVENTS.${key[mode] || 'CRMZEUS_UPDATE'}`,
+          { count: fields.length }
+        );
+        return notes.length ? `${updated}. ${notes.join('. ')}` : updated;
+      }
       const text =
         event.action === 'created'
           ? this.$t('ORGANIZATIONS.EVENTS.CREATED', {
