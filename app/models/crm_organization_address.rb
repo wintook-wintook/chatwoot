@@ -112,8 +112,9 @@ class CrmOrganizationAddress < ApplicationRecord
 
   # CrmZeus (2026-12-17): ligado a Kontrolya CRM Administrativo, el domicilio exige calle y ciudad como la pantalla de CRMZeus.
   # Vacíos no se mandan a CRMZeus (conservaría los anteriores), así que no se dejan vaciar y Wintook no se separa de CRMZeus.
+  # Solo el cliente: el prospecto ligado no las exige allá (2026-12-19); al convertirlo se revisan (CustomerSync).
   def crmzeus_required_fields
-    return if organization&.crmzeus_id.blank?
+    return if organization&.crmzeus_id.blank? || !organization.customer?
 
     errors.add(:base, I18n.t('organizations.errors.crmzeus_street_required')) if street.blank?
     errors.add(:base, I18n.t('organizations.errors.crmzeus_city_required')) if city_id.blank?

@@ -71,6 +71,21 @@ RSpec.describe Crmzeus::Client do
       expect { client.upsert_organization({}) }.to raise_error(described_class::Error, /misma Clave/)
     end
 
+    it '409 exists: levanta Exists con el CLIENTE_ID y el TIPO_ORG del que ya existía (2026-12-19)' do
+      body = { error: true, code: 'exists', TIPO_ORG: 2, CLIENTE_ID: 373_500, message: 'Ya existe el prospecto 373500' }
+      stub_request(:post, upd_url).to_return(status: 409, body: body.to_json)
+
+      expect { client.upsert_organization({}) }.to raise_error(described_class::Exists) { |error|
+        expect(error).to have_attributes(crmzeus_id: 373_500, tipo_org: 2, message: 'Ya existe el prospecto 373500', prospect?: true)
+      }
+    end
+
+    it '409 sin code exists es un error común' do
+      stub_request(:post, upd_url).to_return(status: 409, body: { error: true, message: 'Otro conflicto' }.to_json)
+
+      expect { client.upsert_organization({}) }.to raise_error(an_instance_of(described_class::Error), 'Otro conflicto')
+    end
+
     it 'levanta el mensaje de token (401 { error, message })' do
       stub_request(:post, upd_url).to_return(status: 401, body: { error: true, message: 'El token proporcionado no es válido' }.to_json)
 

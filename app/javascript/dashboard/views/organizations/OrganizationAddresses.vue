@@ -100,7 +100,7 @@ export default {
         this.saving = false;
       }
     },
-    // CrmZeus E3: el domicilio principal es el de Kontrolya CRM Administrativo; el servidor ignora a los prospectos.
+    // CrmZeus E3: el domicilio principal es el de Kontrolya CRM Administrativo (cliente o prospecto, 2026-12-19).
     async syncCrmzeus() {
       try {
         const { data } = await OrganizationsAPI.syncCrmzeus(

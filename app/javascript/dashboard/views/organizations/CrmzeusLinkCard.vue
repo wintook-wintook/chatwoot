@@ -30,13 +30,9 @@ export default {
           })
         : '';
     },
-    // Solo un cliente se manda a CRMZeus (el servidor ignora a los prospectos).
+    // Cliente o prospecto (2026-12-19): los dos se mandan a CRMZeus.
     canRetry() {
-      return (
-        this.canEdit &&
-        !!this.link.crmzeus_error &&
-        this.organization.stage === 'customer'
-      );
+      return this.canEdit && !!this.link.crmzeus_error;
     },
   },
   methods: {

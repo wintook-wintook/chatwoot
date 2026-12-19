@@ -43,7 +43,7 @@
       "CITY_REQUIRED": "La ciudad es requerida en Kontrolya CRM Administrativo.",
       "RETRY": "Reintentar",
       "RETRIED": "Se mandó a Kontrolya CRM Administrativo.",
-      "DISABLED": "La integración con Kontrolya CRM Administrativo no está activa o la organización no es cliente."
+      "DISABLED": "La integración con Kontrolya CRM Administrativo no está activa."
     },
     "CRMZEUS_LINKED": "Ligado como cliente en Kontrolya CRM Administrativo: no puede regresar a prospecto.",
     "CRMZEUS_NOTES": "Se guardó en Kontrolya CRM Administrativo con avisos: {notes}",

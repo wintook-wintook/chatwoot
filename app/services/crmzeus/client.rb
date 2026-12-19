@@ -13,6 +13,20 @@ class Crmzeus::Client
     end
   end
 
+  # 2026-12-19 — alta por v2 de algo que ya existe en CRMZeus (RFC no genérico, nombre comercial, razón social o clave):
+  # 409 { error: true, code: 'exists', TIPO_ORG, CLIENTE_ID, message }. Crmzeus::CustomerSync lo liga y lo reenvía.
+  class Exists < Error
+    attr_reader :crmzeus_id, :tipo_org
+
+    def initialize(message, crmzeus_id:, tipo_org:)
+      super(message)
+      @crmzeus_id = crmzeus_id.to_i
+      @tipo_org = tipo_org.to_i
+    end
+
+    def prospect? = tipo_org == 2
+  end
+
   API_PREFIX = '/apiCrm/externalAccess/accessToken/api'.freeze
   OPEN_TIMEOUT = 5
   READ_TIMEOUT = 30
@@ -94,7 +108,14 @@ class Crmzeus::Client
     end
     return data if response.is_a?(Net::HTTPSuccess) && !data.nil?
 
+    raise_exists(data, response)
     raise Error, error_message(data, response)
+  end
+
+  def raise_exists(data, response)
+    return unless response.code.to_s == '409' && data.is_a?(Hash) && data['code'] == 'exists' && data['CLIENTE_ID'].to_i.positive?
+
+    raise Exists.new(error_message(data, response), crmzeus_id: data['CLIENTE_ID'], tipo_org: data['TIPO_ORG'])
   end
 
   # Formatos de error de CRMZeus: [{ error: true, opc: '…' }] (token), '…' (upSert: 500 con el texto),

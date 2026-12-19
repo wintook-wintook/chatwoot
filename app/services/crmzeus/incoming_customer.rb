@@ -13,6 +13,9 @@
 #   - Organización nueva o recién ligada (Crmzeus::IncomingCustomerLocator): nombre = comercial o razón social; responsable
 #     = el vendedor si coincide, si no el usuario del token. Ciudad, estado o país que falten se agregan.
 #
+#   - Prospectos (2026-12-19): TIPO_ORG 2 = prospecto, 1 (o sin TIPO_ORG) = cliente. Si llega como cliente uno que en Wintook
+#     es prospecto (lo convirtieron en CRMZeus), pasa a cliente con su evento de etapa. Al revés no se regresa: queda nota.
+#
 #   Crmzeus::IncomingCustomer.new(organization, body, user, mode: :created).apply!  # => notas (lanza RecordInvalid)
 class Crmzeus::IncomingCustomer
   # Campo de CRMZeus → atributo de la organización (y largo máximo de Wintook para los de texto).
@@ -41,10 +44,22 @@ class Crmzeus::IncomingCustomer
     'POBLACION' => [:town, 100], 'REFERENCIA' => [:reference, 100], 'CODIGO_POSTAL' => [:postal_code, 10],
     'TELEFONO2' => [:phone2, 35]
   }.freeze
-  FIELDS = (%w[CLIENTE_ID CLAVE NOMBRE_COMERCIAL RFC_CURP ESTATUS NOMBRE_CALLE CIUDAD ESTADO PAIS] +
+  FIELDS = (%w[TIPO_ORG CLIENTE_ID CLAVE NOMBRE_COMERCIAL RFC_CURP ESTATUS NOMBRE_CALLE CIUDAD ESTADO PAIS] +
             TEXT_FIELDS.keys + CONVERTED_FIELDS.keys + CATALOGS.keys + ADDRESS_FIELDS.keys).freeze
+  # TIPO_ORG que acepta Wintook: 1 cliente, 2 prospecto (sin TIPO_ORG = cliente, como antes del 2026-12-19).
+  TIPOS_ORG = [nil, 1, 2].freeze
 
   attr_reader :notes
+
+  # nil si no viene; :invalid si no es un número.
+  def self.tipo_org(body)
+    value = body.to_h.stringify_keys['TIPO_ORG'].to_s.strip
+    value.empty? ? nil : Integer(value, exception: false) || :invalid
+  end
+
+  def self.valid_tipo_org?(body) = TIPOS_ORG.include?(tipo_org(body))
+
+  def self.prospect?(body) = tipo_org(body) == 2
 
   def initialize(organization, body, user, mode: :updated)
     @organization = organization
@@ -59,6 +74,7 @@ class Crmzeus::IncomingCustomer
     assign_general
     assign_catalogs
     assign_address
+    check_stage
     changed = changed_fields
     save!(changed)
     notes
@@ -76,6 +92,14 @@ class Crmzeus::IncomingCustomer
   end
 
   def new_link? = @mode != :updated
+
+  def prospect? = self.class.prospect?(body)
+
+  # Cliente en CRMZeus y prospecto en Wintook: se convierte al guardar (evento de etapa). Al revés solo nota.
+  def check_stage
+    @convert = !prospect? && organization.prospect? && organization.persisted?
+    @notes << 'En Kontrolya CRM Administrativo es prospecto; en Wintook sigue como cliente' if prospect? && organization.customer?
+  end
 
   # Nombre comercial; una nueva sin él toma la razón social.
   def assign_name
@@ -200,6 +224,7 @@ class Crmzeus::IncomingCustomer
       organization.update_columns(crmzeus_synced_at: Time.current, crmzeus_error: nil)
       # rubocop:enable Rails/SkipsModelValidations
       record_event(changed)
+      organization.change_stage!(:customer, @user, data: { crmzeus_id: organization.crmzeus_id }) if @convert
     end
   end
 

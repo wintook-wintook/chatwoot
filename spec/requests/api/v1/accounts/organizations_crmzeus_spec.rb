@@ -72,6 +72,20 @@ RSpec.describe 'Organizations API con CRMZeus' do
     expect(organization.reload).to be_prospect
   end
 
+  # 2026-12-19: el prospecto ligado se convierte allá con el mismo CLIENTE_ID (CONVERT).
+  it 'convierte el prospecto ligado en CRMZeus con CONVERT y conserva su CLIENTE_ID' do
+    organization.update!(crmzeus_id: 55)
+    stub = stub_request(:post, "#{api}/v2/org/upd_Organizacion")
+           .with(body: hash_including('TIPO_ORG' => 2, 'CONVERT' => true, 'CLIENTE_ID' => 55))
+           .to_return(status: 200, body: created)
+
+    post url, params: { stage: 'customer' }, headers: admin.create_new_auth_token, as: :json
+
+    expect(stub).to have_been_requested
+    expect(response).to have_http_status(:ok)
+    expect(organization.reload).to have_attributes(stage: 'customer', crmzeus_id: 55, crmzeus_key_id: 56, crmzeus_address_id: 57)
+  end
+
   it 'no deja regresar a prospecto un cliente ligado' do
     organization.update!(stage: :customer, crmzeus_id: 55)
 

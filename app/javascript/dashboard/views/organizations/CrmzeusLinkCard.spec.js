@@ -47,7 +47,7 @@ describe('CrmzeusLinkCard', () => {
     expect(wrapper.find('[data-test="crmzeus-retry"]').exists()).toBe(true);
   });
 
-  it('sin permiso de editar o siendo prospecto no hay «Reintentar»', () => {
+  it('sin permiso de editar no hay «Reintentar»; el prospecto sí lo tiene (2026-12-19)', () => {
     const error = { crmzeus_id: 1, crmzeus_error: 'x' };
     expect(
       montar(error, { canEdit: false })
@@ -58,7 +58,7 @@ describe('CrmzeusLinkCard', () => {
       montar(error, { stage: 'prospect' })
         .find('[data-test="crmzeus-retry"]')
         .exists()
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it('«Reintentar» bien: avisa y emite la liga nueva', async () => {

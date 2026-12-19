@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe Crmzeus::CustomerSync do
   let(:account) { create(:account) }
   let(:created) { { 'error' => false, 'CLIENTE_ID' => 373_461, 'CLAVE' => 'WT199261', 'CLAVE_CLIENTE_ID' => 373_462, 'DIR_CLI_ID' => 373_463 } }
-  let(:organization) { Organization.create!(account: account, name: 'Wintook Prueba 199261') }
+  let(:organization) { Organization.create!(account: account, name: 'Wintook Prueba 199261', stage: :customer) }
   let(:client) { instance_double(Crmzeus::Client, catalog: []) }
   let(:sync) { described_class.new(organization, client: client) }
   let(:country) { CrmCountry.create!(account: account, name: 'México') }
@@ -79,7 +79,7 @@ RSpec.describe Crmzeus::CustomerSync do
 
     it 'en español dice «y», no «and»' do
       address.delete
-      message = 'Para darlo de alta en Kontrolya CRM Administrativo falta en la pestaña Domicilio: la calle y la ciudad'
+      message = 'Para darlo de alta como cliente en Kontrolya CRM Administrativo falta en la pestaña Domicilio: la calle y la ciudad'
       I18n.with_locale(:es) do
         expect { described_class.new(organization.reload, client: client).push! }.to raise_error(described_class::MissingAddress, message)
       end
@@ -107,9 +107,9 @@ RSpec.describe Crmzeus::CustomerSync do
   describe '.on_save' do
     let(:hook_settings) { { api_url_base: 'http://crmzeus.test', api_access_token: 't', webhook: 'http://x', webhook_id: 1 } }
 
-    it 'no hace nada con un prospecto o sin integración' do
+    it 'sin integración no hace nada' do
       expect(described_class.on_save(organization)).to be_nil
-      organization.update!(stage: :customer)
+      organization.update!(stage: :prospect)
       expect(described_class.on_save(organization)).to be_nil
     end
 
@@ -124,6 +124,163 @@ RSpec.describe Crmzeus::CustomerSync do
 
       expect { described_class.on_save(organization) }.to raise_error(Crmzeus::Client::Error, 'misma razón social')
       expect(organization.reload.crmzeus_error).to eq('misma razón social')
+    end
+  end
+
+  # 2026-12-19: el prospecto también se manda, como prospecto (TIPO_ORG 2, tabla PROSPECTOS de CRMZeus).
+  describe 'prospectos' do
+    let(:prospect_created) { { 'error' => false, 'CLIENTE_ID' => 500_001, 'CLAVE' => nil, 'CLAVE_CLIENTE_ID' => nil, 'DIR_CLI_ID' => nil } }
+
+    before { organization.update!(stage: :prospect) }
+
+    it 'da de alta el prospecto como prospecto, sin exigir calle ni ciudad' do
+      address.delete
+      allow(client).to receive(:upsert_organization).and_return(prospect_created)
+
+      described_class.new(organization.reload, client: client).push!
+
+      expect(client).to have_received(:upsert_organization).with(hash_including('TIPO_ORG' => 2))
+      expect(client).to have_received(:upsert_organization).with(hash_excluding('CONVERT', 'CLIENTE_ID'))
+      expect(organization.reload).to have_attributes(crmzeus_id: 500_001, crmzeus_key_id: nil, crmzeus_address_id: nil)
+    end
+
+    it 'ligado: lo actualiza como prospecto, sin clave ni domicilio aparte' do
+      organization.update!(crmzeus_id: 500_001, crmzeus_key_id: 9, crmzeus_address_id: 9)
+      allow(client).to receive(:upsert_organization).and_return(prospect_created)
+
+      sync.push!
+
+      expect(client).to have_received(:upsert_organization).with(hash_including('TIPO_ORG' => 2, 'CLIENTE_ID' => 500_001))
+      expect(client).to have_received(:upsert_organization).with(hash_excluding('CLAVE_CLIENTE_ID', 'DIR_CLI_ID', 'CONVERT'))
+    end
+
+    it 'al convertir el prospecto ligado manda CONVERT con su CLIENTE_ID y guarda la clave y el domicilio nuevos' do
+      organization.update!(crmzeus_id: 500_001)
+      allow(client).to receive(:upsert_organization).and_return(created.merge('CLIENTE_ID' => 500_001))
+
+      described_class.new(organization, client: client, target: :customer).push!
+
+      expect(client).to have_received(:upsert_organization)
+        .with(hash_including('TIPO_ORG' => 2, 'CONVERT' => true, 'CLIENTE_ID' => 500_001, 'NOMBRE_CALLE' => 'Av. Juárez'))
+      expect(organization.reload).to have_attributes(crmzeus_id: 500_001, crmzeus_key_id: 373_462, crmzeus_address_id: 373_463)
+    end
+
+    it 'al convertir el prospecto ligado sí exige calle y ciudad' do
+      organization.update!(crmzeus_id: 500_001)
+      address.update_columns(street: nil) # rubocop:disable Rails/SkipsModelValidations
+      allow(client).to receive(:upsert_organization)
+
+      expect { described_class.new(organization.reload, client: client, target: :customer).push! }
+        .to raise_error(described_class::MissingAddress)
+      expect(client).not_to have_received(:upsert_organization)
+    end
+
+    it 'al convertir un prospecto sin ligar lo da de alta como cliente' do
+      allow(client).to receive(:upsert_organization).and_return(created)
+
+      described_class.new(organization, client: client, target: :customer).push!
+
+      expect(client).to have_received(:upsert_organization).with(hash_including('TIPO_ORG' => 1))
+      expect(client).to have_received(:upsert_organization).with(hash_excluding('CONVERT'))
+    end
+  end
+
+  # 2026-12-19: el alta de algo que ya existe en CRMZeus regresa 409 con su id y tipo; se liga y se reenvía una vez.
+  describe 'ya existía en CRMZeus (409)' do
+    def exists(tipo_org, id = 600_001)
+      Crmzeus::Client::Exists.new('Ya existe', crmzeus_id: id, tipo_org: tipo_org)
+    end
+
+    def answer_after(error, result)
+      calls = 0
+      allow(client).to receive(:upsert_organization) do
+        calls += 1
+        raise error if calls == 1
+
+        result
+      end
+    end
+
+    let(:linked_result) { created.merge('CLIENTE_ID' => 600_001) }
+
+    it 'prospecto que ya existe como prospecto: lo liga y lo actualiza como prospecto' do
+      organization.update!(stage: :prospect)
+      answer_after(exists(2), linked_result.merge('CLAVE_CLIENTE_ID' => nil, 'DIR_CLI_ID' => nil, 'CLAVE' => nil))
+
+      notes = sync.push!
+
+      expect(client).to have_received(:upsert_organization).with(hash_including('TIPO_ORG' => 2, 'CLIENTE_ID' => 600_001))
+      expect(organization.reload.crmzeus_id).to eq(600_001)
+      type = I18n.t('organizations.errors.crmzeus_exists_prospect_word')
+      expect(notes).to include(I18n.t('organizations.errors.crmzeus_exists_note', type: type, id: 600_001))
+    end
+
+    it 'al convertir, si ya existe como prospecto: lo liga y lo convierte allá con CONVERT' do
+      organization.update!(stage: :prospect)
+      answer_after(exists(2), linked_result)
+
+      described_class.new(organization, client: client, target: :customer).push!
+
+      expect(client).to have_received(:upsert_organization)
+        .with(hash_including('TIPO_ORG' => 2, 'CONVERT' => true, 'CLIENTE_ID' => 600_001))
+      expect(organization.reload).to have_attributes(crmzeus_id: 600_001, crmzeus_key_id: 373_462, crmzeus_address_id: 373_463)
+    end
+
+    it 'cliente que ya existe como prospecto allá: lo liga y lo convierte allá' do
+      answer_after(exists(2), linked_result)
+
+      sync.push!
+
+      expect(client).to have_received(:upsert_organization).with(hash_including('CONVERT' => true, 'CLIENTE_ID' => 600_001))
+    end
+
+    it 'al convertir, si ya existe como cliente: lo liga y lo actualiza como cliente' do
+      organization.update!(stage: :prospect)
+      answer_after(exists(1), linked_result)
+
+      described_class.new(organization, client: client, target: :customer).push!
+
+      expect(client).to have_received(:upsert_organization).with(hash_including('TIPO_ORG' => 1, 'CLIENTE_ID' => 600_001))
+      expect(client).to have_received(:upsert_organization).with(hash_excluding('CONVERT')).twice
+      expect(organization.reload.crmzeus_id).to eq(600_001)
+    end
+
+    it 'prospecto de Wintook que allá es cliente: no lo liga y pide convertirlo aquí' do
+      organization.update!(stage: :prospect)
+      allow(client).to receive(:upsert_organization).and_raise(exists(1))
+
+      expect { sync.push! }
+        .to raise_error(Crmzeus::Client::Error, I18n.t('organizations.errors.crmzeus_exists_customer', id: 600_001))
+      expect(client).to have_received(:upsert_organization).once
+      expect(organization.reload.crmzeus_id).to be_nil
+    end
+
+    it 'si ese CLIENTE_ID ya está ligado a otra organización de Wintook, no liga' do
+      Organization.create!(account: account, name: 'La otra', crmzeus_id: 600_001)
+      allow(client).to receive(:upsert_organization).and_raise(exists(1))
+
+      expect { sync.push! }
+        .to raise_error(Crmzeus::Client::Error, I18n.t('organizations.errors.crmzeus_exists_linked', id: 600_001, name: 'La otra'))
+      expect(organization.reload.crmzeus_id).to be_nil
+    end
+
+    it 'si el reenvío falla, no deja la liga' do
+      calls = 0
+      allow(client).to receive(:upsert_organization) do
+        calls += 1
+        raise(calls == 1 ? exists(1) : Crmzeus::Client::Error.new('La moneda es requerida'))
+      end
+
+      expect { sync.push! }.to raise_error(Crmzeus::Client::Error, 'La moneda es requerida')
+      expect(organization.crmzeus_id).to be_nil
+      expect(organization.reload.crmzeus_id).to be_nil
+    end
+
+    it 'un segundo 409 no se reintenta otra vez' do
+      allow(client).to receive(:upsert_organization).and_raise(exists(1))
+
+      expect { sync.push! }.to raise_error(Crmzeus::Client::Exists)
+      expect(client).to have_received(:upsert_organization).twice
     end
   end
 

@@ -132,8 +132,10 @@ export default {
     },
     // CrmZeus (2026-12-17): ligado a Kontrolya CRM Administrativo, el domicilio exige calle y ciudad (el servidor también
     // lo valida). Se revisa antes de guardar la organización para no dejarla guardada a medias.
+    // Solo el cliente ligado: el prospecto no exige calle ni ciudad en CRMZeus (2026-12-19).
     crmzeusAddressError() {
       if (!this.organization?.crmzeus?.crmzeus_id) return '';
+      if (this.organization.stage !== 'customer') return '';
       if (!this.hasHomeAddress && !this.home.id) return '';
       if (!(this.home.street || '').trim())
         return this.$t('ORGANIZATIONS.CRMZEUS.STREET_REQUIRED');
@@ -292,11 +294,9 @@ export default {
       );
       return { ...address, is_primary: true };
     },
-    // CrmZeus E3: un cliente se manda a Kontrolya CRM Administrativo ya con su domicilio guardado. Si CRMZeus no lo
-    // acepta, lo de Wintook ya quedó: se avisa con su mensaje. Regresa el texto de la alerta.
+    // CrmZeus E3: el cliente o el prospecto (2026-12-19) se manda a Kontrolya CRM Administrativo ya con su domicilio
+    // guardado. Si CRMZeus no lo acepta, lo de Wintook ya quedó: se avisa con su mensaje. Regresa el texto de la alerta.
     async syncCrmzeus(organization) {
-      if (organization.stage !== 'customer')
-        return this.$t('ORGANIZATIONS.SAVED');
       try {
         const { data } = await OrganizationsAPI.syncCrmzeus(organization.id);
         Object.assign(organization, { key: data.key, crmzeus: data.crmzeus });

@@ -58,12 +58,18 @@ RSpec.describe 'Organization CRMZeus sync API' do
     expect(response.parsed_body['crmzeus']['crmzeus_error']).to include('misma razón social')
   end
 
-  it 'un prospecto no se manda' do
+  # 2026-12-19: el prospecto también se manda, como prospecto.
+  it 'un prospecto se manda como prospecto (TIPO_ORG 2)' do
     prospect = account.organizations.create!(name: 'Prospecto')
+    stub = stub_request(:post, "#{api}/v2/org/upd_Organizacion")
+           .with(body: hash_including('TIPO_ORG' => 2, 'NOMBRE_COMERCIAL' => 'Prospecto'))
+           .to_return(status: 200, body: { error: false, CLIENTE_ID: 500_001 }.to_json)
 
     post "/api/v1/accounts/#{account.id}/organizations/#{prospect.id}/crmzeus_sync", headers: admin.create_new_auth_token, as: :json
 
-    expect(response.parsed_body).to include('synced' => false)
+    expect(stub).to have_been_requested
+    expect(response.parsed_body).to include('synced' => true)
+    expect(prospect.reload.crmzeus_id).to eq(500_001)
   end
 
   it 'alta sin domicilio: no llama a CRMZeus y dice que se guardó pero no se mandó' do

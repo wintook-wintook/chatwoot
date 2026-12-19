@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-# CrmZeus E5 — CRMZeus avisa a Wintook que cambió un cliente ligado.
+# CrmZeus E5 — CRMZeus avisa a Wintook que cambió un cliente ligado (y, desde 2026-12-19, un prospecto).
 RSpec.describe 'CRMZeus avisa cambios de un cliente' do
   let(:account) { create(:account) }
   let(:admin) { create(:user, account: account, role: :administrator, name: 'Ana Laura Hernández') }
@@ -127,6 +127,7 @@ RSpec.describe 'CRMZeus avisa cambios de un cliente' do
       expect(response.parsed_body).to include('mode' => 'linked', 'organization_id' => prospect.id)
       expect(prospect.reload).to have_attributes(crmzeus_id: 777, stage: 'customer', name: 'Abarrotes Luna')
       expect(account.organizations.where(tax_id: 'LUN010101AA1').count).to eq(1)
+      expect(prospect.events.find_by(action: 'stage').data).to include('from' => 'prospect', 'to' => 'customer', 'crmzeus_id' => 777)
     end
 
     it 'liga por nombre si el RFC es genérico' do
@@ -145,6 +146,64 @@ RSpec.describe 'CRMZeus avisa cambios de un cliente' do
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.parsed_body['message']).to include('555')
       expect(account.organizations.find_by(crmzeus_id: 777)).to be_nil
+    end
+  end
+
+  # 2026-12-19: CRMZeus también avisa de sus prospectos (TIPO_ORG 2).
+  describe 'prospectos' do
+    let(:prospect_body) do
+      body.merge(TIPO_ORG: 2, CLIENTE_ID: 888, CLAVE: nil, NOMBRE_COMERCIAL: 'Taller Norte', RAZON_SOCIAL: 'Taller Norte SA',
+                 RFC_CURP: 'TNO010101AA1', NOMBRE_CALLE: nil, CIUDAD: nil, ESTADO: nil, PAIS: nil)
+    end
+
+    it 'da de alta el prospecto nuevo como prospecto ligado, sin calle ni ciudad' do
+      post_body(prospect_body)
+
+      expect(response.parsed_body).to include('error' => false, 'mode' => 'created')
+      expect(account.organizations.find_by(crmzeus_id: 888)).to have_attributes(name: 'Taller Norte', stage: 'prospect')
+    end
+
+    it 'actualiza el prospecto ligado y sigue como prospecto' do
+      prospect = account.organizations.create!(name: 'Taller', crmzeus_id: 888)
+
+      post_body(prospect_body)
+
+      expect(response.parsed_body).to include('mode' => 'updated', 'organization_id' => prospect.id)
+      expect(prospect.reload).to have_attributes(name: 'Taller Norte', stage: 'prospect')
+    end
+
+    it 'si llega como cliente un prospecto ligado (lo convirtieron en CRMZeus), lo pasa a cliente con su evento' do
+      prospect = account.organizations.create!(name: 'Taller', crmzeus_id: 888)
+
+      post_body(prospect_body.merge(TIPO_ORG: 1, NOMBRE_CALLE: 'Av. Juárez', CIUDAD: 'GUADALAJARA', ESTADO: 'JALISCO', PAIS: 'MEXICO'))
+
+      expect(response).to have_http_status(:ok)
+      expect(prospect.reload).to be_customer
+      expect(prospect.events.find_by(action: 'stage').data).to include('to' => 'customer', 'crmzeus_id' => 888)
+    end
+
+    it 'un cliente ligado de Wintook no regresa a prospecto: queda nota' do
+      post_body(body.merge(TIPO_ORG: 2))
+
+      expect(response.parsed_body['notes']).to include('En Kontrolya CRM Administrativo es prospecto; en Wintook sigue como cliente')
+      expect(organization.reload).to be_customer
+    end
+
+    it '422 si el prospecto coincide con un cliente de Wintook sin ligar' do
+      customer = account.organizations.create!(name: 'Otra', stage: :customer, tax_id: 'TNO010101AA1')
+
+      post_body(prospect_body)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['message']).to eq(I18n.t('organizations.crmzeus_incoming.customer_in_wintook', name: 'Otra'))
+      expect(customer.reload.crmzeus_id).to be_nil
+    end
+
+    it '422 con un TIPO_ORG que no es cliente ni prospecto' do
+      post_body(prospect_body.merge(TIPO_ORG: 3))
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['message']).to eq(I18n.t('organizations.crmzeus_incoming.invalid_type', value: '3'))
     end
   end
 

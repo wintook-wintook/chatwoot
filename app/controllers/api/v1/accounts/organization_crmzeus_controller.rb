@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
-# CrmZeus E3 — manda el cliente a Kontrolya CRM Administrativo (CRMZeus) después de guardarlo en Wintook: el formulario
-# lo llama al terminar (organización + domicilio) y la ficha para «Reintentar». Alta si no está ligado, si no actualización.
+# CrmZeus E3 — manda el cliente o el prospecto (2026-12-19) a Kontrolya CRM Administrativo (CRMZeus) después de guardarlo
+# en Wintook: el formulario lo llama al terminar (organización + domicilio) y la ficha para «Reintentar». Alta si no está
+# ligado, si no actualización.
 #   POST /organizations/:organization_id/crmzeus_sync
-#     → 200 { synced: true, key, crmzeus: {…}, crmzeus_notes: […] }  (synced: false si es prospecto o no hay integración)
+#     → 200 { synced: true, key, crmzeus: {…}, crmzeus_notes: […] }  (synced: false si no hay integración)
 #     → 422 { error, crmzeus: {…} }                                  (lo de Wintook ya quedó guardado; queda crmzeus_error)
 class Api::V1::Accounts::OrganizationCrmzeusController < Api::V1::Accounts::BaseController
   before_action :set_organization
