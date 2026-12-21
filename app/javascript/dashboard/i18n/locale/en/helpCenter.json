@@ -303,7 +303,19 @@
           "LAST_RUN": "Last time: {at} · {created} new · {updated} updated · {archived} archived · {skipped} skipped · {failed} failed",
           "SAVE": "Save",
           "SAVED": "Done, the forum settings were saved.",
-          "ERROR": "Couldn't save the forum settings."
+          "ERROR": "Couldn't save the forum settings.",
+          "RUN_NOW": "Bring now",
+          "RUN_HELP": "Runs in the background (≈ 1 second per topic) with what is saved: save your changes first.",
+          "RUN_STARTED": "Done, the forum is being brought in. You can leave this screen.",
+          "RUN_ERROR": "Couldn't start bringing the forum.",
+          "RUNNING": "Bringing the forum…",
+          "IMAGE_FAILURES": "{n} images couldn't be copied: they stay linked to the forum.",
+          "DETAILS": "Topics that need attention",
+          "FORCE": "Bring anyway",
+          "FORCE_ALL": "Bring all skipped",
+          "ACTION_skipped": "Skipped",
+          "ACTION_failed": "Failed",
+          "ACTION_archived": "Archived"
         }
       },
       "ADD": {

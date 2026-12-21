@@ -1,7 +1,7 @@
 # Bajar los artículos del foro (foro.kontrolya.com) al Centro de ayuda — plan v1.2
 
 Rama: `feat/foro_a_centro_ayuda` (desde develop 0574b7546). Fecha: 21/12/2026.
-Estado: **F0–F3 hechas**. 21/12/2026: el usuario confirmó D1 con cambio (va en «Guías de Dali») y D2–D10 como se
+Estado: **F0–F4 hechas**. 21/12/2026: el usuario confirmó D1 con cambio (va en «Guías de Dali») y D2–D10 como se
 recomendaron; D11 confirmada como se recomendó (Dali usa el foro como respaldo, F7). **D1–D11 cerradas.**
 No hay código todavía.
 
@@ -285,3 +285,18 @@ Imágenes: ActiveStorage del portal/artículo (como las que se suben desde el ed
 - Pruebas: `importer_spec.rb` (10, foro y copiador falsos). Foro + Dali + publicador + artículos: 294, 1 falla
   que NO es de esta rama (`article_spec.rb:35` espera tope 40,000 y `ApplicationRecord` dice 20,000).
 - Todavía no corre contra el foro real ni escribe en dev: eso es F4 (botón/job) y F6 (con OK).
+
+### F4 · «Traer ahora», revisión nocturna y resumen (21/12/2026) — hecha
+- `PortalForum::ImportJob` (cola `low`): una sola importación a la vez por portal (candado Redis
+  `portal_forum:import:<id>`, 3 h, se suelta al terminar o fallar). Si el foro no responde o falta configuración,
+  el resumen queda con `stopped: true` y el error (`Importer.record_failure`).
+- `PortalForum::NightlyJob` (`config/schedule.yml`, 9:10 UTC = 3:10 a. m. de Ciudad de México): encola los portales
+  con «Revisar el foro cada noche» (D3).
+- API: `POST …/portals/:portal_id/forum/run` (`force_topic_ids` opcional): 202 y `running: true`; 409 si ya corre;
+  422 si falta guardar. `GET …/forum` trae `running`. Mensajes en `config/locales/portal_forum.{es,en}.yml`.
+- Pestaña Foro: botón «Traer ahora» (con lo GUARDADO; se habilita cuando hay categorías guardadas), «Trayendo el
+  foro…» y consulta del estado cada 5 s mientras corre (sin tocar lo que se esté editando); resumen con fecha local,
+  errores, imágenes que no se copiaron y «Temas que piden atención» (omitidos, con error, archivados; ≤ 50) con liga
+  al tema en el foro, «Traer de todos modos» por tema y «Traer todos los omitidos».
+- Pruebas: `import_job_spec.rb` (2), `nightly_job_spec.rb` (1), controlador +2. Foro + Dali + artículos: 279 + 3,
+  0 fallas. Webpack compila. Sin navegador.

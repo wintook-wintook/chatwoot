@@ -1502,6 +1502,7 @@ Rails.application.routes.draw do
             # Artículos traídos del foro (docs/foro_a_centro_ayuda_plan.md F0)
             resource :forum, controller: 'portal_forums', only: [:show, :update] do
               post :test
+              post :run
             end
           end
 

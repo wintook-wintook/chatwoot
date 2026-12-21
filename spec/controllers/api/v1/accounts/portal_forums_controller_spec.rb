@@ -66,4 +66,31 @@ RSpec.describe 'Api::V1::Accounts::PortalForums', type: :request do
     get url, headers: agent.create_new_auth_token, as: :json
     expect(response).to have_http_status(:unauthorized)
   end
+
+  describe 'Traer ahora (F4)' do
+    before { Redis::Alfred.delete(PortalForum::ImportJob.lock_key(dali.id)) }
+    after { Redis::Alfred.delete(PortalForum::ImportJob.lock_key(dali.id)) }
+
+    it 'encola la importación una sola vez y la pantalla sabe que está corriendo' do
+      dali.update_forum!(url: 'https://foro.ejemplo.com', author_id: admin.id, categories: [{ forum_id: 9, name: 'Soporte' }])
+
+      expect do
+        post "#{url}/run", headers: admin.create_new_auth_token, as: :json, params: { force_topic_ids: [7] }
+      end.to have_enqueued_job(PortalForum::ImportJob).with(dali.id, [7])
+      expect(response).to have_http_status(:accepted)
+      expect(response.parsed_body['running']).to be(true)
+
+      post "#{url}/run", headers: admin.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:conflict)
+      expect(response.parsed_body['error']).to eq(I18n.t('portal_forum.already_running', locale: account.locale))
+    end
+
+    it 'pide guardar antes si no hay configuración, y es solo para administradores' do
+      post "#{url}/run", headers: admin.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:unprocessable_entity)
+
+      post "#{url}/run", headers: agent.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
 end

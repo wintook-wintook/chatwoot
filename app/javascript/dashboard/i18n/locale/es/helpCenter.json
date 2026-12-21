@@ -303,7 +303,19 @@
           "LAST_RUN": "Última vez: {at} · {created} nuevos · {updated} actualizados · {archived} archivados · {skipped} omitidos · {failed} con error",
           "SAVE": "Guardar",
           "SAVED": "Listo, se guardó la configuración del foro.",
-          "ERROR": "No se pudo guardar la configuración del foro."
+          "ERROR": "No se pudo guardar la configuración del foro.",
+          "RUN_NOW": "Traer ahora",
+          "RUN_HELP": "Corre en segundo plano (≈ 1 segundo por tema) con lo guardado: guarda antes tus cambios.",
+          "RUN_STARTED": "Listo, se está trayendo el foro. Puedes salir de esta pantalla.",
+          "RUN_ERROR": "No se pudo empezar a traer el foro.",
+          "RUNNING": "Trayendo el foro…",
+          "IMAGE_FAILURES": "{n} imágenes no se pudieron copiar: se quedaron ligadas al foro.",
+          "DETAILS": "Temas que piden atención",
+          "FORCE": "Traer de todos modos",
+          "FORCE_ALL": "Traer todos los omitidos",
+          "ACTION_skipped": "Omitido",
+          "ACTION_failed": "Con error",
+          "ACTION_archived": "Archivado"
         }
       },
       "ADD": {

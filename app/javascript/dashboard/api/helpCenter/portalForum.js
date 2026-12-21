@@ -12,6 +12,12 @@ class PortalForumAPI extends PortalsAPI {
     return axios.patch(`${this.url}/${portalSlug}/forum`, { forum });
   }
 
+  run(portalSlug, forceTopicIds = []) {
+    return axios.post(`${this.url}/${portalSlug}/forum/run`, {
+      force_topic_ids: forceTopicIds,
+    });
+  }
+
   test(portalSlug, { url, apiKey, apiUsername }) {
     return axios.post(`${this.url}/${portalSlug}/forum/test`, {
       url,

@@ -435,3 +435,9 @@ bi_controls_job:
   cron: '15 * * * *'
   class: 'Bi::Controls::RunJob'
   queue: scheduled_jobs
+
+# Artículos traídos del foro (docs/foro_a_centro_ayuda_plan.md F4, D3): 3:10 a. m. de Ciudad de México.
+portal_forum_nightly_job:
+  cron: '10 9 * * *'
+  class: 'PortalForum::NightlyJob'
+  queue: scheduled_jobs

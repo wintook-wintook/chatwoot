@@ -32,6 +32,14 @@ class PortalForum::Importer
     end
   end
 
+  # Lo que se pudo hacer antes de fallar no se pierde (está en los artículos); el resumen dice por qué paró.
+  def self.record_failure(portal, message)
+    forum = portal.reload.config.to_h['forum'].to_h
+    run = { 'at' => Time.current.iso8601, **ACTIONS.to_h { |action| [action.to_s, 0] }, 'image_failures' => 0,
+            'errors' => [message], 'details' => [], 'stopped' => true }
+    portal.update_columns(config: portal.config.merge('forum' => forum.merge('last_run' => run))) # rubocop:disable Rails/SkipsModelValidations
+  end
+
   def initialize(portal, client: nil, copier: nil, force_topic_ids: [])
     @portal = portal
     @settings = portal.forum

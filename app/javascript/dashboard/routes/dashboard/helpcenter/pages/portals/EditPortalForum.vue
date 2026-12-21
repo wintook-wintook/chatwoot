@@ -8,7 +8,7 @@ import { useAlert } from 'dashboard/composables';
 import { useStoreGetters, useStore } from 'dashboard/composables/store';
 import { useRoute } from 'dashboard/composables/route';
 import { useI18n } from 'dashboard/composables/useI18n';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 
 const getters = useStoreGetters();
 const store = useStore();
@@ -16,6 +16,12 @@ const route = useRoute();
 const { t } = useI18n();
 
 const STATUSES = ['published', 'draft'];
+// «Traer ahora» corre en segundo plano (F4): mientras corre se pregunta el estado cada 5 s (solo el estado: no se
+// tocan los campos que se estén editando).
+const POLL_MS = 5000;
+// En el detalle solo se enseña lo que pide atención.
+const DETAIL_ACTIONS = ['skipped', 'failed', 'archived'];
+const DETAILS_SHOWN = 50;
 const agents = getters['agents/getAgents'];
 
 const loading = ref(true);
@@ -24,6 +30,33 @@ const testing = ref(false);
 const available = ref(false);
 const apiKeySet = ref(false);
 const lastRun = ref(null);
+const running = ref(false);
+const starting = ref(false);
+// «Traer ahora» usa lo GUARDADO: se habilita si ya hay categorías guardadas.
+const hasSavedCategories = ref(false);
+let pollTimer = null;
+
+function stopPolling() {
+  if (pollTimer) clearTimeout(pollTimer);
+  pollTimer = null;
+}
+
+async function poll() {
+  try {
+    const { data } = await PortalForumAPI.get(route.params.portalSlug);
+    // eslint-disable-next-line no-use-before-define
+    applyStatus(data);
+  } catch (e) {
+    pollTimer = setTimeout(poll, POLL_MS);
+  }
+}
+
+function applyStatus(data) {
+  lastRun.value = data.last_run || null;
+  running.value = data.running === true;
+  stopPolling();
+  if (running.value) pollTimer = setTimeout(poll, POLL_MS);
+}
 const portalCategories = ref([]);
 // Categorías del foro: las que regresa «Probar conexión», o las guardadas si aún no se prueba.
 const forumCategories = ref([]);
@@ -62,7 +95,8 @@ function applyForum(data) {
   const forum = data.forum || {};
   available.value = data.available === true;
   apiKeySet.value = forum.api_key_set === true;
-  lastRun.value = data.last_run || null;
+  applyStatus(data);
+  hasSavedCategories.value = (forum.categories || []).length > 0;
   portalCategories.value = data.portal_categories || [];
   form.url = forum.url || '';
   form.api_username = forum.api_username || 'system';
@@ -95,6 +129,7 @@ async function load() {
   }
 }
 
+onBeforeUnmount(stopPolling);
 onMounted(() => {
   store.dispatch('agents/get');
   load();
@@ -133,9 +168,54 @@ const selectedCategories = computed(() =>
 
 const hasCategories = computed(() => forumCategories.value.length > 0);
 const lastRunText = computed(() => {
+  if (running.value) return t('HELP_CENTER.PORTAL.EDIT.FORUM.RUNNING');
   if (!lastRun.value) return t('HELP_CENTER.PORTAL.EDIT.FORUM.NEVER');
-  return t('HELP_CENTER.PORTAL.EDIT.FORUM.LAST_RUN', lastRun.value);
+  const at = lastRun.value.at
+    ? new Date(lastRun.value.at).toLocaleString()
+    : '';
+  return t('HELP_CENTER.PORTAL.EDIT.FORUM.LAST_RUN', { ...lastRun.value, at });
 });
+const runErrors = computed(() => (lastRun.value && lastRun.value.errors) || []);
+const imageFailures = computed(
+  () => (lastRun.value && lastRun.value.image_failures) || 0
+);
+const attentionDetails = computed(() =>
+  ((lastRun.value && lastRun.value.details) || [])
+    .filter(detail => DETAIL_ACTIONS.includes(detail.action))
+    .slice(0, DETAILS_SHOWN)
+);
+const skippedIds = computed(() =>
+  attentionDetails.value
+    .filter(detail => detail.action === 'skipped')
+    .map(detail => detail.topic_id)
+);
+
+function topicUrl(detail) {
+  return `${form.url}/t/${detail.topic_id}`;
+}
+
+function actionLabel(detail) {
+  return t(`HELP_CENTER.PORTAL.EDIT.FORUM.ACTION_${detail.action}`);
+}
+
+async function runImport(forceTopicIds = []) {
+  starting.value = true;
+  try {
+    const { data } = await PortalForumAPI.run(
+      route.params.portalSlug,
+      forceTopicIds
+    );
+    applyStatus(data);
+    useAlert(t('HELP_CENTER.PORTAL.EDIT.FORUM.RUN_STARTED'));
+  } catch (error) {
+    const body = error && error.response && error.response.data;
+    useAlert(
+      (body && body.error) || t('HELP_CENTER.PORTAL.EDIT.FORUM.RUN_ERROR')
+    );
+  } finally {
+    starting.value = false;
+  }
+}
 
 function countLabel(category) {
   if (category.topic_count === null || category.topic_count === undefined)
@@ -359,12 +439,94 @@ async function save() {
         </span>
       </label>
 
-      <p
-        class="mb-0 text-slate-600 dark:text-slate-300"
-        data-test="forum-last-run"
-      >
-        {{ lastRunText }}
-      </p>
+      <div class="flex flex-col gap-2" data-test="forum-run">
+        <div class="flex items-center gap-3">
+          <woot-button
+            size="small"
+            :is-loading="starting || running"
+            :is-disabled="running || !hasSavedCategories"
+            data-test="forum-run-now"
+            @click="runImport()"
+          >
+            {{ $t('HELP_CENTER.PORTAL.EDIT.FORUM.RUN_NOW') }}
+          </woot-button>
+          <span
+            class="text-slate-600 dark:text-slate-300"
+            data-test="forum-last-run"
+          >
+            {{ lastRunText }}
+          </span>
+        </div>
+        <span class="text-xs text-slate-600 dark:text-slate-400">
+          {{ $t('HELP_CENTER.PORTAL.EDIT.FORUM.RUN_HELP') }}
+        </span>
+        <p
+          v-for="message in runErrors"
+          :key="message"
+          class="mb-0 text-red-600 dark:text-red-400"
+          data-test="forum-run-error"
+        >
+          {{ message }}
+        </p>
+        <p
+          v-if="imageFailures"
+          class="mb-0 text-amber-700 dark:text-amber-400"
+          data-test="forum-image-failures"
+        >
+          {{
+            $t('HELP_CENTER.PORTAL.EDIT.FORUM.IMAGE_FAILURES', {
+              n: imageFailures,
+            })
+          }}
+        </p>
+        <div v-if="attentionDetails.length" class="flex flex-col gap-1">
+          <div class="flex items-center gap-3">
+            <span class="font-medium">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.FORUM.DETAILS') }}
+            </span>
+            <woot-button
+              v-if="skippedIds.length"
+              size="tiny"
+              variant="smooth"
+              :is-disabled="running"
+              data-test="forum-force-all"
+              @click="runImport(skippedIds)"
+            >
+              {{ $t('HELP_CENTER.PORTAL.EDIT.FORUM.FORCE_ALL') }}
+            </woot-button>
+          </div>
+          <div
+            v-for="detail in attentionDetails"
+            :key="`${detail.action}-${detail.topic_id}`"
+            class="flex items-center gap-2"
+            :data-test="`forum-detail-${detail.topic_id}`"
+          >
+            <span class="w-24 text-xs font-medium uppercase text-slate-500">
+              {{ actionLabel(detail) }}
+            </span>
+            <a
+              :href="topicUrl(detail)"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-woot-600 hover:underline"
+            >
+              {{ detail.title }}
+            </a>
+            <span v-if="detail.message" class="text-xs text-slate-500">
+              {{ detail.message }}
+            </span>
+            <woot-button
+              v-if="detail.action === 'skipped'"
+              size="tiny"
+              variant="link"
+              :is-disabled="running"
+              @click="runImport([detail.topic_id])"
+            >
+              {{ $t('HELP_CENTER.PORTAL.EDIT.FORUM.FORCE') }}
+            </woot-button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <template #footer-right>
