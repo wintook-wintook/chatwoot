@@ -1,7 +1,7 @@
 # Bajar los artículos del foro (foro.kontrolya.com) al Centro de ayuda — plan v1.2
 
 Rama: `feat/foro_a_centro_ayuda` (desde develop 0574b7546). Fecha: 21/12/2026.
-Estado: **F0–F2 hechas**. 21/12/2026: el usuario confirmó D1 con cambio (va en «Guías de Dali») y D2–D10 como se
+Estado: **F0–F3 hechas**. 21/12/2026: el usuario confirmó D1 con cambio (va en «Guías de Dali») y D2–D10 como se
 recomendaron; D11 confirmada como se recomendó (Dali usa el foro como respaldo, F7). **D1–D11 cerradas.**
 No hay código todavía.
 
@@ -260,3 +260,28 @@ Imágenes: ActiveStorage del portal/artículo (como las que se suben desde el ed
 - Probado con temas reales sin copiar imágenes: 830 (6 pasos, 2 imágenes) y 205 (manual de Meta: 79
   imágenes, 2 tablas, ligas a otros temas y del dominio anterior, video de YouTube).
 - Pruebas: `article_content_spec.rb` (6) e `image_copier_spec.rb` (5); con lo del foro: 30, 0 fallas.
+
+### F3 · Importador (21/12/2026) — hecha
+- **Hallazgo y arreglo:** en «Guías de Dali» TODO artículo nuevo recibía slug `kontrolya-…` y `guide_key`
+  (`DaliGuideArticle#assign_dali_guide_key`): los del foro se habrían vuelto guías y el publicador los habría
+  archivado. Ahora `dali_guide?` excluye los artículos del foro (`meta.forum.topic_id`); el tope de 60,000
+  caracteres sigue siendo para todo el portal (el manual de Meta mide ~26,000 y el general es 20,000).
+- `ArticleForumSource` (en `Article`): `forum_article?`, `forum_source`; si alguien cambia aquí título,
+  contenido o categoría fuera del importador, marca `local_edit` (D4). `Article.importing_from_forum { }`
+  marca lo que hace el importador.
+- `PortalForum::Importer#call`: lee primero TODAS las categorías y sus temas (para ligar entre temas, también
+  a los que se crean en la misma vuelta) y luego por tema: crear / sin cambios (misma `post_version` y
+  categoría: no baja nada) / actualizar (respeta el estado) / omitir si `local_edit` (salvo `force_topic_ids`)
+  / archivar si 404 u oculto. Al final archiva los artículos de las categorías leídas COMPLETAS cuyo tema ya no
+  salió (D8); si el foro falla a media categoría, esa no archiva nada. Un archivado por el importador vuelve
+  al estado de la configuración si el tema reaparece.
+- Artículo: slug `foro-<id>-<slug>` (≤ 90), descripción = primeras 180 letras sin formato, autor y estado de
+  la configuración, `meta.forum` = topic_id, forum_category_id, slug, url, post_version, synced_at, author,
+  tags, images, local_edit, archived_by_import.
+- «Crear «X»» → categoría `foro-<slug del foro>` en el idioma del portal, al final; su id se guarda en la
+  configuración para la siguiente vez.
+- Resumen en `config['forum']['last_run']` (con `update_columns`, sin pasar por validaciones): conteos,
+  imágenes que no se copiaron, hasta 20 errores y 200 detalles por tema.
+- Pruebas: `importer_spec.rb` (10, foro y copiador falsos). Foro + Dali + publicador + artículos: 294, 1 falla
+  que NO es de esta rama (`article_spec.rb:35` espera tope 40,000 y `ApplicationRecord` dice 20,000).
+- Todavía no corre contra el foro real ni escribe en dev: eso es F4 (botón/job) y F6 (con OK).
