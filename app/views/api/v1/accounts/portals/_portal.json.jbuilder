@@ -17,6 +17,12 @@ json.config do
   end
 end
 
+# Comunidad (docs/centro_ayuda_comunidad_plan.md): lo que el portal prendió y si puede tener chat.
+json.community portal.community
+json.community_chat_available portal.community_chat_available?
+json.community_pending_count portal.community_enabled?(:comments) ? portal.portal_comments.pending.count : 0
+json.dali_portal portal.dali_portal?
+
 json.logo portal.file_base_data if portal.logo.present?
 
 # Portal «Guías de Dali»: opciones de los campos de la guía en el editor del artículo.

@@ -35,6 +35,12 @@ export default {
           key: 'edit_portal_locales',
           name: this.$t('HELP_CENTER.PORTAL.EDIT.TABS.LOCALE_SETTINGS.TITLE'),
         },
+        {
+          key: 'edit_portal_community',
+          name: this.$t(
+            'HELP_CENTER.PORTAL.EDIT.TABS.COMMUNITY_SETTINGS.TITLE'
+          ),
+        },
       ];
 
       return tabs;

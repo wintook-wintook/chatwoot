@@ -47,6 +47,8 @@ class Article < ApplicationRecord
   belongs_to :category, optional: true
   belongs_to :portal
   belongs_to :author, class_name: 'User', inverse_of: :articles
+  has_many :portal_comments, dependent: :destroy
+  has_many :article_feedbacks, dependent: :delete_all
 
   before_validation :ensure_account_id
   before_validation :ensure_article_slug

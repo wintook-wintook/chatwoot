@@ -484,6 +484,7 @@
       "ARCHIVED": "Archived",
       "CATEGORY": "Category",
       "SETTINGS": "Settings",
+      "COMMUNITY": "Community",
       "CATEGORY_EMPTY_MESSAGE": "No categories found"
     },
     "SET_AUTO_OFFLINE": {

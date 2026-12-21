@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_18_120000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_21_153417) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -411,6 +411,20 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_18_120000) do
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_appointment_types_on_account_id"
     t.index ["public_token"], name: "index_appointment_types_on_public_token", unique: true
+  end
+
+  create_table "article_feedbacks", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "portal_id", null: false
+    t.bigint "article_id", null: false
+    t.bigint "user_id"
+    t.string "voter_key", null: false
+    t.string "value", null: false
+    t.text "reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["article_id", "voter_key"], name: "index_article_feedbacks_on_article_id_and_voter_key", unique: true
+    t.index ["portal_id", "value"], name: "index_article_feedbacks_on_portal_id_and_value"
   end
 
   create_table "articles", force: :cascade do |t|
@@ -3638,6 +3652,72 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_18_120000) do
     t.string "name", null: false
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+  end
+
+  create_table "portal_chat_messages", force: :cascade do |t|
+    t.bigint "portal_chat_id", null: false
+    t.string "role", null: false
+    t.text "content", null: false
+    t.jsonb "article_ids", default: [], null: false
+    t.boolean "answered"
+    t.string "rating"
+    t.text "reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "reviewed_at"
+    t.bigint "reviewed_by_id"
+    t.integer "attempt", default: 0, null: false
+    t.bigint "retry_of_id"
+    t.boolean "gap_counted", default: false, null: false
+    t.index ["portal_chat_id"], name: "index_portal_chat_messages_on_portal_chat_id"
+    t.index ["rating", "created_at"], name: "index_portal_chat_messages_on_rating_and_created_at"
+    t.index ["retry_of_id"], name: "index_portal_chat_messages_on_retry_of_id"
+  end
+
+  create_table "portal_chats", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "portal_id", null: false
+    t.string "visitor_key", null: false
+    t.bigint "user_id"
+    t.string "author_name"
+    t.string "author_email"
+    t.integer "questions_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["portal_id", "updated_at"], name: "index_portal_chats_on_portal_id_and_updated_at"
+    t.index ["portal_id", "visitor_key"], name: "index_portal_chats_on_portal_id_and_visitor_key"
+  end
+
+  create_table "portal_comment_votes", force: :cascade do |t|
+    t.bigint "portal_comment_id", null: false
+    t.string "voter_key", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["portal_comment_id", "voter_key"], name: "index_portal_comment_votes_on_portal_comment_id_and_voter_key", unique: true
+  end
+
+  create_table "portal_comments", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "portal_id", null: false
+    t.bigint "article_id", null: false
+    t.bigint "parent_id"
+    t.string "kind", default: "opinion", null: false
+    t.text "body", null: false
+    t.string "status", default: "pending", null: false
+    t.boolean "solution", default: false, null: false
+    t.integer "votes_count", default: 0, null: false
+    t.string "author_name", null: false
+    t.bigint "user_id"
+    t.string "author_email"
+    t.bigint "moderated_by_id"
+    t.datetime "moderated_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_portal_comments_on_account_id"
+    t.index ["article_id", "status", "created_at"], name: "index_portal_comments_on_article_id_and_status_and_created_at"
+    t.index ["parent_id"], name: "index_portal_comments_on_parent_id"
+    t.index ["portal_id", "status"], name: "index_portal_comments_on_portal_id_and_status"
+    t.index ["user_id"], name: "index_portal_comments_on_user_id"
   end
 
   create_table "portal_members", force: :cascade do |t|
