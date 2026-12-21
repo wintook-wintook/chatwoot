@@ -1,7 +1,7 @@
 # Bajar los artículos del foro (foro.kontrolya.com) al Centro de ayuda — plan v1.2
 
 Rama: `feat/foro_a_centro_ayuda` (desde develop 0574b7546). Fecha: 21/12/2026.
-Estado: **F0–F1 hechas**. 21/12/2026: el usuario confirmó D1 con cambio (va en «Guías de Dali») y D2–D10 como se
+Estado: **F0–F2 hechas**. 21/12/2026: el usuario confirmó D1 con cambio (va en «Guías de Dali») y D2–D10 como se
 recomendaron; D11 confirmada como se recomendó (Dali usa el foro como respaldo, F7). **D1–D11 cerradas.**
 No hay código todavía.
 
@@ -243,3 +243,20 @@ Imágenes: ActiveStorage del portal/artículo (como las que se suben desde el ed
   y comparar `post.version`. La revisión nocturna de ~660 temas tarda ≈ 11 min en segundo plano.
 - Probado contra foro.kontrolya.com: APIs (8 temas, sin el «Acerca de…»), tema 830 (etiquetas y HTML), 404.
 - Pruebas: `spec/services/portal_forum/client_spec.rb` (7, WebMock) + controlador actualizado: 12, 0 fallas.
+
+### F2 · Contenido del artículo (21/12/2026) — hecha
+- `PortalForum::ArticleContent`: HTML del mensaje (`cooked`) → markdown con `reverse_markdown` (GFM). Antes
+  limpia lo de Discourse: imagen en «lightbox» → solo la ORIGINAL (sin nombre/tamaño); `//foro…` y `/uploads…`
+  → https completo; fuera anclas de títulos, svg, emojis en imagen; menciones → texto; videos y tarjetas
+  (onebox) → liga; `aside.quote` → cita; `details` → título en negritas + contenido; saltos de línea dentro
+  del texto → espacio (si no, «y[liga]»).
+- Ligas entre temas: `link_for.(id, slug)` las cambia al artículo importado. Las del **dominio anterior del
+  foro** (en el manual de Meta hay ligas a foro.crmzeus-app.com) se reconocen solo si el slug es el mismo
+  del tema; un foro ajeno con el mismo número no se confunde.
+- `PortalForum::ImageCopier` (D6): baja solo del mismo foro y de `/uploads/` (sigue ≤ 2 redirecciones
+  https), ≤ 10 MB, solo `image/*`; guarda un blob y regresa `rails_blob_url` (con FRONTEND_URL). Recuerda
+  `{ url del foro => copia }` para guardarlo en el artículo y no volver a bajar al sincronizar; lo que falla
+  queda con la dirección del foro y se anota (`failed`).
+- Probado con temas reales sin copiar imágenes: 830 (6 pasos, 2 imágenes) y 205 (manual de Meta: 79
+  imágenes, 2 tablas, ligas a otros temas y del dominio anterior, video de YouTube).
+- Pruebas: `article_content_spec.rb` (6) e `image_copier_spec.rb` (5); con lo del foro: 30, 0 fallas.
