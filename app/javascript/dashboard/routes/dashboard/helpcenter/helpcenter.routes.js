@@ -11,6 +11,8 @@ const EditPortalCustomization = () =>
 const EditPortalLocales = () => import('./pages/portals/EditPortalLocales.vue');
 const EditPortalCommunity = () =>
   import('./pages/portals/EditPortalCommunity.vue');
+// Artículos traídos del foro (docs/foro_a_centro_ayuda_plan.md F0).
+const EditPortalForum = () => import('./pages/portals/EditPortalForum.vue');
 const ShowPortal = () => import('./pages/portals/ShowPortal.vue');
 const PortalCommunityModeration = () =>
   import('./pages/portals/PortalCommunityModeration.vue');
@@ -133,6 +135,14 @@ const portalRoutes = [
         component: EditPortalCommunity,
         meta: {
           permissions: ['administrator', 'knowledge_base_manage'],
+        },
+      },
+      {
+        path: 'forum',
+        name: 'edit_portal_forum',
+        component: EditPortalForum,
+        meta: {
+          permissions: ['administrator'],
         },
       },
       {

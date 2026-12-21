@@ -1,0 +1,4 @@
+es:
+  portal_forum:
+    not_ready: 'Antes de traer, guarda la dirección del foro, las categorías y quién firma los artículos.'
+    already_running: 'Ya se está trayendo el foro. Espera a que termine.'

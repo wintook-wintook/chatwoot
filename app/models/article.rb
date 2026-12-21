@@ -31,6 +31,7 @@ class Article < ApplicationRecord
   include PgSearch::Model
   # Antes de ensure_article_slug: las guías de Dali llevan slug «kontrolya-<clave>».
   include DaliGuideArticle
+  include ArticleForumSource # docs/foro_a_centro_ayuda_plan.md: artículos traídos del foro
 
   has_many :associated_articles,
            class_name: :Article,

@@ -187,6 +187,9 @@
           },
           "COMMUNITY_SETTINGS": {
             "TITLE": "Comunidad"
+          },
+          "FORUM_SETTINGS": {
+            "TITLE": "Foro"
           }
         },
         "CATEGORIES": {
@@ -268,6 +271,51 @@
           "SAVE": "Guardar",
           "SAVED": "Listo, se guardó la configuración de la comunidad.",
           "ERROR": "No se pudo guardar la configuración de la comunidad."
+        },
+        "FORUM": {
+          "TITLE": "Foro",
+          "INTRO": "Trae los temas de un foro Discourse como artículos de este portal. Lo que se edite aquí después no se sobrescribe.",
+          "ONLY_DALI": "Por ahora el foro solo se puede traer al portal de Guías de Dali.",
+          "LOAD_ERROR": "No se pudo cargar la configuración del foro.",
+          "URL": "Dirección del foro",
+          "URL_PLACEHOLDER": "https://foro.ejemplo.com",
+          "API_USERNAME": "Usuario de la llave",
+          "API_KEY": "Llave",
+          "API_KEY_OPTIONAL": "Opcional: solo para categorías privadas",
+          "API_KEY_SAVED": "Guardada (escribe otra para cambiarla)",
+          "API_KEY_CLEAR": "Quitar la llave",
+          "TEST": "Probar conexión",
+          "TEST_ERROR": "No se pudo conectar con el foro.",
+          "CATEGORIES": "Categorías a traer",
+          "CATEGORIES_HELP": "Palomea las que quieras y elige en qué categoría del portal caen. Si eliges «Crear», se crea al traerlas.",
+          "TOPICS": "{n} temas",
+          "PRIVATE": "privada",
+          "CREATE_CATEGORY": "Crear «{name}»",
+          "STATUS": "Se publican como",
+          "STATUS_published": "Publicados",
+          "STATUS_draft": "Borradores",
+          "AUTHOR": "Autor de los nuevos",
+          "AUTHOR_PLACEHOLDER": "Elige un agente",
+          "NEEDS_AUTHOR": "Elige quién firma los artículos.",
+          "NIGHTLY": "Revisar el foro cada noche",
+          "NIGHTLY_HELP": "Trae lo nuevo, actualiza lo que cambió en el foro y archiva lo que ya no está.",
+          "NEVER": "Todavía no se ha traído nada del foro.",
+          "LAST_RUN": "Última vez: {at} · {created} nuevos · {updated} actualizados · {archived} archivados · {skipped} omitidos · {failed} con error",
+          "SAVE": "Guardar",
+          "SAVED": "Listo, se guardó la configuración del foro.",
+          "ERROR": "No se pudo guardar la configuración del foro.",
+          "RUN_NOW": "Traer ahora",
+          "RUN_HELP": "Corre en segundo plano (≈ 1 segundo por tema) con lo guardado: guarda antes tus cambios.",
+          "RUN_STARTED": "Listo, se está trayendo el foro. Puedes salir de esta pantalla.",
+          "RUN_ERROR": "No se pudo empezar a traer el foro.",
+          "RUNNING": "Trayendo el foro…",
+          "IMAGE_FAILURES": "{n} imágenes no se pudieron copiar: se quedaron ligadas al foro.",
+          "DETAILS": "Temas que piden atención",
+          "FORCE": "Traer de todos modos",
+          "FORCE_ALL": "Traer todos los omitidos",
+          "ACTION_skipped": "Omitido",
+          "ACTION_failed": "Con error",
+          "ACTION_archived": "Archivado"
         }
       },
       "ADD": {
