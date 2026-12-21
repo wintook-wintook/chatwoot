@@ -187,6 +187,9 @@
           },
           "COMMUNITY_SETTINGS": {
             "TITLE": "Community"
+          },
+          "FORUM_SETTINGS": {
+            "TITLE": "Forum"
           }
         },
         "CATEGORIES": {
@@ -268,6 +271,39 @@
           "SAVE": "Save",
           "SAVED": "Community settings saved.",
           "ERROR": "Could not save the community settings."
+        },
+        "FORUM": {
+          "TITLE": "Forum",
+          "INTRO": "Brings the topics of a Discourse forum as articles of this portal. Whatever is edited here afterwards is not overwritten.",
+          "ONLY_DALI": "For now the forum can only be brought into the Dali guides portal.",
+          "LOAD_ERROR": "Couldn't load the forum settings.",
+          "URL": "Forum address",
+          "URL_PLACEHOLDER": "https://forum.example.com",
+          "API_USERNAME": "Key username",
+          "API_KEY": "Key",
+          "API_KEY_OPTIONAL": "Optional: only for private categories",
+          "API_KEY_SAVED": "Saved (type another one to change it)",
+          "API_KEY_CLEAR": "Remove the key",
+          "TEST": "Test connection",
+          "TEST_ERROR": "Couldn't connect to the forum.",
+          "CATEGORIES": "Categories to bring",
+          "CATEGORIES_HELP": "Check the ones you want and choose the portal category they go to. If you choose «Create», it is created when bringing them.",
+          "TOPICS": "{n} topics",
+          "PRIVATE": "private",
+          "CREATE_CATEGORY": "Create «{name}»",
+          "STATUS": "Publish as",
+          "STATUS_published": "Published",
+          "STATUS_draft": "Drafts",
+          "AUTHOR": "Author of new ones",
+          "AUTHOR_PLACEHOLDER": "Choose an agent",
+          "NEEDS_AUTHOR": "Choose who signs the articles.",
+          "NIGHTLY": "Check the forum every night",
+          "NIGHTLY_HELP": "Brings what's new, updates what changed in the forum and archives what's gone.",
+          "NEVER": "Nothing has been brought from the forum yet.",
+          "LAST_RUN": "Last time: {at} · {created} new · {updated} updated · {archived} archived · {skipped} skipped · {failed} failed",
+          "SAVE": "Save",
+          "SAVED": "Done, the forum settings were saved.",
+          "ERROR": "Couldn't save the forum settings."
         }
       },
       "ADD": {

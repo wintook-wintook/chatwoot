@@ -1,7 +1,7 @@
 # Bajar los artículos del foro (foro.kontrolya.com) al Centro de ayuda — plan v1.2
 
 Rama: `feat/foro_a_centro_ayuda` (desde develop 0574b7546). Fecha: 21/12/2026.
-Estado: **solo plan**. 21/12/2026: el usuario confirmó D1 con cambio (va en «Guías de Dali») y D2–D10 como se
+Estado: **F0 hecha**. 21/12/2026: el usuario confirmó D1 con cambio (va en «Guías de Dali») y D2–D10 como se
 recomendaron; D11 confirmada como se recomendó (Dali usa el foro como respaldo, F7). **D1–D11 cerradas.**
 No hay código todavía.
 
@@ -206,4 +206,25 @@ Imágenes: ActiveStorage del portal/artículo (como las que se suben desde el ed
 
 ## 9. Bitácora
 
-_(se llena al cerrar cada fase: qué se hizo, cómo funciona, pruebas y cómo pedírselo al Asistente)_
+### F0 · Configuración y «Probar conexión» (21/12/2026) — hecha
+- `PortalForum` (concern en `Portal`): `config['forum']` con url (solo https, sin diagonal final),
+  api_username (por defecto «system»), api_key **cifrada** (MessageEncryptor con llave derivada de
+  secret_key_base; nunca sale en el JSON, solo `api_key_set`), categories `[{forum_id, name, category_id}]`
+  (sin repetir; `category_id` nil = crearla al traer), status, author_id, nightly. `last_run` no se toca al
+  guardar. Valida: solo «Guías de Dali» (D1), https, dirección y autor cuando hay categorías, autor de la
+  cuenta y categorías de este portal. `forum` se agregó a `Portal::CONFIG_JSON_KEYS`.
+- `PortalForum::Client#categories`: lee `/categories.json?include_subcategories=true` (con `Api-Key` y
+  `Api-Username` si hay llave), aplana subcategorías, errores en palabras claras (llave rechazada, no es
+  Discourse, demasiadas peticiones, sin conexión). Probado contra foro.kontrolya.com: 13 categorías.
+- `Api::V1::Accounts::PortalForumsController` (solo administradores): `GET/PATCH …/portals/:slug/forum` y
+  `POST …/forum/test` (usa lo escrito en pantalla o lo guardado).
+- Panel: pestaña «Foro» (solo en Guías de Dali) con dirección, usuario y llave (vacía = se queda la guardada;
+  «Quitar la llave»), «Probar conexión», categorías palomeadas con su categoría destino o «Crear «X»»,
+  publicados/borradores, autor, «Revisar el foro cada noche» y el texto de la última vez (lo llena F4).
+- Pruebas: `spec/models/concerns/portal_forum_spec.rb` (7) y
+  `spec/controllers/api/v1/accounts/portal_forums_controller_spec.rb` (5, foro simulado con WebMock).
+  Con lo relacionado (comunidad, portales, chat, publicador de guías): 125 ejemplos, 0 fallas.
+  Webpack de dev compila. Sin probar en navegador.
+
+**Cómo probarlo a mano:** Centro de ayuda › Guías de Dali › Configuración › pestaña «Foro» › escribir
+`https://foro.kontrolya.com` › «Probar conexión» › palomear categorías, elegir autor › Guardar.

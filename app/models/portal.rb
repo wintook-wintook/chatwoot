@@ -26,6 +26,7 @@
 class Portal < ApplicationRecord
   include Rails.application.routes.url_helpers
   include PortalCommunity
+  include PortalForum # docs/foro_a_centro_ayuda_plan.md: artículos traídos del foro (Discourse)
 
   belongs_to :account
   has_many :categories, dependent: :destroy_async
@@ -57,7 +58,7 @@ class Portal < ApplicationRecord
 
   scope :active, -> { where(archived: false) }
 
-  CONFIG_JSON_KEYS = %w[allowed_locales default_locale website_token community].freeze
+  CONFIG_JSON_KEYS = %w[allowed_locales default_locale website_token community forum].freeze # forum: docs/foro_a_centro_ayuda_plan.md
 
   def file_base_data
     {
