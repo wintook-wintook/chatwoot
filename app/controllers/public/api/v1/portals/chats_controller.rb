@@ -3,6 +3,8 @@
 # en los de clientes, con el correo confirmado por código. Una plática por visitante y día, o desde «Nueva conversación».
 # Con 👎 el chat vuelve a buscar otra respuesta las veces que diga el portal (community.chat_retries) antes de pedir
 # «¿Qué faltó?»: rate contesta retry: true y el portal llama a try_again.
+# Ya sin intentos, si el portal lo pide se levanta un caso en Tickets (docs/centro_ayuda_casos_plan.md): al momento si
+# trae el motivo, o a los 10 min sin él. rate contesta case: { mode, folio } cuando lo levantó.
 class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::BaseController
   QUESTIONS_PER_VISITOR = 20 # por día
   QUESTIONS_PER_PORTAL = 300 # por día: tope de gasto de OpenAI
@@ -16,7 +18,8 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
 
   def show
     chat = todays_chat
-    render json: { viewer: viewer_json, handoff: handoff?, messages: chat ? messages_json(chat.messages.last(SHOWN_MESSAGES)) : [] }
+    render json: { viewer: viewer_json, handoff: handoff?, chat_case: @portal.chat_case_enabled?,
+                   messages: chat ? messages_json(chat.messages.last(SHOWN_MESSAGES)) : [] }
   end
 
   def create
@@ -37,7 +40,8 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     message.rate!(params[:value].to_s, params[:reason])
     retry_next = before != 'down' && message.retryable?(max_retries)
     PortalCommunity::DaliGap.rating_changed(@portal, message, final: !retry_next)
-    render json: { id: message.id, rating: message.rating, retry: retry_next }
+    ticket = chat_case_after_rating(message)
+    render json: { id: message.id, rating: message.rating, retry: retry_next, case: case_json(ticket) }
   rescue ActiveRecord::RecordInvalid
     render json: { error: 'value' }, status: :unprocessable_entity
   end
@@ -99,7 +103,10 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     chat.update!(questions_count: chat.questions_count + 1)
     reply = chat.messages.create!(role: 'assistant', content: result.content, article_ids: result.article_ids,
                                   answered: result.answered)
-    PortalCommunity::DaliGap.unanswered(@portal, reply) unless reply.answered || result.failed
+    unless reply.answered || result.failed
+      PortalCommunity::DaliGap.unanswered(@portal, reply)
+      PortalCommunity::ChatCase.new(@portal, reply).schedule_or_raise! # D2: el chat de plano no supo
+    end
     reply
   end
 
@@ -113,8 +120,31 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     chat.update!(questions_count: chat.questions_count + 1)
     reply = chat.messages.create!(role: 'assistant', content: result.content, article_ids: result.article_ids,
                                   answered: result.answered, retry_of: message, attempt: message.attempt + 1)
-    PortalCommunity::DaliGap.no_other(@portal, message) unless reply.answered || result.failed
+    no_other_answer(message, reply) unless reply.answered || result.failed
     reply
+  end
+
+  # Ya no hay otra respuesta: el 👎 anterior es definitivo y, si el portal lo pide, toca el caso.
+  def no_other_answer(message, reply)
+    PortalCommunity::DaliGap.no_other(@portal, message)
+    PortalCommunity::ChatCase.new(@portal, reply).schedule_or_raise!
+  end
+
+  # 👍 → nota en el caso si ya había (D6). 👎 → el caso, si ya toca (D1).
+  def chat_case_after_rating(message)
+    if message.rating == 'up'
+      PortalCommunity::ChatCase.rated_up(message)
+      return
+    end
+
+    PortalCommunity::ChatCase.new(@portal, message).schedule_or_raise!
+  end
+
+  # D5: en el interno no se enseña el folio; en el del cliente sí.
+  def case_json(ticket)
+    return if ticket.nil?
+
+    { mode: ticket.internal? ? 'internal' : 'customer', folio: (ticket.folio unless ticket.internal?) }
   end
 
   def visitor_answer
@@ -152,7 +182,7 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     articles = ids.any? ? @portal.articles.where(id: ids).select(:id, :title, :slug).index_by(&:id) : {}
     messages.map do |m|
       { id: m.id, role: m.role, content: m.content, answered: m.answered, rating: m.rating, attempt: m.attempt,
-        retry_of_id: m.retry_of_id,
+        retry_of_id: m.retry_of_id, has_case: m.case_ticket_id.present?,
         sources: m.article_ids.filter_map { |id| source_json(articles[id]) } }
     end
   end

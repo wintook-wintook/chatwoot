@@ -22,6 +22,7 @@ json.community portal.community
 json.community_chat_available portal.community_chat_available?
 json.community_pending_count portal.community_enabled?(:comments) ? portal.portal_comments.pending.count : 0
 json.dali_portal portal.dali_portal?
+json.tickets_available portal.tickets_available? # caso al acabarse los intentos del chat
 
 json.logo portal.file_base_data if portal.logo.present?
 

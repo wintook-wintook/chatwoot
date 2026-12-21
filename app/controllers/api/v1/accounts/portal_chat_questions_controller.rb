@@ -49,9 +49,15 @@ class Api::V1::Accounts::PortalChatQuestionsController < Api::V1::Accounts::Base
     articles = @portal.articles.includes(:category).where(id: messages.flat_map(&:article_ids).uniq).index_by(&:id)
     messages.map do |m|
       { id: m.id, question: m.question, answer: m.content, answered: m.answered, rating: m.rating, reason: m.reason, attempt: m.attempt,
-        author_name: m.portal_chat.author_name, created_at: m.created_at.to_i,
+        author_name: m.portal_chat.author_name, created_at: m.created_at.to_i, case_ticket: case_json(m),
         articles: m.article_ids.filter_map { |id| article_json(articles[id]) } }
     end
+  end
+
+  # El caso que se levantó por esta pregunta (vive en la primera respuesta de la cadena; docs/centro_ayuda_casos_plan.md).
+  def case_json(message)
+    ticket = message.attempts_chain.last.case_ticket
+    { id: ticket.id, folio: ticket.folio.presence || "##{ticket.id}" } if ticket
   end
 
   def article_json(article)

@@ -3669,6 +3669,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_21_153417) do
     t.integer "attempt", default: 0, null: false
     t.bigint "retry_of_id"
     t.boolean "gap_counted", default: false, null: false
+    t.bigint "case_ticket_id"
+    t.index ["case_ticket_id"], name: "index_portal_chat_messages_on_case_ticket_id"
     t.index ["portal_chat_id"], name: "index_portal_chat_messages_on_portal_chat_id"
     t.index ["rating", "created_at"], name: "index_portal_chat_messages_on_rating_and_created_at"
     t.index ["retry_of_id"], name: "index_portal_chat_messages_on_retry_of_id"
@@ -5223,6 +5225,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_21_153417) do
   add_foreign_key "payment_term_installments", "accounts"
   add_foreign_key "payment_term_installments", "payment_terms", on_delete: :cascade
   add_foreign_key "payment_terms", "accounts"
+  add_foreign_key "portal_chat_messages", "case_tickets", on_delete: :nullify
   add_foreign_key "prospect_lists", "accounts"
   add_foreign_key "prospect_lists", "tracking_campaigns", on_delete: :nullify
   add_foreign_key "published_prompt_files", "published_prompts", on_delete: :cascade

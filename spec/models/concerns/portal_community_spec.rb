@@ -14,7 +14,7 @@ RSpec.describe PortalCommunity do
 
   it 'viene apagada' do
     expect(portal.community).to eq('comments' => false, 'chat' => false, 'dali_learns' => false, 'moderation' => 'before',
-                                   'chat_retries' => 1)
+                                   'chat_retries' => 1, 'case' => PortalCommunity::CASE_DEFAULTS)
     expect(portal.community_enabled?(:comments)).to be(false)
   end
 
@@ -22,7 +22,7 @@ RSpec.describe PortalCommunity do
     portal.update!(config: { 'allowed_locales' => %w[es en], 'default_locale' => 'es' })
     expect(turn_on(portal, comments: 'true', moderation: 'after')).to be(true)
     expect(portal.reload.community).to eq('comments' => true, 'chat' => false, 'dali_learns' => false, 'moderation' => 'after',
-                                          'chat_retries' => 1)
+                                          'chat_retries' => 1, 'case' => PortalCommunity::CASE_DEFAULTS)
     expect(portal.config['allowed_locales']).to eq(%w[es en])
   end
 
@@ -61,6 +61,42 @@ RSpec.describe PortalCommunity do
 
     it 'en el portal de Dali no la necesita' do
       expect(turn_on(dali, chat: true)).to be(true)
+    end
+  end
+
+  # docs/centro_ayuda_casos_plan.md F0: caso cuando el chat no sirvió.
+  describe 'caso al acabarse los intentos del chat' do
+    let(:account) { create(:account).tap { |a| a.enable_features!('case_management') } }
+    let(:agent) { create(:user, account: account) }
+    let(:case_type) { CaseType.ensure_defaults_for(account).first }
+
+    it 'limpia lo que llega: modo y prioridad desconocidos vuelven al de siempre, los ids a número' do
+      expect(turn_on(dali, chat: true, case: { enabled: 'true', mode: 'customer', priority: 'rara',
+                                               case_type_id: case_type.id.to_s, requester_id: agent.id.to_s })).to be(true)
+      expect(dali.reload.chat_case).to include('enabled' => true, 'mode' => 'internal', 'priority' => 'medium',
+                                               'case_type_id' => case_type.id, 'requester_id' => agent.id)
+      expect(dali.chat_case_enabled?).to be(true)
+    end
+
+    it 'pide el tipo y, si es interno, el solicitante; agente y equipo tienen que ser de la cuenta' do
+      expect(turn_on(dali, chat: true, case: { enabled: true })).to be(false)
+      expect(dali.errors.full_messages.join).to include('elige el tipo de caso', 'elige el solicitante')
+
+      other = create(:user, account: create(:account))
+      expect(turn_on(dali, chat: true, case: { enabled: true, case_type_id: case_type.id, requester_id: agent.id,
+                                               assignee_id: other.id })).to be(false)
+      expect(dali.errors.full_messages.join).to include('el agente no es de la cuenta')
+    end
+
+    it 'sin Tickets no deja prenderlo, pero lo ya guardado no impide guardar lo demás' do
+      settings = { enabled: true, case_type_id: case_type.id, requester_id: agent.id }
+      expect(turn_on(dali, chat: true, case: settings)).to be(true)
+
+      account.disable_features!('case_management')
+      dali.reload
+      expect(dali.chat_case_enabled?).to be(false)
+      expect(turn_on(dali, chat: true, comments: true, case: settings)).to be(true)
+      expect(turn_on(dali, chat: true, case: settings.merge(priority: 'high'))).to be(false)
     end
   end
 end

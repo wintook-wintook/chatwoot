@@ -5,7 +5,8 @@ import { useAlert } from 'dashboard/composables';
 import { useStoreGetters, useStore } from 'dashboard/composables/store';
 import { useRoute } from 'dashboard/composables/route';
 import { useI18n } from 'dashboard/composables/useI18n';
-import { computed, reactive, watch } from 'vue';
+import CaseTypesAPI from 'dashboard/api/caseTypes';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 
 const getters = useStoreGetters();
 const store = useStore();
@@ -23,7 +24,26 @@ const isDaliPortal = computed(() =>
   Boolean(portal.value && portal.value.dali_portal)
 );
 
+const ticketsAvailable = computed(() =>
+  Boolean(portal.value && portal.value.tickets_available)
+);
+
 const MODERATIONS = ['before', 'after'];
+// Caso al acabarse los intentos del chat (docs/centro_ayuda_casos_plan.md F0).
+const CASE_MODES = ['internal', 'customer'];
+const CASE_PRIORITIES = ['low', 'medium', 'high', 'urgent'];
+const CASE_DEFAULTS = {
+  enabled: false,
+  case_type_id: null,
+  mode: 'internal',
+  requester_id: null,
+  assignee_id: null,
+  team_id: null,
+  priority: 'medium',
+};
+const caseTypes = ref([]);
+const agents = getters['agents/getAgents'];
+const teams = getters['teams/getTeams'];
 const RETRY_OPTIONS = [0, 1, 2, 3];
 const form = reactive({
   comments: false,
@@ -31,6 +51,7 @@ const form = reactive({
   dali_learns: false,
   moderation: 'before',
   chat_retries: 1,
+  case: { ...CASE_DEFAULTS },
 });
 
 function retryLabel(n) {
@@ -48,12 +69,42 @@ function load() {
   form.chat_retries = Number.isInteger(community.chat_retries)
     ? community.chat_retries
     : 1;
+  form.case = { ...CASE_DEFAULTS, ...(community.case || {}) };
 }
 watch(portal, load, { immediate: true });
+
+onMounted(async () => {
+  store.dispatch('agents/get');
+  store.dispatch('teams/get');
+  try {
+    const { data } = await CaseTypesAPI.getAll();
+    caseTypes.value = (data.case_types || []).filter(type => !type.retired);
+  } catch (e) {
+    caseTypes.value = [];
+  }
+});
+
+const caseLocked = computed(
+  () => !ticketsAvailable.value && !form.case.enabled
+);
+const caseModes = computed(() =>
+  isDaliPortal.value ? ['internal'] : CASE_MODES
+);
+const caseIncomplete = computed(
+  () =>
+    form.chat &&
+    form.case.enabled &&
+    (!form.case.case_type_id ||
+      (form.case.mode === 'internal' && !form.case.requester_id))
+);
 
 const chatLocked = computed(() => !chatAvailable.value && !form.chat);
 
 async function save() {
+  if (caseIncomplete.value) {
+    useAlert(t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.MISSING'));
+    return;
+  }
   try {
     await store.dispatch('portals/update', {
       portalSlug: route.params.portalSlug,
@@ -64,6 +115,10 @@ async function save() {
           dali_learns: isDaliPortal.value && form.dali_learns,
           moderation: form.moderation,
           chat_retries: form.chat_retries,
+          case: {
+            ...form.case,
+            mode: isDaliPortal.value ? 'internal' : form.case.mode,
+          },
         },
       },
     });
@@ -158,6 +213,168 @@ async function save() {
         <span class="text-xs text-slate-600 dark:text-slate-400">
           {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_RETRIES.HELP') }}
         </span>
+      </div>
+
+      <div v-if="form.chat" class="flex flex-col gap-3 ml-6">
+        <label class="flex items-start gap-2 mb-0">
+          <input
+            v-model="form.case.enabled"
+            type="checkbox"
+            class="mt-1"
+            :disabled="caseLocked"
+            data-test="community-case"
+          />
+          <span>
+            <span class="block text-sm font-medium">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.LABEL') }}
+            </span>
+            <span class="block text-xs text-slate-600 dark:text-slate-400">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.HELP') }}
+            </span>
+            <span
+              v-if="!ticketsAvailable"
+              class="block text-xs text-red-600 dark:text-red-400"
+            >
+              {{
+                $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.NEEDS_TICKETS')
+              }}
+            </span>
+          </span>
+        </label>
+
+        <div
+          v-if="form.case.enabled"
+          class="grid grid-cols-[10rem_16rem] items-center gap-x-3 gap-y-2 ml-6 text-sm"
+        >
+          <label for="community-case-type" class="mb-0 font-medium">
+            {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.TYPE') }}
+          </label>
+          <select
+            id="community-case-type"
+            v-model.number="form.case.case_type_id"
+            class="mb-0"
+            data-test="community-case-type"
+          >
+            <option :value="null" disabled>
+              {{
+                $t(
+                  'HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.TYPE_PLACEHOLDER'
+                )
+              }}
+            </option>
+            <option v-for="type in caseTypes" :key="type.id" :value="type.id">
+              {{ type.name }}
+            </option>
+          </select>
+
+          <span class="font-medium">
+            {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.MODE') }}
+          </span>
+          <div class="flex flex-col gap-1">
+            <label
+              v-for="mode in caseModes"
+              :key="mode"
+              class="flex items-center gap-2 mb-0"
+            >
+              <input
+                v-model="form.case.mode"
+                type="radio"
+                :value="mode"
+                :data-test="`community-case-mode-${mode}`"
+              />
+              {{
+                $t(`HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.MODE_${mode}`)
+              }}
+            </label>
+            <span
+              v-if="isDaliPortal"
+              class="text-xs text-slate-600 dark:text-slate-400"
+            >
+              {{
+                $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.MODE_DALI_HELP')
+              }}
+            </span>
+          </div>
+
+          <template v-if="form.case.mode === 'internal' || isDaliPortal">
+            <label for="community-case-requester" class="mb-0 font-medium">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.REQUESTER') }}
+            </label>
+            <select
+              id="community-case-requester"
+              v-model.number="form.case.requester_id"
+              class="mb-0"
+              data-test="community-case-requester"
+            >
+              <option :value="null" disabled>
+                {{
+                  $t(
+                    'HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.REQUESTER_PLACEHOLDER'
+                  )
+                }}
+              </option>
+              <option v-for="agent in agents" :key="agent.id" :value="agent.id">
+                {{ agent.name }}
+              </option>
+            </select>
+          </template>
+
+          <label for="community-case-assignee" class="mb-0 font-medium">
+            {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.ASSIGNEE') }}
+          </label>
+          <select
+            id="community-case-assignee"
+            v-model.number="form.case.assignee_id"
+            class="mb-0"
+            data-test="community-case-assignee"
+          >
+            <option :value="null">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.NONE') }}
+            </option>
+            <option v-for="agent in agents" :key="agent.id" :value="agent.id">
+              {{ agent.name }}
+            </option>
+          </select>
+
+          <label for="community-case-team" class="mb-0 font-medium">
+            {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.TEAM') }}
+          </label>
+          <select
+            id="community-case-team"
+            v-model.number="form.case.team_id"
+            class="mb-0"
+            data-test="community-case-team"
+          >
+            <option :value="null">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.NONE') }}
+            </option>
+            <option v-for="team in teams" :key="team.id" :value="team.id">
+              {{ team.name }}
+            </option>
+          </select>
+
+          <label for="community-case-priority" class="mb-0 font-medium">
+            {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.PRIORITY') }}
+          </label>
+          <select
+            id="community-case-priority"
+            v-model="form.case.priority"
+            class="mb-0"
+            data-test="community-case-priority"
+          >
+            <option
+              v-for="priority in CASE_PRIORITIES"
+              :key="priority"
+              :value="priority"
+            >
+              {{
+                $t(
+                  `HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.PRIORITY_${priority}`
+                )
+              }}
+            </option>
+          </select>
+        </div>
       </div>
 
       <label v-if="isDaliPortal" class="flex items-start gap-2 mb-0">
