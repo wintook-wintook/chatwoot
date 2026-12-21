@@ -1,8 +1,9 @@
-# Bajar los artículos del foro (foro.kontrolya.com) al Centro de ayuda — plan v1.1
+# Bajar los artículos del foro (foro.kontrolya.com) al Centro de ayuda — plan v1.2
 
 Rama: `feat/foro_a_centro_ayuda` (desde develop 0574b7546). Fecha: 21/12/2026.
 Estado: **solo plan**. 21/12/2026: el usuario confirmó D1 con cambio (va en «Guías de Dali») y D2–D10 como se
-recomendaron. Falta decidir **D11** (nueva, sale del cambio de D1). No hay código todavía.
+recomendaron; D11 confirmada como se recomendó (Dali usa el foro como respaldo, F7). **D1–D11 cerradas.**
+No hay código todavía.
 
 ---
 
@@ -140,7 +141,7 @@ Imágenes: ActiveStorage del portal/artículo (como las que se suben desde el ed
 | F4 | «Traer ahora» (en segundo plano) + job nocturno + resumen y detalle en la pestaña | job + controlador |
 | F5 | Pruebas con respuestas grabadas del foro (sin red) | specs |
 | F6 | Primera importación real en dev, **con OK antes** (escribe en chatwoot_dev): primero 1 categoría chica | consola / botón |
-| F7 | (si D11 = respaldo) Dali busca en los artículos del foro cuando sus guías no alcanzan | `Assistant::Guides`, herramienta de Dali |
+| F7 | (D11) Dali busca en los artículos del foro cuando sus guías no alcanzan | `Assistant::Guides`, herramienta de Dali |
 
 ---
 
@@ -174,7 +175,7 @@ Imágenes: ActiveStorage del portal/artículo (como las que se suben desde el ed
 - **D10 (confirmada) · Conexión.** **[Dirección del foro en el portal; llave opcional solo para categorías privadas]**.
   No se reusa la integración Discourse por bandeja (esa es para que el bot busque en vivo y vive en
   otra cuenta/bandeja).
-- **D11 · ¿Dali usa los artículos del foro? (nueva, falta decidir)**
+- **D11 (confirmada 21/12/2026: respaldo) · ¿Dali usa los artículos del foro?**
   Hoy Dali solo busca en sus guías (revisadas contra las pantallas). Opciones:
   - **[Sí, como respaldo]**: Dali busca primero en las guías; si ninguna sirve, busca en los artículos del
     foro y lo dice («según el foro, …»), con la liga al artículo. Va en una fase aparte (F7), después de
