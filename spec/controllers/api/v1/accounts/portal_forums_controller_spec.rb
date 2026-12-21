@@ -49,9 +49,9 @@ RSpec.describe 'Api::V1::Accounts::PortalForums', type: :request do
     expect(stub).to have_been_requested
     expect(response.parsed_body['categories']).to eq([
                                                        { 'id' => 9, 'name' => 'Soporte', 'slug' => 'soporte', 'topic_count' => 339,
-                                                         'private' => false, 'parent_id' => nil },
+                                                         'private' => false, 'parent_id' => nil, 'about_topic_id' => nil },
                                                        { 'id' => 21, 'name' => 'Facturas', 'slug' => 'facturas', 'topic_count' => 4,
-                                                         'private' => true, 'parent_id' => 9 }
+                                                         'private' => true, 'parent_id' => 9, 'about_topic_id' => nil }
                                                      ])
   end
 

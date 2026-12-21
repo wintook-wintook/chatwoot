@@ -1,7 +1,7 @@
 # Bajar los artículos del foro (foro.kontrolya.com) al Centro de ayuda — plan v1.2
 
 Rama: `feat/foro_a_centro_ayuda` (desde develop 0574b7546). Fecha: 21/12/2026.
-Estado: **F0 hecha**. 21/12/2026: el usuario confirmó D1 con cambio (va en «Guías de Dali») y D2–D10 como se
+Estado: **F0–F1 hechas**. 21/12/2026: el usuario confirmó D1 con cambio (va en «Guías de Dali») y D2–D10 como se
 recomendaron; D11 confirmada como se recomendó (Dali usa el foro como respaldo, F7). **D1–D11 cerradas.**
 No hay código todavía.
 
@@ -228,3 +228,18 @@ Imágenes: ActiveStorage del portal/artículo (como las que se suben desde el ed
 
 **Cómo probarlo a mano:** Centro de ayuda › Guías de Dali › Configuración › pestaña «Foro» › escribir
 `https://foro.kontrolya.com` › «Probar conexión» › palomear categorías, elegir autor › Guardar.
+
+### F1 · Lectura del foro (21/12/2026) — hecha
+- `PortalForum::Client`:
+  - `categories` ahora trae `about_topic_id` (de `topic_url`) para saltar el «Acerca de la categoría…».
+  - `topics(categoría)` recorre `/c/<slug>/<id>.json?page=N&no_subcategories=true` hasta que no hay
+    `more_topics_url` (tope 200 páginas); salta el «Acerca de…» y los temas de otras categorías.
+  - `topic(id)` lee `/t/<id>.json`: título, slug, categoría, etiquetas (texto u objeto), y del primer mensaje
+    su HTML (`cooked`), `version`, `updated_at` y autor.
+  - Pausa de 1 s entre peticiones; con 429 respeta `Retry-After` (máx. 60 s, 3 veces).
+  - **Solo un 404 (o el mensaje oculto/borrado) es `NotFound`** → F3 archiva (D8). Un 403 es `Error` y detiene
+    todo: una llave revocada no debe archivar todos los artículos.
+- Hallazgo: el listado de temas **no trae la fecha de edición**; para saber si cambió hay que abrir cada tema
+  y comparar `post.version`. La revisión nocturna de ~660 temas tarda ≈ 11 min en segundo plano.
+- Probado contra foro.kontrolya.com: APIs (8 temas, sin el «Acerca de…»), tema 830 (etiquetas y HTML), 404.
+- Pruebas: `spec/services/portal_forum/client_spec.rb` (7, WebMock) + controlador actualizado: 12, 0 fallas.
