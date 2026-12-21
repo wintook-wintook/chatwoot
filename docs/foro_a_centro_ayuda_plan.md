@@ -1,7 +1,8 @@
-# Bajar los artículos del foro (foro.kontrolya.com) al Centro de ayuda — plan v1.0
+# Bajar los artículos del foro (foro.kontrolya.com) al Centro de ayuda — plan v1.1
 
 Rama: `feat/foro_a_centro_ayuda` (desde develop 0574b7546). Fecha: 21/12/2026.
-Estado: **solo plan, esperando OK de las decisiones D1–D10**. No hay código todavía.
+Estado: **solo plan**. 21/12/2026: el usuario confirmó D1 con cambio (va en «Guías de Dali») y D2–D10 como se
+recomendaron. Falta decidir **D11** (nueva, sale del cambio de D1). No hay código todavía.
 
 ---
 
@@ -44,14 +45,14 @@ Lo que se vio en la muestra:
 ## 3. Cómo se ve
 
 ```
- Centro de ayuda › <portal> › Configuración › Foro              (pestaña nueva)
+ Centro de ayuda › Guías de Dali › Configuración › Foro          (pestaña nueva)
  ┌──────────────────────────────────────────────────────────────────────┐
  │ Dirección del foro   [ https://foro.kontrolya.com              ]     │
  │ Llave (opcional)     [ ••••••••  ] solo para categorías privadas     │
  │                                                                      │
  │ Categorías a traer                       → Categoría del portal      │
- │   [x] Soporte (339)                      [ Soporte            ▾]     │
- │   [x] Manuales (48)                      [ Manuales           ▾]     │
+ │   [x] Soporte (339)                      [ (crear «Soporte»)  ▾]     │
+ │   [x] Manuales (48)                      [ (crear «Manuales») ▾]     │
  │   [x] Wintook (82)                       [ (crear «Wintook»)  ▾]     │
  │   [ ] Lista de precios (1)                                           │
  │   …                                                                  │
@@ -96,7 +97,8 @@ Lo que se vio en la muestra:
         └─ HTML → markdown (reverse_markdown, ya está en el Gemfile)
             │
             ▼
-     Article (portal, categoría mapeada, estado D5, autor D9)
+     Article (portal «Guías de Dali», categoría mapeada, estado D5, autor D9)
+       slug: foro-<topic_id>-<slug del foro>   ← nunca «kontrolya-…» (ver §8)
        meta: { forum: { url, topic_id, post_version, synced_at, local_edit } }
             │
             ▼
@@ -138,41 +140,59 @@ Imágenes: ActiveStorage del portal/artículo (como las que se suben desde el ed
 | F4 | «Traer ahora» (en segundo plano) + job nocturno + resumen y detalle en la pestaña | job + controlador |
 | F5 | Pruebas con respuestas grabadas del foro (sin red) | specs |
 | F6 | Primera importación real en dev, **con OK antes** (escribe en chatwoot_dev): primero 1 categoría chica | consola / botón |
+| F7 | (si D11 = respaldo) Dali busca en los artículos del foro cuando sus guías no alcanzan | `Assistant::Guides`, herramienta de Dali |
 
 ---
 
 ## 7. Decisiones (recomendación entre corchetes)
 
-- **D1 · A qué portal.** Se elige en la configuración; cada portal puede tener su foro.
-  Para empezar: **[un portal propio de Kontrolya, no «Guías de Dali»]**. Dali tiene sus guías
-  con formato propio (`guide_key`) y mezclarlas confundiría a Dali. En dev ya existe «KB Soporte»
-  (`2hq-portal`, vacío) en la cuenta 2.
-- **D2 · Qué categorías.** **[Soporte, Manuales, Wintook, General, Dashboard PowerBI]** como artículos;
+- **D1 · A qué portal. CONFIRMADO por el usuario: dentro de «Guías de Dali»** (`ayuda-dali`; en dev vive
+  en la cuenta 2). Lo que eso implica (revisado en el código el 21/12/2026):
+  - Las guías no corren riesgo: `Assistant::GuidePublisher` solo archiva artículos con slug `kontrolya-…`;
+    los del foro van con slug `foro-…` y sin `guide_key`.
+  - Dali **no** los lee por sí solo: `Assistant::Guides` solo toma artículos con `meta.guide_key` → ver D11.
+  - El chat del portal **sí** los usa (busca en todos los artículos publicados del portal).
+  - Las categorías del foro se crean aparte, **después** de las 10 de las guías (no chocan nombres:
+    Primeros pasos, Conversaciones, Agenda, Ventas, Servicio y campo, Clientes, Campañas, Agentes IA,
+    Informes, Ajustes y catálogos).
+- **D2 (confirmada) · Qué categorías.** **[Soporte, Manuales, Wintook, General, Dashboard PowerBI]** como artículos;
   **[¿Qué hay de nuevo?, Novedades WhatsApp y Meta, Versiones]** en una categoría «Novedades»;
   **[fuera: Lista de precios, Infraestructura, APIs, Nueva Categoria, Sugerencias]**. Se palomean en
   la pantalla y se pueden cambiar después.
-- **D3 · Una vez o siempre.** **[Siempre: revisión cada noche + botón «Traer ahora»]**. El foro es la
+- **D3 (confirmada) · Una vez o siempre.** **[Siempre: revisión cada noche + botón «Traer ahora»]**. El foro es la
   fuente de lo importado.
-- **D4 · Si alguien lo edita aquí.** **[No se sobrescribe; queda «omitido» en el resumen con liga al tema]**
+- **D4 (confirmada) · Si alguien lo edita aquí.** **[No se sobrescribe; queda «omitido» en el resumen con liga al tema]**
   para que nadie pierda su corrección. Se puede forzar desde el detalle.
-- **D5 · Publicado o borrador.** **[Publicados]**: ya son públicos en el foro, y revisar 660 borradores
+- **D5 (confirmada) · Publicado o borrador.** **[Publicados]**: ya son públicos en el foro, y revisar 660 borradores
   a mano no es realista. Se puede elegir «Borradores» por portal.
-- **D6 · Imágenes.** **[Copiarlas al sistema]**. Si el foro cambia o se cae, los artículos no se rompen.
+- **D6 (confirmada) · Imágenes.** **[Copiarlas al sistema]**. Si el foro cambia o se cae, los artículos no se rompen.
   Alternativa: dejarlas ligadas al foro (más rápido, pero depende del foro).
-- **D7 · Respuestas del foro.** **[No se traen]**: casi no hay (un mensaje por tema).
-- **D8 · Tema borrado u oculto en el foro.** **[Se archiva el artículo]**, no se borra.
-- **D9 · Autor.** **[Un agente fijo elegido en la configuración]**. El nombre del autor del foro
+- **D7 (confirmada) · Respuestas del foro.** **[No se traen]**: casi no hay (un mensaje por tema).
+- **D8 (confirmada) · Tema borrado u oculto en el foro.** **[Se archiva el artículo]**, no se borra.
+- **D9 (confirmada) · Autor.** **[Un agente fijo elegido en la configuración]**. El nombre del autor del foro
   queda en `meta` como dato.
-- **D10 · Conexión.** **[Dirección del foro en el portal; llave opcional solo para categorías privadas]**.
+- **D10 (confirmada) · Conexión.** **[Dirección del foro en el portal; llave opcional solo para categorías privadas]**.
   No se reusa la integración Discourse por bandeja (esa es para que el bot busque en vivo y vive en
   otra cuenta/bandeja).
+- **D11 · ¿Dali usa los artículos del foro? (nueva, falta decidir)**
+  Hoy Dali solo busca en sus guías (revisadas contra las pantallas). Opciones:
+  - **[Sí, como respaldo]**: Dali busca primero en las guías; si ninguna sirve, busca en los artículos del
+    foro y lo dice («según el foro, …»), con la liga al artículo. Va en una fase aparte (F7), después de
+    que la importación funcione, porque toca a Dali (`Assistant::Guides` / `search_guides`).
+  - No: los artículos del foro solo se leen en el portal y los usa el chat del portal.
+  - Sí, igual que las guías: no se recomienda, porque hay contenido de 2023 con pantallas viejas que
+    competiría con las guías revisadas.
 
 ---
 
 ## 8. Riesgos y cuidados
 
+- **Slug**: todo artículo del foro lleva `foro-<id>-…`. Si llevara `kontrolya-…` (hay temas que empiezan con
+  «Kontrolya…»), `rake assistant:guides:publish` lo archivaría por no ser guía.
+- **«Guías de Dali» es el mismo portal para todas las cuentas**: lo importado lo ven todos los usuarios que
+  entren al portal (como las guías). El foro ya es público, así que no se expone nada nuevo.
 - **El chat del portal busca por palabras recorriendo todos los artículos** (`PortalCommunity::ArticleSearch`).
-  Con ~600 artículos, algunos de 20,000 caracteres, hay que medirlo en F6. Si se pone lento, se buscará
+  Hoy son 79 guías; con ~600 artículos más, algunos de 20,000 caracteres, hay que medirlo en F6. Si se pone lento, se buscará
   primero con SQL y se calificará solo a los mejores.
 - **Límite de peticiones de Discourse** sin llave (≈ 60 por minuto): la primera importación de ~660 temas
   más sus imágenes tarda; va en segundo plano y con pausas.
