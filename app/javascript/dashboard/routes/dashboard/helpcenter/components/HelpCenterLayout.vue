@@ -151,6 +151,7 @@ export default {
           toolTip: 'Archived',
           toStateName: 'list_archived_articles',
         },
+        ...this.communityMenuItems,
         {
           icon: 'settings',
           label: 'HELP_CENTER.SETTINGS',
@@ -159,6 +160,24 @@ export default {
             `accounts/${this.accountId}/portals/${this.selectedPortalSlug}/edit`
           ),
           toStateName: 'edit_portal_information',
+        },
+      ];
+    },
+    // Centro de ayuda · Comunidad (F2): solo si el portal prendió los comentarios; el número son los pendientes.
+    communityMenuItems() {
+      const portal = this.selectedPortal;
+      const on = portal && portal.community && portal.community.comments;
+      if (!on) return [];
+      return [
+        {
+          icon: 'chat-multiple',
+          label: 'HELP_CENTER.COMMUNITY',
+          key: 'portal_community_moderation',
+          count: portal.community_pending_count || 0,
+          toState: frontendURL(
+            `accounts/${this.accountId}/portals/${this.selectedPortalSlug}/community`
+          ),
+          toStateName: 'portal_community_moderation',
         },
       ];
     },

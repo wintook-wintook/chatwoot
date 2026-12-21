@@ -83,7 +83,8 @@ module Assistant::GuideTools
     (@guides_now ||= []) << guide.key
     { key: guide.key, title: guide.title, content: guide.body,
       pages: guide.pages.index_with { |key| Assistant::Pages.label(key) },
-      url: Assistant::GuidePublisher.article_url(guide.key) }.compact
+      url: Assistant::GuidePublisher.article_url(guide.key),
+      community: Assistant::GuideCommunity.for_guide(guide.key) }.compact
   end
 
   def tool_report_gap(args)

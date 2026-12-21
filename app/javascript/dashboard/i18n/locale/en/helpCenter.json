@@ -184,6 +184,9 @@
           },
           "LOCALE_SETTINGS": {
             "TITLE": "Locales"
+          },
+          "COMMUNITY_SETTINGS": {
+            "TITLE": "Community"
           }
         },
         "CATEGORIES": {
@@ -203,6 +206,38 @@
         },
         "EDIT_BASIC_INFO": {
           "BUTTON_TEXT": "Update basic settings"
+        },
+        "COMMUNITY": {
+          "TITLE": "Community and chat",
+          "INTRO": "Everything is off by default. Turn on only what you want for this portal.",
+          "COMMENTS": {
+            "LABEL": "Comments on articles",
+            "HELP": "At the end of each article, users can leave an opinion, suggestion, solution or question, and reply to others."
+          },
+          "MODERATION": {
+            "LABEL": "When is a comment published?",
+            "before": "When someone in the account approves it (recommended)",
+            "after": "Right away; it can be removed later"
+          },
+          "CHAT": {
+            "LABEL": "AI chat on the portal",
+            "HELP": "Answers questions using only this portal's articles and asks to rate each answer (“helpful” or “not helpful”).",
+            "NEEDS_OPENAI": "To turn it on, the account needs the OpenAI integration."
+          },
+          "CHAT_RETRIES": {
+            "LABEL": "After a 👎, search again",
+            "HELP": "How many times the chat looks for another answer before asking «What was missing?». With 0 it asks right away. Each try counts toward the daily question limit.",
+            "NONE": "None",
+            "ONE": "Once",
+            "TIMES": "{n} times"
+          },
+          "DALI_LEARNS": {
+            "LABEL": "Dali learns from the community",
+            "HELP": "Dali also uses approved comments marked as a solution, always kept apart from the official guide."
+          },
+          "SAVE": "Save",
+          "SAVED": "Community settings saved.",
+          "ERROR": "Could not save the community settings."
         }
       },
       "ADD": {
@@ -499,6 +534,79 @@
         }
       }
     },
-    "LOADING": "Loading..."
+    "LOADING": "Loading...",
+    "COMMUNITY_MODERATION": {
+      "TITLE": "Community · comments",
+      "SUBTITLE": "Review what people write on the articles before it is published.",
+      "SETTINGS": "Settings",
+      "TURNED_OFF": "Comments are turned off for this portal: you see what was already written, but nothing shows on the portal.",
+      "TABS": {
+        "PENDING": "Pending",
+        "APPROVED": "Published",
+        "REJECTED": "Rejected",
+        "HIDDEN": "Hidden",
+        "FEEDBACK": "Ratings",
+        "CHAT": "Chat"
+      },
+      "KINDS": {
+        "opinion": "Opinion",
+        "suggestion": "Suggestion",
+        "solution": "Solution",
+        "question": "Question"
+      },
+      "SOLUTION_BADGE": "Marked as solution",
+      "IN_ARTICLE": "On the article:",
+      "VIEW_PUBLIC": "View on portal",
+      "REPLY_TO": "Replying to {name}:",
+      "EMPTY": "No comments here.",
+      "ACTIONS": {
+        "APPROVE": "Approve",
+        "REPUBLISH": "Publish again",
+        "REJECT": "Reject",
+        "HIDE": "Hide",
+        "SOLUTION_ON": "Mark as solution",
+        "SOLUTION_OFF": "Unmark solution",
+        "PASS": "Copy to article"
+      },
+      "DONE": {
+        "APPROVED": "Comment published.",
+        "REJECTED": "Comment rejected.",
+        "HIDDEN": "Comment hidden.",
+        "SOLUTION_ON": "Marked as solution.",
+        "SOLUTION_OFF": "No longer marked as solution."
+      },
+      "COPIED": "Text copied: paste it into the article that opened in another tab.",
+      "MODERATED_BY": "Reviewed by {name} {when}",
+      "LOAD_ERROR": "Could not load the comments.",
+      "ERROR": "Could not save the change.",
+      "FEEDBACK": {
+        "INTRO": "Articles with the most 👎 first: from “Was this article helpful?” and from chat answers that cited them, with the latest reasons.",
+        "UP": "👍 {count}",
+        "DOWN": "👎 {count}",
+        "EMPTY": "Nobody has rated an article or a chat answer yet.",
+        "CHAT_UP": "Chat 👍 {count}",
+        "CHAT_DOWN": "Chat 👎 {count}"
+      },
+      "VOTES": "👍 {count}",
+      "CHAT": {
+        "INTRO": "What people asked in the portal chat that did not help them. Fix or write the article and mark “Reviewed”.",
+        "UNANSWERED": "Unanswered",
+        "DOWN": "With 👎",
+        "QUESTION": "Asked",
+        "ANSWER": "Answered",
+        "ATTEMPT": "(try {n})",
+        "REASON": "What was missing",
+        "SOURCES": "Articles it cited:",
+        "NO_SOURCES": "It found no article.",
+        "OPEN_ARTICLE": "Open article",
+        "NEW_ARTICLE": "Create article",
+        "REVIEWED": "Reviewed",
+        "COPIED": "Question copied: paste it into the new article.",
+        "DONE": "Marked as reviewed.",
+        "EMPTY_UNANSWERED": "No unanswered questions to review.",
+        "EMPTY_DOWN": "No 👎 answers to review.",
+        "TURNED_OFF": "This portal chat is off: what was asked while it was on is still here."
+      }
+    }
   }
 }
