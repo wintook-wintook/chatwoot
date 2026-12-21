@@ -9,6 +9,8 @@
 #   chat_retries con 👎, cuántas veces el chat vuelve a buscar otra respuesta antes de pedir «¿Qué faltó?» (0–3)
 #   case         con el 👎 definitivo se levanta un caso en Tickets (docs/centro_ayuda_casos_plan.md):
 #                enabled, case_type_id, mode (internal | customer), requester_id, assignee_id, team_id, priority
+#   limits       topes del chat (docs/centro_ayuda_comunidad_plan.md, «Límites»): preguntas por persona y por portal al día, largo
+#                de la pregunta y casos por persona al día. Fuera de rango se ajustan al más cercano.
 # El chat de un portal de cliente contesta con la integración OpenAI de su cuenta (D6): sin ella no se prende.
 module PortalCommunity
   extend ActiveSupport::Concern
@@ -21,8 +23,16 @@ module PortalCommunity
   CASE_DEFAULTS = { 'enabled' => false, 'case_type_id' => nil, 'mode' => 'internal', 'requester_id' => nil,
                     'assignee_id' => nil, 'team_id' => nil, 'priority' => 'medium' }.freeze
   CASE_KEYS = CASE_DEFAULTS.keys.freeze
+  # límite → [valor de siempre, rango permitido]
+  LIMITS = {
+    'questions_per_visitor' => [20, 1..500],
+    'questions_per_portal' => [300, 1..20_000], # tope de gasto de OpenAI
+    'max_question' => [500, 100..2000], # caracteres
+    'cases_per_visitor' => [5, 1..50]
+  }.freeze
+  LIMIT_DEFAULTS = LIMITS.transform_values(&:first).freeze
   COMMUNITY_DEFAULTS = { 'comments' => false, 'chat' => false, 'dali_learns' => false, 'moderation' => 'before',
-                         'chat_retries' => 1, 'case' => CASE_DEFAULTS }.freeze
+                         'chat_retries' => 1, 'case' => CASE_DEFAULTS, 'limits' => LIMIT_DEFAULTS }.freeze
 
   included do
     before_validation :normalize_community
@@ -32,8 +42,11 @@ module PortalCommunity
   def community
     saved = config.to_h['community'].to_h
     COMMUNITY_DEFAULTS.merge(saved.slice(*COMMUNITY_DEFAULTS.keys))
-                      .merge('case' => CASE_DEFAULTS.merge(saved['case'].to_h.slice(*CASE_KEYS)))
+                      .merge('case' => CASE_DEFAULTS.merge(saved['case'].to_h.slice(*CASE_KEYS)),
+                             'limits' => LIMIT_DEFAULTS.merge(saved['limits'].to_h.slice(*LIMITS.keys)))
   end
+
+  def chat_limit(name) = community['limits'][name.to_s]
 
   # Caso al acabarse los intentos del chat: solo con el chat prendido y Tickets en la cuenta.
   def chat_case = community['case']
@@ -62,7 +75,14 @@ module PortalCommunity
     flags = COMMUNITY_FLAGS.index_with { |flag| ActiveModel::Type::Boolean.new.cast(raw[flag]) == true }
     moderation = raw['moderation'].to_s.presence || COMMUNITY_DEFAULTS['moderation']
     config['community'] = flags.merge('moderation' => moderation, 'chat_retries' => chat_retries_from(raw),
-                                      'case' => case_from(raw['case']))
+                                      'case' => case_from(raw['case']), 'limits' => limits_from(raw['limits']))
+  end
+
+  def limits_from(raw)
+    raw = raw.respond_to?(:to_h) ? raw.to_h.stringify_keys : {}
+    LIMITS.to_h do |name, (default, range)|
+      [name, raw[name].blank? ? default : raw[name].to_i.clamp(range.min, range.max)]
+    end
   end
 
   def case_from(raw)

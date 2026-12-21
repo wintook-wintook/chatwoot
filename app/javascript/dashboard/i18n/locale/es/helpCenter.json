@@ -253,6 +253,14 @@
             "PRIORITY_urgent": "Urgente",
             "MISSING": "Para levantar casos elige el tipo de caso y, si es interno, el solicitante."
           },
+          "LIMITS": {
+            "TITLE": "Límites del chat",
+            "HELP": "Cada día empiezan de nuevo. Los intentos de volver a buscar cuentan como preguntas.",
+            "questions_per_visitor": "Preguntas por persona al día (1–500)",
+            "questions_per_portal": "Preguntas de todo el portal al día (1–20,000)",
+            "max_question": "Largo máximo de la pregunta, en caracteres (100–2,000)",
+            "cases_per_visitor": "Casos por persona al día (1–50)"
+          },
           "DALI_LEARNS": {
             "LABEL": "Dali aprende de la comunidad",
             "HELP": "Dali también toma en cuenta los comentarios aprobados y marcados como solución, siempre separados de la guía oficial."

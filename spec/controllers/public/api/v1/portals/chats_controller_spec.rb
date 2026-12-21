@@ -109,11 +109,25 @@ RSpec.describe 'Centro de ayuda · Comunidad (chat del portal)', type: :request 
     expect(response).to have_http_status(:ok)
   end
 
-  it 'limita las preguntas por visitante al día' do
-    stub_const('Public::Api::V1::Portals::ChatsController::QUESTIONS_PER_VISITOR', 1)
+  it 'limita las preguntas por visitante al día con el tope del portal' do
+    portal.update!(config: { allowed_locales: %w[es], community: { chat: true, limits: { questions_per_visitor: 1 } } })
     sign_in_panel!
     post "#{url}/messages", params: { question: 'Primera' }
     post "#{url}/messages", params: { question: 'Segunda' }
+    expect(response).to have_http_status(:too_many_requests)
+  end
+
+  it 'limita las preguntas de todo el portal al día y el largo de la pregunta con lo que diga el portal' do
+    portal.update!(config: { allowed_locales: %w[es],
+                             community: { chat: true, limits: { questions_per_portal: 1, max_question: 100 } } })
+    sign_in_panel!
+    get url
+    expect(response.parsed_body['max_question']).to eq(100)
+    post "#{url}/messages", params: { question: 'x' * 101 }
+    expect(response).to have_http_status(:unprocessable_entity)
+    post "#{url}/messages", params: { question: 'Primera' }
+    sign_in_panel!(create(:user, account: create(:account)))
+    post "#{url}/messages", params: { question: 'De otra persona' }
     expect(response).to have_http_status(:too_many_requests)
   end
 

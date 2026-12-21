@@ -413,3 +413,14 @@ Pedido del usuario: al dar 👎, que el chat vuelva a buscar información las ve
 - **Panel:** select en Configuración › Comunidad; en Comunidad › Chat la respuesta de un intento dice «Contestó (intento N)».
 - **Límites:** cada intento cuenta como pregunta (20 por visitante y 300 por portal al día).
 - **Pruebas:** `chat_answer_spec` (+2), `chats_controller_spec` (+4), `dali_gap_spec`, `portal_community_spec` (+1). Conjunto de la Comunidad: 326 ejemplos, solo fallan las 5 viejas (falta el JS compilado en pruebas). Navegador sin ventana: 👎 → «Busco otra respuesta…» → «Otra respuesta» → 👎 → «¿Qué faltó?» → gracias; «No encontré otra»; «Nueva conversación»; panel con «1 vez» seleccionado. Todo simulado, sin escrituras; sesión de prueba borrada.
+
+## Límites del chat configurables por portal (21/12/2026, pedido del usuario)
+- Antes estaban fijos en el código (20 preguntas por persona, 300 por portal al día, 500 caracteres, 5 casos por
+  persona al día). Ahora viven en `portals.config['community']['limits']` y se cambian en Configuración ›
+  Comunidad › «Límites del chat» (se ve con el chat prendido; el de casos, solo con el caso prendido).
+- Rangos (`PortalCommunity::LIMITS`): preguntas por persona 1–500, por portal 1–20,000, largo 100–2,000,
+  casos por persona 1–50. Vacío = el de siempre; fuera de rango se ajusta al más cercano. Sin migración.
+- El chat del portal toma el largo máximo que manda el servidor (`max_question` en `GET …/chat`).
+- Pruebas: chats_controller_spec (tope por persona, por portal y largo), portal_community_spec (valores de
+  siempre y ajuste al rango), chat_case_spec (tope de casos desde la configuración). 83 ejemplos, 0 fallas.
+- Sin probar en navegador.

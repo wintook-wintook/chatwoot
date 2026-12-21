@@ -6,9 +6,8 @@
 # Ya sin intentos, si el portal lo pide se levanta un caso en Tickets (docs/centro_ayuda_casos_plan.md): al momento si
 # trae el motivo, o a los 10 min sin él. rate contesta case: { mode, folio } cuando lo levantó.
 class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::BaseController
-  QUESTIONS_PER_VISITOR = 20 # por día
-  QUESTIONS_PER_PORTAL = 300 # por día: tope de gasto de OpenAI
-  MAX_QUESTION = 500
+  # Los topes (preguntas por persona y por portal al día, largo de la pregunta) se configuran por portal:
+  # community['limits'] (PortalCommunity::LIMITS).
   SHOWN_MESSAGES = 40
 
   before_action :portal
@@ -18,14 +17,14 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
 
   def show
     chat = todays_chat
-    render json: { viewer: viewer_json, handoff: handoff?, chat_case: @portal.chat_case_enabled?,
+    render json: { viewer: viewer_json, handoff: handoff?, chat_case: @portal.chat_case_enabled?, max_question: max_question,
                    messages: chat ? messages_json(chat.messages.last(SHOWN_MESSAGES)) : [] }
   end
 
   def create
     question = params[:question].to_s.strip
     return render(json: { error: 'identify', viewer: viewer_json }, status: :unauthorized) if @visitor.nil?
-    return render(json: { error: 'question' }, status: :unprocessable_entity) unless question.length.between?(2, MAX_QUESTION)
+    return render(json: { error: 'question' }, status: :unprocessable_entity) unless question.length.between?(2, max_question)
     return render(json: { error: 'too_many' }, status: :too_many_requests) if over_limit?
 
     reply = answer_and_save(todays_chat || new_chat, question)
@@ -162,10 +161,12 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     @portal.articles.published.find_by(slug: slug) if slug
   end
 
+  def max_question = @portal.chat_limit(:max_question)
+
   def over_limit?
     limiter = PortalCommunity::Limiter
-    limiter.exceeded?("chat:#{@portal.id}:#{visitor_key}", max: QUESTIONS_PER_VISITOR, period: 1.day) ||
-      limiter.exceeded?("chat_portal:#{@portal.id}", max: QUESTIONS_PER_PORTAL, period: 1.day)
+    limiter.exceeded?("chat:#{@portal.id}:#{visitor_key}", max: @portal.chat_limit(:questions_per_visitor), period: 1.day) ||
+      limiter.exceeded?("chat_portal:#{@portal.id}", max: @portal.chat_limit(:questions_per_portal), period: 1.day)
   end
 
   # D2: si no supo, se ofrece hablar con una persona por el widget de siempre (si el portal tiene uno).

@@ -41,6 +41,16 @@ const CASE_DEFAULTS = {
   team_id: null,
   priority: 'medium',
 };
+// Topes del chat (mismos rangos que PortalCommunity::LIMITS). Fuera de rango, el servidor los ajusta.
+const LIMITS = {
+  questions_per_visitor: { default: 20, min: 1, max: 500 },
+  questions_per_portal: { default: 300, min: 1, max: 20000 },
+  max_question: { default: 500, min: 100, max: 2000 },
+  cases_per_visitor: { default: 5, min: 1, max: 50 },
+};
+const LIMIT_DEFAULTS = Object.fromEntries(
+  Object.entries(LIMITS).map(([name, limit]) => [name, limit.default])
+);
 const caseTypes = ref([]);
 const agents = getters['agents/getAgents'];
 const teams = getters['teams/getTeams'];
@@ -52,6 +62,7 @@ const form = reactive({
   moderation: 'before',
   chat_retries: 1,
   case: { ...CASE_DEFAULTS },
+  limits: { ...LIMIT_DEFAULTS },
 });
 
 function retryLabel(n) {
@@ -70,6 +81,7 @@ function load() {
     ? community.chat_retries
     : 1;
   form.case = { ...CASE_DEFAULTS, ...(community.case || {}) };
+  form.limits = { ...LIMIT_DEFAULTS, ...(community.limits || {}) };
 }
 watch(portal, load, { immediate: true });
 
@@ -89,6 +101,12 @@ const caseLocked = computed(
 );
 const caseModes = computed(() =>
   isDaliPortal.value ? ['internal'] : CASE_MODES
+);
+// El tope de casos solo se ve con el caso prendido.
+const visibleLimits = computed(() =>
+  Object.entries(LIMITS)
+    .filter(([name]) => name !== 'cases_per_visitor' || form.case.enabled)
+    .map(([name, limit]) => ({ name, ...limit }))
 );
 const caseIncomplete = computed(
   () =>
@@ -119,6 +137,7 @@ async function save() {
             ...form.case,
             mode: isDaliPortal.value ? 'internal' : form.case.mode,
           },
+          limits: { ...form.limits },
         },
       },
     });
@@ -374,6 +393,33 @@ async function save() {
               }}
             </option>
           </select>
+        </div>
+      </div>
+
+      <div v-if="form.chat" class="flex flex-col gap-2 ml-6">
+        <span class="text-sm font-medium">
+          {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.LIMITS.TITLE') }}
+        </span>
+        <span class="text-xs text-slate-600 dark:text-slate-400">
+          {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.LIMITS.HELP') }}
+        </span>
+        <div
+          v-for="limit in visibleLimits"
+          :key="limit.name"
+          class="flex items-center gap-3 text-sm"
+        >
+          <label :for="`community-limit-${limit.name}`" class="w-64 mb-0">
+            {{ $t(`HELP_CENTER.PORTAL.EDIT.COMMUNITY.LIMITS.${limit.name}`) }}
+          </label>
+          <input
+            :id="`community-limit-${limit.name}`"
+            v-model.number="form.limits[limit.name]"
+            type="number"
+            :min="limit.min"
+            :max="limit.max"
+            class="mb-0 w-28"
+            :data-test="`community-limit-${limit.name}`"
+          />
         </div>
       </div>
 

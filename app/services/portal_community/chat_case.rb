@@ -4,12 +4,12 @@
 # Tickets con lo que faltó. Lo que el portal configura vive en portal.community['case'] (PortalCommunity).
 #
 #   due?(message)    ¿ya toca? (👎 definitivo, «no encontré otra respuesta» o el chat no supo — D1, D2)
-#   raise!(message)  lo levanta, una sola vez por pregunta (D4); devuelve el CaseTicket o nil
+#   raise!(message)  lo levanta, una sola vez por pregunta y hasta el tope del portal (community['limits']
+#                    cases_per_visitor, D4); devuelve el CaseTicket o nil
 #
 # `message` es siempre la ÚLTIMA respuesta de la cadena de intentos. El caso se guarda en la PRIMERA (root),
 # que es la llave de «esta pregunta ya tiene caso».
 class PortalCommunity::ChatCase
-  PER_VISITOR_PER_DAY = 5 # D4
   WAIT_FOR_REASON = 10.minutes # D1: si no escribe «¿Qué faltó?», se levanta solo después de esto
   TITLE_MAX = 120
 
@@ -114,7 +114,7 @@ class PortalCommunity::ChatCase
     PortalChatMessage.joins(:portal_chat, :case_ticket)
                      .where(portal_chats: { portal_id: portal.id, visitor_key: chat.visitor_key })
                      .where(case_tickets: { created_at: Time.current.beginning_of_day.. })
-                     .count >= PER_VISITOR_PER_DAY
+                     .count >= portal.chat_limit(:cases_per_visitor)
   end
 
   def answers_text
