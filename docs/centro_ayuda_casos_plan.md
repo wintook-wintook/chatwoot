@@ -152,11 +152,11 @@ misma cuenta del portal; si Tickets no está prendido, no deja guardar `enabled:
   «La persona después marcó que sí le sirvió». **[Así]** — no se cancela solo.
 - **D7 · Del cliente, conversación.** Se reusa la bandeja «Portal» del User Portal
   (`portal.ensure_inbox!`) y su conversación abierta si existe. **[Así]**
-  - **AJUSTE 21/12/2026 (al construir F1, falta confirmarlo con el usuario):** no se puede. El portal del Centro
+  - **AJUSTE 21/12/2026 (al construir F1; CONFIRMADO por el usuario el mismo día):** no se puede. El portal del Centro
     de ayuda (`Portal`) NO es el User Portal de Tickets (`CasePortal`): no tiene bandeja propia y
     `Cases::PortalTicketService` solo sirve con el segundo. Quedó así: el contacto se busca o se crea por el
     correo confirmado y el caso se liga a él **sin conversación**; el equipo le escribe desde el caso.
-    Alternativa pendiente de decidir: abrir la conversación en la bandeja del widget del portal, si tiene uno.
+    Alternativa descartada por ahora: abrir la conversación en la bandeja del widget del portal.
 - **D8 · Sin Tickets en la cuenta.** La casilla aparece apagada con aviso, no se esconde. **[Así]**
 
 ---
@@ -212,8 +212,7 @@ misma cuenta del portal; si Tickets no está prendido, no deja guardar `enabled:
 - Fallas que NO son de esta rama: specs públicos de artículos/categorías dan 500 porque no existe
   `public/packs-test/manifest.json` en este servidor.
 - Webpack de dev: «Compiled successfully» con los cambios.
-- Falta: prueba en navegador (prender el caso en un portal de dev y calificar en el chat) — pide OK porque
-  escribe en chatwoot_dev (configuración del portal y un caso real).
+- Prueba en navegador: el usuario pidió no hacerla (21/12/2026).
 
 **Cómo pedírselo al Asistente / probarlo a mano:** Centro de ayuda › portal › Configuración › Comunidad ›
 prender «Chat con IA» y «Levantar un caso cuando no le sirvió», elegir tipo y solicitante; en el portal
