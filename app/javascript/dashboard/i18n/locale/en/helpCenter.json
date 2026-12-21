@@ -253,6 +253,14 @@
             "PRIORITY_urgent": "Urgent",
             "MISSING": "To open cases choose the case type and, if internal, the requester."
           },
+          "LIMITS": {
+            "TITLE": "Chat limits",
+            "HELP": "They reset every day. Retries count as questions.",
+            "questions_per_visitor": "Questions per person per day (1–500)",
+            "questions_per_portal": "Questions for the whole portal per day (1–20,000)",
+            "max_question": "Maximum question length, in characters (100–2,000)",
+            "cases_per_visitor": "Cases per person per day (1–50)"
+          },
           "DALI_LEARNS": {
             "LABEL": "Dali learns from the community",
             "HELP": "Dali also uses approved comments marked as a solution, always kept apart from the official guide."

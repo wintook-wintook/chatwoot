@@ -14,7 +14,8 @@ RSpec.describe PortalCommunity do
 
   it 'viene apagada' do
     expect(portal.community).to eq('comments' => false, 'chat' => false, 'dali_learns' => false, 'moderation' => 'before',
-                                   'chat_retries' => 1, 'case' => PortalCommunity::CASE_DEFAULTS)
+                                   'chat_retries' => 1, 'case' => PortalCommunity::CASE_DEFAULTS,
+                                   'limits' => PortalCommunity::LIMIT_DEFAULTS)
     expect(portal.community_enabled?(:comments)).to be(false)
   end
 
@@ -22,7 +23,8 @@ RSpec.describe PortalCommunity do
     portal.update!(config: { 'allowed_locales' => %w[es en], 'default_locale' => 'es' })
     expect(turn_on(portal, comments: 'true', moderation: 'after')).to be(true)
     expect(portal.reload.community).to eq('comments' => true, 'chat' => false, 'dali_learns' => false, 'moderation' => 'after',
-                                          'chat_retries' => 1, 'case' => PortalCommunity::CASE_DEFAULTS)
+                                          'chat_retries' => 1, 'case' => PortalCommunity::CASE_DEFAULTS,
+                                          'limits' => PortalCommunity::LIMIT_DEFAULTS)
     expect(portal.config['allowed_locales']).to eq(%w[es en])
   end
 
@@ -97,6 +99,22 @@ RSpec.describe PortalCommunity do
       expect(dali.chat_case_enabled?).to be(false)
       expect(turn_on(dali, chat: true, comments: true, case: settings)).to be(true)
       expect(turn_on(dali, chat: true, case: settings.merge(priority: 'high'))).to be(false)
+    end
+  end
+
+  describe 'límites del chat' do
+    it 'vienen con los de siempre' do
+      expect(portal.chat_limit(:questions_per_visitor)).to eq(20)
+      expect(portal.chat_limit(:questions_per_portal)).to eq(300)
+      expect(portal.chat_limit(:max_question)).to eq(500)
+      expect(portal.chat_limit(:cases_per_visitor)).to eq(5)
+    end
+
+    it 'guarda lo que se elija y ajusta lo que se sale del rango al más cercano' do
+      expect(turn_on(portal, limits: { questions_per_visitor: '50', questions_per_portal: 0, max_question: 99_999,
+                                       cases_per_visitor: '' })).to be(true)
+      expect(portal.reload.community['limits']).to eq('questions_per_visitor' => 50, 'questions_per_portal' => 1,
+                                                      'max_question' => 2000, 'cases_per_visitor' => 5)
     end
   end
 end

@@ -79,6 +79,8 @@ export default {
         this.viewer = data.viewer;
         this.messages = data.messages;
         this.chatCase = Boolean(data.chat_case);
+        // Largo máximo de la pregunta: lo configura el portal (community.limits.max_question).
+        if (data.max_question) this.maxQuestion = data.max_question;
         this.loaded = true;
         this.scrollDown();
       } catch (e) {

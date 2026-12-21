@@ -83,7 +83,7 @@ RSpec.describe PortalCommunity::ChatCase do
   end
 
   it 'no pasa del tope de casos por visitante al día (D4)' do
-    stub_const('PortalCommunity::ChatCase::PER_VISITOR_PER_DAY', 1)
+    portal.update!(config: portal.config.deep_merge('community' => { 'limits' => { 'cases_per_visitor' => 1 } }))
     expect(service(answer!(rating: 'down', reason: 'uno')).raise!).to be_present
     expect(service(answer!(question: 'Otra pregunta', rating: 'down', reason: 'dos')).raise!).to be_nil
   end
