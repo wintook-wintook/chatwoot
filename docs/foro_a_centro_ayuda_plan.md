@@ -1,7 +1,7 @@
 # Bajar los artículos del foro (foro.kontrolya.com) al Centro de ayuda — plan v1.2
 
 Rama: `feat/foro_a_centro_ayuda` (desde develop 0574b7546). Fecha: 21/12/2026.
-Estado: **F0–F4 hechas**. 21/12/2026: el usuario confirmó D1 con cambio (va en «Guías de Dali») y D2–D10 como se
+Estado: **F0–F4 hechas; F6 con «APIs»**. 21/12/2026: el usuario confirmó D1 con cambio (va en «Guías de Dali») y D2–D10 como se
 recomendaron; D11 confirmada como se recomendó (Dali usa el foro como respaldo, F7). **D1–D11 cerradas.**
 No hay código todavía.
 
@@ -300,3 +300,17 @@ Imágenes: ActiveStorage del portal/artículo (como las que se suben desde el ed
   al tema en el foro, «Traer de todos modos» por tema y «Traer todos los omitidos».
 - Pruebas: `import_job_spec.rb` (2), `nightly_job_spec.rb` (1), controlador +2. Foro + Dali + artículos: 279 + 3,
   0 fallas. Webpack compila. Sin navegador.
+
+### F6 · Primera importación real, solo «APIs» (21/12/2026) — hecha (con OK del usuario)
+- Dev, cuenta 2, portal «Guías de Dali» (#422): foro https://foro.kontrolya.com sin llave, autor Admin (#1, el
+  mismo de las 79 guías), Publicados, sin revisión nocturna, solo «APIs» (foro #7) → categoría nueva «APIs» (#348).
+- Resultado: 8 creados en 15 s, 0 errores, 7 imágenes copiadas (0 fallidas), ninguna imagen ni liga quedó al
+  foro, ninguno con guide_key (las 79 guías siguen igual). La página pública
+  (`/hc/ayuda-dali/articles/foro-663-apis-para-wintook`) y la imagen copiada responden 200. Segunda vuelta: 8 sin
+  cambios.
+- **Arreglo encontrado al revisar:** los saltos forzados del foro (`<br>`) se perdían: el convertidor los deja
+  como «dos espacios + fin de renglón» y la limpieza quitaba esos espacios, y el Centro de ayuda muestra el salto
+  simple como espacio (párrafos pegados, p. ej. la introducción del API de contactos). Ahora quedan como «\», y
+  el renglón siguiente ya no empieza con espacio. Se re-trajeron los 8 forzados: 28 saltos en el de contactos,
+  41 tablas y 8 bloques de código intactos, imágenes reusadas (sin duplicar).
+- Falta: traer las demás categorías (≈ 650 temas, con OK) y revisar unos cuantos en pantalla.

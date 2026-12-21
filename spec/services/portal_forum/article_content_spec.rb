@@ -67,4 +67,9 @@ RSpec.describe PortalForum::ArticleContent do
            '<tbody><tr><td>Verificar</td><td>2 días</td></tr></tbody></table></div>'
     expect(convert(html).markdown).to include('| Trámite | Tiempo |', '| Verificar | 2 días |')
   end
+
+  it 'respeta los saltos de línea del foro y el renglón siguiente no empieza con espacio' do
+    expect(convert("<p><strong>Introducción</strong><br>\nUn acceso externo<br>\npermite colaborar</p>").markdown)
+      .to eq("**Introducción**\\\nUn acceso externo\\\npermite colaborar")
+  end
 end

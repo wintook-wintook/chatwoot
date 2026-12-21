@@ -31,7 +31,9 @@ class PortalForum::ArticleContent
       fragment = Nokogiri::HTML::DocumentFragment.parse(@cooked)
       clean!(fragment)
       text = ReverseMarkdown.convert(fragment.to_html, unknown_tags: :bypass, github_flavored: true)
-      text.gsub(/[ \t]+$/, '').gsub(/\n{3,}/, "\n\n").strip
+      # El salto forzado (<br>) sale como «dos espacios + fin de renglón»; se deja como «\» para que no se pierda
+      # al quitar los espacios sobrantes (el Centro de ayuda muestra el salto simple como espacio).
+      text.gsub(/[ \t]{2,}\n(?=[^\n])/, "\\\n").gsub(/[ \t]+$/, '').gsub(/\n{3,}/, "\n\n").strip
     end
   end
 
@@ -75,6 +77,8 @@ class PortalForum::ArticleContent
   def soften_line_breaks(fragment)
     fragment.xpath('.//text()[not(ancestor::pre) and not(ancestor::code)]').each do |text|
       text.content = text.content.gsub(/[ \t]*\n[ \t]*/, ' ') if text.content.include?("\n") && text.content.strip.present?
+      # Tras un <br> el renglón empieza ahí: sin el espacio que dejaba el salto de línea.
+      text.content = text.content.lstrip if text.previous_sibling&.name == 'br'
     end
   end
 
