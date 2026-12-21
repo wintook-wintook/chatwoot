@@ -7,6 +7,17 @@ en:
       intro: 'Here is your code to confirm your email and comment on the “%{portal}” Help Center:'
       expires: 'It is valid for 15 minutes.'
       ignore: 'If you did not ask for it, ignore this email.'
+    chat_case:
+      title_prefix: 'Help center'
+      question: 'Question'
+      missing: "What was missing (the person's words)"
+      no_reason: "They didn't write it."
+      answers: "Answers that didn't help"
+      cited: 'Articles cited'
+      visitor: 'Who asked'
+      panel_user: 'panel user'
+      portal: 'Portal and chat report'
+      rated_up_note: 'The person later marked in the chat that the answer did help.'
     chat:
       not_found: 'I could not find that in this Help Center. Try other words or, if you prefer, talk to a person.'
       unavailable: 'I could not answer right now. Try again in a moment.'
@@ -69,6 +80,8 @@ en:
       chat_helpful: 'Did it help?'
       chat_reason_placeholder: 'What was missing? (optional)'
       chat_thanks: 'Thanks for rating.'
+      chat_case_internal: 'Thanks, we passed it on to the team to review.'
+      chat_case_customer: 'We opened case %{folio}; we will reach you by email.'
       chat_handoff: 'Talk to a person'
       chat_login: 'Sign in to Kontrolya to use the chat.'
       chat_identify: 'To use the chat, confirm your email.'

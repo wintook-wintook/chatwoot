@@ -231,6 +231,28 @@
             "ONE": "Once",
             "TIMES": "{n} times"
           },
+          "CHAT_CASE": {
+            "LABEL": "Open a case when it didn't help",
+            "HELP": "When the retries run out, a case is opened in Tickets with what the person said was missing. Nothing is opened while retries remain.",
+            "NEEDS_TICKETS": "Your account doesn't have Tickets enabled.",
+            "TYPE": "Case type",
+            "TYPE_PLACEHOLDER": "Choose a type",
+            "MODE": "The case is",
+            "MODE_internal": "Internal (for the team)",
+            "MODE_customer": "Customer's (they get a reply by email)",
+            "MODE_DALI_HELP": "In this portal the visitor is a user of another account, so the case is always internal.",
+            "REQUESTER": "Requester",
+            "REQUESTER_PLACEHOLDER": "Choose an agent",
+            "ASSIGNEE": "Assign to agent",
+            "TEAM": "Assign to team",
+            "NONE": "Unassigned",
+            "PRIORITY": "Priority",
+            "PRIORITY_low": "Low",
+            "PRIORITY_medium": "Medium",
+            "PRIORITY_high": "High",
+            "PRIORITY_urgent": "Urgent",
+            "MISSING": "To open cases choose the case type and, if internal, the requester."
+          },
           "DALI_LEARNS": {
             "LABEL": "Dali learns from the community",
             "HELP": "Dali also uses approved comments marked as a solution, always kept apart from the official guide."
@@ -605,7 +627,8 @@
         "DONE": "Marked as reviewed.",
         "EMPTY_UNANSWERED": "No unanswered questions to review.",
         "EMPTY_DOWN": "No 👎 answers to review.",
-        "TURNED_OFF": "This portal chat is off: what was asked while it was on is still here."
+        "TURNED_OFF": "This portal chat is off: what was asked while it was on is still here.",
+        "CASE": "View case {folio}"
       }
     }
   }

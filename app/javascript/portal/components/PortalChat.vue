@@ -3,6 +3,8 @@
 // portal alterna entre la página y el chat (portalHelpers.js › initializeChat). Contesta con los artículos del portal
 // (el abierto cuenta primero), cita de cuál sale y pide 👍/👎 en cada respuesta. Si no supo y el portal tiene el
 // widget de siempre, ofrece «Hablar con una persona» (D2). Quién puede usarlo (D1) lo resuelve CommunityIdentify.
+// Si el portal levanta casos (docs/centro_ayuda_casos_plan.md F3): al no saber se abre «¿Qué faltó?» y, cuando el
+// servidor levanta el caso, se avisa debajo de la respuesta (D5).
 import CommunityAPI from '../api/community';
 import CommunityIdentify from './CommunityIdentify.vue';
 import MessageFormatter from 'shared/helpers/MessageFormatter';
@@ -35,6 +37,9 @@ export default {
       reasonTarget: null,
       reason: '',
       thanked: [],
+      chatCase: false,
+      // id de la respuesta → { mode, folio } del caso que se levantó por ella
+      caseNotices: {},
     };
   },
   computed: {
@@ -73,6 +78,7 @@ export default {
         const { data } = await CommunityAPI.chat(this.portalSlug);
         this.viewer = data.viewer;
         this.messages = data.messages;
+        this.chatCase = Boolean(data.chat_case);
         this.loaded = true;
         this.scrollDown();
       } catch (e) {
@@ -115,6 +121,8 @@ export default {
           this.articleSlug
         );
         this.messages.push(data.message);
+        if (this.chatCase && data.message.answered === false)
+          this.openReason(data.message.id, data.message.id);
       } catch (e) {
         const status = e && e.response && e.response.status;
         this.error =
@@ -200,6 +208,8 @@ export default {
       if (!target) return;
       const data = await this.sendRating(target, 'down', this.reason.trim());
       if (data) this.thanked = [...this.thanked, shownUnder];
+      if (data && data.case)
+        this.caseNotices = { ...this.caseNotices, [shownUnder]: data.case };
       this.closeReason();
     },
     async sendRating(message, value, reason) {
@@ -233,6 +243,14 @@ export default {
     // «No encontré otra respuesta»: no se califica, debajo va «¿Qué faltó?» del 👎 anterior.
     isNoOther(message) {
       return Boolean(message.retry_of_id) && message.answered === false;
+    },
+    // D5: interno → «lo pasamos al equipo»; del cliente → con el folio. Al recargar solo se sabe que ya hay caso.
+    caseNotice(message) {
+      const raised = this.caseNotices[message.id];
+      if (raised && raised.folio)
+        return this.t('chat_case_customer').replace('%{folio}', raised.folio);
+      if (raised || message.has_case) return this.t('chat_case_internal');
+      return '';
     },
     canHandoff(message) {
       return this.hasWidget && message.answered === false;
@@ -341,6 +359,13 @@ export default {
                   data-test="portal-chat-thanks"
                 >
                   {{ t('chat_thanks') }}
+                </span>
+                <span
+                  v-if="caseNotice(message)"
+                  class="ml-1 text-slate-600 dark:text-slate-300"
+                  data-test="portal-chat-case"
+                >
+                  {{ caseNotice(message) }}
                 </span>
                 <button
                   v-if="canHandoff(message)"

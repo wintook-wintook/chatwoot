@@ -7,6 +7,8 @@
 #   dali_learns  Dali toma las soluciones aprobadas (solo el portal «Guías de Dali», D4/D5)
 #   moderation   'before': se publica al aprobarlo (D3); 'after': se publica y se quita si hace falta
 #   chat_retries con 👎, cuántas veces el chat vuelve a buscar otra respuesta antes de pedir «¿Qué faltó?» (0–3)
+#   case         con el 👎 definitivo se levanta un caso en Tickets (docs/centro_ayuda_casos_plan.md):
+#                enabled, case_type_id, mode (internal | customer), requester_id, assignee_id, team_id, priority
 # El chat de un portal de cliente contesta con la integración OpenAI de su cuenta (D6): sin ella no se prende.
 module PortalCommunity
   extend ActiveSupport::Concern
@@ -14,8 +16,13 @@ module PortalCommunity
   COMMUNITY_FLAGS = %w[comments chat dali_learns].freeze
   MODERATIONS = %w[before after].freeze
   CHAT_RETRIES = (0..3)
+  CASE_MODES = %w[internal customer].freeze
+  CASE_PRIORITIES = %w[low medium high urgent].freeze
+  CASE_DEFAULTS = { 'enabled' => false, 'case_type_id' => nil, 'mode' => 'internal', 'requester_id' => nil,
+                    'assignee_id' => nil, 'team_id' => nil, 'priority' => 'medium' }.freeze
+  CASE_KEYS = CASE_DEFAULTS.keys.freeze
   COMMUNITY_DEFAULTS = { 'comments' => false, 'chat' => false, 'dali_learns' => false, 'moderation' => 'before',
-                         'chat_retries' => 1 }.freeze
+                         'chat_retries' => 1, 'case' => CASE_DEFAULTS }.freeze
 
   included do
     before_validation :normalize_community
@@ -23,8 +30,19 @@ module PortalCommunity
   end
 
   def community
-    COMMUNITY_DEFAULTS.merge(config.to_h['community'].to_h.slice(*COMMUNITY_DEFAULTS.keys))
+    saved = config.to_h['community'].to_h
+    COMMUNITY_DEFAULTS.merge(saved.slice(*COMMUNITY_DEFAULTS.keys))
+                      .merge('case' => CASE_DEFAULTS.merge(saved['case'].to_h.slice(*CASE_KEYS)))
   end
+
+  # Caso al acabarse los intentos del chat: solo con el chat prendido y Tickets en la cuenta.
+  def chat_case = community['case']
+
+  def chat_case_enabled?
+    community_enabled?(:chat) && chat_case['enabled'] == true && tickets_available?
+  end
+
+  def tickets_available? = account.feature_enabled?('case_management')
 
   def community_enabled?(flag) = community[flag.to_s] == true
 
@@ -43,7 +61,18 @@ module PortalCommunity
     raw = config['community'].to_h.stringify_keys
     flags = COMMUNITY_FLAGS.index_with { |flag| ActiveModel::Type::Boolean.new.cast(raw[flag]) == true }
     moderation = raw['moderation'].to_s.presence || COMMUNITY_DEFAULTS['moderation']
-    config['community'] = flags.merge('moderation' => moderation, 'chat_retries' => chat_retries_from(raw))
+    config['community'] = flags.merge('moderation' => moderation, 'chat_retries' => chat_retries_from(raw),
+                                      'case' => case_from(raw['case']))
+  end
+
+  def case_from(raw)
+    raw = raw.respond_to?(:to_h) ? raw.to_h.stringify_keys : {}
+    ids = %w[case_type_id requester_id assignee_id team_id].index_with { |key| raw[key].presence&.to_i }
+    mode = CASE_MODES.include?(raw['mode']) ? raw['mode'] : CASE_DEFAULTS['mode']
+    mode = 'internal' if dali_portal? # D3: en Dali quien pregunta es usuario de otra cuenta, no contacto
+    priority = CASE_PRIORITIES.include?(raw['priority']) ? raw['priority'] : CASE_DEFAULTS['priority']
+    { 'enabled' => ActiveModel::Type::Boolean.new.cast(raw['enabled']) == true, 'mode' => mode,
+      'priority' => priority }.merge(ids)
   end
 
   def chat_retries_from(raw)
@@ -60,7 +89,35 @@ module PortalCommunity
     errors.add(:config, 'community.moderation no es válido') unless MODERATIONS.include?(community['moderation'])
     errors.add(:config, 'community.dali_learns solo aplica al portal de Guías de Dali') if community_enabled?(:dali_learns) && !dali_portal?
     errors.add(:config, 'community.chat necesita la integración de OpenAI de la cuenta') if chat_turned_on_without_openai?
+    chat_case_allowed
   end
+
+  # El tipo, el solicitante, el agente y el equipo tienen que ser de la cuenta del portal. Solo se revisa al cambiar
+  # esta parte: si después se borra el agente o se apaga Tickets, no impide guardar lo demás (el caso no se levanta).
+  def chat_case_allowed
+    settings = chat_case
+    return unless settings['enabled'] && settings != config_was.to_h.dig('community', 'case')
+    return errors.add(:config, 'community.case necesita Tickets activado en la cuenta') unless tickets_available?
+
+    chat_case_errors(settings).each { |message| errors.add(:config, "community.case: #{message}") }
+  end
+
+  def chat_case_errors(settings)
+    [
+      ('elige el tipo de caso' unless valid_case_type?(settings['case_type_id'])),
+      ('elige el solicitante del caso interno' unless valid_requester?(settings)),
+      ('el agente no es de la cuenta' unless optional_agent?(settings['assignee_id'])),
+      ('el equipo no es de la cuenta' unless settings['team_id'].nil? || account.teams.exists?(settings['team_id']))
+    ].compact
+  end
+
+  def valid_requester?(settings) = settings['mode'] != 'internal' || account_agent?(settings['requester_id'])
+
+  def optional_agent?(id) = id.nil? || account_agent?(id)
+
+  def valid_case_type?(id) = id.present? && account.case_types.active.exists?(id)
+
+  def account_agent?(id) = id.present? && account.users.exists?(id)
 
   def chat_turned_on_without_openai?
     community_enabled?(:chat) && !chat_was_on? && !community_chat_available?

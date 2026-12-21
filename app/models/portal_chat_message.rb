@@ -8,6 +8,8 @@ class PortalChatMessage < ApplicationRecord
   belongs_to :reviewed_by, class_name: 'User', optional: true
   # Con 👎 el chat vuelve a buscar: cada intento apunta a la respuesta que no sirvió (attempt 1, 2, 3).
   belongs_to :retry_of, class_name: 'PortalChatMessage', optional: true
+  # El caso que se levantó al acabarse los intentos (docs/centro_ayuda_casos_plan.md). Solo en la primera de la cadena.
+  belongs_to :case_ticket, optional: true
 
   # F6: el reporte del chat. Solo respuestas; «sin respuesta» = no supo; «con 👎» = el visitante dijo que no le sirvió.
   scope :answers, -> { where(role: 'assistant') }

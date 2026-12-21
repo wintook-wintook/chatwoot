@@ -92,6 +92,11 @@ function articleUrl(article) {
   );
 }
 
+// El caso que se levantó al acabarse los intentos del chat (docs/centro_ayuda_casos_plan.md F3).
+function caseUrl(ticket) {
+  return frontendURL(`accounts/${accountId.value}/tickets/${ticket.id}`);
+}
+
 function openInNewTab(path) {
   const { href } = router.resolve(path);
   window.open(href, '_blank', 'noopener');
@@ -247,6 +252,18 @@ const when = time => dynamicTime(time);
           >
             {{ $t('HELP_CENTER.COMMUNITY_MODERATION.CHAT.NEW_ARTICLE') }}
           </woot-button>
+          <router-link
+            v-if="row.case_ticket"
+            :to="caseUrl(row.case_ticket)"
+            class="self-center text-sm font-medium text-woot-600 hover:underline"
+            data-test="chat-report-case"
+          >
+            {{
+              $t('HELP_CENTER.COMMUNITY_MODERATION.CHAT.CASE', {
+                folio: row.case_ticket.folio,
+              })
+            }}
+          </router-link>
           <woot-button
             size="small"
             color-scheme="success"

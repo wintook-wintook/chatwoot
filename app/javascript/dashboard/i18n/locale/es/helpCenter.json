@@ -231,6 +231,28 @@
             "ONE": "1 vez",
             "TIMES": "{n} veces"
           },
+          "CHAT_CASE": {
+            "LABEL": "Levantar un caso cuando no le sirvió",
+            "HELP": "Cuando se acaban los intentos de volver a buscar, se levanta un caso en Tickets con lo que la persona dijo que faltó. Mientras queden intentos no se levanta nada.",
+            "NEEDS_TICKETS": "Tu cuenta no tiene Tickets activado.",
+            "TYPE": "Tipo de caso",
+            "TYPE_PLACEHOLDER": "Elige un tipo",
+            "MODE": "El caso es",
+            "MODE_internal": "Interno (para el equipo)",
+            "MODE_customer": "Del cliente (se le contesta a su correo)",
+            "MODE_DALI_HELP": "En este portal quien pregunta es usuario de otra cuenta, por eso el caso siempre es interno.",
+            "REQUESTER": "Solicitante",
+            "REQUESTER_PLACEHOLDER": "Elige un agente",
+            "ASSIGNEE": "Asignar a agente",
+            "TEAM": "Asignar a equipo",
+            "NONE": "Sin asignar",
+            "PRIORITY": "Prioridad",
+            "PRIORITY_low": "Baja",
+            "PRIORITY_medium": "Media",
+            "PRIORITY_high": "Alta",
+            "PRIORITY_urgent": "Urgente",
+            "MISSING": "Para levantar casos elige el tipo de caso y, si es interno, el solicitante."
+          },
           "DALI_LEARNS": {
             "LABEL": "Dali aprende de la comunidad",
             "HELP": "Dali también toma en cuenta los comentarios aprobados y marcados como solución, siempre separados de la guía oficial."
@@ -605,7 +627,8 @@
         "DONE": "Marcada como revisada.",
         "EMPTY_UNANSWERED": "No hay preguntas sin respuesta por revisar.",
         "EMPTY_DOWN": "No hay respuestas con 👎 por revisar.",
-        "TURNED_OFF": "El chat de este portal está apagado: aquí sigue lo que se preguntó cuando estaba prendido."
+        "TURNED_OFF": "El chat de este portal está apagado: aquí sigue lo que se preguntó cuando estaba prendido.",
+        "CASE": "Ver caso {folio}"
       }
     }
   }
