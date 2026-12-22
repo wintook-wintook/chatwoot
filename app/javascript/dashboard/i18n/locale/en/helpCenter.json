@@ -634,6 +634,8 @@
         "question": "Question"
       },
       "SOLUTION_BADGE": "Marked as solution",
+      "ACCOUNT_PROBLEM": "Looks like an account problem",
+      "ACCOUNT_PROBLEM_HINT": "It sounds like a problem with the writer's account: check it has no company data before approving it. That is solved in the chat, not in the forum.",
       "IN_ARTICLE": "On the article:",
       "VIEW_PUBLIC": "View on portal",
       "REPLY_TO": "Replying to {name}:",

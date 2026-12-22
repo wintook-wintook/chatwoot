@@ -67,6 +67,12 @@ export default {
       },
     },
   },
+  mounted() {
+    window.addEventListener('hc:ask', this.onAsk);
+  },
+  beforeDestroy() {
+    window.removeEventListener('hc:ask', this.onAsk);
+  },
   methods: {
     t(path) {
       const value = path
@@ -148,6 +154,13 @@ export default {
     async onIdentified(viewer) {
       this.viewer = viewer;
       await this.load();
+      this.focusInput();
+    },
+    // Del foro al chat (F1, D2): el texto del comentario queda en la caja; no se envía solo.
+    onAsk(event) {
+      const question = (event.detail && event.detail.question) || '';
+      if (!question || this.sending) return;
+      this.question = question.slice(0, this.maxQuestion);
       this.focusInput();
     },
     focusInput() {

@@ -34,6 +34,8 @@ export default {
       replyBody: '',
       sending: false,
       notice: '',
+      // Del foro al chat (F1): lo que escribió, si suena a problema de su cuenta (support_hint del servidor)
+      supportHint: '',
       error: '',
       myVotes: [],
       feedbackMine: null,
@@ -112,17 +114,23 @@ export default {
     async send(text, parentId) {
       this.error = '';
       this.notice = '';
+      this.supportHint = '';
       if (text.trim().length < MIN_BODY) {
         this.error = this.t('errors.too_short');
         return false;
       }
       this.sending = true;
       try {
-        await CommunityAPI.create(this.portalSlug, this.articleSlug, {
-          kind: parentId ? 'opinion' : this.kind,
-          body: text,
-          parentId,
-        });
+        const { data } = await CommunityAPI.create(
+          this.portalSlug,
+          this.articleSlug,
+          {
+            kind: parentId ? 'opinion' : this.kind,
+            body: text,
+            parentId,
+          }
+        );
+        if (data && data.support_hint) this.supportHint = text.trim();
         this.notice =
           this.moderation === 'after'
             ? this.t('sent_ok')
@@ -135,6 +143,12 @@ export default {
       } finally {
         this.sending = false;
       }
+    },
+    // Del foro al chat (F1, D2): abre «Pregúntale» con su texto escrito; él decide si lo envía.
+    openSupportChat() {
+      window.dispatchEvent(
+        new CustomEvent('hc:ask', { detail: { question: this.supportHint } })
+      );
     },
     async submitComment() {
       if (await this.send(this.body, null)) {
@@ -396,6 +410,21 @@ export default {
       >
         {{ notice }}
       </p>
+      <div
+        v-if="supportHint"
+        class="flex flex-wrap items-center gap-3 p-3 mt-3 text-sm border border-solid rounded-lg border-slate-200 text-slate-800 dark:border-slate-700 dark:text-slate-100"
+        data-test="community-support-hint"
+      >
+        <span class="flex-1">{{ t('support_hint') }}</span>
+        <button
+          type="button"
+          class="px-3 py-1.5 text-sm font-medium border border-solid rounded-lg border-slate-800 bg-slate-800 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900"
+          data-test="community-support-open-chat"
+          @click="openSupportChat"
+        >
+          {{ t('support_hint_open') }}
+        </button>
+      </div>
       <p
         v-if="error"
         class="mt-3 text-sm text-red-600 dark:text-red-400"

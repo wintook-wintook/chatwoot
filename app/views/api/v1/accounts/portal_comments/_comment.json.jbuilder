@@ -3,6 +3,8 @@ json.kind comment.kind
 json.body comment.body
 json.status comment.status
 json.solution comment.solution
+# Del foro al chat (docs/foro_a_chat_soporte_plan.md F2, D4): suena a problema de la cuenta de quien escribe.
+json.account_problem PortalCommunity::SupportHint.problem?(comment.body)
 json.votes_count comment.votes_count
 json.author_name comment.author_name
 json.author_email comment.user ? comment.user.email : comment.author_email
