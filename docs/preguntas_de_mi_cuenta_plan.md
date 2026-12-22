@@ -1,6 +1,6 @@
 # Preguntas sobre mi cuenta — plan corto
 
-Versión 1.1 · 22/12/2026 · rama `feat/preguntas_de_mi_cuenta` (desde develop) · D1–D5 confirmadas como se recomendaron · **F0 hecha**, sigue F1
+Versión 1.2 · 22/12/2026 · rama `feat/preguntas_de_mi_cuenta` (desde develop) · D1–D6 confirmadas · **F0 hecha** · F1 rehecha por D6 (D7–D9 por confirmar)
 
 ## Qué pasó
 
@@ -96,7 +96,7 @@ Lo que no cubre ninguna revisión (p. ej. «cuántos contactos tengo»), lo dice
 | Fase | Qué | Depende de |
 |---|---|---|
 | F0 | `Support::AccountText` + specs de frases (cuenta / uso / errores de dedo) | D1, D2 |
-| F1 | Chat: entra a modo cuenta y contesta preguntas de información; regla del prompt «revisa antes de contestar»; liga a una conversación → revisión de esa conversación; prueba con las frases de la conversación #9 | D3, D5 |
+| F1 | (rehecha en v1.2, ver §D6) el chat de Dali con un solo modelo que decide entre guías y revisar la cuenta | D3, D5, D6–D9 |
 | F2 | Foro: aviso y marca con la regla nueva; los dos textos | D4 |
 
 ## Pruebas planeadas
@@ -130,4 +130,54 @@ Ahora también es `:account` pedir revisar algo de la cuenta: diagnóstico / rev
 + una cosa de la cuenta («revisa las campañas de esta semana»). «¿Cómo reviso las campañas?» sigue siendo de uso.
 La frase completa del usuario («…por qué no me llegan los mensajes y no salen del canal de whatsapp») ya era `:problem`.
 Specs: 20.
+
+## v1.2 · D6: que el modelo decida (no las listas)
+
+**D6 (confirmada 22/12/2026): opción C.** Las listas (`ProblemText`, `AccountText`) eran el «portero» del chat: si se
+equivocaban, la pregunta iba al lado equivocado y ese lado no podía corregirlo (el de artículos no ve la cuenta). En el
+panel, Dali ya tiene todas las herramientas y decide. Ahora el chat del Centro de ayuda **de Dali** (siempre con la
+sesión del sistema) hace lo mismo: **un solo modelo con las dos herramientas** y él elige.
+
+```
+  HOY                                                   CON D6 (solo portal de Dali, con sesión)
+  ───                                                   ──────────────────────────────────────
+  pregunta ─▶ ¿lista? ─sí─▶ SupportAnswer (cuenta)       pregunta ─▶ DaliAnswer (gpt-4o, herramientas)
+                 │no                                                 ├─ buscar_guias(texto)   → artículos del portal
+                 ▼                                                   ├─ support_check, … (las de soporte de siempre)
+            ChatAnswer (artículos)                                   ├─ elegir_empresa        (si está en varias y no eligió)
+                                                                     └─ no_lo_se              (no supo: huecos y casos)
+```
+
+- **Los portales de clientes no cambian:** siguen con `ChatAnswer` (solo artículos; ahí no hay cuentas que revisar).
+- **Las listas se quedan** para lo que no usa modelo: aviso del foro y marca en Moderación (F2), sin gastar OpenAI por
+  comentario. `AccountText` (F0) sirve ahí.
+- **Lo que hoy depende de saber qué contestó se conserva:**
+  - fuentes: los artículos que devolvió `buscar_guias` y el modelo cita (como `ChatAnswer`, con sus ids);
+  - `support: true` en la respuesta solo si usó herramientas de la cuenta (su 👎 no busca otra en artículos, como hoy);
+    si contestó con guías, el 👎 sigue buscando otra respuesta con `ChatAnswer` (sin los artículos ya citados);
+  - «no supo» → `no_lo_se` → `answered: false` → hueco de guías (DaliGap) y caso (ChatCase), como hoy;
+  - tarjetas «Arreglar» (F23) igual.
+- **Prompt:** reglas de soporte de siempre + «si pregunta qué tiene o cómo está algo de su cuenta, revísalo antes de
+  contestar; nunca lo mandes a Configuración sin revisar» (la #79) + «si pega una liga …/conversations/N, revisa esa
+  conversación (support_check message con conversation), solo si es de la empresa elegida» (D5) + «si es de uso, busca
+  en las guías».
+
+### Decisiones nuevas (la recomendada en **[negritas]**)
+
+- **D7 · Cuándo preguntar la empresa** (si está en varias). **[Solo cuando el modelo necesita revisar la cuenta]**
+  (una pregunta de uso no pregunta empresa); o siempre al inicio, como hoy.
+- **D8 · Modelo.** **[gpt-4o para todo el chat de Dali]** (el de soporte; con mini las reglas no se cumplen, medido) —
+  cuesta más por pregunta de uso que hoy (gpt-4.1-mini); o gpt-4.1-mini para todo (más barato, más riesgo de no revisar
+  o de revisar de más).
+- **D9 · Prueba con OpenAI real.** **[Antes de pedir el merge: 12 frases (las 4 de la conversación #9 + 4 de uso + 4 de
+  cuenta), una vez, con OK previo]**; o solo pruebas con el modelo simulado.
+
+### F1 rehecha
+
+| Fase | Qué |
+|---|---|
+| F1a | `PortalCommunity::DaliAnswer`: herramientas `buscar_guias`, `elegir_empresa`, `no_lo_se` + las de soporte; resultado con fuentes, `support`, `answered`, tarjetas |
+| F1b | `ChatsController`: en el portal de Dali con sesión, todo por `DaliAnswer`; 👎 de una respuesta de guías → `ChatAnswer` como hoy |
+| F1c | Prompt (reglas de arriba) y pruebas con el modelo simulado: uso → guías; cuenta → revisa; liga → revisa esa conversación; varias empresas → pregunta solo al revisar; «no supo» → hueco y caso |
+| F1d | Prueba real (D9), con OK |
 
