@@ -16,7 +16,8 @@ module Assistant::SupportMoreChecks
   # F18: las reglas de cada módulo contra un registro (por partes: tickets primero).
   # módulo → [revisión, el argumento con el registro]
   SUPPORT_MODULE_RULES = { 'tickets' => [Support::Checks::Rules::Tickets, 'ticket'],
-                           'portal' => [Support::Checks::Rules::Portal, 'article'] }.freeze
+                           'portal' => [Support::Checks::Rules::Portal, 'article'],
+                           'funnel' => [Support::Checks::Rules::Funnel, 'conversation'] }.freeze
 
   def support_run_module_rules(args)
     klass, record = SUPPORT_MODULE_RULES[args['rules_module'].to_s]

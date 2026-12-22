@@ -961,3 +961,18 @@ Hallado al leer el código (no se tocó, es del sistema): un borrador abre con s
 **Pruebas:** `checks/rules/portal_spec.rb` (3). Todo lo relacionado: 353, 0 fallas. En dev (solo lectura): en «Guías de
 Dali» hay 32 borradores y 87 publicados; uno en borrador y uno visible salen bien, con su liga.
 
+### F18 · parte 3: Oportunidades (22/12/2026) — hecha
+
+**Qué se hizo** — `module_rules` con `rules_module: funnel` y `conversation` (`Support::Checks::Rules::Funnel`, con acceso
+a Ventas). Lo que hace `Kanban::FunnelMover`, contra ESA conversación, sin mover nada:
+- **No entró:** ningún embudo con «Movimiento automático» toma su bandeja · su contacto ya había escrito (entra sola solo
+  la primera conversación de un contacto nuevo) · contacto de uso interno.
+- **En un embudo sin «Movimiento automático»:** solo se mueve a mano.
+- **Convertida** (ya no se mueve) · **descartada** (sale solo con un caso nuevo o si el cliente vuelve a escribir).
+- **Hacia adelante:** a qué columna pasa y cuándo, en palabras («Pasa a «Cita» cuando se agenda una cita»); si ya pasó
+  lo que la movería y no se movió (ya tiene la etiqueta, ya se le contestó, ya se resolvió: estado «unknown», con por qué
+  suele pasar); ninguna columna adelante con disparador; y que nunca la regresa a las de atrás.
+
+**Pruebas:** `checks/rules/funnel_spec.rb` (3). Todo lo relacionado (con el embudo): 382, 0 fallas. En dev ningún embudo
+tiene «Movimiento automático»: la revisión lo dice («Ningún embudo… toma la bandeja «Develop»»).
+

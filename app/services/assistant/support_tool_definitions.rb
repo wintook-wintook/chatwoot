@@ -22,7 +22,8 @@ module Assistant::SupportToolDefinitions
          'contactos, cartera de cobranza, demo) y access (tus avisos por correo / push; con person, si un compañero aceptó su ' \
          'invitación y puede entrar) y module_rules (las reglas de un módulo contra un registro; rules_module=tickets: por qué el ' \
          'caso no se asignó o nadie avisó del vencimiento; portal: por qué un artículo no aparece en el Centro de ' \
-         'ayuda). Sin bandeja / campaña / automatización / ' \
+         'ayuda; funnel con conversation: por qué no entró al embudo de Oportunidades o no pasó a la columna). ' \
+         'Sin bandeja / campaña / automatización / ' \
          'conversación da un vistazo de todas. Trae ' \
          'session_id: pásalo en las siguientes llamadas del MISMO problema; y past_solutions: lo que a otras empresas les ' \
          'funcionó con lo mismo.',
@@ -36,7 +37,7 @@ module Assistant::SupportToolDefinitions
            source: { type: 'string', description: 'knowledge: la fuente (Doc, hoja) o la conexión al ERP, por nombre' },
            meeting: { type: 'string', description: 'calendar: la tarea agendada (título o id)' },
            coworker: { type: 'string', description: 'calendar: el compañero cuyo calendario no ve (nombre)' },
-           rules_module: { type: 'string', enum: %w[tickets portal], description: 'module_rules: el módulo' },
+           rules_module: { type: 'string', enum: %w[tickets portal funnel], description: 'module_rules: el módulo' },
            ticket: { type: 'string', description: 'module_rules tickets: número o folio del caso' },
            article: { type: 'string', description: 'module_rules portal: título (o id) del artículo' },
            person: { type: 'string', description: 'access: el compañero que no puede entrar (nombre o correo)' },
