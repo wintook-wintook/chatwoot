@@ -1,0 +1,55 @@
+# Agente de soporte (docs/agente_soporte_plan.md F0/F4): errores de proveedores traducidos a palabras sencillas.
+# proveedor → código del proveedor → hallazgo. El código del hallazgo queda «message.<proveedor>.<código>».
+# Lo que no está aquí se muestra tal cual (Support::ErrorCatalog#translate) y se anota para agregarlo.
+whatsapp_cloud:
+  '131047':
+    title: 'Pasaron más de 24 horas desde el último mensaje del cliente'
+    detail: 'WhatsApp solo deja escribir libremente dentro de las 24 horas después de que el cliente te escribió.'
+    action: 'Para retomar la conversación, envía una plantilla aprobada.'
+    where: 'En la conversación › Plantillas'
+  '131026':
+    title: 'El mensaje no se pudo entregar a ese número'
+    detail: 'Suele pasar cuando el número no tiene WhatsApp, está mal escrito o el cliente usa una versión muy vieja de la aplicación.'
+    action: 'Revisa el número del contacto (con lada) y confirma con el cliente que use WhatsApp en ese número.'
+    where: 'Contacto › Teléfono'
+  '132001':
+    title: 'La plantilla no existe en ese idioma'
+    detail: 'Meta no encuentra la plantilla con ese nombre e idioma: pudo borrarse, cambiar de nombre o no estar aprobada.'
+    action: 'Sincroniza las plantillas y elige una que esté aprobada en el idioma correcto.'
+    where: 'Ajustes › Bandejas › tu WhatsApp › Plantillas'
+  '132000':
+    title: 'La plantilla no recibió los datos que pide'
+    detail: 'La plantilla tiene variables ({{1}}, {{2}}…) y no se mandaron todas.'
+    action: 'Llena todas las variables de la plantilla antes de enviarla.'
+  '131056':
+    title: 'Demasiados mensajes seguidos al mismo número'
+    detail: 'Meta frena los envíos cuando se mandan muchos mensajes al mismo cliente en poco tiempo.'
+    action: 'Espera unos minutos antes de volver a escribirle a ese cliente.'
+  '130429':
+    title: 'Se alcanzó el límite de envíos por segundo'
+    detail: 'El número está enviando más rápido de lo que Meta permite.'
+    action: 'Los envíos se reintentan solos; si pasa seguido en campañas, baja el tope diario.'
+    where: 'Campañas › tu campaña › Tope diario'
+  '131049':
+    title: 'Meta decidió no entregar este mensaje'
+    detail: 'Meta limita los mensajes de marketing a un mismo cliente para cuidar su experiencia.'
+    action: 'No lo reintentes enseguida; prueba más adelante o con una plantilla de tipo Utilidad si aplica.'
+  '190':
+    title: 'La conexión con Meta venció'
+    detail: 'El permiso (token) que usa el sistema para hablar con Meta ya no es válido.'
+    action: 'Reconecta la bandeja con Meta.'
+    where: 'Ajustes › Bandejas › tu WhatsApp › Diagnóstico › Reconectar con Meta'
+  '131042':
+    title: 'Hay un problema de pago en tu cuenta de WhatsApp Business'
+    detail: 'Meta no puede cobrar las conversaciones (método de pago vencido o sin método de pago).'
+    action: 'Revisa el método de pago en el Administrador de WhatsApp de Meta.'
+    where: 'business.facebook.com › WhatsApp Manager › Pagos'
+  '131031':
+    title: 'Meta bloqueó o restringió tu cuenta de WhatsApp Business'
+    detail: 'Meta restringió la cuenta, por lo general por incumplir sus políticas.'
+    action: 'Revisa el aviso en el Administrador de WhatsApp de Meta y, si no estás de acuerdo, pide una revisión ahí.'
+    where: 'business.facebook.com › WhatsApp Manager'
+  '368':
+    title: 'Meta bloqueó temporalmente los envíos'
+    detail: 'Meta detuvo los envíos por un tiempo por incumplir sus políticas (por ejemplo, muchos reportes o bloqueos de clientes).'
+    action: 'Espera a que termine el bloqueo y revisa a quién y qué se está enviando.'

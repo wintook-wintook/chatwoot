@@ -1,0 +1,129 @@
+# == Schema Information
+#
+# Table name: support_sessions
+#
+#  id                     :bigint           not null, primary key
+#  checks                 :jsonb            not null
+#  closed_at              :datetime
+#  findings               :jsonb            not null
+#  problem                :text             not null
+#  resolution             :text
+#  source                 :string           default("panel"), not null
+#  status                 :string           default("open"), not null
+#  suggested_solution_ids :jsonb            not null
+#  topic                  :string
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  account_id             :bigint           not null
+#  case_ticket_id         :bigint
+#  solution_id            :bigint
+#  user_id                :bigint
+#
+# Indexes
+#
+#  index_support_sessions_on_account_id                 (account_id)
+#  index_support_sessions_on_account_id_and_created_at  (account_id,created_at)
+#  index_support_sessions_on_case_ticket_id             (case_ticket_id)
+#  index_support_sessions_on_solution_id                (solution_id)
+#  index_support_sessions_on_status_and_created_at      (status,created_at)
+#  index_support_sessions_on_user_id                    (user_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (account_id => accounts.id) ON DELETE => cascade
+#  fk_rails_...  (case_ticket_id => case_tickets.id) ON DELETE => nullify
+#  fk_rails_...  (solution_id => support_solutions.id) ON DELETE => nullify
+#  fk_rails_...  (user_id => users.id) ON DELETE => nullify
+#
+class SupportSession < ApplicationRecord
+  SOURCES = %w[panel portal].freeze
+  STATUSES = %w[open resolved unresolved escalated].freeze
+  PROBLEM_MAX = 1000
+  NOTE_MAX = 2000
+
+  belongs_to :account
+  belongs_to :user, optional: true
+  belongs_to :solution, class_name: 'SupportSolution', optional: true, inverse_of: :support_sessions
+  belongs_to :case_ticket, optional: true
+
+  validates :source, inclusion: { in: SOURCES }
+  validates :status, inclusion: { in: STATUSES }
+  validates :topic, inclusion: { in: Support::Report::TOPICS }, allow_nil: true
+  validates :problem, presence: true, length: { maximum: PROBLEM_MAX }
+  validates :resolution, length: { maximum: NOTE_MAX }
+
+  scope :open_sessions, -> { where(status: 'open') }
+
+  def self.open!(account:, problem:, user: nil, source: 'panel', topic: nil)
+    create!(account: account, user: user, source: source, topic: topic, problem: problem.to_s.squish.truncate(PROBLEM_MAX))
+  end
+
+  def open? = status == 'open'
+
+  # Guarda una revisión: el resumen en `checks` y sus hallazgos (sin repetir el mismo código del mismo objetivo).
+  def record!(report)
+    with_lock do
+      self.topic ||= report.check
+      self.checks = checks + [check_entry(report)]
+      self.findings = (findings + findings_of(report)).uniq { |finding| finding.values_at('check', 'target', 'code') }
+      save!
+    end
+  end
+
+  def problem_findings = findings.select { |finding| Support::Finding::PROBLEMS.include?(finding['status']) }
+
+  def problem_codes = problem_findings.pluck('code').uniq.sort
+
+  # Lo que a otras empresas les funcionó con el mismo problema (solo aprobadas). Se anota qué se sugirió.
+  def suggestions(limit: Support::Solutions::LIMIT)
+    found = Support::Solutions.suggest(topic: topic, codes: problem_codes, limit: limit)
+    update!(suggested_solution_ids: (suggested_solution_ids + found.map(&:id)).uniq) if found.any?
+    found
+  end
+
+  def resolve!(solution: nil, finding_code: nil, note: nil)
+    ensure_open!
+    transaction do
+      learned = learn(solution, finding_code, note)
+      update!(status: 'resolved', solution: learned, resolution: note.to_s.squish.truncate(NOTE_MAX).presence, closed_at: Time.current)
+    end
+  end
+
+  def solution_failed!(solution) = solution.record_feedback!(worked: false, account_id: account_id)
+
+  def unresolved!(note = nil)
+    ensure_open!
+    update!(status: 'unresolved', resolution: note.to_s.squish.truncate(NOTE_MAX).presence, closed_at: Time.current)
+  end
+
+  def escalate!(ticket)
+    ensure_open!
+    update!(status: 'escalated', case_ticket: ticket, closed_at: Time.current)
+  end
+
+  private
+
+  def check_entry(report)
+    { 'check' => report.check, 'target' => report.target, 'status' => report.status, 'codes' => report.problem_codes,
+      'at' => Time.current.iso8601 }.compact
+  end
+
+  def findings_of(report)
+    report.findings.map { |finding| finding.to_h.merge('check' => report.check, 'target' => report.target).compact }
+  end
+
+  def ensure_open!
+    raise ArgumentError, 'Esta revisión ya terminó.' unless open?
+  end
+
+  def learn(solution, finding_code, note)
+    if solution
+      solution.record_feedback!(worked: true, account_id: account_id)
+      solution
+    elsif finding_code
+      Support::Solutions.learn_from_finding!(self, finding_code)
+    elsif note.present?
+      Support::Solutions.learn_written!(self, note)
+    end
+  end
+end

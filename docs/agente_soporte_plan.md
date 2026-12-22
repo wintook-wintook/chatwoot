@@ -1,6 +1,6 @@
 # Plan · Agente de soporte dentro de Dali
 
-Versión 1.2 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D11 confirmadas · D12 recomendada · **F0 en curso**
+Versión 1.2 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D11 confirmadas · D12 recomendada · **F0 hecha**
 
 ## 1. Qué se quiere
 
@@ -256,3 +256,38 @@ Orden pensado para que lo más pedido llegue primero: F1–F3 ya contestan la ma
   IA; D9–D11 nuevas; fases reordenadas (F0–F11).
 - 22/12/2026 · v1.2: D1–D11 confirmadas. Nuevo §7 «Memoria de soluciones» (pedido del usuario: lo que se resuelve
   debe servir para sugerir la solución a otros; casos pasados y cómo se resolvieron), D12 y F12. F0 incluye la base.
+
+### F0 · Base y memoria de soluciones (22/12/2026) — hecha
+
+**Qué se hizo**
+- `Support::Finding`: un hallazgo con código estable (`tema.algo.detalle`), estado `ok | warn | fail | unknown`,
+  título y, opcionales, por qué (`detail`), qué hacer (`action`) y dónde (`where`). Rechaza códigos, estados o datos
+  inventados.
+- `Support::Report`: el resultado de una revisión (`check` = uno de los temas `channel message campaign ai_agent
+  account permission screen system`, `target`, hallazgos); su estado es el peor; `problem_codes` = la firma.
+- `Support::ErrorCatalog` + `config/support/error_catalog.yml`: el error del proveedor → hallazgo en palabras
+  sencillas con qué hacer. Arranca con los de WhatsApp Cloud más comunes (131047 fuera de 24 h, 131026 no se pudo
+  entregar, 132001/132000 plantilla, 131056/130429 límites, 131049 Meta no lo entregó, 190 token vencido, 131042
+  pago, 131031 cuenta restringida, 368 bloqueo temporal). Lo que no conoce sale con el texto del proveedor.
+- Tablas `support_sessions` (bitácora: problema, tema, revisiones, hallazgos, sugeridas, cómo terminó, caso) y
+  `support_solutions` (memoria global: firma, códigos, título, pasos, origen, estado, funcionó / no funcionó,
+  empresas que la confirmaron, quién la revisó). Índice único: una sola solución de catálogo por firma.
+- `SupportSession`: `open!`, `record!(report)`, `suggestions`, `resolve!(finding_code: | solution: | note:)`,
+  `solution_failed!`, `unresolved!`, `escalate!`.
+- `Support::Solutions`: sugerir (aprobadas del tema cuyos códigos están todos en el problema; primero la firma
+  exacta, luego la que más funcionó), aprender del «qué hacer» (aprobada sola) y de lo escrito (por revisar).
+- `SupportSolution`: contar si funcionó; se retira sola (`review`) con 2+ fallas y más fallas que aciertos;
+  `approve!` / `discard!` solo por un administrador de la cuenta dueña de «Guías de Dali».
+
+**Cómo funciona (ejemplo)**
+```
+ Empresa A: revisión → channel.email.reauthorization_required (fail, «Reconecta el correo.»)
+            «¡ya quedó!» → resolve!(finding_code:) → solución de catálogo APROBADA, funcionó 1
+ Empresa B: misma revisión → suggestions → [esa solución] → «¿te funcionó?» → funcionó 2 · 2 empresas
+ Empresa C: le cuenta a Dali lo que hizo → resolve!(note:) → solución ESCRITA por revisar (no se sugiere aún)
+```
+
+**Pruebas:** `spec/services/support/report_spec.rb` (4) y `spec/models/support_session_spec.rb` (7): 11, 0 fallas.
+
+**Todavía no:** ninguna revisión real (F1–F7) ni herramientas para Dali (F8/F9); por eso aún no se le puede pedir
+nada al Asistente.

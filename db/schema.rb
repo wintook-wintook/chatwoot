@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_21_153417) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_22_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -4182,6 +4182,52 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_21_153417) do
     t.index ["account_id"], name: "index_sla_policies_on_account_id"
   end
 
+  create_table "support_sessions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id"
+    t.string "source", default: "panel", null: false
+    t.string "topic"
+    t.text "problem", null: false
+    t.string "status", default: "open", null: false
+    t.jsonb "checks", default: [], null: false
+    t.jsonb "findings", default: [], null: false
+    t.jsonb "suggested_solution_ids", default: [], null: false
+    t.bigint "solution_id"
+    t.text "resolution"
+    t.bigint "case_ticket_id"
+    t.datetime "closed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "created_at"], name: "index_support_sessions_on_account_id_and_created_at"
+    t.index ["account_id"], name: "index_support_sessions_on_account_id"
+    t.index ["case_ticket_id"], name: "index_support_sessions_on_case_ticket_id"
+    t.index ["solution_id"], name: "index_support_sessions_on_solution_id"
+    t.index ["status", "created_at"], name: "index_support_sessions_on_status_and_created_at"
+    t.index ["user_id"], name: "index_support_sessions_on_user_id"
+  end
+
+  create_table "support_solutions", force: :cascade do |t|
+    t.string "topic", null: false
+    t.string "signature", null: false
+    t.jsonb "codes", default: [], null: false
+    t.string "title", null: false
+    t.text "steps", null: false
+    t.string "source", default: "catalog", null: false
+    t.string "status", default: "pending", null: false
+    t.integer "worked_count", default: 0, null: false
+    t.integer "failed_count", default: 0, null: false
+    t.jsonb "account_ids", default: [], null: false
+    t.bigint "reviewed_by_id"
+    t.datetime "reviewed_at"
+    t.datetime "last_suggested_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["signature"], name: "index_support_solutions_catalog_signature", unique: true, where: "((source)::text = 'catalog'::text)"
+    t.index ["codes"], name: "index_support_solutions_on_codes", using: :gin
+    t.index ["reviewed_by_id"], name: "index_support_solutions_on_reviewed_by_id"
+    t.index ["signature", "status"], name: "index_support_solutions_on_signature_and_status"
+  end
+
   create_table "survey_invitations", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "survey_id", null: false
@@ -5276,6 +5322,11 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_21_153417) do
   add_foreign_key "scheduled_messages", "accounts"
   add_foreign_key "scheduled_messages", "conversations"
   add_foreign_key "scheduled_messages", "users", on_delete: :cascade
+  add_foreign_key "support_sessions", "accounts", on_delete: :cascade
+  add_foreign_key "support_sessions", "case_tickets", on_delete: :nullify
+  add_foreign_key "support_sessions", "support_solutions", column: "solution_id", on_delete: :nullify
+  add_foreign_key "support_sessions", "users", on_delete: :nullify
+  add_foreign_key "support_solutions", "users", column: "reviewed_by_id", on_delete: :nullify
   add_foreign_key "survey_invitations", "accounts", on_delete: :cascade
   add_foreign_key "survey_invitations", "contacts", on_delete: :cascade
   add_foreign_key "survey_invitations", "survey_triggers", on_delete: :nullify
