@@ -1,6 +1,6 @@
 # Preguntas sobre mi cuenta — plan corto
 
-Versión 1.2 · 22/12/2026 · rama `feat/preguntas_de_mi_cuenta` (desde develop) · D1–D9 confirmadas · **F0 y F1a hechas**, sigue F1b
+Versión 1.2 · 22/12/2026 · rama `feat/preguntas_de_mi_cuenta` (desde develop) · D1–D9 confirmadas · **F0, F1a y F1b hechas**, sigue F1c
 
 ## Qué pasó
 
@@ -207,4 +207,26 @@ uso → guías y fuente citada, sin revisión; «Cuales son mis cales de whatsap
 `no_lo_se` → answered false; sin OpenAI → failed; varias empresas: uso no pregunta empresa (y no se ofrece
 support_check), cuenta → botones, guarda la pregunta y al elegir la revisa; support_check sin empresa → botones.
 Con SupportAnswer, ChatAnswer y el controlador del chat: 38, 0 fallas.
+
+### F1b · El chat de Dali usa DaliAnswer (22/12/2026) — hecha
+
+```
+  POST /hc/:slug/chat/messages
+     portal de Dali + sesión del sistema ──▶ DaliAnswer (TODO, ya sin lista de palabras)
+          guarda: content · article_ids (fuentes) · answered · support · choices · fix_proposals
+          sin contestar, sin falla y no es de soporte ──▶ DaliGap.unanswered + ChatCase (como siempre)
+          👎: support false ──▶ «otra respuesta» con ChatAnswer, sin los artículos citados (como siempre)
+              support true  ──▶ sin reintento (como siempre)
+     otro portal ──▶ ChatAnswer (sin cambios)
+```
+
+- `ChatsController#dali_reply` reemplaza a `support_reply`; `SupportAnswer.applies?` ya no se usa en el chat (la clase
+  sigue como base de DaliAnswer).
+- Lo que se retoma tras elegir la empresa queda `support: true` aunque el modelo conteste sin herramientas.
+- Pruebas del controlador: las del chat (límites, 👎, huecos, casos) siguen con el modelo de artículos detrás, con un
+  puente en la prueba; las de soporte y «Arreglar» simulan las respuestas de DaliAnswer. Nuevas: uso → cita la guía y
+  `support: false`; `no_lo_se` → hueco de guías.
+
+**Pruebas:** Centro de ayuda + soporte (`spec/services/portal_community/`, `spec/services/support/`, chat, Arreglar,
+comentarios): 209, 0 fallas.
 

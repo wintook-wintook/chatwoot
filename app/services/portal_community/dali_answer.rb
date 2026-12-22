@@ -23,6 +23,8 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
                  'Avisa que no supiste contestar (las guías no lo traen y no es algo de su cuenta que puedas revisar). ' \
                  'Después dile con honestidad que no lo sabes.', {}).freeze
 
+  attr_reader :article
+
   def self.applies?(portal, user) = portal.dali_portal? && user.present?
 
   def initialize(portal:, chat:, user:, zone: nil, article: nil)
@@ -34,7 +36,8 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
   # history: [PortalChatMessage] anteriores de la plática.
   def answer(question, history: [])
     # La plática esperaba la empresa (D7): lo que escribe es la empresa; se revisa lo que había preguntado.
-    return as_result(super) if @chat.support_problem.present?
+    # Lo que se retoma tras elegir la empresa siempre es de su cuenta (su 👎 no busca otra en las guías).
+    return as_result(super).tap { |result| result.support = true } if @chat.support_problem.present?
 
     member = memberships.find { |m| m.account_id == @chat.support_account_id } || (memberships.first if memberships.one?)
     remember(member) if member
