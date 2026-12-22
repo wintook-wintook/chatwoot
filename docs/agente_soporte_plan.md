@@ -976,3 +976,16 @@ a Ventas). Lo que hace `Kanban::FunnelMover`, contra ESA conversación, sin move
 **Pruebas:** `checks/rules/funnel_spec.rb` (3). Todo lo relacionado (con el embudo): 382, 0 fallas. En dev ningún embudo
 tiene «Movimiento automático»: la revisión lo dice («Ningún embudo… toma la bandeja «Develop»»).
 
+### F18 · parte 4: llamadas de WhatsApp (22/12/2026) — hecha
+
+**Qué se hizo** — `module_rules` con `rules_module: calls` (`inbox` opcional; `Support::Checks::Rules::Calls`). Por bandeja
+de WhatsApp, lo que decide `Whatsapp::IncomingCallService` y a quién le suena (`Calls::Broadcaster`):
+- la cuenta sin llamadas · la bandeja que no es API oficial · llamadas apagadas en la bandeja · solo salientes;
+- configurada a mano: Meta solo avisa si en la App de Meta está marcado «calls» (falla si nunca ha llegado una);
+- a quién suena, con las palabras de la pantalla, y si a ti no porque no estás en esa bandeja; solo suena con el
+  sistema abierto;
+- cuántas entrantes en 7 días y cuántas nadie contestó, fallaron o se rechazaron.
+
+**Pruebas:** `checks/rules/calls_spec.rb` (3). Todo lo relacionado (con llamadas): 387, 0 fallas. En dev (solo lectura):
+la única bandeja de WhatsApp de la cuenta 2 tiene las llamadas apagadas.
+
