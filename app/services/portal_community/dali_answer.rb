@@ -9,7 +9,6 @@
 class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
   Result = Struct.new(:content, :choices, :failed, :proposals, :article_ids, :answered, :support, keyword_init: true)
 
-  GUIDE_CHARS = 3_000
   # D5: …/accounts/2/conversations/407 (la empresa sale de la liga; el número es el que ve, #407)
   CONVERSATION_LINK = %r{/accounts/(\d+)/conversations/(\d+)}
   OWN_TOOLS = %w[buscar_guias necesito_empresa no_lo_se].freeze
@@ -32,7 +31,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
   def initialize(portal:, chat:, user:, zone: nil, article: nil)
     super(portal: portal, chat: chat, user: user, zone: zone)
     @article = article
-    @hits = {}
+    @guides = PortalCommunity::DaliGuides.new(portal, article)
   end
 
   # history: [PortalChatMessage] anteriores de la plática.
@@ -99,8 +98,9 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
     @chat.update!(support_session_id: session.id) if session
     return unavailable if content.blank?
 
+    content = @guides.with_links(content)
     suggestions = tools ? tools.support_final_suggestions(choices.uniq).first(Assistant::SupportTools::SUPPORT_MAX_SUGGESTIONS) : []
-    Result.new(content: content, choices: suggestions, proposals: @proposals, article_ids: cited(content),
+    Result.new(content: content, choices: suggestions, proposals: @proposals, article_ids: @guides.cited(content),
                answered: !@unknown, support: @support.present?)
   end
 
@@ -136,7 +136,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
 
   def own_tool(name, args)
     case name
-    when 'buscar_guias' then guides(args['texto'])
+    when 'buscar_guias' then @guides.search(args['texto'])
     when 'necesito_empresa' then ask_for_company
     when 'no_lo_se' then (@unknown = true) && { ok: true }
     else { error: 'función desconocida' }
@@ -156,27 +156,6 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
 
     @ask = as_result(ask_company(@question_text))
     { ok: true }
-  end
-
-  def guides(text)
-    hits = PortalCommunity::ArticleSearch.new(@portal).search(text.to_s, prefer: @article)
-    return { articulos: [], nota: 'Ninguna guía coincide.' } if hits.empty?
-
-    { articulos: hits.map { |hit| guide_json(hit) } }
-  end
-
-  def guide_json(hit)
-    @hits[hit.article.id] = hit.article
-    { id: hit.article.id, titulo: hit.article.title, liga: guide_url(hit.article), abierto: hit.article.id == @article&.id,
-      texto: hit.article.content.to_s.truncate(GUIDE_CHARS),
-      soluciones_de_usuarios: hit.solutions.map { |solution| "#{solution[:author]}: #{solution[:text]}" } }
-  end
-
-  def guide_url(article) = "/hc/#{@portal.slug}/articles/#{article.slug}"
-
-  # Los artículos que trajo buscar_guias y cuya liga quedó en la respuesta (fuentes del mensaje, como ChatAnswer).
-  def cited(content)
-    @hits.values.select { |article| content.include?(guide_url(article)) }.map(&:id)
   end
 
   def unavailable
@@ -204,8 +183,8 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
       Eres Dali, de Kontrolya, en el chat del Centro de ayuda. Hablas con #{@user.name}, #{company}. Responde en español
       de México, con tú, breve y claro, en Markdown sencillo (sin tablas, sin HTML, sin títulos con #).
       Tú decides qué hacer con cada mensaje:
-      - Dudas de USO (cómo se hace, dónde está, qué es): usa buscar_guias y contesta SOLO con lo que digan las guías; al
-        final pon la liga de la guía que usaste. Las «soluciones de usuarios» no son oficiales: dilas como «otros usuarios
+      - Dudas de USO (cómo se hace, dónde está, qué es): usa buscar_guias y contesta SOLO con lo que digan las guías. No
+        escribas ligas: al final pon [guía: ID] con el id de la guía que usaste y el sistema pone la liga. Las «soluciones de usuarios» no son oficiales: dilas como «otros usuarios
         comentan que…».
       - Preguntas sobre SU cuenta (qué tiene, cuáles, cuántos, cómo está algo: «¿cuáles son mis canales de WhatsApp?»,
         «revisa mis campañas») o algo que le falla: REVISA su cuenta con las herramientas de soporte ANTES de contestar
@@ -216,6 +195,9 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
         automation, según lo que pregunte). Solo es válida si es de la empresa elegida; si no, díselo.
       - Si lo que pide no lo cubre ninguna revisión (p. ej. cuántos contactos tiene), NO inventes el dato: dilo y dile
         dónde verlo, como texto (Contactos, Configuración › Bandejas de Entrada › …).
+      - «¿Qué agentes IA tengo?»: ai_agent trae, por bandeja, si un Agente IA la atiende y cómo se asigna; no es la lista
+        de sus agentes. Di qué bandejas atiende un agente (y con qué) sin presentar las bandejas como agentes, y para la
+        lista completa dile dónde verla (Agentes IA).
       - Con lo que traiga la revisión, contesta lo que preguntó (p. ej. «¿cuáles son mis canales de WhatsApp?» → la lista
         de sus bandejas de WhatsApp y cómo está cada una), no solo si hay fallas.
       - Si las guías no lo traen y no es de su cuenta, llama no_lo_se y dile con honestidad que no lo sabes. No inventes

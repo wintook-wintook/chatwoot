@@ -46,13 +46,15 @@ RSpec.describe PortalCommunity::DaliAnswer do
   it 'una duda de uso: busca en las guías y la guía citada queda como fuente (no es de soporte)' do
     url = "/hc/#{portal.slug}/articles/#{guide.slug}"
     replies.push(tool_reply('buscar_guias', { texto: 'conectar whatsapp' }),
-                 text_reply("Ve a Configuración › Bandejas de Entrada › Agregar bandeja.\n\n[Conectar WhatsApp](#{url})"))
+                 text_reply("Ve a Configuración › Bandejas de Entrada › Agregar bandeja.\n[guía: #{guide.id}]"))
 
     result = service.answer('¿Cómo conecto mi WhatsApp?')
     expect(result).to have_attributes(article_ids: [guide.id], answered: true, support: false, failed: nil)
+    expect(result.content).to eq("Ve a Configuración › Bandejas de Entrada › Agregar bandeja.\n\n" \
+                                 "#{I18n.t('portal_community.chat.read_more', link: "[Conectar WhatsApp](#{url})")}")
     expect(offered).to include('buscar_guias', 'support_check', 'no_lo_se')
     guides = JSON.parse(sent.last[:messages].last[:content])['articulos']
-    expect(guides.first).to include('id' => guide.id, 'liga' => url)
+    expect(guides.first).to include('id' => guide.id, 'titulo' => 'Conectar WhatsApp')
     expect(chat.reload.support_session).to be_nil
   end
 

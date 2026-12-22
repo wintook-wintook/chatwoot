@@ -1,6 +1,6 @@
 # Preguntas sobre mi cuenta — plan corto
 
-Versión 1.2 · 22/12/2026 · rama `feat/preguntas_de_mi_cuenta` (desde develop) · D1–D9 confirmadas · **F0–F1c hechas**, sigue F1d (prueba real, con OK)
+Versión 1.2 · 22/12/2026 · rama `feat/preguntas_de_mi_cuenta` (desde develop) · D1–D9 confirmadas · **F0–F1c hechas**, F1d corrida (2 correcciones; falta repetir 5 frases, con OK)
 
 ## Qué pasó
 
@@ -247,4 +247,36 @@ comentarios): 209, 0 fallas.
 
 **Pruebas** (+5 en `dali_answer_spec.rb`): liga de su empresa, de una ajena, con varias empresas toma la de la liga,
 de otra suya distinta a la de la plática; D3 en el prompt. Centro de ayuda + chat + Arreglar: 65, 0 fallas.
+
+### F1d · Prueba real (22/12/2026) — corrida, con 2 correcciones
+
+gpt-4o con la llave de Kontrolya, en dev (chatwoot_dev), usuario 4 (empresa 2, la de la conversación #9), cada frase en
+una plática nueva dentro de una transacción deshecha (quedaron 0 pláticas). ~30 llamadas.
+
+| # | Frase | Herramientas | Resultado |
+|---|---|---|---|
+| 1 | revisa esta conversacion /app/accounts/2/conversations/407 | support_check ai_agent+automation (conv 407) | ✓ (antes: «No puedo acceder») |
+| 2 | Mis mensajes de whatsapp no sale ni llegan | support_check channel+system → message+channel | ✓ |
+| 3 | Cuales son mis cales de whatsapp | support_check channel | ✓ «Tienes una bandeja de WhatsApp llamada «Whatsapp»…» (antes: «ve a Configuración») |
+| 4 | Cuales canales son de whatsapp en esta cueenta? | support_check channel | ✓ |
+| 5–8 | ¿Cómo conecto mi WhatsApp? · ¿Qué es una campaña? · ¿Cómo creo una respuesta predefinida? · ¿Dónde cambio mi contraseña? | buscar_guias | ✓ decisión · ✗ ligas con dominio inventado |
+| 9 | ¿Cuántas campañas tengo activas? | support_check campaign | ✓ «Tienes dos…» |
+| 10 | ¿puedes dar un diagnóstico del canal de WhatsApp? | support_check channel+system | ✓ |
+| 11 | ¿Qué agentes IA tengo? | support_check ai_agent | ⚠ presentó las bandejas como si fueran agentes |
+| 12 | ¿cuántos contactos tengo? | (ninguna) | ✓ no inventó; dijo dónde verlo (D3) |
+
+**Decisión del modelo: 12/12.** Correcciones:
+
+1. **Ligas a las guías** (`https://hc/ayuda-dali/…`, `https://ayuda-dali/articles/…`, `https://www.kontrolya.com/…`; en
+   la 8 ni quedó la fuente): el modelo ya no recibe ligas; marca `[guía: ID]` y `PortalCommunity::DaliGuides` (nueva,
+   sale de DaliAnswer) pone «Más detalle en el artículo: [título](/hc/…)», como ChatAnswer; una liga a una guía que
+   trajo, con el dominio que sea, queda con la suya.
+2. **«¿Qué agentes IA tengo?»**: regla en el prompt: ai_agent trae por bandeja si un Agente IA la atiende; decir qué
+   bandejas atiende un agente sin presentarlas como agentes y, para la lista, el «dónde» (Agentes IA).
+
+**Pruebas:** `dali_guides_spec.rb` (3) y `dali_answer_spec.rb` ajustada; `chat_cases_spec.rb` también usa el portal de
+Dali con sesión: mismo puente que las del chat (faltó en F1b). Centro de ayuda + soporte + Moderación: 251, 5 fallas
+que ya existían (articles/categories públicos).
+
+**Falta:** repetir con OpenAI real las 4 de uso y la de agentes IA (con OK).
 

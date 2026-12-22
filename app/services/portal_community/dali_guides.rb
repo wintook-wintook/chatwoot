@@ -1,0 +1,57 @@
+# Preguntas sobre mi cuenta (docs/preguntas_de_mi_cuenta_plan.md F1a/F1d): la herramienta buscar_guias de
+# PortalCommunity::DaliAnswer y las ligas de su respuesta.
+#   search(texto)      → los artículos del portal para el modelo (id, título, texto, soluciones de usuarios)
+#   with_links(texto)  → F1d: el modelo inventaba el dominio (https://hc/…, https://ayuda-dali/…). Marca [guía: ID] y
+#                        aquí se pone «Más detalle en el artículo: [título](/hc/…)», como ChatAnswer; una liga a una de
+#                        las guías que trajo, con el dominio que sea, queda con la suya
+#   cited(texto)       → las guías cuya liga quedó en la respuesta (fuentes del mensaje)
+class PortalCommunity::DaliGuides
+  CHARS = 3_000
+  MARK = /\[\s*gu[ií]a\s*:?\s*#?(\d+)\s*\]/i
+  MD_LINK = /\[([^\]]+)\]\(([^)\s]+)\)/
+
+  def initialize(portal, article = nil)
+    @portal = portal
+    @article = article
+    @hits = {}
+  end
+
+  def search(text)
+    hits = PortalCommunity::ArticleSearch.new(@portal).search(text.to_s, prefer: @article)
+    return { articulos: [], nota: 'Ninguna guía coincide.' } if hits.empty?
+
+    { articulos: hits.map { |hit| json(hit) } }
+  end
+
+  def with_links(content)
+    content = fix_links(content.to_s)
+    marked = content.scan(MARK).flatten.map(&:to_i).uniq.filter_map { |id| @hits[id] }
+    content = content.gsub(MARK, '').rstrip
+    main = marked.find { |article| content.exclude?(url(article)) }
+    return content unless main && marked.none? { |article| content.include?(url(article)) }
+
+    "#{content}\n\n#{I18n.t('portal_community.chat.read_more', link: "[#{main.title}](#{url(main)})")}"
+  end
+
+  def cited(content) = @hits.values.select { |article| content.to_s.include?(url(article)) }.map(&:id)
+
+  def url(article) = "/hc/#{@portal.slug}/articles/#{article.slug}"
+
+  private
+
+  def fix_links(content)
+    content.gsub(MD_LINK) do
+      text = Regexp.last_match(1)
+      href = Regexp.last_match(2)
+      article = @hits.values.find { |hit| href.end_with?("/articles/#{hit.slug}") }
+      article ? "[#{text}](#{url(article)})" : Regexp.last_match(0)
+    end
+  end
+
+  def json(hit)
+    @hits[hit.article.id] = hit.article
+    { id: hit.article.id, titulo: hit.article.title, abierto: hit.article.id == @article&.id,
+      texto: hit.article.content.to_s.truncate(CHARS),
+      soluciones_de_usuarios: hit.solutions.map { |solution| "#{solution[:author]}: #{solution[:text]}" } }
+  end
+end
