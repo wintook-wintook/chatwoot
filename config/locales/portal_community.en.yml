@@ -47,6 +47,7 @@ en:
       sent_pending: 'Thanks. Your comment will be published once it is approved.'
       sent_ok: 'Thanks for your comment.'
       support_hint: 'This looks like a problem with your account. To check it without others seeing your data, ask Dali in the chat.'
+      support_hint_account: 'This is about your account. To see it without others seeing your data, ask Dali in the chat: there it checks your account and answers you.'
       support_hint_open: 'Open the chat'
       solution_badge: 'Solution'
       login_needed: 'Sign in to Kontrolya to comment.'

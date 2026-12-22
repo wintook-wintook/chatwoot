@@ -28,8 +28,9 @@ class Public::Api::V1::Portals::CommentsController < Public::Api::V1::Portals::B
     comment = build_comment
     if comment.save
       # Del foro al chat (F0): si suena a problema de su cuenta, se le invita a revisarlo en el chat (solo a él).
+      hint = PortalCommunity::SupportHint.kind(@portal, @visitor, comment.body)
       render json: { comment: comment_json(comment, []),
-                     support_hint: PortalCommunity::SupportHint.show?(@portal, @visitor, comment.body) }, status: :created
+                     support_hint: hint.present?, support_hint_kind: hint }, status: :created
     else
       render json: { error: 'invalid', messages: comment.errors.full_messages }, status: :unprocessable_entity
     end

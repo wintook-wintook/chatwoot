@@ -1,6 +1,6 @@
 # Preguntas sobre mi cuenta — plan corto
 
-Versión 1.2 · 22/12/2026 · rama `feat/preguntas_de_mi_cuenta` (desde develop) · D1–D9 confirmadas · **F0–F1c hechas**, **F1 completa** (F1d repetida y confirmada), sigue F2
+Versión 1.2 · 22/12/2026 · rama `feat/preguntas_de_mi_cuenta` (desde develop) · D1–D9 confirmadas · **F0–F1c hechas**, **F0–F2 hechas** (plan completo)
 
 ## Qué pasó
 
@@ -292,3 +292,27 @@ pláticas).
 - «More details in the article» salió en inglés solo en el script (idioma por omisión); el chat usa el del portal (es).
 - Corregido: una marca a media oración («consulta la guía [guía: 458].») se vuelve la liga ahí mismo, en vez de
   borrarse. `dali_guides_spec.rb` +1. Centro de ayuda + chat + casos + Arreglar: 75, 0 fallas.
+
+### F2 · El foro con la regla nueva y dos textos (22/12/2026) — hecha
+
+```
+  comentario en el foro (portal de Dali, con sesión y chat prendido)
+     Support::AccountText.kind
+        :problem            → support_hint_kind 'problem' → «Esto parece un problema de tu cuenta…»
+        :account / :link    → support_hint_kind 'account' → «Esto es sobre tu cuenta… ahí revisa tu cuenta y te contesta»
+        nil (uso)           → sin aviso
+     [Abrir el chat] igual que antes (su texto en la caja, sin enviarlo)
+  Moderación (todos los portales): marca si AccountText.match? (falla, cuenta o liga)
+```
+
+- `PortalCommunity::SupportHint.kind` (nuevo) → 'problem' / 'account' / nil; `show?` y `problem?` (Moderación) usan
+  AccountText. Sin OpenAI por comentario (D6: las listas se quedan para el foro).
+- `comments#create` responde `support_hint` (como antes) y `support_hint_kind`.
+- `PortalCommunity.vue`: el texto según el tipo (`support_hint` / `support_hint_account`, es/en).
+- Moderación: como la marca ya no es solo de fallas, la etiqueta pasa de «Parece problema de cuenta» a **«Es de su
+  cuenta»** y su explicación dice «un problema o una pregunta sobre la cuenta de quien escribe».
+
+**Pruebas:** comentarios públicos +1 («Cuales son mis cales de whatsapp» y una liga → 'account'; «¿Cómo conecto mi
+WhatsApp?» sin aviso); Moderación marca también la pregunta de cuenta. Con AccountText: 46, 0 fallas. Compila; lint
+limpio. Sin navegador.
+
