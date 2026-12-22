@@ -209,4 +209,36 @@ RSpec.describe 'Centro de ayuda · Comunidad (chat del portal)', type: :request 
     expect(PortalChat.last.messages.pluck(:role)).to eq(%w[user assistant])
     expect(PortalChat.first.messages.count).to eq(2)
   end
+
+  # Agente de soporte · F9 (docs/agente_soporte_plan.md): «algo no me funciona» lo revisa con la cuenta de su empresa.
+  describe 'soporte en el portal de Dali' do
+    let(:beta) { create(:account, name: 'Beta') }
+
+    before do
+      create(:account_user, account: beta, user: user)
+      allow_any_instance_of(PortalCommunity::SupportAnswer).to receive(:complete) # rubocop:disable RSpec/AnyInstance
+        .and_return({ 'role' => 'assistant', 'content' => 'Tu bandeja pide reconectar.' })
+    end
+
+    it 'pregunta la empresa con botones, revisa al elegir y su 👎 no busca otra respuesta en los artículos' do
+      sign_in_panel!
+      post "#{url}/messages", params: { question: 'no me llegan los correos', tz: 'America/Mexico_City' }
+      ask = response.parsed_body['message']
+      expect(ask).to include('support' => true, 'choices' => [user.accounts.where.not(id: beta.id).first.name, 'Beta'].sort)
+
+      post "#{url}/messages", params: { question: 'Beta' }
+      reply = response.parsed_body['message']
+      expect(reply).to include('content' => 'Tu bandeja pide reconectar.', 'support' => true, 'answered' => true)
+      expect(PortalChat.last).to have_attributes(support_account_id: beta.id)
+
+      post "#{url}/messages/#{reply['id']}/rating", params: { value: 'down' }
+      expect(response.parsed_body).to include('rating' => 'down', 'retry' => false)
+    end
+
+    it 'una pregunta de uso sigue yendo a los artículos' do
+      sign_in_panel!
+      post "#{url}/messages", params: { question: '¿Cómo facturo?' }
+      expect(response.parsed_body['message']).to include('content' => 'Ve a Ventas › Facturas.', 'support' => false)
+    end
+  end
 end

@@ -599,3 +599,40 @@ agregó ese atajo).
 **Sin probar con la IA real** (gastaría OpenAI de la cuenta): falta ver a Dali elegir los checks y contestar con un
 problema de verdad. Se propone hacerlo en F11 con OK.
 
+### F9 · Centro de ayuda: soporte en el chat de las Guías de Dali (22/12/2026) — hecha
+
+**Qué se hizo**
+- **Migración** `20261222140000_add_support_to_portal_chats`:
+  - `portal_chats`: `support_account_id` (FK accounts, nullify), `support_session_id` (FK support_sessions, nullify) y
+    `support_problem` (el problema mientras elige la empresa);
+  - `portal_chat_messages`: `choices` (botones) y `support` (respuesta de soporte).
+  - Corrida en test y dev; `schema.rb` a mano.
+- **`PortalCommunity::SupportAnswer`:**
+  - Entra solo en el portal de Dali, con sesión del panel, cuando escribe un problema (`Support::ProblemText`, que
+    salió de `Assistant::SupportTools`), cuando la plática espera la empresa o cuando hay una revisión abierta. Lo
+    demás sigue con los artículos (`ChatAnswer`), igual que antes.
+  - **D2:** si está en varias empresas activas, pregunta «¿De cuál de tus empresas hablamos?» con un botón por empresa
+    (hasta 8). Acepta el botón o el nombre escrito. El problema espera en la plática y se revisa al elegir.
+  - Con la empresa: sus permisos ahí (`Access::Grant.for(account_user)`) y las mismas funciones que Dali en el panel
+    (solo las de soporte; otra función se niega). La revisión es `SupportSession` con `source: 'portal'` y queda en la
+    plática: la siguiente pregunta sigue la misma (`session_id`).
+  - **D8:** gpt-4o, con la llave de Kontrolya (como el resto del chat de Dali).
+  - Reglas: las de soporte del panel + «aquí no hay pantallas que abrir», «otra empresa → Nueva conversación», «cómo
+    se usa → guías».
+- **Controlador del chat:** `support_reply`; las respuestas traen `support` y `choices`. Un 👎 en una de soporte se
+  guarda, pero no busca otra respuesta en los artículos ni levanta el caso (`retryable?` las excluye; el caso es F10).
+- **Pantalla del portal** (`PortalChat.vue`): botones debajo de la última respuesta (se mandan como si los escribiera)
+  y la zona horaria del navegador (`tz`) en cada pregunta. Compila («Compiled successfully»).
+
+**Pruebas**
+- `support_answer_spec.rb` (5): cuándo entra; una empresa revisa directo y guarda la revisión del portal; varias →
+  botones y al elegir revisa; misma revisión en la siguiente pregunta y función ajena negada; sin respuesta de la IA.
+- `chats_controller_spec.rb` (+2): de punta a punta con botones, elegir y 👎 sin reintento; una pregunta de uso
+  sigue a los artículos.
+- Todo lo de soporte, Dali y el chat del portal: 351, 0 fallas.
+
+**Ya fallaban antes (no es de F9):** 5 de `public/.../articles_controller_spec.rb` y `categories_controller_spec.rb`
+(responden 500 también sin estos cambios).
+
+**Sin probar en navegador ni con la IA real** (F11, con OK).
+

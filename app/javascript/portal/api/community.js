@@ -47,9 +47,17 @@ export default {
     return axios.get(`${base(portalSlug)}/chat`);
   },
   ask(portalSlug, question, articleSlug) {
+    // tz: la zona del navegador, para las horas de la revisión de soporte (agente de soporte F9).
+    let tz;
+    try {
+      tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    } catch (e) {
+      tz = undefined;
+    }
     return axios.post(`${base(portalSlug)}/chat/messages`, {
       question,
       article_slug: articleSlug || undefined,
+      tz,
     });
   },
   rateAnswer(portalSlug, messageId, { value, reason }) {

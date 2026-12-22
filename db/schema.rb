@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_22_130000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_22_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -3670,6 +3670,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_130000) do
     t.bigint "retry_of_id"
     t.boolean "gap_counted", default: false, null: false
     t.bigint "case_ticket_id"
+    t.jsonb "choices", default: [], null: false
+    t.boolean "support", default: false, null: false
     t.index ["case_ticket_id"], name: "index_portal_chat_messages_on_case_ticket_id"
     t.index ["portal_chat_id"], name: "index_portal_chat_messages_on_portal_chat_id"
     t.index ["rating", "created_at"], name: "index_portal_chat_messages_on_rating_and_created_at"
@@ -3686,6 +3688,9 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_130000) do
     t.integer "questions_count", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "support_account_id"
+    t.bigint "support_session_id"
+    t.text "support_problem"
     t.index ["portal_id", "updated_at"], name: "index_portal_chats_on_portal_id_and_updated_at"
     t.index ["portal_id", "visitor_key"], name: "index_portal_chats_on_portal_id_and_visitor_key"
   end
@@ -5417,6 +5422,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_130000) do
   add_foreign_key "travel_expenses", "accounts", on_delete: :cascade
   add_foreign_key "unit_types", "accounts", on_delete: :cascade
   add_foreign_key "user_calendar_integrations", "accounts"
+  add_foreign_key "portal_chats", "accounts", column: "support_account_id", on_delete: :nullify
+  add_foreign_key "portal_chats", "support_sessions", on_delete: :nullify
   add_foreign_key "user_calendar_integrations", "users", on_delete: :cascade
   create_trigger("accounts_after_insert_row_tr", :generated => true, :compatibility => 1).
       on("accounts").

@@ -13,15 +13,12 @@ module Assistant::SupportTools
   SUPPORT_MAX_FINDINGS = 14
   SUPPORT_MAX_SUGGESTIONS = 3
 
-  # «Algo no funciona» (no llega, no sale, no contesta, no me deja, me salió un error): es soporte, no una pregunta de uso
-  # (Assistant::GuideTools.how_to? no obliga a buscar guías: Dali revisa con support_check).
-  PROBLEM = /
-    \bno\s+(?:me\s+|le\s+|les\s+|se\s+|nos\s+)?(?:llega\p{L}*|lleg[oó]|sal(?:e|en|i[oó]|ieron)|env[ií]\p{L}*|recib\p{L}*|
-      contest\p{L}*|respond\p{L}*|funcion\p{L}*|jala\p{L}*|sirve\p{L}*|deja\p{L}*|guard\p{L}*|aparec\p{L}*|carga\p{L}*|veo|puedo)\b |
-    \b(?:sali[oó]\s+(?:un\s+)?error|marca\s+error|da\s+error|fall[aóo]\p{L}*|se\s+cay[oó]|est[aá]\s+ca[ií]d\p{L}*)
-  /xi
+  # «Algo no funciona» es soporte, no una pregunta de uso (Assistant::GuideTools.how_to?).
+  def self.problem?(text) = Support::ProblemText.match?(text)
 
-  def self.problem?(text) = PROBLEM.match?(text.to_s)
+  # support_source: 'panel' (Dali) o 'portal' (F9); support_session_used: la última revisión del turno (el portal la guarda).
+  attr_writer :support_source
+  attr_reader :support_session_used
 
   def support_check(args)
     checks = Array(args['checks']).map(&:to_s) & SUPPORT_CHECKS
@@ -66,8 +63,8 @@ module Assistant::SupportTools
   # La del mismo problema (session_id) o una nueva con lo que escribió.
   def support_session(args)
     found = args['session_id'].present? && support_sessions.open_sessions.find_by(id: args['session_id'])
-    found || SupportSession.open!(account: @account, user: @user, source: 'panel',
-                                  problem: args['problem'].presence || turn.to_h[:question].to_s)
+    @support_session_used = found || SupportSession.open!(account: @account, user: @user, source: @support_source || 'panel',
+                                                          problem: args['problem'].presence || turn.to_h[:question].to_s)
   end
 
   def support_worked(session, solution, args)

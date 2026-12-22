@@ -23,6 +23,9 @@ en:
       unavailable: 'I could not answer right now. Try again in a moment.'
       read_more: 'More details in the article: %{link}'
       no_other: 'I could not find another answer in this Help Center. Tell us what was missing so we can improve it.'
+      support:
+        which_company: 'Which of your companies is this about? Pick one:'
+        no_company: 'Your user is not in any active company, so I cannot check your account.'
     ui:
       title: 'Community'
       subtitle: 'Opinions, suggestions, solutions and questions from other users about this article.'

@@ -23,6 +23,9 @@ es:
       unavailable: 'Ahora no pude contestar. Intenta de nuevo en un momento.'
       read_more: 'Más detalle en el artículo: %{link}'
       no_other: 'No encontré otra respuesta en este Centro de ayuda. Cuéntanos qué faltó para mejorarlo.'
+      support:
+        which_company: '¿De cuál de tus empresas hablamos? Elige una:'
+        no_company: 'Tu usuario no está en ninguna empresa activa, así que no puedo revisar tu cuenta.'
     ui:
       title: 'Comunidad'
       subtitle: 'Opiniones, sugerencias, soluciones y preguntas de otros usuarios sobre este artículo.'
