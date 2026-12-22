@@ -125,3 +125,9 @@ las tres. Todavía no se usa en ningún lado: F1 (chat) y F2 (foro).
 otras de cuenta → su tipo; «¿Cómo conecto mi WhatsApp?», «¿Qué es una campaña?», «mi duda es sobre facturas»,
 «¿Dónde cambio mi contraseña?», «¿Se puede copiar el vendedor?», «Gracias, me sirvió mucho» → artículos.
 
+**Ajuste F0 (pedir una revisión):** «¿puedes dar un diagnóstico del canal de WhatsApp?» (sin falla ni «mi») daba `nil`.
+Ahora también es `:account` pedir revisar algo de la cuenta: diagnóstico / revisa / checa / verifica / analiza / audita
++ una cosa de la cuenta («revisa las campañas de esta semana»). «¿Cómo reviso las campañas?» sigue siendo de uso.
+La frase completa del usuario («…por qué no me llegan los mensajes y no salen del canal de whatsapp») ya era `:problem`.
+Specs: 20.
+

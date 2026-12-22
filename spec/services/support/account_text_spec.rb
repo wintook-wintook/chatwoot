@@ -10,6 +10,9 @@ RSpec.describe Support::AccountText do
     '¿Qué plantillas tenemos aprobadas?' => :account,
     'nuestras bandejas de correo' => :account,
     'qué plan tiene mi cuenta' => :account,
+    'puedes dar un diagnostico del canal de whatsapp?' => :account,
+    'revisa las campañas de esta semana' => :account,
+    'puedes dar un diagnostico de porque no me llegan los mensajes y no salen del canal de whatsapp?' => :problem,
     'Mis mensajes de whatsapp no sale ni llegan' => :problem,
     'Mi WhatsApp no envía' => :problem,
     'revisa esta conversacion /app/accounts/2/conversations/407' => :link
@@ -25,6 +28,7 @@ RSpec.describe Support::AccountText do
     '¿Qué es una campaña?',
     'mi duda es sobre facturas',
     '¿Dónde cambio mi contraseña?',
+    '¿Cómo reviso las campañas?',
     '¿Se puede copiar el vendedor?',
     'Gracias, me sirvió mucho'
   ].each do |text|
