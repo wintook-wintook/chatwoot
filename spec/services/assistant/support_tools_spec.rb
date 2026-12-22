@@ -143,6 +143,16 @@ RSpec.describe Assistant::SupportTools do
       expect(report[:result][:reports].first['target']).to eq('Automatización «Bienvenida Ventas»')
     end
 
+    it 'las reglas de un módulo: va a la revisión de ese módulo con su registro (F18)' do
+      conversation = create(:conversation, account: account)
+      report = run('support_check', { 'checks' => ['module_rules'], 'rules_module' => 'surveys', 'conversation' => conversation.display_id,
+                                      'problem' => 'no se mandó la encuesta' })[:result][:reports].first
+      expect(report['target']).to eq("La encuesta de la conversación ##{conversation.display_id}")
+
+      wrong = run('support_check', { 'checks' => ['module_rules'], 'rules_module' => 'otro', 'problem' => 'x' })[:result][:reports].first
+      expect(wrong['error']).to include('tickets, portal, funnel, calls, surveys')
+    end
+
     it 'los botones «Revisa a fondo» son del canal que nombró' do
       reports = [Support::Report.new(check: 'channel',
                                      findings: [overview('Ventas', 'Correo'), overview('Bot', 'Telegram'),

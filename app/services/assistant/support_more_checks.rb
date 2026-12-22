@@ -14,17 +14,18 @@ module Assistant::SupportMoreChecks
   end
 
   # F18: las reglas de cada módulo contra un registro (por partes: tickets primero).
-  # módulo → [revisión, el argumento con el registro]
+  # módulo → [revisión, los argumentos con el registro]
   SUPPORT_MODULE_RULES = { 'tickets' => [Support::Checks::Rules::Tickets, 'ticket'],
                            'portal' => [Support::Checks::Rules::Portal, 'article'],
                            'funnel' => [Support::Checks::Rules::Funnel, 'conversation'],
-                           'calls' => [Support::Checks::Rules::Calls, 'inbox'] }.freeze
+                           'calls' => [Support::Checks::Rules::Calls, 'inbox'],
+                           'surveys' => [Support::Checks::Rules::Surveys, 'conversation', 'ticket'] }.freeze
 
   def support_run_module_rules(args)
-    klass, record = SUPPORT_MODULE_RULES[args['rules_module'].to_s]
+    klass, *records = SUPPORT_MODULE_RULES[args['rules_module'].to_s]
     raise ArgumentError, "Por ahora reviso las reglas de: #{SUPPORT_MODULE_RULES.keys.join(', ')}." unless klass
 
-    support_check_of(klass).call(record.to_sym => args[record])
+    support_check_of(klass).call(**records.to_h { |record| [record.to_sym, args[record]] })
   end
 
   # F17: tus avisos, o el acceso de un compañero (invitación sin aceptar, nunca entró).

@@ -23,7 +23,8 @@ module Assistant::SupportToolDefinitions
          'invitación y puede entrar) y module_rules (las reglas de un módulo contra un registro; rules_module=tickets: por qué el ' \
          'caso no se asignó o nadie avisó del vencimiento; portal: por qué un artículo no aparece en el Centro de ' \
          'ayuda; funnel con conversation: por qué no entró al embudo de Oportunidades o no pasó a la columna; ' \
-         'calls (inbox opcional): por qué no entra o no suena una llamada de WhatsApp). ' \
+         'calls (inbox opcional): por qué no entra o no suena una llamada de WhatsApp; surveys con conversation o ticket: ' \
+         'por qué no se mandó la encuesta). ' \
          'Sin bandeja / campaña / automatización / ' \
          'conversación da un vistazo de todas. Trae ' \
          'session_id: pásalo en las siguientes llamadas del MISMO problema; y past_solutions: lo que a otras empresas les ' \
@@ -38,8 +39,8 @@ module Assistant::SupportToolDefinitions
            source: { type: 'string', description: 'knowledge: la fuente (Doc, hoja) o la conexión al ERP, por nombre' },
            meeting: { type: 'string', description: 'calendar: la tarea agendada (título o id)' },
            coworker: { type: 'string', description: 'calendar: el compañero cuyo calendario no ve (nombre)' },
-           rules_module: { type: 'string', enum: %w[tickets portal funnel calls], description: 'module_rules: el módulo' },
-           ticket: { type: 'string', description: 'module_rules tickets: número o folio del caso' },
+           rules_module: { type: 'string', enum: %w[tickets portal funnel calls surveys], description: 'module_rules: el módulo' },
+           ticket: { type: 'string', description: 'module_rules tickets / surveys: número o folio del caso' },
            article: { type: 'string', description: 'module_rules portal: título (o id) del artículo' },
            person: { type: 'string', description: 'access: el compañero que no puede entrar (nombre o correo)' },
            import_kind: { type: 'string', enum: %w[contacts receivables demo], description: 'import: qué importó, si lo dijo' },

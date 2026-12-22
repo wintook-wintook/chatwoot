@@ -1,6 +1,6 @@
 # Plan · Agente de soporte dentro de Dali
 
-Versión 1.3 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D15 confirmadas · D16 por confirmar · **F0–F17 hechas**, sigue F18
+Versión 1.3 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D15 confirmadas · D16 por confirmar · **F0–F18 hechas** (v1.3 completa), queda D16
 
 ## 1. Qué se quiere
 
@@ -988,4 +988,28 @@ de WhatsApp, lo que decide `Whatsapp::IncomingCallService` y a quién le suena (
 
 **Pruebas:** `checks/rules/calls_spec.rb` (3). Todo lo relacionado (con llamadas): 387, 0 fallas. En dev (solo lectura):
 la única bandeja de WhatsApp de la cuenta 2 tiene las llamadas apagadas.
+
+### F18 · parte 5: encuestas (22/12/2026) — hecha · **F18 completa**
+
+**Qué se hizo** — `module_rules` con `rules_module: surveys` y `conversation` o `ticket`
+(`Support::Checks::Rules::Surveys`). Las tres encuestas, que no se enciman:
+- **de la conversación (CSAT):** se mandó (y si ya la contestó) o no salió · todavía no está resuelta · la bandeja sin
+  «Activar encuesta de satisfacción (CSAT)» · es de una campaña · se mandó la del caso en su lugar;
+- **del caso al cerrarlo:** ya calificó · ya se le pidió (cuándo) · la cuenta no la pide · clase sin calificación
+  (solo Soporte y Orden de trabajo) · todavía abierto · el tipo con «Pedir calificación al cliente al cerrar» apagado ·
+  de uso interno · la manda una del módulo Encuestas · sin cliente · la nota de «no se pudo mandar»;
+- **del módulo Encuestas:** sus invitaciones de esa conversación o caso y en qué quedaron (espera su hora, se mandó,
+  no se pudo mandar sola —con su liga—, contestada, no tocaba, venció).
+- **Dali:** `module_rules` ahora pasa todos los registros de cada módulo (encuestas usa conversación o caso);
+  +1 en `support_tools_spec` (va a la revisión del módulo y, si el módulo no existe, dice cuáles hay).
+
+**Pruebas:** `checks/rules/surveys_spec.rb` (2) y +1 en `support_tools_spec`. La pila completa de F13–F18 (soporte,
+automatizaciones, ERP, embudo, llamadas, encuestas, plantillas de mensaje, importaciones): 559, 3 fallas, las 3 en
+`case_survey_spec.rb` y **ajenas**: fallan igual sin estos cambios (un webhook de la base de pruebas intenta salir a
+una dirección externa y WebMock lo bloquea). En dev (solo lectura) no hay conversaciones resueltas ni casos cerrados en
+la cuenta 2: con una abierta y un caso abierto dice «sale al resolverla» / «se pide al resolverlo o cerrarlo».
+
+**Con esto la v1.3 queda completa (F13–F18).** Queda D16 («¿Dali arregla?», con botón y confirmación): candidatos ya
+vistos en el camino: «Reenviar invitación» (F17) y corregir reglas que apuntan a equipos o personas que ya no existen
+(F18).
 
