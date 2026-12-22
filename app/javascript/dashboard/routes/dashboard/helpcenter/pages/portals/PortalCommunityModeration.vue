@@ -6,6 +6,8 @@ import EmptyState from 'dashboard/components/widgets/EmptyState.vue';
 import TableFooter from 'dashboard/components/widgets/TableFooter.vue';
 import PortalCommentsAPI from 'dashboard/api/helpCenter/portalComments';
 import PortalChatReport from './PortalChatReport.vue';
+import PortalSupportSolutions from './PortalSupportSolutions.vue';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import { frontendURL } from 'dashboard/helper/URLHelper';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import { dynamicTime } from 'shared/helpers/timeHelper';
@@ -19,6 +21,8 @@ const STATUSES = ['pending', 'approved', 'rejected', 'hidden'];
 const FEEDBACK_TAB = 'feedback'; // F3: «¿Te sirvió este artículo?» por artículo
 const CHAT_TAB = 'chat'; // F6: reporte del chat del portal
 const TABS = [...STATUSES, FEEDBACK_TAB, CHAT_TAB];
+// Agente de soporte F12: «Soluciones», solo en el portal de Dali y para administradores.
+const SOLUTIONS_TAB = 'solutions';
 const KIND_CLASSES = {
   opinion: 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-100',
   suggestion:
@@ -32,6 +36,7 @@ const store = useStore();
 const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
+const { isAdmin } = useAdmin();
 
 const accountId = getters.getCurrentAccountId;
 const portal = computed(() =>
@@ -60,9 +65,15 @@ const chatOn = computed(() =>
 const feedbackRows = ref([]);
 const isFeedbackTab = computed(() => status.value === FEEDBACK_TAB);
 const isChatTab = computed(() => status.value === CHAT_TAB);
-const tabIndex = computed(() => TABS.indexOf(status.value));
+const isSolutionsTab = computed(() => status.value === SOLUTIONS_TAB);
+const tabKeys = computed(() =>
+  portal.value && portal.value.dali_portal && isAdmin.value
+    ? [...TABS, SOLUTIONS_TAB]
+    : TABS
+);
+const tabIndex = computed(() => tabKeys.value.indexOf(status.value));
 const tabs = computed(() =>
-  TABS.map(key => ({
+  tabKeys.value.map(key => ({
     key,
     name: t(`HELP_CENTER.COMMUNITY_MODERATION.TABS.${key.toUpperCase()}`),
     count: counts.value[key] || 0,
@@ -98,7 +109,7 @@ async function loadFeedbacks() {
 }
 
 async function load() {
-  if (isChatTab.value) return; // PortalChatReport carga lo suyo
+  if (isChatTab.value || isSolutionsTab.value) return; // cargan lo suyo
   if (isFeedbackTab.value) {
     await loadFeedbacks();
     return;
@@ -137,7 +148,7 @@ watch(
 );
 
 function onTabChange(index) {
-  status.value = TABS[index];
+  status.value = tabKeys.value[index];
   page.value = 1;
   load();
 }
@@ -251,7 +262,8 @@ const authorLine = comment => {
       />
     </woot-tabs>
 
-    <PortalChatReport v-if="isChatTab" :chat-on="chatOn" />
+    <PortalSupportSolutions v-if="isSolutionsTab" />
+    <PortalChatReport v-else-if="isChatTab" :chat-on="chatOn" />
     <div
       v-else-if="isFeedbackTab"
       class="flex flex-col"

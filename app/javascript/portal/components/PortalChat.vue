@@ -5,6 +5,8 @@
 // widget de siempre, ofrece «Hablar con una persona» (D2). Quién puede usarlo (D1) lo resuelve CommunityIdentify.
 // Si el portal levanta casos (docs/centro_ayuda_casos_plan.md F3): al no saber se abre «¿Qué faltó?» y, cuando el
 // servidor levanta el caso, se avisa debajo de la respuesta (D5).
+// Agente de soporte (docs/agente_soporte_plan.md F9): en el portal de Dali, «algo no me funciona» lo revisa con la cuenta
+// de su empresa; la respuesta puede traer botones (choices: «¿de cuál empresa?», «Revisa a fondo…») debajo de la última.
 import CommunityAPI from '../api/community';
 import CommunityIdentify from './CommunityIdentify.vue';
 import MessageFormatter from 'shared/helpers/MessageFormatter';
@@ -102,6 +104,15 @@ export default {
         const scroller = this.$refs.scroller;
         if (scroller) scroller.scrollTop = scroller.scrollHeight;
       });
+    },
+    // Un botón de la última respuesta se manda como si lo hubiera escrito.
+    choose(choice) {
+      if (this.sending) return;
+      this.question = choice;
+      this.ask();
+    },
+    isLast(message) {
+      return this.messages[this.messages.length - 1] === message;
     },
     async ask() {
       const text = this.question.trim();
@@ -328,6 +339,25 @@ export default {
                 class="text-base break-words max-w-none prose prose-slate dark:prose-invert prose-p:my-2 prose-ol:my-2 prose-ul:my-2 prose-li:my-1 text-slate-800 dark:text-slate-100"
                 v-html="formatted(message.content)"
               />
+
+              <div
+                v-if="
+                  isLast(message) && message.choices && message.choices.length
+                "
+                class="flex flex-wrap gap-2 mt-3"
+                data-test="portal-chat-choices"
+              >
+                <button
+                  v-for="choice in message.choices"
+                  :key="choice"
+                  type="button"
+                  :disabled="sending"
+                  class="px-3 py-1.5 text-sm font-medium border border-solid rounded-lg border-slate-300 text-slate-800 hover:border-slate-500 disabled:opacity-50 dark:border-slate-600 dark:text-slate-100 dark:hover:border-slate-400"
+                  @click="choose(choice)"
+                >
+                  {{ choice }}
+                </button>
+              </div>
 
               <div class="flex flex-wrap items-center gap-2 mt-4 text-sm">
                 <template v-if="!isNoOther(message)">

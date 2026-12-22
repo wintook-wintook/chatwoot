@@ -723,6 +723,7 @@ Rails.application.routes.draw do
             post :push_subscription
             post 'proposals/:id/confirm', action: :confirm
             post 'proposals/:id/cancel', action: :cancel
+            post 'proposals/:id/undo', action: :undo # agente de soporte F21: deshacer un arreglo
           end
           resources :case_tickets, only: [:index, :show, :create, :update] do
             # Plan-Trabajo-Campo R1 — reporte de servicio de la orden de trabajo
@@ -1499,6 +1500,7 @@ Rails.application.routes.draw do
             resources :comments, controller: 'portal_comments', only: [:index, :update] # Centro de ayuda · Comunidad (F2)
             resources :article_feedbacks, only: [:index] # Centro de ayuda · Comunidad (F3)
             resources :chat_questions, controller: 'portal_chat_questions', only: [:index, :update] # Comunidad (F6)
+            resources :support_solutions, controller: 'portal_support_solutions', only: [:index, :update] # Agente de soporte F12
             # Artículos traídos del foro (docs/foro_a_centro_ayuda_plan.md F0)
             resource :forum, controller: 'portal_forums', only: [:show, :update] do
               post :test

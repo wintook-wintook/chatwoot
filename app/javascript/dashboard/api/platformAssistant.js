@@ -37,6 +37,11 @@ class AssistantAPI extends ApiClient {
     return axios.post(`${this.url}/proposals/${proposalId}/cancel`);
   }
 
+  // Agente de soporte · F21: deshacer un arreglo (24 h, solo quien lo hizo).
+  undo(proposalId) {
+    return axios.post(`${this.url}/proposals/${proposalId}/undo`);
+  }
+
   // Lo que dictó (nota de voz del navegador) → { text }.
   transcribe(blob) {
     const form = new FormData();

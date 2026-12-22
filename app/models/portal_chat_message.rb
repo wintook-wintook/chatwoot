@@ -38,7 +38,8 @@ class PortalChatMessage < ApplicationRecord
 
   # ¿Se puede buscar otra respuesta? Solo la última de la plática, con 👎, que sí había contestado y sin pasar del tope.
   def retryable?(max_retries)
-    role == 'assistant' && answered == true && rating == 'down' && attempt < max_retries.to_i &&
+    # Las de soporte (F9) no se reintentan con artículos: se sigue la revisión en la plática.
+    role == 'assistant' && !support && answered == true && rating == 'down' && attempt < max_retries.to_i &&
       !portal_chat.messages.exists?(['id > ?', id])
   end
 

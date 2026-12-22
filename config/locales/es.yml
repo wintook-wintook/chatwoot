@@ -905,6 +905,18 @@ es:
     google_error: 'Google no pudo borrar el evento. Inténtalo de nuevo.'
     bot_note: '🗑️ %{name} eliminó la cita desde el calendario. El cliente no fue avisado.'
   # diag/waba F1 — pestaña «Diagnóstico» de la bandeja de WhatsApp
+  support:
+    escalation:
+      title_prefix: 'Soporte'
+      problem: 'Problema que contó'
+      who: 'Empresa y usuario'
+      checks: 'Qué se revisó'
+      findings: 'Lo que salió mal'
+      no_findings: 'La revisión no encontró la causa.'
+      note: 'Lo que agregó el usuario'
+      session: 'Revisión'
+      automatic: 'Levantado solo: la revisión encontró una falla del sistema (no del usuario).'
+      also_affects: 'También le pasa a %{company} (%{user}).'
   whatsapp_health:
     only_cloud: 'El diagnóstico es solo para bandejas de WhatsApp Cloud.'
     reconnect:

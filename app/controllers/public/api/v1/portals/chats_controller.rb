@@ -37,6 +37,8 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
 
     before = message.rating
     message.rate!(params[:value].to_s, params[:reason])
+    return render(json: { id: message.id, rating: message.rating, retry: false }) if message.support # F9: el caso es F10
+
     retry_next = before != 'down' && message.retryable?(max_retries)
     PortalCommunity::DaliGap.rating_changed(@portal, message, final: !retry_next)
     ticket = chat_case_after_rating(message)
@@ -98,6 +100,8 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
   def answer_and_save(chat, question)
     history = chat.messages.to_a
     chat.messages.create!(role: 'user', content: question)
+    return support_reply(chat, question, history) if support_user && PortalCommunity::SupportAnswer.applies?(@portal, chat, support_user, question)
+
     result = PortalCommunity::ChatAnswer.new(portal: @portal).answer(question, history: history, article: open_article)
     chat.update!(questions_count: chat.questions_count + 1)
     reply = chat.messages.create!(role: 'assistant', content: result.content, article_ids: result.article_ids,
@@ -108,6 +112,16 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     end
     reply
   end
+
+  # Agente de soporte · F9: en el portal de Dali, «algo no me funciona» lo revisa con la cuenta de su empresa.
+  def support_reply(chat, question, history)
+    zone = ActiveSupport::TimeZone[params[:tz].to_s]
+    result = PortalCommunity::SupportAnswer.new(portal: @portal, chat: chat, user: support_user, zone: zone).answer(question, history: history)
+    chat.update!(questions_count: chat.questions_count + 1)
+    chat.messages.create!(role: 'assistant', content: result.content, answered: !result.failed, support: true, choices: result.choices)
+  end
+
+  def support_user = (@support_user ||= User.find_by(id: @visitor.user_id) if @visitor&.user_id)
 
   def retry_and_save(message)
     chat = message.portal_chat
@@ -183,7 +197,7 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     articles = ids.any? ? @portal.articles.where(id: ids).select(:id, :title, :slug).index_by(&:id) : {}
     messages.map do |m|
       { id: m.id, role: m.role, content: m.content, answered: m.answered, rating: m.rating, attempt: m.attempt,
-        retry_of_id: m.retry_of_id, has_case: m.case_ticket_id.present?,
+        retry_of_id: m.retry_of_id, has_case: m.case_ticket_id.present?, support: m.support, choices: m.choices,
         sources: m.article_ids.filter_map { |id| source_json(articles[id]) } }
     end
   end

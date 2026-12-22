@@ -1,0 +1,176 @@
+require 'rails_helper'
+
+# docs/agente_soporte_plan.md F8: Dali revisa «algo no me funciona» y aprende lo que funcionó.
+RSpec.describe Assistant::SupportTools do
+  let(:account) { create(:account) }
+  let(:admin) { create(:user, account: account, role: :administrator) }
+  let(:tools) do
+    Assistant::Tools.new(account: account, user: admin, grant: Access::Grant.for(account.account_users.find_by(user: admin)),
+                         zone: ActiveSupport::TimeZone['America/Mexico_City']).tap { |t| t.turn = { question: 'no me llegan los mensajes' } }
+  end
+
+  def run(name, args) = tools.call(name, args)
+
+  before do
+    create(:inbox, account: account, name: 'Ventas')
+    allow(Sidekiq::ProcessSet).to receive(:new).and_return([{ 'queues' => Support::Checks::System::QUEUES.keys }])
+    allow(Sidekiq::Queue).to receive(:new).and_return(instance_double(Sidekiq::Queue, latency: 0, size: 0))
+    allow(ActionMailer::Base).to receive(:delivery_method).and_return(:smtp)
+  end
+
+  it 'está entre las funciones de Dali, y «no me llega…» ya no obliga a buscar guías' do
+    names = Assistant::Tools.definitions.map { |definition| definition.dig(:function, :name) }
+    expect(names).to include('support_check', 'support_try_record', 'support_close')
+    expect(tools.tool_choice).to eq('auto')
+  end
+
+  it 'revisa, abre la sesión con lo que escribió, la reusa y sugiere revisar a fondo la que tiene problema' do
+    allow_any_instance_of(Channel::Email).to receive(:reauthorization_required?).and_return(true) # rubocop:disable RSpec/AnyInstance
+    create(:channel_email, account: account) # una bandeja que pide reconectar
+    outcome = run('support_check', { 'checks' => %w[channel system bogus] })
+
+    session = SupportSession.find(outcome[:result][:session_id])
+    expect(session).to have_attributes(problem: 'no me llegan los mensajes', topic: 'channel', user: admin, source: 'panel')
+    expect(outcome[:result][:reports].pluck('check')).to eq(%w[channel system])
+    expect(outcome[:suggestions].first).to start_with('Revisa a fondo «')
+
+    again = run('support_check', { 'checks' => ['channel'], 'inbox' => 'ventas', 'session_id' => session.id })
+    expect(again[:result][:session_id]).to eq(session.id)
+    expect(again[:result][:reports].first['target']).to eq('Ventas')
+  end
+
+  it 'una revisión que se niega no tumba a las demás' do
+    outcome = run('support_check', { 'checks' => %w[channel system], 'inbox' => 'No existe' })
+    expect(outcome[:result][:reports]).to all(include('check' => be_present))
+    expect(outcome[:result][:reports].first).to eq('check' => 'channel', 'error' => 'No encontré la bandeja «No existe» entre las tuyas.')
+  end
+
+  it 'lo que funcionó se aprende y a la siguiente empresa se le sugiere' do
+    first = run('support_check', { 'checks' => ['screen'] })[:result][:session_id]
+    rejected = Support::Finding.new(code: 'channel.email.imap_auth', status: 'fail', title: 'Contraseña rechazada',
+                                    action: 'Usa una contraseña de aplicación.')
+    SupportSession.find(first).record!(Support::Report.new(check: 'channel', findings: [rejected]))
+    expect(run('support_close', { 'session_id' => first, 'outcome' => 'worked', 'finding_code' => 'channel.email.imap_auth' })[:result])
+      .to eq(ok: true, status: 'resolved')
+    solution = SupportSolution.last
+    expect(solution).to have_attributes(source: 'catalog', status: 'approved')
+
+    other = SupportSession.open!(account: create(:account), problem: 'no llegan correos', topic: 'screen')
+    other.record!(Support::Report.new(check: 'channel',
+                                      findings: [Support::Finding.new(code: 'channel.email.imap_auth',
+                                                                      status: 'fail', title: 'x')]))
+    expect(other.suggestions.map(&:id)).to eq([solution.id])
+  end
+
+  it 'la sugerida que no sirvió y el que ya no quiere seguir' do
+    session_id = run('support_check', { 'checks' => ['screen'] })[:result][:session_id]
+    session = SupportSession.find(session_id)
+    solution = SupportSolution.create!(topic: 'screen', signature: 'screen|x', codes: ['x'], title: 'Algo', steps: 'Pasos', source: 'catalog',
+                                       status: 'approved')
+    session.update!(suggested_solution_ids: [solution.id])
+
+    run('support_close', { 'session_id' => session_id, 'outcome' => 'not_worked', 'solution_id' => solution.id })
+    expect(solution.reload.failed_count).to eq(1)
+    expect(session.reload.status).to eq('open')
+
+    run('support_close', { 'session_id' => session_id, 'outcome' => 'gave_up', 'note' => 'luego veo' })
+    expect(session.reload).to have_attributes(status: 'unresolved', resolution: 'luego veo')
+    expect(run('support_close', { 'session_id' => session_id, 'outcome' => 'gave_up' })[:result][:error]).to include('revisión abierta')
+  end
+
+  it 'probar a guardar sin guardar' do
+    create(:contact, account: account, email: 'ya@existe.com')
+    outcome = run('support_try_record', { 'kind' => 'contact', 'fields' => { 'name' => 'Ana', 'email' => 'ya@existe.com' } })
+    expect(outcome[:result][:report]['findings'].first['status']).to eq('fail')
+    expect(Contact.where(email: 'ya@existe.com').count).to eq(1)
+  end
+
+  # F10 (D6): ofrecer el caso, levantarlo cuando dice que sí, y el automático por falla nuestra.
+  describe 'caso a soporte' do
+    let(:kontrolya) { create(:account).tap { |a| a.enable_features!('case_management') } }
+
+    before do
+      create(:user, account: kontrolya, role: :administrator)
+      create(:portal, slug: Assistant::GuidePublisher.portal_slug, account: kontrolya, config: { allowed_locales: %w[es] })
+    end
+
+    it 'ofrece con botones y, cuando dice que sí, lo levanta aunque no traiga el número de revisión' do
+      session_id = run('support_check', { 'checks' => ['screen'] })[:result][:session_id]
+      offer = run('support_offer_case', { 'session_id' => session_id })
+      expect(offer[:suggestions]).to eq([Assistant::SupportCaseTools::CASE_YES, Assistant::SupportCaseTools::CASE_NO])
+
+      done = run('support_escalate', { 'note' => 'urge' })[:result]
+      expect(done).to include(ok: true, raised: true, tell_user: include(admin.email))
+      expect(SupportSession.find(session_id).case_ticket.account_id).to eq(kontrolya.id)
+      expect(tools.support_final_suggestions(['Otra', Assistant::SupportCaseTools::CASE_YES])).to eq(['Otra'])
+    end
+
+    it 'con una falla nuestra, support_check lo levanta solo y lo dice' do
+      allow(Sidekiq::ProcessSet).to receive(:new).and_return([])
+      result = run('support_check', { 'checks' => ['system'] })[:result]
+      expect(result[:auto_case]).to include(raised: true, tell_user: include('falla nuestra'))
+      expect(SupportSession.find(result[:session_id]).status).to eq('escalated')
+
+      expect { expect(run('support_offer_case', {})[:result]).to include(already_raised: true) }.not_to change(CaseTicket, :count)
+    end
+  end
+
+  # F11 (prueba real en dev): lo que se deduce de lo que escribió, sin depender de que la IA lo mande.
+  describe 'lo que se deduce de lo que escribió' do
+    def overview(name, kind) = Support::Finding.new(code: 'channel.x.overview', status: 'warn', title: "«#{name}» (#{kind})")
+
+    it 'los correos del sistema solo cuando el problema va de eso' do
+      allow(ActionMailer::Base).to receive(:delivery_method).and_return(:sendmail)
+      allow(File).to receive(:executable?).and_call_original
+      allow(File).to receive(:executable?).with(Support::Checks::System::SENDMAIL).and_return(false)
+      codes = lambda { |problem|
+        run('support_check', { 'checks' => ['system'], 'problem' => problem })[:result][:reports].first['findings'].pluck('code')
+      }
+
+      expect(codes.call('no me llegan los correos a mi bandeja')).not_to include('system.mail.not_configured')
+      expect(codes.call('no me llegan las invitaciones')).to include('system.mail.not_configured')
+    end
+
+    it 'revisa la campaña que nombró aunque la IA no la mande' do
+      create(:tracking_campaign, account: account, name: 'Promo Navidad')
+      report = run('support_check', { 'checks' => ['campaign'], 'problem' => 'mi campaña promo navidad no envía' })[:result][:reports].first
+      expect(report['target']).to include('Promo Navidad')
+    end
+
+    it 'revisa la automatización que nombró aunque la IA no la mande' do
+      create(:automation_rule, account: account, name: 'Bienvenida Ventas', event_name: 'conversation_created')
+      report = run('support_check', { 'checks' => ['automation'], 'problem' => 'mi automatización bienvenida ventas no hizo nada' })
+      expect(report[:result][:reports].first['target']).to eq('Automatización «Bienvenida Ventas»')
+    end
+
+    it 'las reglas de un módulo: va a la revisión de ese módulo con su registro (F18)' do
+      conversation = create(:conversation, account: account)
+      report = run('support_check', { 'checks' => ['module_rules'], 'rules_module' => 'surveys', 'conversation' => conversation.display_id,
+                                      'problem' => 'no se mandó la encuesta' })[:result][:reports].first
+      expect(report['target']).to eq("La encuesta de la conversación ##{conversation.display_id}")
+
+      wrong = run('support_check', { 'checks' => ['module_rules'], 'rules_module' => 'otro', 'problem' => 'x' })[:result][:reports].first
+      expect(wrong['error']).to include('tickets, portal, funnel, calls, surveys')
+    end
+
+    it 'los botones «Revisa a fondo» son del canal que nombró' do
+      reports = [Support::Report.new(check: 'channel',
+                                     findings: [overview('Ventas', 'Correo'), overview('Bot', 'Telegram'),
+                                                overview('Wa', 'WhatsApp')])]
+      expect(tools.send(:support_suggestions, reports, { 'problem' => 'no me funciona WhatsApp' })).to eq(['Revisa a fondo «Wa»'])
+      expect(tools.send(:support_suggestions, reports, { 'problem' => 'no estoy online' }).size).to eq(3)
+      only = tools.send(:support_only_named_channel, reports.first, { 'problem' => 'no me llegan los correos' })
+      expect(only.findings.map(&:title)).to eq(['«Ventas» (Correo)'])
+    end
+
+    it 'un session_id inventado no manda al caso de otra revisión: usa la abierta' do
+      escalated = SupportSession.open!(account: account, user: admin, problem: 'otra cosa')
+      escalated.update!(status: 'escalated', closed_at: Time.current)
+      open_id = run('support_check', { 'checks' => ['screen'] })[:result][:session_id]
+
+      run('support_close', { 'session_id' => escalated.id, 'outcome' => 'gave_up' })
+      expect(SupportSession.find(open_id).status).not_to eq('open')
+      expect(escalated.reload.status).to eq('escalated')
+    end
+  end
+end

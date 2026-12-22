@@ -31,7 +31,22 @@ class ExternalDb::QueryRunner
     @params = (params || {}).transform_keys(&:to_s)
   end
 
+  # Agente de soporte F14: deja el último resultado de la conexión (Support::ResourceStatus); un parámetro mal dado es
+  # del cliente, no de la conexión.
   def perform
+    result = run
+    Support::ResourceStatus.ok!('erp', @query.external_db_connection_id)
+    result
+  rescue ParamError
+    raise
+  rescue StandardError => e
+    Support::ResourceStatus.error!('erp', @query.external_db_connection_id, e, context: @query.try(:name))
+    raise
+  end
+
+  private
+
+  def run
     typed, types = coerce_params!
     adapter = ExternalDb::AdapterFactory.build(@query.external_db_connection)
     sql, binds = bind(@query.sql_template, typed, types, adapter)
@@ -47,8 +62,6 @@ class ExternalDb::QueryRunner
   ensure
     adapter&.close
   end
-
-  private
 
   # → [valores_tipados_por_clave, tipos_por_clave]
   def coerce_params!

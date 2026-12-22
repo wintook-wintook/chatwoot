@@ -26,6 +26,9 @@
       "scheduled_message": "Scheduled message",
       "draft": "Draft",
       "CONFIRM": "Confirm",
+      "UNDO": "Undo",
+      "UNDO_UNTIL": "You can undo it until {time}.",
+      "FIX_CHOOSE": "Choose an option",
       "CANCEL": "No",
       "COPY": "Copy",
       "DONE": "Done",
@@ -110,7 +113,10 @@
         "FILE": "File",
         "DOC_KIND": "File type",
         "AGENT": "Agent",
-        "DAYS": "Days valid"
+        "DAYS": "Days valid",
+        "WHAT": "What",
+        "CHANGE": "Change",
+        "UNDO": "Undo"
       },
       "OUTCOMES": {
         "won": "Won",
@@ -185,7 +191,8 @@
       "create_client_doc": "Create a document in the client file",
       "bi_decision": "Control board proposal",
       "FILE_MESSAGE": "Message with the file",
-      "agent_demo_link": "Agent test link"
+      "agent_demo_link": "Agent test link",
+      "support_fix": "Fix"
     },
     "SETTINGS": {
       "TITLE": "Assistant",

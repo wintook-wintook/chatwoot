@@ -36,7 +36,8 @@ module Assistant::GuideTools
 
   def self.import_file?(text) = [FILE, FILE_DATA, UPLOAD].all? { |pattern| pattern.match?(text.to_s) }
 
-  def self.how_to?(text) = HOW_TO.match?(text.to_s) || import_file?(text)
+  # «Algo no funciona» (¿por qué no me deja…?, no sale, me salió un error) ya no es de guías: es soporte (Assistant::SupportTools).
+  def self.how_to?(text) = (HOW_TO.match?(text.to_s) || import_file?(text)) && !Assistant::SupportTools.problem?(text)
 
   # Lo que el usuario escribió en este turno y dónde estaba (lo pone Assistant::Chat). Un turno
   # nuevo olvida las propuestas del anterior (Tools#proposal no repite una en el mismo turno).
