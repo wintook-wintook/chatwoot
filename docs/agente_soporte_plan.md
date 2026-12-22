@@ -803,3 +803,34 @@ relacionado, más los modelos de `CaseTicket`: 397, 0 fallas. Compila («Compile
 
 **Sin probar en navegador** (como las demás fases).
 
+### F13 · Automatizaciones (22/12/2026) — hecha
+
+**D13 aplicada como se recomendó** (el usuario dijo «continuar»): bitácora en Redis, las últimas 20 por regla, 7 días.
+
+**Qué se hizo**
+- **Bitácora** `Support::AutomationLog` (`support:automation:<regla>`): fecha, evento, conversación, resultado
+  (`matched` · `no_match` · `invalid` · `error`) y las acciones que tronaron con su error. Nunca truena. Guarda desde
+  cuándo registra (`support:automation:since`): mientras sea más nueva de 7 días, Dali dice «desde el 22/12 (antes no se
+  registraba)» en lugar de «en los últimos 7 días».
+- **Dónde se anota:** `AutomationRuleListener#run_rule` junta los cuatro bloques repetidos (evaluar → actuar) y anota.
+  `ConditionsFilterService` dice el resultado (`outcome`, `error`); `ActionService` junta las acciones que fallan
+  (`failures`); antes solo iban al rastreador. El listener usa `try` para esos datos (las pruebas de upstream usan dobles).
+- **Revisión** `automation` (`Support::Checks::Automations`, solo Administrador):
+  - vistazo: cada regla con su evento; apagada, con acciones que fallaron (cuál y el error), o cuántas veces se cumplió;
+  - a fondo (por nombre o número): prendida, condiciones válidas, «Si Bandeja igual a Ventas → Agregar una etiqueta»
+    (mismas palabras de la pantalla de Automatizaciones), sus últimas ejecuciones y cada acción que falló;
+  - con conversación: si se evaluó ahí; si no se cumplió, **cuál condición no se cumple hoy** (cada una sola, con
+    `Support::AutomationWords::OneCondition`, sin volver a validar para no marcar la regla). Las de «cambió» no se
+    pueden repetir y se dice.
+- **Dali:** `automation` en `support_check` (+ `automation`: nombre o id); si no lo manda, la regla cuyo nombre aparece
+  en lo que escribió. Regla: «la automatización no hizo nada / no asignó / no etiquetó» → automation.
+- Nombres en `config/support/automations.yml`.
+
+**Pruebas:** `checks/automations_spec.rb` (5: bitácora y condición que no se cumple; acción que truena en la regla y en
+el vistazo; apagada / sin correr / no evaluada; texto de la ventana; solo Administrador) y `support_tools_spec.rb` (+1:
+la que nombró). Todo lo relacionado, más las pruebas de automatizaciones existentes: 491, 0 fallas. En dev (solo
+lectura): el vistazo y una regla a fondo de la cuenta 2 leen bien las reglas reales.
+
+**Nota:** al escribirla hubo ~2 min con un error de sintaxis en `automation_log.rb`; el log de dev no muestra que se haya
+cargado (ninguna automatización corrió en ese rato).
+

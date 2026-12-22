@@ -3,6 +3,9 @@ require 'json'
 class AutomationRules::ConditionsFilterService < FilterService
   ATTRIBUTE_MODEL = 'contact_attribute'.freeze
 
+  # Agente de soporte F13: matched · no_match · invalid · error (y su mensaje), para Support::AutomationLog.
+  attr_reader :outcome, :error
+
   def initialize(rule, conversation = nil, options = {})
     super([], nil)
     # assign rule, conversation and account to instance variables
@@ -23,6 +26,7 @@ class AutomationRules::ConditionsFilterService < FilterService
   end
 
   def perform
+    @outcome = 'invalid'
     return false unless rule_valid?
 
     @attribute_changed_query_filter = []
@@ -36,11 +40,19 @@ class AutomationRules::ConditionsFilterService < FilterService
     records = base_relation.where(@query_string, @filter_values.with_indifferent_access)
     records = perform_attribute_changed_filter(records) if @attribute_changed_query_filter.any?
 
-    records.any?
+    found?(records)
   rescue StandardError => e
+    @outcome = 'error'
+    @error = e.message
     Rails.logger.error "Error in AutomationRules::ConditionsFilterService: #{e.message}"
     Rails.logger.info "AutomationRules::ConditionsFilterService failed while processing rule #{@rule.id} for conversation #{@conversation.id}"
     false
+  end
+
+  def found?(records)
+    found = records.any?
+    @outcome = found ? 'matched' : 'no_match'
+    found
   end
 
   def rule_valid?

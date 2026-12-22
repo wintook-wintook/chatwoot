@@ -28,6 +28,11 @@ module Assistant::SupportHints
                     .select { |name| name.length >= 3 && text.include?(name.downcase) }.max_by(&:length)
   end
 
+  def support_automation_named_in(args)
+    text = support_problem_text(args).downcase
+    @account.automation_rules.pluck(:name).compact.select { |name| name.length >= 3 && text.include?(name.downcase) }.max_by(&:length)
+  end
+
   def support_channel_kinds(args)
     text = support_problem_text(args).downcase
     SUPPORT_CHANNEL_WORDS.select { |word, _kind| text.match?(/(?<![[:alpha:]])#{word.source}(?![[:alpha:]])/) }.values

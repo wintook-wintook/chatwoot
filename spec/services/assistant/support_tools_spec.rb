@@ -137,6 +137,12 @@ RSpec.describe Assistant::SupportTools do
       expect(report['target']).to include('Promo Navidad')
     end
 
+    it 'revisa la automatización que nombró aunque la IA no la mande' do
+      create(:automation_rule, account: account, name: 'Bienvenida Ventas', event_name: 'conversation_created')
+      report = run('support_check', { 'checks' => ['automation'], 'problem' => 'mi automatización bienvenida ventas no hizo nada' })
+      expect(report[:result][:reports].first['target']).to eq('Automatización «Bienvenida Ventas»')
+    end
+
     it 'los botones «Revisa a fondo» son del canal que nombró' do
       reports = [Support::Report.new(check: 'channel',
                                      findings: [overview('Ventas', 'Correo'), overview('Bot', 'Telegram'),

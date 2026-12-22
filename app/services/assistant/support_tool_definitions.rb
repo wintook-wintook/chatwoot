@@ -14,7 +14,9 @@ module Assistant::SupportToolDefinitions
          '(mensajes que no salieron y por qué), ai_agent (por qué no contesta el agente IA; en una conversación, qué lo calló ' \
          'y qué contestó), campaign (campañas que no salen), permission (rol, áreas, acciones, bandejas y módulos: «no me ' \
          'deja», «no lo veo»), screen (los errores que le salieron en pantalla) y system (si es falla nuestra: colas ' \
-         'atrasadas, reparto, errores del servidor). Sin bandeja / campaña / conversación da un vistazo de todas. Trae ' \
+         'atrasadas, reparto, errores del servidor) y automation (automatizaciones: apagada, condición inválida, qué acción ' \
+         'falló; con conversation, si corrió ahí y cuál condición no se cumplió). Sin bandeja / campaña / automatización / ' \
+         'conversación da un vistazo de todas. Trae ' \
          'session_id: pásalo en las siguientes llamadas del MISMO problema; y past_solutions: lo que a otras empresas les ' \
          'funcionó con lo mismo.',
          { checks: { type: 'array', items: { type: 'string', enum: Assistant::SupportTools::SUPPORT_CHECKS } },
@@ -23,6 +25,7 @@ module Assistant::SupportToolDefinitions
            inbox: { type: 'string', description: 'Bandeja: nombre o id' },
            conversation: { type: 'integer', description: 'Número de la conversación (#123)' },
            campaign: { type: 'string', description: 'Campaña: nombre o id' },
+           automation: { type: 'string', description: 'Automatización: nombre o id' },
            contact_id: { type: 'integer', description: 'Contacto (solo si el usuario preguntó por un cliente)' },
            area: { type: 'string', enum: AccessRole::AREAS }, action: { type: 'string', enum: AccessRole::ACTIONS },
            module: { type: 'string', description: 'Módulo (clave de account_status)' },

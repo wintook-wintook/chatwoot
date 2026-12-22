@@ -32,6 +32,7 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
       • mis mensajes no salieron / a un cliente no le llegó: message + channel
       • el agente IA no contesta / contestó mal (en la #N: conversation): ai_agent (+ message si no salió)
       • la campaña no sale / no le llegó a nadie: campaign
+      • la automatización no hizo nada / no asignó / no etiquetó (en la #N: conversation): automation
       • no me deja / no veo / no me aparece: permission (con area, action o module si se nota) + screen
       • me salió un error al guardar: screen; si dice qué quería guardar (contacto u organización), support_try_record
         con esos datos. Si no sabes qué es, empieza por screen y permission.
