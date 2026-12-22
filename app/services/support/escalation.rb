@@ -11,6 +11,9 @@
 #   Support::Escalation.available?                    ¿hay a dónde mandarlo?
 class Support::Escalation
   AUTO_WINDOW = 6.hours
+  # Solo lo nuestro que sí bloquea al usuario. Los correos del sistema (system.mail.*) no afectan sus bandejas: Dali
+  # lo menciona y, si quiere, el usuario pide el caso.
+  AUTO_CODES = /\Asystem\.(queue|server_error|ai|assignment\.queue_out_of_sync)/
   TITLE_MAX = 120
   FINDINGS_MAX = 15
 
@@ -27,7 +30,7 @@ class Support::Escalation
     return @session.case_ticket if @session.case_ticket
 
     @session.with_lock do
-      ticket = create_ticket(note: note)
+      ticket = in_portal_locale { create_ticket(note: note) }
       @session.escalate!(ticket)
       ticket
     end
@@ -41,17 +44,17 @@ class Support::Escalation
     return if codes.empty?
 
     same = recent_with(codes)
-    return raise!(note: I18n.t('support.escalation.automatic')) unless same
+    return raise!(note: in_portal_locale { I18n.t('support.escalation.automatic') }) unless same
 
-    same.case_ticket.add_internal_note!(content: I18n.t('support.escalation.also_affects', company: @session.account.name,
-                                                                                           user: @session.user&.name.to_s))
+    note = in_portal_locale { I18n.t('support.escalation.also_affects', company: @session.account.name, user: @session.user&.name.to_s) }
+    same.case_ticket.add_internal_note!(content: note)
     @session.escalate!(same.case_ticket)
     same.case_ticket
   end
 
   private
 
-  def ours_codes(session) = session.problem_findings.select { |f| f['status'] == 'fail' && f['code'].start_with?('system.') }.pluck('code').uniq
+  def ours_codes(session) = session.problem_findings.select { |f| f['status'] == 'fail' && f['code'].match?(AUTO_CODES) }.pluck('code').uniq
 
   def recent_with(codes)
     SupportSession.where(status: 'escalated', closed_at: AUTO_WINDOW.ago..).where.not(case_ticket_id: nil).where.not(id: @session.id)
@@ -59,6 +62,15 @@ class Support::Escalation
   end
 
   def portal = @portal ||= self.class.portal
+
+  # El caso lo lee el equipo de Kontrolya: en el idioma del portal de Dali, no en el de quien preguntó (F11).
+  # Sin idioma configurado, español (Portal#default_locale caería en inglés).
+  def in_portal_locale(&)
+    return I18n.with_locale(:es, &) if portal.config.to_h['default_locale'].blank?
+
+    PortalCommunity::ChatCase.in_locale(portal, &)
+  end
+
   def settings = portal.chat_case.to_h
   def account = portal.account
 

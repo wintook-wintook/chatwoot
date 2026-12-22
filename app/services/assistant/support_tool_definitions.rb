@@ -4,6 +4,9 @@
 module Assistant::SupportToolDefinitions
   D = Assistant::ToolDefinitions
 
+  KNOWN_SESSION = { type: 'integer',
+                    description: 'Solo si lo trajo support_check en ESTA plática; si no lo sabes, omítelo (se usa la revisión abierta)' }.freeze
+
   ALL = [
     D.fn('support_check',
          'Revisa por qué algo del sistema no le funciona al usuario y trae la causa, qué hacer y dónde. checks (uno o ' \
@@ -34,15 +37,15 @@ module Assistant::SupportToolDefinitions
          'Cómo terminó el problema, cuando el usuario lo dice. outcome: worked (ya quedó: finding_code del hallazgo cuyo ' \
          '«qué hacer» siguió, o solution_id de la solución pasada que usó; si fue otra cosa, note con lo que hizo), ' \
          'not_worked (probó una solución pasada y no sirvió: solution_id; la revisión sigue abierta) o gave_up (ya no quiere seguir).',
-         { session_id: { type: 'integer' }, outcome: { type: 'string', enum: %w[worked not_worked gave_up] },
-           finding_code: { type: 'string' }, solution_id: { type: 'integer' }, note: { type: 'string' } }, %w[session_id outcome]),
+         { session_id: KNOWN_SESSION, outcome: { type: 'string', enum: %w[worked not_worked gave_up] },
+           finding_code: { type: 'string' }, solution_id: { type: 'integer' }, note: { type: 'string' } }, %w[outcome]),
     D.fn('support_offer_case',
          'Ofrece levantar un caso a soporte cuando la revisión no encontró la causa, lo que sugeriste no funcionó o el usuario ' \
          'pide hablar con alguien. Trae los botones para que conteste; pregunta «¿Levanto un caso a soporte con lo que revisamos?».',
-         { session_id: { type: 'integer' } }, %w[session_id]),
+         { session_id: KNOWN_SESSION }),
     D.fn('support_escalate',
          'Levanta el caso a soporte con todo lo revisado. SOLO después de que el usuario dijo que sí (al botón o con sus ' \
          'palabras). note: lo que agregó el usuario, si dijo algo más.',
-         { session_id: { type: 'integer' }, note: { type: 'string' } }, %w[session_id])
+         { session_id: KNOWN_SESSION, note: { type: 'string' } })
   ].freeze
 end

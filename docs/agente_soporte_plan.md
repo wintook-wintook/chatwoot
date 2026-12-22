@@ -736,3 +736,42 @@ problema de verdad. Se propone hacerlo en F11 con OK.
 los casos de soporte usarían al primer Administrador de la cuenta 2. Conviene configurar el solicitante, el tipo de caso
 y el equipo en el Centro de ayuda › Comunidad › Casos.
 
+### F11 · Prueba real en dev (22/12/2026) — hecha
+
+**Cómo se probó:** script con preguntas del soporte diario contra chatwoot_dev, con la IA real. En el panel, Dali de
+la cuenta 2 con gpt-4o-mini (el modelo de la cuenta); en el Centro de ayuda, el portal de Dali (#422) con gpt-4o. Se
+anotó cada revisión que pidió Dali, lo que contestó y los tokens. Cinco corridas (la 1.ª del panel falló por el script).
+
+**Lo que salió y se corrigió**
+| # | Qué pasó | Arreglo |
+|---|---|---|
+| 1 | «No me llegan los correos» levantaba un **caso automático** por `system.mail.not_configured` (correos del sistema), que no tiene que ver; Dali solo decía «es falla nuestra» y tapaba lo real («Develop» sin correos desde el 19/11) | Automático solo con lo nuestro que bloquea (`AUTO_CODES`: colas, errores 500, IA de plataforma, cola de reparto); con `auto_case` Dali explica primero lo suyo |
+| 2 | Los correos del sistema salían en **todas** las respuestas | `System#call(mail:)`: solo si el problema va de avisos, invitaciones o contraseña |
+| 3 | Dali **inventaba el `session_id`** en el turno siguiente (era obligatorio en las definiciones) y caía en una revisión ya escalada: «ya está con soporte» sin caso | `session_id` opcional («si no lo sabes, omítelo»); uno que no es de una revisión abierta se ignora y se usa la abierta más reciente; «ya está con soporte» solo si no queda ninguna abierta |
+| 4 | Ofrecer el caso después de uno automático fallaba | Responde «esto ya está con soporte» (`already_raised`) sin abrir otro |
+| 5 | La campaña nombrada no se revisaba a fondo (la IA no mandó `campaign`) | Se busca la campaña cuyo nombre aparece en lo que escribió (`Assistant::SupportHints`) |
+| 6 | Botones «Revisa a fondo» de Correo y Telegram para un problema de WhatsApp | Primero (o solo) las bandejas del canal que nombró |
+| 7 | gpt-4o-mini contaba todas las bandejas aunque preguntara por correos | A la IA solo le llegan las del canal que nombró (la revisión guardada conserva todo) |
+| 8 | Caso con título en inglés («Support · …») cuando quien pregunta usa inglés | El caso se escribe en el idioma del portal de Dali (español si no tiene) |
+| 9 | Quedaban los botones «Sí / No» después de levantar el caso | `support_final_suggestions` los quita |
+| 10 | «No es algo que tú hayas hecho» dicho de una bandeja sin mensajes | Regla: solo de los hallazgos que lo dicen; y si nombró un canal, solo ese |
+
+**Lo que salió bien sin cambios:** permisos («eres Administrador, tienes acceso a exportar»), errores de pantalla
+(ninguno en 7 días → pide el dato), agente IA en la #648 («el seguimiento ya terminó»), «¿cómo creo una campaña?» sigue
+yendo a las guías, y en el portal: revisar → ofrecer con botones → «sí» → caso.
+
+**Nota del script:** la conversación se busca por el número que ve el usuario (#648), no por el id interno (18631).
+
+**Gasto:** ~0.82 M tokens de gpt-4o-mini y ~46 k de gpt-4o en las cinco corridas (aprox. 0.25–0.30 USD). Cada llamada
+de Dali en el panel manda ~84 k caracteres (96 funciones + reglas); soporte es ~8 % de eso. Reducirlo es aparte.
+
+**Quedó en dev (registros de prueba, cuenta 2):** revisiones de soporte #1–#20, casos #703–#708 en Tickets, pláticas
+del portal #4–#7 e hilos de Dali del usuario 1.
+
+**Sin probar en real:** elegir empresa con botones (D2: en dev nadie está en dos empresas), «probar sin guardar»,
+soluciones pasadas (aún no hay aprobadas) y un caso automático por falla nuestra real.
+
+**Pruebas:** +9 (deducción por texto, `session_id` inventado, caso en español, botones, correo del sistema). Todo lo
+relacionado: 361, 0 fallas. Una prueba fallaba a veces: el correo de fábrica con un nombre con acento en español;
+se fijaron los correos.
+

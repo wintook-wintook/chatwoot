@@ -48,7 +48,7 @@ class Assistant::Chat < Cases::Ai::BaseService
     end
     @thread.add_message(role: 'assistant', content: final_text(content, proposals),
                         proposals: proposals, navigate: navigate, cards: cards.first(MAX_CARDS),
-                        suggestions: suggestions.uniq.first(MAX_SUGGESTIONS), **turn_notes)
+                        suggestions: @tools.support_final_suggestions(suggestions.uniq).first(MAX_SUGGESTIONS), **turn_notes)
   end
 
   private

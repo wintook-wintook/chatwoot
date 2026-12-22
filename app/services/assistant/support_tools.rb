@@ -9,11 +9,11 @@
 # Todo con los permisos de quien pregunta (cada revisión los aplica). Se incluye en Assistant::Tools.
 module Assistant::SupportTools
   include Assistant::SupportCaseTools # F10: ofrecer y levantar el caso
+  include Assistant::SupportHints # F11: lo que se deduce de lo que escribió
 
   SUPPORT_TOOLS = %w[support_check support_try_record support_close support_offer_case support_escalate].freeze
   SUPPORT_CHECKS = %w[channel message ai_agent campaign permission screen system].freeze
   SUPPORT_MAX_FINDINGS = 14
-  SUPPORT_MAX_SUGGESTIONS = 3
 
   # «Algo no funciona» es soporte, no una pregunta de uso (Assistant::GuideTools.how_to?).
   def self.problem?(text) = Support::ProblemText.match?(text)
@@ -29,10 +29,10 @@ module Assistant::SupportTools
     session = support_session(args)
     reports = checks.map { |check| support_run(check, args) }
     reports.grep(Support::Report).each { |report| session.record!(report) }
-    { result: { session_id: session.id, reports: reports.map { |report| support_brief(report) },
+    { result: { session_id: session.id, reports: reports.map { |report| support_brief(support_only_named_channel(report, args)) },
                 past_solutions: session.suggestions.map { |solution| support_solution_brief(solution) },
                 auto_case: support_auto_case(session) }.compact,
-      suggestions: support_suggestions(reports) }
+      suggestions: support_suggestions(reports, args) }
   end
 
   def support_try_record(args)
@@ -94,7 +94,7 @@ module Assistant::SupportTools
     support_check_of(Support::Checks::AiAgent).call(conversation_id: args['conversation'], inbox_id: support_inbox(args))
   end
 
-  def support_run_campaign(args) = support_campaign(args['campaign'])
+  def support_run_campaign(args) = support_campaign(args['campaign'].presence || support_campaign_named_in(args))
 
   def support_run_permission(args)
     Support::Checks::Permissions.new(account: @account, user: @user, grant: @grant)
@@ -102,7 +102,11 @@ module Assistant::SupportTools
   end
 
   def support_run_screen(args) = Support::Checks::ScreenErrors.new(account: @account, user: @user, zone: @zone).call(days: support_days(args))
-  def support_run_system(args) = support_check_of(Support::Checks::System).call(inbox_id: support_inbox(args))
+
+  def support_run_system(args)
+    support_check_of(Support::Checks::System).call(inbox_id: support_inbox(args), mail: support_mail_topic?(args))
+  end
+
   def support_days(args) = (args['days'].presence || 7).to_i
 
   def support_check_of(klass) = klass.new(account: @account, user: @user, grant: @grant, zone: @zone)
@@ -137,9 +141,4 @@ module Assistant::SupportTools
   end
 
   # Del vistazo con problemas: «Revisa a fondo «Ventas»» para tocar.
-  def support_suggestions(reports)
-    reports.grep(Support::Report).flat_map(&:problems).select { |finding| finding.code.end_with?('.overview') }
-           .filter_map { |finding| finding.title[/«([^»]+)»/, 1] }.uniq.first(SUPPORT_MAX_SUGGESTIONS)
-           .map { |name| "Revisa a fondo «#{name}»" }
-  end
 end

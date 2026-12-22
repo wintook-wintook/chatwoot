@@ -99,7 +99,8 @@ class PortalCommunity::SupportAnswer < Cases::Ai::BaseService
     @chat.update!(support_session_id: session.id) if session
     return Result.new(content: ai_unavailable_text('portal_community.chat.unavailable'), choices: [], failed: true) if content.blank?
 
-    Result.new(content: content, choices: choices.uniq.first(Assistant::SupportTools::SUPPORT_MAX_SUGGESTIONS))
+    Result.new(content: content,
+               choices: tools.support_final_suggestions(choices.uniq).first(Assistant::SupportTools::SUPPORT_MAX_SUGGESTIONS))
   end
 
   def tools_for(member, text)

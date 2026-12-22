@@ -102,6 +102,7 @@ RSpec.describe Assistant::SupportTools do
       done = run('support_escalate', { 'note' => 'urge' })[:result]
       expect(done).to include(ok: true, raised: true, tell_user: include(admin.email))
       expect(SupportSession.find(session_id).case_ticket.account_id).to eq(kontrolya.id)
+      expect(tools.support_final_suggestions(['Otra', Assistant::SupportCaseTools::CASE_YES])).to eq(['Otra'])
     end
 
     it 'con una falla nuestra, support_check lo levanta solo y lo dice' do
@@ -109,6 +110,51 @@ RSpec.describe Assistant::SupportTools do
       result = run('support_check', { 'checks' => ['system'] })[:result]
       expect(result[:auto_case]).to include(raised: true, tell_user: include('falla nuestra'))
       expect(SupportSession.find(result[:session_id]).status).to eq('escalated')
+
+      expect { expect(run('support_offer_case', {})[:result]).to include(already_raised: true) }.not_to change(CaseTicket, :count)
+    end
+  end
+
+  # F11 (prueba real en dev): lo que se deduce de lo que escribió, sin depender de que la IA lo mande.
+  describe 'lo que se deduce de lo que escribió' do
+    def overview(name, kind) = Support::Finding.new(code: 'channel.x.overview', status: 'warn', title: "«#{name}» (#{kind})")
+
+    it 'los correos del sistema solo cuando el problema va de eso' do
+      allow(ActionMailer::Base).to receive(:delivery_method).and_return(:sendmail)
+      allow(File).to receive(:executable?).and_call_original
+      allow(File).to receive(:executable?).with(Support::Checks::System::SENDMAIL).and_return(false)
+      codes = lambda { |problem|
+        run('support_check', { 'checks' => ['system'], 'problem' => problem })[:result][:reports].first['findings'].pluck('code')
+      }
+
+      expect(codes.call('no me llegan los correos a mi bandeja')).not_to include('system.mail.not_configured')
+      expect(codes.call('no me llegan las invitaciones')).to include('system.mail.not_configured')
+    end
+
+    it 'revisa la campaña que nombró aunque la IA no la mande' do
+      create(:tracking_campaign, account: account, name: 'Promo Navidad')
+      report = run('support_check', { 'checks' => ['campaign'], 'problem' => 'mi campaña promo navidad no envía' })[:result][:reports].first
+      expect(report['target']).to include('Promo Navidad')
+    end
+
+    it 'los botones «Revisa a fondo» son del canal que nombró' do
+      reports = [Support::Report.new(check: 'channel',
+                                     findings: [overview('Ventas', 'Correo'), overview('Bot', 'Telegram'),
+                                                overview('Wa', 'WhatsApp')])]
+      expect(tools.send(:support_suggestions, reports, { 'problem' => 'no me funciona WhatsApp' })).to eq(['Revisa a fondo «Wa»'])
+      expect(tools.send(:support_suggestions, reports, { 'problem' => 'no estoy online' }).size).to eq(3)
+      only = tools.send(:support_only_named_channel, reports.first, { 'problem' => 'no me llegan los correos' })
+      expect(only.findings.map(&:title)).to eq(['«Ventas» (Correo)'])
+    end
+
+    it 'un session_id inventado no manda al caso de otra revisión: usa la abierta' do
+      escalated = SupportSession.open!(account: account, user: admin, problem: 'otra cosa')
+      escalated.update!(status: 'escalated', closed_at: Time.current)
+      open_id = run('support_check', { 'checks' => ['screen'] })[:result][:session_id]
+
+      run('support_close', { 'session_id' => escalated.id, 'outcome' => 'gave_up' })
+      expect(SupportSession.find(open_id).status).not_to eq('open')
+      expect(escalated.reload.status).to eq('escalated')
     end
   end
 end

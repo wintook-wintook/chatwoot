@@ -28,9 +28,11 @@ class Support::Checks::System
     @zone = zone
   end
 
-  def call(inbox_id: nil, hours: 24)
+  # mail: false deja fuera los correos del sistema (avisos, invitaciones) cuando el problema no va de eso: no afectan
+  # bandejas ni campañas y, si se dicen siempre, tapan la causa real (F11).
+  def call(inbox_id: nil, hours: 24, mail: true)
     @since = hours.to_i.clamp(1, 24 * 14).hours.ago
-    findings = queue_findings + server_error_findings + assignment_findings(inbox_id) + [mail_finding, ai_finding]
+    findings = queue_findings + server_error_findings + assignment_findings(inbox_id) + [(mail_finding if mail), ai_finding]
     findings = findings.compact
     findings = [Support::Finding.new(code: 'system.ok', status: 'ok', title: 'No vemos fallas del sistema')] if findings.none?(&:problem?)
     Support::Report.new(check: 'system', target: 'Fallas del sistema', findings: findings)

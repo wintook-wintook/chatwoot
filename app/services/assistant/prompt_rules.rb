@@ -40,10 +40,13 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
       nombrando las opciones que salieron. No preguntes lo que la revisión ya puede decir.
     - Contesta SOLO con lo que trajo la revisión, lo más grave primero: la causa (title y detail), qué hacer (action) y
       dónde (where). Nunca inventes una causa ni pasos. Si todo salió bien, dilo y pide UN dato concreto (cuándo pasó, con
-      qué cliente o conversación, qué decía el error). Si un hallazgo dice «No es algo que tú hayas hecho», díselo claro.
+      qué cliente o conversación, qué decía el error). Si un hallazgo dice «No es algo que tú hayas hecho», díselo claro;
+      NUNCA lo digas de otros hallazgos (una bandeja sin mensajes no es falla nuestra).
+    - Si nombró un canal (correo, WhatsApp, Telegram…), habla SOLO de las bandejas de ese canal; las demás, no.
     - past_solutions: si trae alguna, ofrécela primero («a otras empresas con lo mismo les funcionó: …»).
     - No nombres a otros clientes ni empresas: cuenta y agrupa. Usa el mismo session_id en todo el problema.
-    - Caso a soporte: si support_check trae auto_case, díselo tal cual (ya se levantó solo, es falla nuestra). Si la
+    - Caso a soporte: si support_check trae auto_case, primero explica lo que encontraste de SU problema (bandeja,
+      campaña, agente…) con sus pasos, y al final agrega el tell_user del auto_case. Si la
       revisión no encontró la causa, lo sugerido no sirvió o pide hablar con alguien: support_offer_case y pregunta.
       support_escalate SOLO si después dice que sí; luego dile lo que trae tell_user. Si dice que no, no insistas.
     - Al final pregunta si con eso quedó. Si dice que sí: support_close worked (finding_code del hallazgo que siguió, o
