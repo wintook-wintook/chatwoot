@@ -13,7 +13,7 @@ module Support::FixTicket
   def issue!(account:, user:, fix:, finding_code: nil, session_id: nil)
     token = SecureRandom.urlsafe_base64(18)
     data = { 'account_id' => account.id, 'user_id' => user.id, 'key' => fix['key'], 'params' => fix['params'].to_h,
-             'finding_code' => finding_code, 'session_id' => session_id }
+             'finding_code' => finding_code, 'session_id' => session_id, 'source' => fix['source'].presence || 'panel' }
     Redis::Alfred.setex(key(token), data.to_json, TTL.to_i)
     token
   end

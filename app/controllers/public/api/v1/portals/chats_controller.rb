@@ -118,7 +118,8 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     zone = ActiveSupport::TimeZone[params[:tz].to_s]
     result = PortalCommunity::SupportAnswer.new(portal: @portal, chat: chat, user: support_user, zone: zone).answer(question, history: history)
     chat.update!(questions_count: chat.questions_count + 1)
-    chat.messages.create!(role: 'assistant', content: result.content, answered: !result.failed, support: true, choices: result.choices)
+    chat.messages.create!(role: 'assistant', content: result.content, answered: !result.failed, support: true, choices: result.choices,
+                          fix_proposals: result.proposals.to_a)
   end
 
   def support_user = (@support_user ||= User.find_by(id: @visitor.user_id) if @visitor&.user_id)
@@ -198,9 +199,13 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     messages.map do |m|
       { id: m.id, role: m.role, content: m.content, answered: m.answered, rating: m.rating, attempt: m.attempt,
         retry_of_id: m.retry_of_id, has_case: m.case_ticket_id.present?, support: m.support, choices: m.choices,
+        fixes: fixes_json(m),
         sources: m.article_ids.filter_map { |id| source_json(articles[id]) } }
     end
   end
+
+  # F23: las tarjetas «Arreglar» sin la ficha ni la empresa (nunca salen al navegador).
+  def fixes_json(message) = message.fix_proposals.map { |fix| fix.except('payload', 'account_id') }
 
   def source_json(article)
     { title: article.title, url: "/hc/#{@portal.slug}/articles/#{article.slug}" } if article
