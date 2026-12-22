@@ -5,7 +5,8 @@
 #   «131047: Re-engagement message»                         (aviso de estado de Meta)
 #   '{"error":{"message":"…","type":"OAuthException","code":190}}'  (respuesta del envío)
 #
-#   Whatsapp::ErrorTranslator.translate(text) → { key:, code:, text: }
+#   Whatsapp::ErrorTranslator.translate(text) → { key:, code:, text:, title: }   (title: lo que dijo Meta, sin traducir;
+#   lo usa el agente de soporte, Support::ErrorCatalog)
 class Whatsapp::ErrorTranslator
   KEYS = {
     'window_24h' => [131_047, 470],
@@ -33,7 +34,7 @@ class Whatsapp::ErrorTranslator
     code, title = parse
     key = CODE_TO_KEY[code] || 'other'
     text = I18n.t("whatsapp_health.errors.#{key}", title: title.presence || I18n.t('whatsapp_health.errors.no_title'))
-    { key: key, code: code, text: text }
+    { key: key, code: code, text: text, title: title.presence }
   end
 
   private

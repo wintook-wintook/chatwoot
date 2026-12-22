@@ -402,3 +402,50 @@ sin aviso. No se cambió ese comportamiento; ahora queda registrado y Dali lo ex
 silencio + fallidos, chat del sitio, de un vistazo con permisos, WhatsApp Cloud a fondo, registro desde el job). Con
 las del lector de correo originales y todo el agente de soporte: 48, 0 fallas.
 
+### F4 · Capa ①: mensajes que no salieron (22/12/2026) — hecha
+
+**Antes de escribir:** en dev no hay ni un mensaje fallido (0 con `external_error`), así que los formatos salieron
+del código de cada canal:
+
+| Canal | Cómo guarda el error |
+|---|---|
+| WhatsApp (Cloud y los demás) | `131047: Re-engagement message` (aviso de Meta) o el JSON de Meta `{"error":{"code":190,…}}` |
+| Facebook / Instagram / SMS / Twilio | `código - mensaje` |
+| Telegram | `código, descripción` (403 cubre bloqueado, desactivado… → se distingue por el texto) |
+| LINE / TikTok / correo | el texto del error tal cual |
+
+**Qué se hizo**
+- `Support::ErrorCatalog` ahora entiende todos esos formatos:
+  - WhatsApp usa el `Whatsapp::ErrorTranslator` que ya existía (ahora también devuelve `title`, lo que dijo Meta).
+  - Si el código de Meta no está en el catálogo, sirve el texto por grupo del traductor (plantilla, pago…).
+  - `patterns` traduce por el texto cuando el código solo no basta (ventana de 24 h en Facebook e Instagram; Telegram
+    bloqueado, desactivado, chat no encontrado o token).
+  - Catálogo nuevo para Facebook (551, 190, 230), Instagram (190, 551), Telegram y Twilio (21211, 21610, 21408,
+    30003, 30005, 30006, 30007, 63016).
+  - Lo desconocido sale con el texto del proveedor (`message.<proveedor>.<código|unknown>`).
+- `Support::Checks::Messages` (revisión `message`): `call(days:, inbox_id:, contact_id:, conversation_id:)`.
+  - Junta los mensajes que no salieron por motivo, el más repetido primero (hasta 8 motivos, mira los últimos 500).
+  - Cada motivo dice cuántos, el último, en qué bandejas y en qué conversaciones (sus números #), con qué hacer.
+  - Avisa de los mensajes de WhatsApp que se quedaron «enviándose» más de 15 minutos (no salieron ni dieron error:
+    suele ser falla nuestra, lo que alimenta la capa ④).
+  - Solo lo que la persona ve: las bandejas donde está y las conversaciones de su rol (`grant.conversations`). No
+    cuenta notas privadas. D7: no nombra clientes; si pregunta por uno, se filtra por él (`contact_id`, como lo ve).
+  - Busca por el índice cuenta + fecha.
+
+**Cómo funciona (ejemplo)**
+```
+ "no salen mis mensajes de WhatsApp"
+   Messages(inbox_id: Ventas)
+     ✘ Pasaron más de 24 horas desde el último mensaje del cliente
+         3 mensajes, el último el 21/12 a las 10:05 · en «Ventas» · conversaciones #12, #15
+         → Para retomar la conversación, envía una plantilla aprobada.
+     ✘ La conexión con WhatsApp venció (190)  → Reconecta…
+     ⚠ 2 mensajes se quedaron «enviándose»     → Si siguen así, levanta un caso
+```
+
+**Pruebas**
+- `messages_spec.rb` (4): agrupar por motivo, Telegram por texto, filtrar por conversación y bandeja, «enviándose» y
+  nada, permisos, días y notas privadas.
+- `report_spec.rb`: catálogo de los 5 proveedores.
+- Con canales, permisos, pantalla, el traductor y el diagnóstico de WhatsApp y el lector de correo: 65, 0 fallas.
+
