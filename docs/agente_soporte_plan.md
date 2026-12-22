@@ -449,3 +449,42 @@ del código de cada canal:
 - `report_spec.rb`: catálogo de los 5 proveedores.
 - Con canales, permisos, pantalla, el traductor y el diagnóstico de WhatsApp y el lector de correo: 65, 0 fallas.
 
+### F5 · Capa ①: agente IA (22/12/2026) — hecha
+
+**Qué se hizo.** Se revisa lo mismo que decide si la IA contesta: `Message#analyze_for_active_trackings`, el
+coordinador 1.0 (`ContactTrackingResponseAnalyzerJob`) y `Motor2` / `Motor2::InboxRouter`.
+
+- `Support::AiAccountStatus`: ¿la cuenta tiene IA?
+  - Primero la falla guardada de OpenAI (`Kontrolya::AiHealth`): sin saldo, llave mala o falla de la IA de Kontrolya
+    (esta última no es culpa del cliente → caso).
+  - Si no hay falla, de dónde sale la IA (`Kontrolya::AiCourtesy`): su OpenAI; cortesía con días restantes (aviso con
+    3 o menos) y tope diario; cortesía terminada; o sin IA.
+- `Support::AiAttendance`: quién atiende una bandeja.
+  - 2.0: el agente prendido en `attend_inbox_ids`.
+  - 1.0: las automatizaciones activas con «asignar seguimiento» cuya condición de bandeja la incluye (sin condición,
+    valen para todas; respeta «no es igual a»).
+- `Support::Checks::AiAgent` (revisión `ai_agent`):
+  - **Sin nada:** la IA de la cuenta + quién atiende cada bandeja que la persona ve.
+  - **`inbox_id:`:** los agentes de esa bandeja; si tienen `<PENDIENTE:>` sin llenar, no contestan (con qué falta y
+    dónde se llena).
+  - **`conversation_id:`** (el número #):
+    - lo que calla a la IA en toda la conversación: campaña pausada o terminada con la IA apagada; el cliente pidió no
+      ser contactado; un vendedor ya la atendió;
+    - si no, quién la atiende: el seguimiento (2.0 en pausa = la atiende una persona; terminado: se completó, se
+      canceló o falló; `<PENDIENTE:>`); o el agente 2.0 de la bandeja (si una persona del equipo ya escribió, se hace
+      a un lado); o nadie («no tiene un agente IA», con cómo arreglarlo);
+    - el último mensaje del cliente: la respuesta de la IA con su traza (`AgentTester::Trace`, 8 renglones), o «no
+      tuvo respuesta» (pasados 3 min; si todo lo demás está bien, apunta a falla nuestra → capa ④).
+  - Solo bandejas y conversaciones que la persona ve.
+
+**Prueba en dev (solo lectura, cuenta de la bandeja «Develop»):** la bandeja «Develop» → «se asigna con una
+automatización «PRUEBA Flyer correo…»»; la conversación #648 → el seguimiento «PRUEBA Variables…» ya terminó (se
+completó) y la IA contestó el 26/10; el vistazo lista las 8 bandejas con su agente o «ningún agente».
+
+**Pendiente conocido:** en el 1.0, con el seguimiento terminado puede contestar BotSeller si está configurado; la
+revisión no lo menciona (BotSeller está fuera del agente de soporte por ahora).
+
+**Pruebas:** `ai_agent_spec.rb` (8: sin saldo, cortesía terminada, sin agente, quién atiende (2.0 y automatización),
+`<PENDIENTE:>`, campaña / pausa / terminado, última respuesta con traza o sin respuesta, permisos). Con todo el agente
+de soporte: 59, 0 fallas.
+
