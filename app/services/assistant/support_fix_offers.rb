@@ -2,7 +2,8 @@
 
 # Asistente (Dali) — agente de soporte · F19 (docs/agente_soporte_plan.md §10.2, D16): los hallazgos que traen arreglo
 # se vuelven tarjetas «Arreglar» (las mismas propuestas que esperan «Confirmar»). El modelo no las arma ni las ve por
-# dentro: salen de la revisión. Solo en el panel (D16b), solo si la persona puede (D16d) y si el problema sigue.
+# dentro: salen de la revisión. En el panel y, desde F23 (D17a), también en el chat del Centro de ayuda, con las mismas
+# reglas; solo si la persona puede (D16d) y si el problema sigue. La ficha recuerda desde dónde se pidió.
 # La tarjeta lleva una ficha de un solo uso (Support::FixTicket); Assistant::SupportFixRunner la cobra al confirmar.
 module Assistant::SupportFixOffers
   SUPPORT_MAX_FIXES = 3
@@ -17,8 +18,6 @@ module Assistant::SupportFixOffers
   end
 
   def support_fix_proposals(reports, session)
-    return [] if @support_source == 'portal'
-
     reports.grep(Support::Report).flat_map(&:findings).select { |finding| finding.fix && finding.problem? }
            .uniq(&:fix).first(SUPPORT_MAX_FIXES)
            .filter_map { |finding| support_fix_proposal(finding, session) }
@@ -28,7 +27,8 @@ module Assistant::SupportFixOffers
     fix = Support::Fixes.build(finding.fix['key'], account: @account, user: @user, grant: @grant, params: finding.fix['params'])
     return unless support_fix_offerable?(fix)
 
-    token = Support::FixTicket.issue!(account: @account, user: @user, fix: finding.fix, finding_code: finding.code, session_id: session.id)
+    token = Support::FixTicket.issue!(account: @account, user: @user, fix: finding.fix.merge('source' => @support_source || 'panel'),
+                                      finding_code: finding.code, session_id: session.id)
     preview = fix.preview
     { 'id' => SecureRandom.hex(6), 'type' => 'support_fix', 'payload' => { 'ticket' => token }, 'status' => 'pending',
       'labels' => support_fix_labels(fix, preview) }

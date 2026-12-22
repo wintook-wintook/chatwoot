@@ -72,7 +72,7 @@ module Assistant::SupportFixRunner
   def support_fix_log!(fix, data, change)
     SupportFixLog.create!(account: @account, user: @user, support_session_id: data['session_id'], fix_key: data['key'],
                           finding_code: data['finding_code'], params: fix.params, before: change[:before], after: change[:after],
-                          source: 'panel')
+                          source: data['source'].presence || 'panel')
   end
 
   # D16f: si funcionó (la revisión ya no lo ve), el «qué hacer» de ese hallazgo queda como solución aprobada.

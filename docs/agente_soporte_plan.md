@@ -1,6 +1,6 @@
 # Plan · Agente de soporte dentro de Dali
 
-Versión 1.4 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D15 confirmadas · **F0–F18 hechas** (v1.3 completa) · §10.2 D16 «Dali arregla»: D16a–D16f confirmadas como se recomendaron, **F19–F22 hechas**, sigue F23 (portal)
+Versión 1.4 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D15 confirmadas · **F0–F18 hechas** (v1.3 completa) · §10.2 D16 «Dali arregla»: D16a–D16f confirmadas como se recomendaron, **F19–F23 hechas** (v1.4 completa) · D17a–D17b confirmadas
 
 ## 1. Qué se quiere
 
@@ -1243,4 +1243,43 @@ ajena ya conocida (`assistant_portal_spec.rb:19`). Compila.
 **En dev (solo lectura):** a la cuenta 2 le saldría «Cambiar a quién asigna la regla «Soporte → Equipo Soporte»» ·
 «Equipo «Soporte Técnico» (ya no existe) → el que elijas» con la opción «infra qa», y «Publicar «¿Me tramitan mi
 cédula profesional?» en «Universidad Casauranc»».
+
+### D17 · El botón en el chat del Centro de ayuda (confirmadas 22/12/2026 como se recomendaron)
+
+- **D17a · Qué arreglos salen ahí.** **[Los mismos que en el panel, con las mismas reglas]** (lotes 1 y 2): la persona y
+  sus permisos son los mismos (sesión del panel) y el servidor lo revisa todo.
+- **D17b · Deshacer ahí.** **[Sí, igual que en el panel (24 h)]**.
+
+### F23 · «Arreglar» en el chat del Centro de ayuda (22/12/2026) — hecha
+
+```
+  chat del Centro de ayuda (sesión del panel)            servidor
+  ───────────────────────────────────────────            ──────────────────────────────────────────────────
+  «no me llegan los avisos»  ───────────────────────▶   SupportAnswer: revisa con la empresa de la plática
+                                                         la respuesta guarda sus tarjetas en fix_proposals
+  tarjeta: Qué · Cambia · Deshacer  ◀────────────────   (con la ficha y la empresa, que NO salen)
+  [Confirmar] (id de la tarjeta + opción) ──────────▶   ChatFixesController#confirm: su plática, su sesión,
+                                                         sus permisos HOY en esa empresa → SupportFixRunner
+  «Listo…» · [Deshacer] (24 h) ─────────────────────▶   #undo → bitácora con source «portal»
+```
+
+**Qué se hizo**
+- `support_fix_proposals` ya no se salta el portal; la ficha guarda desde dónde se pidió (`source`) y la bitácora lo
+  registra («portal» o «panel»).
+- `PortalCommunity::SupportAnswer` junta las tarjetas de las herramientas y les pone la empresa de la plática; la
+  respuesta las guarda en `portal_chat_messages.fix_proposals` (columna nueva). Al navegador van sin `payload` (la
+  ficha) ni `account_id`: aquí la ficha ni siquiera sale, a diferencia del panel.
+- `Public::Api::V1::Portals::ChatFixesController`: `POST /hc/:slug/chat/messages/:id/fixes/:fix_id/confirm`
+  (`{ choice?, tz? }`) y `/undo`. Solo con la sesión del panel, solo una respuesta de soporte de SU plática, la tarjeta
+  en el estado que toca; arma el `Assistant::Executor` con los permisos que la persona tiene HOY en esa empresa («Ya
+  no tienes acceso a esa empresa» si la sacaron).
+- `PortalChat.vue`: la tarjeta (Qué / Cambia / Deshacer, selector si hay que elegir, «Confirmar», luego el resultado
+  y «Deshacer» con su hora límite), con el estilo del chat del portal; textos en `portal_community.ui.fix_*`.
+
+**Pruebas:** `spec/controllers/public/api/v1/portals/chat_fixes_controller_spec.rb` (3): la tarjeta llega sin la ficha
+ni la empresa; confirmar arregla, la bitácora dice «portal» y no sirve dos veces; se deshace y la plática lo recuerda;
+otra persona, o quien ya no está en la empresa, no puede. `own_email_notices_spec.rb`: la prueba de D16b («en el portal
+no salen») cambió a D17a. Asistente + soporte + Centro de ayuda + Soluciones: 481, 1 falla ajena ya conocida
+(`assistant_portal_spec.rb:19`) y 5 previas de `articles_controller_spec`/`categories_controller_spec` públicos (fallan
+igual sin esta rama). Compila. Sin navegador.
 

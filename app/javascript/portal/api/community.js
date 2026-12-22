@@ -74,6 +74,24 @@ export default {
   restartChat(portalSlug) {
     return axios.post(`${base(portalSlug)}/chat/restart`);
   },
+  // Agente de soporte · F23: «Arreglar» / «Deshacer» de una tarjeta (solo va el id y la opción; la ficha no sale).
+  confirmFix(portalSlug, messageId, fixId, choice) {
+    let tz;
+    try {
+      tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    } catch (e) {
+      tz = undefined;
+    }
+    return axios.post(
+      `${base(portalSlug)}/chat/messages/${messageId}/fixes/${fixId}/confirm`,
+      { choice: choice || undefined, tz }
+    );
+  },
+  undoFix(portalSlug, messageId, fixId) {
+    return axios.post(
+      `${base(portalSlug)}/chat/messages/${messageId}/fixes/${fixId}/undo`
+    );
+  },
   forget(portalSlug) {
     return axios.delete(`${base(portalSlug)}/community/identity`);
   },
