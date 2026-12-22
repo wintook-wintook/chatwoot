@@ -15,7 +15,9 @@ module Assistant::SupportToolDefinitions
          'y qué contestó), campaign (campañas que no salen), permission (rol, áreas, acciones, bandejas y módulos: «no me ' \
          'deja», «no lo veo»), screen (los errores que le salieron en pantalla) y system (si es falla nuestra: colas ' \
          'atrasadas, reparto, errores del servidor) y automation (automatizaciones: apagada, condición inválida, qué acción ' \
-         'falló; con conversation, si corrió ahí y cuál condición no se cumplió). Sin bandeja / campaña / automatización / ' \
+         'falló; con conversation, si corrió ahí y cuál condición no se cumplió), knowledge (lo que sabe el agente: respuestas ' \
+         'predefinidas sin vectorizar, Docs/Hojas que no sincronizan o no se leen, conexión al ERP con error) y files ' \
+         '(espacio lleno, tipo o tamaño de archivo no permitido). Sin bandeja / campaña / automatización / ' \
          'conversación da un vistazo de todas. Trae ' \
          'session_id: pásalo en las siguientes llamadas del MISMO problema; y past_solutions: lo que a otras empresas les ' \
          'funcionó con lo mismo.',
@@ -26,6 +28,11 @@ module Assistant::SupportToolDefinitions
            conversation: { type: 'integer', description: 'Número de la conversación (#123)' },
            campaign: { type: 'string', description: 'Campaña: nombre o id' },
            automation: { type: 'string', description: 'Automatización: nombre o id' },
+           source: { type: 'string', description: 'knowledge: la fuente (Doc, hoja) o la conexión al ERP, por nombre' },
+           file_name: { type: 'string', description: 'files: el archivo que no sube (nombre.ext)' },
+           size_mb: { type: 'number', description: 'files: su tamaño en MB, si lo dijo' },
+           place: { type: 'string', enum: %w[chat document field], description: 'files: conversación, expediente/portal o evidencia de campo' },
+           channel: { type: 'string', enum: %w[whatsapp email sms], description: 'files: el canal, si era para mandarlo a un cliente' },
            contact_id: { type: 'integer', description: 'Contacto (solo si el usuario preguntó por un cliente)' },
            area: { type: 'string', enum: AccessRole::AREAS }, action: { type: 'string', enum: AccessRole::ACTIONS },
            module: { type: 'string', description: 'Módulo (clave de account_status)' },

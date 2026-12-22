@@ -834,3 +834,33 @@ lectura): el vistazo y una regla a fondo de la cuenta 2 leen bien las reglas rea
 **Nota:** al escribirla hubo ~2 min con un error de sintaxis en `automation_log.rb`; el log de dev no muestra que se haya
 cargado (ninguna automatización corrió en ese rato).
 
+### F14 · Conocimiento del agente y archivos (22/12/2026) — hecha
+
+**D15 aplicada como se recomendó** (el usuario dijo «continúa»): del ERP solo el último error guardado; Dali nunca se
+conecta a la base del cliente para revisar.
+
+**Qué se hizo**
+- `Support::ResourceStatus` (Redis, 30 días): el último resultado de lo que se consulta afuera y antes no dejaba rastro.
+  - **ERP:** `ExternalDb::QueryRunner#perform` lo anota (ok / error con el nombre de la consulta). Un parámetro mal dado
+    (`ParamError`) no cuenta: es del cliente, no de la conexión.
+  - **Hoja en vivo:** `SheetQueryService#refresh_if_live` lo anota (antes solo iba al log y seguía con la foto).
+- **Revisión `knowledge`** (`Support::Checks::Knowledge`, permiso de Agentes IA):
+  - respuestas predefinidas sin OpenAI, sin vectorizar o con falla y su motivo (`CannedResponseFinder#summary`, lo mismo
+    que la pantalla);
+  - fuentes (Docs, Hojas, foro): error al sincronizar con su motivo (ya lo guardaban los jobs), nunca sincronizadas,
+    vacías, atoradas sincronizando (>30 min), hoja en vivo que no se lee («usa la última foto del …»);
+  - conexiones al ERP: el error en palabras (usuario o contraseña · no llega al servidor · no encuentra la base · error
+    de la consulta) con el texto original; a fondo, «respondió el …» o «no hay consultas registradas».
+- **Revisión `files`** (`Support::Checks::Files`): el espacio (lleno → no se sube nada a mano; lo de los clientes sí
+  llega), el tope y los tipos del lugar (conversaciones / expediente / evidencias) y, con nombre y tamaño, si ESE archivo
+  entra (`UploadRules.error_for`, con el tope de la cuenta y del canal), en español.
+- **Dali:** `knowledge` y `files` en `support_check` (+ `source`, `file_name`, `size_mb`, `place`, `channel`) y sus reglas.
+  Las revisiones de la v1.3 viven en `Assistant::SupportMoreChecks`.
+
+**Pruebas:** `checks/knowledge_spec.rb` (3: predefinidas con motivo, Doc con error, nunca sincronizado, hoja en vivo;
+ERP sin registro → error en palabras al fallar una consulta real del runner → «respondió» → el parámetro mal dado no
+cuenta; sin acceso) y `checks/files_spec.rb` (2). Todo lo relacionado (más ERP, hojas y automatizaciones): 459, 0 fallas.
+En dev (solo lectura): la cuenta 2 sale «al día» y «catalogo.zip no entra: No se permiten archivos .zip…».
+
+**Sin tocar el baseline de estilo:** `sheet_query_service.rb` sigue con sus 18 observaciones de antes; `query_runner.rb` en 0.
+

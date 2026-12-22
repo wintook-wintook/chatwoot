@@ -10,9 +10,10 @@
 module Assistant::SupportTools
   include Assistant::SupportCaseTools # F10: ofrecer y levantar el caso
   include Assistant::SupportHints # F11: lo que se deduce de lo que escribió
+  include Assistant::SupportMoreChecks # v1.3 (F13+): automatizaciones, conocimiento, archivos…
 
   SUPPORT_TOOLS = %w[support_check support_try_record support_close support_offer_case support_escalate].freeze
-  SUPPORT_CHECKS = %w[channel message ai_agent campaign permission screen system automation].freeze
+  SUPPORT_CHECKS = %w[channel message ai_agent campaign permission screen system automation knowledge files].freeze
   SUPPORT_MAX_FINDINGS = 14
 
   # «Algo no funciona» es soporte, no una pregunta de uso (Assistant::GuideTools.how_to?).
@@ -92,12 +93,6 @@ module Assistant::SupportTools
 
   def support_run_ai_agent(args)
     support_check_of(Support::Checks::AiAgent).call(conversation_id: args['conversation'], inbox_id: support_inbox(args))
-  end
-
-  # F13: «mi automatización no hizo nada» (con la conversación, cuál condición no se cumplió).
-  def support_run_automation(args)
-    support_check_of(Support::Checks::Automations).call(rule: args['automation'].presence || support_automation_named_in(args),
-                                                        conversation: args['conversation'])
   end
 
   def support_run_campaign(args) = support_campaign(args['campaign'].presence || support_campaign_named_in(args))

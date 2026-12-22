@@ -1,0 +1,21 @@
+# frozen_string_literal: true
+
+# Asistente (Dali) — agente de soporte · revisiones de la v1.3 (docs/agente_soporte_plan.md §10.1, F13+). Cada una es
+# un support_run_<check> que Assistant::SupportTools#support_run llama por nombre. Se incluye en Assistant::SupportTools.
+module Assistant::SupportMoreChecks
+  private
+
+  # F14: lo que sabe el agente (fuentes, predefinidas, ERP) y archivos / espacio.
+  def support_run_knowledge(args) = support_check_of(Support::Checks::Knowledge).call(source: args['source'])
+
+  def support_run_files(args)
+    support_check_of(Support::Checks::Files).call(file_name: args['file_name'], size_mb: args['size_mb'], where: args['place'],
+                                                  channel: args['channel'])
+  end
+
+  # F13: «mi automatización no hizo nada» (con la conversación, cuál condición no se cumplió).
+  def support_run_automation(args)
+    support_check_of(Support::Checks::Automations).call(rule: args['automation'].presence || support_automation_named_in(args),
+                                                        conversation: args['conversation'])
+  end
+end
