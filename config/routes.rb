@@ -723,6 +723,7 @@ Rails.application.routes.draw do
             post :push_subscription
             post 'proposals/:id/confirm', action: :confirm
             post 'proposals/:id/cancel', action: :cancel
+            post 'proposals/:id/undo', action: :undo # agente de soporte F21: deshacer un arreglo
           end
           resources :case_tickets, only: [:index, :show, :create, :update] do
             # Plan-Trabajo-Campo R1 — reporte de servicio de la orden de trabajo

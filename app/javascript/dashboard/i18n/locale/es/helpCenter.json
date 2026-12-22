@@ -693,13 +693,15 @@
           "PENDING": "Por revisar",
           "REVIEW": "Fallaron",
           "APPROVED": "Aprobadas",
-          "DISCARDED": "Descartadas"
+          "DISCARDED": "Descartadas",
+          "FIXES": "Arreglos de Dali"
         },
         "EMPTY": {
           "PENDING": "No hay soluciones por revisar.",
           "REVIEW": "Ninguna aprobada está fallando.",
           "APPROVED": "Todavía no hay soluciones aprobadas.",
-          "DISCARDED": "No hay soluciones descartadas."
+          "DISCARDED": "No hay soluciones descartadas.",
+          "FIXES": "Dali todavía no ha arreglado nada con botón."
         },
         "SOURCE": {
           "catalog": "Del sistema",
@@ -729,7 +731,25 @@
           "DISCARD": "Solución descartada",
           "SAVE": "Texto guardado"
         },
-        "REVIEW_HINT": "Dejó de sugerirse sola porque falló más veces de las que funcionó. Corrige el texto y vuelve a aprobarla, o descártala."
+        "REVIEW_HINT": "Dejó de sugerirse sola porque falló más veces de las que funcionó. Corrige el texto y vuelve a aprobarla, o descártala.",
+        "FIX": {
+          "INTRO": "Lo que Dali arregló con botón y confirmación, quién lo pidió y cómo estaba antes.",
+          "BY": "Pidió {name}",
+          "ACCOUNT": "Empresa: {name}",
+          "UNDONE": "Deshecho {time}",
+          "BEFORE": "Antes",
+          "AFTER": "Después",
+          "CODE": "Hallazgo",
+          "KEYS": {
+            "resend_invitation": "Reenviar la invitación",
+            "retry_messages": "Reintentar mensajes",
+            "knowledge_resync": "Volver a sincronizar conocimiento",
+            "canned_retry": "Reintentar respuestas predefinidas",
+            "reset_assignment_queue": "Reacomodar el reparto",
+            "enable_csat": "Activar la encuesta CSAT",
+            "own_email_notices": "Encender sus avisos por correo"
+          }
+        }
       }
     }
   }

@@ -151,6 +151,25 @@ export default {
     };
   },
   computed: {
+    // Agente de soporte · F21: el arreglo se puede deshacer mientras no pasen sus 24 h.
+    canUndo() {
+      const result = this.proposal.result || {};
+      return (
+        this.type === 'support_fix' &&
+        !result.undone &&
+        !!result.undo_until &&
+        new Date(result.undo_until) > new Date()
+      );
+    },
+    undoUntil() {
+      const until = this.proposal.result && this.proposal.result.undo_until;
+      return until
+        ? new Date(until).toLocaleString(undefined, {
+            dateStyle: 'short',
+            timeStyle: 'short',
+          })
+        : '';
+    },
     type() {
       return this.proposal.type;
     },
@@ -367,6 +386,19 @@ export default {
       const call = proposal && proposal.result && proposal.result.call;
       if (proposal.type !== 'whatsapp_call' || !call) return;
       this.$store.dispatch('whatsappCalls/call', call);
+    },
+    // Agente de soporte · F21: «Deshacer» un arreglo reversible dentro de sus 24 h.
+    async undo() {
+      this.busy = true;
+      this.error = '';
+      try {
+        const { data } = await AssistantAPI.undo(this.proposal.id);
+        this.$emit('updated', data.proposal);
+      } catch (e) {
+        this.error = e.response?.data?.error || this.t('FAILED');
+      } finally {
+        this.busy = false;
+      }
     },
     async cancel() {
       this.busy = true;
@@ -1043,7 +1075,22 @@ export default {
       class="flex items-center gap-2 text-xs text-green-700 dark:text-green-400"
     >
       <fluent-icon icon="checkmark-circle" size="12" />
-      <span class="flex-1">{{ proposal.result.label }}</span>
+      <span class="flex-1">
+        {{ proposal.result.label }}
+        <span v-if="canUndo" class="block text-slate-500 dark:text-slate-400">
+          {{ t('UNDO_UNTIL', { time: undoUntil }) }}
+        </span>
+      </span>
+      <woot-button
+        v-if="canUndo"
+        size="small"
+        variant="smooth"
+        color-scheme="secondary"
+        :is-loading="busy"
+        @click="undo"
+      >
+        {{ t('UNDO') }}
+      </woot-button>
       <button
         v-if="proposal.result.path"
         class="p-0 bg-transparent border-0 cursor-pointer text-woot-600 hover:underline"

@@ -4,6 +4,7 @@
 #   GET   …/portals/:portal_id/support_solutions?view=pending|review|approved|discarded&page=
 #   PATCH …/portals/:portal_id/support_solutions/:id   { decision: approve|discard|save, title, steps }
 #         save corrige el texto de una aprobada sin cambiarle el estado.
+#   GET   …?view=fixes   F21 (D16e): la bitácora de lo que Dali arregló con botón (SupportFixLog), las más nuevas primero.
 class Api::V1::Accounts::PortalSupportSolutionsController < Api::V1::Accounts::BaseController
   VIEWS = %w[pending review approved discarded].freeze
   PER_PAGE = 25
@@ -12,12 +13,13 @@ class Api::V1::Accounts::PortalSupportSolutionsController < Api::V1::Accounts::B
   before_action :check_reviewer
 
   def index
+    return render(json: fixes_page) if params[:view] == 'fixes'
+
     view = params[:view].presence_in(VIEWS) || 'pending'
     scope = SupportSolution.where(status: view).order(order_for(view))
-    page = [params[:page].to_i, 1].max
     render json: { payload: scope.includes(:reviewed_by).offset((page - 1) * PER_PAGE).limit(PER_PAGE).map { |solution| row(solution) },
                    meta: { view: view, total: scope.count, per_page: PER_PAGE,
-                           counts: SupportSolution.where(status: VIEWS).group(:status).count } }
+                           counts: counts } }
   end
 
   def update
@@ -34,6 +36,21 @@ class Api::V1::Accounts::PortalSupportSolutionsController < Api::V1::Accounts::B
   end
 
   private
+
+  def counts = SupportSolution.where(status: VIEWS).group(:status).count.merge('fixes' => SupportFixLog.count)
+  def page = [params[:page].to_i, 1].max
+
+  def fixes_page
+    scope = SupportFixLog.order(id: :desc)
+    { payload: scope.includes(:account, :user).offset((page - 1) * PER_PAGE).limit(PER_PAGE).map { |log| fix_row(log) },
+      meta: { view: 'fixes', total: scope.count, per_page: PER_PAGE, counts: counts } }
+  end
+
+  def fix_row(log)
+    { id: log.id, fix_key: log.fix_key, finding_code: log.finding_code, account: log.account&.name, user: log.user&.name,
+      before: log.before, after: log.after, source: log.source, session_id: log.support_session_id,
+      created_at: log.created_at.to_i, undone_at: log.undone_at&.to_i }
+  end
 
   def portal
     @portal ||= Current.account.portals.find_by!(slug: params[:portal_id])

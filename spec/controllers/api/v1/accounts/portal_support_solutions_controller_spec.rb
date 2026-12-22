@@ -52,4 +52,20 @@ RSpec.describe 'Api::V1::Accounts::PortalSupportSolutions (soluciones que aprend
     get "/api/v1/accounts/#{kontrolya.id}/portals/#{other.slug}/support_solutions", headers: admin.create_new_auth_token, as: :json
     expect(response).to have_http_status(:forbidden)
   end
+
+  it 'F21: la vista «Arreglos» muestra la bitácora de lo que Dali arregló con botón' do
+    person = create(:user, account: company, name: 'Luis Acme')
+    SupportFixLog.create!(account: company, user: person, fix_key: 'enable_csat', finding_code: 'rules.surveys.csat_off',
+                          params: { 'inbox_id' => 1 }, before: { 'csat_survey_enabled' => false }, after: { 'csat_survey_enabled' => true })
+
+    get url, params: { view: 'fixes' }, headers: admin.create_new_auth_token
+    body = response.parsed_body
+    expect(body['meta']).to include('view' => 'fixes', 'total' => 1)
+    expect(body['meta']['counts']).to include('fixes' => 1)
+    expect(body['payload'].first).to include('fix_key' => 'enable_csat', 'user' => 'Luis Acme', 'account' => 'Acme',
+                                             'before' => { 'csat_survey_enabled' => false }, 'undone_at' => nil)
+
+    get url, params: { view: 'fixes' }, headers: agent.create_new_auth_token
+    expect(response).to have_http_status(:forbidden)
+  end
 end

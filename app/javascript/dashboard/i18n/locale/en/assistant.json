@@ -26,6 +26,8 @@
       "scheduled_message": "Scheduled message",
       "draft": "Draft",
       "CONFIRM": "Confirm",
+      "UNDO": "Undo",
+      "UNDO_UNTIL": "You can undo it until {time}.",
       "CANCEL": "No",
       "COPY": "Copy",
       "DONE": "Done",

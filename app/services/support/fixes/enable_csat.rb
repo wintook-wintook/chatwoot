@@ -15,6 +15,8 @@ class Support::Fixes::EnableCsat < Support::Fixes::Base
     { before: { 'csat_survey_enabled' => false }, after: { 'csat_survey_enabled' => true } }
   end
 
+  def undo!(before:, **) = inbox.update!(csat_survey_enabled: before['csat_survey_enabled'] == true)
+
   private
 
   def inbox = @inbox ||= account.inboxes.find_by(id: params['inbox_id'])

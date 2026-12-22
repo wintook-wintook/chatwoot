@@ -1,6 +1,6 @@
 # Plan · Agente de soporte dentro de Dali
 
-Versión 1.4 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D15 confirmadas · **F0–F18 hechas** (v1.3 completa) · §10.2 D16 «Dali arregla»: D16a–D16f confirmadas como se recomendaron, **F19 y F20 hechas**, sigue F21
+Versión 1.4 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D15 confirmadas · **F0–F18 hechas** (v1.3 completa) · §10.2 D16 «Dali arregla»: D16a–D16f confirmadas como se recomendaron, **F19–F21 hechas**, sigue F22
 
 ## 1. Qué se quiere
 
@@ -1191,4 +1191,24 @@ un impedimento nuevo lo frena al confirmar. Asistente + soporte: 413, 1 falla aj
 desacomodado; la invitación pendiente de «Agente Ventas» NO ofrece botón porque los correos del sistema están caídos
 (impedimento correcto). 7 bandejas con CSAT apagada: A5 sale al revisar por qué no llegó la encuesta de una conversación
 resuelta de esas bandejas.
+
+### F21 · Deshacer, bitácora en «Soluciones» y memoria (22/12/2026) — hecha
+
+**Deshacer (D16c).** Los reversibles (A5 encuesta CSAT, A6 tus avisos) devuelven `undo_until` (24 h) al confirmarse y
+la tarjeta muestra «Deshacer · puedes deshacerlo hasta …». `POST …/assistant/proposals/:id/undo` (solo propuestas
+`support_fix` ya hechas) → `Assistant::SupportFixRunner#run_support_fix_undo`: solo quien lo hizo, una vez, dentro de
+24 h, si el arreglo es reversible y si sigue teniendo el permiso; se deshace en una transacción con lo que guardó la
+bitácora y queda `undone_at`. A6 solo apaga los avisos que encendió el arreglo (lo que la persona cambió después a mano
+se respeta); A5 regresa la encuesta a como estaba.
+
+**Bitácora en «Soluciones» (D16e).** Nueva vista «Arreglos de Dali» (`?view=fixes`) en la misma pantalla y con el mismo
+permiso (revisores de Dali): cuándo, qué arreglo, quién lo pidió, empresa, antes → después, hallazgo y si se deshizo.
+
+**Memoria (D16f).** Si el arreglo funcionó (la revisión ya no lo ve), el «qué hacer» de ese hallazgo queda como solución
+aprobada (`Support::Solutions.learn_from_finding!`), sin cerrar la sesión (puede haber otros botones pendientes).
+
+**Pruebas:** `assistant_support_fix_spec.rb` +2 (deshacer una vez y no dos; se aprende la solución; pasadas 24 h no se
+deshace y no toca nada), `portal_support_solutions_controller_spec.rb` +1 (vista «Arreglos»; un agente no la ve),
+`lote1_spec.rb` (A5 se deshace). Asistente + soporte + Soluciones: 419, 1 falla ajena ya conocida
+(`assistant_portal_spec.rb:19`). Compila.
 

@@ -693,13 +693,15 @@
           "PENDING": "To review",
           "REVIEW": "Failing",
           "APPROVED": "Approved",
-          "DISCARDED": "Discarded"
+          "DISCARDED": "Discarded",
+          "FIXES": "Dali fixes"
         },
         "EMPTY": {
           "PENDING": "No solutions to review.",
           "REVIEW": "No approved solution is failing.",
           "APPROVED": "No approved solutions yet.",
-          "DISCARDED": "No discarded solutions."
+          "DISCARDED": "No discarded solutions.",
+          "FIXES": "Dali has not fixed anything with a button yet."
         },
         "SOURCE": {
           "catalog": "From the system",
@@ -729,7 +731,25 @@
           "DISCARD": "Solution discarded",
           "SAVE": "Text saved"
         },
-        "REVIEW_HINT": "It stopped being suggested because it failed more often than it worked. Fix the text and approve it again, or discard it."
+        "REVIEW_HINT": "It stopped being suggested because it failed more often than it worked. Fix the text and approve it again, or discard it.",
+        "FIX": {
+          "INTRO": "What Dali fixed with a button and confirmation, who asked for it and how it was before.",
+          "BY": "Asked by {name}",
+          "ACCOUNT": "Company: {name}",
+          "UNDONE": "Undone {time}",
+          "BEFORE": "Before",
+          "AFTER": "After",
+          "CODE": "Finding",
+          "KEYS": {
+            "resend_invitation": "Resend the invitation",
+            "retry_messages": "Retry messages",
+            "knowledge_resync": "Sync knowledge again",
+            "canned_retry": "Retry canned responses",
+            "reset_assignment_queue": "Reset assignment",
+            "enable_csat": "Turn on the CSAT survey",
+            "own_email_notices": "Turn on their email notices"
+          }
+        }
       }
     }
   }

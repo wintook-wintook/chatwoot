@@ -109,6 +109,9 @@ RSpec.describe 'Agente de soporte · Arreglar lote 1 (F20)' do # rubocop:disable
     expect(fix.apply!).to eq(before: { 'csat_survey_enabled' => false }, after: { 'csat_survey_enabled' => true })
     expect(inbox.reload.csat_survey_enabled).to be(true)
     expect(fix.needed?).to be(false)
+
+    fix.undo!(before: { 'csat_survey_enabled' => false }, after: { 'csat_survey_enabled' => true })
+    expect(inbox.reload.csat_survey_enabled).to be(false)
   end
 
   it 'el botón dice su propio «hecho» y no deja usarlo si apareció un impedimento' do

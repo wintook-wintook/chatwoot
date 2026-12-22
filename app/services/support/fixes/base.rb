@@ -5,6 +5,7 @@
 #   apply!     lo hace (dentro de una transacción) → { before:, after: } para la bitácora y deshacer
 #   blocker    por qué ahora no se puede aunque tenga permiso (p. ej. los correos del sistema caídos); nil si se puede
 #   done       lo que dice la tarjeta al terminar
+#   undo!(before:, after:)  (solo los reversible?, F21) lo regresa a como estaba, con lo que guardó la bitácora
 class Support::Fixes::Base
   attr_reader :account, :user, :grant, :params
 
@@ -22,4 +23,5 @@ class Support::Fixes::Base
   def reversible? = false
   def blocker = nil
   def done = 'Listo: ya quedó arreglado.'
+  def undo!(before:, after:) = raise(NotImplementedError)
 end

@@ -26,6 +26,8 @@
       "scheduled_message": "Mensaje programado",
       "draft": "Borrador",
       "CONFIRM": "Confirmar",
+      "UNDO": "Deshacer",
+      "UNDO_UNTIL": "Puedes deshacerlo hasta {time}.",
       "CANCEL": "No",
       "COPY": "Copiar",
       "DONE": "Hecho",

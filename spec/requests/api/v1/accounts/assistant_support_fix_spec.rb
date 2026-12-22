@@ -48,4 +48,30 @@ RSpec.describe 'Assistant API · Arreglar (F19)' do
     expect(response.parsed_body['error']).to include('ya venció o ya se usó')
     expect(SupportFixLog.count).to eq(0)
   end
+
+  it 'F21: se deshace una vez dentro de 24 h, y un arreglo que funcionó se aprende como solución' do
+    proposal = card
+    confirm(proposal)
+    result = response.parsed_body.dig('proposal', 'result')
+    expect(result['undo_until']).to be_present
+    expect(SupportSolution.approved.where(source: 'catalog').pluck(:codes)).to include(['access.notifications.email_off'])
+
+    post "#{base}/proposals/#{proposal['id']}/undo", headers: agent.create_new_auth_token, as: :json
+    expect(response.parsed_body.dig('proposal', 'result')).to include('undone' => true, 'label' => 'Deshecho: quedó como estaba.')
+    expect(setting.reload.selected_email_flags).to eq([])
+    expect(SupportFixLog.last.undone_at).to be_present
+
+    post "#{base}/proposals/#{proposal['id']}/undo", headers: agent.create_new_auth_token, as: :json
+    expect(response.parsed_body['error']).to include('ya se deshizo')
+  end
+
+  it 'F21: pasadas 24 h ya no se deshace' do
+    proposal = card
+    confirm(proposal)
+    SupportFixLog.last.update!(created_at: 25.hours.ago)
+    post "#{base}/proposals/#{proposal['id']}/undo", headers: agent.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response.parsed_body['error']).to include('24 horas')
+    expect(setting.reload.email_conversation_assignment).to be(true)
+  end
 end

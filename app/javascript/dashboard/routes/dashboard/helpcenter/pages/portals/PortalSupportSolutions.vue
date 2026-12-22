@@ -2,6 +2,7 @@
 // Agente de soporte · F12 (docs/agente_soporte_plan.md §7, D12): «Soluciones» del Centro de ayuda de Dali.
 // Lo que Dali aprendió de problemas resueltos: aprobar (corrigiendo el texto), descartar y ver cuántas veces funcionó.
 // Solo en el portal de Dali y para un administrador de su cuenta (la API lo vuelve a revisar).
+// F21 (D16e): la vista «Arreglos de Dali» muestra la bitácora de lo que arregló con botón (solo lectura).
 import Spinner from 'shared/components/Spinner.vue';
 import EmptyState from 'dashboard/components/widgets/EmptyState.vue';
 import TableFooter from 'dashboard/components/widgets/TableFooter.vue';
@@ -14,7 +15,7 @@ import { useRoute } from 'dashboard/composables/route';
 import { useI18n } from 'dashboard/composables/useI18n';
 import { computed, ref, watch } from 'vue';
 
-const VIEWS = ['pending', 'review', 'approved', 'discarded'];
+const VIEWS = ['pending', 'review', 'approved', 'discarded', 'fixes'];
 const I18N = 'HELP_CENTER.COMMUNITY_MODERATION.SOLUTIONS';
 
 const getters = useStoreGetters();
@@ -111,6 +112,15 @@ const isEditing = row => editingId.value === row.id;
 const canApprove = row => row.status !== 'approved';
 const canEdit = row => row.status !== 'discarded';
 const canDiscard = row => row.status !== 'discarded';
+const isFixes = computed(() => view.value === 'fixes');
+const fixName = row =>
+  t(`${I18N}.FIX.KEYS.${row.fix_key}`) === `${I18N}.FIX.KEYS.${row.fix_key}`
+    ? row.fix_key
+    : t(`${I18N}.FIX.KEYS.${row.fix_key}`);
+const brief = value =>
+  Object.entries(value || {})
+    .map(([key, item]) => `${key}: ${JSON.stringify(item)}`)
+    .join(' · ');
 </script>
 
 <template>
@@ -129,7 +139,7 @@ const canDiscard = row => row.status !== 'discarded';
       </woot-button>
     </div>
     <p class="px-4 pt-2 mb-0 text-sm text-slate-600 dark:text-slate-300">
-      {{ $t(`${I18N}.INTRO`) }}
+      {{ isFixes ? $t(`${I18N}.FIX.INTRO`) : $t(`${I18N}.INTRO`) }}
     </p>
     <p
       v-if="view === 'review'"
@@ -144,6 +154,57 @@ const canDiscard = row => row.status !== 'discarded';
       <Spinner />
     </div>
     <EmptyState v-else-if="!rows.length" :title="emptyTitle" />
+    <template v-else-if="isFixes">
+      <div
+        v-for="row in rows"
+        :key="row.id"
+        class="px-4 py-4 border-b border-slate-50 dark:border-slate-800"
+        :data-test="`fix-row-${row.id}`"
+      >
+        <div
+          class="flex flex-wrap items-center gap-2 text-sm text-slate-500 dark:text-slate-400"
+        >
+          <span
+            class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-100"
+          >
+            {{ row.source }}
+          </span>
+          <span>{{ when(row.created_at) }}</span>
+          <span v-if="row.user">
+            {{ $t(`${I18N}.FIX.BY`, { name: row.user }) }}
+          </span>
+          <span v-if="row.account">
+            {{ $t(`${I18N}.FIX.ACCOUNT`, { name: row.account }) }}
+          </span>
+          <span v-if="row.undone_at" class="text-amber-700 dark:text-amber-300">
+            {{ $t(`${I18N}.FIX.UNDONE`, { time: when(row.undone_at) }) }}
+          </span>
+        </div>
+        <p
+          class="mt-2 mb-0 text-base font-medium text-slate-800 dark:text-slate-100"
+        >
+          {{ fixName(row) }}
+        </p>
+        <p class="mt-1 mb-0 text-xs text-slate-600 dark:text-slate-300">
+          {{ $t(`${I18N}.FIX.BEFORE`) }}: {{ brief(row.before) }}
+        </p>
+        <p class="mt-1 mb-0 text-xs text-slate-600 dark:text-slate-300">
+          {{ $t(`${I18N}.FIX.AFTER`) }}: {{ brief(row.after) }}
+        </p>
+        <p
+          v-if="row.finding_code"
+          class="mt-1 mb-0 text-xs text-slate-500 dark:text-slate-400"
+        >
+          {{ $t(`${I18N}.FIX.CODE`) }}: {{ row.finding_code }}
+        </p>
+      </div>
+      <TableFooter
+        :current-page="page"
+        :total-count="total"
+        :page-size="perPage"
+        @pageChange="onPageChange"
+      />
+    </template>
     <template v-else>
       <div
         v-for="row in rows"
