@@ -90,6 +90,15 @@ en:
       chat_identify: 'To use the chat, confirm your email.'
       chat_close: 'Close'
       chat_limit: 'You reached today’s question limit. Come back tomorrow or talk to a person.'
+      fix_title: 'Fix'
+      fix_rows:
+        WHAT: 'What'
+        CHANGE: 'Change'
+        UNDO: 'Undo'
+      fix_confirm: 'Confirm'
+      fix_undo: 'Undo'
+      fix_undo_until: 'You can undo it until %{time}.'
+      fix_choose: 'Choose an option'
       errors:
         generic: 'Could not send it. Try again.'
         too_many: 'Too many attempts. Wait a few minutes.'

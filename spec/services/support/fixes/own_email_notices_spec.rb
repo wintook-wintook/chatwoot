@@ -51,10 +51,10 @@ RSpec.describe 'Agente de soporte · Arreglar (F19)' do # rubocop:disable RSpec/
     expect { executor.call('support_fix', { 'ticket' => theirs }) }.to raise_error(Assistant::Executor::Refused)
   end
 
-  it 'en el chat del Centro de ayuda no salen tarjetas (D16b)' do
+  it 'desde F23 (D17a) también salen en el chat del Centro de ayuda, y la bitácora dice «portal»' do
     tools.support_source = 'portal'
-    outcome = check!
-    expect(outcome[:proposals]).to eq([])
-    expect(outcome[:result]).not_to have_key(:fixes_offered)
+    ticket = check![:proposals].first['payload']['ticket']
+    executor.call('support_fix', { 'ticket' => ticket })
+    expect(SupportFixLog.last.source).to eq('portal')
   end
 end

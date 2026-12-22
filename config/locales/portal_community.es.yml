@@ -90,6 +90,15 @@ es:
       chat_identify: 'Para usar el chat, confirma tu correo.'
       chat_close: 'Cerrar'
       chat_limit: 'Llegaste al límite de preguntas de hoy. Vuelve mañana o habla con una persona.'
+      fix_title: 'Arreglo'
+      fix_rows:
+        WHAT: 'Qué'
+        CHANGE: 'Cambia'
+        UNDO: 'Deshacer'
+      fix_confirm: 'Confirmar'
+      fix_undo: 'Deshacer'
+      fix_undo_until: 'Puedes deshacerlo hasta %{time}.'
+      fix_choose: 'Elige una opción'
       errors:
         generic: 'No se pudo enviar. Intenta de nuevo.'
         too_many: 'Demasiados intentos. Espera unos minutos.'

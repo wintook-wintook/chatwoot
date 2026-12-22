@@ -7,6 +7,8 @@
 // servidor levanta el caso, se avisa debajo de la respuesta (D5).
 // Agente de soporte (docs/agente_soporte_plan.md F9): en el portal de Dali, «algo no me funciona» lo revisa con la cuenta
 // de su empresa; la respuesta puede traer botones (choices: «¿de cuál empresa?», «Revisa a fondo…») debajo de la última.
+// F23 (D17a–D17b): y tarjetas «Arreglar» (fixes) con lo que va a cambiar, la opción a elegir si hace falta, y luego
+// «Deshacer» durante 24 h. Del navegador solo sale el id de la tarjeta y la opción.
 import CommunityAPI from '../api/community';
 import CommunityIdentify from './CommunityIdentify.vue';
 import MessageFormatter from 'shared/helpers/MessageFormatter';
@@ -33,6 +35,9 @@ export default {
       question: '',
       sending: false,
       error: '',
+      fixBusy: '',
+      fixError: {},
+      fixChoice: {},
       thinkingKey: 'chat_thinking',
       // reasonFor: debajo de qué respuesta va «¿Qué faltó?»; reasonTarget: la respuesta con 👎 a la que se le pone el motivo
       reasonFor: null,
@@ -71,6 +76,57 @@ export default {
           this.translations
         );
       return typeof value === 'string' ? value : path;
+    },
+    // ---- F23: tarjetas «Arreglar» ----
+    fixKey(message, fix) {
+      return `${message.id}-${fix.id}`;
+    },
+    fixRows(fix) {
+      return (fix.labels && fix.labels.rows) || [];
+    },
+    fixOptions(fix) {
+      return (fix.labels && fix.labels.options) || [];
+    },
+    canUndoFix(fix) {
+      const result = fix.result || {};
+      return (
+        !result.undone &&
+        !!result.undo_until &&
+        new Date(result.undo_until) > new Date()
+      );
+    },
+    fixUntil(fix) {
+      return new Date(fix.result.undo_until).toLocaleString(undefined, {
+        dateStyle: 'short',
+        timeStyle: 'short',
+      });
+    },
+    async runFix(message, fix, undo) {
+      const key = this.fixKey(message, fix);
+      if (this.fixBusy) return;
+      this.fixBusy = key;
+      this.fixError = { ...this.fixError, [key]: '' };
+      try {
+        const { data } = undo
+          ? await CommunityAPI.undoFix(this.portalSlug, message.id, fix.id)
+          : await CommunityAPI.confirmFix(
+              this.portalSlug,
+              message.id,
+              fix.id,
+              this.fixChoice[key]
+            );
+        message.fixes = message.fixes.map(item =>
+          item.id === fix.id ? data.fix : item
+        );
+      } catch (e) {
+        const body = e && e.response && e.response.data;
+        this.fixError = {
+          ...this.fixError,
+          [key]: (body && body.error) || this.t('errors.generic'),
+        };
+      } finally {
+        this.fixBusy = '';
+      }
     },
     formatted(content) {
       return new MessageFormatter(content).formattedMessage;
@@ -339,6 +395,99 @@ export default {
                 class="text-base break-words max-w-none prose prose-slate dark:prose-invert prose-p:my-2 prose-ol:my-2 prose-ul:my-2 prose-li:my-1 text-slate-800 dark:text-slate-100"
                 v-html="formatted(message.content)"
               />
+
+              <div
+                v-for="fix in message.fixes || []"
+                :key="fix.id"
+                class="p-3 mt-3 border border-solid rounded-lg border-slate-200 dark:border-slate-700"
+                data-test="portal-chat-fix"
+              >
+                <p
+                  class="mb-2 text-xs font-medium tracking-wide uppercase text-slate-500 dark:text-slate-400"
+                >
+                  {{ t('fix_title') }}
+                </p>
+                <dl class="m-0 text-sm">
+                  <div
+                    v-for="[key, value] in fixRows(fix)"
+                    :key="key"
+                    class="flex gap-1"
+                  >
+                    <dt class="text-slate-500">{{ t(`fix_rows.${key}`) }}:</dt>
+                    <dd class="m-0 text-slate-800 dark:text-slate-100">
+                      {{ value }}
+                    </dd>
+                  </div>
+                </dl>
+                <template v-if="fix.status === 'pending'">
+                  <label
+                    v-if="fixOptions(fix).length"
+                    class="block mt-2 text-sm text-slate-700 dark:text-slate-200"
+                  >
+                    {{ fix.labels.question }}
+                    <select
+                      v-model="fixChoice[fixKey(message, fix)]"
+                      class="block w-full mt-1"
+                    >
+                      <option :value="undefined" disabled>
+                        {{ t('fix_choose') }}
+                      </option>
+                      <option
+                        v-for="option in fixOptions(fix)"
+                        :key="option.value"
+                        :value="option.value"
+                      >
+                        {{ option.label }}
+                      </option>
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    :disabled="
+                      !!fixBusy ||
+                      (fixOptions(fix).length > 0 &&
+                        !fixChoice[fixKey(message, fix)])
+                    "
+                    class="px-3 py-1.5 mt-3 text-sm font-medium border border-solid rounded-lg border-slate-800 bg-slate-800 text-white disabled:opacity-50 dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900"
+                    data-test="portal-chat-fix-confirm"
+                    @click="runFix(message, fix, false)"
+                  >
+                    {{ t('fix_confirm') }}
+                  </button>
+                </template>
+                <div
+                  v-else-if="fix.result"
+                  class="flex flex-wrap items-center gap-2 mt-2 text-sm text-green-700 dark:text-green-400"
+                >
+                  <span class="flex-1">
+                    {{ fix.result.label }}
+                    <span
+                      v-if="canUndoFix(fix)"
+                      class="block text-xs text-slate-500"
+                    >
+                      {{
+                        t('fix_undo_until').replace('%{time}', fixUntil(fix))
+                      }}
+                    </span>
+                  </span>
+                  <button
+                    v-if="canUndoFix(fix)"
+                    type="button"
+                    :disabled="!!fixBusy"
+                    class="px-3 py-1 text-sm border border-solid rounded-lg border-slate-300 text-slate-800 disabled:opacity-50 dark:border-slate-600 dark:text-slate-100"
+                    data-test="portal-chat-fix-undo"
+                    @click="runFix(message, fix, true)"
+                  >
+                    {{ t('fix_undo') }}
+                  </button>
+                </div>
+                <p
+                  v-if="fixError[fixKey(message, fix)]"
+                  class="mt-2 mb-0 text-sm text-red-600 dark:text-red-400"
+                >
+                  {{ fixError[fixKey(message, fix)] }}
+                </p>
+              </div>
 
               <div
                 v-if="

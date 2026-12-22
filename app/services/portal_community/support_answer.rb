@@ -5,9 +5,11 @@
 #   1. ¿Qué empresa? (D2) Si está en varias, se pregunta con un botón por empresa; el problema espera en la plática.
 #   2. Con la empresa: sus permisos ahí (Access::Grant) y las mismas herramientas que Dali en el panel
 #      (Assistant::SupportTools), con gpt-4o (D8). La revisión (SupportSession, source 'portal') queda en la plática.
+#   3. F23 (D17a): si la revisión ofrece arreglos, la respuesta trae sus tarjetas (Result#proposals); se confirman en
+#      Public::Api::V1::Portals::ChatFixesController.
 # Llave: la de Kontrolya, como el resto del chat del portal de Dali (PortalCommunity::ChatAnswer).
 class PortalCommunity::SupportAnswer < Cases::Ai::BaseService
-  Result = Struct.new(:content, :choices, :failed, keyword_init: true)
+  Result = Struct.new(:content, :choices, :failed, :proposals, keyword_init: true)
 
   MODEL = 'gpt-4o'.freeze
   MAX_ROUNDS = 5
@@ -99,7 +101,7 @@ class PortalCommunity::SupportAnswer < Cases::Ai::BaseService
     @chat.update!(support_session_id: session.id) if session
     return Result.new(content: ai_unavailable_text('portal_community.chat.unavailable'), choices: [], failed: true) if content.blank?
 
-    Result.new(content: content,
+    Result.new(content: content, proposals: @proposals,
                choices: tools.support_final_suggestions(choices.uniq).first(Assistant::SupportTools::SUPPORT_MAX_SUGGESTIONS))
   end
 
@@ -130,6 +132,8 @@ class PortalCommunity::SupportAnswer < Cases::Ai::BaseService
     args['session_id'] ||= open_session_id
     outcome = Assistant::SupportTools::SUPPORT_TOOLS.include?(name) ? tools.call(name, args) : { result: { error: 'función desconocida' } }
     choices.concat(Array(outcome[:suggestions]))
+    # F23: tarjetas «Arreglar» (D17a), con la empresa de la plática (solo en el servidor, como la ficha)
+    (@proposals ||= []).concat(Array(outcome[:proposals]).map { |fix| fix.merge('account_id' => @chat.support_account_id) })
     { role: 'tool', tool_call_id: call['id'], content: outcome[:result].to_json }
   rescue JSON::ParserError
     { role: 'tool', tool_call_id: call['id'], content: { error: 'argumentos inválidos' }.to_json }
