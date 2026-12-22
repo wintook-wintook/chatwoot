@@ -775,3 +775,31 @@ soluciones pasadas (aún no hay aprobadas) y un caso automático por falla nuest
 relacionado: 361, 0 fallas. Una prueba fallaba a veces: el correo de fábrica con un nombre con acento en español;
 se fijaron los correos.
 
+### F12 · Pantalla «Soluciones» para Kontrolya (22/12/2026) — hecha
+
+**Dónde:** Centro de ayuda › portal «Guías de Dali» › Comunidad › pestaña **«Soluciones»**. Solo aparece en el portal
+de Dali y para administradores; la API lo vuelve a revisar (`SupportSolution.reviewer?`: administrador de la cuenta dueña
+del portal).
+
+**Qué se hizo**
+- `Api::V1::Accounts::PortalSupportSolutionsController` (`…/portals/:slug/support_solutions`):
+  - `index?view=pending|review|approved|discarded`: conteo por estado y, por cada solución, su origen (del sistema o
+    escrita), tema, hallazgos, cuántas veces funcionó y falló, en cuántas empresas, cuándo se sugirió por última vez,
+    quién la revisó, y el problema que contó el usuario con su caso, si lo hubo. Aprobadas: las que más funcionan primero.
+  - `update decision=approve|discard|save`: aprobar (con título y pasos corregidos), descartar, o corregir el texto
+    de una ya aprobada sin cambiarle el estado.
+- `PortalSupportSolutions.vue`: cuatro vistas (Por revisar · Fallaron · Aprobadas · Descartadas), aprobar, corregir
+  texto, descartar y volver a aprobar; aviso en «Fallaron» (se retiró sola por fallar más de lo que funcionó).
+  Componentes nativos (`woot-button`, `woot-input`, `TableFooter`, `EmptyState`), como el reporte del chat.
+- **Casos pasados (§7):** al resolverse o cerrarse un caso ligado a revisiones de soporte, `Support::LearnFromCaseJob`
+  toma el motivo del cierre o, si no hay, la última nota interna de una persona (las automáticas como «También le
+  pasa a …» no cuentan) y la deja como solución **por revisar**. Una sola vez: la nota queda en la `resolution` de la
+  revisión, ligada a la solución. Callback en `CaseTicket` (solo encola si el caso tiene revisiones de soporte).
+
+**Pruebas:** `portal_support_solutions_controller_spec.rb` (3: listar con problema y conteos; aprobar corrigiendo,
+corregir aprobada, descartar; solo administrador y solo portal de Dali) y `learn_from_case_job_spec.rb` (2: nota de
+soporte → por revisar una sola vez, sin contar la automática; sin nota no aprende y otro caso ni se encola). Todo lo
+relacionado, más los modelos de `CaseTicket`: 397, 0 fallas. Compila («Compiled successfully»).
+
+**Sin probar en navegador** (como las demás fases).
+

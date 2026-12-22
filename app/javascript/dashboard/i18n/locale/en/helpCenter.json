@@ -624,7 +624,8 @@
         "REJECTED": "Rejected",
         "HIDDEN": "Hidden",
         "FEEDBACK": "Ratings",
-        "CHAT": "Chat"
+        "CHAT": "Chat",
+        "SOLUTIONS": "Solutions"
       },
       "KINDS": {
         "opinion": "Opinion",
@@ -685,6 +686,50 @@
         "EMPTY_DOWN": "No 👎 answers to review.",
         "TURNED_OFF": "This portal chat is off: what was asked while it was on is still here.",
         "CASE": "View case {folio}"
+      },
+      "SOLUTIONS": {
+        "INTRO": "What Dali learned from solved problems. Approved ones are suggested to other companies with the same problem; never include a company's data in the text.",
+        "VIEWS": {
+          "PENDING": "To review",
+          "REVIEW": "Failing",
+          "APPROVED": "Approved",
+          "DISCARDED": "Discarded"
+        },
+        "EMPTY": {
+          "PENDING": "No solutions to review.",
+          "REVIEW": "No approved solution is failing.",
+          "APPROVED": "No approved solutions yet.",
+          "DISCARDED": "No discarded solutions."
+        },
+        "SOURCE": {
+          "catalog": "From the system",
+          "written": "Written"
+        },
+        "TOPIC": "Topic",
+        "CODES": "Findings",
+        "PROBLEM": "Reported problem:",
+        "CASE": "Case",
+        "STEPS": "Steps",
+        "TITLE_FIELD": "Title",
+        "WORKED": "Worked {count}",
+        "FAILED": "Failed {count}",
+        "COMPANIES": "{count} companies",
+        "LAST_SUGGESTED": "Suggested {time}",
+        "REVIEWED_BY": "Reviewed by {name}",
+        "ACTIONS": {
+          "APPROVE": "Approve",
+          "DISCARD": "Discard",
+          "EDIT": "Edit text",
+          "SAVE": "Save",
+          "CANCEL": "Cancel",
+          "APPROVE_AGAIN": "Approve again"
+        },
+        "DONE": {
+          "APPROVE": "Solution approved",
+          "DISCARD": "Solution discarded",
+          "SAVE": "Text saved"
+        },
+        "REVIEW_HINT": "It stopped being suggested because it failed more often than it worked. Fix the text and approve it again, or discard it."
       }
     }
   }

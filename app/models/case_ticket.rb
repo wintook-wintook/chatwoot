@@ -242,6 +242,9 @@ class CaseTicket < ApplicationRecord
   belongs_to :case_type,         optional: true # @tickets_cases: tipo configurable por cuenta
   belongs_to :case_type_column,  optional: true # @tickets_cases — sub-estado (columna del Kanban por tipo)
   # proyecto@solicitudes (pieza 5, F4): un servicio movido a la columna «Pagado» queda en firme.
+  # Agente de soporte · F12: un caso de soporte resuelto o cerrado deja su solución por revisar (Support::LearnFromCaseJob).
+  after_update_commit -> { Support::LearnFromCaseJob.perform_later(id) },
+                      if: -> { saved_change_to_status? && (resolved? || closed?) && SupportSession.exists?(case_ticket_id: id) }
   after_update_commit -> { ContactTrackings::ServicePaidJob.perform_later(id) if metadata&.key?('servicio') },
                       if: :saved_change_to_case_type_column_id?
   belongs_to :affected_service,  class_name: 'CaseService',  optional: true # @tickets_cases 2B

@@ -624,7 +624,8 @@
         "REJECTED": "Rechazados",
         "HIDDEN": "Ocultos",
         "FEEDBACK": "Valoraciones",
-        "CHAT": "Chat"
+        "CHAT": "Chat",
+        "SOLUTIONS": "Soluciones"
       },
       "KINDS": {
         "opinion": "Opinión",
@@ -685,6 +686,50 @@
         "EMPTY_DOWN": "No hay respuestas con 👎 por revisar.",
         "TURNED_OFF": "El chat de este portal está apagado: aquí sigue lo que se preguntó cuando estaba prendido.",
         "CASE": "Ver caso {folio}"
+      },
+      "SOLUTIONS": {
+        "INTRO": "Lo que Dali aprendió de problemas resueltos. Las aprobadas se sugieren a otras empresas con el mismo problema; nunca lleves datos de una empresa en el texto.",
+        "VIEWS": {
+          "PENDING": "Por revisar",
+          "REVIEW": "Fallaron",
+          "APPROVED": "Aprobadas",
+          "DISCARDED": "Descartadas"
+        },
+        "EMPTY": {
+          "PENDING": "No hay soluciones por revisar.",
+          "REVIEW": "Ninguna aprobada está fallando.",
+          "APPROVED": "Todavía no hay soluciones aprobadas.",
+          "DISCARDED": "No hay soluciones descartadas."
+        },
+        "SOURCE": {
+          "catalog": "Del sistema",
+          "written": "Escrita"
+        },
+        "TOPIC": "Tema",
+        "CODES": "Hallazgos",
+        "PROBLEM": "Problema que contó:",
+        "CASE": "Caso",
+        "STEPS": "Pasos",
+        "TITLE_FIELD": "Título",
+        "WORKED": "Funcionó {count}",
+        "FAILED": "No funcionó {count}",
+        "COMPANIES": "{count} empresas",
+        "LAST_SUGGESTED": "Sugerida {time}",
+        "REVIEWED_BY": "Revisó {name}",
+        "ACTIONS": {
+          "APPROVE": "Aprobar",
+          "DISCARD": "Descartar",
+          "EDIT": "Corregir texto",
+          "SAVE": "Guardar",
+          "CANCEL": "Cancelar",
+          "APPROVE_AGAIN": "Volver a aprobar"
+        },
+        "DONE": {
+          "APPROVE": "Solución aprobada",
+          "DISCARD": "Solución descartada",
+          "SAVE": "Texto guardado"
+        },
+        "REVIEW_HINT": "Dejó de sugerirse sola porque falló más veces de las que funcionó. Corrige el texto y vuelve a aprobarla, o descártala."
       }
     }
   }
