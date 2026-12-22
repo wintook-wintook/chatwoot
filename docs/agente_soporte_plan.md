@@ -1,6 +1,6 @@
 # Plan · Agente de soporte dentro de Dali
 
-Versión 1.2 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D11 confirmadas · D12 recomendada · **F0 hecha**
+Versión 1.3 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D12 confirmadas · D13–D16 por confirmar · **F0–F10 hechas**, sigue F11
 
 ## 1. Qué se quiere
 
@@ -237,6 +237,70 @@ al siguiente que tenga lo mismo.
 
 Orden pensado para que lo más pedido llegue primero: F1–F3 ya contestan la mayoría de los casos del día a día.
 
+## 10.1 Ampliación v1.3 · más revisiones (F13–F18)
+
+Hoy Dali revisa canales, mensajes, agente IA, campañas, permisos, lo que salió en pantalla y fallas nuestras. La
+v1.3 cubre el resto del sistema. Cada revisión nueva es **una pieza más** con la misma forma (`Support::Report`): Dali
+ya sabe usarlas, preguntar, sugerir soluciones pasadas y levantar el caso, así que no cambia nada de F8–F10.
+
+```
+  «no me funciona X»
+          │
+          ▼
+  ┌─────────────── Dali · support_check(checks: [...]) ───────────────┐
+  │ YA (F1–F7)                    │ NUEVAS (v1.3)                       │
+  │  channel · message · ai_agent │  automation   (F13, requiere guardar)│
+  │  campaign · permission        │  knowledge    (F14)                  │
+  │  screen · system              │  calendar     (F15)                  │
+  │                               │  import       (F16, requiere guardar)│
+  │                               │  access       (F17)                  │
+  │                               │  module_rules (F18: tickets, embudo, │
+  │                               │   llamadas, centro de ayuda,         │
+  │                               │   encuestas)                         │
+  └───────────────────────────────┴──────────────────────────────────────┘
+          │  hallazgos (ok / warn / fail) con «qué hacer»
+          ▼
+  causa + pasos  ──▶  ¿funcionó? ──sí──▶ memoria de soluciones (§7)
+                                 └─no──▶ caso a soporte (F10)
+```
+
+**Dos tipos de revisión.** **(A)** El módulo ya guarda su estado: solo se lee. **(B)** Hoy falla sin dejar rastro:
+primero hay que empezar a guardar el error (como `Support::ImapStatus` en F3) y después leerlo. Lo de tipo B solo
+ve lo que pase **después** de instalarse.
+
+| Fase | Revisión (`check`) | Lo que dice el usuario | Qué revisa | Dato | Tipo |
+|---|---|---|---|---|---|
+| **F13** | `automation` | «mi automatización no hizo nada» | Si la regla está activa, el evento correcto y la bandeja; **por qué no se cumplió la condición** y qué acción falló, en sus últimas ejecuciones | nuevo: bitácora corta por regla (últimas 20 ejecuciones, 7 días; Redis o tabla, D13) | B |
+| **F14** | `knowledge` | «mi agente no sabe lo que le enseñé», «no lee mi Doc / Sheet», «no encuentra el producto» | Fuentes sin procesar o con error (`knowledge_sources.sync_status`), predefinidas sin vectorizar (`canned_responses.embedding_status`), permiso o liga rota de Google Docs/Sheets, conexión al ERP | lo existente + nuevo: último error de Docs/Sheets y de la conexión ERP (`external_db_connection`) | A + B |
+| **F15** | `calendar` | «mi tarea agendada no aparece en Google», «no veo el calendario de mi compañero» | `case_meetings.sync_status / sync_error`, token de Google vencido, calendario compartido | existente | A |
+| **F16** | `import` | «subí mi Excel y no entraron todos» | Qué filas se rechazaron y por qué (contactos, cobranza, demo) | nuevo: guardar filas rechazadas con su motivo en cada importación (`data_imports`, `receivable_imports`, `demo_imports`) | B |
+| **F17** | `access` | «mi compañero no recibió la invitación / no puede entrar», «no me llegan los avisos» | Invitación sin confirmar, cuenta suspendida, rol, preferencias de notificación, correos del sistema (F7) | existente | A |
+| **F18** | `module_rules` | «el caso no se asignó / no me avisó del vencimiento», «la conversación no pasó a la columna», «no me entra la llamada», «mi artículo no aparece», «no se mandó la encuesta» | Reglas de cada módulo en palabras: asignación y SLA de Tickets, regla del embudo de Oportunidades, llamadas activadas en Meta, artículo en borrador / sin categoría / otro idioma, disparador de encuesta | existente | A |
+
+Además, en todas: **archivos y espacio** («no puedo subir el archivo») con `UploadRules` y `StorageUsage`, y
+**plantillas de WhatsApp** («no se aprueba») con el motivo de Meta; entran en F14 y F3 respectivamente.
+
+**Orden recomendado** (lo más preguntado primero): F13 → F14 → F15 → F16 → F17 → F18. Cada una con su OK, como F0–F10.
+
+**Decisiones nuevas (por confirmar)**
+
+- **D13 · Bitácora de automatizaciones.** **[Redis con caducidad de 7 días, últimas 20 por regla]**, como el estado
+  del buzón de F3; o tabla en Postgres si se quiere historial largo.
+- **D14 · Importaciones.** **[Guardar solo las filas rechazadas y su motivo (máx. 500 por importación)]**; o guardar
+  todas las filas.
+- **D15 · Conexión ERP.** **[Solo leer el último error guardado al consultar]**; o que Dali haga una consulta de
+  prueba en vivo (más preciso, pero toca la base del cliente).
+- **D16 · ¿Dali arregla?** Hoy Dali **explica y guía**; no cambia nada en la cuenta. **[Más adelante, y solo arreglos
+  seguros con botón y confirmación]**: reintentar un mensaje fallido, reiniciar la cola de reparto, volver a procesar
+  una fuente de conocimiento. Nunca cambiar permisos, borrar ni tocar dinero.
+
+**Riesgos nuevos**
+
+- **Tipo B no ve el pasado:** lo de antes de instalarse no tiene rastro; Dali lo dice y no adivina.
+- **Bitácoras que crecen:** caducidad y topes fijos (D13, D14).
+- **Más funciones para el modelo:** se siguen agrupando en `support_check(checks: [...])`, no una función por módulo,
+  para no confundir al modelo.
+
 ## 11. Riesgos
 
 - **El modelo inventa la causa.** Solo cuenta hallazgos; sin hallazgo dice «no encontré la causa» y ofrece el caso.
@@ -256,6 +320,10 @@ Orden pensado para que lo más pedido llegue primero: F1–F3 ya contestan la ma
   IA; D9–D11 nuevas; fases reordenadas (F0–F11).
 - 22/12/2026 · v1.2: D1–D11 confirmadas. Nuevo §7 «Memoria de soluciones» (pedido del usuario: lo que se resuelve
   debe servir para sugerir la solución a otros; casos pasados y cómo se resolvieron), D12 y F12. F0 incluye la base.
+- 22/12/2026 · v1.3: §10.1 «Más revisiones» (pedido del usuario: diagnóstico para todas las funcionalidades):
+  automatizaciones (F13), conocimiento del agente (F14), agenda y Google (F15), importaciones (F16), acceso y avisos
+  (F17) y reglas de los módulos (F18); dos tipos de revisión (ya guardan estado / hay que empezar a guardar);
+  D13–D16 por confirmar, incluida D16 «¿Dali arregla?». F11 sigue antes que F13.
 
 ### F0 · Base y memoria de soluciones (22/12/2026) — hecha
 
