@@ -1,6 +1,6 @@
 # Plan · Agente de soporte dentro de Dali
 
-Versión 1.3 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D15 confirmadas · D16 por confirmar · **F0–F18 hechas** (v1.3 completa), queda D16
+Versión 1.4 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D15 confirmadas · **F0–F18 hechas** (v1.3 completa) · §10.2 plan de D16 «Dali arregla» (F19–F23, D16a–D16f por confirmar)
 
 ## 1. Qué se quiere
 
@@ -301,6 +301,114 @@ Además, en todas: **archivos y espacio** («no puedo subir el archivo») con `U
 - **Más funciones para el modelo:** se siguen agrupando en `support_check(checks: [...])`, no una función por módulo,
   para no confundir al modelo.
 
+## 10.2 Ampliación v1.4 · D16 «Dali arregla» (F19–F23) — solo plan
+
+Hasta la v1.3 Dali **explica y guía**: cada hallazgo dice dónde y cómo arreglarlo, y el usuario lo hace en su pantalla.
+La v1.4 agrega, **solo para arreglos seguros**, un botón «Arreglar» con confirmación. El modelo **nunca** arregla: no
+tiene una función para escribir. El arreglo lo propone la revisión (código, no IA), el usuario lo confirma con un clic
+y el servidor lo vuelve a validar antes de aplicarlo.
+
+### Cómo funciona
+
+```
+  revisión (Support::Checks::*)                      el usuario
+  ┌──────────────────────────────┐
+  │ hallazgo  + fix: { clave,    │   Dali escribe      ┌───────────────────────────────┐
+  │             datos }          │ ───────────────▶    │ «La regla X asigna a un equipo │
+  └──────────────┬───────────────┘                     │  que ya no existe»             │
+                 │ el servidor guarda el arreglo       │        [ Arreglar ]            │
+                 │ pendiente: ficha de un solo uso     └───────────────┬───────────────┘
+                 │ (Redis, 10 min, ligada a persona,                   │ clic
+                 │  cuenta y sesión de soporte)                        ▼
+                 ▼                                      ┌───────────────────────────────┐
+  POST …/support_fixes/:ficha  ◀──── confirmar ──────  │ Esto va a cambiar:             │
+                 │                                      │  regla «X»: equipo → «Ventas»  │
+                 ▼                                      │  [Cancelar]   [Sí, arreglar]   │
+  1. ¿sigue teniendo permiso? (el mismo de la pantalla) └───────────────────────────────┘
+  2. ¿el problema sigue ahí? (se vuelve a revisar)
+  3. aplicar (una transacción) y guardar el «antes» para deshacer
+  4. volver a correr la revisión → «Listo: ya no sale el problema»
+  5. bitácora (support_fix_logs) + nota en la sesión + memoria de soluciones
+```
+
+- **Ficha de un solo uso:** el botón no lleva qué cambiar; lleva una ficha. Lo que se aplica es lo que el servidor
+  guardó al revisar, así nadie puede mandar otro cambio con el mismo botón.
+- **Se vuelve a validar:** si en esos minutos alguien ya lo arregló o le quitaron el permiso, no se aplica y se dice.
+- **Confirmación con el cambio exacto:** qué se va a cambiar, en qué, y si se puede deshacer.
+- **Con los componentes nativos:** el botón en `AssistantChat.vue` (junto a las sugerencias) y la confirmación con el
+  modal de confirmación del sistema.
+
+### Catálogo de arreglos
+
+Salen de lo que ya encuentran las revisiones. «Deshacer» = se guarda el valor anterior.
+
+```
+  Lote 1 · un clic, sin elegir nada                       quién                     deshacer
+  ───────────────────────────────────────────────────────────────────────────────────────────
+  A1 Reenviar la invitación a un compañero (F17)          Administrador             —  (inocuo)
+     (si los correos del sistema están caídos, el botón no sale: no llegaría)
+  A2 Reintentar un mensaje que falló (F4)                 quien ve la conversación  —  (lo manda)
+     (muestra el texto y a quién; solo mensajes que el equipo ya escribió)
+  A3 Volver a sincronizar una fuente de conocimiento (F14) Agentes IA               —  (inocuo)
+     y reintentar las respuestas predefinidas con falla
+  A4 Reiniciar la cola de reparto de una bandeja (F7)     Administrador             —  (inocuo)
+  A5 Activar la encuesta CSAT de una bandeja (F18)        Administrador             sí, 24 h
+  A6 Encender tus propios avisos por correo apagados (F17) tú (son tuyos)           sí, 24 h
+
+  Lote 2 · hay que elegir algo (botones con opciones, como F9)
+  ───────────────────────────────────────────────────────────────────────────────────────────
+  B1 Regla de Tickets con persona / equipo que ya no existe (F18):   Administrador   sí, 24 h
+     «¿A quién asigna ahora?» → lista de equipos / personas de la cuenta
+  B2 Agregar una bandeja a la entrada de un embudo (F18):            Ventas         sí, 24 h
+     «¿A qué embudo?» → embudos con Movimiento automático
+  B3 Publicar un artículo en borrador (F18):                          quien edita    sí, 24 h
+     muestra título y portal; lo publica a la vista de todos
+```
+
+**Nunca se arregla con un botón** (se explica, como hoy):
+- permisos, roles y quién está en qué bandeja (p. ej. «a ti no te suena: no estás en esa bandeja»);
+- borrar cualquier cosa;
+- dinero: cobranza, precios, facturas, licencias;
+- lo que va a Meta, Google u otro servicio (activar llamadas, reconectar Google, plantillas): se manda a su pantalla;
+- mandarle algo nuevo a un cliente (A2 solo reintenta lo que el equipo ya escribió).
+
+### Seguridad (se suma a §8)
+
+```
+  ┌ El modelo no escribe ─── no hay función de arreglo para la IA; solo la revisión propone
+  ├ Ficha de un solo uso ─── 10 min, ligada a persona + cuenta + sesión; se gasta al usarla
+  ├ Mismo permiso ────────── el de la pantalla donde se arreglaría a mano (Access::Grant)
+  ├ Se vuelve a revisar ──── si ya no está el problema, no se toca nada
+  ├ Una transacción ──────── o se aplica todo o nada
+  ├ Deshacer ─────────────── los reversibles, 24 h, con el valor de antes
+  └ Bitácora ─────────────── quién, cuándo, qué cambió (antes → después), desde dónde (panel / portal)
+```
+
+### Decisiones D16a–D16f (la recomendada en **[negritas]**)
+
+- **D16a · Primer lote.** **[Lote 1 (A1–A6) primero; el lote 2 después]**; o los dos juntos.
+- **D16b · Dónde sale el botón.** **[Solo en el panel del sistema al principio]**; después en el chat del Centro de
+  ayuda (ese chat ya exige sesión, pero es el lugar más expuesto).
+- **D16c · Deshacer.** **[Botón «Deshacer» 24 h en los reversibles]**; o solo dejarlo en la bitácora.
+- **D16d · Quién arregla.** **[El mismo permiso que pide la pantalla donde se haría a mano]**; o solo Administradores.
+- **D16e · Bitácora.** **[Tabla `support_fix_logs` (persona, cuenta, arreglo, antes, después, sesión, deshecho); se
+  ve en la sesión y en «Soluciones» para los revisores de Dali]**; o solo en el registro del servidor.
+- **D16f · Memoria de soluciones.** **[Un arreglo que funcionó (la revisión ya no sale) cuenta como solución
+  aprobada para ese hallazgo]**; o que lo apruebe un revisor como las demás.
+
+### Fases
+
+| Fase | Qué | Depende de |
+|------|-----|-----------|
+| **F19** | Mecanismo: `fix` en `Support::Finding`, `Support::Fixes` (registro de arreglos: permiso, vista previa, aplicar, deshacer), ficha en Redis, `POST …/support_fixes/:ficha`, tabla `support_fix_logs`, botón + confirmación en el panel | D16b, D16d, D16e |
+| **F20** | Lote 1: A1–A6, cada uno con su prueba (permiso, ya arreglado, aplica, vuelve a revisar) | D16a |
+| **F21** | Deshacer (24 h) y la bitácora en «Soluciones»; memoria de soluciones | D16c, D16f |
+| **F22** | Lote 2: B1–B3 con opciones para elegir | D16a |
+| **F23** | El botón en el chat del Centro de ayuda | D16b |
+
+Cada fase, como las anteriores: con su OK, sus pruebas, prueba de solo lectura en dev y su registro en este .md. La
+primera vez que un arreglo escriba en la base de dev, se pide OK antes.
+
 ## 11. Riesgos
 
 - **El modelo inventa la causa.** Solo cuenta hallazgos; sin hallazgo dice «no encontré la causa» y ofrece el caso.
@@ -324,6 +432,9 @@ Además, en todas: **archivos y espacio** («no puedo subir el archivo») con `U
   automatizaciones (F13), conocimiento del agente (F14), agenda y Google (F15), importaciones (F16), acceso y avisos
   (F17) y reglas de los módulos (F18); dos tipos de revisión (ya guardan estado / hay que empezar a guardar);
   D13–D16 por confirmar, incluida D16 «¿Dali arregla?». F11 sigue antes que F13.
+- 22/12/2026 · v1.4: F13–F18 hechas. §10.2 plan de D16 «Dali arregla» (pedido del usuario): botón «Arreglar» con
+  confirmación solo para arreglos seguros, sin que la IA escriba; catálogo (lote 1 A1–A6, lote 2 B1–B3, lo que nunca),
+  D16a–D16f por confirmar y fases F19–F23.
 
 ### F0 · Base y memoria de soluciones (22/12/2026) — hecha
 
