@@ -634,8 +634,8 @@
         "question": "Pregunta"
       },
       "SOLUTION_BADGE": "Marcado como solución",
-      "ACCOUNT_PROBLEM": "Parece problema de cuenta",
-      "ACCOUNT_PROBLEM_HINT": "Suena a un problema de la cuenta de quien escribe: revisa que no traiga datos de su empresa antes de aprobarlo. Eso se resuelve en el chat, no en el foro.",
+      "ACCOUNT_PROBLEM": "Es de su cuenta",
+      "ACCOUNT_PROBLEM_HINT": "Suena a un problema o a una pregunta sobre la cuenta de quien escribe: revisa que no traiga datos de su empresa antes de aprobarlo. Eso se resuelve en el chat, no en el foro.",
       "IN_ARTICLE": "En el artículo:",
       "VIEW_PUBLIC": "Ver en el portal",
       "REPLY_TO": "En respuesta a {name}:",

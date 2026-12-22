@@ -100,7 +100,7 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
   def answer_and_save(chat, question)
     history = chat.messages.to_a
     chat.messages.create!(role: 'user', content: question)
-    return support_reply(chat, question, history) if support_user && PortalCommunity::SupportAnswer.applies?(@portal, chat, support_user, question)
+    return dali_reply(chat, question, history) if support_user && PortalCommunity::DaliAnswer.applies?(@portal, support_user)
 
     result = PortalCommunity::ChatAnswer.new(portal: @portal).answer(question, history: history, article: open_article)
     chat.update!(questions_count: chat.questions_count + 1)
@@ -113,13 +113,25 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     reply
   end
 
-  # Agente de soporte · F9: en el portal de Dali, «algo no me funciona» lo revisa con la cuenta de su empresa.
-  def support_reply(chat, question, history)
-    zone = ActiveSupport::TimeZone[params[:tz].to_s]
-    result = PortalCommunity::SupportAnswer.new(portal: @portal, chat: chat, user: support_user, zone: zone).answer(question, history: history)
+  # Preguntas sobre mi cuenta · D6 (docs/preguntas_de_mi_cuenta_plan.md F1b): en el portal de Dali, con sesión, un solo
+  # modelo decide entre las guías y revisar la cuenta de su empresa (PortalCommunity::DaliAnswer). Si contestó con guías
+  # (support false), su 👎 busca otra con ChatAnswer como siempre; si no supo, hueco y caso como siempre.
+  def dali_reply(chat, question, history)
+    result = PortalCommunity::DaliAnswer.new(portal: @portal, chat: chat, user: support_user, zone: visitor_zone, article: open_article)
+                                        .answer(question, history: history)
     chat.update!(questions_count: chat.questions_count + 1)
-    chat.messages.create!(role: 'assistant', content: result.content, answered: !result.failed, support: true, choices: result.choices,
-                          fix_proposals: result.proposals.to_a)
+    reply = chat.messages.create!(role: 'assistant', content: result.content, article_ids: result.article_ids.to_a,
+                                  answered: result.answered, support: result.support, choices: result.choices.to_a,
+                                  fix_proposals: result.proposals.to_a)
+    dali_unanswered(reply) unless reply.answered || result.failed || reply.support
+    reply
+  end
+
+  def visitor_zone = ActiveSupport::TimeZone[params[:tz].to_s]
+
+  def dali_unanswered(reply)
+    PortalCommunity::DaliGap.unanswered(@portal, reply)
+    PortalCommunity::ChatCase.new(@portal, reply).schedule_or_raise!
   end
 
   def support_user = (@support_user ||= User.find_by(id: @visitor.user_id) if @visitor&.user_id)

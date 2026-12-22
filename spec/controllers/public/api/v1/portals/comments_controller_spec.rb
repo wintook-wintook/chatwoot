@@ -172,13 +172,22 @@ RSpec.describe 'Centro de ayuda · Comunidad (comentarios públicos)', type: :re
     it 'si suena a problema de su cuenta lo invita al chat; el comentario se guarda y modera igual (D1)' do
       post comments_url, params: { kind: 'question', body: 'No me llegan los correos de mi bandeja' }
       expect(response).to have_http_status(:created)
-      expect(response.parsed_body).to include('support_hint' => true)
+      expect(response.parsed_body).to include('support_hint' => true, 'support_hint_kind' => 'problem')
       expect(PortalComment.last).to have_attributes(status: 'pending', body: 'No me llegan los correos de mi bandeja')
     end
 
+    it 'una pregunta sobre su cuenta también lo invita, con el otro texto (preguntas de mi cuenta F2, D4)' do
+      ['Cuales son mis cales de whatsapp', 'revisa /app/accounts/2/conversations/407'].each do |body|
+        post comments_url, params: { kind: 'question', body: body }
+        expect(response.parsed_body).to include('support_hint' => true, 'support_hint_kind' => 'account')
+      end
+    end
+
     it 'una pregunta de uso no lleva aviso' do
-      post comments_url, params: { kind: 'question', body: '¿Se puede copiar el vendedor?' }
-      expect(response.parsed_body).to include('support_hint' => false)
+      ['¿Se puede copiar el vendedor?', '¿Cómo conecto mi WhatsApp?'].each do |body|
+        post comments_url, params: { kind: 'question', body: body }
+        expect(response.parsed_body).to include('support_hint' => false, 'support_hint_kind' => nil)
+      end
     end
 
     it 'con el chat apagado no hay aviso (no habría a dónde mandarlo)' do

@@ -17,8 +17,8 @@ RSpec.describe 'Centro de ayuda · Arreglar desde el chat (F23)', type: :request
     call = { 'role' => 'assistant', 'content' => nil,
              'tool_calls' => [{ 'id' => 'c1', 'type' => 'function',
                                 'function' => { 'name' => 'support_check', 'arguments' => { checks: ['access'] }.to_json } }] }
-    allow_any_instance_of(PortalCommunity::SupportAnswer).to receive(:complete) # rubocop:disable RSpec/AnyInstance
-      .and_return(call, { 'role' => 'assistant', 'content' => 'Si quieres, lo arreglo: dale Confirmar.' })
+    replies = [call, { 'role' => 'assistant', 'content' => 'Si quieres, lo arreglo: dale Confirmar.' }]
+    allow_any_instance_of(PortalCommunity::DaliAnswer).to receive(:complete) { replies.shift } # rubocop:disable RSpec/AnyInstance
   end
 
   def sign_in_panel!(someone = user) = cookies['cw_d_session_info'] = someone.create_new_auth_token.to_json

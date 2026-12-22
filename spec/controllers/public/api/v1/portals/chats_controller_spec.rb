@@ -22,6 +22,13 @@ RSpec.describe 'Centro de ayuda · Comunidad (chat del portal)', type: :request 
       original.call(key)
     end
     allow_any_instance_of(PortalCommunity::ChatAnswer).to receive(:answer).and_return(answer) # rubocop:disable RSpec/AnyInstance
+    # docs/preguntas_de_mi_cuenta_plan.md F1b: en el portal de Dali con sesión contesta DaliAnswer (probado en su spec).
+    # Aquí se prueba lo del chat (límites, 👎, huecos, casos) con el modelo de artículos detrás, como si usara solo guías.
+    allow_any_instance_of(PortalCommunity::DaliAnswer).to receive(:answer) do |dali, question, history: []| # rubocop:disable RSpec/AnyInstance
+      guides = PortalCommunity::ChatAnswer.new(portal: portal).answer(question, history: history, article: dali.article)
+      PortalCommunity::DaliAnswer::Result.new(content: guides.content, article_ids: guides.article_ids, answered: guides.answered,
+                                              failed: guides.failed, support: false, choices: [])
+    end
   end
 
   after { redis_keys.uniq.each { |key| Redis::Alfred.delete(key) } }
@@ -214,13 +221,22 @@ RSpec.describe 'Centro de ayuda · Comunidad (chat del portal)', type: :request 
   describe 'soporte en el portal de Dali' do
     let(:beta) { create(:account, name: 'Beta') }
 
+    let(:replies) { [] }
+
+    def tool_reply(name, args = {})
+      { 'role' => 'assistant', 'content' => nil,
+        'tool_calls' => [{ 'id' => 'c1', 'type' => 'function', 'function' => { 'name' => name, 'arguments' => args.to_json } }] }
+    end
+
     before do
       create(:account_user, account: beta, user: user)
-      allow_any_instance_of(PortalCommunity::SupportAnswer).to receive(:complete) # rubocop:disable RSpec/AnyInstance
-        .and_return({ 'role' => 'assistant', 'content' => 'Tu bandeja pide reconectar.' })
+      allow_any_instance_of(PortalCommunity::DaliAnswer).to receive(:answer).and_call_original # rubocop:disable RSpec/AnyInstance
+      allow_any_instance_of(PortalCommunity::DaliAnswer).to receive(:complete) { replies.shift } # rubocop:disable RSpec/AnyInstance
+      allow(Support::Checks::System).to receive(:mail_down?).and_return(false)
     end
 
     it 'pregunta la empresa con botones, revisa al elegir y su 👎 no busca otra respuesta en los artículos' do
+      replies.push(tool_reply('necesito_empresa'), { 'role' => 'assistant', 'content' => 'Tu bandeja pide reconectar.' })
       sign_in_panel!
       post "#{url}/messages", params: { question: 'no me llegan los correos', tz: 'America/Mexico_City' }
       ask = response.parsed_body['message']
@@ -235,10 +251,24 @@ RSpec.describe 'Centro de ayuda · Comunidad (chat del portal)', type: :request 
       expect(response.parsed_body).to include('rating' => 'down', 'retry' => false)
     end
 
-    it 'una pregunta de uso sigue yendo a los artículos' do
+    it 'una pregunta de uso: el modelo busca en las guías, la cita y su 👎 sí busca otra (D6)' do
+      link = "/hc/#{portal.slug}/articles/#{article.slug}"
+      allow(PortalCommunity::ArticleSearch).to receive(:new).and_return(
+        instance_double(PortalCommunity::ArticleSearch, search: [PortalCommunity::ArticleSearch::Hit.new(article: article, solutions: [])])
+      )
+      replies.push(tool_reply('buscar_guias', { texto: 'facturar' }), { 'role' => 'assistant', 'content' => "Ve a Ventas › Facturas. #{link}" })
       sign_in_panel!
       post "#{url}/messages", params: { question: '¿Cómo facturo?' }
-      expect(response.parsed_body['message']).to include('content' => 'Ve a Ventas › Facturas.', 'support' => false)
+      expect(response.parsed_body['message']).to include('support' => false, 'answered' => true)
+      expect(PortalChatMessage.last).to have_attributes(article_ids: [article.id], support: false)
+    end
+
+    it 'si no supo (no_lo_se), cuenta como hueco de las guías' do
+      replies.push(tool_reply('no_lo_se'), { 'role' => 'assistant', 'content' => 'No lo sé.' })
+      sign_in_panel!
+      post "#{url}/messages", params: { question: '¿Cómo timbro con el SAT?' }
+      expect(response.parsed_body['message']).to include('answered' => false, 'support' => false)
+      expect(AssistantGuideGap.last).to have_attributes(question: '¿Cómo timbro con el SAT?')
     end
   end
 end

@@ -26,6 +26,13 @@ RSpec.describe 'Centro de ayuda · caso cuando el chat no sirvió', type: :reque
       original.call(key)
     end
     allow_any_instance_of(PortalCommunity::ChatAnswer).to receive(:answer).and_return(good) # rubocop:disable RSpec/AnyInstance
+    # docs/preguntas_de_mi_cuenta_plan.md F1b: en el portal de Dali con sesión contesta DaliAnswer; aquí se prueban los
+    # casos con el modelo de artículos detrás, como si usara solo guías.
+    allow_any_instance_of(PortalCommunity::DaliAnswer).to receive(:answer) do |dali, question, history: []| # rubocop:disable RSpec/AnyInstance
+      guides = PortalCommunity::ChatAnswer.new(portal: portal).answer(question, history: history, article: dali.article)
+      PortalCommunity::DaliAnswer::Result.new(content: guides.content, article_ids: guides.article_ids, answered: guides.answered,
+                                              failed: guides.failed, support: false, choices: [])
+    end
     cookies['cw_d_session_info'] = user.create_new_auth_token.to_json
   end
 

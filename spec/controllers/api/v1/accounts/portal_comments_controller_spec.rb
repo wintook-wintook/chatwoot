@@ -33,10 +33,12 @@ RSpec.describe 'Api::V1::Accounts::PortalComments (moderación de la Comunidad)'
 
     it 'marca los que suenan a problema de la cuenta de quien escribe (foro → chat, F2)' do
       comment!(body: 'No me llegan los correos de mi bandeja')
+      comment!(body: 'Cuales son mis cales de whatsapp')
       comment!
       get base_url, headers: admin.create_new_auth_token, as: :json
       marks = response.parsed_body['payload'].to_h { |comment| [comment['body'], comment['account_problem']] }
-      expect(marks).to eq('No me llegan los correos de mi bandeja' => true, 'Esto me ayudó' => false)
+      expect(marks).to eq('No me llegan los correos de mi bandeja' => true, 'Cuales son mis cales de whatsapp' => true,
+                          'Esto me ayudó' => false)
     end
 
     it 'filtra por estado' do
