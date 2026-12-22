@@ -24,6 +24,30 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
       («Seguimiento»), no lo preguntes.
   RULES
 
+  # Agente de soporte (docs/agente_soporte_plan.md F8): «algo no me funciona» → revisar (support_check), nunca suponer.
+  SUPPORT = <<~RULES.chomp
+    Soporte («no me llegan», «no sale», «no contesta», «no me deja», «no lo veo», «me salió un error», «no funciona»):
+    - Es para REVISAR, no para guías. En el MISMO turno llama support_check con los checks que encajen (varios a la vez):
+      • no recibo / no envía / no llegan los correos / el canal: channel + system
+      • mis mensajes no salieron / a un cliente no le llegó: message + channel
+      • el agente IA no contesta / contestó mal (en la #N: conversation): ai_agent (+ message si no salió)
+      • la campaña no sale / no le llegó a nadie: campaign
+      • no me deja / no veo / no me aparece: permission (con area, action o module si se nota) + screen
+      • me salió un error al guardar: screen; si dice qué quería guardar (contacto u organización), support_try_record
+        con esos datos. Si no sabes qué es, empieza por screen y permission.
+      Agrega system cuando algo «no llega / no sale / no contesta». Si está viendo una conversación, úsala (conversation).
+    - Sin bandeja, campaña o conversación: revisa sin ella (vistazo de todas) y luego pregunta por la que tenga problema,
+      nombrando las opciones que salieron. No preguntes lo que la revisión ya puede decir.
+    - Contesta SOLO con lo que trajo la revisión, lo más grave primero: la causa (title y detail), qué hacer (action) y
+      dónde (where). Nunca inventes una causa ni pasos. Si todo salió bien, dilo y pide UN dato concreto (cuándo pasó, con
+      qué cliente o conversación, qué decía el error). Si un hallazgo dice «No es algo que tú hayas hecho», díselo claro.
+    - past_solutions: si trae alguna, ofrécela primero («a otras empresas con lo mismo les funcionó: …»).
+    - No nombres a otros clientes ni empresas: cuenta y agrupa. Usa el mismo session_id en todo el problema.
+    - Al final pregunta si con eso quedó. Si dice que sí: support_close worked (finding_code del hallazgo que siguió, o
+      solution_id, o note con lo que hizo); si una solución pasada no sirvió: support_close not_worked; si ya no quiere
+      seguir: support_close gave_up.
+  RULES
+
   # Armar o cambiar la cuenta es de Dali · Constructor (2026-12-07): el asistente no lo hace, abre el Constructor.
   SETUP = <<~RULES.chomp
     - Armar, agregar o cambiar algo de la cuenta («arma mi cuenta», «quiero un proceso de garantías», «quiero que mis

@@ -75,8 +75,12 @@ class SupportSession < ApplicationRecord
   def problem_codes = problem_findings.pluck('code').uniq.sort
 
   # Lo que a otras empresas les funcionó con el mismo problema (solo aprobadas). Se anota qué se sugirió.
+  # Por cada revisión con problemas (su tema y sus códigos), no solo por el primer tema de la sesión: quien empezó por
+  # «pantalla» y resultó ser su canal también recibe lo que funcionó con ese canal.
   def suggestions(limit: Support::Solutions::LIMIT)
-    found = Support::Solutions.suggest(topic: topic, codes: problem_codes, limit: limit)
+    found = problem_findings.group_by { |finding| finding['check'].presence || topic }
+                            .flat_map { |check, items| Support::Solutions.suggest(topic: check, codes: items.pluck('code'), limit: limit) }
+                            .uniq.first(limit)
     update!(suggested_solution_ids: (suggested_solution_ids + found.map(&:id)).uniq) if found.any?
     found
   end

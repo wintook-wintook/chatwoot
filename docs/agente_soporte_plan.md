@@ -554,3 +554,48 @@ automático es F10.
 **Pruebas:** `system_spec.rb` (6: sin fallas, detenido, atrasada / sin atender, error repetido en otras empresas,
 reparto, correos del sistema). Nueva fábrica `support_error_event_row`. Todo el agente de soporte: 72, 0 fallas.
 
+### F8 · Dali en el panel: herramientas y reglas (22/12/2026) — hecha
+
+**Qué se hizo**
+- `Assistant::SupportTools` + `Assistant::SupportToolDefinitions`. Se llaman como las de navegación
+  (`Tools#call` → `public_send`) y devuelven `{ result:, suggestions: }`.
+  - `support_check(checks: [channel message ai_agent campaign permission screen system], problem, session_id,
+    inbox (nombre o id), conversation (#), campaign (nombre o id), contact_id, area, action, module, days)`:
+    - corre las revisiones pedidas; una que se niega (sin permiso, bandeja que no es suya) sale como `error` y no tumba
+      a las demás;
+    - las guarda en la `SupportSession` (nueva con lo que escribió, o la misma con `session_id`);
+    - trae `past_solutions` (lo que a otras empresas les funcionó);
+    - de un vistazo con problemas, sugiere para tocar «Revisa a fondo «Ventas»» (hasta 3).
+  - `support_try_record(kind, fields, id)`: probar a guardar sin guardar (F1).
+  - `support_close(session_id, outcome)`:
+    - `worked` aprende: `solution_id` de una sugerida → +1; `finding_code` → solución de catálogo aprobada; `note` →
+      escrita, por revisar;
+    - `not_worked` → −1 a la sugerida (la revisión sigue abierta);
+    - `gave_up` → sin resolver.
+- **Reglas** (`Assistant::PromptRules::SUPPORT`, antes de las de guías):
+  - qué checks según lo que cuenta;
+  - sin objetivo, primero el vistazo y luego preguntar con las opciones que salieron;
+  - contestar solo con lo que trajo la revisión (causa → qué hacer → dónde), nunca inventar;
+  - decir claro cuando es falla nuestra;
+  - ofrecer primero las soluciones pasadas;
+  - no nombrar clientes ni empresas;
+  - al final preguntar si quedó y cerrar.
+- **Guías vs. soporte:** `Assistant::SupportTools.problem?` reconoce «no llega / no sale / no contesta / no me deja /
+  no aparece / me salió un error / falla». Con eso, `GuideTools.how_to?` ya no obliga a buscar guías («¿por qué no me
+  deja exportar?» ahora se revisa con permisos, como dice §2). Se quitó «¿por qué no me deja…?» de la sección de guías
+  del prompt y se actualizó su prueba.
+
+**Defecto de F0 corregido:** `SupportSession#suggestions` buscaba soluciones solo con el tema de la primera revisión.
+Ahora busca por cada revisión con problemas (su tema y sus códigos): quien empezó por «pantalla» y resultó ser su
+canal también recibe lo que funcionó con ese canal.
+
+**Pruebas:** `support_tools_spec.rb` (6: está en las funciones y no fuerza guías, sesión nueva y reusada con bandeja por
+nombre y sugerencias, revisión que se niega, aprender y sugerir a otra empresa, sugerida que no sirvió y dejarlo,
+probar sin guardar). Todas las de Dali y del agente de soporte: 297, 0 fallas.
+
+**Ya fallaba antes (no es de F8):** `assistant_portal_spec.rb:19` espera los atajos sin `my_analysis` (otra rama
+agregó ese atajo).
+
+**Sin probar con la IA real** (gastaría OpenAI de la cuenta): falta ver a Dali elegir los checks y contestar con un
+problema de verdad. Se propone hacerlo en F11 con OK.
+

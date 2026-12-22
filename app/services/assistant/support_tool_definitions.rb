@@ -1,0 +1,40 @@
+# frozen_string_literal: true
+
+# Asistente (Dali) — agente de soporte (docs/agente_soporte_plan.md F8). Lo que hace vive en Assistant::SupportTools.
+module Assistant::SupportToolDefinitions
+  D = Assistant::ToolDefinitions
+
+  ALL = [
+    D.fn('support_check',
+         'Revisa por qué algo del sistema no le funciona al usuario y trae la causa, qué hacer y dónde. checks (uno o ' \
+         'varios): channel (bandejas: desconectada, correo que no lee el buzón, WhatsApp con Meta, último mensaje), message ' \
+         '(mensajes que no salieron y por qué), ai_agent (por qué no contesta el agente IA; en una conversación, qué lo calló ' \
+         'y qué contestó), campaign (campañas que no salen), permission (rol, áreas, acciones, bandejas y módulos: «no me ' \
+         'deja», «no lo veo»), screen (los errores que le salieron en pantalla) y system (si es falla nuestra: colas ' \
+         'atrasadas, reparto, errores del servidor). Sin bandeja / campaña / conversación da un vistazo de todas. Trae ' \
+         'session_id: pásalo en las siguientes llamadas del MISMO problema; y past_solutions: lo que a otras empresas les ' \
+         'funcionó con lo mismo.',
+         { checks: { type: 'array', items: { type: 'string', enum: Assistant::SupportTools::SUPPORT_CHECKS } },
+           problem: { type: 'string', description: 'El problema con sus palabras (solo la primera vez)' },
+           session_id: { type: 'integer', description: 'La revisión de este mismo problema, si ya hay' },
+           inbox: { type: 'string', description: 'Bandeja: nombre o id' },
+           conversation: { type: 'integer', description: 'Número de la conversación (#123)' },
+           campaign: { type: 'string', description: 'Campaña: nombre o id' },
+           contact_id: { type: 'integer', description: 'Contacto (solo si el usuario preguntó por un cliente)' },
+           area: { type: 'string', enum: AccessRole::AREAS }, action: { type: 'string', enum: AccessRole::ACTIONS },
+           module: { type: 'string', description: 'Módulo (clave de account_status)' },
+           days: { type: 'integer', description: 'Días hacia atrás (7 si no lo dice; hasta 30)' } }, %w[checks]),
+    D.fn('support_try_record',
+         '«No puedo guardar el contacto / la organización»: prueba guardarlo con esos datos SIN guardarlo y dice qué lo ' \
+         'impide (campo inválido, ya existe, permisos). kind: contact (name, email, phone_number, identifier) u organization ' \
+         '(name, tax_id, key, legal_name). id: si era editar uno que ya existe.',
+         { kind: { type: 'string', enum: %w[contact organization] }, fields: { type: 'object' }, id: { type: 'integer' },
+           session_id: { type: 'integer' }, problem: { type: 'string' } }, %w[kind fields]),
+    D.fn('support_close',
+         'Cómo terminó el problema, cuando el usuario lo dice. outcome: worked (ya quedó: finding_code del hallazgo cuyo ' \
+         '«qué hacer» siguió, o solution_id de la solución pasada que usó; si fue otra cosa, note con lo que hizo), ' \
+         'not_worked (probó una solución pasada y no sirvió: solution_id; la revisión sigue abierta) o gave_up (ya no quiere seguir).',
+         { session_id: { type: 'integer' }, outcome: { type: 'string', enum: %w[worked not_worked gave_up] },
+           finding_code: { type: 'string' }, solution_id: { type: 'integer' }, note: { type: 'string' } }, %w[session_id outcome])
+  ].freeze
+end
