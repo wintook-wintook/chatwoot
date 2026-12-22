@@ -26,15 +26,28 @@ module Assistant::SupportFixOffers
 
   def support_fix_proposal(finding, session)
     fix = Support::Fixes.build(finding.fix['key'], account: @account, user: @user, grant: @grant, params: finding.fix['params'])
-    return unless fix&.allowed? && fix.blocker.nil? && fix&.needed?
+    return unless support_fix_offerable?(fix)
 
     token = Support::FixTicket.issue!(account: @account, user: @user, fix: finding.fix, finding_code: finding.code, session_id: session.id)
     preview = fix.preview
     { 'id' => SecureRandom.hex(6), 'type' => 'support_fix', 'payload' => { 'ticket' => token }, 'status' => 'pending',
-      'labels' => { 'rows' => [['WHAT', preview[:what]], ['CHANGE', preview[:change]],
-                               ['UNDO', preview[:reversible] ? 'Sí: se guarda cómo estaba' : 'No hace falta']] } }
+      'labels' => support_fix_labels(fix, preview) }
   rescue StandardError => e
     Rails.logger.warn("[Support::Fix] #{finding.fix['key']}: #{e.message}")
     nil
+  end
+
+  # Puede, nada lo impide, el problema sigue y, si hay que elegir, hay de dónde.
+  def support_fix_offerable?(fix)
+    return false unless fix&.allowed? && fix.blocker.nil? && fix&.needed?
+
+    fix.options.nil? || fix.options.any?
+  end
+
+  # Lote 2 (F22): si hay que elegir, la tarjeta trae la pregunta y las opciones (las arma el servidor).
+  def support_fix_labels(fix, preview)
+    rows = [['WHAT', preview[:what]], ['CHANGE', preview[:change]], ['UNDO', preview[:reversible] ? 'Sí: se guarda cómo estaba' : 'No hace falta']]
+    options = fix.options&.map { |value, text| { 'value' => value.to_s, 'label' => text } }
+    { 'rows' => rows, 'question' => (fix.question if options), 'options' => options }.compact
   end
 end

@@ -1,6 +1,6 @@
 # Plan · Agente de soporte dentro de Dali
 
-Versión 1.4 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D15 confirmadas · **F0–F18 hechas** (v1.3 completa) · §10.2 D16 «Dali arregla»: D16a–D16f confirmadas como se recomendaron, **F19–F21 hechas**, sigue F22
+Versión 1.4 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D15 confirmadas · **F0–F18 hechas** (v1.3 completa) · §10.2 D16 «Dali arregla»: D16a–D16f confirmadas como se recomendaron, **F19–F22 hechas**, sigue F23 (portal)
 
 ## 1. Qué se quiere
 
@@ -359,7 +359,7 @@ Salen de lo que ya encuentran las revisiones. «Deshacer» = se guarda el valor 
   ───────────────────────────────────────────────────────────────────────────────────────────
   B1 Regla de Tickets con persona / equipo que ya no existe (F18):   Administrador   sí, 24 h
      «¿A quién asigna ahora?» → lista de equipos / personas de la cuenta
-  B2 Agregar una bandeja a la entrada de un embudo (F18):            Ventas         sí, 24 h
+  B2 Agregar una bandeja a la entrada de un embudo (F18):            Administrador  sí, 24 h
      «¿A qué embudo?» → embudos con Movimiento automático
   B3 Publicar un artículo en borrador (F18):                          quien edita    sí, 24 h
      muestra título y portal; lo publica a la vista de todos
@@ -1211,4 +1211,36 @@ aprobada (`Support::Solutions.learn_from_finding!`), sin cerrar la sesión (pued
 deshace y no toca nada), `portal_support_solutions_controller_spec.rb` +1 (vista «Arreglos»; un agente no la ve),
 `lote1_spec.rb` (A5 se deshace). Asistente + soporte + Soluciones: 419, 1 falla ajena ya conocida
 (`assistant_portal_spec.rb:19`). Compila.
+
+### F22 · Lote 2 de «Arreglar»: hay que elegir (22/12/2026) — hecha
+
+**Cómo se elige sin abrir un hueco.** El molde suma `options` ([[valor, texto], …] armadas por el servidor) y
+`question`. La tarjeta muestra la pregunta con un selector nativo y «Confirmar» se habilita al elegir; del navegador
+solo llega `choice`, y el servidor la acepta solo si está entre las opciones que él vuelve a armar al confirmar
+(`Support::Fixes::Base#choose!`; si no: «Elige una opción.» y no se toca nada). Si hay que elegir y no hay opciones
+(p. ej. ningún embudo con Movimiento automático), la tarjeta no sale.
+
+```
+  arreglo               sale de                                 quién                         elige
+  ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+  B1 rule_target        rules.tickets.rule_target_missing       Administrador                 equipo / persona
+     guarda el nombre, como la pantalla de reglas; deshacer solo si la regla sigue como la dejó el arreglo
+  B2 funnel_entry_inbox rules.funnel.no_board                   Administrador (*)             embudo
+     agrega la bandeja a la entrada; entran solas las conversaciones nuevas (la de ahora no se mueve)
+  B3 publish_article    rules.portal.draft                      Administrador o miembro del   — (solo confirma)
+                                                                Centro de ayuda
+```
+
+(*) El plan decía «Ventas», pero la pantalla de embudos solo deja editar al Administrador
+(`KanbanTypeProcessPolicy#update?`); por D16d manda el permiso de la pantalla. Corregido en el catálogo.
+
+**Pruebas:** `spec/services/support/fixes/lote2_spec.rb` (6): B1 la revisión lo ofrece con la pregunta y los equipos
+de la cuenta, un agente no; sin opción o con una inventada no cambia nada; con la elegida guarda el nombre y se deshace;
+si la regla cambió después, no se deshace · B2 ofrece los embudos, agrega la bandeja y se deshace; un agente no; sin
+embudos no sale · B3 publica sin preguntar, un agente no, y se deshace. Asistente + soporte + Soluciones: 425, 1 falla
+ajena ya conocida (`assistant_portal_spec.rb:19`). Compila.
+
+**En dev (solo lectura):** a la cuenta 2 le saldría «Cambiar a quién asigna la regla «Soporte → Equipo Soporte»» ·
+«Equipo «Soporte Técnico» (ya no existe) → el que elijas» con la opción «infra qa», y «Publicar «¿Me tramitan mi
+cédula profesional?» en «Universidad Casauranc»».
 

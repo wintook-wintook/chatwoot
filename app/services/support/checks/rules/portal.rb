@@ -51,8 +51,12 @@ class Support::Checks::Rules::Portal
 
     state = @article.draft? ? 'en borrador' : 'archivado'
     finding("rules.portal.#{@article.status}", 'fail', "Está #{state}: no sale en la portada ni en la búsqueda", where: WHERE,
-                                                                                                                 action: 'Ábrelo y dale «Publicar».')
+                                                                                                                 action: 'Ábrelo y dale «Publicar».',
+                                                                                                                 fix: publish_fix)
   end
+
+  # B3 (F22): solo el borrador se publica con el botón (uno archivado se archivó a propósito).
+  def publish_fix = (@article.draft? ? { key: 'publish_article', params: { article_id: @article.id } } : nil)
 
   def category_finding
     return if @article.category_id
@@ -81,5 +85,8 @@ class Support::Checks::Rules::Portal
             action: 'Si debe verse de entrada, súbelo en el orden de la categoría.')
   end
 
-  def finding(code, status, title, **opts) = Support::Finding.new(code: code, status: status, title: title, **opts.slice(:detail, :action, :where))
+  def finding(code, status, title,
+              **opts)
+    Support::Finding.new(code: code, status: status, title: title, **opts.slice(:detail, :action, :where, :fix))
+  end
 end

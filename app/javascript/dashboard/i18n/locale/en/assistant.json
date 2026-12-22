@@ -28,6 +28,7 @@
       "CONFIRM": "Confirm",
       "UNDO": "Undo",
       "UNDO_UNTIL": "You can undo it until {time}.",
+      "FIX_CHOOSE": "Choose an option",
       "CANCEL": "No",
       "COPY": "Copy",
       "DONE": "Done",

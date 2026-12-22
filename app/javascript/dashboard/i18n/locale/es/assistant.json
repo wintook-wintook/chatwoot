@@ -28,6 +28,7 @@
       "CONFIRM": "Confirmar",
       "UNDO": "Deshacer",
       "UNDO_UNTIL": "Puedes deshacerlo hasta {time}.",
+      "FIX_CHOOSE": "Elige una opción",
       "CANCEL": "No",
       "COPY": "Copiar",
       "DONE": "Hecho",

@@ -51,7 +51,8 @@ class Support::Checks::Rules::Funnel
     boards = @account.kanban_type_processes.where(auto_move: true).select { |board| board.entry_inbox?(@conversation.inbox_id) }
     if boards.empty?
       return finding('rules.funnel.no_board', 'warn', "Ningún embudo con «Movimiento automático» toma la bandeja «#{@conversation.inbox&.name}»",
-                     where: WHERE, action: 'Agrega esa bandeja a las de entrada del embudo.')
+                     where: WHERE, action: 'Agrega esa bandeja a las de entrada del embudo.',
+                     fix: { key: 'funnel_entry_inbox', params: { inbox_id: @conversation.inbox_id } })
     end
     return finding('rules.funnel.internal', 'ok', 'Su contacto es de tu empresa (uso interno): no entra a los embudos') if internal?
 
@@ -117,5 +118,8 @@ class Support::Checks::Rules::Funnel
             detail: 'Las reglas solo la llevan hacia adelante; mover a mano siempre gana.')
   end
 
-  def finding(code, status, title, **opts) = Support::Finding.new(code: code, status: status, title: title, **opts.slice(:detail, :action, :where))
+  def finding(code, status, title,
+              **opts)
+    Support::Finding.new(code: code, status: status, title: title, **opts.slice(:detail, :action, :where, :fix))
+  end
 end

@@ -10,7 +10,10 @@ module Support::Fixes
     'canned_retry' => 'Support::Fixes::CannedRetry', # A3
     'reset_assignment_queue' => 'Support::Fixes::ResetAssignmentQueue', # A4
     'enable_csat' => 'Support::Fixes::EnableCsat', # A5
-    'own_email_notices' => 'Support::Fixes::OwnEmailNotices' # A6 (piloto de F19)
+    'own_email_notices' => 'Support::Fixes::OwnEmailNotices', # A6 (piloto de F19)
+    'rule_target' => 'Support::Fixes::RuleTarget', # B1 (F22)
+    'funnel_entry_inbox' => 'Support::Fixes::FunnelEntryInbox', # B2 (F22)
+    'publish_article' => 'Support::Fixes::PublishArticle' # B3 (F22)
   }.freeze
 
   module_function

@@ -87,13 +87,20 @@ class Support::Checks::Rules::Tickets
     missing = Array(rule.actions).select { |action| ASSIGN.include?(action['type']) }.filter_map { |action| missing_target(action) }
     if missing.any?
       return finding('rules.tickets.rule_target_missing', 'fail', "La regla «#{rule.name}» asigna a alguien que ya no existe",
-                     detail: missing.join(' · '), where: RULES, action: 'Edítala y elige a la persona o el equipo de nuevo.')
+                     detail: missing.join(' · '), where: RULES, action: 'Edítala y elige a la persona o el equipo de nuevo.',
+                     fix: target_fix(rule))
     end
 
     failed = failed_condition(rule.conditions)
     return finding('rules.tickets.rule_matches', 'unknown', "La regla «#{rule.name}» sí aplica a este caso", detail: matches_detail) unless failed
 
     finding('rules.tickets.rule_not_matched', 'warn', "La regla «#{rule.name}» no aplicó", detail: failed, where: RULES)
+  end
+
+  # B1 (F22): la primera acción de asignar cuyo destino ya no existe.
+  def target_fix(rule)
+    index = Array(rule.actions).each_index.find { |i| ASSIGN.include?(rule.actions[i]['type']) && missing_target(rule.actions[i]) }
+    { key: 'rule_target', params: { rule_id: rule.id, index: index, type: rule.actions[index]['type'] } } if index
   end
 
   def matches_detail
@@ -177,5 +184,8 @@ class Support::Checks::Rules::Tickets
     finding("rules.tickets.#{key}", status, text[:title], detail: text[:detail], action: text[:action], where: where)
   end
 
-  def finding(code, status, title, **opts) = Support::Finding.new(code: code, status: status, title: title, **opts.slice(:detail, :action, :where))
+  def finding(code, status, title,
+              **opts)
+    Support::Finding.new(code: code, status: status, title: title, **opts.slice(:detail, :action, :where, :fix))
+  end
 end

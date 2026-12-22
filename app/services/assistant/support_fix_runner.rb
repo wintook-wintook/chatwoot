@@ -13,6 +13,7 @@ module Assistant::SupportFixRunner
     raise Assistant::Executor::Refused, 'Ese arreglo ya venció o ya se usó: vuelve a pedirme la revisión.' unless data
 
     fix = support_fix_ready!(data)
+    support_fix_choose!(fix, payload['choice'])
     return { 'label' => 'Ya estaba arreglado: no cambié nada.' } unless fix.needed?
 
     log = ActiveRecord::Base.transaction { support_fix_log!(fix, data, fix.apply!) }
@@ -21,11 +22,7 @@ module Assistant::SupportFixRunner
 
   # F21 (D16c): solo quien lo hizo, dentro de 24 h, una vez, y si sigue teniendo el permiso.
   def run_support_fix_undo(payload)
-    log = SupportFixLog.find_by(id: payload['fix_log_id'], account_id: @account.id, user_id: @user.id)
-    raise Assistant::Executor::Refused, 'No encontré ese arreglo.' unless log
-    raise Assistant::Executor::Refused, 'Ese arreglo ya se deshizo.' if log.undone_at
-    raise Assistant::Executor::Refused, 'Ya pasaron más de 24 horas: cámbialo a mano en su pantalla.' if log.created_at < UNDO_FOR.ago
-
+    log = support_fix_undoable_log!(payload['fix_log_id'])
     fix = Support::Fixes.build(log.fix_key, account: @account, user: @user, grant: @grant, params: log.params)
     raise Assistant::Executor::Refused, 'Ese arreglo no se puede deshacer.' unless fix&.reversible?
     raise Assistant::Executor::Refused, 'No tienes permiso para deshacerlo.' unless fix.allowed?
@@ -35,9 +32,20 @@ module Assistant::SupportFixRunner
       log.update!(undone_at: Time.current)
     end
     { 'label' => 'Deshecho: quedó como estaba.', 'fix_log_id' => log.id, 'undone' => true }
+  rescue ArgumentError => e
+    raise Assistant::Executor::Refused, e.message
   end
 
   private
+
+  def support_fix_undoable_log!(id)
+    log = SupportFixLog.find_by(id: id, account_id: @account.id, user_id: @user.id)
+    raise Assistant::Executor::Refused, 'No encontré ese arreglo.' unless log
+    raise Assistant::Executor::Refused, 'Ese arreglo ya se deshizo.' if log.undone_at
+    raise Assistant::Executor::Refused, 'Ya pasaron más de 24 horas: cámbialo a mano en su pantalla.' if log.created_at < UNDO_FOR.ago
+
+    log
+  end
 
   def support_fix_ready!(data)
     fix = Support::Fixes.build(data['key'], account: @account, user: @user, grant: @grant, params: data['params'])
@@ -45,6 +53,13 @@ module Assistant::SupportFixRunner
     raise Assistant::Executor::Refused, fix.blocker if fix.blocker
 
     fix
+  end
+
+  # Lote 2 (F22): del navegador solo cuenta la opción, y solo si es una de las que arma el servidor.
+  def support_fix_choose!(fix, value)
+    fix.choose!(value) if fix.options
+  rescue ArgumentError => e
+    raise Assistant::Executor::Refused, e.message
   end
 
   def support_fix_result(fix, log)
