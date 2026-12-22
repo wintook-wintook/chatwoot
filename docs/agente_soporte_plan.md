@@ -525,3 +525,32 @@ problemas.
 inscritos y omitidos y turno, fallas traducidas, envíos reales sin fallas, vistazo y permiso). Todo el agente de
 soporte: 66, 0 fallas.
 
+### F7 · Capa ④: ¿es falla nuestra? (22/12/2026) — hecha
+
+**Qué se hizo.** `Support::Checks::System` (revisión `system`, `call(inbox_id:, hours: 24)`). Cada falla nuestra
+dice «No es algo que tú hayas hecho: lo revisamos nosotros. Si te urge, levanta un caso a soporte» (D11). El caso
+automático es F10.
+
+- **Colas de trabajo (Sidekiq):**
+  - detenido del todo → no salen mensajes, no contesta la IA, no corren campañas;
+  - una cola con trabajo que ningún proceso atiende;
+  - atrasada > 5 min (aviso) o > 15 min (falla), dicho por lo que espera ahí (`QUEUES`: mensajes, respuestas de la
+    IA, campañas, correos del sistema…) y «sí se guardó; va a salir con retraso».
+- **Errores del servidor que se repiten:** 500 de la cuenta (capa ③, `SupportErrorEvent`) con 3 o más en el periodo,
+  en palabras («al crear el contacto»), y si también les pasa a otras empresas (sin decir cuáles).
+- **Reparto automático** (bandejas con auto-asignación que la persona ve):
+  - cola de turnos en Redis que no coincide con los colaboradores (el desajuste de `project_inbox_round_robin_desync`);
+  - conversaciones abiertas sin asignar (más de 10 min). Las de la IA no cuentan, porque se reparten cuando la IA las
+    entrega;
+  - si nadie de la bandeja está en línea, se dice que es por eso (no es falla nuestra), con qué hacer.
+- **Correos del sistema:** con `sendmail` y sin el programa, avisos, invitaciones y «olvidé mi contraseña» no
+  salen (las bandejas de correo no se afectan).
+- **IA de Kontrolya caída** (`AiHealth` = `platform`).
+- Sin problemas: «No vemos fallas del sistema».
+
+**Prueba en dev (solo lectura, cuenta 2):** sale `system.mail.not_configured`, lo mismo que se sabía de
+`diag/revision_correos`. Colas, reparto y errores del servidor, sin problemas.
+
+**Pruebas:** `system_spec.rb` (6: sin fallas, detenido, atrasada / sin atender, error repetido en otras empresas,
+reparto, correos del sistema). Nueva fábrica `support_error_event_row`. Todo el agente de soporte: 72, 0 fallas.
+
