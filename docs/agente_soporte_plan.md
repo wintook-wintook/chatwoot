@@ -945,3 +945,19 @@ real: en la cuenta 2 las reglas «Soporte → Equipo Soporte» y «SLA vencido �
 Técnico» y «Soporte Senior», que no existen (solo hay «infra qa»): nunca han podido asignar. Y ninguna regla avisa al
 vencer.
 
+### F18 · parte 2: Centro de ayuda (22/12/2026) — hecha
+
+**Qué se hizo** — `module_rules` con `rules_module: portal` y `article` (título o id;
+`Support::Checks::Rules::Portal`). Lo que decide la portada pública, contra ESE artículo:
+- el Centro de ayuda archivado (no se ve nada) · el artículo en borrador o archivado («Publicar»);
+- sin categoría (sale solo en «Sin categoría»; ese bloque sale en todos los idiomas);
+- su categoría en otro idioma: solo sale en …/hc/<portal>/<idioma>, la portada abre en el principal;
+- fuera de los primeros 5 de su categoría (estado «unknown»: sí está, al abrir la categoría y en la búsqueda);
+- si todo está bien: «Se ve en el Centro de ayuda …» con su liga.
+
+Hallado al leer el código (no se tocó, es del sistema): un borrador abre con su liga directa
+(`Public::…::ArticlesController#set_article` no filtra por publicado).
+
+**Pruebas:** `checks/rules/portal_spec.rb` (3). Todo lo relacionado: 353, 0 fallas. En dev (solo lectura): en «Guías de
+Dali» hay 32 borradores y 87 publicados; uno en borrador y uno visible salen bien, con su liga.
+
