@@ -1,6 +1,6 @@
 # Preguntas sobre mi cuenta — plan corto
 
-Versión 1.2 · 22/12/2026 · rama `feat/preguntas_de_mi_cuenta` (desde develop) · D1–D6 confirmadas · **F0 hecha** · F1 rehecha por D6 (D7–D9 por confirmar)
+Versión 1.2 · 22/12/2026 · rama `feat/preguntas_de_mi_cuenta` (desde develop) · D1–D9 confirmadas · **F0 y F1a hechas**, sigue F1b
 
 ## Qué pasó
 
@@ -180,4 +180,31 @@ sesión del sistema) hace lo mismo: **un solo modelo con las dos herramientas** 
 | F1b | `ChatsController`: en el portal de Dali con sesión, todo por `DaliAnswer`; 👎 de una respuesta de guías → `ChatAnswer` como hoy |
 | F1c | Prompt (reglas de arriba) y pruebas con el modelo simulado: uso → guías; cuenta → revisa; liga → revisa esa conversación; varias empresas → pregunta solo al revisar; «no supo» → hueco y caso |
 | F1d | Prueba real (D9), con OK |
+
+### D7–D9 confirmadas (22/12/2026) como se recomendaron
+
+### F1a · `PortalCommunity::DaliAnswer` (22/12/2026) — hecha
+
+```
+  DaliAnswer < SupportAnswer (hereda empresa, permisos, revisión SupportSession 'portal', tarjetas «Arreglar»)
+     herramientas que ve el modelo (gpt-4o):
+        empresa conocida (una sola o ya elegida) → buscar_guias · no_lo_se · support_check… (todas las de soporte)
+        varias y sin elegir (D7)                 → buscar_guias · no_lo_se · necesito_empresa
+     necesito_empresa (o intentar support_check sin empresa) → botones por empresa; la pregunta espera en
+        support_problem; al elegir, SupportAnswer#answer la retoma y la revisa
+     resultado: content · choices · proposals · article_ids (guías cuya liga quedó en la respuesta) ·
+                answered (false si llamó no_lo_se) · support (true si usó herramientas de la cuenta) · failed
+```
+
+- Prompt: uso → `buscar_guias` y solo lo que digan las guías, con la liga; su cuenta (qué tiene / cuáles / cuántos / cómo
+  está / le falla) → revisar ANTES de contestar, nunca mandar a Configuración sin revisar (#79); liga
+  `…/conversations/N` → revisar esa conversación, solo de la empresa elegida (D5); lo que no cubre ninguna revisión →
+  decirlo y dar el «dónde» como texto (D3); no sabe → `no_lo_se`. Si está leyendo una guía, «esto» es esa guía.
+- Todavía no lo usa el chat: eso es F1b.
+
+**Pruebas** (`spec/services/portal_community/dali_answer_spec.rb`, 8, modelo simulado): solo portal de Dali con sesión;
+uso → guías y fuente citada, sin revisión; «Cuales son mis cales de whatsapp» → support_check y revisión guardada;
+`no_lo_se` → answered false; sin OpenAI → failed; varias empresas: uso no pregunta empresa (y no se ofrece
+support_check), cuenta → botones, guarda la pregunta y al elegir la revisa; support_check sin empresa → botones.
+Con SupportAnswer, ChatAnswer y el controlador del chat: 38, 0 fallas.
 

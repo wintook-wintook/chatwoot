@@ -1,0 +1,115 @@
+require 'rails_helper'
+
+# docs/preguntas_de_mi_cuenta_plan.md F1 (D6): en el chat del Centro de ayuda de Dali un solo modelo decide entre las
+# guías y revisar la cuenta. OpenAI simulado: cada respuesta del modelo sale de `replies`.
+RSpec.describe PortalCommunity::DaliAnswer do
+  let(:kontrolya) { create(:account) }
+  let(:portal) { create(:portal, slug: Assistant::GuidePublisher.portal_slug, account: kontrolya, config: { allowed_locales: %w[es] }) }
+  let(:acme) { create(:account, name: 'Acme') }
+  let(:user) { create(:user, account: acme, role: :administrator, name: 'Pedro') }
+  let(:chat) { portal.portal_chats.create!(account: kontrolya, visitor_key: "u#{user.id}", user_id: user.id) }
+  let(:service) { described_class.new(portal: portal, chat: chat, user: user) }
+  let(:replies) { [] }
+  let(:sent) { [] }
+  let!(:guide) do
+    create(:article, portal: portal, account: kontrolya, author: create(:user, account: kontrolya), title: 'Conectar WhatsApp',
+                     content: 'Para conectar tu WhatsApp ve a Configuración › Bandejas de Entrada › Agregar bandeja.',
+                     meta: { 'tags' => %w[whatsapp conectar bandeja] })
+  end
+
+  def text_reply(content) = { 'role' => 'assistant', 'content' => content }
+
+  def tool_reply(name, args = {})
+    { 'role' => 'assistant', 'content' => nil,
+      'tool_calls' => [{ 'id' => "c#{name}", 'type' => 'function', 'function' => { 'name' => name, 'arguments' => args.to_json } }] }
+  end
+
+  def offered(index = 0) = sent[index][:tools].map { |tool| tool[:function][:name] }
+
+  before do
+    allow(Kontrolya::AiTrial).to receive(:platform_key).and_return('sk-test')
+    allow(service).to receive(:post_raw) do |_key, body|
+      sent << body.deep_dup
+      { 'choices' => [{ 'message' => replies.shift }] } if replies.any?
+    end
+    allow(Sidekiq::ProcessSet).to receive(:new).and_return([{ 'queues' => Support::Checks::System::QUEUES.keys }])
+    allow(Sidekiq::Queue).to receive(:new).and_return(instance_double(Sidekiq::Queue, latency: 0, size: 0))
+  end
+
+  it 'solo en el portal de Dali y con sesión' do
+    expect(described_class.applies?(portal, user)).to be(true)
+    expect(described_class.applies?(portal, nil)).to be(false)
+    other = create(:portal, slug: 'otro', account: kontrolya, config: { allowed_locales: %w[es] })
+    expect(described_class.applies?(other, user)).to be(false)
+  end
+
+  it 'una duda de uso: busca en las guías y la guía citada queda como fuente (no es de soporte)' do
+    url = "/hc/#{portal.slug}/articles/#{guide.slug}"
+    replies.push(tool_reply('buscar_guias', { texto: 'conectar whatsapp' }),
+                 text_reply("Ve a Configuración › Bandejas de Entrada › Agregar bandeja.\n\n[Conectar WhatsApp](#{url})"))
+
+    result = service.answer('¿Cómo conecto mi WhatsApp?')
+    expect(result).to have_attributes(article_ids: [guide.id], answered: true, support: false, failed: nil)
+    expect(offered).to include('buscar_guias', 'support_check', 'no_lo_se')
+    guides = JSON.parse(sent.last[:messages].last[:content])['articulos']
+    expect(guides.first).to include('id' => guide.id, 'liga' => url)
+    expect(chat.reload.support_session).to be_nil
+  end
+
+  it 'una pregunta de su cuenta (la #79): revisa con soporte antes de contestar' do
+    replies.push(tool_reply('support_check', { checks: ['channel'] }), text_reply('Tienes una bandeja de WhatsApp: «Ventas».'))
+
+    result = service.answer('Cuales son mis cales de whatsapp')
+    expect(result).to have_attributes(content: 'Tienes una bandeja de WhatsApp: «Ventas».', answered: true, support: true, article_ids: [])
+    expect(chat.reload.support_session).to have_attributes(account_id: acme.id, source: 'portal')
+    expect(sent.first[:messages].first[:content]).to include('REVISA su cuenta', '«Acme»')
+  end
+
+  it 'no supo: answered false (hueco y caso en el controlador)' do
+    replies.push(tool_reply('buscar_guias', { texto: 'facturas sat' }), tool_reply('no_lo_se'),
+                 text_reply('No tengo esa información.'))
+
+    expect(service.answer('¿Cómo timbro con el SAT?')).to have_attributes(answered: false, support: false)
+  end
+
+  it 'sin respuesta de OpenAI: falla (no es hueco)' do
+    expect(service.answer('hola')).to have_attributes(failed: true, answered: false)
+  end
+
+  describe 'con varias empresas (D7)' do
+    before { create(:account_user, account: create(:account, name: 'Beta'), user: user) }
+
+    it 'una duda de uso no pregunta la empresa' do
+      replies.push(tool_reply('buscar_guias', { texto: 'campaña' }), text_reply('Las campañas se crean en Campañas.'))
+
+      expect(service.answer('¿Qué es una campaña?')).to have_attributes(support: false, choices: [])
+      expect(offered).to include('necesito_empresa')
+      expect(offered).not_to include('support_check')
+      expect(chat.reload.support_problem).to be_nil
+    end
+
+    it 'para revisar su cuenta pregunta la empresa con botones y, al elegir, revisa lo que había preguntado' do
+      replies.push(tool_reply('necesito_empresa'))
+      ask = I18n.with_locale(:es) { service.answer('¿cuáles son mis canales?') }
+      expect(ask).to have_attributes(choices: %w[Acme Beta], support: true, answered: true)
+      expect(chat.reload.support_problem).to eq('¿cuáles son mis canales?')
+      expect(sent.size).to eq(1)
+
+      replies.push(tool_reply('support_check', { checks: ['channel'] }), text_reply('En Acme tienes 1 bandeja.'))
+      result = described_class.new(portal: portal, chat: chat, user: user).tap do |again|
+        allow(again).to receive(:post_raw) do |_key, body|
+          sent << body.deep_dup
+          { 'choices' => [{ 'message' => replies.shift }] }
+        end
+      end.answer('Acme')
+      expect(result).to have_attributes(content: 'En Acme tienes 1 bandeja.', support: true, answered: true)
+      expect(chat.reload).to have_attributes(support_account_id: acme.id, support_problem: nil)
+      expect(sent.last[:messages].find { |m| m[:role] == 'user' }[:content]).to eq('¿cuáles son mis canales?')
+    end
+
+    it 'si intenta revisar sin empresa, también la pregunta' do
+      replies.push(tool_reply('support_check', { checks: ['channel'] }))
+      expect(I18n.with_locale(:es) { service.answer('revisa mis canales') }).to have_attributes(choices: %w[Acme Beta])
+    end
+  end
+end
