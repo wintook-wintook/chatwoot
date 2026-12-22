@@ -2,7 +2,7 @@
 #   Support::Report.new(check: 'channel', target: 'Correo soporte', findings: [Support::Finding…])
 class Support::Report
   # Temas de las revisiones (capas ①–④ del plan). La firma de un problema empieza por su tema.
-  TOPICS = %w[channel message campaign ai_agent account permission screen system automation knowledge files].freeze
+  TOPICS = %w[channel message campaign ai_agent account permission screen system automation knowledge files calendar].freeze
   ORDER = %w[fail warn unknown ok].freeze
 
   attr_reader :check, :target, :findings

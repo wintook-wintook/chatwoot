@@ -864,3 +864,23 @@ En dev (solo lectura): la cuenta 2 sale «al día» y «catalogo.zip no entra: N
 
 **Sin tocar el baseline de estilo:** `sheet_query_service.rb` sigue con sus 18 observaciones de antes; `query_runner.rb` en 0.
 
+### F15 · Agenda y Google Calendar (22/12/2026) — hecha
+
+**Qué se hizo** — revisión `calendar` (`Support::Checks::Calendar`), solo con lo que el sistema ya guarda; no llama a
+Google:
+- **Tu calendario:** la cuenta sin Google Calendar activado; tu conexión (o «no lo has conectado»: lo agendado queda solo
+  en el sistema y sin invitación); el aviso de cambios de Google vencido (lo que cambias en Google tarda en llegar).
+- **Tus tareas agendadas** (30 días, las que organizas): las que no llegaron a Google, agrupadas por motivo en palabras
+  (Google ya no acepta tu conexión → «Reconectar» · sin permiso en ese calendario · el calendario ya no existe), con
+  ejemplos y el error original; las atoradas sin mandarse (>15 min); las que quedaron solo en el sistema por no tener
+  Google conectado.
+- **Una tarea a fondo** (título o id; las tuyas, o cualquiera si eres Administrador): en Google con sus invitados, no
+  llegó y por qué, vive solo aquí, pendiente, cancelada; y si su organizador no tiene Google conectado.
+- **El calendario de un compañero:** tú sin Google conectado (se ve con TU conexión) · él sin conectar · y, si los dos
+  están, que lo que ves lo decide lo que te compartió en Google (estado «unknown»: no se adivina), con cómo pedírselo
+  («Compartir mi calendario»; para agendarle, «Hacer cambios»).
+- **Dali:** `calendar` en `support_check` (+ `meeting`, `coworker`) y su regla.
+
+**Pruebas:** `checks/calendar_spec.rb` (4). Todo lo relacionado: 402, 0 fallas. En dev (solo lectura): los tres usuarios
+conectados de la cuenta 2 salen conectados y sin tareas fallidas.
+

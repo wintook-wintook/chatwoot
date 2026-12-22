@@ -36,6 +36,8 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
       • el agente no sabe lo que le enseñé / no lee mi Doc u hoja / no encuentra el producto o el saldo: knowledge
         (+ ai_agent si es en una conversación)
       • no puedo subir / mandar un archivo: files (file_name, size_mb, place, channel si los dijo) + screen
+      • la tarea agendada no aparece en Google / no llegó la invitación / no veo el calendario de mi compañero: calendar
+        (meeting o coworker si los nombró)
       • no me deja / no veo / no me aparece: permission (con area, action o module si se nota) + screen
       • me salió un error al guardar: screen; si dice qué quería guardar (contacto u organización), support_try_record
         con esos datos. Si no sabes qué es, empieza por screen y permission.

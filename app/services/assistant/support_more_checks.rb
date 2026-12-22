@@ -13,6 +13,11 @@ module Assistant::SupportMoreChecks
                                                   channel: args['channel'])
   end
 
+  # F15: agenda y Google Calendar (una tarea agendada a fondo, o el calendario de un compañero).
+  def support_run_calendar(args)
+    support_check_of(Support::Checks::Calendar).call(meeting: args['meeting'], coworker: args['coworker'])
+  end
+
   # F13: «mi automatización no hizo nada» (con la conversación, cuál condición no se cumplió).
   def support_run_automation(args)
     support_check_of(Support::Checks::Automations).call(rule: args['automation'].presence || support_automation_named_in(args),
