@@ -328,3 +328,36 @@ nada al Asistente.
 
 **Todavía no:** Dali aún no tiene estas revisiones como herramientas (F8/F9).
 
+### F2 · Capa ②: los permisos en palabras (22/12/2026) — hecha
+
+**Qué se hizo**
+- `Support::Checks::Permissions` (revisión `permission`). Siempre: su rol («Tu rol es «Vendedor»» + lo que hace ese
+  rol), el resumen de TODAS sus áreas con su nivel («Conversaciones: Solo lo suyo · Servicio: No entra…») y lo que su
+  rol no le deja hacer, y los módulos apagados de la empresa. El resumen sale como «ok»: informa, no es falla (un
+  Vendedor con «Solo lo suyo» está bien configurado).
+- Lo que se pregunta sale como problema si no lo tiene, con a qué Administrador pedírselo (sus nombres) y dónde se
+  cambia:
+  - `area:` → `permission.<área>.no_access` (no entra) · `.read_only` (ve todo sin cambiar) · `.own_only` (aviso: qué
+    ve con «Solo lo suyo»; en Conversaciones, si tampoco puede tomar las que no tienen dueño) · `.all` (ok: la causa es
+    otra).
+  - `action:` → `permission.action.<acción>.denied` (Asignar a otra persona, Borrar, Exportar, Ver montos…).
+  - `inbox_id:` → `permission.inbox.not_member` («por eso no ves sus conversaciones»; dónde agregarlo) o `member`.
+  - `module_key:` → `module.<clave>.off` (apagado para todos; «préndelo tú» al Administrador, «solo un
+    Administrador lo puede prender» a los demás).
+- Los nombres (roles, áreas, niveles, acciones) se leen del MISMO archivo de textos del panel
+  (`agentMgmt.json › ACCESS_ROLES`): Dali dice exactamente lo que el usuario ve en «Configuración › Roles». Lo propio
+  del soporte está en `config/support/permissions.yml`.
+
+**Cómo funciona (ejemplo)**
+```
+ Vendedor: "no veo las conversaciones de la bandeja de Ventas"
+   Permissions(area: 'conversations', inbox_id: 4)
+     · Tu rol es «Vendedor»
+     · ⚠ En Conversaciones ves solo lo tuyo: solo las asignadas a ti (y aquellas en las que participas)
+     · ✘ No estás en la bandeja «WhatsApp Ventas»: por eso no ves sus conversaciones
+         → pídele a un Administrador (Ana Jefa) que te agregue · Configuración › Bandejas de Entrada › … › Colaboradores
+```
+
+**Pruebas:** `permissions_spec.rb` (7) con roles reales (Administrador, Vendedor, Supervisor). Todo el agente de
+soporte: 30, 0 fallas.
+
