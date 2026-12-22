@@ -1,6 +1,6 @@
 # Plan · Agente de soporte dentro de Dali
 
-Versión 1.3 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D15 confirmadas · D16 por confirmar · **F0–F16 hechas**, sigue F17
+Versión 1.3 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D15 confirmadas · D16 por confirmar · **F0–F17 hechas**, sigue F18
 
 ## 1. Qué se quiere
 
@@ -905,4 +905,22 @@ Al revisar resultó que dos de las tres ya las guardaban; no hizo falta tabla nu
 **Pruebas:** `checks/imports_spec.rb` (6, incluido el CSV malformado real por `DataImportJob`) y +1 en
 `demo_kits_spec.rb`. Todo lo relacionado (con importación de contactos, cobranza y demos): 401, 0 fallas.
 En dev no hay ninguna importación (0 y 0): queda solo con las pruebas.
+
+### F17 · Acceso y avisos (22/12/2026) — hecha
+
+**Qué se hizo** — revisión `access` (`Support::Checks::Access`), con lo que ya guarda el sistema:
+- **Siempre:** la cuenta suspendida (nadie entra) y los correos del sistema caídos (invitaciones, avisos y «olvidé mi
+  contraseña» no llegan; misma condición que F7, ahora `Support::Checks::System.mail_down?`).
+- **Tus avisos:** cuáles de los principales tienes apagados por correo, con las palabras de «Preferencias de
+  notificación»; push apagado; o push activado sin ningún navegador ni celular que lo permita.
+- **Un compañero** (`person`, nombre o correo; solo Administradores): no está en la cuenta (la invitación no se creó o
+  fue a otro correo) · no ha aceptado su invitación (cuándo se le mandó) · la aceptó pero nunca ha entrado · puede entrar,
+  con su rol y su última entrada.
+- **Dali:** `access` en `support_check` (+ `person`) y su regla.
+
+**Pruebas:** `checks/access_spec.rb` (3). Todo lo relacionado: 361, 0 fallas. En dev (solo lectura): sale el aviso de
+correos caídos (real en dev: sin sendmail, ver diag/revision_correos), avisos apagados del usuario 1 y un compañero con
+la invitación pendiente desde el 20/03.
+
+**Pendiente para D16:** un botón «Reenviar invitación» (hoy no existe para el Administrador; Dali solo dice cómo).
 

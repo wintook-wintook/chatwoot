@@ -13,6 +13,9 @@ module Assistant::SupportMoreChecks
                                                   channel: args['channel'])
   end
 
+  # F17: tus avisos, o el acceso de un compañero (invitación sin aceptar, nunca entró).
+  def support_run_access(args) = support_check_of(Support::Checks::Access).call(person: args['person'])
+
   # F16: «subí mi Excel y no entraron todos» (contactos, cartera de cobranza, demo).
   def support_run_import(args) = support_check_of(Support::Checks::Imports).call(kind: args['import_kind'])
 

@@ -28,6 +28,9 @@ class Support::Checks::System
     @zone = zone
   end
 
+  # Sin sendmail los correos del sistema (avisos, invitaciones, contraseña) no salen. También lo usa Checks::Access (F17).
+  def self.mail_down? = ActionMailer::Base.delivery_method == :sendmail && !File.executable?(SENDMAIL)
+
   # mail: false deja fuera los correos del sistema (avisos, invitaciones) cuando el problema no va de eso: no afectan
   # bandejas ni campañas y, si se dicen siempre, tapan la causa real (F11).
   def call(inbox_id: nil, hours: 24, mail: true)
@@ -132,8 +135,7 @@ class Support::Checks::System
 
   # ---- correos del sistema ----
   def mail_finding
-    mailer = ActionMailer::Base
-    return unless mailer.delivery_method == :sendmail && !File.executable?(SENDMAIL)
+    return unless self.class.mail_down?
 
     ours('system.mail.not_configured', 'fail', 'Los correos que manda el sistema no están saliendo',
          detail: 'Avisos, invitaciones y «olvidé mi contraseña» no llegan. Tus bandejas de correo no se ven afectadas.')
