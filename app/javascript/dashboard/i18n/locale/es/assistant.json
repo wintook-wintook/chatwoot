@@ -110,7 +110,10 @@
         "FILE": "Archivo",
         "DOC_KIND": "Tipo de archivo",
         "AGENT": "Agente",
-        "DAYS": "Días de vigencia"
+        "DAYS": "Días de vigencia",
+        "WHAT": "Qué",
+        "CHANGE": "Cambia",
+        "UNDO": "Deshacer"
       },
       "OUTCOMES": {
         "won": "Ganada",
@@ -185,7 +188,8 @@
       "create_client_doc": "Crear documento en el expediente",
       "bi_decision": "Propuesta del tablero de control",
       "FILE_MESSAGE": "Mensaje que acompaña el archivo",
-      "agent_demo_link": "Liga de prueba del agente"
+      "agent_demo_link": "Liga de prueba del agente",
+      "support_fix": "Arreglo"
     },
     "SETTINGS": {
       "TITLE": "Asistente",

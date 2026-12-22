@@ -9,6 +9,8 @@ import { dueDateInput, dueToIso } from 'dashboard/helper/taskDue'; // tarea: ven
 
 const T = 'ASSISTANT.PROPOSAL';
 const ICONS = {
+  // Agente de soporte (F19): «Arreglar» con confirmación
+  support_fix: 'settings',
   note: 'document',
   task: 'checkmark-circle',
   meeting: 'calendar-clock',
@@ -245,6 +247,8 @@ export default {
         },
         save_follow_up_preset: { name: f.name },
         account_setup: {},
+        // Soporte (F19): solo cuenta la ficha que ya trae la propuesta; nada del formulario.
+        support_fix: {},
         booking: {},
         whatsapp_call: {},
         note: { content: f.content },

@@ -1,6 +1,6 @@
 # Plan · Agente de soporte dentro de Dali
 
-Versión 1.4 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D15 confirmadas · **F0–F18 hechas** (v1.3 completa) · §10.2 plan de D16 «Dali arregla» (F19–F23, D16a–D16f por confirmar)
+Versión 1.4 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D15 confirmadas · **F0–F18 hechas** (v1.3 completa) · §10.2 D16 «Dali arregla»: D16a–D16f confirmadas como se recomendaron, **F19 hecha**, sigue F20
 
 ## 1. Qué se quiere
 
@@ -1123,4 +1123,38 @@ la cuenta 2: con una abierta y un caso abierto dice «sale al resolverla» / «s
 **Con esto la v1.3 queda completa (F13–F18).** Queda D16 («¿Dali arregla?», con botón y confirmación): candidatos ya
 vistos en el camino: «Reenviar invitación» (F17) y corregir reglas que apuntan a equipos o personas que ya no existen
 (F18).
+
+### F19 · Mecanismo «Arreglar» (22/12/2026) — hecha
+
+**D16a–D16f confirmadas como se recomendaron** (el usuario dijo «continúa»): lote 1 primero, solo en el panel, deshacer
+24 h, el mismo permiso que la pantalla, bitácora en tabla y lo que funcionó cuenta como solución.
+
+**Se reusa lo que ya había:** las propuestas de Dali que esperan «Confirmar» (tarjeta `ProposalCard.vue`, ruta
+`POST …/assistant/proposals/:id/confirm`, `Assistant::Executor`). Un arreglo es una propuesta más, de tipo
+`support_fix`; no hizo falta pantalla ni ruta nuevas.
+
+**Qué se hizo**
+- `Support::Finding#fix` (`{ key, params }`): lo pone la revisión; no va en `to_h`, el modelo no lo ve.
+- `Support::Fixes` (registro) y `Support::Fixes::Base`: `allowed?` (mismo permiso que la pantalla) · `needed?` (¿sigue
+  el problema?) · `preview` (lo que dice la tarjeta) · `apply!` (→ antes / después) · `reversible?`.
+- `Support::FixTicket`: ficha de un solo uso en Redis (10 min, ligada a persona, cuenta y sesión). Se cobra con GET +
+  DEL en una transacción (`Redis::Namespace` no le pone el prefijo a GETDEL).
+- `Assistant::SupportFixOffers`: `support_check` devuelve las tarjetas (`proposals`, hasta 3) solo en el panel
+  (`support_source != 'portal'`), solo si la persona puede y si el problema sigue; al modelo solo le llega
+  `fixes_offered` (los títulos), con una regla: «quedó un botón abajo; NUNCA digas que ya lo arreglaste».
+- `Assistant::SupportFixRunner#run_support_fix`: solo cuenta la ficha (lo demás que mande el navegador se ignora);
+  vuelve a validar el permiso y que el problema siga («Ya estaba arreglado: no cambié nada»), aplica en una transacción,
+  deja `SupportFixLog` y vuelve a revisar («Listo: ya quedó arreglado» o «sigue viendo el problema: levanta un caso»).
+- Tabla `support_fix_logs` (persona, cuenta, sesión, arreglo, hallazgo, params, antes, después, desde dónde, deshecho).
+- Piloto **A6** `own_email_notices`: enciende tus avisos por correo principales apagados (revisión de acceso, F17).
+- Panel: la tarjeta `support_fix` (título «Arreglo», renglones Qué / Cambia / Deshacer) no manda nada del formulario.
+
+**Pruebas:** `spec/services/support/fixes/own_email_notices_spec.rb` (4: la tarjeta y lo que ve el modelo; confirmar
+aplica, deja bitácora con el antes y la ficha no sirve dos veces aunque el navegador mande otra clave; ya arreglado no
+toca nada; la ficha de otra persona no sirve; en el portal no salen) y `requests/…/assistant_support_fix_spec.rb` (2,
+por la ruta real de «Confirmar»: se arregla; una ficha inventada → 422 sin tocar nada). Asistente + soporte: 423, 1
+falla ajena ya conocida (`assistant_portal_spec.rb:19`). Compila. En dev (solo lectura, sin aplicar): al usuario 1 de
+la cuenta 2 le saldría «Encender tus avisos por correo: …» · «Apagados → Encendidos».
+
+**Falta para la prueba en dev:** aplicar un arreglo de verdad escribe en la base: se pide OK antes (primera vez).
 

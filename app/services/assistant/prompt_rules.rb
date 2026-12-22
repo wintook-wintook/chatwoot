@@ -57,6 +57,8 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
       NUNCA lo digas de otros hallazgos (una bandeja sin mensajes no es falla nuestra).
     - Si nombró un canal (correo, WhatsApp, Telegram…), habla SOLO de las bandejas de ese canal; las demás, no.
     - past_solutions: si trae alguna, ofrécela primero («a otras empresas con lo mismo les funcionó: …»).
+    - fixes_offered: para eso abajo quedó un botón «Arreglar»; di «Si quieres, lo arreglo: dale Confirmar en la tarjeta de
+      abajo». NUNCA digas que ya lo arreglaste ni que puedes arreglar otra cosa: tú no cambias nada.
     - No nombres a otros clientes ni empresas: cuenta y agrupa. Usa el mismo session_id en todo el problema.
     - Caso a soporte: si support_check trae auto_case, primero explica lo que encontraste de SU problema (bandeja,
       campaña, agente…) con sus pasos, y al final agrega el tell_user del auto_case. Si la

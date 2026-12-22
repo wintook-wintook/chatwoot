@@ -41,7 +41,7 @@ class Assistant::Chat < Cases::Ai::BaseService
     cards = []
     suggestions = []
     content = run([{ role: 'system', content: system_prompt }, *history, { role: 'user', content: text.to_s }]) do |outcome|
-      proposals << outcome[:proposal] if outcome[:proposal]
+      proposals.concat([outcome[:proposal], *outcome[:proposals]].compact) # F19 soporte: también las tarjetas «Arreglar»
       navigate ||= outcome[:navigate]
       cards << outcome[:card] if outcome[:card]
       suggestions.concat(Array(outcome[:suggestions]))

@@ -101,7 +101,8 @@ class Support::Checks::Access
 
     finding('access.notifications.email_off', 'warn', 'Tienes apagados avisos por correo', where: WHERE_NOTIFICATIONS,
                                                                                            detail: off.map { |label| "«#{label}»" }.join(', '),
-                                                                                           action: 'Actívalos en la columna Correo Electrónico.')
+                                                                                           action: 'Actívalos en la columna Correo Electrónico.',
+                                                                                           fix: { key: 'own_email_notices' })
   end
 
   def push_finding(setting)
@@ -118,5 +119,8 @@ class Support::Checks::Access
 
   def devices? = @user.notification_subscriptions.exists?
 
-  def finding(code, status, title, **opts) = Support::Finding.new(code: code, status: status, title: title, **opts.slice(:detail, :action, :where))
+  def finding(code, status, title,
+              **opts)
+    Support::Finding.new(code: code, status: status, title: title, **opts.slice(:detail, :action, :where, :fix))
+  end
 end

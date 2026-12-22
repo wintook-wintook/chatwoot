@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Asistente (Dali) — agente de soporte (docs/agente_soporte_plan.md F8): «algo no me funciona».
-# Se llaman como las de navegación (Assistant::Tools#call: public_send) y devuelven { result:, suggestions: }.
+# Se llaman como las de navegación (Assistant::Tools#call: public_send) y devuelven { result:, suggestions:, proposals: }.
 #   support_check       corre las revisiones (Support::Checks::*) que pide el modelo, las guarda en una sesión de soporte
 #                       (SupportSession) y trae lo que a otras empresas les funcionó con lo mismo (Support::Solutions)
 #   support_try_record  prueba a guardar un contacto u organización sin guardarlo (Support::Checks::TryRecord)
@@ -11,6 +11,7 @@ module Assistant::SupportTools
   include Assistant::SupportCaseTools # F10: ofrecer y levantar el caso
   include Assistant::SupportHints # F11: lo que se deduce de lo que escribió
   include Assistant::SupportMoreChecks # v1.3 (F13+): automatizaciones, conocimiento, archivos…
+  include Assistant::SupportFixOffers # v1.4 (F19): tarjetas «Arreglar» con confirmación
 
   SUPPORT_TOOLS = %w[support_check support_try_record support_close support_offer_case support_escalate].freeze
   SUPPORT_CHECKS = %w[channel message ai_agent campaign permission screen system automation knowledge files calendar import access
@@ -31,10 +32,8 @@ module Assistant::SupportTools
     session = support_session(args)
     reports = checks.map { |check| support_run(check, args) }
     reports.grep(Support::Report).each { |report| session.record!(report) }
-    { result: { session_id: session.id, reports: reports.map { |report| support_brief(support_only_named_channel(report, args)) },
-                past_solutions: session.suggestions.map { |solution| support_solution_brief(solution) },
-                auto_case: support_auto_case(session) }.compact,
-      suggestions: support_suggestions(reports, args) }
+    fixes = support_fix_proposals(reports, session)
+    { result: support_check_result(session, reports, args, fixes), suggestions: support_suggestions(reports, args), proposals: fixes }
   end
 
   def support_try_record(args)
