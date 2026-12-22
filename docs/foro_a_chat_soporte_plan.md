@@ -1,6 +1,6 @@
 # Del foro al chat de soporte — plan corto
 
-Versión 1.0 · 22/12/2026 · rama `feat/foro_a_chat_soporte` (desde develop) · **solo plan**, D1–D4 por confirmar
+Versión 1.0 · 22/12/2026 · rama `feat/foro_a_chat_soporte` (desde develop) · D1–D4 confirmadas como se recomendaron · **F0 hecha**, sigue F1
 
 ## Qué se quiere
 
@@ -85,3 +85,19 @@ Sin migraciones. Sin llamadas a OpenAI (la detección es la misma lista de frase
 - Sin sesión → igual que hoy (pide entrar). En un Centro de ayuda de cliente → nunca.
 - Chat apagado en el portal → no hay aviso (no habría a dónde mandarlo).
 - El comentario se guarda y modera igual que antes en todos los casos.
+
+## Registro
+
+### D1–D4 confirmadas (22/12/2026) como se recomendaron
+
+### F0 · `support_hint` (22/12/2026) — hecha
+
+- `PortalCommunity::SupportHint.show?(portal, visitor, texto)`: portal de Dali + sesión del panel + chat prendido +
+  `Support::ProblemText.match?`. Queda en un servicio para reusarla en la marca de Moderación (F2).
+- `CommentsController#create` responde `{ comment, support_hint }`. El comentario se guarda y modera igual (D1).
+- **Ojo:** si el portal modera «después» (`moderation: after`), el comentario sale publicado al momento aunque suene a
+  problema de cuenta (D1 lo deja así); la marca de F2 avisa al moderador.
+
+**Pruebas** (`comments_controller_spec.rb` +4): problema de cuenta → aviso, y el comentario queda pendiente igual ·
+pregunta de uso → sin aviso · chat apagado → sin aviso · Centro de ayuda de cliente → nunca (D3). 16, 0 fallas.
+

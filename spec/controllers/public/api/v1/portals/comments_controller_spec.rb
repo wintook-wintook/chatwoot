@@ -158,4 +158,40 @@ RSpec.describe 'Centro de ayuda · Comunidad (comentarios públicos)', type: :re
       expect(response).to have_http_status(:unauthorized)
     end
   end
+
+  # docs/foro_a_chat_soporte_plan.md F0: un problema de su cuenta se revisa en el chat, no en el foro público.
+  describe 'del foro al chat de soporte' do
+    let(:community) { { 'comments' => true, 'moderation' => 'before', 'chat' => true } }
+    let(:portal) do
+      create(:portal, slug: Assistant::GuidePublisher.portal_slug, account: account, config: { allowed_locales: %w[es], community: community })
+    end
+    let(:user) { create(:user, account: create(:account), name: 'Pedro Ramírez') }
+
+    before { cookies['cw_d_session_info'] = user.create_new_auth_token.to_json }
+
+    it 'si suena a problema de su cuenta lo invita al chat; el comentario se guarda y modera igual (D1)' do
+      post comments_url, params: { kind: 'question', body: 'No me llegan los correos de mi bandeja' }
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body).to include('support_hint' => true)
+      expect(PortalComment.last).to have_attributes(status: 'pending', body: 'No me llegan los correos de mi bandeja')
+    end
+
+    it 'una pregunta de uso no lleva aviso' do
+      post comments_url, params: { kind: 'question', body: '¿Se puede copiar el vendedor?' }
+      expect(response.parsed_body).to include('support_hint' => false)
+    end
+
+    it 'con el chat apagado no hay aviso (no habría a dónde mandarlo)' do
+      portal.update!(config: { allowed_locales: %w[es], community: community.merge('chat' => false) })
+      post comments_url, params: { body: 'No me llegan los correos de mi bandeja' }
+      expect(response.parsed_body).to include('support_hint' => false)
+    end
+  end
+
+  it 'en un Centro de ayuda de cliente nunca hay aviso (D3: ahí el chat no revisa cuentas)' do
+    create(:integrations_hook, :openai, account: account)
+    portal.update!(config: { allowed_locales: %w[es], community: community.merge('chat' => true) })
+    expect(PortalCommunity::SupportHint.show?(portal, PortalCommunity::Visitor.new(name: 'Ana', email: 'a@b.mx'),
+                                              'No me llegan los correos de mi bandeja')).to be(false)
+  end
 end
