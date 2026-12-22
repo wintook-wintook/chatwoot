@@ -73,7 +73,10 @@ module Motor2::AreaChecks
     [*@evidence, business, before].compact_blank.join("\n---\n").first(8000)
   end
 
-  FILE_CLAIM = /\b(te|le)\s+(env[ií]o|mando|comparto|adjunto|dejo)\s+(aqu[ií]\s+)?(la|el|las|los|una|un|nuestr[oa]s?)?\s*
+  # 2026-12-22: también en pasado («te envié un archivo», «te mandé la foto») cuando en este turno no va ninguno
+  # (no «ya te envié»: ese habla de uno de antes).
+  FILE_CLAIM = /(?<!ya\s)\b(te|le)\s+(env[ií]o|mando|comparto|adjunto|dejo|envi[eé]|mand[eé]|compart[ií]|adjunt[eé])\s+
+                (aqu[ií]\s+)?(la|el|las|los|una|un|nuestr[oa]s?)?\s*
                 (fotos?|im[aá]gen(es)?|archivos?|flyers?|cat[aá]logos?|pdf|fichas?|mapas?|videos?|documentos?|folletos?|brochures?)/xi
   # 2026-12-17: con una liga en el mensaje no promete un archivo, lo comparte («Te comparto nuestro catálogo:
   # https://wa.me/c/…», la respuesta de la empresa). Antes se reescribía y la liga del catálogo se perdía.

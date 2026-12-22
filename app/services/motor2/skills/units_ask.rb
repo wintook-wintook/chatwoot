@@ -13,7 +13,9 @@ module Motor2::Skills::UnitsAsk
   FROM_RE = /(?:m[aá]s\s+de|arriba\s+de|desde|m[ií]nimo|por\s+encima\s+de|a\s+partir\s+de)\s+\$?\s*#{NUM}/i
   ALL_RE = /\b(?:tod[oa]s?\s+(?:el|la|los|las|lo)\s+(?:inventario|opciones|unidades|autos|carros|coches|camionetas|
              que\s+tienes|que\s+tengan|que\s+hay|disponibles)|
-             inventario\s+completo|lista\s+completa|todo\s+lo\s+que\s+(?:tienes|tienen|hay)|todas\s+tus\s+opciones|todos\s+tus)\b/xi
+             inventario\s+completo|lista\s+completa|
+             (?:ver|mu[eé]strame|m[aá]ndame|p[aá]same)\s+todo\b(?!\s+(?:el|la)\s+(?:color|precio|dato|detalle))|
+             todo\s+lo\s+que\s+(?:tienes|tienen|hay)|todas\s+tus\s+opciones|todos\s+tus)\b/xi
   CATALOG_RE = /\b(?:cat[aá]logo|fotos?\s+de\s+(?:tod[oa]s|los|las)\s|ver\s+(?:las\s+)?fotos\b|m[aá]ndame\s+(?:las\s+)?fotos\b)/i
 
   module_function

@@ -2,6 +2,8 @@
 import { useIntegrationHook } from 'dashboard/composables/useIntegrationHook';
 import AiCourtesyCard from './AiCourtesyCard.vue'; // IA de cortesía en OpenAI (2026-12-16)
 
+export const EDITABLE = ['crmzeus'];
+
 export default {
   components: { AiCourtesyCard },
   props: {
@@ -15,6 +17,12 @@ export default {
       props.integrationId
     );
     return { integration, hasConnectedHooks };
+  },
+  computed: {
+    // Por ahora solo CRM Administrativo; otra integración se agrega aquí cuando se pida.
+    canEdit() {
+      return EDITABLE.includes(this.integrationId);
+    },
   },
 };
 </script>
@@ -48,7 +56,17 @@ export default {
             </p>
           </div>
           <div class="flex justify-center items-center mb-0 w-[15%]">
-            <div v-if="hasConnectedHooks">
+            <div v-if="hasConnectedHooks" class="flex flex-col gap-2">
+              <!-- 2026-12-18: Kontrolya CRM Administrativo se puede editar ya conectado -->
+              <woot-button
+                v-if="canEdit"
+                class="nice"
+                variant="smooth"
+                data-test="integration-edit"
+                @click="$emit('edit', integration.hooks[0])"
+              >
+                {{ $t('INTEGRATION_APPS.EDIT.BUTTON_TEXT') }}
+              </woot-button>
               <div @click="$emit('delete', integration.hooks[0])">
                 <woot-button class="nice alert">
                   {{ $t('INTEGRATION_APPS.DISCONNECT.BUTTON_TEXT') }}

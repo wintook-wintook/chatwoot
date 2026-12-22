@@ -15,6 +15,7 @@
 #            state['unidades_busqueda'] = { 'args' => {…}, 'shown' => n }  la última búsqueda (para «ver más»)
 class Motor2::Skills::Units < Motor2::Skills::Base
   include Motor2::Skills::UnitsNotes
+  include Motor2::Skills::UnitsPaging
 
   MAX_OFFERED = 30
   # «Mándame todo el inventario» (2026-12-15): una lista corta de hasta 20 (título y precio), sin fotos.
@@ -39,21 +40,29 @@ class Motor2::Skills::Units < Motor2::Skills::Base
         en ese mismo mensaje; después sigue con la pregunta pendiente. Nunca digas que sí hay algo sin haberlo buscado. Con su
         presupuesto, busca con precio_max antes de calificarlo o pasarlo. En «lo_que_busca» pon solo lo concreto
         (marca, modelo, color, tipo: «troca gris», «kia forte»); los años, precios y medidas van en sus rangos, no en el texto.
-        Si no dijo un dato (año, color…), no se lo pidas antes de buscar: busca con lo que dio.
+        Si no dijo un dato (año, color…), no se lo pidas antes de buscar: busca con lo que dio. Busca con lo que pide AHORA:
+        no arrastres el color, año o precio de una búsqueda anterior si no lo repite («¿tienes jetta?» después de pedir
+        blancos es «jetta», de cualquier color).
         Propón las que regrese (máximo #{count}), cada una con su título#{price_rule} y en una línea por qué le sirve.
         Si pide TODO el inventario o todas las opciones, busca con todas: true y dale TODAS las que regrese, sin omitir
         ninguna, un renglón por unidad (título#{price_rule}), sin «por qué le sirve»; si quedan más, dile cuántas.
         Si regresa unidades, NUNCA digas que no hay. Si viene «se aflojó», dile primero qué no hay y que estas son lo más
         parecido. Lo que no venga en la ficha (garantía, historial, si acepta cambio…) no lo sabes: no lo inventes.
       - «¿Qué otras tienes?» o «ver más»: ver_mas_unidades (no repitas las que ya le diste). «El segundo», «el gris»: son de
-        UNIDADES QUE YA LE OFRECISTE; para detalles o fotos de una, ver_unidad con su número.
+        UNIDADES QUE YA LE OFRECISTE; para detalles o fotos de una, ver_unidad con su número. «La primera», «la otra» son de
+        la ÚLTIMA lista que le diste: si fue de otra cosa (opciones de pago, servicios…), habla de esa, no de una unidad.
+      - Habla de una unidad solo si el cliente la pidió, la nombró o la escogió: ofrecerla no es que le interese. No se la
+        vuelvas a sacar ni digas «la que te interesa» si no lo dijo.
       - Si el cliente manda una foto de una unidad, no supongas cuál es: pregúntale cuál (marca, modelo o clave), salvo que lo escriba.
     TEXT
   end
 
   # El último mensaje del cliente: si trae un monto («menos de 200 mil»), la nota del turno le pide buscar con ese tope.
   def prepare(history)
-    @customer_text = history.reverse.find { |m| m[:role].to_s == 'user' }&.dig(:content).to_s
+    said = history.select { |m| m[:role].to_s == 'user' }.map { |m| m[:content].to_s }
+    @customer_text = said.last.to_s
+    @customer_said = said.last(8).join(' ')
+    @last_reply = history.reverse.find { |m| m[:role].to_s == 'assistant' }&.dig(:content).to_s
   end
 
   # Lo último que lee el modelo: con un presupuesto en el mensaje, primero las opciones (antes de calificarlo o pasarlo).
@@ -78,29 +87,6 @@ class Motor2::Skills::Units < Motor2::Skills::Base
   end
 
   private
-
-  def search(args)
-    keys = %w[lo_que_busca tipo precio_min precio_max rangos orden todas]
-    state['unidades_busqueda'] = { 'args' => args.slice(*keys), 'shown' => 0 }
-    page
-  end
-
-  def more
-    return { unidades: [], nota: 'No hay una búsqueda anterior: pregúntale qué busca.' } unless state['unidades_busqueda']
-
-    page
-  end
-
-  # La página que sigue de la última búsqueda.
-  def page
-    saved = state['unidades_busqueda']
-    result = run(saved['args'], saved['shown'].to_i)
-    return no_match(result) if result[:units].empty?
-
-    shown = saved['shown'].to_i + result[:units].size
-    state['unidades_busqueda'] = saved.merge('shown' => shown)
-    { unidades: shown_rows(saved, result[:units]), total: result[:total], quedan: [result[:total] - shown, 0].max }.merge(notes(result))
-  end
 
   def run(args, offset)
     finder.call(words: args['lo_que_busca'].to_s, type: args['tipo'], price: { 'min' => args['precio_min'], 'max' => args['precio_max'] },
@@ -131,6 +117,7 @@ class Motor2::Skills::Units < Motor2::Skills::Base
     unit = row && InventoryUnit.find_by(id: row['id'], account_id: config.account.id)
     return { error: "No hay una unidad #{number} en las que le ofreciste." } unless unit
     return { nota: "#{unit.title} ya no está disponible (se apartó o se vendió): ofrécele otras parecidas." } unless unit.available?
+    return { nota: UNREQUESTED } if unrequested?(unit)
 
     photos(unit, MAX_PHOTOS) unless setting(:photos) == 'none'
     data = row_for(unit, full: true)
