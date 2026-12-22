@@ -361,3 +361,44 @@ nada al Asistente.
 **Pruebas:** `permissions_spec.rb` (7) con roles reales (Administrador, Vendedor, Supervisor). Todo el agente de
 soporte: 30, 0 fallas.
 
+### F3 · Capa ①: canales (22/12/2026) — hecha
+
+**Hallazgo:** cuando la contraseña de un buzón IMAP (no Gmail/Microsoft) deja de servir, `Inboxes::FetchImapEmailsJob`
+solo lo escribe en el log: no cuenta el error ni pide reconectar (igual en la 4.5 original). El correo deja de llegar
+sin aviso. No se cambió ese comportamiento; ahora queda registrado y Dali lo explica.
+
+**Qué se hizo**
+- `Support::ImapStatus` (Redis, 30 días): la última lectura del buzón (`ok`, correos leídos) y el último error con su
+  tipo (`auth` contraseña rechazada · `connection` · `ssl` · `other`), desde cuándo falla y la última lectura buena.
+  Se llena desde `Inboxes::FetchImapEmailsJob` (lectura con candado sacada a `fetch_with_lock`; nada más cambió).
+- `Support::Checks::Channels` (revisión `channel`), solo con las bandejas que la persona ve (Administrador: todas;
+  los demás: donde es colaborador):
+  - **De un vistazo** (`call` sin bandeja): una línea por bandeja con su peor estado y sus problemas o su última
+    actividad. No le pregunta nada a Meta.
+  - **A fondo** (`inbox_id:`):
+    - tipo y proveedor;
+    - desconectada (`reauthorization_required`, con cómo reconectar) o con errores de conexión recientes;
+    - último mensaje recibido y enviado (por las 30 conversaciones más recientes, sin recorrer toda la tabla);
+    - sin mensajes entrantes en 3 días (aviso; no en chat del sitio, API ni interno);
+    - mensajes que no salieron en N días (el detalle es F4);
+    - correo: lectura buena / atrasada (> 30 min) / sin registro / el error con qué hacer, o «solo recibe lo que se
+      reenvía a …»;
+    - WhatsApp Cloud: el Diagnóstico completo con Meta (`Whatsapp::HealthCheckService`), cada revisión con su qué hacer.
+- Textos en `config/support/channels.yml`. Códigos `channel.<tipo>.<revisión>` (p. ej. `channel.email.imap_auth`,
+  `channel.whatsapp.webhook`, `channel.facebook_page.reauthorization_required`).
+
+**Cómo funciona (ejemplo)**
+```
+ "no me llegan los correos"
+   Channels(inbox_id: Correo soporte)
+     ✘ No puede entrar a tu buzón: el usuario o la contraseña fueron rechazados
+         [AUTHENTICATIONFAILED] · falla desde el 19/12 a las 08:14 · última lectura buena: 19/12 a las 08:13
+         → En Gmail u Outlook con verificación en dos pasos usa una contraseña de aplicación
+         (Configuración › Bandejas de Entrada › «Correo soporte» › Configuración › IMAP)
+     ⚠ No ha llegado nada desde el 19/12 a las 08:10
+```
+
+**Pruebas:** `channels_spec.rb` (7: contraseña rechazada, lectura buena/atrasada/sin registro/reenvío, desconectada +
+silencio + fallidos, chat del sitio, de un vistazo con permisos, WhatsApp Cloud a fondo, registro desde el job). Con
+las del lector de correo originales y todo el agente de soporte: 48, 0 fallas.
+
