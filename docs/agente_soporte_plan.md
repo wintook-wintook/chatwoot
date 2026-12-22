@@ -488,3 +488,40 @@ revisión no lo menciona (BotSeller está fuera del agente de soporte por ahora)
 `<PENDIENTE:>`, campaña / pausa / terminado, última respuesta con traza o sin respuesta, permisos). Con todo el agente
 de soporte: 59, 0 fallas.
 
+### F6 · Capa ①: campañas (22/12/2026) — hecha
+
+**Qué se hizo.** `Support::Checks::Campaigns` (revisión `campaign`), para las campañas de Agentes IA
+(`TrackingCampaign`, motores 1.0 y 2.0). Solo con permiso de «Campañas», igual que la pantalla.
+
+- **De un vistazo** (`call`): las vivas y las que cambiaron en 30 días (hasta 10), cada una con su peor estado y sus
+  3 primeros problemas.
+- **A fondo** (`campaign_id:` o `name:`, por parte del nombre):
+  - **estado:**
+    - guardada sin lanzar (no inscribe ni envía);
+    - programada (desde cuándo);
+    - pausada sola por un error, con el error y qué hacer (`paused_reason`: Meta o rebote de correos);
+    - pausada a mano (no envía y la IA tampoco contesta);
+    - terminada;
+    - la ventana ya cerró (`ends_at`) y sigue en curso;
+  - **bandeja:** los problemas de `Support::Checks::Channels` (desconectada, buzón, Meta), sin los de silencio;
+  - **plantillas de WhatsApp** de cada intento (1.0: `tracking_template.whatsapp_templates`; 2.0:
+    `touches['templates']`): la que ya no existe en Meta o no está aprobada (rechazada, pausada…);
+  - **inscritos y omitidos** por motivo, con las mismas palabras de la pantalla (`CAMPAIGNS2.RESULTS.SKIPPED`):
+    - aviso: sin teléfono o correo, fuera de la ventana, tope del día, correo inválido, campaña cerrada;
+    - lo esperado: ya estaban, dados de baja, uso interno…;
+    - «no ha inscrito a nadie», y si es continua, que ninguna automatización la alimentó;
+  - **envíos** (`TrackingCampaigns::DeliveryStats`): entregados, enviados, reintentando, fallaron; cada motivo de falla
+    traducido con `Support::ErrorCatalog` y cuántos contactos;
+  - **los que esperan turno:** cuántos y cuándo sale el siguiente (con la nota del horario de la bandeja).
+
+**Error encontrado al probar en dev:** `DeliveryStats` cuenta con `Hash.new(0)`, así que sin fallas
+`failure_reasons` vale 0 y no una lista; la revisión tronaba. Se corrigió y se agregó la prueba con `DeliveryStats`
+real.
+
+**Prueba en dev (solo lectura):** las 2 campañas de la cuenta 2 (correo): en curso, inscritos 3, enviados 3 y 4, sin
+problemas.
+
+**Pruebas:** `campaigns_spec.rb` (7: pausada por error, guardada / ventana / pausa a mano, plantilla que no existe,
+inscritos y omitidos y turno, fallas traducidas, envíos reales sin fallas, vistazo y permiso). Todo el agente de
+soporte: 66, 0 fallas.
+
