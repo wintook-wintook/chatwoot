@@ -11,10 +11,11 @@ module Assistant::SupportFixRunner
 
     fix = Support::Fixes.build(data['key'], account: @account, user: @user, grant: @grant, params: data['params'])
     raise Assistant::Executor::Refused, 'No tienes permiso para hacer este arreglo.' unless fix&.allowed?
+    raise Assistant::Executor::Refused, fix.blocker if fix.blocker
     return { 'label' => 'Ya estaba arreglado: no cambié nada.' } unless fix.needed?
 
     log = ActiveRecord::Base.transaction { support_fix_log!(fix, data, fix.apply!) }
-    { 'label' => fix.needed? ? 'Lo cambié, pero la revisión sigue viendo el problema: levanta un caso.' : 'Listo: ya quedó arreglado.',
+    { 'label' => fix.needed? ? 'Lo cambié, pero la revisión sigue viendo el problema: levanta un caso.' : fix.done,
       'fix_log_id' => log.id }
   end
 

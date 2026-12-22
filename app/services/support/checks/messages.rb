@@ -90,7 +90,15 @@ class Support::Checks::Messages
 
   def group_finding(messages)
     base = translate(messages.first)
-    Support::Finding.from_h(base.to_h.merge('detail' => [base.detail, group_summary(messages)].compact.join(' · ')))
+    Support::Finding.new(**base.to_h.symbolize_keys, detail: [base.detail, group_summary(messages)].compact.join(' · '),
+                                                     fix: retry_fix(base, messages))
+  end
+
+  # A2 (F20): si fue algo pasajero, Dali ofrece volver a mandarlos (Support::Fixes::RetryMessages).
+  def retry_fix(base, messages)
+    return unless Support::ErrorCatalog.retryable?(base.code)
+
+    { key: 'retry_messages', params: { message_ids: messages.first(Support::Fixes::RetryMessages::MAX).map(&:id) } }
   end
 
   # «3 mensajes, el último el 21/12 a las 10:05 · en «Ventas» · conversaciones #12, #15»

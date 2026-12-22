@@ -78,8 +78,9 @@ class Support::Checks::Access
 
   def pending_finding(person, head)
     sent = person.confirmation_sent_at ? "Se le mandó el #{at(person.confirmation_sent_at)}." : 'No hay registro de que se le haya mandado.'
-    finding('access.person.invitation_pending', 'warn', "#{head} no ha aceptado su invitación", where: WHERE_AGENTS, action: PENDING,
-                                                                                                detail: "#{sent} Hasta aceptarla no puede entrar.")
+    finding('access.person.invitation_pending', 'warn', "#{head} no ha aceptado su invitación",
+            where: WHERE_AGENTS, action: PENDING, detail: "#{sent} Hasta aceptarla no puede entrar.",
+            fix: { key: 'resend_invitation', params: { user_id: person.id } })
   end
 
   def role_of(person)

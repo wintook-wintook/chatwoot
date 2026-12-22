@@ -3,6 +3,7 @@
 # `patterns`: cuando el código solo no basta (p. ej. Telegram 403), por el texto del error → «message.<proveedor>.<slug>».
 # Proveedores: whatsapp (todos los de WhatsApp: los códigos son de Meta), facebook_page, instagram, telegram, twilio,
 # sms, line, tiktok, email, api. Lo que no está aquí se muestra tal cual (Support::ErrorCatalog#translate).
+# `retry: true`: falla pasajera; Dali ofrece «Reintentar» (F20, A2). Los que no dicen nada se arreglan de otra forma.
 whatsapp:
   '131047':
     title: 'Pasaron más de 24 horas desde el último mensaje del cliente'
@@ -27,11 +28,13 @@ whatsapp:
     title: 'Demasiados mensajes seguidos al mismo número'
     detail: 'Meta frena los envíos cuando se mandan muchos mensajes al mismo cliente en poco tiempo.'
     action: 'Espera unos minutos antes de volver a escribirle a ese cliente.'
+    retry: true
   '130429':
     title: 'Se alcanzó el límite de envíos por segundo'
     detail: 'El número está enviando más rápido de lo que Meta permite.'
     action: 'Los envíos se reintentan solos; si pasa seguido en campañas, baja el tope diario.'
     where: 'Campañas › tu campaña › Tope diario'
+    retry: true
   '131049':
     title: 'Meta decidió no entregar este mensaje'
     detail: 'Meta limita los mensajes de marketing a un mismo cliente para cuidar su experiencia.'

@@ -1,6 +1,6 @@
 # Plan · Agente de soporte dentro de Dali
 
-Versión 1.4 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D15 confirmadas · **F0–F18 hechas** (v1.3 completa) · §10.2 D16 «Dali arregla»: D16a–D16f confirmadas como se recomendaron, **F19 hecha**, sigue F20
+Versión 1.4 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D15 confirmadas · **F0–F18 hechas** (v1.3 completa) · §10.2 D16 «Dali arregla»: D16a–D16f confirmadas como se recomendaron, **F19 y F20 hechas**, sigue F21
 
 ## 1. Qué se quiere
 
@@ -1156,5 +1156,39 @@ por la ruta real de «Confirmar»: se arregla; una ficha inventada → 422 sin t
 falla ajena ya conocida (`assistant_portal_spec.rb:19`). Compila. En dev (solo lectura, sin aplicar): al usuario 1 de
 la cuenta 2 le saldría «Encender tus avisos por correo: …» · «Apagados → Encendidos».
 
-**Falta para la prueba en dev:** aplicar un arreglo de verdad escribe en la base: se pide OK antes (primera vez).
+**Prueba en dev (con OK del usuario, 22/12):** se aplicó A6 al usuario 1 de la cuenta 2 por el mismo camino del botón:
+«Listo: ya quedó arreglado», bitácora #1 con el antes (`email_conversation_assignment`) y la revisión ya no lo ve.
+
+### F20 · Lote 1 de «Arreglar» (22/12/2026) — hecha
+
+Cada arreglo sale del hallazgo que ya existía; la tarjeta solo aparece si la persona puede, no hay impedimento y el
+problema sigue. Al molde (`Support::Fixes::Base`) se le sumó `blocker` (por qué ahora no se puede aunque tenga permiso;
+el botón no sale y, si apareció después, al confirmar se dice) y `done` (lo que dice la tarjeta al terminar).
+
+```
+  arreglo                 sale de                                   quién                 qué hace
+  ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  A1 resend_invitation    access.person.invitation_pending (F17)    Administrador         lo mismo que «Reenviar»
+     impedimento: correos del sistema caídos · no se ofrece si se le mandó hace < 10 min (no se le manda una tras otra)
+  A2 retry_messages       message.<proveedor>.<código> (F4)         en la bandeja + ve    vuelve a mandar el mismo texto
+     solo fallas pasajeras: `retry: true` en el catálogo (WhatsApp 131056, 130429) o sin código; hasta 5 mensajes
+  A3 knowledge_resync     knowledge.source.sync_error/stuck/never   editar Agentes IA     «Sincronizar ahora» (Doc/Hoja)
+     impedimento: sin OpenAI en la cuenta
+  A3 canned_retry         knowledge.canned.failed (F14)             editar Agentes IA     «Reintentar» (hasta 200)
+  A4 reset_assignment_q.  system.assignment.queue_out_of_sync (F7)  Administrador         reacomoda los turnos
+  A5 enable_csat          rules.surveys.csat_off (F18)              Administrador         enciende la encuesta (deshacer)
+  A6 own_email_notices    access.notifications.email_off (F17)      tú                    (F19)
+```
+
+**Pruebas:** `spec/services/support/fixes/lote1_spec.rb` (9): A1 solo Administrador, manda la invitación y no se
+ofrece otra vez enseguida; con correos caídos no sale · A2 se ofrece con 131056 y no con 131047; manda el mismo texto,
+quita el error, y quien no está en la bandeja no puede · A3 resincroniza el Doc con error (y sin OpenAI no) y reintenta
+las predefinidas · A4 reacomoda (agente no puede) · A5 enciende y guarda el antes · el botón dice su propio «hecho» y
+un impedimento nuevo lo frena al confirmar. Asistente + soporte: 413, 1 falla ajena ya conocida
+(`assistant_portal_spec.rb:19`).
+
+**En dev (solo lectura):** la cuenta 2 hoy no tiene mensajes con falla pasajera, conocimiento con error ni reparto
+desacomodado; la invitación pendiente de «Agente Ventas» NO ofrece botón porque los correos del sistema están caídos
+(impedimento correcto). 7 bandejas con CSAT apagada: A5 sale al revisar por qué no llegó la encuesta de una conversación
+resuelta de esas bandejas.
 

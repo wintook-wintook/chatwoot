@@ -74,8 +74,11 @@ class Support::Checks::Knowledge
                       .group(:embedding_error).order(Arel.sql('COUNT(*) DESC')).limit(2).count.keys
     finding('knowledge.canned.failed', 'fail', "#{count} respuestas predefinidas no se pudieron vectorizar",
             detail: reasons.join(' · ').presence, action: 'Usa «Reintentar» en la lista; si vuelve a fallar, revisa tu saldo de OpenAI.',
-            where: CANNED_WHERE)
+            where: CANNED_WHERE, fix: { key: 'canned_retry' })
   end
+
+  # A3 (F20): solo Docs y Hojas se vuelven a sincronizar con el botón.
+  def resync(item) = (FILE_SOURCES.include?(item.source_type) ? { key: 'knowledge_resync', params: { source_id: item.id } } : nil)
 
   # ---- fuentes (Docs, Hojas, foro) ----
   def source_findings(item)
@@ -83,7 +86,7 @@ class Support::Checks::Knowledge
     return [sync_error(item, where)] if item.sync_status == 'error'
 
     if stuck?(item)
-      return [finding('knowledge.source.stuck', 'warn', "«#{item.name}» lleva mucho sincronizando", where: where,
+      return [finding('knowledge.source.stuck', 'warn', "«#{item.name}» lleva mucho sincronizando", where: where, fix: resync(item),
                                                                                                     action: 'Dale «Sincronizar ahora» otra vez.')]
     end
 
@@ -92,7 +95,8 @@ class Support::Checks::Knowledge
 
   def sync_error(item, where)
     finding('knowledge.source.sync_error', 'fail', "«#{item.name}» no se pudo sincronizar", detail: item.config.to_h['last_error'],
-                                                                                            where: where, action: file_action(item))
+                                                                                            where: where, action: file_action(item),
+                                                                                            fix: resync(item))
   end
 
   def file_action(item)
@@ -106,7 +110,7 @@ class Support::Checks::Knowledge
   def never_synced(item, where)
     return unless FILE_SOURCES.include?(item.source_type) && item.last_synced_at.nil?
 
-    finding('knowledge.source.never_synced', 'warn', "«#{item.name}» nunca se ha sincronizado", where: where,
+    finding('knowledge.source.never_synced', 'warn', "«#{item.name}» nunca se ha sincronizado", where: where, fix: resync(item),
                                                                                                 action: 'Dale «Sincronizar ahora».')
   end
 
@@ -161,5 +165,8 @@ class Support::Checks::Knowledge
     found ? found.drop(1) : ['La consulta al ERP dio error', 'Revisa la consulta en la Consola del ERP; si sigue, levanta un caso a soporte.']
   end
 
-  def finding(code, status, title, **opts) = Support::Finding.new(code: code, status: status, title: title, **opts.slice(:detail, :action, :where))
+  def finding(code, status, title,
+              **opts)
+    Support::Finding.new(code: code, status: status, title: title, **opts.slice(:detail, :action, :where, :fix))
+  end
 end

@@ -40,6 +40,13 @@ module Support::ErrorCatalog
 
   def known?(provider, code) = entries.dig(provider.to_s, code.to_s).present?
 
+  # F20 (A2): ¿volver a mandarlo puede funcionar? Solo lo marcado `retry: true` y lo que falló sin código (p. ej. se cortó
+  # la conexión). Lo demás (24 horas, número sin WhatsApp, permiso vencido…) volvería a fallar igual.
+  def retryable?(finding_code)
+    _, provider, code = finding_code.to_s.split('.', 3)
+    code == 'unknown' || entries.dig(provider, code, 'retry') == true
+  end
+
   # → [código o nil, lo que dijo el proveedor]
   def parse(provider, error)
     raw = error.to_s

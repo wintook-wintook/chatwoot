@@ -43,8 +43,8 @@ class Support::Checks::System
 
   private
 
-  def ours(code, status, title, detail: nil)
-    Support::Finding.new(code: code, status: status, title: title, detail: detail,
+  def ours(code, status, title, detail: nil, fix: nil)
+    Support::Finding.new(code: code, status: status, title: title, detail: detail, fix: fix,
                          action: 'No es algo que tú hayas hecho: lo revisamos nosotros. Si te urge, levanta un caso a soporte.')
   end
 
@@ -106,7 +106,8 @@ class Support::Checks::System
     queue = Redis::Alfred.lrange(format(Redis::Alfred::ROUND_ROBIN_AGENTS, inbox_id: inbox.id)).map(&:to_i).sort
     if members.any? && members != queue
       findings << ours('system.assignment.queue_out_of_sync', 'warn', "El reparto automático de «#{inbox.name}» se desacomodó",
-                       detail: 'La lista de turnos no coincide con los colaboradores; se acomoda sola con la siguiente conversación.')
+                       detail: 'La lista de turnos no coincide con los colaboradores; se acomoda sola con la siguiente conversación.',
+                       fix: { key: 'reset_assignment_queue', params: { inbox_id: inbox.id } })
     end
     findings << unassigned_finding(inbox, members)
     findings.compact

@@ -26,7 +26,7 @@ module Assistant::SupportFixOffers
 
   def support_fix_proposal(finding, session)
     fix = Support::Fixes.build(finding.fix['key'], account: @account, user: @user, grant: @grant, params: finding.fix['params'])
-    return unless fix&.allowed? && fix&.needed?
+    return unless fix&.allowed? && fix.blocker.nil? && fix&.needed?
 
     token = Support::FixTicket.issue!(account: @account, user: @user, fix: finding.fix, finding_code: finding.code, session_id: session.id)
     preview = fix.preview

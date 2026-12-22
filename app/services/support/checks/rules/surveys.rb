@@ -54,7 +54,8 @@ class Support::Checks::Rules::Surveys
       finding('rules.surveys.csat_not_resolved', 'ok', 'Todavía no está resuelta: la encuesta sale al resolverla')
     elsif !inbox.csat_survey_enabled?
       finding('rules.surveys.csat_off', 'warn', "La bandeja «#{inbox.name}» no tiene la encuesta de satisfacción (CSAT)",
-              where: "Ajustes › Bandejas › «#{inbox.name}» › Configuración", action: 'Actívala con «Activar encuesta de satisfacción (CSAT)».')
+              where: "Ajustes › Bandejas › «#{inbox.name}» › Configuración", action: 'Actívala con «Activar encuesta de satisfacción (CSAT)».',
+              fix: { key: 'enable_csat', params: { inbox_id: inbox.id } })
     elsif @conversation.campaign.present?
       finding('rules.surveys.csat_campaign', 'ok', 'Es de una campaña: a esas no se les manda encuesta')
     elsif CaseSurvey.recent_for?(@conversation)
@@ -116,5 +117,8 @@ class Support::Checks::Rules::Surveys
     end
   end
 
-  def finding(code, status, title, **opts) = Support::Finding.new(code: code, status: status, title: title, **opts.slice(:detail, :action, :where))
+  def finding(code, status, title,
+              **opts)
+    Support::Finding.new(code: code, status: status, title: title, **opts.slice(:detail, :action, :where, :fix))
+  end
 end

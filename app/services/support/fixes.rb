@@ -4,6 +4,12 @@
 # Nunca: permisos, borrar, dinero, servicios de afuera ni mandar algo nuevo a un cliente (§10.2).
 module Support::Fixes
   REGISTRY = {
+    'resend_invitation' => 'Support::Fixes::ResendInvitation', # A1
+    'retry_messages' => 'Support::Fixes::RetryMessages', # A2
+    'knowledge_resync' => 'Support::Fixes::KnowledgeResync', # A3
+    'canned_retry' => 'Support::Fixes::CannedRetry', # A3
+    'reset_assignment_queue' => 'Support::Fixes::ResetAssignmentQueue', # A4
+    'enable_csat' => 'Support::Fixes::EnableCsat', # A5
     'own_email_notices' => 'Support::Fixes::OwnEmailNotices' # A6 (piloto de F19)
   }.freeze
 
