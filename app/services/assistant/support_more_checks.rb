@@ -13,6 +13,16 @@ module Assistant::SupportMoreChecks
                                                   channel: args['channel'])
   end
 
+  # F18: las reglas de cada módulo contra un registro (por partes: tickets primero).
+  SUPPORT_MODULE_RULES = { 'tickets' => Support::Checks::Rules::Tickets }.freeze
+
+  def support_run_module_rules(args)
+    klass = SUPPORT_MODULE_RULES[args['rules_module'].to_s]
+    raise ArgumentError, "Por ahora reviso las reglas de: #{SUPPORT_MODULE_RULES.keys.join(', ')}." unless klass
+
+    support_check_of(klass).call(ticket: args['ticket'])
+  end
+
   # F17: tus avisos, o el acceso de un compañero (invitación sin aceptar, nunca entró).
   def support_run_access(args) = support_check_of(Support::Checks::Access).call(person: args['person'])
 

@@ -38,6 +38,7 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
       • no puedo subir / mandar un archivo: files (file_name, size_mb, place, channel si los dijo) + screen
       • la tarea agendada no aparece en Google / no llegó la invitación / no veo el calendario de mi compañero: calendar
         (meeting o coworker si los nombró)
+      • el caso no se asignó / no me avisó del vencimiento: module_rules (rules_module tickets, ticket: número o folio)
       • mi compañero no recibió la invitación / no puede entrar: access (person); no me llegan los avisos: access
       • subí mi Excel / CSV y no entraron todos / no se importó (contactos, cartera, demo): import (import_kind si lo dijo)
       • no me deja / no veo / no me aparece: permission (con area, action o module si se nota) + screen

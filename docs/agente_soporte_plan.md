@@ -924,3 +924,24 @@ la invitación pendiente desde el 20/03.
 
 **Pendiente para D16:** un botón «Reenviar invitación» (hoy no existe para el Administrador; Dali solo dice cómo).
 
+### F18 · Reglas de cada módulo — parte 1: Tickets (22/12/2026) — hecha
+
+Va por partes (un commit cada una): Tickets → Centro de ayuda → Oportunidades → llamadas → encuestas.
+
+**Qué se hizo** — revisión `module_rules` (`rules_module: tickets`, `ticket`: número o folio;
+`Support::Checks::Rules::Tickets`, con acceso a Tickets). Lee las Reglas de automatización y las Políticas SLA contra
+ESE caso, sin cambiar nada:
+- **Asignación** (si no tiene a nadie): el responsable fijo de su contacto (las reglas no lo reasignan) · ninguna regla
+  asigna · por regla que asigna: a una persona o equipo que ya no existe (falla silenciosa del motor) · la primera
+  condición que no se cumple, en palabras («Pide que el tipo sea «Ventas» y este caso tiene «Soporte»») · o que hoy sí
+  aplica (estado «unknown»: cambió algo después, se asignó a mano, otra regla se detuvo antes); el texto del mensaje no
+  se reevalúa.
+- **Vencimiento:** la clase sin SLA (Oportunidad, Orden de trabajo, Proyecto: el monitor no la vigila) · sin vencimiento
+  (sin fecha ni tiempo de resolución) · cuándo vence y su SLA · y si alguna regla con «SLA vencido» avisa a alguien
+  (si no, «Nadie recibe aviso cuando un caso vence»).
+
+**Pruebas:** `checks/rules/tickets_spec.rb` (5). Todo lo relacionado: 358, 0 fallas. En dev (solo lectura), un hallazgo
+real: en la cuenta 2 las reglas «Soporte → Equipo Soporte» y «SLA vencido → Escalar» asignan a los equipos «Soporte
+Técnico» y «Soporte Senior», que no existen (solo hay «infra qa»): nunca han podido asignar. Y ninguna regla avisa al
+vencer.
+
