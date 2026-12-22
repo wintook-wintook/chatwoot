@@ -1,6 +1,6 @@
 # Plan · Agente de soporte dentro de Dali
 
-Versión 1.1 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · **solo plan, nada construido**
+Versión 1.2 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D11 confirmadas · D12 recomendada · **F0 en curso**
 
 ## 1. Qué se quiere
 
@@ -148,7 +148,44 @@ Todas las revisiones regresan hallazgos con la misma forma; el modelo solo los c
                 action: 'Reconectar', where: 'Ajustes › Bandejas › Correo soporte' } ] }
 ```
 
-## 7. Seguridad
+## 7. Memoria de soluciones: lo que se resolvió sirve a los demás
+
+Cada problema que alguien expone queda registrado (**sesión de soporte**) con lo que se revisó y cómo terminó. Cuando
+se resuelve, la solución se guarda en una **memoria global** de Kontrolya, sin datos de la empresa, para sugerírsela
+al siguiente que tenga lo mismo.
+
+```
+ Empresa A: "no me llegan los correos"
+   revisión → hallazgo  channel.email.reauthorization_required
+   Dali: "Se desconectó; reconéctalo en Ajustes › Bandejas"  →  usuario: «¡Ya quedó!» ✔
+                                   │
+                                   ▼
+             support_solutions  ─ firma: channel | channel.email.reauthorization_required
+             (global, sin datos)  pasos: «Reconectar el correo en Ajustes › Bandejas › <tu bandeja>»
+                                  le funcionó a: 1 empresa · no le funcionó a: 0
+                                   │
+ Empresa B: "no recibo correos"    ▼
+   revisión → mismo hallazgo  ──► Dali: "A 14 usuarios con este mismo problema les funcionó: …"
+                                          → «¿te funcionó?» ✔ / ✘  (cuenta a favor o en contra)
+```
+
+- **Firma del problema:** el tema + los códigos de los hallazgos en falla o aviso (ordenados). Son códigos estables
+  (`channel.email.reauthorization_required`, `message.meta.131047`, `permission.clients.read_only`…), no el texto del
+  usuario: así dos empresas con el mismo problema caen en la misma solución.
+- **De dónde sale la solución:**
+  - **del catálogo** (el «qué hacer» del hallazgo, texto nuestro) y el usuario confirma que le funcionó → se aprueba
+    sola: no lleva datos de nadie;
+  - **escrita** (lo que el usuario cuenta que hizo, o lo que soporte anotó al cerrar el caso) → queda **por revisar**
+    hasta que un administrador de la cuenta de Kontrolya (dueña de «Guías de Dali») la aprueba o la descarta.
+- **Sugerir:** solo soluciones aprobadas, primero la firma exacta y luego las que contienen los mismos códigos;
+  ordenadas por «le funcionó» menos «no le funcionó». Dali la dice como «a otros usuarios les funcionó…», después de
+  explicar la causa, nunca como sustituto de revisar.
+- **Retirar:** si una solución acumula más «no funcionó» que «funcionó», deja de sugerirse sola y se marca para
+  revisar.
+- **Casos pasados:** un caso de soporte (capa ④ o escalado) que soporte cierra con su nota de solución también
+  alimenta la memoria (por revisar).
+
+## 8. Seguridad
 
 ```
   ┌ Solo leer ────────── las revisiones nunca cambian nada; arreglar = el usuario en su pantalla
@@ -159,7 +196,7 @@ Todas las revisiones regresan hallazgos con la misma forma; el modelo solo los c
   └ Bitácora ─────────── cada revisión queda anotada: quién, qué cuenta, qué revisó, cuándo
 ```
 
-## 8. Decisiones (la recomendada en **[negritas]**)
+## 9. Decisiones (D1–D11 confirmadas el 22/12/2026; la recomendada en **[negritas]**)
 
 - **D1 · Quién lo usa en el Centro de ayuda.** **[Solo quien tiene sesión en el sistema]** (ya es así) · o también
   con código por correo (*depende de que salgan los correos del sistema; hoy en este servidor no salen*).
@@ -176,12 +213,15 @@ Todas las revisiones regresan hallazgos con la misma forma; el modelo solo los c
 - **D10 · Probar sin guardar (nuevo).** **[Contactos y organizaciones primero]** · o ninguno (solo el registro).
 - **D11 · Capa ④ visible al usuario (nuevo).** **[Sí, en palabras sencillas: «Es una falla de nuestro lado; ya
   avisamos a soporte»]** · o solo se avisa a soporte.
+- **D12 · Memoria de soluciones (por confirmar; se construye como se recomienda).** **[Las del catálogo confirmadas por
+  el usuario se aprueban solas; las escritas esperan a que un administrador de Kontrolya las apruebe; se retiran solas
+  si fallan más de lo que funcionan]** · o todas pasan por aprobación · o ninguna espera aprobación.
 
-## 9. Fases
+## 10. Fases
 
 | Fase | Qué | Cubre |
 |---|---|---|
-| **F0** | Base: `Assistant::SupportTools`, forma común de hallazgos, catálogo de errores traducidos, bitácora de revisiones. | — |
+| **F0** | Base: forma común de hallazgos (`Support::Finding`, `Support::Report`), catálogo de errores traducidos (`Support::ErrorCatalog`), **sesión de soporte** = bitácora (`support_sessions`) y **memoria de soluciones** (`support_solutions`: aprender al resolver, sugerir, contar si funcionó, retirar). Sin herramientas para el modelo todavía. | base de todo + §7 |
 | **F1** | Capa ③: registro de errores por usuario + lectura para Dali + probar sin guardar (contactos, organizaciones). | «no puedo guardar…», todo lo que deja error |
 | **F2** | Capa ②: explicar permisos y módulos en palabras (rol, áreas, solo lo suyo, miembro de bandeja). | «no me deja / no me aparece» |
 | **F3** | Capa ① canales: WhatsApp (HealthCheck), correo (+ guardar última lectura y error), Facebook/Instagram/TikTok/Telegram/Line/SMS/chat del sitio/API. | «no recibo / no envía» |
@@ -193,10 +233,11 @@ Todas las revisiones regresan hallazgos con la misma forma; el modelo solo los c
 | **F9** | Centro de ayuda: detectar «de mi cuenta», elegir empresa, pasar a soporte con el `Grant`. | — |
 | **F10** | Escalar a caso con el diagnóstico (D6). | — |
 | **F11** | Pila de preguntas reales (las del soporte diario) y prueba en dev (con OK). | — |
+| **F12** | Pantalla «Soluciones» para Kontrolya: aprobar, corregir el texto, descartar y ver cuántas veces funcionó. | §7 |
 
 Orden pensado para que lo más pedido llegue primero: F1–F3 ya contestan la mayoría de los casos del día a día.
 
-## 10. Riesgos
+## 11. Riesgos
 
 - **El modelo inventa la causa.** Solo cuenta hallazgos; sin hallazgo dice «no encontré la causa» y ofrece el caso.
 - **Errores sin traducir.** Catálogo con los más comunes; lo desconocido se muestra tal cual y se anota.
@@ -205,10 +246,13 @@ Orden pensado para que lo más pedido llegue primero: F1–F3 ya contestan la ma
 - **Costo.** Una o dos llamadas más al modelo por revisión; las revisiones son consultas locales salvo WhatsApp
   (pregunta a Meta).
 - **Correos del sistema** (solo si D1 incluye código por correo).
+- **Memoria con soluciones malas.** Solo se sugieren aprobadas; se cuentan los «no funcionó»; se retiran solas.
 
-## 11. Bitácora
+## 12. Bitácora
 
 - 22/12/2026 · v1.0: plan inicial (campañas, mensajes, canales, agente IA).
 - 22/12/2026 · v1.1: 4 capas (tema, permisos, lo que salió en pantalla, falla nuestra) y tabla de cobertura del
   soporte diario; nuevo registro de errores por usuario y «probar sin guardar»; todos los canales; traza del agente
   IA; D9–D11 nuevas; fases reordenadas (F0–F11).
+- 22/12/2026 · v1.2: D1–D11 confirmadas. Nuevo §7 «Memoria de soluciones» (pedido del usuario: lo que se resuelve
+  debe servir para sugerir la solución a otros; casos pasados y cómo se resolvieron), D12 y F12. F0 incluye la base.
