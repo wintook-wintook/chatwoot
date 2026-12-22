@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_22_120000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_22_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -4182,6 +4182,26 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_120000) do
     t.index ["account_id"], name: "index_sla_policies_on_account_id"
   end
 
+  create_table "support_error_events", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id", null: false
+    t.string "http_method", null: false
+    t.string "resource", null: false
+    t.string "action", null: false
+    t.integer "status", null: false
+    t.string "reason", null: false
+    t.string "message"
+    t.jsonb "fields", default: [], null: false
+    t.string "screen"
+    t.bigint "record_id"
+    t.integer "occurrences", default: 1, null: false
+    t.datetime "last_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "user_id", "last_at"], name: "index_support_error_events_by_person"
+    t.index ["last_at"], name: "index_support_error_events_on_last_at"
+  end
+
   create_table "support_sessions", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "user_id"
@@ -5322,6 +5342,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_120000) do
   add_foreign_key "scheduled_messages", "accounts"
   add_foreign_key "scheduled_messages", "conversations"
   add_foreign_key "scheduled_messages", "users", on_delete: :cascade
+  add_foreign_key "support_error_events", "accounts", on_delete: :cascade
+  add_foreign_key "support_error_events", "users", on_delete: :cascade
   add_foreign_key "support_sessions", "accounts", on_delete: :cascade
   add_foreign_key "support_sessions", "case_tickets", on_delete: :nullify
   add_foreign_key "support_sessions", "support_solutions", column: "solution_id", on_delete: :nullify

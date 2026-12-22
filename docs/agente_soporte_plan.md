@@ -291,3 +291,40 @@ Orden pensado para que lo más pedido llegue primero: F1–F3 ya contestan la ma
 
 **Todavía no:** ninguna revisión real (F1–F7) ni herramientas para Dali (F8/F9); por eso aún no se le puede pedir
 nada al Asistente.
+
+### F1 · Capa ③: lo que le salió en pantalla + probar sin guardar (22/12/2026) — hecha
+
+**Qué se hizo**
+- Tabla `support_error_events` (cuenta, persona, método, recurso, acción, estado, **motivo**, mensaje, campos,
+  pantalla, registro, veces, última vez). Nunca guarda lo que se envió.
+- `SupportErrorCapture` (en `Api::V1::Accounts::BaseController`, toda la API del panel): al terminar cada petición con
+  error (≥ 400) guarda el error si hay un usuario de la cuenta (`@current_account_user`, porque `Current` ya se limpió).
+  En «no se guardó» toma el motivo EXACTO del modelo (`errors.details`: `email_taken`, `phone_number_invalid`,
+  `name_blank`…) en lugar del texto traducido; si no, por estado (`not_allowed` = 401 con sesión, `area_denied`,
+  `not_found`, `conflict`, `payment_required`, `rejected`, `server_error`). La pantalla sale del Referer (solo la
+  ruta). El mismo error en 10 minutos suma en `occurrences`. Si guardar falla, la petición sigue igual.
+- `Support::Checks::ScreenErrors` (revisión `screen`): un hallazgo por error distinto, el más nuevo primero, con qué
+  intentaba («No se pudo crear el contacto»), lo que vio, cuántas veces y cuándo (en la zona de Dali), desde qué
+  pantalla y qué hacer. Código estable: `screen.<recurso>.<acción>.<motivo>`. Solo los de esa persona, 7 días (≤ 30).
+- `Support::Checks::TryRecord` (D10, probar sin guardar): contacto u organización, nuevo o editando; primero el
+  permiso (sin Clientes / solo ver), luego las mismas reglas del sistema sin guardar; si el correo, teléfono, RFC o
+  nombre ya los tiene otro registro, dice cuál **solo si la persona lo puede ver**. Mismos códigos que la pantalla.
+- Textos en `config/support/screen_errors.yml` (acciones, pistas por recurso y motivo, genéricas por motivo y tipo).
+- `Support::ErrorEventsCleanupJob` cada noche (9:30 UTC): borra lo de más de 14 días.
+
+**Cómo funciona (ejemplo)**
+```
+ Agente: guarda un contacto con juan@cliente.com → 422 → support_error_events: contacts.create.email_taken
+ Agente a Dali: "no puedo guardar un contacto"
+   ScreenErrors → «No se pudo crear el contacto · Correo ya está en uso · 2 veces, la última el 22/12 a las 10:31»
+                  qué hacer: «Ese correo ya está en otro contacto. Búscalo con la lupa y actualízalo…»
+   TryRecord(email: juan@cliente.com) → «Lo tiene «Juan Pérez» (#123)»  (o «un registro que no tienes a la vista»)
+   «¡ya quedó!» → la memoria aprende screen.contacts.create.email_taken para la siguiente empresa
+```
+
+**Pruebas:** `support_error_capture_spec.rb` (4), `screen_errors_spec.rb` (2), `try_record_spec.rb` (5),
+`error_events_cleanup_job_spec.rb` (1) + F0: 23, 0 fallas. Contactos, bandejas, conversaciones y responsable: 177,
+1 falla que ya existía sin este cambio (`conversations_controller_spec.rb:48`, conteo de no atendidas).
+
+**Todavía no:** Dali aún no tiene estas revisiones como herramientas (F8/F9).
+
