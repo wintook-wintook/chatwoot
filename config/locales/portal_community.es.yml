@@ -46,6 +46,8 @@ es:
       pending: 'Pendiente de aprobación · solo tú lo ves'
       sent_pending: 'Gracias. Tu comentario se publicará cuando lo aprueben.'
       sent_ok: 'Gracias por tu comentario.'
+      support_hint: 'Esto parece un problema de tu cuenta. Para revisarlo sin que otros vean tus datos, pregúntale a Dali en el chat.'
+      support_hint_open: 'Abrir el chat'
       solution_badge: 'Solución'
       login_needed: 'Inicia sesión en Kontrolya para comentar.'
       login: 'Iniciar sesión'

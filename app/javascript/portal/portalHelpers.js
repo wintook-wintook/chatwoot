@@ -202,6 +202,8 @@ export const InitializationHelpers = {
         }),
     }).$mount(element);
     if (window.location.hash === '#preguntale') setMode('chat');
+    // Del foro al chat (docs/foro_a_chat_soporte_plan.md F1): un comentario con problema de cuenta abre el chat.
+    window.addEventListener('hc:ask', () => setMode('chat'));
   },
 
   appendPlainParamToURLs: () => {

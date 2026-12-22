@@ -1,6 +1,6 @@
 # Del foro al chat de soporte — plan corto
 
-Versión 1.0 · 22/12/2026 · rama `feat/foro_a_chat_soporte` (desde develop) · D1–D4 confirmadas como se recomendaron · **F0 hecha**, sigue F1
+Versión 1.0 · 22/12/2026 · rama `feat/foro_a_chat_soporte` (desde develop) · D1–D4 confirmadas como se recomendaron · **F0–F1 hechas**, sigue F2
 
 ## Qué se quiere
 
@@ -100,4 +100,22 @@ Sin migraciones. Sin llamadas a OpenAI (la detección es la misma lista de frase
 
 **Pruebas** (`comments_controller_spec.rb` +4): problema de cuenta → aviso, y el comentario queda pendiente igual ·
 pregunta de uso → sin aviso · chat apagado → sin aviso · Centro de ayuda de cliente → nunca (D3). 16, 0 fallas.
+
+### F1 · Aviso y «Abrir el chat» (22/12/2026) — hecha
+
+```
+  PortalCommunity.vue                         portalHelpers.js            PortalChat.vue
+  ───────────────────                         ────────────────            ──────────────
+  create → support_hint: true
+  aviso debajo del formulario + [Abrir el chat]
+        │ clic: window 'hc:ask' { question } ──▶ setMode('chat')  ──┐
+        └──────────────────────────────────────────────────────────┴─▶ onAsk: la caja con su texto
+                                                                       (recortado al máximo); no se envía (D2)
+```
+
+- El aviso sale donde hoy sale «Tu comentario se publicará cuando lo aprueben», justo debajo de lo que escribió (el
+  comentario se recarga de la lista, así que el aviso va junto al formulario y no dentro de la tarjeta del comentario).
+- Textos `portal_community.ui.support_hint` y `support_hint_open` (es/en).
+- Sin pruebas de componente: el Centro de ayuda no tiene specs de sus componentes (solo `portal.spec.js` y
+  `portalTheme.spec.js`); el servidor quedó probado en F0. Compila (lint limpio). Sin navegador.
 
