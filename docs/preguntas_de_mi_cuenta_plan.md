@@ -1,6 +1,6 @@
 # Preguntas sobre mi cuenta — plan corto
 
-Versión 1.2 · 22/12/2026 · rama `feat/preguntas_de_mi_cuenta` (desde develop) · D1–D9 confirmadas · **F0, F1a y F1b hechas**, sigue F1c
+Versión 1.2 · 22/12/2026 · rama `feat/preguntas_de_mi_cuenta` (desde develop) · D1–D9 confirmadas · **F0–F1c hechas**, sigue F1d (prueba real, con OK)
 
 ## Qué pasó
 
@@ -229,4 +229,22 @@ Con SupportAnswer, ChatAnswer y el controlador del chat: 38, 0 fallas.
 
 **Pruebas:** Centro de ayuda + soporte (`spec/services/portal_community/`, `spec/services/support/`, chat, Arreglar,
 comentarios): 209, 0 fallas.
+
+### F1c · Liga a una conversación y reglas del prompt (22/12/2026) — hecha
+
+```
+  «…/app/accounts/2/conversations/407»  (la empresa sale de la liga, sin depender del modelo)
+     empresa suya, plática sin empresa   → esa es la empresa (no pregunta, aunque esté en varias)
+     la de la plática                    → «revísala con support_check (conversation 407)»
+     otra suya ≠ la de la plática        → «usa Nueva conversación para revisarla»
+     de una empresa a la que no pertenece → «no la revises y díselo»
+```
+
+- Además, las revisiones solo buscan la conversación dentro de la empresa elegida (como ya hacían).
+- Reglas nuevas del prompt: lo que no cubre ninguna revisión → «NO inventes el dato», da el «dónde» (D3); con lo que
+  trae la revisión, contestar lo que preguntó («¿cuáles son mis canales de WhatsApp?» → la lista y cómo está cada
+  una), no solo si hay fallas.
+
+**Pruebas** (+5 en `dali_answer_spec.rb`): liga de su empresa, de una ajena, con varias empresas toma la de la liga,
+de otra suya distinta a la de la plática; D3 en el prompt. Centro de ayuda + chat + Arreglar: 65, 0 fallas.
 

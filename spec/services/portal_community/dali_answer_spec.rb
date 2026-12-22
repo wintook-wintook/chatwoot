@@ -76,6 +76,46 @@ RSpec.describe PortalCommunity::DaliAnswer do
     expect(service.answer('hola')).to have_attributes(failed: true, answered: false)
   end
 
+  describe 'una liga a una conversación (D5)' do
+    def prompt = sent.first[:messages].first[:content]
+
+    before { replies.push(text_reply('Listo.')) }
+
+    it 'de su empresa: le pide revisar esa conversación' do
+      service.answer("revisa esta conversacion /app/accounts/#{acme.id}/conversations/407")
+      expect(prompt).to include('conversación #407 de esta empresa', 'conversation 407')
+    end
+
+    it 'de una empresa ajena: no la revisa' do
+      service.answer("revisa /app/accounts/#{kontrolya.id}/conversations/9")
+      expect(prompt).to include('no pertenece')
+      expect(prompt).not_to include('conversation 9')
+    end
+
+    it 'con varias empresas, la de la liga es la empresa (no pregunta)' do
+      beta = create(:account, name: 'Beta')
+      create(:account_user, account: beta, user: user)
+      service.answer("¿por qué no contestó? /app/accounts/#{beta.id}/conversations/12")
+      expect(chat.reload.support_account_id).to eq(beta.id)
+      expect(offered).to include('support_check')
+      expect(offered).not_to include('necesito_empresa')
+    end
+
+    it 'de otra empresa suya distinta a la de la plática: le dice que use «Nueva conversación»' do
+      beta = create(:account, name: 'Beta')
+      create(:account_user, account: beta, user: user)
+      chat.update!(support_account_id: acme.id)
+      service.answer("/app/accounts/#{beta.id}/conversations/12")
+      expect(prompt).to include('La liga es de «Beta», pero esta plática es de «Acme»')
+    end
+  end
+
+  it 'lo que no cubre ninguna revisión: no inventa el dato y da el «dónde» (D3); contesta lo que preguntó' do
+    replies.push(text_reply('No puedo contarlos; míralos en Contactos.'))
+    service.answer('¿cuántos contactos tengo?')
+    expect(sent.first[:messages].first[:content]).to include('NO inventes el dato', 'no solo si hay fallas')
+  end
+
   describe 'con varias empresas (D7)' do
     before { create(:account_user, account: create(:account, name: 'Beta'), user: user) }
 
