@@ -8,7 +8,9 @@
 #   support_close       cómo terminó: funcionó (aprende la solución), la solución sugerida no sirvió, o lo dejó
 # Todo con los permisos de quien pregunta (cada revisión los aplica). Se incluye en Assistant::Tools.
 module Assistant::SupportTools
-  SUPPORT_TOOLS = %w[support_check support_try_record support_close].freeze
+  include Assistant::SupportCaseTools # F10: ofrecer y levantar el caso
+
+  SUPPORT_TOOLS = %w[support_check support_try_record support_close support_offer_case support_escalate].freeze
   SUPPORT_CHECKS = %w[channel message ai_agent campaign permission screen system].freeze
   SUPPORT_MAX_FINDINGS = 14
   SUPPORT_MAX_SUGGESTIONS = 3
@@ -28,7 +30,8 @@ module Assistant::SupportTools
     reports = checks.map { |check| support_run(check, args) }
     reports.grep(Support::Report).each { |report| session.record!(report) }
     { result: { session_id: session.id, reports: reports.map { |report| support_brief(report) },
-                past_solutions: session.suggestions.map { |solution| support_solution_brief(solution) } },
+                past_solutions: session.suggestions.map { |solution| support_solution_brief(solution) },
+                auto_case: support_auto_case(session) }.compact,
       suggestions: support_suggestions(reports) }
   end
 
@@ -42,7 +45,7 @@ module Assistant::SupportTools
 
   # outcome: worked (finding_code o solution_id de lo que siguió) · not_worked (solution_id sugerida que no sirvió) · gave_up
   def support_close(args)
-    session = support_sessions.find_by(id: args['session_id']) || raise(ArgumentError, 'No encontré esa revisión.')
+    session = support_open_session!(args)
     solution = session.suggested_solution_ids.include?(args['solution_id'].to_i) ? SupportSolution.find_by(id: args['solution_id']) : nil
     case args['outcome']
     when 'worked' then support_worked(session, solution, args)

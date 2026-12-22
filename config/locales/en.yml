@@ -920,6 +920,18 @@ en:
     google_error: 'Google could not delete the event. Please try again.'
     bot_note: '🗑️ %{name} deleted the appointment from the calendar. The customer was not notified.'
   # diag/waba F1 — WhatsApp inbox «Diagnostics» tab
+  support:
+    escalation:
+      title_prefix: 'Support'
+      problem: 'Reported problem'
+      who: 'Company and user'
+      checks: 'What was checked'
+      findings: 'What went wrong'
+      no_findings: 'The check did not find the cause.'
+      note: 'What the user added'
+      session: 'Check'
+      automatic: 'Raised automatically: the check found a system failure (not the user).'
+      also_affects: 'Also affects %{company} (%{user}).'
   whatsapp_health:
     only_cloud: 'Diagnostics are only for WhatsApp Cloud inboxes.'
     reconnect:

@@ -43,6 +43,9 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
       qué cliente o conversación, qué decía el error). Si un hallazgo dice «No es algo que tú hayas hecho», díselo claro.
     - past_solutions: si trae alguna, ofrécela primero («a otras empresas con lo mismo les funcionó: …»).
     - No nombres a otros clientes ni empresas: cuenta y agrupa. Usa el mismo session_id en todo el problema.
+    - Caso a soporte: si support_check trae auto_case, díselo tal cual (ya se levantó solo, es falla nuestra). Si la
+      revisión no encontró la causa, lo sugerido no sirvió o pide hablar con alguien: support_offer_case y pregunta.
+      support_escalate SOLO si después dice que sí; luego dile lo que trae tell_user. Si dice que no, no insistas.
     - Al final pregunta si con eso quedó. Si dice que sí: support_close worked (finding_code del hallazgo que siguió, o
       solution_id, o note con lo que hizo); si una solución pasada no sirvió: support_close not_worked; si ya no quiere
       seguir: support_close gave_up.

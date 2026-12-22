@@ -126,7 +126,7 @@ class PortalCommunity::SupportAnswer < Cases::Ai::BaseService
   def use_tool(call, tools, choices)
     name = call.dig('function', 'name')
     args = JSON.parse(call.dig('function', 'arguments').to_s)
-    args['session_id'] ||= open_session_id if %w[support_check support_try_record].include?(name)
+    args['session_id'] ||= open_session_id
     outcome = Assistant::SupportTools::SUPPORT_TOOLS.include?(name) ? tools.call(name, args) : { result: { error: 'función desconocida' } }
     choices.concat(Array(outcome[:suggestions]))
     { role: 'tool', tool_call_id: call['id'], content: outcome[:result].to_json }

@@ -636,3 +636,35 @@ problema de verdad. Se propone hacerlo en F11 con OK.
 
 **Sin probar en navegador ni con la IA real** (F11, con OK).
 
+### F10 · Escalar a caso con el diagnóstico (22/12/2026) — hecha
+
+**Qué se hizo**
+- `Support::Escalation`:
+  - El caso va a Tickets de la cuenta de Kontrolya (la dueña del portal de Dali), con la configuración de casos de
+    ese portal (`community['case']`: tipo, prioridad, agente, equipo). El solicitante es el configurado o, si no hay,
+    el primer Administrador. Solo pide que esa cuenta tenga Tickets (`available?`); no depende de que el chat tenga
+    prendidos sus casos por 👎.
+  - Es interno: título «Soporte · <empresa> · «<problema>»». La descripción lleva el problema, la empresa y el usuario
+    (correo y rol), qué se revisó, lo que salió mal (título, detalle y código) y lo que agregó el usuario. La revisión
+    queda `escalated` con su caso; uno por revisión.
+  - **Automático (capa ④, D6):** solo con fallas nuestras (`system.*` en falla). Si otra empresa reportó la misma
+    falla en las últimas 6 h, no abre otro caso: agrega una nota «También le pasa a <empresa>» al que ya existe.
+- **Dali (panel y portal)**, en `Assistant::SupportCaseTools`:
+  - `support_offer_case` → botones «Sí, levanta el caso a soporte» / «No, así está bien»;
+  - `support_escalate` → solo después de que dijo que sí; responde «te escriben a tu correo»;
+  - `support_check` trae `auto_case` cuando lo levantó solo, y Dali lo dice («es falla nuestra, no tienes que hacer nada»).
+- **Hueco cerrado:** entre turnos el historial de Dali es solo texto, así que la IA no recuerda el `session_id`. Ahora
+  `support_offer_case`, `support_escalate` y `support_close` usan la revisión abierta más reciente de esa persona
+  (2 h) si no lo trae; en el portal se inyecta la de la plática.
+- Reglas: cuándo ofrecer el caso, levantarlo solo con un sí, no insistir si dice que no, decir el automático tal cual.
+
+**Pruebas**
+- `escalation_spec.rb` (3): caso confirmado con todo el diagnóstico y uno solo por revisión; automático solo con falla
+  nuestra y nota en el de otra empresa; sin Tickets no hay a dónde.
+- `support_tools_spec.rb` (+2): ofrecer → botones → levantar sin `session_id`; automático desde `support_check`.
+- Todo lo relacionado: 356, 0 fallas.
+
+**En dev:** el portal de Dali es el #422 de la cuenta 2; sus casos del chat están apagados y sin solicitante, así que
+los casos de soporte usarían al primer Administrador de la cuenta 2. Conviene configurar el solicitante, el tipo de caso
+y el equipo en el Centro de ayuda › Comunidad › Casos.
+

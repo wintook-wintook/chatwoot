@@ -75,7 +75,7 @@ RSpec.describe Assistant::SupportTools do
 
     run('support_close', { 'session_id' => session_id, 'outcome' => 'gave_up', 'note' => 'luego veo' })
     expect(session.reload).to have_attributes(status: 'unresolved', resolution: 'luego veo')
-    expect(run('support_close', { 'session_id' => session_id, 'outcome' => 'gave_up' })[:result][:error]).to include('ya terminó')
+    expect(run('support_close', { 'session_id' => session_id, 'outcome' => 'gave_up' })[:result][:error]).to include('revisión abierta')
   end
 
   it 'probar a guardar sin guardar' do
@@ -83,5 +83,32 @@ RSpec.describe Assistant::SupportTools do
     outcome = run('support_try_record', { 'kind' => 'contact', 'fields' => { 'name' => 'Ana', 'email' => 'ya@existe.com' } })
     expect(outcome[:result][:report]['findings'].first['status']).to eq('fail')
     expect(Contact.where(email: 'ya@existe.com').count).to eq(1)
+  end
+
+  # F10 (D6): ofrecer el caso, levantarlo cuando dice que sí, y el automático por falla nuestra.
+  describe 'caso a soporte' do
+    let(:kontrolya) { create(:account).tap { |a| a.enable_features!('case_management') } }
+
+    before do
+      create(:user, account: kontrolya, role: :administrator)
+      create(:portal, slug: Assistant::GuidePublisher.portal_slug, account: kontrolya, config: { allowed_locales: %w[es] })
+    end
+
+    it 'ofrece con botones y, cuando dice que sí, lo levanta aunque no traiga el número de revisión' do
+      session_id = run('support_check', { 'checks' => ['screen'] })[:result][:session_id]
+      offer = run('support_offer_case', { 'session_id' => session_id })
+      expect(offer[:suggestions]).to eq([Assistant::SupportCaseTools::CASE_YES, Assistant::SupportCaseTools::CASE_NO])
+
+      done = run('support_escalate', { 'note' => 'urge' })[:result]
+      expect(done).to include(ok: true, raised: true, tell_user: include(admin.email))
+      expect(SupportSession.find(session_id).case_ticket.account_id).to eq(kontrolya.id)
+    end
+
+    it 'con una falla nuestra, support_check lo levanta solo y lo dice' do
+      allow(Sidekiq::ProcessSet).to receive(:new).and_return([])
+      result = run('support_check', { 'checks' => ['system'] })[:result]
+      expect(result[:auto_case]).to include(raised: true, tell_user: include('falla nuestra'))
+      expect(SupportSession.find(result[:session_id]).status).to eq('escalated')
+    end
   end
 end
