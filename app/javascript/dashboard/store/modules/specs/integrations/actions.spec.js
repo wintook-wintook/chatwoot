@@ -133,4 +133,29 @@ describe('#actions', () => {
       ]);
     });
   });
+
+  // 2026-12-18: editar una integración ya conectada (Kontrolya CRM Administrativo)
+  describe('#updateHook', () => {
+    it('manda solo sus datos y reemplaza el hook en la lista', async () => {
+      const hook = {
+        id: 7,
+        app_id: 'crmzeus',
+        settings: { api_url_base: 'https://nuevo' },
+      };
+      axios.patch.mockResolvedValue({ data: hook });
+      await actions.updateHook(
+        { commit },
+        { hookId: 7, settings: hook.settings }
+      );
+      expect(axios.patch).toHaveBeenCalledWith(
+        expect.stringContaining('/integrations/hooks/7'),
+        { hook: { settings: { api_url_base: 'https://nuevo' } } }
+      );
+      expect(commit.mock.calls).toEqual([
+        [types.SET_INTEGRATIONS_UI_FLAG, { isCreatingHook: true }],
+        [types.UPDATE_INTEGRATION_HOOKS, hook],
+        [types.SET_INTEGRATIONS_UI_FLAG, { isCreatingHook: false }],
+      ]);
+    });
+  });
 });

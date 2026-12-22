@@ -2,10 +2,10 @@
 key: bandejas_integraciones
 title: Bandejas, integraciones y equipos
 areas: [settings]
-keywords: [reglas de envio, descanso entre campanas, tope por dia, calentar dominio, buenas practicas, escalamiento, escalar, escalada, nivel 1, nivel 2, quien atiende lo escalado, cliente sin respuesta, nadie le contesta, bandeja, bandejas, bandeja de entrada, canal, canales, agregar canal, otro canal, nuevo canal, agregar bandeja, conectar whatsapp, whatsapp, whatsapp cloud, unoapi, twilio, correo, email, sitio web, chat del sitio, widget, telegram, messenger, instagram, tiktok, line, sms, canal api, horario de atencion, saludo, encuesta de satisfaccion, csat, formulario previo al chat, eliminar bandeja, integracion, integraciones, webhook, api, token de acceso, crm, crm administrativo, kontrolya crm, erp, contpaqi, sistema administrativo, conectar con otro sistema, openai, panel de aplicaciones, dialogflow, traductor, equipo, equipos, crear equipo, asignacion automatica, quien atiende, diagnostico, diagnostico de whatsapp, whatsapp no recibe, whatsapp no envia, reconectar, reconectar con meta, permiso de meta, token vencido, suscribir, copiar diagnostico, error de meta, mensaje fallido, llamadas]
+keywords: [gmail, conectar gmail, acceso bloqueado, redirect_uri_mismatch, error 400, contrasena de aplicacion, imap, smtp, reglas de envio, descanso entre campanas, tope por dia, calentar dominio, buenas practicas, escalamiento, escalar, escalada, nivel 1, nivel 2, quien atiende lo escalado, cliente sin respuesta, nadie le contesta, bandeja, bandejas, bandeja de entrada, canal, canales, agregar canal, otro canal, nuevo canal, agregar bandeja, conectar whatsapp, whatsapp, whatsapp cloud, unoapi, twilio, correo, email, sitio web, chat del sitio, widget, telegram, messenger, instagram, tiktok, line, sms, canal api, horario de atencion, saludo, encuesta de satisfaccion, csat, formulario previo al chat, eliminar bandeja, integracion, integraciones, webhook, api, token de acceso, crm, crm administrativo, kontrolya crm, erp, contpaqi, sistema administrativo, conectar con otro sistema, openai, panel de aplicaciones, dialogflow, traductor, equipo, equipos, crear equipo, asignacion automatica, quien atiende, diagnostico, diagnostico de whatsapp, whatsapp no recibe, whatsapp no envia, reconectar, reconectar con meta, permiso de meta, token vencido, suscribir, copiar diagnostico, error de meta, mensaje fallido, llamadas]
 pages: [settings, inboxes, integrations, teams, profile, account_settings]
 sources: [app/javascript/dashboard/routes/dashboard/settings/inbox/**/*.vue, app/javascript/dashboard/routes/dashboard/settings/integrations/**/*.vue, app/javascript/dashboard/routes/dashboard/settings/teams/**/*.vue, config/integration/apps.yml, config/features.yml, app/javascript/dashboard/i18n/locale/es/inboxMgmt.json, app/javascript/dashboard/i18n/locale/es/integrations.json, app/javascript/dashboard/i18n/locale/es/teamsSettings.json, app/javascript/dashboard/i18n/locale/es/whatsappHealth.json, app/controllers/api/v1/accounts/whatsapp/health_checks_controller.rb]
-reviewed: 2026-12-17
+reviewed: 2026-12-19
 ---
 ## Para qué sirve
 - Una bandeja de entrada es donde llegan y se atienden las conversaciones de un canal: un número de WhatsApp, un correo, el chat del sitio web, una red social, etc. Cada canal conectado es una bandeja.
@@ -22,12 +22,25 @@ Ajustes › Bandejas de Entrada ([[inboxes]]), Ajustes › Integraciones ([[inte
 2. Elige el canal: Website (chat del sitio web), Messenger, Instagram, WhatsApp, SMS, Email, API, Telegram, Line o TikTok. Los que tu cuenta no tiene activados salen apagados y no hacen nada al pulsarlos; para activarlos hay que pedirlo a soporte de la plataforma.
 3. Llena los datos que pide el canal:
    - WhatsApp: en «Proveedor de la API» elige «WhatsApp Cloud», «Twilio» o «Unoapi» (y, si está disponible, «Conexión con Facebook (Embedded Signup)»). En WhatsApp Cloud se piden «Nombre de la bandeja», «Número de teléfono» (con + y lada), «ID del número de teléfono», «ID de la cuenta de negocio» y «API Key».
-   - Email: elige «Microsoft», «Google» u «Otros proveedores».
+   - Email: elige «Microsoft», «Google» u «Otros proveedores». Si al elegir «Google» sale «Acceso bloqueado» o «Error 400: redirect_uri_mismatch», conecta ese Gmail por «Otros proveedores» (ver «Conectar un Gmail por Otros proveedores»).
    - Website: «Nombre del sitio web», «Dominio del sitio web», color y mensajes de bienvenida.
    - API: «Nombre del canal» y «URL del webhook». Sirve para conectar un canal que no está en la lista.
    - Telegram: el «Token del bot». SMS: Twilio o Bandwidth.
 4. En «Agentes» elige quién atiende la bandeja (al menos uno) y pulsa «Agregar agentes». Solo ellos ven y contestan sus conversaciones.
 5. Sale «¡Tu bandeja está lista!». En el chat del sitio web copia el código que se muestra y pégalo en tu página; en WhatsApp Cloud copia la «URL del webhook» y el «Token de verificación del webhook» para ponerlos en Meta. Luego «Más ajustes» o «Ir a la bandeja».
+
+### Conectar un Gmail por «Otros proveedores» (contraseña de aplicación)
+Sirve cuando «Google» marca «Acceso bloqueado: la solicitud de esta aplicación no es válida» o «Error 400: redirect_uri_mismatch». Ese error no es de tu cuenta ni de tu correo: la conexión con Google de la plataforma todavía no tiene dada de alta esa dirección (lo arregla soporte de la plataforma en Google). Mientras, el mismo Gmail funciona así:
+1. En el Gmail que vas a conectar, entra a tu cuenta de Google › «Seguridad» y activa la «Verificación en 2 pasos» (sin ella no aparecen las contraseñas de aplicación).
+2. En la misma cuenta de Google busca «Contraseñas de aplicaciones», escribe un nombre (por ejemplo «Kontrolya») y pulsa «Crear». Copia la contraseña de 16 letras que sale (solo se ve una vez). Es distinta a la contraseña normal del correo.
+3. Si en Gmail › Configuración › «Ver todos los ajustes» › «Reenvío y correo POP/IMAP» aparece «Acceso IMAP», déjalo habilitado (en muchas cuentas ya no aparece porque siempre está activo).
+4. En Kontrolya: Ajustes › Bandejas de Entrada › «Añadir Bandeja de Entrada» › Email › «Otros proveedores». Llena «Nombre del canal» y en «Correo electrónico» el Gmail, y pulsa «Crear canal de correo». Agrega a los agentes que lo atienden.
+5. Abre la bandeja nueva (el engrane en Ajustes › Bandejas de Entrada) › pestaña «Configuración»:
+   - «Activar IMAP en esta bandeja» (para recibir): «Servidor» `imap.gmail.com`, «Puerto» `993`, «Usuario» el Gmail completo, «Contraseña» la de aplicación (paso 2), «Activar SSL» prendido. Pulsa «Guardar ajustes IMAP».
+   - «Activar SMTP en esta bandeja» (para enviar): «Servidor» `smtp.gmail.com`, «Puerto» `587`, «Usuario» el Gmail completo, «Contraseña» la de aplicación, «Dominio» `gmail.com`, «Cifrado» STARTTLS. Pulsa «Guardar ajustes SMTP».
+6. Mándate un correo de prueba a ese Gmail y contesta desde Kontrolya para revisar que entra y sale.
+- Si marca error de usuario o contraseña: revisa que pusiste la contraseña de aplicación (no la normal) y el correo completo. Si quitas la verificación en 2 pasos o borras la contraseña de aplicación, la bandeja deja de recibir y enviar.
+- Lo mismo sirve para un correo de Google Workspace (tu dominio en Gmail), con tu dominio en «Dominio».
 
 ### Cambiar los ajustes de una bandeja
 En Ajustes › Bandejas de Entrada pulsa «Ajustes» de la bandeja. Tiene estas pestañas (algunas solo en ciertos canales):
@@ -99,6 +112,7 @@ Para cambiarlo después usa «Editar equipo» (detalles y usuarios). Para borrar
 1. Entra a Ajustes › Integraciones y pulsa «Configurar» en «Kontrolya CRM Administrativo» (sincroniza los contactos).
 2. Llena «Direccion Url Kontrolya» (la dirección de tu CRM) y «Access Token Kontrolya». La «Webhook URL» viene llena.
 3. Guarda. Se prueba la conexión; si falla, revisa la dirección y el token. Para quitarla usa «Desconectar».
+4. Para cambiar la dirección, el token o la Webhook URL ya conectada, pulsa «Editar» (junto a «Desconectar»; desde el 18 de diciembre de 2026): llega lleno con lo que tiene y, al «Guardar», vuelve a probar la conexión; si falla no cambia nada. Si cambias la Webhook URL, también se cambia en el webhook que se creó al conectar. Antes había que desconectar y volver a conectar.
 
 ## Integraciones de la lista
 Activación Bot EVA, Activación agente seguimiento, Activación agente vendedor transaccional, Kontrolya CRM Administrativo (sincroniza contactos), Discourse (usa tu foro como base de conocimiento), Webhook (avisa a otro sistema cuando pasa algo), OpenAI (sugerencias de respuesta, resúmenes y reformular mensajes; arriba sale «IA de cortesía de Kontrolya» para activar una sola vez 16 días de IA sin tu llave, o cuántos días te quedan), Panel de aplicaciones (agrega pantallas de otro sistema con «Nombre» y «Punto final»), Dialogflow y Traductor de Google. Slack, Linear y Capitán solo salen si el servidor los tiene configurados.
@@ -110,6 +124,7 @@ Activación Bot EVA, Activación agente seguimiento, Activación agente vendedor
 
 ## Dudas frecuentes
 - ¿Cómo agrego otro canal? Ajustes › Bandejas de Entrada › «Añadir Bandeja de Entrada» y elige el canal (ver «Agregar otro canal»).
+- Al conectar un Gmail con «Google» sale «Acceso bloqueado» o «Error 400: redirect_uri_mismatch»: conéctalo por «Otros proveedores» con una contraseña de aplicación (ver «Conectar un Gmail por Otros proveedores») y avisa a soporte de la plataforma para que den de alta la conexión con Google. Con otro proveedor de correo no pasa.
 - ¿Cómo lo integro con un CRM administrativo? Con la tarjeta «Kontrolya CRM Administrativo» en Ajustes › Integraciones; para otro CRM, con un Webhook o la API.
 - ¿Puedo ordenar las bandejas en el menú? Sí, con «Ordenar en el menú» en Ajustes › Bandejas de Entrada («Subir», «Bajar», «Restablecer», «Guardar»). Solo cambia tu menú, no el de los demás.
 - Un usuario no ve las conversaciones de un canal: no está agregado a esa bandeja, o su rol solo le deja ver lo suyo.

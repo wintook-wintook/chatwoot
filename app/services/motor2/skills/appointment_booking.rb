@@ -28,6 +28,11 @@ module Motor2::Skills::AppointmentBooking
 
   def link_only? = link_offer? && setting(:offer).to_s == 'link'
 
+  # 2026-12-22: la hora se pide una vez; sin hora no hay cita (no se insiste ni se agenda), y el equipo lo sabe.
+  NO_TIME = "\n  La hora se pide UNA sola vez. Si no sabe o no quiere dar hora («paso el domingo cuando pueda», «no sé todavía»), " \
+            'no insistas ni le ofrezcas recordarle horarios: dile que lo esperan ese día en el horario del negocio, sin agendar ni ' \
+            'decir que quedó agendada; si tienes prospecto_calificado, llámalo con eso en el resumen («pasa el domingo, sin hora»).'
+
   def booking_link_instructions
     return '' unless link_offer?
 

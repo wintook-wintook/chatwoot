@@ -35,6 +35,39 @@ module Motor2::Skills::UnitsNotes
 
   private
 
+  # 2026-12-22: ver_unidad solo de una que el cliente nombró o señaló en su mensaje («la primera», «el jetta», «fotos de
+  # esa»); preguntaba por el financiamiento y el agente le sacaba una unidad que solo le había ofrecido.
+  POINTED = /\b(es[eao]s?|est[eao]s?|aquel(la)?|detalles?|fotos?|ficha|n[uú]mero|\d+)\b/i
+  # «La primera» señala una unidad solo si lo último que le dijo fue una lista de unidades (no la de financiamientos).
+  ORDINAL = /\b(primer[oa]?|segund[oa]|tercer[oa]?|cuart[oa]|quint[oa]|[uú]ltim[oa])\b/i
+  UNREQUESTED = 'El cliente no pidió esa unidad en su mensaje: no la saques ni digas que le interesa; contesta lo que preguntó.'
+
+  # Ni la señala ahora ni la nombró antes por lo que la distingue de las otras que le ofreciste (no el color de todas).
+  def unrequested?(unit)
+    return false if @customer_text.blank? || pointed? || Array(state['unidades']).size < 2
+
+    said = plain(@customer_said).split
+    !own_words(unit).intersect?(said)
+  end
+
+  # Lo que la distingue de las otras que le ofreció (marca, modelo, año; no el color que comparten).
+  def own_words(unit)
+    others = Array(state['unidades']).reject { |o| o['id'] == unit.id }.flat_map { |o| plain(o['titulo']).split }
+    plain(unit.title).split.select { |w| w.size >= 3 } - others
+  end
+
+  def pointed?
+    text = plain(@customer_text)
+    text.match?(POINTED) || (text.match?(ORDINAL) && listed_units_last?)
+  end
+
+  def listed_units_last?
+    reply = plain(@last_reply)
+    reply.blank? || Array(state['unidades']).any? { |o| reply.include?(plain(o['titulo'])) }
+  end
+
+  def plain(text) = UnitSales::AgentSearch.plain(text)
+
   # «Todo el inventario»: renglones cortos y sin fotos (20 portadas serían demasiado).
   def list(units)
     remember(units)
