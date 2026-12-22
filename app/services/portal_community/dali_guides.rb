@@ -3,7 +3,8 @@
 #   search(texto)      → los artículos del portal para el modelo (id, título, texto, soluciones de usuarios)
 #   with_links(texto)  → F1d: el modelo inventaba el dominio (https://hc/…, https://ayuda-dali/…). Marca [guía: ID] y
 #                        aquí se pone «Más detalle en el artículo: [título](/hc/…)», como ChatAnswer; una liga a una de
-#                        las guías que trajo, con el dominio que sea, queda con la suya
+#                        las guías que trajo, con el dominio que sea, queda con la suya. Una marca a media oración
+#                        («consulta la guía [guía: 458].») se vuelve la liga ahí mismo
 #   cited(texto)       → las guías cuya liga quedó en la respuesta (fuentes del mensaje)
 class PortalCommunity::DaliGuides
   CHARS = 3_000
@@ -24,7 +25,7 @@ class PortalCommunity::DaliGuides
   end
 
   def with_links(content)
-    content = fix_links(content.to_s)
+    content = inline_marks(fix_links(content.to_s))
     marked = content.scan(MARK).flatten.map(&:to_i).uniq.filter_map { |id| @hits[id] }
     content = content.gsub(MARK, '').rstrip
     main = marked.find { |article| content.exclude?(url(article)) }
@@ -38,6 +39,17 @@ class PortalCommunity::DaliGuides
   def url(article) = "/hc/#{@portal.slug}/articles/#{article.slug}"
 
   private
+
+  # La marca con texto después (no solo al final) queda como la liga en esa posición.
+  def inline_marks(content)
+    content.gsub(MARK) do
+      match = Regexp.last_match
+      article = @hits[match[1].to_i]
+      next match[0] if article.nil? || match.post_match.strip.empty?
+
+      "[#{article.title}](#{url(article)})"
+    end
+  end
 
   def fix_links(content)
     content.gsub(MD_LINK) do

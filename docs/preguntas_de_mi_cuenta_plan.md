@@ -1,6 +1,6 @@
 # Preguntas sobre mi cuenta — plan corto
 
-Versión 1.2 · 22/12/2026 · rama `feat/preguntas_de_mi_cuenta` (desde develop) · D1–D9 confirmadas · **F0–F1c hechas**, F1d corrida (2 correcciones; falta repetir 5 frases, con OK)
+Versión 1.2 · 22/12/2026 · rama `feat/preguntas_de_mi_cuenta` (desde develop) · D1–D9 confirmadas · **F0–F1c hechas**, **F1 completa** (F1d repetida y confirmada), sigue F2
 
 ## Qué pasó
 
@@ -278,5 +278,17 @@ una plática nueva dentro de una transacción deshecha (quedaron 0 pláticas). ~
 Dali con sesión: mismo puente que las del chat (faltó en F1b). Centro de ayuda + soporte + Moderación: 251, 5 fallas
 que ya existían (articles/categories públicos).
 
-**Falta:** repetir con OpenAI real las 4 de uso y la de agentes IA (con OK).
+**Repetición (22/12/2026, con OK):** las 4 de uso y la de agentes IA, otra vez con gpt-4o (transacción deshecha, 0
+pláticas).
 
+| Frase | Resultado |
+|---|---|
+| ¿Cómo conecto mi WhatsApp? | ✓ guía 458 citada, liga `/hc/ayuda-dali/articles/kontrolya-bandejas-integraciones` · ✗ dejó «consulta la guía .» |
+| ¿Qué es una campaña? | ✓ guía 463, liga correcta |
+| ¿Cómo creo una respuesta predefinida? | ✓ guía 493, liga correcta |
+| ¿Dónde cambio mi contraseña? | ✓ guía 483 (antes sin fuente), liga correcta |
+| ¿Qué agentes IA tengo? | ✓ «La bandeja «Develop» es atendida por un agente IA que se asigna con…»; las demás sin agente; la lista en Agentes IA |
+
+- «More details in the article» salió en inglés solo en el script (idioma por omisión); el chat usa el del portal (es).
+- Corregido: una marca a media oración («consulta la guía [guía: 458].») se vuelve la liga ahí mismo, en vez de
+  borrarse. `dali_guides_spec.rb` +1. Centro de ayuda + chat + casos + Arreglar: 75, 0 fallas.

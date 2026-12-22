@@ -32,6 +32,12 @@ RSpec.describe PortalCommunity::DaliGuides do
     end
   end
 
+  it 'una marca a media oración se vuelve la liga ahí mismo (F1d: «consulta la guía .»)' do
+    content = guides.with_links("Para más detalles, consulta la guía [guía: #{article.id}].\n¿Algo más?")
+    expect(content).to eq("Para más detalles, consulta la guía [Mi perfil](#{url}).\n¿Algo más?")
+    expect(guides.cited(content)).to eq([article.id])
+  end
+
   it 'una guía que no trajo la búsqueda no se liga; otras ligas no se tocan' do
     content = guides.with_links('Mira [esto](https://example.com/x). [guía: 999999]')
     expect(content).to eq('Mira [esto](https://example.com/x).')
