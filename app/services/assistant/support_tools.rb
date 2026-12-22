@@ -13,7 +13,7 @@ module Assistant::SupportTools
   include Assistant::SupportMoreChecks # v1.3 (F13+): automatizaciones, conocimiento, archivos…
 
   SUPPORT_TOOLS = %w[support_check support_try_record support_close support_offer_case support_escalate].freeze
-  SUPPORT_CHECKS = %w[channel message ai_agent campaign permission screen system automation knowledge files calendar].freeze
+  SUPPORT_CHECKS = %w[channel message ai_agent campaign permission screen system automation knowledge files calendar import].freeze
   SUPPORT_MAX_FINDINGS = 14
 
   # «Algo no funciona» es soporte, no una pregunta de uso (Assistant::GuideTools.how_to?).

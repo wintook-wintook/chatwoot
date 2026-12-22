@@ -18,7 +18,8 @@ module Assistant::SupportToolDefinitions
          'falló; con conversation, si corrió ahí y cuál condición no se cumplió), knowledge (lo que sabe el agente: respuestas ' \
          'predefinidas sin vectorizar, Docs/Hojas que no sincronizan o no se leen, conexión al ERP con error) y files ' \
          '(espacio lleno, tipo o tamaño de archivo no permitido) y calendar (Google Calendar: conexión, tareas agendadas que ' \
-         'no llegaron a Google y por qué, el calendario de un compañero). Sin bandeja / campaña / automatización / ' \
+         'no llegaron a Google y por qué, el calendario de un compañero) e import (qué filas de un Excel no entraron y por qué: ' \
+         'contactos, cartera de cobranza, demo). Sin bandeja / campaña / automatización / ' \
          'conversación da un vistazo de todas. Trae ' \
          'session_id: pásalo en las siguientes llamadas del MISMO problema; y past_solutions: lo que a otras empresas les ' \
          'funcionó con lo mismo.',
@@ -32,6 +33,7 @@ module Assistant::SupportToolDefinitions
            source: { type: 'string', description: 'knowledge: la fuente (Doc, hoja) o la conexión al ERP, por nombre' },
            meeting: { type: 'string', description: 'calendar: la tarea agendada (título o id)' },
            coworker: { type: 'string', description: 'calendar: el compañero cuyo calendario no ve (nombre)' },
+           import_kind: { type: 'string', enum: %w[contacts receivables demo], description: 'import: qué importó, si lo dijo' },
            file_name: { type: 'string', description: 'files: el archivo que no sube (nombre.ext)' },
            size_mb: { type: 'number', description: 'files: su tamaño en MB, si lo dijo' },
            place: { type: 'string', enum: %w[chat document field], description: 'files: conversación, expediente/portal o evidencia de campo' },

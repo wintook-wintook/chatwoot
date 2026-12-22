@@ -1,6 +1,6 @@
 # Plan · Agente de soporte dentro de Dali
 
-Versión 1.3 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D12 confirmadas · D13–D16 por confirmar · **F0–F10 hechas**, sigue F11
+Versión 1.3 · 22/12/2026 · rama `feat/agente_soporte` (desde develop e92715c91) · D1–D15 confirmadas · D16 por confirmar · **F0–F16 hechas**, sigue F17
 
 ## 1. Qué se quiere
 
@@ -883,4 +883,26 @@ Google:
 
 **Pruebas:** `checks/calendar_spec.rb` (4). Todo lo relacionado: 402, 0 fallas. En dev (solo lectura): los tres usuarios
 conectados de la cuenta 2 salen conectados y sin tareas fallidas.
+
+### F16 · Importaciones (22/12/2026) — hecha
+
+**D14 aplicada como se recomendó** (el usuario dijo «continúa»): solo las filas rechazadas y su motivo, máx. 500 leídas.
+Al revisar resultó que dos de las tres ya las guardaban; no hizo falta tabla nueva:
+- **contactos:** el CSV de rechazados (`data_imports.failed_records`, con la columna «errors») ya existía; se leen hasta 500.
+  Nuevo: un archivo que no se pudo leer guarda su motivo en `processing_errors` (antes solo quedaba «failed»).
+- **cobranza:** `receivable_imports.stats.errors` ya guardaba `{ row, reason }` (hasta 200). Nuevo: el archivo de cartera
+  que no se pudo leer (no deja `ReceivableImport`) queda en `Support::ResourceStatus('receivable_import', cuenta)`.
+- **demo:** es todo o nada (transacción); nuevo: por qué no entró la última, en `ResourceStatus('demo_import', cuenta)`.
+
+**Qué se hizo** — revisión `import` (`Support::Checks::Imports`, solo Administradores: ellos importan):
+- por importación de los últimos 30 días: «de N filas entraron M; X no», agrupado por motivo, los más frecuentes primero,
+  con filas de ejemplo (nombre / correo / teléfono, o «fila N»); sin contar los folios repetidos de la cartera (no son
+  rechazo: se tomó el otro);
+- el archivo que no se pudo leer (contactos, cartera) y la demo que no entró, con el motivo, mientras no haya una más
+  nueva que sí entró; la importación de contactos atorada (>30 min).
+- **Dali:** `import` en `support_check` (+ `import_kind`: contacts / receivables / demo) y su regla.
+
+**Pruebas:** `checks/imports_spec.rb` (6, incluido el CSV malformado real por `DataImportJob`) y +1 en
+`demo_kits_spec.rb`. Todo lo relacionado (con importación de contactos, cobranza y demos): 401, 0 fallas.
+En dev no hay ninguna importación (0 y 0): queda solo con las pruebas.
 

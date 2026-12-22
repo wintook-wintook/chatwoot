@@ -13,6 +13,9 @@ module Assistant::SupportMoreChecks
                                                   channel: args['channel'])
   end
 
+  # F16: «subí mi Excel y no entraron todos» (contactos, cartera de cobranza, demo).
+  def support_run_import(args) = support_check_of(Support::Checks::Imports).call(kind: args['import_kind'])
+
   # F15: agenda y Google Calendar (una tarea agendada a fondo, o el calendario de un compañero).
   def support_run_calendar(args)
     support_check_of(Support::Checks::Calendar).call(meeting: args['meeting'], coworker: args['coworker'])
