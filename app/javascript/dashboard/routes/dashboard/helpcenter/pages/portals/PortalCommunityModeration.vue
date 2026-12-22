@@ -373,6 +373,15 @@ const authorLine = comment => {
           >
             {{ $t('HELP_CENTER.COMMUNITY_MODERATION.SOLUTION_BADGE') }}
           </span>
+          <!-- Del foro al chat (F2, D4): que no se apruebe con datos de su cuenta sin darse cuenta -->
+          <span
+            v-if="comment.account_problem"
+            class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-800 dark:text-amber-100"
+            :title="$t('HELP_CENTER.COMMUNITY_MODERATION.ACCOUNT_PROBLEM_HINT')"
+            data-test="moderation-account-problem"
+          >
+            {{ $t('HELP_CENTER.COMMUNITY_MODERATION.ACCOUNT_PROBLEM') }}
+          </span>
           <span class="font-medium text-slate-800 dark:text-slate-100">
             {{ comment.author_name }}
           </span>

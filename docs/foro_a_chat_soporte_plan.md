@@ -1,6 +1,6 @@
 # Del foro al chat de soporte — plan corto
 
-Versión 1.0 · 22/12/2026 · rama `feat/foro_a_chat_soporte` (desde develop) · D1–D4 confirmadas como se recomendaron · **F0–F1 hechas**, sigue F2
+Versión 1.0 · 22/12/2026 · rama `feat/foro_a_chat_soporte` (desde develop) · D1–D4 confirmadas como se recomendaron · **F0–F2 hechas** (plan completo)
 
 ## Qué se quiere
 
@@ -118,4 +118,16 @@ pregunta de uso → sin aviso · chat apagado → sin aviso · Centro de ayuda d
 - Textos `portal_community.ui.support_hint` y `support_hint_open` (es/en).
 - Sin pruebas de componente: el Centro de ayuda no tiene specs de sus componentes (solo `portal.spec.js` y
   `portalTheme.spec.js`); el servidor quedó probado en F0. Compila (lint limpio). Sin navegador.
+
+### F2 · Marca en Moderación (22/12/2026) — hecha
+
+- El JSON de cada comentario en Moderación (`portal_comments/_comment.json.jbuilder`) trae `account_problem`
+  (`PortalCommunity::SupportHint.problem?`): se calcula al listar, sin migración.
+- `PortalCommunityModeration.vue`: etiqueta ámbar «Parece problema de cuenta» junto a «Marcado como solución», con la
+  explicación al pasar el mouse («revisa que no traiga datos de su empresa antes de aprobarlo…»).
+- La marca sale en **todos** los portales (al moderador le sirve en cualquiera); el aviso al que escribe sigue siendo
+  solo en el de Dali (D3).
+
+**Pruebas:** `portal_comments_controller_spec.rb` +1 (uno marcado y otro no). Comentarios públicos + Moderación: 25,
+0 fallas. Compila. Sin navegador.
 
