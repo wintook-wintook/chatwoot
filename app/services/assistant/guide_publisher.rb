@@ -13,7 +13,7 @@
 # (guide_key, areas, keywords, pages, sources, reviewed) para poder armar la guía desde el
 # artículo; `tags` (las primeras 10 keywords) se queda para el portal público.
 # Categoría: `category:` de la cabecera de la guía o, si no tiene, la de su primera área.
-# Se corre con `rake assistant:guides:publish` (idempotente; poner en el deploy).
+# Se corre con `rake assistant:guides:publish` (idempotente) y solo, cada noche (Assistant::PublishGuidesJob).
 class Assistant::GuidePublisher
   LOCALE = 'es'
   SLUG_PREFIX = 'kontrolya-'
@@ -107,7 +107,7 @@ class Assistant::GuidePublisher
   def publish(guide, result)
     article = @portal.articles.find_by(slug: slug_for(guide)) || @portal.articles.new(slug: slug_for(guide))
     attrs = article_attrs(guide)
-    return result.unchanged << guide.key if article.persisted? && same?(article, attrs)
+    return result.unchanged << guide.key if article.persisted? && keep?(article, attrs, guide)
 
     created = article.new_record?
     article.assign_attributes(attrs)
@@ -139,6 +139,11 @@ class Assistant::GuidePublisher
     article.title == attrs[:title] && article.content == attrs[:content] && article.description == attrs[:description] &&
       article.category_id == attrs[:category].id && article.published? && article.meta.to_h == attrs[:meta]
   end
+
+  def keep?(article, attrs, guide) = same?(article, attrs) || newer?(article, guide)
+
+  # El portal trae una revisión posterior a la del archivo (como en GuidePortalSource.newest): no se pisa con la vieja.
+  def newer?(article, guide) = article.published? && article.meta.to_h['reviewed'].to_s > guide.reviewed.to_s
 
   # Lo que se publicó antes y ya no tiene guía se archiva (no se borra).
   def archive_missing(result)

@@ -447,3 +447,9 @@ support_error_events_cleanup_job:
   cron: '30 9 * * *'
   class: 'Support::ErrorEventsCleanupJob'
   queue: scheduled_jobs
+
+# Guías de Dali (docs/mejoras_agente_soporte_plan.md F6): las publica en su Centro de ayuda si cambiaron. 3:40 a. m. de México.
+assistant_publish_guides_job:
+  cron: '40 9 * * *'
+  class: 'Assistant::PublishGuidesJob'
+  queue: scheduled_jobs
