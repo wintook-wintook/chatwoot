@@ -17,6 +17,9 @@ class PortalChatMessage < ApplicationRecord
   # La revisión de su cuenta de la que salió la respuesta (E3).
   belongs_to :support_session, optional: true
 
+  # La tarjeta del test del canal (Support::ChannelTester).
+  belongs_to :channel_test, optional: true, inverse_of: :chat_message
+
   # F6: el reporte del chat. Solo respuestas; «sin respuesta» = no supo; «con 👎» = el visitante dijo que no le sirvió.
   scope :answers, -> { where(role: 'assistant') }
   scope :unanswered, -> { answers.where(answered: false) }

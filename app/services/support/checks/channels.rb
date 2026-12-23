@@ -214,11 +214,14 @@ class Support::Checks::Channels
   # ---- WhatsApp Cloud: el Diagnóstico completo (pregunta a Meta) ----
   def whatsapp_cloud?(inbox) = type_of(inbox) == 'whatsapp' && inbox.channel.provider == 'whatsapp_cloud'
 
+  # Con los motivos de los envíos fallidos («3 · Pasaron más de 24 horas…»), como en la pestaña.
+  def health_detail(check) = [check[:detail], *Array(check[:lines]).first(3)].compact_blank.join(' · ').presence
+
   def whatsapp_findings(inbox)
     result = I18n.with_locale(:es) { Whatsapp::HealthCheckService.new(inbox).perform }
     result[:checks].map do |check|
       action = check[:action] && texts.dig('whatsapp_actions', check[:action])
-      Support::Finding.new(code: code(inbox, check[:key]), status: check[:status], title: check[:title], detail: check[:detail],
+      Support::Finding.new(code: code(inbox, check[:key]), status: check[:status], title: check[:title], detail: health_detail(check),
                            action: action, where: (where('whatsapp_health', inbox) if action))
     end
   rescue StandardError => e

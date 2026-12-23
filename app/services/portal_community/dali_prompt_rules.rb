@@ -2,6 +2,14 @@
 # empresa, la revisión abierta y su rol. Cada una es '' si no aplica.
 module PortalCommunity::DaliPromptRules
   MAX_OTHERS = 20
+  # Revisar y probar canales (docs/soporte_eficiente_plan.md).
+  CHANNEL_RULES = <<~RULES.strip.freeze
+    - Un canal que NO FUNCIONA: diagnosticar_canal, siempre, aunque no diga cuál: ella pregunta lo que falte.
+      Si luego pregunta otra cosa del mismo canal (si salen, si llegan, desde cuándo), llámala otra vez: no lo deduzcas de lo
+      que ya contestaste. Lo último RECIBIDO y lo último ENVIADO son datos distintos.
+    - Pide probar un canal, mandar o recibir un mensaje de prueba, o quiere estar seguro de que un canal sirve: probar_canal. No
+      digas que no puedes hacer pruebas; tú no mandas nada, la persona la empieza con un botón.
+  RULES
 
   private
 

@@ -98,13 +98,16 @@ RSpec.describe Support::Checks::Channels do
     health = instance_double(Whatsapp::HealthCheckService, perform: { checks: [
                                { key: 'webhook', group: 'receive', status: 'fail', action: 'subscribe',
                                  title: 'Meta no te está mandando los mensajes', detail: nil },
-                               { key: 'token', group: 'receive', status: 'ok', action: nil, title: 'El token es válido', detail: nil }
+                               { key: 'token', group: 'receive', status: 'ok', action: nil, title: 'El token es válido', detail: nil },
+                               { key: 'failed', group: 'send', status: 'warn', action: nil, title: '3 envíos fallaron', detail: nil,
+                                 lines: ['3 · Pasaron más de 24 horas'] }
                              ] })
     allow(Whatsapp::HealthCheckService).to receive(:new).and_return(health)
 
     report = check(inbox_id: channel.inbox.id)
     expect(finding(report, 'whatsapp.webhook')).to have_attributes(status: 'fail', action: include('Suscribir de nuevo'),
                                                                    where: include('Diagnóstico'))
+    expect(finding(report, 'whatsapp.failed').detail).to eq('3 · Pasaron más de 24 horas')
     check(inbox_id: channel.inbox.id, deep: false)
     expect(Whatsapp::HealthCheckService).to have_received(:new).once
   end

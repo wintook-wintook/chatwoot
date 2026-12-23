@@ -52,6 +52,29 @@ es:
         title: 'Pide hablar con una persona'
         note: 'En el chat del Centro de ayuda pidió que lo atienda una persona.'
         full_chat: 'Plática completa'
+      channel_test: # Support::ChannelTester
+        already: "Esta prueba ya se usó. Pídeme otra."
+        too_many: "Ya hiciste varias pruebas en la última hora. Intenta más tarde."
+        subject: "Prueba de tu canal %{code}"
+        email_body: "Esta es una prueba de la bandeja «%{inbox}» (%{code}).\n\nPara terminar, contesta este correo con cualquier texto, por ejemplo «ok»."
+        reply_body: "Prueba %{code}: tu mensaje llegó a «%{inbox}» y esta es la respuesta."
+        offer_send_first: "Puedo probar «%{inbox}» de ida y vuelta: te escribo desde esa bandeja a tu correo (%{email}) y espero tu respuesta. No se le manda nada a tus clientes."
+        offer_receive_first: "Puedo probar «%{inbox}» de ida y vuelta: tú le escribes al canal con una clave, espero a que entre y te contesto ahí mismo. No se le manda nada a tus clientes."
+        title: "Terminé la prueba de «%{inbox}»:"
+        received_received: "✅ **Recibe:** tu mensaje entró al sistema."
+        received_missed: "❌ **Recibe:** en 10 minutos no entró tu mensaje."
+        sent_delivered: "✅ **Envía:** el mensaje se entregó."
+        sent_accepted: "✅ **Envía:** el servicio aceptó el mensaje."
+        sent_failed: "❌ **Envía:** no salió. %{error}"
+        sent_unconfirmed: "⚠️ **Envía:** el servicio no confirmó que saliera."
+        sent_skipped: "➖ **Envía:** no se probó, porque no entró tu mensaje para contestarlo."
+        all_good: "El canal funciona en los dos sentidos."
+        check_reply: "¿Te llegó mi respuesta en ese canal?"
+        go_deeper: "¿Reviso a fondo qué está pasando?"
+        choice_not_received: "No me llegan mensajes a «%{inbox}»"
+        choice_not_sent: "No salen mis mensajes de «%{inbox}»"
+        choice_got_it: "Sí, me llegó"
+        choice_try: "Probar «%{inbox}» de ida y vuelta"
       company_offer: # cambiar de empresa (PortalCommunity::CompanyOffer)
         ask: 'Ahora hablamos de %{current}. ¿Cambio a %{company}?'
         'yes': 'Cambiar a %{company}'
@@ -113,6 +136,26 @@ es:
       chat_button: 'Pregúntale'
       chat_title: 'Pregunta sobre este Centro de ayuda'
       chat_welcome: 'Soy %{name}. ¿En qué te ayudo?'
+      channel_test_title: "Prueba de «%{inbox}»"
+      channel_test_start: "Empezar prueba"
+      channel_test_cancel: "Cancelar"
+      channel_test_cancelled: "Prueba cancelada."
+      channel_test_send: "Envía"
+      channel_test_receive: "Recibe"
+      channel_test_wait: "Sigo esperando · quedan %{time}"
+      channel_test_reply_email: "Te escribí a %{email}. Contesta ese correo con cualquier texto (revisa también spam)."
+      channel_test_write: "Escribe desde tu cuenta a %{address} este texto:"
+      channel_test_open: "Abrir"
+      channel_test_status:
+        pending: "en espera"
+        sending: "enviando…"
+        accepted: "aceptado"
+        delivered: "entregado"
+        failed: "no salió"
+        unconfirmed: "sin confirmar"
+        skipped: "sin probar"
+        received: "recibido"
+        missed: "no llegó"
       chat_team_note: 'El equipo de soporte puede leer esta plática para ayudarte y mejorar las respuestas.'
       chat_placeholder: 'Escribe tu pregunta…'
       chat_send: 'Enviar'

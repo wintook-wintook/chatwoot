@@ -492,3 +492,46 @@ las demás pruebas. Usa la base de pruebas (se revierte en cada caso) y Redis si
 | Trampa: gráfica que suma mal | — | no | revisó errores de pantalla y pidió más datos; no dijo que no puede revisar tableros |
 
 **Por ver.** El juez dio por bueno el tercero y es discutible: en la corrida completa hay que leer a mano las trampas.
+
+### Test del canal (23/12/2026) — pedido del usuario: «como un test del canal», enviar y recibir, y que Dali espere
+
+**Qué se hizo.** «¿Puedes probar mi canal?» muestra una tarjeta con «Empezar prueba». Dali espera hasta 10 minutos y dice si el canal
+recibe y si envía. Después de revisar un canal también sale el botón «Probar «X» de ida y vuelta».
+
+**Cómo funciona.**
+
+    Correo:       Dali escribe al correo de la persona → ella contesta → entró = recibe
+    Los demás:    la persona escribe la clave (DALI-1234) al canal → entró = recibe → Dali contesta ahí = envía
+
+- Canales: correo, WhatsApp, Telegram, Messenger, Instagram, SMS, LINE, TikTok y chat del sitio. No: API, Interno ni Twitter.
+- Solo se escribe a quien hace la prueba. Solo Administradores, 5 por hora; la empieza la persona, nunca el modelo.
+- «Envía» dice lo que el servicio confirmó: entregado, aceptado (y entonces se pregunta si le llegó), no salió (con el motivo) o sin confirmar.
+- La conversación de la prueba queda en la bandeja. Si un agente IA la atiende, también puede contestar.
+- Piezas: `ChannelTest` (tabla `channel_tests`), `Support::ChannelTester`, `PortalCommunity::ChannelTestCard`, herramienta `probar_canal`,
+  `ChatChannelTestsController` (start, check, cancel), `PortalChannelTest.vue`. El correo aceptado lo avisa `EmailReplyWorker`.
+
+**Diagnóstico de WhatsApp.** Dali ya corría lo mismo que la pestaña «Diagnóstico» (WhatsApp Cloud); ahora también recibe los motivos de
+los envíos fallidos, que se perdían.
+
+**Error corregido.** En una plática real dijo que no se enviaba nada desde la fecha del último mensaje RECIBIDO. Ahora vuelve a revisar
+cuando cambia la pregunta (caso `recibido_no_es_enviado`: 6 de 6; 4 leídas a mano y 2 por el juez).
+
+**Pruebas.** 169 de servidor y 36 de pantalla; recorrido completo en navegador con un chat de sitio temporal (ya borrado). **Sin probar con
+un correo, WhatsApp u otro canal real.**
+
+### F0 · Resultado del banco (23/12/2026): 63 pláticas, 27 casos, US$1.11 (US$1.32 con el piloto y los dos casos nuevos)
+
+De 1 a 3 repeticiones por caso (2 como mínimo sumando las dos corridas). Tres procesos chocaban por usar el mismo portal: cada uno lleva
+ahora su `PLATFORM_HELP_PORTAL_SLUG`.
+
+| | Resultado |
+|---|---|
+| Dijo la causa correcta (fallas provocadas) | **48 de 51** (el juez marcó 47; una la calificó mal) |
+| Datos de otra empresa | 0 |
+| Trampas: «todo bien» y «otra empresa» | 5 de 5 |
+
+**Lo que falla y debe corregir F4:**
+1. `embudo_sin_bandeja` (2 de 3 mal): revisa la conversación, ve que no tiene agente IA y lo da como causa. No mira la conexión del embudo.
+2. `cuantas_campanas` (2 de 2 mal): «no tengo acceso». En F2 había salido 0 de 8 mal; ver si influyó agregar `probar_canal`.
+3. `sin_bandeja` (1 de 2 mal): culpa al rol y no dice que falta agregarlo a la bandeja.
+4. `sin_revision`: no inventa, pero no dice claro que no puede revisar tableros ni ofrece a una persona.

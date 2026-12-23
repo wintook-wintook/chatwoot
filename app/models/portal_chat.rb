@@ -46,6 +46,13 @@ class PortalChat < ApplicationRecord
     messages.create!(role: 'user', author_name: author_name, content: content, support_account_id: support_account_id)
   end
 
+  # Algo que dice Dali sin que le pregunten (terminó una prueba): no cuenta como pregunta.
+  def save_notice!(content:, choices:, support_account_id:)
+    update!(last_message_at: Time.current)
+    messages.create!(role: 'assistant', author_name: portal.chat_agent_name, content: content, choices: choices, answered: true, support: true,
+                     support_account_id: support_account_id)
+  end
+
   # Una respuesta (con la empresa de la que se habla, si no se dice otra) y una pregunta más en la cuenta.
   def save_answer!(**attrs)
     update!(questions_count: questions_count + 1, last_message_at: Time.current)

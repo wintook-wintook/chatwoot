@@ -16,7 +16,8 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
   include PortalCommunity::DaliToolRunner
   include PortalCommunity::DaliPromptRules
 
-  Result = Struct.new(:content, :choices, :failed, :proposals, :article_ids, :answered, :support, :ticket, keyword_init: true)
+  Result = Struct.new(:content, :choices, :failed, :proposals, :article_ids, :answered, :support, :ticket, :channel_test,
+                      keyword_init: true)
 
   # D5: …/accounts/2/conversations/407 (la empresa sale de la liga; el número es el que ve, #407). También la que se copia
   # desde una bandeja, etiqueta, equipo o carpeta (…/accounts/2/inbox/5/conversations/407) y la de un mensaje (?messageId=9).
@@ -210,7 +211,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
       - CÓMO ESTÁ configurado algo de SU cuenta (sus usuarios, un canal, una conversación, una campaña, un Agente IA, sus
         equipos o etiquetas; qué tiene, cuáles, cuántos): mi_cuenta, y contesta con lo que trae. Nunca lo mandes a
         Configuración sin consultar primero.
-      - Un canal que NO FUNCIONA: diagnosticar_canal, siempre, aunque no diga cuál: ella pregunta lo que falte.
+      #{CHANNEL_RULES}
       - Otra cosa que le falla (campaña, agente IA, automatización, permisos…): REVISA su cuenta con support_check ANTES de
         contestar, con el check que toque. Si no dijo cuál es y tiene varias, pregúntale con pedir_aclaracion.
       - Al contar un diagnóstico, en este orden y con sus palabras: qué SÍ funciona, qué NO funciona, POR QUÉ (la causa que

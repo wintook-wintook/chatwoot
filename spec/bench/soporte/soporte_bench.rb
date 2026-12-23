@@ -127,7 +127,7 @@ RSpec.describe 'Banco de soporte' do # rubocop:disable RSpec/DescribeClass, RSpe
       result = PortalCommunity::DaliAnswer.new(portal: portal, chat: chat, user: user, zone: zone).answer(text, history: history)
       asked.update!(support_account_id: chat.support_account_id)
       chat.save_answer!(content: result.content, answered: result.answered, support: result.support, choices: result.choices.to_a,
-                        case_ticket: result.ticket)
+                        case_ticket: result.ticket, channel_test: result.channel_test)
     end
 
     # Contesta solo si Dali preguntó y no había dado un diagnóstico.
@@ -162,6 +162,7 @@ RSpec.describe 'Banco de soporte' do # rubocop:disable RSpec/DescribeClass, RSpe
           started = Time.current
           replies = [ask(chat, user, format(item[:ask], vars))]
           item[:follow].each { |text| replies << ask(chat, user, text) if asks?(replies.last) }
+          replies << ask(chat, user, item[:after]) if item[:after]
           seconds = Time.current - started
 
           sessions = SupportSession.where(user_id: user.id)

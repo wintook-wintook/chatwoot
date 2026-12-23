@@ -15,6 +15,7 @@ module PortalCommunity::DaliToolRunner
     when 'no_lo_se' then (@unknown = true) && { ok: true }
     when 'pedir_aclaracion' then ask_with(args['pregunta'], Array(args['opciones']).first(MAX_OPTIONS))
     when 'hablar_con_persona' then offer_person
+    when 'probar_canal' then test_channel(args['canal'])
     when 'cambiar_empresa' then change_company(args['empresa'])
     else { error: 'función desconocida' }
     end
@@ -58,6 +59,16 @@ module PortalCommunity::DaliToolRunner
     { error: error, empresas: (found.presence || company_offer.others).map { |member| company_offer.label(member) } }
   end
 
+  # La tarjeta del test del canal; empieza cuando la persona lo pide (ChatChannelTestsController).
+  def test_channel(name)
+    return ask_for_company unless @member
+
+    offered = PortalCommunity::ChannelTestCard.offer(name, **account_scope)
+    return offered if offered[:error]
+
+    ask_with(offered[:ask], offered[:choices]).tap { @ask.channel_test = offered[:test] }
+  end
+
   def account_facts(args)
     return my_companies if args['tema'] == 'mis_empresas'
     return ask_for_company unless @member
@@ -83,12 +94,20 @@ module PortalCommunity::DaliToolRunner
 
     step = PortalCommunity::ChannelDiagnosis.new(**account_scope).step(canal: args['canal'], sintoma: args['sintoma'])
     if step[:inbox]
+      offer_test(step[:inbox], choices)
       return check_now(call, tools, choices, "#{step[:inbox].name}: ", problem: step[:sintoma],
                                                                        checks: step[:checks], inbox: step[:inbox].id.to_s)
     end
 
     result = step[:error] ? step : ask_with(step[:ask], step[:choices])
     { role: 'tool', tool_call_id: call['id'], content: result.to_json }
+  end
+
+  # Después de revisarlo, el botón para probarlo de ida y vuelta.
+  def offer_test(inbox, choices)
+    return unless @member.administrator? && Support::ChannelTester.kind(inbox)
+
+    choices.unshift(I18n.t('portal_community.chat.channel_test.choice_try', inbox: inbox.name))
   end
 
   # Con el número (o la liga) y el error que señala, todo lo que tocó esa conversación.

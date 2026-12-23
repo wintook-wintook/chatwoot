@@ -14,6 +14,7 @@
 import CommunityAPI from '../api/community';
 import CommunityIdentify from './CommunityIdentify.vue';
 import PortalChatHistory from './PortalChatHistory.vue';
+import PortalChannelTest from './PortalChannelTest.vue';
 import MessageFormatter from 'shared/helpers/MessageFormatter';
 
 const MAX_QUESTION = 500;
@@ -23,7 +24,7 @@ const hashChatId = () =>
   Number((window.location.hash.match(CHAT_HASH) || [])[1]) || null;
 
 export default {
-  components: { CommunityIdentify, PortalChatHistory },
+  components: { CommunityIdentify, PortalChatHistory, PortalChannelTest },
   props: {
     portalSlug: { type: String, required: true },
     articleSlug: { type: String, default: '' },
@@ -118,6 +119,11 @@ export default {
           this.translations
         );
       return typeof value === 'string' ? value : path;
+    },
+    // Terminó el test del canal: lo que dice Dali va como otra respuesta.
+    onTestDone(message) {
+      this.messages.push(message);
+      this.scrollDown();
     },
     // ---- F23: tarjetas «Arreglar» ----
     fixKey(message, fix) {
@@ -727,6 +733,17 @@ export default {
                 <div
                   class="text-base break-words max-w-none prose prose-slate dark:prose-invert prose-p:my-2 prose-ol:my-2 prose-ul:my-2 prose-li:my-1 text-slate-800 dark:text-slate-100"
                   v-html="formatted(message.content)"
+                />
+
+                <PortalChannelTest
+                  v-if="message.channel_test"
+                  :portal-slug="portalSlug"
+                  :message-id="message.id"
+                  :test="message.channel_test"
+                  :button-style="buttonStyle"
+                  :t="t"
+                  @update="message.channel_test = $event"
+                  @done="onTestDone"
                 />
 
                 <div

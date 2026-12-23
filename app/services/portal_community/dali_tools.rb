@@ -53,6 +53,13 @@ module PortalCommunity::DaliTools
                         error: D.str('El error que señala, con sus palabras; omítelo si no dijo cuál'),
                         mensaje: { type: 'integer', description: 'El messageId de la liga, si viene' } }, %w[numero]).freeze
 
+  # docs/soporte_eficiente_plan.md, test del canal
+  TEST = D.fn('probar_canal',
+              'Prepara una prueba de ida y vuelta de un canal (correo, WhatsApp, Telegram, Messenger, Instagram, SMS, chat del ' \
+              'sitio…): si envía y si recibe. Úsala si pide probarlo o mandar un mensaje de prueba. Muestra una tarjeta con el botón ' \
+              'para empezar; si falta saber cuál, ella lo pregunta. Después de llamarla no contestes nada más.',
+              { canal: D.str('Nombre de la bandeja o tipo de canal, si lo dijo o ya se hablaba de uno') }).freeze
+
   # docs/soporte_eficiente_plan.md F2
   SWITCH = D.fn('cambiar_empresa',
                 'Pide cambiar a OTRA de sus empresas, o pregunta por algo de ella nombrándola («cámbiame a Acme», «¿y en Acme cuáles ' \
@@ -65,6 +72,6 @@ module PortalCommunity::DaliTools
     base = [GUIDES, UNKNOWN, CLARIFY, PERSON, FACTS]
     return base + [COMPANY] unless member
 
-    base + [CHANNEL, CONVERSATION, (SWITCH if several)].compact + Assistant::SupportToolDefinitions::ALL
+    base + [CHANNEL, CONVERSATION, TEST, (SWITCH if several)].compact + Assistant::SupportToolDefinitions::ALL
   end
 end

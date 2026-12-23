@@ -112,6 +112,12 @@ export default {
       { choice: choice || undefined, tz }
     );
   },
+  // Test del canal: action = start | check | cancel
+  channelTest(portalSlug, messageId, action) {
+    return axios.post(
+      `${base(portalSlug)}/chat/messages/${messageId}/channel_test/${action}`
+    );
+  },
   undoFix(portalSlug, messageId, fixId) {
     return axios.post(
       `${base(portalSlug)}/chat/messages/${messageId}/fixes/${fixId}/undo`
