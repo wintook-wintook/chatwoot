@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_24_120000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_24_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -3697,6 +3697,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_24_120000) do
     t.string "title"
     t.datetime "last_message_at"
     t.datetime "hidden_at"
+    t.text "summary"
+    t.bigint "summary_until_id"
     t.index ["portal_id", "updated_at"], name: "index_portal_chats_on_portal_id_and_updated_at"
     t.index ["portal_id", "visitor_key"], name: "index_portal_chats_on_portal_id_and_visitor_key"
   end

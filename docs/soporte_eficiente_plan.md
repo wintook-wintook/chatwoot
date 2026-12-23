@@ -417,5 +417,17 @@ celular con tema oscuro.
 pantalla). «Nueva conversación» va arriba del historial y la empresa en una barra delgada. Con el chat vacío: «Soy Dali Soporte.
 ¿En qué te ayudo?».
 
-**Límite conocido.** El modelo recibe los últimos 8 mensajes de la plática. Propuesto y sin confirmar: 20 mensajes y un resumen
-de lo anterior.
+### E2b · Memoria de pláticas largas (23/12/2026) — hecha
+
+**Qué se hizo.** Dali leía solo los últimos 8 mensajes. Ahora lee los últimos 20 a 29 tal cual y un resumen de lo anterior.
+
+**Cómo funciona.**
+- `PortalCommunity::ChatSummary`: al juntar 30 mensajes sin resumir, resume los más viejos y deja 20. El siguiente resumen integra
+  el anterior (`portal_chats.summary` y `summary_until_id`, migración `20261224130000`).
+- Se hace en segundo plano (`ChatSummaryJob`) después de contestar: la persona no espera. Mientras llega, o si OpenAI falla, los
+  mensajes van completos (hasta 40).
+- Solo cuenta lo de la empresa de la que se habla: al cambiar, el resumen de la otra no se usa.
+- El resumen es para el modelo; no se muestra. Se le pide no guardar correos, teléfonos ni contraseñas.
+
+**Pruebas.** `chat_summary_spec` (5). Con el modelo real: 30 mensajes después recordó la campaña del principio y lo que ya se había
+probado; el resumen tardó 2.7 s.

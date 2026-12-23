@@ -61,6 +61,11 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
     true
   end
 
+  # Los que da ChatSummary, ya recortados (SupportAnswer solo toma los últimos 8).
+  def history_messages(history)
+    history.map { |message| { role: message.role, content: message.content.to_s.truncate(1500) } }
+  end
+
   def handoff = @handoff ||= PortalCommunity::HumanHandoff.new(portal: @portal, chat: @chat, user: @user)
 
   # La de la plática, la única, la de la liga que pegó (D5) o la que escribió tal cual («Kontrolya»).
@@ -94,6 +99,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
     @member = member
     @question_text = text
     @guides.members = member || memberships
+    @summary, history = PortalCommunity::ChatSummary.context(@chat, history)
     tools = member && tools_for(member, text)
     messages = [{ role: 'system', content: system_prompt(member) }, *history_messages(history), { role: 'user', content: text.to_s }]
     choices = []
@@ -224,6 +230,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
       #{link_rule(member).chomp}
       #{switch_rule(member).chomp}
       #{resumed_rule.chomp}
+      #{summary_rule.chomp}
       #{role_rule(member).chomp}
       #{"- Está leyendo la guía «#{@article.title}»: «esto» o «aquí» se refiere a ella." if @article}
 

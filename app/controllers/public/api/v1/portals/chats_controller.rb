@@ -147,6 +147,7 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     reply = chat.save_answer!(content: result.content, article_ids: result.article_ids.to_a, answered: result.answered,
                               support: result.support, choices: result.choices.to_a, fix_proposals: result.proposals.to_a,
                               case_ticket: result.ticket)
+    PortalCommunity::ChatSummary.enqueue(chat)
     dali_unanswered(reply) unless reply.answered || result.failed || reply.support
     reply
   end
