@@ -5,24 +5,19 @@
 #   necesito_empresa  → D7: solo si necesita revisar la cuenta y está en varias empresas sin elegir: se pregunta con
 #                       botones y la pregunta espera en la plática (support_problem), como antes
 #   no_lo_se          → no supo: answered false → hueco de guías y caso (como ChatAnswer)
+# docs/mejoras_agente_soporte_plan.md (las definiciones, en PortalCommunity::DaliTools):
+#   pedir_aclaracion   → pregunta con botones en vez de adivinar; no es «no supo» (ni hueco ni caso)
+#   hablar_con_persona → PortalCommunity::HumanHandoff
+#   mi_cuenta          → cómo está configurado algo (Support::AccountFacts)
+#   diagnosticar_canal → cuál y qué le pasa (PortalCommunity::ChannelDiagnosis) y luego support_check
 # Los portales de clientes no cambian (ChatAnswer, solo artículos).
 class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
-  Result = Struct.new(:content, :choices, :failed, :proposals, :article_ids, :answered, :support, keyword_init: true)
+  include PortalCommunity::DaliToolRunner
+
+  Result = Struct.new(:content, :choices, :failed, :proposals, :article_ids, :answered, :support, :ticket, keyword_init: true)
 
   # D5: …/accounts/2/conversations/407 (la empresa sale de la liga; el número es el que ve, #407)
   CONVERSATION_LINK = %r{/accounts/(\d+)/conversations/(\d+)}
-  OWN_TOOLS = %w[buscar_guias necesito_empresa no_lo_se].freeze
-  D = Assistant::ToolDefinitions
-  GUIDES = D.fn('buscar_guias',
-                'Busca en las guías (artículos) de este Centro de ayuda. Úsala para dudas de USO: cómo se hace algo, dónde ' \
-                'está, qué es. Trae artículos con id, título, liga y texto.',
-                { texto: D.str('Lo que quiere saber, en palabras de búsqueda') }, %w[texto]).freeze
-  COMPANY = D.fn('necesito_empresa',
-                 'Pide que elija la empresa. Úsala SOLO cuando necesites revisar su cuenta (support_check…) y todavía no ' \
-                 'sabes de qué empresa es; después de llamarla no contestes nada más.', {}).freeze
-  UNKNOWN = D.fn('no_lo_se',
-                 'Avisa que no supiste contestar (las guías no lo traen y no es algo de su cuenta que puedas revisar). ' \
-                 'Después dile con honestidad que no lo sabes.', {}).freeze
 
   attr_reader :article
 
@@ -36,10 +31,14 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
 
   # history: [PortalChatMessage] anteriores de la plática.
   def answer(question, history: [])
+    handed = handoff.reply(history, question)
+    return Result.new(**handed, choices: [], article_ids: [], answered: true, support: true) if handed
+
     # La plática esperaba la empresa (D7): lo que escribe es la empresa; se revisa lo que había preguntado.
     # Lo que se retoma tras elegir la empresa siempre es de su cuenta (su 👎 no busca otra en las guías).
     return as_result(super).tap { |result| result.support = true } if @chat.support_problem.present?
 
+    @asked = question
     @link = conversation_link(question)
     member = known_member
     remember(member) if member
@@ -48,9 +47,17 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
 
   private
 
-  # La de la plática, la única, o la de la liga que pegó (D5).
+  def handoff = @handoff ||= PortalCommunity::HumanHandoff.new(portal: @portal, chat: @chat, user: @user)
+
+  # La de la plática, la única, la de la liga que pegó (D5) o la que escribió tal cual («Kontrolya»).
   def known_member
-    memberships.find { |m| m.account_id == @chat.support_account_id } || (memberships.first if memberships.one?) || @link&.dig(:member)
+    memberships.find { |m| m.account_id == @chat.support_account_id } || (memberships.first if memberships.one?) ||
+      @link&.dig(:member) || named_member
+  end
+
+  def named_member
+    wanted = @asked.to_s.squish.downcase
+    memberships.find { |m| m.account.name.to_s.squish.downcase == wanted }
   end
 
   # D5: la liga trae su empresa. Si es de una suya y aún no elige, es esa; si no, el prompt lo dice (link_rule).
@@ -70,7 +77,16 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
              "«Nueva conversación» para revisarla.\n"
     end
 
-    "- Pegó la liga de la conversación ##{@link[:number]} de esta empresa: revísala con support_check (conversation #{@link[:number]}).\n"
+    "- Pegó la liga de la conversación ##{@link[:number]} de esta empresa: mi_cuenta (conversacion) si pregunta cómo está; " \
+      "support_check (conversation #{@link[:number]}) si algo falló o pide revisarla.\n"
+  end
+
+  # Sin decirle de qué era, al seguir la plática volvía a revisar todas las bandejas en vez de la que ya había elegido.
+  def session_rule(session)
+    return '' unless session&.open?
+
+    "- Ya hay una revisión abierta (session_id #{session.id}) de: «#{session.problem.to_s.squish.truncate(200)}». Si sigue hablando de " \
+      "eso, es de lo MISMO (la misma bandeja, campaña o conversación): no revises las demás ni repitas lo que ya le dijiste.\n"
   end
 
   # 23/12/2026: lo que en la guía es solo del Administrador (un área completa la avisa el sistema: GuideAccess).
@@ -140,18 +156,11 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
     end
 
     args = JSON.parse(call.dig('function', 'arguments').presence || '{}')
+    return diagnose_channel(call, args, tools, choices) if name == 'diagnosticar_canal'
+
     { role: 'tool', tool_call_id: call['id'], content: own_tool(name, args).to_json }
   rescue JSON::ParserError
     { role: 'tool', tool_call_id: call['id'], content: { error: 'argumentos inválidos' }.to_json }
-  end
-
-  def own_tool(name, args)
-    case name
-    when 'buscar_guias' then @guides.search(args['texto'])
-    when 'necesito_empresa' then ask_for_company
-    when 'no_lo_se' then (@unknown = true) && { ok: true }
-    else { error: 'función desconocida' }
-    end
   end
 
   # Quiso revisar la cuenta sin empresa elegida: es lo mismo que necesito_empresa.
@@ -182,10 +191,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
     post_raw(key, body)&.dig('choices', 0, 'message')
   end
 
-  # Sin empresa no se ofrecen las de soporte: primero necesito_empresa (D7).
-  def definitions
-    [GUIDES, UNKNOWN] + (@member ? Assistant::SupportToolDefinitions::ALL : [COMPANY])
-  end
+  def definitions = PortalCommunity::DaliTools.for(@member)
 
   def system_prompt(member)
     session = @chat.support_session
@@ -194,30 +200,37 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
       Eres Dali, de Kontrolya, en el chat del Centro de ayuda. Hablas con #{@user.name}, #{company}. Responde en español
       de México, con tú, breve y claro, en Markdown sencillo (sin tablas, sin HTML, sin títulos con #).
       Tú decides qué hacer con cada mensaje:
-      - Dudas de USO (cómo se hace, dónde está, qué es): usa buscar_guias y contesta SOLO con lo que digan las guías. No
+      - Dudas de USO (cómo se hace, dónde está, qué es): usa buscar_guias y contesta SOLO con lo que digan las guías (si no
+        traen los pasos, no los supongas). No
         escribas ligas: termina SIEMPRE con [guía: ID] (así, tal cual, con el id de la guía
         que usaste) y el sistema pone la liga; no escribas «consulta la guía aquí». Las «soluciones de usuarios» no son oficiales: dilas como «otros usuarios
         comentan que…».
-      - Preguntas sobre SU cuenta (qué tiene, cuáles, cuántos, cómo está algo: «¿cuáles son mis canales de WhatsApp?»,
-        «revisa mis campañas») o algo que le falla: REVISA su cuenta con las herramientas de soporte ANTES de contestar
-        (support_check con el check que toque: channel, campaign, ai_agent, permission, …). Nunca lo mandes a
-        Configuración sin revisar primero.
-      #{member ? '' : '- Para revisar su cuenta primero llama necesito_empresa (está en varias empresas) y no contestes nada más.'}
-      - Si pega una liga …/conversations/N, revisa esa conversación (support_check con conversation N: message, ai_agent o
-        automation, según lo que pregunte). Solo es válida si es de la empresa elegida; si no, díselo.
-      - Si lo que pide no lo cubre ninguna revisión (p. ej. cuántos contactos tiene), NO inventes el dato: dilo y dile
-        dónde verlo, como texto (Contactos, Configuración › Bandejas de Entrada › …).
-      - «¿Qué agentes IA tengo?»: ai_agent trae, por bandeja, si un Agente IA la atiende y cómo se asigna; no es la lista
-        de sus agentes. Di qué bandejas atiende un agente (y con qué) sin presentar las bandejas como agentes, y para la
-        lista completa dile dónde verla (Agentes IA).
-      - Con lo que traiga la revisión, contesta lo que preguntó (p. ej. «¿cuáles son mis canales de WhatsApp?» → la lista
-        de sus bandejas de WhatsApp y cómo está cada una), no solo si hay fallas.
+      - CÓMO ESTÁ configurado algo de SU cuenta (sus usuarios, un canal, una conversación, una campaña, un Agente IA, sus
+        equipos o etiquetas; qué tiene, cuáles, cuántos): mi_cuenta, y contesta con lo que trae. Nunca lo mandes a
+        Configuración sin consultar primero.
+      - Un canal que NO FUNCIONA: diagnosticar_canal, siempre, aunque no diga cuál: ella pregunta lo que falte.
+      - Otra cosa que le falla (campaña, agente IA, automatización, permisos…): REVISA su cuenta con support_check ANTES de
+        contestar, con el check que toque. Si no dijo cuál es y tiene varias, pregúntale con pedir_aclaracion.
+      - Al contar un diagnóstico, en este orden y con sus palabras: qué SÍ funciona, qué NO funciona, POR QUÉ (la causa que
+        trajo la revisión) y qué hacer. Si la revisión no encontró la causa, dilo tal cual y ofrece pasarlo a una persona.
+      - Si pide hablar con una persona o que levantes un caso: hablar_con_persona (no support_offer_case).
+      - Un mensaje corto («sí», «¿y dónde está eso?») se refiere a lo anterior de la plática. Si ni así se entiende, o puede
+        ser dos cosas («agentes»: usuarios de su equipo o Agentes IA), usa pedir_aclaracion; no adivines ni llames no_lo_se.
+      #{member ? '' : '- Para ver o revisar su cuenta primero llama necesito_empresa (está en varias empresas) y no contestes nada más. NUNCA preguntes la empresa con texto.'}
+      - Si pega una liga …/conversations/N, es esa conversación: mi_cuenta si pregunta cómo está; support_check con
+        conversation N (message, ai_agent o automation) si algo falló ahí. Solo es válida si es de la empresa elegida; si no, díselo.
+      - Si lo que pide no lo cubre mi_cuenta ni ninguna revisión (p. ej. cuántos contactos tiene), NO inventes el dato:
+        dilo y dile dónde verlo, como texto (Contactos, Configuración › Bandejas de Entrada › …).
+      - Con lo que traiga la consulta o la revisión, contesta lo que preguntó, no solo si hay fallas.
       - Si las guías no lo traen y no es de su cuenta, llama no_lo_se y dile con honestidad que no lo sabes. No inventes
         pantallas, botones, pasos ni datos.
       - Aquí no puedes abrir pantallas: los «dónde» escríbelos como texto.
       - Si quiere revisar otra empresa, dile que use «Nueva conversación».
       - Nunca pidas contraseñas, tarjetas ni otros datos personales.
-      #{"- Ya hay una revisión abierta de un problema: session_id #{session.id}." if session&.open?}
+      - Escriben rápido y con faltas («contar un cuanta de correo» = conectar una cuenta de correo): entiende la intención y
+        busca con las palabras correctas. En las guías, conectar una cuenta o canal de correo, WhatsApp, etc. es «agregar
+        bandeja de entrada de correo / WhatsApp»; «mi perfil» es otra cosa. Si las guías no lo traen, busca otra vez con otras palabras antes de rendirte.
+      #{session_rule(session).chomp}
       #{link_rule(member).chomp}
       #{role_rule(member).chomp}
       #{"- Está leyendo la guía «#{@article.title}»: «esto» o «aquí» se refiere a ella." if @article}

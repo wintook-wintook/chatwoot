@@ -1,6 +1,6 @@
 # Mejoras del agente de soporte (chat de Dali) — plan corto
 
-Versión 1.0 · 23/12/2026 · rama `feat/mejoras_agente_soporte` (desde develop 0ca1a4999) · **por confirmar, sin código**
+Versión 1.1 · 23/12/2026 · rama `feat/mejoras_agente_soporte` (desde develop 0ca1a4999) · **D1 y D2 confirmadas · F1–F7 hechas**
 
 Salió de leer las pláticas de `ayuda-dali` en dev (10 pláticas, 21 al 23/12/2026). Una sola rama, un commit por fase.
 
@@ -37,11 +37,20 @@ faltando: no tiene cómo pedir una aclaración ni un pase, y el caso se sigue ti
 - **F6 · Guías al día.** `assistant:guides:publish` no está en ningún script de despliegue del repo: tarea diaria que publica
   si algo cambió, para no depender de acordarse.
 
-## Por confirmar
+- **F7 · Diagnóstico de canal** (pedido el 23/12). «Mi canal no funciona», de cualquier tipo: si no dijo cuál, lo pregunta con
+  botones (con más de 8 bandejas, primero el tipo); luego qué le pasa (no llegan, no salen, no contesta la IA, marca error,
+  no sé) y lo revisa a fondo: qué funciona, qué no, por qué y qué hacer. Además de WhatsApp Cloud y correo, ahora se le
+  pregunta en vivo a Telegram, Facebook, Instagram, TikTok y Twilio (`Support::Checks::ChannelLive`), también desde Dali en
+  el panel.
+- **F3 ampliada** (pedido el 23/12): `mi_cuenta` contesta cómo está configurado un canal, una conversación, una campaña, un
+  Agente IA, sus equipos y etiquetas, con los permisos de quien pregunta (`Support::AccountFacts`).
+
+## Confirmado
 
 - **D1 · A quién le llega el pase (F2).** El portal no tiene widget y sus casos no tienen agente ni equipo asignado.
-  Propuesta: caso, no chat en vivo, asignado a un equipo que se elija en la configuración del portal.
-- **D2 · Quién ve la lista de usuarios (F3).** Propuesta: Administradores, nombre y rol; a los demás, solo quiénes son sus
+  Caso, no chat en vivo, asignado al equipo que se elija en la configuración del portal (`community.case.team_id`; ya
+  tiene pantalla). Sin equipo elegido, el caso queda sin asignar.
+- **D2 · Quién ve la lista de usuarios (F3).** Administradores, nombre y rol; a los demás, solo quiénes son sus
   administradores.
 
 ## Fuera de alcance

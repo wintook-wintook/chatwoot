@@ -10,6 +10,7 @@ es:
     chat_case:
       title_prefix: 'Centro de ayuda'
       question: 'Pregunta'
+      previous: 'Lo que se dijo antes'
       missing: 'Qué faltó (lo que escribió la persona)'
       no_reason: 'No lo escribió.'
       answers: 'Respuestas que no le sirvieron'
@@ -40,6 +41,16 @@ es:
           reports: Informes
           settings: Ajustes
       no_other: 'No encontré otra respuesta en este Centro de ayuda. Cuéntanos qué faltó para mejorarlo.'
+      handoff: # hablar con una persona (PortalCommunity::HumanHandoff)
+        ask: '¿Le paso esta plática al equipo de soporte de Kontrolya para que te atienda una persona?'
+        'yes': 'Sí, pásala'
+        'no': 'No, sigo aquí'
+        done: 'Listo, ya se la pasé al equipo de soporte de Kontrolya con todo lo que platicamos. Te escriben a tu correo (%{email}).'
+        declined: 'De acuerdo, no la paso. Cuéntame qué necesitas y seguimos por aquí.'
+        limit: 'Hoy ya levantaste varios casos y no puedo abrir otro. El equipo de soporte ya los tiene y te escribe a tu correo.'
+        unavailable: 'Ahora no pude pasarla. Intenta de nuevo en unos minutos.'
+        title: 'Pide hablar con una persona'
+        note: 'En el chat del Centro de ayuda pidió que lo atienda una persona.'
       support:
         which_company: '¿De cuál de tus empresas hablamos? Elige una:'
         no_company: 'Tu usuario no está en ninguna empresa activa, así que no puedo revisar tu cuenta.'

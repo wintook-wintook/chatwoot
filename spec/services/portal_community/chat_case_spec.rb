@@ -71,6 +71,20 @@ RSpec.describe PortalCommunity::ChatCase do
     end
   end
 
+  it 'un «si» suelto lleva en el título la pregunta anterior, y lo que se dijo antes' do
+    answer!(question: 'me marca error los mensajes de whatsapp')
+    ticket = service(answer!(question: 'si', answered: false)).raise!
+    expect(ticket.title).to end_with('«me marca error los mensajes de whatsapp → si»')
+    expect(ticket.description).to include('Lo que se dijo antes', '🤖 Ve a Campañas › Horario.')
+  end
+
+  it 'si después pidió a una persona, ese caso basta' do
+    message = answer!(answered: false)
+    other = service(answer!(question: 'otra duda distinta de campañas', answered: false)).raise!
+    chat.messages.create!(role: 'assistant', content: 'Listo', answered: true, support: true, case_ticket: other)
+    expect(service(message).due?).to be(false)
+  end
+
   it 'cuando el chat de plano no supo, también toca (D2)' do
     expect(service(answer!(answered: false)).due?).to be(true)
   end

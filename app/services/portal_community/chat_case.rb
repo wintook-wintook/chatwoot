@@ -12,6 +12,8 @@
 class PortalCommunity::ChatCase
   WAIT_FOR_REASON = 10.minutes # D1: si no escribe «¿Qué faltó?», se levanta solo después de esto
   TITLE_MAX = 120
+  SHORT_WORDS = 4
+  PREVIOUS = 6
 
   attr_reader :portal, :message
 
@@ -31,11 +33,13 @@ class PortalCommunity::ChatCase
     message.answered ? final_down? : true
   end
 
-  # Ya tiene caso, dijo que sí le sirvió o falta calificar un intento más nuevo.
-  def settled? = root.case_ticket_id.present? || chain.any? { |m| m.rating == 'up' } || newer_answer?
+  # Ya tiene caso, dijo que sí le sirvió, después pidió a una persona (HumanHandoff ya levantó el caso) o falta calificar un intento más nuevo.
+  def settled? = root.case_ticket_id.present? || chain.any? { |m| m.rating == 'up' } || newer_answer? || handed_off?
 
   # Hay un intento más nuevo que sí contestó: se espera a que lo califique. («No encontré otra» no cuenta.)
   def newer_answer? = PortalChatMessage.exists?(retry_of_id: message.id, answered: true)
+
+  def handed_off? = root.portal_chat.messages.where(support: true).where.not(case_ticket_id: nil).exists?(['id > ?', message.id])
 
   # Con el motivo escrito se levanta al momento; si no, el job lo intenta al pasar WAIT_FOR_REASON.
   def schedule_or_raise!
@@ -48,7 +52,7 @@ class PortalCommunity::ChatCase
 
   def raise!
     root.with_lock do
-      next unless due? && !visitor_over_limit?
+      next unless due? && !self.class.over_limit?(portal, root.portal_chat.visitor_key)
 
       ticket = self.class.in_locale(portal) { create_ticket }
       root.update!(case_ticket_id: ticket.id)
@@ -70,6 +74,13 @@ class PortalCommunity::ChatCase
     Rails.logger.error "[PortalCommunity::ChatCase] nota de 👍 en el caso #{ticket&.id}: #{e.message}"
   end
 
+  # D4: cuántos casos puede levantar una persona al día en este portal.
+  def self.over_limit?(portal, visitor_key)
+    PortalChatMessage.joins(:portal_chat, :case_ticket).where(portal_chats: { portal_id: portal.id, visitor_key: visitor_key })
+                     .where(case_tickets: { created_at: Time.current.beginning_of_day.. })
+                     .distinct.count(:case_ticket_id) >= portal.chat_limit(:cases_per_visitor)
+  end
+
   # El caso se escribe en el idioma principal del portal, también cuando lo levanta el job (que no trae idioma).
   def self.in_locale(portal, &)
     wanted = portal.default_locale.to_s
@@ -87,19 +98,22 @@ class PortalCommunity::ChatCase
   # Lo que escribió en «¿Qué faltó?» (puede haberlo puesto en cualquier intento de la cadena).
   def reason = chain.filter_map { |m| m.reason.presence }.first
 
+  # «si» o «y donde esta eso» no dicen nada solos: se antepone la última pregunta completa de la plática.
   def title
-    "#{I18n.t('portal_community.chat_case.title_prefix')} · «#{question.squish.truncate(TITLE_MAX)}»"
+    asked = [short_question? ? previous_question : nil, question].compact.map { |text| text.squish.truncate(TITLE_MAX) }
+    "#{I18n.t('portal_community.chat_case.title_prefix')} · «#{asked.join(' → ')}»"
   end
 
   def description
     t = ->(key, **opts) { I18n.t("portal_community.chat_case.#{key}", **opts) }
     [
       "**#{t.call(:question)}**\n#{question}",
+      previous_text && "**#{t.call(:previous)}**\n#{previous_text}",
       "**#{t.call(:missing)}**\n#{reason.presence || t.call(:no_reason)}",
       "**#{t.call(:answers)}**\n#{answers_text}",
       "**#{t.call(:visitor)}**\n#{visitor_text}",
       "**#{t.call(:portal)}**\n#{portal.name} · #{report_url}"
-    ].join("\n\n")
+    ].compact.join("\n\n")
   end
 
   private
@@ -110,11 +124,17 @@ class PortalCommunity::ChatCase
 
   def chat = root.portal_chat
 
-  def visitor_over_limit?
-    PortalChatMessage.joins(:portal_chat, :case_ticket)
-                     .where(portal_chats: { portal_id: portal.id, visitor_key: chat.visitor_key })
-                     .where(case_tickets: { created_at: Time.current.beginning_of_day.. })
-                     .count >= portal.chat_limit(:cases_per_visitor)
+  def short_question? = question.split.size <= SHORT_WORDS
+
+  # Lo que se dijo antes de la pregunta, del más viejo al más nuevo.
+  def previous = @previous ||= root.question_message ? chat.messages.where(id: ...root.question_message.id).order(:id).last(PREVIOUS) : []
+
+  def previous_question
+    previous.reverse.find { |m| m.role == 'user' && m.content.split.size > SHORT_WORDS }&.content
+  end
+
+  def previous_text
+    previous.map { |m| "- #{m.role == 'user' ? '👤' : '🤖'} #{m.content.squish.truncate(300)}" }.join("\n").presence
   end
 
   def answers_text
