@@ -34,6 +34,13 @@ class PortalCommentsAPI extends PortalsAPI {
     return axios.get(`${this.url}/${portalSlug}/chats/${id}`);
   }
 
+  // Soporte eficiente F3: cómo terminaron las revisiones de Dali.
+  supportReport({ portalSlug, days }) {
+    return axios.get(`${this.url}/${portalSlug}/support_report`, {
+      params: { days },
+    });
+  }
+
   reviewChatQuestion({ portalSlug, id }) {
     return axios.patch(`${this.url}/${portalSlug}/chat_questions/${id}`);
   }

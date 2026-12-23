@@ -548,5 +548,27 @@ ahora su `PLATFORM_HELP_PORTAL_SLUG`.
 - Si se revisó y nada salió mal, aparece el botón «Hablar con una persona».
 - `hablar_con_persona` acepta `motivo`: lo dice y pregunta en el mismo mensaje.
 - Medición: 16 pláticas, US$0.30. Leídas a mano (el juez marcó mal dos correctas de `cuantas_campanas`). `todo_bien` sigue bien.
-- **Sin volver a medir:** en `otra_empresa` no filtró nada, pero contestó con los datos de la suya sin aclararlo. Se agregó
-  `only_company_rule` con su spec; falta medirla con el modelo real. Tampoco se ha visto en navegador.
+- En `otra_empresa` no filtró nada, pero contestó con los datos de la suya sin aclararlo. Se agregó `only_company_rule`:
+  2 de 2 bien (US$0.02).
+
+### F3 · Cerrar el ciclo (23/12/2026) — hecha
+
+**En el chat.** Después de un diagnóstico salen los botones «Ya quedó» y «Sigue igual» (`PortalCommunity::SupportOutcome`). Los
+entiende el código, no el modelo, y solo si la última respuesta los traía; también valen escritos («ya quedó, gracias»).
+
+- **«Ya quedó»**: la revisión queda resuelta y la solución suma. Se aprende si había una sola causa o si la arregló con el
+  botón «Arreglar»; con varias causas no se adivina cuál fue. No llama a OpenAI.
+- **«Sigue igual»**, la primera vez: Dali vuelve a revisar sabiendo qué ya dijo y qué ya revisó, y se ofrece «Hablar con una
+  persona». La segunda vez pregunta directo si lo pasa a una persona.
+- **«Sin confirmar»**: `Support::UnconfirmedSessionsJob`, cada noche, con las abiertas sin movimiento en 3 días. No cuentan como
+  resueltas; si después dice «Ya quedó», se resuelven.
+
+**Para el equipo.** Pestaña «Resultados» en Comunidad del portal de Dali (administradores de la cuenta dueña): resueltas, con
+una persona, sin confirmar, abiertas y sin causa; por tema; lo que más falla, y las que Dali no resolvió con su plática. 7, 30 o
+90 días. `Support::OutcomesReport`. En «Pláticas» cada revisión dice cómo terminó.
+
+**Pruebas.** 406 RSpec y 47 vitest de lo relacionado. Navegador: «Ya quedó» y «Resultados», en computadora y celular.
+
+**Límites.** «Sigue igual» no se ha probado con el modelo real. El aviso nocturno empieza cuando se reinicie el servicio. «Sin
+causa» incluye revisiones donde de verdad no había falla. Los botones son del chat del Centro de ayuda; en el panel, Dali sigue
+preguntando con texto.

@@ -9,6 +9,7 @@
 #  problem                :text             not null
 #  resolution             :text
 #  source                 :string           default("panel"), not null
+#  still_failing_count    :integer          default(0), not null
 #  status                 :string           default("open"), not null
 #  suggested_solution_ids :jsonb            not null
 #  topic                  :string
@@ -37,7 +38,9 @@
 #
 class SupportSession < ApplicationRecord
   SOURCES = %w[panel portal].freeze
-  STATUSES = %w[open resolved unresolved escalated].freeze
+  # unconfirmed: nadie dijo cómo terminó en CONFIRM_WITHIN (Support::UnconfirmedSessionsJob); no cuenta como resuelta.
+  STATUSES = %w[open resolved unresolved escalated unconfirmed].freeze
+  CONFIRM_WITHIN = 3.days
   PROBLEM_MAX = 1000
   NOTE_MAX = 2000
 
@@ -60,6 +63,12 @@ class SupportSession < ApplicationRecord
 
   def open? = status == 'open'
 
+  # Todavía puede terminar, aunque ya haya pasado a «sin confirmar».
+  def endable? = open? || status == 'unconfirmed'
+
+  # Esa persona, en esa empresa, todavía puede decir cómo terminó.
+  def awaiting?(person, company_id) = endable? && user_id == person.id && account_id == company_id
+
   # Guarda una revisión: el resumen en `checks` y sus hallazgos (sin repetir el mismo código del mismo objetivo).
   def record!(report)
     with_lock do
@@ -71,6 +80,17 @@ class SupportSession < ApplicationRecord
   end
 
   def problem_findings = findings.select { |finding| Support::Finding::PROBLEMS.include?(finding['status']) }
+
+  # Lo que explica el problema; un vistazo (*.overview) solo dice cuál bandeja revisar.
+  def causes = problem_findings.reject { |finding| finding['code'].to_s.end_with?('.overview') }
+
+  # De qué hallazgo fue la solución cuando dice «Ya quedó»: el que arregló con el botón o, si solo había uno, ese. Con varios no
+  # se adivina: se cierra sin aprender.
+  def solved_code
+    learnable = causes.select { |finding| finding['action'].present? }.pluck('code').uniq
+    fixed = SupportFixLog.where(support_session_id: id, undone_at: nil).order(:id).last&.finding_code
+    learnable.include?(fixed) ? fixed : (learnable.first if learnable.one?)
+  end
 
   def problem_codes = problem_findings.pluck('code').uniq.sort
 
@@ -86,7 +106,7 @@ class SupportSession < ApplicationRecord
   end
 
   def resolve!(solution: nil, finding_code: nil, note: nil)
-    ensure_open!
+    ensure_endable!
     transaction do
       learned = learn(solution, finding_code, note)
       update!(status: 'resolved', solution: learned, resolution: note.to_s.squish.truncate(NOTE_MAX).presence, closed_at: Time.current)
@@ -94,6 +114,12 @@ class SupportSession < ApplicationRecord
   end
 
   def solution_failed!(solution) = solution.record_feedback!(worked: false, account_id: account_id)
+
+  # «Sigue igual»: vuelve a estar abierta.
+  def still_failing!
+    ensure_endable!
+    update!(status: 'open', closed_at: nil, still_failing_count: still_failing_count + 1)
+  end
 
   def unresolved!(note = nil)
     ensure_open!
@@ -114,6 +140,10 @@ class SupportSession < ApplicationRecord
 
   def findings_of(report)
     report.findings.map { |finding| finding.to_h.merge('check' => report.check, 'target' => report.target).compact }
+  end
+
+  def ensure_endable!
+    raise ArgumentError, 'Esta revisión ya terminó.' unless endable?
   end
 
   def ensure_open!

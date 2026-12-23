@@ -52,6 +52,11 @@ en:
         title: 'Wants to talk to a person'
         note: 'In the Help center chat they asked for a person to help them.'
         full_chat: 'Full chat'
+      outcome: # PortalCommunity::SupportOutcome
+        worked: 'It works now'
+        still: 'Still the same'
+        thanks: 'Glad it works now! I marked it as solved. If you need anything else, I am here.'
+        still_again: 'I checked again and it is still the same; it is best that a person looks at it.'
       channel_test: # Support::ChannelTester
         already: "This test was already used. Ask me for another one."
         too_many: "You ran several tests in the last hour. Try again later."

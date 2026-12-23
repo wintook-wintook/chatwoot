@@ -112,9 +112,12 @@ module PortalCommunity::DaliToolRunner
     choices.unshift(I18n.t('portal_community.chat.channel_test.choice_try', inbox: inbox.name))
   end
 
-  # Se revisó y nada salió mal: la salida es una persona.
+  def outcome = @outcome ||= PortalCommunity::SupportOutcome.new(chat: @chat, user: @user, handoff: handoff)
+
+  # Se revisó y nada salió mal, o ya dijo que sigue igual: la salida es una persona.
   def person_choice(session)
-    return [] if session.nil? || session.problem_codes.any? || !handoff.available?
+    return [] if session.nil? || !session.open? || !handoff.available?
+    return [] if session.problem_codes.any? && !outcome.still?
 
     [I18n.t('portal_community.ui.chat_handoff')]
   end

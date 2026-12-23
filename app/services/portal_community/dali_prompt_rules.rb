@@ -18,6 +18,12 @@ module PortalCommunity::DaliPromptRules
 
   private
 
+  # Las que apliquen a esta plática, una por línea.
+  def chat_rules(member, session)
+    [session_rule(session), link_rule, company_rule(member), switch_rule(member), resumed_rule, still_rule, summary_rule, role_rule(member)]
+      .map(&:chomp).compact_blank.join("\n")
+  end
+
   def link_rule
     return '' unless @link
     return "- Pegó la liga de una conversación de una empresa a la que no pertenece: no la revises y díselo.\n" unless @link[:member]
@@ -64,6 +70,18 @@ module PortalCommunity::DaliPromptRules
 
     '- Retomó una plática de hace horas o días: lo que se dijo de su cuenta pudo cambiar. Si pregunta por ello, vuelve a consultar ' \
       "o revisar antes de contestar; no repitas el diagnóstico anterior.\n"
+  end
+
+  # F3: probó lo que se le dijo y no se arregló. Se revisa otra vez y más allá, en vez de repetir lo mismo.
+  def still_rule
+    session = outcome.still
+    return '' unless session
+
+    told = session.causes.pluck('title').uniq.first(5).join('; ')
+    "- Dijo que SIGUE IGUAL: «#{session.problem.squish.truncate(200)}». Ya le dijiste: «#{told}». " \
+      "Vuelve a revisarlo YA (session_id #{session.id}) y agrega un check que no se haya corrido (ya se corrieron: " \
+      "#{session.checks.pluck('check').uniq.join(', ')}). Si sale lo mismo, dile cuál paso sigue pendiente, sin repetir todo; si sale otra " \
+      "causa, dila. Si no sale nada nuevo, reconócelo.\n"
   end
 
   # Lo de antes de los últimos mensajes (PortalCommunity::ChatSummary).

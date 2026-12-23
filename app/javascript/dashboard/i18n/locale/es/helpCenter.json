@@ -642,7 +642,8 @@
         "FEEDBACK": "Valoraciones",
         "CHAT": "Chat",
         "CHATS": "Pláticas",
-        "SOLUTIONS": "Soluciones"
+        "SOLUTIONS": "Soluciones",
+        "RESULTS": "Resultados"
       },
       "KINDS": {
         "opinion": "Opinión",
@@ -790,6 +791,58 @@
             "enable_csat": "Activar la encuesta CSAT",
             "own_email_notices": "Encender sus avisos por correo"
           }
+        }
+      },
+      "RESULTS": {
+        "DAYS": "Últimos {count} días",
+        "INTRO": "Cómo terminaron los problemas que revisó Dali en todas las empresas, en el chat y en el panel.",
+        "EMPTY": "Dali no revisó ningún problema en estos días.",
+        "METRIC": {
+          "total": "Revisiones",
+          "resolved": "Resueltas",
+          "escalated": "Con una persona",
+          "unconfirmed": "Sin confirmar",
+          "open": "Abiertas",
+          "no_cause": "Sin causa"
+        },
+        "HINT": {
+          "resolved": "La persona dijo «Ya quedó».",
+          "escalated": "Pasaron al equipo de soporte en un caso.",
+          "unconfirmed": "Nadie dijo cómo terminó en 3 días. No cuentan como resueltas.",
+          "open": "Todavía pueden contestar cómo terminó.",
+          "no_cause": "Dali revisó y no encontró una falla. También cuentan en su estado (resueltas, sin confirmar…)."
+        },
+        "BY_TOPIC": "Por tema",
+        "TOPIC_LABEL": "Tema",
+        "CAUSES": "Lo que más falla",
+        "PENDING": "Las que Dali no resolvió",
+        "PENDING_EMPTY": "No hay ninguna pendiente en estos días.",
+        "STILL": "Dijo «Sigue igual»: {count}",
+        "STATUS": {
+          "open": "Abierta",
+          "resolved": "Resuelta",
+          "unresolved": "Sin resolver",
+          "escalated": "Con una persona",
+          "unconfirmed": "Sin confirmar"
+        },
+        "TOPIC": {
+          "channel": "Canales",
+          "message": "Mensajes",
+          "campaign": "Campañas",
+          "ai_agent": "Agente IA",
+          "account": "Cuenta",
+          "permission": "Permisos",
+          "screen": "Errores en pantalla",
+          "system": "Sistema",
+          "automation": "Automatizaciones",
+          "knowledge": "Conocimiento",
+          "files": "Archivos",
+          "calendar": "Calendario",
+          "access": "Acceso y avisos",
+          "module_rules": "Reglas de los módulos",
+          "conversation": "Conversaciones",
+          "none": "Sin tema",
+          "import": "Importaciones"
         }
       }
     }

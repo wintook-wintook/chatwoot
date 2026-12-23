@@ -40,6 +40,10 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
     handed = handoff.reply(history, question)
     return Result.new(**handed, choices: [], article_ids: [], answered: true, support: true) if handed
 
+    # F3: contestó «Ya quedó» o «Sigue igual» a un diagnóstico.
+    ended = outcome.reply(history, question)
+    return Result.new(**ended, article_ids: [], answered: true, support: true) if ended
+
     # La plática esperaba la empresa (D7): lo que escribe es la empresa; se revisa lo que había preguntado.
     # Lo que se retoma tras elegir la empresa siempre es de su cuenta (su 👎 no busca otra en las guías).
     return as_result(super).tap { |result| result.support = true } if @chat.support_problem.present?
@@ -129,7 +133,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
 
     content = @guides.with_access_notice(@guides.with_links(content))
     suggestions = tools ? tools.support_final_suggestions(choices.uniq).first(Assistant::SupportTools::SUPPORT_MAX_SUGGESTIONS) : []
-    suggestions += person_choice(session)
+    suggestions += outcome.choices(session&.reload) + person_choice(session)
     Result.new(content: content, choices: suggestions, proposals: @proposals, article_ids: @guides.cited(content),
                answered: !@unknown, support: @support.present?)
   end
@@ -241,13 +245,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
       - Escriben rápido y con faltas («contar un cuanta de correo» = conectar una cuenta de correo): entiende la intención y
         busca con las palabras correctas. En las guías, conectar una cuenta o canal de correo, WhatsApp, etc. es «agregar
         bandeja de entrada de correo / WhatsApp»; «mi perfil» es otra cosa. Si las guías no lo traen, busca otra vez con otras palabras antes de rendirte.
-      #{session_rule(session).chomp}
-      #{link_rule.chomp}
-      #{company_rule(member).chomp}
-      #{switch_rule(member).chomp}
-      #{resumed_rule.chomp}
-      #{summary_rule.chomp}
-      #{role_rule(member).chomp}
+      #{chat_rules(member, session)}
       #{"- Está leyendo la guía «#{@article.title}»: «esto» o «aquí» se refiere a ella." if @article}
 
       #{Assistant::PromptRules::SUPPORT if member}

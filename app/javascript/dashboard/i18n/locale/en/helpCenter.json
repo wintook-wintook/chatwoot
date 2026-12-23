@@ -642,7 +642,8 @@
         "FEEDBACK": "Ratings",
         "CHAT": "Chat",
         "CHATS": "Chats",
-        "SOLUTIONS": "Solutions"
+        "SOLUTIONS": "Solutions",
+        "RESULTS": "Results"
       },
       "KINDS": {
         "opinion": "Opinion",
@@ -790,6 +791,58 @@
             "enable_csat": "Turn on the CSAT survey",
             "own_email_notices": "Turn on their email notices"
           }
+        }
+      },
+      "RESULTS": {
+        "DAYS": "Last {count} days",
+        "INTRO": "How the problems Dali checked ended, across all companies, in the chat and in the dashboard.",
+        "EMPTY": "Dali did not check any problem in these days.",
+        "METRIC": {
+          "total": "Checks",
+          "resolved": "Solved",
+          "escalated": "With a person",
+          "unconfirmed": "Unconfirmed",
+          "open": "Open",
+          "no_cause": "No cause"
+        },
+        "HINT": {
+          "resolved": "The person said “It works now”.",
+          "escalated": "Passed to the support team as a case.",
+          "unconfirmed": "Nobody said how it ended within 3 days. They do not count as solved.",
+          "open": "They can still say how it ended.",
+          "no_cause": "Dali checked and found no fault. They also count in their status (solved, unconfirmed…)."
+        },
+        "BY_TOPIC": "By topic",
+        "TOPIC_LABEL": "Topic",
+        "CAUSES": "What fails the most",
+        "PENDING": "The ones Dali did not solve",
+        "PENDING_EMPTY": "None pending in these days.",
+        "STILL": "Said “Still the same”: {count}",
+        "STATUS": {
+          "open": "Open",
+          "resolved": "Solved",
+          "unresolved": "Not solved",
+          "escalated": "With a person",
+          "unconfirmed": "Unconfirmed"
+        },
+        "TOPIC": {
+          "channel": "Channels",
+          "message": "Messages",
+          "campaign": "Campaigns",
+          "ai_agent": "AI agent",
+          "account": "Account",
+          "permission": "Permissions",
+          "screen": "Screen errors",
+          "system": "System",
+          "automation": "Automations",
+          "knowledge": "Knowledge",
+          "files": "Files",
+          "calendar": "Calendar",
+          "access": "Access and notices",
+          "module_rules": "Module rules",
+          "conversation": "Conversations",
+          "none": "No topic",
+          "import": "Imports"
         }
       }
     }

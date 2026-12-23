@@ -227,6 +227,13 @@ const isUser = message => message.role === 'user';
             <p v-else class="mb-0">
               {{ $t('HELP_CENTER.COMMUNITY_MODERATION.CHATS.NO_FINDINGS') }}
             </p>
+            <p class="mb-0" data-test="community-chat-outcome">
+              {{
+                $t(
+                  `HELP_CENTER.COMMUNITY_MODERATION.RESULTS.STATUS.${message.session.status}`
+                )
+              }}
+            </p>
             <router-link
               v-if="message.session.case_ticket"
               :to="caseUrl(message.session.case_ticket)"

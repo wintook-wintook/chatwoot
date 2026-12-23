@@ -87,7 +87,7 @@ class PortalCommunity::ChatArchive
 
   def session_json(session)
     findings = session.problem_findings.first(FINDINGS).map { |finding| finding.values_at('title', 'detail').compact_blank.join(' · ') }
-    { id: session.id, problem: session.problem, findings: findings, case_ticket: case_json(session.case_ticket) }
+    { id: session.id, status: session.status, problem: session.problem, findings: findings, case_ticket: case_json(session.case_ticket) }
   end
 
   # Solo los casos de la cuenta del portal: es a la que se puede entrar desde aquí.

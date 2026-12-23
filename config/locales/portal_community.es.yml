@@ -52,6 +52,11 @@ es:
         title: 'Pide hablar con una persona'
         note: 'En el chat del Centro de ayuda pidió que lo atienda una persona.'
         full_chat: 'Plática completa'
+      outcome: # PortalCommunity::SupportOutcome
+        worked: 'Ya quedó'
+        still: 'Sigue igual'
+        thanks: '¡Qué bueno que ya quedó! Lo marco como resuelto. Si necesitas algo más, aquí estoy.'
+        still_again: 'Ya lo revisé otra vez y sigue igual; lo mejor es que lo vea una persona.'
       channel_test: # Support::ChannelTester
         already: "Esta prueba ya se usó. Pídeme otra."
         too_many: "Ya hiciste varias pruebas en la última hora. Intenta más tarde."
