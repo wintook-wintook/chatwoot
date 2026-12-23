@@ -14,7 +14,8 @@ module Assistant::SupportFixOffers
   def support_check_result(session, reports, args, fixes)
     { session_id: session.id, reports: reports.map { |report| support_brief(support_only_named_channel(report, args)) },
       past_solutions: session.suggestions.map { |solution| support_solution_brief(solution) },
-      auto_case: support_auto_case(session), fixes_offered: fixes.map { |fix| fix.dig('labels', 'rows', 0, 1) }.presence }.compact
+      conversation_log: support_conversation_log(args), auto_case: support_auto_case(session),
+      fixes_offered: fixes.map { |fix| fix.dig('labels', 'rows', 0, 1) }.presence }.compact
   end
 
   def support_fix_proposals(reports, session)

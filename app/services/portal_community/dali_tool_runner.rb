@@ -3,6 +3,7 @@
 # modelo ya no escribe nada en ese turno.
 module PortalCommunity::DaliToolRunner
   MAX_OPTIONS = 4 # botones de una aclaración
+  REVIEWS = { 'diagnosticar_canal' => :diagnose_channel, 'revisar_conversacion' => :review_conversation }.freeze
 
   private
 
@@ -58,11 +59,28 @@ module PortalCommunity::DaliToolRunner
 
     step = PortalCommunity::ChannelDiagnosis.new(**account_scope).step(canal: args['canal'], sintoma: args['sintoma'])
     if step[:inbox]
-      check = { checks: step[:checks], inbox: step[:inbox].id.to_s, problem: "#{step[:inbox].name}: #{step[:sintoma]}" }
-      return use_tool(call.merge('function' => { 'name' => 'support_check', 'arguments' => check.to_json }), tools, choices)
+      return check_now(call, tools, choices, "#{step[:inbox].name}: ", problem: step[:sintoma],
+                                                                       checks: step[:checks], inbox: step[:inbox].id.to_s)
     end
 
     result = step[:error] ? step : ask_with(step[:ask], step[:choices])
     { role: 'tool', tool_call_id: call['id'], content: result.to_json }
+  end
+
+  # Con el número (o la liga) y el error que señala, todo lo que tocó esa conversación.
+  def review_conversation(call, args, tools, choices)
+    return no_company(call) unless tools
+
+    check = { checks: ['conversation'], conversation: args['numero'], message: args['mensaje'] || @link&.dig(:message) }
+    check_now(call, tools, choices, "Conversación ##{args['numero']}: ", problem: args['error'].presence || 'revisarla', **check)
+  end
+
+  # support_check de un asunto (una bandeja, una conversación). La revisión abierta solo se sigue si es del mismo; si no,
+  # va una nueva (session_id 0): se mezclaban los hallazgos y el caso salía con el problema anterior.
+  def check_now(call, tools, choices, subject, **args)
+    open_session = @chat.support_session
+    same = open_session&.open? && open_session.problem.start_with?(subject.strip)
+    args = args.compact.merge(problem: "#{subject}#{args[:problem]}", session_id: same ? open_session.id : 0)
+    use_tool(call.merge('function' => { 'name' => 'support_check', 'arguments' => args.to_json }), tools, choices)
   end
 end

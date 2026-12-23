@@ -48,6 +48,8 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
       • no me deja / no veo / no me aparece: permission (con area, action o module si se nota) + screen
       • me salió un error al guardar: screen; si dice qué quería guardar (contacto u organización), support_try_record
         con esos datos. Si no sabes qué es, empieza por screen y permission.
+      • algo salió mal en la conversación #N (o pegó su liga) y no es claro de qué es: conversation (con conversation N). Trae
+        conversation_log: busca ahí el mensaje que señala, di quién lo mandó y crúzalo con los hallazgos.
       Agrega system cuando algo «no llega / no sale / no contesta». Si está viendo una conversación, úsala (conversation).
     - Sin bandeja, campaña o conversación: revisa sin ella (vistazo de todas) y luego pregunta por la que tenga problema,
       nombrando las opciones que salieron. No preguntes lo que la revisión ya puede decir.

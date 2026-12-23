@@ -24,7 +24,8 @@ module Assistant::SupportToolDefinitions
          'caso no se asignó o nadie avisó del vencimiento; portal: por qué un artículo no aparece en el Centro de ' \
          'ayuda; funnel con conversation: por qué no entró al embudo de Oportunidades o no pasó a la columna; ' \
          'calls (inbox opcional): por qué no entra o no suena una llamada de WhatsApp; surveys con conversation o ticket: ' \
-         'por qué no se mandó la encuesta). ' \
+         'por qué no se mandó la encuesta) y conversation (con conversation: TODO lo que tocó esa conversación de una vez —sus ' \
+         'mensajes, agente IA, campaña, automatizaciones, canal, cita y casos—; úsalo cuando señalen un error en una conversación). ' \
          'Sin bandeja / campaña / automatización / ' \
          'conversación da un vistazo de todas. Trae ' \
          'session_id: pásalo en las siguientes llamadas del MISMO problema; y past_solutions: lo que a otras empresas les ' \
@@ -34,6 +35,7 @@ module Assistant::SupportToolDefinitions
            session_id: { type: 'integer', description: 'La revisión de este mismo problema, si ya hay' },
            inbox: { type: 'string', description: 'Bandeja: nombre o id. Si solo dijo el canal (WhatsApp, correo…), omítela: trae todas' },
            conversation: { type: 'integer', description: 'Número de la conversación (#123)' },
+           message: { type: 'integer', description: 'conversation: el mensaje señalado (messageId de la liga), si viene' },
            campaign: { type: 'string', description: 'Campaña: nombre o id' },
            automation: { type: 'string', description: 'Automatización: nombre o id' },
            source: { type: 'string', description: 'knowledge: la fuente (Doc, hoja) o la conexión al ERP, por nombre' },

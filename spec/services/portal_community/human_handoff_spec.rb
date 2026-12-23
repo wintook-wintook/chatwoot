@@ -5,7 +5,7 @@ RSpec.describe PortalCommunity::HumanHandoff do
   around { |example| I18n.with_locale(:es) { example.run } }
 
   let(:account) { create(:account).tap { |a| a.enable_features!('case_management') } }
-  let(:requester) { create(:user, account: account) }
+  let(:requester) { create(:user, account: account, name: 'Ana', email: 'handoff-ana@example.com') } # en español Faker da correos con acentos
   let(:team) { create(:team, account: account, name: 'soporte') }
   let(:user) { create(:user, account: create(:account), name: 'Pedro', email: 'pedro@example.com') }
   let(:portal) do
