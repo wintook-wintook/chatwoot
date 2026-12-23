@@ -9,6 +9,8 @@ class PortalChat < ApplicationRecord
   has_many :messages, -> { order(:created_at, :id) }, class_name: 'PortalChatMessage', dependent: :delete_all,
                                                       inverse_of: :portal_chat
 
+  TITLE_MAX = 80
+
   validates :visitor_key, presence: true
 
   before_validation { self.account_id ||= portal&.account_id }
@@ -19,9 +21,15 @@ class PortalChat < ApplicationRecord
     list.reverse.take_while { |message| [nil, support_account_id].include?(message.support_account_id) }.reverse
   end
 
+  # Una pregunta; la primera le da título a la plática en el historial (E2).
+  def save_question!(content, author_name:)
+    update!(title: title.presence || content.squish.truncate(TITLE_MAX), last_message_at: Time.current)
+    messages.create!(role: 'user', author_name: author_name, content: content, support_account_id: support_account_id)
+  end
+
   # Una respuesta (con la empresa de la que se habla, si no se dice otra) y una pregunta más en la cuenta.
   def save_answer!(**attrs)
-    update!(questions_count: questions_count + 1)
+    update!(questions_count: questions_count + 1, last_message_at: Time.current)
     messages.create!(role: 'assistant', author_name: portal.chat_agent_name, support_account_id: support_account_id, **attrs)
   end
 end

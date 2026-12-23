@@ -175,11 +175,13 @@ export const InitializationHelpers = {
       }
       state.active = chat;
       paint(mode);
-      const { pathname, search } = window.location;
+      const { pathname, search, hash } = window.location;
+      // La plática abierta va en la dirección: #preguntale-123 (PortalChat.vue)
+      const chatHash = hash.startsWith('#preguntale') ? hash : '#preguntale';
       window.history.replaceState(
         window.history.state,
         '',
-        `${pathname}${search}${chat ? '#preguntale' : ''}`
+        `${pathname}${search}${chat ? chatHash : ''}`
       );
       window.scrollTo(0, chat ? 0 : readScroll);
     };
@@ -201,7 +203,7 @@ export const InitializationHelpers = {
           },
         }),
     }).$mount(element);
-    if (window.location.hash === '#preguntale') setMode('chat');
+    if (window.location.hash.startsWith('#preguntale')) setMode('chat');
     // Del foro al chat (docs/foro_a_chat_soporte_plan.md F1): un comentario con problema de cuenta abre el chat.
     window.addEventListener('hc:ask', () => setMode('chat'));
   },

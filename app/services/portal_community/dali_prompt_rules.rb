@@ -28,6 +28,13 @@ module PortalCommunity::DaliPromptRules
       "refiere a eso («¿y aquí?»), contéstalo para ESTA empresa; los nombres que mencione ahí pueden no existir aquí.\n"
   end
 
+  def resumed_rule
+    return '' unless @resumed
+
+    '- Retomó una plática de hace horas o días: lo que se dijo de su cuenta pudo cambiar. Si pregunta por ello, vuelve a consultar ' \
+      "o revisar antes de contestar; no repitas el diagnóstico anterior.\n"
+  end
+
   # Sin decirle de qué era, al seguir la plática volvía a revisar todas las bandejas en vez de la que ya había elegido.
   def session_rule(session)
     return '' unless session&.open?

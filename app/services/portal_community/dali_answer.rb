@@ -21,6 +21,8 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
   # desde una bandeja, etiqueta, equipo o carpeta (…/accounts/2/inbox/5/conversations/407) y la de un mensaje (?messageId=9).
   CONVERSATION_LINK = %r{/accounts/(\d+)/(?:[\w%.-]+/){0,3}?conversations/(\d+)(?:\?messageId=(\d+))?}
 
+  RESUMED_AFTER = 6.hours
+
   attr_reader :article
 
   def self.applies?(portal, user) = portal.dali_portal? && user.present?
@@ -43,12 +45,21 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
     @asked = question
     @link = conversation_link(question)
     @just_arrived = history.empty?
+    @resumed = resume!(history)
     member = known_member
     remember(member) if member
     run(member, question, history)
   end
 
   private
+
+  # Retomó una plática de hace rato: la revisión de entonces ya no vale, se hace otra (docs/soporte_eficiente_plan.md E2).
+  def resume!(history)
+    return false unless history.any? && history.last.created_at < RESUMED_AFTER.ago
+
+    @chat.update!(support_session: nil)
+    true
+  end
 
   def handoff = @handoff ||= PortalCommunity::HumanHandoff.new(portal: @portal, chat: @chat, user: @user)
 
@@ -212,6 +223,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
       #{session_rule(session).chomp}
       #{link_rule(member).chomp}
       #{switch_rule(member).chomp}
+      #{resumed_rule.chomp}
       #{role_rule(member).chomp}
       #{"- Está leyendo la guía «#{@article.title}»: «esto» o «aquí» se refiere a ella." if @article}
 

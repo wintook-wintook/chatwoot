@@ -3,12 +3,22 @@ import PortalChat from '../components/PortalChat.vue';
 import CommunityAPI from '../api/community';
 
 vi.mock('../api/community', () => ({
-  default: { chat: vi.fn(), ask: vi.fn(), changeCompany: vi.fn() },
+  default: {
+    chat: vi.fn(),
+    ask: vi.fn(),
+    changeCompany: vi.fn(),
+    chatHistory: vi.fn(),
+    hideChat: vi.fn(),
+    renameChat: vi.fn(),
+  },
 }));
 
 const ACME = { id: 1, name: 'Acme', role: 'Administrador' };
 const BETA = { id: 2, name: 'Beta', role: 'Vendedor' };
-const flush = () => new Promise(resolve => setTimeout(resolve));
+const flush = () =>
+  new Promise(resolve => {
+    setTimeout(resolve);
+  });
 const byTest = name => `[data-test="${name}"]`;
 const reply = (id, company, extra = {}) => ({
   id,
@@ -22,9 +32,26 @@ const reply = (id, company, extra = {}) => ({
   ...extra,
 });
 
+const HISTORY = [
+  { id: 7, title: 'La de hoy', last_message_at: Date.now() / 1000 },
+  {
+    id: 5,
+    title: 'La vieja',
+    last_message_at: 1600000000,
+    company_name: 'Acme',
+    has_case: true,
+  },
+];
+
+let mounted = null;
+afterEach(() => mounted && mounted.destroy());
+
 const open = async ({ company, messages = [] }) => {
   CommunityAPI.chat.mockResolvedValue({
-    data: { viewer: { identified: true }, messages, company },
+    data: { chat_id: 7, viewer: { identified: true }, messages, company },
+  });
+  CommunityAPI.chatHistory.mockResolvedValue({
+    data: { chats: HISTORY.map(chat => ({ ...chat })), more: false },
   });
   const wrapper = mount(PortalChat, {
     propsData: {
@@ -33,6 +60,7 @@ const open = async ({ company, messages = [] }) => {
       translations: { chat_company_now: 'Ahora hablamos de %{company}' },
     },
   });
+  mounted = wrapper;
   await flush();
   return wrapper;
 };
@@ -66,7 +94,7 @@ describe('PortalChat · empresa', () => {
     });
     await wrapper.find(byTest('portal-chat-company-select')).setValue('2');
     await flush();
-    expect(CommunityAPI.changeCompany).toHaveBeenCalledWith('p', 2);
+    expect(CommunityAPI.changeCompany).toHaveBeenCalledWith('p', 2, 7);
     expect(wrapper.find(byTest('portal-chat-company-line')).text()).toBe(
       'Ahora hablamos de Beta'
     );
@@ -99,7 +127,7 @@ describe('PortalChat · empresa', () => {
     await wrapper.find(byTest('portal-chat-company-select')).setValue('2');
     await flush();
     expect(CommunityAPI.changeCompany).not.toHaveBeenCalled();
-    expect(CommunityAPI.ask).toHaveBeenCalledWith('p', 'Beta', '');
+    expect(CommunityAPI.ask).toHaveBeenCalledWith('p', 'Beta', '', 7);
     expect(wrapper.find(byTest('portal-chat-company-line')).exists()).toBe(
       false
     );
@@ -118,5 +146,58 @@ describe('PortalChat · empresa', () => {
     expect(names.at(1).text()).toContain('<b>Dali</b>');
     expect(names.at(1).text()).toContain('· Acme');
     expect(names.at(1).find('b').exists()).toBe(false);
+  });
+});
+
+describe('PortalChat · historial', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.location.hash = '';
+  });
+
+  it('agrupa por fecha, abre una vieja y la deja en la dirección', async () => {
+    const wrapper = await open({ company: null });
+    expect(window.location.hash).toBe('#preguntale-7');
+    const items = wrapper.findAll(byTest('portal-chat-history-open'));
+    expect(items.length).toBe(2);
+    expect(items.at(1).text()).toContain('Acme · chat_history_case');
+
+    CommunityAPI.chat.mockResolvedValue({
+      data: { chat_id: 5, viewer: { identified: true }, messages: [reply(1)] },
+    });
+    await items.at(1).trigger('click');
+    await flush();
+    expect(CommunityAPI.chat).toHaveBeenLastCalledWith('p', 5);
+    expect(window.location.hash).toBe('#preguntale-5');
+    expect(wrapper.findAll(byTest('portal-chat-assistant')).length).toBe(1);
+  });
+
+  it('la liga a una plática que no es suya abre la de siempre', async () => {
+    window.location.hash = '#preguntale-99';
+    CommunityAPI.chat.mockRejectedValueOnce({ response: { status: 404 } });
+    const wrapper = await open({ company: null });
+    expect(CommunityAPI.chat.mock.calls).toEqual([
+      ['p', 99],
+      ['p', undefined],
+    ]);
+    expect(window.location.hash).toBe('#preguntale-7');
+    expect(wrapper.find(byTest('portal-chat-error')).exists()).toBe(false);
+  });
+
+  it('quitarla pide confirmar y, si era la abierta, cambia de plática', async () => {
+    const wrapper = await open({ company: null });
+    await wrapper.find(byTest('portal-chat-history-remove')).trigger('click');
+    expect(CommunityAPI.hideChat).not.toHaveBeenCalled();
+    CommunityAPI.hideChat.mockResolvedValue({});
+    CommunityAPI.chat.mockResolvedValue({
+      data: { chat_id: null, viewer: { identified: true }, messages: [] },
+    });
+    await wrapper
+      .find(byTest('portal-chat-history-remove-yes'))
+      .trigger('click');
+    await flush();
+    expect(CommunityAPI.hideChat).toHaveBeenCalledWith('p', 7);
+    expect(wrapper.findAll(byTest('portal-chat-history-item')).length).toBe(1);
+    expect(window.location.hash).toBe('#preguntale');
   });
 });

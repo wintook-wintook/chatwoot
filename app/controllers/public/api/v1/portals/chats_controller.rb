@@ -8,17 +8,18 @@
 class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::BaseController
   # Los topes (preguntas por persona y por portal al día, largo de la pregunta) se configuran por portal:
   # community['limits'] (PortalCommunity::LIMITS).
-  SHOWN_MESSAGES = 40
+  SHOWN_MESSAGES = 200
 
   before_action :portal
   around_action :use_portal_locale
   before_action :ensure_chat_enabled
   before_action :set_visitor
+  before_action :ensure_own_chat
 
   def show
-    chat = todays_chat
-    render json: { viewer: viewer_json, handoff: handoff?, chat_case: @portal.chat_case_enabled?, max_question: max_question,
-                   company: company_json, agent_name: @portal.chat_agent_name,
+    chat = open_chat
+    render json: { chat_id: chat&.id, viewer: viewer_json, handoff: handoff?, chat_case: @portal.chat_case_enabled?, max_question: max_question,
+                   company: company_json(chat), agent_name: @portal.chat_agent_name,
                    messages: chat ? messages_json(chat.messages.last(SHOWN_MESSAGES)) : [] }
   end
 
@@ -28,8 +29,9 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     return render(json: { error: 'question' }, status: :unprocessable_entity) unless question.length.between?(2, max_question)
     return render(json: { error: 'too_many' }, status: :too_many_requests) if over_limit?
 
-    reply = answer_and_save(todays_chat || new_chat, question)
-    render json: { message: messages_json([reply]).first, handoff: handoff?, company: company_json }
+    chat = open_chat || new_chat
+    reply = answer_and_save(chat, question)
+    render json: { chat_id: chat.id, message: messages_json([reply]).first, handoff: handoff?, company: company_json(chat) }
   end
 
   def rate
@@ -63,9 +65,8 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
   def restart
     return render(json: { error: 'identify', viewer: viewer_json }, status: :unauthorized) if @visitor.nil?
 
-    chat = todays_chat
-    new_chat if chat&.messages&.exists?
-    render json: { messages: [] }
+    chat = open_chat && (history.unused(open_chat.support_account_id) || new_chat(open_chat.support_account_id))
+    render json: { chat_id: chat&.id, company: company_json(chat), messages: [] }
   end
 
   private
@@ -87,17 +88,29 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
 
   def visitor_key = @visitor&.key
 
-  def todays_chat
+  # La que pide el navegador (chat_id) o la de las últimas 24 h (docs/soporte_eficiente_plan.md E2).
+  def open_chat
     return if @visitor.nil?
 
-    chat = @portal.portal_chats.where(visitor_key: visitor_key).where(created_at: Time.current.beginning_of_day..).order(:id).last
-    company_switch&.refresh!(chat) if chat
-    chat
+    @open_chat ||= (params[:chat_id].present? ? history.find(params[:chat_id]) : history.current)
+                   &.tap { |chat| company_switch&.refresh!(chat) }
   end
 
-  def new_chat
+  # La plática de otra persona, o una que ya no existe, es lo mismo: no está.
+  def ensure_own_chat
+    head(:not_found) if @visitor && params[:chat_id].present? && open_chat.nil?
+  end
+
+  def history
+    @history ||= PortalCommunity::ChatHistory.new(portal: @portal, visitor_key: visitor_key, company_ids: company_ids.to_a)
+  end
+
+  # Sus empresas de hoy; nil en portales de clientes.
+  def company_ids = company_switch&.members&.map(&:account_id)
+
+  def new_chat(company_id = nil)
     @portal.portal_chats.create!(visitor_key: visitor_key, user_id: @visitor.user_id, author_name: @visitor.name,
-                                 author_email: @visitor.email, support_account_id: company_switch&.last_used_id)
+                                 author_email: @visitor.email, support_account_id: company_id || company_switch&.last_used_id)
   end
 
   # De qué empresa se habla (docs/soporte_eficiente_plan.md F1): solo en el portal de Dali y con la sesión del panel.
@@ -107,12 +120,11 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     @company_switch ||= PortalCommunity::CompanySwitch.new(portal: @portal, user: support_user)
   end
 
-  def company_json = company_switch&.options(todays_chat)
+  def company_json(chat) = company_switch&.options(chat)
 
   def answer_and_save(chat, question)
     history = chat.current_history
-    asked = chat.messages.create!(role: 'user', author_name: @visitor.name, content: question,
-                                  support_account_id: chat.support_account_id)
+    asked = chat.save_question!(question, author_name: @visitor.name)
     return dali_reply(chat, asked, history) if support_user && PortalCommunity::DaliAnswer.applies?(@portal, support_user)
 
     result = PortalCommunity::ChatAnswer.new(portal: @portal).answer(question, history: history, article: open_article)
@@ -224,5 +236,5 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     { identified: false, needs: @portal.dali_portal? ? 'login' : 'email' }
   end
 
-  def messages_json(messages) = PortalCommunity::ChatMessagesJson.new(@portal).rows(messages)
+  def messages_json(messages) = PortalCommunity::ChatMessagesJson.new(@portal, company_ids: company_ids).rows(messages)
 end

@@ -393,3 +393,29 @@ con respuestas simuladas. Falta probarlo con una persona real en varias empresas
 
 **Pruebas.** Specs del nombre, los globos y el cambio de empresa. En dev, con el modelo real y un usuario de prueba en dos
 empresas (`prueba.soporte@example.com`: «Admin» como Administrador y «Kontrolya» como agente).
+
+### E2 · Historial de quien pregunta (23/12/2026) — hecha
+
+**Qué se hizo.** A la izquierda del chat, sus pláticas por fecha, con buscador, su empresa y si tienen caso. Al abrir una se ve y
+se puede seguir. En celular se abre con «Historial».
+
+**Cómo funciona.**
+- `PortalCommunity::ChatHistory`: todo sale de la llave de la persona; la plática de otra contesta 404 en cualquier ruta.
+- `portal_chats.title` (su primera pregunta), `last_message_at` y `hidden_at` (migración `20261224120000`; las viejas ya
+  aparecen con su título).
+- La plática abierta va en la dirección (`#preguntale-123`): recargar o guardar la liga regresa a la misma.
+- Al entrar se abre la de las últimas 24 h. Antes era «la de hoy», que se cortaba a medianoche.
+- Si pasaron más de 6 h, se suelta la revisión vieja y Dali vuelve a consultar en vez de repetir el diagnóstico.
+- «Cambiar nombre» y «Quitar» salen en la plática abierta. Quitar solo la oculta (D14).
+- Si ya no es de una empresa, lo que se le contestó de ella no se muestra ni aparece al buscar.
+- Se ven los últimos 200 mensajes de cada plática.
+
+**Pruebas.** `chat_histories_controller_spec` (9) y `PortalChat.spec.js` (9 en total). En dev con el modelo real, en computadora y
+celular con tema oscuro.
+
+**Ajuste de diseño (pedido el 23/12).** Se quitó el título «Pregunta sobre este Centro de ayuda» (queda solo para lectores de
+pantalla). «Nueva conversación» va arriba del historial y la empresa en una barra delgada. Con el chat vacío: «Soy Dali Soporte.
+¿En qué te ayudo?».
+
+**Límite conocido.** El modelo recibe los últimos 8 mensajes de la plática. Propuesto y sin confirmar: 20 mensajes y un resumen
+de lo anterior.
