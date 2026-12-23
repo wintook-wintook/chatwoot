@@ -8,6 +8,7 @@
 # Se incluye en Assistant::SupportTools.
 module Assistant::SupportHints
   SUPPORT_MAX_SUGGESTIONS = 3
+  SUPPORT_MAX_LISTED = 60 # un vistazo es una lista («¿qué bandejas tengo?»): completa y con su total
   SYSTEM_MAIL_TOPIC = /aviso|invitaci|contraseñ|notificaci|olvid|correos? del sistema/i
   # Canal → cómo sale en el título del hallazgo (config/support/channels.yml, names).
   SUPPORT_CHANNEL_WORDS = {
@@ -33,8 +34,17 @@ module Assistant::SupportHints
     @account.automation_rules.pluck(:name).compact.select { |name| name.length >= 3 && text.include?(name.downcase) }.max_by(&:length)
   end
 
+  # Sin bandeja, o solo el canal: «whatsapp» como bandeja es el canal, no la primera que lo traiga en el nombre (decía «tienes una» habiendo 10).
+  # Si la nombró entre comillas («Whatsapp»), sí es esa bandeja: así llegan los botones «Revisa a fondo «…»».
+  def support_only_channel?(value)
+    return true if value.blank?
+    return false if turn.to_h[:question].to_s.downcase.include?("«#{value.downcase}»")
+
+    SUPPORT_CHANNEL_WORDS.keys.any? { |word| value.downcase.match?(/\A(?:#{word.source})\z/) }
+  end
+
   def support_channel_kinds(args)
-    text = support_problem_text(args).downcase
+    text = [support_problem_text(args), args['inbox']].join(' ').downcase
     SUPPORT_CHANNEL_WORDS.select { |word, _kind| text.match?(/(?<![[:alpha:]])#{word.source}(?![[:alpha:]])/) }.values
   end
 
@@ -51,6 +61,17 @@ module Assistant::SupportHints
     return report unless report.is_a?(Support::Report) && report.check == 'channel'
 
     Support::Report.new(check: report.check, target: report.target, findings: support_of_named_channel(report.findings, args))
+  end
+
+  def support_brief(report)
+    return report unless report.is_a?(Support::Report)
+
+    data = report.to_h
+    findings = data['findings']
+    listed = report.findings.all? { |item| item.code.end_with?('.overview') }
+    return data.merge('total' => findings.size, 'findings' => findings.first(SUPPORT_MAX_LISTED)) if listed
+
+    data.merge('findings' => findings.first(Assistant::SupportTools::SUPPORT_MAX_FINDINGS))
   end
 
   def support_of_named_channel(findings, args)

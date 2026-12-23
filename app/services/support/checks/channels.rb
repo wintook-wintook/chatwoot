@@ -13,7 +13,6 @@ class Support::Checks::Channels
   QUIET_SKIP = %w[web_widget api internal].freeze
   # El buzón se lee cada minuto: sin una lectura buena en este tiempo, algo pasa.
   IMAP_STALE = 30.minutes
-  RECENT_CONVERSATIONS = 30
 
   def self.texts = @texts ||= YAML.safe_load_file(TEXTS_PATH).freeze
 
@@ -43,14 +42,7 @@ class Support::Checks::Channels
 
   # Todas sus bandejas: una línea por bandeja con su peor estado (sin preguntar a Meta).
   def overview
-    findings = inboxes.map do |inbox|
-      checks = inbox_findings(inbox, deep: false)
-      worst = Support::Report.new(check: 'channel', findings: checks)
-      problems = worst.problems.map(&:title)
-      Support::Finding.new(code: "channel.#{type_of(inbox)}.overview", status: worst.status,
-                           title: "«#{inbox.name}» (#{type_name(inbox)})",
-                           detail: problems.any? ? problems.join(' · ') : last_activity_text(inbox))
-    end
+    findings = inboxes.map { |inbox| overview_finding(inbox) }
     if findings.empty?
       findings = [Support::Finding.new(code: 'channel.none', status: 'warn', title: 'No tienes bandejas',
                                        detail: 'No eres colaborador de ninguna bandeja.')]
@@ -58,11 +50,27 @@ class Support::Checks::Channels
     Support::Report.new(check: 'channel', target: 'Tus bandejas', findings: findings)
   end
 
+  # Si una bandeja no se pudo revisar, sigue en la lista (es suya) y las demás se revisan.
+  def overview_finding(inbox)
+    worst = Support::Report.new(check: 'channel', findings: inbox_findings(inbox, deep: false))
+    problems = worst.problems.map(&:title)
+    line(inbox, worst.status, problems.any? ? problems.join(' · ') : last_activity_text(inbox))
+  rescue StandardError => e
+    Rails.logger.error("[Support::Checks::Channels] inbox #{inbox.id}: #{e.class} #{e.message}")
+    line(inbox, 'unknown', 'No se pudo revisar en este momento.')
+  end
+
+  def line(inbox, status, detail)
+    Support::Finding.new(code: "channel.#{type_of(inbox)}.overview", status: status,
+                         title: "«#{inbox.name}» (#{type_name(inbox)})", detail: detail)
+  end
+
   def inbox_findings(inbox, deep:)
     findings = [type_finding(inbox)]
     findings.concat(connection_findings(inbox))
-    findings << inbound_finding(inbox)
-    findings << outbound_finding(inbox)
+    last = Support::LastMessage.new(inbox)
+    findings << inbound_finding(inbox, last.at(:incoming))
+    findings << outbound_finding(inbox, last.at(:outgoing))
     findings << failed_finding(inbox)
     findings.concat(email_findings(inbox)) if type_of(inbox) == 'email'
     findings.concat(whatsapp_findings(inbox)) if deep && whatsapp_cloud?(inbox)
@@ -101,16 +109,9 @@ class Support::Checks::Channels
                           detail: 'Si sigue fallando, la bandeja pedirá volver a conectarla.')]
   end
 
-  # Último mensaje del cliente (por las conversaciones más recientes: no recorre toda la tabla de mensajes).
-  def last_message(inbox, type)
-    ids = inbox.conversations.order(last_activity_at: :desc).limit(RECENT_CONVERSATIONS).pluck(:id)
-    return if ids.empty?
+  def inbound_finding(inbox, last)
+    return inbound_unknown(inbox) if last == :unknown
 
-    Message.where(conversation_id: ids, message_type: type).maximum(:created_at)
-  end
-
-  def inbound_finding(inbox)
-    last = last_message(inbox, :incoming)
     quiet = QUIET_SKIP.exclude?(type_of(inbox))
     if last.nil?
       return Support::Finding.new(code: code(inbox, 'no_inbound'), status: quiet ? 'warn' : 'ok',
@@ -124,9 +125,15 @@ class Support::Checks::Channels
     Support::Finding.new(code: code(inbox, 'last_inbound'), status: 'ok', title: "Último mensaje recibido: #{at(last)}")
   end
 
-  def outbound_finding(inbox)
-    last = last_message(inbox, :outgoing)
-    return unless last
+  # No se alcanzó a revisar toda la bandeja: no se dice «nunca».
+  def inbound_unknown(inbox)
+    Support::Finding.new(code: code(inbox, 'inbound_unknown'), status: 'unknown',
+                         title: "Sin mensajes de clientes en sus #{Support::LastMessage::RECENT_CONVERSATIONS} conversaciones más recientes",
+                         detail: 'Puede tener mensajes en conversaciones anteriores.')
+  end
+
+  def outbound_finding(inbox, last)
+    return if last.nil? || last == :unknown
 
     Support::Finding.new(code: code(inbox, 'last_outbound'), status: 'ok', title: "Último mensaje enviado: #{at(last)}")
   end

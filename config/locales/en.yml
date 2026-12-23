@@ -992,6 +992,7 @@ en:
         ok: 'Last message received: %{ago} ago'
         warn: 'Last message received: %{ago} ago'
         never: 'This inbox has never received messages'
+        unknown: 'No customer messages in the most recent conversations'
       number:
         ok: 'Number connected · quality %{quality}'
         warn: 'Number quality at risk (%{quality}): Meta may lower its limit'

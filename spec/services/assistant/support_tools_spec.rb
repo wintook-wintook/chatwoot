@@ -45,6 +45,43 @@ RSpec.describe Assistant::SupportTools do
     expect(outcome[:result][:reports].first).to eq('check' => 'channel', 'error' => 'No encontré la bandeja «No existe» entre las tuyas.')
   end
 
+  it 'una revisión que truena o se tarda: lo dice y las demás siguen' do
+    allow(Support::Checks::Channels).to receive(:new).and_raise(ActiveRecord::QueryCanceled)
+    reports = run('support_check', { 'checks' => %w[channel system] })[:result][:reports]
+    expect(reports.first['error']).to start_with('No se pudo hacer esta revisión')
+    expect(reports.last).to include('check' => 'system', 'status' => be_present)
+  end
+
+  describe '«revisa los canales de WhatsApp que tengo»' do
+    before do
+      ['4508 - Kontrolya WhatsApp', 'Whatsapp', 'Soporte'].each do |name|
+        channel = create(:channel_whatsapp, account: account, sync_templates: false, validate_provider_config: false)
+        channel.inbox.update!(name: name)
+      end
+    end
+
+    it 'aunque la IA mande el canal como bandeja, trae todas las de WhatsApp con su total' do
+      tools.turn = { question: 'revisa los canales de whatsapp que tengo' }
+      report = run('support_check', { 'checks' => ['channel'], 'inbox' => 'WhatsApp' })[:result][:reports].first
+      expect(report).to include('target' => 'Tus bandejas', 'total' => 3)
+      expect(report['findings'].pluck('title')).to all(end_with('(WhatsApp)'))
+    end
+
+    it 'con el nombre entre comillas (el botón «Revisa a fondo») sí es esa bandeja' do
+      tools.turn = { question: 'Revisa a fondo «Whatsapp»' }
+      report = run('support_check', { 'checks' => ['channel'], 'inbox' => 'Whatsapp' })[:result][:reports].first
+      expect(report['target']).not_to eq('Tus bandejas')
+    end
+  end
+
+  it 'el vistazo trae todas las bandejas, no solo las primeras 14' do
+    tools.turn = { question: '¿qué bandejas tengo?' }
+    create_list(:channel_api, 15, account: account)
+    report = run('support_check', { 'checks' => ['channel'] })[:result][:reports].first
+    expect(report['total']).to eq(16)
+    expect(report['findings'].size).to eq(16)
+  end
+
   it 'lo que funcionó se aprende y a la siguiente empresa se le sugiere' do
     first = run('support_check', { 'checks' => ['screen'] })[:result][:session_id]
     rejected = Support::Finding.new(code: 'channel.email.imap_auth', status: 'fail', title: 'Contraseña rechazada',
