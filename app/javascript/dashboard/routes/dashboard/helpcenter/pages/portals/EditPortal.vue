@@ -35,20 +35,7 @@ export default {
           key: 'edit_portal_locales',
           name: this.$t('HELP_CENTER.PORTAL.EDIT.TABS.LOCALE_SETTINGS.TITLE'),
         },
-        {
-          key: 'edit_portal_community',
-          name: this.$t(
-            'HELP_CENTER.PORTAL.EDIT.TABS.COMMUNITY_SETTINGS.TITLE'
-          ),
-        },
       ];
-      // Artículos traídos del foro: por ahora solo en «Guías de Dali» (docs/foro_a_centro_ayuda_plan.md D1).
-      if (this.currentPortal && this.currentPortal.dali_portal) {
-        tabs.push({
-          key: 'edit_portal_forum',
-          name: this.$t('HELP_CENTER.PORTAL.EDIT.TABS.FORUM_SETTINGS.TITLE'),
-        });
-      }
 
       return tabs;
     },

@@ -29,13 +29,6 @@ class IntegrationsAPI extends ApiClient {
     return axios.post(`${this.baseUrl()}/integrations/hooks`, hookData);
   }
 
-  // Editar una integración ya conectada (2026-12-18): solo sus datos (settings).
-  updateHook(hookId, settings) {
-    return axios.patch(`${this.baseUrl()}/integrations/hooks/${hookId}`, {
-      hook: { settings },
-    });
-  }
-
   deleteHook(hookId) {
     return axios.delete(`${this.baseUrl()}/integrations/hooks/${hookId}`);
   }

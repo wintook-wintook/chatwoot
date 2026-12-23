@@ -59,32 +59,18 @@ class AssistantGuideGap < ApplicationRecord
   scope :by_relevance, -> { order(occurrences: :desc, last_asked_at: :desc) }
 
   # details: user:, answer:, page:, guide_key: (todos opcionales)
-  # count: false actualiza los datos de la pregunta ya registrada sin sumarla otra vez
-  # (p. ej. el motivo que llega después de un 👎 en el chat del Centro de ayuda).
-  def self.record!(account:, question:, reason:, count: true, **details)
+  def self.record!(account:, question:, reason:, **details)
     text = question.to_s.squish.first(MAX_QUESTION)
     return if text.blank?
 
     normalized = Assistant::Guides.normalize(text).first(255)
     attrs = detail_attrs(details)
     gap = pending.find_by(account_id: account.id, normalized: normalized, reason: reason)
-    return gap.tap { gap.update!(count ? attrs.merge(occurrences: gap.occurrences + 1) : attrs) } if gap
+    return gap.tap { gap.update!(attrs.merge(occurrences: gap.occurrences + 1)) } if gap
 
     create!(attrs.merge(account: account, question: text, normalized: normalized, reason: reason))
   rescue StandardError => e
     Rails.logger.error("[Assistant] no se pudo registrar la pregunta sin respuesta: #{e.message}")
-    nil
-  end
-
-  # Deshace un registro (p. ej. un 👎 que la persona cambió a 👍): resta uno o, si era el único, lo quita.
-  def self.uncount!(account:, question:, reason:)
-    normalized = Assistant::Guides.normalize(question.to_s.squish.first(MAX_QUESTION)).first(255)
-    gap = pending.find_by(account_id: account.id, normalized: normalized, reason: reason)
-    return if gap.nil?
-
-    gap.occurrences > 1 ? gap.update!(occurrences: gap.occurrences - 1) : gap.destroy!
-  rescue StandardError => e
-    Rails.logger.error("[Assistant] no se pudo descontar la pregunta sin respuesta: #{e.message}")
     nil
   end
 

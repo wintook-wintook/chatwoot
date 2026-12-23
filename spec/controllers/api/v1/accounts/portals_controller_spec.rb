@@ -136,33 +136,6 @@ RSpec.describe 'Api::V1::Accounts::Portals', type: :request do
                                                                        { 'articles_count' => 0, 'categories_count' => 0, 'code' => 'es' }] })
       end
 
-      it 'guarda la Comunidad sin borrar los idiomas y la regresa en el JSON' do
-        portal.update!(config: { 'allowed_locales' => %w[en es], 'default_locale' => 'es' })
-
-        patch "/api/v1/accounts/#{account.id}/portals/#{portal.slug}",
-              params: { portal: { config: { community: { comments: true, chat: false, moderation: 'after' } } } },
-              headers: admin.create_new_auth_token, as: :json
-
-        expect(response).to have_http_status(:success)
-        expect(response.parsed_body['community']).to eq('comments' => true, 'chat' => false, 'dali_learns' => false, 'moderation' => 'after',
-                                                        'chat_retries' => 1, 'case' => PortalCommunity::CASE_DEFAULTS,
-                                                        'limits' => PortalCommunity::LIMIT_DEFAULTS)
-        expect(response.parsed_body['community_chat_available']).to be(false)
-        expect(portal.reload.config.slice('allowed_locales', 'default_locale')).to eq('allowed_locales' => %w[en es], 'default_locale' => 'es')
-      end
-
-      it 'cambiar los idiomas no apaga la Comunidad' do
-        portal.update!(config: { 'allowed_locales' => %w[en], 'community' => { 'comments' => true } })
-
-        put "/api/v1/accounts/#{account.id}/portals/#{portal.slug}",
-            params: { portal: { config: { allowed_locales: %w[en es], default_locale: 'en' } } },
-            headers: admin.create_new_auth_token, as: :json
-
-        expect(response).to have_http_status(:success)
-        expect(portal.reload.community['comments']).to be(true)
-        expect(portal.config['allowed_locales']).to eq(%w[en es])
-      end
-
       it 'archive portal' do
         portal_params = {
           portal: {

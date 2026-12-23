@@ -9,8 +9,6 @@ import { dueDateInput, dueToIso } from 'dashboard/helper/taskDue'; // tarea: ven
 
 const T = 'ASSISTANT.PROPOSAL';
 const ICONS = {
-  // Agente de soporte (F19): «Arreglar» con confirmación
-  support_fix: 'settings',
   note: 'document',
   task: 'checkmark-circle',
   meeting: 'calendar-clock',
@@ -116,8 +114,6 @@ export default {
         // Seguimiento IA: plantilla de seguimiento elegida y plantilla de WhatsApp fijada.
         preset_id: '',
         wa_template: p.template_name || '',
-        // Agente de soporte · F22: la opción elegida en un arreglo del lote 2
-        fix_choice: '',
         // D4
         column_id: p.column_id || '',
         reason_id: p.reason_id || '',
@@ -153,29 +149,6 @@ export default {
     };
   },
   computed: {
-    // Agente de soporte · F22: opciones de un arreglo del lote 2 (las arma el servidor).
-    fixOptions() {
-      return this.type === 'support_fix' ? this.labels.options || [] : [];
-    },
-    // Agente de soporte · F21: el arreglo se puede deshacer mientras no pasen sus 24 h.
-    canUndo() {
-      const result = this.proposal.result || {};
-      return (
-        this.type === 'support_fix' &&
-        !result.undone &&
-        !!result.undo_until &&
-        new Date(result.undo_until) > new Date()
-      );
-    },
-    undoUntil() {
-      const until = this.proposal.result && this.proposal.result.undo_until;
-      return until
-        ? new Date(until).toLocaleString(undefined, {
-            dateStyle: 'short',
-            timeStyle: 'short',
-          })
-        : '';
-    },
     type() {
       return this.proposal.type;
     },
@@ -272,8 +245,6 @@ export default {
         },
         save_follow_up_preset: { name: f.name },
         account_setup: {},
-        // Soporte (F19): solo cuenta la ficha que ya trae la propuesta; nada del formulario.
-        support_fix: { choice: f.fix_choice },
         booking: {},
         whatsapp_call: {},
         note: { content: f.content },
@@ -392,19 +363,6 @@ export default {
       const call = proposal && proposal.result && proposal.result.call;
       if (proposal.type !== 'whatsapp_call' || !call) return;
       this.$store.dispatch('whatsappCalls/call', call);
-    },
-    // Agente de soporte · F21: «Deshacer» un arreglo reversible dentro de sus 24 h.
-    async undo() {
-      this.busy = true;
-      this.error = '';
-      try {
-        const { data } = await AssistantAPI.undo(this.proposal.id);
-        this.$emit('updated', data.proposal);
-      } catch (e) {
-        this.error = e.response?.data?.error || this.t('FAILED');
-      } finally {
-        this.busy = false;
-      }
     },
     async cancel() {
       this.busy = true;
@@ -539,20 +497,6 @@ export default {
       :disabled="!pending || busy"
       class="flex flex-col gap-2 p-0 m-0 border-0 [&_input]:!mb-0 [&_textarea]:!mb-0"
     >
-      <!-- Agente de soporte · F22: arreglo del lote 2, hay que elegir -->
-      <label v-if="fixOptions.length" class="text-xs">
-        {{ labels.question }}
-        <select v-model="form.fix_choice" class="!h-9 !py-1 text-sm">
-          <option value="" disabled>{{ t('FIX_CHOOSE') }}</option>
-          <option
-            v-for="option in fixOptions"
-            :key="option.value"
-            :value="option.value"
-          >
-            {{ option.label }}
-          </option>
-        </select>
-      </label>
       <label
         v-if="type === 'task' || type === 'meeting' || type === 'client_task'"
         class="text-xs"
@@ -1054,13 +998,7 @@ export default {
       >
         {{ t('COPY') }}
       </woot-button>
-      <woot-button
-        v-else
-        size="small"
-        :is-loading="busy"
-        :disabled="fixOptions.length > 0 && !form.fix_choice"
-        @click="confirm"
-      >
+      <woot-button v-else size="small" :is-loading="busy" @click="confirm">
         {{ type === 'reply' ? t('SEND') : t('CONFIRM') }}
       </woot-button>
     </div>
@@ -1101,22 +1039,7 @@ export default {
       class="flex items-center gap-2 text-xs text-green-700 dark:text-green-400"
     >
       <fluent-icon icon="checkmark-circle" size="12" />
-      <span class="flex-1">
-        {{ proposal.result.label }}
-        <span v-if="canUndo" class="block text-slate-500 dark:text-slate-400">
-          {{ t('UNDO_UNTIL', { time: undoUntil }) }}
-        </span>
-      </span>
-      <woot-button
-        v-if="canUndo"
-        size="small"
-        variant="smooth"
-        color-scheme="secondary"
-        :is-loading="busy"
-        @click="undo"
-      >
-        {{ t('UNDO') }}
-      </woot-button>
+      <span class="flex-1">{{ proposal.result.label }}</span>
       <button
         v-if="proposal.result.path"
         class="p-0 bg-transparent border-0 cursor-pointer text-woot-600 hover:underline"

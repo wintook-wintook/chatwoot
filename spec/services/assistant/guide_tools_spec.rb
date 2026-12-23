@@ -75,21 +75,12 @@ RSpec.describe Assistant::GuideTools do
   end
 
   describe 'preguntas de uso' do
-    it 'reconoce «cómo hago…», «dónde veo…» y «para qué sirve…»' do
+    it 'reconoce «cómo hago…», «dónde veo…», «para qué sirve…» y «por qué no me deja…»' do
       ['¿Cómo agendo una tarea?', 'como puedo instalar la app en mi  celular', 'donde veo mis ventas',
-       'para qué sirve el embudo', 'se puedem hacer mensiones en chat con clientes',
+       'para qué sirve el embudo', 'por qué no me deja exportar', 'se puedem hacer mensiones en chat con clientes',
        '¿puedo mencionar a alguien?', '¿hay forma de exportar contactos?', 'donde esta el inventario de unidades',
        '¿Dónde están los tipos de cita?', 'donde encuentro los reportes'].each do |q|
         expect(described_class.how_to?(q)).to be(true), q
-      end
-    end
-
-    # Agente de soporte (docs/agente_soporte_plan.md F8): «algo no funciona» lo revisa Dali (support_check), no las guías.
-    it '«por qué no me deja…», «no sale», «me salió un error» son soporte, no preguntas de uso' do
-      ['por qué no me deja exportar', '¿por qué no me sale la campaña?', 'cómo le hago, no me llegan los correos',
-       'me salió un error al guardar el contacto'].each do |q|
-        expect(described_class.how_to?(q)).to be(false), q
-        expect(Assistant::SupportTools.problem?(q)).to be(true), q
       end
     end
 

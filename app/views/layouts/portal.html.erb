@@ -62,25 +62,9 @@ By default, it renders:
         <% if !@is_plain_layout_enabled %>
           <%= render "public/api/v1/portals/header", portal: @portal %>
         <% end %>
-        <%# Centro de ayuda · Comunidad (F5): «Artículo | Pregúntale» en la barra alterna entre esto y el chat %>
-        <div id="cw-hc-read" class="flex flex-col flex-grow">
-          <%= yield %>
-        </div>
-        <% if !@is_plain_layout_enabled && @portal.community_enabled?(:chat) %>
-          <div id="cw-hc-chat-page" class="flex-col flex-grow hidden min-h-0">
-            <div
-              id="cw-hc-chat"
-              data-portal-slug="<%= @portal.slug %>"
-              data-article-slug="<%= @article.try(:slug) %>"
-              data-has-widget="<%= @portal.channel_web_widget.present? %>"
-              data-translations="<%= I18n.t('portal_community.ui').to_json %>"
-            ></div>
-          </div>
-        <% end %>
+        <%= yield %>
         <% if !@is_plain_layout_enabled %>
-          <div id="cw-hc-footer">
-            <%= render "public/api/v1/portals/footer" %>
-          </div>
+          <%= render "public/api/v1/portals/footer" %>
         <% end %>
       </main>
     </div>

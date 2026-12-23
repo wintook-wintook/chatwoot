@@ -107,9 +107,8 @@ class DataImportJob < ApplicationJob
     end
   end
 
-  # Agente de soporte F16: el motivo queda guardado (Support::Checks::Imports lo dice).
-  def handle_csv_error(error)
-    @data_import.update!(status: :failed, processing_errors: error.message.to_s.truncate(500))
+  def handle_csv_error(error) # rubocop:disable Lint/UnusedMethodArgument
+    @data_import.update!(status: :failed)
     send_import_failed_notification_to_admin
   end
 

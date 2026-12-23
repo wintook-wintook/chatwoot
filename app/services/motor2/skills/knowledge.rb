@@ -18,24 +18,8 @@ class Motor2::Skills::Knowledge < Motor2::Skills::Base
     said = Array(history).select { |m| m[:role].to_s == 'user' }.map { |m| m[:content].to_s.squish }.compact_blank
     last = said.last.to_s
     @customer_words = last.split.size <= SHORT_WORDS && said.size > 1 ? "#{said[-2]} #{last}" : last
-    @last_said = last
     @recent = recent_lines(history)
     @search = nil # se armó antes (on?) sin sus palabras
-  end
-
-  # 2026-12-22: si nombra un día o pregunta el horario («el domingo», «¿abren?»), primero el horario de la empresa en sus
-  # fuentes: el de la bandeja es cuándo contesta el equipo el chat y decía «cerramos» un día que sí abren.
-  DAY_RE = /\b(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|domingos?|fin\s+de\s+semana|horarios?|abren|abierto|cierran|
-            cerrado|a\s+qu[eé]\s+hora)\b/xi
-  HOURS_NOTE = 'Habla de un día o de horario: antes de decir si abren, cierran o a qué hora, busca «horario» con ' \
-               'buscar_en_fuentes y usa ese (el HORARIO DE ATENCIÓN de la bandeja es cuándo contesta el chat).'
-
-  # El horario de la empresa se busca aquí mismo (el modelo a veces contestaba con el de la bandeja sin buscar).
-  def turn_note
-    return '' unless searchable? && @last_said.to_s.match?(DAY_RE)
-
-    @hours_note ||= business_hours.presence&.then { |text| "HORARIO DEL NEGOCIO (de sus fuentes; gana sobre el de la bandeja): #{text}" }
-    @hours_note || HOURS_NOTE
   end
 
   def tools
@@ -162,15 +146,6 @@ class Motor2::Skills::Knowledge < Motor2::Skills::Base
     @turn.canned_used.concat(results.filter_map { |r| r[:codigo] if r[:instrucciones_internas] })
     @turn.seen << results.to_json
     @turn.evidence << "#{found[:fuente]}: #{results.to_json}" if results.any?
-  end
-
-  def business_hours
-    found = search.call('horario de atención: días y horas que abren').reject { |f| f[:resultados].empty? }
-    found.each { |f| note(f, 'horario') }
-    found.flat_map { |f| f[:resultados].map { |r| snippet(r) } }.first(2).join(' | ').first(600)
-  rescue StandardError => e
-    Rails.logger.warn("[Motor2::Skills::Knowledge] horario: #{e.message}")
-    ''
   end
 
   def snippet(result)

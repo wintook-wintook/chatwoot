@@ -12,11 +12,6 @@ export default {
       type: String,
       required: true,
     },
-    // 2026-12-18: con una integración ya conectada, el formulario la edita (llega lleno con sus datos).
-    hook: {
-      type: Object,
-      default: null,
-    },
   },
   setup(props) {
     const { integration, isHookTypeInbox } = useIntegrationHook(
@@ -115,10 +110,6 @@ export default {
     },
 
     initializeIntegration() {
-      if (this.hook) {
-        this.values = { ...(this.hook.settings || {}) };
-        return;
-      }
       if (this.isIntegrationCRMZeus) {
         this.initializeCrmzeusDefaults();
       }
@@ -312,52 +303,7 @@ export default {
       }
     },
 
-    // Editar (2026-12-18): se prueba la conexión, se guarda en la misma integración (con su webhook_id) y, si cambió la
-    // dirección del webhook, se cambia también en el webhook que se creó al conectar.
-    async submitEdit() {
-      this.isValidating = true;
-      try {
-        const payload = this.buildHookPayload();
-        const validationResult = await this.validateConfiguration(payload);
-        if (!validationResult.success) {
-          useAlert(validationResult.message);
-          return;
-        }
-        const before = this.hook.settings || {};
-        const settings = { ...before, ...payload.settings };
-        if (before.webhook_id) settings.webhook_id = before.webhook_id;
-        if (
-          this.isIntegrationCRMZeus &&
-          before.webhook_id &&
-          settings.webhook &&
-          settings.webhook !== before.webhook
-        ) {
-          await this.$store.dispatch('webhooks/update', {
-            id: before.webhook_id,
-            webhook: { url: settings.webhook },
-          });
-        }
-        await this.$store.dispatch('integrations/updateHook', {
-          hookId: this.hook.id,
-          settings,
-        });
-        useAlert(this.$t('INTEGRATION_APPS.EDIT.API.SUCCESS_MESSAGE'));
-        this.onClose();
-      } catch (error) {
-        const errorMessage = error?.response?.data?.message || error.message;
-        useAlert(
-          errorMessage || this.$t('INTEGRATION_APPS.EDIT.API.ERROR_MESSAGE')
-        );
-      } finally {
-        this.isValidating = false;
-      }
-    },
-
     async submitForm() {
-      if (this.hook) {
-        await this.submitEdit();
-        return;
-      }
       this.isValidating = true;
 
       try {
@@ -463,8 +409,6 @@ export default {
           {{
             isValidating
               ? 'Validando...'
-              : hook
-              ? $t('INTEGRATION_APPS.EDIT.SUBMIT')
               : $t('INTEGRATION_APPS.ADD.FORM.SUBMIT')
           }}
         </woot-button>

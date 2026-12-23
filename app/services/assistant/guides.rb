@@ -76,11 +76,9 @@ module Assistant::Guides
     words = words_of(text)
     return [] if words.empty?
 
-    community = Assistant::GuideCommunity.solutions # F4: lo que resolvió la comunidad también cuenta (si está prendido)
-    visible = Assistant::GuideCommunity.searchable(all.select { |g| g.visible_to?(grant) }, community)
-    scored = Assistant::GuideFamily.scored(visible, words)
+    scored = Assistant::GuideFamily.scored(all.select { |g| g.visible_to?(grant) }, words)
     best = scored.select { |(_p, score)| score >= MIN_SCORE }.sort_by { |(_p, score)| -score }.first(limit)
-    best.map { |(parts, _score)| Assistant::GuideCommunity.tag(Assistant::GuideFamily.result(parts, words), community) }
+    best.map { |(parts, _score)| Assistant::GuideFamily.result(parts, words) }
   end
 
   def normalize(text)

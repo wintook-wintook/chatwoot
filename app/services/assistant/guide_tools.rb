@@ -36,8 +36,7 @@ module Assistant::GuideTools
 
   def self.import_file?(text) = [FILE, FILE_DATA, UPLOAD].all? { |pattern| pattern.match?(text.to_s) }
 
-  # «Algo no funciona» (¿por qué no me deja…?, no sale, me salió un error) ya no es de guías: es soporte (Assistant::SupportTools).
-  def self.how_to?(text) = (HOW_TO.match?(text.to_s) || import_file?(text)) && !Assistant::SupportTools.problem?(text)
+  def self.how_to?(text) = HOW_TO.match?(text.to_s) || import_file?(text)
 
   # Lo que el usuario escribió en este turno y dónde estaba (lo pone Assistant::Chat). Un turno
   # nuevo olvida las propuestas del anterior (Tools#proposal no repite una en el mismo turno).
@@ -84,8 +83,7 @@ module Assistant::GuideTools
     (@guides_now ||= []) << guide.key
     { key: guide.key, title: guide.title, content: guide.body,
       pages: guide.pages.index_with { |key| Assistant::Pages.label(key) },
-      url: Assistant::GuidePublisher.article_url(guide.key),
-      community: Assistant::GuideCommunity.for_guide(guide.key) }.compact
+      url: Assistant::GuidePublisher.article_url(guide.key) }.compact
   end
 
   def tool_report_gap(args)

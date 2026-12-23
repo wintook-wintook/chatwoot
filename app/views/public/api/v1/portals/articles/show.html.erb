@@ -31,21 +31,6 @@
   </article>
   <div class="flex-1" id="cw-hc-toc"></div>
 </div>
-<% if @portal.community_enabled?(:comments) %>
-<%# Centro de ayuda · Comunidad (F1): se monta con PortalCommunity.vue %>
-<div id="comunidad" class="flex max-w-5xl w-full px-4 md:px-8 mx-auto scroll-mt-4">
-  <div class="flex-grow flex-2 mx-auto max-w-3xl w-full pb-12">
-    <div
-      id="cw-hc-community"
-      data-portal-slug="<%= @portal.slug %>"
-      data-article-slug="<%= @article.slug %>"
-      data-locale="<%= @locale %>"
-      data-translations="<%= I18n.t('portal_community.ui').to_json %>"
-    ></div>
-  </div>
-  <div class="flex-1"></div>
-</div>
-<% end %>
 <style>
   .article-content li > p {
     margin: 0;

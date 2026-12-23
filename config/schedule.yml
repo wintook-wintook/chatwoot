@@ -435,15 +435,3 @@ bi_controls_job:
   cron: '15 * * * *'
   class: 'Bi::Controls::RunJob'
   queue: scheduled_jobs
-
-# Artículos traídos del foro (docs/foro_a_centro_ayuda_plan.md F4, D3): 3:10 a. m. de Ciudad de México.
-portal_forum_nightly_job:
-  cron: '10 9 * * *'
-  class: 'PortalForum::NightlyJob'
-  queue: scheduled_jobs
-
-# Agente de soporte (docs/agente_soporte_plan.md F1, D9): borra los errores de pantalla de más de 14 días.
-support_error_events_cleanup_job:
-  cron: '30 9 * * *'
-  class: 'Support::ErrorEventsCleanupJob'
-  queue: scheduled_jobs
