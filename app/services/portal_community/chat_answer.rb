@@ -85,7 +85,7 @@ class PortalCommunity::ChatAnswer < Cases::Ai::BaseService
 
   def system_prompt
     <<~PROMPT
-      Eres el asistente del Centro de ayuda «#{@portal.name}». Contestas dudas SOLO con los ARTÍCULOS que vienen en el mensaje.
+      Te llamas «#{@portal.chat_agent_name}» y eres el asistente del Centro de ayuda «#{@portal.name}». Contestas dudas SOLO con los ARTÍCULOS que vienen en el mensaje.
       Reglas:
       - Usa únicamente lo que dicen los ARTÍCULOS. No inventes pantallas, botones, pasos, precios ni datos.
       - Si los artículos no contestan la pregunta, dilo con honestidad, no adivines y pon "answered": false.

@@ -18,7 +18,8 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
   def show
     chat = todays_chat
     render json: { viewer: viewer_json, handoff: handoff?, chat_case: @portal.chat_case_enabled?, max_question: max_question,
-                   company: company_json, messages: chat ? messages_json(chat.messages.last(SHOWN_MESSAGES)) : [] }
+                   company: company_json, agent_name: @portal.chat_agent_name,
+                   messages: chat ? messages_json(chat.messages.last(SHOWN_MESSAGES)) : [] }
   end
 
   def create
@@ -110,7 +111,8 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
 
   def answer_and_save(chat, question)
     history = chat.current_history
-    asked = chat.messages.create!(role: 'user', content: question, support_account_id: chat.support_account_id)
+    asked = chat.messages.create!(role: 'user', author_name: @visitor.name, content: question,
+                                  support_account_id: chat.support_account_id)
     return dali_reply(chat, asked, history) if support_user && PortalCommunity::DaliAnswer.applies?(@portal, support_user)
 
     result = PortalCommunity::ChatAnswer.new(portal: @portal).answer(question, history: history, article: open_article)

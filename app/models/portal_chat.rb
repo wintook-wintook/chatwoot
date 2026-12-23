@@ -22,6 +22,6 @@ class PortalChat < ApplicationRecord
   # Una respuesta (con la empresa de la que se habla, si no se dice otra) y una pregunta más en la cuenta.
   def save_answer!(**attrs)
     update!(questions_count: questions_count + 1)
-    messages.create!(role: 'assistant', support_account_id: support_account_id, **attrs)
+    messages.create!(role: 'assistant', author_name: portal.chat_agent_name, support_account_id: support_account_id, **attrs)
   end
 end

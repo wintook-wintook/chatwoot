@@ -13,6 +13,7 @@
 # Los portales de clientes no cambian (ChatAnswer, solo artículos).
 class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
   include PortalCommunity::DaliToolRunner
+  include PortalCommunity::DaliPromptRules
 
   Result = Struct.new(:content, :choices, :failed, :proposals, :article_ids, :answered, :support, :ticket, keyword_init: true)
 
@@ -41,6 +42,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
 
     @asked = question
     @link = conversation_link(question)
+    @just_arrived = history.empty?
     member = known_member
     remember(member) if member
     run(member, question, history)
@@ -67,37 +69,6 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
     return unless match
 
     { account_id: match[1].to_i, number: match[2].to_i, message: match[3]&.to_i, member: memberships.find { |m| m.account_id == match[1].to_i } }
-  end
-
-  def link_rule(member)
-    return '' unless @link
-    return "- Pegó la liga de una conversación de una empresa a la que no pertenece: no la revises y díselo.\n" unless @link[:member]
-
-    if member && member.account_id != @link[:account_id]
-      return "- La liga es de «#{@link[:member].account.name}», pero esta plática es de «#{member.account.name}»: dile que cambie a " \
-             "«#{@link[:member].account.name}» arriba del chat, en «Empresa», y te la vuelva a pegar.\n"
-    end
-
-    "- Pegó la liga de la conversación ##{@link[:number]} de esta empresa: mi_cuenta (conversacion) si pregunta cómo está; " \
-      "revisar_conversacion (numero #{@link[:number]}) si algo falló o pide revisarla.\n"
-  end
-
-  # Sin decirle de qué era, al seguir la plática volvía a revisar todas las bandejas en vez de la que ya había elegido.
-  def session_rule(session)
-    return '' unless session&.open?
-
-    "- Ya hay una revisión abierta (session_id #{session.id}) de: «#{session.problem.to_s.squish.truncate(200)}». Si sigue hablando de " \
-      "eso, es de lo MISMO (la misma bandeja, campaña o conversación): no revises las demás ni repitas lo que ya le dijiste.\n"
-  end
-
-  # 23/12/2026: lo que en la guía es solo del Administrador (un área completa la avisa el sistema: GuideAccess).
-  def role_rule(member)
-    return '' if member&.administrator? || memberships.all?(&:administrator?)
-
-    who = member ? 'NO es Administrador de esta empresa' : 'no es Administrador en todas sus empresas'
-    "- #{@user.name} #{who}. Si «quien_puede» de la guía dice que justo lo que pregunta es solo del Administrador o pide un " \
-      'permiso, explícale cómo se hace y dile quién puede hacerlo. Si «acceso» no es full, el sistema ya agrega ese aviso: ' \
-      "no lo escribas tú.\n"
   end
 
   # Lo que contesta SupportAnswer al preguntar la empresa trae su propio Result (sin fuentes): se pasa al de aquí.
@@ -198,7 +169,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
     session = @chat.support_session
     company = member ? "de la empresa «#{member.account.name}»" : 'que aún no elige empresa'
     <<~PROMPT
-      Eres Dali, de Kontrolya, en el chat del Centro de ayuda. Hablas con #{@user.name}, #{company}. Responde en español
+      Eres #{@portal.chat_agent_name}, de Kontrolya, en el chat del Centro de ayuda. Hablas con #{@user.name}, #{company}. Responde en español
       de México, con tú, breve y claro, en Markdown sencillo (sin tablas, sin HTML, sin títulos con #).
       Tú decides qué hacer con cada mensaje:
       - Dudas de USO (cómo se hace, dónde está, qué es): usa buscar_guias y contesta SOLO con lo que digan las guías (si no
@@ -240,6 +211,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
         bandeja de entrada de correo / WhatsApp»; «mi perfil» es otra cosa. Si las guías no lo traen, busca otra vez con otras palabras antes de rendirte.
       #{session_rule(session).chomp}
       #{link_rule(member).chomp}
+      #{switch_rule(member).chomp}
       #{role_rule(member).chomp}
       #{"- Está leyendo la guía «#{@article.title}»: «esto» o «aquí» se refiere a ella." if @article}
 

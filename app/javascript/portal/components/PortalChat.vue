@@ -36,6 +36,7 @@ export default {
       messages: [],
       // { current, options: [{ id, name, role }] }; null en portales de clientes
       company: null,
+      agentName: '',
       question: '',
       sending: false,
       error: '',
@@ -163,6 +164,7 @@ export default {
         this.viewer = data.viewer;
         this.messages = data.messages;
         this.company = data.company || null;
+        this.agentName = data.agent_name || '';
         this.chatCase = Boolean(data.chat_case);
         // Largo máximo de la pregunta: lo configura el portal (community.limits.max_question).
         if (data.max_question) this.maxQuestion = data.max_question;
@@ -219,6 +221,31 @@ export default {
     companyLine(name) {
       return this.t('chat_company_now').replace('%{company}', () => name);
     },
+    // «10:42» si es de hoy; si no, con el día.
+    messageTime(message) {
+      if (!message.created_at) return '';
+      const date = new Date(message.created_at * 1000);
+      const today = date.toDateString() === new Date().toDateString();
+      return date.toLocaleString(undefined, {
+        ...(today ? {} : { day: 'numeric', month: 'short' }),
+        hour: 'numeric',
+        minute: '2-digit',
+      });
+    },
+    // «Dali Soporte · 10:42 · Kontrolya»; la empresa solo si tiene varias.
+    messageMeta(message) {
+      const company = this.severalCompanies ? message.company_name : '';
+      return [this.messageTime(message), company]
+        .filter(Boolean)
+        .map(part => ` · ${part}`)
+        .join('');
+    },
+    agentInitial(message) {
+      return (message.author_name || this.agentName).charAt(0).toUpperCase();
+    },
+    thinkingText() {
+      return this.t(this.thinkingKey).replace('%{name}', () => this.agentName);
+    },
     companyLabel(company) {
       return `${company.name} · ${company.role}`;
     },
@@ -268,6 +295,8 @@ export default {
         role: 'user',
         content: text,
         sources: [],
+        author_name: this.viewer.name,
+        created_at: Math.floor(Date.now() / 1000),
         company_id: this.currentCompany && this.currentCompany.id,
         company_name: this.currentCompany && this.currentCompany.name,
       };
@@ -508,7 +537,19 @@ export default {
             >
               {{ companyLine(switchedTo(message, index)) }}
             </p>
-            <div v-if="message.role === 'user'" class="flex justify-end">
+            <div v-if="message.role === 'user'" class="flex flex-col items-end">
+              <p
+                v-if="message.author_name"
+                class="mb-1 text-xs text-slate-500 dark:text-slate-400"
+                data-test="portal-chat-author"
+              >
+                <span class="font-medium text-slate-700 dark:text-slate-200">{{
+                  message.author_name
+                }}</span
+                ><span>{{
+                  messageTime(message) && ` · ${messageTime(message)}`
+                }}</span>
+              </p>
               <p
                 class="max-w-[85%] px-4 py-2.5 mb-0 text-base rounded-2xl rounded-br-md break-words bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-50"
               >
@@ -518,11 +559,24 @@ export default {
 
             <div v-else>
               <p
-                v-if="severalCompanies && message.company_name"
-                class="mb-1 text-xs text-slate-500 dark:text-slate-400"
-                data-test="portal-chat-message-company"
+                v-if="message.author_name"
+                class="flex items-center gap-2 mb-1 text-xs text-slate-500 dark:text-slate-400"
+                data-test="portal-chat-author"
               >
-                {{ message.company_name }}
+                <span
+                  class="flex items-center justify-center flex-shrink-0 w-6 h-6 font-medium text-white rounded-full"
+                  :class="{ 'bg-slate-800': !accentColor }"
+                  :style="buttonStyle"
+                  aria-hidden="true"
+                >
+                  {{ agentInitial(message) }}
+                </span>
+                <span>
+                  <span
+                    class="font-medium text-slate-700 dark:text-slate-200"
+                    >{{ message.author_name }}</span
+                  ><span>{{ messageMeta(message) }}</span>
+                </span>
               </p>
               <p
                 v-if="message.attempt && !isNoOther(message)"
@@ -740,7 +794,7 @@ export default {
             class="mb-0 text-base text-slate-500 dark:text-slate-400"
             data-test="portal-chat-thinking"
           >
-            {{ t(thinkingKey) }}
+            {{ thinkingText() }}
           </p>
           <p
             v-if="error"

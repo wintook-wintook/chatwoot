@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_24_100000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_24_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -3674,6 +3674,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_24_100000) do
     t.boolean "support", default: false, null: false
     t.jsonb "fix_proposals", default: [], null: false
     t.bigint "support_account_id"
+    t.string "author_name"
     t.index ["case_ticket_id"], name: "index_portal_chat_messages_on_case_ticket_id"
     t.index ["portal_chat_id"], name: "index_portal_chat_messages_on_portal_chat_id"
     t.index ["rating", "created_at"], name: "index_portal_chat_messages_on_rating_and_created_at"

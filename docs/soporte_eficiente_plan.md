@@ -147,7 +147,7 @@ En el Dali del **panel** no hace falta selector: trabaja en la empresa que está
 - El mismo nombre va en las instrucciones del modelo, para que no se presente como otro.
 - Cada respuesta guarda el nombre con que salió: cambiarlo no reescribe las pláticas viejas.
 - Al buscar, el texto «Buscando en los artículos…» pasa a «Dali Soporte está revisando…».
-- La página de configuración ya es larga: se separa en pestañas (Foro · Chat · Casos · Límites), sin scroll y con vista previa.
+- La página de configuración ya es larga: se separa en pestañas (Comentarios · Chat · Casos · Límites), sin scroll y con vista previa.
 
 ### Historial de quien pregunta
 
@@ -375,3 +375,21 @@ misma plática, con la línea «Ahora hablamos de …», y cada respuesta dice d
 con respuestas simuladas. Falta probarlo con una persona real en varias empresas y con el modelo real.
 
 **Pendiente para F2.** El caso que se levanta todavía lleva la plática completa, aunque se haya cambiado de empresa.
+
+### E1 · Quién habla (23/12/2026) — hecha
+
+**Qué se hizo.** Cada globo lleva el nombre y la hora: el de la persona, y el de quien contesta, «Dali Soporte» si no se cambia.
+
+**Cómo funciona.**
+- Centro de ayuda › Editar portal › Comunidad › **Chat** › «Nombre de quien contesta», con vista previa. Es por portal, máx. 40
+  letras; vacío = «Dali Soporte» (`PortalCommunity::AgentName`, `community['agent_name']`).
+- `portal_chat_messages.author_name` (migración `20261224110000`): el nombre queda en el mensaje; cambiarlo no toca los viejos.
+- El modelo se presenta con ese nombre, y el caso que se levanta también lo lleva.
+- La configuración quedó en pestañas: Comentarios · Chat · Casos · Límites (no «Foro»: el portal ya tenía una con ese nombre).
+- Mientras piensa: «Dali Soporte está revisando…».
+
+**Ajuste a F1.** Con el modelo real, «¿y aquí cuáles tengo?» recién cambiada la empresa no se entendía. Ahora el modelo recibe la
+última **pregunta** de la persona en la otra empresa, solo en el primer mensaje; nunca lo que se contestó.
+
+**Pruebas.** Specs del nombre, los globos y el cambio de empresa. En dev, con el modelo real y un usuario de prueba en dos
+empresas (`prueba.soporte@example.com`: «Admin» como Administrador y «Kontrolya» como agente).

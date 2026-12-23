@@ -107,7 +107,7 @@ es:
       chat_title: 'Pregunta sobre este Centro de ayuda'
       chat_placeholder: 'Escribe tu pregunta…'
       chat_send: 'Enviar'
-      chat_thinking: 'Buscando en los artículos…'
+      chat_thinking: '%{name} está revisando…'
       chat_new: 'Nueva conversación'
       chat_company: 'Empresa'
       chat_company_choose: 'Elige empresa'

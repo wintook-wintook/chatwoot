@@ -1,7 +1,7 @@
 # Lo que el navegador recibe de los mensajes del chat del portal (PortalChatMessage): con sus fuentes, sus botones, la
 # empresa de la que se hablaba y las tarjetas «Arreglar» (F23) sin la ficha ni la empresa, que nunca salen.
 class PortalCommunity::ChatMessagesJson
-  PLAIN = %i[id role content answered rating attempt retry_of_id support choices].freeze
+  PLAIN = %i[id role author_name content answered rating attempt retry_of_id support choices].freeze
 
   def initialize(portal)
     @portal = portal
@@ -12,7 +12,7 @@ class PortalCommunity::ChatMessagesJson
     articles = articles_of(messages)
     messages.map do |message|
       PLAIN.index_with { |key| message.public_send(key) }.merge(
-        company_id: message.support_account_id, company_name: message.support_account&.name,
+        created_at: message.created_at.to_i, company_id: message.support_account_id, company_name: message.support_account&.name,
         has_case: message.case_ticket_id.present?,
         fixes: message.fix_proposals.map { |fix| fix.except('payload', 'account_id') },
         sources: message.article_ids.filter_map { |id| source(articles[id]) }

@@ -50,25 +50,44 @@ RSpec.describe 'Centro de ayuda · empresa del chat', type: :request do
     expect(response.parsed_body['company']).to include('current' => acme.id)
   end
 
-  it 'al cambiar sigue la misma plática, pero el modelo ya no lee lo de la otra empresa' do
-    choose!(acme)
-    ask!('dato secreto de acme')
-    PortalChat.last.update!(support_session: SupportSession.open!(account: acme, user: user, problem: 'x', source: 'portal'),
-                            support_problem: 'algo en espera')
-    choose!(beta)
-    expect(PortalChat.last).to have_attributes(support_account_id: beta.id, support_session_id: nil, support_problem: nil)
+  describe 'al cambiar de empresa a media plática' do
+    before do
+      allow_any_instance_of(PortalCommunity::DaliAnswer).to receive(:post_raw) do |_service, _key, body| # rubocop:disable RSpec/AnyInstance
+        sent << body.deep_dup
+        { 'choices' => [{ 'message' => { 'role' => 'assistant', 'content' => "Secreto #{sent.size}" } }] }
+      end
+      choose!(acme)
+      ask!('¿cuáles son mis canales?')
+    end
 
-    expect(ask!('¿y aquí?')).to include('company_id' => beta.id, 'company_name' => 'Beta')
-    expect(seen).to include('de la empresa «Beta»', '¿y aquí?')
-    expect(seen).not_to include('dato secreto de acme')
-    expect(PortalChat.count).to eq(1)
+    it 'suelta la revisión abierta y la pregunta en espera, en la misma plática' do
+      PortalChat.last.update!(support_session: SupportSession.open!(account: acme, user: user, problem: 'x', source: 'portal'),
+                              support_problem: 'algo en espera')
+      choose!(beta)
+      expect(PortalChat.last).to have_attributes(support_account_id: beta.id, support_session_id: nil, support_problem: nil)
+      expect(ask!('¿y aquí?')).to include('company_id' => beta.id, 'company_name' => 'Beta')
+      expect(PortalChat.count).to eq(1)
+    end
 
-    # De regreso tampoco lee lo de Beta ni lo de antes
-    choose!(acme)
-    ask!('de vuelta')
-    expect(seen).not_to match(/¿y aquí\?|dato secreto/)
-    get url
-    expect(response.parsed_body['messages'].pluck('company_name')).to eq(%w[Acme Acme Beta Beta Acme Acme])
+    it 'el modelo no lee lo contestado de la otra; solo sabe qué había preguntado, y solo al llegar' do
+      choose!(beta)
+      ask!('¿y aquí?')
+      expect(seen).to include('de la empresa «Beta»', 'lo último que preguntó fue: «¿cuáles son mis canales?»')
+      expect(seen).not_to include('Secreto')
+      ask!('otra de beta')
+      expect(seen).not_to include('lo último que preguntó')
+    end
+
+    it 'de regreso tampoco lee lo de Beta ni lo de antes' do
+      choose!(beta)
+      ask!('otra de beta')
+      choose!(acme)
+      ask!('de vuelta')
+      expect(seen).to include('lo último que preguntó fue: «otra de beta»')
+      expect(seen).not_to match(/Secreto|mis canales/)
+      get url
+      expect(response.parsed_body['messages'].pluck('company_name')).to eq(%w[Acme Acme Beta Beta Acme Acme])
+    end
   end
 
   it 'los permisos son los de su rol en la empresa elegida' do
@@ -139,5 +158,20 @@ RSpec.describe 'Centro de ayuda · empresa del chat', type: :request do
     expect(response.parsed_body['company']).to be_nil
     post "/hc/#{other.slug}/chat/company", params: { account_id: acme.id }
     expect(response).to have_http_status(:unauthorized)
+  end
+
+  # E1: quién habla
+  it 'cada mensaje dice quién lo escribió; cambiar el nombre no toca las respuestas viejas' do
+    ask!('hola')
+    get url
+    expect(response.parsed_body['agent_name']).to eq('Dali Soporte')
+    expect(response.parsed_body['messages'].pluck('author_name')).to eq(['Ana', 'Dali Soporte'])
+    expect(response.parsed_body['messages'].first['created_at']).to be_within(60).of(Time.current.to_i)
+    expect(seen).to include('Eres Dali Soporte, de Kontrolya')
+
+    portal.update!(config: portal.config.merge('community' => { 'chat' => true, 'agent_name' => 'Sofía' }))
+    expect(ask!('otra')).to include('author_name' => 'Sofía')
+    expect(seen).to include('Eres Sofía, de Kontrolya')
+    expect(PortalChatMessage.answers.order(:id).pluck(:author_name)).to eq(['Dali Soporte', 'Sofía'])
   end
 end

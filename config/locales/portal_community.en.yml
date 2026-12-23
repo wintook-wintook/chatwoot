@@ -107,7 +107,7 @@ en:
       chat_title: 'Ask about this Help Center'
       chat_placeholder: 'Write your question…'
       chat_send: 'Send'
-      chat_thinking: 'Searching the articles…'
+      chat_thinking: '%{name} is looking into it…'
       chat_new: 'New conversation'
       chat_company: 'Company'
       chat_company_choose: 'Choose a company'

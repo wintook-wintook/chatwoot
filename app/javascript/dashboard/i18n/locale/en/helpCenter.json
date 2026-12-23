@@ -270,7 +270,23 @@
           },
           "SAVE": "Save",
           "SAVED": "Community settings saved.",
-          "ERROR": "Could not save the community settings."
+          "ERROR": "Could not save the community settings.",
+          "TABS": {
+            "forum": "Comments",
+            "chat": "Chat",
+            "cases": "Cases",
+            "limits": "Limits"
+          },
+          "AGENT_NAME": {
+            "LABEL": "Name of who answers",
+            "HELP": "The name shown on every chat answer. If you change it, earlier answers keep theirs."
+          },
+          "PREVIEW": {
+            "TITLE": "How it looks in the portal",
+            "PERSON": "Ana Lopez",
+            "QUESTION": "How do I add an agent?",
+            "ANSWER": "Go to Settings › Agents and choose “Add agent”."
+          }
         },
         "FORUM": {
           "TITLE": "Forum",

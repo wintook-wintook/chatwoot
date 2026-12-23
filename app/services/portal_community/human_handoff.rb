@@ -95,6 +95,12 @@ class PortalCommunity::HumanHandoff
   end
 
   def transcript
-    messages.map { |message| "**#{message.role == 'user' ? @user.name : 'Dali'}:** #{message.content.to_s.squish.truncate(500)}" }.join("\n\n")
+    messages.map { |message| "**#{author(message)}:** #{message.content.to_s.squish.truncate(500)}" }.join("
+
+")
+  end
+
+  def author(message)
+    message.author_name.presence || (message.role == 'user' ? @user.name : @portal.chat_agent_name)
   end
 end

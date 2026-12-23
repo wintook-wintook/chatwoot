@@ -270,7 +270,23 @@
           },
           "SAVE": "Guardar",
           "SAVED": "Listo, se guardó la configuración de la comunidad.",
-          "ERROR": "No se pudo guardar la configuración de la comunidad."
+          "ERROR": "No se pudo guardar la configuración de la comunidad.",
+          "TABS": {
+            "forum": "Comentarios",
+            "chat": "Chat",
+            "cases": "Casos",
+            "limits": "Límites"
+          },
+          "AGENT_NAME": {
+            "LABEL": "Nombre de quien contesta",
+            "HELP": "Es el nombre que se ve en cada respuesta del chat. Si lo cambias, las respuestas anteriores conservan el suyo."
+          },
+          "PREVIEW": {
+            "TITLE": "Así se ve en el portal",
+            "PERSON": "Ana López",
+            "QUESTION": "¿Cómo agrego un agente?",
+            "ANSWER": "Ve a Configuración › Agentes y elige «Agregar agente»."
+          }
         },
         "FORUM": {
           "TITLE": "Foro",

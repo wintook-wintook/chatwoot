@@ -75,7 +75,7 @@ class Api::V1::Accounts::PortalsController < Api::V1::Accounts::BaseController
     )
   end
 
-  COMMUNITY_PARAMS = [*(PortalCommunity::COMMUNITY_FLAGS + %w[moderation chat_retries]).map(&:to_sym),
+  COMMUNITY_PARAMS = [*(PortalCommunity::COMMUNITY_FLAGS + %w[moderation chat_retries agent_name]).map(&:to_sym),
                       { case: PortalCommunity::CASE_KEYS.map(&:to_sym) },
                       { limits: PortalCommunity::LIMITS.keys.map(&:to_sym) }].freeze
 

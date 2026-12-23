@@ -104,4 +104,19 @@ describe('PortalChat · empresa', () => {
       false
     );
   });
+
+  it('cada globo dice quién habla y un nombre con HTML sale como texto', async () => {
+    const wrapper = await open({
+      company: { current: 1, options: [ACME, BETA] },
+      messages: [
+        { ...reply(8, ACME), role: 'user', author_name: 'Ana' },
+        reply(9, ACME, { author_name: '<b>Dali</b>' }),
+      ],
+    });
+    const names = wrapper.findAll(byTest('portal-chat-author'));
+    expect(names.at(0).text()).toBe('Ana');
+    expect(names.at(1).text()).toContain('<b>Dali</b>');
+    expect(names.at(1).text()).toContain('· Acme');
+    expect(names.at(1).find('b').exists()).toBe(false);
+  });
 });
