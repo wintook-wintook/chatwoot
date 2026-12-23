@@ -977,6 +977,7 @@ es:
         ok: 'Último mensaje recibido: hace %{ago}'
         warn: 'Último mensaje recibido: hace %{ago}'
         never: 'Esta bandeja nunca ha recibido mensajes'
+        unknown: 'Sin mensajes de clientes en las conversaciones más recientes'
       number:
         ok: 'Número conectado · calidad %{quality}'
         warn: 'La calidad del número está en riesgo (%{quality}): Meta puede bajar su límite'

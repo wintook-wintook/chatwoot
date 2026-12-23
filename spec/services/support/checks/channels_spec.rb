@@ -74,6 +74,25 @@ RSpec.describe Support::Checks::Channels do
     expect(check(admin).findings.size).to eq(2)
   end
 
+  it 'una bandeja que no se pudo revisar sigue en la lista y no tumba a las demás' do
+    slow = create(:channel_api, account: account).inbox
+    email_inbox
+    allow(Support::LastMessage).to receive(:new).and_call_original
+    allow(Support::LastMessage).to receive(:new).with(slow).and_raise(ActiveRecord::QueryCanceled)
+
+    report = check
+    expect(report.findings.size).to eq(2)
+    expect(report.findings.find { |item| item.title.include?(slow.name) })
+      .to have_attributes(status: 'unknown', detail: 'No se pudo revisar en este momento.')
+  end
+
+  it 'si no se alcanzó a revisar toda la bandeja, no dice «nunca»' do
+    allow(Support::LastMessage).to receive(:new).and_return(instance_double(Support::LastMessage, at: :unknown))
+    report = check(inbox_id: email_inbox.id)
+    expect(finding(report, 'inbound_unknown').status).to eq('unknown')
+    expect(finding(report, 'no_inbound')).to be_nil
+  end
+
   it 'WhatsApp Cloud a fondo: el Diagnóstico con Meta, con qué hacer' do
     channel = create(:channel_whatsapp, account: account, provider: 'whatsapp_cloud', sync_templates: false, validate_provider_config: false)
     health = instance_double(Whatsapp::HealthCheckService, perform: { checks: [

@@ -82,6 +82,9 @@ module Assistant::SupportTools
     send("support_run_#{check}", args)
   rescue ArgumentError, ActiveRecord::RecordNotFound => e
     { 'check' => check, 'error' => e.message }
+  rescue StandardError => e # se tardó o tronó: que lo diga, sin dejar la pregunta sin respuesta
+    Rails.logger.error("[Support] #{check} account #{@account.id}: #{e.class} #{e.message}")
+    { 'check' => check, 'error' => 'No se pudo hacer esta revisión en este momento. Dile que lo intente de nuevo en unos minutos.' }
   end
 
   def support_run_channel(args) = support_check_of(Support::Checks::Channels).call(inbox_id: support_inbox(args), days: support_days(args))
@@ -122,19 +125,12 @@ module Assistant::SupportTools
   # La bandeja por id o por nombre, entre las que la persona ve.
   def support_inbox(args)
     value = args['inbox'].to_s.strip
-    return if value.blank?
+    return if support_only_channel?(value)
 
     scope = @grant.admin? ? @account.inboxes : @account.inboxes.where(id: InboxMember.where(user_id: @user.id).select(:inbox_id))
     found = value.match?(/\A\d+\z/) ? scope.find_by(id: value) : nil
     found ||= scope.where('name ILIKE ?', "%#{ActiveRecord::Base.sanitize_sql_like(value)}%").order(:name).first
     found&.id || raise(ArgumentError, "No encontré la bandeja «#{value}» entre las tuyas.")
-  end
-
-  def support_brief(report)
-    return report unless report.is_a?(Support::Report)
-
-    data = report.to_h
-    data.merge('findings' => data['findings'].first(SUPPORT_MAX_FINDINGS))
   end
 
   def support_solution_brief(solution)

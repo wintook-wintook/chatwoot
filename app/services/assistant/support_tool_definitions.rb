@@ -32,7 +32,7 @@ module Assistant::SupportToolDefinitions
          { checks: { type: 'array', items: { type: 'string', enum: Assistant::SupportTools::SUPPORT_CHECKS } },
            problem: { type: 'string', description: 'El problema con sus palabras (solo la primera vez)' },
            session_id: { type: 'integer', description: 'La revisión de este mismo problema, si ya hay' },
-           inbox: { type: 'string', description: 'Bandeja: nombre o id' },
+           inbox: { type: 'string', description: 'Bandeja: nombre o id. Si solo dijo el canal (WhatsApp, correo…), omítela: trae todas' },
            conversation: { type: 'integer', description: 'Número de la conversación (#123)' },
            campaign: { type: 'string', description: 'Campaña: nombre o id' },
            automation: { type: 'string', description: 'Automatización: nombre o id' },
