@@ -632,8 +632,11 @@ cada minuto durante 3 días.
 - Nuevos: `cobranza_por_ligar`, `cobranza_apagada`, `prospeccion_rebote` y `falla_general`: 4 de 4. `sigue_igual` bien a la tercera corrección.
 - Anteriores repetidos: `rol_no_borra`, `sin_revision`, `todo_bien`, `campana_pausada_error` y `embudo_sin_bandeja` bien.
 - **`sin_bandeja` se había roto** con la regla de «no me aparece» de la primera parte: buscaba un filtro con el nombre de la bandeja.
-  Corregido en código y con prueba; **falta medirlo con el modelo**.
+  Corregido en código y con prueba; medido después con el modelo: bien.
 
-**Límites.** Faltan por repetir 21 casos anteriores del banco. En desarrollo no hay cartera ni agente de Cobranza: esa parte solo se probó con datos
+**Repetición de los 22 casos restantes** (23/12/2026, US$0.43, una plática por caso): 22 de 22 bien, `sin_bandeja` incluido; ninguna mostró
+datos de otra empresa. El juez marcó mal `cuantas_campanas` («tienes una, Buen Fin» es lo correcto): se leyeron todas a mano.
+
+**Límites.** En desarrollo no hay cartera ni agente de Cobranza: esa parte solo se probó con datos
 de prueba. Sin arreglos con botón nuevos: prender «Cobrar solo» o reanudar una campaña manda mensajes a clientes. Sin navegador.
 
