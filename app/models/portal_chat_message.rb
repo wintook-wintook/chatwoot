@@ -11,6 +11,9 @@ class PortalChatMessage < ApplicationRecord
   # El caso que se levantó al acabarse los intentos (docs/centro_ayuda_casos_plan.md). Solo en la primera de la cadena.
   belongs_to :case_ticket, optional: true
 
+  # De qué empresa se hablaba (docs/soporte_eficiente_plan.md F1); nil si aún no se elegía o en portales de clientes.
+  belongs_to :support_account, class_name: 'Account', optional: true
+
   # F6: el reporte del chat. Solo respuestas; «sin respuesta» = no supo; «con 👎» = el visitante dijo que no le sirvió.
   scope :answers, -> { where(role: 'assistant') }
   scope :unanswered, -> { answers.where(answered: false) }

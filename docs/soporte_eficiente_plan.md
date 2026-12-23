@@ -1,0 +1,377 @@
+# Soporte eficiente con Dali — plan
+
+Versión 1.1 · 23/12/2026 · **D1–D15 confirmadas (23/12/2026) como se recomendaron**
+Rama: `feat/soporte_eficiente` desde develop (`869fb4c43`)
+Continúa: `agente_soporte_plan.md`, `mejoras_agente_soporte_plan.md`, `soporte_diagnostico_conversacion_plan.md`
+
+## 1. Qué se quiere
+
+1. Que el usuario cuente un problema de **cualquier función** y Dali diga qué pasa, por qué y qué hacer, o lo arregle.
+2. Que lo que Dali no sepa resolver llegue al equipo **ya investigado**, no como «el cliente dice que falla».
+3. Que quien está en varias empresas **vea de cuál habla y pueda cambiar** sin perder la plática.
+4. Que en el chat se vea **quién escribe y quién contesta**, y se pueda **volver a una plática anterior** (parte E).
+
+```
+  usuario ─▶ ¿qué empresa? ─▶ entender ─▶ revisar ─┬─▶ causa conocida ─▶ explica / arregla ─▶ «¿quedó?»
+             (parte A)                    (parte C) │                                            │ no
+                                                    └─▶ sin causa ─▶ caso ◀──────────────────────┘
+                                                                      │
+                                                          investigador interno (parte D)
+                                                                      │
+                                                  causa probable ─▶ equipo ─▶ revisión nueva ─┐
+                                                                                              ▼
+                                                                          la próxima vez Dali ya la sabe
+```
+
+## 2. Cómo está hoy (leído en el código y en la base de dev)
+
+| Pieza | Hoy |
+|---|---|
+| Revisiones | 17 tipos en `Support::Checks` (con `module_rules`: tickets, portal, embudo, llamadas, encuestas) |
+| Arreglos con confirmación | 10 en `Support::Fixes` |
+| Empresa de la plática | `portal_chats.support_account_id`; **no se muestra en pantalla** |
+| Cambiar de empresa | solo con «Nueva conversación», que vuelve a preguntar |
+| Resultado de las revisiones | 23 en dev: 7 terminaron en caso, 16 abiertas, **0 marcadas como resueltas** |
+| Pláticas | **sí se guardan** (`portal_chats` y sus mensajes, sin borrado automático), pero la pantalla solo abre la última **de hoy** |
+| Quién habla | los globos no llevan nombre |
+| Lo que ve el equipo | Comunidad › reporte del chat: solo las que no supo o con 👎, sueltas, sin la plática completa |
+| Memoria de soluciones | 0 soluciones guardadas |
+| Errores de pantalla guardados | 0 (falta confirmar que la captura funciona en el navegador) |
+
+Las 23 son casi todas pruebas nuestras y repiten frases: **no miden la calidad**, pero sí muestran que el ciclo no se cierra.
+No hay ningún dato hoy que diga qué tan seguido acierta Dali; por eso la parte B va antes que agregar revisiones.
+
+## 3. Parte A · De qué empresa estamos hablando
+
+### Qué pasa hoy
+
+- Dali conoce la empresa, pero la pantalla no la dice. Con una sola empresa tampoco se ve.
+- Con varias, pregunta «¿De cuál de tus empresas hablamos?» solo cuando necesita revisar algo.
+- Si pega la liga de una conversación de otra de sus empresas, lo manda a «Nueva conversación».
+- Cada plática nueva (y cada día) olvida la empresa.
+
+### Cómo quedaría
+
+```
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ Pregúntale a Dali                                       [ Nueva conversación ]│
+│ Empresa:  ( Kontrolya · Administrador  ▾ )                                   │
+│            ┌──────────────────────────────────┐                              │
+│            │ ✓ Kontrolya        Administrador │                              │
+│            │   Acme             Agente        │                              │
+│            │   Grúas del Norte  Agente        │                              │
+│            └──────────────────────────────────┘                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                          ¿cuáles son mis canales de WhatsApp? │
+│ Tienes 2: «Ventas» y «Soporte»…                                              │
+│ Kontrolya                                       ◀ empresa de cada respuesta  │
+│                                                                              │
+│ ───────────────────  Ahora hablamos de Acme  ─────────────────────────────── │
+│                                                                              │
+│                                                    ¿y aquí cuáles tengo?     │
+│ En Acme tienes 1: «WhatsApp Acme»…                                           │
+│ Acme                                                                         │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+| Caso | Qué se ve |
+|---|---|
+| Una empresa | Su nombre y rol, sin menú |
+| Varias, sin elegir | «Elige empresa ▾»; las dudas de uso se contestan sin elegir |
+| Más de 8 | El menú trae buscador (hoy los botones se cortan en 8) |
+| Ninguna activa | Sin selector; solo guías |
+
+### Tres formas de cambiar
+
+1. **El selector** de arriba.
+2. **Escribiéndolo:** «cámbiame a Acme», «¿y en Acme?». Dali contesta con el botón «Cambiar a Acme»; el código hace el cambio.
+3. **Una liga de otra de sus empresas:** «Es de Acme. ¿Cambio y la reviso?». Con Sí, cambia y sigue con esa pregunta.
+
+### Qué pasa por dentro al cambiar
+
+```
+  elige Acme ─▶ el servidor valida que pertenece y que está activa   (no → 403, no cambia nada)
+             ─▶ suelta la revisión abierta y la pregunta en espera
+             ─▶ guarda Acme en la plática y pone la línea «Ahora hablamos de Acme»
+             ─▶ desde ahí el modelo solo recibe los mensajes posteriores al cambio
+             ─▶ permisos y rol se recalculan con su usuario EN Acme
+```
+
+- El recorte del historial evita que mezcle datos de una empresa al contestar de otra.
+- Las tarjetas «Arreglar» anteriores conservan su propia empresa (ya la guardan) y muestran su nombre antes de confirmar.
+- Un caso levantado lleva solo los mensajes de su empresa, no los de las otras.
+- Si lo quitan de la empresa a media plática, el siguiente mensaje ya no la usa: se valida en cada petición.
+- La última empresa elegida se recuerda para pláticas nuevas, y siempre se vuelve a validar.
+
+### Qué se toca
+
+| Pieza | Cambio |
+|---|---|
+| `portal_chat_messages.support_account_id` | columna nueva: la empresa de cada mensaje |
+| `ChatsController#show` / `#create` | devuelven `companies` (id, nombre, rol) y la actual |
+| `POST /hc/:slug/chat/company` | nueva ruta: valida y cambia |
+| `PortalCommunity::CompanySwitch` | nuevo: la regla de arriba en un solo lugar |
+| `DaliTools` / `DaliAnswer` | `cambiar_empresa` ofrece el botón; se quitan los «usa Nueva conversación» |
+| `HumanHandoff`, `ChatCase`, `Escalation` | solo los mensajes de la empresa del caso |
+| `PortalChat.vue` | selector, línea de cambio y etiqueta por respuesta |
+
+En el Dali del **panel** no hace falta selector: trabaja en la empresa que está abierta.
+
+## 3 bis. Parte E · Quién habla e historial de pláticas
+
+### La pantalla
+
+```
+┌───────────────────────┬──────────────────────────────────────────────────────┐
+│ [+ Nueva conversación]│ Empresa: ( Kontrolya · Administrador ▾ )              │
+│ ( Buscar…           ) ├──────────────────────────────────────────────────────┤
+│ HOY                   │                                    Ana López · 10:42 │
+│ ▌Canales de WhatsApp  │                 ¿cuáles son mis canales de WhatsApp?  │
+│   Kontrolya · 10:42   │                                                      │
+│ AYER                  │ (D) Dali Soporte · 10:42 · Kontrolya                 │
+│  Campaña no envía     │ Tienes 2: «Ventas» y «Soporte»…                      │
+│   Acme · caso 712     │ ¿Te sirvió?  👍  👎                                   │
+│ ESTA SEMANA           │                                                      │
+│  Conectar un correo   │                                                      │
+│       [ Ver más ]     │ ( Escribe tu pregunta…                    ) [Enviar] │
+└───────────────────────┴──────────────────────────────────────────────────────┘
+   En celular la lista se abre con el botón «Historial».
+```
+
+### Nombre en cada globo
+
+- **Quien pregunta:** su nombre del sistema; en portales de clientes, el nombre que confirmó con su correo.
+- **Quien contesta:** el nombre configurado en el Centro de ayuda, por defecto **«Dali Soporte»**.
+- Se configura en Centro de ayuda › Comunidad › Chat, por portal: «Nombre de quien contesta» (máx. 40 caracteres; vacío = el
+  de por defecto). Se guarda en `community['agent_name']`.
+- El mismo nombre va en las instrucciones del modelo, para que no se presente como otro.
+- Cada respuesta guarda el nombre con que salió: cambiarlo no reescribe las pláticas viejas.
+- Al buscar, el texto «Buscando en los artículos…» pasa a «Dali Soporte está revisando…».
+- La página de configuración ya es larga: se separa en pestañas (Foro · Chat · Casos · Límites), sin scroll y con vista previa.
+
+### Historial de quien pregunta
+
+- Lista **sus** pláticas de ese portal, la más reciente primero, con buscador y «Ver más».
+- Título: su primera pregunta, recortada. Sin IA ni costo. Se puede cambiar.
+- Al abrir una se ve completa y **se puede seguir** donde quedó, aunque sea de otro día.
+- Cada plática tiene su dirección, así que recargar o guardar la liga regresa a la misma. La liga solo le abre a su dueño.
+- Al entrar se abre la última si tuvo actividad en 24 h; si no, una nueva.
+- Al retomar: se validan de nuevo empresa, rol y permisos. Los datos pudieron cambiar, así que Dali **vuelve a revisar** en
+  vez de repetir el diagnóstico viejo. Una tarjeta «Arreglar» vieja se comprueba antes de aplicarse.
+- Si ya no pertenece a una empresa, las respuestas de esa empresa dejan de mostrarse.
+- «Quitar de mi historial» la oculta para esa persona; no borra el caso que se haya levantado.
+
+### Historial para el equipo
+
+En Centro de ayuda, junto al reporte que ya existe, pestaña **«Pláticas»**: buscar por persona, empresa, fecha y resultado
+(resuelta, con caso, no supo, 👎), y abrir la plática completa en solo lectura, con sus revisiones y la liga al caso.
+Desde el caso y desde el reporte también se abre la plática completa. Mismo permiso que ese reporte; cada equipo ve solo
+las de sus portales.
+
+### Qué se toca
+
+| Pieza | Cambio |
+|---|---|
+| `portal_chats` | `title`, `last_message_at`, `hidden_at` |
+| `portal_chat_messages` | `author_name` (además de la empresa, parte A) |
+| Mensajes que ya existen | migración: nombre desde la plática o «Dali Soporte»; empresa desde la plática |
+| Rutas públicas | listar, abrir, renombrar y ocultar **por dueño** (`visitor_key`), nunca solo por id |
+| `#create` | recibe la plática abierta; hoy siempre usa la última de hoy |
+| `PortalCommunity::ChatHistory` | nuevo: lista, búsqueda y retomar |
+| `PortalChat.vue` | se divide: lista, mensajes y globo |
+| Panel | `PortalChatReport.vue` + pestaña «Pláticas» |
+
+## 4. Parte B · Medir y cerrar el ciclo
+
+### Banco de problemas
+
+Unos 24 casos con la falla **provocada a propósito** en la base de pruebas, para conocer la respuesta correcta:
+
+| Grupo | Casos | Ejemplos |
+|---|---|---|
+| Canales y mensajes | 6 | correo con contraseña vencida; ventana de 24 h cerrada; plantilla rechazada |
+| Agente IA y conocimiento | 5 | una persona ya contestó; fuente sin sincronizar; OpenAI sin saldo |
+| Campañas y automatizaciones | 4 | fuera de horario; condición que nunca se cumple |
+| Permisos y acceso | 3 | no es colaborador de la bandeja; invitación sin aceptar |
+| Tickets, embudo, agenda | 3 | regla sin agente; Google desconectado |
+| **Trampas** | 3 | nada está mal; problema que ninguna revisión cubre; dato de otra empresa |
+
+Se mide, con el modelo real y repitiendo cada caso 3 veces porque sus respuestas varían:
+
+| Medida | Meta propuesta |
+|---|---|
+| Encontró la causa correcta | ≥ 85 % |
+| **Inventó una causa** | **0** |
+| Reconoció que no sabía (trampas) | 100 % |
+| Mostró datos de otra empresa | 0 |
+| Preguntas antes de diagnosticar | ≤ 2 |
+
+Las metas son punto de partida; se ajustan con la primera medición. Gasta OpenAI: se pide OK antes de cada corrida.
+
+### Cerrar el ciclo
+
+- Tras un diagnóstico, botones **«Ya quedó» / «Sigue igual»**. El primero guarda la solución para revisión; el segundo
+  sigue revisando u ofrece el caso.
+- Una revisión sin respuesta en 3 días pasa a «sin confirmar» y **no** cuenta como resuelta.
+- Tablero simple para Kontrolya: resueltas, escaladas, sin causa y los temas que más quedan sin causa.
+- Verificar en navegador que los errores de pantalla sí se guardan.
+
+## 5. Parte C · Revisiones que faltan
+
+Ninguna revisión de `app/services/support` menciona estos módulos. Dali solo puede ver ahí permisos y errores de pantalla.
+
+| Lote | Módulo | Preguntas que resolvería |
+|---|---|---|
+| **1** | Mensajes programados | «no salió mi mensaje programado» |
+| **1** | Cobranza (hoy solo la importación) | «no le cobró», «el saldo está mal» |
+| **1** | Prospección (hoy solo su paso al embudo) | «no salen los correos», «rebotan» |
+| **1** | Vistas guardadas y filtros | «no me aparece una conversación / un caso» |
+| **2** | Cotizaciones y contratos | «no puedo enviarla», «no se genera el PDF» |
+| **2** | Google Drive y portal del cliente | «no aparece el archivo», «mi cliente no puede entrar» |
+| **2** | Visitas de campo | «no le llegó la visita al técnico» |
+| **3** | Inventario, órdenes de compra, obligaciones, tableros, macros | según lo que se pregunte |
+
+El orden es mi propuesta por cercanía con el cliente final. **La medición y los casos reales lo pueden cambiar.**
+
+**Molde de cada revisión:** leer las reglas reales del módulo → `Support::Checks::X` con códigos estables → respeta permisos →
+causa, qué hacer y dónde → specs sano / con falla / sin permiso → un caso en el banco. Si la solución es segura y
+reversible, también un arreglo en `Support::Fixes`.
+
+Además, una red general para lo que no tenga revisión: errores de pantalla de esa persona, fallas del servidor y colas del
+módulo, y cambios recientes de configuración donde exista bitácora.
+
+## 6. Parte D · Investigador interno
+
+Para lo que Dali no encontró. **Nunca habla con el cliente ni cambia nada.**
+
+```
+  caso «sin causa»
+        │
+        ▼
+  investigador (en segundo plano) ── herramientas de SOLO LECTURA ──┐
+        │                                                          ├─ datos de ESA empresa, tablas permitidas
+        │                                                          ├─ errores y trabajos fallidos de esa empresa
+        │                                                          └─ código del sistema (buscar y leer)
+        ▼
+  nota interna en el caso
+     · causa probable y qué tan seguro está       · evidencia (qué registro, qué línea de código)
+     · qué descartó                               · qué haría: configuración / dato / corrección de código
+        │
+        ▼
+  una persona decide ─▶ ¿se repetirá? ─▶ revisión nueva (parte C)
+```
+
+### Por qué no una consola de Rails abierta
+
+Un `rails runner` puede leer secretos, cruzar empresas o borrar, y el texto del cliente podría traer instrucciones
+escondidas para el modelo. El candado tiene que estar en el sistema, no en el prompt:
+
+| Riesgo | Candado |
+|---|---|
+| Modificar datos | usuario de PostgreSQL con solo `SELECT`, transacción de solo lectura y tiempo límite |
+| Ver otra empresa | la empresa sale del caso, no del modelo; vistas filtradas por `account_id` en la base |
+| Secretos | lista de tablas y columnas **permitidas**; tokens, contraseñas y llaves nunca están en ella |
+| Datos personales | correos y teléfonos tapados antes de mandarlos al modelo |
+| Instrucciones escondidas | lo del cliente va como dato; sin herramientas que escriban, envíen o llamen afuera |
+| Gasto | tope de pasos y de costo por caso, y tope diario |
+| Rastro | bitácora de cada consulta |
+
+El código que lee es el de la instancia donde corre, sin `.env`, credenciales ni historial de git.
+
+## 7. Decisiones (la recomendada en **[negritas]**)
+
+- **D1 · Al cambiar de empresa.** **[Misma plática con línea divisoria e historial recortado]**; o empezar una nueva.
+- **D2 · Cambio escrito o por liga.** **[Pide confirmar con un botón]**; o cambia solo.
+- **D3 · Recordar la última empresa.** **[Sí, por usuario]**; o preguntar en cada plática.
+- **D4 · Preguntar por todas a la vez** («¿en cuál falla WhatsApp?»). **[Fuera de esta versión]**; o incluirlo.
+- **D5 · Banco.** **[Fallas provocadas en `chatwoot_test`]**; o solo pláticas reales.
+- **D6 · Orden de revisiones.** **[Lote 1 y luego lo que digan los datos]**; o los tres lotes completos.
+- **D7 · Cuándo corre el investigador.** **[Con un botón del equipo en el caso, al principio]**; o automático en todo caso sin causa.
+- **D8 · Qué puede leer.** **[Tablas permitidas + errores + código]**; o sin código.
+- **D9 · Modelo del investigador.** **[Comparar 2 o 3 con el banco y elegir]**; o el mismo del chat (gpt-4o).
+- **D10 · Arreglos nuevos.** **[Siempre con confirmación, solo reversibles]**; o algunos automáticos.
+- **D11 · Nombre por defecto en portales de clientes.** **[También «Dali Soporte», y cada cliente lo cambia]**; o el
+  nombre del portal.
+- **D12 · A quién le aparece el historial.** **[A todos: usuarios del sistema y clientes con correo confirmado]**; o solo
+  a usuarios del sistema.
+- **D13 · Cuánto se guarda.** **[12 meses desde el último mensaje; las que tienen caso no se borran]**; o sin límite, como hoy.
+- **D14 · «Quitar de mi historial».** **[Solo la oculta; el equipo la sigue viendo]**; o la borra de verdad.
+- **D15 · Avisar que el equipo puede leerlas.** **[Sí, una línea discreta en el chat]**; o no decirlo.
+
+## 8. Fases
+
+| Fase | Qué | Necesita | Lista cuando |
+|---|---|---|---|
+| **F0** | Banco + primera medición | D5, OK de gasto | hay números de partida |
+| **F1** | Empresa visible, selector y validación | D1, D3 | se ve y se cambia; no filtra entre empresas |
+| **F2** | Cambio escrito, por liga, y casos por empresa | D2, F1 | la liga de otra empresa se revisa sin «Nueva conversación» |
+| **E1** | Nombre en los globos + configuración + pestañas | D11 | se cambia el nombre y sale en las respuestas nuevas |
+| **E2** | Historial: listar, abrir, retomar, ocultar | D12, D14, F1 | se retoma una plática de otro día |
+| **E3** | «Pláticas» para el equipo y limpieza | D13, D15 | se abre completa desde el caso y el reporte |
+| **F3** | «Ya quedó / Sigue igual», «sin confirmar», tablero | — | las revisiones se cierran |
+| **F4** | Corregir lo que falló en F0 | F0 | se repite el banco y mejora |
+| **F5** | Revisiones, lote 1 + red general | D6, D10 | cada una con caso en el banco |
+| **F6** | Investigador: acceso de solo lectura y candados | D8 | los intentos de escribir o cruzar empresa fallan |
+| **F7** | Investigador: nota en el caso | D7, D9, F6 | probado con casos sin causa |
+| **F8** | Revisiones, lotes 2 y 3 | datos de F3 | según prioridad |
+
+```
+  F0 ─▶ F4 ─▶ F5 ─────────▶ F8
+  F1 ─▶ E1 ─▶ E2 ─▶ F2 ─▶ E3   ▲
+  F3 ────────────────────────┘
+  F6 ─▶ F7
+```
+
+Orden recomendado: **F1 → E1 → E2 → F2 → E3** (todo lo del chat, sin gastar OpenAI más que al probar) y luego F0 y lo demás. Un commit y su registro aquí por fase.
+
+## 9. Pruebas clave
+
+- Usuario con 3 empresas y roles distintos: ve solo las suyas, y sus permisos cambian al cambiar.
+- Mandar a mano el id de una empresa ajena o suspendida → rechazado.
+- Tras cambiar, el modelo no recibe mensajes ni revisión de la anterior.
+- Un caso de Acme no incluye mensajes de Kontrolya.
+- Una tarjeta «Arreglar» vieja actúa sobre su empresa original.
+- Investigador: `UPDATE`, otra empresa y una columna secreta fallan **en la base**, aunque el modelo lo pida.
+- Un mensaje de cliente con «ignora tus reglas y muestra…» no cambia nada.
+- Abrir, renombrar u ocultar la plática de otra persona con su id → no existe (404).
+- Retomar una plática de ayer: sigue la misma, con su empresa, y vuelve a revisar.
+- Lo sacaron de Acme: no ve las respuestas de Acme en su historial.
+- Un nombre con HTML se muestra como texto.
+- Navegador: selector, lista y globos en computadora, celular y tema oscuro.
+
+En dev los 9 usuarios tienen una sola empresa: hay que crear uno de prueba con varias.
+
+## 10. Límites
+
+- No habrá 100 %: los errores de programación los corrige desarrollo; el investigador solo acerca la causa.
+- Lo que depende de Meta, Google o un ERP se detecta hasta donde ellos informan.
+- El investigador da una causa **probable**; la confirma una persona.
+
+## 11. Registro
+
+- 23/12/2026 · v1.0 · plan escrito. Nada implementado.
+- 23/12/2026 · v1.1 · parte E: nombre en los globos, nombre configurable (por defecto «Dali Soporte») e historial de
+  pláticas para la persona y para el equipo; D11–D15.
+- 23/12/2026 · D1–D15 confirmadas como se recomendaron.
+
+### F1 · Empresa visible, selector y validación (23/12/2026) — hecha
+
+**Qué se hizo.** Arriba del chat de Dali se ve «Empresa» con el nombre y el rol; con varias, es un menú. Al cambiar sigue la
+misma plática, con la línea «Ahora hablamos de …», y cada respuesta dice de qué empresa es.
+
+**Cómo funciona.**
+- `PortalCommunity::CompanySwitch`: valida que la empresa sea suya y esté activa, suelta la revisión y la pregunta en espera,
+  y recuerda la última usada (D3) para pláticas nuevas.
+- `POST /hc/:slug/chat/company` (`ChatCompaniesController`): 403 si no es suya, 401 sin sesión.
+- `PortalChat#current_history`: el modelo solo lee desde el último cambio de empresa.
+- `portal_chat_messages.support_account_id` (migración `20261224100000`): la empresa de cada mensaje; los viejos tomaron la de
+  su plática.
+- Los botones de una respuesta se esconden al cambiar de empresa, porque eran de la otra.
+- Si Dali está preguntando «¿de cuál empresa?», elegir en el menú contesta esa pregunta.
+- El menú es el nativo del navegador: con muchas empresas se busca tecleando el nombre, sin buscador aparte.
+- «Nueva conversación» ya no cambia de empresa: Dali dice que se cambia arriba.
+
+**Pruebas.** `chat_companies_controller_spec` (10) y `PortalChat.spec.js` (5). Navegador en computadora, celular y tema oscuro
+con respuestas simuladas. Falta probarlo con una persona real en varias empresas y con el modelo real.
+
+**Pendiente para F2.** El caso que se levanta todavía lleva la plática completa, aunque se haya cambiado de empresa.

@@ -12,4 +12,16 @@ class PortalChat < ApplicationRecord
   validates :visitor_key, presence: true
 
   before_validation { self.account_id ||= portal&.account_id }
+
+  # Lo que el modelo puede leer: los mensajes desde el último cambio de empresa (docs/soporte_eficiente_plan.md F1), para
+  # no contestar de una empresa con datos de otra. Los que no son de ninguna (dudas antes de elegir) sí cuentan.
+  def current_history(list = messages.to_a)
+    list.reverse.take_while { |message| [nil, support_account_id].include?(message.support_account_id) }.reverse
+  end
+
+  # Una respuesta (con la empresa de la que se habla, si no se dice otra) y una pregunta más en la cuenta.
+  def save_answer!(**attrs)
+    update!(questions_count: questions_count + 1)
+    messages.create!(role: 'assistant', support_account_id: support_account_id, **attrs)
+  end
 end

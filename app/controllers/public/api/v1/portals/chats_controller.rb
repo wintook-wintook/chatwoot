@@ -18,7 +18,7 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
   def show
     chat = todays_chat
     render json: { viewer: viewer_json, handoff: handoff?, chat_case: @portal.chat_case_enabled?, max_question: max_question,
-                   messages: chat ? messages_json(chat.messages.last(SHOWN_MESSAGES)) : [] }
+                   company: company_json, messages: chat ? messages_json(chat.messages.last(SHOWN_MESSAGES)) : [] }
   end
 
   def create
@@ -28,7 +28,7 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     return render(json: { error: 'too_many' }, status: :too_many_requests) if over_limit?
 
     reply = answer_and_save(todays_chat || new_chat, question)
-    render json: { message: messages_json([reply]).first, handoff: handoff? }
+    render json: { message: messages_json([reply]).first, handoff: handoff?, company: company_json }
   end
 
   def rate
@@ -89,23 +89,32 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
   def todays_chat
     return if @visitor.nil?
 
-    @portal.portal_chats.where(visitor_key: visitor_key).where(created_at: Time.current.beginning_of_day..).order(:id).last
+    chat = @portal.portal_chats.where(visitor_key: visitor_key).where(created_at: Time.current.beginning_of_day..).order(:id).last
+    company_switch&.refresh!(chat) if chat
+    chat
   end
 
   def new_chat
     @portal.portal_chats.create!(visitor_key: visitor_key, user_id: @visitor.user_id, author_name: @visitor.name,
-                                 author_email: @visitor.email)
+                                 author_email: @visitor.email, support_account_id: company_switch&.last_used_id)
   end
 
+  # De qué empresa se habla (docs/soporte_eficiente_plan.md F1): solo en el portal de Dali y con la sesión del panel.
+  def company_switch
+    return unless support_user && PortalCommunity::DaliAnswer.applies?(@portal, support_user)
+
+    @company_switch ||= PortalCommunity::CompanySwitch.new(portal: @portal, user: support_user)
+  end
+
+  def company_json = company_switch&.options(todays_chat)
+
   def answer_and_save(chat, question)
-    history = chat.messages.to_a
-    chat.messages.create!(role: 'user', content: question)
-    return dali_reply(chat, question, history) if support_user && PortalCommunity::DaliAnswer.applies?(@portal, support_user)
+    history = chat.current_history
+    asked = chat.messages.create!(role: 'user', content: question, support_account_id: chat.support_account_id)
+    return dali_reply(chat, asked, history) if support_user && PortalCommunity::DaliAnswer.applies?(@portal, support_user)
 
     result = PortalCommunity::ChatAnswer.new(portal: @portal).answer(question, history: history, article: open_article)
-    chat.update!(questions_count: chat.questions_count + 1)
-    reply = chat.messages.create!(role: 'assistant', content: result.content, article_ids: result.article_ids,
-                                  answered: result.answered)
+    reply = chat.save_answer!(content: result.content, article_ids: result.article_ids, answered: result.answered)
     unless reply.answered || result.failed
       PortalCommunity::DaliGap.unanswered(@portal, reply)
       PortalCommunity::ChatCase.new(@portal, reply).schedule_or_raise! # D2: el chat de plano no supo
@@ -116,13 +125,14 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
   # Preguntas sobre mi cuenta · D6 (docs/preguntas_de_mi_cuenta_plan.md F1b): en el portal de Dali, con sesión, un solo
   # modelo decide entre las guías y revisar la cuenta de su empresa (PortalCommunity::DaliAnswer). Si contestó con guías
   # (support false), su 👎 busca otra con ChatAnswer como siempre; si no supo, hueco y caso como siempre.
-  def dali_reply(chat, question, history)
+  def dali_reply(chat, asked, history)
     result = PortalCommunity::DaliAnswer.new(portal: @portal, chat: chat, user: support_user, zone: visitor_zone, article: open_article)
-                                        .answer(question, history: history)
-    chat.update!(questions_count: chat.questions_count + 1)
-    reply = chat.messages.create!(role: 'assistant', content: result.content, article_ids: result.article_ids.to_a,
-                                  answered: result.answered, support: result.support, choices: result.choices.to_a,
-                                  fix_proposals: result.proposals.to_a, case_ticket: result.ticket)
+                                        .answer(asked.content, history: history)
+    # La empresa pudo salir de la pregunta misma (una liga, su nombre o el botón).
+    asked.update!(support_account_id: chat.support_account_id)
+    reply = chat.save_answer!(content: result.content, article_ids: result.article_ids.to_a, answered: result.answered,
+                              support: result.support, choices: result.choices.to_a, fix_proposals: result.proposals.to_a,
+                              case_ticket: result.ticket)
     dali_unanswered(reply) unless reply.answered || result.failed || reply.support
     reply
   end
@@ -140,12 +150,11 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     chat = message.portal_chat
     chain = message.attempts_chain
     question = message.question_message
-    history = chat.messages.where(id: ...question.id).order(:id).to_a
+    history = chat.current_history(chat.messages.where(id: ...question.id).order(:id).to_a)
     result = PortalCommunity::ChatAnswer.new(portal: @portal)
                                         .answer(question.content, history: history, article: open_article, rejected: chain)
-    chat.update!(questions_count: chat.questions_count + 1)
-    reply = chat.messages.create!(role: 'assistant', content: with_access_notice(chat, result), article_ids: result.article_ids,
-                                  answered: result.answered, retry_of: message, attempt: message.attempt + 1)
+    reply = chat.save_answer!(content: with_access_notice(chat, result), article_ids: result.article_ids, answered: result.answered,
+                              retry_of: message, attempt: message.attempt + 1, support_account_id: message.support_account_id)
     no_other_answer(message, reply) unless reply.answered || result.failed
     reply
   end
@@ -213,21 +222,5 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     { identified: false, needs: @portal.dali_portal? ? 'login' : 'email' }
   end
 
-  def messages_json(messages)
-    ids = messages.flat_map(&:article_ids).uniq
-    articles = ids.any? ? @portal.articles.where(id: ids).select(:id, :title, :slug).index_by(&:id) : {}
-    messages.map do |m|
-      { id: m.id, role: m.role, content: m.content, answered: m.answered, rating: m.rating, attempt: m.attempt,
-        retry_of_id: m.retry_of_id, has_case: m.case_ticket_id.present?, support: m.support, choices: m.choices,
-        fixes: fixes_json(m),
-        sources: m.article_ids.filter_map { |id| source_json(articles[id]) } }
-    end
-  end
-
-  # F23: las tarjetas «Arreglar» sin la ficha ni la empresa (nunca salen al navegador).
-  def fixes_json(message) = message.fix_proposals.map { |fix| fix.except('payload', 'account_id') }
-
-  def source_json(article)
-    { title: article.title, url: "/hc/#{@portal.slug}/articles/#{article.slug}" } if article
-  end
+  def messages_json(messages) = PortalCommunity::ChatMessagesJson.new(@portal).rows(messages)
 end

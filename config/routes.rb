@@ -1701,6 +1701,7 @@ Rails.application.routes.draw do
   post 'hc/:slug/chat/messages/:id/retry', to: 'public/api/v1/portals/chats#try_again' # con 👎, otra respuesta
   post 'hc/:slug/chat/messages/:id/fixes/:fix_id/confirm', to: 'public/api/v1/portals/chat_fixes#confirm' # soporte F23
   post 'hc/:slug/chat/messages/:id/fixes/:fix_id/undo', to: 'public/api/v1/portals/chat_fixes#undo' # soporte F23
+  post 'hc/:slug/chat/company', to: 'public/api/v1/portals/chat_companies#update' # cambiar de empresa
   post 'hc/:slug/chat/restart', to: 'public/api/v1/portals/chats#restart' # «Nueva conversación»
 
   # ----------------------------------------------------------------------

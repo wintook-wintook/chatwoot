@@ -74,6 +74,12 @@ export default {
   restartChat(portalSlug) {
     return axios.post(`${base(portalSlug)}/chat/restart`);
   },
+  // De qué empresa se habla (docs/soporte_eficiente_plan.md F1).
+  changeCompany(portalSlug, accountId) {
+    return axios.post(`${base(portalSlug)}/chat/company`, {
+      account_id: accountId,
+    });
+  },
   // Agente de soporte · F23: «Arreglar» / «Deshacer» de una tarjeta (solo va el id y la opción; la ficha no sale).
   confirmFix(portalSlug, messageId, fixId, choice) {
     let tz;

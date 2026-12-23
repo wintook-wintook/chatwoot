@@ -74,8 +74,8 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
     return "- Pegó la liga de una conversación de una empresa a la que no pertenece: no la revises y díselo.\n" unless @link[:member]
 
     if member && member.account_id != @link[:account_id]
-      return "- La liga es de «#{@link[:member].account.name}», pero esta plática es de «#{member.account.name}»: dile que use " \
-             "«Nueva conversación» para revisarla.\n"
+      return "- La liga es de «#{@link[:member].account.name}», pero esta plática es de «#{member.account.name}»: dile que cambie a " \
+             "«#{@link[:member].account.name}» arriba del chat, en «Empresa», y te la vuelva a pegar.\n"
     end
 
     "- Pegó la liga de la conversación ##{@link[:number]} de esta empresa: mi_cuenta (conversacion) si pregunta cómo está; " \
@@ -233,7 +233,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
       - Si las guías no lo traen y no es de su cuenta, llama no_lo_se y dile con honestidad que no lo sabes. No inventes
         pantallas, botones, pasos ni datos.
       - Aquí no puedes abrir pantallas: los «dónde» escríbelos como texto.
-      - Si quiere revisar otra empresa, dile que use «Nueva conversación».
+      - Si quiere revisar otra empresa, dile que la cambie arriba del chat, en «Empresa».
       - Nunca pidas contraseñas, tarjetas ni otros datos personales.
       - Escriben rápido y con faltas («contar un cuanta de correo» = conectar una cuenta de correo): entiende la intención y
         busca con las palabras correctas. En las guías, conectar una cuenta o canal de correo, WhatsApp, etc. es «agregar

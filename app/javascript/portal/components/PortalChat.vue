@@ -9,6 +9,8 @@
 // de su empresa; la respuesta puede traer botones (choices: «¿de cuál empresa?», «Revisa a fondo…») debajo de la última.
 // F23 (D17a–D17b): y tarjetas «Arreglar» (fixes) con lo que va a cambiar, la opción a elegir si hace falta, y luego
 // «Deshacer» durante 24 h. Del navegador solo sale el id de la tarjeta y la opción.
+// Soporte eficiente (docs/soporte_eficiente_plan.md F1): arriba se ve de qué empresa se habla y se cambia sin perder la
+// plática; una línea marca el cambio y, con varias empresas, cada respuesta dice de cuál es.
 import CommunityAPI from '../api/community';
 import CommunityIdentify from './CommunityIdentify.vue';
 import MessageFormatter from 'shared/helpers/MessageFormatter';
@@ -32,6 +34,8 @@ export default {
       loaded: false,
       viewer: { identified: false, needs: null },
       messages: [],
+      // { current, options: [{ id, name, role }] }; null en portales de clientes
+      company: null,
       question: '',
       sending: false,
       error: '',
@@ -55,6 +59,22 @@ export default {
     },
     needsIdentity() {
       return !this.viewer.identified && Boolean(this.viewer.needs);
+    },
+    companies() {
+      return (this.company && this.company.options) || [];
+    },
+    currentCompany() {
+      return this.companies.find(c => c.id === this.company.current) || null;
+    },
+    severalCompanies() {
+      return this.companies.length > 1;
+    },
+    // Cambió de empresa y aún no pregunta nada: la línea va al final de la plática.
+    pendingSwitch() {
+      const last = this.companyBefore(this.messages.length);
+      return Boolean(
+        last && this.currentCompany && last !== this.currentCompany.id
+      );
     },
   },
   watch: {
@@ -142,6 +162,7 @@ export default {
         const { data } = await CommunityAPI.chat(this.portalSlug);
         this.viewer = data.viewer;
         this.messages = data.messages;
+        this.company = data.company || null;
         this.chatCase = Boolean(data.chat_case);
         // Largo máximo de la pregunta: lo configura el portal (community.limits.max_question).
         if (data.max_question) this.maxQuestion = data.max_question;
@@ -183,17 +204,74 @@ export default {
     isLast(message) {
       return this.messages[this.messages.length - 1] === message;
     },
+    // La empresa del último mensaje que tenía una, antes de esa posición.
+    companyBefore(index) {
+      const before = this.messages.slice(0, index).filter(m => m.company_id);
+      return before.length ? before[before.length - 1].company_id : null;
+    },
+    // En el primer mensaje de otra empresa: su nombre, para la línea «Ahora hablamos de…».
+    switchedTo(message, index) {
+      const before = this.companyBefore(index);
+      return before && message.company_id && before !== message.company_id
+        ? message.company_name
+        : '';
+    },
+    companyLine(name) {
+      return this.t('chat_company_now').replace('%{company}', () => name);
+    },
+    companyLabel(company) {
+      return `${company.name} · ${company.role}`;
+    },
+    async changeCompany(event) {
+      const select = event.target;
+      const chosen = this.companies.find(c => String(c.id) === select.value);
+      if (!chosen || this.sending) return;
+      // Dali está preguntando «¿de cuál empresa?»: elegir aquí es lo mismo que su botón y contesta lo que esperaba.
+      const last = this.messages[this.messages.length - 1];
+      const sameName = this.companies.filter(c => c.name === chosen.name);
+      if (
+        !this.currentCompany &&
+        sameName.length === 1 &&
+        last &&
+        (last.choices || []).includes(chosen.name)
+      ) {
+        this.choose(chosen.name);
+        return;
+      }
+      this.error = '';
+      this.sending = true;
+      this.thinkingKey = '';
+      try {
+        const { data } = await CommunityAPI.changeCompany(
+          this.portalSlug,
+          chosen.id
+        );
+        this.company = data.company;
+        this.closeReason();
+      } catch (e) {
+        this.error = this.t('chat_company_error');
+        select.value = this.currentCompany ? this.currentCompany.id : '';
+      } finally {
+        this.sending = false;
+        this.thinkingKey = 'chat_thinking';
+        this.scrollDown();
+        this.focusInput();
+      }
+    },
     async ask() {
       const text = this.question.trim();
       if (text.length < 2 || this.sending) return;
       this.error = '';
       this.sending = true;
-      this.messages.push({
+      const asked = {
         id: `tmp-${Date.now()}`,
         role: 'user',
         content: text,
         sources: [],
-      });
+        company_id: this.currentCompany && this.currentCompany.id,
+        company_name: this.currentCompany && this.currentCompany.name,
+      };
+      this.messages.push(asked);
       this.question = '';
       this.scrollDown();
       try {
@@ -202,6 +280,11 @@ export default {
           text,
           this.articleSlug
         );
+        // La empresa pudo salir de la pregunta (una liga, su nombre o el botón).
+        const mine = this.messages.find(m => m.id === asked.id);
+        mine.company_id = data.message.company_id;
+        mine.company_name = data.message.company_name;
+        if (data.company) this.company = data.company;
         this.messages.push(data.message);
         if (this.chatCase && data.message.answered === false)
           this.openReason(data.message.id, data.message.id);
@@ -365,6 +448,36 @@ export default {
     </div>
 
     <div
+      v-if="viewer.identified && companies.length"
+      class="flex items-center w-full max-w-5xl gap-2 px-4 pb-4 mx-auto text-sm md:px-8 text-slate-700 dark:text-slate-200"
+      data-test="portal-chat-company"
+    >
+      <label
+        :for="severalCompanies ? 'portal-chat-company' : null"
+        class="flex-shrink-0 mb-0 font-medium"
+      >
+        {{ t('chat_company') }}
+      </label>
+      <select
+        v-if="severalCompanies"
+        id="portal-chat-company"
+        :value="currentCompany ? currentCompany.id : ''"
+        :disabled="sending"
+        class="max-w-full min-w-0 px-3 py-2 pr-8 text-sm bg-white border border-solid rounded-lg border-slate-200 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900"
+        data-test="portal-chat-company-select"
+        @change="changeCompany"
+      >
+        <option value="" disabled>{{ t('chat_company_choose') }}</option>
+        <option v-for="item in companies" :key="item.id" :value="item.id">
+          {{ companyLabel(item) }}
+        </option>
+      </select>
+      <span v-else class="truncate" data-test="portal-chat-company-name">
+        {{ companyLabel(companies[0]) }}
+      </span>
+    </div>
+
+    <div
       ref="scroller"
       class="flex-1 min-h-0 overflow-y-auto"
       data-test="portal-chat-scroller"
@@ -384,10 +497,17 @@ export default {
 
         <div class="flex-grow space-y-8 pb-6">
           <div
-            v-for="message in messages"
+            v-for="(message, index) in messages"
             :key="message.id"
             :data-test="`portal-chat-${message.role}`"
           >
+            <p
+              v-if="switchedTo(message, index)"
+              class="pt-6 mb-8 text-sm text-center border-t border-solid border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400"
+              data-test="portal-chat-company-line"
+            >
+              {{ companyLine(switchedTo(message, index)) }}
+            </p>
             <div v-if="message.role === 'user'" class="flex justify-end">
               <p
                 class="max-w-[85%] px-4 py-2.5 mb-0 text-base rounded-2xl rounded-br-md break-words bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-50"
@@ -397,6 +517,13 @@ export default {
             </div>
 
             <div v-else>
+              <p
+                v-if="severalCompanies && message.company_name"
+                class="mb-1 text-xs text-slate-500 dark:text-slate-400"
+                data-test="portal-chat-message-company"
+              >
+                {{ message.company_name }}
+              </p>
               <p
                 v-if="message.attempt && !isNoOther(message)"
                 class="mb-1 text-xs font-medium tracking-wide uppercase text-slate-500 dark:text-slate-400"
@@ -504,7 +631,10 @@ export default {
 
               <div
                 v-if="
-                  isLast(message) && message.choices && message.choices.length
+                  isLast(message) &&
+                  !pendingSwitch &&
+                  message.choices &&
+                  message.choices.length
                 "
                 class="flex flex-wrap gap-2 mt-3"
                 data-test="portal-chat-choices"
@@ -599,7 +729,14 @@ export default {
           </div>
 
           <p
-            v-if="sending"
+            v-if="pendingSwitch"
+            class="pt-6 mb-0 text-sm text-center border-t border-solid border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400"
+            data-test="portal-chat-company-line"
+          >
+            {{ companyLine(currentCompany.name) }}
+          </p>
+          <p
+            v-if="sending && thinkingKey"
             class="mb-0 text-base text-slate-500 dark:text-slate-400"
             data-test="portal-chat-thinking"
           >
