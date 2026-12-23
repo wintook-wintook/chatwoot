@@ -46,7 +46,7 @@ RSpec.describe 'Agente de soporte · Arreglar lote 1 (F20)' do # rubocop:disable
       failed('131056: Pair rate limit hit')
       expect(check.call.findings.first.fix).to include('key' => 'retry_messages')
 
-      Message.delete_all
+      Message.where(account_id: account.id).delete_all # nunca todos: test puede apuntar a la base de desarrollo
       failed('131047: Re-engagement message')
       expect(check.call.findings.first.fix).to be_nil
     end
