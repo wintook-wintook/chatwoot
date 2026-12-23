@@ -10,8 +10,19 @@ class PortalChat < ApplicationRecord
                                                       inverse_of: :portal_chat
 
   TITLE_MAX = 80
+  RETENTION = 12.months # D13: desde el último mensaje; las que tienen caso se quedan
+  CASE = <<~SQL.squish.freeze
+    EXISTS (SELECT 1 FROM support_sessions s WHERE s.id = portal_chats.support_session_id AND s.case_ticket_id IS NOT NULL)
+    OR EXISTS (SELECT 1 FROM portal_chat_messages m LEFT JOIN support_sessions s ON s.id = m.support_session_id
+               WHERE m.portal_chat_id = portal_chats.id AND (m.case_ticket_id IS NOT NULL OR s.case_ticket_id IS NOT NULL))
+  SQL
 
   validates :visitor_key, presence: true
+
+  scope :with_case, -> { where(CASE) }
+  scope :expired, lambda {
+    where('COALESCE(portal_chats.last_message_at, portal_chats.created_at) < ?', RETENTION.ago).where("NOT (#{CASE})")
+  }
 
   before_validation { self.account_id ||= portal&.account_id }
 
@@ -19,6 +30,11 @@ class PortalChat < ApplicationRecord
   # no contestar de una empresa con datos de otra. Los que no son de ninguna (dudas antes de elegir) sí cuentan.
   def current_history(list = messages.to_a)
     list.reverse.take_while { |message| [nil, support_account_id].include?(message.support_account_id) }.reverse
+  end
+
+  # La plática completa para el equipo (E3), para ponerla en su caso.
+  def team_url
+    "#{ENV.fetch('FRONTEND_URL', '')}/app/accounts/#{portal.account_id}/portals/#{portal.slug}/community?tab=chats&chat=#{id}"
   end
 
   # Los de una empresa (y los de antes de elegir): lo que lleva un caso (docs/soporte_eficiente_plan.md F2).
@@ -33,6 +49,8 @@ class PortalChat < ApplicationRecord
   # Una respuesta (con la empresa de la que se habla, si no se dice otra) y una pregunta más en la cuenta.
   def save_answer!(**attrs)
     update!(questions_count: questions_count + 1, last_message_at: Time.current)
-    messages.create!(role: 'assistant', author_name: portal.chat_agent_name, support_account_id: support_account_id, **attrs)
+    session_id = support_session_id if attrs[:support]
+    messages.create!(role: 'assistant', author_name: portal.chat_agent_name, support_account_id: support_account_id,
+                     support_session_id: session_id, **attrs)
   end
 end

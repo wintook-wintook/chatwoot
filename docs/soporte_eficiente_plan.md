@@ -451,3 +451,22 @@ botones. Al aceptar, cambia y contesta lo que se había preguntado, sin volver a
 
 **Para F0.** «¿cuántas campañas tengo?» a veces contesta que no puede verlo, sin consultar `mi_cuenta`. Medido 8 veces con F2 (0
 fallas) y 8 sin F2 (4 fallas); en una prueba aparte también falló una vez con F2. Ya pasaba antes; va al banco de medición.
+
+### E3 · «Pláticas» para el equipo, aviso y limpieza (23/12/2026) — hecha
+
+**Qué se hizo.** En Centro de ayuda › Comunidad hay una pestaña «Pláticas» con todo lo que se platicó en el chat de ese portal, en
+solo lectura. En el chat, un renglón avisa que el equipo puede leerlas (D15). Cada noche se borran las viejas (D13).
+
+**Cómo funciona.**
+- `PortalCommunity::ChatArchive` y `GET …/portals/:slug/chats[/:id]`: mismo permiso que moderar comentarios, solo ese portal.
+- Se busca por persona, correo, empresa o texto, y se filtra por resultado (con caso, no supo contestar, no le sirvió, le sirvió) y
+  por fechas. Incluye las que la persona quitó de su lista (D14).
+- La plática abierta va en la dirección (`?tab=chats&chat=12`). Se abre desde «Ver plática» en el reporte y desde la liga que ahora
+  llevan los casos levantados en el chat.
+- Cada respuesta guarda de qué revisión salió (`portal_chat_messages.support_session_id`, migración `20261224140000`); se ve qué
+  revisó y qué encontró. Las respuestas anteriores a esta fase no lo tienen.
+- `PortalCommunity::ChatCleanupJob`, 3:50 a. m. de México: borra las pláticas de **todos** los portales con 12 meses sin mensajes
+  (`PortalChat.expired`). Se queda la que tenga caso, en el chat o en una de sus revisiones.
+
+**Pruebas.** `portal_chats_controller_spec` (5), `chat_cleanup_job_spec` (3), `PortalChats.spec.js` (2). Navegador en dev: lista,
+filtros, abrir, volver, desde el reporte y el aviso en celular con tema oscuro. En dev, la limpieza hoy no borraría ninguna de 13.

@@ -955,7 +955,7 @@ export default {
 
       <form
         v-if="viewer.identified"
-        class="flex items-end w-full max-w-5xl gap-2 px-4 py-4 mx-auto bg-white md:px-8 dark:bg-slate-900"
+        class="flex items-end w-full max-w-5xl gap-2 px-4 pt-4 pb-2 mx-auto bg-white md:px-8 dark:bg-slate-900"
         data-test="portal-chat-form"
         @submit.prevent="ask"
       >
@@ -980,6 +980,13 @@ export default {
           {{ t('chat_send') }}
         </button>
       </form>
+      <p
+        v-if="viewer.identified"
+        class="w-full max-w-5xl px-4 pb-3 mx-auto mb-0 text-xs md:px-8 text-slate-500 dark:text-slate-400"
+        data-test="portal-chat-team-note"
+      >
+        {{ t('chat_team_note') }}
+      </p>
     </div>
   </div>
 </template>

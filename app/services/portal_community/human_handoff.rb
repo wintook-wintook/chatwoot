@@ -57,14 +57,14 @@ class PortalCommunity::HumanHandoff
     ticket = @chat.support_session&.case_ticket || @chat.company_messages.where.not(case_ticket_id: nil).reorder(:id).last&.case_ticket
     return if ticket.nil?
 
-    in_locale { ticket.add_internal_note!(content: "#{t(:note)}\n\n#{who}\n\n#{transcript}") }
+    in_locale { ticket.add_internal_note!(content: "#{t(:note)}\n\n#{who}\n\n#{full_chat}\n\n#{transcript}") }
     ticket
   end
 
   # Con una revisión abierta, el caso lleva además lo que se revisó (Support::Escalation).
   def create_ticket
     session = @chat.support_session
-    return Support::Escalation.new(session).raise!(note: in_locale { "#{t(:note)}\n\n#{transcript}" }) if session&.open?
+    return Support::Escalation.new(session).raise!(note: in_locale { "#{t(:note)}\n\n#{full_chat}\n\n#{transcript}" }) if session&.open?
 
     in_locale { create_internal }
   end
@@ -74,7 +74,8 @@ class PortalCommunity::HumanHandoff
     account = @portal.account
     Cases::OrchestratorService.new(account: account).create_internal(
       requester: account.users.find(settings['requester_id']), title: "#{t(:title)} · «#{topic}»",
-      description: "**#{t(:note)}**\n\n#{who}\n\n#{transcript}", case_type_id: settings['case_type_id'], priority: settings['priority'],
+      description: "**#{t(:note)}**\n\n#{who}\n\n#{full_chat}\n\n#{transcript}",
+      case_type_id: settings['case_type_id'], priority: settings['priority'],
       assignee: account.users.find_by(id: settings['assignee_id']), team: account.teams.find_by(id: settings['team_id'])
     )
   end
@@ -94,6 +95,8 @@ class PortalCommunity::HumanHandoff
     company = @user.account_users.find_by(account_id: @chat.support_account_id)&.account
     [@user.name, @user.email, company && "#{company.name} (##{company.id})"].compact_blank.join(' · ')
   end
+
+  def full_chat = "#{t(:full_chat)}: #{@chat.team_url}"
 
   def transcript
     messages.map { |message| "**#{author(message)}:** #{message.content.to_s.squish.truncate(500)}" }.join("

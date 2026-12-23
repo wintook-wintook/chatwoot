@@ -25,6 +25,15 @@ class PortalCommentsAPI extends PortalsAPI {
     });
   }
 
+  // Soporte eficiente E3: las pláticas completas, para el equipo.
+  chats({ portalSlug, ...params }) {
+    return axios.get(`${this.url}/${portalSlug}/chats`, { params });
+  }
+
+  chat({ portalSlug, id }) {
+    return axios.get(`${this.url}/${portalSlug}/chats/${id}`);
+  }
+
   reviewChatQuestion({ portalSlug, id }) {
     return axios.patch(`${this.url}/${portalSlug}/chat_questions/${id}`);
   }

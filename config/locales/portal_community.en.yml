@@ -51,6 +51,7 @@ en:
         unavailable: 'I could not pass it on right now. Try again in a few minutes.'
         title: 'Wants to talk to a person'
         note: 'In the Help center chat they asked for a person to help them.'
+        full_chat: 'Full chat'
       company_offer: # switch company (PortalCommunity::CompanyOffer)
         ask: 'We are talking about %{current} now. Shall I switch to %{company}?'
         'yes': 'Switch to %{company}'
@@ -112,6 +113,7 @@ en:
       chat_button: 'Ask'
       chat_title: 'Ask about this Help Center'
       chat_welcome: 'I am %{name}. How can I help you?'
+      chat_team_note: 'The support team can read this chat to help you and improve the answers.'
       chat_placeholder: 'Write your question…'
       chat_send: 'Send'
       chat_thinking: '%{name} is looking into it…'

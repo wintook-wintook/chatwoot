@@ -112,7 +112,7 @@ class PortalCommunity::ChatCase
       "**#{t.call(:missing)}**\n#{reason.presence || t.call(:no_reason)}",
       "**#{t.call(:answers)}**\n#{answers_text}",
       "**#{t.call(:visitor)}**\n#{visitor_text}",
-      "**#{t.call(:portal)}**\n#{portal.name} · #{report_url}"
+      "**#{t.call(:portal)}**\n#{portal.name} · #{chat.team_url}"
     ].compact.join("\n\n")
   end
 
@@ -156,10 +156,6 @@ class PortalCommunity::ChatCase
     who = [chat.author_name, chat.author_email].compact_blank.join(' · ')
     who = "#{who} · #{root.support_account.name} (##{root.support_account_id})" if root.support_account
     chat.user_id ? "#{who} (#{I18n.t('portal_community.chat_case.panel_user')} ##{chat.user_id})" : who
-  end
-
-  def report_url
-    "#{ENV.fetch('FRONTEND_URL', '')}/app/accounts/#{portal.account_id}/portals/#{portal.slug}/community"
   end
 
   def create_ticket

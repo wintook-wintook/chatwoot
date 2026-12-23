@@ -14,6 +14,9 @@ class PortalChatMessage < ApplicationRecord
   # De qué empresa se hablaba (docs/soporte_eficiente_plan.md F1); nil si aún no se elegía o en portales de clientes.
   belongs_to :support_account, class_name: 'Account', optional: true
 
+  # La revisión de su cuenta de la que salió la respuesta (E3).
+  belongs_to :support_session, optional: true
+
   # F6: el reporte del chat. Solo respuestas; «sin respuesta» = no supo; «con 👎» = el visitante dijo que no le sirvió.
   scope :answers, -> { where(role: 'assistant') }
   scope :unanswered, -> { answers.where(answered: false) }

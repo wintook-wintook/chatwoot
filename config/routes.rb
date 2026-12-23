@@ -1500,6 +1500,7 @@ Rails.application.routes.draw do
             resources :comments, controller: 'portal_comments', only: [:index, :update] # Centro de ayuda · Comunidad (F2)
             resources :article_feedbacks, only: [:index] # Centro de ayuda · Comunidad (F3)
             resources :chat_questions, controller: 'portal_chat_questions', only: [:index, :update] # Comunidad (F6)
+            resources :chats, controller: 'portal_chats', only: [:index, :show] # Soporte eficiente E3
             resources :support_solutions, controller: 'portal_support_solutions', only: [:index, :update] # Agente de soporte F12
             # Artículos traídos del foro (docs/foro_a_centro_ayuda_plan.md F0)
             resource :forum, controller: 'portal_forums', only: [:show, :update] do

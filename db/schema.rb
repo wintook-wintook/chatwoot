@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_24_130000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_24_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -3675,10 +3675,12 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_24_130000) do
     t.jsonb "fix_proposals", default: [], null: false
     t.bigint "support_account_id"
     t.string "author_name"
+    t.bigint "support_session_id"
     t.index ["case_ticket_id"], name: "index_portal_chat_messages_on_case_ticket_id"
     t.index ["portal_chat_id"], name: "index_portal_chat_messages_on_portal_chat_id"
     t.index ["rating", "created_at"], name: "index_portal_chat_messages_on_rating_and_created_at"
     t.index ["retry_of_id"], name: "index_portal_chat_messages_on_retry_of_id"
+    t.index ["support_session_id"], name: "index_portal_chat_messages_on_support_session_id"
   end
 
   create_table "portal_chats", force: :cascade do |t|
@@ -5323,6 +5325,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_24_130000) do
   add_foreign_key "payment_terms", "accounts"
   add_foreign_key "portal_chat_messages", "accounts", column: "support_account_id", on_delete: :nullify
   add_foreign_key "portal_chat_messages", "case_tickets", on_delete: :nullify
+  add_foreign_key "portal_chat_messages", "support_sessions", on_delete: :nullify
   add_foreign_key "prospect_lists", "accounts"
   add_foreign_key "prospect_lists", "tracking_campaigns", on_delete: :nullify
   add_foreign_key "published_prompt_files", "published_prompts", on_delete: :cascade

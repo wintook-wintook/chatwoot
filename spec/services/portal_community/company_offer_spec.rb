@@ -123,6 +123,7 @@ RSpec.describe PortalCommunity::CompanyOffer do
       ticket = ask('sí').case_ticket
       expect(ticket.description).to include('no le llegó el mensaje', 'canal está desconectado', 'Beta del Norte')
       expect(ticket.description).not_to include('secreta')
+      expect(ticket.description).to include("community?tab=chats&chat=#{chat.id}")
 
       PortalCommunity::CompanySwitch.new(portal: portal, user: user).switch!(chat, acme.id)
       calls('hablar_con_persona')

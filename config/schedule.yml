@@ -453,3 +453,10 @@ assistant_publish_guides_job:
   cron: '40 9 * * *'
   class: 'Assistant::PublishGuidesJob'
   queue: scheduled_jobs
+
+# Chat de los Centros de ayuda (docs/soporte_eficiente_plan.md D13): borra las pláticas con 12 meses sin mensajes y sin caso.
+# 3:50 a. m. de México.
+portal_chat_cleanup_job:
+  cron: '50 9 * * *'
+  class: 'PortalCommunity::ChatCleanupJob'
+  queue: scheduled_jobs

@@ -51,6 +51,7 @@ es:
         unavailable: 'Ahora no pude pasarla. Intenta de nuevo en unos minutos.'
         title: 'Pide hablar con una persona'
         note: 'En el chat del Centro de ayuda pidió que lo atienda una persona.'
+        full_chat: 'Plática completa'
       company_offer: # cambiar de empresa (PortalCommunity::CompanyOffer)
         ask: 'Ahora hablamos de %{current}. ¿Cambio a %{company}?'
         'yes': 'Cambiar a %{company}'
@@ -112,6 +113,7 @@ es:
       chat_button: 'Pregúntale'
       chat_title: 'Pregunta sobre este Centro de ayuda'
       chat_welcome: 'Soy %{name}. ¿En qué te ayudo?'
+      chat_team_note: 'El equipo de soporte puede leer esta plática para ayudarte y mejorar las respuestas.'
       chat_placeholder: 'Escribe tu pregunta…'
       chat_send: 'Enviar'
       chat_thinking: '%{name} está revisando…'

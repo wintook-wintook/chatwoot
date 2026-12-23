@@ -97,6 +97,10 @@ function caseUrl(ticket) {
   return frontendURL(`accounts/${accountId.value}/tickets/${ticket.id}`);
 }
 
+function openChat(row) {
+  router.push({ query: { tab: 'chats', chat: row.chat_id } }).catch(() => {});
+}
+
 function openInNewTab(path) {
   const { href } = router.resolve(path);
   window.open(href, '_blank', 'noopener');
@@ -251,6 +255,15 @@ const when = time => dynamicTime(time);
             @click="newArticle(row)"
           >
             {{ $t('HELP_CENTER.COMMUNITY_MODERATION.CHAT.NEW_ARTICLE') }}
+          </woot-button>
+          <woot-button
+            size="small"
+            variant="smooth"
+            color-scheme="secondary"
+            data-test="chat-report-full"
+            @click="openChat(row)"
+          >
+            {{ $t('HELP_CENTER.COMMUNITY_MODERATION.CHAT.FULL_CHAT') }}
           </woot-button>
           <router-link
             v-if="row.case_ticket"

@@ -641,6 +641,7 @@
         "HIDDEN": "Ocultos",
         "FEEDBACK": "Valoraciones",
         "CHAT": "Chat",
+        "CHATS": "Pláticas",
         "SOLUTIONS": "Soluciones"
       },
       "KINDS": {
@@ -703,7 +704,29 @@
         "EMPTY_UNANSWERED": "No hay preguntas sin respuesta por revisar.",
         "EMPTY_DOWN": "No hay respuestas con 👎 por revisar.",
         "TURNED_OFF": "El chat de este portal está apagado: aquí sigue lo que se preguntó cuando estaba prendido.",
-        "CASE": "Ver caso {folio}"
+        "CASE": "Ver caso {folio}",
+        "FULL_CHAT": "Ver plática"
+      },
+      "CHATS": {
+        "INTRO": "Todo lo que se platicó en el chat del portal, también lo que la persona quitó de su lista. Las pláticas sin caso se borran a los 12 meses del último mensaje.",
+        "SEARCH": "Buscar",
+        "SEARCH_PLACEHOLDER": "Persona, correo, empresa o texto",
+        "RESULT_LABEL": "Resultado",
+        "ALL": "Todos",
+        "RESULT": {
+          "case": "Con caso",
+          "unanswered": "No supo contestar",
+          "down": "No le sirvió",
+          "up": "Le sirvió"
+        },
+        "FROM": "Desde",
+        "TO": "Hasta",
+        "EMPTY": "Todavía no hay pláticas en este portal.",
+        "NONE": "No encontré pláticas con esos filtros.",
+        "BACK": "Volver",
+        "NOT_FOUND": "Esa plática no existe o ya se borró.",
+        "SESSION": "Revisó: {problem}",
+        "NO_FINDINGS": "No encontró fallas."
       },
       "SOLUTIONS": {
         "INTRO": "Lo que Dali aprendió de problemas resueltos. Las aprobadas se sugieren a otras empresas con el mismo problema; nunca lleves datos de una empresa en el texto.",
