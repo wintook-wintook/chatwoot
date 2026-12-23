@@ -16,8 +16,9 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
 
   Result = Struct.new(:content, :choices, :failed, :proposals, :article_ids, :answered, :support, :ticket, keyword_init: true)
 
-  # D5: …/accounts/2/conversations/407 (la empresa sale de la liga; el número es el que ve, #407)
-  CONVERSATION_LINK = %r{/accounts/(\d+)/conversations/(\d+)}
+  # D5: …/accounts/2/conversations/407 (la empresa sale de la liga; el número es el que ve, #407). También la que se copia
+  # desde una bandeja, etiqueta, equipo o carpeta (…/accounts/2/inbox/5/conversations/407) y la de un mensaje (?messageId=9).
+  CONVERSATION_LINK = %r{/accounts/(\d+)/(?:[\w%.-]+/){0,3}?conversations/(\d+)(?:\?messageId=(\d+))?}
 
   attr_reader :article
 
@@ -65,7 +66,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
     match = CONVERSATION_LINK.match(text.to_s)
     return unless match
 
-    { account_id: match[1].to_i, number: match[2].to_i, member: memberships.find { |m| m.account_id == match[1].to_i } }
+    { account_id: match[1].to_i, number: match[2].to_i, message: match[3]&.to_i, member: memberships.find { |m| m.account_id == match[1].to_i } }
   end
 
   def link_rule(member)
@@ -78,7 +79,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
     end
 
     "- Pegó la liga de la conversación ##{@link[:number]} de esta empresa: mi_cuenta (conversacion) si pregunta cómo está; " \
-      "support_check (conversation #{@link[:number]}) si algo falló o pide revisarla.\n"
+      "revisar_conversacion (numero #{@link[:number]}) si algo falló o pide revisarla.\n"
   end
 
   # Sin decirle de qué era, al seguir la plática volvía a revisar todas las bandejas en vez de la que ya había elegido.
@@ -156,7 +157,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
     end
 
     args = JSON.parse(call.dig('function', 'arguments').presence || '{}')
-    return diagnose_channel(call, args, tools, choices) if name == 'diagnosticar_canal'
+    return send(REVIEWS[name], call, args, tools, choices) if REVIEWS.key?(name)
 
     { role: 'tool', tool_call_id: call['id'], content: own_tool(name, args).to_json }
   rescue JSON::ParserError
@@ -217,8 +218,15 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
       - Un mensaje corto («sí», «¿y dónde está eso?») se refiere a lo anterior de la plática. Si ni así se entiende, o puede
         ser dos cosas («agentes»: usuarios de su equipo o Agentes IA), usa pedir_aclaracion; no adivines ni llames no_lo_se.
       #{member ? '' : '- Para ver o revisar su cuenta primero llama necesito_empresa (está en varias empresas) y no contestes nada más. NUNCA preguntes la empresa con texto.'}
-      - Si pega una liga …/conversations/N, es esa conversación: mi_cuenta si pregunta cómo está; support_check con
-        conversation N (message, ai_agent o automation) si algo falló ahí. Solo es válida si es de la empresa elegida; si no, díselo.
+      - Si da una conversación (su liga …/conversations/N o «la conversación N»): mi_cuenta si solo pregunta cómo está o quién
+        la tiene; revisar_conversacion si algo salió mal ahí o pide que la revises. Solo es válida si es de la empresa
+        elegida; si no, díselo.
+      - Al contestar de una conversación revisada: ubica en conversation_log el error que señala (qué mensaje, cuándo y quién
+        lo mandó: el equipo, el agente IA, la campaña o una automatización); di DE DÓNDE viene la falla (el canal, la
+        campaña, el agente IA, una automatización, el cliente o nadie del equipo contestó), por qué, y qué hacer. Lo que no
+        tiene que ver con su error, omítelo o dilo en una línea. Si no dijo cuál es el error, cuéntale lo que encontraste y
+        pregúntale si es eso. Si ni los mensajes ni los hallazgos explican el error, dilo y ofrece pasarlo a una persona.
+        No repitas datos personales del cliente.
       - Si lo que pide no lo cubre mi_cuenta ni ninguna revisión (p. ej. cuántos contactos tiene), NO inventes el dato:
         dilo y dile dónde verlo, como texto (Contactos, Configuración › Bandejas de Entrada › …).
       - Con lo que traiga la consulta o la revisión, contesta lo que preguntó, no solo si hay fallas.

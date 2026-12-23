@@ -44,9 +44,18 @@ module PortalCommunity::DaliTools
                               description: 'Qué le pasa, SOLO si lo dijo: no_recibe, no_envia, ia_no_contesta, error_conexion o todo ' \
                                            '(no sabe). «No funciona» no es un síntoma: omítelo.' } }).freeze
 
+  # docs/soporte_diagnostico_conversacion_plan.md
+  CONVERSATION = D.fn('revisar_conversacion',
+                      'Da el número o la liga de una conversación y señala un ERROR o pide que la revises (el agente contestó mal, no ' \
+                      'le llegó, no se asignó, se mandó algo que no debía…). Revisa de una vez todo lo que la tocó: sus mensajes, el ' \
+                      'agente IA, la campaña, las automatizaciones, el canal, la cita y los casos.',
+                      { numero: { type: 'integer', description: 'Número de la conversación (#407 o …/conversations/407)' },
+                        error: D.str('El error que señala, con sus palabras; omítelo si no dijo cuál'),
+                        mensaje: { type: 'integer', description: 'El messageId de la liga, si viene' } }, %w[numero]).freeze
+
   # Sin empresa no se ofrecen las de su cuenta: primero necesito_empresa (D7). mi_cuenta sí, por mis_empresas.
   def self.for(member)
     base = [GUIDES, UNKNOWN, CLARIFY, PERSON, FACTS]
-    member ? base + [CHANNEL] + Assistant::SupportToolDefinitions::ALL : base + [COMPANY]
+    member ? base + [CHANNEL, CONVERSATION] + Assistant::SupportToolDefinitions::ALL : base + [COMPANY]
   end
 end

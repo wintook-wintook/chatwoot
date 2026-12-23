@@ -15,7 +15,7 @@ module Assistant::SupportTools
 
   SUPPORT_TOOLS = %w[support_check support_try_record support_close support_offer_case support_escalate].freeze
   SUPPORT_CHECKS = %w[channel message ai_agent campaign permission screen system automation knowledge files calendar import access
-                      module_rules].freeze
+                      module_rules conversation].freeze
   SUPPORT_MAX_FINDINGS = 14
 
   # «Algo no funciona» es soporte, no una pregunta de uso (Assistant::GuideTools.how_to?).

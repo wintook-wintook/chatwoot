@@ -123,13 +123,13 @@ RSpec.describe PortalCommunity::DaliAnswer do
 
     it 'de su empresa: le pide revisar esa conversación' do
       service.answer("revisa esta conversacion /app/accounts/#{acme.id}/conversations/407")
-      expect(prompt).to include('conversación #407 de esta empresa', 'conversation 407')
+      expect(prompt).to include('conversación #407 de esta empresa', 'numero 407')
     end
 
     it 'de una empresa ajena: no la revisa' do
       service.answer("revisa /app/accounts/#{kontrolya.id}/conversations/9")
       expect(prompt).to include('no pertenece')
-      expect(prompt).not_to include('conversation 9')
+      expect(prompt).not_to include('numero 9')
     end
 
     it 'con varias empresas, la de la liga es la empresa (no pregunta)' do
@@ -184,6 +184,24 @@ RSpec.describe PortalCommunity::DaliAnswer do
       expect(service.answer('no me llegan mensajes en App')).to have_attributes(content: 'Está conectada.', support: true)
       expect(JSON.parse(sent.last[:messages].last[:content])['reports'].pluck('check')).to eq(%w[channel system])
       expect(chat.reload.support_session.problem).to eq('App: No me llegan mensajes')
+    end
+
+    it 'una conversación con un error: la revisa toda, con sus mensajes, en su propia revisión' do
+      inbox = create(:channel_api, account: acme).inbox
+      conversation = create(:conversation, account: acme, inbox: inbox)
+      marked = create(:message, account: acme, inbox: inbox, conversation: conversation, message_type: :incoming, content: 'No me llegó')
+      old = SupportSession.open!(account: acme, user: user, source: 'portal', problem: 'App: No me llegan mensajes')
+      chat.update!(support_session: old)
+      replies.push(tool_reply('revisar_conversacion', { numero: conversation.display_id, error: 'no le llegó' }), text_reply('Fue el canal.'))
+
+      service.answer("mira /app/accounts/#{acme.id}/inbox/#{inbox.id}/conversations/#{conversation.display_id}?messageId=#{marked.id} no le llegó")
+      result = JSON.parse(sent.last[:messages].last[:content])
+      expect(result['reports'].first).to include('check' => 'conversation')
+      expect(result.dig('conversation_log', 'mensajes').last).to include('texto' => 'No me llegó', 'senalado' => true)
+      session = chat.reload.support_session
+      expect(session).not_to eq(old)
+      expect(session.problem).to eq("Conversación ##{conversation.display_id}: no le llegó")
+      expect(session.attributes.to_json).not_to include('No me llegó')
     end
 
     it 'si no se puede pasar a una persona, el modelo lo sabe' do
