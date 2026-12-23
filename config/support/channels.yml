@@ -9,7 +9,8 @@ names:
   telegram: 'Telegram'
   line: 'LINE'
   sms: 'SMS'
-  twilio_sms: 'SMS / WhatsApp (Twilio)'
+  twilio_sms: 'SMS por Twilio'
+  twilio_whatsapp: 'WhatsApp por Twilio' # Channel::TwilioSms con medium whatsapp
   web_widget: 'Chat del sitio web'
   api: 'API'
   internal: 'Interno'

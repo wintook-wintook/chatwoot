@@ -67,6 +67,21 @@ RSpec.describe Assistant::SupportTools do
       expect(report['findings'].pluck('title')).to all(end_with('(WhatsApp)'))
     end
 
+    it 'el WhatsApp de Twilio también cuenta' do
+      create(:channel_twilio_sms, account: account, medium: :whatsapp).inbox.update!(name: 'Twilio')
+      tools.turn = { question: 'revisa los canales de whatsapp que tengo' }
+      report = run('support_check', { 'checks' => ['channel'] })[:result][:reports].first
+      expect(report['findings'].pluck('title')).to include('«Twilio» (WhatsApp por Twilio)')
+      expect(report['total']).to eq(4)
+    end
+
+    it 'si no hay de ese canal lo dice, y no ofrece revisar las de otro' do
+      tools.turn = { question: '¿qué canales de telegram tengo?' }
+      outcome = run('support_check', { 'checks' => ['channel'] })
+      expect(outcome[:result][:reports].first['findings'].pluck('title')).to eq(['No tiene bandejas de Telegram a la vista'])
+      expect(outcome[:suggestions]).to be_empty
+    end
+
     it 'con el nombre entre comillas (el botón «Revisa a fondo») sí es esa bandeja' do
       tools.turn = { question: 'Revisa a fondo «Whatsapp»' }
       report = run('support_check', { 'checks' => ['channel'], 'inbox' => 'Whatsapp' })[:result][:reports].first
