@@ -35,9 +35,11 @@ class Api::V1::Accounts::DemoKitsController < Api::V1::Accounts::BaseController
   def import
     result = DemoKits::Importer.new(Current.account, kit_data, user: current_user, people: plain(params[:people]),
                                                                inboxes: plain(params[:inboxes]), source: params[:kit].presence || 'archivo').call
+    Support::ResourceStatus.ok!('demo_import', Current.account.id)
     render json: { import: import_json(result) }
   rescue JSON::ParserError, DemoKits::Importer::Error, ActiveRecord::RecordInvalid, ArgumentError => e
-    render json: { error: e.message }, status: :unprocessable_entity
+    # Agente de soporte F16: la demo se deshace completa; queda el porqué.
+    demo_failed(e)
   end
 
   def clean
@@ -74,6 +76,11 @@ class Api::V1::Accounts::DemoKitsController < Api::V1::Accounts::BaseController
   end
 
   def plain(value) = value.respond_to?(:to_unsafe_h) ? value.to_unsafe_h : value.to_h
+
+  def demo_failed(error)
+    Support::ResourceStatus.error!('demo_import', Current.account.id, error, context: params[:kit].presence || 'archivo')
+    render json: { error: error.message }, status: :unprocessable_entity
+  end
 
   def imports = DemoImport.where(account_id: Current.account.id).order(created_at: :desc).limit(50).map { |i| import_json(i) }
 

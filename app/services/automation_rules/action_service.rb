@@ -1,9 +1,13 @@
 class AutomationRules::ActionService < ActionService
+  # Agente de soporte F13: las acciones que tronaron, para la bitácora (Support::AutomationLog).
+  attr_reader :failures
+
   def initialize(rule, account, conversation)
     super(conversation)
     @rule = rule
     @account = account
     Current.executed_by = rule
+    @failures = []
   end
 
   def perform
@@ -13,6 +17,7 @@ class AutomationRules::ActionService < ActionService
       begin
         send(action[:action_name], action[:action_params])
       rescue StandardError => e
+        @failures << { action: action[:action_name], error: e.message.to_s.truncate(Support::AutomationLog::ERROR_MAX) }
         ChatwootExceptionTracker.new(e, account: @account).capture_exception
       end
     end

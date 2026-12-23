@@ -53,6 +53,19 @@ class Api::V1::Accounts::AssistantController < Api::V1::Accounts::BaseController
     render json: { error: refusal_message(e) }, status: :unprocessable_entity
   end
 
+  # Agente de soporte · F21: deshacer un arreglo hecho desde su tarjeta (24 h, solo quien lo hizo).
+  def undo
+    proposal = @thread.find_proposal(params[:id].to_s)
+    return render(json: { error: 'Propuesta no encontrada' }, status: :not_found) unless proposal && proposal['status'] == 'done'
+
+    log_id = proposal['type'] == 'support_fix' && proposal.dig('result', 'fix_log_id')
+    result = executor.call('support_fix_undo', { 'fix_log_id' => log_id })
+    @thread.update_proposal!(proposal['id'], result: proposal['result'].merge(result))
+    render json: { proposal: @thread.find_proposal(proposal['id']) }
+  rescue Assistant::Executor::Refused => e
+    render json: { error: refusal_message(e) }, status: :unprocessable_entity
+  end
+
   def cancel
     proposal = find_proposal
     return if performed?

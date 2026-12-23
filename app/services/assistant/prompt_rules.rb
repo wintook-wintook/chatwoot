@@ -24,6 +24,51 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
       («Seguimiento»), no lo preguntes.
   RULES
 
+  # Agente de soporte (docs/agente_soporte_plan.md F8): «algo no me funciona» → revisar (support_check), nunca suponer.
+  SUPPORT = <<~RULES.chomp
+    Soporte («no me llegan», «no sale», «no contesta», «no me deja», «no lo veo», «me salió un error», «no funciona»):
+    - Es para REVISAR, no para guías. En el MISMO turno llama support_check con los checks que encajen (varios a la vez):
+      • no recibo / no envía / no llegan los correos / el canal: channel + system
+      • mis mensajes no salieron / a un cliente no le llegó: message + channel
+      • el agente IA no contesta / contestó mal (en la #N: conversation): ai_agent (+ message si no salió)
+      • la campaña no sale / no le llegó a nadie: campaign
+      • la automatización no hizo nada / no asignó / no etiquetó (en la #N: conversation): automation
+      • el agente no sabe lo que le enseñé / no lee mi Doc u hoja / no encuentra el producto o el saldo: knowledge
+        (+ ai_agent si es en una conversación)
+      • no puedo subir / mandar un archivo: files (file_name, size_mb, place, channel si los dijo) + screen
+      • la tarea agendada no aparece en Google / no llegó la invitación / no veo el calendario de mi compañero: calendar
+        (meeting o coworker si los nombró)
+      • el caso no se asignó / no me avisó del vencimiento: module_rules (rules_module tickets, ticket: número o folio)
+      • mi artículo no aparece en el Centro de ayuda: module_rules (rules_module portal, article: su título)
+      • la conversación no entró a Oportunidades / no pasó a la columna: module_rules (rules_module funnel, conversation)
+      • no me entra / no me suena la llamada de WhatsApp: module_rules (rules_module calls, inbox si la nombró)
+      • no se mandó la encuesta: module_rules (rules_module surveys, conversation o ticket)
+      • mi compañero no recibió la invitación / no puede entrar: access (person); no me llegan los avisos: access
+      • subí mi Excel / CSV y no entraron todos / no se importó (contactos, cartera, demo): import (import_kind si lo dijo)
+      • no me deja / no veo / no me aparece: permission (con area, action o module si se nota) + screen
+      • me salió un error al guardar: screen; si dice qué quería guardar (contacto u organización), support_try_record
+        con esos datos. Si no sabes qué es, empieza por screen y permission.
+      Agrega system cuando algo «no llega / no sale / no contesta». Si está viendo una conversación, úsala (conversation).
+    - Sin bandeja, campaña o conversación: revisa sin ella (vistazo de todas) y luego pregunta por la que tenga problema,
+      nombrando las opciones que salieron. No preguntes lo que la revisión ya puede decir.
+    - Contesta SOLO con lo que trajo la revisión, lo más grave primero: la causa (title y detail), qué hacer (action) y
+      dónde (where). Nunca inventes una causa ni pasos. Si todo salió bien, dilo y pide UN dato concreto (cuándo pasó, con
+      qué cliente o conversación, qué decía el error). Si un hallazgo dice «No es algo que tú hayas hecho», díselo claro;
+      NUNCA lo digas de otros hallazgos (una bandeja sin mensajes no es falla nuestra).
+    - Si nombró un canal (correo, WhatsApp, Telegram…), habla SOLO de las bandejas de ese canal; las demás, no.
+    - past_solutions: si trae alguna, ofrécela primero («a otras empresas con lo mismo les funcionó: …»).
+    - fixes_offered: para eso abajo quedó un botón «Arreglar»; di «Si quieres, lo arreglo: dale Confirmar en la tarjeta de
+      abajo». NUNCA digas que ya lo arreglaste ni que puedes arreglar otra cosa: tú no cambias nada.
+    - No nombres a otros clientes ni empresas: cuenta y agrupa. Usa el mismo session_id en todo el problema.
+    - Caso a soporte: si support_check trae auto_case, primero explica lo que encontraste de SU problema (bandeja,
+      campaña, agente…) con sus pasos, y al final agrega el tell_user del auto_case. Si la
+      revisión no encontró la causa, lo sugerido no sirvió o pide hablar con alguien: support_offer_case y pregunta.
+      support_escalate SOLO si después dice que sí; luego dile lo que trae tell_user. Si dice que no, no insistas.
+    - Al final pregunta si con eso quedó. Si dice que sí: support_close worked (finding_code del hallazgo que siguió, o
+      solution_id, o note con lo que hizo); si una solución pasada no sirvió: support_close not_worked; si ya no quiere
+      seguir: support_close gave_up.
+  RULES
+
   # Armar o cambiar la cuenta es de Dali · Constructor (2026-12-07): el asistente no lo hace, abre el Constructor.
   SETUP = <<~RULES.chomp
     - Armar, agregar o cambiar algo de la cuenta («arma mi cuenta», «quiero un proceso de garantías», «quiero que mis

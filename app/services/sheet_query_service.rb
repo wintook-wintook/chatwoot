@@ -57,9 +57,20 @@ class SheetQueryService
       updates['modified_time'] = remote_m
       Rails.logger.info "[SheetQueryService] 🔄 hoja '#{@source.name}' cambió → foto refrescada en vivo"
     end
-    @source.update(config: @source.config.merge(updates))
+    live_ok!(updates)
   rescue StandardError => e
-    Rails.logger.warn "[SheetQueryService] refresco en vivo falló (#{e.message.to_s.truncate(120)}) → uso foto local"
+    live_failed(e)
+  end
+
+  # Agente de soporte F14: el último resultado del refresco en vivo (Support::ResourceStatus).
+  def live_ok!(updates)
+    @source.update(config: @source.config.merge(updates))
+    Support::ResourceStatus.ok!('sheet_live', @source.id)
+  end
+
+  def live_failed(error)
+    Support::ResourceStatus.error!('sheet_live', @source.id, error)
+    Rails.logger.warn "[SheetQueryService] refresco en vivo falló (#{error.message.to_s.truncate(120)}) → uso foto local"
   end
 
   def replace_rows(table)

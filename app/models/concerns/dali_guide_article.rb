@@ -7,7 +7,9 @@
 # - Un artículo nuevo creado desde la pantalla recibe slug «kontrolya-<clave>» y su guide_key,
 #   para que Dali lo encuentre y dé su enlace (GuidePublisher.article_url).
 # - areas y pages solo aceptan valores que existen (AccessRole::AREAS, Assistant::Pages::MAP).
-# - Su contenido puede llegar a MAX_CONTENT caracteres; los demás artículos siguen con el tope general
+# - Los artículos traídos del foro (ArticleForumSource) viven en este portal pero NO son guías: no reciben
+#   slug «kontrolya-…» ni guide_key (si no, Dali los leería como guías y el publicador los archivaría).
+# - Su contenido (guías y foro) puede llegar a MAX_CONTENT caracteres; los demás artículos siguen con el tope general
 #   (ApplicationRecord#validate_content_length, 20,000).
 # - guide_key y sources no se editan desde la pantalla (ver Api::V1::Accounts::ArticlesController).
 module DaliGuideArticle
@@ -30,7 +32,7 @@ module DaliGuideArticle
   end
 
   def dali_guide?
-    self.class.dali_portal?(portal)
+    self.class.dali_portal?(portal) && !forum_article?
   end
 
   def dali_guide_key
@@ -40,7 +42,7 @@ module DaliGuideArticle
   private
 
   def validate_content_length(column)
-    return super unless column.name == 'content' && dali_guide?
+    return super unless column.name == 'content' && self.class.dali_portal?(portal)
     return if content.to_s.length <= MAX_CONTENT
 
     errors.add(:content, "is too long (maximum is #{MAX_CONTENT} characters)")

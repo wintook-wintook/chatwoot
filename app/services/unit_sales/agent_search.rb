@@ -110,20 +110,22 @@ class UnitSales::AgentSearch
     scope
   end
 
-  # Sin resultados: lo más parecido, un paso a la vez, diciendo qué se aflojó.
+  # Sin resultados: lo más parecido, un paso a la vez, diciendo qué se aflojó. Las palabras se sueltan de una en una
+  # (Motor2 2026-12-22): «jetta blanco» sin un Jetta blanco da los Jetta de otro color, no las primeras del inventario.
   def loosen(query)
-    steps.each_with_object([]) do |step, relaxed|
-      note = send(step, query)
-      next unless note
-
-      relaxed << note
-      scope = relation(query)
-      return [scope, relaxed] if scope.exists?
+    relaxed = []
+    steps.each do |step|
+      while (note = send(step, query))
+        relaxed << note
+        scope = relation(query)
+        return [scope, relaxed] if scope.exists?
+        break unless step == :drop_word
+      end
     end
     [relation(query), []]
   end
 
-  def steps = %i[drop_unknown widen_price widen_years drop_words]
+  def steps = %i[drop_unknown widen_price widen_years drop_word]
 
   # Lo que no existe en el inventario, o ya se vendió o apartó.
   def drop_unknown(query)
@@ -155,13 +157,20 @@ class UnitSales::AgentSearch
     "años cercanos (±#{YEAR_SLACK})"
   end
 
-  def drop_words(query)
-    return if query[:tokens].empty? && query[:values].empty?
+  # Suelta la palabra que más unidades comparten (el color, «automático»): la que queda es la que dice qué busca
+  # (la marca o el modelo). Con un empate, la última que dijo.
+  def drop_word(query)
+    words = query[:tokens] + query[:values]
+    return if words.empty?
 
-    dropped = query[:tokens] + query[:values]
-    query[:tokens] = []
-    query[:values] = []
-    "sin «#{dropped.join(' ')}»"
+    word = words.reverse.max_by { |w| available_with(w) }
+    query[:tokens] -= [word]
+    query[:values] -= [word]
+    "sin «#{word}»"
+  end
+
+  def available_with(word)
+    InventoryUnit.available.where(account_id: @account.id).where("#{SEARCHABLE} LIKE ?", "%#{like(word)}%").count
   end
 
   def year_key?(key) = @types.any? { |t| (f = t.field(key)) && ContactTrackings::SheetNumbers.kind(f['label']) == :year }

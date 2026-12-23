@@ -42,6 +42,7 @@ export default {
       showAddHookModal: false,
       showDeleteConfirmationPopup: false,
       selectedHook: {},
+      editingHook: null, // 2026-12-18: la integración conectada que se edita
       alertMessage: '',
     };
   },
@@ -74,10 +75,16 @@ export default {
   },
   methods: {
     openAddHookModal() {
+      this.editingHook = null;
+      this.showAddHookModal = true;
+    },
+    openEditHookModal(hook) {
+      this.editingHook = hook;
       this.showAddHookModal = true;
     },
     hideAddHookModal() {
       this.showAddHookModal = false;
+      this.editingHook = null;
     },
     openDeletePopup(response) {
       this.showDeleteConfirmationPopup = true;
@@ -88,7 +95,10 @@ export default {
     },
     async webhookDelete(selectedHook) {
       // Verificar si es CRM Zeus y tiene webhook_id en settings
-      if (selectedHook.app_id === 'crmzeus' && selectedHook.settings?.webhook_id) {
+      if (
+        selectedHook.app_id === 'crmzeus' &&
+        selectedHook.settings?.webhook_id
+      ) {
         try {
           const webhookId = selectedHook.settings.webhook_id;
           console.log(`🗑️ Eliminando webhook ID: ${webhookId} para CRM Zeus`);
@@ -100,7 +110,9 @@ export default {
           throw error; // Re-lanzar para que lo maneje confirmDeletion
         }
       } else {
-        console.log(`ℹ️ No es CRM Zeus o no tiene webhook_id, saltando eliminación de webhook`);
+        console.log(
+          `ℹ️ No es CRM Zeus o no tiene webhook_id, saltando eliminación de webhook`
+        );
       }
     },
     async confirmDeletion() {
@@ -128,26 +140,50 @@ export default {
 
 <template>
   <div class="overflow-auto p-4 max-w-full my-auto flex flex-wrap h-full">
-    <woot-button v-if="showAddButton" color-scheme="success" class-names="button--fixed-top" icon="add-circle"
-      @click="openAddHookModal">
+    <woot-button
+      v-if="showAddButton"
+      color-scheme="success"
+      class-names="button--fixed-top"
+      icon="add-circle"
+      @click="openAddHookModal"
+    >
       {{ $t('INTEGRATION_APPS.ADD_BUTTON') }}
     </woot-button>
     <div v-if="showIntegrationHooks" class="w-full">
       <div v-if="isIntegrationMultiple">
-        <MultipleIntegrationHooks :integration-id="integrationId" @delete="openDeletePopup" />
+        <MultipleIntegrationHooks
+          :integration-id="integrationId"
+          @delete="openDeletePopup"
+        />
       </div>
 
       <div v-if="isIntegrationSingle">
-        <SingleIntegrationHooks :integration-id="integrationId" @add="openAddHookModal" @delete="openDeletePopup" />
+        <SingleIntegrationHooks
+          :integration-id="integrationId"
+          @add="openAddHookModal"
+          @edit="openEditHookModal"
+          @delete="openDeletePopup"
+        />
       </div>
     </div>
 
     <woot-modal :show.sync="showAddHookModal" :on-close="hideAddHookModal">
-      <NewHook :integration-id="integrationId" @close="hideAddHookModal" />
+      <NewHook
+        :key="editingHook ? `edit${editingHook.id}` : 'new'"
+        :integration-id="integrationId"
+        :hook="editingHook"
+        @close="hideAddHookModal"
+      />
     </woot-modal>
 
-    <woot-delete-modal :show.sync="showDeleteConfirmationPopup" :on-close="closeDeletePopup"
-      :on-confirm="confirmDeletion" :title="deleteTitle" :message="deleteMessage" :confirm-text="confirmText"
-      :reject-text="cancelText" />
+    <woot-delete-modal
+      :show.sync="showDeleteConfirmationPopup"
+      :on-close="closeDeletePopup"
+      :on-confirm="confirmDeletion"
+      :title="deleteTitle"
+      :message="deleteMessage"
+      :confirm-text="confirmText"
+      :reject-text="cancelText"
+    />
   </div>
 </template>

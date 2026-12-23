@@ -38,8 +38,8 @@ class Assistant::Tools
   # Calendario de obligaciones (S2), análisis de conversaciones (Informes) y lo de quien dirige.
   include Assistant::ObligationTools, Assistant::AnalysisTools, Assistant::ManagerTools, Assistant::RouteTools, Assistant::SurveyTools # rubocop:disable Style/MixinGrouping
   include Assistant::ClientFileTools # expediente del cliente (2026-12-10)
-  # Liga al expediente, Tablero de control (2026-12-11) y cómo está la cuenta: módulos, IA y topes (2026-12-16).
-  include Assistant::ClientLinkTools, Assistant::BiTools, Assistant::AccountStatusTools # rubocop:disable Style/MixinGrouping
+  # Liga al expediente, Tablero de control (2026-12-11), cómo está la cuenta: módulos, IA y topes (2026-12-16) y soporte (F8).
+  include Assistant::ClientLinkTools, Assistant::BiTools, Assistant::AccountStatusTools, Assistant::SupportTools # rubocop:disable Style/MixinGrouping
 
   LIST_LIMIT = 6
   ACTIVITY_LINES = 15
@@ -71,7 +71,7 @@ class Assistant::Tools
   def call(name, args)
     args = (args || {}).stringify_keys
     return sales_tool(name, args) if SALES_TOOLS.include?(name)
-    return public_send(name, args) if (NAVIGATION_TOOLS + BI_TOOLS).include?(name) # BI: Assistant::BiTools (con tarjeta)
+    return public_send(name, args) if (NAVIGATION_TOOLS + BI_TOOLS + SUPPORT_TOOLS).include?(name) # BI con tarjeta; soporte con sugerencias
     return { result: public_send("tool_#{name}", args) } if READ_TOOLS.include?(name)
     return proposal(name.delete_prefix('propose_'), args) if PROPOSAL_TOOLS.include?(name)
 

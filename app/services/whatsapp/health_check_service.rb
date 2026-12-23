@@ -109,7 +109,8 @@ class Whatsapp::HealthCheckService
 
   # ---------- R3 · último mensaje recibido ----------
   def check_last_incoming
-    last = @inbox.messages.incoming.maximum(:created_at)
+    last = Support::LastMessage.new(@inbox).at(:incoming)
+    return add(:last_incoming, :receive, :unknown) if last == :unknown
     return add(:last_incoming, :receive, :warn, variant: :never) unless last
 
     add(:last_incoming, :receive, last < STALE_INCOMING.ago ? :warn : :ok, ago: ago_text(last))

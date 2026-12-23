@@ -37,4 +37,12 @@ RSpec.describe 'Demo kits API' do
     post "#{url}/preview", params: { data: { hola: 1 } }, headers: admin.create_new_auth_token, as: :json
     expect(response).to have_http_status(:unprocessable_entity)
   end
+
+  it 'si no se importa, queda el porqué para el agente de soporte (F16)' do
+    post "#{url}/import", params: { data: { hola: 1 } }, headers: admin.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(Support::ResourceStatus.read('demo_import', account.id)).to include('error' => include('kit de demo'))
+  ensure
+    Redis::Alfred.delete(Support::ResourceStatus.key('demo_import', account.id))
+  end
 end

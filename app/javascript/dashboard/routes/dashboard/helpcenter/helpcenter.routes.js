@@ -9,7 +9,13 @@ const EditPortalBasic = () => import('./pages/portals/EditPortalBasic.vue');
 const EditPortalCustomization = () =>
   import('./pages/portals/EditPortalCustomization.vue');
 const EditPortalLocales = () => import('./pages/portals/EditPortalLocales.vue');
+const EditPortalCommunity = () =>
+  import('./pages/portals/EditPortalCommunity.vue');
+// Artículos traídos del foro (docs/foro_a_centro_ayuda_plan.md F0).
+const EditPortalForum = () => import('./pages/portals/EditPortalForum.vue');
 const ShowPortal = () => import('./pages/portals/ShowPortal.vue');
+const PortalCommunityModeration = () =>
+  import('./pages/portals/PortalCommunityModeration.vue');
 const PortalDetails = () => import('./pages/portals/PortalDetails.vue');
 const PortalCustomization = () =>
   import('./pages/portals/PortalCustomization.vue');
@@ -84,6 +90,15 @@ const portalRoutes = [
     component: ShowPortal,
   },
   {
+    // Centro de ayuda · Comunidad (F2): moderación de comentarios.
+    path: getPortalRoute(':portalSlug/community'),
+    name: 'portal_community_moderation',
+    meta: {
+      permissions: ['administrator', 'agent', 'knowledge_base_manage'],
+    },
+    component: PortalCommunityModeration,
+  },
+  {
     path: getPortalRoute(':portalSlug/edit'),
     meta: {
       permissions: ['administrator', 'agent', 'knowledge_base_manage'],
@@ -112,6 +127,22 @@ const portalRoutes = [
         component: EditPortalLocales,
         meta: {
           permissions: ['administrator', 'knowledge_base_manage'],
+        },
+      },
+      {
+        path: 'community',
+        name: 'edit_portal_community',
+        component: EditPortalCommunity,
+        meta: {
+          permissions: ['administrator', 'knowledge_base_manage'],
+        },
+      },
+      {
+        path: 'forum',
+        name: 'edit_portal_forum',
+        component: EditPortalForum,
+        meta: {
+          permissions: ['administrator'],
         },
       },
       {

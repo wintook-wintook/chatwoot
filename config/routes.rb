@@ -723,6 +723,7 @@ Rails.application.routes.draw do
             post :push_subscription
             post 'proposals/:id/confirm', action: :confirm
             post 'proposals/:id/cancel', action: :cancel
+            post 'proposals/:id/undo', action: :undo # agente de soporte F21: deshacer un arreglo
           end
           resources :case_tickets, only: [:index, :show, :create, :update] do
             # Plan-Trabajo-Campo R1 — reporte de servicio de la orden de trabajo
@@ -1496,6 +1497,15 @@ Rails.application.routes.draw do
             resources :articles do
               post :reorder, on: :collection
             end
+            resources :comments, controller: 'portal_comments', only: [:index, :update] # Centro de ayuda · Comunidad (F2)
+            resources :article_feedbacks, only: [:index] # Centro de ayuda · Comunidad (F3)
+            resources :chat_questions, controller: 'portal_chat_questions', only: [:index, :update] # Comunidad (F6)
+            resources :support_solutions, controller: 'portal_support_solutions', only: [:index, :update] # Agente de soporte F12
+            # Artículos traídos del foro (docs/foro_a_centro_ayuda_plan.md F0)
+            resource :forum, controller: 'portal_forums', only: [:show, :update] do
+              post :test
+              post :run
+            end
           end
 
           resources :upload, only: [:create]
@@ -1671,12 +1681,27 @@ Rails.application.routes.draw do
 
   get 'hc/:slug', to: 'public/api/v1/portals#show'
   get 'hc/:slug/sitemap.xml', to: 'public/api/v1/portals#sitemap'
+  get 'hc/:slug/chat', to: 'public/api/v1/portals/chats#show' # Centro de ayuda · Comunidad (F5): antes de :locale
   get 'hc/:slug/:locale', to: 'public/api/v1/portals#show'
   get 'hc/:slug/:locale/articles', to: 'public/api/v1/portals/articles#index'
   get 'hc/:slug/:locale/categories', to: 'public/api/v1/portals/categories#index'
   get 'hc/:slug/:locale/categories/:category_slug', to: 'public/api/v1/portals/categories#show'
   get 'hc/:slug/:locale/categories/:category_slug/articles', to: 'public/api/v1/portals/articles#index'
   get 'hc/:slug/articles/:article_slug', to: 'public/api/v1/portals/articles#show'
+  # Centro de ayuda · Comunidad (F1): comentarios por artículo e identidad por correo en portales de clientes.
+  get 'hc/:slug/articles/:article_slug/comments', to: 'public/api/v1/portals/comments#index'
+  post 'hc/:slug/articles/:article_slug/comments', to: 'public/api/v1/portals/comments#create'
+  post 'hc/:slug/articles/:article_slug/comments/:id/vote', to: 'public/api/v1/portals/community_votes#vote'
+  post 'hc/:slug/articles/:article_slug/feedback', to: 'public/api/v1/portals/community_votes#feedback'
+  post 'hc/:slug/community/code', to: 'public/api/v1/portals/community_identities#code'
+  post 'hc/:slug/community/verify', to: 'public/api/v1/portals/community_identities#verify'
+  delete 'hc/:slug/community/identity', to: 'public/api/v1/portals/community_identities#destroy'
+  post 'hc/:slug/chat/messages', to: 'public/api/v1/portals/chats#create'
+  post 'hc/:slug/chat/messages/:id/rating', to: 'public/api/v1/portals/chats#rate'
+  post 'hc/:slug/chat/messages/:id/retry', to: 'public/api/v1/portals/chats#try_again' # con 👎, otra respuesta
+  post 'hc/:slug/chat/messages/:id/fixes/:fix_id/confirm', to: 'public/api/v1/portals/chat_fixes#confirm' # soporte F23
+  post 'hc/:slug/chat/messages/:id/fixes/:fix_id/undo', to: 'public/api/v1/portals/chat_fixes#undo' # soporte F23
+  post 'hc/:slug/chat/restart', to: 'public/api/v1/portals/chats#restart' # «Nueva conversación»
 
   # ----------------------------------------------------------------------
   # @tickets_cases — User Portal (P1): superficie pública del cliente (estilo osTicket).

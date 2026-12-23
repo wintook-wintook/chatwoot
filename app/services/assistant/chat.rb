@@ -41,14 +41,14 @@ class Assistant::Chat < Cases::Ai::BaseService
     cards = []
     suggestions = []
     content = run([{ role: 'system', content: system_prompt }, *history, { role: 'user', content: text.to_s }]) do |outcome|
-      proposals << outcome[:proposal] if outcome[:proposal]
+      proposals.concat([outcome[:proposal], *outcome[:proposals]].compact) # F19 soporte: también las tarjetas «Arreglar»
       navigate ||= outcome[:navigate]
       cards << outcome[:card] if outcome[:card]
       suggestions.concat(Array(outcome[:suggestions]))
     end
     @thread.add_message(role: 'assistant', content: final_text(content, proposals),
                         proposals: proposals, navigate: navigate, cards: cards.first(MAX_CARDS),
-                        suggestions: suggestions.uniq.first(MAX_SUGGESTIONS), **turn_notes)
+                        suggestions: @tools.support_final_suggestions(suggestions.uniq).first(MAX_SUGGESTIONS), **turn_notes)
   end
 
   private
@@ -195,7 +195,9 @@ class Assistant::Chat < Cases::Ai::BaseService
     - Al usuario nómbrale los registros por su folio o nombre (OPB-00003, «Mario Pérez»), nunca por su id interno.
     - No hagas acciones masivas (a muchos clientes a la vez): di que eso todavía no lo puedes hacer.
 
-    Cómo se usa la plataforma («¿cómo creo…?», «¿dónde veo…?», «¿para qué sirve…?», «¿por qué no me deja…?»):
+    #{Assistant::PromptRules::SUPPORT}
+
+    Cómo se usa la plataforma («¿cómo creo…?», «¿dónde veo…?», «¿para qué sirve…?»):
     - En el MISMO turno: search_guides con las palabras del usuario, read_guide (con su `key`) de la que encaje y contesta
       con los pasos. Nunca ofrezcas «abrir la guía» ni preguntes si la quiere: dale la respuesta. Contesta SOLO con lo
       que dice la guía: nunca inventes menús, botones, pantallas, pasos ni tiendas de apps (Kontrolya no está en Play
