@@ -24,14 +24,17 @@ module PortalCommunity::DaliTools
   # F2
   PERSON = D.fn('hablar_con_persona',
                 'Pide hablar con una persona, un asesor o soporte, o que levantes un caso o ticket. Le pregunta si le pasa la ' \
-                'plática al equipo de soporte. Después de llamarla no contestes nada más.', {}).freeze
+                'plática al equipo de soporte. También cuando tú no puedes revisar lo que reporta: dilo en motivo. Después de ' \
+                'llamarla no contestes nada más.',
+                { motivo: D.str('Una frase para la persona con lo que no puedes revisar; omítelo si ella pidió a alguien') }).freeze
   # F3
   FACTS = D.fn('mi_cuenta',
-               'Trae CÓMO ESTÁ CONFIGURADO algo de su cuenta (solo lectura, con sus permisos). tema: mis_empresas (en cuáles ' \
+               'Trae QUÉ TIENE su cuenta (cuántas y cuáles campañas, bandejas, usuarios, agentes IA, equipos, etiquetas) y CÓMO ESTÁ ' \
+               'CONFIGURADO cada uno (solo lectura, con sus permisos). tema: mis_empresas (en cuáles ' \
                'está y su rol), usuarios (los agentes o usuarios de su equipo, con su rol), bandeja (un canal: horario, saludo, ' \
                'número, colaboradores, quién la atiende), conversacion (estado, asignado, equipo, etiquetas; nombre = su ' \
                'número), campana (estado, fechas, bandeja, tope), agente_ia (objetivo, bandejas, motor), equipos, etiquetas. ' \
-               'Sin nombre trae la lista. Si algo FALLA no es esta: usa diagnosticar_canal o support_check.',
+               'Sin nombre trae el total y la lista. Si algo FALLA no es esta: usa diagnosticar_canal o support_check.',
                { tema: { type: 'string', enum: FACT_TOPICS }, nombre: D.str('Nombre, id o número de lo que pregunta, si lo dijo') },
                %w[tema]).freeze
   # F7

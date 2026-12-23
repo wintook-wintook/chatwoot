@@ -44,6 +44,6 @@ class Support::Checks::ScreenErrors
 
   def none(days)
     Support::Finding.new(code: 'screen.none', status: 'ok', title: "No te salió ningún error en los últimos #{days} días",
-                         detail: 'Si algo no te funcionó, cuéntame qué hacías y lo reviso de otra forma.')
+                         detail: 'Solo quiere decir que no salió un aviso de error; no comprueba si un dato, un total o una gráfica está bien.')
   end
 end

@@ -8,7 +8,7 @@ module Assistant::SupportMoreChecks
   # Diagnóstico de una conversación (docs/soporte_diagnostico_conversacion_plan.md): todo lo que la tocó, de una vez.
   def support_run_conversation(args)
     check = support_check_of(Support::Checks::Conversation)
-    report = check.call(conversation: args['conversation'])
+    report = check.call(conversation: args['conversation'], about: support_problem_text(args))
     @support_conversation = check.find(args['conversation'])
     report
   end

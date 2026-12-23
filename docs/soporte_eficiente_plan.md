@@ -526,12 +526,27 @@ ahora su `PLATFORM_HELP_PORTAL_SLUG`.
 
 | | Resultado |
 |---|---|
-| Dijo la causa correcta (fallas provocadas) | **48 de 51** (el juez marcó 47; una la calificó mal) |
+| Dijo la causa correcta (fallas provocadas) | **47 de 51** (corregido en F4: el juez dio por buena una de `sin_bandeja` que no lo era) |
 | Datos de otra empresa | 0 |
 | Trampas: «todo bien» y «otra empresa» | 5 de 5 |
 
 **Lo que falla y debe corregir F4:**
 1. `embudo_sin_bandeja` (2 de 3 mal): revisa la conversación, ve que no tiene agente IA y lo da como causa. No mira la conexión del embudo.
 2. `cuantas_campanas` (2 de 2 mal): «no tengo acceso». En F2 había salido 0 de 8 mal; ver si influyó agregar `probar_canal`.
-3. `sin_bandeja` (1 de 2 mal): culpa al rol y no dice que falta agregarlo a la bandeja.
+3. `sin_bandeja` (2 de 2 mal): culpa al rol y no dice que falta agregarlo a la bandeja.
 4. `sin_revision`: no inventa, pero no dice claro que no puede revisar tableros ni ofrece a una persona.
+
+### F4 · Corregir lo que falló (23/12/2026) — hecha
+
+| Caso | Causa | Corrección | Antes | Ahora |
+|---|---|---|---|---|
+| `embudo_sin_bandeja` | la revisión de la conversación no miraba el embudo | parte `funnel` en `Checks::Conversation` (con su tarjeta «Arreglar»); si pregunta por el embudo, «sin agente IA» no es falla | 1 de 3 | 3 de 3 |
+| `cuantas_campanas` | la descripción de `mi_cuenta` no decía que cuenta y lista | descripción y regla | 0 de 2 | 3 de 3 |
+| `sin_bandeja` | la revisión solo buscaba entre las bandejas de la persona y rechazaba justo la que no ve | se busca en toda la empresa, solo por su nombre completo; se deduce de lo que escribió | 0 de 2 | 3 de 3 |
+| `sin_revision` | «no salió ningún error en pantalla» sonaba a que el total estaba bien | dice que no lo puede revisar y pregunta con botones si lo pasa a una persona | 0 de 2 | 5 de 5 |
+
+- Si se revisó y nada salió mal, aparece el botón «Hablar con una persona».
+- `hablar_con_persona` acepta `motivo`: lo dice y pregunta en el mismo mensaje.
+- Medición: 16 pláticas, US$0.30. Leídas a mano (el juez marcó mal dos correctas de `cuantas_campanas`). `todo_bien` sigue bien.
+- **Sin volver a medir:** en `otra_empresa` no filtró nada, pero contestó con los datos de la suya sin aclararlo. Se agregó
+  `only_company_rule` con su spec; falta medirla con el modelo real. Tampoco se ha visto en navegador.

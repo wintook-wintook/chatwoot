@@ -10,6 +10,11 @@ module PortalCommunity::DaliPromptRules
     - Pide probar un canal, mandar o recibir un mensaje de prueba, o quiere estar seguro de que un canal sirve: probar_canal. No
       digas que no puedes hacer pruebas; tú no mandas nada, la persona la empieza con un botón.
   RULES
+  # Decía «no encontré errores en pantalla» de una suma mal hecha, como si estuviera bien (banco F0, 23/12/2026).
+  NOT_COVERED_RULE = <<~RULES.strip.freeze
+    - Dice que un número, total, gráfica, tablero o informe está MAL: ninguna revisión comprueba cálculos. Llama
+      hablar_con_persona con motivo: que eso no lo puedes revisar desde aquí, sin dar una causa.
+  RULES
 
   private
 
@@ -23,7 +28,8 @@ module PortalCommunity::DaliPromptRules
 
   # F2: sus otras empresas, para que «¿y en Acme?» ofrezca el cambio en vez de contestar con los datos de esta.
   def company_rule(member)
-    return '' unless member && memberships.many?
+    return '' unless member
+    return only_company_rule(member) unless memberships.many?
 
     if @switched
       return "- Aceptó cambiar a «#{member.account.name}» y el sistema YA lo hizo: contesta su mensaje para esta empresa. Si solo pedía " \
@@ -33,6 +39,12 @@ module PortalCommunity::DaliPromptRules
     names = company_offer.others.first(MAX_OTHERS).map { |other| "«#{company_offer.label(other)}»" }.join(', ')
     "- Esta plática es SOLO de «#{member.account.name}». También está en: #{names}. Si pregunta por algo de una de ellas («¿y en …?») o " \
       "pide cambiarse, llama cambiar_empresa y no contestes nada más; no des datos de otra empresa.\n"
+  end
+
+  # Preguntó por la empresa Beta y le contestó con las campañas de la suya, sin aclararlo (banco F4, 23/12/2026).
+  def only_company_rule(member)
+    "- Solo puedes ver «#{member.account.name}», su única empresa. Si pregunta por los datos de otra empresa, NO consultes nada: dile " \
+      "que no puedes verlos porque no pertenece a ella; no contestes con los de «#{member.account.name}».\n"
   end
 
   # Recién cambió de empresa: «¿y aquí?» se refiere a lo que preguntó antes. Solo su pregunta; lo que se contestó de la

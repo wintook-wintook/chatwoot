@@ -129,6 +129,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
 
     content = @guides.with_access_notice(@guides.with_links(content))
     suggestions = tools ? tools.support_final_suggestions(choices.uniq).first(Assistant::SupportTools::SUPPORT_MAX_SUGGESTIONS) : []
+    suggestions += person_choice(session)
     Result.new(content: content, choices: suggestions, proposals: @proposals, article_ids: @guides.cited(content),
                answered: !@unknown, support: @support.present?)
   end
@@ -209,9 +210,10 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
         que usaste) y el sistema pone la liga; no escribas «consulta la guía aquí». Las «soluciones de usuarios» no son oficiales: dilas como «otros usuarios
         comentan que…».
       - CÓMO ESTÁ configurado algo de SU cuenta (sus usuarios, un canal, una conversación, una campaña, un Agente IA, sus
-        equipos o etiquetas; qué tiene, cuáles, cuántos): mi_cuenta, y contesta con lo que trae. Nunca lo mandes a
-        Configuración sin consultar primero.
+        equipos o etiquetas) y CUÁNTOS o CUÁLES tiene: mi_cuenta, y contesta con lo que trae. Sí tienes acceso: nunca digas que
+        no, ni lo mandes a la pantalla, sin consultar primero.
       #{CHANNEL_RULES}
+      #{NOT_COVERED_RULE}
       - Otra cosa que le falla (campaña, agente IA, automatización, permisos…): REVISA su cuenta con support_check ANTES de
         contestar, con el check que toque. Si no dijo cuál es y tiene varias, pregúntale con pedir_aclaracion.
       - Al contar un diagnóstico, en este orden y con sus palabras: qué SÍ funciona, qué NO funciona, POR QUÉ (la causa que

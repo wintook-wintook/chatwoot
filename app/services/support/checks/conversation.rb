@@ -8,13 +8,15 @@
 #   automatizaciones  las que corrieron ahí, las que fallaron y las que no se cumplieron (Support::AutomationLog)
 #   el canal          los problemas de su bandeja, a fondo (Support::Checks::Channels)
 #   la cita y los casos que salieron de ella
-#   Support::Checks::Conversation.new(account:, user:, grant:, zone:).call(conversation: 407)
+#   el embudo         si preguntó por él, por qué no entró o no avanzó (Support::Checks::Rules::Funnel); si no, solo dónde está
+#   Support::Checks::Conversation.new(account:, user:, grant:, zone:).call(conversation: 407, about: 'no entró a mi embudo')
 # Solo si la persona ve esa conversación. Una parte que truena o a la que no tiene permiso no tumba a las demás.
 class Support::Checks::Conversation
   DAYS = 30
   WAITING_AFTER = 3.minutes
   BROKEN = %w[invalid error].freeze
-  PARTS = %i[state messages ai_agent campaign automations channel appointment cases].freeze
+  PARTS = %i[state funnel messages ai_agent campaign automations channel appointment cases].freeze
+  FUNNEL_TOPIC = /embudo|oportunidades|kanban|pipeline|prospecto/i
   # Del diagnóstico de la campaña, lo que afecta a cualquiera de sus conversaciones (no los totales de envíos y omitidos).
   CAMPAIGN_CODES = /\Acampaign\.(?:saved|paused_|window_closed|no_inbox|template_not_approved)/
 
@@ -26,7 +28,9 @@ class Support::Checks::Conversation
     @zone = zone
   end
 
-  def call(conversation:)
+  # about: lo que dijo que falla, para revisar a fondo esa parte.
+  def call(conversation:, about: nil)
+    @funnel_asked = FUNNEL_TOPIC.match?(about.to_s)
     @conversation = find(conversation)
     findings = PARTS.flat_map { |part| part_findings(part) }.compact
     Support::Report.new(check: 'conversation', target: "Conversación ##{@conversation.display_id}", findings: findings)
@@ -100,12 +104,28 @@ class Support::Checks::Conversation
 
   def ai_agent
     findings = Support::Checks::AiAgent.new(**@scope).call(conversation_id: @conversation.display_id).findings
-    if by_people? && findings.any? { |item| item.code == 'ai_agent.conversation.no_agent' }
-      return finding('by_people', 'ok', 'Agente IA: ninguno la atiende; la lleva una persona del equipo',
-                     detail: 'Solo es una falla si esperabas que contestara la IA.')
-    end
+    return without_agent if (@funnel_asked || by_people?) && findings.any? { |item| item.code == 'ai_agent.conversation.no_agent' }
 
     findings.map { |item| from('Agente IA', item) }
+  end
+
+  def without_agent
+    title = by_people? ? 'Agente IA: ninguno la atiende; la lleva una persona del equipo' : 'Agente IA: ninguno la atiende'
+    detail = 'Solo es una falla si esperabas que contestara la IA.'
+    detail += ' No tiene que ver con entrar al embudo.' if @funnel_asked
+    finding('by_people', 'ok', title, detail: detail)
+  end
+
+  # Culpaba a la falta de agente IA de que no entrara al embudo: nada miraba el embudo (banco F0, 23/12/2026).
+  def funnel
+    return funnel_findings if @funnel_asked && @grant.allowed?('sales')
+    return finding('funnel_no_access', 'unknown', 'Embudo: tu rol no entra a Oportunidades') if @funnel_asked
+
+    funnel_findings.select { |item| item.code == 'rules.funnel.here' } if @conversation.kanban_type_process_id
+  end
+
+  def funnel_findings
+    Support::Checks::Rules::Funnel.new(**@scope).call(conversation: @conversation.display_id).findings.map { |item| from('Embudo', item) }
   end
 
   def by_people? = @conversation.assignee.present? || @conversation.resolved?

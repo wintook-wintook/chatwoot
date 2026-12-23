@@ -39,6 +39,28 @@ RSpec.describe Assistant::SupportTools do
     expect(again[:result][:reports].first['target']).to eq('Ventas')
   end
 
+  # docs/soporte_eficiente_plan.md F4: rechazaba justo la bandeja que no ve.
+  describe 'permission: la bandeja que no ve' do
+    let(:agent) { create(:user, account: account, role: :agent) }
+
+    def codes(question, args = {})
+      grant = Access::Grant.for(account.account_users.find_by(user: agent))
+      mine = Assistant::Tools.new(account: account, user: agent, grant: grant, zone: Time.zone).tap { |t| t.turn = { question: question } }
+      report = mine.call('support_check', { 'checks' => ['permission'] }.merge(args))[:result][:reports].first
+      report['error'] || report['findings'].pluck('code')
+    end
+
+    it 'dice que no está en ella, la mande el modelo o no' do
+      expect(codes('no la veo', 'inbox' => 'ventas').first).to eq('permission.inbox.not_member')
+      expect(codes('no veo las conversaciones de la bandeja Ventas').first).to eq('permission.inbox.not_member')
+    end
+
+    it 'no la deduce si no habla de bandejas, ni enseña una por un pedazo de su nombre' do
+      expect(codes('no me deja ver mis ventas')).not_to include('permission.inbox.not_member')
+      expect(codes('no veo la bandeja', 'inbox' => 'vent')).to include('No encontré la bandeja «vent»')
+    end
+  end
+
   it 'una revisión que se niega no tumba a las demás' do
     outcome = run('support_check', { 'checks' => %w[channel system], 'inbox' => 'No existe' })
     expect(outcome[:result][:reports]).to all(include('check' => be_present))

@@ -14,7 +14,7 @@ module PortalCommunity::DaliToolRunner
     when 'necesito_empresa' then ask_for_company
     when 'no_lo_se' then (@unknown = true) && { ok: true }
     when 'pedir_aclaracion' then ask_with(args['pregunta'], Array(args['opciones']).first(MAX_OPTIONS))
-    when 'hablar_con_persona' then offer_person
+    when 'hablar_con_persona' then offer_person(args['motivo'])
     when 'probar_canal' then test_channel(args['canal'])
     when 'cambiar_empresa' then change_company(args['empresa'])
     else { error: 'función desconocida' }
@@ -30,10 +30,12 @@ module PortalCommunity::DaliToolRunner
     { ok: true }
   end
 
-  def offer_person
+  # reason: lo que Dali no puede revisar, antes de la pregunta (así el «sí» ya vale y no se pregunta dos veces).
+  def offer_person(reason = nil)
     return { error: 'Ahora no se puede pasar a una persona; díselo y sugiérele escribir a su Administrador.' } unless handoff.available?
 
-    ask_with(handoff.offer[:ask], handoff.offer[:choices])
+    reason = reason.to_s.squish.truncate(300).upcase_first.sub(/[^.!?…]\z/, '\0.').presence
+    ask_with([reason, handoff.offer[:ask]].compact.join("\n\n"), handoff.offer[:choices])
   end
 
   def company_offer
@@ -108,6 +110,13 @@ module PortalCommunity::DaliToolRunner
     return unless @member.administrator? && Support::ChannelTester.kind(inbox)
 
     choices.unshift(I18n.t('portal_community.chat.channel_test.choice_try', inbox: inbox.name))
+  end
+
+  # Se revisó y nada salió mal: la salida es una persona.
+  def person_choice(session)
+    return [] if session.nil? || session.problem_codes.any? || !handoff.available?
+
+    [I18n.t('portal_community.ui.chat_handoff')]
   end
 
   # Con el número (o la liga) y el error que señala, todo lo que tocó esa conversación.

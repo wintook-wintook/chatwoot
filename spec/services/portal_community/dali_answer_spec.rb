@@ -196,6 +196,28 @@ RSpec.describe PortalCommunity::DaliAnswer do
       expect(session.attributes.to_json).not_to include('No me llegó')
     end
 
+    it 'F4: se revisó y nada salió mal: botón para hablar con una persona, si se puede' do
+      replies.push(tool_reply('support_check', { checks: ['screen'] }), text_reply('No lo puedo revisar.'),
+                   tool_reply('support_check', { checks: ['screen'] }), text_reply('No lo puedo revisar.'))
+      expect(service.answer('mi gráfica suma mal').choices).to eq([])
+      allow(portal).to receive(:chat_case_enabled?).and_return(true)
+      expect(I18n.with_locale(:es) { service.answer('mi gráfica suma mal') }.choices).to eq(['Hablar con una persona'])
+      expect(sent.first[:messages].first[:content]).to include('ninguna revisión comprueba cálculos')
+    end
+
+    it 'F4: sabe que solo puede ver su única empresa' do
+      replies.push(text_reply('No puedo ver los datos de Beta.'))
+      service.answer('¿cuántas campañas tiene Beta?')
+      expect(sent.first[:messages].first[:content]).to include('Solo puedes ver «Acme»', 'NO consultes nada')
+    end
+
+    it 'F4: lo que no puede revisar lo dice y pregunta con botones, de una vez' do
+      allow(portal).to receive(:chat_case_enabled?).and_return(true)
+      replies.push(tool_reply('hablar_con_persona', { motivo: 'no puedo comprobar esa suma' }))
+      result = I18n.with_locale(:es) { service.answer('mi gráfica suma mal') }
+      expect(result).to have_attributes(content: start_with("No puedo comprobar esa suma.\n\n¿Le paso"), choices: ['Sí, pásala', 'No, sigo aquí'])
+    end
+
     it 'si no se puede pasar a una persona, el modelo lo sabe' do
       replies.push(tool_reply('hablar_con_persona'), text_reply('Ahora no puedo pasarte.'))
       expect(service.answer('quiero hablar con una persona').content).to eq('Ahora no puedo pasarte.')

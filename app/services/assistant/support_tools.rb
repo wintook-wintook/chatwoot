@@ -102,7 +102,8 @@ module Assistant::SupportTools
 
   def support_run_permission(args)
     Support::Checks::Permissions.new(account: @account, user: @user, grant: @grant)
-                                .call(area: args['area'], action: args['action'], inbox_id: support_inbox(args), module_key: args['module'])
+                                .call(area: args['area'], action: args['action'], module_key: args['module'],
+                                      inbox_id: support_permission_inbox(args))
   end
 
   def support_run_screen(args) = Support::Checks::ScreenErrors.new(account: @account, user: @user, zone: @zone).call(days: support_days(args))
