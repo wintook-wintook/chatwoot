@@ -7,7 +7,7 @@
 #                        («consulta la guía [guía: 458].») se vuelve la liga ahí mismo
 #   cited(texto)       → las guías cuya liga quedó en la respuesta (fuentes del mensaje)
 class PortalCommunity::DaliGuides
-  CHARS = 3_000
+  CHARS = 6_000 # por guía; de una más larga van las secciones de lo que se pregunta (PortalCommunity::GuideFit)
   MARK = /\[\s*gu[ií]a\s*:?\s*#?(\d+)\s*\]/i
   MD_LINK = /\[([^\]]+)\]\(([^)\s]+)\)/
 
@@ -21,7 +21,7 @@ class PortalCommunity::DaliGuides
     hits = PortalCommunity::ArticleSearch.new(@portal).search(text.to_s, prefer: @article)
     return { articulos: [], nota: 'Ninguna guía coincide.' } if hits.empty?
 
-    { articulos: hits.map { |hit| json(hit) } }
+    { articulos: hits.map { |hit| json(hit, text.to_s) } }
   end
 
   def with_links(content)
@@ -60,10 +60,10 @@ class PortalCommunity::DaliGuides
     end
   end
 
-  def json(hit)
+  def json(hit, text)
     @hits[hit.article.id] = hit.article
     { id: hit.article.id, titulo: hit.article.title, abierto: hit.article.id == @article&.id,
-      texto: hit.article.content.to_s.truncate(CHARS),
+      texto: PortalCommunity::GuideFit.call(hit.article.content, text, CHARS),
       soluciones_de_usuarios: hit.solutions.map { |solution| "#{solution[:author]}: #{solution[:text]}" } }
   end
 end
