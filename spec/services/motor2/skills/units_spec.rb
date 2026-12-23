@@ -85,47 +85,6 @@ RSpec.describe Motor2::Skills::Units do
     expect(tool('buscar_unidades', lo_que_busca: 'tacoma')[:nota]).to include('tacoma ya no está disponible')
   end
 
-  # 2026-12-22: sin el exacto suelta una palabra a la vez (la más común), no todas: «jetta blanco» da el Jetta de otro color.
-  it 'sin el exacto, suelta primero la palabra más común (el color) y se queda con el modelo' do
-    unit('A5', 200_000, { brand: 'Mazda', model: '3', year: 2020, color: 'Blanco', body: 'Sedán' })
-    unit('A6', 190_000, { brand: 'Kia', model: 'Rio', year: 2019, color: 'Blanco', body: 'Sedán' })
-    result = tool('buscar_unidades', lo_que_busca: 'jetta blanco')
-    expect(result[:unidades].pluck(:clave)).to eq(%w[A2])
-    expect(result[:nota]).to include('sin «blanco»')
-  end
-
-  it 'la misma búsqueda otra vez, con unidades por dar, sigue con las siguientes (no repite la lista)' do
-    answers!('offer_count' => '2')
-    expect(tool('buscar_unidades', lo_que_busca: '', orden: 'cheapest')[:siguientes]).to include('ver_mas_unidades')
-    expect(tool('buscar_unidades', lo_que_busca: '', orden: 'cheapest')[:unidades].pluck(:clave)).to eq(%w[A3])
-    expect(tool('buscar_unidades', lo_que_busca: '', orden: 'cheapest')[:unidades].pluck(:clave)).to eq(%w[A2 A1])
-  end
-
-  it 'reglas: no arrastrar lo de antes ni sacar una unidad que no pidió; «ver todo» es todo el inventario' do
-    expect(skill.instructions).to include('no arrastres el color', 'ofrecerla no es que le interese', 'ÚLTIMA lista')
-    expect(Motor2::Skills::UnitsAsk.wants_all?('si quiero ver todo')).to be(true)
-    expect(Motor2::Skills::UnitsAsk.wants_all?('muéstrame todo el color')).to be(false)
-  end
-
-  it 'ver_unidad no saca una unidad que el cliente no pidió; si la señala o la nombró, sí' do
-    tool('buscar_unidades', lo_que_busca: 'sedán')
-    skill_for = ->(said) { skill.tap { |s| s.prepare(said.map { |t| { role: 'user', content: t } }) } }
-    expect(skill_for.call(['¿qué sedanes tienes?', '¿y tienen financiamiento?']).send(:call, 'ver_unidad', { 'numero' => 2 }))
-      .to include(nota: Motor2::Skills::UnitsNotes::UNREQUESTED)
-    expect(skill_for.call(['¿qué sedanes tienes?', 'dame más info de la segunda']).send(:call, 'ver_unidad', { 'numero' => 2 }))
-      .to have_key(:unidad)
-    list = { role: 'assistant', content: skill.memory }
-    late = skill.tap do |s|
-      s.prepare([{ role: 'user', content: 'hola' }, { role: 'assistant', content: 'Opciones de pago: 1) Caja 2) Banco' },
-                 { role: 'user', content: 'info de la segunda' }])
-    end
-    expect(late.send(:call, 'ver_unidad', { 'numero' => 2 })).to include(nota: Motor2::Skills::UnitsNotes::UNREQUESTED)
-    expect(skill.tap { |s| s.prepare([list, { role: 'user', content: 'info de la segunda' }]) }.send(:call, 'ver_unidad', { 'numero' => 2 }))
-      .to have_key(:unidad)
-    jetta = skill.memory.lines.find { |l| l.include?('Jetta') }.to_i
-    expect(skill_for.call(['me gusta el jetta', '¿tiene aire?']).send(:call, 'ver_unidad', { 'numero' => jetta })).to have_key(:unidad)
-  end
-
   it 'con «no hay → asesor» no ofrece otras' do
     answers!('no_match' => 'advisor')
     result = tool('buscar_unidades', lo_que_busca: 'kia', precio_max: 100_000)

@@ -29,18 +29,9 @@
   <%= article.title %>
 </h1>
 <div class="flex flex-col items-start justify-between w-full pt-6 md:flex-row md:items-center">
-  <div class="flex items-center space-x-2">
+  <div class="flex items-start space-x-1">
     <span class="flex items-center text-base font-medium text-slate-600 dark:text-slate-400">
      <%= I18n.t('public_portal.common.last_updated_on', last_updated_on: article.updated_at.strftime("%b %d, %Y")) %>
     </span>
-    <%# Centro de ayuda · Comunidad: liga que baja al área de comentarios %>
-    <% if article.portal&.community_enabled?(:comments) %>
-      <span class="text-base font-medium text-slate-400 dark:text-slate-500" aria-hidden="true">·</span>
-      <a
-        href="#comunidad"
-        class="text-base font-medium underline text-slate-600 underline-offset-2 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-        data-test="article-comments-link"
-      ><%= I18n.t('portal_community.header_link', count: article.portal_comments.approved.count) %></a>
-    <% end %>
   </div>
 </div>

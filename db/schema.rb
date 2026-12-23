@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_22_160000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_18_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -411,20 +411,6 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_160000) do
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_appointment_types_on_account_id"
     t.index ["public_token"], name: "index_appointment_types_on_public_token", unique: true
-  end
-
-  create_table "article_feedbacks", force: :cascade do |t|
-    t.bigint "account_id", null: false
-    t.bigint "portal_id", null: false
-    t.bigint "article_id", null: false
-    t.bigint "user_id"
-    t.string "voter_key", null: false
-    t.string "value", null: false
-    t.text "reason"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["article_id", "voter_key"], name: "index_article_feedbacks_on_article_id_and_voter_key", unique: true
-    t.index ["portal_id", "value"], name: "index_article_feedbacks_on_portal_id_and_value"
   end
 
   create_table "articles", force: :cascade do |t|
@@ -3654,80 +3640,6 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_160000) do
     t.datetime "updated_at", precision: nil, null: false
   end
 
-  create_table "portal_chat_messages", force: :cascade do |t|
-    t.bigint "portal_chat_id", null: false
-    t.string "role", null: false
-    t.text "content", null: false
-    t.jsonb "article_ids", default: [], null: false
-    t.boolean "answered"
-    t.string "rating"
-    t.text "reason"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.datetime "reviewed_at"
-    t.bigint "reviewed_by_id"
-    t.integer "attempt", default: 0, null: false
-    t.bigint "retry_of_id"
-    t.boolean "gap_counted", default: false, null: false
-    t.bigint "case_ticket_id"
-    t.jsonb "choices", default: [], null: false
-    t.boolean "support", default: false, null: false
-    t.jsonb "fix_proposals", default: [], null: false
-    t.index ["case_ticket_id"], name: "index_portal_chat_messages_on_case_ticket_id"
-    t.index ["portal_chat_id"], name: "index_portal_chat_messages_on_portal_chat_id"
-    t.index ["rating", "created_at"], name: "index_portal_chat_messages_on_rating_and_created_at"
-    t.index ["retry_of_id"], name: "index_portal_chat_messages_on_retry_of_id"
-  end
-
-  create_table "portal_chats", force: :cascade do |t|
-    t.bigint "account_id", null: false
-    t.bigint "portal_id", null: false
-    t.string "visitor_key", null: false
-    t.bigint "user_id"
-    t.string "author_name"
-    t.string "author_email"
-    t.integer "questions_count", default: 0, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.bigint "support_account_id"
-    t.bigint "support_session_id"
-    t.text "support_problem"
-    t.index ["portal_id", "updated_at"], name: "index_portal_chats_on_portal_id_and_updated_at"
-    t.index ["portal_id", "visitor_key"], name: "index_portal_chats_on_portal_id_and_visitor_key"
-  end
-
-  create_table "portal_comment_votes", force: :cascade do |t|
-    t.bigint "portal_comment_id", null: false
-    t.string "voter_key", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["portal_comment_id", "voter_key"], name: "index_portal_comment_votes_on_portal_comment_id_and_voter_key", unique: true
-  end
-
-  create_table "portal_comments", force: :cascade do |t|
-    t.bigint "account_id", null: false
-    t.bigint "portal_id", null: false
-    t.bigint "article_id", null: false
-    t.bigint "parent_id"
-    t.string "kind", default: "opinion", null: false
-    t.text "body", null: false
-    t.string "status", default: "pending", null: false
-    t.boolean "solution", default: false, null: false
-    t.integer "votes_count", default: 0, null: false
-    t.string "author_name", null: false
-    t.bigint "user_id"
-    t.string "author_email"
-    t.bigint "moderated_by_id"
-    t.datetime "moderated_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["account_id"], name: "index_portal_comments_on_account_id"
-    t.index ["article_id", "status", "created_at"], name: "index_portal_comments_on_article_id_and_status_and_created_at"
-    t.index ["parent_id"], name: "index_portal_comments_on_parent_id"
-    t.index ["portal_id", "status"], name: "index_portal_comments_on_portal_id_and_status"
-    t.index ["user_id"], name: "index_portal_comments_on_user_id"
-  end
-
   create_table "portal_members", force: :cascade do |t|
     t.bigint "portal_id"
     t.bigint "user_id"
@@ -4186,89 +4098,6 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_160000) do
     t.string "description"
     t.float "resolution_time_threshold"
     t.index ["account_id"], name: "index_sla_policies_on_account_id"
-  end
-
-  create_table "support_error_events", force: :cascade do |t|
-    t.bigint "account_id", null: false
-    t.bigint "user_id", null: false
-    t.string "http_method", null: false
-    t.string "resource", null: false
-    t.string "action", null: false
-    t.integer "status", null: false
-    t.string "reason", null: false
-    t.string "message"
-    t.jsonb "fields", default: [], null: false
-    t.string "screen"
-    t.bigint "record_id"
-    t.integer "occurrences", default: 1, null: false
-    t.datetime "last_at", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["account_id", "user_id", "last_at"], name: "index_support_error_events_by_person"
-    t.index ["last_at"], name: "index_support_error_events_on_last_at"
-  end
-
-  create_table "support_fix_logs", force: :cascade do |t|
-    t.bigint "account_id", null: false
-    t.bigint "user_id"
-    t.bigint "support_session_id"
-    t.string "fix_key", null: false
-    t.string "finding_code"
-    t.jsonb "params", default: {}, null: false
-    t.jsonb "before", default: {}, null: false
-    t.jsonb "after", default: {}, null: false
-    t.string "source", default: "panel", null: false
-    t.datetime "undone_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["account_id", "created_at"], name: "index_support_fix_logs_on_account_id_and_created_at"
-    t.index ["support_session_id"], name: "index_support_fix_logs_on_support_session_id"
-  end
-
-  create_table "support_sessions", force: :cascade do |t|
-    t.bigint "account_id", null: false
-    t.bigint "user_id"
-    t.string "source", default: "panel", null: false
-    t.string "topic"
-    t.text "problem", null: false
-    t.string "status", default: "open", null: false
-    t.jsonb "checks", default: [], null: false
-    t.jsonb "findings", default: [], null: false
-    t.jsonb "suggested_solution_ids", default: [], null: false
-    t.bigint "solution_id"
-    t.text "resolution"
-    t.bigint "case_ticket_id"
-    t.datetime "closed_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["account_id", "created_at"], name: "index_support_sessions_on_account_id_and_created_at"
-    t.index ["account_id"], name: "index_support_sessions_on_account_id"
-    t.index ["case_ticket_id"], name: "index_support_sessions_on_case_ticket_id"
-    t.index ["solution_id"], name: "index_support_sessions_on_solution_id"
-    t.index ["status", "created_at"], name: "index_support_sessions_on_status_and_created_at"
-    t.index ["user_id"], name: "index_support_sessions_on_user_id"
-  end
-
-  create_table "support_solutions", force: :cascade do |t|
-    t.string "topic", null: false
-    t.string "signature", null: false
-    t.jsonb "codes", default: [], null: false
-    t.string "title", null: false
-    t.text "steps", null: false
-    t.string "source", default: "catalog", null: false
-    t.string "status", default: "pending", null: false
-    t.integer "worked_count", default: 0, null: false
-    t.integer "failed_count", default: 0, null: false
-    t.jsonb "account_ids", default: [], null: false
-    t.bigint "reviewed_by_id"
-    t.datetime "reviewed_at"
-    t.datetime "last_suggested_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["signature"], name: "index_support_solutions_catalog_signature", unique: true, where: "((source)::text = 'catalog'::text)"
-    t.index ["codes"], name: "index_support_solutions_on_codes", using: :gin
-    t.index ["reviewed_by_id"], name: "index_support_solutions_on_reviewed_by_id"
-    t.index ["signature", "status"], name: "index_support_solutions_on_signature_and_status"
   end
 
   create_table "survey_invitations", force: :cascade do |t|
@@ -5314,7 +5143,6 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_160000) do
   add_foreign_key "payment_term_installments", "accounts"
   add_foreign_key "payment_term_installments", "payment_terms", on_delete: :cascade
   add_foreign_key "payment_terms", "accounts"
-  add_foreign_key "portal_chat_messages", "case_tickets", on_delete: :nullify
   add_foreign_key "prospect_lists", "accounts"
   add_foreign_key "prospect_lists", "tracking_campaigns", on_delete: :nullify
   add_foreign_key "published_prompt_files", "published_prompts", on_delete: :cascade
@@ -5365,13 +5193,6 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_160000) do
   add_foreign_key "scheduled_messages", "accounts"
   add_foreign_key "scheduled_messages", "conversations"
   add_foreign_key "scheduled_messages", "users", on_delete: :cascade
-  add_foreign_key "support_error_events", "accounts", on_delete: :cascade
-  add_foreign_key "support_error_events", "users", on_delete: :cascade
-  add_foreign_key "support_sessions", "accounts", on_delete: :cascade
-  add_foreign_key "support_sessions", "case_tickets", on_delete: :nullify
-  add_foreign_key "support_sessions", "support_solutions", column: "solution_id", on_delete: :nullify
-  add_foreign_key "support_sessions", "users", on_delete: :nullify
-  add_foreign_key "support_solutions", "users", column: "reviewed_by_id", on_delete: :nullify
   add_foreign_key "survey_invitations", "accounts", on_delete: :cascade
   add_foreign_key "survey_invitations", "contacts", on_delete: :cascade
   add_foreign_key "survey_invitations", "survey_triggers", on_delete: :nullify
@@ -5440,8 +5261,6 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_160000) do
   add_foreign_key "travel_expenses", "accounts", on_delete: :cascade
   add_foreign_key "unit_types", "accounts", on_delete: :cascade
   add_foreign_key "user_calendar_integrations", "accounts"
-  add_foreign_key "portal_chats", "accounts", column: "support_account_id", on_delete: :nullify
-  add_foreign_key "portal_chats", "support_sessions", on_delete: :nullify
   add_foreign_key "user_calendar_integrations", "users", on_delete: :cascade
   create_trigger("accounts_after_insert_row_tr", :generated => true, :compatibility => 1).
       on("accounts").

@@ -25,7 +25,6 @@ class Assistant::Executor
   include Assistant::RouteRunner # venta en ruta: pedido y «no compró»
   include Assistant::ClientFileRunner # expediente del cliente: mandar un archivo
   include Assistant::BiRunner # Tablero de control: aprobar o descartar lo que propuso un indicador
-  include Assistant::SupportFixRunner # agente de soporte (F19): «Arreglar» con confirmación
 
   class Refused < StandardError; end
 

@@ -78,25 +78,4 @@ describe('#mutations', () => {
       ]);
     });
   });
-
-  describe('#UPDATE_INTEGRATION_HOOKS', () => {
-    it('reemplaza el hook editado y deja los demás', () => {
-      const state = {
-        records: [
-          {
-            id: 'crmzeus',
-            hooks: [{ id: 7, app_id: 'crmzeus', settings: { a: 1 } }],
-          },
-        ],
-      };
-      mutations[types.UPDATE_INTEGRATION_HOOKS](state, {
-        id: 7,
-        app_id: 'crmzeus',
-        settings: { a: 2 },
-      });
-      expect(state.records[0].hooks).toEqual([
-        { id: 7, app_id: 'crmzeus', settings: { a: 2 } },
-      ]);
-    });
-  });
 });

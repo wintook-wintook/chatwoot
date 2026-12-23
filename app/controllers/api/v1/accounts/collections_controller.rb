@@ -44,11 +44,8 @@ class Api::V1::Accounts::CollectionsController < Api::V1::Accounts::BaseControll
     sheet = spreadsheet
     import = Receivables::Snapshot.new(Current.account, sheet.rows, user: current_user, source_ref: params[:file].original_filename).apply!
     remember_mapping(sheet.mapping)
-    Support::ResourceStatus.ok!('receivable_import', Current.account.id)
     render json: import_json(import)
   rescue Receivables::Spreadsheet::Invalid => e
-    # Agente de soporte F16: el último archivo de cartera que no se pudo leer.
-    Support::ResourceStatus.error!('receivable_import', Current.account.id, e, context: params[:file].try(:original_filename))
     render_error(e.message)
   end
 

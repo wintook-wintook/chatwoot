@@ -125,16 +125,6 @@ export const actions = {
       throw new Error(error);
     }
   },
-  // Editar una integración ya conectada (2026-12-18).
-  updateHook: async ({ commit }, { hookId, settings }) => {
-    commit(types.default.SET_INTEGRATIONS_UI_FLAG, { isCreatingHook: true });
-    try {
-      const response = await IntegrationsAPI.updateHook(hookId, settings);
-      commit(types.default.UPDATE_INTEGRATION_HOOKS, response.data);
-    } finally {
-      commit(types.default.SET_INTEGRATIONS_UI_FLAG, { isCreatingHook: false });
-    }
-  },
   deleteHook: async ({ commit }, { appId, hookId }) => {
     commit(types.default.SET_INTEGRATIONS_UI_FLAG, { isDeletingHook: true });
     try {
@@ -162,15 +152,6 @@ export const mutations = {
         Vue.set(record, 'hooks', [...record.hooks, data]);
       }
     });
-  },
-  [types.default.UPDATE_INTEGRATION_HOOKS]: ($state, data) => {
-    const record = $state.records.find(element => element.id === data.app_id);
-    if (!record) return;
-    Vue.set(
-      record,
-      'hooks',
-      record.hooks.map(hook => (hook.id === data.id ? data : hook))
-    );
   },
   [types.default.DELETE_INTEGRATION_HOOKS]: ($state, { appId, hookId }) => {
     $state.records.forEach((element, index) => {

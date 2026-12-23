@@ -10,7 +10,10 @@ class AutomationRuleListener < BaseListener
 
     rules = current_account_rules('conversation_updated', account)
 
-    rules.each { |rule| run_rule(rule, conversation, { changed_attributes: changed_attributes }, 'conversation_updated') }
+    rules.each do |rule|
+      conditions_match = ::AutomationRules::ConditionsFilterService.new(rule, conversation, { changed_attributes: changed_attributes }).perform
+      AutomationRules::ActionService.new(rule, account, conversation).perform if conditions_match.present?
+    end
   end
 
   def conversation_created(event)
@@ -24,7 +27,10 @@ class AutomationRuleListener < BaseListener
 
     rules = current_account_rules('conversation_created', account)
 
-    rules.each { |rule| run_rule(rule, conversation, { changed_attributes: changed_attributes }, 'conversation_created') }
+    rules.each do |rule|
+      conditions_match = ::AutomationRules::ConditionsFilterService.new(rule, conversation, { changed_attributes: changed_attributes }).perform
+      ::AutomationRules::ActionService.new(rule, account, conversation).perform if conditions_match.present?
+    end
   end
 
   def conversation_opened(event)
@@ -38,7 +44,10 @@ class AutomationRuleListener < BaseListener
 
     rules = current_account_rules('conversation_opened', account)
 
-    rules.each { |rule| run_rule(rule, conversation, { changed_attributes: changed_attributes }, 'conversation_opened') }
+    rules.each do |rule|
+      conditions_match = ::AutomationRules::ConditionsFilterService.new(rule, conversation, { changed_attributes: changed_attributes }).perform
+      AutomationRules::ActionService.new(rule, account, conversation).perform if conditions_match.present?
+    end
   end
 
   def message_created(event)
@@ -54,23 +63,10 @@ class AutomationRuleListener < BaseListener
     rules = current_account_rules('message_created', account)
 
     rules.each do |rule|
-      run_rule(rule, message.conversation, { message: message, changed_attributes: changed_attributes }, 'message_created')
+      conditions_match = ::AutomationRules::ConditionsFilterService.new(rule, message.conversation,
+                                                                        { message: message, changed_attributes: changed_attributes }).perform
+      ::AutomationRules::ActionService.new(rule, account, message.conversation).perform if conditions_match.present?
     end
-  end
-
-  # Evalúa la regla, corre sus acciones si se cumple y deja la bitácora para el agente de soporte (F13).
-  # `try`: la bitácora es un extra; si el servicio no trae el dato (p. ej. dobles en pruebas), queda sin él.
-  def run_rule(rule, conversation, options, event_name)
-    filter = ::AutomationRules::ConditionsFilterService.new(rule, conversation, options)
-    matched = filter.perform.present?
-    failures = []
-    if matched
-      actions = ::AutomationRules::ActionService.new(rule, conversation.account, conversation)
-      actions.perform
-      failures = actions.try(:failures) || []
-    end
-    Support::AutomationLog.record!(rule, conversation, event: event_name, result: filter.try(:outcome) || (matched ? 'matched' : 'no_match'),
-                                                       failures: failures, error: filter.try(:error))
   end
 
   def rule_present?(event_name, account)

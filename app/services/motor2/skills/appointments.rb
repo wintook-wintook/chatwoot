@@ -63,7 +63,7 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
         de su esposa no va dentro de la suya): agéndala aparte, con «para».
         Puede tener varias citas (otro día, otro servicio o para otra persona: pregúntale su nombre y qué servicio quiere —no
         supongas el de la cita anterior— y pásalo en «para»; si la quiere a la misma hora que la suya, busca ese horario
-        exacto).#{services_instructions}#{booking_link_instructions}#{NO_TIME}
+        exacto).#{services_instructions}#{booking_link_instructions}
     TEXT
   end
 

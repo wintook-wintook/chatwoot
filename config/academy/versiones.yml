@@ -12,16 +12,6 @@
 # En cada PR: lo que cambia lo que el usuario ve o hace lleva su `news:` en la capacitación; los arreglos, aquí.
 # rake academy:check revisa este archivo.
 versions:
-  - version: '2026.12.22'
-    date: 2026-12-22
-    summary: «Kontrolya CRM Administrativo» ya se puede editar sin desconectarla, y Atención a prospectos atiende mejor a quien pregunta por tu inventario.
-    corrections:
-      - Atención a prospectos con Inventario de unidades, al pedirle «muéstrame más», repetía la misma lista; ahora da las siguientes.
-      - Si no había exacto lo que pedía el cliente (un modelo en cierto color), le ofrecía unidades que no tenían que ver; ahora le da ese modelo en otros colores y le avisa.
-      - El agente sacaba una unidad que el cliente no había pedido, por ejemplo al preguntar por el financiamiento.
-      - Los agentes listos decían que el negocio cerraba un día que sí abre, porque tomaban el horario de la bandeja en lugar del de tus respuestas predefinidas.
-      - Si el cliente decía que pasaba cuando pudiera, el agente insistía en que le diera una hora; ahora la pide una sola vez y le dice que lo esperan.
-      - El agente decía «te envié el archivo» sin haberlo mandado.
   - version: '2026.12.18'
     date: 2026-12-18
     summary: Cuentas alternas para practicar, probar roles y hacer demos, y una liga para que un prospecto pruebe tu agente de IA sin WhatsApp.
