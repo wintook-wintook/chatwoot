@@ -67,6 +67,7 @@ class Support::Checks::Campaigns
 
     findings.concat(inbox_findings(campaign))
     findings.concat(skip_findings(campaign))
+    findings.concat(email_findings(campaign)) if campaign.inbox&.email?
     findings << waiting_finding(campaign)
   end
 
@@ -118,6 +119,11 @@ class Support::Checks::Campaigns
     report.problems.reject { |item| item.code.end_with?('.quiet', '.no_inbound', '.failed_messages') }
   rescue ArgumentError
     [] # no está en esa bandeja: no se revisa por él
+  end
+
+  # Rebotes, esperas, la lista subida y el dominio (F5).
+  def email_findings(campaign)
+    Support::Checks::Rules::Prospecting.new(account: @account, user: @user, grant: @grant, zone: @zone).campaign_findings(campaign)
   end
 
   # ---- plantillas de WhatsApp ----

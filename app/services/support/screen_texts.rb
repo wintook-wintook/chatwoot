@@ -6,7 +6,14 @@ module Support::ScreenTexts
 
   def data = @data ||= YAML.safe_load_file(PATH).freeze
 
-  def action_label(resource, action) = data['actions']["#{resource}.#{action}"] || "hacer «#{resource} › #{action}»"
+  # Sin texto propio: el verbo, y en qué sección si se sabe; nunca el nombre interno («routes › create»).
+  def action_label(resource, action)
+    exact = data['actions']["#{resource}.#{action}"]
+    return exact if exact
+
+    section = data['sections'][resource.to_s]
+    "#{data['verbs'].fetch(action.to_s, 'terminar lo que hacías')}#{" en #{section}" if section}"
+  end
 
   # { action:, where: } para un recurso y motivo; si no hay pista del recurso, por motivo o por tipo de error.
   def hint(resource, reason, fields = [])

@@ -15,14 +15,15 @@ module Assistant::SupportTools
 
   SUPPORT_TOOLS = %w[support_check support_try_record support_close support_offer_case support_escalate].freeze
   SUPPORT_CHECKS = %w[channel message ai_agent campaign permission screen system automation knowledge files calendar import access
-                      module_rules conversation scheduled visibility].freeze
+                      module_rules conversation scheduled visibility general].freeze
   SUPPORT_MAX_FINDINGS = 14
 
   # «Algo no funciona» es soporte, no una pregunta de uso (Assistant::GuideTools.how_to?).
   def self.problem?(text) = Support::ProblemText.match?(text)
 
   # support_source: 'panel' (Dali) o 'portal' (F9); support_session_used: la última revisión del turno (el portal la guarda).
-  attr_writer :support_source
+  # support_told: los códigos que ya le explicó antes de «Sigue igual» (PortalCommunity::SupportOutcome).
+  attr_writer :support_source, :support_told
   attr_reader :support_session_used
 
   def support_check(args)

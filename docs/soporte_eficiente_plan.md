@@ -606,8 +606,34 @@ cada minuto durante 3 días.
 
 **Límites.**
 - Una sola plática por caso: es una primera señal, no una cifra firme.
-- «Sigue igual» vuelve a revisar y ofrece levantar un caso, pero repite el mismo consejo.
+- «Sigue igual» repetía el mismo consejo (corregido en la segunda parte).
 - Los casos anteriores del banco no se volvieron a medir con las reglas nuevas.
 - Los filtros guardados de contactos y de casos no se revisan por dentro; lo dice.
 - Dos de las primeras cinco pláticas fallaron al correr todas a la vez y pasaron al repetirlas; no se guardó el error.
 - Sin probar en el navegador.
+
+### F5 · Segunda parte: cobranza, prospección y red general (23/12/2026) — hecha
+
+| Revisión | Contesta | Qué mira |
+|---|---|---|
+| `module_rules` · `collections` | «no le cobró», «el saldo está mal», «no salen los recordatorios» | agente, «Cobrar solo», bandeja, plantillas por etapa, fecha del corte, clientes por ligar, a cuántos les toca hoy y por qué no a los demás. Con un cliente: qué debe, «ya pagué», aclaración, promesa, último recordatorio rechazado |
+| `module_rules` · `prospecting` | «no salen los correos», «rebotan», «subí mi lista y no aparecen» | rebotes, esperas (horario, tope, descanso), renglones que quedaron fuera, cuarentena, SPF y DMARC, correo gratis. Con una persona: rebotó, se dio de baja, excluida, cuándo le toca. Las campañas por correo ya lo incluyen |
+| `general` | lo que no tiene revisión propia | errores en su pantalla, fallas del sistema y, si no hay ninguna, qué cambió hace poco (bitácora de la cuenta y versiones de los agentes IA) |
+
+- Cobranza usa `Receivables::Outreach#reason_for`: la misma regla del envío, sin mandar nada. Solo Administradores.
+- Los cambios recientes son pistas (`unknown`), nunca valores. El Administrador ve quién; los demás, solo lo de sus bandejas y su acceso.
+
+**Corregido al leer las pláticas (el juez no lo marcó):**
+- «Sigue igual» repetía el consejo aunque la regla lo prohibía. Ahora lo que ya explicó le llega sin pasos (`support_told`).
+- Ante una falla del sistema prometía que «no deberías tener problemas ahora» y mostraba nombres internos («routes › create»).
+- `support_try_record` corría sin datos e inventaba un campo faltante.
+
+**Medición** (US$0.395 de 0.40, una plática por caso y corrida):
+- Nuevos: `cobranza_por_ligar`, `cobranza_apagada`, `prospeccion_rebote` y `falla_general`: 4 de 4. `sigue_igual` bien a la tercera corrección.
+- Anteriores repetidos: `rol_no_borra`, `sin_revision`, `todo_bien`, `campana_pausada_error` y `embudo_sin_bandeja` bien.
+- **`sin_bandeja` se había roto** con la regla de «no me aparece» de la primera parte: buscaba un filtro con el nombre de la bandeja.
+  Corregido en código y con prueba; **falta medirlo con el modelo**.
+
+**Límites.** Faltan por repetir 21 casos anteriores del banco. En desarrollo no hay cartera ni agente de Cobranza: esa parte solo se probó con datos
+de prueba. Sin arreglos con botón nuevos: prender «Cobrar solo» o reanudar una campaña manda mensajes a clientes. Sin navegador.
+

@@ -93,6 +93,7 @@ RSpec.describe PortalCommunity::SupportOutcome do
     replies.push(check_reply('screen'), text_reply('Falta la contraseña de aplicación.'))
     second = say('Sigue igual')
     expect(sent.first[:messages].first[:content]).to include('SIGUE IGUAL', 'Falla channel.email.imap_auth', "session_id #{session.id}")
+    expect(sent.second[:messages].last[:content]).to include('still_note')
     expect(second.choices).to include('Ya quedó', 'Sigue igual')
     expect(session.reload).to have_attributes(status: 'open', still_failing_count: 1)
 

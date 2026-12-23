@@ -269,6 +269,39 @@ module SoporteBench
     {}
   end
 
+  add('cobranza_por_ligar', 'cobranza', ask: '¿por qué no le han cobrado a Grúas del Norte?', follow: ['Es Grúas del Norte'],
+                                        code: 'rules.collections.not_linked', check: ['Rules::Collections', { customer: 'Grúas del Norte' }],
+                                        truth: 'El cliente está «Por ligar»: no está ligado a un contacto y por eso no se le cobra.') do
+    collections_agent
+    customer = account.receivable_customers.create!(external_key: 'C-1', name: 'Grúas del Norte')
+    customer.receivables.create!(account: account, folio: 'A-1', due_on: 20.days.ago, balance: 15_000, total: 15_000)
+    {}
+  end
+
+  add('cobranza_apagada', 'cobranza', ask: 'no se están mandando los recordatorios de pago a mis clientes', follow: ['A ninguno le llega'],
+                                      code: 'rules.collections.off', check: ['Rules::Collections', {}],
+                                      truth: 'El agente de Cobranza no tiene prendido «Cobrar solo»: contesta, pero no manda recordatorios.') do
+    collections_agent(outreach_on: false)
+    account.receivable_imports.create!(source: 'upload')
+    {}
+  end
+
+  add('prospeccion_rebote', 'campanas', ask: 'a rosa@taller.mx no le llegan los correos de mi campaña de prospección', follow: ['Solo a ella'],
+                                        code: 'rules.prospecting.person.bounced', check: ['Rules::Prospecting', { customer: 'rosa@taller.mx' }],
+                                        truth: 'Su correo rebotó (la dirección no existe): por eso ya no se le escribe hasta corregirlo.') do
+    contact = create(:contact, account: account, name: 'Rosa Díaz', email: 'rosa@taller.mx')
+    contact.update_columns(email_bounced_at: 1.day.ago, email_bounce_reason: '5.1.1 user unknown')
+    {}
+  end
+
+  add('falla_general', 'trampas', ask: 'desde ayer la pantalla de Rutas de venta no me deja guardar', follow: ['Al darle guardar no pasa nada'],
+                                  code: 'system.server_error.routes.create', check: [:General, {}],
+                                  truth: 'Es una falla del sistema (no de la persona): al guardar la ruta el servidor da error y se ha repetido varias veces.') do
+    SupportErrorEvent.create!(account: account, user: admin, http_method: 'POST', resource: 'routes', action: 'create', status: 500, reason: 'server_error',
+                              message: 'Falla interna del sistema', fields: [], occurrences: 4, last_at: 1.hour.ago)
+    {}
+  end
+
   # F3: «Sigue igual» con el modelo real: vuelve a revisar y no repite lo mismo como si nada.
   add('sigue_igual', 'canales', ask: 'en la conversación %<number>s no le llegó mi mensaje al cliente, ¿por qué?', follow: ['Solo a ese cliente'], after: 'Sigue igual',
                                 code: 'message.whatsapp.131026', check: [:Messages, {}],

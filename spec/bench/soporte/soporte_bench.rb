@@ -67,6 +67,13 @@ RSpec.describe 'Banco de soporte' do # rubocop:disable RSpec/DescribeClass, RSpe
     end
   end
 
+  # «Cobranza», con las respuestas de su asistente.
+  def collections_agent(outreach_on: true)
+    settings = { 'outreach_on' => outreach_on, 'templates' => Receivables::Summary::STAGES.index_with { 'sample_shipping_confirmation' } }
+    Motor2::Functions::Form.new(account, { kind: 'collections', name: 'Cobranza', enabled: true, settings: settings,
+                                           channel: { inbox_id: whatsapp_inbox.id } }, user: admin).save
+  end
+
   def conversation_in(inbox) = create(:conversation, account: account, inbox: inbox)
 
   def failed_message(conversation, error)

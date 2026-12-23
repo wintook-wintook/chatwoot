@@ -8,14 +8,30 @@
 module Assistant::SupportFixOffers
   SUPPORT_MAX_FIXES = 3
 
+  STILL_NOTE = 'Lo marcado ya_explicado se lo dijiste antes de «Sigue igual»: no lo expliques ni des sus pasos otra vez. Si hay otro ' \
+               'hallazgo que explique SU problema, dilo con su paso. Si no, di en una línea que la revisión sale igual y pregúntale ' \
+               'qué probó de lo que le dijiste y qué ve ahora.'
+
   private
 
   # Lo que ve el modelo; las tarjetas «Arreglar» solo por su título (fixes_offered), no por dentro.
   def support_check_result(session, reports, args, fixes)
-    { session_id: session.id, reports: reports.map { |report| support_brief(support_only_named_channel(report, args)) },
+    { session_id: session.id, reports: reports.map { |report| support_without_told(support_brief(support_only_named_channel(report, args))) },
+      still_note: (STILL_NOTE if @support_told.present?),
       past_solutions: session.suggestions.map { |solution| support_solution_brief(solution) },
       conversation_log: support_conversation_log(args), auto_case: support_auto_case(session),
       fixes_offered: fixes.map { |fix| fix.dig('labels', 'rows', 0, 1) }.presence }.compact
+  end
+
+  # «Sigue igual»: con el consejo a la mano, el modelo lo repetía aunque la regla lo prohíbe (banco F5, 23/12/2026). De lo que ya
+  # le explicó solo le llega el título.
+  def support_without_told(report)
+    return report if @support_told.blank? || report['findings'].blank?
+
+    findings = report['findings'].map do |item|
+      @support_told.include?(item['code']) ? item.slice('code', 'status', 'title').merge('ya_explicado' => true) : item
+    end
+    report.merge('findings' => findings)
   end
 
   def support_fix_proposals(reports, session)

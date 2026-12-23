@@ -80,8 +80,8 @@ module PortalCommunity::DaliPromptRules
     told = session.causes.pluck('title').uniq.first(5).join('; ')
     "- Dijo que SIGUE IGUAL: «#{session.problem.squish.truncate(200)}». Ya le dijiste: «#{told}». " \
       "Vuelve a revisarlo YA (session_id #{session.id}) y agrega un check que no se haya corrido (ya se corrieron: " \
-      "#{session.checks.pluck('check').uniq.join(', ')}). Si sale lo mismo, dile cuál paso sigue pendiente, sin repetir todo; si sale otra " \
-      "causa, dila. Si no sale nada nuevo, reconócelo.\n"
+      "#{session.checks.pluck('check').uniq.join(', ')}). No repitas lo que ya le " \
+      "dijiste ni supongas que ya lo hizo: haz lo que dice still_note.\n"
   end
 
   # Lo de antes de los últimos mensajes (PortalCommunity::ChatSummary).

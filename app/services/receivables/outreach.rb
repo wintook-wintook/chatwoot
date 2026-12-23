@@ -37,6 +37,10 @@ class Receivables::Outreach
     { sent: sent, skipped: @skipped.to_h }
   end
 
+  # Por qué hoy no se le cobraría a ese cliente (nil = le toca). No manda nada: lo usa el agente de soporte
+  # (Support::Checks::Rules::Collections).
+  def reason_for(customer) = skip_reason(customer)
+
   private
 
   def setting(name) = @function.setting(name)

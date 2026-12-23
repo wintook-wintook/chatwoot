@@ -7,6 +7,11 @@ module PortalCommunity::DaliToolRunner
 
   private
 
+  # F3/F5: tras «Sigue igual», lo que ya le explicó no le vuelve a llegar con sus pasos.
+  def tools_for(member, text)
+    super.tap { |tools| tools.support_told = outcome.still&.causes.to_a.pluck('code') }
+  end
+
   def own_tool(name, args) # rubocop:disable Metrics/CyclomaticComplexity -- una línea por herramienta
     case name
     when 'buscar_guias' then @guides.search(args['texto'])

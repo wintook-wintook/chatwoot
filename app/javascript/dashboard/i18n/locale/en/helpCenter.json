@@ -843,6 +843,7 @@
           "conversation": "Conversations",
           "scheduled": "Scheduled messages",
           "visibility": "What does not show",
+          "general": "General check",
           "none": "No topic",
           "import": "Imports"
         }

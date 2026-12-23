@@ -30,6 +30,11 @@ module Assistant::SupportHints
                     .select { |name| name.length >= 3 && text.include?(name.downcase) }.max_by(&:length)
   end
 
+  def support_receivable_named_in(args)
+    text = support_problem_text(args).downcase
+    @account.receivable_customers.pluck(:name).select { |name| support_names?(text, name) }.max_by(&:length)
+  end
+
   def support_automation_named_in(args)
     text = support_problem_text(args).downcase
     @account.automation_rules.pluck(:name).compact.select { |name| name.length >= 3 && text.include?(name.downcase) }.max_by(&:length)

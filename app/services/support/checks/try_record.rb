@@ -23,6 +23,8 @@ class Support::Checks::TryRecord
 
   def call(kind:, attrs:, id: nil)
     spec = KINDS.fetch(kind.to_s) { raise ArgumentError, 'Solo puedo probar contactos u organizaciones.' }
+    raise ArgumentError, 'Faltan los datos que quería guardar: pídeselos.' if attrs.to_h.compact_blank.empty?
+
     target = "Probar sin guardar: #{kind == 'contact' ? 'contacto' : 'organización'}"
     denied = permission_finding
     return Support::Report.new(check: 'screen', target: target, findings: [denied]) if denied
