@@ -4,7 +4,7 @@
 #   offer                    → { ask:, choices: } «¿Se lo paso?» Sí / No
 #   reply(history, text)     → si contesta a esa pregunta: { content:, ticket: }; si no, nil (sigue el modelo)
 # El «sí» lo decide el código, no el modelo: solo vale justo después de la pregunta.
-# Una plática = un caso: si ya tenía uno (del chat o de la revisión), se le agrega la nota.
+# Una plática = un caso por empresa: si ya tenía uno (del chat o de la revisión), se le agrega la nota.
 class PortalCommunity::HumanHandoff
   SCOPE = 'portal_community.chat.handoff'.freeze
   AFFIRMATIVE = 's[ií]|claro|ok(?:ay)?|dale|adelante|de acuerdo|por favor'.freeze
@@ -54,7 +54,7 @@ class PortalCommunity::HumanHandoff
   def over_limit? = PortalCommunity::ChatCase.over_limit?(@portal, @chat.visitor_key)
 
   def existing_ticket
-    ticket = @chat.support_session&.case_ticket || @chat.messages.where.not(case_ticket_id: nil).order(:id).last&.case_ticket
+    ticket = @chat.support_session&.case_ticket || @chat.company_messages.where.not(case_ticket_id: nil).reorder(:id).last&.case_ticket
     return if ticket.nil?
 
     in_locale { ticket.add_internal_note!(content: "#{t(:note)}\n\n#{who}\n\n#{transcript}") }
@@ -81,7 +81,8 @@ class PortalCommunity::HumanHandoff
 
   def in_locale(&) = PortalCommunity::ChatCase.in_locale(@portal, &)
 
-  def messages = @messages ||= @chat.messages.order(:id).last(MESSAGES)
+  # Solo lo de la empresa de la que se habla (docs/soporte_eficiente_plan.md F2).
+  def messages = @messages ||= @chat.company_messages.reorder(:id).last(MESSAGES)
 
   # Lo último que preguntó que no sea el «sí» ni pedir a la persona: la pregunta más larga de las últimas.
   def topic

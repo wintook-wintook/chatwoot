@@ -51,6 +51,11 @@ es:
         unavailable: 'Ahora no pude pasarla. Intenta de nuevo en unos minutos.'
         title: 'Pide hablar con una persona'
         note: 'En el chat del Centro de ayuda pidió que lo atienda una persona.'
+      company_offer: # cambiar de empresa (PortalCommunity::CompanyOffer)
+        ask: 'Ahora hablamos de %{current}. ¿Cambio a %{company}?'
+        'yes': 'Cambiar a %{company}'
+        'no': 'No, seguir en %{current}'
+        declined: 'De acuerdo, seguimos en %{current}. ¿En qué te ayudo?'
       support:
         which_company: '¿De cuál de tus empresas hablamos? Elige una:'
         no_company: 'Tu usuario no está en ninguna empresa activa, así que no puedo revisar tu cuenta.'

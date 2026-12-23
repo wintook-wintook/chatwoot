@@ -140,14 +140,6 @@ RSpec.describe PortalCommunity::DaliAnswer do
       expect(offered).to include('support_check')
       expect(offered).not_to include('necesito_empresa')
     end
-
-    it 'de otra empresa suya distinta a la de la plática: le dice que use «Nueva conversación»' do
-      beta = create(:account, name: 'Beta')
-      create(:account_user, account: beta, user: user)
-      chat.update!(support_account_id: acme.id)
-      service.answer("/app/accounts/#{beta.id}/conversations/12")
-      expect(prompt).to include('La liga es de «Beta», pero esta plática es de «Acme»')
-    end
   end
 
   it 'lo que no cubre ninguna revisión: no inventa el dato y da el «dónde» (D3); contesta lo que preguntó' do

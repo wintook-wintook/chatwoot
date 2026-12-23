@@ -15,6 +15,7 @@ module PortalCommunity::DaliToolRunner
     when 'no_lo_se' then (@unknown = true) && { ok: true }
     when 'pedir_aclaracion' then ask_with(args['pregunta'], Array(args['opciones']).first(MAX_OPTIONS))
     when 'hablar_con_persona' then offer_person
+    when 'cambiar_empresa' then change_company(args['empresa'])
     else { error: 'función desconocida' }
     end
   end
@@ -32,6 +33,29 @@ module PortalCommunity::DaliToolRunner
     return { error: 'Ahora no se puede pasar a una persona; díselo y sugiérele escribir a su Administrador.' } unless handoff.available?
 
     ask_with(handoff.offer[:ask], handoff.offer[:choices])
+  end
+
+  def company_offer
+    @company_offer ||= PortalCommunity::CompanyOffer.new(portal: @portal, chat: @chat, user: @user, members: memberships)
+  end
+
+  def offer_switch(member)
+    ask_with(*company_offer.offer(member).values_at(:ask, :choices))
+    @ask
+  end
+
+  # F2: solo ofrece el cambio; lo hace el código cuando acepta (PortalCommunity::CompanyOffer).
+  def change_company(name)
+    found = company_offer.find(name)
+    return { error: 'Ya están hablando de esa empresa: contesta su pregunta.' } if @member && found == [@member]
+    return offer_switch(found.first) && { ok: true } if found.one?
+
+    which_company(found)
+  end
+
+  def which_company(found)
+    error = found.any? ? 'Hay varias con ese nombre: pregúntale cuál con pedir_aclaracion.' : 'No está en ninguna empresa con ese nombre: díselo.'
+    { error: error, empresas: (found.presence || company_offer.others).map { |member| company_offer.label(member) } }
   end
 
   def account_facts(args)

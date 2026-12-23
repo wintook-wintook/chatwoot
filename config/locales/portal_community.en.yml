@@ -51,6 +51,11 @@ en:
         unavailable: 'I could not pass it on right now. Try again in a few minutes.'
         title: 'Wants to talk to a person'
         note: 'In the Help center chat they asked for a person to help them.'
+      company_offer: # switch company (PortalCommunity::CompanyOffer)
+        ask: 'We are talking about %{current} now. Shall I switch to %{company}?'
+        'yes': 'Switch to %{company}'
+        'no': 'No, stay in %{current}'
+        declined: 'All right, we stay in %{current}. How can I help you?'
       support:
         which_company: 'Which of your companies is this about? Pick one:'
         no_company: 'Your user is not in any active company, so I cannot check your account.'

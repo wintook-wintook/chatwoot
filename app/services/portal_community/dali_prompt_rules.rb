@@ -1,19 +1,30 @@
 # Las líneas del prompt de PortalCommunity::DaliAnswer que dependen de la plática: la liga que pegó, si acaba de cambiar de
 # empresa, la revisión abierta y su rol. Cada una es '' si no aplica.
 module PortalCommunity::DaliPromptRules
+  MAX_OTHERS = 20
+
   private
 
-  def link_rule(member)
+  def link_rule
     return '' unless @link
     return "- Pegó la liga de una conversación de una empresa a la que no pertenece: no la revises y díselo.\n" unless @link[:member]
 
-    if member && member.account_id != @link[:account_id]
-      return "- La liga es de «#{@link[:member].account.name}», pero esta plática es de «#{member.account.name}»: dile que cambie a " \
-             "«#{@link[:member].account.name}» arriba del chat, en «Empresa», y te la vuelva a pegar.\n"
-    end
-
     "- Pegó la liga de la conversación ##{@link[:number]} de esta empresa: mi_cuenta (conversacion) si pregunta cómo está; " \
       "revisar_conversacion (numero #{@link[:number]}) si algo falló o pide revisarla.\n"
+  end
+
+  # F2: sus otras empresas, para que «¿y en Acme?» ofrezca el cambio en vez de contestar con los datos de esta.
+  def company_rule(member)
+    return '' unless member && memberships.many?
+
+    if @switched
+      return "- Aceptó cambiar a «#{member.account.name}» y el sistema YA lo hizo: contesta su mensaje para esta empresa. Si solo pedía " \
+             "cambiar, dile en una línea que ya hablan de ella y pregúntale en qué le ayudas.\n"
+    end
+
+    names = company_offer.others.first(MAX_OTHERS).map { |other| "«#{company_offer.label(other)}»" }.join(', ')
+    "- Esta plática es SOLO de «#{member.account.name}». También está en: #{names}. Si pregunta por algo de una de ellas («¿y en …?») o " \
+      "pide cambiarse, llama cambiar_empresa y no contestes nada más; no des datos de otra empresa.\n"
   end
 
   # Recién cambió de empresa: «¿y aquí?» se refiere a lo que preguntó antes. Solo su pregunta; lo que se contestó de la

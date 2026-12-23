@@ -8,6 +8,7 @@
 # docs/mejoras_agente_soporte_plan.md (las definiciones, en PortalCommunity::DaliTools):
 #   pedir_aclaracion   → pregunta con botones en vez de adivinar; no es «no supo» (ni hueco ni caso)
 #   hablar_con_persona → PortalCommunity::HumanHandoff
+#   cambiar_empresa    → PortalCommunity::CompanyOffer (docs/soporte_eficiente_plan.md F2)
 #   mi_cuenta          → cómo está configurado algo (Support::AccountFacts)
 #   diagnosticar_canal → cuál y qué le pasa (PortalCommunity::ChannelDiagnosis) y luego support_check
 # Los portales de clientes no cambian (ChatAnswer, solo artículos).
@@ -42,16 +43,27 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
     # Lo que se retoma tras elegir la empresa siempre es de su cuenta (su 👎 no busca otra en las guías).
     return as_result(super).tap { |result| result.support = true } if @chat.support_problem.present?
 
+    # F2: contestó a «¿Cambio a Acme?». Si aceptó, ya cambió y se contesta lo que había preguntado.
+    switch = company_offer.reply(history, question)
+    return Result.new(content: switch[:content], choices: [], article_ids: [], answered: true, support: true) if switch&.key?(:content)
+
+    @switched = switch.present?
+    @switched ? respond(switch[:question], []) : respond(question, history)
+  end
+
+  private
+
+  def respond(question, history)
     @asked = question
     @link = conversation_link(question)
     @just_arrived = history.empty?
     @resumed = resume!(history)
     member = known_member
+    return offer_switch(@link[:member]) if member && @link&.dig(:member) && @link[:account_id] != member.account_id
+
     remember(member) if member
     run(member, question, history)
   end
-
-  private
 
   # Retomó una plática de hace rato: la revisión de entonces ya no vale, se hace otra (docs/soporte_eficiente_plan.md E2).
   def resume!(history)
@@ -180,7 +192,8 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
     post_raw(key, body)&.dig('choices', 0, 'message')
   end
 
-  def definitions = PortalCommunity::DaliTools.for(@member)
+  # Recién cambió: no se le vuelve a ofrecer cambiar en la misma respuesta.
+  def definitions = PortalCommunity::DaliTools.for(@member, several: memberships.many? && !@switched)
 
   def system_prompt(member)
     session = @chat.support_session
@@ -221,13 +234,13 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
       - Si las guías no lo traen y no es de su cuenta, llama no_lo_se y dile con honestidad que no lo sabes. No inventes
         pantallas, botones, pasos ni datos.
       - Aquí no puedes abrir pantallas: los «dónde» escríbelos como texto.
-      - Si quiere revisar otra empresa, dile que la cambie arriba del chat, en «Empresa».
       - Nunca pidas contraseñas, tarjetas ni otros datos personales.
       - Escriben rápido y con faltas («contar un cuanta de correo» = conectar una cuenta de correo): entiende la intención y
         busca con las palabras correctas. En las guías, conectar una cuenta o canal de correo, WhatsApp, etc. es «agregar
         bandeja de entrada de correo / WhatsApp»; «mi perfil» es otra cosa. Si las guías no lo traen, busca otra vez con otras palabras antes de rendirte.
       #{session_rule(session).chomp}
-      #{link_rule(member).chomp}
+      #{link_rule.chomp}
+      #{company_rule(member).chomp}
       #{switch_rule(member).chomp}
       #{resumed_rule.chomp}
       #{summary_rule.chomp}

@@ -431,3 +431,23 @@ pantalla). «Nueva conversación» va arriba del historial y la empresa en una b
 
 **Pruebas.** `chat_summary_spec` (5). Con el modelo real: 30 mensajes después recordó la campaña del principio y lo que ya se había
 probado; el resumen tardó 2.7 s.
+
+### F2 · Cambio escrito, por liga, y casos por empresa (23/12/2026) — hecha
+
+**Qué se hizo.** Con «cámbiame a Acme», «¿y en Acme?» o una liga de otra de sus empresas, Dali pregunta «¿Cambio a Acme?» con
+botones. Al aceptar, cambia y contesta lo que se había preguntado, sin volver a escribirlo.
+
+**Cómo funciona.**
+- `PortalCommunity::CompanyOffer`: el «sí» lo decide el código, solo justo después de la pregunta, y valida otra vez que la
+  empresa sea suya. Un botón viejo de una empresa que ya no tiene no cambia nada.
+- La liga ofrece el cambio sin llamar al modelo. Lo escrito lo detecta el modelo con `cambiar_empresa`, que solo existe si está
+  en varias empresas.
+- Dos empresas con el mismo nombre se distinguen por su número: «Acme (#12)».
+- La pregunta que esperaba pasa a la empresa nueva: al recargar, la línea «Ahora hablamos de …» queda antes de ella.
+- Casos (`ChatCase`, `HumanHandoff`): llevan solo los mensajes de su empresa y dicen cuál es. Cambiar de empresa y pedir otra
+  persona abre otro caso, en vez de agregarle una nota al de la otra.
+
+**Pruebas.** `company_offer_spec` (7). Con el modelo real: los dos cambios escritos y la liga en el navegador.
+
+**Para F0.** «¿cuántas campañas tengo?» a veces contesta que no puede verlo, sin consultar `mi_cuenta`. Medido 8 veces con F2 (0
+fallas) y 8 sin F2 (4 fallas); en una prueba aparte también falló una vez con F2. Ya pasaba antes; va al banco de medición.

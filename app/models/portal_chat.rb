@@ -21,6 +21,9 @@ class PortalChat < ApplicationRecord
     list.reverse.take_while { |message| [nil, support_account_id].include?(message.support_account_id) }.reverse
   end
 
+  # Los de una empresa (y los de antes de elegir): lo que lleva un caso (docs/soporte_eficiente_plan.md F2).
+  def company_messages(company_id = support_account_id) = messages.where(support_account_id: [nil, company_id].uniq)
+
   # Una pregunta; la primera le da título a la plática en el historial (E2).
   def save_question!(content, author_name:)
     update!(title: title.presence || content.squish.truncate(TITLE_MAX), last_message_at: Time.current)

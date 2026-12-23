@@ -53,9 +53,18 @@ module PortalCommunity::DaliTools
                         error: D.str('El error que señala, con sus palabras; omítelo si no dijo cuál'),
                         mensaje: { type: 'integer', description: 'El messageId de la liga, si viene' } }, %w[numero]).freeze
 
+  # docs/soporte_eficiente_plan.md F2
+  SWITCH = D.fn('cambiar_empresa',
+                'Pide cambiar a OTRA de sus empresas, o pregunta por algo de ella nombrándola («cámbiame a Acme», «¿y en Acme cuáles ' \
+                'tengo?»). Le pregunta con un botón si cambia. Después de llamarla no contestes nada más.',
+                { empresa: D.str('Nombre de la otra empresa, como lo dijo') }, %w[empresa]).freeze
+
   # Sin empresa no se ofrecen las de su cuenta: primero necesito_empresa (D7). mi_cuenta sí, por mis_empresas.
-  def self.for(member)
+  # several: está en varias empresas (se le puede ofrecer cambiar).
+  def self.for(member, several: false)
     base = [GUIDES, UNKNOWN, CLARIFY, PERSON, FACTS]
-    member ? base + [CHANNEL, CONVERSATION] + Assistant::SupportToolDefinitions::ALL : base + [COMPANY]
+    return base + [COMPANY] unless member
+
+    base + [CHANNEL, CONVERSATION, (SWITCH if several)].compact + Assistant::SupportToolDefinitions::ALL
   end
 end
