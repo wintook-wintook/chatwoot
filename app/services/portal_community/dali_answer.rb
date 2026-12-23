@@ -73,6 +73,16 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
     "- Pegó la liga de la conversación ##{@link[:number]} de esta empresa: revísala con support_check (conversation #{@link[:number]}).\n"
   end
 
+  # 23/12/2026: lo que en la guía es solo del Administrador (un área completa la avisa el sistema: GuideAccess).
+  def role_rule(member)
+    return '' if member&.administrator? || memberships.all?(&:administrator?)
+
+    who = member ? 'NO es Administrador de esta empresa' : 'no es Administrador en todas sus empresas'
+    "- #{@user.name} #{who}. Si «quien_puede» de la guía dice que justo lo que pregunta es solo del Administrador o pide un " \
+      'permiso, explícale cómo se hace y dile quién puede hacerlo. Si «acceso» no es full, el sistema ya agrega ese aviso: ' \
+      "no lo escribas tú.\n"
+  end
+
   # Lo que contesta SupportAnswer al preguntar la empresa trae su propio Result (sin fuentes): se pasa al de aquí.
   def as_result(result)
     return result if result.is_a?(Result)
@@ -84,6 +94,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
   def run(member, text, history)
     @member = member
     @question_text = text
+    @guides.members = member || memberships
     tools = member && tools_for(member, text)
     messages = [{ role: 'system', content: system_prompt(member) }, *history_messages(history), { role: 'user', content: text.to_s }]
     choices = []
@@ -98,7 +109,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
     @chat.update!(support_session_id: session.id) if session
     return unavailable if content.blank?
 
-    content = @guides.with_links(content)
+    content = @guides.with_access_notice(@guides.with_links(content))
     suggestions = tools ? tools.support_final_suggestions(choices.uniq).first(Assistant::SupportTools::SUPPORT_MAX_SUGGESTIONS) : []
     Result.new(content: content, choices: suggestions, proposals: @proposals, article_ids: @guides.cited(content),
                answered: !@unknown, support: @support.present?)
@@ -184,7 +195,8 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
       de México, con tú, breve y claro, en Markdown sencillo (sin tablas, sin HTML, sin títulos con #).
       Tú decides qué hacer con cada mensaje:
       - Dudas de USO (cómo se hace, dónde está, qué es): usa buscar_guias y contesta SOLO con lo que digan las guías. No
-        escribas ligas: al final pon [guía: ID] con el id de la guía que usaste y el sistema pone la liga. Las «soluciones de usuarios» no son oficiales: dilas como «otros usuarios
+        escribas ligas: termina SIEMPRE con [guía: ID] (así, tal cual, con el id de la guía
+        que usaste) y el sistema pone la liga; no escribas «consulta la guía aquí». Las «soluciones de usuarios» no son oficiales: dilas como «otros usuarios
         comentan que…».
       - Preguntas sobre SU cuenta (qué tiene, cuáles, cuántos, cómo está algo: «¿cuáles son mis canales de WhatsApp?»,
         «revisa mis campañas») o algo que le falla: REVISA su cuenta con las herramientas de soporte ANTES de contestar
@@ -207,6 +219,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
       - Nunca pidas contraseñas, tarjetas ni otros datos personales.
       #{"- Ya hay una revisión abierta de un problema: session_id #{session.id}." if session&.open?}
       #{link_rule(member).chomp}
+      #{role_rule(member).chomp}
       #{"- Está leyendo la guía «#{@article.title}»: «esto» o «aquí» se refiere a ella." if @article}
 
       #{Assistant::PromptRules::SUPPORT if member}
