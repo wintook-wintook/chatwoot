@@ -16,6 +16,12 @@ class PortalCommunity::GuideAccess
 
   def self.who(content) = content.to_s[WHO, 1].to_s.strip.truncate(WHO_MAX).presence
 
+  # Las empresas con cuyo rol se avisa en una plática: la elegida o, si aún no elige, todas las suyas.
+  def self.for_chat(chat, user)
+    members = user.account_users.includes(:account).select { |member| member.account&.active? }
+    new(members.select { |member| member.account_id == chat.support_account_id }.presence || members)
+  end
+
   def initialize(members)
     @members = Array(members)
   end

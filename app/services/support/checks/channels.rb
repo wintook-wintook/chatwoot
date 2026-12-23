@@ -3,7 +3,8 @@
 #   Support::Checks::Channels.new(account:, user:, grant:, zone:).call             → todas sus bandejas, de un vistazo
 #   Support::Checks::Channels.new(…).call(inbox_id: 4, days: 7, deep: true)        → una bandeja a fondo
 # Solo las bandejas que la persona ve (Administrador: todas; los demás: donde es colaborador). De un vistazo no le
-# pregunta nada a Meta; a fondo, en WhatsApp Cloud corre el Diagnóstico completo (Whatsapp::HealthCheckService).
+# pregunta nada a Meta; a fondo, en WhatsApp Cloud corre el Diagnóstico completo (Whatsapp::HealthCheckService) y
+# en los demás Support::Checks::ChannelLive.
 # Códigos: channel.<tipo>.<revisión> (channel.email.imap_auth, channel.whatsapp.token, channel.facebook_page.reauthorization_required…)
 class Support::Checks::Channels
   TEXTS_PATH = Rails.root.join('config/support/channels.yml')
@@ -74,11 +75,18 @@ class Support::Checks::Channels
     findings << failed_finding(inbox)
     findings.concat(email_findings(inbox)) if type_of(inbox) == 'email'
     findings.concat(whatsapp_findings(inbox)) if deep && whatsapp_cloud?(inbox)
+    findings.concat(live_findings(inbox)) if deep
     findings.compact
   end
 
   def type_of(inbox) = inbox.channel_type.to_s.demodulize.underscore
-  def type_name(inbox) = texts.dig('names', type_of(inbox)) || type_of(inbox).humanize
+  def type_name(inbox) = texts.dig('names', name_key(inbox)) || type_of(inbox).humanize
+
+  # Twilio es el mismo tipo de canal para SMS y para WhatsApp: el nombre sale del medio.
+  def name_key(inbox)
+    type_of(inbox) == 'twilio_sms' && inbox.channel.try(:whatsapp?) ? 'twilio_whatsapp' : type_of(inbox)
+  end
+
   def code(inbox, key) = "channel.#{type_of(inbox)}.#{key}"
   def where(key, inbox) = format(texts.dig('where', key), inbox: inbox.name)
   def at(time) = time.in_time_zone(@zone).strftime('%d/%m a las %H:%M')
@@ -190,6 +198,17 @@ class Support::Checks::Channels
     detail = [status['error'], since && "falla desde el #{at(since)}", last_ok && "última lectura buena: #{at(last_ok)}"].compact
     Support::Finding.new(code: code(inbox, "imap_#{kind}"), status: 'fail', title: texts.dig('imap', kind, 'title'),
                          detail: detail.join(' · '), action: texts.dig('imap', kind, 'action'), where: where('imap', inbox))
+  end
+
+  # ---- los demás canales: se le pregunta al proveedor, y si alguien del equipo está en la bandeja ----
+  def live_findings(inbox)
+    live = Support::Checks::ChannelLive.new(inbox, zone: @zone, where: where('settings', inbox),
+                                                   reconnect: format(texts['reconnect'], name: type_name(inbox))).findings
+    return live if inbox.inbox_members.exists? || type_of(inbox) == 'internal'
+
+    live << Support::Finding.new(code: code(inbox, 'no_members'), status: 'warn', title: 'Nadie del equipo está en esta bandeja',
+                                 detail: 'Los mensajes llegan, pero solo los ven los Administradores.',
+                                 action: 'Agrega a quienes la atienden en «Colaboradores».', where: where('settings', inbox))
   end
 
   # ---- WhatsApp Cloud: el Diagnóstico completo (pregunta a Meta) ----

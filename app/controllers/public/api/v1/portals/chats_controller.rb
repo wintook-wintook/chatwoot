@@ -122,7 +122,7 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     chat.update!(questions_count: chat.questions_count + 1)
     reply = chat.messages.create!(role: 'assistant', content: result.content, article_ids: result.article_ids.to_a,
                                   answered: result.answered, support: result.support, choices: result.choices.to_a,
-                                  fix_proposals: result.proposals.to_a)
+                                  fix_proposals: result.proposals.to_a, case_ticket: result.ticket)
     dali_unanswered(reply) unless reply.answered || result.failed || reply.support
     reply
   end
@@ -144,10 +144,18 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     result = PortalCommunity::ChatAnswer.new(portal: @portal)
                                         .answer(question.content, history: history, article: open_article, rejected: chain)
     chat.update!(questions_count: chat.questions_count + 1)
-    reply = chat.messages.create!(role: 'assistant', content: result.content, article_ids: result.article_ids,
+    reply = chat.messages.create!(role: 'assistant', content: with_access_notice(chat, result), article_ids: result.article_ids,
                                   answered: result.answered, retry_of: message, attempt: message.attempt + 1)
     no_other_answer(message, reply) unless reply.answered || result.failed
     reply
+  end
+
+  # El aviso por rol («Ojo: …») también en la segunda respuesta, que sale de ChatAnswer (en el portal de Dali, con sesión).
+  def with_access_notice(chat, result)
+    return result.content unless result.answered && support_user && PortalCommunity::DaliAnswer.applies?(@portal, support_user)
+
+    articles = @portal.articles.where(id: result.article_ids).index_by(&:id).values_at(*result.article_ids).compact
+    [result.content, PortalCommunity::GuideAccess.for_chat(chat, support_user).notice(articles)].compact.join("\n\n")
   end
 
   # Ya no hay otra respuesta: el 👎 anterior es definitivo y, si el portal lo pide, toca el caso.

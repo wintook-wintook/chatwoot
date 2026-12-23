@@ -60,7 +60,9 @@ module Assistant::SupportHints
   def support_only_named_channel(report, args)
     return report unless report.is_a?(Support::Report) && report.check == 'channel'
 
-    Support::Report.new(check: report.check, target: report.target, findings: support_of_named_channel(report.findings, args))
+    findings = support_of_named_channel(report.findings, args)
+    findings = [support_none_of_channel(args)] if findings.empty? && report.findings.any?
+    Support::Report.new(check: report.check, target: report.target, findings: findings)
   end
 
   def support_brief(report)
@@ -74,8 +76,18 @@ module Assistant::SupportHints
     data.merge('findings' => findings.first(Assistant::SupportTools::SUPPORT_MAX_FINDINGS))
   end
 
+  # Solo filtra el vistazo de bandejas (una línea por bandeja, «Ventas» (WhatsApp por Twilio)). Si no hay ninguna de ese
+  # canal no vuelven las demás: preguntaban por WhatsApp y ofrecía «Revisa a fondo» las de correo (23/12/2026).
   def support_of_named_channel(findings, args)
     kinds = support_channel_kinds(args)
-    findings.select { |finding| kinds.any? { |kind| finding.title.include?("(#{kind})") } }.presence || findings
+    listed, others = findings.partition { |finding| finding.code.match?(/\Achannel\..+\.overview\z/) }
+    return findings if kinds.empty? || listed.empty?
+
+    others + listed.select { |finding| kinds.any? { |kind| finding.title.match?(/» \(#{Regexp.escape(kind)}[^()]*\)\z/) } }
+  end
+
+  def support_none_of_channel(args)
+    Support::Finding.new(code: 'channel.none_of_kind', status: 'ok',
+                         title: "No tiene bandejas de #{support_channel_kinds(args).to_sentence(locale: :es)} a la vista")
   end
 end

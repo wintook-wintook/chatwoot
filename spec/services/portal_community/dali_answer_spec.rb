@@ -156,6 +156,42 @@ RSpec.describe PortalCommunity::DaliAnswer do
     expect(sent.first[:messages].first[:content]).to include('NO inventes el dato', 'no solo si hay fallas')
   end
 
+  describe 'mejoras del agente de soporte (docs/mejoras_agente_soporte_plan.md)' do
+    it 'F1: si no entiende, pregunta con botones y no cuenta como «no supo»' do
+      replies.push(tool_reply('pedir_aclaracion', { pregunta: '¿Usuarios o Agentes IA?', opciones: ['Usuarios', 'Agentes IA'] }))
+      expect(service.answer('lista de agentes'))
+        .to have_attributes(content: '¿Usuarios o Agentes IA?', choices: ['Usuarios', 'Agentes IA'], answered: true, support: true)
+      expect(sent.size).to eq(1)
+    end
+
+    it 'F3: mi_cuenta trae la configuración; lo que no puede ver le llega al modelo como error' do
+      replies.push(tool_reply('mi_cuenta', { tema: 'usuarios' }), text_reply('Solo tú: Pedro.'))
+      expect(service.answer('dame la lista de usuarios')).to have_attributes(content: 'Solo tú: Pedro.', support: true)
+      expect(JSON.parse(sent.last[:messages].last[:content])['lista'].first).to include('nombre' => 'Pedro')
+    end
+
+    it 'F7: un canal que no funciona: pregunta cuál, luego qué le pasa, y revisa esa bandeja' do
+      create(:channel_api, account: acme).inbox.update!(name: 'App')
+      create(:channel_api, account: acme).inbox.update!(name: 'Portal')
+      replies.push(tool_reply('diagnosticar_canal'))
+      expect(service.answer('mi canal no funciona')).to have_attributes(content: include('¿Cuál'), choices: %w[App Portal])
+      expect(chat.reload.support_session).to be_nil
+    end
+
+    it 'F7: con la bandeja y el síntoma corre la revisión de soporte' do
+      create(:channel_api, account: acme).inbox.update!(name: 'App')
+      replies.push(tool_reply('diagnosticar_canal', { canal: 'App', sintoma: 'no_recibe' }), text_reply('Está conectada.'))
+      expect(service.answer('no me llegan mensajes en App')).to have_attributes(content: 'Está conectada.', support: true)
+      expect(JSON.parse(sent.last[:messages].last[:content])['reports'].pluck('check')).to eq(%w[channel system])
+      expect(chat.reload.support_session.problem).to eq('App: No me llegan mensajes')
+    end
+
+    it 'si no se puede pasar a una persona, el modelo lo sabe' do
+      replies.push(tool_reply('hablar_con_persona'), text_reply('Ahora no puedo pasarte.'))
+      expect(service.answer('quiero hablar con una persona').content).to eq('Ahora no puedo pasarte.')
+    end
+  end
+
   describe 'con varias empresas (D7)' do
     before { create(:account_user, account: create(:account, name: 'Beta'), user: user) }
 
@@ -185,6 +221,13 @@ RSpec.describe PortalCommunity::DaliAnswer do
       expect(result).to have_attributes(content: 'En Acme tienes 1 bandeja.', support: true, answered: true)
       expect(chat.reload).to have_attributes(support_account_id: acme.id, support_problem: nil)
       expect(sent.last[:messages].find { |m| m[:role] == 'user' }[:content]).to eq('¿cuáles son mis canales?')
+    end
+
+    it 'escribir el nombre de la empresa la elige, y «en qué empresas estoy» no la pregunta' do
+      replies.push(tool_reply('mi_cuenta', { tema: 'mis_empresas' }), text_reply('En Acme y Beta.'), text_reply('Listo.'))
+      expect(service.answer('¿en qué cuentas estoy?').content).to eq('En Acme y Beta.')
+      service.answer('beta')
+      expect(chat.reload.support_account.name).to eq('Beta')
     end
 
     it 'si intenta revisar sin empresa, también la pregunta' do

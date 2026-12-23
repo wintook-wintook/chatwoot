@@ -184,6 +184,18 @@ RSpec.describe 'Centro de ayuda · Comunidad (chat del portal)', type: :request 
       expect(AssistantGuideGap.sole).to have_attributes(question: '¿Cómo facturo?', occurrences: 1)
     end
 
+    it 'la segunda respuesta también avisa si su rol no entra a lo que explica la guía' do
+      article.update!(meta: { 'areas' => ['settings'] })
+      id = ask_and_rate_down
+      post "#{url}/messages/#{id}/retry"
+      expect(response.parsed_body.dig('message', 'content')).to start_with('Ve a Ventas › Facturas.').and match(/Ojo:|Note:/)
+
+      user.account_users.first.administrator!
+      other = PortalChatMessage.find(id).portal_chat.messages.create!(role: 'assistant', content: 'x', answered: true, rating: 'down')
+      post "#{url}/messages/#{other.id}/retry"
+      expect(response.parsed_body.dig('message', 'content')).to eq('Ve a Ventas › Facturas.')
+    end
+
     it 'si no hay otra respuesta, ese 👎 cuenta en Super Admin' do
       id = ask_and_rate_down
       none = PortalCommunity::ChatAnswer::Result.new(content: 'No encontré otra.', article_ids: [], answered: false)

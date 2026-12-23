@@ -10,6 +10,7 @@ en:
     chat_case:
       title_prefix: 'Help center'
       question: 'Question'
+      previous: 'What was said before'
       missing: "What was missing (the person's words)"
       no_reason: "They didn't write it."
       answers: "Answers that didn't help"
@@ -40,6 +41,16 @@ en:
           reports: Reports
           settings: Settings
       no_other: 'I could not find another answer in this Help Center. Tell us what was missing so we can improve it.'
+      handoff: # talk to a person (PortalCommunity::HumanHandoff)
+        ask: 'Shall I pass this chat to the Kontrolya support team so a person can help you?'
+        'yes': 'Yes, pass it on'
+        'no': "No, I'll stay here"
+        done: 'Done, I passed it to the Kontrolya support team with everything we discussed. They will write to your email (%{email}).'
+        declined: "All right, I won't pass it on. Tell me what you need and we'll continue here."
+        limit: 'You already opened several cases today, so I cannot open another one. The support team has them and will write to your email.'
+        unavailable: 'I could not pass it on right now. Try again in a few minutes.'
+        title: 'Wants to talk to a person'
+        note: 'In the Help center chat they asked for a person to help them.'
       support:
         which_company: 'Which of your companies is this about? Pick one:'
         no_company: 'Your user is not in any active company, so I cannot check your account.'

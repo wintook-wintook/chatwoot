@@ -1,0 +1,52 @@
+# Las herramientas propias del chat del Centro de ayuda de Dali (PortalCommunity::DaliAnswer); las de revisar la cuenta
+# son las de soporte (Assistant::SupportToolDefinitions).
+module PortalCommunity::DaliTools
+  D = Assistant::ToolDefinitions
+  FACT_TOPICS = ['mis_empresas', *Support::AccountFacts::TOPICS].freeze
+
+  GUIDES = D.fn('buscar_guias',
+                'Busca en las guías (artículos) de este Centro de ayuda. Úsala para dudas de USO: cómo se hace algo, dónde ' \
+                'está, qué es. Trae artículos con id, título, liga y texto.',
+                { texto: D.str('Lo que quiere saber, en palabras de búsqueda') }, %w[texto]).freeze
+  COMPANY = D.fn('necesito_empresa',
+                 'Pide con botones que elija la empresa. Úsala SOLO cuando necesites ver o revisar su cuenta y todavía no ' \
+                 'sabes de qué empresa es; después de llamarla no contestes nada más.', {}).freeze
+  UNKNOWN = D.fn('no_lo_se',
+                 'Avisa que no supiste contestar (las guías no lo traen y no es algo de su cuenta que puedas revisar). ' \
+                 'Después dile con honestidad que no lo sabes.', {}).freeze
+  # F1
+  CLARIFY = D.fn('pedir_aclaracion',
+                 'Pregunta algo cuando su mensaje no se entiende ni con la plática anterior, o puede ser dos cosas distintas ' \
+                 '(«agentes»: ¿los usuarios de su equipo o los Agentes IA?). No la uses si ya puedes contestar o revisar.',
+                 { pregunta: D.str('Una sola pregunta, corta'),
+                   opciones: { type: 'array', items: { type: 'string' }, description: 'Hasta 4 respuestas posibles, cortas (botones)' } },
+                 %w[pregunta]).freeze
+  # F2
+  PERSON = D.fn('hablar_con_persona',
+                'Pide hablar con una persona, un asesor o soporte, o que levantes un caso o ticket. Le pregunta si le pasa la ' \
+                'plática al equipo de soporte. Después de llamarla no contestes nada más.', {}).freeze
+  # F3
+  FACTS = D.fn('mi_cuenta',
+               'Trae CÓMO ESTÁ CONFIGURADO algo de su cuenta (solo lectura, con sus permisos). tema: mis_empresas (en cuáles ' \
+               'está y su rol), usuarios (los agentes o usuarios de su equipo, con su rol), bandeja (un canal: horario, saludo, ' \
+               'número, colaboradores, quién la atiende), conversacion (estado, asignado, equipo, etiquetas; nombre = su ' \
+               'número), campana (estado, fechas, bandeja, tope), agente_ia (objetivo, bandejas, motor), equipos, etiquetas. ' \
+               'Sin nombre trae la lista. Si algo FALLA no es esta: usa diagnosticar_canal o support_check.',
+               { tema: { type: 'string', enum: FACT_TOPICS }, nombre: D.str('Nombre, id o número de lo que pregunta, si lo dijo') },
+               %w[tema]).freeze
+  # F7
+  CHANNEL = D.fn('diagnosticar_canal',
+                 'Un canal o bandeja suyo NO FUNCIONA (cualquier tipo: WhatsApp, correo, Telegram, Facebook, Instagram, SMS, sitio ' \
+                 'web…): no llegan, no salen, marca error. Si falta saber cuál o qué le pasa, ella misma se lo pregunta con ' \
+                 'botones; cuando ya se sabe, lo revisa a fondo. Llámala otra vez con lo que vaya contestando.',
+                 { canal: D.str('Nombre de la bandeja o tipo de canal, SOLO si lo dijo en la plática'),
+                   sintoma: { type: 'string', enum: PortalCommunity::ChannelDiagnosis::SYMPTOMS.keys,
+                              description: 'Qué le pasa, SOLO si lo dijo: no_recibe, no_envia, ia_no_contesta, error_conexion o todo ' \
+                                           '(no sabe). «No funciona» no es un síntoma: omítelo.' } }).freeze
+
+  # Sin empresa no se ofrecen las de su cuenta: primero necesito_empresa (D7). mi_cuenta sí, por mis_empresas.
+  def self.for(member)
+    base = [GUIDES, UNKNOWN, CLARIFY, PERSON, FACTS]
+    member ? base + [CHANNEL] + Assistant::SupportToolDefinitions::ALL : base + [COMPANY]
+  end
+end
