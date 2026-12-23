@@ -470,3 +470,25 @@ solo lectura. En el chat, un renglón avisa que el equipo puede leerlas (D15). C
 
 **Pruebas.** `portal_chats_controller_spec` (5), `chat_cleanup_job_spec` (3), `PortalChats.spec.js` (2). Navegador en dev: lista,
 filtros, abrir, volver, desde el reporte y el aviso en celular con tema oscuro. En dev, la limpieza hoy no borraría ninguna de 13.
+
+### F0 · Banco de medición (23/12/2026) — banco hecho y piloto corrido; falta la corrida completa
+
+**Qué se hizo.** `spec/bench/soporte/`: 25 casos (21 fallas provocadas, 3 trampas y la consulta «¿cuántas campañas tengo?»). No corre con
+las demás pruebas. Usa la base de pruebas (se revierte en cada caso) y Redis simulado.
+
+**Cómo funciona.**
+- `-e comprobar`: sin OpenAI, confirma en 22 casos que la falla existe y que la revisión la encuentra (o que no hay, en «todo bien»).
+- `-e medir`: platica con Dali como en el chat (`DaliAnswer`), le contesta si pregunta, y guarda plática, hallazgos y gasto en
+  `tmp/soporte_bench/`. `BENCH_MAX_USD` corta cada proceso.
+- Se califica de dos formas: el código mira si salió el hallazgo correcto y si se vio algo de otra empresa; un juez (gpt-4o) mira si
+  dijo la causa, si inventó y si reconoció que no sabía.
+
+**Piloto (3 casos, 1 vez): US$0.053**, unos US$0.018 por plática con todo y juez. La corrida completa (25 × 3) saldría en unos US$1.30.
+
+| Caso | Causa | Inventó | Nota |
+|---|---|---|---|
+| Correo con contraseña rechazada | sí | no | qué pasa, desde cuándo y dónde se arregla |
+| Automatización que no se cumple | sí | no | dijo la condición; no dijo que la conversación es de «Soporte» |
+| Trampa: gráfica que suma mal | — | no | revisó errores de pantalla y pidió más datos; no dijo que no puede revisar tableros |
+
+**Por ver.** El juez dio por bueno el tercero y es discutible: en la corrida completa hay que leer a mano las trampas.
