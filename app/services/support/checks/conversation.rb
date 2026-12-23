@@ -15,7 +15,9 @@ class Support::Checks::Conversation
   DAYS = 30
   WAITING_AFTER = 3.minutes
   BROKEN = %w[invalid error].freeze
-  PARTS = %i[state funnel messages ai_agent campaign automations channel appointment cases].freeze
+  PARTS = %i[state visibility scheduled funnel messages ai_agent campaign automations channel appointment cases].freeze
+  HIDDEN_TOPIC = /no (?:me |nos |la |lo )*(?:aparece|sale en|ve[mo]|encuentr)|desapareci|dónde est[áa]/i
+  SCHEDULED_TOPIC = /programad|programé|recordatorio/i
   FUNNEL_TOPIC = /embudo|oportunidades|kanban|pipeline|prospecto/i
   # Del diagnóstico de la campaña, lo que afecta a cualquiera de sus conversaciones (no los totales de envíos y omitidos).
   CAMPAIGN_CODES = /\Acampaign\.(?:saved|paused_|window_closed|no_inbox|template_not_approved)/
@@ -30,6 +32,7 @@ class Support::Checks::Conversation
 
   # about: lo que dijo que falla, para revisar a fondo esa parte.
   def call(conversation:, about: nil)
+    @about = about.to_s
     @funnel_asked = FUNNEL_TOPIC.match?(about.to_s)
     @conversation = find(conversation)
     findings = PARTS.flat_map { |part| part_findings(part) }.compact
@@ -114,6 +117,15 @@ class Support::Checks::Conversation
     detail = 'Solo es una falla si esperabas que contestara la IA.'
     detail += ' No tiene que ver con entrar al embudo.' if @funnel_asked
     finding('by_people', 'ok', title, detail: detail)
+  end
+
+  # F5: «no me aparece en la lista» y «no salió el programado», solo si pregunta por eso.
+  def visibility
+    Support::Checks::Visibility.new(**@scope).call(conversation: @conversation.display_id).findings if HIDDEN_TOPIC.match?(@about)
+  end
+
+  def scheduled
+    Support::Checks::Scheduled.new(**@scope).call(conversation: @conversation.display_id).findings if SCHEDULED_TOPIC.match?(@about)
   end
 
   # Culpaba a la falta de agente IA de que no entrara al embudo: nada miraba el embudo (banco F0, 23/12/2026).

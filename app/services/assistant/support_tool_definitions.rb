@@ -25,7 +25,9 @@ module Assistant::SupportToolDefinitions
          'ayuda; funnel con conversation: por qué no entró al embudo de Oportunidades o no pasó a la columna; ' \
          'calls (inbox opcional): por qué no entra o no suena una llamada de WhatsApp; surveys con conversation o ticket: ' \
          'por qué no se mandó la encuesta) y conversation (con conversation: TODO lo que tocó esa conversación de una vez —sus ' \
-         'mensajes, agente IA, campaña, automatizaciones, canal, cita y casos—; úsalo cuando señalen un error en una conversación). ' \
+         'mensajes, agente IA, campaña, automatizaciones, canal, cita y casos—; úsalo cuando señalen un error en una conversación) y ' \
+         'scheduled (mensajes programados: no salió, no llegó, se quedó a medias; con conversation si la dijo) y visibility (por qué ' \
+         'NO LE APARECE una conversación (conversation), un caso (ticket) o lo que trae un filtro guardado (view)). ' \
          'Sin bandeja / campaña / automatización / ' \
          'conversación da un vistazo de todas. Trae ' \
          'session_id: pásalo en las siguientes llamadas del MISMO problema; y past_solutions: lo que a otras empresas les ' \
@@ -42,7 +44,8 @@ module Assistant::SupportToolDefinitions
            meeting: { type: 'string', description: 'calendar: la tarea agendada (título o id)' },
            coworker: { type: 'string', description: 'calendar: el compañero cuyo calendario no ve (nombre)' },
            rules_module: { type: 'string', enum: %w[tickets portal funnel calls surveys], description: 'module_rules: el módulo' },
-           ticket: { type: 'string', description: 'module_rules tickets / surveys: número o folio del caso' },
+           ticket: { type: 'string', description: 'module_rules tickets / surveys, visibility: número o folio del caso' },
+           view: { type: 'string', description: 'visibility: el nombre del filtro guardado o carpeta' },
            article: { type: 'string', description: 'module_rules portal: título (o id) del artículo' },
            person: { type: 'string', description: 'access: el compañero que no puede entrar (nombre o correo)' },
            import_kind: { type: 'string', enum: %w[contacts receivables demo], description: 'import: qué importó, si lo dijo' },

@@ -45,7 +45,10 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
       • no se mandó la encuesta: module_rules (rules_module surveys, conversation o ticket)
       • mi compañero no recibió la invitación / no puede entrar: access (person); no me llegan los avisos: access
       • subí mi Excel / CSV y no entraron todos / no se importó (contactos, cartera, demo): import (import_kind si lo dijo)
-      • no me deja / no veo / no me aparece: permission (con area, action o module si se nota) + screen
+      • no me aparece / no encuentro / desapareció una conversación o un caso, o mi filtro o carpeta sale vacío: visibility
+        (conversation, ticket o view). Si no dijo cuál, pídele el número o el nombre; no adivines
+      • no salió mi mensaje programado / no le llegó el recordatorio: scheduled (conversation si la dijo)
+      • no me deja / no veo una pantalla, un botón o una bandeja: permission (con area, action o module si se nota) + screen
       • me salió un error al guardar: screen; si dice qué quería guardar (contacto u organización), support_try_record
         con esos datos. Si no sabes qué es, empieza por screen y permission.
       • algo salió mal en la conversación #N (o pegó su liga) y no es claro de qué es: conversation (con conversation N). Trae

@@ -52,12 +52,8 @@ class ScheduledMessagesDeliveryJob < ApplicationJob
       scheduled_message.template_category.present?
   end
 
-  # Canal de WhatsApp Business.
-  def supports_templates?(inbox)
-    return false unless inbox
-
-    inbox.channel_type == 'Channel::Whatsapp' || inbox.additional_attributes&.dig('provider_config', 'api_key').present?
-  end
+  # Canal de WhatsApp Business. (Preguntaba también por inbox.additional_attributes, que no existe: tronaba en los demás canales.)
+  def supports_templates?(inbox) = inbox&.channel_type == 'Channel::Whatsapp'
 
   def log_invalid(scheduled_message, why)
     Rails.logger.warn("[ScheduledMessages] ID #{scheduled_message.id} no se entrega: #{why}")

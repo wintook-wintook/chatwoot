@@ -841,6 +841,8 @@
           "access": "Acceso y avisos",
           "module_rules": "Reglas de los módulos",
           "conversation": "Conversaciones",
+          "scheduled": "Mensajes programados",
+          "visibility": "Lo que no aparece",
           "none": "Sin tema",
           "import": "Importaciones"
         }

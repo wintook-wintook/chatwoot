@@ -49,6 +49,14 @@ module Assistant::SupportHints
     SUPPORT_CHANNEL_WORDS.select { |word, _kind| text.match?(/(?<![[:alpha:]])#{word.source}(?![[:alpha:]])/) }.values
   end
 
+  # El filtro guardado que nombró, solo si habla de filtros o carpetas («mi filtro Urgentes sale vacío»).
+  def support_view_named_in(args)
+    text = support_problem_text(args).downcase
+    return unless text.match?(/filtro|carpeta|vista/)
+
+    CustomFilter.visible_for(@user, account: @account).pluck(:name).select { |name| support_names?(text, name) }.max_by(&:length)
+  end
+
   # «No veo la bandeja X»: X es justo la que no está entre las suyas, así que se busca en toda la empresa, pero solo por
   # su nombre completo, el que la persona escribió: nunca se le enseñan ni se le sugieren las que no ve.
   def support_permission_inbox(args)

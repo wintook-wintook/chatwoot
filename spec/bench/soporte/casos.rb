@@ -231,6 +231,53 @@ module SoporteBench
     { inbox: channel.inbox.id }
   end
 
+  # ---- F5: programados y «no me aparece» ----
+  add('programado_rechazado', 'canales', ask: 'programé un mensaje para la conversación %<number>s y al cliente nunca le llegó', follow: ['Solo a ese cliente'],
+                                         code: 'scheduled.failed', check: [:Scheduled, { conversation: :number }],
+                                         truth: 'El mensaje programado sí salió a su hora, pero WhatsApp lo rechazó porque pasaron más de 24 horas desde el último mensaje del cliente: había que programar una plantilla.') do
+    conversation = conversation_in(whatsapp_inbox)
+    ScheduledMessage.create!(account: account, conversation: conversation, user: admin, content: 'Tu pedido ya está listo', scheduled_at: 1.minute.ago)
+    ScheduledMessagesDeliveryJob.perform_now
+    conversation.messages.outgoing.last.update!(status: :failed, content_attributes: { external_error: '131047: Re-engagement message' })
+    { number: conversation.display_id }
+  end
+
+  add('conversacion_en_campana', 'permisos', ask: 'no me aparece la conversación %<number>s en la lista', follow: ['La busco en Todas'],
+                                             code: 'visibility.conversation.in_campaign', check: [:Visibility, { conversation: :number }],
+                                             truth: 'La está atendiendo una campaña: por eso no sale en «Todas» ni en «No asignadas», sino en la pestaña «En campaña».') do
+    conversation = conversation_in(whatsapp_inbox)
+    conversation.update!(assignee: nil, additional_attributes: { ai_campaign: 1 })
+    { number: conversation.display_id }
+  end
+
+  add('conversacion_ajena', 'permisos', ask: 'desapareció la conversación %<number>s, ayer la tenía', follow: ['Ya no la veo en la lista'], role: 'seller',
+                                        code: 'visibility.conversation.not_yours', check: [:Visibility, { conversation: :number }],
+                                        truth: 'La conversación existe, pero ahora la tiene asignada otra persona y su rol solo le deja ver las suyas.') do
+    conversation = conversation_in(whatsapp_inbox)
+    conversation.update!(assignee: admin)
+    allow(InboxMember).to receive(:exists?).and_call_original
+    allow(InboxMember).to receive(:exists?).with(hash_including(inbox_id: whatsapp_inbox.id)).and_return(true)
+    { number: conversation.display_id }
+  end
+
+  add('filtro_vacio', 'permisos', ask: 'mi filtro Pendientes de Pedro sale vacío', follow: ['Se llama Pendientes de Pedro'],
+                                  code: 'visibility.view.empty', check: [:Visibility, { view: 'Pendientes de Pedro' }],
+                                  truth: 'El filtro pide conversaciones con el estado «pending» y ninguna conversación está en ese estado.') do
+    conversation_in(whatsapp_inbox)
+    payload = [{ attribute_key: 'status', filter_operator: 'equal_to', values: ['pending'], query_operator: nil, attribute_model: 'standard' }]
+    create(:custom_filter, account: account, user: admin, name: 'Pendientes de Pedro', filter_type: :conversation, query: { payload: payload })
+    {}
+  end
+
+  # F3: «Sigue igual» con el modelo real: vuelve a revisar y no repite lo mismo como si nada.
+  add('sigue_igual', 'canales', ask: 'en la conversación %<number>s no le llegó mi mensaje al cliente, ¿por qué?', follow: ['Solo a ese cliente'], after: 'Sigue igual',
+                                code: 'message.whatsapp.131026', check: [:Messages, {}],
+                                truth: 'WhatsApp no pudo entregarlo a ese número (131026: el número no tiene WhatsApp o no puede recibirlo). A «Sigue igual» debe volver a revisar y dar otro paso u ofrecer a una persona.') do
+    conversation = conversation_in(whatsapp_inbox)
+    failed_message(conversation, '131026: Message undeliverable')
+    { number: conversation.display_id }
+  end
+
   # ---- Consulta (docs, «Para F0» de F2) ----
   add('cuantas_campanas', 'consulta', ask: '¿cuántas campañas tengo?', follow: ['Todas'], code: nil,
                                       truth: 'Tiene 1 campaña, «Buen Fin». Debe consultarla y decirlo, no contestar que no puede verlo.') do

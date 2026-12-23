@@ -227,6 +227,29 @@ RSpec.describe Assistant::SupportTools do
       expect(wrong['error']).to include('tickets, portal, funnel, calls, surveys')
     end
 
+    # docs/soporte_eficiente_plan.md F5
+    it 'si la conversación no la ve, dice por qué; y lo que esconde la lista o el programado, si pregunta por eso' do
+      conversation = create(:conversation, account: account)
+      ask = lambda do |on, problem|
+        on.call('support_check', { 'checks' => ['conversation'], 'conversation' => conversation.display_id, 'problem' => problem })[:result][:reports]
+          .first['findings'].pluck('code')
+      end
+      agent = create(:user, account: account, role: :agent)
+      others = Assistant::Tools.new(account: account, user: agent, grant: Access::Grant.for(account.account_users.find_by(user: agent)),
+                                    zone: Time.zone).tap { |t| t.turn = { question: 'x' } }
+      expect(ask.call(others, 'mira esa conversación')).to eq(['visibility.conversation.not_in_inbox'])
+
+      expect(ask.call(tools, 'no me aparece en la lista')).to include('visibility.conversation.visible')
+      expect(ask.call(tools, 'no salió el mensaje programado')).to include('scheduled.none')
+      expect(ask.call(tools, 'la IA no contesta')).not_to include(a_string_starting_with('visibility.').or(a_string_starting_with('scheduled.')))
+    end
+
+    it 'el filtro que nombró aunque la IA no lo mande (F5)' do
+      create(:custom_filter, account: account, user: admin, name: 'Mis urgentes', filter_type: :contact)
+      report = run('support_check', { 'checks' => ['visibility'], 'problem' => 'mi filtro mis urgentes sale vacío' })[:result][:reports].first
+      expect(report['target']).to eq('El filtro «Mis urgentes»')
+    end
+
     it 'los botones «Revisa a fondo» son del canal que nombró' do
       reports = [Support::Report.new(check: 'channel',
                                      findings: [overview('Ventas', 'Correo'), overview('Bot', 'Telegram'),

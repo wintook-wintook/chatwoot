@@ -841,6 +841,8 @@
           "access": "Access and notices",
           "module_rules": "Module rules",
           "conversation": "Conversations",
+          "scheduled": "Scheduled messages",
+          "visibility": "What does not show",
           "none": "No topic",
           "import": "Imports"
         }

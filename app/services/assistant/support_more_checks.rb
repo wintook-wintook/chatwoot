@@ -6,12 +6,29 @@ module Assistant::SupportMoreChecks
   private
 
   # Diagnóstico de una conversación (docs/soporte_diagnostico_conversacion_plan.md): todo lo que la tocó, de una vez.
+  # Si no la ve, en vez de «no la encontré» va el porqué (F5).
   def support_run_conversation(args)
     check = support_check_of(Support::Checks::Conversation)
+    return support_run_visibility(args) if args['conversation'].present? && !support_sees?(check, args['conversation'])
+
     report = check.call(conversation: args['conversation'], about: support_problem_text(args))
     @support_conversation = check.find(args['conversation'])
     report
   end
+
+  def support_sees?(check, number)
+    check.find(number).present?
+  rescue ArgumentError
+    false
+  end
+
+  # Soporte eficiente F5 (docs/soporte_eficiente_plan.md): por qué no le aparece, y los mensajes programados.
+  def support_run_visibility(args)
+    support_check_of(Support::Checks::Visibility).call(conversation: args['conversation'], ticket: args['ticket'],
+                                                       view: args['view'].presence || support_view_named_in(args))
+  end
+
+  def support_run_scheduled(args) = support_check_of(Support::Checks::Scheduled).call(conversation: args['conversation'])
 
   # Sus últimos mensajes, solo para contestar en este turno: no se guardan en la revisión ni en el caso.
   def support_conversation_log(args)

@@ -572,3 +572,42 @@ una persona, sin confirmar, abiertas y sin causa; por tema; lo que más falla, y
 **Límites.** «Sigue igual» no se ha probado con el modelo real. El aviso nocturno empieza cuando se reinicie el servicio. «Sin
 causa» incluye revisiones donde de verdad no había falla. Los botones son del chat del Centro de ayuda; en el panel, Dali sigue
 preguntando con texto.
+
+### F5 · Primera parte: programados y «no me aparece» (23/12/2026) — hecha
+
+**`scheduled`** (`Support::Checks::Scheduled`): «no salió mi mensaje programado».
+
+| Qué encuentra | Qué dice |
+|---|---|
+| Salió, pero el canal lo rechazó | la causa del canal (24 horas, número sin WhatsApp…) y qué hacer |
+| Venció hace más de 3 días | ya no saldrá solo: borrarlo y programarlo otra vez |
+| Venció y se sigue intentando | falla del sistema: mandarlo a mano si urge, o levantar un caso |
+| Plantilla en una bandeja que no es WhatsApp | programar un mensaje normal |
+| Se quedó a medias | aparece como enviado y no hay mensaje |
+| Va a fallar | WhatsApp, texto normal, y a esa hora ya habrán pasado las 24 horas |
+| Era un recordatorio | es una nota interna: al cliente no le llega |
+
+**`visibility`** (`Support::Checks::Visibility` y `SavedView`): «no me aparece», «desapareció», «mi filtro sale vacío».
+- Conversación: no existe, no está en su bandeja, su rol no la deja, otro estado que el de su lista, la atiende una campaña, es del
+  chat interno, o qué condición de su filtro la deja fuera.
+- Caso: no existe, su rol no entra a esa área o solo ve los suyos, está cerrado, o no está en «Míos».
+- Filtro de conversaciones: cuántas trae, qué condición lo deja vacío, o cuál ya no es válida.
+- De lo que no puede ver solo dice por qué: nunca de quién es ni de qué bandeja.
+
+Revisar una conversación que no ve ya no contesta «no la encontré», sino el porqué. Las dos revisiones entran también en
+`conversation` si pregunta por eso.
+
+**Error corregido de paso:** una plantilla programada en una bandeja que no es WhatsApp hacía tronar
+`ScheduledMessagesDeliveryJob` (preguntaba por `inbox.additional_attributes`, que no existe). No se mandaba, pero dejaba un error
+cada minuto durante 3 días.
+
+**Medición con el modelo real** (una plática por caso, cerca de US$0.13): 5 de 5 dijeron la causa: `programado_rechazado`,
+`conversacion_en_campana`, `conversacion_ajena`, `filtro_vacio` y `sigue_igual` (F3).
+
+**Límites.**
+- Una sola plática por caso: es una primera señal, no una cifra firme.
+- «Sigue igual» vuelve a revisar y ofrece levantar un caso, pero repite el mismo consejo.
+- Los casos anteriores del banco no se volvieron a medir con las reglas nuevas.
+- Los filtros guardados de contactos y de casos no se revisan por dentro; lo dice.
+- Dos de las primeras cinco pláticas fallaron al correr todas a la vez y pasaron al repetirlas; no se guardó el error.
+- Sin probar en el navegador.
