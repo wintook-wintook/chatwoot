@@ -58,6 +58,44 @@ RSpec.describe PortalCommunity::DaliAnswer do
     expect(chat.reload.support_session).to be_nil
   end
 
+  describe 'el rol de quien pregunta (GuideAccess)' do
+    before do
+      guide.update!(content: "#{guide.content}\n\n## Quién puede\nSolo el Administrador.", meta: guide.meta.merge('areas' => ['settings']))
+      replies.push(tool_reply('buscar_guias', { texto: 'conectar whatsapp' }), text_reply("Ve a Bandejas. [guía: #{guide.id}]"))
+    end
+
+    def answer = I18n.with_locale(:es) { service.answer('¿Cómo conecto mi WhatsApp?') }
+
+    it 'un agente recibe los pasos, la liga y el aviso; sigue contando como contestada' do
+      user.account_users.first.update!(role: :agent)
+      result = answer
+      expect(result.content).to start_with('Ve a Bandejas.').and include('Más detalle').and include('la hace un Administrador')
+      expect(result).to have_attributes(answered: true, article_ids: [guide.id])
+      expect(sent.first[:messages].first[:content]).to include('NO es Administrador')
+      expect(JSON.parse(sent.last[:messages].last[:content])['articulos'].first)
+        .to include('acceso' => 'none').and(satisfy { |hit| !hit.key?('quien_puede') })
+    end
+
+    it 'si entra a esa área, el modelo recibe quién puede hacer cada cosa' do
+      user.account_users.first.update!(role: :agent)
+      guide.update!(meta: guide.meta.merge('areas' => ['clients']))
+      expect(answer.content).not_to include('Ojo')
+      expect(JSON.parse(sent.last[:messages].last[:content])['articulos'].first)
+        .to include('acceso' => 'full', 'quien_puede' => 'Solo el Administrador.')
+    end
+
+    it 'al Administrador no se le avisa' do
+      expect(answer.content).not_to include('Ojo')
+      expect(sent.first[:messages].first[:content]).not_to include('Administrador de esta empresa')
+    end
+
+    it 'con varias empresas sin elegir, depende de cada una y no se le pregunta cuál' do
+      create(:account_user, account: create(:account), user: user, role: :agent)
+      expect(answer.content).to include('donde eres Administrador')
+      expect(chat.reload.support_account_id).to be_nil
+    end
+  end
+
   it 'una pregunta de su cuenta (la #79): revisa con soporte antes de contestar' do
     replies.push(tool_reply('support_check', { checks: ['channel'] }), text_reply('Tienes una bandeja de WhatsApp: «Ventas».'))
 

@@ -22,6 +22,23 @@ es:
       not_found: 'No encontré eso en este Centro de ayuda. Prueba con otras palabras o, si lo prefieres, habla con una persona.'
       unavailable: 'Ahora no pude contestar. Intenta de nuevo en un momento.'
       read_more: 'Más detalle en el artículo: %{link}'
+      access: # lo que el rol de quien pregunta no puede (PortalCommunity::GuideAccess)
+        none: '**Ojo:** con tu rol no entras a %{areas}. Pídeselo a un Administrador de tu empresa.'
+        view: '**Ojo:** con tu rol puedes consultar %{areas}, pero no crear ni cambiar nada.'
+        depends: '**Ojo:** no en todas tus empresas entras a %{areas}: depende de tu rol en cada una.'
+        settings_none: '**Ojo:** esta parte de la configuración la hace un Administrador de tu empresa. Pídeselo si no te aparece.'
+        settings_depends: '**Ojo:** esta parte de la configuración solo la puedes hacer en las empresas donde eres Administrador.'
+        or: ' o '
+        areas:
+          conversations: Conversaciones
+          agenda: Agenda
+          sales: Ventas
+          service: Servicio
+          clients: Clientes
+          campaigns: Campañas
+          ai_agents: Agentes IA
+          reports: Informes
+          settings: Ajustes
       no_other: 'No encontré otra respuesta en este Centro de ayuda. Cuéntanos qué faltó para mejorarlo.'
       support:
         which_company: '¿De cuál de tus empresas hablamos? Elige una:'

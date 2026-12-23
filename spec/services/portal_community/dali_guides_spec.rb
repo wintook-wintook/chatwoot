@@ -38,6 +38,14 @@ RSpec.describe PortalCommunity::DaliGuides do
     expect(guides.cited(content)).to eq([article.id])
   end
 
+  it 'una marca con otras palabras adentro también se vuelve la liga; una liga «[Guía 3](…)» no es marca' do
+    content = guides.with_links("Consulta la guía completa [aquí: guía #{article.id}].")
+    expect(content).to eq("Consulta la guía completa [Mi perfil](#{url}).")
+    expect(guides.with_links("Consulta la guía [aquí: #{article.id}].")).to eq("Consulta la guía [Mi perfil](#{url}).")
+    expect(guides.with_links('Horario [cierre: 999999].')).to eq('Horario [cierre: 999999].')
+    expect(guides.with_links('Mira [Guía 3](https://example.com/3).')).to eq('Mira [Guía 3](https://example.com/3).')
+  end
+
   it 'una guía que no trajo la búsqueda no se liga; otras ligas no se tocan' do
     content = guides.with_links('Mira [esto](https://example.com/x). [guía: 999999]')
     expect(content).to eq('Mira [esto](https://example.com/x).')
