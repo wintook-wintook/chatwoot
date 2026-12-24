@@ -23,6 +23,15 @@ class PortalCommunity::ChannelDiagnosis
     @checks = Support::Checks::Channels.new(account: account, user: user, grant: grant, zone: zone)
   end
 
+  # Solo cuál (para probarlo): { inbox: } | { ask:, choices: } | { error: }
+  def pick(canal)
+    @asking = 'quieres probar'
+    found = candidates(canal.to_s.squish)
+    return { error: "No hay ninguna bandeja «#{canal}» entre las que ve. Tiene: #{names(inboxes).presence || 'ninguna'}." } if found.empty?
+
+    found.many? ? ask_which(found) : { inbox: found.first }
+  end
+
   def step(canal: nil, sintoma: nil)
     return { error: 'No tiene bandejas a la vista: no es colaborador de ninguna. Que lo pida a su Administrador.' } if inboxes.empty?
 
@@ -60,7 +69,7 @@ class PortalCommunity::ChannelDiagnosis
 
   def ask_which(found)
     kinds = found.map { |inbox| kind(inbox) }.uniq
-    return { ask: '¿Qué tipo de canal es el que no te funciona?', choices: kinds } if found.size > MAX_BUTTONS && kinds.many?
+    return { ask: "¿Qué tipo de canal es el que #{@asking || 'no te funciona'}?", choices: kinds } if found.size > MAX_BUTTONS && kinds.many?
 
     ask_name(found, found.first(MAX_BUTTONS))
   end
@@ -68,7 +77,7 @@ class PortalCommunity::ChannelDiagnosis
   def ask_name(found, shown)
     same = shown.select { |inbox| found.count { |other| other.name == inbox.name } > 1 }
     more = " Son #{found.size}; si no está en los botones, escríbeme su nombre." if found.size > MAX_BUTTONS
-    { ask: "¿Cuál de tus canales no funciona?#{more}#{same_name_note(same)}",
+    { ask: "¿Cuál de tus canales #{@asking || 'no funciona'}?#{more}#{same_name_note(same)}",
       choices: shown.map { |inbox| same.include?(inbox) ? inbox.id.to_s : inbox.name } }
   end
 

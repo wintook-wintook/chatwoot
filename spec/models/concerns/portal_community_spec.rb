@@ -14,7 +14,7 @@ RSpec.describe PortalCommunity do
 
   it 'viene apagada' do
     expect(portal.community).to eq('comments' => false, 'chat' => false, 'dali_learns' => false, 'moderation' => 'before',
-                                   'chat_retries' => 1, 'case' => PortalCommunity::CASE_DEFAULTS,
+                                   'chat_retries' => 1, 'agent_name' => 'Dali Soporte', 'case' => PortalCommunity::CASE_DEFAULTS,
                                    'limits' => PortalCommunity::LIMIT_DEFAULTS)
     expect(portal.community_enabled?(:comments)).to be(false)
   end
@@ -23,7 +23,7 @@ RSpec.describe PortalCommunity do
     portal.update!(config: { 'allowed_locales' => %w[es en], 'default_locale' => 'es' })
     expect(turn_on(portal, comments: 'true', moderation: 'after')).to be(true)
     expect(portal.reload.community).to eq('comments' => true, 'chat' => false, 'dali_learns' => false, 'moderation' => 'after',
-                                          'chat_retries' => 1, 'case' => PortalCommunity::CASE_DEFAULTS,
+                                          'chat_retries' => 1, 'agent_name' => 'Dali Soporte', 'case' => PortalCommunity::CASE_DEFAULTS,
                                           'limits' => PortalCommunity::LIMIT_DEFAULTS)
     expect(portal.config['allowed_locales']).to eq(%w[es en])
   end
@@ -35,6 +35,16 @@ RSpec.describe PortalCommunity do
     expect(portal.reload.community['chat_retries']).to eq(3)
     turn_on(portal, chat_retries: 0)
     expect(portal.reload.community['chat_retries']).to eq(0)
+  end
+
+  it 'el nombre de quien contesta: en una línea, hasta 40 letras y, vacío, «Dali Soporte»' do
+    expect(portal.chat_agent_name).to eq('Dali Soporte')
+    turn_on(portal, agent_name: "  Sofía\n de  Acme ")
+    expect(portal.reload.chat_agent_name).to eq('Sofía de Acme')
+    turn_on(portal, agent_name: 'a' * 60)
+    expect(portal.reload.chat_agent_name.length).to eq(40)
+    turn_on(portal, agent_name: ' ')
+    expect(portal.reload.chat_agent_name).to eq('Dali Soporte')
   end
 
   it 'rechaza una moderación que no existe' do

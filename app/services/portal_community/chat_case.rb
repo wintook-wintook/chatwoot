@@ -39,7 +39,7 @@ class PortalCommunity::ChatCase
   # Hay un intento más nuevo que sí contestó: se espera a que lo califique. («No encontré otra» no cuenta.)
   def newer_answer? = PortalChatMessage.exists?(retry_of_id: message.id, answered: true)
 
-  def handed_off? = root.portal_chat.messages.where(support: true).where.not(case_ticket_id: nil).exists?(['id > ?', message.id])
+  def handed_off? = company_messages.where(support: true).where.not(case_ticket_id: nil).exists?(['id > ?', message.id])
 
   # Con el motivo escrito se levanta al momento; si no, el job lo intenta al pasar WAIT_FOR_REASON.
   def schedule_or_raise!
@@ -112,7 +112,7 @@ class PortalCommunity::ChatCase
       "**#{t.call(:missing)}**\n#{reason.presence || t.call(:no_reason)}",
       "**#{t.call(:answers)}**\n#{answers_text}",
       "**#{t.call(:visitor)}**\n#{visitor_text}",
-      "**#{t.call(:portal)}**\n#{portal.name} · #{report_url}"
+      "**#{t.call(:portal)}**\n#{portal.name} · #{chat.team_url}"
     ].compact.join("\n\n")
   end
 
@@ -124,10 +124,14 @@ class PortalCommunity::ChatCase
 
   def chat = root.portal_chat
 
-  def short_question? = question.split.size <= SHORT_WORDS
+  # Solo lo de la empresa de esta respuesta: el caso no lleva lo de otra (docs/soporte_eficiente_plan.md F2).
+  def company_messages = chat.company_messages(root.support_account_id)
+
+  # También un botón («Cambiar a Grúas del Norte»): no dice qué preguntó.
+  def short_question? = question.split.size <= SHORT_WORDS || previous.last&.choices.to_a.include?(question)
 
   # Lo que se dijo antes de la pregunta, del más viejo al más nuevo.
-  def previous = @previous ||= root.question_message ? chat.messages.where(id: ...root.question_message.id).order(:id).last(PREVIOUS) : []
+  def previous = @previous ||= root.question_message ? company_messages.where(id: ...root.question_message.id).reorder(:id).last(PREVIOUS) : []
 
   def previous_question
     previous.reverse.find { |m| m.role == 'user' && m.content.split.size > SHORT_WORDS }&.content
@@ -150,11 +154,8 @@ class PortalCommunity::ChatCase
 
   def visitor_text
     who = [chat.author_name, chat.author_email].compact_blank.join(' · ')
+    who = "#{who} · #{root.support_account.name} (##{root.support_account_id})" if root.support_account
     chat.user_id ? "#{who} (#{I18n.t('portal_community.chat_case.panel_user')} ##{chat.user_id})" : who
-  end
-
-  def report_url
-    "#{ENV.fetch('FRONTEND_URL', '')}/app/accounts/#{portal.account_id}/portals/#{portal.slug}/community"
   end
 
   def create_ticket

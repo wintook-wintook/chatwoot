@@ -48,7 +48,8 @@ class Api::V1::Accounts::PortalChatQuestionsController < Api::V1::Accounts::Base
   def rows(messages)
     articles = @portal.articles.includes(:category).where(id: messages.flat_map(&:article_ids).uniq).index_by(&:id)
     messages.map do |m|
-      { id: m.id, question: m.question, answer: m.content, answered: m.answered, rating: m.rating, reason: m.reason, attempt: m.attempt,
+      { id: m.id, chat_id: m.portal_chat_id, question: m.question, answer: m.content,
+        answered: m.answered, rating: m.rating, reason: m.reason, attempt: m.attempt,
         author_name: m.portal_chat.author_name, created_at: m.created_at.to_i, case_ticket: case_json(m),
         articles: m.article_ids.filter_map { |id| article_json(articles[id]) } }
     end

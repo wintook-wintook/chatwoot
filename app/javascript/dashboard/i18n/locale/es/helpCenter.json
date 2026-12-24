@@ -270,7 +270,23 @@
           },
           "SAVE": "Guardar",
           "SAVED": "Listo, se guardó la configuración de la comunidad.",
-          "ERROR": "No se pudo guardar la configuración de la comunidad."
+          "ERROR": "No se pudo guardar la configuración de la comunidad.",
+          "TABS": {
+            "forum": "Comentarios",
+            "chat": "Chat",
+            "cases": "Casos",
+            "limits": "Límites"
+          },
+          "AGENT_NAME": {
+            "LABEL": "Nombre de quien contesta",
+            "HELP": "Es el nombre que se ve en cada respuesta del chat. Si lo cambias, las respuestas anteriores conservan el suyo."
+          },
+          "PREVIEW": {
+            "TITLE": "Así se ve en el portal",
+            "PERSON": "Ana López",
+            "QUESTION": "¿Cómo agrego un agente?",
+            "ANSWER": "Ve a Configuración › Agentes y elige «Agregar agente»."
+          }
         },
         "FORUM": {
           "TITLE": "Foro",
@@ -625,7 +641,9 @@
         "HIDDEN": "Ocultos",
         "FEEDBACK": "Valoraciones",
         "CHAT": "Chat",
-        "SOLUTIONS": "Soluciones"
+        "CHATS": "Pláticas",
+        "SOLUTIONS": "Soluciones",
+        "RESULTS": "Resultados"
       },
       "KINDS": {
         "opinion": "Opinión",
@@ -687,7 +705,29 @@
         "EMPTY_UNANSWERED": "No hay preguntas sin respuesta por revisar.",
         "EMPTY_DOWN": "No hay respuestas con 👎 por revisar.",
         "TURNED_OFF": "El chat de este portal está apagado: aquí sigue lo que se preguntó cuando estaba prendido.",
-        "CASE": "Ver caso {folio}"
+        "CASE": "Ver caso {folio}",
+        "FULL_CHAT": "Ver plática"
+      },
+      "CHATS": {
+        "INTRO": "Todo lo que se platicó en el chat del portal, también lo que la persona quitó de su lista. Las pláticas sin caso se borran a los 12 meses del último mensaje.",
+        "SEARCH": "Buscar",
+        "SEARCH_PLACEHOLDER": "Persona, correo, empresa o texto",
+        "RESULT_LABEL": "Resultado",
+        "ALL": "Todos",
+        "RESULT": {
+          "case": "Con caso",
+          "unanswered": "No supo contestar",
+          "down": "No le sirvió",
+          "up": "Le sirvió"
+        },
+        "FROM": "Desde",
+        "TO": "Hasta",
+        "EMPTY": "Todavía no hay pláticas en este portal.",
+        "NONE": "No encontré pláticas con esos filtros.",
+        "BACK": "Volver",
+        "NOT_FOUND": "Esa plática no existe o ya se borró.",
+        "SESSION": "Revisó: {problem}",
+        "NO_FINDINGS": "No encontró fallas."
       },
       "SOLUTIONS": {
         "INTRO": "Lo que Dali aprendió de problemas resueltos. Las aprobadas se sugieren a otras empresas con el mismo problema; nunca lleves datos de una empresa en el texto.",
@@ -751,6 +791,61 @@
             "enable_csat": "Activar la encuesta CSAT",
             "own_email_notices": "Encender sus avisos por correo"
           }
+        }
+      },
+      "RESULTS": {
+        "DAYS": "Últimos {count} días",
+        "INTRO": "Cómo terminaron los problemas que revisó Dali en todas las empresas, en el chat y en el panel.",
+        "EMPTY": "Dali no revisó ningún problema en estos días.",
+        "METRIC": {
+          "total": "Revisiones",
+          "resolved": "Resueltas",
+          "escalated": "Con una persona",
+          "unconfirmed": "Sin confirmar",
+          "open": "Abiertas",
+          "no_cause": "Sin causa"
+        },
+        "HINT": {
+          "resolved": "La persona dijo «Ya quedó».",
+          "escalated": "Pasaron al equipo de soporte en un caso.",
+          "unconfirmed": "Nadie dijo cómo terminó en 3 días. No cuentan como resueltas.",
+          "open": "Todavía pueden contestar cómo terminó.",
+          "no_cause": "Dali revisó y no encontró una falla. También cuentan en su estado (resueltas, sin confirmar…)."
+        },
+        "BY_TOPIC": "Por tema",
+        "TOPIC_LABEL": "Tema",
+        "CAUSES": "Lo que más falla",
+        "PENDING": "Las que Dali no resolvió",
+        "PENDING_EMPTY": "No hay ninguna pendiente en estos días.",
+        "STILL": "Dijo «Sigue igual»: {count}",
+        "STATUS": {
+          "open": "Abierta",
+          "resolved": "Resuelta",
+          "unresolved": "Sin resolver",
+          "escalated": "Con una persona",
+          "unconfirmed": "Sin confirmar"
+        },
+        "TOPIC": {
+          "channel": "Canales",
+          "message": "Mensajes",
+          "campaign": "Campañas",
+          "ai_agent": "Agente IA",
+          "account": "Cuenta",
+          "permission": "Permisos",
+          "screen": "Errores en pantalla",
+          "system": "Sistema",
+          "automation": "Automatizaciones",
+          "knowledge": "Conocimiento",
+          "files": "Archivos",
+          "calendar": "Calendario",
+          "access": "Acceso y avisos",
+          "module_rules": "Reglas de los módulos",
+          "conversation": "Conversaciones",
+          "scheduled": "Mensajes programados",
+          "visibility": "Lo que no aparece",
+          "general": "Revisión general",
+          "none": "Sin tema",
+          "import": "Importaciones"
         }
       }
     }

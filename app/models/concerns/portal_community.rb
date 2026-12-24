@@ -9,6 +9,7 @@
 #   chat_retries con 👎, cuántas veces el chat vuelve a buscar otra respuesta antes de pedir «¿Qué faltó?» (0–3)
 #   case         con el 👎 definitivo se levanta un caso en Tickets (docs/centro_ayuda_casos_plan.md):
 #                enabled, case_type_id, mode (internal | customer), requester_id, assignee_id, team_id, priority
+#   agent_name   con qué nombre contesta el chat (docs/soporte_eficiente_plan.md E1); vacío = «Dali Soporte»
 #   limits       topes del chat (docs/centro_ayuda_comunidad_plan.md, «Límites»): preguntas por persona y por portal al día, largo
 #                de la pregunta y casos por persona al día. Fuera de rango se ajustan al más cercano.
 # El chat de un portal de cliente contesta con la integración OpenAI de su cuenta (D6): sin ella no se prende.
@@ -31,8 +32,8 @@ module PortalCommunity
     'cases_per_visitor' => [5, 1..50]
   }.freeze
   LIMIT_DEFAULTS = LIMITS.transform_values(&:first).freeze
-  COMMUNITY_DEFAULTS = { 'comments' => false, 'chat' => false, 'dali_learns' => false, 'moderation' => 'before',
-                         'chat_retries' => 1, 'case' => CASE_DEFAULTS, 'limits' => LIMIT_DEFAULTS }.freeze
+  COMMUNITY_DEFAULTS = { 'comments' => false, 'chat' => false, 'dali_learns' => false, 'moderation' => 'before', 'chat_retries' => 1,
+                         'agent_name' => PortalCommunity::AgentName::DEFAULT, 'case' => CASE_DEFAULTS, 'limits' => LIMIT_DEFAULTS }.freeze
 
   included do
     before_validation :normalize_community
@@ -45,6 +46,9 @@ module PortalCommunity
                       .merge('case' => CASE_DEFAULTS.merge(saved['case'].to_h.slice(*CASE_KEYS)),
                              'limits' => LIMIT_DEFAULTS.merge(saved['limits'].to_h.slice(*LIMITS.keys)))
   end
+
+  # Quién firma las respuestas del chat.
+  def chat_agent_name = PortalCommunity::AgentName.clean(community['agent_name'])
 
   def chat_limit(name) = community['limits'][name.to_s]
 
@@ -73,9 +77,13 @@ module PortalCommunity
 
     raw = config['community'].to_h.stringify_keys
     flags = COMMUNITY_FLAGS.index_with { |flag| ActiveModel::Type::Boolean.new.cast(raw[flag]) == true }
-    moderation = raw['moderation'].to_s.presence || COMMUNITY_DEFAULTS['moderation']
-    config['community'] = flags.merge('moderation' => moderation, 'chat_retries' => chat_retries_from(raw),
-                                      'case' => case_from(raw['case']), 'limits' => limits_from(raw['limits']))
+    config['community'] = flags.merge(community_options(raw))
+  end
+
+  def community_options(raw)
+    { 'moderation' => raw['moderation'].to_s.presence || COMMUNITY_DEFAULTS['moderation'], 'chat_retries' => chat_retries_from(raw),
+      'agent_name' => PortalCommunity::AgentName.clean(raw['agent_name']),
+      'case' => case_from(raw['case']), 'limits' => limits_from(raw['limits']) }
   end
 
   def limits_from(raw)

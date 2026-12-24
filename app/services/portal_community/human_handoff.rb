@@ -4,7 +4,7 @@
 #   offer                    → { ask:, choices: } «¿Se lo paso?» Sí / No
 #   reply(history, text)     → si contesta a esa pregunta: { content:, ticket: }; si no, nil (sigue el modelo)
 # El «sí» lo decide el código, no el modelo: solo vale justo después de la pregunta.
-# Una plática = un caso: si ya tenía uno (del chat o de la revisión), se le agrega la nota.
+# Una plática = un caso por empresa: si ya tenía uno (del chat o de la revisión), se le agrega la nota.
 class PortalCommunity::HumanHandoff
   SCOPE = 'portal_community.chat.handoff'.freeze
   AFFIRMATIVE = 's[ií]|claro|ok(?:ay)?|dale|adelante|de acuerdo|por favor'.freeze
@@ -54,17 +54,17 @@ class PortalCommunity::HumanHandoff
   def over_limit? = PortalCommunity::ChatCase.over_limit?(@portal, @chat.visitor_key)
 
   def existing_ticket
-    ticket = @chat.support_session&.case_ticket || @chat.messages.where.not(case_ticket_id: nil).order(:id).last&.case_ticket
+    ticket = @chat.support_session&.case_ticket || @chat.company_messages.where.not(case_ticket_id: nil).reorder(:id).last&.case_ticket
     return if ticket.nil?
 
-    in_locale { ticket.add_internal_note!(content: "#{t(:note)}\n\n#{who}\n\n#{transcript}") }
+    in_locale { ticket.add_internal_note!(content: "#{t(:note)}\n\n#{who}\n\n#{full_chat}\n\n#{transcript}") }
     ticket
   end
 
   # Con una revisión abierta, el caso lleva además lo que se revisó (Support::Escalation).
   def create_ticket
     session = @chat.support_session
-    return Support::Escalation.new(session).raise!(note: in_locale { "#{t(:note)}\n\n#{transcript}" }) if session&.open?
+    return Support::Escalation.new(session).raise!(note: in_locale { "#{t(:note)}\n\n#{full_chat}\n\n#{transcript}" }) if session&.open?
 
     in_locale { create_internal }
   end
@@ -74,14 +74,16 @@ class PortalCommunity::HumanHandoff
     account = @portal.account
     Cases::OrchestratorService.new(account: account).create_internal(
       requester: account.users.find(settings['requester_id']), title: "#{t(:title)} · «#{topic}»",
-      description: "**#{t(:note)}**\n\n#{who}\n\n#{transcript}", case_type_id: settings['case_type_id'], priority: settings['priority'],
+      description: "**#{t(:note)}**\n\n#{who}\n\n#{full_chat}\n\n#{transcript}",
+      case_type_id: settings['case_type_id'], priority: settings['priority'],
       assignee: account.users.find_by(id: settings['assignee_id']), team: account.teams.find_by(id: settings['team_id'])
     )
   end
 
   def in_locale(&) = PortalCommunity::ChatCase.in_locale(@portal, &)
 
-  def messages = @messages ||= @chat.messages.order(:id).last(MESSAGES)
+  # Solo lo de la empresa de la que se habla (docs/soporte_eficiente_plan.md F2).
+  def messages = @messages ||= @chat.company_messages.reorder(:id).last(MESSAGES)
 
   # Lo último que preguntó que no sea el «sí» ni pedir a la persona: la pregunta más larga de las últimas.
   def topic
@@ -94,7 +96,15 @@ class PortalCommunity::HumanHandoff
     [@user.name, @user.email, company && "#{company.name} (##{company.id})"].compact_blank.join(' · ')
   end
 
+  def full_chat = "#{t(:full_chat)}: #{@chat.team_url}"
+
   def transcript
-    messages.map { |message| "**#{message.role == 'user' ? @user.name : 'Dali'}:** #{message.content.to_s.squish.truncate(500)}" }.join("\n\n")
+    messages.map { |message| "**#{author(message)}:** #{message.content.to_s.squish.truncate(500)}" }.join("
+
+")
+  end
+
+  def author(message)
+    message.author_name.presence || (message.role == 'user' ? @user.name : @portal.chat_agent_name)
   end
 end

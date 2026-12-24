@@ -6,12 +6,34 @@ module Assistant::SupportMoreChecks
   private
 
   # Diagnóstico de una conversación (docs/soporte_diagnostico_conversacion_plan.md): todo lo que la tocó, de una vez.
+  # Si no la ve, en vez de «no la encontré» va el porqué (F5).
   def support_run_conversation(args)
     check = support_check_of(Support::Checks::Conversation)
-    report = check.call(conversation: args['conversation'])
+    return support_run_visibility(args) if args['conversation'].present? && !support_sees?(check, args['conversation'])
+
+    report = check.call(conversation: args['conversation'], about: support_problem_text(args))
     @support_conversation = check.find(args['conversation'])
     report
   end
+
+  def support_sees?(check, number)
+    check.find(number).present?
+  rescue ArgumentError
+    false
+  end
+
+  # Soporte eficiente F5 (docs/soporte_eficiente_plan.md): por qué no le aparece, y los mensajes programados.
+  # Si lo que no ve es una bandeja («no veo las conversaciones de la bandeja X»), es su acceso: buscaba un filtro con ese nombre
+  # (banco F5, 23/12/2026).
+  def support_run_visibility(args)
+    view = support_view_named_in(args)
+    return support_run_permission(args) if view.nil? && args.values_at('conversation', 'ticket').none?(&:present?) && support_inbox_named_in(args)
+
+    support_check_of(Support::Checks::Visibility).call(conversation: args['conversation'], ticket: args['ticket'],
+                                                       view: view || args['view'].presence)
+  end
+
+  def support_run_scheduled(args) = support_check_of(Support::Checks::Scheduled).call(conversation: args['conversation'])
 
   # Sus últimos mensajes, solo para contestar en este turno: no se guardan en la revisión ni en el caso.
   def support_conversation_log(args)
@@ -38,13 +60,30 @@ module Assistant::SupportMoreChecks
                            'portal' => [Support::Checks::Rules::Portal, 'article'],
                            'funnel' => [Support::Checks::Rules::Funnel, 'conversation'],
                            'calls' => [Support::Checks::Rules::Calls, 'inbox'],
-                           'surveys' => [Support::Checks::Rules::Surveys, 'conversation', 'ticket'] }.freeze
+                           'surveys' => [Support::Checks::Rules::Surveys, 'conversation', 'ticket'],
+                           'collections' => [Support::Checks::Rules::Collections, 'customer'],
+                           'prospecting' => [Support::Checks::Rules::Prospecting, 'campaign', 'customer'] }.freeze
 
   def support_run_module_rules(args)
     klass, *records = SUPPORT_MODULE_RULES[args['rules_module'].to_s]
     raise ArgumentError, "Por ahora reviso las reglas de: #{SUPPORT_MODULE_RULES.keys.join(', ')}." unless klass
 
-    support_check_of(klass).call(**records.to_h { |record| [record.to_sym, args[record]] })
+    named = support_named_in_module(args)
+    support_check_of(klass).call(**records.to_h { |record| [record.to_sym, args[record].presence || named[record]] })
+  end
+
+  # El cliente o la campaña que nombró, aunque la IA no los mande.
+  def support_named_in_module(args)
+    case args['rules_module']
+    when 'collections' then { 'customer' => support_receivable_named_in(args) }
+    when 'prospecting' then { 'campaign' => support_campaign_named_in(args) }
+    else {}
+    end
+  end
+
+  # F5: la red general, para lo que no tiene revisión propia.
+  def support_run_general(args)
+    support_check_of(Support::Checks::General).call(days: support_days(args), mail: support_mail_topic?(args))
   end
 
   # F17: tus avisos, o el acceso de un compañero (invitación sin aceptar, nunca entró).

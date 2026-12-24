@@ -51,9 +51,44 @@ en:
         unavailable: 'I could not pass it on right now. Try again in a few minutes.'
         title: 'Wants to talk to a person'
         note: 'In the Help center chat they asked for a person to help them.'
+        full_chat: 'Full chat'
+      outcome: # PortalCommunity::SupportOutcome
+        worked: 'It works now'
+        still: 'Still the same'
+        thanks: 'Glad it works now! I marked it as solved. If you need anything else, I am here.'
+        still_again: 'I checked again and it is still the same; it is best that a person looks at it.'
+      channel_test: # Support::ChannelTester
+        already: "This test was already used. Ask me for another one."
+        too_many: "You ran several tests in the last hour. Try again later."
+        subject: "Channel test %{code}"
+        email_body: "This is a test of the inbox «%{inbox}» (%{code}).\n\nTo finish, reply to this email with any text, for example «ok»."
+        reply_body: "Test %{code}: your message reached «%{inbox}» and this is the reply."
+        offer_send_first: "I can test «%{inbox}» both ways: I write from that inbox to your email (%{email}) and wait for your reply. Nothing is sent to your customers."
+        offer_receive_first: "I can test «%{inbox}» both ways: you write to the channel with a code, I wait for it and reply right there. Nothing is sent to your customers."
+        title: "I finished testing «%{inbox}»:"
+        received_received: "✅ **Receives:** your message came in."
+        received_missed: "❌ **Receives:** your message did not come in within 10 minutes."
+        sent_delivered: "✅ **Sends:** the message was delivered."
+        sent_accepted: "✅ **Sends:** the service accepted the message."
+        sent_failed: "❌ **Sends:** it did not go out. %{error}"
+        sent_unconfirmed: "⚠️ **Sends:** the service did not confirm it went out."
+        sent_skipped: "➖ **Sends:** not tested, because your message never came in."
+        all_good: "The channel works both ways."
+        check_reply: "Did my reply reach you on that channel?"
+        go_deeper: "Shall I look into what is going on?"
+        choice_not_received: "I am not getting messages in «%{inbox}»"
+        choice_not_sent: "My messages from «%{inbox}» are not going out"
+        choice_got_it: "Yes, I got it"
+        choice_try: "Test «%{inbox}» both ways"
+      company_offer: # switch company (PortalCommunity::CompanyOffer)
+        ask: 'We are talking about %{current} now. Shall I switch to %{company}?'
+        'yes': 'Switch to %{company}'
+        'no': 'No, stay in %{current}'
+        declined: 'All right, we stay in %{current}. How can I help you?'
       support:
         which_company: 'Which of your companies is this about? Pick one:'
         no_company: 'Your user is not in any active company, so I cannot check your account.'
+        company_lost: 'You no longer belong to the company of this answer, so it is not shown.'
     ui:
       title: 'Community'
       subtitle: 'Opinions, suggestions, solutions and questions from other users about this article.'
@@ -105,10 +140,54 @@ en:
       chat_mode_articles: 'Articles'
       chat_button: 'Ask'
       chat_title: 'Ask about this Help Center'
+      chat_welcome: 'I am %{name}. How can I help you?'
+      channel_test_title: "Test of «%{inbox}»"
+      channel_test_start: "Start test"
+      channel_test_cancel: "Cancel"
+      channel_test_cancelled: "Test cancelled."
+      channel_test_send: "Sends"
+      channel_test_receive: "Receives"
+      channel_test_wait: "Still waiting · %{time} left"
+      channel_test_reply_email: "I wrote to %{email}. Reply to that email with any text (check spam too)."
+      channel_test_write: "From your own account, write this text to %{address}:"
+      channel_test_open: "Open"
+      channel_test_status:
+        pending: "waiting"
+        sending: "sending…"
+        accepted: "accepted"
+        delivered: "delivered"
+        failed: "not sent"
+        unconfirmed: "not confirmed"
+        skipped: "not tested"
+        received: "received"
+        missed: "did not arrive"
+      chat_team_note: 'The support team can read this chat to help you and improve the answers.'
       chat_placeholder: 'Write your question…'
       chat_send: 'Send'
-      chat_thinking: 'Searching the articles…'
+      chat_thinking: '%{name} is looking into it…'
       chat_new: 'New conversation'
+      chat_history: 'History'
+      chat_history_close: 'Back to chat'
+      chat_history_search: 'Search your chats…'
+      chat_history_empty: 'Your earlier chats will show up here.'
+      chat_history_none: 'No chats found.'
+      chat_history_more: 'See more'
+      chat_history_today: 'Today'
+      chat_history_yesterday: 'Yesterday'
+      chat_history_week: 'This week'
+      chat_history_older: 'Earlier'
+      chat_history_case: 'with a case'
+      chat_history_rename: 'Rename'
+      chat_history_remove: 'Remove'
+      chat_history_remove_ask: 'Remove it from your history?'
+      chat_history_yes: 'Yes, remove'
+      chat_history_save: 'Save'
+      chat_history_cancel: 'Cancel'
+      chat_history_error: 'Your history could not be loaded. Try again.'
+      chat_company: 'Company'
+      chat_company_choose: 'Choose a company'
+      chat_company_now: 'Now talking about %{company}'
+      chat_company_error: 'The company could not be changed. Try again.'
       chat_retrying: 'Looking for another answer…'
       chat_other_answer: 'Another answer'
       chat_helpful: 'Did it help?'

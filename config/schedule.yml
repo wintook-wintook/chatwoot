@@ -448,8 +448,21 @@ support_error_events_cleanup_job:
   class: 'Support::ErrorEventsCleanupJob'
   queue: scheduled_jobs
 
+# Agente de soporte (docs/soporte_eficiente_plan.md F3): las revisiones sin respuesta en 3 días pasan a «sin confirmar».
+support_unconfirmed_sessions_job:
+  cron: '35 9 * * *'
+  class: 'Support::UnconfirmedSessionsJob'
+  queue: scheduled_jobs
+
 # Guías de Dali (docs/mejoras_agente_soporte_plan.md F6): las publica en su Centro de ayuda si cambiaron. 3:40 a. m. de México.
 assistant_publish_guides_job:
   cron: '40 9 * * *'
   class: 'Assistant::PublishGuidesJob'
+  queue: scheduled_jobs
+
+# Chat de los Centros de ayuda (docs/soporte_eficiente_plan.md D13): borra las pláticas con 12 meses sin mensajes y sin caso.
+# 3:50 a. m. de México.
+portal_chat_cleanup_job:
+  cron: '50 9 * * *'
+  class: 'PortalCommunity::ChatCleanupJob'
   queue: scheduled_jobs

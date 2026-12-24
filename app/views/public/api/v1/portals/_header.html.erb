@@ -25,10 +25,10 @@
       <%# Centro de ayuda · Comunidad (F5): alterna entre leer y el chat con IA (portalHelpers.js › initializeChat) %>
       <% if @portal.community_enabled?(:chat) %>
         <div id="cw-hc-mode" class="flex flex-shrink-0 p-0.5 text-sm font-medium border border-solid rounded-lg border-slate-100 dark:border-slate-800" role="group">
-          <button type="button" data-hc-mode="read" aria-pressed="true" class="px-3 py-1.5 rounded-md whitespace-nowrap" data-test="hc-mode-read">
+          <button type="button" data-hc-mode="read" aria-pressed="true" class="px-3 py-1.5 rounded-md whitespace-nowrap text-slate-800 dark:text-slate-100" data-test="hc-mode-read">
             <%= I18n.t(@article ? 'portal_community.ui.chat_mode_article' : 'portal_community.ui.chat_mode_articles') %>
           </button>
-          <button type="button" data-hc-mode="chat" aria-pressed="false" class="px-3 py-1.5 rounded-md whitespace-nowrap" data-test="hc-mode-chat">
+          <button type="button" data-hc-mode="chat" aria-pressed="false" class="px-3 py-1.5 rounded-md whitespace-nowrap text-slate-800 dark:text-slate-100" data-test="hc-mode-chat">
             <%= I18n.t('portal_community.ui.chat_button') %>
           </button>
         </div>

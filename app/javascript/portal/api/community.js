@@ -43,10 +43,13 @@ export default {
     });
   },
   // F5: chat con IA del portal.
-  chat(portalSlug) {
-    return axios.get(`${base(portalSlug)}/chat`);
+  // chatId: una plática de su historial; sin él, la de las últimas 24 h.
+  chat(portalSlug, chatId) {
+    return axios.get(`${base(portalSlug)}/chat`, {
+      params: { chat_id: chatId || undefined },
+    });
   },
-  ask(portalSlug, question, articleSlug) {
+  ask(portalSlug, question, articleSlug, chatId) {
     // tz: la zona del navegador, para las horas de la revisión de soporte (agente de soporte F9).
     let tz;
     try {
@@ -56,6 +59,7 @@ export default {
     }
     return axios.post(`${base(portalSlug)}/chat/messages`, {
       question,
+      chat_id: chatId || undefined,
       article_slug: articleSlug || undefined,
       tz,
     });
@@ -71,8 +75,29 @@ export default {
       article_slug: articleSlug || undefined,
     });
   },
-  restartChat(portalSlug) {
-    return axios.post(`${base(portalSlug)}/chat/restart`);
+  restartChat(portalSlug, chatId) {
+    return axios.post(`${base(portalSlug)}/chat/restart`, {
+      chat_id: chatId || undefined,
+    });
+  },
+  // Historial de quien pregunta (docs/soporte_eficiente_plan.md E2).
+  chatHistory(portalSlug, { query, page }) {
+    return axios.get(`${base(portalSlug)}/chat/history`, {
+      params: { q: query || undefined, page },
+    });
+  },
+  renameChat(portalSlug, chatId, title) {
+    return axios.patch(`${base(portalSlug)}/chat/history/${chatId}`, { title });
+  },
+  hideChat(portalSlug, chatId) {
+    return axios.delete(`${base(portalSlug)}/chat/history/${chatId}`);
+  },
+  // De qué empresa se habla (docs/soporte_eficiente_plan.md F1).
+  changeCompany(portalSlug, accountId, chatId) {
+    return axios.post(`${base(portalSlug)}/chat/company`, {
+      account_id: accountId,
+      chat_id: chatId || undefined,
+    });
   },
   // Agente de soporte · F23: «Arreglar» / «Deshacer» de una tarjeta (solo va el id y la opción; la ficha no sale).
   confirmFix(portalSlug, messageId, fixId, choice) {
@@ -85,6 +110,12 @@ export default {
     return axios.post(
       `${base(portalSlug)}/chat/messages/${messageId}/fixes/${fixId}/confirm`,
       { choice: choice || undefined, tz }
+    );
+  },
+  // Test del canal: action = start | check | cancel
+  channelTest(portalSlug, messageId, action) {
+    return axios.post(
+      `${base(portalSlug)}/chat/messages/${messageId}/channel_test/${action}`
     );
   },
   undoFix(portalSlug, messageId, fixId) {

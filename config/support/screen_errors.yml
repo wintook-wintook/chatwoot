@@ -16,6 +16,35 @@ actions:
   tracking_campaigns.create: 'crear la campaña'
   tracking_campaigns.update: 'guardar la campaña'
 
+# Lo que no tiene texto propio arriba: el verbo de la acción y, si se sabe, la sección.
+verbs:
+  index: 'abrir la lista'
+  show: 'abrirlo'
+  create: 'guardar'
+  update: 'guardar los cambios'
+  destroy: 'borrar'
+sections:
+  routes: 'Rutas'
+  automation_rules: 'Automatizaciones'
+  tracking_templates: 'Agentes IA'
+  tracking_campaigns: 'Campañas'
+  canned_responses: 'Respuestas predefinidas'
+  quotes: 'Cotizaciones'
+  contracts: 'Contratos'
+  collections: 'Cobranza'
+  catalog_items: 'el Catálogo'
+  case_tasks: 'Tareas'
+  case_types: 'Tipos de caso'
+  agenda_items: 'Tareas agendadas'
+  custom_filters: 'los filtros guardados'
+  scheduled_messages: 'los mensajes programados'
+  macros: 'Macros'
+  teams: 'Equipos'
+  labels: 'Etiquetas'
+  agents: 'Agentes'
+  articles: 'los artículos del Centro de ayuda'
+  portals: 'el Centro de ayuda'
+
 # Qué hacer, por recurso y motivo.
 hints:
   contacts.email_taken:
@@ -49,7 +78,7 @@ reasons:
   area_denied: 'Tu usuario no tiene acceso a esa parte del sistema. Pídele a tu Administrador que te la dé.'
   not_found: 'Lo que intentabas abrir ya no existe o no lo tienes a la vista.'
   payment_required: 'Esa función no está incluida en el plan de tu empresa.'
-  server_error: 'Fue una falla del sistema, no tuya: ya quedó registrada.'
+  server_error: 'Fue una falla del sistema, no tuya. Quedó registrada, pero eso no quiere decir que ya esté corregida: si te urge, levanta un caso a soporte.'
   conflict: 'Eso ya existe o lo está usando alguien más.'
 errors:
   taken: 'Ese dato ya está registrado en otro registro: búscalo y úsalo en lugar de crear uno nuevo.'

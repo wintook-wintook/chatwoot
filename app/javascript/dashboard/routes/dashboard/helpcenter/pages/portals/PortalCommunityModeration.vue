@@ -5,8 +5,10 @@ import Spinner from 'shared/components/Spinner.vue';
 import EmptyState from 'dashboard/components/widgets/EmptyState.vue';
 import TableFooter from 'dashboard/components/widgets/TableFooter.vue';
 import PortalCommentsAPI from 'dashboard/api/helpCenter/portalComments';
+import PortalChats from './PortalChats.vue';
 import PortalChatReport from './PortalChatReport.vue';
 import PortalSupportSolutions from './PortalSupportSolutions.vue';
+import PortalSupportReport from './PortalSupportReport.vue';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { frontendURL } from 'dashboard/helper/URLHelper';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
@@ -20,9 +22,11 @@ import { computed, ref, watch } from 'vue';
 const STATUSES = ['pending', 'approved', 'rejected', 'hidden'];
 const FEEDBACK_TAB = 'feedback'; // F3: «¿Te sirvió este artículo?» por artículo
 const CHAT_TAB = 'chat'; // F6: reporte del chat del portal
-const TABS = [...STATUSES, FEEDBACK_TAB, CHAT_TAB];
+const CHATS_TAB = 'chats'; // Soporte eficiente E3: las pláticas completas
+const TABS = [...STATUSES, FEEDBACK_TAB, CHAT_TAB, CHATS_TAB];
 // Agente de soporte F12: «Soluciones», solo en el portal de Dali y para administradores.
 const SOLUTIONS_TAB = 'solutions';
+const RESULTS_TAB = 'results'; // Soporte eficiente F3: cómo terminaron las revisiones
 const KIND_CLASSES = {
   opinion: 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-100',
   suggestion:
@@ -48,7 +52,10 @@ const commentsOn = computed(() =>
   )
 );
 
-const status = ref('pending');
+// La pestaña va en la dirección (?tab=chats): así se abre desde un caso.
+const status = ref(
+  TABS.includes(route.query.tab) ? route.query.tab : 'pending'
+);
 const page = ref(1);
 const comments = ref([]);
 const counts = ref({ pending: 0, approved: 0, rejected: 0, hidden: 0 });
@@ -65,10 +72,12 @@ const chatOn = computed(() =>
 const feedbackRows = ref([]);
 const isFeedbackTab = computed(() => status.value === FEEDBACK_TAB);
 const isChatTab = computed(() => status.value === CHAT_TAB);
+const isChatsTab = computed(() => status.value === CHATS_TAB);
 const isSolutionsTab = computed(() => status.value === SOLUTIONS_TAB);
+const isResultsTab = computed(() => status.value === RESULTS_TAB);
 const tabKeys = computed(() =>
   portal.value && portal.value.dali_portal && isAdmin.value
-    ? [...TABS, SOLUTIONS_TAB]
+    ? [...TABS, SOLUTIONS_TAB, RESULTS_TAB]
     : TABS
 );
 const tabIndex = computed(() => tabKeys.value.indexOf(status.value));
@@ -108,8 +117,23 @@ async function loadFeedbacks() {
   }
 }
 
+// Al entrar directo a otra pestaña, el número de «Pendientes» también se ve.
+async function loadCounts() {
+  try {
+    const { data } = await PortalCommentsAPI.get({
+      portalSlug: route.params.portalSlug,
+      status: 'pending',
+      page: 1,
+    });
+    counts.value = data.meta.counts;
+    syncPendingInSidebar(data.meta.counts.pending || 0);
+  } catch (error) {
+    // Solo es el número: la pestaña abierta avisa si algo falla.
+  }
+}
+
 async function load() {
-  if (isChatTab.value || isSolutionsTab.value) return; // cargan lo suyo
+  if (isChatTab.value || isChatsTab.value || isSolutionsTab.value) return; // cargan lo suyo
   if (isFeedbackTab.value) {
     await loadFeedbacks();
     return;
@@ -143,13 +167,27 @@ watch(
   () => {
     page.value = 1;
     load();
+    if (!STATUSES.includes(status.value)) loadCounts();
   },
   { immediate: true }
+);
+
+// «Ver plática» del reporte, atrás y adelante.
+watch(
+  () => route.query.tab,
+  tab => {
+    const wanted = tabKeys.value.includes(tab) ? tab : 'pending';
+    if (wanted === status.value) return;
+    status.value = wanted;
+    page.value = 1;
+    load();
+  }
 );
 
 function onTabChange(index) {
   status.value = tabKeys.value[index];
   page.value = 1;
+  router.replace({ query: { tab: status.value } }).catch(() => {});
   load();
 }
 
@@ -263,6 +301,8 @@ const authorLine = comment => {
     </woot-tabs>
 
     <PortalSupportSolutions v-if="isSolutionsTab" />
+    <PortalSupportReport v-else-if="isResultsTab" />
+    <PortalChats v-else-if="isChatsTab" />
     <PortalChatReport v-else-if="isChatTab" :chat-on="chatOn" />
     <div
       v-else-if="isFeedbackTab"

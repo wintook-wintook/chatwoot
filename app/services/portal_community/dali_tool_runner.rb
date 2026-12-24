@@ -7,6 +7,11 @@ module PortalCommunity::DaliToolRunner
 
   private
 
+  # F3/F5: tras «Sigue igual», lo que ya le explicó no le vuelve a llegar con sus pasos.
+  def tools_for(member, text)
+    super.tap { |tools| tools.support_told = outcome.still&.causes.to_a.pluck('code') }
+  end
+
   def own_tool(name, args) # rubocop:disable Metrics/CyclomaticComplexity -- una línea por herramienta
     case name
     when 'buscar_guias' then @guides.search(args['texto'])
@@ -14,7 +19,9 @@ module PortalCommunity::DaliToolRunner
     when 'necesito_empresa' then ask_for_company
     when 'no_lo_se' then (@unknown = true) && { ok: true }
     when 'pedir_aclaracion' then ask_with(args['pregunta'], Array(args['opciones']).first(MAX_OPTIONS))
-    when 'hablar_con_persona' then offer_person
+    when 'hablar_con_persona' then offer_person(args['motivo'])
+    when 'probar_canal' then test_channel(args['canal'])
+    when 'cambiar_empresa' then change_company(args['empresa'])
     else { error: 'función desconocida' }
     end
   end
@@ -28,10 +35,45 @@ module PortalCommunity::DaliToolRunner
     { ok: true }
   end
 
-  def offer_person
+  # reason: lo que Dali no puede revisar, antes de la pregunta (así el «sí» ya vale y no se pregunta dos veces).
+  def offer_person(reason = nil)
     return { error: 'Ahora no se puede pasar a una persona; díselo y sugiérele escribir a su Administrador.' } unless handoff.available?
 
-    ask_with(handoff.offer[:ask], handoff.offer[:choices])
+    reason = reason.to_s.squish.truncate(300).upcase_first.sub(/[^.!?…]\z/, '\0.').presence
+    ask_with([reason, handoff.offer[:ask]].compact.join("\n\n"), handoff.offer[:choices])
+  end
+
+  def company_offer
+    @company_offer ||= PortalCommunity::CompanyOffer.new(portal: @portal, chat: @chat, user: @user, members: memberships)
+  end
+
+  def offer_switch(member)
+    ask_with(*company_offer.offer(member).values_at(:ask, :choices))
+    @ask
+  end
+
+  # F2: solo ofrece el cambio; lo hace el código cuando acepta (PortalCommunity::CompanyOffer).
+  def change_company(name)
+    found = company_offer.find(name)
+    return { error: 'Ya están hablando de esa empresa: contesta su pregunta.' } if @member && found == [@member]
+    return offer_switch(found.first) && { ok: true } if found.one?
+
+    which_company(found)
+  end
+
+  def which_company(found)
+    error = found.any? ? 'Hay varias con ese nombre: pregúntale cuál con pedir_aclaracion.' : 'No está en ninguna empresa con ese nombre: díselo.'
+    { error: error, empresas: (found.presence || company_offer.others).map { |member| company_offer.label(member) } }
+  end
+
+  # La tarjeta del test del canal; empieza cuando la persona lo pide (ChatChannelTestsController).
+  def test_channel(name)
+    return ask_for_company unless @member
+
+    offered = PortalCommunity::ChannelTestCard.offer(name, **account_scope)
+    return offered if offered[:error]
+
+    ask_with(offered[:ask], offered[:choices]).tap { @ask.channel_test = offered[:test] }
   end
 
   def account_facts(args)
@@ -59,12 +101,30 @@ module PortalCommunity::DaliToolRunner
 
     step = PortalCommunity::ChannelDiagnosis.new(**account_scope).step(canal: args['canal'], sintoma: args['sintoma'])
     if step[:inbox]
+      offer_test(step[:inbox], choices)
       return check_now(call, tools, choices, "#{step[:inbox].name}: ", problem: step[:sintoma],
                                                                        checks: step[:checks], inbox: step[:inbox].id.to_s)
     end
 
     result = step[:error] ? step : ask_with(step[:ask], step[:choices])
     { role: 'tool', tool_call_id: call['id'], content: result.to_json }
+  end
+
+  # Después de revisarlo, el botón para probarlo de ida y vuelta.
+  def offer_test(inbox, choices)
+    return unless @member.administrator? && Support::ChannelTester.kind(inbox)
+
+    choices.unshift(I18n.t('portal_community.chat.channel_test.choice_try', inbox: inbox.name))
+  end
+
+  def outcome = @outcome ||= PortalCommunity::SupportOutcome.new(chat: @chat, user: @user, handoff: handoff)
+
+  # Se revisó y nada salió mal, o ya dijo que sigue igual: la salida es una persona.
+  def person_choice(session)
+    return [] if session.nil? || !session.open? || !handoff.available?
+    return [] if session.problem_codes.any? && !outcome.still?
+
+    [I18n.t('portal_community.ui.chat_handoff')]
   end
 
   # Con el número (o la liga) y el error que señala, todo lo que tocó esa conversación.

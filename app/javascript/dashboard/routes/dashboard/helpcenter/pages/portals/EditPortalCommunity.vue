@@ -1,5 +1,6 @@
 <script setup>
 // Centro de ayuda · Comunidad (docs/centro_ayuda_comunidad_plan.md F0): lo que el portal prende. Todo viene apagado.
+// En pestañas (docs/soporte_eficiente_plan.md E1): Comentarios · Chat · Casos · Límites; las dos últimas, con el chat prendido.
 import SettingsLayout from 'dashboard/routes/dashboard/helpcenter/components/Layout/SettingsLayout.vue';
 import { useAlert } from 'dashboard/composables';
 import { useStoreGetters, useStore } from 'dashboard/composables/store';
@@ -54,6 +55,9 @@ const LIMIT_DEFAULTS = Object.fromEntries(
 const caseTypes = ref([]);
 const agents = getters['agents/getAgents'];
 const teams = getters['teams/getTeams'];
+// Con qué nombre contesta el chat (PortalCommunity::AgentName).
+const AGENT_NAME = 'Dali Soporte';
+const AGENT_NAME_MAX = 40;
 const RETRY_OPTIONS = [0, 1, 2, 3];
 const form = reactive({
   comments: false,
@@ -61,6 +65,7 @@ const form = reactive({
   dali_learns: false,
   moderation: 'before',
   chat_retries: 1,
+  agent_name: AGENT_NAME,
   case: { ...CASE_DEFAULTS },
   limits: { ...LIMIT_DEFAULTS },
 });
@@ -80,6 +85,7 @@ function load() {
   form.chat_retries = Number.isInteger(community.chat_retries)
     ? community.chat_retries
     : 1;
+  form.agent_name = community.agent_name || AGENT_NAME;
   form.case = { ...CASE_DEFAULTS, ...(community.case || {}) };
   form.limits = { ...LIMIT_DEFAULTS, ...(community.limits || {}) };
 }
@@ -118,8 +124,24 @@ const caseIncomplete = computed(
 
 const chatLocked = computed(() => !chatAvailable.value && !form.chat);
 
+const tab = ref('forum');
+const tabs = computed(() =>
+  ['forum', 'chat', ...(form.chat ? ['cases', 'limits'] : [])].map(key => ({
+    key,
+    name: t(`HELP_CENTER.PORTAL.EDIT.COMMUNITY.TABS.${key}`),
+  }))
+);
+const tabIndex = computed(() =>
+  tabs.value.findIndex(item => item.key === tab.value)
+);
+function changeTab(index) {
+  tab.value = tabs.value[index].key;
+}
+const shownAgentName = computed(() => form.agent_name.trim() || AGENT_NAME);
+
 async function save() {
   if (caseIncomplete.value) {
+    tab.value = 'cases';
     useAlert(t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.MISSING'));
     return;
   }
@@ -133,6 +155,7 @@ async function save() {
           dali_learns: isDaliPortal.value && form.dali_learns,
           moderation: form.moderation,
           chat_retries: form.chat_retries,
+          agent_name: form.agent_name,
           case: {
             ...form.case,
             mode: isDaliPortal.value ? 'internal' : form.case.mode,
@@ -154,87 +177,167 @@ async function save() {
       {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.INTRO') }}
     </p>
 
-    <div v-if="portal" class="flex flex-col gap-4 mb-4">
-      <label class="flex items-start gap-2 mb-0">
-        <input
-          v-model="form.comments"
-          type="checkbox"
-          class="mt-1"
-          data-test="community-comments"
-        />
-        <span>
-          <span class="block text-sm font-medium">
-            {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.COMMENTS.LABEL') }}
-          </span>
-          <span class="block text-xs text-slate-600 dark:text-slate-400">
-            {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.COMMENTS.HELP') }}
-          </span>
-        </span>
-      </label>
+    <woot-tabs v-if="portal" :index="tabIndex" class="mb-4" @change="changeTab">
+      <woot-tabs-item
+        v-for="item in tabs"
+        :key="item.key"
+        :name="item.name"
+        :show-badge="false"
+      />
+    </woot-tabs>
 
-      <div v-if="form.comments" class="flex flex-col gap-1 ml-6">
-        <span class="text-sm font-medium">
-          {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.MODERATION.LABEL') }}
-        </span>
-        <label
-          v-for="mode in MODERATIONS"
-          :key="mode"
-          class="flex items-center gap-2 mb-0 text-sm"
-        >
+    <div v-if="portal" class="mb-4">
+      <div v-if="tab === 'forum'" class="flex flex-col gap-4">
+        <label class="flex items-start gap-2 mb-0">
           <input
-            v-model="form.moderation"
-            type="radio"
-            :value="mode"
-            :data-test="`community-moderation-${mode}`"
+            v-model="form.comments"
+            type="checkbox"
+            class="mt-1"
+            data-test="community-comments"
           />
-          {{ $t(`HELP_CENTER.PORTAL.EDIT.COMMUNITY.MODERATION.${mode}`) }}
+          <span>
+            <span class="block text-sm font-medium">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.COMMENTS.LABEL') }}
+            </span>
+            <span class="block text-xs text-slate-600 dark:text-slate-400">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.COMMENTS.HELP') }}
+            </span>
+          </span>
         </label>
-      </div>
 
-      <label class="flex items-start gap-2 mb-0">
-        <input
-          v-model="form.chat"
-          type="checkbox"
-          class="mt-1"
-          :disabled="chatLocked"
-          data-test="community-chat"
-        />
-        <span>
-          <span class="block text-sm font-medium">
-            {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT.LABEL') }}
+        <div v-if="form.comments" class="flex flex-col gap-1 ml-6">
+          <span class="text-sm font-medium">
+            {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.MODERATION.LABEL') }}
           </span>
-          <span class="block text-xs text-slate-600 dark:text-slate-400">
-            {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT.HELP') }}
-          </span>
-          <span
-            v-if="!chatAvailable"
-            class="block text-xs text-red-600 dark:text-red-400"
+          <label
+            v-for="mode in MODERATIONS"
+            :key="mode"
+            class="flex items-center gap-2 mb-0 text-sm"
           >
-            {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT.NEEDS_OPENAI') }}
-          </span>
-        </span>
-      </label>
+            <input
+              v-model="form.moderation"
+              type="radio"
+              :value="mode"
+              :data-test="`community-moderation-${mode}`"
+            />
+            {{ $t(`HELP_CENTER.PORTAL.EDIT.COMMUNITY.MODERATION.${mode}`) }}
+          </label>
+        </div>
 
-      <div v-if="form.chat" class="flex flex-col gap-1 ml-6">
-        <label for="community-chat-retries" class="mb-0 text-sm font-medium">
-          {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_RETRIES.LABEL') }}
+        <label v-if="isDaliPortal" class="flex items-start gap-2 mb-0">
+          <input
+            v-model="form.dali_learns"
+            type="checkbox"
+            class="mt-1"
+            data-test="community-dali-learns"
+          />
+          <span>
+            <span class="block text-sm font-medium">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.DALI_LEARNS.LABEL') }}
+            </span>
+            <span class="block text-xs text-slate-600 dark:text-slate-400">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.DALI_LEARNS.HELP') }}
+            </span>
+          </span>
         </label>
-        <select
-          id="community-chat-retries"
-          v-model.number="form.chat_retries"
-          class="w-48 mb-0"
-          data-test="community-chat-retries"
-        >
-          <option v-for="n in RETRY_OPTIONS" :key="n" :value="n">
-            {{ retryLabel(n) }}
-          </option>
-        </select>
-        <span class="text-xs text-slate-600 dark:text-slate-400">
-          {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_RETRIES.HELP') }}
-        </span>
       </div>
 
-      <div v-if="form.chat" class="flex flex-col gap-3 ml-6">
+      <div v-else-if="tab === 'chat'" class="flex flex-wrap items-start gap-8">
+        <div class="flex flex-col flex-1 gap-4 min-w-[20rem]">
+          <label class="flex items-start gap-2 mb-0">
+            <input
+              v-model="form.chat"
+              type="checkbox"
+              class="mt-1"
+              :disabled="chatLocked"
+              data-test="community-chat"
+            />
+            <span>
+              <span class="block text-sm font-medium">
+                {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT.LABEL') }}
+              </span>
+              <span class="block text-xs text-slate-600 dark:text-slate-400">
+                {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT.HELP') }}
+              </span>
+              <span
+                v-if="!chatAvailable"
+                class="block text-xs text-red-600 dark:text-red-400"
+              >
+                {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT.NEEDS_OPENAI') }}
+              </span>
+            </span>
+          </label>
+
+          <div v-if="form.chat" class="flex flex-col gap-1 ml-6">
+            <label for="community-agent-name" class="mb-0 text-sm font-medium">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.AGENT_NAME.LABEL') }}
+            </label>
+            <input
+              id="community-agent-name"
+              v-model="form.agent_name"
+              type="text"
+              :maxlength="AGENT_NAME_MAX"
+              :placeholder="AGENT_NAME"
+              class="w-64 mb-0"
+              data-test="community-agent-name"
+            />
+            <span class="text-xs text-slate-600 dark:text-slate-400">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.AGENT_NAME.HELP') }}
+            </span>
+          </div>
+          <div v-if="form.chat" class="flex flex-col gap-1 ml-6">
+            <label
+              for="community-chat-retries"
+              class="mb-0 text-sm font-medium"
+            >
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_RETRIES.LABEL') }}
+            </label>
+            <select
+              id="community-chat-retries"
+              v-model.number="form.chat_retries"
+              class="w-48 mb-0"
+              data-test="community-chat-retries"
+            >
+              <option v-for="n in RETRY_OPTIONS" :key="n" :value="n">
+                {{ retryLabel(n) }}
+              </option>
+            </select>
+            <span class="text-xs text-slate-600 dark:text-slate-400">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_RETRIES.HELP') }}
+            </span>
+          </div>
+        </div>
+        <div
+          v-if="form.chat"
+          class="flex flex-col flex-shrink-0 w-72 gap-3 p-4 text-sm border border-solid rounded-lg border-slate-100 dark:border-slate-700"
+          data-test="community-chat-preview"
+        >
+          <span class="text-xs text-slate-600 dark:text-slate-400">
+            {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.PREVIEW.TITLE') }}
+          </span>
+          <div class="flex flex-col items-end">
+            <span class="mb-1 text-xs font-medium">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.PREVIEW.PERSON') }}
+            </span>
+            <span class="px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-700">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.PREVIEW.QUESTION') }}
+            </span>
+          </div>
+          <div class="flex flex-col">
+            <span
+              class="mb-1 text-xs font-medium break-words"
+              data-test="community-preview-name"
+            >
+              {{ shownAgentName }}
+            </span>
+            <span>
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.PREVIEW.ANSWER') }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div v-else-if="tab === 'cases'" class="flex flex-col gap-3">
         <label class="flex items-start gap-2 mb-0">
           <input
             v-model="form.case.enabled"
@@ -396,7 +499,7 @@ async function save() {
         </div>
       </div>
 
-      <div v-if="form.chat" class="flex flex-col gap-2 ml-6">
+      <div v-else class="flex flex-col gap-2">
         <span class="text-sm font-medium">
           {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.LIMITS.TITLE') }}
         </span>
@@ -422,23 +525,6 @@ async function save() {
           />
         </div>
       </div>
-
-      <label v-if="isDaliPortal" class="flex items-start gap-2 mb-0">
-        <input
-          v-model="form.dali_learns"
-          type="checkbox"
-          class="mt-1"
-          data-test="community-dali-learns"
-        />
-        <span>
-          <span class="block text-sm font-medium">
-            {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.DALI_LEARNS.LABEL') }}
-          </span>
-          <span class="block text-xs text-slate-600 dark:text-slate-400">
-            {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.DALI_LEARNS.HELP') }}
-          </span>
-        </span>
-      </label>
     </div>
 
     <template #footer-right>

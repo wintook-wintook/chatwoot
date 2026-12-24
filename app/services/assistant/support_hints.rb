@@ -10,6 +10,7 @@ module Assistant::SupportHints
   SUPPORT_MAX_SUGGESTIONS = 3
   SUPPORT_MAX_LISTED = 60 # un vistazo es una lista («¿qué bandejas tengo?»): completa y con su total
   SYSTEM_MAIL_TOPIC = /aviso|invitaci|contraseñ|notificaci|olvid|correos? del sistema/i
+  INBOX_TOPIC = /bandeja|canal|conversaci|mensaje|chat/
   # Canal → cómo sale en el título del hallazgo (config/support/channels.yml, names).
   SUPPORT_CHANNEL_WORDS = {
     /whats ?app/ => 'WhatsApp', /correos?|e?-?mail|buz[oó]n/ => 'Correo', /telegram/ => 'Telegram',
@@ -29,6 +30,11 @@ module Assistant::SupportHints
                     .select { |name| name.length >= 3 && text.include?(name.downcase) }.max_by(&:length)
   end
 
+  def support_receivable_named_in(args)
+    text = support_problem_text(args).downcase
+    @account.receivable_customers.pluck(:name).select { |name| support_names?(text, name) }.max_by(&:length)
+  end
+
   def support_automation_named_in(args)
     text = support_problem_text(args).downcase
     @account.automation_rules.pluck(:name).compact.select { |name| name.length >= 3 && text.include?(name.downcase) }.max_by(&:length)
@@ -46,6 +52,33 @@ module Assistant::SupportHints
   def support_channel_kinds(args)
     text = [support_problem_text(args), args['inbox']].join(' ').downcase
     SUPPORT_CHANNEL_WORDS.select { |word, _kind| text.match?(/(?<![[:alpha:]])#{word.source}(?![[:alpha:]])/) }.values
+  end
+
+  # El filtro guardado que nombró, solo si habla de filtros o carpetas («mi filtro Urgentes sale vacío»).
+  def support_view_named_in(args)
+    text = support_problem_text(args).downcase
+    return unless text.match?(/filtro|carpeta|vista/)
+
+    CustomFilter.visible_for(@user, account: @account).pluck(:name).select { |name| support_names?(text, name) }.max_by(&:length)
+  end
+
+  # «No veo la bandeja X»: X es justo la que no está entre las suyas, así que se busca en toda la empresa, pero solo por
+  # su nombre completo, el que la persona escribió: nunca se le enseñan ni se le sugieren las que no ve.
+  def support_permission_inbox(args)
+    named = @account.inboxes.find_by('LOWER(name) = ?', args['inbox'].to_s.strip.downcase) if args['inbox'].present?
+    named ||= support_inbox_named_in(args)
+    named ? named.id : support_inbox(args)
+  end
+
+  def support_inbox_named_in(args)
+    text = support_problem_text(args).downcase
+    return unless text.match?(INBOX_TOPIC)
+
+    @account.inboxes.select(:id, :name).select { |inbox| support_names?(text, inbox.name) }.max_by { |inbox| inbox.name.length }
+  end
+
+  def support_names?(text, name)
+    name.to_s.length >= 3 && text.match?(/(?<![[:alnum:]])#{Regexp.escape(name.downcase)}(?![[:alnum:]])/)
   end
 
   # Primero las bandejas del canal que nombró; si nombró uno y hay de ese, solo esas.

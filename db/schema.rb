@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_22_160000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_24_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1613,6 +1613,30 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_160000) do
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.index ["bot_token"], name: "index_channel_telegram_on_bot_token", unique: true
+  end
+
+  create_table "channel_tests", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "inbox_id", null: false
+    t.bigint "user_id", null: false
+    t.string "code", null: false
+    t.string "mode", null: false
+    t.string "status", default: "ready", null: false
+    t.string "send_status", default: "pending", null: false
+    t.string "receive_status", default: "pending", null: false
+    t.text "send_error"
+    t.bigint "conversation_id"
+    t.bigint "outbound_message_id"
+    t.bigint "inbound_message_id"
+    t.datetime "started_at"
+    t.datetime "sent_at"
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_channel_tests_on_account_id"
+    t.index ["inbox_id"], name: "index_channel_tests_on_inbox_id"
+    t.index ["outbound_message_id"], name: "index_channel_tests_on_outbound_message_id"
+    t.index ["user_id"], name: "index_channel_tests_on_user_id"
   end
 
   create_table "channel_tiktok", force: :cascade do |t|
@@ -3673,10 +3697,16 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_160000) do
     t.jsonb "choices", default: [], null: false
     t.boolean "support", default: false, null: false
     t.jsonb "fix_proposals", default: [], null: false
+    t.bigint "support_account_id"
+    t.string "author_name"
+    t.bigint "support_session_id"
+    t.bigint "channel_test_id"
     t.index ["case_ticket_id"], name: "index_portal_chat_messages_on_case_ticket_id"
+    t.index ["channel_test_id"], name: "index_portal_chat_messages_on_channel_test_id"
     t.index ["portal_chat_id"], name: "index_portal_chat_messages_on_portal_chat_id"
     t.index ["rating", "created_at"], name: "index_portal_chat_messages_on_rating_and_created_at"
     t.index ["retry_of_id"], name: "index_portal_chat_messages_on_retry_of_id"
+    t.index ["support_session_id"], name: "index_portal_chat_messages_on_support_session_id"
   end
 
   create_table "portal_chats", force: :cascade do |t|
@@ -3692,6 +3722,11 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_160000) do
     t.bigint "support_account_id"
     t.bigint "support_session_id"
     t.text "support_problem"
+    t.string "title"
+    t.datetime "last_message_at"
+    t.datetime "hidden_at"
+    t.text "summary"
+    t.bigint "summary_until_id"
     t.index ["portal_id", "updated_at"], name: "index_portal_chats_on_portal_id_and_updated_at"
     t.index ["portal_id", "visitor_key"], name: "index_portal_chats_on_portal_id_and_visitor_key"
   end
@@ -4241,6 +4276,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_160000) do
     t.datetime "closed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "still_failing_count", default: 0, null: false
     t.index ["account_id", "created_at"], name: "index_support_sessions_on_account_id_and_created_at"
     t.index ["account_id"], name: "index_support_sessions_on_account_id"
     t.index ["case_ticket_id"], name: "index_support_sessions_on_case_ticket_id"
@@ -5100,6 +5136,9 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_160000) do
   add_foreign_key "catalog_items", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "catalog_items", "users", column: "updated_by_id", on_delete: :nullify
   add_foreign_key "catalog_units", "accounts"
+  add_foreign_key "channel_tests", "accounts", on_delete: :cascade
+  add_foreign_key "channel_tests", "inboxes", on_delete: :cascade
+  add_foreign_key "channel_tests", "users", on_delete: :cascade
   add_foreign_key "client_files", "accounts"
   add_foreign_key "client_files", "active_storage_attachments", column: "storage_attachment_id", on_delete: :cascade
   add_foreign_key "client_files", "active_storage_blobs", column: "blob_id", on_delete: :cascade
@@ -5314,7 +5353,10 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_22_160000) do
   add_foreign_key "payment_term_installments", "accounts"
   add_foreign_key "payment_term_installments", "payment_terms", on_delete: :cascade
   add_foreign_key "payment_terms", "accounts"
+  add_foreign_key "portal_chat_messages", "accounts", column: "support_account_id", on_delete: :nullify
   add_foreign_key "portal_chat_messages", "case_tickets", on_delete: :nullify
+  add_foreign_key "portal_chat_messages", "channel_tests", on_delete: :nullify
+  add_foreign_key "portal_chat_messages", "support_sessions", on_delete: :nullify
   add_foreign_key "prospect_lists", "accounts"
   add_foreign_key "prospect_lists", "tracking_campaigns", on_delete: :nullify
   add_foreign_key "published_prompt_files", "published_prompts", on_delete: :cascade

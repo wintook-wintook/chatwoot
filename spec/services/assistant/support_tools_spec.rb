@@ -39,6 +39,28 @@ RSpec.describe Assistant::SupportTools do
     expect(again[:result][:reports].first['target']).to eq('Ventas')
   end
 
+  # docs/soporte_eficiente_plan.md F4: rechazaba justo la bandeja que no ve.
+  describe 'permission: la bandeja que no ve' do
+    let(:agent) { create(:user, account: account, role: :agent) }
+
+    def codes(question, args = {})
+      grant = Access::Grant.for(account.account_users.find_by(user: agent))
+      mine = Assistant::Tools.new(account: account, user: agent, grant: grant, zone: Time.zone).tap { |t| t.turn = { question: question } }
+      report = mine.call('support_check', { 'checks' => ['permission'] }.merge(args))[:result][:reports].first
+      report['error'] || report['findings'].pluck('code')
+    end
+
+    it 'dice que no está en ella, la mande el modelo o no' do
+      expect(codes('no la veo', 'inbox' => 'ventas').first).to eq('permission.inbox.not_member')
+      expect(codes('no veo las conversaciones de la bandeja Ventas').first).to eq('permission.inbox.not_member')
+    end
+
+    it 'no la deduce si no habla de bandejas, ni enseña una por un pedazo de su nombre' do
+      expect(codes('no me deja ver mis ventas')).not_to include('permission.inbox.not_member')
+      expect(codes('no veo la bandeja', 'inbox' => 'vent')).to include('No encontré la bandeja «vent»')
+    end
+  end
+
   it 'una revisión que se niega no tumba a las demás' do
     outcome = run('support_check', { 'checks' => %w[channel system], 'inbox' => 'No existe' })
     expect(outcome[:result][:reports]).to all(include('check' => be_present))
@@ -203,6 +225,63 @@ RSpec.describe Assistant::SupportTools do
 
       wrong = run('support_check', { 'checks' => ['module_rules'], 'rules_module' => 'otro', 'problem' => 'x' })[:result][:reports].first
       expect(wrong['error']).to include('tickets, portal, funnel, calls, surveys')
+    end
+
+    # docs/soporte_eficiente_plan.md F5
+    it 'si la conversación no la ve, dice por qué; y lo que esconde la lista o el programado, si pregunta por eso' do
+      conversation = create(:conversation, account: account)
+      ask = lambda do |on, problem|
+        on.call('support_check', { 'checks' => ['conversation'], 'conversation' => conversation.display_id, 'problem' => problem })[:result][:reports]
+          .first['findings'].pluck('code')
+      end
+      agent = create(:user, account: account, role: :agent)
+      others = Assistant::Tools.new(account: account, user: agent, grant: Access::Grant.for(account.account_users.find_by(user: agent)),
+                                    zone: Time.zone).tap { |t| t.turn = { question: 'x' } }
+      expect(ask.call(others, 'mira esa conversación')).to eq(['visibility.conversation.not_in_inbox'])
+
+      expect(ask.call(tools, 'no me aparece en la lista')).to include('visibility.conversation.visible')
+      expect(ask.call(tools, 'no salió el mensaje programado')).to include('scheduled.none')
+      expect(ask.call(tools, 'la IA no contesta')).not_to include(a_string_starting_with('visibility.').or(a_string_starting_with('scheduled.')))
+    end
+
+    it 'si lo que no ve es una bandeja, revisa su acceso aunque la IA lo mande como filtro (F5)' do
+      inbox = create(:inbox, account: account, name: 'WhatsApp Ventas')
+      agent = create(:user, account: account, role: :agent)
+      others = Assistant::Tools.new(account: account, user: agent, grant: Access::Grant.for(account.account_users.find_by(user: agent)),
+                                    zone: Time.zone).tap { |t| t.turn = { question: 'no veo las conversaciones de la bandeja WhatsApp Ventas' } }
+      ask = -> { others.call('support_check', { 'checks' => ['visibility'], 'view' => 'WhatsApp Ventas' })[:result][:reports].first }
+      expect(ask.call).to include('check' => 'permission', 'status' => 'fail')
+      create(:inbox_member, inbox: inbox, user: agent)
+      expect(ask.call['status']).to eq('ok')
+    end
+
+    it 'tras «Sigue igual», lo ya explicado llega sin pasos; lo nuevo, completo (F5)' do
+      create(:channel_whatsapp, account: account, sync_templates: false, validate_provider_config: false)
+      args = { 'checks' => %w[channel], 'problem' => 'no me llegan' }
+      code = run('support_check', args)[:result][:reports].first['findings'].first['code']
+      expect(run('support_check', args)[:result]).not_to have_key(:still_note)
+
+      tools.support_told = [code]
+      result = run('support_check', args)[:result]
+      told, fresh = result[:reports].first['findings'].partition { |item| item['ya_explicado'] }
+      expect(told.flat_map(&:keys).uniq).to match_array(%w[code status title ya_explicado])
+      expect(fresh.pluck('code')).not_to include(code)
+      expect(result[:still_note]).to include('pregúntale')
+    end
+
+    it 'el cliente de la cartera que nombró, y la red general (F5)' do
+      account.receivable_customers.create!(external_key: 'C-1', name: 'Grúas del Norte')
+      args = { 'checks' => ['module_rules'], 'rules_module' => 'collections', 'problem' => 'no le cobró a grúas del norte' }
+      expect(run('support_check', args)[:result][:reports].first['target']).to eq('«Grúas del Norte» en Cobranza')
+
+      general = run('support_check', { 'checks' => ['general'], 'problem' => 'ayer servía' })[:result][:reports].first
+      expect(general['findings'].first['code']).to eq('general.nothing_found')
+    end
+
+    it 'el filtro que nombró aunque la IA no lo mande (F5)' do
+      create(:custom_filter, account: account, user: admin, name: 'Mis urgentes', filter_type: :contact)
+      report = run('support_check', { 'checks' => ['visibility'], 'problem' => 'mi filtro mis urgentes sale vacío' })[:result][:reports].first
+      expect(report['target']).to eq('El filtro «Mis urgentes»')
     end
 
     it 'los botones «Revisa a fondo» son del canal que nombró' do

@@ -55,8 +55,7 @@ class PortalCommunity::SupportAnswer < Cases::Ai::BaseService
   private
 
   def memberships
-    @memberships ||= @user.account_users.includes(:account).to_a
-                          .select { |member| member.account&.active? }.sort_by { |member| member.account.name.to_s }
+    @memberships ||= PortalCommunity::CompanySwitch.members(@user)
   end
 
   # La empresa de la plática; si no hay: la única, la que eligió (botón o nombre) o se pregunta.
@@ -172,10 +171,10 @@ class PortalCommunity::SupportAnswer < Cases::Ai::BaseService
   def system_prompt(member)
     session = @chat.support_session
     <<~PROMPT
-      Eres Dali, el soporte de Kontrolya, en el chat del Centro de ayuda. Hablas con #{@user.name}, de la empresa
+      Eres #{@portal.chat_agent_name}, de Kontrolya, en el chat del Centro de ayuda. Hablas con #{@user.name}, de la empresa
       «#{member.account.name}». Responde en español de México, con tú, breve y claro (texto, sin tarjetas).
       - Aquí no puedes abrir pantallas: los «dónde» escríbelos como texto (Configuración › Bandejas de Entrada › …).
-      - Si quiere revisar otra empresa, dile que use «Nueva conversación».
+      - Si quiere revisar otra empresa, dile que la cambie arriba del chat, en «Empresa».
       - Si pregunta cómo se usa algo (no algo que falla), dile que lo pregunte en una nueva conversación del chat o lo
         busque en las guías de este Centro de ayuda.
       #{"- Ya hay una revisión de este problema: session_id #{session.id}." if session&.open?}

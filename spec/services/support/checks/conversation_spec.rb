@@ -54,6 +54,42 @@ RSpec.describe Support::Checks::Conversation do
     expect(finding('automations_admin_only', report(agent))).to be_present
   end
 
+  # docs/soporte_eficiente_plan.md F4: culpaba a la falta de agente IA.
+  describe 'el embudo' do
+    let(:account) { create(:account, locale: 'es') }
+    let!(:board) do
+      create(:kanban_type_process, account: account, process_name: 'Ventas').tap do |funnel|
+        Kanban::FunnelTemplate.new(funnel).apply!
+        funnel.update!(entry_inbox_ids: [create(:inbox, account: account).id])
+      end
+    end
+
+    def asked(about, user = admin)
+      grant = Access::Grant.for(account.account_users.find_by(user: user))
+      described_class.new(account: account, user: user, grant: grant).call(conversation: conversation.display_id, about: about)
+    end
+
+    it 'si pregunta por él: por qué no entró, con su arreglo, y la falta de agente IA no es la causa' do
+      found = asked('no entró a mi embudo de Ventas')
+      expect(found.problems.find { |item| item.code == 'rules.funnel.no_board' })
+        .to have_attributes(title: include('Embudo: ', '«Portal»'), fix: be_present)
+      expect(found.problem_codes).not_to include('ai_agent.conversation.no_agent')
+      expect(finding('by_people', found).detail).to include('No tiene que ver con entrar al embudo')
+    end
+
+    it 'si no pregunta por él: no estorba, y solo dice dónde está' do
+      expect(asked('el agente contestó mal').findings.map(&:code)).not_to include(start_with('rules.funnel'))
+      conversation.update!(kanban_type_process_id: board.id, kanban_process_id: board.kanban_processes.by_position.first.id)
+      expect(asked('el agente contestó mal').findings.map(&:code).grep(/funnel/)).to eq(['rules.funnel.here'])
+    end
+
+    it 'si su rol no entra a Oportunidades, lo dice' do
+      create(:inbox_member, inbox: inbox, user: agent)
+      allow_any_instance_of(Access::Grant).to receive(:allowed?).and_return(false) # rubocop:disable RSpec/AnyInstance
+      expect(finding('funnel_no_access', asked('no entró al embudo', agent)).status).to eq('unknown')
+    end
+  end
+
   it 'una parte que truena no tumba a las demás' do
     allow(Support::Checks::Channels).to receive(:new).and_raise(ActiveRecord::QueryCanceled)
     expect(finding('channel_unavailable').status).to eq('unknown')

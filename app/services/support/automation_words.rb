@@ -42,10 +42,15 @@ class Support::AutomationWords
 
   NAMED = { 'inbox_id' => :inboxes, 'team_id' => :teams, 'assignee_id' => :users }.freeze
 
-  # Ids a nombres donde se puede (bandeja, equipo, agente); lo demás tal cual.
+  # Ids a nombres donde se puede (bandeja, equipo, agente) y el estado como se ve en pantalla; lo demás tal cual.
   def values(key, raw)
-    list = raw.map { |value| value.is_a?(Hash) ? (value['name'] || value['id']) : value }
+    list = raw.map { |value| plain(value) }
+    return list.map { |value| status(value) }.join(', ') if key == 'status'
+
     names = NAMED[key] && @account.public_send(NAMED[key]).where(id: list).pluck(:name)
     (names.presence || list).join(', ')
   end
+
+  def plain(value) = value.is_a?(Hash) ? (value['name'] || value['id']) : value
+  def status(value) = config.dig('statuses', value.to_s) || value
 end

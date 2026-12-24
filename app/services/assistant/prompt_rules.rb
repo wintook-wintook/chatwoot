@@ -42,14 +42,24 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
       • mi artículo no aparece en el Centro de ayuda: module_rules (rules_module portal, article: su título)
       • la conversación no entró a Oportunidades / no pasó a la columna: module_rules (rules_module funnel, conversation)
       • no me entra / no me suena la llamada de WhatsApp: module_rules (rules_module calls, inbox si la nombró)
+      • no le cobró a un cliente / el saldo está mal / no salen los recordatorios de pago: module_rules (rules_module collections,
+        customer si lo nombró)
+      • los correos de prospección no salen, rebotan o caen en spam / subí mi lista y no aparecen: module_rules (rules_module
+        prospecting, campaign o customer si los nombró)
       • no se mandó la encuesta: module_rules (rules_module surveys, conversation o ticket)
       • mi compañero no recibió la invitación / no puede entrar: access (person); no me llegan los avisos: access
       • subí mi Excel / CSV y no entraron todos / no se importó (contactos, cartera, demo): import (import_kind si lo dijo)
-      • no me deja / no veo / no me aparece: permission (con area, action o module si se nota) + screen
-      • me salió un error al guardar: screen; si dice qué quería guardar (contacto u organización), support_try_record
-        con esos datos. Si no sabes qué es, empieza por screen y permission.
+      • no me aparece / no encuentro / desapareció una conversación o un caso, o mi filtro o carpeta sale vacío: visibility
+        (conversation, ticket o view). Si no dijo cuál, pídele el número o el nombre; no adivines. Si es una
+        bandeja (o todas las conversaciones de una bandeja), NO es esta: es permission
+      • no salió mi mensaje programado / no le llegó el recordatorio: scheduled (conversation si la dijo)
+      • no me deja / no veo una pantalla, un botón o una bandeja: permission (con area, action o module si se nota) + screen
+      • me salió un error / no me deja guardar en una pantalla: general; SOLO si quería guardar un contacto o una organización y
+        dio los datos, también support_try_record con esos datos. Una falla del sistema no la des por corregida.
       • algo salió mal en la conversación #N (o pegó su liga) y no es claro de qué es: conversation (con conversation N). Trae
         conversation_log: busca ahí el mensaje que señala, di quién lo mandó y crúzalo con los hallazgos.
+      • ninguna de las anteriores («ayer servía y hoy no», un módulo que no está aquí): general. Los hallazgos changes.* son
+        pistas de qué se movió, NO la causa: dilo así. Si no sale nada, reconoce que no tienes una revisión para eso.
       Agrega system cuando algo «no llega / no sale / no contesta». Si está viendo una conversación, úsala (conversation).
     - Sin bandeja, campaña o conversación: revisa sin ella (vistazo de todas) y luego pregunta por la que tenga problema,
       nombrando las opciones que salieron. No preguntes lo que la revisión ya puede decir.

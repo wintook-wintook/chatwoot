@@ -29,6 +29,12 @@ attributes:
   identifier: 'Identificador'
   city: 'Ciudad'
   company: 'Empresa'
+statuses:
+  open: 'Abiertas'
+  resolved: 'Resueltas'
+  pending: 'Pendientes'
+  snoozed: 'Pospuestas'
+  all: 'Todas'
 operators:
   equal_to: 'igual a'
   not_equal_to: 'no igual a'
