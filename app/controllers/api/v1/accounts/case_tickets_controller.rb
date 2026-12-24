@@ -1201,8 +1201,15 @@ class Api::V1::Accounts::CaseTicketsController < Api::V1::Accounts::BaseControll
       'reply' => ai_config.active?(:reply),
       'summarize' => ai_config.active?(:summarize),
       'duplicate' => ai_config.active?(:duplicate),
-      'follow_up' => ai_config.active?(:follow_up)
+      'follow_up' => ai_config.active?(:follow_up),
+      'investigate' => investigates? # docs/soporte_eficiente_plan.md F7: solo la cuenta de Kontrolya
     }
+  end
+
+  def investigates?
+    return @investigates if defined?(@investigates)
+
+    @investigates = Support::Escalation.portal&.account_id == Current.account.id
   end
 
   # @tickets_cases 3F — seguimiento pendiente redactado por el job programado.

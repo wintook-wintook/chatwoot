@@ -21,7 +21,7 @@ RSpec.describe Support::Investigator::Toolbox do
     create(:label, account: company, title: 'suya')
     create(:label, account: kontrolya, title: 'ajena')
     rows = ask('read_rows', 'table' => 'labels', 'columns' => ['title'], 'account_id' => kontrolya.id, 'account' => kontrolya.id)
-    expect(rows).to eq('renglones' => [{ 'title' => 'suya' }])
+    expect(rows).to match('renglones' => [{ 'id' => Integer, 'title' => 'suya' }])
     expect(ask('count_rows', 'table' => 'labels')['total'].first['total']).to eq(1)
   end
 
@@ -33,7 +33,7 @@ RSpec.describe Support::Investigator::Toolbox do
   it 'explica las tablas y no ofrece nada que escriba' do
     expect(ask('list_tables').keys).to include('messages', 'conversations')
     expect(ask('list_tables', 'table' => 'messages')['estados']['status']).to include('failed')
-    expect(described_class.definitions.map { |tool| tool.dig(:function, :name) }).to eq(described_class::TOOLS.keys)
+    expect(described_class.definitions.pluck(:name)).to eq(described_class::TOOLS.keys)
   end
 
   it 'lo negado y lo que falla queda en la bitácora, sin lo que se leyó' do

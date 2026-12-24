@@ -20,6 +20,15 @@ class CaseNotesAPI extends ApiClient {
     });
   }
 
+  // Investigador de soporte: solo en los casos de soporte de Kontrolya.
+  getInvestigation(ticketId) {
+    return axios.get(`${this.url}/${ticketId}/investigation`);
+  }
+
+  startInvestigation(ticketId) {
+    return axios.post(`${this.url}/${ticketId}/investigation`);
+  }
+
   deleteNote(ticketId, id) {
     return axios.delete(`${this.url}/${ticketId}/notes/${id}`);
   }

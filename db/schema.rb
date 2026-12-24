@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_24_170000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_24_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -4282,6 +4282,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_24_170000) do
     t.datetime "finished_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "confidence"
     t.index ["case_ticket_id", "created_at"], name: "index_support_investigations_on_case_ticket_id_and_created_at"
     t.index ["created_at"], name: "index_support_investigations_on_created_at"
   end

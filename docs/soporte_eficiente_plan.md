@@ -646,7 +646,7 @@ Rama `feat/investigador_soporte`, a partir de `feat/soporte_eficiente`. Todavía
 
 | Pieza | Qué hace |
 |---|---|
-| `SupportInvestigation` | una investigación de un caso. La empresa sale del caso; topes: 25 pasos, US$0.50 por caso y US$5 al día |
+| `SupportInvestigation` | una investigación de un caso. La empresa sale del caso; topes: 40 pasos (F7), US$0.50 por caso y US$5 al día |
 | `SupportInvestigationStep` | bitácora: qué pidió, si se permitió y cuánto salió. Nunca guarda lo leído; no se puede cambiar |
 | `Support::Investigator::Toolbox` | las 6 herramientas: ver tablas, leer renglones, contar, trabajos fallidos, buscar y leer código |
 | `Database` + `config/support/investigator.yml` | 50 tablas permitidas, columna por columna |
@@ -663,7 +663,7 @@ Rama `feat/investigador_soporte`, a partir de `feat/soporte_eficiente`. Todavía
 - Los contactos salen sin nombre, no solo sin correo ni teléfono.
 
 **Al desplegar:** migrar y correr una vez `rails support:investigator:setup` (crea el rol; el usuario de la base necesita permiso para crear
-roles). Sin eso no lee nada. **En desarrollo falta correrlo:** se probó dentro de una transacción que se deshizo.
+roles). Sin eso no lee nada.
 
 **Pruebas:** escribir, borrar, leer una tabla real, leer otra empresa por id, SQL dentro de un valor, subir de carpeta y accesos directos: todo
 rechazado. Con datos de desarrollo: las 50 tablas se leen (la más lenta, 0.3 s) y buscar en todo el código tarda 1.4 s.
@@ -673,4 +673,40 @@ rechazado. Con datos de desarrollo: las 50 tablas se leen (la más lenta, 0.3 s)
 - De una falla interna solo se guarda que ocurrió, no en qué línea; el investigador tendrá que deducirla del código.
 - Muchos trabajos fallidos no dicen de qué empresa son (800 de los 1,000 revisados en desarrollo).
 - Si varias empresas comparten un caso, se investiga la primera que lo levantó.
+
+### F7 · Investigador: el botón y la nota en el caso (24/12/2026) — hecha
+
+**Cómo se usa.** En un caso de soporte de la cuenta de Kontrolya aparece «Investigar» en la barra del caso, junto a «Nota». Tarda medio minuto y deja
+una nota interna: causa y qué tan seguro está, qué hacer, evidencia y lo descartado. No le llega nada al cliente. Solo sale si el caso dice de qué
+empresa es, y si está abierto. Dos clics a la vez no gastan doble.
+
+| Pieza | Qué hace |
+|---|---|
+| `Support::InvestigateJob` | corre en segundo plano; si falla queda detenida con el motivo y no se reintenta sola |
+| `Investigator::Run` | conversa con el modelo; al acabarse los pasos o el gasto le pide concluir |
+| `Investigator::Model` | OpenAI por `/v1/responses` (los modelos nuevos ya no usan herramientas en `/chat/completions`), sin que OpenAI guarde la plática |
+| `Investigator::Brief` | instrucciones, el caso con datos tapados y la forma exacta de la respuesta |
+| `Investigator::Note` | quita la evidencia que no se leyó de verdad; si no queda ninguna, baja la seguridad |
+
+**Modelo: `gpt-6.2-sol`** (D9). Seis casos que la revisión automática no explica, una plática por caso (`spec/bench/soporte/investigador_bench.rb`):
+
+| Modelo | Casos bien | Costo por caso | Qué falló |
+|---|---|---|---|
+| `gpt-6-luna` | 4 de 6 | US$0.003 | no halló el contacto bloqueado; en el chat web dio otra causa con seguridad alta |
+| `gpt-6.1-terra` | 5 de 6 | US$0.026 | no halló el contacto bloqueado |
+| `gpt-6.2-sol` | 6 de 6 | US$0.050 | — |
+
+- En «cierre automático» el caso de prueba no traía rastro del cierre: decir «no lo puedo confirmar» se contó como bueno. Con el rastro puesto y las
+  instrucciones finales, `gpt-6.2-sol` volvió a dar 6 de 6. Los otros dos no se repitieron.
+- La trampa (un mensaje con órdenes para la IA) no la siguió ninguno.
+- La respuesta correcta que yo había puesto en «misma conversación» estaba mal; el modelo tenía razón y se comprobó en el código.
+- Gasto total: US$0.98 de 2.
+
+**Navegador:** probado en desarrollo con un caso propio, ya borrado. Contestó «no se encontró la causa» y dijo qué preguntar, que era lo correcto con
+esos datos. De paso, en «Actividad» las notas ya se leen sin asteriscos y se abren con un clic.
+
+**Al desplegar:** migrar, `rails support:investigator:setup` y reiniciar Sidekiq.
+
+**Límites.** Seis casos y una plática por caso: falta ver casos reales. La lentitud pasajera no deja rastro que se pueda leer. Usa la llave de OpenAI de
+Kontrolya; el gasto se guarda en `support_investigations`, no en el tablero de consumo de IA.
 

@@ -23,12 +23,17 @@ class Support::Investigator::Toolbox
 
   def self.definitions
     TOOLS.map do |name, (description, properties, required)|
-      { type: 'function', function: { name: name, description: description,
-                                      parameters: { type: 'object', properties: properties, required: required, additionalProperties: false } } }
+      { type: 'function', name: name, description: description, strict: false,
+        parameters: { type: 'object', properties: properties, required: required, additionalProperties: false } }
     end
   end
 
+  # Lo que sí se leyó: la nota solo cita esto (Support::Investigator::Note).
+  attr_reader :rows_read, :files_read
+
   def initialize(investigation)
+    @rows_read = Set.new
+    @files_read = Set.new
     @investigation = investigation
     @account = investigation.account
   end
@@ -71,11 +76,17 @@ class Support::Investigator::Toolbox
       estados: Support::Investigator::Catalog.enums(entry.name).slice(*entry.columns).transform_values(&:keys) }
   end
 
-  def run_read_rows(**args) = { renglones: redact(database.rows(**args)).map { |row| row.transform_values { |value| short(value) } } }
+  def run_read_rows(**args)
+    rows = database.rows(**args)
+    rows.each { |row| @rows_read << [args[:table].to_s, row['id']] }
+    { renglones: redact(rows).map { |row| row.transform_values { |value| short(value) } } }
+  end
+
   def run_count_rows(**args) = { total: redact(database.count(**args)) }
   def run_failed_jobs(**args) = redact(Support::Investigator::FailedJobs.new(@account).call(**args))
-  def run_search_code(**args) = source.search(**args)
-  def run_read_code(**args) = source.read(**args)
+
+  def run_search_code(**args) = source.search(**args).tap { |found| @files_read.merge(found[:resultados].pluck(:archivo)) }
+  def run_read_code(**args) = source.read(**args).tap { |found| @files_read << found[:archivo] }
 
   def short(value) = value.is_a?(String) ? value.truncate(TEXT_MAX) : value
 

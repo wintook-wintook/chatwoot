@@ -917,6 +917,31 @@ es:
       session: 'Revisión'
       automatic: 'Levantado solo: la revisión encontró una falla del sistema (no del usuario).'
       also_affects: 'También le pasa a %{company} (%{user}).'
+    investigator:
+      errors:
+        no_company: 'Solo se investigan los casos de soporte que dicen de qué empresa son.'
+        limit: 'Se llegó al tope de gasto de hoy. Inténtalo mañana.'
+        not_ready: 'Al investigador le falta su usuario de solo lectura en este servidor. Avisa a desarrollo.'
+        ai_unavailable: 'La IA no contestó. Inténtalo de nuevo en unos minutos.'
+        closed: 'El caso está cerrado: ábrelo de nuevo para investigarlo.'
+        failed: 'La investigación se detuvo por una falla. Puedes pedirla otra vez.'
+      note:
+        title: '**Investigación automática**'
+        cause: 'Causa probable'
+        confidence:
+          alta: 'seguridad alta'
+          media: 'seguridad media'
+          baja: 'seguridad baja: confírmalo antes de actuar'
+          sin_causa: 'no se encontró la causa'
+        next:
+          configuracion: 'Qué hacer: cambiar la configuración'
+          dato: 'Qué hacer: corregir un dato'
+          codigo: 'Qué hacer: pasarlo a desarrollo'
+          preguntar: 'Qué hacer: preguntarle al cliente'
+        evidence: 'Evidencia'
+        discarded: 'Descartado'
+        row: 'tabla %{table}, id %{id}'
+        footer: '_La escribió la IA leyendo los datos de la empresa y el código. No cambió nada ni le avisó al cliente._'
   whatsapp_health:
     only_cloud: 'El diagnóstico es solo para bandejas de WhatsApp Cloud.'
     reconnect:

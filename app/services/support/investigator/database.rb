@@ -22,7 +22,7 @@ class Support::Investigator::Database
     # Se corre una vez por instancia: rails support:investigator:setup
     def setup!
       connection.execute("CREATE ROLE #{ROLE} NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS") unless role?
-      connection.execute("GRANT #{ROLE} TO CURRENT_USER")
+      connection.execute("GRANT #{ROLE} TO CURRENT_USER") unless usable?
       problems
     end
 
@@ -41,6 +41,12 @@ class Support::Investigator::Database
     private
 
     def connection = ActiveRecord::Base.connection
+
+    # ¿El usuario de la aplicación ya puede cambiarse a ese rol? Desde PostgreSQL 16 ser miembro no basta: es el permiso SET.
+    def usable?
+      kind = connection.database_version >= 160_000 ? 'SET' : 'MEMBER'
+      connection.select_value("SELECT pg_has_role(current_user, '#{ROLE}', '#{kind}')")
+    end
 
     def member_of_another?
       connection.select_value("SELECT 1 FROM pg_auth_members WHERE member = (SELECT oid FROM pg_roles WHERE rolname = '#{ROLE}') LIMIT 1").present?
@@ -125,7 +131,8 @@ class Support::Investigator::Database
 
   def pick_columns(entry, columns)
     names = Array(columns).compact_blank
-    names.empty? ? entry.columns : names.uniq.map { |name| allowed!(entry, name) }
+    # El id siempre viene: es lo que se cita como evidencia.
+    names.empty? ? entry.columns : (['id'] + names.map { |name| allowed!(entry, name) }).uniq
   end
 
   def conditions(entry, where)
