@@ -805,6 +805,7 @@ Rails.application.routes.draw do
             end
             # @tickets_cases — notas internas (viven en case_events, no en tabla propia)
             resources :case_notes, only: [:index, :create, :update, :destroy], path: 'notes'
+            resource :investigation, only: [:show, :create], controller: 'case_investigations' # soporte F7
             # @tickets_cases F1 — reuniones del ticket y sus series (plan §4.5)
             resources :case_meetings, only: [:index, :create, :update, :destroy], path: 'meetings' do
               collection do

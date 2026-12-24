@@ -2,9 +2,10 @@
 # La empresa que se investiga sale del CASO, nunca de quien pregunta ni del modelo.
 class SupportInvestigation < ApplicationRecord
   STATUSES = %w[running finished stopped].freeze
-  STEPS_MAX = 25
+  STEPS_MAX = 40 # con 25 casi siempre se le acababan (banco F7, 24/12/2026)
   COST_MAX = 0.50
   DAILY_COST_MAX = 5.0
+  STUCK_AFTER = 20.minutes # el proceso se cayó a la mitad: se puede volver a pedir
 
   belongs_to :account
   belongs_to :case_ticket
@@ -13,10 +14,22 @@ class SupportInvestigation < ApplicationRecord
 
   validates :status, inclusion: { in: STATUSES }
 
+  # Si ya hay una en curso de ese caso, esa misma: dos personas que le dan clic no gastan doble.
   def self.start!(case_ticket:, requested_by: nil)
+    company = company_of(case_ticket)
     raise Support::Investigator::LimitReached, 'Se llegó al tope de gasto de hoy.' if spent_today >= DAILY_COST_MAX
+    raise Support::Investigator::NotReady, 'Falta el rol de solo lectura.' unless Support::Investigator::Database.role?
 
-    create!(account: company_of(case_ticket), case_ticket: case_ticket, requested_by: requested_by)
+    case_ticket.with_lock do
+      where(case_ticket_id: case_ticket.id).order(:id).last.then { |last| last if last&.live_status == 'running' } ||
+        create!(account: company, case_ticket: case_ticket, requested_by: requested_by)
+    end
+  end
+
+  def self.available_for?(case_ticket)
+    company_of(case_ticket).present?
+  rescue Support::Investigator::Denied
+    false
   end
 
   def self.spent_today = where(created_at: Time.current.beginning_of_day..).sum(:cost_usd)
@@ -43,6 +56,8 @@ class SupportInvestigation < ApplicationRecord
   end
 
   def add_cost!(usd) = with_lock { update!(cost_usd: cost_usd + usd.to_d) }
-  def finish! = update!(status: 'finished', finished_at: Time.current)
+  def running? = status == 'running'
+  def live_status = running? && created_at < STUCK_AFTER.ago ? 'stopped' : status
+  def finish!(confidence: nil) = update!(status: 'finished', confidence: confidence, finished_at: Time.current)
   def stop!(reason) = update!(status: 'stopped', stop_reason: reason.to_s.truncate(255), finished_at: Time.current)
 end

@@ -122,7 +122,7 @@ RSpec.describe Support::Investigator::Database do
       create(:message, account: account, conversation: conversation, message_type: :outgoing, status: :failed)
       failed = database.rows(table: 'messages', columns: %w[status message_type],
                              where: [{ 'column' => 'status', 'op' => 'eq', 'value' => 'failed' }])
-      expect(failed).to eq([{ 'status' => 'failed', 'message_type' => 'outgoing' }])
+      expect(failed).to match([{ 'id' => Integer, 'status' => 'failed', 'message_type' => 'outgoing' }])
       expect(database.count(table: 'messages', group_by: 'status')).to include('status' => 'failed', 'total' => 1)
       create_list(:label, 3, account: account)
       stub_const("#{described_class}::LIMIT", 2)

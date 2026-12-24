@@ -1,0 +1,55 @@
+# Investigador de soporte · F7: investiga un caso de principio a fin y deja la nota.
+#   Support::Investigator::Run.new(investigation).call → la nota (CaseEvent) o nil
+# Al acabarse los pasos o el gasto no se corta: se le pide concluir con lo que ya leyó.
+class Support::Investigator::Run
+  ROUNDS = 30
+  RESERVE = 0.10 # USD que se guardan para la conclusión
+
+  attr_reader :result, :toolbox
+
+  def initialize(investigation, model: Support::Investigator::Model.new)
+    @investigation = investigation
+    @model = model
+    @toolbox = Support::Investigator::Toolbox.new(investigation)
+    @brief = Support::Investigator::Brief.new(investigation)
+  end
+
+  def call
+    @result = investigate
+    note = Support::Investigator::Note.new(@result, @toolbox)
+    @investigation.finish!(confidence: note.confidence)
+    Support::Escalation.in_portal_locale { @investigation.case_ticket.add_internal_note!(content: note.to_s) }
+  end
+
+  private
+
+  def investigate
+    @input = [{ role: 'user', content: @brief.case_text }]
+    ROUNDS.times do
+      reply = ask(last: spent?)
+      return JSON.parse(reply.text) if reply.calls.empty?
+
+      reply.calls.each { |call| @input << { type: 'function_call_output', call_id: call['call_id'], output: use(call) } }
+    end
+    JSON.parse(ask(last: true).text)
+  end
+
+  def ask(last:)
+    reply = @model.call(instructions: @brief.instructions, input: @input, tools: Support::Investigator::Toolbox.definitions,
+                        schema: Support::Investigator::Brief::SCHEMA, last: last)
+    @investigation.add_cost!(reply.cost)
+    @input.concat(reply.items)
+    reply
+  end
+
+  def spent? = @exhausted || @investigation.cost_usd >= SupportInvestigation::COST_MAX - RESERVE
+
+  def use(call)
+    @toolbox.call(call['name'], JSON.parse(call['arguments'].presence || '{}'))
+  rescue JSON::ParserError
+    { error: 'argumentos inválidos' }.to_json
+  rescue Support::Investigator::LimitReached => e
+    @exhausted = true
+    { error: "#{e.message} Concluye con lo que ya leíste." }.to_json
+  end
+end

@@ -1304,6 +1304,13 @@
       "ERROR": "Could not reopen the case",
       "FROZEN_HINT": "Case closed: reopen it to edit."
     },
+    "INVESTIGATION": {
+      "ACTION": "Investigate",
+      "HINT": "Looks for the cause in the company data and the code. It changes nothing and does not notify the customer.",
+      "RUNNING": "Investigating…",
+      "DONE": "The investigation is in a new note",
+      "ERROR": "The investigation could not start"
+    },
     "NOTES": {
       "ADD": "Note",
       "MODAL_TITLE": "New internal note",

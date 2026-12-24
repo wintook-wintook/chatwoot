@@ -21,6 +21,14 @@ class Support::Escalation
 
   def self.available? = portal&.tickets_available? || false
 
+  # Lo que lee el equipo de Kontrolya va en el idioma del portal de Dali (F11). Sin idioma configurado, español
+  # (Portal#default_locale caería en inglés).
+  def self.in_portal_locale(&)
+    return I18n.with_locale(:es, &) if portal.config.to_h['default_locale'].blank?
+
+    PortalCommunity::ChatCase.in_locale(portal, &)
+  end
+
   def initialize(session)
     @session = session
   end
@@ -63,13 +71,7 @@ class Support::Escalation
 
   def portal = @portal ||= self.class.portal
 
-  # El caso lo lee el equipo de Kontrolya: en el idioma del portal de Dali, no en el de quien preguntó (F11).
-  # Sin idioma configurado, español (Portal#default_locale caería en inglés).
-  def in_portal_locale(&)
-    return I18n.with_locale(:es, &) if portal.config.to_h['default_locale'].blank?
-
-    PortalCommunity::ChatCase.in_locale(portal, &)
-  end
+  def in_portal_locale(&) = self.class.in_portal_locale(&)
 
   def settings = portal.chat_case.to_h
   def account = portal.account

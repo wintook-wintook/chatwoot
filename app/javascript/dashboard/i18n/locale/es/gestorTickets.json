@@ -1307,6 +1307,13 @@
       "ERROR": "No se pudo reabrir el caso",
       "FROZEN_HINT": "Caso cerrado: reábrelo para poder editarlo."
     },
+    "INVESTIGATION": {
+      "ACTION": "Investigar",
+      "HINT": "Busca la causa en los datos de la empresa y en el código. No cambia nada ni le avisa al cliente.",
+      "RUNNING": "Investigando…",
+      "DONE": "La investigación quedó en una nota nueva",
+      "ERROR": "No se pudo empezar la investigación"
+    },
     "NOTES": {
       "ADD": "Nota",
       "MODAL_TITLE": "Nueva nota interna",
