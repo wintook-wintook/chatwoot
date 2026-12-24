@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_24_160000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_24_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -4258,6 +4258,33 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_24_160000) do
     t.datetime "updated_at", null: false
     t.index ["account_id", "created_at"], name: "index_support_fix_logs_on_account_id_and_created_at"
     t.index ["support_session_id"], name: "index_support_fix_logs_on_support_session_id"
+  end
+
+  create_table "support_investigation_steps", force: :cascade do |t|
+    t.bigint "support_investigation_id", null: false
+    t.string "tool", null: false
+    t.jsonb "params", default: {}, null: false
+    t.string "status", null: false
+    t.integer "output_chars", default: 0, null: false
+    t.integer "duration_ms", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.index ["support_investigation_id"], name: "index_support_investigation_steps_on_support_investigation_id"
+  end
+
+  create_table "support_investigations", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "case_ticket_id", null: false
+    t.bigint "requested_by_id"
+    t.string "status", default: "running", null: false
+    t.string "stop_reason"
+    t.integer "steps_count", default: 0, null: false
+    t.decimal "cost_usd", precision: 10, scale: 5, default: "0.0", null: false
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "confidence"
+    t.index ["case_ticket_id", "created_at"], name: "index_support_investigations_on_case_ticket_id_and_created_at"
+    t.index ["created_at"], name: "index_support_investigations_on_created_at"
   end
 
   create_table "support_sessions", force: :cascade do |t|

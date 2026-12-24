@@ -37,7 +37,7 @@ const ITEMS = [
     id: 2,
     at: '2026-11-01T16:00:00Z',
     event_type: 'internal_note',
-    payload: { content: 'Le marqué' },
+    payload: { content: '**Llamada** Le marqué' },
   },
   {
     kind: 'event',
@@ -101,5 +101,13 @@ describe('CaseActivity', () => {
     wrapper.vm.openItem(ITEMS[0]);
     expect(wrapper.emitted('openTab')).toEqual([['tasks'], ['detail']]);
     expect(wrapper.vm.clickable(ITEMS[3])).toBe(false);
+  });
+
+  it('una nota se lee sin asteriscos y un clic la abre en Notas', async () => {
+    const wrapper = await mountActivity();
+    expect(wrapper.vm.detail(ITEMS[2])).toBe('Llamada Le marqué');
+    expect(wrapper.vm.clickable(ITEMS[2])).toBe(true);
+    wrapper.vm.openItem(ITEMS[2]);
+    expect(wrapper.emitted('openTab')).toEqual([['notes']]);
   });
 });
