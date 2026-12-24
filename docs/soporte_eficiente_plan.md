@@ -640,3 +640,37 @@ datos de otra empresa. El juez marcó mal `cuantas_campanas` («tienes una, Buen
 **Límites.** En desarrollo no hay cartera ni agente de Cobranza: esa parte solo se probó con datos
 de prueba. Sin arreglos con botón nuevos: prender «Cobrar solo» o reanudar una campaña manda mensajes a clientes. Sin navegador.
 
+### F6 · Investigador: acceso de solo lectura y candados (24/12/2026) — hecha
+
+Rama `feat/investigador_soporte`, a partir de `feat/soporte_eficiente`. Todavía **no hay ningún modelo conectado ni botón**: eso es F7.
+
+| Pieza | Qué hace |
+|---|---|
+| `SupportInvestigation` | una investigación de un caso. La empresa sale del caso; topes: 25 pasos, US$0.50 por caso y US$5 al día |
+| `SupportInvestigationStep` | bitácora: qué pidió, si se permitió y cuánto salió. Nunca guarda lo leído; no se puede cambiar |
+| `Support::Investigator::Toolbox` | las 6 herramientas: ver tablas, leer renglones, contar, trabajos fallidos, buscar y leer código |
+| `Database` + `config/support/investigator.yml` | 50 tablas permitidas, columna por columna |
+| `Redactor` | tapa correos, teléfonos, RFC, llaves y ligas antes de que salgan |
+| `FailedJobs` | solo los trabajos que dicen ser de esa empresa; de los demás, cuántos hay |
+| `SourceCode` | `app`, `lib`, `config/support` y 4 archivos; nada oculto, ni credenciales, ni por acceso directo |
+
+**Candado de la base, en cada consulta:** vista temporal con la empresa y las columnas ya fijas → solo lectura, 5 segundos → rol
+`dali_investigador`, que no puede leer ninguna tabla real → siempre se deshace.
+
+**Cambios frente al plan**
+- El modelo **no escribe SQL**: pide tabla, columnas y filtros. Es más cerrado que revisar un texto SQL.
+- Las vistas son **temporales**: una fija impediría quitar o cambiar una columna en una migración.
+- Los contactos salen sin nombre, no solo sin correo ni teléfono.
+
+**Al desplegar:** migrar y correr una vez `rails support:investigator:setup` (crea el rol; el usuario de la base necesita permiso para crear
+roles). Sin eso no lee nada. **En desarrollo falta correrlo:** se probó dentro de una transacción que se deshizo.
+
+**Pruebas:** escribir, borrar, leer una tabla real, leer otra empresa por id, SQL dentro de un valor, subir de carpeta y accesos directos: todo
+rechazado. Con datos de desarrollo: las 50 tablas se leen (la más lenta, 0.3 s) y buscar en todo el código tarda 1.4 s.
+
+**Límites**
+- El tapado de texto libre es por patrones: un nombre propio escrito dentro de un mensaje **sí pasa**.
+- De una falla interna solo se guarda que ocurrió, no en qué línea; el investigador tendrá que deducirla del código.
+- Muchos trabajos fallidos no dicen de qué empresa son (800 de los 1,000 revisados en desarrollo).
+- Si varias empresas comparten un caso, se investiga la primera que lo levantó.
+
