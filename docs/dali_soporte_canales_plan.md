@@ -1,6 +1,6 @@
 # Dali Soporte por WhatsApp, Telegram y otros canales — plan (F9)
 
-Versión 1.0 · 28/12/2026 · D16–D24 confirmadas (28/12/2026) · **C0–C3 hechas**
+Versión 1.0 · 28/12/2026 · D16–D24 confirmadas (28/12/2026) · **C0–C4 hechas**
 Rama: `feat/dali_soporte_canales` (sale de `feat/soporte_mas_modulos`)
 Continúa: `soporte_eficiente_plan.md`
 
@@ -250,4 +250,16 @@ Un bot de Telegram y un número de WhatsApp de prueba en la cuenta de Kontrolya,
 - **Cambio al plan:** no se usa la lista de WhatsApp (4 a 10 opciones), porque su botón dice «Choose an item» en inglés y es de todo el sistema.
 - **Pruebas:** 13 nuevas, incluido lo que de verdad se manda a Telegram y WhatsApp con botones (786 relacionadas, sin fallas). Sin canal real.
 - **No correr en paralelo** dos grupos de pruebas que creen bandejas de Telegram: comparten el mismo bot y la base se traba.
+
+### C4 · Activarlo desde la bandeja (28/12/2026) — hecha
+
+- **Qué se hizo:** pestaña «Dali Soporte» en la configuración de la bandeja (`DaliSupportPage.vue`, `Inboxes::DaliSupportController`,
+  `DaliChannels::InboxSettings`), lista de bandejas activas en el portal de Dali (Comunidad › Chat) y el canal en «Pláticas» y en el historial.
+- **Cómo funciona:** la pestaña le pregunta al servidor si aplica; solo sale a administradores, en la cuenta del portal y en canales que confirman
+  quién escribe. Si otro agente la atiende, el botón «Activar» queda apagado y dice cuál. Apagarla siempre se puede.
+- **Agregado:** el administrador ve quién está vinculado y puede **desvincularlo** (por ejemplo, si perdió su teléfono).
+- **En «Pláticas»**, una plática de un canal dice cuál y lleva a su conversación.
+- **Pruebas:** 6 de RSpec y 5 de pantalla, nuevas. Vista en el navegador en una bandeja real de Telegram, con «Activar» simulado: no se activó
+  ninguna.
+- **Cómo pedírselo al Asistente:** «¿cómo activo Dali Soporte en mi Telegram?» necesita una guía en el Centro de ayuda; falta escribirla (C5).
 

@@ -33,6 +33,9 @@ class PortalChat < ApplicationRecord
     list.reverse.take_while { |message| [nil, support_account_id].include?(message.support_account_id) }.reverse
   end
 
+  # 'WhatsApp', 'Telegram'… si llegó por un canal; nil si fue en el Centro de ayuda.
+  def channel_name = conversation && SupportChannelLink.channel_name(conversation.inbox)
+
   # La plática completa para el equipo (E3), para ponerla en su caso.
   def team_url
     "#{ENV.fetch('FRONTEND_URL', '')}/app/accounts/#{portal.account_id}/portals/#{portal.slug}/community?tab=chats&chat=#{id}"

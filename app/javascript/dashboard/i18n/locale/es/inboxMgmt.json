@@ -1,5 +1,43 @@
 {
   "INBOX_MGMT": {
+    "DALI_SUPPORT": {
+      "TAB": "Dali Soporte",
+      "TITLE": "{agent} contesta en esta bandeja",
+      "SUBTITLE": "El mismo agente del chat del Centro de ayuda, por este canal.",
+      "ON": "Activo",
+      "OFF": "Apagado",
+      "ACTIVATE": "Activar",
+      "DEACTIVATE": "Desactivar",
+      "ACTIVATED": "{agent} ya contesta en esta bandeja.",
+      "DEACTIVATED": "{agent} dejó de contestar en esta bandeja.",
+      "ACTIVATED_BY": "Lo activó {name} el {date}",
+      "DEACTIVATED_BY": "Lo desactivó {name} el {date}",
+      "SAVE_ERROR": "No se pudo guardar. Intenta de nuevo.",
+      "UNLINKED": "{name} ya no está vinculado por este canal.",
+      "BLOCKED": {
+        "AGENT": "Esta bandeja la atiende el Agente IA «{name}». Quítalo de aquí para que conteste Dali Soporte.",
+        "BOT": "Esta bandeja tiene conectado un bot externo ({name}). Desconéctalo para que conteste Dali Soporte.",
+        "ERP": "Esta bandeja la atiende el bot cobrador «{name}». Apágalo aquí para que conteste Dali Soporte."
+      },
+      "CHAT_OFF": "El chat del Centro de ayuda de Dali está apagado. Préndelo en Centro de ayuda › Comunidad › Chat.",
+      "HOW": {
+        "LINKED": "A quien vinculó su usuario le revisa su cuenta, con sus permisos.",
+        "GUESTS": "A los demás les contesta solo con las guías y les dice cómo vincularse.",
+        "PEOPLE": "Si alguien del equipo escribe en la conversación, o la persona pide hablar con alguien, deja de contestar ahí hasta que la resuelvan.",
+        "OFF": "Al desactivarlo deja de contestar al momento. No se borra nada: lo vinculado y las pláticas se conservan.",
+        "ONLY_SUPPORT": "Te recomendamos usar una bandeja solo para soporte."
+      },
+      "LINKS": {
+        "TITLE": "Personas vinculadas: {count}",
+        "SUBTITLE": "Preguntas de hoy por esta bandeja: {count}",
+        "EMPTY": "Todavía nadie ha vinculado su usuario. El código se saca en el chat del Centro de ayuda.",
+        "LAST": "último uso {date}",
+        "UNLINK": "Desvincular",
+        "ASK": "¿Desvincular?",
+        "YES": "Sí, desvincular",
+        "CANCEL": "Cancelar"
+      }
+    },
     "HEADER": "Bandejas de entrada",
     "SORT_IN_MENU": "Ordenar en el menú",
     "DESCRIPTION": "Un canal es el medio que elige tu cliente para comunicarse contigo. Una bandeja de entrada es donde atiendes las conversaciones de un canal: WhatsApp, correo, chat del sitio web, redes sociales y otros.",

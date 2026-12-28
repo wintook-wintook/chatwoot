@@ -128,6 +128,10 @@ function onPageChange(newPage) {
 
 const caseUrl = ticket =>
   frontendURL(`accounts/${accountId.value}/tickets/${ticket.id}`);
+const conversationUrl = chat =>
+  frontendURL(
+    `accounts/${accountId.value}/conversations/${chat.conversation_id}`
+  );
 const articleUrl = article =>
   frontendURL(
     `accounts/${accountId.value}/portals/${route.params.portalSlug}/${article.locale}/articles/${article.id}`
@@ -136,7 +140,7 @@ const when = time => messageTimestamp(time, 'd/MM/yyyy h:mm a');
 const personLine = chat =>
   [chat.author_email, chat.companies.join(', ')].filter(Boolean).join(' · ');
 const rowLine = chat =>
-  [chat.author_name, personLine(chat), when(chat.last_message_at)]
+  [chat.author_name, personLine(chat), chat.channel, when(chat.last_message_at)]
     .filter(Boolean)
     .join(' · ');
 const isUser = message => message.role === 'user';
@@ -167,6 +171,19 @@ const isUser = message => message.role === 'user';
           <p class="mb-0 text-sm text-slate-600 dark:text-slate-300">
             {{ personLine(openChat) }}
           </p>
+          <router-link
+            v-if="openChat.conversation_id"
+            :to="conversationUrl(openChat)"
+            class="text-sm font-medium text-woot-600 hover:underline"
+            data-test="community-chat-conversation"
+          >
+            {{
+              $t('HELP_CENTER.COMMUNITY_MODERATION.CHATS.CONVERSATION', {
+                channel: openChat.channel,
+                id: openChat.conversation_id,
+              })
+            }}
+          </router-link>
         </div>
       </div>
       <div v-if="!openChat" class="flex justify-center px-4 py-6">

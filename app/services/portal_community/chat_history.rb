@@ -33,7 +33,7 @@ class PortalCommunity::ChatHistory
   def list(query: nil, page: 1)
     scope = chats.where.not(last_message_at: nil)
     scope = scope.where(FOUND, text: "%#{PortalChat.sanitize_sql_like(query.squish)}%", companies: [0, *@company_ids]) if query.present?
-    found = scope.includes(:support_account).order(last_message_at: :desc, id: :desc)
+    found = scope.includes(:support_account, conversation: :inbox).order(last_message_at: :desc, id: :desc)
                  .offset(([page.to_i, 1].max - 1) * PER_PAGE).limit(PER_PAGE + 1).to_a
     { chats: rows(found.first(PER_PAGE)), more: found.size > PER_PAGE }
   end
@@ -45,7 +45,7 @@ class PortalCommunity::ChatHistory
   def rows(chats)
     with_case = PortalChatMessage.where(portal_chat_id: chats.map(&:id)).where.not(case_ticket_id: nil).distinct.pluck(:portal_chat_id)
     chats.map do |chat|
-      { id: chat.id, title: chat.title, last_message_at: chat.last_message_at.to_i, has_case: with_case.include?(chat.id),
+      { id: chat.id, title: chat.title, last_message_at: chat.last_message_at.to_i, has_case: with_case.include?(chat.id), channel: chat.channel_name,
         company_name: (chat.support_account&.name if @company_ids.include?(chat.support_account_id)) }
     end
   end

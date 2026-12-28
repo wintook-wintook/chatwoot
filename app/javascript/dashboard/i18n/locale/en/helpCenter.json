@@ -277,6 +277,11 @@
             "cases": "Cases",
             "limits": "Limits"
           },
+          "CHANNELS": {
+            "LABEL": "Also replies through",
+            "HELP": "Turn it on in Settings › Inboxes › the inbox › Dali Soporte.",
+            "NONE": "No inbox yet."
+          },
           "AGENT_NAME": {
             "LABEL": "Name of who answers",
             "HELP": "The name shown on every chat answer. If you change it, earlier answers keep theirs."
@@ -727,6 +732,7 @@
         "BACK": "Back",
         "NOT_FOUND": "That chat does not exist or was deleted.",
         "SESSION": "Checked: {problem}",
+        "CONVERSATION": "Came through {channel}: view conversation #{id}",
         "NO_FINDINGS": "No problems found."
       },
       "SOLUTIONS": {

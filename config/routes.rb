@@ -1339,6 +1339,10 @@ Rails.application.routes.draw do
             # diag/llamadas_whatsapp (F6): la pestaña «Llamadas»
             resource :whatsapp_call_settings, only: [:show, :update], module: :inboxes
             resource :escalation_settings, only: [:show, :update], module: :inboxes # escalamiento (2026-12-08)
+            # Dali Soporte por canales (docs/dali_soporte_canales_plan.md C4)
+            resource :dali_support, only: [:show, :update], module: :inboxes, controller: 'dali_support' do
+              delete 'links/:link_id', action: :unlink
+            end
             resource :campaign_rules, only: [:show, :update], module: :inboxes # reglas de envío de campañas (2026-12-15)
             # feat/plantillas_whatsapp_mejoras: el archivo de una plantilla en la conversación (guardado o subido)
             resource :whatsapp_template_header, only: [:show, :create], module: :inboxes

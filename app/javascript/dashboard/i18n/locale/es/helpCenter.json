@@ -277,6 +277,11 @@
             "cases": "Casos",
             "limits": "Límites"
           },
+          "CHANNELS": {
+            "LABEL": "También contesta por",
+            "HELP": "Se activa en Configuración › Bandejas de entrada › la bandeja › Dali Soporte.",
+            "NONE": "Ninguna bandeja todavía."
+          },
           "AGENT_NAME": {
             "LABEL": "Nombre de quien contesta",
             "HELP": "Es el nombre que se ve en cada respuesta del chat. Si lo cambias, las respuestas anteriores conservan el suyo."
@@ -727,6 +732,7 @@
         "BACK": "Volver",
         "NOT_FOUND": "Esa plática no existe o ya se borró.",
         "SESSION": "Revisó: {problem}",
+        "CONVERSATION": "Llegó por {channel}: ver la conversación #{id}",
         "NO_FINDINGS": "No encontró fallas."
       },
       "SOLUTIONS": {
