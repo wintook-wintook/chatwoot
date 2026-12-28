@@ -90,6 +90,16 @@ RSpec.describe PortalCommunity do
       expect(dali.chat_case_enabled?).to be(true)
     end
 
+    it 'el equipo de las fallas nuestras es solo de Dali y tiene que ser de la cuenta' do
+      settings = { enabled: true, case_type_id: case_type.id, requester_id: agent.id }
+      team = create(:team, account: dali.account)
+      expect(turn_on(dali, chat: true, case: settings.merge(fault_team_id: team.id))).to be(true)
+      expect(dali.reload.chat_case['fault_team_id']).to eq(team.id)
+      expect(turn_on(dali, chat: true, case: settings.merge(fault_team_id: create(:team).id))).to be(false)
+      expect(turn_on(portal, case: { fault_team_id: team.id })).to be(true)
+      expect(portal.reload.chat_case['fault_team_id']).to be_nil
+    end
+
     it 'pide el tipo y, si es interno, el solicitante; agente y equipo tienen que ser de la cuenta' do
       expect(turn_on(dali, chat: true, case: { enabled: true })).to be(false)
       expect(dali.errors.full_messages.join).to include('elige el tipo de caso', 'elige el solicitante')

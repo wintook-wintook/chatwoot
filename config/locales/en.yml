@@ -932,6 +932,9 @@ en:
       session: 'Check'
       automatic: 'Raised automatically: the check found a system failure (not the user).'
       also_affects: 'Also affects %{company} (%{user}).'
+      fault_prefix: 'System failure'
+      asked: 'What they were asking'
+      no_owner: 'The case had no agent or team with members: it was assigned to %{name}. Set it in Help Center › Community › Cases.'
     investigator:
       errors:
         no_company: 'Only support cases that say which company they belong to can be investigated.'

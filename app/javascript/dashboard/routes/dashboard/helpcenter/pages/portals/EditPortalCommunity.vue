@@ -49,6 +49,7 @@ const CASE_DEFAULTS = {
   requester_id: null,
   assignee_id: null,
   team_id: null,
+  fault_team_id: null,
   priority: 'medium',
 };
 // Topes del chat (mismos rangos que PortalCommunity::LIMITS). Fuera de rango, el servidor los ajusta.
@@ -508,6 +509,36 @@ async function save() {
               {{ team.name }}
             </option>
           </select>
+
+          <template v-if="isDaliPortal">
+            <label for="community-case-fault-team" class="mb-0 font-medium">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.FAULT_TEAM') }}
+            </label>
+            <div class="flex flex-col gap-1">
+              <select
+                id="community-case-fault-team"
+                v-model.number="form.case.fault_team_id"
+                class="mb-0"
+                data-test="community-case-fault-team"
+              >
+                <option :value="null">
+                  {{
+                    $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.SAME_TEAM')
+                  }}
+                </option>
+                <option v-for="team in teams" :key="team.id" :value="team.id">
+                  {{ team.name }}
+                </option>
+              </select>
+              <span class="text-xs text-slate-600 dark:text-slate-400">
+                {{
+                  $t(
+                    'HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.FAULT_TEAM_HELP'
+                  )
+                }}
+              </span>
+            </div>
+          </template>
 
           <label for="community-case-priority" class="mb-0 font-medium">
             {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHAT_CASE.PRIORITY') }}

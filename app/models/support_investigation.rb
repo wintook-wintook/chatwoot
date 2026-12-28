@@ -40,9 +40,18 @@ class SupportInvestigation < ApplicationRecord
       raise Support::Investigator::Denied, 'Solo se investigan los casos de soporte de Kontrolya.'
     end
 
-    SupportSession.where(case_ticket_id: case_ticket.id).order(:id).first&.account ||
-      PortalChatMessage.where(case_ticket_id: case_ticket.id).where.not(support_account_id: nil).order(:id).first&.support_account ||
-      raise(Support::Investigator::Denied, 'Este caso no dice de qué empresa es.')
+    first_company(case_ticket) || raise(Support::Investigator::Denied, 'Este caso no dice de qué empresa es.')
+  end
+
+  # De la revisión, de la falla nuestra (Support::SystemFault) o de la plática.
+  def self.first_company(case_ticket)
+    session = SupportSession.where(case_ticket_id: case_ticket.id).order(:id).first
+    return session.account if session
+
+    affected = Support::SystemFault.affected(case_ticket).first
+    return Account.find_by(id: affected['account_id']) if affected
+
+    PortalChatMessage.where(case_ticket_id: case_ticket.id).where.not(support_account_id: nil).order(:id).first&.support_account
   end
 
   def spend_step!

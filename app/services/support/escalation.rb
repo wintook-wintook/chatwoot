@@ -5,15 +5,12 @@
 # primer Administrador de esa cuenta. Es interno: el usuario no lo ve; el equipo le escribe por su correo.
 #
 #   Support::Escalation.new(session).raise!(note:)   el usuario confirmó: uno por revisión (la deja «escalated»)
-#   Support::Escalation.new(session).automatic!       capa ④ (falla nuestra): sin preguntar (D6). Si otra empresa ya
-#                                                     reportó la misma falla en AUTO_WINDOW, no abre otro: le agrega
-#                                                     una nota a ese caso («también le pasa a …»)
+#   Support::Escalation.new(session).automatic!       capa ④ (falla nuestra): sin preguntar (D6). Va en su propio caso
+#                                                     (Support::SystemFault); la revisión sigue abierta con lo que preguntó
+#                                                     el cliente, salvo que la falla sea justo su problema
+#   Support::Escalation.create_case(title:, description:, …)  en Tickets de Kontrolya, siempre con quién lo vea
 #   Support::Escalation.available?                    ¿hay a dónde mandarlo?
 class Support::Escalation
-  AUTO_WINDOW = 6.hours
-  # Solo lo nuestro que sí bloquea al usuario. Los correos del sistema (system.mail.*) no afectan sus bandejas: Dali
-  # lo menciona y, si quiere, el usuario pide el caso.
-  AUTO_CODES = /\Asystem\.(queue|server_error|ai|assignment\.queue_out_of_sync)/
   TITLE_MAX = 120
   FINDINGS_MAX = 15
 
@@ -27,6 +24,31 @@ class Support::Escalation
     return I18n.with_locale(:es, &) if portal.config.to_h['default_locale'].blank?
 
     PortalCommunity::ChatCase.in_locale(portal, &)
+  end
+
+  # team_id: el de las fallas nuestras; sin él, el equipo y el agente de los casos del portal.
+  def self.create_case(title:, description:, ticket_kind: nil, team_id: nil)
+    settings = portal.chat_case
+    account = portal.account
+    asker = requester(account, settings)
+    ticket = Cases::OrchestratorService.new(account: account).create_internal(
+      requester: asker, title: title, description: description, case_type_id: settings['case_type_id'], ticket_kind: ticket_kind,
+      priority: settings['priority'].presence || 'medium', team: account.teams.find_by(id: team_id || settings['team_id']),
+      assignee: (account.users.find_by(id: settings['assignee_id']) unless team_id)
+    )
+    Support::CaseOwner.ensure!(ticket, asker)
+  end
+
+  def self.requester(account, settings)
+    account.users.find_by(id: settings['requester_id']) ||
+      account.account_users.where(role: :administrator).order(:id).first&.user ||
+      raise(ArgumentError, 'La cuenta de Kontrolya no tiene a quién poner como solicitante.')
+  end
+
+  def self.who(session)
+    user = session.user
+    role = user && session.account.account_users.find_by(user: user)&.role
+    ["#{session.account.name} (cuenta ##{session.account_id})", user && "#{user.name} · #{user.email}", role].compact.join(' · ')
   end
 
   def initialize(session)
@@ -48,49 +70,19 @@ class Support::Escalation
   def automatic!
     return unless self.class.available? && @session.open?
 
-    codes = ours_codes(@session)
-    return if codes.empty?
+    fault = Support::SystemFault.new(@session)
+    return unless fault.any?
 
-    same = recent_with(codes)
-    return raise!(note: in_portal_locale { I18n.t('support.escalation.automatic') }) unless same
-
-    note = in_portal_locale { I18n.t('support.escalation.also_affects', company: @session.account.name, user: @session.user&.name.to_s) }
-    same.case_ticket.add_internal_note!(content: note)
-    @session.escalate!(same.case_ticket)
-    same.case_ticket
+    ticket = in_portal_locale { fault.report! }.first
+    @session.escalate!(ticket) if fault.explains?
+    ticket
   end
 
   private
 
-  def ours_codes(session) = session.problem_findings.select { |f| f['status'] == 'fail' && f['code'].match?(AUTO_CODES) }.pluck('code').uniq
-
-  def recent_with(codes)
-    SupportSession.where(status: 'escalated', closed_at: AUTO_WINDOW.ago..).where.not(case_ticket_id: nil).where.not(id: @session.id)
-                  .order(closed_at: :desc).limit(50).find { |other| ours_codes(other).intersect?(codes) }
-  end
-
-  def portal = @portal ||= self.class.portal
-
   def in_portal_locale(&) = self.class.in_portal_locale(&)
 
-  def settings = portal.chat_case.to_h
-  def account = portal.account
-
-  def create_ticket(note:)
-    Cases::OrchestratorService.new(account: account).create_internal(
-      requester: requester, title: title, description: description(note), case_type_id: settings['case_type_id'],
-      priority: settings['priority'].presence || 'medium', assignee: pick(account.users, settings['assignee_id']),
-      team: pick(account.teams, settings['team_id'])
-    )
-  end
-
-  def pick(scope, id) = id.present? ? scope.find_by(id: id) : nil
-
-  def requester
-    pick(account.users, settings['requester_id']) ||
-      account.account_users.where(role: :administrator).order(:id).first&.user ||
-      raise(ArgumentError, 'La cuenta de Kontrolya no tiene a quién poner como solicitante.')
-  end
+  def create_ticket(note:) = self.class.create_case(title: title, description: description(note))
 
   def title
     "#{I18n.t('support.escalation.title_prefix')} · #{@session.account.name} · «#{@session.problem.to_s.squish.truncate(TITLE_MAX)}»"
@@ -100,18 +92,12 @@ class Support::Escalation
     t = ->(key) { I18n.t("support.escalation.#{key}") }
     [
       "**#{t.call(:problem)}**\n#{@session.problem}",
-      "**#{t.call(:who)}**\n#{who}",
+      "**#{t.call(:who)}**\n#{self.class.who(@session)}",
       "**#{t.call(:checks)}**\n#{checks_text}",
       "**#{t.call(:findings)}**\n#{findings_text}",
       note.present? && "**#{t.call(:note)}**\n#{note}",
       "**#{t.call(:session)}**\n##{@session.id} · #{@session.source}"
     ].compact_blank.join("\n\n")
-  end
-
-  def who
-    user = @session.user
-    role = user && @session.account.account_users.find_by(user: user)&.role
-    ["#{@session.account.name} (cuenta ##{@session.account_id})", user && "#{user.name} · #{user.email}", role].compact.join(' · ')
   end
 
   def checks_text
