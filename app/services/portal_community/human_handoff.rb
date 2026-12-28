@@ -72,12 +72,14 @@ class PortalCommunity::HumanHandoff
   def create_internal
     settings = @portal.chat_case
     account = @portal.account
-    Cases::OrchestratorService.new(account: account).create_internal(
-      requester: account.users.find(settings['requester_id']), title: "#{t(:title)} · «#{topic}»",
+    asker = account.users.find(settings['requester_id'])
+    ticket = Cases::OrchestratorService.new(account: account).create_internal(
+      requester: asker, title: "#{t(:title)} · «#{topic}»",
       description: "**#{t(:note)}**\n\n#{who}\n\n#{full_chat}\n\n#{transcript}",
       case_type_id: settings['case_type_id'], priority: settings['priority'],
       assignee: account.users.find_by(id: settings['assignee_id']), team: account.teams.find_by(id: settings['team_id'])
     )
+    Support::CaseOwner.ensure!(ticket, asker)
   end
 
   def in_locale(&) = PortalCommunity::ChatCase.in_locale(@portal, &)

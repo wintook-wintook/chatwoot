@@ -8,7 +8,8 @@
 #   moderation   'before': se publica al aprobarlo (D3); 'after': se publica y se quita si hace falta
 #   chat_retries con 👎, cuántas veces el chat vuelve a buscar otra respuesta antes de pedir «¿Qué faltó?» (0–3)
 #   case         con el 👎 definitivo se levanta un caso en Tickets (docs/centro_ayuda_casos_plan.md):
-#                enabled, case_type_id, mode (internal | customer), requester_id, assignee_id, team_id, priority
+#                enabled, case_type_id, mode (internal | customer), requester_id, assignee_id, team_id, priority y,
+#                solo en Dali, fault_team_id: el equipo de las fallas nuestras (docs/soporte_niveles_ia_plan.md F0)
 #   agent_name   con qué nombre contesta el chat (docs/soporte_eficiente_plan.md E1); vacío = «Dali Soporte»
 #   limits       topes del chat (docs/centro_ayuda_comunidad_plan.md, «Límites»): preguntas por persona y por portal al día, largo
 #                de la pregunta, casos por persona al día y, por WhatsApp o Telegram, preguntas al día de quien no vinculó su
@@ -23,7 +24,7 @@ module PortalCommunity
   CASE_MODES = %w[internal customer].freeze
   CASE_PRIORITIES = %w[low medium high urgent].freeze
   CASE_DEFAULTS = { 'enabled' => false, 'case_type_id' => nil, 'mode' => 'internal', 'requester_id' => nil,
-                    'assignee_id' => nil, 'team_id' => nil, 'priority' => 'medium' }.freeze
+                    'assignee_id' => nil, 'team_id' => nil, 'fault_team_id' => nil, 'priority' => 'medium' }.freeze
   CASE_KEYS = CASE_DEFAULTS.keys.freeze
   # límite → [valor de siempre, rango permitido]
   LIMITS = {
@@ -96,9 +97,9 @@ module PortalCommunity
 
   def case_from(raw)
     raw = raw.respond_to?(:to_h) ? raw.to_h.stringify_keys : {}
-    ids = %w[case_type_id requester_id assignee_id team_id].index_with { |key| raw[key].presence&.to_i }
+    ids = %w[case_type_id requester_id assignee_id team_id fault_team_id].index_with { |key| raw[key].presence&.to_i }
     mode = CASE_MODES.include?(raw['mode']) ? raw['mode'] : CASE_DEFAULTS['mode']
-    mode = 'internal' if dali_portal? # D3: en Dali quien pregunta es usuario de otra cuenta, no contacto
+    dali_portal? ? mode = 'internal' : ids['fault_team_id'] = nil # D3: en Dali quien pregunta es usuario de otra cuenta, no contacto
     priority = CASE_PRIORITIES.include?(raw['priority']) ? raw['priority'] : CASE_DEFAULTS['priority']
     { 'enabled' => ActiveModel::Type::Boolean.new.cast(raw['enabled']) == true, 'mode' => mode,
       'priority' => priority }.merge(ids)
@@ -136,7 +137,7 @@ module PortalCommunity
       ('elige el tipo de caso' unless valid_case_type?(settings['case_type_id'])),
       ('elige el solicitante del caso interno' unless valid_requester?(settings)),
       ('el agente no es de la cuenta' unless optional_agent?(settings['assignee_id'])),
-      ('el equipo no es de la cuenta' unless settings['team_id'].nil? || account.teams.exists?(settings['team_id']))
+      ('el equipo no es de la cuenta' unless settings.values_at('team_id', 'fault_team_id').compact.all? { |id| account.teams.exists?(id) })
     ].compact
   end
 

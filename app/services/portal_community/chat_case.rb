@@ -161,7 +161,8 @@ class PortalCommunity::ChatCase
   def create_ticket
     ticket = internal? ? create_internal : create_for_customer
     apply_routing(ticket)
-    ticket
+    # Los de Dali siempre con quién los vea; en el portal de un cliente se respeta «Sin asignar».
+    portal.dali_portal? ? Support::CaseOwner.ensure!(ticket, agent(settings['requester_id'])) : ticket
   end
 
   def create_internal

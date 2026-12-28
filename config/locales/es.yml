@@ -917,6 +917,9 @@ es:
       session: 'Revisión'
       automatic: 'Levantado solo: la revisión encontró una falla del sistema (no del usuario).'
       also_affects: 'También le pasa a %{company} (%{user}).'
+      fault_prefix: 'Falla nuestra'
+      asked: 'Qué estaba preguntando'
+      no_owner: 'El caso no tenía agente ni un equipo con gente: se le asignó a %{name}. Se configura en el Centro de ayuda › Comunidad › Casos.'
     investigator:
       errors:
         no_company: 'Solo se investigan los casos de soporte que dicen de qué empresa son.'
