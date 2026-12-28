@@ -46,6 +46,13 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
         customer si lo nombró)
       • los correos de prospección no salen, rebotan o caen en spam / subí mi lista y no aparecen: module_rules (rules_module
         prospecting, campaign o customer si los nombró)
+      • no puedo mandar la cotización / no le llegó / no sale el PDF / no me deja editarla / no encuentro una
+        cotización: module_rules (rules_module quotes, quote: su folio, o customer)
+      • no me avisó que vencía el contrato / no se renovó: module_rules (rules_module contracts, contract o customer)
+      • mi cliente no puede entrar a su portal, la liga no abre o no ve algo ahí: module_rules (rules_module client_portal, customer)
+      • no puedo subir archivos al expediente / no aparece un archivo / Google Drive: module_rules (rules_module drive, file_name o customer)
+      • la visita no le llegó o no le aparece al técnico / no me deja terminar la orden: module_rules (rules_module field, ticket:
+        folio de la orden, o person: el técnico)
       • no se mandó la encuesta: module_rules (rules_module surveys, conversation o ticket)
       • mi compañero no recibió la invitación / no puede entrar: access (person); no me llegan los avisos: access
       • subí mi Excel / CSV y no entraron todos / no se importó (contactos, cartera, demo): import (import_kind si lo dijo)

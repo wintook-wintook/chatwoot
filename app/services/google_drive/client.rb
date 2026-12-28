@@ -54,6 +54,14 @@ class GoogleDrive::Client
 
   def file(id) = parse(HTTParty.get("#{API}/files/#{CGI.escape(id)}?supportsAllDrives=true&fields=#{FIELDS}", headers: auth))
 
+  # ¿La carpeta sigue ahí? Borrada para siempre da 404; en la papelera, trashed.
+  def folder_alive?(id)
+    response = HTTParty.get("#{API}/files/#{CGI.escape(id)}?supportsAllDrives=true&fields=id,trashed", headers: auth)
+    return false if response.code == 404
+
+    parse(response)['trashed'] != true
+  end
+
   def download(id, mime_type)
     export = EXPORTS[mime_type]
     path = "#{API}/files/#{CGI.escape(id)}"

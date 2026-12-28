@@ -25,7 +25,10 @@ module Assistant::SupportMoreChecks
   # Soporte eficiente F5 (docs/soporte_eficiente_plan.md): por qué no le aparece, y los mensajes programados.
   # Si lo que no ve es una bandeja («no veo las conversaciones de la bandeja X»), es su acceso: buscaba un filtro con ese nombre
   # (banco F5, 23/12/2026).
+  # Una cotización tampoco: esa se busca por su folio (banco F8, 24/12/2026).
   def support_run_visibility(args)
+    return support_run_module_rules(args.merge('rules_module' => 'quotes')) if support_quote_named_in(args)
+
     view = support_view_named_in(args)
     return support_run_permission(args) if view.nil? && args.values_at('conversation', 'ticket').none?(&:present?) && support_inbox_named_in(args)
 
@@ -62,7 +65,12 @@ module Assistant::SupportMoreChecks
                            'calls' => [Support::Checks::Rules::Calls, 'inbox'],
                            'surveys' => [Support::Checks::Rules::Surveys, 'conversation', 'ticket'],
                            'collections' => [Support::Checks::Rules::Collections, 'customer'],
-                           'prospecting' => [Support::Checks::Rules::Prospecting, 'campaign', 'customer'] }.freeze
+                           'prospecting' => [Support::Checks::Rules::Prospecting, 'campaign', 'customer'],
+                           'quotes' => [Support::Checks::Rules::Quotes, 'quote', 'customer', 'about'],
+                           'contracts' => [Support::Checks::Rules::Contracts, 'contract', 'customer'],
+                           'client_portal' => [Support::Checks::Rules::ClientPortal, 'customer', 'about'],
+                           'drive' => [Support::Checks::Rules::Drive, 'file_name', 'customer'],
+                           'field' => [Support::Checks::Rules::Field, 'ticket', 'person'] }.freeze
 
   def support_run_module_rules(args)
     klass, *records = SUPPORT_MODULE_RULES[args['rules_module'].to_s]
@@ -77,9 +85,13 @@ module Assistant::SupportMoreChecks
     case args['rules_module']
     when 'collections' then { 'customer' => support_receivable_named_in(args) }
     when 'prospecting' then { 'campaign' => support_campaign_named_in(args) }
+    when 'quotes' then { 'quote' => support_quote_named_in(args), 'about' => support_problem_text(args) }
+    when 'client_portal' then { 'about' => support_problem_text(args) }
     else {}
     end
   end
+
+  def support_quote_named_in(args) = support_problem_text(args)[/\bcot-?\s?\d+(?:\s?v\d+)?/i]
 
   # F5: la red general, para lo que no tiene revisión propia.
   def support_run_general(args)

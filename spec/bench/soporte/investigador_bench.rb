@@ -47,7 +47,7 @@ RSpec.describe 'Banco del investigador', if: ENV['BENCH_KEY'].present? do # rubo
                               old.update_columns(last_activity_at: 4.days.ago, updated_at: 3.days.ago) # rubocop:disable Rails/SkipsModelValidations
                             }],
     'misma_conversacion' => ['cuando un cliente vuelve a escribir después de que resolvimos, no se crea una conversación nueva, se abre la de antes',
-                             'Chat web con allow_messages_after_resolved: sigue en la última. El candado de una sola conversación no interviene ahí.', lambda {
+                             'Chat web con allow_messages_after_resolved: sigue en la última. El candado de una sola no interviene.', lambda {
                                inbox.update!(lock_to_single_conversation: true)
                                talk
                              }],

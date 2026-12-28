@@ -9,8 +9,12 @@ class ClientFiles::Scope
     @grant = grant
   end
 
-  def visible
-    files = @account.client_files.shown
+  def visible = visible_in(@account.client_files.shown)
+
+  # Los que se quitaron del expediente (la revisión de soporte dice que se quitó, no que no existe).
+  def removed = visible_in(@account.client_files.where.not(hidden_at: nil))
+
+  def visible_in(files)
     return files if @grant.admin?
 
     cases = @grant.case_tickets(@account.case_tickets).select(:id)
