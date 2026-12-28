@@ -33,10 +33,22 @@ module PortalCommunity::DaliTools
                'CONFIGURADO cada uno (solo lectura, con sus permisos). tema: mis_empresas (en cuáles ' \
                'está y su rol), usuarios (los agentes o usuarios de su equipo, con su rol), bandeja (un canal: horario, saludo, ' \
                'número, colaboradores, quién la atiende), conversacion (estado, asignado, equipo, etiquetas; nombre = su ' \
-               'número), campana (estado, fechas, bandeja, tope), agente_ia (objetivo, bandejas, motor), equipos, etiquetas. ' \
+               'número), campana (estado, fechas, bandeja, tope; cómo le fue: resultados_campanas), ' \
+               'agente_ia (objetivo, bandejas, motor), equipos, etiquetas. ' \
                'Sin nombre trae el total y la lista. Si algo FALLA no es esta: usa diagnosticar_canal o support_check.',
                { tema: { type: 'string', enum: FACT_TOPICS }, nombre: D.str('Nombre, id o número de lo que pregunta, si lo dijo') },
                %w[tema]).freeze
+  # docs/dali_resultados_campanas_plan.md F1/F3
+  RESULTS = D.fn('resultados_campanas',
+                 'CÓMO LE FUE a sus campañas: enviados, entregados, fallidos, porcentaje de entrega (efectividad) y por qué no se ' \
+                 'entregaron. Sin campana trae y compara TODAS («¿cuáles pasan del 50%?», «¿cuál fue mejor?»); con campana, esa. ' \
+                 'Si pide la LISTA de a quiénes no se les entregó (o tienen el número mal), pon lista: true: el sistema agrega la ' \
+                 'liga a la lista completa.',
+                 { campana: D.str('Nombre o id de la campaña, si pregunta por una (también si ya se hablaba de ella)'),
+                   porcentaje_minimo: { type: 'number', description: 'Solo si pide las que pasan de cierto porcentaje (50)' },
+                   lista: { type: 'boolean', description: 'true si pide quiénes son, la lista o los contactos' },
+                   motivo: D.str('Con lista, SOLO si pide los de un motivo: 131026 si pide los de número incorrecto o sin WhatsApp. Si pide ' \
+                                 'todos los que no se entregaron, omítelo') }).freeze
   # F7
   CHANNEL = D.fn('diagnosticar_canal',
                  'Un canal o bandeja suyo NO FUNCIONA (cualquier tipo: WhatsApp, correo, Telegram, Facebook, Instagram, SMS, sitio ' \
@@ -75,6 +87,6 @@ module PortalCommunity::DaliTools
     base = [GUIDES, UNKNOWN, CLARIFY, PERSON, FACTS]
     return base + [COMPANY] unless member
 
-    base + [CHANNEL, CONVERSATION, TEST, (SWITCH if several)].compact + Assistant::SupportToolDefinitions::ALL
+    base + [RESULTS, CHANNEL, CONVERSATION, TEST, (SWITCH if several)].compact + Assistant::SupportToolDefinitions::ALL
   end
 end

@@ -1,6 +1,6 @@
 # Dali: resultados de campañas — qué le falta y plan
 
-Versión 1.0 · 28/12/2026 · **solo análisis, sin código; D1–D4 por confirmar**
+Versión 1.1 · 28/12/2026 · **D1–D4 confirmadas como se recomendaron; F1–F5 hechas en la rama**
 Rama: `feat/dali_resultados_campanas` desde develop (`32cb891f2`)
 Continúa: `agente_soporte_plan.md`, `soporte_eficiente_plan.md`
 Origen: chat 684 del Centro de ayuda (cuenta 568), 28/12/2026
@@ -31,35 +31,23 @@ Origen: chat 684 del Centro de ayuda (cuenta 568), 28/12/2026
 
 ## 3. Lo que debió contestar
 
-**Campañas con más del 50% entregado** (entregados + leídos ÷ contactos con envío). De 72 campañas, 27 tienen envíos;
-12 pasan del 50%, todas de WhatsApp:
+**Campañas con más del 50% entregado** (entregados + leídos ÷ contactos con envío), con los números de Resultados: 13 de
+WhatsApp. 689, 713 (100%) · 687 (94) · 683, 688, 712 (89) · 685 (76) · 737, 738, 775 (75) · 708 (58) · 782 (55) · 714 (52).
+689, 713, 737, 738 y 775 tienen 3 o 4 envíos: muy pocos para sacar conclusiones. El correo va aparte: no confirma entrega.
 
-| Campaña | Entregados | % |
-|---|---|---|
-| 689 · 713 | 3 de 3 cada una | 100 |
-| 687 | 17 de 18 | 94 |
-| 683 | 25 de 28 | 89 |
-| 688 · 712 | 16 de 18 cada una | 89 |
-| 685 | 19 de 25 | 76 |
-| 793 · 737 · 738 | 3 de 4 cada una | 75 |
-| 708 | 89 de 153 | 58 |
-| 714 | 144 de 277 | 52 |
-
-Las 122 y 775 quedan justo en 50%. Las 7 de correo salen en 0% porque el correo no confirma entrega: no se deben
-comparar con las de WhatsApp. Varias tienen 3 o 4 envíos, muy pocos para sacar conclusiones.
-
-**Campaña 797:** 22 entregados y 563 fallidos de 585.
+**Campaña 797:** de 600 contactos con envío, 21 entregados (3.5%) y 579 fallidos.
 
 | Motivo de Meta | Contactos |
 |---|---|
 | 131049 · límite de mensajes de marketing por persona | 310 |
 | 131026 · no se pudo entregar a ese número (puede no tener WhatsApp o estar mal) | 218 |
 | 131000 · error general de Meta | 30 |
+| Sin motivo registrado (falló antes de salir) | 17 |
 | 131053 · falló el archivo | 4 |
-| Sin motivo registrado | 1 |
 
-**Las cuentas no coinciden:** `DeliveryStats` da 563 fallidos y Resultados da 579 (`CommunicateReach` también cuenta los
-seguimientos en `failed` y los rebotes). Dali debe dar el mismo número que ve el usuario en Resultados.
+**Por qué había dos cuentas.** `DeliveryStats` (la tarjeta de la lista) mira solo el último envío y no ve lo que falló antes
+de salir. Resultados cuenta como entregado al que le llegó cualquiera de sus toques. Dali usa la de Resultados
+(`TrackingCampaigns::DeliveryReport`); en el motor 1, que no tiene esa pantalla, la de la tarjeta. La tarjeta no se cambió.
 
 ## 4. Plan
 
@@ -90,3 +78,16 @@ Orden sugerido: F2, F4, F1, F3, F5. F2 va primero porque hoy da datos falsos.
 - «Sigue igual» sobre la campaña 797 corrió la revisión `system` y Dali contestó con fallas ajenas (una pantalla de
   contactos y conversaciones sin asignar), diciendo que ya las había mencionado. No era cierto.
 - Las respuestas que mandan a la pantalla quedan como contestadas (`answered: true`), así que no salen como pendientes.
+- Las 14:03 y 14:04 del mismo chat: presentó como «políticas de Meta» el descanso entre campañas, el horario hábil y el
+  calentamiento del dominio, que son reglas de este sistema. Se corrigieron las guías `campanas_comunicar` y
+  `bandejas_integraciones`.
+
+## 7. Qué quedó hecho
+
+- F1: `resultados_campanas` (`Support::CampaignResults`): todas o una; por qué falló, qué hacer, omitidos y lo que falta por
+  salir, con advertencia si va a los que ya fallaron.
+- F2: `PortalCommunity::DaliGrounding`: regla y, si da datos sin consultar, se le pide una vez que consulte.
+- F3: `?group=send_failed&error=131026` en Resultados, filtro por motivo, total real y «Descargar lista» (acción «exportar»).
+- F4: `TrackingCampaigns::DeliveryReport`. F5: specs y las preguntas reales del chat 684 con gpt-4o.
+- **Al desplegar:** assets, reiniciar Puma y Sidekiq, y `assistant:guides:publish` (sin eso Dali no lee las guías nuevas).
+- Pendiente, en otra rama: avisar solo cuando una campaña va mal; lo de «Sigue igual» del punto 6.

@@ -23,6 +23,7 @@ es:
       not_found: 'No encontré eso en este Centro de ayuda. Prueba con otras palabras o, si lo prefieres, habla con una persona.'
       unavailable: 'Ahora no pude contestar. Intenta de nuevo en un momento.'
       read_more: 'Más detalle en el artículo: %{link}'
+      failed_list: 'Ver la lista de los que no se entregaron'
       access: # lo que el rol de quien pregunta no puede (PortalCommunity::GuideAccess)
         none: '**Ojo:** con tu rol no entras a %{areas}. Pídeselo a un Administrador de tu empresa.'
         view: '**Ojo:** con tu rol puedes consultar %{areas}, pero no crear ni cambiar nada.'

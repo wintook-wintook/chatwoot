@@ -2,9 +2,12 @@
   Campaña con Vendedor IA (Motor 2.0) — el tablero de una campaña: embudo hasta lo ganado, lo que hizo el vendedor
   (relevo, citas, no le interesa), resultados por tipo (invitación, encuesta), «Qué dicen los contactos» con IA y
   acciones: ver los de cada grupo, armar otra campaña con ellos, pausar/reanudar, duplicar y modificar.
-  Ruta: tracking-dashboard/campaigns2/:campaignId.
+  Ruta: tracking-dashboard/campaigns2/:campaignId. Con ?group=send_failed&error=131026 abre ese grupo (y ese motivo): es la
+  liga que da Dali en el chat (Support::CampaignResults).
 -->
 <script>
+import { mapGetters } from 'vuex';
+import { canDo, getUserAccess } from 'dashboard/helper/accessHelper';
 import { useAlert } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import Motor2CampaignsAPI from 'dashboard/api/motor2Campaigns';
@@ -72,6 +75,11 @@ export default {
       group: null,
       groupContacts: [],
       groupLoading: false,
+      // «Falló el envío»: por qué motivo se filtra, los motivos que hay y cuántos son en total.
+      groupError: '',
+      groupReasons: [],
+      groupTotal: 0,
+      downloading: false,
       insights: null,
       insightsLoading: false,
       busy: false,
@@ -83,6 +91,13 @@ export default {
     };
   },
   computed: {
+    ...mapGetters({
+      currentUser: 'getCurrentUser',
+      accountId: 'getCurrentAccountId',
+    }),
+    canExport() {
+      return canDo(getUserAccess(this.currentUser, this.accountId), 'export');
+    },
     id() {
       return Number(this.$route.params.campaignId);
     },
@@ -233,8 +248,10 @@ export default {
       return this.insights || this.campaign.brief?.insights?.points || [];
     },
   },
-  mounted() {
-    this.load();
+  async mounted() {
+    await this.load();
+    const { group, error } = this.$route.query;
+    if (group && this.data) this.openGroup(group, error);
   },
   beforeDestroy() {
     clearTimeout(this.timer);
@@ -288,24 +305,54 @@ export default {
     // «Falló»: por qué (el error de Meta o del correo); en espera, hasta cuándo; si no, cómo terminó.
     rowNote(row) {
       if (this.group === 'held' && row.wait) return this.waitText(row);
-      if (this.group === 'send_failed') return row.error || '';
+      if (this.group === 'send_failed') return row.reason || row.error || '';
       return this.outcomeText(row.outcome);
     },
-    async openGroup(group) {
+    async openGroup(group, error = '') {
       if (!group) return;
       this.group = group;
+      this.groupError = error || '';
       this.groupLoading = true;
       try {
-        const { data } = await Motor2CampaignsAPI.contacts(this.id, group);
+        const { data } = await Motor2CampaignsAPI.contacts(
+          this.id,
+          group,
+          this.groupError || undefined
+        );
         this.groupContacts = data.contacts || [];
+        this.groupReasons = data.reasons || [];
+        this.groupTotal = data.total || 0;
       } catch (e) {
         this.groupContacts = [];
+        this.groupReasons = [];
+        this.groupTotal = 0;
         useAlert(this.t('LOAD_ERROR'));
       } finally {
         this.groupLoading = false;
         this.$nextTick(() =>
           this.$refs.groupBox?.scrollIntoView({ behavior: 'smooth' })
         );
+      }
+    },
+    // Todos los del grupo (y del motivo elegido), también los que no caben en la lista.
+    async downloadGroup() {
+      this.downloading = true;
+      try {
+        const { data } = await Motor2CampaignsAPI.contactsCsv(
+          this.id,
+          this.group,
+          this.groupError || undefined
+        );
+        const url = URL.createObjectURL(data);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = this.t('CSV_NAME', { id: this.id });
+        link.click();
+        URL.revokeObjectURL(url);
+      } catch (e) {
+        useAlert(this.t('LOAD_ERROR'));
+      } finally {
+        this.downloading = false;
       }
     },
     async followUp(group) {
@@ -1035,18 +1082,47 @@ export default {
             {{
               t('GROUP_TITLE', {
                 group: t(`GROUPS.${group}`),
-                n: groupContacts.length,
+                n: groupTotal,
               })
             }}
           </h2>
-          <button
-            type="button"
-            class="text-xs text-woot-600"
-            @click="group = null"
-          >
-            {{ t('CLOSE') }}
-          </button>
+          <div class="flex items-center gap-3">
+            <button
+              v-if="canExport && groupTotal"
+              type="button"
+              class="text-xs text-woot-600"
+              :disabled="downloading"
+              @click="downloadGroup"
+            >
+              {{ t('DOWNLOAD') }}
+            </button>
+            <button
+              type="button"
+              class="text-xs text-woot-600"
+              @click="group = null"
+            >
+              {{ t('CLOSE') }}
+            </button>
+          </div>
         </div>
+        <select
+          v-if="groupReasons.length"
+          :value="groupError"
+          class="!mb-2 text-sm"
+          :aria-label="t('ALL_REASONS')"
+          @change="openGroup(group, $event.target.value)"
+        >
+          <option value="">{{ t('ALL_REASONS') }}</option>
+          <option v-for="r in groupReasons" :key="r.code" :value="r.code">
+            {{ t('REASON', { title: r.title, n: r.count }) }}
+          </option>
+        </select>
+        <p
+          v-if="!groupLoading && groupTotal > groupContacts.length"
+          class="m-0 mb-2 text-xs text-slate-500"
+        >
+          {{ t('SHOWING', { n: groupContacts.length, total: groupTotal }) }}
+        </p>
         <p v-if="groupLoading" class="m-0 text-xs text-slate-500">
           {{ t('LOADING') }}
         </p>

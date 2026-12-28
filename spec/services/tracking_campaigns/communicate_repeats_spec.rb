@@ -175,10 +175,10 @@ RSpec.describe TrackingCampaigns::CommunicateRepeats do
 
       results = TrackingCampaigns::Motor2Results.new(camp)
       expect(results.call[:kind]).to include(seen: 2, arrived: 1, on_way: 1, send_failed: 1)
-      ids = ->(group) { results.contacts(group).pluck(:contact_id) }
+      ids = ->(group) { TrackingCampaigns::GroupContacts.new(camp, group).page[:contacts].pluck(:contact_id) }
       expect(ids['seen']).to contain_exactly(seen.contact_id, answered.contact_id)
       expect([ids['arrived'], ids['on_way'], ids['send_failed']]).to eq([[arrived.contact_id], [on_way.contact_id], [failed.contact_id]])
-      expect(results.contacts('send_failed').first[:error]).to include('undeliverable')
+      expect(TrackingCampaigns::GroupContacts.new(camp, 'send_failed').page[:contacts].first[:error]).to include('undeliverable')
       expect(ids['in_progress']).to contain_exactly(arrived.contact_id, on_way.contact_id) # a los que aún les toca
     end
   end

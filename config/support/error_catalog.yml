@@ -5,6 +5,14 @@
 # sms, line, tiktok, email, api. Lo que no está aquí se muestra tal cual (Support::ErrorCatalog#translate).
 # `retry: true`: falla pasajera; Dali ofrece «Reintentar» (F20, A2). Los que no dicen nada se arreglan de otra forma.
 whatsapp:
+  '131000':
+    title: 'Meta tuvo un error y no dijo cuál'
+    detail: 'Es un error general de Meta; no siempre depende del mensaje ni del número.'
+    action: 'Vuelve a intentarlo más tarde. Si se repite con todos, revisa la plantilla y la conexión del canal.'
+  '131053':
+    title: 'Meta no pudo cargar el archivo del mensaje'
+    detail: 'Pasa cuando la imagen, video o documento no se puede descargar, pesa de más o es de un tipo que WhatsApp no acepta.'
+    action: 'Revisa el archivo de la plantilla (tipo, peso y que abra) antes de volver a enviarlo.'
   '131047':
     title: 'Pasaron más de 24 horas desde el último mensaje del cliente'
     detail: 'WhatsApp solo deja escribir libremente dentro de las 24 horas después de que el cliente te escribió.'
@@ -38,7 +46,7 @@ whatsapp:
   '131049':
     title: 'Meta decidió no entregar este mensaje'
     detail: 'Meta limita los mensajes de marketing a un mismo cliente para cuidar su experiencia.'
-    action: 'No lo reintentes enseguida; prueba más adelante o con una plantilla de tipo Utilidad si aplica.'
+    action: 'Espera al menos 24 horas antes de volver a mandárselo; insistir antes puede alargar el bloqueo. Una plantilla de Utilidad no tiene este límite, pero solo sirve para avisos de algo que el cliente ya tiene contigo (pedido, cita, pago), no para felicitaciones ni promociones.'
   '190':
     title: 'La conexión con Meta venció'
     detail: 'El permiso (token) que usa el sistema para hablar con Meta ya no es válido.'

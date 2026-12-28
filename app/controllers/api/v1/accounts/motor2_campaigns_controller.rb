@@ -16,7 +16,8 @@
 #   POST  motor2_campaigns/:id/list             subir una lista fría de correos (CSV) { file, name, cleanup_days }
 #   GET   motor2_campaigns/:id/check            la revisión antes de lanzar
 #   POST  motor2_campaigns/:id/launch           revisa y la pone en curso (TrackingCampaigns::Launch)
-#   GET   motor2_campaigns/:id/results          el tablero · GET :id/contacts?group=… los de un grupo
+#   GET   motor2_campaigns/:id/results          el tablero · GET :id/contacts?group=…&error=… los de un grupo
+#   GET   motor2_campaigns/:id/contacts_csv     los de un grupo en CSV, todos (acción «exportar»)
 #   POST  motor2_campaigns/:id/send_now         «Mandar ya» los que esperan por la regla de 24 h (solo administradores)
 #   POST  motor2_campaigns/:id/insights         «Qué dicen los contactos» (IA)
 #   POST  motor2_campaigns/:id/follow_up        otra campaña Guardada con los de un grupo { group }
@@ -112,7 +113,7 @@ class Api::V1::Accounts::Motor2CampaignsController < Api::V1::Accounts::BaseCont
 
   def results = render(json: TrackingCampaigns::Motor2Results.new(@campaign).call.merge(campaign: campaign_json(@campaign)))
 
-  def contacts = render(json: { contacts: TrackingCampaigns::Motor2Results.new(@campaign).contacts(params[:group]) })
+  def contacts = render(json: TrackingCampaigns::GroupContacts.new(@campaign, params[:group], error: params[:error]).page)
 
   def insights = render(json: TrackingCampaigns::Motor2Insights.new(@campaign).call)
 

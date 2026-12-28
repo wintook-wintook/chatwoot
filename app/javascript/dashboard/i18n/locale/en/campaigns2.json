@@ -531,6 +531,11 @@
       },
       "FOLLOW_CREATED": "Ready: adjust the offer and message and launch it.",
       "GROUP_TITLE": "{group} ({n})",
+      "DOWNLOAD": "Download list",
+      "CSV_NAME": "campaign-{id}-contacts.csv",
+      "ALL_REASONS": "All reasons",
+      "REASON": "{title} ({n})",
+      "SHOWING": "Showing {n} of {total}. Download the list to see them all.",
       "GROUPS": {
         "replied": "Replied",
         "interested": "Interested",

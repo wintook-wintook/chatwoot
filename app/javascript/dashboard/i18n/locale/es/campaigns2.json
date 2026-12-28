@@ -531,6 +531,11 @@
       },
       "FOLLOW_CREATED": "Lista: ajusta la oferta y el mensaje y lánzala.",
       "GROUP_TITLE": "{group} ({n})",
+      "DOWNLOAD": "Descargar lista",
+      "CSV_NAME": "campana-{id}-contactos.csv",
+      "ALL_REASONS": "Todos los motivos",
+      "REASON": "{title} ({n})",
+      "SHOWING": "Aquí se ven {n} de {total}. Descarga la lista para verlos todos.",
       "GROUPS": {
         "replied": "Contestaron",
         "interested": "Les interesó",

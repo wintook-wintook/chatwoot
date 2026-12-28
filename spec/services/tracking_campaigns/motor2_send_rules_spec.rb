@@ -311,7 +311,7 @@ RSpec.describe 'Motor2 campaign send rules' do # rubocop:disable RSpec/DescribeC
                               scheduled_for: 1.minute.from_now, status: 'completed', outcome: 'Logrado: pagó', objective: 'Cobrar')
       results = TrackingCampaigns::Motor2Results.new(camp)
       expect(results.call[:kind]).to include(paid: 1, unpaid: 1, to_collect: 1000.0)
-      expect(results.contacts('unpaid').pluck(:contact_id)).to eq([contact.id])
+      expect(TrackingCampaigns::GroupContacts.new(camp, 'unpaid').page[:contacts].pluck(:contact_id)).to eq([contact.id])
     end
   end
 end
