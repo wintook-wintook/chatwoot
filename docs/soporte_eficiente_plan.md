@@ -314,7 +314,7 @@ El código que lee es el de la instancia donde corre, sin `.env`, credenciales n
 | **F6** | Investigador: acceso de solo lectura y candados | D8 | los intentos de escribir o cruzar empresa fallan |
 | **F7** | Investigador: nota en el caso | D7, D9, F6 | probado con casos sin causa |
 | **F8** | Revisiones, lotes 2 (hecho) y 3 | datos de F3 | según prioridad |
-| **F9** | Dali Soporte por WhatsApp, Telegram y otros canales (propuesta, §10) | D16–D19 | contesta por el canal sin confundir a la persona ni a la empresa |
+| **F9** | Dali Soporte por WhatsApp, Telegram y otros canales (`dali_soporte_canales_plan.md`) | D16–D24 | contesta por el canal sin confundir a la persona ni a la empresa |
 
 ```
   F0 ─▶ F4 ─▶ F5 ─────────▶ F8
@@ -734,31 +734,6 @@ bien. Se repitieron 6 anteriores: 6 de 6. Gasto: US$0.35 de 0.40.
 **Límites.** Desarrollo no tiene cotizaciones, contratos, portales, Drive ni órdenes: falta probar con datos reales. No se probó en el navegador (no hay
 pantalla nueva). La revisión de Drive le pregunta a Google y puede renovar su permiso, igual que al subir un archivo. Lote 3, sin empezar.
 
-## 10. F9 · Dali Soporte por un canal (propuesta, 28/12/2026) — pedida; sin aprobar ni empezar
+## 10. F9 · Dali Soporte por un canal
 
-Que el mismo agente del Centro de ayuda conteste por la bandeja que se active: WhatsApp, Telegram, etc. **Es posible:** el que piensa
-(`PortalCommunity::DaliAnswer`) solo necesita saber quién escribe y en qué plática va.
-
-```
-  mensaje a la bandeja activada
-        │
-        ▼
-  ¿quién es? ── no vinculado ─▶ solo contesta con las guías + «vincula tu usuario»
-        │ vinculado
-        ▼
-  su usuario, su empresa y sus permisos ─▶ DaliAnswer ─▶ respuesta por el mismo canal
-        │
-        └─ «hablar con una persona» ─▶ se calla y la conversación queda para el equipo
-```
-
-**Lo delicado es la identidad.** En el Centro de ayuda la da la sesión. En un canal solo hay un teléfono o un usuario de Telegram, y Dali enseña datos de
-la empresa: no basta con que el número se parezca.
-
-- **D16 · Cómo se vincula.** **[Con un código de un solo uso que la persona saca del Centro de ayuda, con su sesión, y manda por el canal]**; o código al correo.
-- **D17 · Quien no está vinculado.** **[Solo guías, nada de su cuenta]**; o no contestar.
-- **D18 · En qué cuenta.** **[Solo bandejas de la cuenta de Kontrolya]**; o también portales de clientes, con sus artículos.
-- **D19 · Arreglos.** **[Fuera al principio: solo explica y manda al sistema]**; o confirmarlos por el canal.
-
-Falta resolver: botones en cada canal (WhatsApp deja 3; donde no hay, lista numerada), formato y largo, varios mensajes seguidos, grupos, la ventana de 24 h, los
-topes de gasto por persona y que no conteste a la vez otro agente IA de esa bandeja.
-
+Pedida el 28/12/2026. Plan aparte: `dali_soporte_canales_plan.md` (D16–D19 confirmadas; D20–D24 por confirmar). Sin programar.
