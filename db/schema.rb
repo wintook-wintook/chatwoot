@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_28_100000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_28_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -3727,6 +3727,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_28_100000) do
     t.datetime "hidden_at"
     t.text "summary"
     t.bigint "summary_until_id"
+    t.bigint "conversation_id"
+    t.index ["conversation_id"], name: "index_portal_chats_on_conversation_id"
     t.index ["portal_id", "updated_at"], name: "index_portal_chats_on_portal_id_and_updated_at"
     t.index ["portal_id", "visitor_key"], name: "index_portal_chats_on_portal_id_and_visitor_key"
   end
@@ -4221,6 +4223,16 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_28_100000) do
     t.string "description"
     t.float "resolution_time_threshold"
     t.index ["account_id"], name: "index_sla_policies_on_account_id"
+  end
+
+  create_table "support_channel_inboxes", force: :cascade do |t|
+    t.bigint "inbox_id", null: false
+    t.boolean "active", default: false, null: false
+    t.bigint "changed_by_id"
+    t.datetime "changed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["inbox_id"], name: "index_support_channel_inboxes_on_inbox_id", unique: true
   end
 
   create_table "support_channel_links", force: :cascade do |t|
@@ -5446,6 +5458,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_28_100000) do
   add_foreign_key "scheduled_messages", "accounts"
   add_foreign_key "scheduled_messages", "conversations"
   add_foreign_key "scheduled_messages", "users", on_delete: :cascade
+  add_foreign_key "support_channel_inboxes", "inboxes", on_delete: :cascade
+  add_foreign_key "support_channel_inboxes", "users", column: "changed_by_id", on_delete: :nullify
   add_foreign_key "support_channel_links", "contact_inboxes", on_delete: :cascade
   add_foreign_key "support_channel_links", "users", on_delete: :cascade
   add_foreign_key "support_error_events", "accounts", on_delete: :cascade
@@ -5524,6 +5538,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_28_100000) do
   add_foreign_key "unit_types", "accounts", on_delete: :cascade
   add_foreign_key "user_calendar_integrations", "accounts"
   add_foreign_key "portal_chats", "accounts", column: "support_account_id", on_delete: :nullify
+  add_foreign_key "portal_chats", "conversations", on_delete: :nullify
   add_foreign_key "portal_chats", "support_sessions", on_delete: :nullify
   add_foreign_key "user_calendar_integrations", "users", on_delete: :cascade
   create_trigger("accounts_after_insert_row_tr", :generated => true, :compatibility => 1).

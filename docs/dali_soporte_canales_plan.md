@@ -1,6 +1,6 @@
 # Dali Soporte por WhatsApp, Telegram y otros canales — plan (F9)
 
-Versión 1.0 · 28/12/2026 · D16–D24 confirmadas (28/12/2026) · **C0 y C1 hechas**
+Versión 1.0 · 28/12/2026 · D16–D24 confirmadas (28/12/2026) · **C0, C1 y C2 hechas**
 Rama: `feat/dali_soporte_canales` (sale de `feat/soporte_mas_modulos`)
 Continúa: `soporte_eficiente_plan.md`
 
@@ -211,11 +211,28 @@ Un bot de Telegram y un número de WhatsApp de prueba en la cuenta de Kontrolya,
   anterior. El bloque se actualiza solo al vincularse. Tope: 10 códigos por hora; tras 5 malos, ese contacto espera 1 hora.
 - **Cambios al plan:** no se vincula por **correo ni SMS** (el remitente se puede falsificar). Un código mandado a un grupo **queda anulado**. Si
   cambia el número del contacto, la vinculación deja de valer.
-- **Interruptor:** `DALI_SOPORTE_CANALES=true` en el servidor, solo mientras llega la pestaña del canal (C4), que lo reemplaza. Apagado, no se
-  ofrece nada, pero lo ya vinculado se puede quitar.
+- **Se ofrece** solo si hay una bandeja activa (C2). Sin ninguna, lo ya vinculado se puede quitar.
 - **Falta (C2):** nadie llama todavía a `redeem` cuando llega un mensaje; por eso el código aún no hace nada en un canal.
 - **Pruebas:** 16 nuevas de RSpec y 4 de pantalla; 280 de RSpec y 40 de pantalla relacionadas, sin fallas. Vista en el navegador en computadora y
   celular, con las respuestas simuladas.
 - **Por servidor:** migración `20261228100000`.
 - **Cómo pedírselo al Asistente:** no aplica todavía.
+
+### C2 · Contestar por el canal (28/12/2026) — hecha, sin ninguna bandeja activa
+
+- **Qué se hizo:** `DaliChannels` (¿es para Dali?, ¿quién más atiende?), `DaliChannels::ReplyJob` (un turno a la vez), `DaliChannels::Turn`
+  (qué hace con el mensaje) y `PortalCommunity::ChannelAnswer` (lo mismo que el Centro de ayuda, sin arreglos ni prueba de canal). Tablas:
+  `support_channel_inboxes` y `portal_chats.conversation_id`.
+- **Cómo funciona:** `Message` le pregunta a `DaliChannels.takes?` después de los Seguimientos IA y del Motor 2.0. Espera 8 s, junta lo que la
+  persona mandó seguido y contesta una vez. Con el código, vincula. Sin vincular, solo guías y cómo vincularse.
+- **Se calla:** en grupos; si escribió alguien del equipo o ya lo pasó a una persona, hasta que se resuelva la conversación; si otro agente atiende
+  la bandeja o la conversación; y al desactivar la bandeja, aunque ya estuviera pensando.
+- **Topes:** sin vincular, 5 preguntas al día; vinculado, los del portal; 20 respuestas por hora en una conversación (dos bots).
+- **Decidido al programar:** lo de un desconocido no cuenta como hueco de las guías ni levanta caso. Al entrar al chat web no se abre sola una
+  plática de un canal, aunque sí sale en el historial.
+- **Falta (C3):** botones y números, formato y largo por canal, avisar «lo estoy revisando», y que alguien **sin vincular** pida una persona
+  (hoy solo recibe guías; el equipo ve la conversación).
+- **Pruebas:** 24 nuevas; 2,534 de RSpec relacionadas. Falla 1 ajena (`webhook_job_spec.rb:18`, no ejecuta el trabajo que espera). En desarrollo,
+  sin bandejas activas: 1 ms por mensaje y ninguno cambia de camino. OpenAI simulado; sin canal real.
+- **Por servidor:** migración `20261228110000` y reiniciar Sidekiq.
 

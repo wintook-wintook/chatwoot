@@ -14,8 +14,8 @@ class PortalCommunity::ChannelLinker
   BASE = 'portal_community:channel_link'.freeze
 
   class << self
-    # Interruptor mientras no se pueda activar una bandeja (C4); apagado, la pantalla no ofrece vincular.
-    def enabled?(portal) = portal.dali_portal? && ENV['DALI_SOPORTE_CANALES'] == 'true'
+    # Se ofrece vincular si hay alguna bandeja donde Dali conteste.
+    def enabled?(portal) = portal.dali_portal? && SupportChannelInbox.on.exists?
 
     def issue(user)
       return if PortalCommunity::Limiter.exceeded?("channel_code:#{user.id}", max: CODES_PER_HOUR, period: 1.hour)

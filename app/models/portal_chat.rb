@@ -6,6 +6,7 @@ class PortalChat < ApplicationRecord
   # Agente de soporte · F9: de qué empresa se habla y la revisión en curso (docs/agente_soporte_plan.md).
   belongs_to :support_account, class_name: 'Account', optional: true
   belongs_to :support_session, optional: true
+  belongs_to :conversation, optional: true # si llegó por un canal (docs/dali_soporte_canales_plan.md C2)
   has_many :messages, -> { order(:created_at, :id) }, class_name: 'PortalChatMessage', dependent: :delete_all,
                                                       inverse_of: :portal_chat
 

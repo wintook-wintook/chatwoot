@@ -20,6 +20,17 @@ es:
       portal: 'Portal y reporte del chat'
       rated_up_note: 'La persona después marcó en el chat que la respuesta sí le sirvió.'
     chat:
+      channel: # Dali Soporte por WhatsApp, Telegram… (docs/dali_soporte_canales_plan.md)
+        write_it: 'Por aquí todavía no puedo ver fotos ni escuchar audios. Cuéntamelo por escrito, por favor.'
+        limit: 'Llegaste al límite de preguntas de hoy. Si es urgente, deja aquí tu mensaje y lo ve una persona del equipo.'
+        invite: 'Para que también revise tu cuenta, vincula este canal: entra a %{url} con tu usuario y saca un código en «Usar en tus canales».'
+        note: '%{name} pidió hablar con una persona. Se levantó el caso %{folio}. Dali no contesta aquí hasta que resuelvas la conversación.'
+        linked:
+          ok: 'Listo, %{name}: ya sé quién eres. Soy %{agent}, ¿qué revisamos?'
+          wrong: 'Ese código no sirve: ya se usó, venció o tiene un error. Saca otro en el Centro de ayuda.'
+          too_many: 'Fueron demasiados intentos. Espera una hora y saca otro código.'
+          group: 'En un grupo no puedo vincularte. Ese código quedó anulado: saca otro y mándamelo en privado.'
+          channel: 'Por este canal no se puede vincular tu usuario.'
       not_found: 'No encontré eso en este Centro de ayuda. Prueba con otras palabras o, si lo prefieres, habla con una persona.'
       unavailable: 'Ahora no pude contestar. Intenta de nuevo en un momento.'
       read_more: 'Más detalle en el artículo: %{link}'

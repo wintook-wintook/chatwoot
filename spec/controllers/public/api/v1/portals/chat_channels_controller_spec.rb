@@ -7,16 +7,16 @@ RSpec.describe 'Centro de ayuda · canales vinculados', type: :request do
   let(:portal) { create(:portal, slug: slug, account: dali, config: { allowed_locales: %w[es], default_locale: 'es', community: { chat: true } }) }
   let(:user) { create(:user, account: create(:account)) }
   let(:url) { "/hc/#{portal.slug}/chat/channels" }
-  let(:switch) { 'true' }
+  let(:active) { true }
   let(:inbox) { create(:inbox, account: dali, channel: create(:channel_telegram, account: dali)) }
 
   before do
     stub_request(:any, /api.telegram.org/).to_return(status: 200, body: { result: { username: 'bot' } }.to_json,
                                                      headers: { 'Content-Type' => 'application/json' })
     cookies['cw_d_session_info'] = user.create_new_auth_token.to_json
+    portal
+    SupportChannelInbox.create!(inbox: inbox, active: active)
   end
-
-  around { |example| with_modified_env('DALI_SOPORTE_CANALES' => switch) { example.run } }
 
   def link_for(owner)
     contact_inbox = create(:contact_inbox, contact: create(:contact, account: dali, name: 'Ana'), inbox: inbox, source_id: owner.id.to_s)
@@ -56,8 +56,8 @@ RSpec.describe 'Centro de ayuda · canales vinculados', type: :request do
     expect(response).to have_http_status(:unauthorized)
   end
 
-  context 'with el interruptor apagado' do
-    let(:switch) { 'false' }
+  context 'with ninguna bandeja activa' do
+    let(:active) { false }
 
     it 'no ofrece ni da códigos, pero deja quitar los que ya había' do
       link = link_for(user)

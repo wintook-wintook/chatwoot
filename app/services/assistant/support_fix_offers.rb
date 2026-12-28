@@ -35,6 +35,8 @@ module Assistant::SupportFixOffers
   end
 
   def support_fix_proposals(reports, session)
+    return [] if @support_offer_fixes == false # por un canal no se arregla nada (Dali Soporte por canales, D19)
+
     reports.grep(Support::Report).flat_map(&:findings).select { |finding| finding.fix && finding.problem? }
            .uniq(&:fix).first(SUPPORT_MAX_FIXES)
            .filter_map { |finding| support_fix_proposal(finding, session) }

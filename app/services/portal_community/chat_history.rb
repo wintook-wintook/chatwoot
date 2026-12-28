@@ -1,6 +1,6 @@
 # Soporte eficiente · E2 (docs/soporte_eficiente_plan.md §3 bis): las pláticas de UNA persona en el chat de un portal. Todo
 # sale de su llave (visitor_key): con el id de la plática de otra persona no se encuentra nada.
-#   .current              la que se abre al entrar: la de las últimas 24 h, o nil (se empieza una nueva)
+#   .current              la que se abre al entrar: la de las últimas 24 h, o nil (se empieza una nueva). Nunca una de un canal
 #   .find(id)             una suya, de cualquier día
 #   .list(query:, page:)  { chats: [...], more: }, la más reciente primero
 # company_ids: las empresas de las que hoy es parte (portal de Dali). Lo contestado de otra no se busca ni se nombra.
@@ -20,7 +20,7 @@ class PortalCommunity::ChatHistory
     @company_ids = company_ids
   end
 
-  def current = chats.where("#{LAST} >= ?", FRESH.ago).order(LAST.desc, id: :desc).first
+  def current = chats.where(conversation_id: nil).where("#{LAST} >= ?", FRESH.ago).order(LAST.desc, id: :desc).first
 
   # «Nueva conversación» dos veces seguidas no crea dos: se usa la que quedó sin preguntas, con la empresa de la que se viene.
   def unused(company_id)

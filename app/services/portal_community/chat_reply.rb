@@ -4,15 +4,18 @@
 #   reply = PortalCommunity::ChatReply.new(portal:, chat:, user:, author_name:, zone:, article:)
 #   reply.answer('no me llegan los correos') → PortalChatMessage con la respuesta
 #   reply.try_again(message)                 → otra respuesta a la misma pregunta, tras un 👎
+# channel: 'WhatsApp', 'Telegram'… si llegó por un canal (DaliChannels::Turn). De quien no está vinculado no se anota hueco ni se
+# levanta caso: el equipo ya tiene la conversación.
 # user: el del sistema (con sus permisos) o nil. En el portal de Dali, con usuario, contesta DaliAnswer; si no, ChatAnswer.
 class PortalCommunity::ChatReply
-  def initialize(portal:, chat:, user: nil, author_name: nil, zone: nil, article: nil) # rubocop:disable Metrics/ParameterLists
+  def initialize(portal:, chat:, user: nil, author_name: nil, zone: nil, article: nil, channel: nil) # rubocop:disable Metrics/ParameterLists
     @portal = portal
     @chat = chat
     @user = user
     @author_name = author_name
     @zone = zone
     @article = article
+    @channel = channel
   end
 
   def answer(question)
@@ -45,8 +48,7 @@ class PortalCommunity::ChatReply
   # modelo decide entre las guías y revisar la cuenta de su empresa (PortalCommunity::DaliAnswer). Si contestó con guías
   # (support false), su 👎 busca otra con ChatAnswer como siempre; si no supo, hueco y caso como siempre.
   def dali_reply(asked, history)
-    result = PortalCommunity::DaliAnswer.new(portal: @portal, chat: @chat, user: @user, zone: @zone, article: @article)
-                                        .answer(asked.content, history: history)
+    result = dali.answer(asked.content, history: history)
     # La empresa pudo salir de la pregunta misma (una liga, su nombre o el botón).
     asked.update!(support_account_id: @chat.support_account_id)
     reply = @chat.save_answer!(content: result.content, article_ids: result.article_ids.to_a, answered: result.answered,
@@ -57,7 +59,14 @@ class PortalCommunity::ChatReply
     reply
   end
 
+  def dali
+    args = { portal: @portal, chat: @chat, user: @user, zone: @zone, article: @article }
+    @channel ? PortalCommunity::ChannelAnswer.new(channel: @channel, **args) : PortalCommunity::DaliAnswer.new(**args)
+  end
+
   def unanswered(reply)
+    return if @channel && @user.nil?
+
     PortalCommunity::DaliGap.unanswered(@portal, reply)
     PortalCommunity::ChatCase.new(@portal, reply).schedule_or_raise!
   end
