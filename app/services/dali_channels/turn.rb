@@ -7,7 +7,12 @@ class DaliChannels::Turn
   WINDOW = 10.minutes # mensajes seguidos que se contestan juntos
   MAX_PER_HOUR = 20   # por conversación: corta la plática entre dos bots
   STRANGER_PER_DAY = 5
-  UNTIL = 'dali_until'.freeze # en la respuesta: hasta qué mensaje contestó
+  UNTIL = DaliChannels::Outbox::UNTIL
+  HANDED = DaliChannels::Outbox::HANDED
+  # De quien no está vinculado lo decide el código (ChatAnswer solo contesta guías). «Agente IA» no es una persona.
+  PERSON = /\b(?:hablar|platicar|comunic\w+|contactar|p[aá]s[ae]\w*|atiend\w+)\b.{0,25}
+            \b(?:persona|alguien|humano|asesor\w*|ejecutiv\w+|agente(?!s?\s+ia\b))\b/ix
+  PERSON_ONLY = /\A(?:una?\s+)?(?:persona|humano|asesora?|agente)[\s.!]*\z/i
   SCOPE = 'portal_community.chat.channel'.freeze
 
   def initialize(message)
@@ -37,6 +42,8 @@ class DaliChannels::Turn
       say(I18n.t("#{SCOPE}.write_it"))
     elsif over_limit?
       over_limit
+    elsif user.nil? && asks_for_person?
+      hand_over(I18n.t("#{SCOPE}.handed_guest"), I18n.t("#{SCOPE}.note_guest", name: author))
     else
       answer
     end
@@ -45,12 +52,15 @@ class DaliChannels::Turn
   def quiet? = SupportChannelLink.group?(@contact_inbox) || newer? || with_person? || too_many_replies?
 
   def answer
-    reply = PortalCommunity::ChatReply.new(portal: @portal, chat: chat, user: user, author_name: author, channel: channel_name).answer(question)
+    reply = DaliChannels::WaitNoticeJob.during(@message) do
+      PortalCommunity::ChatReply.new(portal: @portal, chat: chat, user: user, author_name: author, channel: channel_name).answer(question)
+    end
     # Mientras pensaba pudo entrar una persona, o apagarse la bandeja.
-    return if (!handed_over?(reply) && with_person?) || !DaliChannels.takes?(@message)
+    return if with_person? || !DaliChannels.takes?(@message)
+    return hand_over_case(reply.case_ticket) if reply.support && reply.case_ticket_id
 
-    say(DaliChannels::ReplyText.new(reply, invite: user.nil? && invite?(reply)).to_s)
-    hand_over(reply.case_ticket) if handed_over?(reply)
+    message = DaliChannels::ReplyText.new(reply, inbox: @conversation.inbox, invite: user.nil? && invite?(reply)).call
+    say(message[:text], items: message[:items])
   end
 
   # ---- quién ----
@@ -89,8 +99,13 @@ class DaliChannels::Turn
     @question ||= incoming.where(id: (answered_until + 1)..@message.id)
                           .where('created_at >= ? OR id = ?', [@message.created_at - WINDOW, resolved_at].compact.max, @message.id)
                           .order(:id).reject { |message| code_in(message) }.filter_map { |message| message.content.presence }
-                          .join("\n").truncate(@portal.chat_limit(:max_question))
+                          .map { |text| DaliChannels::Choices.resolve(text, offered) }.join("\n").truncate(@portal.chat_limit(:max_question))
   end
+
+  # Los botones de su última respuesta: «2» o el botón del canal es una de esas opciones.
+  def offered = @offered ||= chats.last&.messages&.reload&.last&.choices.to_a
+
+  def asks_for_person? = question.match?(PERSON) || question.match?(PERSON_ONLY)
 
   def newer? = incoming.where('id > ?', @message.id).any? { |message| code_in(message).nil? }
 
@@ -108,12 +123,7 @@ class DaliChannels::Turn
     since = resolved_at || @conversation.created_at
     team = @conversation.messages.unscope(:order).outgoing.where(private: false, sender_type: 'User').where('created_at > ?', since)
                         .where("COALESCE(#{AiFollowUp.message_attr_sql('ai_agent')}, '') <> 'true'")
-    team.exists? || handed_over_since?(since)
-  end
-
-  def handed_over_since?(since)
-    PortalChatMessage.joins(:portal_chat).where(portal_chats: { conversation_id: @conversation.id }, support: true)
-                     .where.not(case_ticket_id: nil).exists?(['portal_chat_messages.created_at > ?', since])
+    team.exists? || replies.where('created_at > ?', since).exists?(["additional_attributes ->> '#{HANDED}' = 'true'"])
   end
 
   def resolved_at
@@ -143,16 +153,18 @@ class DaliChannels::Turn
   # Cómo vincularse: en su primera respuesta y cuando las guías no alcanzaron.
   def invite?(reply) = !reply.answered || chat.questions_count <= 1
 
-  def say(text)
-    message = Messages::MessageBuilder.new(Motor2::Delivery.sender(@conversation.account), @conversation,
-                                           { content: text, private: false, ai_agent: { name: @portal.chat_agent_name } }).perform
-    message.update!(additional_attributes: message.additional_attributes.to_h.merge(UNTIL => @message.id))
+  def say(text, **) = outbox.say(text, **)
+
+  def outbox = @outbox ||= DaliChannels::Outbox.new(@conversation, @portal, @message.id)
+
+  # Desde aquí contesta el equipo, en esta misma conversación.
+  def hand_over(text, note)
+    say(text, handed: true)
+    outbox.note(note)
+    @conversation.open! unless @conversation.open?
   end
 
-  def handed_over?(reply) = reply.support && reply.case_ticket_id.present?
-
-  def hand_over(ticket)
-    @conversation.open! unless @conversation.open?
-    Messages::MessageBuilder.new(nil, @conversation, { content: I18n.t("#{SCOPE}.note", folio: ticket.folio, name: author), private: true }).perform
+  def hand_over_case(ticket)
+    hand_over(I18n.t("#{SCOPE}.handed", email: user.email), I18n.t("#{SCOPE}.note", folio: ticket.folio, name: author))
   end
 end

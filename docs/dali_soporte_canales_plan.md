@@ -1,6 +1,6 @@
 # Dali Soporte por WhatsApp, Telegram y otros canales — plan (F9)
 
-Versión 1.0 · 28/12/2026 · D16–D24 confirmadas (28/12/2026) · **C0, C1 y C2 hechas**
+Versión 1.0 · 28/12/2026 · D16–D24 confirmadas (28/12/2026) · **C0–C3 hechas**
 Rama: `feat/dali_soporte_canales` (sale de `feat/soporte_mas_modulos`)
 Continúa: `soporte_eficiente_plan.md`
 
@@ -235,4 +235,19 @@ Un bot de Telegram y un número de WhatsApp de prueba en la cuenta de Kontrolya,
 - **Pruebas:** 24 nuevas; 2,534 de RSpec relacionadas. Falla 1 ajena (`webhook_job_spec.rb:18`, no ejecuta el trabajo que espera). En desarrollo,
   sin bandejas activas: 1 ms por mensaje y ninguno cambia de camino. OpenAI simulado; sin canal real.
 - **Por servidor:** migración `20261228110000` y reiniciar Sidekiq.
+
+### C3 · Cómodo desde el teléfono (28/12/2026) — hecha
+
+- **Qué se hizo:** `DaliChannels::Format` (formato, botones y largo por canal), `Choices` (número o botón → la opción), `Outbox` (escribe como Dali
+  Soporte), `PartJob` y `WaitNoticeJob`.
+- **Botones:** WhatsApp hasta 3 de 20 letras, Telegram y Messenger hasta 8. Si una opción no cabe entera, van **todas** con número: no se corta el
+  nombre de una empresa. Con número siempre en Instagram, TikTok, LINE, UnoAPI y Twilio. «Hablar con una persona» se muestra «Hablar con alguien».
+- **Contestar:** vale el botón, «2», «la 2» o escribirlo.
+- **Largo:** se parte por párrafos y las partes salen con 3 s de diferencia, para que lleguen en orden.
+- **Espera:** si a los 20 s sigue revisando, manda «Lo estoy revisando, dame un momento…».
+- **Persona:** con usuario vinculado, levanta el caso y contesta el equipo por ahí o por correo. **Sin vincular también:** avisa con una nota
+  interna, abre la conversación y se calla; no levanta caso.
+- **Cambio al plan:** no se usa la lista de WhatsApp (4 a 10 opciones), porque su botón dice «Choose an item» en inglés y es de todo el sistema.
+- **Pruebas:** 13 nuevas, incluido lo que de verdad se manda a Telegram y WhatsApp con botones (786 relacionadas, sin fallas). Sin canal real.
+- **No correr en paralelo** dos grupos de pruebas que creen bandejas de Telegram: comparten el mismo bot y la base se traba.
 

@@ -22,6 +22,12 @@ es:
     chat:
       channel: # Dali Soporte por WhatsApp, Telegram… (docs/dali_soporte_canales_plan.md)
         write_it: 'Por aquí todavía no puedo ver fotos ni escuchar audios. Cuéntamelo por escrito, por favor.'
+        person_button: 'Hablar con alguien'
+        pick: 'Contéstame con el número o escríbelo.'
+        wait: 'Lo estoy revisando, dame un momento…'
+        handed: 'Listo, ya se lo pasé al equipo de soporte con todo lo que platicamos. Te contestan por aquí o a tu correo (%{email}).'
+        handed_guest: 'Listo, ya le avisé al equipo. Una persona te contesta por aquí.'
+        note_guest: '%{name} pidió hablar con una persona. No ha vinculado su usuario. Dali no contesta aquí hasta que resuelvas la conversación.'
         limit: 'Llegaste al límite de preguntas de hoy. Si es urgente, deja aquí tu mensaje y lo ve una persona del equipo.'
         invite: 'Para que también revise tu cuenta, vincula este canal: entra a %{url} con tu usuario y saca un código en «Usar en tus canales».'
         note: '%{name} pidió hablar con una persona. Se levantó el caso %{folio}. Dali no contesta aquí hasta que resuelvas la conversación.'

@@ -60,7 +60,7 @@ RSpec.describe DaliChannels::Turn do
     it 'sin vincular solo contesta con las guías, dice cómo vincularse y no toca ninguna cuenta' do
       turn(writes('¿cuántas campañas tengo?'))
       expect(sent).to be_empty
-      expect(said.first).to include('Correo: http').and include('/hc/ayuda-dali/articles/correo').and include('#preguntale')
+      expect(said.first).to include('[Correo](http').and include('/hc/ayuda-dali/articles/correo').and include('#preguntale')
       expect(PortalChat.last).to have_attributes(user_id: nil, support_account_id: nil, conversation_id: conversation.id)
     end
 
@@ -184,7 +184,7 @@ RSpec.describe DaliChannels::Turn do
       turn(writes('sí'))
       expect(conversation.messages.where(private: true).last.content).to include(ticket.folio)
       travel_to(1.minute.from_now) { turn(writes('gracias')) }
-      expect(said).to eq(['Ya se lo pasé'])
+      expect(said).to eq([I18n.t('portal_community.chat.channel.handed', email: user.email, locale: :es)])
     end
 
     it 'en un grupo de WhatsApp no contesta, aunque lo hayan vinculado a mano' do
@@ -194,6 +194,61 @@ RSpec.describe DaliChannels::Turn do
       link!(group)
       turn(writes('hola', where = talk(group)))
       expect(said(where)).to be_empty
+    end
+  end
+
+  describe 'desde el teléfono' do
+    def reply_with(*choices, content: 'Revisé tu canal')
+      allow_any_instance_of(PortalCommunity::ChannelAnswer).to receive(:answer) do |_service, asked, **| # rubocop:disable RSpec/AnyInstance
+        sent << asked
+        PortalCommunity::DaliAnswer::Result.new(content: content, choices: choices, article_ids: [], answered: true, support: true)
+      end
+    end
+
+    it 'los botones van en el mensaje y lo que se presiona llega como la opción completa' do
+      link!
+      reply_with('Ya quedó', 'Sigue igual', 'Hablar con una persona')
+      turn(writes('no me llegan mensajes'))
+      message = conversation.messages.outgoing.last
+      expect(message).to have_attributes(content: 'Revisé tu canal', content_type: 'input_select')
+      expect(message.items.pluck('title')).to eq(['Ya quedó', 'Sigue igual', 'Hablar con alguien'])
+      ['Hablar con alguien', '2', 'sigue igual'].each { |text| turn(writes(text)) }
+      expect(sent.last(3)).to eq(['Hablar con una persona', 'Sigue igual', 'Sigue igual'])
+    end
+
+    it 'sin vincular también puede pedir una persona: avisa al equipo y se calla' do
+      turn(writes('quiero hablar con una persona'))
+      expect(said.size).to eq(1)
+      expect(conversation.messages.where(private: true).last.content).to include('Contacto pidió hablar')
+      travel_to(1.minute.from_now) { turn(writes('¿hola?')) }
+      expect(said.size).to eq(1)
+    end
+
+    it 'preguntar por los Agentes IA no es pedir una persona' do
+      turn(writes('¿cómo le hago para hablar con un agente IA?'))
+      expect(conversation.messages.where(private: true)).to be_empty
+    end
+
+    it 'si se tarda avisa que está revisando; si ya contestó, no' do
+      link!
+      notice = I18n.t('portal_community.chat.channel.wait', locale: :es)
+      allow_any_instance_of(PortalCommunity::ChannelAnswer).to receive(:answer) do # rubocop:disable RSpec/AnyInstance
+        DaliChannels::WaitNoticeJob.perform_now(Message.incoming.last.id)
+        PortalCommunity::DaliAnswer::Result.new(content: 'Listo', choices: [], article_ids: [], answered: true, support: true)
+      end
+      turn(asked = writes('no salen mis campañas'))
+      DaliChannels::WaitNoticeJob.perform_now(asked.id)
+      expect(said).to eq([notice, 'Listo'])
+    end
+
+    it 'una respuesta larga sale en partes, en orden, y cuenta como una' do
+      link!
+      reply_with(content: Array.new(9) { |n| "Paso #{n} #{'x' * 900}" }.join("\n\n"))
+      turn(writes('explícame'))
+      perform_enqueued_jobs(only: DaliChannels::PartJob)
+      expect(said.size).to eq(3)
+      expect(said.join("\n\n").scan(/Paso \d/)).to eq(Array.new(9) { |n| "Paso #{n}" })
+      expect(conversation.messages.outgoing.where("additional_attributes ? 'dali_until'").count).to eq(1)
     end
   end
 

@@ -1,28 +1,27 @@
-# Dali Soporte por canales · C2: la respuesta como texto de un mensaje. En el canal no hay botones todavía (C3): las opciones van
-# en lista y se contesta con sus palabras; las ligas a las guías, con la dirección completa.
+# Dali Soporte por canales · C3: de la respuesta guardada (PortalChatMessage) a lo que se manda: { text:, items: }.
+# Las opciones van en botones si el canal los tiene y caben enteras; si no, con números.
 class DaliChannels::ReplyText
-  LINK = /\[([^\]]+)\]\(([^)\s]+)\)/
-
-  # reply: PortalChatMessage. invite: agrega cómo vincularse.
-  def initialize(reply, invite: false)
+  # invite: agrega cómo vincularse.
+  def initialize(reply, inbox:, invite: false)
     @reply = reply
+    @format = DaliChannels::Format.new(inbox)
     @invite = invite
   end
 
-  def to_s = [plain(@reply.content), options, (invitation if @invite)].compact_blank.join("\n\n")
+  def call
+    body = join(@format.text(@reply.content), (invitation if @invite))
+    items = @format.buttons(@reply.choices, body)
+    return { text: body, items: items } if items || @reply.choices.empty?
+
+    { text: join(body, DaliChannels::Choices.numbered(@reply.choices), I18n.t("#{DaliChannels::Turn::SCOPE}.pick")), items: nil }
+  end
 
   private
 
-  def plain(content) = content.to_s.gsub(LINK) { "#{Regexp.last_match(1)}: #{full(Regexp.last_match(2))}" }
-
-  def full(url) = url.start_with?('/') ? "#{base}#{url}" : url
-
-  def base = ENV.fetch('FRONTEND_URL', '').chomp('/')
-
-  def options = @reply.choices.map { |choice| "• #{choice}" }.join("\n")
+  def join(*parts) = parts.compact_blank.join("\n\n")
 
   def invitation
     portal = @reply.portal_chat.portal
-    I18n.t("#{DaliChannels::Turn::SCOPE}.invite", url: "#{base}/hc/#{portal.slug}/#{portal.default_locale}#preguntale")
+    I18n.t("#{DaliChannels::Turn::SCOPE}.invite", url: "#{DaliChannels::Format.base}/hc/#{portal.slug}/#{portal.default_locale}#preguntale")
   end
 end
