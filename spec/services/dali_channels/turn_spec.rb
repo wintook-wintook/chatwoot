@@ -32,7 +32,8 @@ RSpec.describe DaliChannels::Turn do
     )
   end
 
-  def model_says(turn) = { 'choices' => [{ 'message' => { 'role' => 'assistant', 'content' => "Respuesta #{turn}" } }] }
+  # Con letra: con cifras, Dali comprueba antes de contestar (PortalCommunity::DaliGrounding).
+  def model_says(turn) = { 'choices' => [{ 'message' => { 'role' => 'assistant', 'content' => "Respuesta #{%w[A B C D E].fetch(turn - 1, 'Z')}" } }] }
 
   def person(source_id, name: 'Contacto')
     create(:contact_inbox, contact: create(:contact, account: dali, name: name), inbox: inbox, source_id: source_id)
@@ -67,7 +68,7 @@ RSpec.describe DaliChannels::Turn do
     it 'vinculado contesta con su usuario y su empresa, y queda en su historial' do
       link!
       turn(writes('¿cuántas campañas tengo?'))
-      expect(said).to eq(['Respuesta 1'])
+      expect(said).to eq(['Respuesta A'])
       expect(sent.last[:messages].first[:content]).to include('Hablas con Ana, de la empresa «Acme»').and include('hablan por Telegram')
       expect(PortalChat.last).to have_attributes(user_id: user.id, visitor_key: "u#{user.id}", support_account_id: acme.id)
       expect(PortalCommunity::ChatHistory.new(portal: portal, visitor_key: "u#{user.id}").current).to be_nil
@@ -90,7 +91,7 @@ RSpec.describe DaliChannels::Turn do
       turn(writes(PortalCommunity::ChannelLinker.issue(user)))
       expect(said.last).to include('Ana')
       turn(writes('¿cuántas campañas tengo?'))
-      expect(said.last).to eq('Respuesta 1')
+      expect(said.last).to eq('Respuesta A')
       expect(PortalChat.where(conversation: conversation).pluck(:visitor_key)).to contain_exactly("c#{contact_inbox.id}", "u#{user.id}")
       expect(sent.to_json).not_to include('DALI ')
     end
@@ -123,7 +124,7 @@ RSpec.describe DaliChannels::Turn do
     it 'tres seguidos → una respuesta que toma en cuenta los tres' do
       messages = ['hola', 'tengo un problema', 'no salen mis campañas'].map { |text| writes(text) }
       messages.each { |message| turn(message) }
-      expect(said).to eq(['Respuesta 1'])
+      expect(said).to eq(['Respuesta A'])
       expect(sent.last[:messages].last[:content]).to eq("hola\ntengo un problema\nno salen mis campañas")
     end
 
@@ -136,7 +137,7 @@ RSpec.describe DaliChannels::Turn do
       end
       turn(writes('primera'))
       turn(late)
-      expect(said).to eq(['Respuesta 1', 'Respuesta 2'])
+      expect(said).to eq(['Respuesta A', 'Respuesta B'])
       expect(sent.last[:messages].last[:content]).to eq('y otra cosa')
     end
 
@@ -163,7 +164,7 @@ RSpec.describe DaliChannels::Turn do
       expect(sent).to be_empty
       travel_to(1.minute.from_now) { resolved! }
       travel_to(2.minutes.from_now) { turn(writes('otra duda')) }
-      expect(said.last).to eq('Respuesta 1')
+      expect(said.last).to eq('Respuesta A')
     end
 
     it 'si una persona escribe mientras piensa, su respuesta ya no sale' do
@@ -266,7 +267,7 @@ RSpec.describe DaliChannels::Turn do
       expect(said.last).to include('límite').and include('#preguntale')
       link!
       turn(writes('duda'))
-      expect(said.last).to eq('Respuesta 1')
+      expect(said.last).to eq('Respuesta A')
     end
 
     it 'no más de 20 por hora en una conversación: dos bots no se quedan platicando' do
