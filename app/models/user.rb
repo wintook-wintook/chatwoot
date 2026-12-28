@@ -73,6 +73,7 @@ class User < ApplicationRecord
   validates :email, presence: true
 
   has_many :account_users, dependent: :destroy_async
+  has_many :support_channel_links, dependent: :delete_all # Dali Soporte por canales (C1)
   has_many :accounts, through: :account_users
   accepts_nested_attributes_for :account_users
 

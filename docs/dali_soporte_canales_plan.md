@@ -1,6 +1,6 @@
 # Dali Soporte por WhatsApp, Telegram y otros canales — plan (F9)
 
-Versión 1.0 · 28/12/2026 · D16–D24 confirmadas (28/12/2026) · **C0 hecha**
+Versión 1.0 · 28/12/2026 · D16–D24 confirmadas (28/12/2026) · **C0 y C1 hechas**
 Rama: `feat/dali_soporte_canales` (sale de `feat/soporte_mas_modulos`)
 Continúa: `soporte_eficiente_plan.md`
 
@@ -202,3 +202,20 @@ Un bot de Telegram y un número de WhatsApp de prueba en la cuenta de Kontrolya,
 - **Pruebas:** las del chat, sus casos y servicios pasan, más 3 nuevas. Fallan 5 de artículos y categorías porque en este servidor no está
   compilado `portal.js` para pruebas (`public/packs-test`); no es de este cambio.
 - **Cómo pedírselo al Asistente:** no aplica todavía; no hay nada nuevo que pedir.
+
+### C1 · Vincular y desvincular (28/12/2026) — hecha, apagada
+
+- **Qué se hizo:** tabla `support_channel_links`, `PortalCommunity::ChannelLinker` (saca y canjea códigos), `SupportChannelLink.user_for` (quién
+  es, en cada mensaje) y el bloque «Usar Dali Soporte en tus canales» debajo del historial del chat.
+- **Cómo funciona:** la persona saca `DALI ABCD-2345` con su sesión y lo manda por el canal. Dura 10 minutos, sirve una vez y pedir otro anula el
+  anterior. El bloque se actualiza solo al vincularse. Tope: 10 códigos por hora; tras 5 malos, ese contacto espera 1 hora.
+- **Cambios al plan:** no se vincula por **correo ni SMS** (el remitente se puede falsificar). Un código mandado a un grupo **queda anulado**. Si
+  cambia el número del contacto, la vinculación deja de valer.
+- **Interruptor:** `DALI_SOPORTE_CANALES=true` en el servidor, solo mientras llega la pestaña del canal (C4), que lo reemplaza. Apagado, no se
+  ofrece nada, pero lo ya vinculado se puede quitar.
+- **Falta (C2):** nadie llama todavía a `redeem` cuando llega un mensaje; por eso el código aún no hace nada en un canal.
+- **Pruebas:** 16 nuevas de RSpec y 4 de pantalla; 280 de RSpec y 40 de pantalla relacionadas, sin fallas. Vista en el navegador en computadora y
+  celular, con las respuestas simuladas.
+- **Por servidor:** migración `20261228100000`.
+- **Cómo pedírselo al Asistente:** no aplica todavía.
+

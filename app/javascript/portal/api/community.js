@@ -92,6 +92,16 @@ export default {
   hideChat(portalSlug, chatId) {
     return axios.delete(`${base(portalSlug)}/chat/history/${chatId}`);
   },
+  // Dali Soporte por canales (docs/dali_soporte_canales_plan.md C1): vincular tu WhatsApp, Telegram…
+  chatChannels(portalSlug) {
+    return axios.get(`${base(portalSlug)}/chat/channels`);
+  },
+  channelCode(portalSlug) {
+    return axios.post(`${base(portalSlug)}/chat/channels/code`);
+  },
+  unlinkChannel(portalSlug, linkId) {
+    return axios.delete(`${base(portalSlug)}/chat/channels/${linkId}`);
+  },
   // De qué empresa se habla (docs/soporte_eficiente_plan.md F1).
   changeCompany(portalSlug, accountId, chatId) {
     return axios.post(`${base(portalSlug)}/chat/company`, {

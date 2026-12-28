@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_24_180000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_28_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -4223,6 +4223,18 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_24_180000) do
     t.index ["account_id"], name: "index_sla_policies_on_account_id"
   end
 
+  create_table "support_channel_links", force: :cascade do |t|
+    t.bigint "contact_inbox_id", null: false
+    t.bigint "user_id", null: false
+    t.string "source_id", null: false
+    t.datetime "last_used_at", null: false
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["contact_inbox_id"], name: "index_support_channel_links_current", unique: true, where: "(revoked_at IS NULL)"
+    t.index ["user_id"], name: "index_support_channel_links_on_user_id"
+  end
+
   create_table "support_error_events", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "user_id", null: false
@@ -5434,6 +5446,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_24_180000) do
   add_foreign_key "scheduled_messages", "accounts"
   add_foreign_key "scheduled_messages", "conversations"
   add_foreign_key "scheduled_messages", "users", on_delete: :cascade
+  add_foreign_key "support_channel_links", "contact_inboxes", on_delete: :cascade
+  add_foreign_key "support_channel_links", "users", on_delete: :cascade
   add_foreign_key "support_error_events", "accounts", on_delete: :cascade
   add_foreign_key "support_error_events", "users", on_delete: :cascade
   add_foreign_key "support_sessions", "accounts", on_delete: :cascade

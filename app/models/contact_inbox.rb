@@ -32,6 +32,7 @@ class ContactInbox < ApplicationRecord
   belongs_to :inbox
 
   has_many :conversations, dependent: :destroy_async
+  has_many :support_channel_links, dependent: :delete_all # Dali Soporte por canales (C1)
 
   # contact_inboxes that are not associated with any conversation
   scope :stale_without_conversations, lambda { |time_period|
