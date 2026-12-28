@@ -6,7 +6,9 @@
 #     «¿Te aparto alguno de los horarios que te pasé?»;
 #   - de lo que viene de sus fuentes no da juicios que la ficha no dice («buen kilometraje», «excelente estado»).
 module Motor2::Skills::ConversationPolish
-  GREETING = /\A\s*¡?\s*(hola|buen[oa]s?\s+(d[ií]as|tardes|noches)|qu[eé]\s+tal)\b[^,.!?\n]{0,25}[,.!]\s*/i
+  # Con su nombre después de la coma, se va completo («¡Hola, Laura! Estamos…» dejaba «Laura! Estamos…»).
+  GREETING = /\A\s*¡?\s*(hola|buen[oa]s?\s+(d[ií]as|tardes|noches)|qu[eé]\s+tal)\b[^,.!?\n]{0,25}
+              (,\s*(?-i:\p{Lu}\p{Ll}+(\s\p{Lu}\p{Ll}+)?)!|[,.!])\s*/xi
   JUDGMENT = /(?:,|\s+y\b)?\s*(?:(?:con\s+|en\s+|de\s+)?(?:muy\s+)?(?:buen[oa]?|excelente|bajo|poco|gran)\s+
               (?:kilometraje|estado|precio|rendimiento|ubicaci[oó]n|uso|versi[oó]n)|
               (?:y\s+)?como\s+nuev[oa]|(?:y\s+)?ideal\s+(?:para|si)\s+[^.,;\n?]*)/xi

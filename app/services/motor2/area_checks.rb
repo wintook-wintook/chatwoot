@@ -94,7 +94,11 @@ module Motor2::AreaChecks
     file_claim?(again) ? without_claims(again, FILE_CLAIM) : again
   end
 
-  def file_claim?(text) = @mode == :reply && @attachments.empty? && text.match?(FILE_CLAIM) && !text.match?(KnowledgeBase::LinkGuard::URL_RE)
+  # 2026-12-24: con [LISTA] lo que comparte es la lista que pone el sistema; reescribirlo la perdía.
+  def file_claim?(text)
+    @mode == :reply && @attachments.empty? && text.match?(FILE_CLAIM) && !text.match?(KnowledgeBase::LinkGuard::URL_RE) &&
+      text.exclude?(Motor2::Skills::OfferList::MARK)
+  end
 
   def ensure_area_action(messages, text)
     text = without_offer(text)

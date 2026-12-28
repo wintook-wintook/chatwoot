@@ -27,6 +27,7 @@ import ShareDemoButton from 'dashboard/components/agentDemos/ShareDemoButton.vue
 import AgentBusiness from './AgentBusiness.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
 import PriceQuote, { flowOf, settingsFor } from './PriceQuote.vue';
+import ProspectAdvisor from './ProspectAdvisor.vue';
 import QuoteFollow from './QuoteFollow.vue';
 import TemplateEye from './TemplateEye.vue';
 import UnitTypesAPI from 'dashboard/api/unitTypes';
@@ -150,6 +151,11 @@ const blank = kind => ({
     // Calificar, objeciones y datos antes de pasarlo
     objections: [],
     required_contact: [],
+    // El paso al asesor (ProspectAdvisor): vacío = como siempre.
+    contact_time: '',
+    pass_when: '',
+    after_handoff: '',
+    canned_mode: '', // exact = manda las predefinidas tal cual
     // Si deja de contestar (Motor2::FollowUp): recordatorios en 24 h y plantillas después.
     follow_up: { nudges: 2, templates: [], template_days: 2 },
     // Recordatorio de la cita y «¿otro horario?» si no llegó (Motor2::AppointmentNotice).
@@ -172,6 +178,7 @@ export default {
     SourceOrder,
     FollowUpPlan,
     PriceQuote,
+    ProspectAdvisor,
     QuoteFollow,
     TemplateEye,
     AgentVoice,
@@ -981,6 +988,28 @@ export default {
               <span v-else class="text-amber-700">{{
                 t('KNOWS.NO_CANNED')
               }}</span>
+              <label
+                v-if="cannedSource && answersDoubts"
+                class="flex items-start gap-2 mt-2 cursor-pointer"
+              >
+                <input
+                  type="checkbox"
+                  class="!m-0 mt-0.5 shrink-0"
+                  data-test="canned-exact"
+                  :checked="form.settings.canned_mode === 'exact'"
+                  @change="
+                    form.settings.canned_mode = $event.target.checked
+                      ? 'exact'
+                      : ''
+                  "
+                />
+                <span>
+                  {{ t('KNOWS.CANNED_EXACT') }}
+                  <span class="block text-slate-500">
+                    {{ t('KNOWS.CANNED_EXACT_HINT') }}
+                  </span>
+                </span>
+              </label>
             </div>
             <label
               v-if="unitTypes.length"
@@ -1557,6 +1586,7 @@ export default {
             >
               {{ t('FIELDS.HANDOFF_REQUIRED') }}
             </p>
+            <ProspectAdvisor v-model="form.settings" part="pass" />
             <fieldset
               class="flex flex-col gap-2 p-3 border rounded-lg border-slate-100 dark:border-slate-700"
               data-test="closing-messages"
@@ -1612,6 +1642,7 @@ export default {
                 {{ t(`CONTACT_FIELDS.${field}`) }}
               </button>
             </div>
+            <ProspectAdvisor v-model="form.settings" part="contact" />
             <label
               class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200"
             >

@@ -545,6 +545,20 @@
     }
   },
   "READY_AGENTS": {
+    "ADVISOR": {
+      "PASS_WHEN": "What else goes to an advisor? (optional)",
+      "PASS_WHEN_PLACEHOLDER": "E.g. a formal quote, a discount, a payment plan, confirming the day of their visit",
+      "PASS_WHEN_HINT": "If the customer asks for any of this, the agent hands them over. Asking for a person or getting upset is already included.",
+      "KEEP": "After handing over, the agent keeps answering until the advisor writes",
+      "KEEP_HINT": "It does not say goodbye or hand over again. As soon as the advisor writes, the agent goes quiet. Unchecked: it says goodbye and stops answering.",
+      "CONTACT_TIME": "When does it ask for the details?",
+      "CONTACT_TIME_default": "When qualifying, and it does not qualify until they are given",
+      "CONTACT_TIME_start": "At the start, in its first answer",
+      "CONTACT_TIME_interest": "When they show interest in something specific",
+      "CONTACT_TIME_before": "Before handing over to an advisor or confirming their appointment (recommended)",
+      "CONTACT_TIME_never": "It does not ask; if they give them, it saves them",
+      "CONTACT_TIME_HINT": "With the other options it asks only once, after answering their question. If they do not give them, it carries on without insisting."
+    },
     "AT_QUALIFY": {
       "ACTIONS": "When the prospect qualifies, what does it do? (you can pick several)",
       "ACTION": {
@@ -1025,6 +1039,8 @@
       "GROUP_SUPPORT": "Support sources ({n}): rarely useful for leads",
       "GROUP_EMPTY": "No content yet ({n}): fill them in Settings › Knowledge bases",
       "CANNED": "Canned responses (always)",
+      "CANNED_EXACT": "Send as written",
+      "CANNED_EXACT_HINT": "Unchecked: it answers the question in its own words; data and links stay exact.",
       "NO_CANNED": "No canned responses yet: add them in Catalogs › Canned responses.",
       "NO_OTHERS": "No other sources connected. You can add sheets, documents or a forum in Settings › Knowledge bases.",
       "WHERE_HINT": "The agent gets what's in each source to search the right one. If a description is off, change «What's in here?» in Settings › Knowledge bases.",
@@ -1060,6 +1076,9 @@
         "PHOTOS_none": "No photos",
         "NO_MATCH": "If there's nothing that matches",
         "NO_MATCH_similar": "Offers the closest ones",
+        "NO_MATCH_similar_ask": "Offers the closest ones and asks",
+        "NO_MATCH_ask": "Says there are none and asks",
+        "COUNT_HINT": "If there are more, it always says how many are left and asks if they want to see them. With 10 or 20 it sends a short list, without photos.",
         "NO_MATCH_advisor": "Hands it to an advisor"
       }
     },

@@ -4,16 +4,17 @@
 # a clientes y el Vendedor de campaña usan Motor2::Functions::ProspectPrices sin esto.
 #   price_source 'units'          lo que vende está en el Inventario (Motor2::Skills::Units)
 #   units_too / unit_type_ids     el Inventario además del Catálogo o la hoja; qué tipos ofrece (vacío = todos)
-#   offer_count                   cuántas opciones a la vez (1 a 5; sin contestar, 3 / «2 o 3»)
+#   offer_count                   cuántas opciones a la vez (1 a 5, 10 o 20; sin contestar, 3 / «2 o 3»)
 #   price_mode                    always · asked (solo si lo pregunta) · advisor (los da un asesor)
 #   photos_mode                   cover (la portada al ofrecer) · ask (solo si las pide) · none
-#   no_match                      similar (lo más parecido) · advisor (lo pasa a un asesor)
+#   no_match                      similar (lo más parecido) · similar_ask (lo más parecido y pregunta) · ask (dice que no hay y
+#                                 pregunta) · advisor (lo pasa a un asesor)
 # Sirven a Recomendar (Catálogo) y a Unidades; sin contestar, todo queda como siempre.
 # appointment_kind 'unidad': una visita con el nombre de la del tipo («prueba de manejo de la unidad que le interesó»).
 module Motor2::Functions::ProspectUnits
   PRICE_MODES = %w[always asked advisor].freeze
   PHOTO_MODES = %w[cover ask none].freeze
-  NO_MATCH = %w[similar advisor].freeze
+  NO_MATCH = %w[similar similar_ask ask advisor].freeze
 
   def price_source
     answer(:price_source).to_s == 'units' ? 'units' : super
@@ -21,7 +22,7 @@ module Motor2::Functions::ProspectUnits
 
   # Cómo ofrece: solo lo que la empresa contestó.
   def offer_settings
-    { 'count' => answer(:offer_count).to_i.positive? ? answer(:offer_count).to_i.clamp(1, 5) : nil,
+    { 'count' => answer(:offer_count).to_i.positive? ? answer(:offer_count).to_i.clamp(1, Motor2::Skills::OfferList::MAX_COUNT) : nil,
       'price' => effective_price_mode, 'photos' => answer(:photos_mode).presence_in(PHOTO_MODES),
       'no_match' => answer(:no_match).presence_in(NO_MATCH) }.compact
   end

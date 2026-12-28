@@ -31,13 +31,12 @@ module Motor2::QuestionGuard
   # Las revisiones de la plática, en orden: buscó si le preguntaron, no prometió sin decidir, termina
   # con la pregunta pendiente.
   def guard_turn(messages, text)
-    checks = %i[ensure_handoff ensure_person ensure_opt_out ensure_not_now ensure_lead ensure_going ensure_unknown ensure_searched
-                ensure_no_advisor ensure_defer ensure_decision ensure_area_action ensure_quote ensure_file_claim ensure_no_guessing ensure_evidence
-                ensure_question ensure_bridge ensure_promised_pass ensure_known ensure_communicate ensure_unknown ensure_lead]
-    text = checks.reduce(text) do |current, check|
-      current.present? ? send(check, messages, current) : current
-    end
-    lower_after_comma(without_repeated_thanks(messages, price_rules(only_pending_question(text))))
+    checks = %i[ensure_handoff ensure_contact_pass ensure_pass_when ensure_person ensure_opt_out ensure_not_now ensure_lead ensure_going
+                ensure_unknown ensure_searched ensure_no_advisor ensure_defer ensure_decision ensure_answered ensure_area_action
+                ensure_quote ensure_file_claim ensure_no_guessing ensure_evidence ensure_question ensure_bridge ensure_promised_pass
+                ensure_known ensure_communicate ensure_unknown ensure_lead]
+    text = checks.reduce(text) { |current, check| current.present? ? send(check, messages, current) : current }
+    lower_after_comma(without_repeated_thanks(messages, price_rules(only_pending_question(prospect_wording(text)))))
   end
 
   # La secuencia de preguntas la manda el código: si no terminó con la pendiente, se le pide una vez

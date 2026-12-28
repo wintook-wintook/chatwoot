@@ -7,10 +7,10 @@
   v-model = form.settings (offer_count, price_mode, photos_mode, no_match, units_too, unit_type_ids).
 -->
 <script>
-const COUNTS = ['', '1', '2', '3', '4', '5'];
+const COUNTS = ['', '1', '2', '3', '4', '5', '10', '20'];
 const PRICE_MODES = ['always', 'asked', 'advisor'];
 const PHOTO_MODES = ['cover', 'ask', 'none'];
-const NO_MATCH = ['similar', 'advisor'];
+const NO_MATCH = ['similar', 'similar_ask', 'ask', 'advisor'];
 
 export default {
   name: 'UnitOffer',
@@ -168,6 +168,9 @@ export default {
           </option>
         </select>
       </label>
+      <p class="col-span-2 m-0 text-xs text-slate-500">
+        {{ t('OFFER.COUNT_HINT') }}
+      </p>
     </fieldset>
   </div>
 </template>

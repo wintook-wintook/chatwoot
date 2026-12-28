@@ -12,6 +12,8 @@
 #     se le pide que lo haga o que no lo prometa.
 # Usa @mode, @decision, @skills, @trace, @config, @last_customer, #run, #clean, #unsourced? y #qualify_skill.
 module Motor2::ReplyChecks
+  include Motor2::ContactPassCheck
+
   # Prometer que lo pasan o que lo van a buscar (no «un asesor te confirma el precio»: eso es otra regla).
   PROMISE = /(pas(o|ar|aré)\s+(tu|sus|la)\s+(información|info|datos)|te\s+(contactar|escribir|llamar)[aá]|
              (asesor|alguien\s+del\s+equipo|el\s+equipo)\s+(te\s+)?(contactar|escribir|llamar|buscar)[aá]|
@@ -160,6 +162,6 @@ module Motor2::ReplyChecks
 
   # Si pidió una persona y toca terminar primero, «con gusto te paso…» es lo que se espera.
   def undecided_promise?(text)
-    @mode == :reply && @decision.nil? && qualify_skill.present? && !qualify_skill.human_requested? && text.match?(PROMISE)
+    @mode == :reply && @decision.nil? && qualify_skill.present? && !qualify_skill.human_requested? && !@state['passed'] && text.match?(PROMISE)
   end
 end

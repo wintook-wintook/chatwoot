@@ -4,7 +4,7 @@
 # para guiar la búsqueda (2026-12-15, reporte de Seminuevos Valera; sirve para cualquier inventario):
 #   price_range  «entre 100 y 200 mil», «de 100 a 200 mil» → [100_000, 200_000]; «más de 300 mil» → [300_000, nil];
 #                «menos de 200 mil» → [nil, 200_000] (un monto solo es su presupuesto: el tope)
-#   wants_all?   «mándame todo el inventario», «todas las opciones», «¿qué carros tienes?» con «todos»
+#   wants_all?   «mándame todo el inventario», «¿me pasas tu inventario?», «todas las opciones», «¿qué carros tienes?» con «todos»
 #   catalog?     «¿tienen catálogo?», «mándame las fotos de los autos» (fotos o catálogo en general, no de una unidad)
 module Motor2::Skills::UnitsAsk
   NUM = '\d{1,3}(?:[.,]\d{3})*(?:[.,]\d+)?'
@@ -15,6 +15,7 @@ module Motor2::Skills::UnitsAsk
              que\s+tienes|que\s+tengan|que\s+hay|disponibles)|
              inventario\s+completo|lista\s+completa|
              (?:ver|mu[eé]strame|m[aá]ndame|p[aá]same)\s+todo\b(?!\s+(?:el|la)\s+(?:color|precio|dato|detalle))|
+             (?:tu|su|el)\s+inventario\b(?!\s+(?:de|del|que|en|con)\b)|
              todo\s+lo\s+que\s+(?:tienes|tienen|hay)|todas\s+tus\s+opciones|todos\s+tus)\b/xi
   CATALOG_RE = /\b(?:cat[aá]logo|fotos?\s+de\s+(?:tod[oa]s|los|las)\s|ver\s+(?:las\s+)?fotos\b|m[aá]ndame\s+(?:las\s+)?fotos\b)/i
 

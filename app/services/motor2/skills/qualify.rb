@@ -21,6 +21,7 @@
 # Quién pide una persona y la frase para retomar conectando: Motor2::Skills::QualifyFlow.
 class Motor2::Skills::Qualify < Motor2::Skills::Base
   include Motor2::Skills::QualifyFlow
+  prepend Motor2::Skills::QualifyPass # cuándo pide los datos y el paso al asesor
 
   TEMPERATURES = %w[caliente tibio frio].freeze
   TEMPERATURE = { type: 'string', enum: TEMPERATURES, description: 'Qué tan listo está para comprar' }.freeze
@@ -240,7 +241,7 @@ class Motor2::Skills::Qualify < Motor2::Skills::Base
   def qualified(args)
     return { ok: true, nota: 'Ya estaba calificado: no lo repitas; contesta lo que pregunte.' } if state['qualified']
 
-    missing = config.function&.missing_contact(@turn.conversation&.contact, @turn.noted_contact) || []
+    missing = config.function ? contact_missing : []
     return { error: missing_note(missing) } if missing.any?
 
     self.class.note_temperature(state, args['temperatura'])

@@ -100,7 +100,7 @@ class Motor2::Skills::Appointments < Motor2::Skills::Base
     function = config.function
     return nil unless function.respond_to?(:missing_contact)
 
-    missing = function.missing_contact(@turn.conversation&.contact, @turn.noted_contact)
+    missing = contact_missing
     return unless missing.any?
 
     # 2026-12-18: como al calificar (Motor2::Skills::Qualify#missing_note), primero contesta lo que preguntó; los datos, al final.

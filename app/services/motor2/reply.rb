@@ -166,7 +166,15 @@ class Motor2::Reply
     result.after.each(&:call)
     Motor2::Labels.apply(@conversation, result.labels)
     apply_decision(result) unless early
-    Motor2::FollowUp.schedule!(@tracking, @config.function, result.reply) unless result.decision # si deja de contestar
+    follow_up(result)
+  end
+
+  # Si deja de contestar. Con un asesor ya avisado (state['passed']) no se le busca: le toca al asesor.
+  def follow_up(result)
+    return Motor2::FollowUp.cancel!(@tracking) if state['passed'] && Motor2::LIVE.include?(@tracking.reload.status)
+
+    Motor2::FollowUp.schedule!(@tracking, @config.function, result.reply) unless result.decision
+    Motor2::ContactPassJob.set(wait: Motor2::ContactPassJob::WAIT).perform_later(@tracking.id, @message.id) if state['pass_pending']
   end
 
   def send_with_files(result, text)

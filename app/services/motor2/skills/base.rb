@@ -49,6 +49,12 @@ class Motor2::Skills::Base
 
   def trace = @turn.trace
 
+  # Los datos obligatorios que faltan (Atención a prospectos); con «cuándo pide los datos», se piden una sola vez.
+  def contact_missing
+    asked = state['contact_asked'] ? { asked: true } : {}
+    config.function.missing_contact(@turn.conversation&.contact, @turn.noted_contact, **asked)
+  end
+
   def test? = @turn.test?
 
   def setting(name) = config.skill(key)[name.to_s]

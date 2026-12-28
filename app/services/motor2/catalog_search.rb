@@ -22,6 +22,19 @@ class Motor2::CatalogSearch
     { results: found.sort_by { |(item, hits)| [-hits, item.name] }.first(LIMIT).map { |(item, _)| row(item) } }
   end
 
+  # Todos los que mejor empatan con lo que pidió, sin tope (Motor2::Skills::Recommend, para decir cuántos quedan): «corte de
+  # dama» son los de dama, no todos los cortes.
+  def best(query)
+    stems = stems(query)
+    return [] if stems.empty?
+
+    hits = @account.catalog_items.sellable.limit(SCAN).group_by do |item|
+      text = GlobalSearch.normalize([item.name, item.sku, item.description].join(' '))
+      stems.count { |s| text.include?(s) }
+    end
+    hits.except(0).max_by(&:first)&.last || []
+  end
+
   # Lo que hay en el Catálogo, por categoría (para «¿qué venden?»).
   OVERVIEW_LIMIT = 30
 

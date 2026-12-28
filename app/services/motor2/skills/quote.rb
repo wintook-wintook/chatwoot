@@ -151,7 +151,7 @@ class Motor2::Skills::Quote < Motor2::Skills::Base
   def missing_contact
     return [] unless function.respond_to?(:missing_contact)
 
-    function.missing_contact(@turn.conversation&.contact, @turn.noted_contact)
+    contact_missing
   end
 
   def function = config.function

@@ -11,7 +11,7 @@ class Motor2::Skills::Handoff < Motor2::Skills::Base
   def self.key = 'handoff'
 
   def tools
-    return [] if area_channels?
+    return [] if area_channels? || passed?
 
     props = { motivo: STR }
     props[:temperatura] = Motor2::Skills::Qualify::TEMPERATURE if config.skill_on?(:qualify)
@@ -19,27 +19,45 @@ class Motor2::Skills::Handoff < Motor2::Skills::Base
         props, %w[motivo])]
   end
 
-  def instructions = "- Pasa a una persona (pasar_a_humano) cuando: #{when_text}."
+  def instructions
+    return '' if passed?
+
+    "- Pasa a una persona (pasar_a_humano) cuando: #{when_text}."
+  end
 
   def call(_name, args)
-    if hold?
-      return { error: 'La empresa pidió terminar primero: dile que con gusto lo pasas y haz las preguntas que faltan ' \
-                      '(si lo vuelve a pedir, entonces sí lo pasas).' }
-    end
+    return { error: FINISH_FIRST } if hold?
 
     reminder = read_again
     return { error: reminder } if reminder
 
+    held = @turn.qualify_skill&.hold_for_contact('handoff', args['motivo'])
+    return held if held
+
+    pass(args)
+  end
+
+  FINISH_FIRST = 'La empresa pidió terminar primero: dile que con gusto lo pasas y haz las preguntas que faltan ' \
+                 '(si lo vuelve a pedir, entonces sí lo pasas).'
+  KEEP_NOTE = 'Listo. Contesta lo que preguntó y dile en una frase que un asesor le escribe por este chat. No te despidas: ' \
+              'mientras, tú sigues ayudándole.'
+
+  private
+
+  def pass(args)
     Motor2::Skills::Qualify.note_temperature(state, args['temperatura'])
     areas = @turn.find_skill('areas')
     state['handoff_area'] ||= areas.area_key if areas && areas.area_key != 'none'
     @turn.decide('handoff', args['motivo'])
     return { ok: true, nota: Motor2::Skills::Finish::CLOSING_NOTE } if Motor2::Skills::Finish.closing?(config, 'handoff')
 
+    return { ok: true, nota: KEEP_NOTE } if Motor2::Skills::QualifyPass.keeps?(config.function, 'handoff')
+
     { ok: true, nota: 'Listo. Ahora escribe solo la despedida para el cliente: dile que una persona le sigue.' }
   end
 
-  private
+  # Ya lo pasó y sigue contestando (Motor2::Skills::QualifyPass): no se pasa dos veces.
+  def passed? = state['passed'].present?
 
   # Una función puede pedir que, antes de pasarlo, revise lo que escribió la empresa (una vez por mensaje).
   def read_again
