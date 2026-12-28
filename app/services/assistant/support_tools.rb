@@ -23,7 +23,8 @@ module Assistant::SupportTools
 
   # support_source: 'panel' (Dali) o 'portal' (F9); support_session_used: la última revisión del turno (el portal la guarda).
   # support_told: los códigos que ya le explicó antes de «Sigue igual» (PortalCommunity::SupportOutcome).
-  attr_writer :support_source, :support_told
+  # support_offer_fixes: false por un canal (PortalCommunity::ChannelAnswer): sin tarjetas «Arreglar».
+  attr_writer :support_source, :support_told, :support_offer_fixes
   attr_reader :support_session_used
 
   def support_check(args)

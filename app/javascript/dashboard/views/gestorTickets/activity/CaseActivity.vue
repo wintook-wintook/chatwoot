@@ -186,7 +186,7 @@ export default {
         return this.conversationName(item.conversation);
       // Notas: el texto completo (sin el título del reporte, que ya es el título).
       if (['internal_note', 'task_reported'].includes(item.event_type))
-        return item.payload?.content || '';
+        return (item.payload?.content || '').replace(/\*\*(.+?)\*\*/g, '$1');
       return this.payloadSummary({
         event_type: item.event_type,
         payload: item.payload || {},
@@ -278,10 +278,11 @@ export default {
       else if (type.startsWith('task_') || type === 'stage_tasks_added') {
         this.$emit('openTab', 'tasks');
       } else if (type.startsWith('quote_')) this.$emit('openTab', 'quotes');
+      else if (type === 'internal_note') this.$emit('openTab', 'notes');
     },
     clickable(item) {
       if (item.kind === 'messages') return true;
-      return /^(meeting_|task_|quote_)|^stage_tasks_added$/.test(
+      return /^(meeting_|task_|quote_)|^(stage_tasks_added|internal_note)$/.test(
         item.event_type
       );
     },

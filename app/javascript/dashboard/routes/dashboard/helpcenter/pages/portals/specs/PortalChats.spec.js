@@ -63,6 +63,19 @@ const open = async query => {
 describe('PortalChats', () => {
   beforeEach(() => vi.clearAllMocks());
 
+  it('dice por qué canal llegó y lleva a su conversación', async () => {
+    PortalCommentsAPI.chat.mockResolvedValue({
+      data: {
+        chat: { ...CHAT, channel: 'WhatsApp', conversation_id: 41 },
+        messages: [],
+      },
+    });
+    const wrapper = await open({ tab: 'chats', chat: '7' });
+    expect(
+      wrapper.find(byTest('community-chat-conversation')).attributes('to')
+    ).toContain('/accounts/2/conversations/41');
+  });
+
   it('filtra por resultado y, al elegir una, la abre completa', async () => {
     const wrapper = await open({ tab: 'chats' });
     await wrapper.find(byTest('community-chats-result')).setValue('down');

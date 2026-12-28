@@ -30,7 +30,7 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     return render(json: { error: 'too_many' }, status: :too_many_requests) if over_limit?
 
     chat = open_chat || new_chat
-    reply = answer_and_save(chat, question)
+    reply = chat_reply(chat).answer(question)
     render json: { chat_id: chat.id, message: messages_json([reply]).first, handoff: handoff?, company: company_json(chat) }
   end
 
@@ -57,7 +57,7 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
     return render(json: { error: 'retry' }, status: :unprocessable_entity) unless message.retryable?(max_retries)
     return render(json: { error: 'too_many' }, status: :too_many_requests) if over_limit?
 
-    reply = retry_and_save(message)
+    reply = chat_reply(message.portal_chat).try_again(message)
     render json: { message: messages_json([reply]).first, handoff: handoff? }
   end
 
@@ -122,71 +122,15 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
 
   def company_json(chat) = company_switch&.options(chat)
 
-  def answer_and_save(chat, question)
-    history = chat.current_history
-    asked = chat.save_question!(question, author_name: @visitor.name)
-    return dali_reply(chat, asked, history) if support_user && PortalCommunity::DaliAnswer.applies?(@portal, support_user)
-
-    result = PortalCommunity::ChatAnswer.new(portal: @portal).answer(question, history: history, article: open_article)
-    reply = chat.save_answer!(content: result.content, article_ids: result.article_ids, answered: result.answered)
-    unless reply.answered || result.failed
-      PortalCommunity::DaliGap.unanswered(@portal, reply)
-      PortalCommunity::ChatCase.new(@portal, reply).schedule_or_raise! # D2: el chat de plano no supo
-    end
-    reply
-  end
-
-  # Preguntas sobre mi cuenta · D6 (docs/preguntas_de_mi_cuenta_plan.md F1b): en el portal de Dali, con sesión, un solo
-  # modelo decide entre las guías y revisar la cuenta de su empresa (PortalCommunity::DaliAnswer). Si contestó con guías
-  # (support false), su 👎 busca otra con ChatAnswer como siempre; si no supo, hueco y caso como siempre.
-  def dali_reply(chat, asked, history)
-    result = PortalCommunity::DaliAnswer.new(portal: @portal, chat: chat, user: support_user, zone: visitor_zone, article: open_article)
-                                        .answer(asked.content, history: history)
-    # La empresa pudo salir de la pregunta misma (una liga, su nombre o el botón).
-    asked.update!(support_account_id: chat.support_account_id)
-    reply = chat.save_answer!(content: result.content, article_ids: result.article_ids.to_a, answered: result.answered,
-                              support: result.support, choices: result.choices.to_a, fix_proposals: result.proposals.to_a,
-                              case_ticket: result.ticket, channel_test: result.channel_test)
-    PortalCommunity::ChatSummary.enqueue(chat)
-    dali_unanswered(reply) unless reply.answered || result.failed || reply.support
-    reply
+  # Guardar y contestar vive en PortalCommunity::ChatReply (docs/dali_soporte_canales_plan.md C0).
+  def chat_reply(chat)
+    PortalCommunity::ChatReply.new(portal: @portal, chat: chat, user: support_user, author_name: @visitor.name, zone: visitor_zone,
+                                   article: open_article)
   end
 
   def visitor_zone = ActiveSupport::TimeZone[params[:tz].to_s]
 
-  def dali_unanswered(reply)
-    PortalCommunity::DaliGap.unanswered(@portal, reply)
-    PortalCommunity::ChatCase.new(@portal, reply).schedule_or_raise!
-  end
-
   def support_user = (@support_user ||= User.find_by(id: @visitor.user_id) if @visitor&.user_id)
-
-  def retry_and_save(message)
-    chat = message.portal_chat
-    chain = message.attempts_chain
-    question = message.question_message
-    history = chat.current_history(chat.messages.where(id: ...question.id).order(:id).to_a)
-    result = PortalCommunity::ChatAnswer.new(portal: @portal)
-                                        .answer(question.content, history: history, article: open_article, rejected: chain)
-    reply = chat.save_answer!(content: with_access_notice(chat, result), article_ids: result.article_ids, answered: result.answered,
-                              retry_of: message, attempt: message.attempt + 1, support_account_id: message.support_account_id)
-    no_other_answer(message, reply) unless reply.answered || result.failed
-    reply
-  end
-
-  # El aviso por rol («Ojo: …») también en la segunda respuesta, que sale de ChatAnswer (en el portal de Dali, con sesión).
-  def with_access_notice(chat, result)
-    return result.content unless result.answered && support_user && PortalCommunity::DaliAnswer.applies?(@portal, support_user)
-
-    articles = @portal.articles.where(id: result.article_ids).index_by(&:id).values_at(*result.article_ids).compact
-    [result.content, PortalCommunity::GuideAccess.for_chat(chat, support_user).notice(articles)].compact.join("\n\n")
-  end
-
-  # Ya no hay otra respuesta: el 👎 anterior es definitivo y, si el portal lo pide, toca el caso.
-  def no_other_answer(message, reply)
-    PortalCommunity::DaliGap.no_other(@portal, message)
-    PortalCommunity::ChatCase.new(@portal, reply).schedule_or_raise!
-  end
 
   # 👍 → nota en el caso si ya había (D6). 👎 → el caso, si ya toca (D1).
   def chat_case_after_rating(message)
@@ -222,11 +166,7 @@ class Public::Api::V1::Portals::ChatsController < Public::Api::V1::Portals::Base
 
   def max_question = @portal.chat_limit(:max_question)
 
-  def over_limit?
-    limiter = PortalCommunity::Limiter
-    limiter.exceeded?("chat:#{@portal.id}:#{visitor_key}", max: @portal.chat_limit(:questions_per_visitor), period: 1.day) ||
-      limiter.exceeded?("chat_portal:#{@portal.id}", max: @portal.chat_limit(:questions_per_portal), period: 1.day)
-  end
+  def over_limit? = PortalCommunity::Limiter.chat_exceeded?(@portal, visitor_key)
 
   # D2: si no supo, se ofrece hablar con una persona por el widget de siempre (si el portal tiene uno).
   def handoff? = @portal.channel_web_widget_id.present?

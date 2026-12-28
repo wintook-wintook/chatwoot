@@ -11,7 +11,8 @@
 #                enabled, case_type_id, mode (internal | customer), requester_id, assignee_id, team_id, priority
 #   agent_name   con qué nombre contesta el chat (docs/soporte_eficiente_plan.md E1); vacío = «Dali Soporte»
 #   limits       topes del chat (docs/centro_ayuda_comunidad_plan.md, «Límites»): preguntas por persona y por portal al día, largo
-#                de la pregunta y casos por persona al día. Fuera de rango se ajustan al más cercano.
+#                de la pregunta, casos por persona al día y, por WhatsApp o Telegram, preguntas al día de quien no vinculó su
+#                usuario (docs/dali_soporte_canales_plan.md). Fuera de rango se ajustan al más cercano.
 # El chat de un portal de cliente contesta con la integración OpenAI de su cuenta (D6): sin ella no se prende.
 module PortalCommunity
   extend ActiveSupport::Concern
@@ -29,7 +30,7 @@ module PortalCommunity
     'questions_per_visitor' => [20, 1..500],
     'questions_per_portal' => [300, 1..20_000], # tope de gasto de OpenAI
     'max_question' => [500, 100..2000], # caracteres
-    'cases_per_visitor' => [5, 1..50]
+    'cases_per_visitor' => [5, 1..50], 'questions_per_guest' => [10, 1..100]
   }.freeze
   LIMIT_DEFAULTS = LIMITS.transform_values(&:first).freeze
   COMMUNITY_DEFAULTS = { 'comments' => false, 'chat' => false, 'dali_learns' => false, 'moderation' => 'before', 'chat_retries' => 1,

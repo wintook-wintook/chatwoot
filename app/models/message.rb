@@ -515,6 +515,8 @@ class Message < ApplicationRecord
     # un agente 2.0 (los agentes listos, §11.14) → contesta ese motor (Plan-Motor-Agentes.md
     # §11.11). El 1.0 sigue igual para los demás.
     return Motor2::ReplyJob.set(wait: Motor2.wait_for(self)).perform_later(id) if Motor2.takes?(self)
+    # Dali Soporte por canales (docs/dali_soporte_canales_plan.md C2): solo en las bandejas donde está activo y nadie más atiende.
+    return DaliChannels::ReplyJob.set(wait: DaliChannels::WAIT).perform_later(id) if DaliChannels.takes?(self)
 
     ContactTrackingResponseAnalyzerJob.set(wait: tracking_analysis_wait).perform_later(id)
   rescue StandardError => e

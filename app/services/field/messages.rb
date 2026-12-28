@@ -26,12 +26,17 @@ class Field::Messages
     technician = @order.assignee
     raise Error, I18n.t('field.errors.no_technician') unless technician
 
-    contact = @order.account.account_users.find_by(user: technician)&.agent_contact
-    conversation = contact && @order.account.conversations.where(contact_id: contact.id).order(last_activity_at: :desc).first
+    conversation = technician_conversation
     raise Error, I18n.t('field.errors.no_technician_contact', name: technician.name) unless conversation
 
     send_message(conversation, I18n.t('field.to_technician', name: first_name(technician.name), folio: @order.folio,
                                                              title: @order.title, url: visit_url))
+  end
+
+  # La del contacto de WhatsApp del técnico (también la lee la revisión de soporte, Support::Checks::Rules::Field).
+  def technician_conversation
+    contact = @order.account.account_users.find_by(user: @order.assignee)&.agent_contact
+    contact && @order.account.conversations.where(contact_id: contact.id).order(last_activity_at: :desc).first
   end
 
   # Plan-Trabajo-Campo R5 — portal del cliente de su orden (mismo token que el reporte). Con «Portal de servicio»

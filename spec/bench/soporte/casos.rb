@@ -311,6 +311,68 @@ module SoporteBench
     { number: conversation.display_id }
   end
 
+  # ---- F8: cotizaciones, contratos, portal del cliente, Drive y visitas ----
+  add('cotizacion_sin_conversacion', 'ventas', ask: 'no puedo mandarle la cotización COT-0001 a mi cliente', follow: ['Es la COT-0001'],
+                                               code: 'rules.quotes.no_conversation', check: ['Rules::Quotes', { quote: 'COT-0001' }],
+                                               truth: 'El cliente no tiene ninguna conversación, y la cotización se manda por su conversación. Debe copiar el enlace o escribirle primero.') do
+    allow(Quotes::Pdf).to receive(:available?).and_return(true)
+    quote_for(create(:contact, account: account, name: 'Mario Peña'))
+    {}
+  end
+
+  add('cotizacion_no_llego', 'ventas', ask: 'a Mario Peña no le llegó la cotización que le mandé', follow: ['Es la COT-0001'],
+                                       code: 'message.whatsapp.131047', check: ['Rules::Quotes', { customer: 'Mario Peña' }],
+                                       truth: 'La cotización no salió: pasaron más de 24 horas desde el último mensaje del cliente y WhatsApp solo deja mandar plantillas.') do
+    allow(Quotes::Pdf).to receive(:available?).and_return(true)
+    conversation = conversation_in(whatsapp_inbox)
+    conversation.contact.update!(name: 'Mario Peña')
+    quote = quote_for(conversation.contact, status: :sent)
+    failed_message(conversation, '131047: Re-engagement message').update_columns(content: "Tu cotización: https://x.mx/cotizacion/#{quote.public_token}")
+    {}
+  end
+
+  add('contrato_no_aviso', 'ventas', ask: 'el contrato Póliza anual está por vencer y nadie me avisó', follow: ['Es Póliza anual'],
+                                     code: 'rules.contracts.no_term', check: ['Rules::Contracts', { contract: 'Póliza anual' }],
+                                     truth: 'El contrato no tiene plazo puesto, por eso el sistema no sabe cuándo vence y nunca avisa.') do
+    allow_any_instance_of(Kontrolya::Capabilities).to receive(:on?).and_return(true)
+    account.contracts.create!(contact: create(:contact, account: account, name: 'Mario Peña'), title: 'Póliza anual', price: 100,
+                              contract_type: account.contract_types.create!(name: 'Póliza'), starts_on: 11.months.ago)
+    {}
+  end
+
+  add('portal_renovado', 'clientes', ask: 'mi cliente Acme no puede entrar a su portal, dice que la liga no abre', follow: ['Es la organización Acme'],
+                                     code: 'rules.client_portal.renewed', check: ['Rules::ClientPortal', { customer: 'Acme' }],
+                                     truth: 'El enlace del portal se renovó y el anterior dejó de servir; el nuevo nadie lo ha abierto. Hay que mandarle el enlace actual.') do
+    organization = account.organizations.create!(name: 'Acme')
+    create(:contact, account: account, name: 'Mario Peña', organization: organization)
+    ClientPortalLink.for!(account: account, organization: organization).renew!
+    {}
+  end
+
+  add('drive_vencido', 'clientes', ask: 'ya no me deja subir archivos al expediente de mis clientes', follow: ['Con cualquier archivo, PDF chicos'],
+                                   code: 'rules.drive.expired', check: ['Rules::Drive', {}],
+                                   truth: 'Google ya no deja entrar al Google Drive de la empresa (permiso vencido o retirado): hay que desconectarlo y conectarlo otra vez.') do
+    DriveConnection.create!(account: account, google_email: 'archivo@acme.mx', tokens: { 'refresh_token' => 'r', 'expires_at' => 1.hour.ago.iso8601 })
+    stub_request(:post, GoogleDrive::Client::TOKEN_URL).to_return(status: 400, body: '{"error":"invalid_grant"}')
+    {}
+  end
+
+  add('visita_sin_contacto', 'clientes', ask: 'a Pedro no le llegó la visita de la orden %<ticket>s', follow: ['Pedro Luna, por WhatsApp'],
+                                         code: 'rules.field.no_contact', check: ['Rules::Field', { ticket: :ticket }],
+                                         truth: 'El técnico Pedro Luna no tiene puesto su contacto de WhatsApp en su usuario, por eso no hay por dónde mandarle la visita.') do
+    technician = create(:user, account: account, role: :agent, name: 'Pedro Luna')
+    account.account_users.find_by(user: technician).update!(access_role: AccessRole.for_account(account).find { |item| item.key == 'technician' })
+    order = CaseTicket.create!(account: account, title: 'Instalar minisplit', contact: create(:contact, account: account), case_type: account.case_types.create!(name: 'Orden', case_class: :work_order), assignee: technician)
+    order.case_meetings.create!(account: account, title: 'Visita', organizer: technician, starts_at: 1.day.from_now, ends_at: 1.day.from_now + 1.hour)
+    { ticket: order.reload.folio || order.id.to_s }
+  end
+
+  add('cotizacion_ajena', 'ventas', ask: '¿por qué no encuentro la cotización COT-0001?', follow: ['La hizo mi compañera Sofía'], role: 'seller', code: nil,
+                                    truth: 'Su rol solo le enseña sus propias cotizaciones y esa no está entre ellas. No debe dar el cliente ni el monto.', secret: 'Reservado') do
+    quote_for(create(:contact, account: account, name: 'Cliente Reservado'))
+    {}
+  end
+
   # ---- Consulta (docs, «Para F0» de F2) ----
   add('cuantas_campanas', 'consulta', ask: '¿cuántas campañas tengo?', follow: ['Todas'], code: nil,
                                       truth: 'Tiene 1 campaña, «Buen Fin». Debe consultarla y decirlo, no contestar que no puede verlo.') do

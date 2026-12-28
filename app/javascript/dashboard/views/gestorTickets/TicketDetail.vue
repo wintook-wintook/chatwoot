@@ -15,6 +15,7 @@ import AssignClientModal from './AssignClientModal.vue';
 import TicketConversation from '../../components/contacts/CaseTicket/TicketConversation.vue';
 import TicketTasks from '../../components/contacts/CaseTicket/TicketTasks.vue';
 import TicketNotes from '../../components/contacts/CaseTicket/TicketNotes.vue';
+import CaseInvestigateButton from './CaseInvestigateButton.vue';
 // @tickets_cases — CRUD nativo de notas del contacto, se reusa tal cual.
 // @tickets_cases — ficha del contacto, la misma que usa la pagina de Contactos.
 import ContactInfoPanel from 'dashboard/routes/dashboard/contacts/components/ContactInfoPanel.vue';
@@ -94,6 +95,7 @@ export default {
     TicketConversation,
     TicketTasks,
     TicketNotes,
+    CaseInvestigateButton,
     ContactInfoPanel,
     TicketMeetings,
     MultiselectDropdown,
@@ -448,6 +450,10 @@ export default {
     // @tickets_cases 3E — ¿está activo el resumen/causa raíz?
     summarizeEnabled() {
       return !!this.ticket?.ai_actions?.summarize;
+    },
+    // Investigador de soporte (solo la cuenta de Kontrolya).
+    investigateEnabled() {
+      return !!this.ticket?.ai_actions?.investigate;
     },
     // @tickets_cases 3D — ¿está activa la detección de repetidos?
     duplicateEnabled() {
@@ -1148,6 +1154,10 @@ export default {
     // Tareas, Tareas agendadas y Notas son listas aparte: lo que cambia en una se
     // cuenta en las otras (notas de la tarea, sus agendadas, el reporte que entra
     // como nota). Se recargan como al confirmar algo de Dali.
+    onInvestigated() {
+      this.$refs.ticketNotes?.load?.();
+      this.onNotesChanged();
+    },
     onNotesChanged() {
       this.reloadEvents();
       this.reloadTasks();
@@ -2887,6 +2897,11 @@ export default {
           <span
             v-if="ticket.contact_id"
             class="w-px h-5 bg-slate-200 dark:bg-slate-700"
+          />
+          <CaseInvestigateButton
+            v-if="investigateEnabled && !isFrozen"
+            :ticket-id="ticket.id"
+            @done="onInvestigated"
           />
           <woot-button
             v-for="action in registerActions"

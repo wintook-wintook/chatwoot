@@ -73,6 +73,7 @@ class Inbox < ApplicationRecord
   has_many :messages, dependent: :destroy_async
 
   has_one :agent_bot_inbox, dependent: :destroy_async
+  has_one :support_channel_inbox, dependent: :delete # Dali Soporte por canales (C2)
   has_one :agent_bot, through: :agent_bot_inbox
   has_many :webhooks, dependent: :destroy_async
   has_many :hooks, dependent: :destroy_async, class_name: 'Integrations::Hook'

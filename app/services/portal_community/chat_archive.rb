@@ -28,7 +28,8 @@ class PortalCommunity::ChatArchive
 
   def list(filters, page: 1)
     scope = filtered(@portal.portal_chats.where.not(last_message_at: nil), filters)
-    chats = scope.order(last_message_at: :desc, id: :desc).offset(([page.to_i, 1].max - 1) * PER_PAGE).limit(PER_PAGE).to_a
+    chats = scope.order(last_message_at: :desc, id: :desc).offset(([page.to_i, 1].max - 1) * PER_PAGE)
+                 .limit(PER_PAGE).includes(conversation: :inbox).to_a
     { chats: rows(chats), total: scope.count }
   end
 
@@ -64,14 +65,21 @@ class PortalCommunity::ChatArchive
   end
 
   def rows(chats)
-    messages = PortalChatMessage.where(portal_chat_id: chats.map(&:id))
-    companies = messages.joins(:support_account).distinct.pluck(:portal_chat_id, 'accounts.name').group_by(&:first)
+    companies = companies_of(chats)
     results = results_of(chats)
     chats.map do |chat|
       { id: chat.id, title: chat.title, author_name: chat.author_name, author_email: chat.author_email,
-        last_message_at: chat.last_message_at.to_i, questions_count: chat.questions_count,
-        companies: companies[chat.id].to_a.map(&:last).sort, results: results.filter_map { |key, ids| key if ids.include?(chat.id) } }
+        last_message_at: chat.last_message_at.to_i, questions_count: chat.questions_count, companies: companies[chat.id].to_a.map(&:last).sort,
+        results: results.filter_map { |key, ids| key if ids.include?(chat.id) }, **origin(chat) }
     end
+  end
+
+  # Por dónde llegó: vacío si fue en el Centro de ayuda.
+  def origin(chat) = { channel: chat.channel_name, conversation_id: chat.conversation&.display_id }
+
+  def companies_of(chats)
+    PortalChatMessage.where(portal_chat_id: chats.map(&:id)).joins(:support_account).distinct.pluck(:portal_chat_id, 'accounts.name')
+                     .group_by(&:first)
   end
 
   def results_of(chats)

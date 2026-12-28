@@ -806,6 +806,7 @@ Rails.application.routes.draw do
             end
             # @tickets_cases — notas internas (viven en case_events, no en tabla propia)
             resources :case_notes, only: [:index, :create, :update, :destroy], path: 'notes'
+            resource :investigation, only: [:show, :create], controller: 'case_investigations' # soporte F7
             # @tickets_cases F1 — reuniones del ticket y sus series (plan §4.5)
             resources :case_meetings, only: [:index, :create, :update, :destroy], path: 'meetings' do
               collection do
@@ -1338,6 +1339,10 @@ Rails.application.routes.draw do
             # diag/llamadas_whatsapp (F6): la pestaña «Llamadas»
             resource :whatsapp_call_settings, only: [:show, :update], module: :inboxes
             resource :escalation_settings, only: [:show, :update], module: :inboxes # escalamiento (2026-12-08)
+            # Dali Soporte por canales (docs/dali_soporte_canales_plan.md C4)
+            resource :dali_support, only: [:show, :update], module: :inboxes, controller: 'dali_support' do
+              delete 'links/:link_id', action: :unlink
+            end
             resource :campaign_rules, only: [:show, :update], module: :inboxes # reglas de envío de campañas (2026-12-15)
             # feat/plantillas_whatsapp_mejoras: el archivo de una plantilla en la conversación (guardado o subido)
             resource :whatsapp_template_header, only: [:show, :create], module: :inboxes
@@ -1711,6 +1716,10 @@ Rails.application.routes.draw do
   get 'hc/:slug/chat/history', to: 'public/api/v1/portals/chat_histories#index'
   patch 'hc/:slug/chat/history/:id', to: 'public/api/v1/portals/chat_histories#update'
   delete 'hc/:slug/chat/history/:id', to: 'public/api/v1/portals/chat_histories#destroy'
+  # Dali Soporte por canales (docs/dali_soporte_canales_plan.md C1)
+  get 'hc/:slug/chat/channels', to: 'public/api/v1/portals/chat_channels#index'
+  post 'hc/:slug/chat/channels/code', to: 'public/api/v1/portals/chat_channels#code'
+  delete 'hc/:slug/chat/channels/:id', to: 'public/api/v1/portals/chat_channels#destroy'
   post 'hc/:slug/chat/company', to: 'public/api/v1/portals/chat_companies#update' # cambiar de empresa
   post 'hc/:slug/chat/restart', to: 'public/api/v1/portals/chats#restart' # «Nueva conversación»
 

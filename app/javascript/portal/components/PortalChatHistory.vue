@@ -123,7 +123,11 @@ export default {
       }
     },
     detail(chat) {
-      return [chat.company_name, chat.has_case && this.t('chat_history_case')]
+      return [
+        chat.channel,
+        chat.company_name,
+        chat.has_case && this.t('chat_history_case'),
+      ]
         .filter(Boolean)
         .join(' · ');
     },

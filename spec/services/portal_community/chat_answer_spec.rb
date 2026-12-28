@@ -43,6 +43,23 @@ RSpec.describe PortalCommunity::ChatAnswer do
     end).to have_been_made
   end
 
+  it 'a un saludo contesta el saludo, sin artículo y sin llamar a OpenAI; con pregunta sí busca' do
+    hello = I18n.t('portal_community.chat.greeting', agent: 'Dali Soporte')
+    ['Hola', '¡Hola, buenas tardes!', 'Buen día'].each do |text|
+      expect(described_class.new(portal: portal).answer(text)).to have_attributes(content: hello,
+                                                                                  article_ids: [])
+    end
+    expect(a_request(:post, openai)).not_to have_been_made
+    reply_with(answer: 'ok', article_ids: [billing.id], answered: true)
+    expect(described_class.new(portal: portal).answer('Hola, ¿cómo timbro una factura?').article_ids).to eq([billing.id])
+  end
+
+  it 'no enseña el número interno de un artículo: dice su título' do
+    reply_with(answer: "El artículo #{billing.id} lo explica; el artículo 29 de la ley, no.", article_ids: [billing.id], answered: true)
+    expect(described_class.new(portal: portal).answer('¿Cómo timbro una factura?').content)
+      .to start_with('El artículo «Facturación electrónica» lo explica; el artículo 29 de la ley, no.')
+  end
+
   it 'pide formato Markdown y marca el artículo abierto' do
     reply_with(answer: 'ok', article_ids: [billing.id], answered: true)
     described_class.new(portal: portal).answer('¿y esto dónde lo veo?', article: billing)

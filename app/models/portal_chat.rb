@@ -6,6 +6,7 @@ class PortalChat < ApplicationRecord
   # Agente de soporte · F9: de qué empresa se habla y la revisión en curso (docs/agente_soporte_plan.md).
   belongs_to :support_account, class_name: 'Account', optional: true
   belongs_to :support_session, optional: true
+  belongs_to :conversation, optional: true # si llegó por un canal (docs/dali_soporte_canales_plan.md C2)
   has_many :messages, -> { order(:created_at, :id) }, class_name: 'PortalChatMessage', dependent: :delete_all,
                                                       inverse_of: :portal_chat
 
@@ -31,6 +32,9 @@ class PortalChat < ApplicationRecord
   def current_history(list = messages.to_a)
     list.reverse.take_while { |message| [nil, support_account_id].include?(message.support_account_id) }.reverse
   end
+
+  # 'WhatsApp', 'Telegram'… si llegó por un canal; nil si fue en el Centro de ayuda.
+  def channel_name = conversation && SupportChannelLink.channel_name(conversation.inbox)
 
   # La plática completa para el equipo (E3), para ponerla en su caso.
   def team_url

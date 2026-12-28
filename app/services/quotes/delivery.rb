@@ -27,6 +27,13 @@ class Quotes::Delivery
     raise Error, e.record.errors.full_messages.join(', ')
   end
 
+  # Por dónde se manda (también lo lee la revisión de soporte, Support::Checks::Rules::Quotes).
+  def latest_conversation
+    conversations = @quote.account.conversations.where(contact_id: @quote.contact_id)
+    conversations.where(status: %i[open pending]).order(last_activity_at: :desc).first ||
+      conversations.order(last_activity_at: :desc).first
+  end
+
   private
 
   def pdf_blob
@@ -36,12 +43,6 @@ class Quotes::Delivery
   rescue Quotes::Pdf::Error, ActiveStorage::Error => e
     Rails.logger.warn("[Quotes::Delivery] PDF de #{@quote.id}: #{e.message}")
     nil
-  end
-
-  def latest_conversation
-    conversations = @quote.account.conversations.where(contact_id: @quote.contact_id)
-    conversations.where(status: %i[open pending]).order(last_activity_at: :desc).first ||
-      conversations.order(last_activity_at: :desc).first
   end
 
   # En el idioma de la cuenta: desde un agente (Sidekiq) no hay idioma de la pantalla y salía en inglés.

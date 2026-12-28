@@ -13,6 +13,10 @@ class PortalCommunity::ChatAnswer < Cases::Ai::BaseService
   CONTEXT_CHARS = 16_000
   HISTORY_TURNS = 3
   MAX_TOKENS = 700
+  # Solo un saludo, sin pregunta: se saluda sin buscar artículos ni llamar a OpenAI.
+  GREETING = /\A[\s¿?¡!.,]*(?:(?:hola+|holi|buen(?:os|as)?|d[ií]as?|tardes|noches|qu[eé]\s+tal|saludos|
+              hello|hi|hey|good\s+(?:morning|afternoon|evening))[\s¿?¡!.,]*)+\z/xi
+  ARTICLE_NUMBER = /(art[ií]culo|article)\s+[\[#]?(\d+)\]?/i
 
   def initialize(portal:)
     super(account: portal.account)
@@ -25,8 +29,10 @@ class PortalCommunity::ChatAnswer < Cases::Ai::BaseService
   # artículos que ya citaron; si no queda ninguno distinto, se dice que no hay otra respuesta.
   def answer(question, history: [], article: nil, rejected: [])
     @rejected = rejected
+    return greeting if question.to_s.match?(GREETING)
+
     hits = search(question, article)
-    return(rejected.any? ? no_other : not_found) if hits.empty?
+    return nothing_found if hits.empty?
 
     @open_article_id = article&.id if hits.first.article.id == article&.id
 
@@ -60,9 +66,17 @@ class PortalCommunity::ChatAnswer < Cases::Ai::BaseService
   def result_from(data, hits)
     cited = Array(data['article_ids']).map(&:to_i) & hits.map { |hit| hit.article.id }
     answered = data['answered'] != false
-    content = data['answer'].to_s.strip
+    content = without_numbers(data['answer'].to_s.strip, hits)
     main = hits.find { |hit| hit.article.id == cited.first }&.article if answered
     Result.new(content: with_article_link(content, main), article_ids: cited, answered: answered)
+  end
+
+  # «El artículo 463»: ese número es interno; se dice su título.
+  def without_numbers(content, hits)
+    titles = hits.to_h { |hit| [hit.article.id, hit.article.title] }
+    content.gsub(ARTICLE_NUMBER) do
+      titles[Regexp.last_match(2).to_i] ? "#{Regexp.last_match(1)} «#{titles[Regexp.last_match(2).to_i]}»" : Regexp.last_match(0)
+    end
   end
 
   # Cierra la respuesta con la liga al artículo de donde salió (el primero citado), si el modelo no la puso ya.
@@ -74,6 +88,10 @@ class PortalCommunity::ChatAnswer < Cases::Ai::BaseService
 
     "#{content}\n\n#{I18n.t('portal_community.chat.read_more', link: "[#{article.title}](#{url})")}"
   end
+
+  def greeting = Result.new(content: I18n.t('portal_community.chat.greeting', agent: @portal.chat_agent_name), article_ids: [], answered: true)
+
+  def nothing_found = @rejected.any? ? no_other : not_found
 
   def not_found = Result.new(content: I18n.t('portal_community.chat.not_found'), article_ids: [], answered: false)
 
@@ -99,6 +117,7 @@ class PortalCommunity::ChatAnswer < Cases::Ai::BaseService
       - Si el visitante pregunta por «esto», «aquí» o «este artículo», se refiere al ARTÍCULO ABIERTO (si viene marcado).
       - Si vienen RESPUESTAS QUE NO LE SIRVIERON, el visitante ya las vio y dijo que no le sirvieron: no las repitas ni
         las resumas; contesta desde otro artículo u otro ángulo. Si los artículos no traen nada distinto, dilo y pon "answered": false.
+      - El número entre corchetes de cada artículo es interno: va solo en "article_ids"; en tu respuesta di su título.
       - Nunca pidas contraseñas, tarjetas ni otros datos personales.
       - Contesta en el idioma de la pregunta. #{ContactTrackings::CustomerTone::RULE}
       Devuelve SOLO JSON: {"answer": "tu respuesta", "article_ids": [ids de los artículos que usaste], "answered": true o false}

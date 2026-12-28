@@ -124,7 +124,7 @@ RSpec.describe PortalCommunity do
       expect(turn_on(portal, limits: { questions_per_visitor: '50', questions_per_portal: 0, max_question: 99_999,
                                        cases_per_visitor: '' })).to be(true)
       expect(portal.reload.community['limits']).to eq('questions_per_visitor' => 50, 'questions_per_portal' => 1,
-                                                      'max_question' => 2000, 'cases_per_visitor' => 5)
+                                                      'max_question' => 2000, 'cases_per_visitor' => 5, 'questions_per_guest' => 10)
     end
   end
 end

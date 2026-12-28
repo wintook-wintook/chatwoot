@@ -14,6 +14,7 @@
 import CommunityAPI from '../api/community';
 import CommunityIdentify from './CommunityIdentify.vue';
 import PortalChatHistory from './PortalChatHistory.vue';
+import PortalChatChannels from './PortalChatChannels.vue';
 import PortalChannelTest from './PortalChannelTest.vue';
 import MessageFormatter from 'shared/helpers/MessageFormatter';
 
@@ -24,7 +25,12 @@ const hashChatId = () =>
   Number((window.location.hash.match(CHAT_HASH) || [])[1]) || null;
 
 export default {
-  components: { CommunityIdentify, PortalChatHistory, PortalChannelTest },
+  components: {
+    CommunityIdentify,
+    PortalChatHistory,
+    PortalChatChannels,
+    PortalChannelTest,
+  },
   props: {
     portalSlug: { type: String, required: true },
     articleSlug: { type: String, default: '' },
@@ -565,6 +571,12 @@ export default {
         :version="historyVersion"
         @open="openChat"
         @removed="onRemoved"
+      />
+      <PortalChatChannels
+        v-if="companies.length"
+        :portal-slug="portalSlug"
+        :t="t"
+        :agent-name="agentName"
       />
     </aside>
     <div

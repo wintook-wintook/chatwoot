@@ -23,6 +23,8 @@ import BotConfiguration from './components/BotConfiguration.vue';
 import UnoapiConfiguration from './settingsPage/UnoapiConfiguration.vue';
 import WhatsappCallsPage from './settingsPage/WhatsappCallsPage.vue'; // diag/llamadas_whatsapp
 import WhatsappHealthPage from './settingsPage/WhatsappHealthPage.vue'; // diag/waba
+import DaliSupportPage from './settingsPage/DaliSupportPage.vue';
+import DaliSupportAPI from 'dashboard/api/daliSupport';
 import WhatsappReauthorize from './channels/whatsapp/Reauthorize.vue'; // diag/waba F3
 import { FEATURE_FLAGS } from '../../../../featureFlags';
 import SenderNameExamplePreview from './components/SenderNameExamplePreview.vue';
@@ -52,6 +54,7 @@ export default {
     UnoapiConfiguration,
     WhatsappCallsPage,
     WhatsappHealthPage,
+    DaliSupportPage,
     WhatsappReauthorize,
   },
   mixins: [inboxMixin],
@@ -60,6 +63,7 @@ export default {
   },
   data() {
     return {
+      daliSupport: null, // Dali Soporte por canales (C4)
       avatarFile: null,
       avatarUrl: '',
       greetingEnabled: true,
@@ -244,6 +248,16 @@ export default {
           },
         ];
       }
+      // Dali Soporte por canales (C4): solo si el servidor dice que en esta bandeja aplica. Va al final: llega después y no mueve a las demás.
+      if (this.daliSupport) {
+        visibleToAllChannelTabs = [
+          ...visibleToAllChannelTabs,
+          {
+            key: 'daliSupport',
+            name: this.$t('INBOX_MGMT.DALI_SUPPORT.TAB'),
+          },
+        ];
+      }
       return visibleToAllChannelTabs;
     },
     currentInboxId() {
@@ -356,7 +370,19 @@ export default {
     onTabChange(selectedTabIndex) {
       this.selectedTabIndex = selectedTabIndex;
     },
+    async fetchDaliSupport() {
+      const inboxId = this.currentInboxId;
+      this.daliSupport = null;
+      try {
+        const { data } = await DaliSupportAPI.show(inboxId);
+        if (inboxId === this.currentInboxId && data.available)
+          this.daliSupport = data;
+      } catch (e) {
+        // Sin permiso o sin respuesta: la pestaña no sale.
+      }
+    },
     fetchInboxSettings() {
+      this.fetchDaliSupport();
       this.selectedTabIndex = 0;
       this.selectedAgents = [];
       this.$store.dispatch('agents/get');
@@ -942,6 +968,13 @@ export default {
     </div>
     <div v-if="selectedTabKey === 'whatsappHealth'">
       <WhatsappHealthPage :inbox="inbox" @goToTab="goToTab" />
+    </div>
+    <div v-if="selectedTabKey === 'daliSupport'">
+      <DaliSupportPage
+        :inbox="inbox"
+        :initial="daliSupport"
+        @change="daliSupport = $event"
+      />
     </div>
   </div>
 </template>

@@ -26,7 +26,11 @@ module Assistant::SupportToolDefinitions
          'calls (inbox opcional): por qué no entra o no suena una llamada de WhatsApp; surveys con conversation o ticket: ' \
          'por qué no se mandó la encuesta; collections con ' \
          'customer: por qué no se le cobró a un cliente o su saldo; prospecting con ' \
-         'campaign o customer: correos de prospección que no salen o rebotan, la lista que subió) y ' \
+         'campaign o customer: correos de prospección que no salen o rebotan, la lista que subió; quotes con quote o ' \
+         'customer: cotización que no se manda, no llega, sin PDF o que no deja editar; contracts con contract o customer: ' \
+         'no avisó que vencía, no se renovó; client_portal con customer: el cliente no entra a su portal o no ve algo ahí; ' \
+         'drive (file_name o customer): no se suben o no aparecen archivos del expediente; field con ticket o person: la ' \
+         'visita no le llega o no le aparece al técnico, no deja terminar la orden) y ' \
          'conversation (con conversation: TODO lo que tocó esa conversación de una vez —sus ' \
          'mensajes, agente IA, campaña, automatizaciones, canal, cita y casos—; úsalo cuando señalen un error en una conversación) y ' \
          'scheduled (mensajes programados: no salió, no llegó, se quedó a medias; con conversation si la dijo) y visibility (por qué ' \
@@ -47,15 +51,18 @@ module Assistant::SupportToolDefinitions
            source: { type: 'string', description: 'knowledge: la fuente (Doc, hoja) o la conexión al ERP, por nombre' },
            meeting: { type: 'string', description: 'calendar: la tarea agendada (título o id)' },
            coworker: { type: 'string', description: 'calendar: el compañero cuyo calendario no ve (nombre)' },
-           rules_module: { type: 'string', enum: %w[tickets portal funnel calls surveys collections prospecting],
+           rules_module: { type: 'string', enum: Assistant::SupportMoreChecks::SUPPORT_MODULE_RULES.keys,
                            description: 'module_rules: el módulo' },
-           ticket: { type: 'string', description: 'module_rules tickets / surveys, visibility: número o folio del caso' },
+           ticket: { type: 'string', description: 'module_rules tickets / surveys / field, visibility: número o folio del caso u orden' },
+           quote: { type: 'string', description: 'module_rules quotes: folio de la cotización (COT-0001)' },
+           contract: { type: 'string', description: 'module_rules contracts: el concepto del contrato' },
            view: { type: 'string', description: 'visibility: el nombre del filtro guardado o carpeta' },
-           customer: { type: 'string', description: 'collections: el cliente de la cartera; prospecting: el prospecto (nombre o correo)' },
+           customer: { type: 'string', description: 'collections: el cliente de la cartera; prospecting: el prospecto (nombre o correo); quotes, ' \
+                                                    'contracts, client_portal, drive: el cliente' },
            article: { type: 'string', description: 'module_rules portal: título (o id) del artículo' },
-           person: { type: 'string', description: 'access: el compañero que no puede entrar (nombre o correo)' },
+           person: { type: 'string', description: 'access: el compañero que no puede entrar (nombre o correo); field: el técnico' },
            import_kind: { type: 'string', enum: %w[contacts receivables demo], description: 'import: qué importó, si lo dijo' },
-           file_name: { type: 'string', description: 'files: el archivo que no sube (nombre.ext)' },
+           file_name: { type: 'string', description: 'files: el archivo que no sube (nombre.ext); drive: el que no aparece' },
            size_mb: { type: 'number', description: 'files: su tamaño en MB, si lo dijo' },
            place: { type: 'string', enum: %w[chat document field], description: 'files: conversación, expediente/portal o evidencia de campo' },
            channel: { type: 'string', enum: %w[whatsapp email sms], description: 'files: el canal, si era para mandarlo a un cliente' },

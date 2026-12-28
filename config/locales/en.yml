@@ -932,6 +932,31 @@ en:
       session: 'Check'
       automatic: 'Raised automatically: the check found a system failure (not the user).'
       also_affects: 'Also affects %{company} (%{user}).'
+    investigator:
+      errors:
+        no_company: 'Only support cases that say which company they belong to can be investigated.'
+        limit: "Today's spending limit was reached. Try again tomorrow."
+        not_ready: 'The investigator is missing its read-only database user on this server. Let development know.'
+        ai_unavailable: 'The AI did not answer. Try again in a few minutes.'
+        closed: 'The case is closed: reopen it to investigate.'
+        failed: 'The investigation stopped because of a failure. You can request it again.'
+      note:
+        title: '**Automatic investigation**'
+        cause: 'Likely cause'
+        confidence:
+          alta: 'high confidence'
+          media: 'medium confidence'
+          baja: 'low confidence: confirm before acting'
+          sin_causa: 'cause not found'
+        next:
+          configuracion: 'What to do: change the settings'
+          dato: 'What to do: fix a record'
+          codigo: 'What to do: send it to development'
+          preguntar: 'What to do: ask the customer'
+        evidence: 'Evidence'
+        discarded: 'Ruled out'
+        row: 'table %{table}, id %{id}'
+        footer: '_Written by AI after reading the company data and the code. It changed nothing and did not notify the customer._'
   whatsapp_health:
     only_cloud: 'Diagnostics are only for WhatsApp Cloud inboxes.'
     reconnect:

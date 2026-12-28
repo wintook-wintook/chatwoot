@@ -1,5 +1,46 @@
 {
   "INBOX_MGMT": {
+    "DALI_SUPPORT": {
+      "TAB": "Dali Soporte",
+      "TITLE": "{agent} replies in this inbox",
+      "SUBTITLE": "The same agent as the Help Center chat, through this channel.",
+      "ON": "Active",
+      "OFF": "Off",
+      "ACTIVATE": "Activate",
+      "DEACTIVATE": "Deactivate",
+      "ACTIVATED": "{agent} now replies in this inbox.",
+      "DEACTIVATED": "{agent} stopped replying in this inbox.",
+      "ACTIVATED_BY": "Activated by {name} on {date}",
+      "DEACTIVATED_BY": "Deactivated by {name} on {date}",
+      "SAVE_ERROR": "Could not save. Try again.",
+      "UNLINKED": "{name} is no longer linked through this channel.",
+      "BLOCKED": {
+        "AGENT": "This inbox is handled by the AI Agent \"{name}\". Remove it from here so Dali Soporte can reply.",
+        "BOT": "This inbox has an external bot connected ({name}). Disconnect it so Dali Soporte can reply.",
+        "ERP": "This inbox is handled by the collections bot \"{name}\". Turn it off here so Dali Soporte can reply."
+      },
+      "CHAT_OFF": "The chat of Dali's Help Center is off. Turn it on in Help Center › Community › Chat.",
+      "HOW": {
+        "LINKED": "For people who linked their user, it checks their account with their permissions.",
+        "GUESTS": "For everyone else, it replies only with the guides and explains how to link.",
+        "PEOPLE": "If someone from the team writes in the conversation, or the person asks to talk to someone, it stops replying there until it is resolved.",
+        "OFF": "When you deactivate it, it stops replying right away. Nothing is deleted: links and chats are kept.",
+        "ONLY_SUPPORT": "We recommend using an inbox only for support."
+      },
+      "LINKS": {
+        "TITLE": "Linked people: {count}",
+        "SUBTITLE": "Questions today through this inbox: {count}",
+        "EMPTY": "No one has linked their user yet.",
+        "WHY": "Once linked, {agent} knows who is writing and can check their account.",
+        "HOW": "Each person gets their code in the Help Center, under \"Use on your channels\", and sends it to this channel.",
+        "OPEN": "Go to the Help Center for my code",
+        "LAST": "last used {date}",
+        "UNLINK": "Unlink",
+        "ASK": "Unlink?",
+        "YES": "Yes, unlink",
+        "CANCEL": "Cancel"
+      }
+    },
     "HEADER": "Inboxes",
     "SORT_IN_MENU": "Sort in the menu",
     "DESCRIPTION": "A channel is the mode of communication your customer chooses to interact with you. An inbox is where you manage interactions for a specific channel. It can include communications from various sources such as email, live chat, and social media.",

@@ -6,6 +6,7 @@ import { useAlert } from 'dashboard/composables';
 import { useStoreGetters, useStore } from 'dashboard/composables/store';
 import { useRoute } from 'dashboard/composables/route';
 import { useI18n } from 'dashboard/composables/useI18n';
+import { frontendURL } from 'dashboard/helper/URLHelper';
 import CaseTypesAPI from 'dashboard/api/caseTypes';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 
@@ -24,6 +25,14 @@ const chatAvailable = computed(() =>
 const isDaliPortal = computed(() =>
   Boolean(portal.value && portal.value.dali_portal)
 );
+// Las bandejas donde contesta Dali Soporte (docs/dali_soporte_canales_plan.md C4); se activa en cada bandeja.
+const daliChannels = computed(
+  () => (portal.value && portal.value.dali_channels) || []
+);
+const inboxUrl = inbox =>
+  frontendURL(
+    `accounts/${route.params.accountId}/settings/inboxes/${inbox.id}`
+  );
 
 const ticketsAvailable = computed(() =>
   Boolean(portal.value && portal.value.tickets_available)
@@ -48,6 +57,7 @@ const LIMITS = {
   questions_per_portal: { default: 300, min: 1, max: 20000 },
   max_question: { default: 500, min: 100, max: 2000 },
   cases_per_visitor: { default: 5, min: 1, max: 50 },
+  questions_per_guest: { default: 10, min: 1, max: 100 },
 };
 const LIMIT_DEFAULTS = Object.fromEntries(
   Object.entries(LIMITS).map(([name, limit]) => [name, limit.default])
@@ -108,10 +118,11 @@ const caseLocked = computed(
 const caseModes = computed(() =>
   isDaliPortal.value ? ['internal'] : CASE_MODES
 );
-// El tope de casos solo se ve con el caso prendido.
+// El tope de casos solo se ve con el caso prendido; el de quien no se vinculó, solo en Dali (es el que contesta por canales).
 const visibleLimits = computed(() =>
   Object.entries(LIMITS)
     .filter(([name]) => name !== 'cases_per_visitor' || form.case.enabled)
+    .filter(([name]) => name !== 'questions_per_guest' || isDaliPortal.value)
     .map(([name, limit]) => ({ name, ...limit }))
 );
 const caseIncomplete = computed(
@@ -283,6 +294,29 @@ async function save() {
             />
             <span class="text-xs text-slate-600 dark:text-slate-400">
               {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.AGENT_NAME.HELP') }}
+            </span>
+          </div>
+          <div
+            v-if="form.chat && isDaliPortal"
+            class="flex flex-col gap-1 ml-6"
+            data-test="community-channels"
+          >
+            <span class="text-sm font-medium">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHANNELS.LABEL') }}
+            </span>
+            <span v-if="!daliChannels.length" class="text-sm">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHANNELS.NONE') }}
+            </span>
+            <router-link
+              v-for="inbox in daliChannels"
+              :key="inbox.id"
+              :to="inboxUrl(inbox)"
+              class="text-sm text-woot-600 hover:underline"
+            >
+              {{ inbox.name }} · {{ inbox.channel }}
+            </router-link>
+            <span class="text-xs text-slate-600 dark:text-slate-400">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.CHANNELS.HELP') }}
             </span>
           </div>
           <div v-if="form.chat" class="flex flex-col gap-1 ml-6">

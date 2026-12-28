@@ -262,7 +262,8 @@
             "questions_per_visitor": "Questions per person per day (1–500)",
             "questions_per_portal": "Questions for the whole portal per day (1–20,000)",
             "max_question": "Maximum question length, in characters (100–2,000)",
-            "cases_per_visitor": "Cases per person per day (1–50)"
+            "cases_per_visitor": "Cases per person per day (1–50)",
+            "questions_per_guest": "On WhatsApp or Telegram, questions per day from people who have not linked their user (1–100)"
           },
           "DALI_LEARNS": {
             "LABEL": "Dali learns from the community",
@@ -276,6 +277,11 @@
             "chat": "Chat",
             "cases": "Cases",
             "limits": "Limits"
+          },
+          "CHANNELS": {
+            "LABEL": "Also replies through",
+            "HELP": "Turn it on in Settings › Inboxes › the inbox › Dali Soporte.",
+            "NONE": "No inbox yet."
           },
           "AGENT_NAME": {
             "LABEL": "Name of who answers",
@@ -727,6 +733,7 @@
         "BACK": "Back",
         "NOT_FOUND": "That chat does not exist or was deleted.",
         "SESSION": "Checked: {problem}",
+        "CONVERSATION": "Came through {channel}: view conversation #{id}",
         "NO_FINDINGS": "No problems found."
       },
       "SOLUTIONS": {

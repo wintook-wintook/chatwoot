@@ -284,6 +284,17 @@ RSpec.describe Assistant::SupportTools do
       expect(report['target']).to eq('El filtro «Mis urgentes»')
     end
 
+    it 'una cotización por su folio, aunque la IA la mande como algo que no aparece (F8)' do
+      quote = account.quotes.create!(contact: create(:contact, account: account, name: 'Mario'), assignee: admin)
+      args = { 'checks' => ['visibility'], 'problem' => "no encuentro la cotización #{quote.folio.downcase}" }
+      expect(run('support_check', args)[:result][:reports].first['target']).to eq("La cotización #{quote.folio}")
+
+      Assistant::SupportMoreChecks::SUPPORT_MODULE_RULES.slice('quotes', 'contracts', 'client_portal', 'drive', 'field').each_key do |key|
+        report = run('support_check', { 'checks' => ['module_rules'], 'rules_module' => key, 'problem' => 'x' })[:result][:reports].first
+        expect(report).to include('check' => 'module_rules'), key
+      end
+    end
+
     it 'los botones «Revisa a fondo» son del canal que nombró' do
       reports = [Support::Report.new(check: 'channel',
                                      findings: [overview('Ventas', 'Correo'), overview('Bot', 'Telegram'),

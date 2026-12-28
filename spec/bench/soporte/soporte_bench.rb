@@ -76,6 +76,13 @@ RSpec.describe 'Banco de soporte' do # rubocop:disable RSpec/DescribeClass, RSpe
 
   def conversation_in(inbox) = create(:conversation, account: account, inbox: inbox)
 
+  def quote_for(contact, **attrs)
+    account.quotes.create!(contact: contact, assignee: admin, **attrs).tap do |quote|
+      quote.items.create!(account: account, description: 'Servicio', quantity: 1, unit_price: 100, position: 0)
+      quote.recalculate!
+    end
+  end
+
   def failed_message(conversation, error)
     create(:message, account: account, inbox: conversation.inbox, conversation: conversation, message_type: :outgoing, status: :failed,
                      content_attributes: { external_error: error })
@@ -126,7 +133,7 @@ RSpec.describe 'Banco de soporte' do # rubocop:disable RSpec/DescribeClass, RSpe
       SoporteBench.usage = { calls: 0, input: 0, usd: 0.0 }
     end
 
-    # Lo mismo que hace ChatsController#dali_reply.
+    # Lo mismo que hace PortalCommunity::ChatReply.
     def ask(chat, user, text)
       chat.reload
       history = chat.current_history
