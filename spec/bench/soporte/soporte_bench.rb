@@ -133,7 +133,7 @@ RSpec.describe 'Banco de soporte' do # rubocop:disable RSpec/DescribeClass, RSpe
       SoporteBench.usage = { calls: 0, input: 0, usd: 0.0 }
     end
 
-    # Lo mismo que hace ChatsController#dali_reply.
+    # Lo mismo que hace PortalCommunity::ChatReply.
     def ask(chat, user, text)
       chat.reload
       history = chat.current_history

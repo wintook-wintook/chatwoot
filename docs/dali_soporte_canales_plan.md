@@ -1,6 +1,7 @@
 # Dali Soporte por WhatsApp, Telegram y otros canales — plan (F9)
 
-Versión 1.0 · 28/12/2026 · **Solo plan: nada programado** · D16–D19 confirmadas; D20–D24 por confirmar
+Versión 1.0 · 28/12/2026 · D16–D24 confirmadas (28/12/2026) · **C0 hecha**
+Rama: `feat/dali_soporte_canales` (sale de `feat/soporte_mas_modulos`)
 Continúa: `soporte_eficiente_plan.md`
 
 ## 1. Qué se quiere
@@ -34,7 +35,7 @@ Que el agente que contesta en el Centro de ayuda conteste también por la bandej
 | Quien piensa | `PortalCommunity::DaliAnswer`: recibe portal, plática y usuario | tal cual |
 | Solo guías | `PortalCommunity::ChatAnswer` | tal cual, para quien no está vinculado |
 | La plática | `PortalChat` + `PortalChatMessage`; «Pláticas», reporte e historial salen de ahí | falta ligarla a la conversación |
-| Guardar y contestar | dentro de `ChatsController#answer_and_save` / `dali_reply` | hay que sacarlo a un servicio para no tener dos copias |
+| Guardar y contestar | `PortalCommunity::ChatReply` (salió de `ChatsController` en C0) | tal cual |
 | Botones | mensajes `input_select`: WhatsApp, Telegram y Messenger ya los pintan | sí; en los demás, lista numerada |
 | Un solo agente a la vez | `Message#analyze_for_active_trackings` decide el orden | Dali Soporte entra ahí |
 | Varios mensajes seguidos | `Motor2::ReplyJob` espera y contesta solo el último | mismo patrón, juntando los que mandó |
@@ -140,14 +141,14 @@ También calla si alguien del equipo le escribe al cliente, aunque nadie lo haya
 
 ## 8. Decisiones
 
-Confirmadas (28/12/2026):
+Todas confirmadas (28/12/2026), las de abajo como se recomendaron:
 
 - **D16** Se vincula con un código sacado del Centro de ayuda.
 - **D17** Sin vincular: solo guías.
 - **D18** Solo bandejas de la cuenta de Kontrolya.
 - **D19** Sin arreglos por el canal.
 
-Por confirmar (la recomendada en **[negritas]**):
+Con lo elegido en **[negritas]**:
 
 - **D20 · Cuánto dura la vinculación.** **[90 días sin uso y se pide otra vez]**; o para siempre.
 - **D21 · Cuándo vuelve Dali después de una persona.** **[Cuando se resuelve la conversación y el cliente escribe de nuevo]**; o a las 24 horas.
@@ -188,3 +189,16 @@ Sale apagado: hasta activar una bandeja no cambia nada.
 ## 11. Lo que necesito para C5
 
 Un bot de Telegram y un número de WhatsApp de prueba en la cuenta de Kontrolya, y un tope de gasto para las pláticas reales.
+
+## 12. Registro
+
+### C0 · Contestar sin navegador (28/12/2026) — hecha
+
+- **Qué se hizo:** guardar la pregunta, contestarla, guardar la respuesta y levantar el caso salió de `ChatsController` a
+  `PortalCommunity::ChatReply` (`answer`, `try_again`). El tope diario quedó en `PortalCommunity::Limiter.chat_exceeded?`.
+- **Cómo funciona:** recibe portal, plática, usuario (o nadie) y zona horaria. Con usuario en el portal de Dali contesta `DaliAnswer`; sin
+  usuario, solo las guías. No sabe por dónde llegó la pregunta.
+- **Qué cambia para quien usa el chat:** nada.
+- **Pruebas:** las del chat, sus casos y servicios pasan, más 3 nuevas. Fallan 5 de artículos y categorías porque en este servidor no está
+  compilado `portal.js` para pruebas (`public/packs-test`); no es de este cambio.
+- **Cómo pedírselo al Asistente:** no aplica todavía; no hay nada nuevo que pedir.
