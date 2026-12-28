@@ -6,14 +6,15 @@
 #
 #   UnitSales::AgentSearch.new(account, type_ids: [3]).call(words: 'troca gris', price: { 'max' => 250_000 },
 #                                                           ranges: { 'year' => { 'min' => 2020 } }, sort: 'cheapest')
-#   también: type (nombre del tipo), offset y limit (3; hasta 20)
-#   → { units: [InventoryUnit…], total: 4, relaxed: [] | ['precio hasta 300000'], unknown: ['ferrari'] }
+#   también: type (nombre del tipo), except (ids que ya se le dieron), offset, limit (3; hasta 20) y similar: false (solo lo
+#   que pidió, sin aflojar)
+#   → { units: [InventoryUnit…], total: 4, left: 4 (sin los de except), relaxed: [] | ['precio hasta 300000'],
+#       unknown: ['ferrari'], corrected: { 'toyta' => 'toyota' } }
+# 2026-12-24: plurales, género y faltas de dedo (UnitSales::Words); lo parecido debe compartir algo de lo que pidió: si lo
+# único que dijo no existe, no hay parecido (antes salían las primeras del inventario). De una ya vendida, las de su clase.
 class UnitSales::AgentSearch
-  # Palabras que no dicen qué unidad busca.
-  STOP = %w[de del la las el los lo un una uno unos unas y o con sin en que para por a al me mi mis tu tus su sus se
-            tienen tienes tiene hay algo alguna alguno algun busco buscando quiero quisiera ocupo necesito interesa
-            precio precios color colores modelo marca ano anio tipo mas menos barato barata caro cara nuevo nueva
-            disponible disponibles venta vendes venden informes info favor gracias hola buenas buenos dias tardes].freeze
+  include UnitSales::AgentWords
+
   RELAX = 1.2
   YEAR_SLACK = 2
   SEARCHABLE = "translate(lower(inventory_units.title || ' ' || inventory_units.values::text), 'áéíóúüñ', 'aeiouun')"
@@ -30,13 +31,19 @@ class UnitSales::AgentSearch
   def call(params = {})
     params = params.to_h.symbolize_keys
     query = query_for(params)
-    relaxed = []
-    scope = relation(query)
-    scope, relaxed = loosen(query) if scope.none?
+    scope, relaxed = matching(query, params[:similar] != false)
     limit = (params[:limit] || 3).to_i.clamp(1, 20) # 20: «mándame todo el inventario» (Motor2::Skills::Units::LIST_MAX)
-    { units: sorted(scope, params[:sort]).offset(params[:offset].to_i).limit(limit).to_a, total: scope.count,
-      relaxed: relaxed, unknown: query[:unknown], gone: query[:gone], types: query[:types] }
+    fresh = params[:except].present? ? scope.where.not(id: params[:except]) : scope
+    { units: sorted(fresh, params[:sort]).offset(params[:offset].to_i).limit(limit).to_a, total: scope.count, left: fresh.count,
+      relaxed: relaxed }.merge(query.slice(:unknown, :gone, :types, :corrected))
   end
+
+  # Lo que cumple o, si no hay y se vale, lo más parecido.
+  def matching(query, similar)
+    scope = relation(query)
+    scope.none? && similar ? loosen(query) : [scope, []]
+  end
+  private :matching
 
   def self.plain(text) = I18n.transliterate(text.to_s).downcase.gsub(/[^a-z0-9.]+/, ' ').squish
 
@@ -47,64 +54,19 @@ class UnitSales::AgentSearch
                                                ranges: params[:ranges].to_h.transform_values { |range| clean_range(range) }.compact_blank)
   end
 
-  # Lo que dijo, en: tipos, valores por sinónimo («troca» → Pick up), palabras sueltas y las que no existen en el inventario.
-  def parse(words, type)
-    text = " #{self.class.plain(words)} "
-    chosen = types_named(text, type)
-    values = []
-    @types.flat_map(&:fields).each { |field| text = take_values(text, field, values) }
-    tokens = tokens_of(text)
-    unknown = tokens.reject { |w| anywhere?(w) }
-    gone = (tokens - unknown).reject { |w| anywhere?(w, InventoryUnit.available) }
-    { types: chosen, values: values.uniq, tokens: tokens, unknown: unknown, gone: gone }
-  end
-
-  def tokens_of(text) = text.split.reject { |w| STOP.include?(w) || w.size < 2 }.uniq.map { |w| singular(w) }
-
-  # «grises» → «gris», «sedanes» → «sedan»: solo si la palabra tal cual no está en el inventario y sin la s sí (el
-  # plural general rompía cosas en el 1.0: «unos» con el modelo «Uno»).
-  def singular(word)
-    return word if word.size < 4 || anywhere?(word)
-
-    [word.delete_suffix('es'), word.delete_suffix('s')].uniq.find { |stem| stem != word && stem.size >= 3 && anywhere?(stem) } || word
-  end
-
-  # El tipo por nombre, plural o «también le dicen» (se quita del texto); sin nombrar ninguno, todos.
-  def types_named(text, type)
-    wanted = self.class.plain(type)
-    @types.select do |unit_type|
-      names = unit_type.names.map { |n| self.class.plain(n) }
-      said = names.find { |n| text.include?(" #{n} ") }
-      text.sub!(" #{said} ", ' ') if said
-      said || names.include?(wanted)
-    end
-  end
-
-  # Un valor de lista nombrado tal cual o por su sinónimo: «pick up», «troca» → «pick up».
-  def take_values(text, field, values)
-    value_words(field).each do |value, word|
-      next unless text.include?(" #{word} ")
-
-      text = text.sub(" #{word} ", ' ')
-      values << value
-    end
-    text
-  end
-
-  # [[valor, palabra]] de un campo: sus opciones y sus «también le dicen», las más largas primero.
-  def value_words(field)
-    pairs = field['options'].to_a.map { |o| [o, o] } + field['aliases'].to_h.flat_map { |value, words| Array(words).map { |w| [value, w] } }
-    pairs.map { |value, word| [self.class.plain(value), self.class.plain(word)] }.reject { |_, w| w.blank? }.sort_by { |_, w| -w.size }
-  end
-
   def anywhere?(word, scope = InventoryUnit)
-    scope.where(account_id: @account.id).exists?(["#{SEARCHABLE} LIKE ?", "%#{like(word)}%"])
+    with_word(scope.where(account_id: @account.id), word).exists?
+  end
+
+  # La palabra en masculino o femenino («camioneta blanca» con el color «Blanco»).
+  def with_word(scope, word)
+    scope.where(["#{SEARCHABLE} LIKE ANY (ARRAY[?])", UnitSales::Words.either(word).map { |form| "%#{like(form)}%" }])
   end
 
   def relation(query)
     type_ids = (query[:types].presence || @types).map(&:id)
     scope = InventoryUnit.available.where(account_id: @account.id, unit_type_id: type_ids)
-    (query[:values] + query[:tokens]).each { |word| scope = scope.where("#{SEARCHABLE} LIKE ?", "%#{like(word)}%") }
+    (query[:values] + query[:tokens]).each { |word| scope = with_word(scope, word) }
     scope = by_price(scope, query[:price])
     query[:ranges].each { |key, range| scope = by_range(scope, key, range) }
     scope
@@ -117,12 +79,19 @@ class UnitSales::AgentSearch
     steps.each do |step|
       while (note = send(step, query))
         relaxed << note
+        return [InventoryUnit.none, relaxed] unless criteria?(query)
+
         scope = relation(query)
         return [scope, relaxed] if scope.exists?
         break unless step == :drop_word
       end
     end
-    [relation(query), []]
+    [InventoryUnit.none, relaxed]
+  end
+
+  # Queda algo de lo que pidió con qué comparar (un tipo solo cuenta si la empresa vende varios).
+  def criteria?(query)
+    (query[:values] + query[:tokens]).any? || query[:price].any? || query[:ranges].any? || (query[:types].any? && @types.size > 1)
   end
 
   def steps = %i[drop_unknown widen_price widen_years drop_word]
@@ -133,8 +102,18 @@ class UnitSales::AgentSearch
     return if missing.empty?
 
     query[:tokens] -= missing
+    query[:values] |= query[:gone].filter_map { |word| category_of(word) }
     [("no hay #{query[:unknown].join(', ')}" if query[:unknown].any?),
      ("#{query[:gone].join(', ')} ya no está disponible" if query[:gone].any?)].compact.join('; ')
+  end
+
+  # La clase de la que ya se vendió (su primer campo de lista: «Pick up», «Departamento», «Campestre»): lo parecido es de esa.
+  def category_of(word)
+    unit = with_word(InventoryUnit.where(account_id: @account.id, unit_type_id: @types.map(&:id)), word).order(id: :desc).first
+    return unless unit
+
+    field = unit.unit_type.fields.find { |f| f['type'] == 'list' }
+    self.class.plain(unit.values[field['key']]).presence if field
   end
 
   def widen_price(query)
@@ -170,7 +149,7 @@ class UnitSales::AgentSearch
   end
 
   def available_with(word)
-    InventoryUnit.available.where(account_id: @account.id).where("#{SEARCHABLE} LIKE ?", "%#{like(word)}%").count
+    with_word(InventoryUnit.available.where(account_id: @account.id), word).count
   end
 
   def year_key?(key) = @types.any? { |t| (f = t.field(key)) && ContactTrackings::SheetNumbers.kind(f['label']) == :year }

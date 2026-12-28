@@ -49,8 +49,22 @@ module Motor2::Skills::ConversationFacts
   # La unidad de la que habla: la que dijo («el 2») o la última que se le ofreció.
   def focus_unit
     offered = Array(state['unidades'])
+    return if wants == 'foto' && offered.many? && !points_to_one?(offered)
+
     row = understood['sobre'] ? offered[understood['sobre'] - 1] : offered.last
     row && InventoryUnit.find_by(id: row['id'], account_id: config.account.id)
+  end
+
+  # 2026-12-24: «¿me pasas fotos?» después de una lista es en general, no de la última que se le mostró (mostrarla no es que
+  # le interese): solo si señala una («esa», «la 2», «la primera») o la nombra por lo que la distingue de las otras.
+  POINTS = /\b(es[eao]|est[eao]|aquel(la)?|primer[oa]?|segund[oa]|tercer[oa]?|[uú]ltim[oa]|(la|el|n[uú]mero)\s+\d+|(la|el)\s+de)\b/i
+
+  def points_to_one?(offered)
+    return true if @customer.match?(POINTS)
+
+    titles = offered.map { |o| UnitSales::AgentSearch.plain(o['titulo']).split.uniq }
+    said = UnitSales::AgentSearch.plain(@customer).split
+    titles.flatten.tally.any? { |word, times| word.size >= 3 && times < titles.size && said.include?(word) }
   end
 
   def focus_number

@@ -32,10 +32,26 @@ class Motor2::Skills::Knowledge < Motor2::Skills::Base
 
   # El horario de la empresa se busca aquí mismo (el modelo a veces contestaba con el de la bandeja sin buscar).
   def turn_note
+    return place_note if asks_place?
     return '' unless searchable? && @last_said.to_s.match?(DAY_RE)
 
     @hours_note ||= business_hours.presence&.then { |text| "HORARIO DEL NEGOCIO (de sus fuentes; gana sobre el de la bandeja): #{text}" }
     @hours_note || HOURS_NOTE
+  end
+
+  # 2026-12-24: «¿dónde están?» buscando «ubicación de la empresa» no encontraba la dirección y contestaba la ciudad de otra
+  # respuesta. Como el horario, se busca aquí con otras palabras (por ahora, Atención a prospectos).
+  PLACE_RE = /\b(d[oó]nde\s+(est[aá]n|se\s+ubican|se\s+encuentran|quedan|los\s+(encuentro|visito))|ubicad[oa]s|ubicaci[oó]n|
+              direcci[oó]n|domicilio|c[oó]mo\s+(llego|llegar))\b/xi
+
+  def asks_place? = config.function.is_a?(Motor2::Functions::Prospects) && @last_said.to_s.match?(PLACE_RE) && searchable?
+
+  def place_note
+    @place_note ||= business_text('dirección: dónde están ubicados, visita, mapa')
+    return '' if @place_note.blank?
+
+    "UBICACIÓN DEL NEGOCIO (de sus fuentes): #{@place_note}\nPregunta dónde están: dale la dirección completa y la liga del mapa si " \
+      'viene; si no viene la dirección, no digas otra.'
   end
 
   def tools
@@ -164,12 +180,14 @@ class Motor2::Skills::Knowledge < Motor2::Skills::Base
     @turn.evidence << "#{found[:fuente]}: #{results.to_json}" if results.any?
   end
 
-  def business_hours
-    found = search.call('horario de atención: días y horas que abren').reject { |f| f[:resultados].empty? }
-    found.each { |f| note(f, 'horario') }
+  def business_hours = business_text('horario de atención: días y horas que abren')
+
+  def business_text(question)
+    found = search.call(question).reject { |f| f[:resultados].empty? }
+    found.each { |f| note(f, question.split(':').first) }
     found.flat_map { |f| f[:resultados].map { |r| snippet(r) } }.first(2).join(' | ').first(600)
   rescue StandardError => e
-    Rails.logger.warn("[Motor2::Skills::Knowledge] horario: #{e.message}")
+    Rails.logger.warn("[Motor2::Skills::Knowledge] #{question}: #{e.message}")
     ''
   end
 

@@ -9,11 +9,12 @@
 #   - no inventa datos: lo que no está en la ficha no lo sabe.
 # Lo prende la función (Motor2::Functions::Prospects#units_skill) con:
 #   skills.units = { 'on' => true, 'type_ids' => [], 'count' => 3, 'price' => 'always|asked|advisor',
-#                    'photos' => 'cover|ask|none', 'no_match' => 'similar|advisor' }
+#                    'photos' => 'cover|ask|none', 'no_match' => 'similar|similar_ask|ask|advisor' }   (count: 1 a 20)
 #
 #   memoria: state['unidades'] = [{ 'id', 'titulo' }]  lo que se le ofreció, numerado (máx. 30)
-#            state['unidades_busqueda'] = { 'args' => {…}, 'shown' => n }  la última búsqueda (para «ver más»)
+#            state['unidades_busqueda']  la última búsqueda, para «ver más» (Motor2::Skills::UnitsPaging)
 class Motor2::Skills::Units < Motor2::Skills::Base
+  include Motor2::Skills::OfferList
   include Motor2::Skills::UnitsNotes
   include Motor2::Skills::UnitsPaging
 
@@ -44,9 +45,9 @@ class Motor2::Skills::Units < Motor2::Skills::Base
         no arrastres el color, año o precio de una búsqueda anterior si no lo repite («¿tienes jetta?» después de pedir
         blancos es «jetta», de cualquier color).
         Propón las que regrese (máximo #{count}), cada una con su título#{price_rule} y en una línea por qué le sirve.
-        Si pide TODO el inventario o todas las opciones, busca con todas: true y dale TODAS las que regrese, sin omitir
-        ninguna, un renglón por unidad (título#{price_rule}), sin «por qué le sirve»; si quedan más, dile cuántas.
-        Si regresa unidades, NUNCA digas que no hay. Si viene «se aflojó», dile primero qué no hay y que estas son lo más
+        Si pide TODO el inventario o todas las opciones, busca con todas: true. Cuando el resultado diga que uses #{MARK},
+        escribe solo la entrada y #{MARK}: el sistema pone la lista. No digas cuántas quedan: lo agrega el sistema.
+        Si regresa unidades, NUNCA digas que no hay. Si viene «no hay», dile primero qué no hay y que estas son lo más
         parecido. Lo que no venga en la ficha (garantía, historial, si acepta cambio…) no lo sabes: no lo inventes.
       - «¿Qué otras tienes?» o «ver más»: ver_mas_unidades (no repitas las que ya le diste). «El segundo», «el gris»: son de
         UNIDADES QUE YA LE OFRECISTE; para detalles o fotos de una, ver_unidad con su número. «La primera», «la otra» son de
@@ -88,28 +89,10 @@ class Motor2::Skills::Units < Motor2::Skills::Base
 
   private
 
-  def run(args, offset)
+  def run(args, except)
     finder.call(words: args['lo_que_busca'].to_s, type: args['tipo'], price: { 'min' => args['precio_min'], 'max' => args['precio_max'] },
-                ranges: ranges(args['rangos']), sort: args['orden'].to_s.presence_in(SORTS), offset: offset,
-                limit: args['todas'] ? LIST_MAX : count)
-  end
-
-  def notes(result)
-    return { nota: 'Estas cumplen lo que pidió: dáselas; no digas que no hay.' } if result[:relaxed].empty?
-
-    { nota: "Se aflojó la búsqueda (#{result[:relaxed].join('; ')}): dile que no hay exacto y que estas son lo más parecido." }
-  end
-
-  def no_match(result)
-    shown = state['unidades_busqueda'].to_h['shown'].to_i
-    return { unidades: [], nota: 'Ya le diste todas las que hay con eso: pregúntale si busca algo distinto.' } if shown.positive?
-
-    nota = if setting(:no_match) == 'advisor'
-             'No hay unidades con eso: no inventes; dile que un asesor le busca opciones y pásalo con pasar_a_humano.'
-           else
-             'No hay unidades disponibles con eso: no inventes; pregúntale si le sirve algo distinto (otro tipo, año o precio).'
-           end
-    { unidades: [], total: result[:total], nota: nota }
+                ranges: ranges(args['rangos']), sort: args['orden'].to_s.presence_in(SORTS), except: except,
+                limit: args['todas'] ? LIST_MAX : count, similar: setting(:no_match) != 'ask')
   end
 
   def detail(number)
@@ -136,6 +119,7 @@ class Motor2::Skills::Units < Motor2::Skills::Base
   def remember(units)
     offered = Array(state['unidades'])
     new_ones = units.reject { |unit| offered.any? { |o| o['id'] == unit.id } }
+    @just_offered = Array(@just_offered) | new_ones.map(&:id)
     state['unidades'] = (offered + new_ones.map { |unit| { 'id' => unit.id, 'titulo' => unit.title } }).last(MAX_OFFERED)
   end
 
@@ -218,7 +202,7 @@ class Motor2::Skills::Units < Motor2::Skills::Base
 
   def type_names = finder.types.map(&:plural_name).join(', ').presence || 'unidades'
 
-  def count = setting(:count).to_i.positive? ? setting(:count).to_i.clamp(1, 5) : 3
+  def count = setting(:count).to_i.positive? ? setting(:count).to_i.clamp(1, MAX_COUNT) : 3
 
   def finder = @finder ||= UnitSales::AgentSearch.new(config.account, type_ids: Array(setting(:type_ids)).map(&:to_i).select(&:positive?))
 end

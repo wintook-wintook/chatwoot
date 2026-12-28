@@ -545,6 +545,20 @@
     }
   },
   "READY_AGENTS": {
+    "ADVISOR": {
+      "PASS_WHEN": "¿Qué más le toca a un asesor? (opcional)",
+      "PASS_WHEN_PLACEHOLDER": "Ej. una cotización formal, un descuento, un plan de pagos, confirmar el día de su visita",
+      "PASS_WHEN_HINT": "Si el cliente pide algo de esto, el agente lo pasa. Que pida hablar con una persona o se moleste ya va incluido.",
+      "KEEP": "Al pasarlo, el agente sigue contestando hasta que el asesor le escriba",
+      "KEEP_HINT": "No se despide ni lo vuelve a pasar. En cuanto el asesor escribe, el agente se calla. Sin marcar: se despide y deja de contestar.",
+      "CONTACT_TIME": "¿Cuándo pide los datos?",
+      "CONTACT_TIME_default": "Al calificarlo, y no lo califica hasta que los dé",
+      "CONTACT_TIME_start": "Al inicio, en su primera respuesta",
+      "CONTACT_TIME_interest": "Cuando muestre interés en algo concreto",
+      "CONTACT_TIME_before": "Antes de pasarlo a un asesor o de confirmar su cita (recomendada)",
+      "CONTACT_TIME_never": "No los pide; si los da, los guarda",
+      "CONTACT_TIME_HINT": "Con las otras opciones los pide una sola vez, después de contestar lo que preguntó. Si no los da, sigue sin insistir."
+    },
     "AT_QUALIFY": {
       "ACTIONS": "Cuando el prospecto califica, ¿qué hace? (puedes marcar varias)",
       "ACTION": {
@@ -1025,6 +1039,8 @@
       "GROUP_SUPPORT": "Fuentes de soporte ({n}): casi nunca sirven para atender prospectos",
       "GROUP_EMPTY": "Sin contenido todavía ({n}): llénalas en Ajustes › Bases de conocimiento",
       "CANNED": "Respuestas predefinidas (siempre)",
+      "CANNED_EXACT": "Enviar tal cual",
+      "CANNED_EXACT_HINT": "Sin marcar: contesta con sus palabras lo que preguntó el cliente; los datos y las ligas van exactos.",
       "NO_CANNED": "Todavía no hay respuestas predefinidas: agrégalas en Catálogos › Respuestas predefinidas.",
       "NO_OTHERS": "No hay otras fuentes conectadas. Puedes agregar hojas, documentos o un foro en Ajustes › Bases de conocimiento.",
       "WHERE_HINT": "El agente recibe qué hay en cada fuente para buscar en la que corresponde. Si una descripción no es exacta, cámbiala en «¿Qué hay aquí?» de Ajustes › Bases de conocimiento.",
@@ -1060,6 +1076,9 @@
         "PHOTOS_none": "No manda fotos",
         "NO_MATCH": "Si no hay lo que busca",
         "NO_MATCH_similar": "Le ofrece lo más parecido",
+        "NO_MATCH_similar_ask": "Le ofrece lo más parecido y pregunta",
+        "NO_MATCH_ask": "Dice que no hay y pregunta",
+        "COUNT_HINT": "Si hay más, siempre dice cuántas quedan y si quiere verlas. Con 10 o 20 van en una lista corta, sin fotos.",
         "NO_MATCH_advisor": "Lo pasa a un asesor"
       }
     },

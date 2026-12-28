@@ -140,9 +140,13 @@ class Motor2::Skills::Data < Motor2::Skills::Base
 
   def contact_data(args)
     data = args.to_h.slice(*CONTACT_FIELDS).transform_values { |v| v.to_s.strip.first(200) }.compact_blank
+    data.delete('nombre') if data['nombre'].to_s.match?(NOT_A_NAME)
     data.delete('correo') unless data['correo'].to_s.match?(URI::MailTo::EMAIL_REGEXP)
     campaign? ? data.select { |key, value| said_by_customer?(key, value) } : data
   end
+
+  # «si» a «¿me das tu nombre?» no es su nombre (2026-12-24: el contacto quedaba llamado «si»).
+  NOT_A_NAME = /\A\W*(s[ií]|no|ok(ay)?|claro|gracias|hola|bueno|va|sale|cliente)\W*\z/i
 
   def campaign? = config.function.is_a?(Motor2::Functions::CampaignSeller)
 

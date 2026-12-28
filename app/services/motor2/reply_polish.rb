@@ -4,7 +4,12 @@
 # lista en minúscula después de coma y sin repetir el «Gracias por compartirlo» del mensaje anterior. Lo incluye
 # Motor2::QuestionGuard (guard_turn los corre al final).
 module Motor2::ReplyPolish
+  include Motor2::ProspectPolish
+
   CART_TOOLS = %w[agregar_a_cuenta quitar_de_cuenta ver_cuenta cotizar].freeze
+
+  # La pregunta de la empresa que toca en este mensaje, o nil (Motor2::Skills::OfferList).
+  def open_question = pending_question
 
   private
 

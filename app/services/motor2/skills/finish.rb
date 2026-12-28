@@ -18,7 +18,10 @@ class Motor2::Skills::Finish < Motor2::Skills::Base
   def on? = !config.skill_on?(:areas) && !config.skill_on?(:campaign)
 
   # Con «Calificar» prendida, el objetivo se cumple con prospecto_calificado (no hay objetivo_cumplido).
+  # Ya lo tiene un asesor (Motor2::Skills::QualifyPass): descartarlo le cerraría la conversación.
   def tools
+    return [] if state['passed']
+
     done = fn('objetivo_cumplido', 'Ya se logró el objetivo del agente. Después escribe solo el mensaje final.',
               { resumen: STR }, %w[resumen])
     discard = fn('descartar', 'No le interesa o no es para nosotros. Después escribe solo la despedida.',

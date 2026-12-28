@@ -31,6 +31,9 @@ RSpec.describe Motor2::Skills::Units do
 
   def tool(name, args = {}) = turn.send(:tool, name, args.stringify_keys)
 
+  # El mensaje que sale con lo que encontró: lo que se nombra cuenta como dado (Motor2::Skills::OfferList).
+  def tell(text) = turn.instance_variable_get(:@skills).find { |s| s.key == 'units' }.polish(text)
+
   def skill = Motor2::Skills.for(turn).find { |s| s.key == 'units' }
 
   # Cambia lo que contestó la empresa y arma el turno otra vez (la memoria se queda).
@@ -74,7 +77,9 @@ RSpec.describe Motor2::Skills::Units do
   it '«ver más» da las siguientes sin repetir y, al acabarse, lo dice' do
     answers!('offer_count' => '2')
     expect(tool('buscar_unidades', lo_que_busca: '', orden: 'cheapest')[:unidades].pluck(:clave)).to eq(%w[A2 A1])
+    tell("VW Jetta 2018\nKia Forte 2021")
     expect(tool('ver_mas_unidades')[:unidades].pluck(:clave)).to eq(%w[A3])
+    tell('Nissan Frontier 2022')
     expect(tool('ver_mas_unidades')[:nota]).to include('Ya le diste todas')
   end
 
@@ -97,7 +102,9 @@ RSpec.describe Motor2::Skills::Units do
   it 'la misma búsqueda otra vez, con unidades por dar, sigue con las siguientes (no repite la lista)' do
     answers!('offer_count' => '2')
     expect(tool('buscar_unidades', lo_que_busca: '', orden: 'cheapest')[:siguientes]).to include('ver_mas_unidades')
+    tell("VW Jetta 2018\nKia Forte 2021")
     expect(tool('buscar_unidades', lo_que_busca: '', orden: 'cheapest')[:unidades].pluck(:clave)).to eq(%w[A3])
+    tell('Nissan Frontier 2022')
     expect(tool('buscar_unidades', lo_que_busca: '', orden: 'cheapest')[:unidades].pluck(:clave)).to eq(%w[A2 A1])
   end
 
@@ -162,6 +169,18 @@ RSpec.describe Motor2::Skills::Units do
     expect(note_for('busco algo entre 100 y 200 mil')).to include('precio_min 100000 y precio_max 200000')
     rows = tool('buscar_unidades', precio_min: 200_000, precio_max: 300_000)[:unidades]
     expect(rows.pluck(:titulo).join).not_to include('Jetta')
+  end
+
+  it 'el color de antes no se arrastra al filtrar por precio; lo demás sí, y si le preguntaron su presupuesto también' do
+    search = lambda do |said, words, before = 'Tenemos estos blancos.'|
+      units = turn.instance_variable_get(:@skills).find { |s| s.key == 'units' }
+      units.prepare([{ role: 'assistant', content: before }, { role: 'user', content: said }])
+      units.send(:drops_color?) ? units.send(:without_old_color, { 'lo_que_busca' => words })['lo_que_busca'] : words
+    end
+    expect(search.call('¿alguna entre 150 y 200 mil?', 'jetta blanco')).to eq('jetta')
+    expect(search.call('¿alguna blanca de menos de 200 mil?', 'blanco')).to eq('blanco')
+    expect(search.call('200 mil', 'jetta gris', '¿Cuál es tu presupuesto?')).to eq('jetta gris')
+    expect(search.call('¿y en gris?', 'jetta gris')).to eq('jetta gris')
   end
 
   it '«mándame todo el inventario»: la lista completa en renglones cortos, sin fotos' do
