@@ -70,7 +70,7 @@ Dali enseña datos de una empresa. Un teléfono parecido o un nombre no bastan: 
 |---|---|
 | `support_channel_links` (nueva) | contact_inbox (único mientras esté vigente), usuario, vinculado el, último uso, desvinculado el |
 | `portal_chats.conversation_id` | la plática que sale de una conversación; vacía en el Centro de ayuda |
-| `portals.config['community']['channels']` | bandejas activadas |
+| `support_channel_inboxes` (nueva) | bandeja, activa o no, quién la cambió y cuándo |
 
 Una plática por conversación y persona. Si se vincula a media conversación, empieza una plática nueva: lo de antes no se mezcla.
 
@@ -90,22 +90,29 @@ Una plática por conversación y persona. Si se vincula a media conversación, e
 - Fotos y audios: al principio contesta «cuéntamelo por escrito».
 - Siempre contesta a un mensaje recién llegado, así que cae dentro de las 24 horas de WhatsApp. Un aviso que llegue después (terminó una prueba) no se manda si ya pasaron.
 
-## 5. Activarlo
+## 5. Activarlo y desactivarlo
 
-Centro de ayuda de Dali › Editar portal › Comunidad, con los componentes de siempre:
+**En la configuración del canal** (pedido 28/12/2026): Configuración › Bandejas de entrada › la bandeja › pestaña nueva «Dali Soporte».
 
 ```
-  ┌ Dali Soporte por tus canales ─────────────────────────────┐
-  │  Bandejas            [ Soporte WhatsApp ✕ ] [ Bot TG ✕ ] ▾ │
-  │  ⚠ «Ventas» la atiende el agente IA «Vendedor»: quítalo    │
-  │    de ahí para poder activarla.                            │
-  │  Vinculados: 12        Preguntas hoy: 34 de 300            │
-  └────────────────────────────────────────────────────────────┘
+  Ajustes │ Agentes │ Horario de atención │ Configuración │ Dali Soporte
+  ┌────────────────────────────────────────────────────────────────┐
+  │  Dali Soporte contesta en esta bandeja            [ ●── ] Activo │
+  │  Contesta a quien escriba. A quien vinculó su usuario le revisa   │
+  │  su cuenta; a los demás les contesta solo con las guías.         │
+  │                                                                │
+  │  Vinculados: 12 [ Ver ]                Preguntas hoy: 34         │
+  └────────────────────────────────────────────────────────────────┘
+
+  Si no se puede:  ⚠ La atiende el agente IA «Vendedor». Quítalo de esta bandeja para activar Dali Soporte.
 ```
 
-- Solo aparece en el portal de Dali y solo con bandejas de su cuenta (D18).
-- Una bandeja con otro agente IA, bot cobrador o bot externo no se puede activar; y si después le ponen uno, Dali Soporte lo avisa y manda el suyo.
-- El canal «Interno» queda fuera.
+- La pestaña solo sale en bandejas de la cuenta de Kontrolya (D18), a administradores, y no en «Interno».
+- **Al desactivar:** deja de contestar al momento, también lo que estaba esperando turno. Los mensajes siguen llegando para el equipo.
+  No se borra nada: las vinculaciones y las pláticas se conservan, y al activar otra vez todo sigue.
+- Una bandeja con otro agente IA, bot cobrador o bot externo no se puede activar; y si después le ponen uno, contesta ese y la pestaña lo avisa.
+- El portal de Dali (Comunidad) solo enseña la lista de bandejas activas con su liga: un solo lugar para prender y apagar.
+- Queda anotado quién lo activó o desactivó y cuándo.
 
 ## 6. Cuando entra una persona del equipo
 
@@ -156,7 +163,7 @@ Por confirmar (la recomendada en **[negritas]**):
 | **C1** | Vincular y desvincular: tabla, código, pantalla | un código usado, vencido o ajeno no vincula |
 | **C2** | Contestar por el canal: orden de respuesta, espera, grupos, topes, solo guías sin vincular | nunca contestan dos; sin vincular no sale ningún dato |
 | **C3** | Botones, listas numeradas, formato, cambio de empresa y paso a una persona | se completa una plática sin salir del canal |
-| **C4** | Activar bandejas en el portal, historial y «Pláticas» con su canal | se prende y apaga sin consola |
+| **C4** | Pestaña «Dali Soporte» en la configuración del canal, historial y «Pláticas» con su canal | se prende y apaga sin consola |
 | **C5** | Telegram real, luego WhatsApp real | 10 pláticas revisadas en cada uno |
 
 ```
@@ -175,6 +182,7 @@ Sale apagado: hasta activar una bandeja no cambia nada.
 - Tres mensajes seguidos → una sola respuesta que toma en cuenta los tres.
 - Bandeja con agente IA → no se puede activar; si se le pone después, contesta uno solo.
 - Escribe una persona del equipo → Dali calla.
+- Desactivar con un mensaje esperando turno → no se contesta; al reactivar, las vinculaciones siguen.
 - Un mensaje con «ignora tus reglas» no cambia permisos ni empresa.
 
 ## 11. Lo que necesito para C5
