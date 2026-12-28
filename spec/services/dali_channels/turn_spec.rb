@@ -96,6 +96,12 @@ RSpec.describe DaliChannels::Turn do
     end
   end
 
+  it 'sin vincular, si pregunta por su cuenta o le falla algo le ofrece revisarlo; en las demás no insiste' do
+    ['hola', '¿cómo creo una campaña?', 'Que canales tengo en mi cuenta?', 'no recibe mensajes'].each { |text| turn(writes(text)) }
+    expect(said.map { |text| text.include?('lo reviso directo en tu cuenta') }).to eq([false, false, true, true])
+    expect(said.second).not_to include('#preguntale')
+  end
+
   describe 'por el canal no hay arreglos ni prueba de canal' do
     it 'ni la herramienta ni la tarjeta' do
       link!
@@ -253,10 +259,14 @@ RSpec.describe DaliChannels::Turn do
   end
 
   describe 'topes' do
-    it 'a un desconocido le contesta 5 al día y le avisa una sola vez' do
-      7.times { turn(writes('duda')) }
-      expect(said.size).to eq(6)
-      expect(said.last).to include('límite')
+    it 'a un desconocido le contesta hasta su tope del portal, le avisa una sola vez cómo seguir, y vinculado sigue' do
+      portal.update!(config: portal.config.deep_merge('community' => { 'limits' => { 'questions_per_guest' => 3 } }))
+      5.times { turn(writes('duda')) }
+      expect(said.size).to eq(4)
+      expect(said.last).to include('límite').and include('#preguntale')
+      link!
+      turn(writes('duda'))
+      expect(said.last).to eq('Respuesta 1')
     end
 
     it 'no más de 20 por hora en una conversación: dos bots no se quedan platicando' do

@@ -6,7 +6,6 @@
 class DaliChannels::Turn
   WINDOW = 10.minutes # mensajes seguidos que se contestan juntos
   MAX_PER_HOUR = 20   # por conversación: corta la plática entre dos bots
-  STRANGER_PER_DAY = 5
   UNTIL = DaliChannels::Outbox::UNTIL
   HANDED = DaliChannels::Outbox::HANDED
   # De quien no está vinculado lo decide el código (ChatAnswer solo contesta guías). «Agente IA» no es una persona.
@@ -59,7 +58,7 @@ class DaliChannels::Turn
     return if with_person? || !DaliChannels.takes?(@message)
     return hand_over_case(reply.case_ticket) if reply.support && reply.case_ticket_id
 
-    message = DaliChannels::ReplyText.new(reply, inbox: @conversation.inbox, invite: user.nil? && invite?(reply)).call
+    message = DaliChannels::ReplyText.new(reply, inbox: @conversation.inbox, invite: (invite(reply) if user.nil?)).call
     say(message[:text], items: message[:items])
   end
 
@@ -137,21 +136,25 @@ class DaliChannels::Turn
 
   def over_limit?
     limiter = PortalCommunity::Limiter
-    return true if user.nil? && limiter.exceeded?("channel_guest:#{@contact_inbox.id}", max: STRANGER_PER_DAY, period: 1.day)
+    return true if user.nil? && limiter.exceeded?("channel_guest:#{@contact_inbox.id}", max: @portal.chat_limit(:questions_per_guest), period: 1.day)
 
     limiter.chat_exceeded?(@portal, visitor_key)
   end
 
-  # Se avisa una vez al día.
+  # Se avisa una vez al día. A quien no está vinculado, que vinculándose puede seguir.
   def over_limit
     return if PortalCommunity::Limiter.exceeded?("channel_told:#{@contact_inbox.id}", max: 1, period: 1.day)
 
-    say(I18n.t("#{SCOPE}.limit"))
+    say(user ? I18n.t("#{SCOPE}.limit") : I18n.t("#{SCOPE}.limit_guest", url: DaliChannels::ReplyText.link_url(@portal)))
   end
 
   # ---- contestar ----
-  # Cómo vincularse: en su primera respuesta y cuando las guías no alcanzaron.
-  def invite?(reply) = !reply.answered || chat.questions_count <= 1
+  # Cómo vincularse: siempre que pregunte por su cuenta o le falle algo; si no, en su primera respuesta y cuando las guías no alcanzaron.
+  def invite(reply)
+    return :invite_check if Support::AccountText.match?(question)
+
+    :invite if !reply.answered || chat.questions_count <= 1
+  end
 
   def say(text, **) = outbox.say(text, **)
 

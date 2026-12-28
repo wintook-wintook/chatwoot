@@ -1,8 +1,11 @@
 # Dali Soporte por canales · C3: de la respuesta guardada (PortalChatMessage) a lo que se manda: { text:, items: }.
 # Las opciones van en botones si el canal los tiene y caben enteras; si no, con números.
 class DaliChannels::ReplyText
-  # invite: agrega cómo vincularse.
-  def initialize(reply, inbox:, invite: false)
+  # Donde se saca el código para vincularse.
+  def self.link_url(portal) = "#{DaliChannels::Format.base}/hc/#{portal.slug}/#{portal.default_locale}#preguntale"
+
+  # invite: agrega cómo vincularse, con ese texto (:invite o :invite_check).
+  def initialize(reply, inbox:, invite: nil)
     @reply = reply
     @format = DaliChannels::Format.new(inbox)
     @invite = invite
@@ -20,8 +23,5 @@ class DaliChannels::ReplyText
 
   def join(*parts) = parts.compact_blank.join("\n\n")
 
-  def invitation
-    portal = @reply.portal_chat.portal
-    I18n.t("#{DaliChannels::Turn::SCOPE}.invite", url: "#{DaliChannels::Format.base}/hc/#{portal.slug}/#{portal.default_locale}#preguntale")
-  end
+  def invitation = I18n.t("#{DaliChannels::Turn::SCOPE}.#{@invite}", url: self.class.link_url(@reply.portal_chat.portal))
 end

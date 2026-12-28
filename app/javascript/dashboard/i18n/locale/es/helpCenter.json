@@ -262,7 +262,8 @@
             "questions_per_visitor": "Preguntas por persona al día (1–500)",
             "questions_per_portal": "Preguntas de todo el portal al día (1–20,000)",
             "max_question": "Largo máximo de la pregunta, en caracteres (100–2,000)",
-            "cases_per_visitor": "Casos por persona al día (1–50)"
+            "cases_per_visitor": "Casos por persona al día (1–50)",
+            "questions_per_guest": "Por WhatsApp o Telegram, preguntas al día de quien no ha vinculado su usuario (1–100)"
           },
           "DALI_LEARNS": {
             "LABEL": "Dali aprende de la comunidad",

@@ -263,3 +263,18 @@ Un bot de Telegram y un número de WhatsApp de prueba en la cuenta de Kontrolya,
   ninguna.
 - **Cómo pedírselo al Asistente:** «¿cómo activo Dali Soporte en mi Telegram?» necesita una guía en el Centro de ayuda; falta escribirla (C5).
 
+
+### C5 · Prueba real con Telegram (28/12/2026) — en curso
+
+- **Dónde:** bandeja `kontrolyaBotsTest_bot` (la 7, cuenta 2) en develop, activada con OK del usuario.
+- **Parte sin vincular, hecha:** 5 preguntas contestadas en 12 a 17 segundos, sin fallas de envío y sin dar datos de la cuenta.
+- **Corregido con lo que se vio:**
+  - si pregunta por su cuenta o le falla algo, ofrece revisarlo si se vincula (`Support::AccountText`, sin OpenAI);
+  - al llegar al tope del día dice cómo vincularse para seguir;
+  - a un saludo contesta solo el saludo, sin artículo y sin llamar a OpenAI (también en la página del Centro de ayuda);
+  - ya no dice números internos de artículos («el artículo 463»): dice su título.
+- **Tope de quien no está vinculado:** se configura en Centro de ayuda › portal de Dali › Comunidad › Límites (`questions_per_guest`, 10 de inicio,
+  de 1 a 100). Antes estaba fijo en 5.
+- **Falta:** la parte vinculada (código, revisión de la cuenta, pasar a una persona), la guía para clientes y WhatsApp.
+- **WhatsApp:** los términos de Meta (cláusula 4.7, modificados el 23/09/2026) prohíben ofrecer un asistente de IA como función principal; no
+  mencionan el soporte a clientes propios. Meta decide a su criterio.

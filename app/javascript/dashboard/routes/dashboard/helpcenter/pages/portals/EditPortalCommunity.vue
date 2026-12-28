@@ -57,6 +57,7 @@ const LIMITS = {
   questions_per_portal: { default: 300, min: 1, max: 20000 },
   max_question: { default: 500, min: 100, max: 2000 },
   cases_per_visitor: { default: 5, min: 1, max: 50 },
+  questions_per_guest: { default: 10, min: 1, max: 100 },
 };
 const LIMIT_DEFAULTS = Object.fromEntries(
   Object.entries(LIMITS).map(([name, limit]) => [name, limit.default])
@@ -117,10 +118,11 @@ const caseLocked = computed(
 const caseModes = computed(() =>
   isDaliPortal.value ? ['internal'] : CASE_MODES
 );
-// El tope de casos solo se ve con el caso prendido.
+// El tope de casos solo se ve con el caso prendido; el de quien no se vinculó, solo en Dali (es el que contesta por canales).
 const visibleLimits = computed(() =>
   Object.entries(LIMITS)
     .filter(([name]) => name !== 'cases_per_visitor' || form.case.enabled)
+    .filter(([name]) => name !== 'questions_per_guest' || isDaliPortal.value)
     .map(([name, limit]) => ({ name, ...limit }))
 );
 const caseIncomplete = computed(

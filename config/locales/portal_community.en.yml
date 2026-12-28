@@ -29,6 +29,8 @@ en:
         handed_guest: 'Done, I let the team know. A person will reply here.'
         note_guest: '%{name} asked to talk to a person. Their user is not linked. Dali will not reply here until you resolve the conversation.'
         limit: 'You reached the question limit for today. If it is urgent, leave your message here and someone from the team will see it.'
+        limit_guest: 'You reached the question limit for today without linking your user. To continue right now, open %{url} with your user, get a code under "Use on your channels" and send it to me. If it is urgent, leave your message here and someone from the team will see it.'
+        invite_check: 'If you want, I can check it directly in your account: open %{url} with your user, get a code under "Use on your channels" and send it to me here.'
         invite: 'So I can also check your account, link this channel: open %{url} with your user and get a code under "Use on your channels".'
         note: '%{name} asked to talk to a person. Case %{folio} was created. Dali will not reply here until you resolve the conversation.'
         linked:
@@ -37,6 +39,7 @@ en:
           too_many: 'Too many attempts. Wait an hour and get another code.'
           group: 'I cannot link you in a group. That code was voided: get another one and send it to me in private.'
           channel: 'Your user cannot be linked through this channel.'
+      greeting: 'Hi, I am %{agent}. How can I help you?'
       not_found: 'I could not find that in this Help Center. Try other words or, if you prefer, talk to a person.'
       unavailable: 'I could not answer right now. Try again in a moment.'
       read_more: 'More details in the article: %{link}'
