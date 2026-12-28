@@ -74,8 +74,66 @@ RSpec.describe 'Motor2 Agents API' do
     expect(response.parsed_body['items'].pluck('key')).to include('openai', 'channel', 'assignment')
 
     post "#{api}/#{template.id}/activate", headers: admin.create_new_auth_token
-    rule = account.automation_rules.last
-    expect(rule.actions.first).to include('action_name' => 'assign_tracking_template', 'action_params' => [template.id])
+    expect(template.reload).to have_attributes(attending: true, attend_inbox_ids: [inbox.id])
+    expect(account.automation_rules).to be_empty
+    expect(response.parsed_body['items'].find { |i| i['key'] == 'assignment' }['status']).to eq('ok')
+  end
+
+  describe '«Prendido: empieza a atender en estas bandejas»' do
+    def save(template, attrs)
+      patch "#{api}/#{template.id}", params: { agent: attrs }, headers: admin.create_new_auth_token, as: :json
+    end
+
+    it 'prendido, el primer mensaje de una conversación nueva lo toma el motor 2.0 con este agente' do
+      template = create_agent
+      conversation = create(:conversation, account: account, inbox: inbox)
+      write = lambda do
+        create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :incoming, content: 'Hola',
+                         sender: conversation.contact)
+      end
+      expect { write.call }.to have_enqueued_job(ContactTrackingResponseAnalyzerJob)
+
+      save(template, attending: true, attend_inbox_ids: [inbox.id])
+      expect(response.parsed_body).to include('attending' => true, 'attend_inbox_ids' => [inbox.id])
+      message = nil
+      expect { message = write.call }.to have_enqueued_job(Motor2::ReplyJob)
+
+      reply = instance_double(Motor2::Reply, call: nil)
+      allow(Motor2::Reply).to receive(:new).and_return(reply)
+      Motor2::ReplyJob.perform_now(message.id)
+      expect(ContactTracking.find_by(conversation_id: conversation.id)).to have_attributes(tracking_template_id: template.id, status: 'active')
+      expect(reply).to have_received(:call)
+    end
+
+    it 'no toma bandejas de otra cuenta ni una que ya atiende otro agente' do
+      template = create_agent
+      save(template, attending: true, attend_inbox_ids: [inbox.id, create(:inbox).id])
+      expect(template.reload.attend_inbox_ids).to eq([inbox.id])
+
+      other = create(:tracking_template, account: account, name: 'Otro', engine: '2', agent_function: 'custom')
+      save(other, attending: true, attend_inbox_ids: [inbox.id])
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to include('Becas')
+      get "#{api}/options", headers: admin.create_new_auth_token
+      expect(response.parsed_body['attended']).to eq([{ 'id' => template.id, 'name' => 'Becas', 'inbox_ids' => [inbox.id] }])
+    end
+
+    it 'restaurar una versión no lo apaga; regresar a 1.0, sí' do
+      template = create_agent
+      save(template, attending: true, attend_inbox_ids: [inbox.id])
+      first = Motor2Version.find_by(tracking_template: template, version: 1)
+      post "#{api}/#{template.id}/restore", params: { version_id: first.id }, headers: admin.create_new_auth_token, as: :json
+      expect(template.reload.attending).to be(true)
+
+      post "#{api}/#{template.id}/back_to_v1", headers: admin.create_new_auth_token
+      expect(template.reload.attending).to be(false)
+    end
+
+    it 'un agente de función no se prende desde aquí' do
+      seller = create(:tracking_template, account: account, engine: '2', agent_function: 'campaign_seller')
+      save(seller, attending: true, attend_inbox_ids: [inbox.id])
+      expect(seller.reload).to have_attributes(attending: false, attend_inbox_ids: [])
+    end
   end
 
   it 'solo administradores' do

@@ -3,6 +3,7 @@ import { shallowMount } from '@vue/test-utils';
 import Motor2AgentsAPI from 'dashboard/api/motor2Agents';
 import { fromAgent, toPayload, missingFields, emptyForm } from './agentForm';
 import Tester from './Tester.vue';
+import SectionAgent from './SectionAgent.vue';
 
 vi.mock('dashboard/api/motor2Agents', () => ({
   default: {
@@ -50,6 +51,62 @@ describe('agentForm', () => {
 
   it('pide nombre y objetivo', () => {
     expect(missingFields(emptyForm())).toEqual(['name', 'objective']);
+  });
+
+  it('«Prendido» y sus bandejas van y regresan, y prendido pide al menos una', () => {
+    const form = fromAgent({
+      ...agent,
+      attending: true,
+      attend_inbox_ids: [3, 4],
+    });
+    expect(toPayload(form)).toMatchObject({
+      attending: true,
+      attend_inbox_ids: [3, 4],
+    });
+    expect(missingFields(form)).toEqual([]);
+    expect(missingFields({ ...form, attendInboxIds: [] })).toEqual(['inboxes']);
+  });
+});
+
+describe('SectionAgent › Prendido', () => {
+  const mountSection = (props = {}) =>
+    shallowMount(SectionAgent, {
+      propsData: {
+        value: fromAgent(agent),
+        templateId: 7,
+        options: {
+          inboxes: [
+            { id: 3, name: 'Web' },
+            { id: 4, name: 'Telegram' },
+          ],
+          attended: [
+            { id: 7, name: 'Becas', inbox_ids: [3] },
+            { id: 9, name: 'Otro', inbox_ids: [4] },
+          ],
+        },
+        ...props,
+      },
+      mocks: { $t: key => key },
+    });
+
+  it('al prenderlo empieza con la bandeja de su canal', async () => {
+    const wrapper = mountSection();
+    await wrapper.find('input[type="checkbox"]').setChecked(true);
+    expect(wrapper.emitted().input[0][0]).toMatchObject({
+      attending: true,
+      attendInboxIds: [3],
+    });
+  });
+
+  it('la bandeja que atiende otro agente no se puede elegir; la suya sí', () => {
+    const buttons = mountSection().findAll('[data-test="attendance"] button');
+    expect(buttons.at(0).attributes('disabled')).toBeUndefined();
+    expect(buttons.at(1).attributes('disabled')).toBeDefined();
+  });
+
+  it('un agente de función no lo enseña', () => {
+    const wrapper = mountSection({ canAttend: false });
+    expect(wrapper.find('[data-test="attendance"]').exists()).toBe(false);
   });
 });
 

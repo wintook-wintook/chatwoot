@@ -64,6 +64,9 @@ class ContactTrackings::Ficha::Readiness
 
   def item(key, status, label, fix = nil) = { key: key, status: status, label: label, fix: fix }
 
+  # Motor 2.0: atiende sus bandejas sin automatización (Motor2::InboxRouter).
+  def attending? = Motor2.on?(@template) && @template.attending && @template.attend_inbox_ids.any?
+
   def openai
     return item('openai', 'ok', 'OpenAI activo') if Kontrolya::AiTrial.available?(@account)
 
@@ -90,6 +93,8 @@ class ContactTrackings::Ficha::Readiness
 
   def assignment
     return item('assignment', 'warn', 'Al crearlo podrás activarlo en su canal', 'activate') if @template.nil?
+
+    return item('assignment', 'ok', 'Prendido: atiende sus bandejas desde el primer mensaje') if attending?
 
     regla = rule
     return item('assignment', 'ok', "Atiende en su canal (automatización «#{regla.name}»)") if regla

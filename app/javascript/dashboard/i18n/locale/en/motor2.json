@@ -13,10 +13,11 @@
     "LOAD_ERROR": "Could not open the agent.",
     "SAVED": "Saved",
     "SAVE_ERROR": "Could not save.",
-    "ACTIVATED": "Done: new conversations in its inbox are handled by this agent.",
+    "ACTIVATED": "Done: the agent is on and attends its inbox from the first message.",
     "MISSING": {
       "name": "Give the agent a name (in Agent).",
-      "objective": "Write the agent's objective (in Agent)."
+      "objective": "Write the agent's objective (in Agent).",
+      "inboxes": "Pick at least one inbox to turn the agent on (in Agent)."
     },
     "NAV": {
       "agent": "Agent",
@@ -45,7 +46,11 @@
       "TONE": "Formality",
       "TONE_TU": "Informal (tú)",
       "TONE_USTED": "Formal (usted)",
-      "CHANNEL": "Channel and attempts"
+      "CHANNEL": "Channel and attempts",
+      "ATTEND_TITLE": "Inboxes it attends",
+      "ATTEND_HINT": "When on, it answers anyone who writes to these inboxes from the first message, with no automation. It does not send the attempts above: those are for follow-ups and campaigns.",
+      "ATTENDING": "On: starts attending these inboxes when saved",
+      "INBOX_TAKEN": "Already attended by «{name}»"
     },
     "KNOWS": {
       "SOURCES": "Sources",

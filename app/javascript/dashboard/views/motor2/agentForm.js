@@ -23,6 +23,9 @@ export const emptyForm = () => ({
   customer_display_name: '',
   objective: '',
   ai_context: '',
+  // «Prendido»: atiende estas bandejas desde el primer mensaje, sin automatización.
+  attending: false,
+  attendInboxIds: [],
   channel: {
     inboxId: null,
     retryValue: 1,
@@ -59,6 +62,8 @@ export const fromAgent = agent => {
     customer_display_name: agent.customer_display_name || '',
     objective: agent.objective || '',
     ai_context: agent.ai_context || '',
+    attending: !!agent.attending,
+    attendInboxIds: agent.attend_inbox_ids || [],
     channel: {
       inboxId: agent.inbox_id,
       retryValue: agent.retry_interval_value || 1,
@@ -80,6 +85,8 @@ export const toPayload = form => ({
   customer_display_name: form.customer_display_name.trim(),
   objective: form.objective.trim(),
   ai_context: form.ai_context,
+  attending: form.attending,
+  attend_inbox_ids: form.attendInboxIds,
   inbox_id: form.channel.inboxId,
   retry_interval_value: form.channel.retryValue,
   retry_interval_unit: form.channel.retryUnit,
@@ -98,5 +105,6 @@ export const missingFields = form => {
   const faltan = [];
   if (form.name.trim().length < 2) faltan.push('name');
   if (form.objective.trim().length < 5) faltan.push('objective');
+  if (form.attending && !form.attendInboxIds.length) faltan.push('inboxes');
   return faltan;
 };

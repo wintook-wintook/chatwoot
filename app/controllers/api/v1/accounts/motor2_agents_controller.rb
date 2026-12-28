@@ -6,7 +6,7 @@
 # POST   /motor2_agents                     crear { agent: {...} }
 # PATCH  /motor2_agents/:id                 guardar (deja versión)
 # GET    /motor2_agents/:id/readiness       ¿listo para atender?
-# POST   /motor2_agents/:id/activate        crea la automatización que le asigna las conversaciones de su bandeja
+# POST   /motor2_agents/:id/activate        lo prende: atiende su bandeja desde el primer mensaje, sin automatización
 # GET    /motor2_agents/:id/versions        historial
 # POST   /motor2_agents/:id/restore         { version_id } vuelve a esa versión (deja una nueva)
 # GET    /motor2_agents/convertible         los agentes 1.0 que se pueden pasar a 2.0
@@ -72,7 +72,7 @@ class Api::V1::Accounts::Motor2AgentsController < Api::V1::Accounts::BaseControl
   end
 
   def back_to_v1
-    @template.update!(engine: '1')
+    @template.update!(engine: '1', attending: false) # el 1.0 no atiende bandejas solo; prendido le apartaría la bandeja a otro
     render json: { id: @template.id, engine: '1' }
   end
 
@@ -81,10 +81,13 @@ class Api::V1::Accounts::Motor2AgentsController < Api::V1::Accounts::BaseControl
   end
 
   def activate
-    rule = readiness_service.activate!
-    render json: { items: readiness_service.call, rule: rule.slice(:id, :name) }
-  rescue ArgumentError
-    render json: { error: 'Primero elige la bandeja del agente.' }, status: :unprocessable_entity
+    return render(json: { error: 'Primero elige la bandeja del agente.' }, status: :unprocessable_entity) if @template.inbox_id.nil?
+
+    inbox_ids = Array(@template.attend_inbox_ids) | [@template.inbox_id]
+    Motor2::AgentForm.new(Current.account, { attending: true, attend_inbox_ids: inbox_ids }, user: current_user, template: @template).save
+    render json: { items: readiness_service.call, agent: agent_json }
+  rescue ActiveRecord::RecordInvalid => e
+    render json: { error: e.record.errors.full_messages.to_sentence }, status: :unprocessable_entity
   end
 
   def versions
