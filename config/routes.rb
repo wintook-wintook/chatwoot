@@ -586,6 +586,7 @@ Rails.application.routes.draw do
               post :launch
               get :results
               get :contacts
+              get :contacts_csv, to: 'motor2_campaigns/contacts_csvs#show' # «Descargar lista» de un grupo
               post :send_now
               post :insights
               post :follow_up

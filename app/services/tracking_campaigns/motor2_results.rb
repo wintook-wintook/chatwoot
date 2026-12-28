@@ -16,7 +16,7 @@
 #   waiting  los que están en espera (horario, tope del día, otra campaña hace < 24 h): TrackingCampaigns::SendWaits
 #
 #   TrackingCampaigns::Motor2Results.new(campaign).call
-#   TrackingCampaigns::Motor2Results.new(campaign).contacts(group) → [{ contact_id, name, … }] (los de un grupo)
+#   Los contactos de un grupo, para verlos o descargarlos: TrackingCampaigns::GroupContacts
 class TrackingCampaigns::Motor2Results
   include TrackingCampaigns::Motor2LeadResults # conseguir prospectos: prospectos y oportunidades
 
@@ -42,13 +42,8 @@ class TrackingCampaigns::Motor2Results
       channel: @campaign.inbox&.whatsapp? ? 'whatsapp' : 'email' }
   end
 
-  # Los contactos de un grupo del tablero (para verlos o armar otra campaña con ellos).
-  def contacts(group)
-    scope = group_scope(group.to_s)
-    return [] unless scope
-
-    scope.includes(:contact, :conversation).limit(MAX_LIST).map { |t| contact_row(t) }
-  end
+  # Contactos con envío, a cuántos les llegó y a cuántos no (TrackingCampaigns::DeliveryReport).
+  def delivery_counts = { sent: sent.count, delivered: delivered.count, failed: send_failed.count }
 
   # Todos los contactos de un grupo (para «Otra campaña con…»; sin el tope de MAX_LIST de la lista en pantalla).
   def contact_ids(group)
@@ -56,10 +51,19 @@ class TrackingCampaigns::Motor2Results
     scope ? scope.distinct.limit(ContactTrackings::BulkAssignService::MAX_BULK_ASSIGN).pluck(:contact_id) : []
   end
 
-  # ¿Este contacto ya lo vio? (las repeticiones de Comunicar: CommunicateRepeats.skip?)
-  def seen?(tracking) = seen.exists?(id: tracking.id)
+  delegate :send_failed, to: :reach
 
-  private
+  def group_scope(group)
+    return nil unless GROUPS.include?(group)
+
+    special = { 'not_interested' => -> { @trackings.where(outcome: 'discarded') },
+                'not_read' => -> { sent.where.not(id: read.select(:id)) },
+                'clicked' => -> { @trackings.where(contact_id: clicked_contact_ids) },
+                'confirmed' => -> { attendee_scope(%w[confirmed attended]) }, 'declined' => -> { attendee_scope('cancelled') },
+                'low_score' => -> { @trackings.where('outcome LIKE ?', 'Encuesta baja%') },
+                'failed' => -> { @trackings.where(status: 'failed') }, 'bounced' => -> { bounced } }
+    special[group]&.call || send(group)
+  end
 
   # Con por qué espera y cuándo sale (grupo «held»).
   def contact_row(tracking)
@@ -68,6 +72,11 @@ class TrackingCampaigns::Motor2Results
       conversation_id: tracking.conversation&.display_id, outcome: tracking.outcome, status: tracking.status,
       wait: tracking.motor2_state.to_h['send_wait'], error: tracking.last_error, scheduled_for: tracking.scheduled_for&.iso8601 }
   end
+
+  # ¿Este contacto ya lo vio? (las repeticiones de Comunicar: CommunicateRepeats.skip?)
+  def seen?(tracking) = seen.exists?(id: tracking.id)
+
+  private
 
   # La lista fría subida, si hay: cuántos válidos, descartados por motivo, cuántos ya contestaron.
   def list_summary
@@ -141,7 +150,7 @@ class TrackingCampaigns::Motor2Results
     TrackingCampaigns::CommunicateReach.new(@trackings, sent: sent, seen: seen, whatsapp: @campaign.inbox&.whatsapp? || false)
   end
 
-  delegate :arrived, :on_way, :send_failed, to: :reach
+  delegate :arrived, :on_way, to: :reach
 
   # Lo vio: palomitas azules, contestó o dio clic (quien apagó las confirmaciones de lectura nunca sale azul).
   def seen
@@ -247,18 +256,6 @@ class TrackingCampaigns::Motor2Results
 
   def opted_out_count
     Contact.where(id: @trackings.select(:contact_id)).where('opted_out_at >= ?', @campaign.scheduled_for || @campaign.created_at).count
-  end
-
-  def group_scope(group)
-    return nil unless GROUPS.include?(group)
-
-    special = { 'not_interested' => -> { @trackings.where(outcome: 'discarded') },
-                'not_read' => -> { sent.where.not(id: read.select(:id)) },
-                'clicked' => -> { @trackings.where(contact_id: clicked_contact_ids) },
-                'confirmed' => -> { attendee_scope(%w[confirmed attended]) }, 'declined' => -> { attendee_scope('cancelled') },
-                'low_score' => -> { @trackings.where('outcome LIKE ?', 'Encuesta baja%') },
-                'failed' => -> { @trackings.where(status: 'failed') }, 'bounced' => -> { bounced } }
-    special[group]&.call || send(group)
   end
 
   def held = TrackingCampaigns::SendWaits.new(@campaign).scope

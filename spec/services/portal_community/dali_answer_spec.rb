@@ -224,6 +224,32 @@ RSpec.describe PortalCommunity::DaliAnswer do
     end
   end
 
+  describe 'resultados de campañas y no inventar (docs/dali_resultados_campanas_plan.md)' do
+    it 'si pide la lista, el sistema pone la liga al final' do
+      results = instance_double(Support::CampaignResults, one: { fallidos: 3 }, failed_link: 'https://x.test/lista')
+      allow(Support::CampaignResults).to receive(:new).and_return(results)
+      replies.push(tool_reply('resultados_campanas', { campana: '797', lista: true }), text_reply('Son 3.'))
+      result = service.answer('pásame la lista de los que no se entregaron de la 797')
+      expect(result.content).to start_with('Son 3.').and end_with('(https://x.test/lista)')
+      expect(result.support).to be(true)
+    end
+
+    it 'dio nombres sin consultar: se le pide consultar, una sola vez' do
+      replies.push(text_reply("1. Juan\n2. Ana"), tool_reply('mi_cuenta', { tema: 'usuarios' }), text_reply('Es 1: Pedro.'))
+      expect(service.answer('¿cuáles son mis usuarios?').content).to eq('Es 1: Pedro.')
+      expect(sent[1][:messages].last).to include(content: described_class::CHECK_FIRST)
+    end
+
+    it 'si insiste sin consultar, no se queda dando vueltas; y sin datos no se le pide' do
+      replies.push(text_reply('Son 7.'), text_reply('Son 7.'))
+      expect(service.answer('¿cuántos dijiste?').content).to eq('Son 7.')
+      expect(sent.size).to eq(2)
+      replies.push(text_reply('¡De nada!'))
+      expect(service.answer('gracias').content).to eq('¡De nada!')
+      expect(sent.size).to eq(3)
+    end
+  end
+
   describe 'con varias empresas (D7)' do
     before { create(:account_user, account: create(:account, name: 'Beta'), user: user) }
 

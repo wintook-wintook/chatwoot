@@ -2,11 +2,11 @@
 key: campanas_comunicar
 title: Comunicar (mandar un aviso, felicitación, noticia o flyer a muchos clientes)
 areas: [campaigns]
-keywords: [comunicar, comunicado, aviso, avisar, felicitacion, feliz navidad, mensaje masivo, mandar un flyer, mandar flyer, flyer, solo informar, noticia a clientes, acuse de recibido, acuse, enterado, palomitas, palomitas azules, quien lo vio, visto, leido, entregado, repeticiones, repetir mensaje, mensaje programado, programar repeticion, no avisos, campana comunicar, navidad, mandar un aviso, otra fecha, flyer por whatsapp, enviar whatsapp a todos los clientes, ano nuevo, desear felicidades, dia de las madres, cambio de horario]
+keywords: [politicas de meta, limite de marketing, meta no entrego, cuanto esperar para reenviar, comunicar, comunicado, aviso, avisar, felicitacion, feliz navidad, mensaje masivo, mandar un flyer, mandar flyer, flyer, solo informar, noticia a clientes, acuse de recibido, acuse, enterado, palomitas, palomitas azules, quien lo vio, visto, leido, entregado, repeticiones, repetir mensaje, mensaje programado, programar repeticion, no avisos, campana comunicar, navidad, mandar un aviso, otra fecha, flyer por whatsapp, enviar whatsapp a todos los clientes, ano nuevo, desear felicidades, dia de las madres, cambio de horario]
 pages: [campaigns, contacts, labels]
 sources: [app/javascript/dashboard/views/campaigns2/*.vue, app/controllers/api/v1/accounts/motor2_campaigns_controller.rb, app/services/tracking_campaigns/motor2_*.rb]
 part_of: campanas_eventos
-reviewed: 2026-12-18
+reviewed: 2026-12-28
 ---
 ## Para qué sirve
 Mandar un mensaje a muchos clientes sin venderles nada: «Feliz Navidad», un aviso, una noticia o un flyer, y ver quién lo vio.
@@ -40,10 +40,14 @@ En Resultados ves hasta dónde llegó, como las palomitas de WhatsApp; cada cont
 - ✓✓ azul «Lo vieron»: lo abrió, contestó o dio clic en una liga.
 - ✓✓ «Entregado, sin leer»: le llegó y no consta que lo abrió. Aquí salen también los que tienen apagada la confirmación de lectura, aunque lo hayan leído.
 - ✓ «Enviado, sin entregar»: todavía no le llega (teléfono apagado, sin señal o te bloqueó).
-- «Falló el envío»: no se pudo mandar, con su motivo.
+- «Falló el envío»: no se pudo mandar, con su motivo. Al abrir la lista puedes filtrar por motivo y, si tu rol puede exportar, «Descargar lista» los trae a todos.
 - En correo no hay palomitas: «Lo vieron» son los que contestaron o dieron clic.
 
 ## Dudas frecuentes
+- ¿Por qué Meta no entregó mi mensaje de marketing? Meta limita cuántos mensajes de marketing recibe cada persona, contando los de todas las empresas, no solo los tuyos. No publica cuántos son. Al que llegó a su límite no se le entrega y en Resultados sale como «Meta decidió no entregar este mensaje». No es una falla de tu canal ni de tu plantilla.
+- ¿Cuánto espero para volver a mandarlo? Meta pide al menos 24 horas; insistir antes puede alargar el bloqueo. Ningún tiempo de espera garantiza que les llegue a todos.
+- ¿Una plantilla de Utilidad lo evita? Las de Utilidad no tienen ese límite, pero son para avisos de algo que el cliente ya tiene contigo (un pedido, una cita, un pago). Meta revisa el contenido: una felicitación o una promoción es de marketing.
+- ¿El descanso entre campañas, el horario hábil y el tope por día son políticas de Meta? No: son reglas de este sistema para cuidar tu número, y se cambian en la bandeja o en la campaña. De Meta son el límite de marketing por persona y el nivel de tu número (a cuántas personas puedes iniciarles conversación al día).
 - Solo quiero mandar un «Feliz Navidad», un flyer o un aviso y que puedan contestar, ¿qué tipo uso? «Comunicar»: manda el mensaje (con el flyer) y contesta con su información y tus respuestas predefinidas, sin vender. En Resultados ves a quién le llegó y quién lo vio. Si el aviso busca algo (pagar, renovar, ir, agendar), usa Recordar, Vender productos, Conseguir prospectos o Invitar.
 - ¿Puedo pedir acuse de recibido o un «enterado»? No hace falta para saber quién lo vio: en Comunicar, Resultados lo dice con las palomitas. «Lo vio» solo prueba que abrió el chat; si necesitas que confirme algo delicado (un cambio de cuenta de depósito), ponle a la plantilla de WhatsApp un botón de respuesta rápida «Recibido» y ve quién contestó.
 

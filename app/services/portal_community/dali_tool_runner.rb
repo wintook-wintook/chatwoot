@@ -1,6 +1,6 @@
 # Lo que hacen las herramientas propias del chat de Dali (PortalCommunity::DaliTools). Se incluye en DaliAnswer, que
 # trae @member (la empresa, si ya se sabe), @guides, @zone y @user. Las que preguntan algo dejan la respuesta en @ask y el
-# modelo ya no escribe nada en ese turno.
+# modelo ya no escribe nada en ese turno. Las que consultan su cuenta: PortalCommunity::DaliAccountTools.
 module PortalCommunity::DaliToolRunner
   MAX_OPTIONS = 4 # botones de una aclaración
   REVIEWS = { 'diagnosticar_canal' => :diagnose_channel, 'revisar_conversacion' => :review_conversation }.freeze
@@ -16,6 +16,7 @@ module PortalCommunity::DaliToolRunner
     case name
     when 'buscar_guias' then @guides.search(args['texto'])
     when 'mi_cuenta' then account_facts(args)
+    when 'resultados_campanas' then campaign_results(args)
     when 'necesito_empresa' then ask_for_company
     when 'no_lo_se' then (@unknown = true) && { ok: true }
     when 'pedir_aclaracion' then ask_with(args['pregunta'], Array(args['opciones']).first(MAX_OPTIONS))
@@ -74,23 +75,6 @@ module PortalCommunity::DaliToolRunner
     return offered if offered[:error]
 
     ask_with(offered[:ask], offered[:choices]).tap { @ask.channel_test = offered[:test] }
-  end
-
-  def account_facts(args)
-    return my_companies if args['tema'] == 'mis_empresas'
-    return ask_for_company unless @member
-
-    @support = true
-    Support::AccountFacts.new(**account_scope).call(args['tema'], name: args['nombre'])
-  rescue ArgumentError => e
-    { error: e.message }
-  rescue StandardError => e # se tardó o tronó: que lo diga, sin dejar la pregunta sin respuesta
-    Rails.logger.error("[PortalCommunity::DaliAnswer] mi_cuenta #{args['tema']}: #{e.class} #{e.message}")
-    { error: 'No se pudo consultar en este momento; que lo intente de nuevo en unos minutos.' }
-  end
-
-  def my_companies
-    { empresas: memberships.map { |member| { nombre: member.account.name, rol: member.administrator? ? 'Administrador' : 'Agente' } } }
   end
 
   def account_scope = { account: @member.account, user: @user, grant: Access::Grant.for(@member), zone: @zone }

@@ -23,6 +23,7 @@ en:
       not_found: 'I could not find that in this Help Center. Try other words or, if you prefer, talk to a person.'
       unavailable: 'I could not answer right now. Try again in a moment.'
       read_more: 'More details in the article: %{link}'
+      failed_list: 'See the list of undelivered contacts'
       access:
         none: "**Note:** your role can't open %{areas}. Ask an Administrator of your company."
         view: "**Note:** your role can view %{areas}, but not create or change anything."

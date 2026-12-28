@@ -10,10 +10,13 @@
 #   hablar_con_persona → PortalCommunity::HumanHandoff
 #   cambiar_empresa    → PortalCommunity::CompanyOffer (docs/soporte_eficiente_plan.md F2)
 #   mi_cuenta          → cómo está configurado algo (Support::AccountFacts)
+#   resultados_campanas → cuánto se entregó y por qué no (Support::CampaignResults, docs/dali_resultados_campanas_plan.md)
 #   diagnosticar_canal → cuál y qué le pasa (PortalCommunity::ChannelDiagnosis) y luego support_check
 # Los portales de clientes no cambian (ChatAnswer, solo artículos).
 class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
   include PortalCommunity::DaliToolRunner
+  include PortalCommunity::DaliAccountTools
+  include PortalCommunity::DaliGrounding
   include PortalCommunity::DaliPromptRules
 
   Result = Struct.new(:content, :choices, :failed, :proposals, :article_ids, :answered, :support, :ticket, :channel_test,
@@ -131,26 +134,11 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
     @chat.update!(support_session_id: session.id) if session
     return unavailable if content.blank?
 
-    content = @guides.with_access_notice(@guides.with_links(content))
+    content = with_list_link(@guides.with_access_notice(@guides.with_links(content)))
     suggestions = tools ? tools.support_final_suggestions(choices.uniq).first(Assistant::SupportTools::SUPPORT_MAX_SUGGESTIONS) : []
     suggestions += outcome.choices(session&.reload) + person_choice(session)
     Result.new(content: content, choices: suggestions, proposals: @proposals, article_ids: @guides.cited(content),
                answered: !@unknown, support: @support.present?)
-  end
-
-  def rounds(messages, tools, choices)
-    MAX_ROUNDS.times do
-      message = complete(messages)
-      return nil unless message
-
-      calls = message['tool_calls']
-      return message['content'] if calls.blank?
-
-      messages << message.slice('role', 'content', 'tool_calls')
-      calls.each { |call| messages << use_tool(call, tools, choices) }
-      return nil if @ask
-    end
-    nil
   end
 
   def use_tool(call, tools, choices)
@@ -213,11 +201,18 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
         escribas ligas: termina SIEMPRE con [guía: ID] (así, tal cual, con el id de la guía
         que usaste) y el sistema pone la liga; no escribas «consulta la guía aquí». Las «soluciones de usuarios» no son oficiales: dilas como «otros usuarios
         comentan que…».
+      - CÓMO LE FUE a una campaña o a todas (efectividad, entregados, a quiénes no les llegó): resultados_campanas. Trae los
+        números ya calculados y filtrados: no los recalcules ni mandes a la pantalla a buscarlos. De una campaña cuenta: cómo le fue, por qué falló (los
+        motivos con más contactos), qué hacer y lo que falta por salir, con su advertencia si la trae. Al comparar,
+        marca las que traen aviso de «muy pocos envíos»: su porcentaje dice poco. Una duda general (cuánto
+        esperar para reenviar, cómo funcionan los límites o políticas de Meta) es de USO: buscar_guias, aunque se venga
+        hablando de una campaña; no repitas sus resultados.
       - CÓMO ESTÁ configurado algo de SU cuenta (sus usuarios, un canal, una conversación, una campaña, un Agente IA, sus
         equipos o etiquetas) y CUÁNTOS o CUÁLES tiene: mi_cuenta, y contesta con lo que trae. Sí tienes acceso: nunca digas que
         no, ni lo mandes a la pantalla, sin consultar primero.
       #{CHANNEL_RULES}
       #{NOT_COVERED_RULE}
+      #{GROUNDED_RULE}
       - Otra cosa que le falla (campaña, agente IA, automatización, permisos…): REVISA su cuenta con support_check ANTES de
         contestar, con el check que toque. Si no dijo cuál es y tiene varias, pregúntale con pedir_aclaracion.
       - Al contar un diagnóstico, en este orden y con sus palabras: qué SÍ funciona, qué NO funciona, POR QUÉ (la causa que

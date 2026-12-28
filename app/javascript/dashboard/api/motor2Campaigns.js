@@ -70,8 +70,16 @@ class Motor2CampaignsAPI extends ApiClient {
     return axios.get(`${this.url}/${id}/results`, fresh());
   }
 
-  contacts(id, group) {
-    return axios.get(`${this.url}/${id}/contacts`, fresh({ group }));
+  // error: solo los de ese motivo («Falló el envío»).
+  contacts(id, group, error) {
+    return axios.get(`${this.url}/${id}/contacts`, fresh({ group, error }));
+  }
+
+  contactsCsv(id, group, error) {
+    return axios.get(`${this.url}/${id}/contacts_csv`, {
+      params: { group, error },
+      responseType: 'blob',
+    });
   }
 
   // «Mandar ya» los que esperan por la regla de un mensaje de campañas cada 24 h.
