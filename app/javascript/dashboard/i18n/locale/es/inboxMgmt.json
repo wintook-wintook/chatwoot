@@ -30,7 +30,10 @@
       "LINKS": {
         "TITLE": "Personas vinculadas: {count}",
         "SUBTITLE": "Preguntas de hoy por esta bandeja: {count}",
-        "EMPTY": "Todavía nadie ha vinculado su usuario. El código se saca en el chat del Centro de ayuda.",
+        "EMPTY": "Todavía nadie ha vinculado su usuario.",
+        "WHY": "Al vincularse, {agent} sabe quién le escribe y puede revisar su cuenta.",
+        "HOW": "Cada persona saca su código en el Centro de ayuda, en «Usar en tus canales», y se lo manda a este canal.",
+        "OPEN": "Ir al Centro de ayuda por mi código",
         "LAST": "último uso {date}",
         "UNLINK": "Desvincular",
         "ASK": "¿Desvincular?",

@@ -93,6 +93,15 @@ describe('DaliSupportPage', () => {
     );
   });
 
+  it('sin vinculados explica para qué sirve y lleva por el código', () => {
+    const wrapper = open({ links: [], link_url: 'https://x/hc/ayuda' });
+    expect(wrapper.text()).toContain('LINKS.WHY:Dali Soporte');
+    expect(wrapper.find(byTest('link-url')).attributes('href')).toBe(
+      'https://x/hc/ayuda'
+    );
+    expect(open().find(byTest('link-url')).exists()).toBe(false);
+  });
+
   it('pregunta antes de desvincular a alguien', async () => {
     DaliSupportAPI.unlink.mockResolvedValue({
       data: { ...OFF, linked: 0, links: [] },

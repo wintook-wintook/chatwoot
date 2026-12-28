@@ -30,7 +30,10 @@
       "LINKS": {
         "TITLE": "Linked people: {count}",
         "SUBTITLE": "Questions today through this inbox: {count}",
-        "EMPTY": "No one has linked their user yet. The code is in the Help Center chat.",
+        "EMPTY": "No one has linked their user yet.",
+        "WHY": "Once linked, {agent} knows who is writing and can check their account.",
+        "HOW": "Each person gets their code in the Help Center, under \"Use on your channels\", and sends it to this channel.",
+        "OPEN": "Go to the Help Center for my code",
         "LAST": "last used {date}",
         "UNLINK": "Unlink",
         "ASK": "Unlink?",

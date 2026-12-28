@@ -149,12 +149,23 @@ export default {
       :sub-title="t('LINKS.SUBTITLE', { count: settings.questions_today })"
       :show-border="false"
     >
-      <p
+      <div
         v-if="!settings.links.length"
-        class="m-0 text-sm text-slate-600 dark:text-slate-300"
+        class="flex flex-col gap-2 text-sm text-slate-600 dark:text-slate-300"
       >
-        {{ t('LINKS.EMPTY') }}
-      </p>
+        <p class="m-0">{{ t('LINKS.EMPTY') }}</p>
+        <p class="m-0">{{ t('LINKS.WHY', vars) }}</p>
+        <p class="m-0">{{ t('LINKS.HOW') }}</p>
+        <a
+          :href="settings.link_url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-medium text-woot-600 hover:underline"
+          data-test="dali-support-link-url"
+        >
+          {{ t('LINKS.OPEN') }}
+        </a>
+      </div>
       <div
         v-for="link in settings.links"
         :key="link.id"

@@ -21,6 +21,7 @@ RSpec.describe 'Pestaña Dali Soporte de una bandeja', type: :request do
     ask(:patch, params: { active: true })
     expect(body).to include('active' => true, 'answering' => true, 'changed_by' => 'Ana', 'channel' => 'Telegram')
     expect(SupportChannelInbox.on?(inbox.id)).to be(true)
+    expect(body['link_url']).to end_with("/hc/#{portal.slug}/#{portal.default_locale}#preguntale")
     ask(:patch, params: { active: false })
     expect(SupportChannelInbox.on?(inbox.id)).to be(false)
   end

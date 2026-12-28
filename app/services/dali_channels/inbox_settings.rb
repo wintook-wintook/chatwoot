@@ -27,8 +27,8 @@ class DaliChannels::InboxSettings
 
     { available: true, active: record.active, answering: record.active && DaliChannels.ready?(@inbox), blocker: DaliChannels.blocker(@inbox),
       chat_enabled: @portal.community_enabled?(:chat), agent_name: @portal.chat_agent_name, channel: SupportChannelLink.channel_name(@inbox),
-      changed_by: record.changed_by&.name, changed_at: record.changed_at&.to_i, questions_today: questions_today,
-      linked: links.count, links: link_rows }
+      link_url: DaliChannels::ReplyText.link_url(@portal), changed_by: record.changed_by&.name, changed_at: record.changed_at&.to_i,
+      questions_today: questions_today, linked: links.count, links: link_rows }
   end
 
   def links = SupportChannelLink.current.joins(:contact_inbox).where(contact_inboxes: { inbox_id: @inbox.id })
