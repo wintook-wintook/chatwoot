@@ -18,6 +18,7 @@ class Motor2::AutoReplyCheck < Cases::Ai::BaseService
     result = chat(system: SYSTEM, user: "MENSAJE: #{text.to_s.first(600)}", json: true, temperature: 0, max_tokens: 20)
     result.is_a?(Hash) && result['automatica'] == true
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::AutoReplyCheck] #{e.class}: #{e.message}")
     false
   end

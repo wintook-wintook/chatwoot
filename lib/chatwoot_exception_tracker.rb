@@ -14,6 +14,7 @@ class ChatwootExceptionTracker
   def capture_exception
     capture_exception_with_sentry if ENV['SENTRY_DSN'].present?
     Rails.logger.error @exception
+    Support::InternalErrors.record(@exception, source: 'tracker', account_id: @account&.id)
   end
 
   private

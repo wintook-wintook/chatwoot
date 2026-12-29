@@ -67,6 +67,6 @@ class SupportInvestigation < ApplicationRecord
   def add_cost!(usd) = with_lock { update!(cost_usd: cost_usd + usd.to_d) }
   def running? = status == 'running'
   def live_status = running? && created_at < STUCK_AFTER.ago ? 'stopped' : status
-  def finish!(confidence: nil) = update!(status: 'finished', confidence: confidence, finished_at: Time.current)
+  def finish!(confidence: nil, verdict: nil) = update!(status: 'finished', confidence: confidence, verdict: verdict, finished_at: Time.current)
   def stop!(reason) = update!(status: 'stopped', stop_reason: reason.to_s.truncate(255), finished_at: Time.current)
 end

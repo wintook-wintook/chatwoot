@@ -38,8 +38,10 @@ module Kontrolya::AiUsage
         completion_tokens = ai_usage_daily.completion_tokens + EXCLUDED.completion_tokens,
         cost_usd = ai_usage_daily.cost_usd + EXCLUDED.cost_usd
     SQL
-    ActiveRecord::Base.connection.exec_insert(
-      ActiveRecord::Base.sanitize_sql_array([sql, account.id, Date.current, source, model, prompt, completion, cost.round(6)])
-    )
+    values = [sql, account.id, Date.current, source, model, prompt, completion, cost.round(6)]
+    # El consumo se anota aunque se esté probando sin dejar escribir (Support::Investigator::Repeat): se gastó de verdad.
+    ActiveRecord::Base.while_preventing_writes(false) do
+      ActiveRecord::Base.connection.exec_insert(ActiveRecord::Base.sanitize_sql_array(values))
+    end
   end
 end

@@ -29,9 +29,11 @@ module ContactTrackings::OpenaiRequest
     response = http.request(request)
     unless response.code == '200' && response.body.present?
       Rails.logger.warn "[#{tag}] ⚠️ OpenAI HTTP #{response.code}: #{response.body.to_s.squish.truncate(300).presence || '(sin cuerpo)'}"
+      Support::InternalErrors.note("OpenAI HTTP #{response.code}#{' sin cuerpo' if response.body.blank?}", source: 'agent_1', level: 'warning')
     end
     response
   rescue Net::OpenTimeout, Net::ReadTimeout, Errno::ECONNRESET, Errno::ECONNREFUSED, SocketError, OpenSSL::SSL::SSLError => e
+    Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
     Rails.logger.warn "[#{tag}] ⚠️ OpenAI sin respuesta: #{e.class}: #{e.message}"
     nil
   end

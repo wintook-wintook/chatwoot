@@ -20,6 +20,12 @@ class Support::Checks::AiAgent
   # Al último mensaje del cliente se le da este tiempo para contestar antes de decir que no tuvo respuesta.
   REPLY_GRACE = 3.minutes
 
+  # ¿Ese mensaje lo escribió un agente IA?
+  def self.ai_reply?(message)
+    attrs = message.content_attributes.to_h
+    attrs['motor2'].present? || attrs['traza'].present? || attrs['sentiment_auto_reply'].to_s == 'true' || attrs['ai_agent'].to_s == 'true'
+  end
+
   def initialize(account:, user:, grant:, zone: Time.zone)
     @account = account
     @user = user
@@ -180,10 +186,7 @@ class Support::Checks::AiAgent
                          detail: 'Si arriba todo está bien, puede ser una falla nuestra.')
   end
 
-  def ai_reply?(message)
-    attrs = message.content_attributes.to_h
-    attrs['motor2'].present? || attrs['traza'].present? || attrs['sentiment_auto_reply'].to_s == 'true' || attrs['ai_agent'].to_s == 'true'
-  end
+  def ai_reply?(message) = self.class.ai_reply?(message)
 
   def replied_finding(reply)
     lines = AgentTester::Trace.lines(AgentTester::Trace.normalize(reply.content_attributes.to_h), account: @account).first(TRACE_LINES)

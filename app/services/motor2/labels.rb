@@ -21,6 +21,7 @@ module Motor2::Labels
     list.each { |title| ensure_label(conversation.account, title) }
     conversation.update!(label_list: merged(conversation.label_list, list))
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::Labels] conversación #{conversation&.id}: #{e.class}: #{e.message}")
   end
 

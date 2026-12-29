@@ -96,8 +96,14 @@ module Assistant::SupportTools
                                                      contact_id: args['contact_id'], conversation_id: args['conversation'])
   end
 
+  # En una conversación, por qué no hizo lo que debía (soporte: configuración o código, G1).
   def support_run_ai_agent(args)
-    support_check_of(Support::Checks::AiAgent).call(conversation_id: args['conversation'], inbox_id: support_inbox(args))
+    if args['conversation'].present?
+      return support_check_of(Support::Checks::AgentTurn).call(conversation_id: args['conversation'], message_id: args['message'],
+                                                               about: support_problem_text(args))
+    end
+
+    support_check_of(Support::Checks::AiAgent).call(inbox_id: support_inbox(args))
   end
 
   def support_run_campaign(args) = support_campaign(args['campaign'].presence || support_campaign_named_in(args))

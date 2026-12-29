@@ -14,4 +14,13 @@ RSpec.describe Support::ErrorEventsCleanupJob do
     expect(SupportErrorEvent.exists?(old.id)).to be(false)
     expect(SupportErrorEvent.exists?(fresh.id)).to be(true)
   end
+
+  it 'los errores internos, con el mismo plazo' do
+    base = { source: 'job', error_class: 'RuntimeError' }
+    SupportInternalError.store!(base.merge(fingerprint: 'viejo', first_at: 15.days.ago))
+    SupportInternalError.store!(base.merge(fingerprint: 'nuevo', first_at: 13.days.ago))
+
+    described_class.perform_now
+    expect(SupportInternalError.pluck(:fingerprint)).to eq(['nuevo'])
+  end
 end

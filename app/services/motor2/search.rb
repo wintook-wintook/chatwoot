@@ -184,6 +184,7 @@ class Motor2::Search < Cases::Ai::BaseService
     url = Array(result.sources).find { |s| s[:url].present? }&.dig(:url)
     [{ titulo: source.name, informacion: "#{CONTPAQ_NOTE}\n#{result.answer}".first(4000), liga: url }.compact]
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::Search] CONTPAQi: #{e.class}: #{e.message}")
     []
   end

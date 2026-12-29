@@ -36,6 +36,7 @@ class Motor2::Functions::ProspectOutcomes
     when 'done' then finish('qualified', text)
     end
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2')
     Rails.logger.error("[Motor2::ProspectOutcomes] #{e.class}: #{e.message}")
     @tracking.update_columns(last_error: "#{kind}: #{e.message}".first(250), updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
   end

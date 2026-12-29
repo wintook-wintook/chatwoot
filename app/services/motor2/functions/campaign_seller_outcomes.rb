@@ -14,7 +14,7 @@
 #                                          tipo ya no lo inscribe (TrackingCampaigns::Enroll)
 #   unsubscribe (no_contactar de_todo)  → baja de todo (ContactTrackings::OptOut): etiqueta «baja» al contacto y a la
 #                                          conversación; ninguna campaña lo vuelve a inscribir
-class Motor2::Functions::CampaignSellerOutcomes
+class Motor2::Functions::CampaignSellerOutcomes # rubocop:disable Metrics/ClassLength
   include Motor2::Functions::CampaignLeadOutcomes # conseguir prospectos: la oportunidad y quien dejó de contestar
 
   def initialize(tracking, conversation, function)
@@ -33,6 +33,7 @@ class Motor2::Functions::CampaignSellerOutcomes
 
     send(HANDLERS[kind], text) if HANDLERS.key?(kind)
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2')
     Rails.logger.error("[Motor2::CampaignSellerOutcomes] #{e.class}: #{e.message}")
     @tracking.update_columns(last_error: "#{kind}: #{e.message}".first(250), updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
   end
@@ -109,6 +110,7 @@ class Motor2::Functions::CampaignSellerOutcomes
                      title: "Verificar pago: #{contract.title}".first(255), due_at: 1.day.from_now,
                      description: "El cliente dice que ya pagó (campaña #{@tracking.tracking_campaign&.name}): #{text}".first(2000))
   rescue ActiveRecord::RecordInvalid => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[CampaignSellerOutcomes] tarea de pago #{@tracking.id}: #{e.message}")
   end
 

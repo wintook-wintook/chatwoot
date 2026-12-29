@@ -27,6 +27,7 @@ class Motor2::MediaReader < Cases::Ai::BaseService
   def call(attachment)
     attachment.file_type.to_s == 'audio' ? audio(attachment) : image(attachment)
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::MediaReader] adjunto #{attachment.id}: #{e.class}: #{e.message}")
     nil
   end

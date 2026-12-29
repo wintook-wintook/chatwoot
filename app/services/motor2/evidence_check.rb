@@ -51,6 +51,7 @@ class Motor2::EvidenceCheck < Cases::Ai::BaseService
     verdict = result.is_a?(Hash) ? result['veredicto'].to_s.upcase.presence_in(VERDICTS) : nil
     { 'veredicto' => verdict || 'EXACTA', 'falta' => result.is_a?(Hash) ? result['falta'].to_s.first(200) : '' }
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::EvidenceCheck] #{e.class}: #{e.message}")
     { 'veredicto' => 'EXACTA', 'falta' => '' }
   end

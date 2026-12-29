@@ -86,6 +86,7 @@ class Motor2::Reply
     reply = TrackingCampaigns::CampaignKit.reply(campaign.brief, 'unsubscribe')
     Motor2::Delivery.send_reply(@tracking, @conversation, reply) if reply.present?
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::Reply] baja #{@tracking.id}: #{e.class}: #{e.message}")
   end
 

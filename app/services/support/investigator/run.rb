@@ -16,12 +16,24 @@ class Support::Investigator::Run
 
   def call
     @result = investigate
-    note = Support::Investigator::Note.new(@result, @toolbox)
-    @investigation.finish!(confidence: note.confidence)
-    Support::Escalation.in_portal_locale { @investigation.case_ticket.add_internal_note!(content: note.to_s) }
+    note = Support::Investigator::Note.new(@result, @toolbox, agent_case: @brief.agent_case?)
+    @investigation.finish!(confidence: note.confidence, verdict: note.verdict)
+    Support::Escalation.in_portal_locale do
+      @investigation.case_ticket.add_internal_note!(content: note.to_s).tap { report_fault(note) }
+    end
   end
 
   private
+
+  # Con lo automático prendido, lo comprobado del código llega solo a desarrollo. Si no se puede, la nota ya quedó.
+  def report_fault(note)
+    return unless note.verdict == 'codigo' && note.code_line && Support::AutoInvestigation.enabled?
+
+    Support::CodeFault.new(@investigation, line: note.code_line, cause: @result['causa']).report!
+  rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'job', level: 'warning', place: self.class.name)
+    Rails.logger.error("[investigador] caso de la falla, investigación #{@investigation.id}: #{e.class}")
+  end
 
   def investigate
     @input = [{ role: 'user', content: @brief.case_text }]

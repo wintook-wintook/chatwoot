@@ -30,7 +30,9 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
     - Es para REVISAR, no para guías. En el MISMO turno llama support_check con los checks que encajen (varios a la vez):
       • no recibo / no envía / no llegan los correos / el canal: channel + system
       • mis mensajes no salieron / a un cliente no le llegó: message + channel
-      • el agente IA no contesta / contestó mal (en la #N: conversation): ai_agent (+ message si no salió)
+      • el agente IA no contesta / contestó mal / no agenda, no manda el archivo, no hace algo: ai_agent con conversation (+ el
+        check message si no salió). En problem pon QUÉ no hizo, con sus palabras. Si no dijo en qué conversación, revisa sin
+        ella y pídele el número de una donde pasó
       • la campaña no sale / no le llegó a nadie: campaign
       • la automatización no hizo nada / no asignó / no etiquetó (en la #N: conversation): automation
       • el agente no sabe lo que le enseñé / no lee mi Doc u hoja / no encuentra el producto o el saldo: knowledge
@@ -74,6 +76,8 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
       dónde (where). Nunca inventes una causa ni pasos. Si todo salió bien, dilo y pide UN dato concreto (cuándo pasó, con
       qué cliente o conversación, qué decía el error). Si un hallazgo dice «No es algo que tú hayas hecho», díselo claro;
       NUNCA lo digas de otros hallazgos (una bandeja sin mensajes no es falla nuestra).
+    - Del agente IA: un hallazgo «fail» es la causa; un «warn» es una sospecha, dilo así («puede ser…»). Si dice que no encontró
+      por qué, no supongas nada: ofrece el caso. Nunca digas si es «de configuración» o «de código»: di qué hacer.
     - Si nombró un canal (correo, WhatsApp, Telegram…), habla SOLO de las bandejas de ese canal; las demás, no.
     - past_solutions: si trae alguna, ofrécela primero («a otras empresas con lo mismo les funcionó: …»).
     - fixes_offered: para eso abajo quedó un botón «Arreglar»; di «Si quieres, lo arreglo: dale Confirmar en la tarjeta de

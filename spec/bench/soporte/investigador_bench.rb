@@ -97,7 +97,7 @@ RSpec.describe 'Banco del investigador', if: ENV['BENCH_KEY'].present? do # rubo
       investigation.reload
       spent += investigation.cost_usd.to_f
       row = { id: id, model: model, truth: truth, failure: failure, seconds: (Time.current - started).round, usd: investigation.cost_usd.to_f,
-              confidence: investigation.confidence, note: note&.payload&.dig('content'),
+              confidence: investigation.confidence, verdict: investigation.verdict, note: note&.payload&.dig('content'),
               steps: investigation.steps.order(:id).map { |step| "#{step.status} #{step.tool} #{step.params.to_json.truncate(160)}" } }
       FileUtils.mkdir_p('tmp/soporte_bench')
       File.open("tmp/soporte_bench/inv-#{ENV.fetch('BENCH_RUN', 'x')}-#{model}-#{Process.pid}.jsonl", 'a') { |file| file.puts(row.to_json) }

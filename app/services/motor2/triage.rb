@@ -68,6 +68,7 @@ class Motor2::Triage < Cases::Ai::BaseService
     result = chat(system: SYSTEM, user: context(areas, history, pending, queue), json: true, temperature: 0, max_tokens: 400)
     clean(result, areas)&.tap { |out| out['atender'].merge!(classification(result['atender'])) }
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::Triage] #{e.class}: #{e.message}")
     nil
   end

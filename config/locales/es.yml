@@ -921,6 +921,15 @@ es:
       asked: 'Qué estaba preguntando'
       no_owner: 'El caso no tenía agente ni un equipo con gente: se le asignó a %{name}. Se configura en el Centro de ayuda › Comunidad › Casos.'
     investigator:
+      auto:
+        limit: 'No se investigó solo: se llegó al tope de hoy. Usa el botón «Investigar» si hace falta.'
+      draft:
+        codigo: 'Encontramos una falla nuestra. No es algo que hayas hecho; ya la está viendo el equipo y te avisamos cuando quede.'
+        sin_confirmar: 'Todavía no sabemos la causa. ¿Nos das el número de otra conversación donde haya pasado?'
+      code_fault:
+        sent_to: 'Es una falla nuestra: se pasó a desarrollo en el caso %{folio}.'
+        also_affects: 'También le pasa a %{company} (caso %{folio}).'
+        description: "La encontró el investigador. Confírmala antes de corregir.\n\n**Dónde**\n%{line}\n\n**Causa**\n%{cause}\n\n**A quién le pasa**\n%{company} (cuenta #%{account}) · caso %{folio}"
       errors:
         no_company: 'Solo se investigan los casos de soporte que dicen de qué empresa son.'
         limit: 'Se llegó al tope de gasto de hoy. Inténtalo mañana.'
@@ -930,6 +939,27 @@ es:
         failed: 'La investigación se detuvo por una falla. Puedes pedirla otra vez.'
       note:
         title: '**Investigación automática**'
+        verdict: 'De qué es la falla'
+        verdicts:
+          configuracion: 'configuración'
+          conocimiento: 'conocimiento: un dato que falta o está mal'
+          limite: 'límite del sistema'
+          codigo: 'código: falla nuestra'
+          ia: 'la IA no siguió la indicación (probable)'
+          proveedor: 'un servicio externo'
+          esperado: 'es lo esperado'
+          sin_confirmar: 'sin confirmar'
+        refused:
+          no_proof: 'La IA propuso una causa, pero no citó nada que haya leído.'
+          no_code_proof: 'La IA propuso que es del código, pero no hay prueba: no lo pases como falla nuestra todavía.'
+          our_fault: 'La IA propuso otra causa, pero en ese mensaje hay una falla nuestra comprobada. Revísalo antes de contestarle.'
+          no_repeat: 'La IA propuso que el agente no siguió la indicación, pero al repetir la pregunta no se comprobó.'
+        repeated:
+          incomplete: 'Se repitió la pregunta, pero alguna no terminó: no cuenta como prueba.'
+          route: 'Se repitió la pregunta %{times} veces: %{count} cayeron en la misma ruta. La respuesta redactada no se puede ver.'
+          answer: 'Se repitió la pregunta %{times} veces: la falla salió en %{count}, según la IA que las leyó.'
+          answer_none: 'Se repitió la pregunta %{times} veces y la falla no salió. Al repetir no se prueba lo que pasa después de contestar, como el envío.'
+        old_version: 'El error es de una versión anterior del sistema: puede que ya esté corregido.'
         cause: 'Causa probable'
         confidence:
           alta: 'seguridad alta'
@@ -940,9 +970,11 @@ es:
           configuracion: 'Qué hacer: cambiar la configuración'
           dato: 'Qué hacer: corregir un dato'
           codigo: 'Qué hacer: pasarlo a desarrollo'
+          confirmar: 'Qué hacer: confirmarlo antes de pasarlo a desarrollo'
           preguntar: 'Qué hacer: preguntarle al cliente'
         evidence: 'Evidencia'
         discarded: 'Descartado'
+        draft: 'Borrador para el cliente (revísalo antes de mandarlo)'
         row: 'tabla %{table}, id %{id}'
         footer: '_La escribió la IA leyendo los datos de la empresa y el código. No cambió nada ni le avisó al cliente._'
   whatsapp_health:

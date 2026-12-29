@@ -9,8 +9,9 @@ module SupportErrorCapture
 
   def process_action(*)
     super.tap { support_capture_error(response.status) }
-  rescue StandardError
+  rescue StandardError => e
     support_capture_error(500)
+    support_capture_line(e)
     raise
   end
 
@@ -26,6 +27,14 @@ module SupportErrorCapture
     Support::ErrorEvents.record(account_user: @current_account_user, http_method: request.method, resource: controller_name,
                                 action: action_name, status: status, body: support_error_body, invalid: @support_invalid,
                                 screen: support_screen, record_id: params[:id])
+  end
+
+  # G0 (docs/soporte_configuracion_o_codigo_plan.md): la línea, solo de lo que de verdad es un 500.
+  def support_capture_line(error)
+    return if ActionDispatch::ExceptionWrapper.status_code_for_exception(error.class.name) < 500
+
+    Support::InternalErrors.record(error, source: 'screen', place: "#{controller_name}##{action_name}",
+                                          account_id: @current_account_user&.account_id)
   end
 
   def support_error_body

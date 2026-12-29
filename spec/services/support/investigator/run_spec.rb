@@ -20,8 +20,8 @@ RSpec.describe Support::Investigator::Run do
   def tool(name, args) = { 'type' => 'function_call', 'call_id' => SecureRandom.hex(4), 'name' => name, 'arguments' => args.to_json }
 
   def conclusion(proofs, confidence: 'alta')
-    result = { causa: 'La etiqueta está mal.', seguridad: confidence, evidencia: proofs, descartado: ['El canal'], siguiente: 'dato',
-               que_hacer: 'Corrígela.' }
+    result = { causa: 'La etiqueta está mal.', veredicto: 'conocimiento', seguridad: confidence, evidencia: proofs, descartado: ['El canal'],
+               siguiente: 'dato', que_hacer: 'Corrígela.' }
     { 'type' => 'message', 'content' => [{ 'type' => 'output_text', 'text' => result.to_json }] }
   end
 
@@ -41,7 +41,7 @@ RSpec.describe Support::Investigator::Run do
     expect(note).to have_attributes(event_type: 'internal_note', actor: nil, case_ticket: ticket)
     expect(content).to include('Causa probable** · seguridad alta', 'La etiqueta está mal.', 'corregir un dato', "(tabla labels, id #{label.id})",
                                'El canal')
-    expect(investigation.reload).to have_attributes(status: 'finished', confidence: 'alta', steps_count: 1, cost_usd: 0.02)
+    expect(investigation.reload).to have_attributes(status: 'finished', confidence: 'alta', verdict: 'conocimiento', steps_count: 1, cost_usd: 0.02)
     expect(asked.first[:input].first[:content]).to include('no salen, soy [correo]')
     expect(asked.last[:input].last).to include(type: 'function_call_output', output: include('suya'))
   end
@@ -64,6 +64,40 @@ RSpec.describe Support::Investigator::Run do
     allow(model).to receive(:call) { |**args| (asked << args[:last]) && (args[:last] ? reply(conclusion([])) : reply(tool('x', {}), cost: 0.45)) }
     described_class.new(again, model: model).call
     expect(asked).to eq([false, true])
+  end
+
+  it 'deja el borrador para el cliente; lo del código solo llega a desarrollo con lo automático prendido' do
+    allow(Support::CodeFault).to receive(:new).and_return(instance_double(Support::CodeFault, report!: nil))
+    said = conclusion([proof(table: 'labels', id: label.id), proof(file: 'app/models/label.rb')])
+    data = JSON.parse(said['content'][0]['text']).merge('veredicto' => 'codigo', 'para_el_cliente' => 'Está en label.rb')
+    said['content'][0]['text'] = data.to_json
+    read = reply(tool('read_rows', { table: 'labels' }), tool('read_code', { path: 'app/models/label.rb' }))
+    [false, true].each do |on|
+      allow(Support::AutoInvestigation).to receive(:enabled?).and_return(on)
+      again = described_class.new(SupportInvestigation.start!(case_ticket: ticket), model: model)
+      replies = [read, reply(said)]
+      allow(model).to receive(:call) { replies.shift }
+      expect(again.call.payload['content']).to include('Borrador para el cliente', 'Encontramos una falla nuestra')
+      times = on ? 1 : 0
+      expect(Support::CodeFault).to have_received(:new).with(anything, line: 'app/models/label.rb:3', cause: be_present).exactly(times).times
+    end
+  end
+
+  it 'la línea que falla: la señalada si la leyó, no la primera que citó; la del error guardado gana' do
+    toolbox = Support::Investigator::Toolbox.new(investigation)
+    toolbox.lines_read.merge([['app/a.rb', 1], ['app/b.rb', 2], ['app/c.rb', 3]])
+    toolbox.files_read.merge(%w[app/a.rb app/b.rb app/c.rb])
+    error = SupportInternalError.new(id: 7, frames: ['app/d.rb:9 call'])
+    allow(SupportInternalError).to receive(:where).and_return(SupportInternalError.none)
+    cited = [proof(file: 'app/a.rb').merge(linea: 1), proof(file: 'app/c.rb')].map(&:stringify_keys)
+    line = lambda do |place|
+      Support::Investigator::Note.new({ 'veredicto' => 'codigo', 'evidencia' => cited, 'linea_que_falla' => place }, toolbox).code_line
+    end
+    expect(line.call({ 'archivo' => 'app/b.rb', 'linea' => 2 })).to eq('app/b.rb:2')
+    expect(line.call({ 'archivo' => 'app/b.rb', 'linea' => 99 })).to eq('app/c.rb:3')
+    expect(line.call(nil)).to eq('app/c.rb:3')
+    allow(SupportInternalError).to receive(:where).and_return(instance_double(ActiveRecord::Relation, order: [error]))
+    expect(line.call({ 'archivo' => 'app/b.rb', 'linea' => 2 })).to eq('app/d.rb:9')
   end
 
   describe Support::InvestigateJob do

@@ -40,6 +40,7 @@ module Motor2::InboxRouter
   def takes?(message)
     message.incoming? && agent_for(message).present?
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2')
     Rails.logger.error("[Motor2::InboxRouter] #{e.message}")
     false
   end
@@ -72,6 +73,7 @@ module Motor2::InboxRouter
     function.outcomes(tracking, conversation).turn_away!
     nil
   rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique => e
+    Support::InternalErrors.record(e, source: 'agent_2')
     Rails.logger.error("[Motor2::InboxRouter] no se pudo empezar en la conversación #{conversation&.id}: #{e.message}")
     nil
   end

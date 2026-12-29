@@ -35,6 +35,7 @@ class Motor2::AnswerExtractor < Cases::Ai::BaseService
     result = chat(system: SYSTEM, user: context(questions, history), json: true, temperature: 0, max_tokens: 300)
     clean(result, questions)
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::AnswerExtractor] #{e.class}: #{e.message}")
     {}
   end

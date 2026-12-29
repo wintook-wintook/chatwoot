@@ -27,6 +27,7 @@ class Motor2::VoiceText < Cases::Ai::BaseService
     style = voice.map { |k, v| "- #{AgentBase::CompanyVoice::FIELDS[k]}: #{AgentBase::CompanyVoice.describe(k, v)}" }.join("\n")
     chat(system: SYSTEM, user: "ASÍ HABLA LA EMPRESA:\n#{style}\n\nMENSAJE:\n#{text}", temperature: 0.2, max_tokens: 300).to_s.strip
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::VoiceText] #{e.class}: #{e.message}")
     nil
   end

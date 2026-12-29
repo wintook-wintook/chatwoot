@@ -137,6 +137,7 @@ class KnowledgeBaseResponseService
       false
     end
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[KBase] ❌ Error: #{e.message}"
     Rails.logger.error e.backtrace.first(3).join("\n")
     false
@@ -613,6 +614,7 @@ class KnowledgeBaseResponseService
       valor
     end
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
     Rails.logger.warn "[KBase] ⚠️ Sujeto en curso: #{e.message}"
     []
   end
@@ -688,6 +690,7 @@ class KnowledgeBaseResponseService
     Rails.logger.info "[KBase] 🎚️ Ofertas que aún no tocan, ocultas en '#{title}'" unless filtrado.equal?(content)
     filtrado
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
     Rails.logger.warn "[KBase] ⚠️ No se pudieron escalonar las ofertas: #{e.message}"
     content
   end
@@ -935,6 +938,7 @@ class KnowledgeBaseResponseService
 
     ContactTrackings::ConversationVariables.current(@tracking, @conversation)
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
     Rails.logger.warn "[KBase] ⚠️ Variables para {{hoja_buscar:}}: #{e.message}"
     {}
   end
@@ -1256,6 +1260,7 @@ class KnowledgeBaseResponseService
     # Foro sin Discourse AI activo: la búsqueda normal (ver KnowledgeBase::DiscourseKeywordSearch).
     hits == KnowledgeBase::DiscourseSemanticSearch::NOT_AVAILABLE ? keyword_search(config).hits(query) : hits
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[KBase] ❌ Error en Discourse search: #{e.message}"
     []
   end
@@ -1294,6 +1299,7 @@ class KnowledgeBaseResponseService
 
     { context: context, sources: sources }
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[KBase] ❌ Error armando contexto de Discourse: #{e.message}"
     { context: '', sources: [] }
   end
@@ -1320,6 +1326,7 @@ class KnowledgeBaseResponseService
 
     JSON.parse(response.body)['raw'].to_s.strip.truncate(MAX_POST_CHARS)
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
     Rails.logger.warn "[KBase] ⚠️ No se pudo obtener post##{post_id}: #{e.message}"
     ''
   end
@@ -1341,6 +1348,7 @@ class KnowledgeBaseResponseService
     attrs    = (@conversation.additional_attributes || {}).merge('kb_history' => history)
     @conversation.update_columns(additional_attributes: attrs)
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
     Rails.logger.warn "[KBase] ⚠️ No se pudo guardar historial: #{e.message}"
   end
 
@@ -1400,6 +1408,7 @@ class KnowledgeBaseResponseService
     ContactTrackings::EngineTrace.record('variable_por_mensaje', changes)
     ContactTrackings::ConversationVariables.apply!(@tracking, @conversation, resets.merge(changes))
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
     Rails.logger.warn "[KBase] ⚠️ No se pudo revisar el cambio de tema: #{e.message}"
   end
 
@@ -1723,6 +1732,7 @@ class KnowledgeBaseResponseService
 
     reply_message
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[KBase] ❌ Error enviando respuesta: #{e.message}"
     nil
   end
@@ -1772,6 +1782,7 @@ class KnowledgeBaseResponseService
     ContactTrackings::EngineTrace.usage(resolved_model, body) # proyecto@diagrama_agente_ia F0
     ContactTrackings::OpenaiRequest.clean(body.dig('choices', 0, 'message', 'content'))
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[KBase] ❌ Error OpenAI: #{e.message}"
     nil
   end
@@ -1795,6 +1806,7 @@ class KnowledgeBaseResponseService
 
     JSON.parse(response.body).dig('data', 0, 'embedding')
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[KBase] ❌ Error embedding: #{e.message}"
     nil
   end
