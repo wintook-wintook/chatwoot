@@ -25,6 +25,7 @@ class Motor2::AnswerCheck < Cases::Ai::BaseService
                   json: true, temperature: 0, max_tokens: 20)
     result.is_a?(Hash) && result.key?('contesta') ? result['contesta'] == true : true
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::AnswerCheck] #{e.class}: #{e.message}")
     true
   end
@@ -42,6 +43,7 @@ class Motor2::AnswerCheck < Cases::Ai::BaseService
                   json: true, temperature: 0, max_tokens: 20)
     result.is_a?(Hash) && result.key?('del_negocio') ? result['del_negocio'] == true : true
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::AnswerCheck] #{e.class}: #{e.message}")
     true
   end
@@ -60,6 +62,7 @@ class Motor2::AnswerCheck < Cases::Ai::BaseService
                   json: true, temperature: 0, max_tokens: 20)
     result.is_a?(Hash) && result.key?('contesta') ? result['contesta'] == true : true
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::AnswerCheck] #{e.class}: #{e.message}")
     true
   end
@@ -81,6 +84,7 @@ class Motor2::AnswerCheck < Cases::Ai::BaseService
                   json: true, temperature: 0, max_tokens: 20)
     result.is_a?(Hash) && result['se_puede'] == true
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::AnswerCheck] #{e.class}: #{e.message}")
     false
   end

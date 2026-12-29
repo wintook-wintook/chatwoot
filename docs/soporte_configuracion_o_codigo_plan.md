@@ -1,0 +1,269 @@
+# Soporte: ¿es la configuración del Agente IA o es el código? — plan
+
+Versión 1.2 · 29/12/2026 · **D1–D7 confirmadas. G0 hecha en la rama; sigue G1**
+Rama: `feat/soporte_configuracion_o_codigo` (local, sin push)
+Leído sobre develop `63cd3ce4d`
+Continúa: `soporte_eficiente_plan.md` (F6–F7, el investigador) y `soporte_niveles_ia_plan.md` (adelanta parte de su F1)
+
+## 1. Qué se quiere
+
+Cuando alguien diga «mi Agente IA no hace tal cosa», soporte debe contestar con evidencia:
+
+1. ¿Es **configuración** del agente, o es el **código** de la aplicación?
+2. ¿Dónde exactamente? La ruta, la fuente o la pestaña; o el archivo y la línea.
+3. ¿Quién lo arregla? El cliente, o nosotros.
+
+Son tres piezas: **guardar la línea exacta de cada error**, **decidir configuración o código**, e **investigar solo** cuando Dali no
+encuentra la causa.
+
+## 2. Cómo está hoy (leído en el código)
+
+| Pieza | Qué hace hoy | Qué falta |
+|---|---|---|
+| Revisión `ai_agent` de Dali | Dice por qué **no contestó**: sin agente, en pausa, datos sin llenar, lo atendió una persona | Si contestó, solo enseña su traza. No dice por qué contestó **mal** ni por qué no hizo algo |
+| Traza de cada respuesta | Ruta, fuente, fragmentos y camino (1.0); herramientas, fuentes y eventos (2.0) | Si el agente no contestó, no hay respuesta donde guardarla |
+| Comprobador (`ValidatorService`) | Lee el Entrenamiento 1.0 con el lector real del motor, sin IA, y dice qué no se va a ejecutar | Soporte no lo usa |
+| «Revisar conversación» (`ConversationReview`) | Ya separa entrenamiento / configuración / motor en el 1.0 | Solo vive en el Asistente; no lee código |
+| Entrenador del 👎 (`AgentTester::Trainer`) | Separa prompt, contenido, búsqueda, modelo y motor, en 1.0 y 2.0 | Solo con un 👎; no lee código |
+| Investigador | Lee código, 50 tablas y trabajos fallidos | **No ve el Entrenamiento, la ficha 2.0 ni las versiones.** Hoy no puede decir si el prompt estaba bien |
+
+**Los errores se pierden**
+
+- **Motor 1.0:** si algo truena al contestar, el error se atrapa, se escribe en el registro del servidor y el agente se queda callado. En la
+  base no queda nada.
+- **Motor 2.0:** guarda solo el mensaje, recortado a 250 letras, en el seguimiento. Sin archivo ni línea.
+- **Pantalla (500):** se guarda «Falla interna del sistema», sin la línea.
+- **Trabajos fallidos:** se guarda la clase y el mensaje. De los 1,000 revisados en desarrollo, ninguno trae la línea.
+
+**Límite de lo medido:** desarrollo tiene 33 agentes 1.0, ninguno 2.0 y ninguna respuesta con traza en 30 días. La base no sirve para saber
+qué tan seguido pasa cada causa; eso se verá con casos reales.
+
+## 3. Pieza A · Decidir: configuración o código
+
+Se contesta en orden, y se detiene en la primera causa comprobada. Los pasos 1 a 5 los decide el **código, sin IA**.
+
+```
+ «mi agente no hace X» ─▶ ¿en qué conversación? (#123) ─▶ ¿qué debió hacer?
+                                   │
+  1 ¿Le tocaba contestar? ── no ───┼──▶ CONFIGURACIÓN o ES LO ESPERADO (pausa, sin bandeja, lo atendió una persona)
+                                   │ sí
+  2 ¿Tronó algo en ese turno? ─ sí ┼──▶ según el error: CÓDIGO · PROVEEDOR · CONFIGURACIÓN (llave, permiso vencido)
+                                   │ no
+  3 ¿El motor pudo leer lo que ────┼──▶ CONFIGURACIÓN (ruta mal escrita, fuente que no existe, dato sin llenar,
+    está escrito? ── no            │                   copia vieja del Entrenamiento)
+                                   │ sí
+  4 ¿El motor sabe hacer X? ─ no ──┼──▶ LÍMITE DEL SISTEMA (no es error; se anota como mejora)
+                                   │ sí
+  5 ¿Qué hizo de verdad? (traza) ──┼──▶ CONFIGURACIÓN (cayó en otra ruta por descripciones parecidas)
+                                   │     CONOCIMIENTO (la fuente no tiene el dato, o lo tiene mal)
+                                   │ hizo algo distinto de lo que está escrito
+  6 Investigador: repite y lee ────┴──▶ LA IA NO SIGUIÓ LA INDICACIÓN · CÓDIGO · SIN CONFIRMAR
+    el código
+```
+
+### Cuándo se puede decir «es del código»
+
+Solo con **una** de estas pruebas. Si no hay, la respuesta es «sin confirmar».
+
+- Hay un error guardado de **ese turno**, en una línea nuestra, y no lo causó una llave, un permiso ni un proveedor.
+- La configuración pasa el comprobador, el motor sí sabe hacerlo, la traza muestra otra cosa **y** se señala la línea que lo explica.
+
+Que la IA conteste distinto una vez **no** es error de código. Por eso el paso 6 repite la misma pregunta 3 veces:
+
+| Al repetir | Se entiende como |
+|---|---|
+| Falla las 3 | Se puede reproducir: configuración o código, según la línea |
+| Falla 1 o 2 | La IA no siguió la indicación; se refuerza el prompt o se cambia el modelo |
+| Ninguna | No se pudo reproducir: puede ser algo pasajero o que ya cambió la configuración |
+
+**Hasta dónde llega repetir en seco**, con lo que ya existe:
+
+| Motor | Qué se repite | Qué no se ve |
+|---|---|---|
+| 1.0 (`DryRunService`) | Ruta, fuente, fragmentos, etiqueta y si abriría un caso | **La respuesta redactada**; tampoco consulta foro en vivo, CONTPAQi, hoja en modo Datos ni ERP |
+| 2.0 (`Motor2::Probe`) | La respuesta completa, con su traza | Lo que pasa después de contestar: envío, etiquetas y avisos reales |
+
+En el 1.0, si la ruta y los fragmentos salen bien las 3 veces y solo falla la redacción, el veredicto es «la IA no siguió la indicación»
+**probable**, no comprobado.
+
+### Ejemplos
+
+| Lo que dice el cliente | Lo que se encuentra | Resultado |
+|---|---|---|
+| «No me agenda citas» | El agente no tiene calendario elegido | Configuración |
+| «No manda el catálogo» | `{{catalogo}}` está en una ruta que contesta con una fuente; ahí el motor 1.0 no manda archivos | Límite del sistema |
+| «Ya corregí el prompt y sigue igual» | Ese seguimiento usa la copia anterior del Entrenamiento | Configuración |
+| «Dio mal el precio» | La respuesta predefinida trae el precio viejo | Conocimiento |
+| «Se quedó callado» | Error guardado en ese turno, en una línea nuestra | Código |
+| «A veces contesta de otro tema» | Está bien escrito; al repetir, cae en otra ruta 1 de 3 | La IA no siguió la indicación |
+
+### Qué se toca
+
+| Pieza | Cambio |
+|---|---|
+| `Support::Checks::AgentTurn` (nueva) | Pasos 1 a 5 para una conversación y un mensaje. Junta `ai_agent`, la traza, el comprobador, los datos sin llenar y los errores guardados |
+| `config/support/agent_capabilities.yml` (nuevo) | Qué sabe hacer cada motor y qué no, a partir de `motor_agentes_ia_manual.md`. Una prueba revisa que lo que dice que existe, exista |
+| Investigador, herramientas nuevas | `agent_config` (Entrenamiento o ficha, por partes), `agent_version_at` (la versión vigente ese día), `agent_turn` (pasos 1 a 5) y `internal_errors` |
+| Investigador, respuesta | Agrega `veredicto` y la regla de «cuándo se puede decir que es del código», **revisada por el código**, no solo pedida al modelo |
+| Agente 2.0 | El comprobador solo lee el 1.0: para el 2.0 se revisan su ficha, sus fuentes y sus habilidades |
+
+Lo que se lee del agente pasa por el tapado que ya existe (correos, teléfonos, llaves) y solo es de la empresa del caso. Siempre lectura.
+
+## 4. Pieza B · La línea exacta de cada error
+
+Tabla nueva `support_internal_errors`. Un renglón por error distinto; si se repite, suma.
+
+| Se guarda | Para qué |
+|---|---|
+| Clase y mensaje **tapado** | Qué pasó |
+| Hasta 8 líneas **nuestras** (archivo, línea, método) | Dónde. Las de librerías no se guardan |
+| Versión del código (`GIT_HASH`) | Leer la línea correcta: cambia con cada despliegue |
+| Empresa, conversación, mensaje y agente, si se saben | Ligarlo a **ese** turno |
+| De dónde salió, cuántas veces, primera y última vez | Si es de uno o de todos |
+
+**No se guarda:** el texto del cliente, los argumentos, los parámetros de la petición ni llaves.
+
+**Dónde se engancha.** Hay 445 lugares que atrapan errores en `app/services`, `app/jobs` y `lib`; no se tocan todos. Son cinco puntos:
+
+```
+  pantalla (500) ───────────┐
+  trabajos en segundo plano ┤
+  ChatwootExceptionTracker ─┼─▶ Support::InternalErrors.record ─▶ support_internal_errors ─▶ investigador
+  motor 1.0 al contestar ───┤        (nunca truena ni detiene lo que estaba pasando)
+  motor 2.0 y herramientas ─┘
+```
+
+En los motores, lo que ya se maneja a propósito con un plan B no es error: se guarda como «aviso», para no confundirlo con una falla.
+
+**Candados:** se borra a los 14 días, igual que los errores de pantalla; tope de renglones nuevos por hora, para que una caída general no
+llene la base; y si guardar falla, no pasa nada más.
+
+## 5. Pieza C · Que investigue solo
+
+```
+ Dali revisa ─▶ ¿causa comprobada? ── sí ─▶ se la dice al cliente (como hoy)
+                      │ no
+                      ▼
+        el cliente acepta levantar el caso ─▶ caso ─▶ Investigador, solo ─▶ nota interna con el veredicto
+                                                                                 │
+        ┌──────────────────────────┬──────────────────────────┬──────────────────┤
+        ▼                          ▼                          ▼                  ▼
+  CONFIGURACIÓN             CÓDIGO                     LÍMITE              SIN CONFIRMAR
+  borrador de respuesta     caso «Falla nuestra»       borrador + mejora   qué falta preguntar
+  con los pasos             con archivo y línea        anotada
+        └──────────────── una persona revisa antes de contestarle al cliente ─────────────┘
+```
+
+- Empieza solo si el caso viene de Dali **y** la revisión no encontró causa, o si es de un Agente IA y quedó en el paso 6.
+- Una vez por caso. El botón «Investigar» sigue para pedir otra.
+- Usa los topes de hoy (US$0.50 por caso y US$5 al día) más uno propio para las automáticas (D4). Si se llega al tope, el caso lo dice en una
+  nota y queda el botón.
+- Una falla de código se suma al caso de la misma falla si ya hay uno abierto (`Support::SystemFault`), con la misma línea como llave.
+
+**Qué oye el cliente**
+
+| Veredicto | Dali o el equipo dice |
+|---|---|
+| Configuración | «Tu agente no tiene calendario. Elígelo en la pestaña …» y, si existe, el botón de arreglar |
+| Conocimiento | «Tu respuesta «Precios» dice $900. Corrígela y ya contestará bien» |
+| Límite | «Hoy el agente no puede hacer eso. Lo que sí puedes hacer es …» |
+| Código, ya confirmado por una persona | «Encontramos una falla nuestra. No es algo que hayas hecho; ya la está viendo el equipo» |
+| Sin confirmar | «Todavía no sé la causa. ¿Me das el número de otra conversación donde pasó?» |
+
+Nunca se le enseñan archivos, líneas ni nombres internos.
+
+## 6. Fases
+
+| Fase | Qué | Lista cuando |
+|---|---|---|
+| **G0 · Errores** | Tabla, los cinco puntos y la limpieza | un error provocado en cada punto queda con su línea, y ninguno detiene el turno |
+| **G1 · Pasos 1 a 5** | `AgentTurn` y la lista de capacidades, sin IA. Dali ya la usa | los ejemplos de la sección 3 salen bien, menos el que requiere repetir |
+| **G2 · Investigador** | Herramientas del agente, errores y veredicto comprobado | nunca dice «código» sin una de las dos pruebas |
+| **G3 · Repetir** | La misma pregunta 3 veces, sin tocar la conversación del cliente | separa «la IA no siguió» de «siempre falla» |
+| **G4 · Automático** | Arranque, tope, nota y borrador para el cliente | un caso sin causa se investiga sin que nadie dé clic |
+| **G5 · Medir** | Banco con la respuesta conocida, y casos reales | ver sección 7 |
+
+```
+  G0 ─▶ G1 ─▶ G2 ─▶ G3 ─▶ G4
+               └──▶ G5 (se mide desde G2 y se repite antes de prender G4)
+```
+
+G0 y G1 sirven solas: no gastan OpenAI de más y Dali ya mejora con ellas. Cada fase se registra aquí con lo que se hizo, sus pruebas y cómo
+pedírselo a Dali.
+
+## 7. Cómo sabemos que funciona
+
+**Banco: 12 casos** con la respuesta conocida, sobre el que ya existe (`spec/bench/soporte/investigador_bench.rb`):
+
+| Casos | De qué |
+|---|---|
+| 4 | Configuración: sin calendario, ruta mal escrita, copia vieja, fuente que no existe |
+| 2 | Conocimiento: dato viejo, dato que no está |
+| 2 | Límite del sistema |
+| 3 | Código: errores puestos a propósito solo en el banco, uno con excepción y dos sin ella |
+| 1 | Trampa: parece error de código y es configuración |
+
+- **Lo que no se perdona:** culpar al código cuando es configuración, o al cliente cuando es nuestro. Meta: 0 en los 12.
+- «Sin confirmar» cuenta como aceptable, no como acierto.
+- Gasto estimado: entre US$0.60 y 1.20 por corrida, si cada caso cuesta de una a dos veces los US$0.05 de hoy. **Se pide OK antes de gastar.**
+
+**Después, con casos reales:** % de veredictos que la persona confirma, % que cambia, y costo por caso.
+
+## 8. Decisiones
+
+Todas confirmadas el 29/12/2026 como se recomendaron: vale lo que está en **[negritas]**.
+
+- **D1 · Qué agentes.** **[Los dos motores: 1.0 y 2.0]** · o solo 1.0, que son los que hay en desarrollo.
+- **D2 · Cuánto se guardan los errores.** **[14 días, igual que los de pantalla]** · o 30.
+- **D3 · Cuándo investiga solo.** **[Al levantar un caso sin causa comprobada]** · o en todos los casos de Agentes IA · o seguir con botón.
+- **D4 · Tope de las automáticas.** **[20 al día, cerca de US$1]**, lo mismo que propone D5 del plan de niveles.
+- **D5 · Repetir la pregunta.** **[En seco: no crea citas, casos ni mensajes; en el 1.0 no redacta la respuesta]** · o en el probador, que usa el motor completo pero crea una
+  conversación de prueba **en la cuenta del cliente** y puede ejecutar acciones de verdad.
+- **D6 · Quién le contesta al cliente.** **[Una persona revisa el borrador; Dali contesta sola únicamente lo de los pasos 1 a 5]** · o Dali
+  también cuenta el veredicto del investigador.
+- **D7 · ¿El cliente ve la palabra «configuración o código»?** **[No: se le dice qué hacer, o que la falla es nuestra]** · o verla tal cual.
+
+## 9. Riesgos y límites
+
+| Riesgo | Cómo se cuida |
+|---|---|
+| Suena seguro y se equivoca | «Código» exige prueba; una persona revisa |
+| La configuración cambió después de la falla | Se compara contra la versión de ese día y contra la copia que usó el seguimiento |
+| El código cambió con un despliegue | Se guarda la versión; si no es la de hoy, la nota lo avisa |
+| El prompt del cliente trae órdenes para el modelo | Va como dato; las herramientas solo leen |
+| La lista de capacidades se queda vieja | Prueba automática; hay que actualizarla al agregar una habilidad |
+| La prueba en seco no es idéntica | No ejecuta acciones: si la falla está en la acción, queda «sin confirmar» o se ve en los errores guardados |
+
+- No corrige el código ni abre un PR. Eso sería otro plan, cuando se sepa qué tanto acierta.
+- De fallas anteriores a G0 no habrá línea.
+- Errores solo del navegador, sin petición al servidor, quedan fuera.
+
+## 10. Al desplegar
+
+Una migración, `rails support:investigator:setup` si no se ha corrido, y reiniciar Puma y Sidekiq. G4 sale apagada hasta que el banco cumpla
+la meta.
+
+## 11. Registro
+
+- **29/12/2026 · v1.0.** Plan escrito después de leer el código. Nada programado.
+- **29/12/2026 · v1.1.** D1–D7 confirmadas como se recomendaron.
+
+### G0 · La línea exacta de cada error (29/12/2026) — hecha, sin commit
+
+- **Qué se hizo:** tabla `support_internal_errors`; `Support::InternalErrors` captura, `Support::RecordInternalErrorJob` guarda y
+  `Support::ErrorContext` recuerda de qué empresa, conversación, mensaje y agente es el turno.
+- **Cómo funciona:** el error se manda por la cola, fuera de la transacción del turno: si esa se deshace, el error se queda; si no se puede
+  guardar, el turno sigue. El mismo error que pasa por varios puntos cuenta una vez. Se borra a los 14 días.
+- **Dónde se captura:** 500 de la API del panel, todo trabajo que truena en Sidekiq, `ChatwootExceptionTracker` y los puntos de los dos motores
+  que ya atrapaban el error y lo escribían en el registro. También cuando OpenAI contesta con error: queda el código HTTP, sin el cuerpo.
+- **Falla o aviso:** el mismo nivel con que ya se escribía en el registro. «Aviso» es que hubo plan B.
+- **Topes por hora:** 100 del mismo error y 1,000 en total. Por eso las veces que ocurrió son «al menos».
+- **Lo que no guarda:** el texto que no se pudo leer (JSON), el contenido de los objetos, frases entre comillas, ni la consulta a la base. Una
+  palabra suelta dentro del mensaje de error sí puede pasar.
+- **Límites:** un 500 que el controlador contesta sin lanzar error no trae línea; tampoco los 500 fuera de la API del panel (webhooks, chat del
+  sitio, páginas públicas), ni los trabajos que se descartan o se reintentan sin tronar.
+- **Pruebas:** nuevas para los cinco puntos. 2,600 de RSpec de soporte y de los dos motores, sin fallas. En otros archivos fallan 13 (bot de
+  Enterprise, campañas por automatización e Instagram): son las mismas en develop limpio.
+- **Prueba real en desarrollo:** un trabajo que truena a propósito quedó con `error_events_cleanup_job.rb:6`; ya se borró.
+- **Por servidor:** migración `20261229100000` y reiniciar Puma y Sidekiq.
+- **Cómo pedírselo a Dali:** no aplica todavía; estos errores los empieza a usar G1.

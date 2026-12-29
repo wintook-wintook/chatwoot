@@ -56,8 +56,12 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
     Rails.logger.info "[Coordinator] 🔍 Mensaje ##{message_id}: \"#{message_text_for_ai(message).truncate(80)}\""
 
     # proyecto@diagrama_agente_ia F0: lo que cada etapa decida queda en la traza de la respuesta.
-    ContactTrackings::EngineTrace.run(message) { coordinate(message) }
+    # Soporte · G0: y si algo truena, se sabe en qué conversación y mensaje.
+    Support::ErrorContext.with(account_id: message.account_id, conversation_id: message.conversation_id, message_id: message.id) do
+      ContactTrackings::EngineTrace.run(message) { coordinate(message) }
+    end
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[Coordinator] ❌ Error: #{e.message}"
     Rails.logger.error e.backtrace.first(5).join("\n")
   end
@@ -118,7 +122,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
   # decida si escala a BotSeller)
   def process_message_for_tracking(tracking, message)
     @held_welcome = ContactTrackings::WelcomeMessage::Held.new
-    replied = run_tracking_turn(tracking, message)
+    replied = Support::ErrorContext.with(tracking_template_id: tracking.tracking_template_id) { run_tracking_turn(tracking, message) }
     # La bienvenida apartada que ninguna respuesta se llevó (palabra clave, agenda, ticket
     # o sin respuesta) se manda sola: nunca se pierde.
     send_auto_reply(tracking, message, @held_welcome.take) if @held_welcome.pending?
@@ -155,6 +159,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
         Cases::RuleEngineService.new(ticket, trigger_message: message).evaluate!
       end
     rescue StandardError => e
+      Support::InternalErrors.record(e, source: 'agent_1')
       Rails.logger.error "[GestorTickets] hook error: #{e.message}"
     end
 
@@ -252,6 +257,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
     save_sentiment_analysis(tracking, route_result, message)
     replied
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[TrackingBot] ❌ Error en tracking ##{tracking.id}: #{e.message}"
     false
   end
@@ -458,6 +464,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
                            ).classify
                          end
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
     Rails.logger.warn "[TrackingBot] ⚠️ Clasificación de rama falló: #{e.message}"
     nil
   end
@@ -521,6 +528,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
       current_date: router_current_date(tracking, message)
     ).classify
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
     Rails.logger.warn "[TrackingBot] ⚠️ classify_appointment falló: #{e.message}"
     nil
   end
@@ -628,6 +636,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
     Redis::Alfred.setex(cache_key, tz, 12.hours) if tz.present?
     tz
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
     Rails.logger.warn "[TrackingBot] ⚠️ google_calendar_timezone falló (calendario #{cal_id}): #{e.message}"
     nil
   end
@@ -663,6 +672,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
       current_date: router_current_date(tracking, message)
     ).classify
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
     Rails.logger.warn "[TrackingBot] ⚠️ RouterService falló: #{e.message} → :tracking"
     { route: :tracking, confidence: 1.0, method: 'error' }
   end
@@ -801,6 +811,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
                                     ], tracking)
       return reply if reply.present?
     rescue StandardError => e
+      Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
       Rails.logger.warn "[TrackingBot] ⚠️ Error en respuesta conversacional: #{e.message}"
     end
 
@@ -932,6 +943,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
       Rails.logger.error '[TrackingBot] ❌ No se pudo reagendar'
     end
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[TrackingBot] ❌ Error en reschedule: #{e.message}"
     send_auto_reply(tracking, message, generate_action_reply(tracking, message, :general_error))
   end
@@ -964,6 +976,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
                               intro: '¡Claro! Para ese día tengo estos horarios:')
     end
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[TrackingBot] ❌ Error moviendo la cita: #{e.message}"
     send_auto_reply(tracking, message, generate_action_reply(tracking, message, :general_error))
   end
@@ -1067,6 +1080,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
 
     @sheet_calendars[key] = ContactTrackings::SheetCalendars.for(tracking, message, branch_for(tracking, message))
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
     Rails.logger.warn "[TrackingBot] ⚠️ {{hoja_buscar:}} falló: #{e.message}"
     @sheet_calendars[key] = ContactTrackings::SheetCalendars.unavailable_outcome
   end
@@ -1235,6 +1249,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
 
     { at: at, exact: rd[:specific_time].present?, time_of_day: rd[:time_of_day] }
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
     Rails.logger.warn "[TrackingBot] ⚠️ requested_datetime_for_booking falló: #{e.message}"
     nil
   end
@@ -1313,6 +1328,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
     proceed_with_selected_slot(tracking, message, selected)
     true
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[TrackingBot] ❌ Error en handle_slot_selection: #{e.message}"
     clear_pending_slot(tracking)
     false
@@ -1429,6 +1445,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
                     "Responde con el número (1 al #{current_slots.size}), o dime qué día y a qué hora te acomoda.")
     true
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[TrackingBot] ❌ Error en handle_slot_negotiation: #{e.message}"
     send_auto_reply(tracking, message,
                     "Responde con el número del horario (1 al #{current_slots.size}) que prefieras, por favor 🙂.")
@@ -1466,6 +1483,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
 
     { at: at, exact: rd[:specific_time].present?, time_of_day: franja, day_given: true }
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
     Rails.logger.warn "[TrackingBot] ⚠️ No se pudo interpretar la fecha pedida: #{e.message}"
     nil
   end
@@ -1571,6 +1589,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
 
     ticket_first_branch?(branch_for(tracking, message))
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
     Rails.logger.warn "[TrackingBot] ⚠️ No se pudo ver si el mensaje deja la oferta de horarios: #{e.message}"
     false
   end
@@ -1584,6 +1603,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
                       .strip
     tracking.update_columns(ai_context: cleaned)
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
     Rails.logger.warn "[TrackingBot] ⚠️ No se pudo limpiar PENDING_SLOT: #{e.message}"
   end
 
@@ -1624,6 +1644,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
         message.sender.update!(email: email)
         Rails.logger.info "[TrackingBot] 📧 Email capturado para la cita: #{email}"
       rescue StandardError => e
+        Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
         Rails.logger.warn "[TrackingBot] ⚠️ No se pudo guardar el email (#{e.message}) → se agenda sin invitado"
       end
     elsif text.match?(SKIP_EMAIL_WORDS) || text.blank?
@@ -1640,6 +1661,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
     confirm_and_create_appointment(tracking, message, selected)
     true
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[TrackingBot] ❌ Error en handle_pending_email: #{e.message}"
     clear_pending_email(tracking)
     false
@@ -1653,6 +1675,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
                       .strip
     tracking.update_columns(ai_context: cleaned)
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
     Rails.logger.warn "[TrackingBot] ⚠️ No se pudo limpiar PENDING_EMAIL: #{e.message}"
   end
 
@@ -1730,6 +1753,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
 
     Rails.logger.info '[TrackingBot] ✅ Cita confirmada y seguimiento pausado'
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[TrackingBot] ❌ Error en confirm_and_create_appointment: #{e.message}"
     send_auto_reply(tracking, message, 'Lo siento, tuve un problema al confirmar la cita. Un asesor te contactará pronto.')
     clear_pending_slot(tracking)
@@ -1770,6 +1794,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
       [true, event_id]
     end
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[TrackingBot] ❌ Error creando/moviendo evento en Google Calendar: #{e.message}"
     [false, nil]
   end
@@ -1789,6 +1814,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
     GoogleCalendarService.new(old_integration).delete_event(old_event_id, calendar_id: old_gid)
     Rails.logger.info "[TrackingBot] 📅 Evento previo borrado de la agenda anterior (cal: #{old_gid}, id: #{old_event_id})"
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
     Rails.logger.warn "[TrackingBot] ⚠️ No se pudo borrar el evento previo: #{e.message}"
   end
 
@@ -1812,6 +1838,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
         deleted = true
         Rails.logger.info "[TrackingBot] 🗑️  Evento cancelado en Google Calendar (id: #{event_id})"
       rescue StandardError => e
+        Support::InternalErrors.record(e, source: 'agent_1')
         Rails.logger.error "[TrackingBot] ❌ Error cancelando evento en Google Calendar: #{e.message}"
       end
     end
@@ -1834,6 +1861,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
     notify_admin_interested(tracking, message)
     Rails.logger.info '[TrackingBot] 🗑️  Cita cancelada y seguimiento actualizado'
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[TrackingBot] ❌ Error en handle_cancel_appointment: #{e.message}"
     send_auto_reply(tracking, message, 'Lo siento, tuve un problema al cancelar la cita. Un asesor te contactará pronto.')
   end
@@ -2193,6 +2221,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
                                     ], tracking)
       return reply if reply.present?
     rescue StandardError => e
+      Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
       Rails.logger.warn "[TrackingBot] ⚠️ Error generando respuesta de acción: #{e.message}"
     end
 
@@ -2291,6 +2320,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
       }
     )
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
     Rails.logger.warn "[TrackingBot] No se pudo guardar análisis: #{e.message}"
   end
 
@@ -2337,6 +2367,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
       reply_message.save!
     end
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[TrackingBot] ❌ Error enviando respuesta: #{e.message}"
   end
 
@@ -2394,6 +2425,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
 
     Rails.logger.info '[TrackingBot] 📝 Nota privada creada'
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[TrackingBot] ❌ Error creando nota privada: #{e.message}"
   end
 
@@ -2421,6 +2453,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
 
     Rails.logger.info '[TrackingBot] 🔔 Notificación enviada al administrador'
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[TrackingBot] ❌ Error notificando administrador: #{e.message}"
   end
 
@@ -2482,6 +2515,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
 
     "HISTORIAL DE CONVERSACIÓN:\n#{lines.join("\n")}"
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[TrackingBot] ❌ Error obteniendo historial: #{e.message}"
     ''
   end
@@ -2529,6 +2563,7 @@ class ContactTrackingResponseAnalyzerJob < ApplicationJob
     template = channel.message_templates.find { |t| t['name'] == template_name }
     template&.dig('components')&.find { |c| c['type'] == 'BODY' }&.dig('text')&.truncate(300)
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[TrackingBot] ❌ Error obteniendo plantilla: #{e.message}"
     nil
   end

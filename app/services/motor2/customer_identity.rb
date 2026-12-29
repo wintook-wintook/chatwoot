@@ -20,6 +20,7 @@ module Motor2::CustomerIdentity
     contact.update!(organization: org) if org
     org
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::CustomerIdentity] contacto #{contact&.id}: #{e.class}: #{e.message}")
     nil
   end

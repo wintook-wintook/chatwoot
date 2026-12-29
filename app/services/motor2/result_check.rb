@@ -57,6 +57,7 @@ class Motor2::ResultCheck < Cases::Ai::BaseService
     result = chat(system: SYSTEM, user: user_text(question, list), json: true, temperature: 0, max_tokens: 240)
     clean(result, list.size)
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::ResultCheck] #{e.class}: #{e.message}")
     nil
   end

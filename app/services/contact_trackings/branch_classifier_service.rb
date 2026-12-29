@@ -40,6 +40,7 @@ module ContactTrackings
                         "#{fallback ? "por defecto: #{fallback.name}" : 'sin ruteo'}"
       traced(fallback, :por_defecto)
     rescue StandardError => e
+      Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
       Rails.logger.warn "[BranchClassifier] ⚠️ #{e.message} → rama por defecto"
       traced(@route_map.default, :por_defecto)
     end
@@ -61,6 +62,7 @@ module ContactTrackings
       raw = body.dig('choices', 0, 'message', 'content').to_s
       JSON.parse(raw)['rama'].to_s.strip.downcase.presence
     rescue StandardError => e
+      Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
       Rails.logger.warn "[BranchClassifier] ⚠️ LLM: #{e.message}"
       nil
     end

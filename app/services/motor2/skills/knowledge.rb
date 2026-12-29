@@ -187,6 +187,7 @@ class Motor2::Skills::Knowledge < Motor2::Skills::Base
     found.each { |f| note(f, question.split(':').first) }
     found.flat_map { |f| f[:resultados].map { |r| snippet(r) } }.first(2).join(' | ').first(600)
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::Skills::Knowledge] #{question}: #{e.message}")
     ''
   end

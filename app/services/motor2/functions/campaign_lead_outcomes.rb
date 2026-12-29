@@ -32,6 +32,7 @@ module Motor2::Functions::CampaignLeadOutcomes
     ticket = opportunity.call(summary)
     note("Oportunidad #{ticket.folio}#{' (ya la tenía abierta: se usa esa)' if opportunity.reused}.") if ticket
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2')
     Rails.logger.error("[CampaignSellerOutcomes] prospecto #{@tracking.id}: #{e.class}: #{e.message}")
   end
 

@@ -41,6 +41,7 @@ class Motor2::Understanding < Cases::Ai::BaseService
     data = chat(system: SYSTEM, user: user_text, json: true, temperature: 0, max_tokens: 150)
     data.is_a?(Hash) ? clean(data) : nil
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::Understanding] #{e.class}: #{e.message}")
     nil
   end

@@ -13,6 +13,13 @@ class ContactTrackingJob < ApplicationJob
   # ⭐ GPT-style: incluir historial real de conversación en el prompt
   GPT_HISTORY_ENABLED = ENV.fetch('TRACKING_GPT_HISTORY_ENABLED', 'false') == 'true'
 
+  # Soporte · G0: si algo truena, se sabe de qué conversación y agente es.
+  around_perform do |job, block|
+    tracking = ContactTracking.find_by(id: job.arguments.first)
+    ids = tracking ? tracking.slice(:account_id, :conversation_id, :tracking_template_id).symbolize_keys : {}
+    Support::ErrorContext.with(**ids) { block.call }
+  end
+
   def perform(tracking_id)
     tracking = ContactTracking.find_by(id: tracking_id)
     return unless tracking
@@ -82,6 +89,7 @@ class ContactTrackingJob < ApplicationJob
       after_send(tracking, success)
     end  # Cierra with_lock
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     tracking&.update(status: 'failed', last_error: e.message)
     Rails.logger.error "[ContactTracking] ❌ Error en tracking ##{tracking_id}: #{e.message}"
     Rails.logger.error e.backtrace.first(10).join("\n")
@@ -368,6 +376,7 @@ class ContactTrackingJob < ApplicationJob
         return ai_message
       end
     rescue StandardError => e
+      Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
       Rails.logger.warn "[ContactTracking] ⚠️ Error generando mensaje con IA: #{e.message}"
     end
 
@@ -399,6 +408,7 @@ class ContactTrackingJob < ApplicationJob
         }
       end
     rescue StandardError => e
+      Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
       Rails.logger.warn "[ContactTracking] ⚠️ Error construyendo historial GPT: #{e.message}"
       []
     end
@@ -528,6 +538,7 @@ class ContactTrackingJob < ApplicationJob
         'es_MX'
       end
     rescue StandardError => e
+      Support::InternalErrors.record(e, source: 'agent_1')
       Rails.logger.error "[ContactTracking] ❌ Error obteniendo idioma: #{e.message}"
       'es_MX' # Fallback
     end
@@ -559,6 +570,7 @@ class ContactTrackingJob < ApplicationJob
       nil
     end
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[ContactTracking] ❌ Error obteniendo contenido de plantilla: #{e.message}"
     nil
   end
@@ -717,6 +729,7 @@ class ContactTrackingJob < ApplicationJob
       end
 
     rescue StandardError => e
+      Support::InternalErrors.record(e, source: 'agent_1')
       Rails.logger.error "[ContactTracking] ❌ Error con plantilla WhatsApp: #{e.message}"
       Rails.logger.error e.backtrace.first(10).join("\n")
 
@@ -791,6 +804,7 @@ class ContactTrackingJob < ApplicationJob
       false
     end
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[ContactTracking] ❌ Error enviando mensaje: #{e.message}"
     Rails.logger.error e.backtrace.first(10).join("\n")
     false
@@ -858,6 +872,7 @@ class ContactTrackingJob < ApplicationJob
       false
     end
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[ContactTracking] ❌ Error enviando mensaje de sesión: #{e.message}"
     Rails.logger.error e.backtrace.first(10).join("\n")
     false
@@ -967,6 +982,7 @@ class ContactTrackingJob < ApplicationJob
 
     conversation
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[ContactTracking] ❌ Error creando conversación: #{e.message}"
     nil
   end
@@ -1002,6 +1018,7 @@ class ContactTrackingJob < ApplicationJob
 
     contact_inbox
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_1')
     Rails.logger.error "[ContactTracking] ❌ Error con ContactInbox: #{e.message}"
     nil
   end

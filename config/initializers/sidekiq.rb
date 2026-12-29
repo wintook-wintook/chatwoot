@@ -9,6 +9,8 @@ end
 Sidekiq.configure_server do |config|
   config.logger.formatter = Sidekiq::Logger::Formatters::JSON.new
   config.redis = Redis::Config.app
+  # Soporte · G0: la línea de cada trabajo que truena (docs/soporte_configuracion_o_codigo_plan.md §4).
+  config.error_handlers << ->(error, context, _config = nil) { Support::InternalErrors.from_sidekiq(error, context) }
   config.logger.level = Logger.const_get(ENV.fetch('LOG_LEVEL', 'info').upcase.to_s)
 end
 

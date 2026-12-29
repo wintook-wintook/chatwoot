@@ -61,6 +61,7 @@ class Motor2::Outcomes
     attrs = { assignee: user, team: team }.compact
     @conversation.update(attrs) if attrs.any?
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2')
     Rails.logger.error("[Motor2] asignar: #{e.message}")
   end
 

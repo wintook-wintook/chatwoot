@@ -44,4 +44,19 @@ RSpec.describe 'Agente de soporte · errores de pantalla' do
     post contacts_url, params: { email: 'juan@cliente.com' }, headers: admin.create_new_auth_token, as: :json
     expect(response).to have_http_status(:unprocessable_entity)
   end
+
+  # G0 (docs/soporte_configuracion_o_codigo_plan.md)
+  it 'de un 500 guarda la línea; de un «no se guardó», no' do
+    allow(Redis::Alfred).to receive(:incr).and_return(1)
+    allow_any_instance_of(Api::V1::Accounts::ContactsController).to receive(:index) { nil.no_existe } # rubocop:disable RSpec/AnyInstance
+    expect do
+      get contacts_url, headers: admin.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:internal_server_error)
+    end.to have_enqueued_job(Support::RecordInternalErrorJob)
+      .with(hash_including(source: 'screen', place: 'contacts#index', account_id: account.id, error_class: 'NoMethodError'))
+
+    expect do
+      post contacts_url, params: { email: 'juan@cliente.com' }, headers: admin.create_new_auth_token, as: :json
+    end.not_to have_enqueued_job(Support::RecordInternalErrorJob)
+  end
 end

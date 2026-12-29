@@ -31,6 +31,7 @@ class Motor2::BusinessSuggestions < Cases::Ai::BaseService
     result = chat(system: SYSTEM[kind], user: context(business, kind, areas), json: true, temperature: 0.4, max_tokens: 700)
     kind == 'areas' ? clean_areas(result, areas) : { 'questions' => list(result.to_h['questions'], 5) }
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::BusinessSuggestions] #{e.class}: #{e.message}")
     {}
   end

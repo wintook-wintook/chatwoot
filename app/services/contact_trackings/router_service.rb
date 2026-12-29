@@ -178,9 +178,11 @@ module ContactTrackings
       result
 
     rescue JSON::ParserError => e
+      Support::InternalErrors.record(e, source: 'agent_1', level: 'warning')
       Rails.logger.warn "[RouterService] ⚠️ JSON inválido: #{e.message} → :tracking"
       fallback('parse_error')
     rescue StandardError => e
+      Support::InternalErrors.record(e, source: 'agent_1')
       Rails.logger.error "[RouterService] ❌ Error: #{e.message}"
       fallback('error')
     end

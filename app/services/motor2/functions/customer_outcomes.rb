@@ -19,6 +19,7 @@ class Motor2::Functions::CustomerOutcomes
     when 'done' then @tracking.mark_objective_met!
     end
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2')
     Rails.logger.error("[Motor2::CustomerOutcomes] #{e.class}: #{e.message}")
     @tracking.update_columns(last_error: "#{kind}: #{e.message}".first(250), updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
   end

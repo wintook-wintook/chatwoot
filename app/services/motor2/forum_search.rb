@@ -19,13 +19,14 @@ class Motor2::ForumSearch
     @url = @config['url'].to_s.chomp('/')
   end
 
-  def call(question)
+  def call(question) # rubocop:disable Metrics/AbcSize
     hits(question).uniq { |hit| hit[:post_id] }.first(MAX_RESULTS).each_with_index.filter_map do |hit, index|
       sleep(PAUSE) if index.positive?
       content = post(hit[:post_id]).presence || hit[:blurb]
       { titulo: hit[:title].to_s.first(200), informacion: content.to_s.first(MAX_POST_CHARS), liga: hit[:url] }.compact_blank if content.present?
     end
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::ForumSearch] #{e.class}: #{e.message}")
     []
   end
@@ -49,6 +50,7 @@ class Motor2::ForumSearch
     response = http.request(request(uri))
     response.is_a?(Net::HTTPSuccess) ? JSON.parse(response.body)['raw'].to_s.strip : ''
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::ForumSearch] post #{post_id}: #{e.message}")
     ''
   end

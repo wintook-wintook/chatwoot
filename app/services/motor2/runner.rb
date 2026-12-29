@@ -16,7 +16,7 @@
 #   - ligas que no vio → se quitan (KnowledgeBase::LinkGuard);
 #   - con preguntas en secuencia (Calificar), si no termina con la pendiente → se pide una vez y,
 #     si aun así no, se agrega tal cual.
-class Motor2::Runner < Cases::Ai::BaseService
+class Motor2::Runner < Cases::Ai::BaseService # rubocop:disable Metrics/ClassLength
   include Motor2::QuestionGuard
   include Motor2::WelcomeCombine
   include Motor2::ReplyChecks
@@ -24,6 +24,7 @@ class Motor2::Runner < Cases::Ai::BaseService
   include Motor2::QuoteCheck
   include Motor2::SupportChecks
   include Motor2::TurnFiles
+  include Motor2::TurnErrors
   MAX_ROUNDS = 6
   MAX_TOKENS = 700
   NO_MESSAGE = '[SIN_MENSAJE]'
@@ -77,19 +78,21 @@ class Motor2::Runner < Cases::Ai::BaseService
   # Lo que va después de mandar el mensaje (archivos de la cita o del caso, reglas del caso).
   def after_send(&block) = @after << block
 
-  def call
+  def call = with_error_context { answer_turn }
+
+  private
+
+  def answer_turn
     return Result.new(error: 'La cuenta no tiene OpenAI configurado.', trace: @trace.to_h) if api_key.blank?
 
     @skills = Motor2::Skills.for(self)
     messages = initial_messages
     content = first_answer(messages)
-    return Result.new(error: ['El modelo no respondió.', @error].compact.join(' — '), trace: @trace.to_h) if content.nil?
+    return no_answer if content.nil?
 
     reply = final_reply(@silent ? '' : communicate_ending(with_welcome(polish(finish(review(messages, clean(content)))))))
     Result.new(reply: reply, decision: @decision, trace: @trace.to_h, attachments: @attachments, after: @after, labels: labels)
   end
-
-  private
 
   # Lo último que una habilidad asegura en el texto (p. ej. la liga exacta que mandó «Campaña»).
   def polish(reply) = @skills.reduce(reply) { |text, skill| skill.polish(text) }
@@ -155,6 +158,7 @@ class Motor2::Runner < Cases::Ai::BaseService
     @error = "OpenAI HTTP #{response.code}: #{response.body.to_s[0, 200]}"
     nil
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     @error = e.message
     nil
   end
@@ -190,6 +194,7 @@ class Motor2::Runner < Cases::Ai::BaseService
     @trace.tool(name, args, result) unless result.to_h[:sin_cambio] # volver a guardar lo mismo no se enseña
     result
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', place: name)
     Rails.logger.error("[Motor2] #{name}: #{e.class}: #{e.message}")
     @trace.tool(name, args, { error: e.message })
     { error: 'No se pudo en este momento.' }

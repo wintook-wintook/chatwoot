@@ -81,6 +81,7 @@ class Motor2::AutoReply
     remember!
     @message.conversation.add_labels([LABEL])
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::AutoReply] #{e.class}: #{e.message}")
   end
 

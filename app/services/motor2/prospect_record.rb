@@ -20,6 +20,7 @@ module Motor2::ProspectRecord
     record = { 'agente' => template.name, 'fecha' => Time.current.to_date.iso8601, 'temperatura' => temperature, 'respuestas' => answers }
     write(contact, record.compact, temperature)
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::ProspectRecord] contacto #{contact&.id}: #{e.class}: #{e.message}")
   end
 

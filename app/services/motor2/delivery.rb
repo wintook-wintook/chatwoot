@@ -26,6 +26,7 @@ module Motor2::Delivery
   def formatted(tracking, conversation, text)
     Motor2::FormatReply.call(Motor2::Config.for(tracking), text, conversation: conversation)
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2] formato: #{e.message}")
     text
   end
@@ -34,6 +35,7 @@ module Motor2::Delivery
     Messages::MessageBuilder.new(sender(tracking.account), conversation,
                                  { message_type: 'outgoing', content: text, private: true }).perform
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2')
     Rails.logger.error("[Motor2] nota privada: #{e.message}")
   end
 

@@ -18,6 +18,7 @@ class Motor2::TemplateFiller < Cases::Ai::BaseService
     result = chat(system: SYSTEM, user: user, json: true, temperature: 0, max_tokens: 200)
     result.to_h['valores'].to_h.slice(*variables).transform_values(&:to_s).compact_blank
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     Rails.logger.warn("[Motor2::TemplateFiller] #{e.class}: #{e.message}")
     {}
   end

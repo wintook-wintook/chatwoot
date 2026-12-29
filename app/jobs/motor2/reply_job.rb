@@ -13,13 +13,18 @@ class Motor2::ReplyJob < ApplicationJob
 
     return unless last_unanswered?(message) && free?(message.conversation_id)
 
-    tracking = Motor2.tracking_for(message) || start(message)
-    return hand_to_v1(message) unless tracking
-
-    Motor2::Reply.new(tracking, message).call
+    # Soporte · G0: si algo truena, se sabe en qué conversación y mensaje.
+    Support::ErrorContext.with(account_id: message.account_id, conversation_id: message.conversation_id, message_id: message.id) { attend(message) }
   end
 
   private
+
+  def attend(message)
+    tracking = Motor2.tracking_for(message) || start(message)
+    return hand_to_v1(message) unless tracking
+
+    Support::ErrorContext.with(tracking_template_id: tracking.tracking_template_id) { Motor2::Reply.new(tracking, message).call }
+  end
 
   # Nadie más tiene la palabra:
   #   - se pausó la campaña (o se terminó con la IA apagada) mientras el mensaje esperaba en la cola: no se contesta;

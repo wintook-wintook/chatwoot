@@ -22,6 +22,7 @@ class Motor2::Functions::CollectionsOutcomes
     when 'handoff' then handoff(text)
     end
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2')
     Rails.logger.error("[Motor2::CollectionsOutcomes] #{e.class}: #{e.message}")
   end
 

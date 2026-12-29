@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_28_110000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_29_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -4284,6 +4284,28 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_28_110000) do
     t.index ["support_session_id"], name: "index_support_fix_logs_on_support_session_id"
   end
 
+  create_table "support_internal_errors", force: :cascade do |t|
+    t.string "fingerprint", null: false
+    t.bigint "account_id"
+    t.bigint "conversation_id"
+    t.bigint "message_id"
+    t.bigint "tracking_template_id"
+    t.string "source", null: false
+    t.string "level", default: "error", null: false
+    t.string "place"
+    t.string "error_class", null: false
+    t.string "message"
+    t.jsonb "frames", default: [], null: false
+    t.string "app_version"
+    t.integer "occurrences", default: 1, null: false
+    t.datetime "first_at", null: false
+    t.datetime "last_at", null: false
+    t.index ["account_id", "last_at"], name: "index_support_internal_errors_on_account_id_and_last_at"
+    t.index ["conversation_id"], name: "index_support_internal_errors_on_conversation_id"
+    t.index ["fingerprint"], name: "index_support_internal_errors_on_fingerprint", unique: true
+    t.index ["last_at"], name: "index_support_internal_errors_on_last_at"
+  end
+
   create_table "support_investigation_steps", force: :cascade do |t|
     t.bigint "support_investigation_id", null: false
     t.string "tool", null: false
@@ -5464,6 +5486,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_28_110000) do
   add_foreign_key "support_channel_links", "users", on_delete: :cascade
   add_foreign_key "support_error_events", "accounts", on_delete: :cascade
   add_foreign_key "support_error_events", "users", on_delete: :cascade
+  add_foreign_key "support_internal_errors", "accounts", on_delete: :cascade
   add_foreign_key "support_sessions", "accounts", on_delete: :cascade
   add_foreign_key "support_sessions", "case_tickets", on_delete: :nullify
   add_foreign_key "support_sessions", "support_solutions", column: "solution_id", on_delete: :nullify

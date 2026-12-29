@@ -115,6 +115,7 @@ class Motor2::Skills::SurveyInvites < Motor2::Skills::Base
     trace.event(:encuesta, "«#{invitation.survey.name}» contestada en el chat#{' (prueba: no se guarda)' if test?}")
     { ok: true, nota: 'Guardada. Agradécele con una frase (sin volver a preguntar).' }
   rescue Surveys::Recorder::Invalid => e
+    Support::InternalErrors.record(e, source: 'agent_2', level: 'warning')
     { error: "#{e.message} Pregúntale lo que falta (una pregunta a la vez) o recuérdale su liga." }
   end
 end

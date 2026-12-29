@@ -6,7 +6,7 @@
 module Motor2::TicketHook
   module_function
 
-  def call(message)
+  def call(message) # rubocop:disable Metrics/AbcSize
     ticket = message.conversation.case_tickets.where.not(status: %w[closed cancelled]).order(created_at: :desc).first ||
              Cases::OrchestratorService.new(account: message.account, contact: message.conversation.contact,
                                             conversation: message.conversation).find_active_ticket
@@ -17,6 +17,7 @@ module Motor2::TicketHook
                                payload: { message_id: message.id })
     Cases::RuleEngineService.new(ticket, trigger_message: message).evaluate!
   rescue StandardError => e
+    Support::InternalErrors.record(e, source: 'agent_2')
     Rails.logger.error("[Motor2] caso: #{e.message}")
   end
 end
