@@ -405,3 +405,6 @@ la meta.
 - **Pendiente:** el navegador y casos reales.
 - **Por servidor:** sin migración; reiniciar Puma y Sidekiq. Se necesita `rails support:investigator:setup` si no se ha corrido.
 - **Cómo pedírselo a Dali:** no se le pide: al decirle que sí a levantar el caso, empieza solo.
+
+**Corrección (29/12/2026):** este plan dice que la ficha del 2.0 no guarda versiones. Es falso: están en `motor2_versions`; el investigador no las
+lee todavía. Se arregla en `versiones_ficha_agentes_2_plan.md`.

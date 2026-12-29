@@ -62,4 +62,13 @@ RSpec.describe Support::Checks::General do
     end
     expect(changes.map(&:title)).to eq(['Se guardaron cambios en el agente IA «Vendedor» (2 veces)'])
   end
+
+  it 'los de la ficha 2.0 también; un guardado que deja fila en las dos tablas cuenta una vez' do
+    form = ->(data) { Motor2::AgentForm.new(account, data, user: admin, template: account.tracking_templates.find_by(name: 'Lía')).save }
+    travel_to(3.hours.ago) { form.call('name' => 'Lía', 'objective' => 'Atender', 'motor2' => { 'instructions' => 'uno' }) }
+    expect(changes.map(&:title)).to eq(['Se guardaron cambios en el agente IA «Lía»'])
+    travel_to(1.hour.ago) { form.call('motor2' => { 'instructions' => 'SECRETO' }) }
+    expect(changes.map(&:title)).to eq(['Se guardaron cambios en el agente IA «Lía» (2 veces)'])
+    expect(check.to_h.to_json).not_to include('SECRETO')
+  end
 end

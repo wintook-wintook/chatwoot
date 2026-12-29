@@ -36,7 +36,8 @@ class Support::Investigator::Brief
       - Las horas de los datos están en UTC.
       - Si el problema es de un agente IA, empieza con agent_turn: ya dice si le tocaba contestar, si tronó algo, si su configuración se lee y qué
         hizo. Si trae una causa comprobada (proven), confírmala y contesta. Lo que sabe hacer cada motor lo dice agent_config. Si el agente cambió
-        después del problema, mira cómo estaba con agent_version_at.
+        después del problema (ficha_cambio_despues en el 2.0), mira cómo estaba ese día con agent_version_at antes de concluir: lo demás que lees
+        es lo de hoy. Si lo que falló ya se corrigió, dilo, con la fecha, y no mandes a corregirlo otra vez.
       - Si agent_turn no da una causa comprobada y la configuración está sana, repite la pregunta con agent_repeat antes de concluir. Las 3 mal:
         busca la causa en la configuración o en el código. 1 o 2 mal: la IA no siguió la indicación. Ninguna: no se pudo reproducir.
 

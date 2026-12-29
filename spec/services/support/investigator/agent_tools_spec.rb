@@ -76,16 +76,12 @@ RSpec.describe Support::Investigator::AgentTools do
       expect(ask('agent_config', 'agent' => template.id).dig('entrenamiento', 'texto')).to include('Nueva línea')
     end
 
-    it 'cómo estaba un día; el 2.0 no guarda versiones y lo dice' do
+    it 'cómo estaba un día el 1.0' do
       before_change = 1.minute.from_now.utc
       travel_to(1.hour.from_now) { template.update!(complementary_prompt: 'Otro texto') }
       was = ask('agent_version_at', 'agent' => template.id, 'at' => before_change.strftime('%F %H:%M'))
       expect(was.dig('entrenamiento', 'texto')).to include('@ruta(dudas')
       expect(was['cambio_despues']).to eq(['complementary_prompt'])
-
-      two = create(:tracking_template, account: company, engine: '2', motor2: { 'instructions' => 'Hola' })
-      expect(ask('agent_version_at', 'agent' => two.id, 'at' => '2026-12-01')['aviso']).to include('no guarda versiones')
-      expect(ask('agent_config', 'agent' => two.id)['ficha']).to include('instructions' => 'Hola')
     end
 
     it 'el texto de la predefinida que usó en ese mensaje, tapado; las demás no' do
@@ -287,5 +283,69 @@ RSpec.describe Support::Investigator::AgentTools do
     row = error(app_version: 'vieja')
     turn
     expect(note('codigo', proof(table: 'support_internal_errors', id: row.id)).to_s).to include('versión anterior')
+  end
+
+  describe 'la ficha 2.0 de ese día (docs/versiones_ficha_agentes_2_plan.md)' do
+    let(:template) do
+      travel_to(3.days.ago) { save(nil, 'name' => 'Lía', 'objective' => 'Atender', 'motor2' => { 'instructions' => 'Abrimos de 9 a 18' }) }
+    end
+
+    before do
+      create(:message, account: company, inbox: inbox, conversation: conversation, message_type: :outgoing, content: 'De 9 a 18',
+                       created_at: 59.minutes.ago, content_attributes: { 'motor2' => { 'tools' => [], 'sources' => [], 'events' => [] } })
+    end
+
+    def save(agent, data) = Motor2::AgentForm.new(company, data, user: nil, template: agent).save
+    def edit(at, text) = travel_to(at) { save(template, 'motor2' => { 'instructions' => text }) }
+    def at(time) = ask('agent_version_at', 'agent' => template.id, 'at' => time.utc.strftime('%F %H:%M'))
+
+    it 'la de cada fecha, tapada, y en qué versión cambió qué' do
+      edit(2.days.ago, 'Abrimos de 9 a 19. Dudas: ana@example.com')
+      edit(10.minutes.ago, 'Abrimos de 10 a 20')
+      first = at(50.hours.ago)
+      field = 'motor2.instructions'
+      expect(first).to include('tabla' => 'motor2_versions', 'version' => 1, 'ficha' => include('instructions' => 'Abrimos de 9 a 18'))
+      expect(first['cambio_hasta_hoy'])
+        .to eq([{ 'campo' => field, 'antes' => 'Abrimos de 9 a 18', 'despues' => 'Abrimos de 10 a 20' }])
+      expect(first['guardadas_despues'].map { |each| each.values_at('version', 'cambio') }).to eq([[2, [field]], [3, [field]]])
+      expect(at(1.hour.ago)['ficha']['instructions']).to eq('Abrimos de 9 a 19. Dudas: [correo]')
+      expect(at(Time.current)).to include('version' => 3, 'cambio_hasta_hoy' => []).and(satisfy { |now| now.exclude?('guardadas_despues') })
+      expect(at(5.days.ago)['aviso']).to include('antes no se sabe')
+      expect(toolbox.rows_read).to include(['motor2_versions', Motor2Version.last.id])
+    end
+
+    it 'dice si hoy hay algo que ninguna versión registró' do
+      template.update!(motor2: template.motor2.merge('booking' => { 'appointment_type_id' => 4 }))
+      expect(at(Time.current)['aviso']).to include('motor2.booking.appointment_type_id')
+    end
+
+    it 'antes de pasarlo a 2.0 contestaba con su Entrenamiento' do
+      moved = travel_to(5.days.ago) { create(:tracking_template, account: company, complementary_prompt: prompt) }
+      form = Motor2::AgentForm.new(company, { 'motor2' => { 'instructions' => 'x' } }, user: nil, template: moved, source: 'convert')
+      travel_to(1.day.ago) { form.save }
+      before = ask('agent_version_at', 'agent' => moved.id, 'at' => 2.days.ago.utc.strftime('%F %H:%M'))
+      expect(before).to include('motor' => '1', 'entrenamiento' => include('texto' => include('@ruta(dudas')))
+      expect(ask('agent_version_at', 'agent' => moved.id, 'at' => Time.current.utc.to_s)).to include('motor' => '2')
+    end
+
+    it 'cambió después del mensaje: avisa, y no acepta «código» hasta leer la de ese día' do
+      expect(turn).not_to include('ficha_cambio_despues' => be_present)
+      edit(10.minutes.ago, 'Abrimos de 10 a 20')
+      other = Support::Investigator::Toolbox.new(toolbox.instance_variable_get(:@investigation))
+      read = JSON.parse(other.call('agent_turn', 'conversation' => conversation.display_id))
+      expect(read['ficha_cambio_despues']).to include('version_de_ese_mensaje' => 1, 'guardadas_despues' => [include('version' => 2)])
+      other.call('read_code', 'path' => line)
+      kind = lambda do
+        Support::Investigator::Verdict.new('codigo', toolbox: other, proofs: [proof(file: line, line: 12)]).kind
+      end
+      expect(kind.call).to eq('sin_confirmar')
+      other.call('agent_version_at', 'agent' => template.id, 'at' => 1.hour.ago.utc.to_s)
+      expect(kind.call).to eq('codigo')
+    end
+
+    it 'se guardó mientras contestaba: no se sabe cuál usó, y lo dice' do
+      edit(1.hour.ago + 20.seconds, 'Abrimos de 10 a 20')
+      expect(turn['ficha_cambio_despues']).to include('cambio_mientras_contestaba' => true)
+    end
   end
 end

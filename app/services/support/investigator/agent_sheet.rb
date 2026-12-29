@@ -22,18 +22,26 @@ class Support::Investigator::AgentSheet
   def version_at(agent:, at:, from: 1)
     template = @account.tracking_templates.find_by(id: agent) || raise(Support::Investigator::Denied, 'No encontré ese agente.')
     saw('tracking_templates', template.id)
-    return no_history(template) if Motor2.on?(template)
+    time = moment(at)
+    sheets = Support::Investigator::SheetVersions.new(template, seen_row: @seen_row)
+    return sheet_at(sheets, time) if Motor2.on?(template) && !sheets.before_two?(time)
 
-    version = version_on(template, moment(at))
+    training_at(template, time, from)
+  end
+
+  private
+
+  def sheet_at(sheets, time) = (version = sheets.on(time)) ? sheets.read(version) : sheets.none
+
+  def training_at(template, time, from)
+    version = version_on(template, time)
     return { aviso: 'No tiene versiones guardadas: no ha cambiado desde que se guardan, o se cambió por fuera.', **stamp(template) } unless version
 
     saw('tracking_template_versions', version.id)
     changes = TrackingTemplates::VersionDiff.between(version.snapshot, TrackingTemplateVersion.snapshot_of(template))
-    { tabla: 'tracking_template_versions', id: version.id, version: version.version, guardada: version.created_at.utc.iso8601,
+    { tabla: 'tracking_template_versions', id: version.id, motor: '1', version: version.version, guardada: version.created_at.utc.iso8601,
       cambio_despues: changes.pluck(:field), entrenamiento: page(version.snapshot['complementary_prompt'], from) }
   end
-
-  private
 
   def saw(table, id) = id && @seen_row.call(table, id)
 
@@ -80,9 +88,4 @@ class Support::Investigator::AgentSheet
   end
 
   def stamp(template) = { ultimo_cambio: template.updated_at.utc.iso8601 }
-
-  def no_history(template)
-    { aviso: 'Es del motor 2.0: su ficha no guarda versiones. Solo se puede leer la de hoy (agent_config); si cambió después del ' \
-             'problema, no se sabe cómo estaba.', **stamp(template) }
-  end
 end

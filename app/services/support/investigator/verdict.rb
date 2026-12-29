@@ -68,7 +68,7 @@ class Support::Investigator::Verdict
   def turn_proves?(turn)
     return cited_errors.intersect?(turn.error_ids & @toolbox.agents.our_errors.to_a) if turn.proven?('ours')
 
-    turn.healthy? && cited_line? && !repeat_of(turn)&.inconsistent?(@failures)
+    @toolbox.agents.healthy?(turn) && cited_line? && !repeat_of(turn)&.inconsistent?(@failures)
   end
 
   def repeat_of(turn) = @toolbox.agents.repeats[turn.message_id]
@@ -76,7 +76,7 @@ class Support::Investigator::Verdict
   def ai_missed?
     turns.any? do |turn|
       again = repeat_of(turn)
-      again && turn.healthy? && (again.inconsistent?(@failures) || again.steady?)
+      again && @toolbox.agents.healthy?(turn) && (again.inconsistent?(@failures) || again.steady?)
     end
   end
 

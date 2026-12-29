@@ -2,7 +2,7 @@
 #   turn        los pasos 1 a 5 de un mensaje (Support::Checks::AgentTurn), con su traza y sus errores
 #   config      cómo está armado; con conversation, lo que usó esa conversación (el 1.0 guarda su copia)
 #   repeat      la misma pregunta 3 veces en seco (Support::Investigator::Repeat)
-#   version_at  cómo estaba un día (1.0; la ficha del 2.0 no guarda versiones, y se dice)
+#   version_at  cómo estaba un día: el Entrenamiento (1.0) o la ficha (2.0, Support::Investigator::SheetVersions)
 #   errors      los errores internos guardados, con su línea (SupportInternalError)
 # Solo de la empresa del caso. Toolbox impide escribir y tapa los datos personales de lo que sale de aquí.
 class Support::Investigator::AgentTools
@@ -12,7 +12,7 @@ class Support::Investigator::AgentTools
   CANNED_MAX = 3
   CANNED_CHARS = 1_500
   ERRORS = 'support_internal_errors'.freeze
-  Turn = Struct.new(:verdict, :codes, :error_ids, :message_id, keyword_init: true) do
+  Turn = Struct.new(:verdict, :codes, :error_ids, :message_id, :stale_agent, keyword_init: true) do
     def proven?(kind) = verdict.to_h[:proven] && verdict[:kind] == kind
 
     # Sin causa a la vista, sin nada mal armado y sin sospecha de sus fuentes (el dato viejo está ahí, no en el código).
@@ -32,6 +32,7 @@ class Support::Investigator::AgentTools
     @seen_line = seen_line
     @turns = []
     @repeats = {}
+    @versions_read = Set.new
     @our_errors = Set.new
   end
 
@@ -56,7 +57,10 @@ class Support::Investigator::AgentTools
   end
 
   def config(conversation: nil, **args) = sheet.config(conversation: conversation && find_conversation(conversation), **args)
-  def version_at(**args) = sheet.version_at(**args)
+  def version_at(**args) = sheet.version_at(**args).tap { |found| @versions_read << args[:agent].to_i if found[:version] }
+
+  # Sana la del día del mensaje: si la ficha 2.0 cambió después, lo que se revisó es la de hoy y hay que haber leído la de ese día.
+  def healthy?(turn) = turn.healthy? && (turn.stale_agent.nil? || @versions_read.include?(turn.stale_agent))
 
   def errors(conversation: nil)
     rows = SupportInternalError.where(account_id: @account.id)
@@ -68,7 +72,8 @@ class Support::Investigator::AgentTools
 
   def remember(review, report, rows)
     @turns << Turn.new(verdict: review.verdict, codes: report.findings.map(&:code), error_ids: rows.map(&:id),
-                       message_id: review.turn.incoming&.id)
+                       message_id: review.turn.incoming&.id,
+                       stale_agent: (review.turn.template.id if sheet_since(review.turn)))
   end
 
   def saw(table, id) = id && @seen_row.call(table, id)
@@ -85,12 +90,22 @@ class Support::Investigator::AgentTools
   def errors_of(turn) = turn.incoming ? Support::TurnReview::Errors.new(turn).rows : []
 
   def turn_parts(turn)
-    template = turn.template
-    { 'tracking_templates' => template, 'contact_trackings' => turn.tracking }.compact.each { |table, row| saw(table, row.id) }
+    { 'tracking_templates' => turn.template, 'contact_trackings' => turn.tracking }.compact.each { |table, row| saw(table, row.id) }
     [turn.incoming, turn.reply].compact.each { |message| saw('messages', message.id) }
-    { agente: template && { id: template.id, nombre: template.name, motor: turn.engine }, seguimiento: turn.tracking&.id,
-      mensaje_del_cliente: turn.incoming&.id, respuesta_del_agente: turn.reply&.id, traza: turn.trace,
-      respuestas_predefinidas: canned(turn).presence }
+    { **who(turn), mensaje_del_cliente: turn.incoming&.id, respuesta_del_agente: turn.reply&.id, traza: turn.trace,
+                   ficha_cambio_despues: sheet_since(turn), respuestas_predefinidas: canned(turn).presence }.compact
+  end
+
+  def who(turn)
+    template = turn.template
+    { agente: template && { id: template.id, nombre: template.name, motor: turn.engine }, seguimiento: turn.tracking&.id }
+  end
+
+  # El 2.0 contesta con la ficha de hoy; el 1.0, con la copia del seguimiento (setup.stale_copy).
+  def sheet_since(turn)
+    return unless turn.incoming && turn.template && turn.engine == '2'
+
+    Support::Investigator::SheetVersions.new(turn.template, seen_row: @seen_row).since(turn.starts_at, turn.reply&.created_at)
   end
 
   # El texto de las predefinidas que usó en ESE mensaje (las demás no se leen). En el 2.0 ya viene en la traza.
