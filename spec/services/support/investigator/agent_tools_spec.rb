@@ -136,6 +136,14 @@ RSpec.describe Support::Investigator::AgentTools do
       expect(refused.to_s).to include('no hay prueba', 'confirmarlo antes de pasarlo a desarrollo')
     end
 
+    it 'dio mal un dato que salió de su fuente: no es del código aunque cite una línea' do
+      reply.update!(content_attributes: { 'traza' => { 'ruta' => { 'nombre' => 'dudas' }, 'fragmentos' => [{ 'titulo' => 'Precios' }] } })
+      turn('dio mal el precio')
+      ask('read_code', 'path' => line)
+      expect(note('codigo', proof(file: line, line: 12)).verdict).to eq('sin_confirmar')
+      expect(note('conocimiento', proof(table: 'messages', id: incoming.id)).verdict).to eq('conocimiento')
+    end
+
     it 'si es de un agente y no revisó el mensaje, no' do
       ask('read_code', 'path' => line)
       proofs = [proof(file: line, line: 12), proof(table: 'labels', id: create(:label, account: company).id)]

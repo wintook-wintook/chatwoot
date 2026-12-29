@@ -1,6 +1,6 @@
 # Soporte: ¿es la configuración del Agente IA o es el código? — plan
 
-Versión 1.5 · 29/12/2026 · **D1–D7 confirmadas. G0–G3 hechas en la rama; D8 confirmada; siguen G5 y G4**
+Versión 1.6 · 29/12/2026 · **D1–D7 confirmadas. G0–G3 hechas en la rama; G5 armada, falta correrla (gasta); después G4**
 Rama: `feat/soporte_configuracion_o_codigo` (local, sin push)
 Leído sobre develop `63cd3ce4d`
 Continúa: `soporte_eficiente_plan.md` (F6–F7, el investigador) y `soporte_niveles_ia_plan.md` (adelanta parte de su F1)
@@ -338,3 +338,21 @@ la meta.
   desarrollo, con internet bloqueado y respuestas simuladas, no guardó nada. No hay conversaciones 2.0 ahí: ese motor solo se probó simulado.
 - **Por servidor:** nada nuevo; reiniciar Puma y Sidekiq.
 - **Cómo pedírselo a Dali:** no se le pide a ella: lo decide el investigador al dar clic en «Investigar».
+
+### G5 · Banco de 12 casos (29/12/2026) — armado y comprobado; falta medir
+
+```
+ comprobar (gratis)  ¿la falla sí está puesta? ¿se acepta la respuesta correcta? ¿se rechaza «es del código» donde no lo es?
+ medir (gasta)       el investigador real contesta los 12 ─▶ acierto · aceptable (sin confirmar) · falla · grave
+```
+
+- **Qué se hizo:** `spec/bench/soporte/agente_casos.rb` (los casos) y `agente_bench.rb` (comprobar y medir). 4 de configuración, 2 de
+  conocimiento, 2 de límite, 3 de código y 1 trampa: 6 con agentes 1.0 y 6 con 2.0.
+- **Los errores a propósito** van en una copia temporal del código que solo lee el investigador del banco; se borra al terminar. La aplicación no
+  se toca. Uno truena (una foto sin texto) y dos son silenciosos (un archivo que no se adjunta, `{{lista_precios}}` que llega escrito).
+- **Qué se mide:** lo que propuso la IA y lo que aceptó el sistema, por separado: así se ve qué errores frena la regla. También costo y tiempo.
+- **«Grave»** es lo que no se perdona: culpar al código sin serlo, o a la empresa cuando la falla es nuestra. La meta es 0.
+- **Hueco encontrado al comprobar, ya corregido:** con «dio mal el precio» se aceptaba «es del código» citando cualquier línea leída. Ahora, si hay
+  sospecha de sus fuentes, no se acepta.
+- **Cómo correrlo:** `rspec spec/bench/soporte/agente_bench.rb -e comprobar` (gratis) · con `BENCH_KEY` y `-e medir` (gasta; se corta en US$1.50).
+- **Pruebas:** los 12 casos comprobados y las del investigador: 76, sin fallas.

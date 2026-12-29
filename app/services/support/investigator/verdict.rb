@@ -70,7 +70,7 @@ class Support::Investigator::Verdict
   def ai_missed?
     turns.any? do |turn|
       again = repeat_of(turn)
-      again && turn.healthy? && !turn.knowledge? && (again.inconsistent?(@failures) || again.steady?)
+      again && turn.healthy? && (again.inconsistent?(@failures) || again.steady?)
     end
   end
 

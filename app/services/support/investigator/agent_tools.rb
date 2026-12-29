@@ -12,12 +12,11 @@ class Support::Investigator::AgentTools
   Turn = Struct.new(:verdict, :codes, :error_ids, :message_id, keyword_init: true) do
     def proven?(kind) = verdict.to_h[:proven] && verdict[:kind] == kind
 
-    # Sin causa a la vista y sin nada mal armado. La copia vieja no cuenta: lo que se revisó es esa copia.
+    # Sin causa a la vista, sin nada mal armado y sin sospecha de sus fuentes (el dato viejo está ahí, no en el código).
+    # La copia vieja no cuenta: lo que se revisó es esa copia.
     def healthy?
-      !verdict.to_h[:proven] && codes.none? { |code| code.match?(/\Aagent_turn\.(setup|limit)\./) && code != 'agent_turn.setup.stale_copy' }
+      !verdict.to_h[:proven] && codes.none? { |code| code.match?(/\Aagent_turn\.(setup|limit|knowledge)\./) && code != 'agent_turn.setup.stale_copy' }
     end
-
-    def knowledge? = codes.any? { |code| code.start_with?('agent_turn.knowledge.') }
   end
 
   # turns: los mensajes que ya revisó · our_errors: los que son falla nuestra, con su línea
