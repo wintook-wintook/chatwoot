@@ -1,4 +1,4 @@
-# Investigador de soporte · F6: las únicas herramientas que tiene el modelo. Ninguna escribe, envía ni llama afuera.
+# Investigador de soporte · F6: las únicas herramientas que tiene el modelo. Ninguna escribe ni envía; solo agent_repeat usa la IA del agente.
 #   Toolbox.new(investigation).call('read_rows', { 'table' => 'messages', … }) → texto JSON para el modelo
 # La empresa sale de la investigación (del caso); si el modelo manda otra, no hay dónde ponerla. Cada llamada gasta un paso y queda en la
 # bitácora (SupportInvestigationStep), también las negadas.
@@ -20,6 +20,8 @@ class Support::Investigator::Toolbox
     'agent_turn' => ['Por qué un agente IA no hizo lo que debía en un mensaje: si le tocaba, si tronó algo, si se lee lo escrito, si sabe hacerlo ' \
                      'y qué hizo (traza). Empieza por aquí si el problema es de un agente. message: id del mensaje. about: de qué se queja.',
                      { conversation: { type: 'integer' }, message: { type: 'integer' }, about: { type: 'string' } }, %w[conversation]],
+    'agent_repeat' => ['Le hace al agente la misma pregunta 3 veces, sin mandar ni guardar nada. Solo si agent_turn no dio una causa comprobada. ' \
+                       'message: el mismo id que revisaste.', { conversation: { type: 'integer' }, message: { type: 'integer' } }, %w[conversation]],
     'agent_config' => ['Cómo está armado un agente: Entrenamiento (1.0, por partes: from es la línea) o ficha (2.0), y qué sabe hacer. Con ' \
                        'conversation, el que usó esa conversación.',
                        { agent: { type: 'integer' }, conversation: { type: 'integer' }, from: { type: 'integer' } }, []],
@@ -104,6 +106,7 @@ class Support::Investigator::Toolbox
   def run_failed_jobs(**args) = redact(Support::Investigator::FailedJobs.new(@account).call(**args))
 
   def run_agent_turn(**args) = agent(:turn, **args)
+  def run_agent_repeat(**args) = agent(:repeat, **args)
   def run_agent_config(**args) = agent(:config, **args)
   def run_agent_version_at(**args) = agent(:version_at, **args)
   def run_internal_errors(**args) = look { agents.errors(**args) }

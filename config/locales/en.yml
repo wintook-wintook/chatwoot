@@ -951,6 +951,7 @@ en:
           conocimiento: 'knowledge: missing or wrong information'
           limite: 'system limitation'
           codigo: 'code: our failure'
+          ia: 'the AI did not follow the instruction (likely)'
           proveedor: 'an external service'
           esperado: 'expected behavior'
           sin_confirmar: 'not confirmed'
@@ -958,6 +959,11 @@ en:
           no_proof: 'The AI proposed a cause but did not cite anything it read.'
           no_code_proof: 'The AI proposed a code failure, but there is no proof: do not treat it as our failure yet.'
           our_fault: 'The AI proposed another cause, but that message has a proven failure on our side. Check it before replying.'
+          no_repeat: 'The AI proposed that the agent did not follow the instruction, but repeating the question did not confirm it.'
+        repeated:
+          incomplete: 'The question was repeated but some runs did not finish: it does not count as proof.'
+          route: 'The question was repeated %{times} times: %{count} took the same route. The written answer cannot be seen.'
+          answer: 'The question was repeated %{times} times: the failure showed up in %{count}, according to the AI that read them.'
         old_version: 'The error is from an earlier version of the system: it may already be fixed.'
         cause: 'Likely cause'
         confidence:

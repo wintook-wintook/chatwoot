@@ -8,6 +8,7 @@ module Support::InternalErrors
   FRAMES = 8
   MESSAGE_MAX = 300
   PER_ERROR = 100 # al mismo error en la misma línea, por hora
+  CAPTURE = :support_internal_errors_capture
   PER_HOUR = 1_000 # todos juntos: una caída general no llena la cola ni la base
   # Los que solo envuelven o capturan: no dicen dónde falló.
   WRAPPERS = %r{\A(app/controllers/concerns/(support_error_capture|request_exception_handler)|app/services/support/(internal_errors|error_context)|
@@ -53,7 +54,22 @@ module Support::InternalErrors
   def recorded?(error) = error.instance_variable_defined?(:@support_recorded)
   def mark(error) = error.frozen? || error.instance_variable_set(:@support_recorded, true)
 
+  # Lo que falle adentro no se guarda: se regresa. Para probar un agente en seco (Support::Investigator::Repeat).
+  def capture
+    before = Thread.current[CAPTURE]
+    caught = Thread.current[CAPTURE] = []
+    yield
+    caught
+  ensure
+    Thread.current[CAPTURE] = before
+  end
+
   def save(ids:, **attrs)
+    if Thread.current[CAPTURE]
+      Thread.current[CAPTURE] << attrs
+      return
+    end
+
     site = Digest::SHA256.hexdigest([attrs[:error_class], attrs[:source], attrs[:place], attrs[:frames].first, GIT_HASH].join('|')).first(32)
     return unless room?(site)
 

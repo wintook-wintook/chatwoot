@@ -3,17 +3,20 @@
 #   «codigo» en un agente IA   el turno se quedó callado con un error guardado en una línea nuestra, y lo cita; o su configuración está sana,
 #                              sabe hacerlo, y cita la línea del código que lo explica
 #   «codigo» en lo demás       cita un error guardado nuestro, o un renglón de los datos y la línea del código
+#   «ia»                       (G3) configuración y fuentes sanas, y al repetir falla unas sí y otras no; en el 1.0 también si las 3 salen bien,
+#                              porque lo que no se ve es la redacción
 #   cualquier otro             cita algo que sí leyó, y no hay una falla nuestra comprobada en ese turno
 class Support::Investigator::Verdict
   UNPROVEN = 'sin_confirmar'.freeze
-  KINDS = ['configuracion', 'conocimiento', 'limite', 'codigo', 'proveedor', 'esperado', UNPROVEN].freeze
+  KINDS = ['configuracion', 'conocimiento', 'limite', 'codigo', 'ia', 'proveedor', 'esperado', UNPROVEN].freeze
 
   # proofs: la evidencia que sí se leyó (Support::Investigator::Note). agent_case: Dali ya lo trató como un problema de su agente.
-  def initialize(stated, toolbox:, proofs:, agent_case: false)
+  def initialize(stated, toolbox:, proofs:, agent_case: false, failures: nil)
     @stated = stated.presence_in(KINDS) || UNPROVEN
     @toolbox = toolbox
     @proofs = proofs
     @agent_case = agent_case
+    @failures = failures
   end
 
   def kind = refused ? UNPROVEN : @stated
@@ -23,12 +26,21 @@ class Support::Investigator::Verdict
     case @stated
     when UNPROVEN then nil
     when 'codigo' then 'no_code_proof' unless code_proven?
-    else @proofs.empty? ? 'no_proof' : our_fault
+    else unproven || ('no_repeat' if @stated == 'ia' && !ai_missed?)
     end
   end
 
   # El error que cita es de otra versión del sistema: pudo ya estar corregido.
   def old_version? = cited_errors.any? && SupportInternalError.where(id: cited_errors).where.not(app_version: GIT_HASH).exists?
+
+  # Lo que se repitió, para la nota: [cómo salió, datos], o nil. En el 2.0 cuántas fallaron lo dice la IA que leyó las respuestas.
+  def repeated
+    again = @toolbox.agents.repeats.values.last or return
+    return ['incomplete', {}] unless again.complete?
+    return ['route', { count: again.same_route }] if again.one?
+
+    ['answer', { count: @failures }] if @failures.to_i.between?(0, Support::Investigator::Repeat::TIMES) && @failures
+  end
 
   private
 
@@ -36,6 +48,8 @@ class Support::Investigator::Verdict
 
   # Un servicio externo pudo caerse y además tronar lo nuestro.
   def our_fault = ('our_fault' if @stated != 'proveedor' && turns.any? { |turn| turn.proven?('ours') })
+
+  def unproven = @proofs.empty? ? 'no_proof' : our_fault
 
   def agent_case? = @agent_case || @toolbox.agent_read?
 
@@ -48,7 +62,16 @@ class Support::Investigator::Verdict
   def turn_proves?(turn)
     return cited_errors.intersect?(turn.error_ids & @toolbox.agents.our_errors.to_a) if turn.proven?('ours')
 
-    turn.healthy? && cited_line?
+    turn.healthy? && cited_line? && !repeat_of(turn)&.inconsistent?(@failures)
+  end
+
+  def repeat_of(turn) = @toolbox.agents.repeats[turn.message_id]
+
+  def ai_missed?
+    turns.any? do |turn|
+      again = repeat_of(turn)
+      again && turn.healthy? && !turn.knowledge? && (again.inconsistent?(@failures) || again.steady?)
+    end
   end
 
   def cited_errors

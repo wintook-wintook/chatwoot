@@ -7,7 +7,8 @@ class Support::Investigator::Note
     @result = result
     @toolbox = toolbox
     @proofs = result['evidencia'].to_a.select { |proof| read?(proof) }
-    @verdict = Support::Investigator::Verdict.new(result['veredicto'], toolbox: toolbox, proofs: @proofs, agent_case: agent_case)
+    @verdict = Support::Investigator::Verdict.new(result['veredicto'], toolbox: toolbox, proofs: @proofs, agent_case: agent_case,
+                                                                       failures: result['fallas_al_repetir'])
   end
 
   def verdict = @verdict.kind
@@ -28,8 +29,10 @@ class Support::Investigator::Note
 
   def verdict_line
     ["**#{t('verdict')}** · #{t("verdicts.#{verdict}")}", (t("refused.#{@verdict.refused}") if @verdict.refused),
-     (t('old_version') if @verdict.old_version?)].compact.join("\n")
+     (t('old_version') if @verdict.old_version?), repeated].compact.join("\n")
   end
+
+  def repeated = @verdict.repeated&.then { |how, data| t("repeated.#{how}", times: Support::Investigator::Repeat::TIMES, **data) }
 
   # «Pasarlo a desarrollo» solo si de verdad es del código o un límite.
   def next_step

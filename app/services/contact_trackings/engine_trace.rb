@@ -53,6 +53,9 @@ module ContactTrackings::EngineTrace
     Thread.current[KEY].present?
   end
 
+  # Lo anotado hasta ahora (la repetición en seco lo lee sin guardar nada: Support::Investigator::Repeat).
+  def data = Thread.current[KEY] ? Thread.current[KEY][:data] : {}
+
   # Una anotación de una etapa: reemplaza lo que hubiera bajo esa llave.
   def record(key, value)
     state = Thread.current[KEY]

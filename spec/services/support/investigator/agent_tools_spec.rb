@@ -147,6 +147,114 @@ RSpec.describe Support::Investigator::AgentTools do
     end
   end
 
+  describe 'repetir la pregunta (G3)' do
+    let(:prompt) { "@ruta(dudas #dudas: preguntas generales): -\n@ruta(ventas #ventas: precios): -" }
+    let(:classifier) { 'https://api.openai.com/v1/chat/completions' }
+    let(:cited) { proof(table: 'messages', id: incoming.id) }
+
+    before do
+      create(:integrations_hook, :openai, account: company)
+      reply
+      turn
+    end
+
+    def answers(*routes)
+      bodies = routes.map { |name| { status: 200, body: { choices: [{ message: { content: { rama: name }.to_json } }] }.to_json } }
+      stub_request(:post, classifier).to_return(*bodies)
+    end
+
+    def repeat = ask('agent_repeat', 'conversation' => conversation.display_id)
+
+    it '1.0: cae en otra ruta 1 de 3 → la IA no siguió la indicación, y no es del código' do
+      answers('dudas', 'ventas', 'dudas')
+      expect(repeat).to include('completas' => true, 'misma_ruta' => 2, 'original' => include('ruta' => 'dudas'))
+      expect(note('ia', cited).verdict).to eq('ia')
+      expect(note('ia', cited).to_s).to include('3 veces: 2 cayeron en la misma ruta')
+      ask('read_code', 'path' => line)
+      expect(note('codigo', proof(file: line, line: 12)).verdict).to eq('sin_confirmar')
+    end
+
+    it '1.0: las 3 igual → probable al redactar; y una línea leída sí puede ser del código' do
+      answers('dudas')
+      expect(repeat['misma_ruta']).to eq(3)
+      expect(note('ia', cited).verdict).to eq('ia')
+      ask('read_code', 'path' => line)
+      expect(note('codigo', proof(file: line, line: 12)).verdict).to eq('codigo')
+    end
+
+    it 'si OpenAI falla no se lee como otra ruta, ni queda guardado como error de la empresa' do
+      stub_request(:post, classifier).to_timeout
+      expect { expect(repeat['completas']).to be(false) }.not_to have_enqueued_job(Support::RecordInternalErrorJob)
+      expect(note('ia', cited)).to have_attributes(verdict: 'sin_confirmar', to_s: include('alguna no terminó'))
+    end
+
+    it 'sin repetir no se acepta; el mismo mensaje no se repite dos veces' do
+      expect(note('ia', cited).to_s).to include('no se comprobó')
+      answers('dudas')
+      repeat
+      expect(repeat['error']).to include('ya se repitió')
+    end
+
+    it 'sin varias rutas no hay qué comparar: no se gasta' do
+      ContactTracking.last.update!(complementary_prompt: '@ruta(dudas #dudas: preguntas generales): -')
+      expect(repeat['error']).to include('no tiene varias rutas')
+    end
+
+    it 'sin IA de la empresa no se repite' do
+      company.hooks.delete_all
+      expect(repeat['error']).to include('no está disponible')
+    end
+  end
+
+  describe 'repetir en el 2.0' do
+    let(:template) { create(:tracking_template, account: company, engine: '2', motor2: { 'instructions' => 'Saluda' }) }
+    let(:cited) { proof(table: 'messages', id: incoming.id) }
+
+    before do
+      create(:integrations_hook, :openai, account: company)
+      ContactTracking.last.update!(motor2_state: { 'data' => { 'giro' => 'taller' }, 'case_id' => 9, 'appointment' => { 'id' => 5 } })
+      create(:message, account: company, inbox: inbox, conversation: conversation, message_type: :outgoing, content: 'Claro',
+                       created_at: 59.minutes.ago, content_attributes: { 'motor2' => { 'tools' => [], 'sources' => [], 'events' => [] } })
+    end
+
+    def repeat = ask('agent_repeat', 'conversation' => conversation.display_id)
+
+    def note_with(failures)
+      Support::Investigator::Note.new({ 'veredicto' => 'ia', 'seguridad' => 'media', 'causa' => 'x', 'siguiente' => 'configuracion',
+                                        'que_hacer' => 'x', 'evidencia' => [cited], 'fallas_al_repetir' => failures }, toolbox)
+    end
+
+    it 'da las 3 respuestas sin la respuesta original ni las citas o casos reales' do
+      seen = []
+      allow(Motor2::Probe).to receive(:new).and_wrap_original do |original, *args, **opts|
+        seen << opts
+        original.call(*args, **opts)
+      end
+      stub_request(:post, 'https://api.openai.com/v1/chat/completions')
+        .to_return(status: 200, body: { model: 'gpt-4.1-mini', usage: { prompt_tokens: 10, completion_tokens: 5 },
+                                        choices: [{ message: { content: 'Hola, soy Vendedor' } }] }.to_json)
+      expect { repeat.then { |got| expect(got['repeticiones'].pluck('respuesta')).to eq(['Hola, soy Vendedor'] * 3) } }
+        .to not_change(Message, :count).and(change { AiUsageDaily.where(account_id: company.id).sum(:calls) }.by(3))
+      expect(seen.last[:messages]).to eq([{ role: 'user', content: 'Hola' }])
+      expect(seen.last[:state]).to eq('data' => { 'giro' => 'taller' })
+
+      turn
+      expect([0, 1, 2, 3, nil].map { |failures| note_with(failures).verdict }).to eq(%w[sin_confirmar ia ia sin_confirmar sin_confirmar])
+      expect(note_with(1).to_s).to include('la falla salió en 1')
+    end
+
+    it 'si el agente quiso guardar algo, la repetición no vale' do
+      allow_any_instance_of(Motor2::Probe).to receive(:call) do # rubocop:disable RSpec/AnyInstance
+        company.update!(name: 'otra')
+      rescue ActiveRecord::ReadOnlyError => e
+        Support::InternalErrors.record(e, source: 'agent_2')
+        { reply: 'No pude', trace: {} }
+      end
+      expect(repeat).to include('completas' => false, 'repeticiones' => all(include('no_vale' => include('quiso guardar'))))
+      expect(company.reload.name).not_to eq('otra')
+    end
+  end
+
   it 'tampoco culpa al cliente si la falla es nuestra, ni acepta algo sin evidencia' do
     error
     turn

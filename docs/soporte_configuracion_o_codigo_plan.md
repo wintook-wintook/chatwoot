@@ -1,6 +1,6 @@
 # Soporte: ¿es la configuración del Agente IA o es el código? — plan
 
-Versión 1.2 · 29/12/2026 · **D1–D7 confirmadas. G0 hecha en la rama; sigue G1**
+Versión 1.5 · 29/12/2026 · **D1–D7 confirmadas. G0–G3 hechas en la rama; D8 confirmada; siguen G5 y G4**
 Rama: `feat/soporte_configuracion_o_codigo` (local, sin push)
 Leído sobre develop `63cd3ce4d`
 Continúa: `soporte_eficiente_plan.md` (F6–F7, el investigador) y `soporte_niveles_ia_plan.md` (adelanta parte de su F1)
@@ -313,3 +313,28 @@ la meta.
 - **Pruebas:** nueva `agent_tools_spec.rb`, con la trampa de la sección 7; soporte, Dali y chat del Centro de ayuda: 441, sin fallas.
 - **Por servidor:** migración `20261229110000` y reiniciar Puma y Sidekiq.
 - **Cómo pedírselo a Dali:** no se le pide a ella: es el botón «Investigar» del caso.
+
+### G3 · Repetir la pregunta en seco (29/12/2026) — hecha (commit local)
+
+```
+ agent_repeat ─▶ la misma pregunta, 3 veces ─┬─ 1.0: ruta, fuente y etiqueta ─▶ el código cuenta cuántas cayeron en la misma ruta
+                                             └─ 2.0: respuesta completa ──────▶ la IA cuenta en cuántas se repite la queja (0 a 3)
+     1 o 2 fallan ─▶ «la IA no siguió la indicación»     las 3 ─▶ buscar en configuración o código     ninguna ─▶ sin confirmar
+```
+
+- **Qué se hizo:** `Support::Investigator::Repeat`, la herramienta `agent_repeat`, el veredicto `ia` y el campo `fallas_al_repetir`. La nota dice
+  cuántas veces se repitió y cómo salió.
+- **Cuándo acepta «la IA no siguió la indicación»:** ese mensaje se revisó y se repitió, su configuración y sus fuentes están sanas, y falló unas
+  sí y otras no. En el 1.0 también si las 3 caen en la misma ruta que la original: queda la redacción, que no se ve. Siempre dice «probable».
+- **También frena «es del código»:** si al repetir sale distinto, no se acepta con solo citar una línea.
+- **En seco de verdad:** la base no deja escribir, y al agente no se le pasan la conversación, las citas ni los casos reales. Si quiso guardar algo
+  o OpenAI falló, esa repetición no vale. Sus errores se atrapan: guardados parecerían una falla del cliente.
+- **Topes:** 2 mensajes por investigación, 3 veces cada uno.
+- **No se repite:** un agente 1.0 sin varias rutas (siempre saldría igual), un mensaje sin texto, ni una empresa sin IA disponible.
+- **Diferencias con la plática real:** el 2.0 usa la ficha de hoy y solo recuerda lo que dijo el cliente. Las fuentes en vivo (foro, CONTPAQi) sí
+  se consultan en el 2.0.
+- **D8 · Quién paga la repetición (confirmada 29/12/2026).** La llave de OpenAI de la **empresa**, igual que cuando contesta su agente.
+- **Pruebas:** repetición en `agent_tools_spec.rb`; soporte, Dali, chat del portal y las piezas compartidas del 1.0 y 2.0: 498, sin fallas. En
+  desarrollo, con internet bloqueado y respuestas simuladas, no guardó nada. No hay conversaciones 2.0 ahí: ese motor solo se probó simulado.
+- **Por servidor:** nada nuevo; reiniciar Puma y Sidekiq.
+- **Cómo pedírselo a Dali:** no se le pide a ella: lo decide el investigador al dar clic en «Investigar».
