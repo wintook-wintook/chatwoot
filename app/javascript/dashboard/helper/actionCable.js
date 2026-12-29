@@ -250,6 +250,11 @@ class ActionCableConnector extends BaseActionCableConnector {
         key: 'AGENDA_PARTICIPANTS.TOAST',
         icon: 'alert',
       },
+      // Fallas conocidas — ya se corrigió una falla que le pasó.
+      support_fault_fixed: {
+        key: 'AGENDA_PARTICIPANTS.TOAST',
+        icon: 'checkmark-circle',
+      },
       // Tareas con el cliente — avanzó, comentó o completó en su portal.
       client_task_update: {
         key: 'CASE_TICKETS.TASKS.INBOX.TOAST_CLIENT_TASK',

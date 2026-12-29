@@ -1,6 +1,6 @@
 # Dali: fallas conocidas y aviso de «ya quedó» · Plan
 
-Versión 1.2 · 29/12/2026 · rama `feat/dali_fallas_conocidas` (desde develop `24915a230`) · **D1–D8 confirmadas como se recomiendan (29/12/2026) · K1 y K2 hechas**
+Versión 1.3 · 29/12/2026 · rama `feat/dali_fallas_conocidas` (desde develop `24915a230`) · **D1–D8 confirmadas como se recomiendan (29/12/2026) · K1, K2 y K3 hechas**
 
 Solo soporte. **No toca los motores de agentes IA ni cómo se guardan.**
 
@@ -185,3 +185,20 @@ Pila de pruebas: `spec/services/support/known_fault_spec.rb`, con `system_fault`
 - **Límites:** nadie puede marcar «confirmada» (con su «mientras») ni «corregida» hasta K3 y K5. Falta medir con el modelo real si respeta la regla (K6).
 
 Pila de pruebas: `spec/services/assistant/support_case_tools_spec.rb`, con `support_tools`, `known_fault`, `system_fault` y `checks/agent_turn`.
+
+### K3 · Avisar que ya quedó (29/12/2026) — hecha, sin pantalla todavía
+
+- **`Support::FaultNotice`**: a quién falta avisarle, el texto que se propone y el envío. Exige que la corrección esté publicada y que sea un caso
+  «Falla nuestra». Marca la falla como corregida y deja una nota en el caso. Se llama desde el recuadro de K5; hoy no hay botón.
+- **`Support::FaultDelivery`** (en cola, un trabajo por persona): campanita y mensaje en su chat van juntos; si algo truena se reintenta sin
+  repetirlo. El canal por el que preguntó va después, solo si sigue vinculado y se le puede escribir.
+- **Una vez cada quien**: tabla `support_fault_notices`, única por caso, persona y corrección. Si después se suma alguien, el siguiente clic le
+  avisa solo a esa persona. Quien ya no está en su empresa no recibe, aunque haya salido después del clic.
+- **La campanita** (`support_fault_fixed`) abre su plática en otra pestaña. El mensaje va en la plática donde preguntó, con lo que contó; si preguntó
+  desde el panel, se le crea una.
+- También se le avisa a quien pidió una persona en el chat y no tiene revisión: se busca por la plática de su caso.
+- **Cambio en K1/K2:** «corregida» depende de que se avisó, no de que el caso esté cerrado. Si volvió a salir y el caso sigue abierto, se suma a ese.
+- **Límites:** el mensaje aún no trae los botones «Ya quedó» y «Sigue igual», y nada reabre el caso (K4). No se ha probado en navegador.
+- Al desplegar: una migración (`20261229120000`) y reiniciar Puma y Sidekiq.
+
+Pila de pruebas: `spec/services/support/fault_notice_spec.rb`, con `known_fault` y `support_case_tools`.

@@ -935,6 +935,19 @@ en:
       fault_prefix: 'System failure'
       asked: 'What they were asking'
       no_owner: 'The case had no agent or team with members: it was assigned to %{name}. Set it in Help Center › Community › Cases.'
+    fault_notice:
+      suggested: 'We fixed the failure you ran into. Please try again.'
+      suggested_screen: 'We fixed the failure on this action: %{action}. Please try again.'
+      suggested_queue: 'We fixed the failure that delayed messages and system tasks. Please try again.'
+      about: "About what you told us («%{problem}»):\n\n%{text}"
+      chat_title: 'Failure fixed'
+      note:
+        one: "1 person was told it is fixed:\n%{text}"
+        other: "%{count} people were told it is fixed:\n%{text}"
+      not_a_fault: 'Notices are only sent from a «System failure» case.'
+      not_published: 'Confirm the fix is already published before sending the notice.'
+      text: 'Write the notice (up to 1,000 characters).'
+      nobody: 'Everyone still in their company has already been told.'
     investigator:
       auto:
         limit: 'Not investigated automatically: the daily limit was reached. Use the Investigate button if needed.'
@@ -1164,6 +1177,7 @@ en:
       client_task_update: "The customer updated a task on case %{folio}"
       case_meeting_participant: "Scheduled task"
       task_recurrence_missed: "«%{title}» was not done"
+      support_fault_fixed: "A failure you ran into has been fixed"
     calendar_event_reminder:
       body: "\"%{title}\" starts in %{minutes} minutes"
       no_title: "Untitled event"

@@ -1,7 +1,8 @@
 # Fallas conocidas · K1 (docs/dali_fallas_conocidas_plan.md): ¿esta falla nuestra ya tiene su caso, y en qué va?
 #   Support::KnownFault.find(key: 'system.server_error.contacts.show', signature: '…') → KnownFault o nil
 #     .ticket   el caso «Falla nuestra» (cuenta de Kontrolya)
-#     .state    registered (nadie la ha confirmado) · confirmed · fixed (se avisó que ya quedó, hasta FIXED_FOR)
+#     .state    registered (nadie la ha confirmado) · confirmed · fixed (se avisó que ya quedó, esté o no cerrado el caso; hasta FIXED_FOR)
+#     .again    la misma, sabiendo que volvió a salir: ya no cuenta como corregida
 #     .workaround   qué hacer mientras, si una persona del equipo lo escribió al confirmarla
 #   Support::KnownFault.open_ticket(key:, signature:) → solo el caso abierto, para sumarle a quién le pasa
 # Solo lo comprobado: el código de la revisión o la firma del error (Support::FaultSignature). Nunca se compara lo que escribió el cliente.
@@ -51,12 +52,16 @@ class Support::KnownFault
     end
   end
 
-  def initialize(ticket)
+  def initialize(ticket, again: false)
     @ticket = ticket
+    @again = again
   end
 
+  def again = self.class.new(@ticket, again: true)
+  def closed? = CaseTicket::CLOSED_STATUSES.include?(@ticket.status)
+
   def state
-    return 'fixed' if fixed_at && CaseTicket::CLOSED_STATUSES.include?(@ticket.status)
+    return 'fixed' if !@again && fixed_at && fixed_at > FIXED_FOR.ago
 
     fault['confirmed_at'].present? ? 'confirmed' : 'registered'
   end

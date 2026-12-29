@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_29_110000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -4267,6 +4267,25 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_29_110000) do
     t.index ["last_at"], name: "index_support_error_events_on_last_at"
   end
 
+  create_table "support_fault_notices", force: :cascade do |t|
+    t.bigint "case_ticket_id", null: false
+    t.bigint "account_id", null: false
+    t.bigint "user_id", null: false
+    t.bigint "support_session_id"
+    t.bigint "portal_chat_id"
+    t.text "content", null: false
+    t.datetime "fixed_at", null: false
+    t.datetime "sent_at"
+    t.jsonb "via", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_support_fault_notices_on_account_id"
+    t.index ["case_ticket_id", "user_id", "fixed_at"], name: "index_support_fault_notices_once", unique: true
+    t.index ["portal_chat_id"], name: "index_support_fault_notices_on_portal_chat_id"
+    t.index ["support_session_id"], name: "index_support_fault_notices_on_support_session_id"
+    t.index ["user_id"], name: "index_support_fault_notices_on_user_id"
+  end
+
   create_table "support_fix_logs", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "user_id"
@@ -5487,6 +5506,11 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_29_110000) do
   add_foreign_key "support_channel_links", "users", on_delete: :cascade
   add_foreign_key "support_error_events", "accounts", on_delete: :cascade
   add_foreign_key "support_error_events", "users", on_delete: :cascade
+  add_foreign_key "support_fault_notices", "accounts", on_delete: :cascade
+  add_foreign_key "support_fault_notices", "case_tickets", on_delete: :cascade
+  add_foreign_key "support_fault_notices", "portal_chats", on_delete: :nullify
+  add_foreign_key "support_fault_notices", "support_sessions", on_delete: :nullify
+  add_foreign_key "support_fault_notices", "users", on_delete: :cascade
   add_foreign_key "support_internal_errors", "accounts", on_delete: :cascade
   add_foreign_key "support_sessions", "accounts", on_delete: :cascade
   add_foreign_key "support_sessions", "case_tickets", on_delete: :nullify

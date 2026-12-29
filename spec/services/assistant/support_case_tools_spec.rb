@@ -99,6 +99,15 @@ RSpec.describe Assistant::SupportCaseTools do
     expect(ask(lu, silent)).not_to have_key(:auto_case)
   end
 
+  it 'corregida con el caso todavía abierto: pregunta si sigue; si volvió, se suma a ese mismo caso' do
+    fault = registered(fixed_at: 2.days.ago.iso8601)
+    seen = row(3.days.ago)
+    expect(ask(lu, silent)[:auto_case]).to include(raised: false, tell_user: include('¿Te sigue pasando?'))
+    seen.update!(last_at: 1.hour.ago)
+    expect(ask(lu, silent)[:auto_case]).to include(raised: true, tell_user: described_class::FAULT_KNOWN)
+    expect(Support::SystemFault.affected(fault.reload).size).to eq(2)
+  end
+
   it 'un error del servidor: la primera vez es nueva; la segunda, conocida; corregido y sin volver, no abre otro' do
     expect(ask(pedro, server_error, check: 'system')[:auto_case]).to eq(raised: true, tell_user: described_class::FAULT_NEW)
     expect(ask(lu, server_error, check: 'system')[:auto_case]).to include(known: true, tell_user: described_class::FAULT_KNOWN)

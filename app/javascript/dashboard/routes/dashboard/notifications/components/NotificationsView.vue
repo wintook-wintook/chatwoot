@@ -49,6 +49,12 @@ export default {
 
       // @tickets_cases Fase A — los tickets no tienen conversación: van a su detalle.
       // Agenda: participante de una tarea agendada → su «Mi día».
+      // Ya se corrigió una falla que le pasó: su chat del Centro de ayuda.
+      if (primaryActorType === 'SupportFaultNotice') {
+        const { url } = notification.meta || {};
+        if (url) window.open(url, '_blank', 'noopener');
+        return;
+      }
       // Tareas que se repiten: «No se hizo…» → su pantalla.
       if (primaryActorType === 'TaskRecurrence') {
         this.$router.push(

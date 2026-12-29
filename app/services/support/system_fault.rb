@@ -69,13 +69,15 @@ class Support::SystemFault
     [key, signature_of(key)]
   end
 
-  # Su caso abierto, o el corregido si no ha vuelto a salir desde entonces.
+  # Su caso abierto, o el corregido si no ha vuelto a salir desde entonces. Si volvió y su caso sigue abierto, es ese.
   def known(key, signature)
     fault = Support::KnownFault.find(key: key, signature: signature)
     return fault unless fault&.fixed?
 
     seen = last_seen(key, signature)
-    fault if seen && seen <= fault.fixed_at
+    return fault if seen && seen <= fault.fixed_at
+
+    fault.again unless fault.closed?
   end
 
   # nil: está pasando ahora (las colas, la IA).
