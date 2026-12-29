@@ -35,11 +35,16 @@ class Support::Checks::Knowledge
     return one(source) if source.present?
 
     findings = canned_findings + sources.flat_map { |item| source_findings(item) } + connections.flat_map { |conn| erp_findings(conn) }
-    findings = [finding('knowledge.ok', 'ok', 'Tu conocimiento está al día')] if findings.none?(&:problem?)
+    findings = [synced] if findings.none?(&:problem?)
     Support::Report.new(check: 'knowledge', target: 'Lo que sabe tu agente', findings: findings)
   end
 
   private
+
+  def synced
+    finding('knowledge.ok', 'ok', 'Tus fuentes están sincronizadas',
+            detail: 'Solo dice que se leen bien; no que tu agente las tenga elegidas ni que traigan ese dato.')
+  end
 
   def sources = @account.knowledge_sources.where(status: 'active').where.not(source_type: %w[canned_response article])
   def connections = ExternalDbConnection.where(account_id: @account.id, active: true)

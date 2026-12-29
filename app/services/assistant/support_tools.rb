@@ -28,7 +28,7 @@ module Assistant::SupportTools
   attr_reader :support_session_used
 
   def support_check(args)
-    checks = Array(args['checks']).map(&:to_s) & SUPPORT_CHECKS
+    checks = support_with_agent(Array(args['checks']).map(&:to_s) & SUPPORT_CHECKS, args)
     return { result: { error: "Di qué revisar: #{SUPPORT_CHECKS.join(', ')}." } } if checks.empty?
 
     session = support_session(args)
@@ -103,7 +103,7 @@ module Assistant::SupportTools
                                                                about: support_problem_text(args))
     end
 
-    support_check_of(Support::Checks::AiAgent).call(inbox_id: support_inbox(args))
+    support_check_of(Support::Checks::AiAgent).call(inbox_id: support_inbox(args), about: support_problem_text(args))
   end
 
   def support_run_campaign(args) = support_campaign(args['campaign'].presence || support_campaign_named_in(args))
@@ -111,7 +111,7 @@ module Assistant::SupportTools
   def support_run_permission(args)
     Support::Checks::Permissions.new(account: @account, user: @user, grant: @grant)
                                 .call(area: args['area'], action: args['action'], module_key: args['module'],
-                                      inbox_id: support_permission_inbox(args))
+                                      inbox_id: support_permission_inbox(args), kinds: support_conversation_kinds(args))
   end
 
   def support_run_screen(args) = Support::Checks::ScreenErrors.new(account: @account, user: @user, zone: @zone).call(days: support_days(args))

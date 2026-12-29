@@ -1,5 +1,6 @@
 # Soporte: configuración o código · G4: el investigador comprobó que es del código → caso «Falla nuestra» con el archivo y la línea, para desarrollo.
 # Como Support::SystemFault: si ya hay uno abierto de la misma línea, se le suma a quién le pasa. El caso del cliente sigue aparte, con una nota.
+# Si el investigado ya es un caso «Falla nuestra», no se abre otro: se le anota la línea.
 #   Support::CodeFault.new(investigation, line: 'app/x.rb:12', cause: '…').report! → CaseTicket
 class Support::CodeFault
   META = Support::SystemFault::META
@@ -12,7 +13,9 @@ class Support::CodeFault
   end
 
   def report!
-    fault = portal.with_lock { open_ticket ? join(open_ticket) : create }
+    fault = portal.with_lock { open_ticket ? join(open_ticket) : (mark_own || create) }
+    return fault if fault == @case
+
     @case.add_internal_note!(content: t(:sent_to, folio: fault.folio || "##{fault.id}"))
     fault
   end
@@ -24,11 +27,19 @@ class Support::CodeFault
 
   def open_ticket
     @open_ticket ||= portal.account.case_tickets.where.not(status: CaseTicket::CLOSED_STATUSES)
-                           .where("case_tickets.metadata -> '#{META}' ->> 'key' = ?", key).order(:id).last
+                           .where("? IN (metadata -> '#{META}' ->> 'key', metadata -> '#{META}' ->> 'code_key')", key).order(:id).last
+  end
+
+  def mark_own
+    fault = @case.metadata.to_h[META] or return
+
+    @case.update!(metadata: @case.metadata.merge(META => fault.merge('code_key' => key)))
+    @case.add_internal_note!(content: t(:found_line, line: @line))
+    @case
   end
 
   def join(ticket)
-    return ticket if Support::SystemFault.affected(ticket).any? { |who| who['case_ticket_id'] == @case.id }
+    return ticket if ticket == @case || Support::SystemFault.affected(ticket).any? { |who| who['case_ticket_id'] == @case.id }
 
     fault = ticket.metadata[META]
     ticket.update!(metadata: ticket.metadata.merge(META => fault.merge('affected' => fault['affected'].to_a + [person])))

@@ -1,6 +1,7 @@
 # Agente de soporte · capa ② (docs/agente_soporte_plan.md F2): «no me deja», «no me aparece», «no veo…»
 #   Support::Checks::Permissions.new(account:, user:, grant:).call(area: 'clients', action: 'delete', inbox_id: 4,
-#                                                                 module_key: 'workshop')
+#                                                                 module_key: 'workshop', kinds: ['WhatsApp'])
+# kinds: los canales que nombró sin decir la bandeja (nil si no habla de conversaciones). Antes de culpar al rol se ve si está en alguna.
 # Explica en palabras su rol, el nivel de cada área (No entra · Solo lo suyo · Ve todo · Todo), lo que su rol no
 # le deja hacer, en qué bandejas está, qué módulos están apagados y quién lo puede cambiar.
 # Lo que pregunta (área, acción, bandeja, módulo) sale como problema si no lo tiene; el resumen sale como «ok»
@@ -18,16 +19,19 @@ class Support::Checks::Permissions
     @grant = grant
   end
 
-  def call(area: nil, action: nil, inbox_id: nil, module_key: nil)
-    findings = [role_finding, summary_finding, modules_finding].compact
-    findings << area_finding(area.to_s) if area.present?
-    findings << action_finding(action.to_s) if action.present?
-    findings << inbox_finding(inbox_id) if inbox_id.present?
-    findings << module_finding(module_key.to_s) if module_key.present?
-    Support::Report.new(check: 'permission', target: 'Tus permisos', findings: findings)
+  def call(area: nil, action: nil, inbox_id: nil, module_key: nil, kinds: nil)
+    kinds ||= [] if area.to_s == 'conversations'
+    outside = outside_finding(kinds) if inbox_id.blank?
+    asked = asked_findings(area_finding: area, action_finding: action, inbox_finding: inbox_id, module_finding: module_key)
+    # Sin bandeja, su nivel en Conversaciones no es la causa.
+    asked.reject! { |item| item.code == 'permission.conversations.own_only' } if outside
+    Support::Report.new(check: 'permission', target: 'Tus permisos',
+                        findings: [outside, role_finding, summary_finding, modules_finding, *asked].compact)
   end
 
   private
+
+  def asked_findings(asked) = asked.filter_map { |check, value| send(check, value.to_s) if value.present? }
 
   def labels = self.class.labels
   def texts = self.class.texts
@@ -112,6 +116,25 @@ class Support::Checks::Permissions
                          action: 'Pídele a un Administrador que te agregue como colaborador de esa bandeja.',
                          where: texts.dig('where', 'inbox'))
   end
+
+  # Sin estar en la bandeja no ve nada de ella, diga lo que diga su rol. Nunca se le nombran las que no ve.
+  def outside_finding(kinds)
+    return if kinds.nil? || @grant.admin?
+
+    missing = missing_kinds(kinds)
+    return if my_inboxes.any? && missing.empty?
+
+    of_kind = " de #{missing.to_sentence(locale: :es)}" if missing.any?
+    Support::Finding.new(code: of_kind ? 'permission.inbox.none_of_kind' : 'permission.inbox.none', status: 'fail',
+                         title: "No estás en ninguna bandeja#{of_kind}",
+                         detail: 'Por eso no ves esas conversaciones ni te llegan sus avisos. No es por tu rol: no hace falta cambiarlo.',
+                         action: 'Pídele a un Administrador que te agregue como colaborador de la bandeja que ven tus compañeros.',
+                         where: texts.dig('where', 'inbox'))
+  end
+
+  def missing_kinds(kinds) = kinds.select { |kind| kind?(@account.inboxes, kind) && !kind?(my_inboxes, kind) }
+  def my_inboxes = @my_inboxes ||= @account.inboxes.where(id: InboxMember.where(user_id: @user.id).select(:inbox_id)).to_a
+  def kind?(inboxes, kind) = inboxes.any? { |inbox| Support::Checks::Channels.type_name(inbox).start_with?(kind) }
 
   def modules
     @modules ||= Kontrolya::Modules.new(@account)

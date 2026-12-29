@@ -2,6 +2,7 @@
 # si no hay prueba, queda «sin_confirmar», diga lo que diga.
 #   «codigo» en un agente IA   el turno se quedó callado con un error guardado en una línea nuestra, y lo cita; o su configuración está sana,
 #                              sabe hacerlo, y cita la línea del código que lo explica
+#                              (el archivo que no se adjuntó no deja error guardado: basta la línea)
 #   «codigo» en lo demás       cita un error guardado nuestro, o un renglón de los datos y la línea del código
 #   «ia»                       (G3) configuración y fuentes sanas, y al repetir falla unas sí y otras no; en el 1.0 también si las 3 salen bien,
 #                              porque lo que no se ve es la redacción
@@ -66,6 +67,7 @@ class Support::Investigator::Verdict
   end
 
   def turn_proves?(turn)
+    return cited_line? if turn.verdict.to_h[:code] == 'agent_turn.ours.file_not_sent'
     return cited_errors.intersect?(turn.error_ids & @toolbox.agents.our_errors.to_a) if turn.proven?('ours')
 
     @toolbox.agents.healthy?(turn) && cited_line? && !repeat_of(turn)&.inconsistent?(@failures)

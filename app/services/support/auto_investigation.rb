@@ -1,11 +1,14 @@
 # Soporte: configuración o código · G4 (docs/soporte_configuracion_o_codigo_plan.md §5): investiga sola un caso que Dali levantó sin saber la causa.
-#   Support::AutoInvestigation.start(session)   después de levantar el caso (Support::Escalation#raise!); nunca lo tumba
+#   Support::AutoInvestigation.start(session)            después de levantar el caso (Support::Escalation#raise!); nunca lo tumba
+#   Support::AutoInvestigation.start(session, ticket: t)  el caso «Falla nuestra» de un error del servidor (Support::Escalation#automatic!)
 # Apagada de fábrica: Súper Administrador › Configuración › «Investigador de soporte». Una por caso, con su propio tope al día además de los de
 # SupportInvestigation. Las automáticas son las que nadie pidió (requested_by nil).
 class Support::AutoInvestigation
   ENABLED = 'SUPPORT_AUTO_INVESTIGATE'.freeze
   DAILY = 'SUPPORT_AUTO_INVESTIGATE_DAILY'.freeze
   DEFAULT_DAILY = 20
+  # Se sabe que es nuestro, no por qué: es cuando más sirve leer el código. Un error del servidor tiene su propio caso.
+  OURS = /\Aagent_turn\.ours\.(?:internal_error|file_not_sent)\z/
   WAIT = 1.minute # el caso puede seguir en la transacción de la plática
 
   class << self
@@ -13,8 +16,8 @@ class Support::AutoInvestigation
     def daily = (GlobalConfigService.load(DAILY, nil).presence || DEFAULT_DAILY).to_i.clamp(0, 200)
     def today = SupportInvestigation.where(requested_by_id: nil, created_at: Time.current.beginning_of_day..).count
 
-    def start(session)
-      new(session).start if enabled?
+    def start(session, ticket: nil)
+      new(session, ticket: ticket).start if enabled?
     rescue StandardError => e
       Support::InternalErrors.record(e, source: 'job', level: 'warning', place: name)
       Rails.logger.error("[investigador] automática, revisión #{session.id}: #{e.class}")
@@ -22,9 +25,10 @@ class Support::AutoInvestigation
     end
   end
 
-  def initialize(session)
+  def initialize(session, ticket: nil)
     @session = session
-    @ticket = session.case_ticket
+    @fault = ticket.present?
+    @ticket = ticket || session.case_ticket
   end
 
   def start
@@ -41,7 +45,10 @@ class Support::AutoInvestigation
   private
 
   # «fail» es causa comprobada; lo demás son sospechas o vistazos.
-  def known_cause? = @session.causes.any? { |finding| finding['status'] == 'fail' }
+  def known_cause?
+    failed = @session.causes.select { |finding| finding['status'] == 'fail' }
+    !@fault && failed.any? && failed.none? { |finding| finding['code'].match?(OURS) }
+  end
 
   def over_limit
     Support::Escalation.in_portal_locale { @ticket.add_internal_note!(content: I18n.t('support.investigator.auto.limit')) }

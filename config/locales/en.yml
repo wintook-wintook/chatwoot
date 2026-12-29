@@ -942,6 +942,7 @@ en:
         codigo: 'We found a failure on our side. It is nothing you did; the team is already on it and we will let you know when it is fixed.'
         sin_confirmar: 'We do not know the cause yet. Can you give us the number of another conversation where it happened?'
       code_fault:
+        found_line: 'The failure is in %{line}. This same case is for development.'
         sent_to: 'It is our failure: it was sent to development in case %{folio}.'
         also_affects: 'It also affects %{company} (case %{folio}).'
         description: "Found by the investigator. Confirm it before fixing.\n\n**Where**\n%{line}\n\n**Cause**\n%{cause}\n\n**Who is affected**\n%{company} (account #%{account}) · case %{folio}"
