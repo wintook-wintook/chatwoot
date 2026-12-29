@@ -20,8 +20,8 @@ RSpec.describe Support::Investigator::Run do
   def tool(name, args) = { 'type' => 'function_call', 'call_id' => SecureRandom.hex(4), 'name' => name, 'arguments' => args.to_json }
 
   def conclusion(proofs, confidence: 'alta')
-    result = { causa: 'La etiqueta está mal.', seguridad: confidence, evidencia: proofs, descartado: ['El canal'], siguiente: 'dato',
-               que_hacer: 'Corrígela.' }
+    result = { causa: 'La etiqueta está mal.', veredicto: 'conocimiento', seguridad: confidence, evidencia: proofs, descartado: ['El canal'],
+               siguiente: 'dato', que_hacer: 'Corrígela.' }
     { 'type' => 'message', 'content' => [{ 'type' => 'output_text', 'text' => result.to_json }] }
   end
 
@@ -41,7 +41,7 @@ RSpec.describe Support::Investigator::Run do
     expect(note).to have_attributes(event_type: 'internal_note', actor: nil, case_ticket: ticket)
     expect(content).to include('Causa probable** · seguridad alta', 'La etiqueta está mal.', 'corregir un dato', "(tabla labels, id #{label.id})",
                                'El canal')
-    expect(investigation.reload).to have_attributes(status: 'finished', confidence: 'alta', steps_count: 1, cost_usd: 0.02)
+    expect(investigation.reload).to have_attributes(status: 'finished', confidence: 'alta', verdict: 'conocimiento', steps_count: 1, cost_usd: 0.02)
     expect(asked.first[:input].first[:content]).to include('no salen, soy [correo]')
     expect(asked.last[:input].last).to include(type: 'function_call_output', output: include('suya'))
   end

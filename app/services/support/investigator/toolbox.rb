@@ -17,6 +17,16 @@ class Support::Investigator::Toolbox
     'count_rows' => ['Cuenta renglones, si quieres agrupados por una columna.',
                      { table: { type: 'string' }, where: { type: 'array', items: FILTER }, group_by: { type: 'string' } }, %w[table]],
     'failed_jobs' => ['Trabajos en segundo plano de esa empresa que fallaron.', { name: { type: 'string' } }, []],
+    'agent_turn' => ['Por qué un agente IA no hizo lo que debía en un mensaje: si le tocaba, si tronó algo, si se lee lo escrito, si sabe hacerlo ' \
+                     'y qué hizo (traza). Empieza por aquí si el problema es de un agente. message: id del mensaje. about: de qué se queja.',
+                     { conversation: { type: 'integer' }, message: { type: 'integer' }, about: { type: 'string' } }, %w[conversation]],
+    'agent_config' => ['Cómo está armado un agente: Entrenamiento (1.0, por partes: from es la línea) o ficha (2.0), y qué sabe hacer. Con ' \
+                       'conversation, el que usó esa conversación.',
+                       { agent: { type: 'integer' }, conversation: { type: 'integer' }, from: { type: 'integer' } }, []],
+    'agent_version_at' => ['Cómo estaba el Entrenamiento de un agente en una fecha (at, UTC) y qué cambió después.',
+                           { agent: { type: 'integer' }, at: { type: 'string' }, from: { type: 'integer' } }, %w[agent at]],
+    'internal_errors' => ['Errores internos del sistema en esa empresa (14 días), con el archivo y la línea.',
+                          { conversation: { type: 'integer' } }, []],
     'search_code' => ['Busca un texto en el código del sistema.', { query: { type: 'string' }, folder: { type: 'string' } }, %w[query]],
     'read_code' => ['Lee un archivo del código, por partes.', { path: { type: 'string' }, from: { type: 'integer' } }, %w[path]]
   }.freeze
@@ -29,11 +39,12 @@ class Support::Investigator::Toolbox
   end
 
   # Lo que sí se leyó: la nota solo cita esto (Support::Investigator::Note).
-  attr_reader :rows_read, :files_read
+  attr_reader :rows_read, :files_read, :lines_read
 
   def initialize(investigation)
     @rows_read = Set.new
     @files_read = Set.new
+    @lines_read = Set.new
     @investigation = investigation
     @account = investigation.account
   end
@@ -47,6 +58,13 @@ class Support::Investigator::Toolbox
     log(name, args, status, output, started)
     output
   end
+
+  def agents
+    @agents ||= Support::Investigator::AgentTools.new(@account, seen_row: ->(table, id) { @rows_read << [table, id] }, seen_line: method(:saw_line))
+  end
+
+  # ¿Leyó algo de un agente? Entonces «es del código» pide haber revisado su mensaje (Support::Investigator::Verdict).
+  def agent_read? = @agent_read == true
 
   private
 
@@ -85,8 +103,29 @@ class Support::Investigator::Toolbox
   def run_count_rows(**args) = { total: redact(database.count(**args)) }
   def run_failed_jobs(**args) = redact(Support::Investigator::FailedJobs.new(@account).call(**args))
 
-  def run_search_code(**args) = source.search(**args).tap { |found| @files_read.merge(found[:resultados].pluck(:archivo)) }
-  def run_read_code(**args) = source.read(**args).tap { |found| @files_read << found[:archivo] }
+  def run_agent_turn(**args) = agent(:turn, **args)
+  def run_agent_config(**args) = agent(:config, **args)
+  def run_agent_version_at(**args) = agent(:version_at, **args)
+  def run_internal_errors(**args) = look { agents.errors(**args) }
+
+  def agent(tool, **args)
+    @agent_read = true
+    look { agents.public_send(tool, **args) }
+  end
+
+  # Estas leen con los modelos del sistema, no con el rol de solo lectura: aquí la base no deja escribir.
+  def look(&) = redact(ActiveRecord::Base.while_preventing_writes(&).as_json)
+
+  def run_search_code(**args) = source.search(**args).tap { |found| found[:resultados].each { |hit| saw_line(hit[:archivo], hit[:linea]) } }
+
+  def run_read_code(**args)
+    source.read(**args).tap { |found| found[:texto].lines.each_index { |i| saw_line(found[:archivo], found[:desde] + i) } }
+  end
+
+  def saw_line(file, line)
+    @files_read << file
+    @lines_read << [file, line.to_i]
+  end
 
   def short(value) = value.is_a?(String) ? value.truncate(TEXT_MAX) : value
 

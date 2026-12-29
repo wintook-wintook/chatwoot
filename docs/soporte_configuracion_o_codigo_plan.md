@@ -289,3 +289,27 @@ la meta.
 - **Por servidor:** nada más que G0.
 - **Cómo pedírselo a Dali:** «Mi agente no agendó la cita en la conversación 407», «En la 407 no mandó el catálogo», «Dio mal el precio en la 407»,
   «Ya corregí el prompt y en la 407 sigue igual». También pegando la liga del mensaje que salió mal.
+
+### G2 · El investigador lee al agente y prueba su veredicto (29/12/2026) — hecha (commit local)
+
+```
+ modelo ─▶ agent_turn · agent_config · agent_version_at · internal_errors ─▶ propone un veredicto con evidencia
+                                                                                      │
+                              el código revisa: ¿leyó lo que cita? ¿alcanza para eso? ─┤
+                                                            sí ─▶ nota con el veredicto │ no ─▶ «sin confirmar» y por qué
+```
+
+- **Qué se hizo:** cuatro herramientas de solo lectura (`Support::Investigator::AgentTools` y `AgentSheet`), el campo `veredicto` en la respuesta y
+  `Support::Investigator::Verdict`, que lo comprueba. La nota del caso empieza con «De qué es la falla». Se guarda en `support_investigations.verdict`.
+- **Cuándo acepta «es del código» en un agente:** el mensaje se quedó sin respuesta, hay un error guardado en una línea nuestra **y** lo cita; o la
+  configuración está sana, el agente sabe hacerlo **y** cita una línea que sí leyó. Si no revisó el mensaje, no se acepta.
+- **Al revés también:** si hay una falla nuestra comprobada en ese mensaje, no acepta que se culpe a la configuración del cliente.
+- **Lo que el código no puede comprobar:** que la línea citada de verdad explique el problema. Por eso lo revisa una persona (D6).
+- **Candados:** solo la empresa del caso, correos y teléfonos tapados, y la base bloqueada para escribir mientras leen.
+- **Límite del 2.0:** su ficha no guarda versiones (`motor2` no está en `TrackingTemplateVersion::VERSIONED_FIELDS`). Solo se lee la de hoy, y la
+  herramienta lo dice.
+- **Pendiente:** no se ha corrido con el modelo (gasta OpenAI): se mide en G5. «La IA no siguió la indicación» llega con G3; por ahora esos casos
+  quedan «sin confirmar».
+- **Pruebas:** nueva `agent_tools_spec.rb`, con la trampa de la sección 7; soporte, Dali y chat del Centro de ayuda: 441, sin fallas.
+- **Por servidor:** migración `20261229110000` y reiniciar Puma y Sidekiq.
+- **Cómo pedírselo a Dali:** no se le pide a ella: es el botón «Investigar» del caso.

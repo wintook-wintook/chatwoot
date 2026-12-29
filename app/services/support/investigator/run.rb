@@ -16,8 +16,8 @@ class Support::Investigator::Run
 
   def call
     @result = investigate
-    note = Support::Investigator::Note.new(@result, @toolbox)
-    @investigation.finish!(confidence: note.confidence)
+    note = Support::Investigator::Note.new(@result, @toolbox, agent_case: @brief.agent_case?)
+    @investigation.finish!(confidence: note.confidence, verdict: note.verdict)
     Support::Escalation.in_portal_locale { @investigation.case_ticket.add_internal_note!(content: note.to_s) }
   end
 

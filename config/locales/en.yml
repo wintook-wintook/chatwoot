@@ -945,6 +945,20 @@ en:
         failed: 'The investigation stopped because of a failure. You can request it again.'
       note:
         title: '**Automatic investigation**'
+        verdict: 'Where the failure is'
+        verdicts:
+          configuracion: 'settings'
+          conocimiento: 'knowledge: missing or wrong information'
+          limite: 'system limitation'
+          codigo: 'code: our failure'
+          proveedor: 'an external service'
+          esperado: 'expected behavior'
+          sin_confirmar: 'not confirmed'
+        refused:
+          no_proof: 'The AI proposed a cause but did not cite anything it read.'
+          no_code_proof: 'The AI proposed a code failure, but there is no proof: do not treat it as our failure yet.'
+          our_fault: 'The AI proposed another cause, but that message has a proven failure on our side. Check it before replying.'
+        old_version: 'The error is from an earlier version of the system: it may already be fixed.'
         cause: 'Likely cause'
         confidence:
           alta: 'high confidence'
@@ -955,6 +969,7 @@ en:
           configuracion: 'What to do: change the settings'
           dato: 'What to do: fix a record'
           codigo: 'What to do: send it to development'
+          confirmar: 'What to do: confirm it before sending it to development'
           preguntar: 'What to do: ask the customer'
         evidence: 'Evidence'
         discarded: 'Ruled out'

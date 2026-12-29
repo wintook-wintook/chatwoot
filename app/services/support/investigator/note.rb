@@ -3,25 +3,39 @@
 class Support::Investigator::Note
   MAX = 6
 
-  def initialize(result, toolbox)
+  def initialize(result, toolbox, agent_case: false)
     @result = result
     @toolbox = toolbox
     @proofs = result['evidencia'].to_a.select { |proof| read?(proof) }
+    @verdict = Support::Investigator::Verdict.new(result['veredicto'], toolbox: toolbox, proofs: @proofs, agent_case: agent_case)
   end
+
+  def verdict = @verdict.kind
 
   def confidence
     stated = @result['seguridad']
-    @proofs.empty? && %w[alta media].include?(stated) ? 'baja' : stated
+    (@proofs.empty? || @verdict.refused) && %w[alta media].include?(stated) ? 'baja' : stated
   end
 
   def to_s
-    [t('title'), "**#{t('cause')}** · #{t("confidence.#{confidence}")}\n#{@result['causa']}",
-     "**#{t("next.#{@result['siguiente']}")}**\n#{@result['que_hacer']}",
+    [t('title'), verdict_line, "**#{t('cause')}** · #{t("confidence.#{confidence}")}\n#{@result['causa']}",
+     "**#{t("next.#{next_step}")}**\n#{@result['que_hacer']}",
      section('evidence', @proofs.first(MAX).map { |proof| "#{proof['hallazgo']} #{source(proof)}" }),
      section('discarded', @result['descartado'].to_a.first(MAX)), t('footer')].compact.join("\n\n")
   end
 
   private
+
+  def verdict_line
+    ["**#{t('verdict')}** · #{t("verdicts.#{verdict}")}", (t("refused.#{@verdict.refused}") if @verdict.refused),
+     (t('old_version') if @verdict.old_version?)].compact.join("\n")
+  end
+
+  # «Pasarlo a desarrollo» solo si de verdad es del código o un límite.
+  def next_step
+    stated = @result['siguiente']
+    stated == 'codigo' && %w[codigo limite].exclude?(verdict) ? 'confirmar' : stated
+  end
 
   def t(key, **) = I18n.t("support.investigator.note.#{key}", **)
   def section(key, lines) = lines.any? ? "**#{t(key)}**\n#{lines.map { |line| "- #{line}" }.join("\n")}" : nil

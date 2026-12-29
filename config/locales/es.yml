@@ -930,6 +930,20 @@ es:
         failed: 'La investigación se detuvo por una falla. Puedes pedirla otra vez.'
       note:
         title: '**Investigación automática**'
+        verdict: 'De qué es la falla'
+        verdicts:
+          configuracion: 'configuración'
+          conocimiento: 'conocimiento: un dato que falta o está mal'
+          limite: 'límite del sistema'
+          codigo: 'código: falla nuestra'
+          proveedor: 'un servicio externo'
+          esperado: 'es lo esperado'
+          sin_confirmar: 'sin confirmar'
+        refused:
+          no_proof: 'La IA propuso una causa, pero no citó nada que haya leído.'
+          no_code_proof: 'La IA propuso que es del código, pero no hay prueba: no lo pases como falla nuestra todavía.'
+          our_fault: 'La IA propuso otra causa, pero en ese mensaje hay una falla nuestra comprobada. Revísalo antes de contestarle.'
+        old_version: 'El error es de una versión anterior del sistema: puede que ya esté corregido.'
         cause: 'Causa probable'
         confidence:
           alta: 'seguridad alta'
@@ -940,6 +954,7 @@ es:
           configuracion: 'Qué hacer: cambiar la configuración'
           dato: 'Qué hacer: corregir un dato'
           codigo: 'Qué hacer: pasarlo a desarrollo'
+          confirmar: 'Qué hacer: confirmarlo antes de pasarlo a desarrollo'
           preguntar: 'Qué hacer: preguntarle al cliente'
         evidence: 'Evidencia'
         discarded: 'Descartado'

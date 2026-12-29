@@ -6,6 +6,16 @@ class Support::TurnReview::Errors
   PROVIDER = /OpenAI\ HTTP\ (?:408|429|5\d\d)\b|\A(?:El\ modelo\ no\ respondió|Net::|Faraday::|Errno::|SocketError|OpenSSL::|EOFError|
               Google::Apis::(?:ServerError|RateLimitError|TransmissionError))/x
 
+  # De quién es un error guardado. Sin una línea nuestra no hay prueba de que sea nuestra (:unknown).
+  def self.origin(row)
+    text = "#{row.error_class} #{row.message}"
+    return :key if text.match?(KEY)
+    return :google if row.error_class.match?(GOOGLE_ACCESS)
+    return :provider if text.match?(PROVIDER)
+
+    row.frames.blank? ? :unknown : :ours
+  end
+
   def initialize(turn)
     @turn = turn
   end
@@ -24,12 +34,8 @@ class Support::TurnReview::Errors
 
   def finding(row)
     status = row.level == 'error' && @turn.reply.nil? ? 'fail' : 'warn'
-    text = "#{row.error_class} #{row.message}"
-    return key(status) if text.match?(KEY)
-    return google(status) if row.error_class.match?(GOOGLE_ACCESS)
-    return provider(status) if text.match?(PROVIDER)
-
-    ours(status, row)
+    origin = self.class.origin(row)
+    origin == :unknown ? unknown : send(origin, status)
   end
 
   def build(...) = Support::TurnReview.finding(...)
@@ -57,10 +63,9 @@ class Support::TurnReview::Errors
           detail: 'Suele ser pasajero (OpenAI, Google o la red).', action: 'Vuelve a intentarlo; si se repite, levanta un caso a soporte.')
   end
 
-  def ours(status, row)
-    # Sin una línea nuestra no hay prueba de que sea nuestra.
-    return build('none.error', 'warn', 'Hubo un error al atender ese mensaje, pero no se sabe dónde') if row.frames.blank?
+  def unknown = build('none.error', 'warn', 'Hubo un error al atender ese mensaje, pero no se sabe dónde')
 
+  def ours(status)
     build('ours.internal_error', status, 'El sistema tuvo una falla al atender ese mensaje',
           detail: 'No es algo que tú hayas hecho. Quedó guardada para revisarla.', action: 'Levanta un caso a soporte: lo revisamos nosotros.')
   end
