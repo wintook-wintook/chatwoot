@@ -38,6 +38,7 @@ class Motor2::AgentForm
     @template.assign_attributes(columns.merge(engine: Motor2::ENGINE))
     @template.agent_function ||= Motor2::Functions::CUSTOM # a medida 2.0 (§11.14); los de función guardan con su asistente
     assign_lists
+    assign_attendance if @template.agent_function == Motor2::Functions::CUSTOM
     @template.motor2 = Motor2::Sanitizer.call(@params['motor2']) if @params.key?('motor2')
     @template
   end
@@ -57,6 +58,16 @@ class Motor2::AgentForm
     LISTS.each { |key, reader| @template.public_send("#{key}=", send(reader)) if @params.key?(key) }
     @template.follow_up_attempts = @params['attempts'] if @params['attempts'].present?
     @template.resources = (@template.resources || {}).merge('files' => file_rules) if @params.key?('file_rules')
+  end
+
+  # «Prendido: empieza a atender en estas bandejas»: el agente a medida toma las conversaciones desde el primer mensaje
+  # (Motor2::InboxRouter), sin automatización. Los agentes de función lo guardan con su asistente (Functions::Form).
+  def assign_attendance
+    @template.attending = ActiveModel::Type::Boolean.new.cast(@params['attending']) || false if @params.key?('attending')
+    return unless @params.key?('attend_inbox_ids')
+
+    wanted = Array(@params['attend_inbox_ids']).map(&:to_i)
+    @template.attend_inbox_ids = wanted & Motor2::Options.attendable_inboxes(@account).ids
   end
 
   def whatsapp_templates_param = Array(@params['whatsapp_templates']).map(&:to_s)

@@ -7,6 +7,51 @@ import FichaChannel from '../contactTrackings/ficha/FichaChannel.vue';
 export default {
   components: { FichaChannel },
   mixins: [formSection],
+  props: {
+    templateId: { type: Number, default: null },
+    canAttend: { type: Boolean, default: true },
+  },
+  computed: {
+    inboxes() {
+      return this.options.inboxes || [];
+    },
+    // { id de la bandeja: nombre del otro agente que ya la atiende }
+    takenBy() {
+      const taken = {};
+      (this.options.attended || [])
+        .filter(agent => agent.id !== this.templateId)
+        .forEach(agent => {
+          agent.inbox_ids.forEach(id => {
+            taken[id] = agent.name;
+          });
+        });
+      return taken;
+    },
+  },
+  methods: {
+    // Al prenderlo sin bandejas elegidas, empieza con la de su canal.
+    setAttending(on) {
+      const { inboxId } = this.value.channel;
+      const own = this.inboxes.some(i => i.id === inboxId);
+      const useOwn =
+        on &&
+        !this.value.attendInboxIds.length &&
+        own &&
+        !this.takenBy[inboxId];
+      this.$emit('input', {
+        ...this.value,
+        attending: on,
+        attendInboxIds: useOwn ? [inboxId] : this.value.attendInboxIds,
+      });
+    },
+    toggleInbox(id) {
+      const ids = this.value.attendInboxIds;
+      this.set(
+        'attendInboxIds',
+        ids.includes(id) ? ids.filter(i => i !== id) : [...ids, id]
+      );
+    },
+  },
 };
 </script>
 
@@ -75,6 +120,45 @@ export default {
         :value="value.channel"
         @input="channel => set('channel', channel)"
       />
+    </div>
+    <div v-if="canAttend" data-test="attendance">
+      <h4 class="m2-subtitle">{{ t('AGENT.ATTEND_TITLE') }}</h4>
+      <p class="m2-hint">{{ t('AGENT.ATTEND_HINT') }}</p>
+      <div class="flex flex-wrap gap-1.5 mb-3">
+        <button
+          v-for="inbox in inboxes"
+          :key="inbox.id"
+          type="button"
+          class="px-2.5 py-1 text-xs border rounded-full"
+          :disabled="
+            !!takenBy[inbox.id] && !value.attendInboxIds.includes(inbox.id)
+          "
+          :title="
+            takenBy[inbox.id]
+              ? t('AGENT.INBOX_TAKEN', { name: takenBy[inbox.id] })
+              : ''
+          "
+          :class="
+            value.attendInboxIds.includes(inbox.id)
+              ? 'border-woot-500 bg-woot-50 text-woot-700 dark:bg-woot-900/30 dark:text-woot-200'
+              : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300 disabled:opacity-40'
+          "
+          @click="toggleInbox(inbox.id)"
+        >
+          {{ inbox.name }}
+        </button>
+      </div>
+      <label
+        class="flex items-center gap-2 text-sm font-medium text-slate-800 dark:text-slate-100"
+      >
+        <input
+          type="checkbox"
+          class="!m-0"
+          :checked="value.attending"
+          @change="setAttending($event.target.checked)"
+        />
+        {{ t('AGENT.ATTENDING') }}
+      </label>
     </div>
   </div>
 </template>

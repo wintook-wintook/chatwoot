@@ -66,8 +66,14 @@ export default {
     warnings() {
       return this.readiness.filter(item => item.status !== 'ok');
     },
+    // Los agentes de función se prenden en su asistente (Agentes listos).
+    canAttend() {
+      const kind = this.agent && this.agent.agent_function;
+      return !kind || kind === 'custom';
+    },
     canActivate() {
       return (
+        this.canAttend &&
         this.templateId &&
         this.form.channel.inboxId &&
         this.readiness.some(i => i.key === 'assignment' && i.status !== 'ok')
@@ -150,6 +156,12 @@ export default {
       this.activating = true;
       try {
         const { data } = await Motor2AgentsAPI.activate(this.templateId);
+        // Solo lo que cambió: lo que haya sin guardar en la ficha se queda.
+        const { attending, attend_inbox_ids: attendInboxIds } = data.agent;
+        const on = { attending, attendInboxIds };
+        this.agent = data.agent;
+        this.form = { ...this.form, ...on };
+        this.saved = JSON.stringify({ ...JSON.parse(this.saved), ...on });
         this.readiness = data.items || [];
         useAlert(this.t('ACTIVATED'));
       } catch (e) {
@@ -359,6 +371,8 @@ export default {
           v-if="section === 'agent'"
           v-model="form"
           :options="options"
+          :template-id="templateId"
+          :can-attend="canAttend"
         />
         <SectionKnows
           v-else-if="section === 'knows'"

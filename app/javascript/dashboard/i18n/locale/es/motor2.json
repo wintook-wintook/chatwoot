@@ -13,10 +13,11 @@
     "LOAD_ERROR": "No se pudo abrir el agente.",
     "SAVED": "Guardado",
     "SAVE_ERROR": "No se pudo guardar.",
-    "ACTIVATED": "Listo: las conversaciones nuevas de su bandeja las atiende este agente.",
+    "ACTIVATED": "Listo: el agente quedó prendido y atiende su bandeja desde el primer mensaje.",
     "MISSING": {
       "name": "Ponle nombre al agente (en Agente).",
-      "objective": "Escribe el objetivo del agente (en Agente)."
+      "objective": "Escribe el objetivo del agente (en Agente).",
+      "inboxes": "Elige al menos una bandeja para prender al agente (en Agente)."
     },
     "NAV": {
       "agent": "Agente",
@@ -45,7 +46,11 @@
       "TONE": "Trato",
       "TONE_TU": "De tú",
       "TONE_USTED": "De usted",
-      "CHANNEL": "Canal e intentos"
+      "CHANNEL": "Canal e intentos",
+      "ATTEND_TITLE": "Bandejas que atiende",
+      "ATTEND_HINT": "Prendido, contesta desde el primer mensaje a quien escriba a estas bandejas, sin automatización. No manda los intentos de arriba: esos son para seguimientos y campañas.",
+      "ATTENDING": "Prendido: empieza a atender en estas bandejas al guardar",
+      "INBOX_TAKEN": "Ya la atiende «{name}»"
     },
     "KNOWS": {
       "SOURCES": "Fuentes",

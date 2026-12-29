@@ -17,7 +17,8 @@ class Motor2::Options
     sources = cards.select { |c| SOURCE_KINDS.include?(c[:kind]) } + [products_card].compact
     { sources: sources, calendars: cards.select { |c| c[:kind] == 'calendar' },
       **people, case_types: case_types, business: AgentBase::BusinessData.lines(@account),
-      inboxes: attendable_inboxes.map { |i| { id: i.id, name: i.name, channel_type: i.channel_type } } }
+      inboxes: self.class.attendable_inboxes(@account).order(:name).map { |i| { id: i.id, name: i.name, channel_type: i.channel_type } },
+      attended: attended }
   end
 
   # «¿Listo para atender?» del 1.0 con las fuentes que marcó la ficha 2.0.
@@ -27,6 +28,11 @@ class Motor2::Options
     business = business_text(template)
     ContactTrackings::Ficha::Readiness.new(template.account, offers: cards.select { |c| sources.include?(c[:key]) }, template: template,
                                                              ai_context: template.ai_context.presence || business.presence)
+  end
+
+  # Las que puede atender un agente: ni el chat interno ni «Pruebas de agentes» (AgentDemos::Inbox: ahí contesta la liga de prueba).
+  def self.attendable_inboxes(account)
+    account.inboxes.where.not(channel_type: 'Channel::Internal').where.not(id: AgentDemos::Inbox.id_for(account))
   end
 
   def self.business_text(template)
@@ -54,6 +60,9 @@ class Motor2::Options
                fix: nil, examples: [], parts: nil }
   end
 
-  # «Pruebas de agentes» (AgentDemos::Inbox) no la atiende un agente: ahí contesta la liga de prueba.
-  def attendable_inboxes = @account.inboxes.where.not(id: AgentDemos::Inbox.id_for(@account)).order(:name)
+  # Los agentes prendidos y sus bandejas: una bandeja que ya atiende otro no se puede elegir (TrackingTemplate#one_attending_per_inbox).
+  def attended
+    @account.tracking_templates.where(attending: true, archived_at: nil).order(:id)
+            .map { |t| { id: t.id, name: t.name, inbox_ids: Array(t.attend_inbox_ids).map(&:to_i) } }
+  end
 end
