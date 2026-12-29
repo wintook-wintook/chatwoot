@@ -8,10 +8,11 @@ class Support::Investigator::Brief
             properties: { hallazgo: TEXT, tabla: MAYBE, id: { type: %w[integer null] }, archivo: MAYBE, linea: { type: %w[integer null] } } }.freeze
   VERDICT = { type: 'string', enum: Support::Investigator::Verdict::KINDS }.freeze
   SCHEMA = { type: 'json_schema', name: 'investigacion', strict: true, schema: {
-    type: 'object', additionalProperties: false, required: %w[causa veredicto seguridad evidencia fallas_al_repetir descartado siguiente que_hacer],
+    type: 'object', additionalProperties: false, required: %w[causa veredicto seguridad evidencia fallas_al_repetir descartado siguiente que_hacer
+                                                              para_el_cliente],
     properties: { causa: TEXT, veredicto: VERDICT, seguridad: { type: 'string', enum: CONFIDENCE },
                   evidencia: { type: 'array', items: PROOF }, fallas_al_repetir: { type: %w[integer null] },
-                  descartado: { type: 'array', items: TEXT }, siguiente: { type: 'string', enum: KINDS }, que_hacer: TEXT }
+                  descartado: { type: 'array', items: TEXT }, siguiente: { type: 'string', enum: KINDS }, que_hacer: TEXT, para_el_cliente: TEXT }
   } }.freeze
   TEXT_MAX = 3_000
 
@@ -64,6 +65,9 @@ class Support::Investigator::Brief
       - siguiente: configuracion (se cambia en pantalla), dato (hay que corregir un registro), codigo (error o límite del sistema), preguntar (falta
         información del cliente).
       - que_hacer: el paso concreto. No afirmes nombres de pantallas que no hayas visto en el código.
+      - para_el_cliente: qué se le contestaría, de tú, en 1 a 3 frases: qué pasó y qué hacer. Sin archivos, líneas, tablas ni nombres internos, sin
+        decir si es «configuración» o «código», y sin prometer fechas ni funciones. Le hablas a la empresa que
+        usa el sistema, no a quien le escribió a su agente.
     PROMPT
   end
 

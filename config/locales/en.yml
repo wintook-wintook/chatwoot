@@ -936,6 +936,15 @@ en:
       asked: 'What they were asking'
       no_owner: 'The case had no agent or team with members: it was assigned to %{name}. Set it in Help Center › Community › Cases.'
     investigator:
+      auto:
+        limit: 'Not investigated automatically: the daily limit was reached. Use the Investigate button if needed.'
+      draft:
+        codigo: 'We found a failure on our side. It is nothing you did; the team is already on it and we will let you know when it is fixed.'
+        sin_confirmar: 'We do not know the cause yet. Can you give us the number of another conversation where it happened?'
+      code_fault:
+        sent_to: 'It is our failure: it was sent to development in case %{folio}.'
+        also_affects: 'It also affects %{company} (case %{folio}).'
+        description: "Found by the investigator. Confirm it before fixing.\n\n**Where**\n%{line}\n\n**Cause**\n%{cause}\n\n**Who is affected**\n%{company} (account #%{account}) · case %{folio}"
       errors:
         no_company: 'Only support cases that say which company they belong to can be investigated.'
         limit: "Today's spending limit was reached. Try again tomorrow."
@@ -979,6 +988,7 @@ en:
           preguntar: 'What to do: ask the customer'
         evidence: 'Evidence'
         discarded: 'Ruled out'
+        draft: 'Draft for the customer (review it before sending)'
         row: 'table %{table}, id %{id}'
         footer: '_Written by AI after reading the company data and the code. It changed nothing and did not notify the customer._'
   whatsapp_health:

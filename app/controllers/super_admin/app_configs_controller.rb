@@ -53,7 +53,9 @@ class SuperAdmin::AppConfigsController < SuperAdmin::ApplicationController
                               WHATSAPP_EMBEDDED_FACEBOOK_CONFIG_ID WHATSAPP_EMBEDDED_FACEBOOK_API_VERSION
                               WABA_EMBEDDED_SIGNUP],
     # Dali incluido al registrarse (Kontrolya::AiTrial): la llave de Kontrolya, los días y el tope diario.
-    'ai_trial' => [Kontrolya::AiTrial::KEY, Kontrolya::AiTrial::DAYS, Kontrolya::AiTrial::LIMIT]
+    'ai_trial' => [Kontrolya::AiTrial::KEY, Kontrolya::AiTrial::DAYS, Kontrolya::AiTrial::LIMIT],
+    # Investigador de soporte: que investigue solo los casos sin causa (Support::AutoInvestigation).
+    'support_investigator' => [Support::AutoInvestigation::ENABLED, Support::AutoInvestigation::DAILY]
   }.freeze
   # Llaves que no se vuelven a mostrar: vacío = no cambiar; se guardan cifradas.
   SECRET_CONFIGS = [Kontrolya::AiTrial::KEY].freeze

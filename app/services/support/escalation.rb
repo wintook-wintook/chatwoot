@@ -59,11 +59,11 @@ class Support::Escalation
     raise ArgumentError, 'No hay a dónde levantar el caso (Tickets de Kontrolya).' unless self.class.available?
     return @session.case_ticket if @session.case_ticket
 
-    @session.with_lock do
-      ticket = in_portal_locale { create_ticket(note: note) }
-      @session.escalate!(ticket)
-      ticket
+    ticket = @session.with_lock do
+      in_portal_locale { create_ticket(note: note) }.tap { |created| @session.escalate!(created) }
     end
+    Support::AutoInvestigation.start(@session)
+    ticket
   end
 
   # Fallas nuestras de esta revisión (system.* en falla). nil si no hay o no hay a dónde mandarlo.

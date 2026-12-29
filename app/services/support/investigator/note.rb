@@ -22,10 +22,24 @@ class Support::Investigator::Note
     [t('title'), verdict_line, "**#{t('cause')}** · #{t("confidence.#{confidence}")}\n#{@result['causa']}",
      "**#{t("next.#{next_step}")}**\n#{@result['que_hacer']}",
      section('evidence', @proofs.first(MAX).map { |proof| "#{proof['hallazgo']} #{source(proof)}" }),
-     section('discarded', @result['descartado'].to_a.first(MAX)), t('footer')].compact.join("\n\n")
+     section('discarded', @result['descartado'].to_a.first(MAX)), draft, t('footer')].compact.join("\n\n")
+  end
+
+  # La línea nuestra que lo explica: la citada, o la del error guardado que cita.
+  def code_line
+    cited = @proofs.find { |proof| @toolbox.lines_read.include?([proof['archivo'], proof['linea']]) }
+    return cited.values_at('archivo', 'linea').join(':') if cited
+
+    errors = @proofs.select { |proof| proof['tabla'] == Support::Investigator::AgentTools::ERRORS }.pluck('id')
+    SupportInternalError.where(id: errors).order(:id).first&.frames&.first.to_s[/\A\S+:\d+/]
   end
 
   private
+
+  def draft
+    text = Support::Investigator::Draft.new(verdict, @result['para_el_cliente']).text
+    text && "**#{t('draft')}**\n#{text}"
+  end
 
   def verdict_line
     ["**#{t('verdict')}** · #{t("verdicts.#{verdict}")}", (t("refused.#{@verdict.refused}") if @verdict.refused),

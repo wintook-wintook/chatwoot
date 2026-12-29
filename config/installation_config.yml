@@ -339,3 +339,14 @@
   display_title: 'Tope diario por cuenta'
   description: 'Usos de IA por día (una respuesta de un agente o de Dali cuenta como uno). Al llegar, la IA se pausa hasta el día siguiente.'
 ## ----- End of Kontrolya AI trial ----- ##
+## ----- Kontrolya: investigador de soporte (docs/soporte_configuracion_o_codigo_plan.md G4) ----- ##
+- name: SUPPORT_AUTO_INVESTIGATE
+  value: false
+  display_title: 'Investigar solo los casos sin causa'
+  description: 'Al levantar Dali un caso sin causa comprobada, el investigador lo revisa y deja una nota interna con un borrador para el cliente. Gasta OpenAI (cerca de US$0.05 por caso).'
+  type: boolean
+- name: SUPPORT_AUTO_INVESTIGATE_DAILY
+  value: 20
+  display_title: 'Tope de investigaciones automáticas al día'
+  description: 'Al llegar, el caso lo dice en una nota y queda el botón «Investigar».'
+## ----- End of Kontrolya support investigator ----- ##

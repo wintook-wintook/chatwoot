@@ -921,6 +921,15 @@ es:
       asked: 'Qué estaba preguntando'
       no_owner: 'El caso no tenía agente ni un equipo con gente: se le asignó a %{name}. Se configura en el Centro de ayuda › Comunidad › Casos.'
     investigator:
+      auto:
+        limit: 'No se investigó solo: se llegó al tope de hoy. Usa el botón «Investigar» si hace falta.'
+      draft:
+        codigo: 'Encontramos una falla nuestra. No es algo que hayas hecho; ya la está viendo el equipo y te avisamos cuando quede.'
+        sin_confirmar: 'Todavía no sabemos la causa. ¿Nos das el número de otra conversación donde haya pasado?'
+      code_fault:
+        sent_to: 'Es una falla nuestra: se pasó a desarrollo en el caso %{folio}.'
+        also_affects: 'También le pasa a %{company} (caso %{folio}).'
+        description: "La encontró el investigador. Confírmala antes de corregir.\n\n**Dónde**\n%{line}\n\n**Causa**\n%{cause}\n\n**A quién le pasa**\n%{company} (cuenta #%{account}) · caso %{folio}"
       errors:
         no_company: 'Solo se investigan los casos de soporte que dicen de qué empresa son.'
         limit: 'Se llegó al tope de gasto de hoy. Inténtalo mañana.'
@@ -964,6 +973,7 @@ es:
           preguntar: 'Qué hacer: preguntarle al cliente'
         evidence: 'Evidencia'
         discarded: 'Descartado'
+        draft: 'Borrador para el cliente (revísalo antes de mandarlo)'
         row: 'tabla %{table}, id %{id}'
         footer: '_La escribió la IA leyendo los datos de la empresa y el código. No cambió nada ni le avisó al cliente._'
   whatsapp_health:

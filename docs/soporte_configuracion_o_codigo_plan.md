@@ -377,3 +377,25 @@ la meta.
 - **Precio viejo:** el investigador ya lee el texto de las respuestas predefinidas que usó el agente **en ese mensaje** (hasta 3, con correos y
   teléfonos tapados) y si cambiaron después. Las demás siguen cerradas.
 - Ojo: se corrigió viendo esos dos casos, así que su acierto no es una prueba nueva. La prueba serán los casos reales.
+
+### G4 · Que investigue solo (29/12/2026) — hecha y APAGADA
+
+```
+ Dali levanta el caso sin causa comprobada ─▶ ¿prendido? ¿primera vez? ¿cabe en el tope? ─ sí ─▶ investiga (1 min después)
+                                                                                                     │
+   nota interna: veredicto + evidencia + borrador para el cliente ◀──────────────────────────────────┤
+   si es del código: caso «Falla nuestra» para desarrollo, con archivo y línea ◀─────────────────────┘
+```
+
+- **Qué se hizo:** `Support::AutoInvestigation` (cuándo empieza), `Support::Investigator::Draft` (el borrador) y `Support::CodeFault` (el caso de
+  la falla).
+- **Interruptor:** Súper Administrador › Configuración › «Investigador de soporte». Sale apagado. Apagado, levantar un caso hace lo de siempre;
+  el botón «Investigar» sigue igual y su nota ahora trae el borrador.
+- **Tope:** 20 al día (se cambia ahí mismo), aparte de los US$0.50 por caso y US$5 al día. Al llegar, el caso lo dice en una nota.
+- **El borrador** nunca se manda solo. Si es del código o no se sabe la causa, el texto es fijo; en lo demás lo escribe la IA y se descarta si
+  menciona archivos o nombres internos.
+- **Caso de la falla:** uno por línea del código. Si a otra empresa le pasa lo mismo, se le suma. Solo con el interruptor prendido.
+- **Si algo falla,** el caso se levanta igual.
+- **Pendiente:** no se ha probado de punta a punta con Dali ni en el navegador.
+- **Por servidor:** sin migración; reiniciar Puma y Sidekiq. Se necesita `rails support:investigator:setup` si no se ha corrido.
+- **Cómo pedírselo a Dali:** no se le pide: al decirle que sí a levantar el caso, empieza solo.

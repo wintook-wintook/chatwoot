@@ -66,6 +66,23 @@ RSpec.describe Support::Investigator::Run do
     expect(asked).to eq([false, true])
   end
 
+  it 'deja el borrador para el cliente; lo del código solo llega a desarrollo con lo automático prendido' do
+    allow(Support::CodeFault).to receive(:new).and_return(instance_double(Support::CodeFault, report!: nil))
+    said = conclusion([proof(table: 'labels', id: label.id), proof(file: 'app/models/label.rb')])
+    data = JSON.parse(said['content'][0]['text']).merge('veredicto' => 'codigo', 'para_el_cliente' => 'Está en label.rb')
+    said['content'][0]['text'] = data.to_json
+    read = reply(tool('read_rows', { table: 'labels' }), tool('read_code', { path: 'app/models/label.rb' }))
+    [false, true].each do |on|
+      allow(Support::AutoInvestigation).to receive(:enabled?).and_return(on)
+      again = described_class.new(SupportInvestigation.start!(case_ticket: ticket), model: model)
+      replies = [read, reply(said)]
+      allow(model).to receive(:call) { replies.shift }
+      expect(again.call.payload['content']).to include('Borrador para el cliente', 'Encontramos una falla nuestra')
+      times = on ? 1 : 0
+      expect(Support::CodeFault).to have_received(:new).with(anything, line: 'app/models/label.rb:3', cause: be_present).exactly(times).times
+    end
+  end
+
   describe Support::InvestigateJob do
     it 'si la IA no contesta, queda detenida con el motivo y sin nota' do
       allow(Support::Investigator::Model).to receive(:new).and_return(model)
