@@ -16,10 +16,12 @@ module Assistant::SupportFixOffers
 
   # Lo que ve el modelo; las tarjetas «Arreglar» solo por su título (fixes_offered), no por dentro.
   def support_check_result(session, reports, args, fixes)
-    { session_id: session.id, reports: reports.map { |report| support_without_told(support_brief(support_only_named_channel(report, args))) },
+    auto_case = support_auto_case(session)
+    briefs = reports.map { |report| support_without_told(support_brief(support_only_named_channel(report, args))) }
+    { session_id: session.id, reports: briefs.map { |brief| support_without_case(brief, auto_case) },
       still_note: (STILL_NOTE if @support_told.present?),
       past_solutions: session.suggestions.map { |solution| support_solution_brief(solution) },
-      conversation_log: support_conversation_log(args), auto_case: support_auto_case(session),
+      conversation_log: support_conversation_log(args), auto_case: auto_case,
       fixes_offered: fixes.map { |fix| fix.dig('labels', 'rows', 0, 1) }.presence }.compact
   end
 

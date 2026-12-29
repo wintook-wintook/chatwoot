@@ -74,7 +74,7 @@ class SupportSession < ApplicationRecord
     with_lock do
       self.topic ||= report.check
       self.checks = checks + [check_entry(report)]
-      self.findings = (findings + findings_of(report)).uniq { |finding| finding.values_at('check', 'target', 'code') }
+      self.findings = (findings + findings_of(report)).uniq { |finding| finding.values_at('check', 'target', 'code', 'signature') }
       save!
     end
   end
@@ -139,7 +139,9 @@ class SupportSession < ApplicationRecord
   end
 
   def findings_of(report)
-    report.findings.map { |finding| finding.to_h.merge('check' => report.check, 'target' => report.target).compact }
+    report.findings.map do |finding|
+      finding.to_h.merge('check' => report.check, 'target' => report.target, 'signature' => finding.signature).compact
+    end
   end
 
   def ensure_endable!

@@ -7,7 +7,7 @@ class Support::Finding
   PROBLEMS = %w[warn fail].freeze
   CODE_FORMAT = /\A[a-z0-9_]+(\.[a-z0-9_]+)+\z/
 
-  attr_reader :code, :status, :title, :detail, :action, :where, :fix
+  attr_reader :code, :status, :title, :detail, :action, :where, :fix, :signature
 
   def self.from_h(hash)
     hash = hash.to_h.symbolize_keys
@@ -19,7 +19,9 @@ class Support::Finding
   # texts: detail (por qué), action (qué hacer), where (dónde se hace).
   # fix (F19, §10.2): el arreglo que el botón «Arreglar» puede hacer: { 'key' => clave de Support::Fixes, 'params' => {} }.
   # Lo pone la revisión (código), nunca el modelo; no va en to_h (el modelo no lo ve).
+  # signature (fallas conocidas, K2): la de un error nuestro (Support::FaultSignature). Tampoco va en to_h: nombra el archivo.
   def initialize(code:, status:, title:, fix: nil, **texts)
+    @signature = texts.delete(:signature).presence
     @code = code.to_s
     @status = status.to_s
     raise ArgumentError, "código de hallazgo inválido: #{@code}" unless @code.match?(CODE_FORMAT)

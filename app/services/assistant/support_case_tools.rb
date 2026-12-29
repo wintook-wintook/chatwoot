@@ -8,6 +8,11 @@ module Assistant::SupportCaseTools
   CASE_YES = 'Sí, levanta el caso a soporte'
   CASE_NO = 'No, así está bien'
   RECENT_SESSION = 2.hours
+  FAULT_NEW = 'Además, encontramos una falla nuestra y ya la pasamos al equipo de soporte de Kontrolya; de esa parte no tienes que hacer nada.'
+  FAULT_KNOWN = 'Encontramos una falla nuestra que ya tenemos registrada y la está viendo el equipo de soporte de Kontrolya; de esa parte ' \
+                'no tienes que levantar un caso.'
+  FAULT_MEANWHILE = 'Mientras queda: %<steps>s'
+  FAULT_FIXED = 'Encontramos una falla nuestra que se corrigió el %<date>s. ¿Te sigue pasando?'
 
   def support_offer_case(args)
     return support_already_raised if support_escalated_recently?(args)
@@ -62,13 +67,32 @@ module Assistant::SupportCaseTools
                            "(#{@user.email}). No hace falta levantar otro caso." } }
   end
 
-  # Falla nuestra en esta revisión → caso sin preguntar (o nota en el de otra empresa con lo mismo). nil si no aplica.
+  # Falla nuestra en esta revisión → caso sin preguntar (o nota en el que ya hay de lo mismo). nil si no aplica.
+  # known: ya se conocía. De ella nunca se dice a cuántos les pasa, a quién, en qué archivo ni cuándo queda.
   def support_auto_case(session)
-    ticket = Support::Escalation.new(session).automatic!
-    ticket && { raised: true, tell_user: 'Además, encontramos una falla nuestra y ya la pasamos al equipo de soporte de Kontrolya; ' \
-                                         'de esa parte no tienes que hacer nada.' }
+    escalation = Support::Escalation.new(session)
+    escalation.automatic!
+    outcomes = escalation.fault_outcomes
+    return if outcomes.empty?
+
+    { raised: outcomes.any?(&:ticket), known: outcomes.any?(&:known).presence,
+      tell_user: outcomes.map { |outcome| support_fault_text(outcome.known) }.uniq.join(' ') }.compact
   rescue StandardError => e
     Rails.logger.error("[Support] caso automático de la revisión #{session.id}: #{e.message}")
     nil
+  end
+
+  def support_fault_text(known)
+    return FAULT_NEW if known.nil?
+    return format(FAULT_FIXED, date: known.fixed_at.in_time_zone(@zone).strftime('%d/%m')) if known.fixed?
+
+    [FAULT_KNOWN, (format(FAULT_MEANWHILE, steps: known.workaround) if known.workaround)].compact.join(' ')
+  end
+
+  # Ya registrada: sin el «Levanta un caso» de la revisión, que el modelo repetía.
+  def support_without_case(report, auto_case)
+    return report if report['findings'].blank? || !auto_case.to_h[:known]
+
+    report.merge('findings' => report['findings'].map { |item| item['code'] == Support::SystemFault::INTERNAL ? item.except('action') : item })
   end
 end

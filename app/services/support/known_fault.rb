@@ -2,6 +2,7 @@
 #   Support::KnownFault.find(key: 'system.server_error.contacts.show', signature: '…') → KnownFault o nil
 #     .ticket   el caso «Falla nuestra» (cuenta de Kontrolya)
 #     .state    registered (nadie la ha confirmado) · confirmed · fixed (se avisó que ya quedó, hasta FIXED_FOR)
+#     .workaround   qué hacer mientras, si una persona del equipo lo escribió al confirmarla
 #   Support::KnownFault.open_ticket(key:, signature:) → solo el caso abierto, para sumarle a quién le pasa
 # Solo lo comprobado: el código de la revisión o la firma del error (Support::FaultSignature). Nunca se compara lo que escribió el cliente.
 class Support::KnownFault
@@ -60,7 +61,9 @@ class Support::KnownFault
     fault['confirmed_at'].present? ? 'confirmed' : 'registered'
   end
 
+  def fixed? = state == 'fixed'
   def fixed_at = fault['fixed_at'].presence&.to_time
+  def workaround = (fault['workaround'].presence if state == 'confirmed')
 
   private
 

@@ -1,6 +1,6 @@
 # Dali: fallas conocidas y aviso de «ya quedó» · Plan
 
-Versión 1.1 · 29/12/2026 · rama `feat/dali_fallas_conocidas` (desde develop `24915a230`) · **D1–D8 confirmadas como se recomiendan (29/12/2026) · K1 hecha**
+Versión 1.2 · 29/12/2026 · rama `feat/dali_fallas_conocidas` (desde develop `24915a230`) · **D1–D8 confirmadas como se recomiendan (29/12/2026) · K1 y K2 hechas**
 
 Solo soporte. **No toca los motores de agentes IA ni cómo se guardan.**
 
@@ -164,3 +164,24 @@ K1 y K2 sirven solas. K3 a K5 van juntas: sin el recuadro no hay cómo avisar.
 - **Límite:** nada marca todavía «confirmada» ni «corregida» (K3 y K5), y Dali aún no lo dice (K2).
 
 Pila de pruebas: `spec/services/support/known_fault_spec.rb`, con `system_fault`, `auto_investigation` e `investigator/run`.
+
+### K2 · Dali dice «ya la tenemos registrada» (29/12/2026) — hecha
+
+- **Qué dice** (`Assistant::SupportCaseTools`, igual en el panel y en el Centro de ayuda):
+
+| La falla | Dali dice | ¿Se suma al caso? |
+|---|---|---|
+| Nueva | «Encontramos una falla nuestra y ya la pasamos al equipo» (como antes) | Abre el caso |
+| Registrada | «…ya tenemos registrada y la está viendo el equipo» | Sí |
+| Confirmada | Lo mismo + «Mientras queda: …», si el equipo lo escribió | Sí |
+| Corregida, sin volver a salir | «…se corrigió el 05/01. ¿Te sigue pasando?» | No, y no abre otro |
+| Corregida y volvió a salir | Como nueva; reabrir el mismo caso es K4 | — |
+
+- **También cuentan los errores internos** que dejaron callado a un agente IA, no solo los del servidor. La firma se guarda en la revisión y
+  Dali no la recibe: nombra el archivo.
+- **Un error interno que no se conoce no abre caso solo:** se ofrece levantarlo, como antes.
+- **Solo lo comprobado:** si el agente sí contestó, o hubo dos errores distintos en el mismo mensaje, no se dice que ya se conoce.
+- Regla nueva para Dali: no ofrecer otro caso por esa falla, ni decir cuándo queda o si les pasa a otros.
+- **Límites:** nadie puede marcar «confirmada» (con su «mientras») ni «corregida» hasta K3 y K5. Falta medir con el modelo real si respeta la regla (K6).
+
+Pila de pruebas: `spec/services/assistant/support_case_tools_spec.rb`, con `support_tools`, `known_fault`, `system_fault` y `checks/agent_turn`.

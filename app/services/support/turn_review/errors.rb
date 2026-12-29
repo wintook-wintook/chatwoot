@@ -65,8 +65,15 @@ class Support::TurnReview::Errors
 
   def unknown = build('none.error', 'warn', 'Hubo un error al atender ese mensaje, pero no se sabe dónde')
 
+  # Con dos errores nuestros distintos no se sabe cuál lo calló: sin firma, no se da por conocida.
+  def signature
+    found = rows.select { |row| row.level == 'error' && self.class.origin(row) == :ours }.map { |row| Support::FaultSignature.of(row) }.uniq
+    found.first if found.one?
+  end
+
   def ours(status)
     build('ours.internal_error', status, 'El sistema tuvo una falla al atender ese mensaje',
-          detail: 'No es algo que tú hayas hecho. Quedó guardada para revisarla.', action: 'Levanta un caso a soporte: lo revisamos nosotros.')
+          signature: (signature if status == 'fail'), detail: 'No es algo que tú hayas hecho. Quedó guardada para revisarla.',
+          action: 'Levanta un caso a soporte: lo revisamos nosotros.')
   end
 end
