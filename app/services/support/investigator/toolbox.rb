@@ -25,7 +25,7 @@ class Support::Investigator::Toolbox
     'agent_config' => ['Cómo está armado un agente: Entrenamiento (1.0, por partes: from es la línea) o ficha (2.0), y qué sabe hacer. Con ' \
                        'conversation, el que usó esa conversación.',
                        { agent: { type: 'integer' }, conversation: { type: 'integer' }, from: { type: 'integer' } }, []],
-    'agent_version_at' => ['Cómo estaba el Entrenamiento de un agente en una fecha (at, UTC) y qué cambió después.',
+    'agent_version_at' => ['Cómo estaba el Entrenamiento (1.0) o la ficha (2.0) de un agente en una fecha (at, UTC), y qué cambió después y cuándo.',
                            { agent: { type: 'integer' }, at: { type: 'string' }, from: { type: 'integer' } }, %w[agent at]],
     'internal_errors' => ['Errores internos del sistema en esa empresa (14 días), con el archivo y la línea.',
                           { conversation: { type: 'integer' } }, []],

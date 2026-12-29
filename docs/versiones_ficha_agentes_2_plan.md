@@ -1,6 +1,6 @@
 # Versiones de la ficha de los agentes 2.0 · Plan
 
-Versión 1.1 · 29/12/2026 · rama `feat/versiones_ficha_agentes_2` (desde develop `15d54ceba`) · **D1–D5 confirmadas (29/12/2026)**
+Versión 1.2 · 29/12/2026 · rama `feat/versiones_ficha_agentes_2` (desde develop `15d54ceba`) · **D1–D5 confirmadas (29/12/2026) · V1 hecha, sigue V2**
 
 ## 1. Qué se quiere
 
@@ -120,3 +120,18 @@ V1 sirve sola. V1 a V3 no gastan OpenAI; V4 cuesta unos US$0.10 y se pide permis
 ## 9. Registro
 
 29/12/2026 · Plan escrito. Se midió en la base de pruebas; no se cambió código.
+
+### V1 · Leer (29/12/2026) — hecha
+
+- **Qué se hizo:** `Support::Investigator::SheetVersions` (nueva); `agent_version_at` contesta en los dos motores; `agent_turn` avisa si la ficha
+  cambió después del mensaje; «qué cambió hace poco» de Dali incluye la ficha 2.0.
+- **Cómo funciona:** se toma la última versión guardada antes de la fecha. Trae la ficha de ese día, qué cambió hasta hoy (antes y después) y en qué
+  versión se tocó cada campo. Antes de «Pasar a 2.0» contesta con el Entrenamiento.
+- **Si algo no se sabe, lo dice:** cambios que ninguna versión registró, fechas anteriores a la primera versión, y una versión guardada mientras el
+  agente contestaba.
+- **Un seguro que no estaba en el plan:** si la ficha cambió después del mensaje, «es del código» y «fue la IA» no se aceptan hasta que el
+  investigador lea la versión de ese día. Antes se daba por sana la ficha de hoy.
+- **Límite:** si el agente regresó a 1.0, no se sabe cuándo. Lo resuelve V2.
+- **Pruebas:** 5 del investigador y 1 de Dali. Soporte, Dali, motor 2.0 y Centro de ayuda: 1,428, con 7 fallas ajenas: 6 de
+  Dialogflow y CSML, que también fallan sin este cambio, y `event_tools_spec.rb:25`, que falla a veces (pasó 9 de 9 al repetirla). No se ha probado con el modelo real (V4).
+- **Cómo pedírselo a Dali:** «¿qué cambió en mi agente esta semana?».

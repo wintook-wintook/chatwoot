@@ -95,18 +95,23 @@ class Support::Checks::Changes
 
   def at(time) = time.in_time_zone(@zone).strftime('%d/%m a las %H:%M')
 
-  # Cada guardado del Entrenamiento de un agente.
+  # Cada guardado de un agente: el 1.0 en tracking_template_versions; la ficha del 2.0, en motor2_versions (puede dejar uno en cada una).
+  SAME_SAVE = 2.seconds
   def versions
     return [] unless @grant.allowed?('ai_agents')
 
-    TrackingTemplateVersion.where(account_id: @account.id, created_at: @since..).where.not(source: 'baseline').order(id: :desc).limit(50)
-                           .group_by(&:tracking_template_id).filter_map { |id, list| version_change(id, list) }
+    saves = [TrackingTemplateVersion, Motor2Version].flat_map do |table|
+      table.where(account_id: @account.id, created_at: @since..).where.not(source: 'baseline').order(id: :desc).limit(50)
+           .pluck(:tracking_template_id, :created_at)
+    end
+    saves.group_by(&:first).filter_map { |id, list| version_change(id, once(list.map(&:last))) }
   end
 
-  def version_change(id, list)
+  def once(times) = times.sort.reverse.slice_when { |later, earlier| later - earlier > SAME_SAVE }.map(&:first)
+
+  def version_change(id, times)
     name = @account.tracking_templates.find_by(id: id)&.name or return
-    last = list.first
-    title = "Se guardaron cambios en el agente IA «#{name}»#{" (#{list.size} veces)" if list.many?}"
-    [last.created_at, Support::Finding.new(code: 'changes.ai_agent', status: 'unknown', title: title, detail: "la última, el #{at(last.created_at)}")]
+    title = "Se guardaron cambios en el agente IA «#{name}»#{" (#{times.size} veces)" if times.many?}"
+    [times.first, Support::Finding.new(code: 'changes.ai_agent', status: 'unknown', title: title, detail: "la última, el #{at(times.first)}")]
   end
 end
