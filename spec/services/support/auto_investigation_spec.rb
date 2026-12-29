@@ -53,6 +53,35 @@ RSpec.describe Support::AutoInvestigation do
     expect { escalate(session('fail')) }.not_to change(SupportInvestigation, :count)
   end
 
+  it 'si la falla es nuestra sí investiga: se sabe de quién es, no por qué' do
+    %w[agent_turn.ours.internal_error agent_turn.ours.file_not_sent].each do |code|
+      opened = session
+      opened.record!(Support::Report.new(check: 'ai_agent', findings: [Support::Finding.new(code: code, status: 'fail', title: 'Tronó')]))
+      expect { escalate(opened) }.to change(SupportInvestigation, :count).by(1), code
+    end
+  end
+
+  it 'el caso «Falla nuestra» de un error del servidor se investiga una vez; el de las colas, no' do
+    fail_with = lambda do |code|
+      SupportSession.open!(account: company, problem: 'no me deja guardar').tap do |opened|
+        opened.record!(Support::Report.new(check: 'system', findings: [Support::Finding.new(code: code, status: 'fail', title: 'Falla')]))
+      end
+    end
+    expect { Support::Escalation.new(fail_with.call('system.queue.stuck')).automatic! }.not_to change(SupportInvestigation, :count)
+    ticket = nil
+    expect { ticket = Support::Escalation.new(fail_with.call('system.server_error.sales_routes.create')).automatic! }
+      .to change(SupportInvestigation, :count).by(1)
+    again = fail_with.call('system.server_error.sales_routes.create')
+    expect { Support::Escalation.new(again).automatic! }.not_to change(SupportInvestigation, :count)
+
+    fault = Support::CodeFault.new(SupportInvestigation.last, line: 'app/x.rb:12', cause: 'Falta un dato.')
+    expect { expect(fault.report!).to eq(ticket) }.not_to change(CaseTicket, :count)
+    expect(notes.last).to include('app/x.rb:12')
+    other = escalate(session)
+    joined = Support::CodeFault.new(SupportInvestigation.find_by(case_ticket: other), line: 'app/x.rb:12', cause: 'Falta un dato.').report!
+    expect(joined).to eq(ticket)
+  end
+
   it 'al llegar al tope lo dice en el caso; las que pide una persona no cuentan' do
     turn_on(daily: 1)
     SupportInvestigation.create!(account: company, case_ticket: escalate(session('fail')), requested_by: admin)

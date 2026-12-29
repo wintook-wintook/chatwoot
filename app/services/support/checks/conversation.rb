@@ -11,14 +11,14 @@
 #   el embudo         si preguntó por él, por qué no entró o no avanzó (Support::Checks::Rules::Funnel); si no, solo dónde está
 #   Support::Checks::Conversation.new(account:, user:, grant:, zone:).call(conversation: 407, about: 'no entró a mi embudo')
 # Solo si la persona ve esa conversación. Una parte que truena o a la que no tiene permiso no tumba a las demás.
-class Support::Checks::Conversation
+class Support::Checks::Conversation # rubocop:disable Metrics/ClassLength -- una parte por cada cosa que toca la conversación
   DAYS = 30
   WAITING_AFTER = 3.minutes
   BROKEN = %w[invalid error].freeze
   PARTS = %i[state visibility scheduled funnel messages ai_agent campaign automations channel appointment cases].freeze
   HIDDEN_TOPIC = /no (?:me |nos |la |lo )*(?:aparece|sale en|ve[mo]|encuentr)|desapareci|dónde est[áa]/i
   SCHEDULED_TOPIC = /programad|programé|recordatorio/i
-  AGENT_TOPIC = /\bagentes?\b|\bia\b|\bbot\b|contest|respond/i
+  AGENT_TOPIC = /\bagentes?\b|\bia\b|\bbot\b|contest|respond|\{\{/i
   FUNNEL_TOPIC = /embudo|oportunidades|kanban|pipeline|prospecto/i
   # Del diagnóstico de la campaña, lo que afecta a cualquiera de sus conversaciones (no los totales de envíos y omitidos).
   CAMPAIGN_CODES = /\Acampaign\.(?:saved|paused_|window_closed|no_inbox|template_not_approved)/
@@ -39,7 +39,14 @@ class Support::Checks::Conversation
     @funnel_asked = FUNNEL_TOPIC.match?(about.to_s)
     @conversation = find(conversation)
     findings = PARTS.flat_map { |part| part_findings(part) }.compact
+    findings << unproven if @about.present? && findings.none? { |item| item.problem? || item.code.start_with?('agent_turn.none.') }
     Support::Report.new(check: 'conversation', target: "Conversación ##{@conversation.display_id}", findings: findings)
+  end
+
+  # Sin esto contaba lo que estaba bien y de ahí suponía una causa.
+  def unproven
+    finding('unproven', 'unknown', 'No encontré la causa', detail: 'Si dijo qué falló, no la supongas: di que no la encontraste.',
+                                                           action: 'Levanta un caso a soporte para revisarlo a fondo.')
   end
 
   # La que ve en pantalla: su rol y sus bandejas.

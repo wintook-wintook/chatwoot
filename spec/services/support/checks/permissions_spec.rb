@@ -52,6 +52,22 @@ RSpec.describe Support::Checks::Permissions do
     expect(finding(check(boss, inbox_id: inbox.id), 'permission.inbox.member')).to be_present
   end
 
+  it 'no ve lo de sus compañeros: antes que el rol, si está en alguna bandeja de ese canal; no le nombra las que no ve' do
+    whatsapp = create(:channel_whatsapp, account: account, sync_templates: false, validate_provider_config: false).inbox
+    whatsapp.update!(name: 'WhatsApp Norte')
+    report = check(seller, 'seller', area: 'conversations', kinds: ['WhatsApp'])
+    expect(report.problem_codes).to eq(['permission.inbox.none_of_kind'])
+    expect(finding(report, 'permission.inbox.none_of_kind').title).to eq('No estás en ninguna bandeja de WhatsApp')
+    expect(report.to_h.to_s).not_to include('WhatsApp Norte')
+
+    create(:inbox_member, user: seller, inbox: inbox)
+    expect(check(seller, 'seller', kinds: ['WhatsApp']).problem_codes).to eq(['permission.inbox.none_of_kind'])
+    expect(check(seller, 'seller', area: 'conversations', kinds: []).problem_codes).to eq(['permission.conversations.own_only'])
+    create(:inbox_member, user: seller, inbox: whatsapp)
+    expect(check(seller, 'seller', kinds: ['WhatsApp']).problem_codes).to eq([])
+    expect(check(boss, kinds: ['WhatsApp']).problem_codes).to eq([])
+  end
+
   it 'módulos apagados: para nadie aparece, y dice quién lo prende' do
     allow(Kontrolya::Modules).to receive(:new).and_wrap_original do |original, *args|
       original.call(*args).tap { |modules| allow(modules).to receive(:open?) { |key| key.to_s != 'workshop' } }

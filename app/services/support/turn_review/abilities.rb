@@ -23,7 +23,7 @@ class Support::TurnReview::Abilities
     return true if @turn.about.match?(data['words'])
 
     kind = data['attachment']
-    kind.present? && @turn.incoming.content.blank? && @turn.incoming.attachments.any? { |file| file.file_type == kind }
+    kind.present? && @turn.incoming && @turn.incoming.content.blank? && @turn.incoming.attachments.any? { |file| file.file_type == kind }
   end
 
   def review(key, data)

@@ -73,9 +73,10 @@ class Support::Escalation
     fault = Support::SystemFault.new(@session)
     return unless fault.any?
 
-    ticket = in_portal_locale { fault.report! }.first
-    @session.escalate!(ticket) if fault.explains?
-    ticket
+    tickets = in_portal_locale { fault.report! }
+    @session.escalate!(tickets.first) if fault.explains?
+    tickets.each { |ticket| Support::AutoInvestigation.start(@session, ticket: ticket) if Support::SystemFault.server_error?(ticket) }
+    tickets.first
   end
 
   private

@@ -23,6 +23,21 @@ module Assistant::SupportHints
 
   def support_mail_topic?(args) = SYSTEM_MAIL_TOPIC.match?(support_problem_text(args))
 
+  # «Mi agente no levanta el caso» lo revisaba como regla de Tickets, y «ya no sabe los precios» solo como fuentes: si habla de su
+  # agente (o de lo que sabe), también se ve cómo está armado.
+  def support_with_agent(checks, args)
+    return checks if checks.empty? || checks.intersect?(%w[ai_agent conversation])
+    return checks unless checks.include?('knowledge') || Support::Checks::AgentSetup::AGENT_TALK.match?(support_problem_text(args))
+
+    ['ai_agent'] + checks
+  end
+
+  # Los canales que nombró, si habla de conversaciones; nil si no.
+  def support_conversation_kinds(args)
+    kinds = support_channel_kinds(args)
+    kinds if kinds.any? || INBOX_TOPIC.match?(support_problem_text(args).downcase)
+  end
+
   # La de nombre más largo que aparezca en lo que escribió («mi campaña «Promo» no envía»).
   def support_campaign_named_in(args)
     text = support_problem_text(args).downcase

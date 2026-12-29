@@ -78,6 +78,10 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
       NUNCA lo digas de otros hallazgos (una bandeja sin mensajes no es falla nuestra).
     - Del agente IA: un hallazgo «fail» es la causa; un «warn» es una sospecha, dilo así («puede ser…»). Si dice que no encontró
       por qué, no supongas nada: ofrece el caso. Nunca digas si es «de configuración» o «de código»: di qué hacer.
+    - «Falta ver una conversación donde pasó»: di lo que sí salió, si algo salió, y pide el número de UNA conversación. No digas que
+      todo está bien ni des pasos sueltos. «No encontré la causa»: dilo así; de lo que salió «ok» no saques una causa.
+    - Un hallazgo que dice que algo CAMBIÓ después de esa respuesta: compara lo que decía y lo que dice; si es de lo que se queja, di
+      que contestó con lo de antes y que ya está corregido, y que no lo cambie otra vez.
     - Si nombró un canal (correo, WhatsApp, Telegram…), habla SOLO de las bandejas de ese canal; las demás, no.
     - past_solutions: si trae alguna, ofrécela primero («a otras empresas con lo mismo les funcionó: …»).
     - fixes_offered: para eso abajo quedó un botón «Arreglar»; di «Si quieres, lo arreglo: dale Confirmar en la tarjeta de

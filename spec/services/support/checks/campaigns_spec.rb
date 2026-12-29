@@ -83,8 +83,12 @@ RSpec.describe Support::Checks::Campaigns do
   it 'de un vistazo, y sin permiso de Campañas no entra' do
     campaign.update!(status: 'saved')
     overview = check
-    expect(overview.findings.map(&:title)).to eq(['«Buen Fin»'])
+    expect(overview.findings.first.title).to eq('«Buen Fin»')
+    expect(overview.findings.map(&:code)).to include('campaign.saved') # la única que falla va a fondo
     expect(overview.findings.first.status).to eq('fail')
+
+    create(:tracking_campaign, account: account, name: 'Otra', inbox: campaign.inbox, tracking_template: campaign.tracking_template, status: 'saved')
+    expect(check.findings.map(&:code).uniq).to eq(['campaign.overview'])
 
     agent = create(:user, account: account, role: :agent)
     allow_any_instance_of(Access::Grant).to receive(:allowed?).with('campaigns').and_return(false) # rubocop:disable RSpec/AnyInstance

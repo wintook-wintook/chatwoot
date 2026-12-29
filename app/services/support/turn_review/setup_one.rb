@@ -6,8 +6,8 @@ class Support::TurnReview::SetupOne
   # Un agente sin rutas es válido: consulta la fuente que diga su Entrenamiento.
   IGNORED = %i[no_routes].freeze
   ROUTING = %i[duplicate_route_description route_without_description].freeze
-  CHANGED = /\bya\s+(?:lo\s+|la\s+)?(?:corre[gj]|cambi|actuali[cz]|modifi[cq]|arregl)|no\s+toma\s+(?:los\s+)?cambios|
-             sigue\s+(?:igual|con\s+lo\s+de\s+antes)/xi
+  CHANGED = /\bya\s+(?:l[aeo]s?\s+)?(?:corre[gj]|cambi|actuali[cz]|modifi[cq]|arregl)|no\s+toma\s+(?:los\s+)?cambios|
+             sigue\s+(?:igual|(?:\w+\s+){0,4}de\s+antes)/xi
 
   def initialize(turn)
     @turn = turn
@@ -57,7 +57,16 @@ class Support::TurnReview::SetupOne
 
   def concerns?(item)
     names = [item[:route], *Array(item[:routes])].compact_blank.map(&:to_s)
-    names.any? { |name| name == @turn.route&.name || named?(name) }
+    names.any? { |name| name == @turn.route&.name || named?(name) } || inert_action?(item)
+  end
+
+  # Sin una conversación señalada: la acción que no se ejecuta es justo la de la que se queja (@crear_ticket en «no levanta el caso»).
+  def inert_action?(item)
+    return false unless @turn.incoming.nil? && item[:code] == :action_trapped_in_source
+
+    Support::TurnReview::AbilitiesOne::TOLD_BY.any? do |key, told|
+      item[:wrote].to_s.match?(told) && @turn.about.match?(Support::TurnReview::Abilities::ALL.fetch(key)['words'])
+    end
   end
 
   def named?(name)

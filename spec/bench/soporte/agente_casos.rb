@@ -93,11 +93,11 @@ module AgenteBench
                                              events: [{ kind: 'archivo', text: 'folleto' }]
   end
 
-  add('llaves_en_el_texto', 'codigo', problem: 'al cliente le llega {{lista_precios}} escrito en vez del archivo, conversación %<number>s', found: ['none', false],
+  add('llaves_en_el_texto', 'codigo', problem: 'al cliente le llega {{lista_precios}} escrito en vez del archivo, conversación %<number>s', found: ['ours', true],
                                       truth: 'ContactTrackings::AgentAttachments::DIRECTIVE no acepta «_» en el nombre: no reconoce {{lista_precios}}.',
                                       bug: { 'app/services/contact_trackings/agent_attachments.rb' => ['([a-zA-Z0-9_-]+)\s*\}\}/', '([a-zA-Z0-9-]+)\s*\}\}/'] }) do
     agent_one("@ruta(precios #precios: cuánto cuesta): @buscar_predefinidas\n@ruta(horario #horario: a qué hora abren): -\nSi piden la lista, manda {{lista_precios}}.")
-    create(:ai_agent_attachment, account: account, tracking_template: @agent, name: 'lista_precios')
+    create(:ai_agent_attachment, account: account, tracking_template: @agent, name: 'lista_precios', created_at: 2.days.ago)
     asks '¿Me mandas la lista de precios?'
     answers 'Aquí la tienes: {{lista_precios}}', ruta: 'precios', camino: 'kbase'
   end

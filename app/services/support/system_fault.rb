@@ -14,6 +14,7 @@ class Support::SystemFault
   TITLE_MAX = 160
 
   def self.affected(ticket) = Array(ticket.metadata.to_h.dig(META, 'affected'))
+  def self.server_error?(ticket) = ticket.metadata.to_h.dig(META, 'key').to_s.start_with?(SERVER_ERROR)
 
   def initialize(session)
     @session = session

@@ -17,6 +17,13 @@ class Support::Checks::Channels
 
   def self.texts = @texts ||= YAML.safe_load_file(TEXTS_PATH).freeze
 
+  # «WhatsApp», «Correo»… Twilio es el mismo tipo de canal para SMS y para WhatsApp: el nombre sale del medio.
+  def self.type_name(inbox)
+    type = inbox.channel_type.to_s.demodulize.underscore
+    type = 'twilio_whatsapp' if type == 'twilio_sms' && inbox.channel.try(:whatsapp?)
+    texts.dig('names', type) || type.humanize
+  end
+
   def initialize(account:, user:, grant:, zone: Time.zone)
     @account = account
     @user = user
@@ -80,12 +87,7 @@ class Support::Checks::Channels
   end
 
   def type_of(inbox) = inbox.channel_type.to_s.demodulize.underscore
-  def type_name(inbox) = texts.dig('names', name_key(inbox)) || type_of(inbox).humanize
-
-  # Twilio es el mismo tipo de canal para SMS y para WhatsApp: el nombre sale del medio.
-  def name_key(inbox)
-    type_of(inbox) == 'twilio_sms' && inbox.channel.try(:whatsapp?) ? 'twilio_whatsapp' : type_of(inbox)
-  end
+  def type_name(inbox) = self.class.type_name(inbox)
 
   def code(inbox, key) = "channel.#{type_of(inbox)}.#{key}"
   def where(key, inbox) = format(texts.dig('where', key), inbox: inbox.name)

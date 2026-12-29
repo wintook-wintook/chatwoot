@@ -1,6 +1,7 @@
 # Agente de soporte · capa ① agente IA (docs/agente_soporte_plan.md F5): «mi agente IA no contesta», «¿por qué no
 # contestó en la #123?», «¿qué agente atiende Ventas?».
 #   Support::Checks::AiAgent.new(account:, user:, grant:, zone:).call                        → la IA de la cuenta + quién atiende cada bandeja
+#   …call(about: 'no levanta el caso')                                                    → además, cómo están armados (Support::Checks::AgentSetup)
 #   …call(inbox_id: 4)                                                                      → quién atiende esa bandeja
 #   …call(conversation_id: 123)                                                             → por qué contestó o no (el número que ve, #123)
 #
@@ -33,22 +34,32 @@ class Support::Checks::AiAgent
     @zone = zone
   end
 
-  def call(conversation_id: nil, inbox_id: nil)
+  def call(conversation_id: nil, inbox_id: nil, about: nil)
     findings = Support::AiAccountStatus.findings(@account)
     if conversation_id.present?
       conversation = visible_conversation(conversation_id)
       findings.concat(conversation_findings(conversation))
       return report("Conversación ##{conversation.display_id}", findings)
     end
-    if inbox_id.present?
-      inbox = visible_inboxes.find_by(id: inbox_id) || raise(ArgumentError, 'Esa bandeja no existe o no estás en ella.')
-      return report("Agente IA de «#{inbox.name}»", findings + inbox_findings(inbox))
-    end
+    return inbox_report(inbox_id, findings, about) if inbox_id.present?
 
-    report('Tus agentes IA', findings + visible_inboxes.order(:name).flat_map { |each| inbox_findings(each, short: true) })
+    inboxes = visible_inboxes.order(:name).to_a
+    report('Tus agentes IA', findings + setup_findings(inboxes, about) + inboxes.flat_map { |each| inbox_findings(each, short: true) })
   end
 
   private
+
+  def inbox_report(inbox_id, findings, about)
+    inbox = visible_inboxes.find_by(id: inbox_id) || raise(ArgumentError, 'Esa bandeja no existe o no estás en ella.')
+    report("Agente IA de «#{inbox.name}»", findings + setup_findings([inbox], about) + inbox_findings(inbox))
+  end
+
+  # Sin saber de qué se queja, solo quién atiende.
+  def setup_findings(inboxes, about)
+    return [] if about.blank?
+
+    Support::Checks::AgentSetup.new(account: @account, grant: @grant, inboxes: inboxes, about: about).call
+  end
 
   def attendance = @attendance ||= Support::AiAttendance.new(@account)
   def report(target, findings) = Support::Report.new(check: 'ai_agent', target: target, findings: findings.compact)

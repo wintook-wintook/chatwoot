@@ -2,9 +2,10 @@
 # conversación, sin IA. Va en orden y se detiene en la primera causa comprobada:
 #   1 ¿le tocaba contestar?    Support::Checks::AiAgent
 #   2 ¿tronó algo?             TurnReview::Errors
-#   3 ¿se lee lo escrito?      TurnReview::SetupOne (1.0) · SetupTwo (2.0)
+#   3 ¿se lee lo escrito?      TurnReview::LiteralFile · SetupOne (1.0) · SetupTwo (2.0)
 #   4 ¿sabe hacerlo?           TurnReview::Abilities
 #   5 ¿qué hizo de verdad?     TurnReview::Reading
+#   6 ¿ya cambió?              TurnReview::LaterChange (2.0)
 #   check = Support::Checks::AgentTurn.new(account:, user:, grant:, zone:)
 #   check.call(conversation_id: 407, message_id: nil, about: 'no agenda citas') → Support::Report
 #   …call(…, guesses: false)  sin sospechas, solo la causa comprobada (cuando no se queja del agente)
@@ -43,7 +44,9 @@ class Support::Checks::AgentTurn
 
   def steps
     setup = @turn.engine == '2' ? Support::TurnReview::SetupTwo : Support::TurnReview::SetupOne
-    [Support::TurnReview::Errors.new(@turn), setup.new(@turn), Support::TurnReview::Abilities.for(@turn), Support::TurnReview::Reading.new(@turn)]
+    [Support::TurnReview::Errors.new(@turn), Support::TurnReview::LiteralFile.new(@turn), setup.new(@turn),
+     Support::TurnReview::Abilities.for(@turn), Support::TurnReview::Reading.new(@turn),
+     Support::TurnReview::LaterChange.new(@turn, texts: @scope[:grant].allowed?('ai_agents'), zone: @zone)]
   end
 
   # Un paso que truena no tumba a los demás, pero ya no se puede decir «no encontré nada».

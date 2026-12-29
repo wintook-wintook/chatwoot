@@ -45,18 +45,25 @@ class Support::Checks::Campaigns
     found || raise(ArgumentError, 'No encontré esa campaña.')
   end
 
-  # Las vivas y las que terminaron hace poco: una línea cada una con su peor estado.
+  # Las vivas y las que terminaron hace poco: una línea cada una con su peor estado. Si solo una falla, esa va a fondo: su motivo y qué hacer.
   def overview
     list = campaigns.where(status: %w[saved draft running paused]).or(campaigns.where(updated_at: RECENT.ago..))
                     .order(updated_at: :desc).limit(OVERVIEW_MAX).to_a
-    findings = list.map do |campaign|
-      report = Support::Report.new(check: 'campaign', findings: campaign_findings(campaign, quick: true).compact)
-      problems = report.problems.map(&:title)
-      Support::Finding.new(code: 'campaign.overview', status: report.status, title: "«#{campaign.name}»",
-                           detail: problems.any? ? problems.first(3).join(' · ') : 'Sin problemas a la vista')
-    end
+    findings = list.map { |campaign| overview_line(campaign) }
     findings = [Support::Finding.new(code: 'campaign.none', status: 'ok', title: 'No tienes campañas en curso')] if findings.empty?
-    Support::Report.new(check: 'campaign', target: 'Tus campañas', findings: findings)
+    Support::Report.new(check: 'campaign', target: 'Tus campañas', findings: findings + only_failing(list.zip(findings)))
+  end
+
+  def overview_line(campaign)
+    report = Support::Report.new(check: 'campaign', findings: campaign_findings(campaign, quick: true).compact)
+    problems = report.problems.map(&:title)
+    Support::Finding.new(code: 'campaign.overview', status: report.status, title: "«#{campaign.name}»",
+                         detail: problems.any? ? problems.first(3).join(' · ') : 'Sin problemas a la vista')
+  end
+
+  def only_failing(lines)
+    failing = lines.select { |_campaign, line| line.status == 'fail' }
+    failing.one? ? campaign_findings(failing.first.first).compact.select(&:problem?) : []
   end
 
   def campaign_findings(campaign, quick: false)
