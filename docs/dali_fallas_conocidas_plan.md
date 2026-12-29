@@ -1,0 +1,166 @@
+# Dali: fallas conocidas y aviso de «ya quedó» · Plan
+
+Versión 1.1 · 29/12/2026 · rama `feat/dali_fallas_conocidas` (desde develop `24915a230`) · **D1–D8 confirmadas como se recomiendan (29/12/2026) · K1 hecha**
+
+Solo soporte. **No toca los motores de agentes IA ni cómo se guardan.**
+
+## 1. Qué se quiere
+
+1. Que quien reporta una falla que ya tenemos lo sepa: «ya la tenemos registrada, la está viendo el equipo».
+2. Que al corregirla se le avise a **todos** los que la reportaron, y puedan contestar si ya les quedó.
+
+Hoy el borrador para el cliente termina en «te avisamos cuando quede», y nada manda ese aviso.
+
+## 2. Cómo está hoy (leído en el código)
+
+| Pieza | Qué hay | Qué falta |
+|---|---|---|
+| Caso «Falla nuestra» | Uno por falla, con la lista de a quién le pasó (`metadata.support_fault.affected`) | Saber en qué va, y qué decirle al cliente |
+| Falla repetida | A la segunda persona se le suma al mismo caso | Dali le contesta como si fuera la primera vez |
+| Falla del código | La abre el investigador, **solo con lo automático prendido**, y hoy está apagado | Que cuente también la que se investigó con el botón |
+| Reconocer la misma | Por código de pantalla o por archivo y línea | La línea se mueve en cada publicación: no basta |
+| Cerrar el caso | Guarda la solución para aprender | Avisar a alguien |
+| Dejar un mensaje en el chat | Ya se puede (`PortalChat#save_notice!`, lo usa la prueba del canal) | El chat no marca «sin leer»: nadie se entera si no entra |
+| Correos del sistema | Con problemas en la última revisión (`docs` de `diag/revision_correos`) | No se puede depender de ellos |
+
+En desarrollo no hay ningún caso «Falla nuestra» guardado: se prueba con casos armados. No sé cuántos hay en producción.
+
+## 3. Cómo quedaría
+
+```
+ cliente reporta ──► Dali revisa ──► ¿es una falla nuestra?
+                                          │ sí
+                                          ▼
+                              ¿ya hay un caso abierto de esa misma?
+                               │ no                      │ sí
+                               ▼                         ▼
+                    caso «Falla nuestra»      se suma a los afectados
+                               │               «ya la tenemos registrada»
+                               └───────────┬─────────────┘
+                                           ▼
+                              desarrollo corrige y publica
+                                           ▼
+                        una persona da «Avisar a 3 personas»
+                                           ▼
+                        campanita del sistema + mensaje en su chat
+                              │                          │
+                          «Ya quedó»                «Sigue igual»
+                              ▼                          ▼
+                     revisión resuelta          se reabre el caso, con nota
+```
+
+### Parte A · «Esto ya lo conocemos»
+
+**En qué va una falla**
+
+| Estado | Cuándo | Qué dice Dali |
+|---|---|---|
+| Registrada | Se abrió el caso y nadie la ha confirmado | «Ya la tenemos registrada y la está viendo el equipo» |
+| Confirmada | Una persona del equipo la confirmó | Lo anterior + qué hacer mientras, si el equipo lo escribió |
+| Corregida | Se publicó y se avisó | «Se corrigió el 05/01. ¿Te sigue pasando?» |
+| Volvió | Se corrigió y vuelve a salir en una versión posterior | Se reabre el caso, y Dali dice que la está viendo el equipo |
+
+Nunca dice a cuántos les pasa, a quién, en qué archivo, ni una fecha de solución.
+
+**Cómo se reconoce que es la misma** (sin IA y sin gastar)
+
+- Error del servidor o de las colas: por su código, como hoy.
+- Error dentro del sistema: por **clase del error + archivo + método + lo que faltó** («strip», «map»). La línea se guarda para
+  desarrollo, pero no decide.
+- Falla sin error guardado (por ejemplo, un archivo que no se adjuntó): **no se da por conocida**. La une una persona.
+- No se compara el texto de la queja: «no me llegan los correos» puede tener diez causas.
+
+### Parte B · «Ya quedó corregido»
+
+En la ficha del caso «Falla nuestra», solo en la cuenta de Kontrolya:
+
+```
+┌ Falla nuestra ─────────────────────────────────────────────┐
+│ Estado: Confirmada            Le pasó a: 3 personas        │
+│ Qué hacer mientras: [ Manda el archivo a mano            ] │
+│                                                            │
+│ Aviso: [ Ya corregimos la falla que impedía guardar tus  ] │
+│        [ rutas de venta. Inténtalo de nuevo, por favor.  ] │
+│ [x] La corrección ya está publicada                        │
+│                                   [ Avisar a 3 personas ]  │
+└────────────────────────────────────────────────────────────┘
+```
+
+- **Cerrar el caso no avisa solo:** cerrado no siempre quiere decir publicado. Sin la casilla, el botón no se activa.
+- El texto lo propone una plantilla fija con el nombre de la pantalla o función; la persona lo corrige. Sin nombres de archivos ni de otras empresas.
+- A cada quien le llega **una vez**, aunque se dé clic dos veces o le haya pasado varias veces.
+- No se le avisa a quien ya no pertenece a esa empresa.
+
+**Por dónde llega**
+
+| Vía | ¿Va? | Por qué |
+|---|---|---|
+| Campanita del sistema | Sí, siempre | La ve al entrar a trabajar; sirve también a quien reportó desde el panel. Abre el chat |
+| Mensaje en su chat del Centro de ayuda | Sí, siempre | Ahí contesta «Ya quedó» o «Sigue igual» |
+| WhatsApp, Telegram… vinculado | Solo si la plática fue por ahí y se le puede escribir | Pasadas 24 horas, WhatsApp exige plantilla |
+| Correo | Todavía no | Primero hay que arreglar los correos del sistema |
+
+## 4. Qué se toca
+
+| Pieza | Cambio |
+|---|---|
+| `support_fault_notices` (tabla nueva) | caso, empresa, usuario, cuándo se avisó, por dónde, qué contestó; única por caso y persona |
+| `Support::KnownFault` (nueva) | encuentra la falla abierta o recién corregida, dice en qué va y qué se le puede decir al cliente |
+| `Support::SystemFault`, `Support::CodeFault` | guardan la firma (clase, archivo, método) y usan `KnownFault` |
+| `Support::FaultNotice` + trabajo en cola (nuevos) | arma y manda los avisos, uno por persona |
+| `Assistant::SupportCaseTools` y reglas de Dali | lo que dice según el estado; igual en el panel y en el Centro de ayuda |
+| `PortalCommunity::SupportOutcome` | hoy solo acepta «Ya quedó» en revisiones abiertas, y estas ya pasaron a un caso: debe aceptar la respuesta a un aviso |
+| `Notification` | un tipo nuevo, solo campanita |
+| `TicketDetail.vue` | el recuadro de arriba, con componentes nativos |
+
+Una migración. Al desplegar: migrar y reiniciar Puma y Sidekiq.
+
+## 5. Fases
+
+| Fase | Qué | Cómo se sabe que quedó |
+|---|---|---|
+| **K1** | Reconocer la misma falla y su estado | La misma falla, con la línea movida, cae en el mismo caso; dos errores distintos del mismo archivo, no |
+| **K2** | Dali dice «ya la tenemos registrada» | Segunda persona, otra empresa: se suma y se lo dice, sin mencionar a la primera |
+| **K3** | Aviso: tabla, envío, campanita y chat | Tres afectados, dos clics: tres avisos. Quien ya no está en la empresa no recibe |
+| **K4** | «Ya quedó» / «Sigue igual» y «volvió a pasar» | «Sigue igual» reabre el caso con nota; un error de la versión anterior a la corrección no lo reabre |
+| **K5** | Recuadro en la ficha del caso | Probado en navegador; no aparece en otras cuentas |
+| **K6** | Medir con el modelo real | 6 quejas **nuevas**: 3 conocidas y 3 parecidas que NO lo son. Tope US$1, pidiendo permiso antes |
+
+K1 y K2 sirven solas. K3 a K5 van juntas: sin el recuadro no hay cómo avisar.
+
+## 6. Decisiones (la recomendada en **[negritas]**)
+
+- **D1 · Quién dispara el aviso.** **[Una persona, con la casilla de «ya está publicada»]**; o solo al cerrar el caso.
+- **D2 · Por dónde.** **[Campanita y chat; el canal vinculado solo si se le puede escribir]**; o esperar a tener correo.
+- **D3 · A quién.** **[A quien la reportó o le salió]**; o también a los administradores de su empresa.
+- **D4 · Qué se dice de una falla sin confirmar.** **[«Ya la tenemos registrada»]**; o nada hasta que alguien la confirme.
+- **D5 · ¿Dali da fecha de solución?** **[Nunca]**; o la que escriba el equipo.
+- **D6 · Lo investigado con el botón.** **[También abre su caso «Falla nuestra» si comprobó que es del código]**; o solo lo automático, como hoy.
+- **D7 · Cuánto tiempo se dice «se corrigió el…».** **[30 días]**; o hasta que alguien la quite.
+- **D8 · «Sigue igual» tras el aviso.** **[Reabre el caso y avisa a su responsable]**; o abre uno nuevo.
+
+## 7. Límites y riesgos
+
+- **Decir «ya la conocemos» de una falla distinta** es peor que no decirlo: la persona deja de insistir. Por eso solo cuenta lo comprobado.
+- Si cambia el nombre del archivo o del método, la misma falla se verá como nueva. Una persona puede unirlas.
+- Los errores internos se borran a los 14 días; la firma se guarda en el caso para no perderla.
+- Con lo automático apagado, y sin D6, casi ninguna falla del código llegaría a ser «conocida».
+- Quien reporta desde el panel de Dali no tiene chat del Centro de ayuda: se le crea la plática al avisarle.
+- Queda fuera: una página pública de estado del sistema y avisar antes de que alguien pregunte.
+
+## 8. Registro
+
+- 29/12/2026 · v1.0, plan escrito. Sin código.
+
+### K1 · Reconocer la misma falla (29/12/2026) — hecha
+
+- **`Support::FaultSignature`**: la firma del error (`NoMethodError|app/services/x.rb|call|strip`). No cambia si se mueve la línea. No hay firma si no
+  se sabe dónde fue o si es de un proveedor o de una llave.
+- **`Support::KnownFault`**: busca el caso abierto, o el corregido hace menos de 30 días, y dice en qué va. Cerrar el caso no lo marca como corregido.
+- **`SystemFault` y `CodeFault`** guardan la firma en el caso y la usan para juntar. El mismo error desde dos pantallas es un solo caso.
+- **D6:** lo que se investiga con el botón y se comprueba que es del código también abre su caso «Falla nuestra». Antes solo lo automático.
+- **Cambio al plan:** la firma incluye lo que faltó; sin eso, dos errores distintos del mismo método se veían como uno.
+- Sin migración: todo va en `metadata.support_fault`. Los casos de antes, sin firma, se reconocen por su línea y la ganan al juntarse.
+- **Límite:** nada marca todavía «confirmada» ni «corregida» (K3 y K5), y Dali aún no lo dice (K2).
+
+Pila de pruebas: `spec/services/support/known_fault_spec.rb`, con `system_fault`, `auto_investigation` e `investigator/run`.

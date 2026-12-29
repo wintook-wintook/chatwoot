@@ -4,7 +4,8 @@
 #   fault = Support::SystemFault.new(session)
 #   fault.report!     → [CaseTicket] uno por falla. Si ya hay uno abierto de la misma, se le suma a quién le pasa (una nota por persona)
 #   fault.explains?   ¿la falla ES el problema del cliente? Solo entonces la revisión se cierra con ese caso
-# El caso guarda en metadata['support_fault'] la falla (key) y a quién le pasó (affected).
+# El caso guarda en metadata['support_fault'] la falla (key), a quién le pasó (affected) y, si es un error del servidor, su firma
+# (signatures, Support::FaultSignature): la misma falla vista desde dos pantallas es un solo caso.
 class Support::SystemFault
   # Solo lo nuestro que sí bloquea al usuario. Los correos del sistema (system.mail.*) no afectan sus bandejas: Dali
   # lo menciona y, si quiere, el usuario pide el caso.
@@ -51,16 +52,29 @@ class Support::SystemFault
   def screen_code(code) = "screen.#{code.delete_prefix(SERVER_ERROR)}.server_error"
 
   def report_one(key, found)
-    ticket = open_ticket(key)
-    return create(key, found) unless ticket
+    signature = signature_of(key)
+    ticket = Support::KnownFault.open_ticket(key: key, signature: signature)
+    return create(key, found, signature) unless ticket
 
+    sign(ticket, signature)
     join(ticket) unless self.class.affected(ticket).any? { |who| who.values_at('account_id', 'user_id') == [@session.account_id, @session.user_id] }
     ticket
   end
 
-  def open_ticket(key)
-    account.case_tickets.where.not(status: CaseTicket::CLOSED_STATUSES)
-           .where("case_tickets.metadata -> '#{META}' ->> 'key' = ?", key).order(:id).last
+  # El error que tronó en esa pantalla, en esta empresa. Con más de uno distinto no se sabe cuál fue: sin firma.
+  def signature_of(key)
+    return unless key.start_with?(SERVER_ERROR)
+
+    place = key.delete_prefix(SERVER_ERROR).sub(/\.([^.]+)\z/, '#\1')
+    errors = SupportInternalError.where(account_id: @session.account_id, source: 'screen', place: place, level: 'error')
+    found = errors.filter_map { |error| Support::FaultSignature.of(error) }.uniq
+    found.first if found.one?
+  end
+
+  def sign(ticket, signature)
+    fault = ticket.metadata[META]
+    signed = Support::KnownFault.signed(fault, signature)
+    ticket.update!(metadata: ticket.metadata.merge(META => signed)) if signed != fault
   end
 
   def join(ticket)
@@ -69,11 +83,12 @@ class Support::SystemFault
     ticket.add_internal_note!(content: t(:also_affects, company: @session.account.name, user: @session.user&.name.to_s))
   end
 
-  def create(key, found)
+  def create(key, found, signature)
     ticket = Support::Escalation.create_case(title: "#{t(:fault_prefix)} · #{found.first['title']}".truncate(TITLE_MAX),
                                              description: description(found), ticket_kind: 'incident',
                                              team_id: portal.chat_case['fault_team_id'])
-    ticket.update!(metadata: ticket.metadata.to_h.merge(META => { 'key' => key, 'affected' => [person] }))
+    fault = Support::KnownFault.signed({ 'key' => key, 'affected' => [person] }, signature)
+    ticket.update!(metadata: ticket.metadata.to_h.merge(META => fault))
     ticket
   end
 
@@ -87,5 +102,4 @@ class Support::SystemFault
 
   def t(key, **) = I18n.t("support.escalation.#{key}", **)
   def portal = @portal ||= Support::Escalation.portal
-  def account = portal.account
 end
