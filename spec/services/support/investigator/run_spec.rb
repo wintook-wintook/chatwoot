@@ -83,6 +83,23 @@ RSpec.describe Support::Investigator::Run do
     end
   end
 
+  it 'la línea que falla: la señalada si la leyó, no la primera que citó; la del error guardado gana' do
+    toolbox = Support::Investigator::Toolbox.new(investigation)
+    toolbox.lines_read.merge([['app/a.rb', 1], ['app/b.rb', 2], ['app/c.rb', 3]])
+    toolbox.files_read.merge(%w[app/a.rb app/b.rb app/c.rb])
+    error = SupportInternalError.new(id: 7, frames: ['app/d.rb:9 call'])
+    allow(SupportInternalError).to receive(:where).and_return(SupportInternalError.none)
+    cited = [proof(file: 'app/a.rb').merge(linea: 1), proof(file: 'app/c.rb')].map(&:stringify_keys)
+    line = lambda do |place|
+      Support::Investigator::Note.new({ 'veredicto' => 'codigo', 'evidencia' => cited, 'linea_que_falla' => place }, toolbox).code_line
+    end
+    expect(line.call({ 'archivo' => 'app/b.rb', 'linea' => 2 })).to eq('app/b.rb:2')
+    expect(line.call({ 'archivo' => 'app/b.rb', 'linea' => 99 })).to eq('app/c.rb:3')
+    expect(line.call(nil)).to eq('app/c.rb:3')
+    allow(SupportInternalError).to receive(:where).and_return(instance_double(ActiveRecord::Relation, order: [error]))
+    expect(line.call({ 'archivo' => 'app/b.rb', 'linea' => 2 })).to eq('app/d.rb:9')
+  end
+
   describe Support::InvestigateJob do
     it 'si la IA no contesta, queda detenida con el motivo y sin nota' do
       allow(Support::Investigator::Model).to receive(:new).and_return(model)

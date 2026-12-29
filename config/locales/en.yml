@@ -973,6 +973,7 @@ en:
           incomplete: 'The question was repeated but some runs did not finish: it does not count as proof.'
           route: 'The question was repeated %{times} times: %{count} took the same route. The written answer cannot be seen.'
           answer: 'The question was repeated %{times} times: the failure showed up in %{count}, according to the AI that read them.'
+          answer_none: 'The question was repeated %{times} times and the failure did not show up. Repeating does not test what happens after replying, such as delivery.'
         old_version: 'The error is from an earlier version of the system: it may already be fixed.'
         cause: 'Likely cause'
         confidence:

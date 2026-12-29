@@ -39,10 +39,16 @@ class Support::Investigator::Verdict
     return ['incomplete', {}] unless again.complete?
     return ['route', { count: again.same_route }] if again.one?
 
-    ['answer', { count: @failures }] if @failures.to_i.between?(0, Support::Investigator::Repeat::TIMES) && @failures
+    how_many
   end
 
   private
+
+  def how_many
+    return if @failures.nil? || !@failures.between?(0, Support::Investigator::Repeat::TIMES)
+
+    @failures.zero? ? ['answer_none', {}] : ['answer', { count: @failures }]
+  end
 
   def turns = @toolbox.agents.turns
 

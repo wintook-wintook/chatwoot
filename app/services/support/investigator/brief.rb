@@ -6,12 +6,14 @@ class Support::Investigator::Brief
   MAYBE = { type: %w[string null] }.freeze
   PROOF = { type: 'object', additionalProperties: false, required: %w[hallazgo tabla id archivo linea],
             properties: { hallazgo: TEXT, tabla: MAYBE, id: { type: %w[integer null] }, archivo: MAYBE, linea: { type: %w[integer null] } } }.freeze
+  PLACE = { type: %w[object null], additionalProperties: false, required: %w[archivo linea],
+            properties: { archivo: TEXT, linea: { type: 'integer' } } }.freeze
   VERDICT = { type: 'string', enum: Support::Investigator::Verdict::KINDS }.freeze
+  REQUIRED = %w[causa veredicto seguridad evidencia fallas_al_repetir linea_que_falla descartado siguiente que_hacer para_el_cliente].freeze
   SCHEMA = { type: 'json_schema', name: 'investigacion', strict: true, schema: {
-    type: 'object', additionalProperties: false, required: %w[causa veredicto seguridad evidencia fallas_al_repetir descartado siguiente que_hacer
-                                                              para_el_cliente],
+    type: 'object', additionalProperties: false, required: REQUIRED,
     properties: { causa: TEXT, veredicto: VERDICT, seguridad: { type: 'string', enum: CONFIDENCE },
-                  evidencia: { type: 'array', items: PROOF }, fallas_al_repetir: { type: %w[integer null] },
+                  evidencia: { type: 'array', items: PROOF }, fallas_al_repetir: { type: %w[integer null] }, linea_que_falla: PLACE,
                   descartado: { type: 'array', items: TEXT }, siguiente: { type: 'string', enum: KINDS }, que_hacer: TEXT, para_el_cliente: TEXT }
   } }.freeze
   TEXT_MAX = 3_000
@@ -61,6 +63,7 @@ class Support::Investigator::Brief
       - En causa, que_hacer y descartado nombra las cosas como se ven en pantalla: el nombre de la bandeja, la persona o la regla, y la conversación
         por su display_id (#3). Los id internos solo van en los campos tabla e id. Si no tiene nombre, dilo por lo visible («el contacto de la #3»).
       - Las horas, en la zona de la empresa y sin segundos.
+      - linea_que_falla: solo si el veredicto es codigo: el archivo y la línea que habría que corregir, no las que solo ayudan a explicarlo. Si no, null.
       - descartado: lo que revisaste y no es.
       - siguiente: configuracion (se cambia en pantalla), dato (hay que corregir un registro), codigo (error o límite del sistema), preguntar (falta
         información del cliente).

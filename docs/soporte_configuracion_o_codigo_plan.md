@@ -396,6 +396,12 @@ la meta.
   menciona archivos o nombres internos.
 - **Caso de la falla:** uno por línea del código. Si a otra empresa le pasa lo mismo, se le suma. Solo con el interruptor prendido.
 - **Si algo falla,** el caso se levanta igual.
-- **Pendiente:** no se ha probado de punta a punta con Dali ni en el navegador.
+- **Ensayo completo con Dali y el investigador reales (29/12/2026), en la base de pruebas, US$0.33:** se quejó de un folleto que no llega, Dali no
+  encontró la causa y levantó el caso; se investigó solo, dejó el borrador y abrió el caso de desarrollo. Al cliente no se le mandó nada. Con una
+  causa ya comprobada (sin calendario) no investigó, como debe.
+- **Error que encontró el ensayo, corregido:** el caso de desarrollo llevaba la primera línea citada, no la culpable. Ahora la IA la señala
+  aparte (`linea_que_falla`) y solo vale si la leyó. En el segundo ensayo salió bien.
+- **La nota aclara** que, si al repetir la falla no sale, no se probó lo que pasa después de contestar, como el envío.
+- **Pendiente:** el navegador y casos reales.
 - **Por servidor:** sin migración; reiniciar Puma y Sidekiq. Se necesita `rails support:investigator:setup` si no se ha corrido.
 - **Cómo pedírselo a Dali:** no se le pide: al decirle que sí a levantar el caso, empieza solo.

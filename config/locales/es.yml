@@ -958,6 +958,7 @@ es:
           incomplete: 'Se repitió la pregunta, pero alguna no terminó: no cuenta como prueba.'
           route: 'Se repitió la pregunta %{times} veces: %{count} cayeron en la misma ruta. La respuesta redactada no se puede ver.'
           answer: 'Se repitió la pregunta %{times} veces: la falla salió en %{count}, según la IA que las leyó.'
+          answer_none: 'Se repitió la pregunta %{times} veces y la falla no salió. Al repetir no se prueba lo que pasa después de contestar, como el envío.'
         old_version: 'El error es de una versión anterior del sistema: puede que ya esté corregido.'
         cause: 'Causa probable'
         confidence:

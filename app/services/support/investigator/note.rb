@@ -25,16 +25,21 @@ class Support::Investigator::Note
      section('discarded', @result['descartado'].to_a.first(MAX)), draft, t('footer')].compact.join("\n\n")
   end
 
-  # La línea nuestra que lo explica: la citada, o la del error guardado que cita.
+  # La línea nuestra que falla: la del error guardado que cita; si no, la que señaló como culpable; si no, la última que citó (la evidencia va
+  # del síntoma a la causa). Solo vale una que sí leyó.
   def code_line
-    cited = @proofs.find { |proof| @toolbox.lines_read.include?([proof['archivo'], proof['linea']]) }
-    return cited.values_at('archivo', 'linea').join(':') if cited
+    return error_line if error_line
 
-    errors = @proofs.select { |proof| proof['tabla'] == Support::Investigator::AgentTools::ERRORS }.pluck('id')
-    SupportInternalError.where(id: errors).order(:id).first&.frames&.first.to_s[/\A\S+:\d+/]
+    place = [@result['linea_que_falla'], *@proofs.reverse].compact.find { |each| read_line?(each) }
+    place&.values_at('archivo', 'linea')&.join(':')
   end
 
   private
+
+  def error_line
+    errors = @proofs.select { |proof| proof['tabla'] == Support::Investigator::AgentTools::ERRORS }.pluck('id')
+    SupportInternalError.where(id: errors).order(:id).first&.frames&.first.to_s[/\A\S+:\d+/]
+  end
 
   def draft
     text = Support::Investigator::Draft.new(verdict, @result['para_el_cliente']).text
@@ -56,6 +61,8 @@ class Support::Investigator::Note
 
   def t(key, **) = I18n.t("support.investigator.note.#{key}", **)
   def section(key, lines) = lines.any? ? "**#{t(key)}**\n#{lines.map { |line| "- #{line}" }.join("\n")}" : nil
+
+  def read_line?(place) = @toolbox.lines_read.include?([place['archivo'], place['linea']])
 
   def read?(proof)
     (proof['tabla'].present? && proof['id'].present? && @toolbox.rows_read.include?([proof['tabla'], proof['id']])) ||
