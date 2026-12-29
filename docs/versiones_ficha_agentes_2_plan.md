@@ -1,6 +1,6 @@
 # Versiones de la ficha de los agentes 2.0 · Plan
 
-Versión 1.2 · 29/12/2026 · rama `feat/versiones_ficha_agentes_2` (desde develop `15d54ceba`) · **D1–D5 confirmadas (29/12/2026) · V1 hecha, sigue V2**
+Versión 1.3 · 29/12/2026 · rama `feat/versiones_ficha_agentes_2` (desde develop `15d54ceba`) · **D1–D5 confirmadas (29/12/2026) · V1 hecha; V2 y V3 retiradas: soporte no toca los agentes**
 
 ## 1. Qué se quiere
 
@@ -135,3 +135,9 @@ V1 sirve sola. V1 a V3 no gastan OpenAI; V4 cuesta unos US$0.10 y se pide permis
 - **Pruebas:** 5 del investigador y 1 de Dali. Soporte, Dali, motor 2.0 y Centro de ayuda: 1,428, con 7 fallas ajenas: 6 de
   Dialogflow y CSML, que también fallan sin este cambio, y `event_tools_spec.rb:25`, que falla a veces (pasó 9 de 9 al repetirla). No se ha probado con el modelo real (V4).
 - **Cómo pedírselo a Dali:** «¿qué cambió en mi agente esta semana?».
+
+### V2 y V3 · Retiradas (29/12/2026)
+
+El usuario no quiere que soporte cambie los motores ni el guardado de los agentes. V2 llegó a programarse y se retiró sin commit; V3 no se empezó.
+Queda V1, que solo lee. Consecuencia: los cambios de la sección 2 que no dejan versión siguen sin dejarla; cuando la ficha de hoy no coincide con
+la última versión, el investigador lo dice.
