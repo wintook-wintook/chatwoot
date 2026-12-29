@@ -88,6 +88,17 @@ RSpec.describe Support::Investigator::AgentTools do
       expect(ask('agent_config', 'agent' => two.id)['ficha']).to include('instructions' => 'Hola')
     end
 
+    it 'el texto de la predefinida que usó en ese mensaje, tapado; las demás no' do
+      used = create(:canned_response, account: company, short_code: 'precios', content: 'Cuesta $500. Dudas: ana@example.com')
+      create(:canned_response, account: company, short_code: 'otra', content: 'Secreta')
+      reply.update!(content_attributes: { 'traza' => { 'ruta' => { 'nombre' => 'dudas' }, 'fuente' => { 'modo' => 'canned_response' },
+                                                       'fragmentos' => [{ 'titulo' => 'precios' }] } })
+      read = turn('dio mal el precio')
+      expect(read['respuestas_predefinidas']).to contain_exactly(include('texto' => 'Cuesta $500. Dudas: [correo]', 'cambio_despues' => true))
+      expect(toolbox.rows_read).to include(['canned_responses', used.id])
+      expect(ask('read_rows', 'table' => 'canned_responses')['error']).to include('no está permitida')
+    end
+
     it 'nada de otra empresa' do
       other = create(:tracking_template, account: kontrolya)
       error(account_id: kontrolya.id, conversation_id: nil)

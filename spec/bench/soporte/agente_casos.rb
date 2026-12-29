@@ -45,7 +45,8 @@ module AgenteBench
     create(:canned_response, account: account, short_code: 'plan_basico', content: 'El plan básico cuesta $500 al mes.')
     agent_one("@ruta(precios #precios: cuánto cuesta): @buscar_predefinidas\n@ruta(horario #horario: a qué hora abren): -")
     asks '¿Cuánto cuesta el plan básico?'
-    answers 'El plan básico cuesta $500 al mes.', ruta: 'precios', camino: 'kbase', fragmentos: [{ titulo: 'plan_basico', similitud: 0.82 }]
+    answers 'El plan básico cuesta $500 al mes.', ruta: 'precios', camino: 'kbase',
+                                                  fuente: { modo: 'canned_response' }, fragmentos: [{ titulo: 'plan_basico', similitud: 0.82 }]
   end
 
   add('dato_que_falta', 'conocimiento', problem: 'el agente no supo decir si damos garantía, conversación %<number>s', found: ['knowledge', true],

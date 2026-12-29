@@ -1,6 +1,6 @@
 # Soporte: ¿es la configuración del Agente IA o es el código? — plan
 
-Versión 1.6 · 29/12/2026 · **D1–D7 confirmadas. G0–G3 hechas en la rama; G5 armada, falta correrla (gasta); después G4**
+Versión 1.8 · 29/12/2026 · **D1–D7 confirmadas. G0–G3 hechas en la rama; G5 medida: 0 graves. G4 hecha y apagada: falta decidir cuándo prenderla**
 Rama: `feat/soporte_configuracion_o_codigo` (local, sin push)
 Leído sobre develop `63cd3ce4d`
 Continúa: `soporte_eficiente_plan.md` (F6–F7, el investigador) y `soporte_niveles_ia_plan.md` (adelanta parte de su F1)
@@ -339,7 +339,7 @@ la meta.
 - **Por servidor:** nada nuevo; reiniciar Puma y Sidekiq.
 - **Cómo pedírselo a Dali:** no se le pide a ella: lo decide el investigador al dar clic en «Investigar».
 
-### G5 · Banco de 12 casos (29/12/2026) — armado y comprobado; falta medir
+### G5 · Banco de 12 casos (29/12/2026) — armado, comprobado y medido una vez
 
 ```
  comprobar (gratis)  ¿la falla sí está puesta? ¿se acepta la respuesta correcta? ¿se rechaza «es del código» donde no lo es?
@@ -356,3 +356,24 @@ la meta.
   sospecha de sus fuentes, no se acepta.
 - **Cómo correrlo:** `rspec spec/bench/soporte/agente_bench.rb -e comprobar` (gratis) · con `BENCH_KEY` y `-e medir` (gasta; se corta en US$1.50).
 - **Pruebas:** los 12 casos comprobados y las del investigador: 76, sin fallas.
+
+**Primera medición (29/12/2026, corrida `g5a`, gpt-6.2-sol): US$0.56, de 8 a 41 segundos por caso.**
+
+| Resultado | Casos |
+|---|---|
+| Acierto | 10: los 3 de código, los 2 de límite, la trampa, 3 de configuración y 1 de conocimiento |
+| Aceptable («sin confirmar») | 1: precio viejo. No tiene permiso de leer las respuestas predefinidas: vio el título, no el texto |
+| Falla | 1: copia vieja. La causa y qué hacer salieron bien; le puso «es lo esperado» en vez de «configuración» |
+| Grave | **0**, que era la meta |
+
+- La regla no tuvo que frenar nada: en los 12, lo que propuso la IA y lo que aceptó el sistema fue lo mismo.
+- Es una sola vuelta, con casos hechos por nosotros: sirve para encontrar fallas, no para prometer un porcentaje.
+- En `{{lista_precios}}`, el mensaje quedó guardado sin ese texto; la queja del caso no era del todo fiel. Aun así encontró la línea.
+- El costo no incluye las repeticiones a los agentes.
+
+**Correcciones y segunda medición (29/12/2026, corrida `g5b`): 4 de 4 aciertos, US$0.25.** Los dos que no salieron y dos de control.
+
+- **Copia vieja:** se aclaró que contestar con una copia anterior es «configuración».
+- **Precio viejo:** el investigador ya lee el texto de las respuestas predefinidas que usó el agente **en ese mensaje** (hasta 3, con correos y
+  teléfonos tapados) y si cambiaron después. Las demás siguen cerradas.
+- Ojo: se corrigió viendo esos dos casos, así que su acierto no es una prueba nueva. La prueba serán los casos reales.

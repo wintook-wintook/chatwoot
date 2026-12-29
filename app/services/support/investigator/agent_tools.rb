@@ -8,6 +8,9 @@
 class Support::Investigator::AgentTools
   REPEATS_MAX = 2 # mensajes que se pueden repetir por investigación: gasta la IA de la empresa
   LIMIT = 20
+  CANNED = 'canned_responses'.freeze
+  CANNED_MAX = 3
+  CANNED_CHARS = 1_500
   ERRORS = 'support_internal_errors'.freeze
   Turn = Struct.new(:verdict, :codes, :error_ids, :message_id, keyword_init: true) do
     def proven?(kind) = verdict.to_h[:proven] && verdict[:kind] == kind
@@ -86,7 +89,17 @@ class Support::Investigator::AgentTools
     { 'tracking_templates' => template, 'contact_trackings' => turn.tracking }.compact.each { |table, row| saw(table, row.id) }
     [turn.incoming, turn.reply].compact.each { |message| saw('messages', message.id) }
     { agente: template && { id: template.id, nombre: template.name, motor: turn.engine }, seguimiento: turn.tracking&.id,
-      mensaje_del_cliente: turn.incoming&.id, respuesta_del_agente: turn.reply&.id, traza: turn.trace }
+      mensaje_del_cliente: turn.incoming&.id, respuesta_del_agente: turn.reply&.id, traza: turn.trace,
+      respuestas_predefinidas: canned(turn).presence }
+  end
+
+  # El texto de las predefinidas que usó en ESE mensaje (las demás no se leen). En el 2.0 ya viene en la traza.
+  def canned(turn)
+    AgentTester::Trace.canned_fragments(turn.trace, @account).first(CANNED_MAX).map do |row|
+      saw(CANNED, row.id)
+      { tabla: CANNED, id: row.id, nombre: row.short_code, texto: row.content.to_s.truncate(CANNED_CHARS),
+        cambio_despues: row.updated_at > (turn.reply || turn.incoming).created_at }
+    end
   end
 
   def error_line(row)

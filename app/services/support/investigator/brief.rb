@@ -45,8 +45,10 @@ class Support::Investigator::Brief
       - Es [oculto], [correo] o [número] lo que está tapado a propósito: no lo pidas.
 
       Veredicto (de qué es la falla). El sistema lo comprueba con tu evidencia; si no alcanza, queda «sin_confirmar»:
-      - configuracion: algo que la empresa puede cambiar en pantalla. conocimiento: lo que dicen sus fuentes o un registro está mal o falta.
-      - limite: el sistema no sabe hacerlo. proveedor: falló OpenAI, Google, Meta o la red. esperado: funcionó como debe.
+      - configuracion: algo que la empresa puede cambiar en pantalla, también si el agente contestó con una copia anterior de su Entrenamiento.
+        conocimiento: lo que dicen sus fuentes o un registro está mal o falta.
+      - limite: el sistema no sabe hacerlo. proveedor: falló OpenAI, Google, Meta o la red. esperado: funcionó como debe y
+        nadie tiene que cambiar nada.
       - codigo: SOLO con una prueba: un error guardado en una línea nuestra que dejó sin respuesta ese mensaje (cita tabla support_internal_errors
         y su id), o la configuración sana, el agente sí sabe hacerlo y citas el archivo y la línea que producen el síntoma.
       - ia: la indicación está bien escrita y la IA a veces no la sigue. SOLO después de agent_repeat. fallas_al_repetir: en cuántas de las 3 se
