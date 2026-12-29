@@ -8,7 +8,7 @@ import SectionAgent from './SectionAgent.vue';
 vi.mock('dashboard/api/motor2Agents', () => ({
   default: {
     test: vi.fn(),
-    options: vi.fn().mockResolvedValue({ data: {} }),
+    formOptions: vi.fn().mockResolvedValue({ data: {} }),
     convertible: vi
       .fn()
       .mockResolvedValue({ data: [{ id: 3, name: 'Viejo' }] }),
@@ -177,7 +177,7 @@ describe('las secciones de la ficha compilan y pintan con una ficha vacía', () 
   const sections = import.meta.glob('./Section*.vue', { eager: true });
 
   it('la página de un agente nuevo ofrece pasar uno 1.0 a 2.0', async () => {
-    Motor2AgentsAPI.options.mockResolvedValue({ data: {} });
+    Motor2AgentsAPI.formOptions.mockResolvedValue({ data: {} });
     Motor2AgentsAPI.convertible.mockResolvedValue({
       data: [{ id: 3, name: 'Viejo' }],
     });

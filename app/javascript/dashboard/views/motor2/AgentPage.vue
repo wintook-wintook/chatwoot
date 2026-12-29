@@ -113,7 +113,7 @@ export default {
       this.stamp += 1;
     },
     async loadOptions(inboxId) {
-      const { data } = await Motor2AgentsAPI.options(inboxId);
+      const { data } = await Motor2AgentsAPI.formOptions(inboxId);
       this.options = data;
     },
     async loadReadiness() {

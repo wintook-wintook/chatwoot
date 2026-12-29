@@ -7,7 +7,8 @@ class Motor2AgentsAPI extends ApiClient {
     super('motor2_agents', { accountScoped: true });
   }
 
-  options(inboxId) {
+  // No puede llamarse `options`: ApiClient guarda ahí su configuración y taparía el método.
+  formOptions(inboxId) {
     return axios.get(`${this.url}/options`, {
       params: inboxId ? { inbox_id: inboxId } : {},
     });
