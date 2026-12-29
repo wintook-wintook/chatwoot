@@ -91,7 +91,8 @@ En el 1.0, si la ruta y los fragmentos salen bien las 3 veces y solo falla la re
 | Lo que dice el cliente | Lo que se encuentra | Resultado |
 |---|---|---|
 | «No me agenda citas» | El agente no tiene calendario elegido | Configuración |
-| «No manda el catálogo» | `{{catalogo}}` está en una ruta que contesta con una fuente; ahí el motor 1.0 no manda archivos | Límite del sistema |
+| «No manda el catálogo» | El Entrenamiento pide `{{catalogo}}` y el agente no tiene un archivo con ese nombre | Configuración |
+| «No manda la cotización» | El motor 1.0 da precios, pero no arma cotizaciones | Límite del sistema |
 | «Ya corregí el prompt y sigue igual» | Ese seguimiento usa la copia anterior del Entrenamiento | Configuración |
 | «Dio mal el precio» | La respuesta predefinida trae el precio viejo | Conocimiento |
 | «Se quedó callado» | Error guardado en ese turno, en una línea nuestra | Código |
@@ -102,7 +103,7 @@ En el 1.0, si la ruta y los fragmentos salen bien las 3 veces y solo falla la re
 | Pieza | Cambio |
 |---|---|
 | `Support::Checks::AgentTurn` (nueva) | Pasos 1 a 5 para una conversación y un mensaje. Junta `ai_agent`, la traza, el comprobador, los datos sin llenar y los errores guardados |
-| `config/support/agent_capabilities.yml` (nuevo) | Qué sabe hacer cada motor y qué no, a partir de `motor_agentes_ia_manual.md`. Una prueba revisa que lo que dice que existe, exista |
+| `config/support/agent_capabilities.yml` (nuevo) | Qué sabe hacer cada motor y qué no, comprobado en el código (el manual está atrasado). Una prueba revisa que lo que dice que existe, exista |
 | Investigador, herramientas nuevas | `agent_config` (Entrenamiento o ficha, por partes), `agent_version_at` (la versión vigente ese día), `agent_turn` (pasos 1 a 5) y `internal_errors` |
 | Investigador, respuesta | Agrega `veredicto` y la regla de «cuándo se puede decir que es del código», **revisada por el código**, no solo pedida al modelo |
 | Agente 2.0 | El comprobador solo lee el 1.0: para el 2.0 se revisan su ficha, sus fuentes y sus habilidades |
@@ -248,7 +249,7 @@ la meta.
 - **29/12/2026 · v1.0.** Plan escrito después de leer el código. Nada programado.
 - **29/12/2026 · v1.1.** D1–D7 confirmadas como se recomendaron.
 
-### G0 · La línea exacta de cada error (29/12/2026) — hecha, sin commit
+### G0 · La línea exacta de cada error (29/12/2026) — hecha (`ced10458a`, local)
 
 - **Qué se hizo:** tabla `support_internal_errors`; `Support::InternalErrors` captura, `Support::RecordInternalErrorJob` guarda y
   `Support::ErrorContext` recuerda de qué empresa, conversación, mensaje y agente es el turno.
@@ -267,3 +268,24 @@ la meta.
 - **Prueba real en desarrollo:** un trabajo que truena a propósito quedó con `error_events_cleanup_job.rb:6`; ya se borró.
 - **Por servidor:** migración `20261229100000` y reiniciar Puma y Sidekiq.
 - **Cómo pedírselo a Dali:** no aplica todavía; estos errores los empieza a usar G1.
+
+### G1 · Pasos 1 a 5, sin IA (29/12/2026) — hecha (commit local)
+
+- **Qué se hizo:** `Support::Checks::AgentTurn` revisa un mensaje de una conversación en cinco pasos y se detiene en la primera causa
+  comprobada. Cada paso vive en `Support::TurnReview` (`Errors`, `SetupOne` / `SetupTwo`, `Abilities…`, `Reading`).
+- **Cómo funciona:** cada hallazgo es **comprobado** o **sospecha**. `verdict` guarda el tipo (`expected`, `setup`, `knowledge`, `limit`,
+  `provider`, `ours`, `none`) para soporte y para G2. Si no hay causa, lo dice y ofrece el caso.
+- **Más estricto que el plan:** un error guardado en ese turno solo es causa comprobada si el agente **no contestó**. Si contestó, o hubo plan B,
+  queda como sospecha: que algo tronara no prueba que por eso contestó mal.
+- **«Dio mal el precio» es sospecha:** sin IA no se sabe cuál es el precio bueno. Se dice de qué respuesta o fuente salió para revisarla.
+- **La lista de capacidades** (`config/support/agent_capabilities.yml`) se comprobó en el código. El manual decía que el 1.0 no manda archivos si
+  contesta con una fuente: los manda desde el 30/09/2026. Se corrigieron el manual y el ejemplo de la sección 3.
+- **Límites reales encontrados:** el 1.0 no escucha notas de voz, no arma cotizaciones y no consulta taller ni pólizas; el 2.0 no consulta el ERP.
+- **En «revisa la conversación #N»:** las sospechas del agente solo salen si se queja del agente o señala un mensaje.
+- **Pendiente de esta fase:** el paso 1 mira cómo está la conversación **hoy**, no cómo estaba cuando llegó el mensaje. La configuración de ese día
+  la lee G2. No se ha probado con el modelo de Dali (gasta OpenAI) ni en navegador.
+- **Pruebas:** nuevas `agent_turn_spec.rb` y `abilities_spec.rb`; soporte, Dali y Centro de ayuda: 700, sin fallas. En dev, 9 conversaciones reales
+  con 3 quejas cada una: ningún error, la más lenta 0.8 s.
+- **Por servidor:** nada más que G0.
+- **Cómo pedírselo a Dali:** «Mi agente no agendó la cita en la conversación 407», «En la 407 no mandó el catálogo», «Dio mal el precio en la 407»,
+  «Ya corregí el prompt y en la 407 sigue igual». También pegando la liga del mensaje que salió mal.

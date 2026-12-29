@@ -11,9 +11,10 @@ module Assistant::SupportToolDefinitions
     D.fn('support_check',
          'Revisa por qué algo del sistema no le funciona al usuario y trae la causa, qué hacer y dónde. checks (uno o ' \
          'varios): channel (bandejas: desconectada, correo que no lee el buzón, WhatsApp con Meta, último mensaje), message ' \
-         '(mensajes que no salieron y por qué), ai_agent (por qué no contesta el agente IA; en una conversación, qué lo calló ' \
-         'y qué contestó), campaign (campañas que no salen), permission (rol, áreas, acciones, bandejas y módulos: «no me ' \
-         'deja», «no lo veo»), screen (los errores que le salieron en pantalla) y system (si es falla nuestra: colas ' \
+         '(mensajes que no salieron y por qué), ai_agent (por qué no contesta el agente IA; con conversation, por qué no hizo ' \
+         'lo que debía: agendar, mandar un archivo, dar bien un dato), campaign (campañas que no salen), ' \
+         'permission (rol, áreas, acciones, bandejas y módulos: «no me deja», «no lo veo»), screen (los errores que le ' \
+         'salieron en pantalla) y system (si es falla nuestra: colas ' \
          'atrasadas, reparto, errores del servidor) y automation (automatizaciones: apagada, condición inválida, qué acción ' \
          'falló; con conversation, si corrió ahí y cuál condición no se cumplió), knowledge (lo que sabe el agente: respuestas ' \
          'predefinidas sin vectorizar, Docs/Hojas que no sincronizan o no se leen, conexión al ERP con error) y files ' \
@@ -45,7 +46,7 @@ module Assistant::SupportToolDefinitions
            session_id: { type: 'integer', description: 'La revisión de este mismo problema, si ya hay' },
            inbox: { type: 'string', description: 'Bandeja: nombre o id. Si solo dijo el canal (WhatsApp, correo…), omítela: trae todas' },
            conversation: { type: 'integer', description: 'Número de la conversación (#123)' },
-           message: { type: 'integer', description: 'conversation: el mensaje señalado (messageId de la liga), si viene' },
+           message: { type: 'integer', description: 'conversation y ai_agent: el mensaje señalado (messageId de la liga), si viene' },
            campaign: { type: 'string', description: 'Campaña: nombre o id' },
            automation: { type: 'string', description: 'Automatización: nombre o id' },
            source: { type: 'string', description: 'knowledge: la fuente (Doc, hoja) o la conexión al ERP, por nombre' },

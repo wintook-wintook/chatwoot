@@ -3,7 +3,7 @@
 # se revisa todo junto y cada hallazgo dice de dónde viene:
 #   la conversación   estado, a quién está asignada, si el cliente espera respuesta, ventana de 24 h, cliente bloqueado
 #   sus mensajes      los que no salieron y por qué (Support::Checks::Messages)
-#   el agente IA      quién la atiende, qué lo calló, si contestó (Support::Checks::AiAgent)
+#   el agente IA      quién la atiende, qué lo calló, si contestó (Support::Checks::AgentTurn)
 #   la campaña        si viene de una: su estado y qué pasó con este contacto (Support::Checks::Campaigns)
 #   automatizaciones  las que corrieron ahí, las que fallaron y las que no se cumplieron (Support::AutomationLog)
 #   el canal          los problemas de su bandeja, a fondo (Support::Checks::Channels)
@@ -18,6 +18,7 @@ class Support::Checks::Conversation
   PARTS = %i[state visibility scheduled funnel messages ai_agent campaign automations channel appointment cases].freeze
   HIDDEN_TOPIC = /no (?:me |nos |la |lo )*(?:aparece|sale en|ve[mo]|encuentr)|desapareci|dónde est[áa]/i
   SCHEDULED_TOPIC = /programad|programé|recordatorio/i
+  AGENT_TOPIC = /\bagentes?\b|\bia\b|\bbot\b|contest|respond/i
   FUNNEL_TOPIC = /embudo|oportunidades|kanban|pipeline|prospecto/i
   # Del diagnóstico de la campaña, lo que afecta a cualquiera de sus conversaciones (no los totales de envíos y omitidos).
   CAMPAIGN_CODES = /\Acampaign\.(?:saved|paused_|window_closed|no_inbox|template_not_approved)/
@@ -31,7 +32,9 @@ class Support::Checks::Conversation
   end
 
   # about: lo que dijo que falla, para revisar a fondo esa parte.
-  def call(conversation:, about: nil)
+  # message: el mensaje señalado (su id), si lo dijo.
+  def call(conversation:, about: nil, message: nil)
+    @message_id = message
     @about = about.to_s
     @funnel_asked = FUNNEL_TOPIC.match?(about.to_s)
     @conversation = find(conversation)
@@ -106,7 +109,9 @@ class Support::Checks::Conversation
   end
 
   def ai_agent
-    findings = Support::Checks::AiAgent.new(**@scope).call(conversation_id: @conversation.display_id).findings
+    # Lo comprobado de ese turno, siempre; las sospechas, solo si se queja del agente (serían ruido en «no se asignó»).
+    findings = Support::Checks::AgentTurn.new(**@scope).call(conversation_id: @conversation.display_id, message_id: @message_id, about: @about,
+                                                             guesses: @message_id.present? || AGENT_TOPIC.match?(@about)).findings
     return without_agent if (@funnel_asked || by_people?) && findings.any? { |item| item.code == 'ai_agent.conversation.no_agent' }
 
     findings.map { |item| from('Agente IA', item) }

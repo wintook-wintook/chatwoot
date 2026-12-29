@@ -11,7 +11,7 @@ module Assistant::SupportMoreChecks
     check = support_check_of(Support::Checks::Conversation)
     return support_run_visibility(args) if args['conversation'].present? && !support_sees?(check, args['conversation'])
 
-    report = check.call(conversation: args['conversation'], about: support_problem_text(args))
+    report = check.call(conversation: args['conversation'], about: support_problem_text(args), message: args['message'])
     @support_conversation = check.find(args['conversation'])
     report
   end

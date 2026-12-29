@@ -959,7 +959,7 @@ tabla de hallazgos (línea, problema, corrección) y luego la versión corregida
 | El foro nunca contesta | `@buscar_foro` sin paréntesis o nombre que no coincide |
 | Abre ticket antes de intentar contestar | falta `fallback=true` o falta el `->` en esa rama |
 | Una rama abre tickets que no debería | otra rama declara `->`: la directiva global queda ignorada |
-| `{{catalogo}}` sale como texto | esa rama respondió por KBase, que no resuelve adjuntos |
+| `{{catalogo}}` no manda nada | el agente no tiene un archivo con ese nombre: el motor quita el `{{…}}` y contesta sin él |
 | Elige mal la rama | descripciones solapadas: el clasificador solo ve nombre, descripción y 4 mensajes |
 | Un audio no dispara la KBase | la KBase exige `message.content`; el adjunto solo alimenta al conversacional |
 | Cambié el modelo en el prompt y sigue igual | el modelo sale del hook `tracking_bot` del inbox |
@@ -978,7 +978,6 @@ Lo que hoy **no** se puede pedir por prompt, para no escribir reglas que nunca s
 | Sin tool calling nativo | el modelo no puede pedir una herramienta a mitad de la respuesta |
 | Sin gate de evidencia | `@evaluar_evidencia` no existe: los estados EXACTA/PARCIAL/etc. son texto inerte |
 | Router de intenciones apagado | `TRACKING_DETECT_INTENT=false`: la ruta es siempre `:tracking` |
-| Adjuntos solo en el conversacional | `{{nombre}}` no se resuelve en el camino KBase |
 | Grupos solo en predefinidas | `@buscar_articulo` y las fuentes Google no aceptan `(GRUPO)` |
 | Escalamiento solo a ticket | `->` únicamente admite `@crear_ticket(...)` |
 | `{{consulta:}}` no convive con nada | envía el prompt entero interpolado: es plantilla de mensaje, no fuente de consulta |

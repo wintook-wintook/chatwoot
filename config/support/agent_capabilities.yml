@@ -1,0 +1,60 @@
+# Soporte: configuración o código · G1 (docs/soporte_configuracion_o_codigo_plan.md §3, paso 4): qué sabe hacer cada motor
+# de agentes. Sale del CÓDIGO, no de docs/motor_agentes_ia_manual.md, que se queda atrás (decía que el 1.0 no manda
+# archivos cuando contesta con una fuente; los manda desde el 30/09/2026).
+# spec/services/support/turn_review/abilities_spec.rb revisa que cada directiva, habilidad y clase exista, y falla si el
+# motor 2.0 estrena una habilidad que aquí no está.
+#   label   cómo se le dice al usuario («agendar citas»)
+#   words   cuándo se queja de esto (expresión regular, sin mayúsculas). Estrechas: un límite no se dice por una mención
+#   one / two (motor 1.0 / 2.0), uno de:
+#     directive   lo que debe traer el Entrenamiento      skill      la habilidad de Motor2::Skills::CATALOG
+#     built_in    lo hace solo (la clase que lo hace)     limit      no sabe hacerlo: la explicación para el usuario
+#   attachment  tipo de archivo del mensaje del cliente que por sí solo lo pide
+abilities:
+  appointments:
+    label: agendar citas
+    words: 'agend(?!a\s+de\s+contactos)|\bcitas?\b|\breserv'
+    one: { directive: '@agendar_calendar' }
+    two: { skill: appointments }
+  tickets:
+    label: levantar casos
+    words: '\b(abr|levant|cre|gener)\w*\s+(\w+\s+){0,2}(casos?|tickets?|reportes?)\b'
+    one: { directive: '@crear_ticket' }
+    two: { skill: tickets }
+  files:
+    label: mandar archivos
+    words: '\b(mand|env[ií]|adjunt|compart)\w*\s+(\w+\s+){0,3}(archivos?|cat[aá]logos?|pdfs?|im[aá]gen(es)?|fotos?|folletos?|brochures?|documentos?)'
+    one: { directive: '{{archivo}}' }
+    two: { skill: files }
+  handoff:
+    label: pasar la conversación a una persona
+    words: '\b(pas|transfier|transfer|canaliz)\w*\s+(\w+\s+){0,4}(persona|asesor|humano|vendedor|ejecutivo)'
+    one: { directive: '@pasar_asesor' }
+    two: { skill: handoff }
+  quote:
+    label: armar cotizaciones
+    words: '\b(arm|hac|gener|mand|env[ií]|cre|elabor)\w*\s+(\w+\s+){0,3}cotizaci'
+    one: { limit: 'Este agente puede dar precios de lo que sabe, pero no arma ni manda la cotización.' }
+    two: { skill: quote }
+  workshop:
+    label: decir cómo va un equipo en el taller
+    words: '\btaller\b'
+    one: { limit: 'Este agente no consulta las órdenes del taller.' }
+    two: { skill: workshop }
+  policy_balance:
+    label: decir cuánto queda de la póliza
+    words: '(horas|casos|visitas|saldo)\s+(\w+\s+){0,4}p[oó]liza'
+    one: { limit: 'Este agente no consulta el saldo de las pólizas.' }
+    two: { skill: policy_balance }
+  erp:
+    label: consultar el ERP
+    words: '\berp\b|microsip|\baspel\b|\bsae\b'
+    one: { directive: '{{consulta:}}' }
+    two: { limit: 'Este agente no consulta el ERP: contesta con el Catálogo, el Inventario y sus Bases de conocimiento.' }
+  voice:
+    label: entender notas de voz
+    words: '\baudios?\b|notas?\s+de\s+voz|mensajes?\s+de\s+voz'
+    attachment: audio
+    one: { limit: 'Este agente sabe que le mandaron una nota de voz, pero no la escucha.' }
+    two: { built_in: 'Motor2::MediaReader' }
+# Habilidades del 2.0 de las que nadie se queja por su nombre: aquí no se revisan.
+not_reviewed: [data, offers, qualify, areas, campaign, lead, identity, goal, recommend, units, collections, survey_invites]
