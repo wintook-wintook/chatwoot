@@ -18,6 +18,10 @@ class Support::Investigator::Note
     (@proofs.empty? || @verdict.refused) && %w[alta media].include?(stated) ? 'baja' : stated
   end
 
+  # ¿Cita algo que la consulta en vivo a un canal encontró mal?
+  def live? = @proofs.any? { |proof| proof['revision'].to_s.start_with?('channel.') && @toolbox.problems_read.include?(proof['revision']) }
+  delegate :old_version?, to: :@verdict
+
   def to_s
     [t('title'), verdict_line, "**#{t('cause')}** · #{t("confidence.#{confidence}")}\n#{@result['causa']}",
      "**#{t("next.#{next_step}")}**\n#{@result['que_hacer']}",

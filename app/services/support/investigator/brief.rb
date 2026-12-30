@@ -22,6 +22,10 @@ class Support::Investigator::Brief
   NO_REPEAT = <<~PROMPT.freeze
     En esta investigación no hay agent_repeat: no puedes repetir la pregunta ni dar el veredicto «ia».
   PROMPT
+  DIRECT = <<~PROMPT.freeze
+    Si está comprobado y la seguridad es alta, para_el_cliente y descartado le llegan a quien preguntó tal cual, sin que nadie los lea antes.
+    Escríbelos para esa persona: sin ligas, correos, teléfonos, nombres internos ni nada de otra empresa, y sin decirle que haga algo que no comprobaste.
+  PROMPT
   OWN_ONLY = <<~PROMPT.freeze
     Quien pregunta NO es Administrador: solo tienes revisar, con sus permisos, y el código. No hay tablas ni herramientas de agentes. No supongas lo que
     no puedes ver: si la causa puede estar ahí, contesta «sin_causa» y di qué habría que revisar.
@@ -34,7 +38,7 @@ class Support::Investigator::Brief
     @reach = Support::Investigator::Reach.new(investigation)
   end
 
-  def instructions = [base, (OWN_ONLY if @reach.own_only?), (NO_REPEAT if @investigation.from_chat?)].compact.join("\n")
+  def instructions = [base, (OWN_ONLY if @reach.own_only?), *([NO_REPEAT, DIRECT] if @investigation.from_chat?)].compact.join("\n")
 
   def base
     <<~PROMPT

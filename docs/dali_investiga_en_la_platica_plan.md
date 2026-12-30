@@ -1,6 +1,6 @@
 # Dali investiga en la plática · Plan
 
-Versión 1.2 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1 e I2 hechas; sigue I3.** Rama `feat/dali_investiga_platica`.
+Versión 1.3 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I3 hechas; sigue I4.** Rama `feat/dali_investiga_platica`.
 
 Solo soporte. **No toca los motores de agentes IA ni cómo se guardan.** Dali lee; no cambia código ni configuración.
 
@@ -104,7 +104,7 @@ Al desplegar: migrar, `rails support:investigator:setup` y reiniciar Puma y Side
 |---|---|---|---|
 | **I1** ✅ | El investigador puede usar las revisiones de Dali | En un caso de WhatsApp con el número desconectado, llega a la causa con la consulta en vivo | No (respuestas simuladas) |
 | **I2** ✅ | Investigar una revisión sin caso, con permisos | Quien solo ve sus conversaciones no recibe nada de las demás; un administrador sí | No |
-| **I3** | Contestar solo o pasar a una persona | Los 5 renglones de la tabla de arriba, cada uno por su camino; nada interno se cuela | No |
+| **I3** ✅ | Contestar solo o pasar a una persona | Los 5 renglones de la tabla de arriba, cada uno por su camino; nada interno se cuela | No |
 | **I4** | En el chat: «revisando a fondo», la respuesta llega sola, y los botones | Probado en navegador: cerrar, volver, escribir mientras, dos preguntas seguidas | No |
 | **I5** | Por WhatsApp y Telegram | Llega por donde preguntó; fuera de las 24 horas, por la campanita | No |
 | **I6** | Medir y ajustar | 12 quejas nuevas que nadie usó para ajustar | **Sí**: tope US$2, pidiendo permiso antes |
@@ -196,3 +196,31 @@ una bandeja real de WhatsApp contra Meta, solo lectura: 5 segundos.
 Administrador; cambio de rol o salida a media plática; persona de otra empresa; pláticas ajenas; los topes; el resultado sin caso ni avisos.
 
 **Límite:** a quien no es Administrador le resolverá menos: si la causa está en algo que no puede ver, pasa a una persona.
+
+### I3 · Contestar solo o pasar a una persona (30/12/2026)
+
+**Qué se hizo.** `Support::Investigator::Reply` toma lo que concluyó una investigación de una plática y decide. **Todavía no se le manda a nadie:** eso es I4.
+
+**Cómo funciona**
+
+| Lo que salió | Qué pasa |
+|---|---|
+| Configuración, conocimiento, límite o «así funciona», comprobado y con seguridad alta | Contesta Dali, y en una línea lo que descartó (D8). No levanta caso |
+| Falló el proveedor | Contesta Dali solo si la consulta en vivo al canal lo vio; si no, una persona |
+| Falla nuestra comprobada | Texto fijo y su caso «Falla nuestra», con la persona anotada: cuando se corrija le llega el aviso (K3) |
+| Falla nuestra, pero de una versión anterior | Una persona: pudo ya estar corregida |
+| La IA no siguió la indicación, sin confirmar, seguridad media o baja, o no terminó | Una persona: se levanta el caso con la nota de lo ya revisado |
+| La persona ya dijo «Ya quedó» mientras tanto | Nada |
+
+- Lo decide el código con el veredicto ya comprobado, no el modelo. Llamarlo dos veces no levanta dos casos.
+- **El texto del modelo sale sin que nadie lo lea**, así que pasa por `ClientText`: ni archivos, ni nombres internos, ni ligas, correos o teléfonos, ni datos
+  tapados. Si algo no pasa, contesta una persona. Lo descartado se filtra renglón por renglón.
+- Al pasar a una persona no se le dice al cliente la causa dudosa; va en la nota interna.
+- El caso se levanta **sin preguntarle** «¿se lo paso?»: ya esperó la investigación y pudo haber cerrado el chat.
+- Un caso que ya se investigó en la plática no se investiga otra vez solo (G4).
+
+**Pruebas:** `reply_spec.rb`, 13 casos: cada renglón de la tabla, la misma falla en otra empresa, dos veces seguidas, ya resuelto, ya con caso, sin Tickets, y el
+filtro con 5 textos que deben pasar y 15 que no.
+
+**Límite:** el filtro reconoce formas (una liga, un nombre de archivo), no significados. Que la causa sea cierta depende de la comprobación de la evidencia, y
+eso se mide en I6.

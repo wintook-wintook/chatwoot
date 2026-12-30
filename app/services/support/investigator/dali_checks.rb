@@ -12,13 +12,15 @@ class Support::Investigator::DaliChecks
                                                  .dig(:function, :parameters, :properties).except(:checks, :problem, :session_id).freeze
   UTC = ActiveSupport::TimeZone['UTC'] # como todo lo demás que lee el investigador
 
-  attr_reader :codes_read
+  # problems_read: los que además están mal (warn o fail)
+  attr_reader :codes_read, :problems_read
 
   def initialize(account, session, admin_fallback: true)
     @account = account
     @session = session
     @admin_fallback = admin_fallback
     @codes_read = Set.new
+    @problems_read = Set.new
   end
 
   def call(revision:, **args)
@@ -54,6 +56,7 @@ class Support::Investigator::DaliChecks
     return if finding['status'] == 'unknown' || finding['code'].end_with?('.overview')
 
     @codes_read << finding['code']
+    @problems_read << finding['code'] if Support::Finding::PROBLEMS.include?(finding['status'])
   end
 
   def tools

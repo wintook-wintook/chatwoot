@@ -32,7 +32,7 @@ class Support::AutoInvestigation
   end
 
   def start
-    return if @ticket.nil? || known_cause? || SupportInvestigation.exists?(case_ticket_id: @ticket.id)
+    return if @ticket.nil? || known_cause? || from_chat? || SupportInvestigation.exists?(case_ticket_id: @ticket.id)
     return over_limit if self.class.today >= self.class.daily
 
     investigation = SupportInvestigation.start!(case_ticket: @ticket)
@@ -43,6 +43,9 @@ class Support::AutoInvestigation
   end
 
   private
+
+  # Ya se investigó en la plática (docs/dali_investiga_en_la_platica_plan.md): el caso trae su nota.
+  def from_chat? = !@fault && SupportInvestigation.exists?(support_session_id: @session.id)
 
   # «fail» es causa comprobada; lo demás son sospechas o vistazos.
   def known_cause?

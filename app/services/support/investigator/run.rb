@@ -27,11 +27,12 @@ class Support::Investigator::Run
 
   private
 
-  # Sin caso no hay dónde poner la nota: se guarda. Quién contesta y con qué lo decide I3; aquí no se le dice nada a nadie.
+  # Sin caso no hay dónde poner la nota: se guarda. Quién contesta y con qué lo decide Support::Investigator::Reply; aquí no se le dice nada a nadie.
   def keep(note)
     text = Support::Escalation.in_portal_locale { note.to_s }
     kept = @result.slice('causa', 'que_hacer', 'descartado', 'para_el_cliente')
-    kept = kept.merge('nota' => text, 'linea' => note.code_line, 'error' => note.error&.id)
+    kept = kept.merge('nota' => text, 'linea' => note.code_line, 'error' => note.error&.id, 'en_vivo' => note.live?,
+                      'version_anterior' => note.old_version?)
     @investigation.tap { |investigation| investigation.finish!(confidence: note.confidence, verdict: note.verdict, result: kept.compact) }
   end
 

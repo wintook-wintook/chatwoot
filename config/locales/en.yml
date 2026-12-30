@@ -964,8 +964,15 @@ en:
       code_fault:
         found_line: 'The failure is in %{line}. This same case is for development.'
         sent_to: 'It is our failure: it was sent to development in case %{folio}.'
-        also_affects: 'It also affects %{company} (case %{folio}).'
-        description: "Found by the investigator. Confirm it before fixing.\n\n**Where**\n%{line}\n\n**Cause**\n%{cause}\n\n**Who is affected**\n%{company} (account #%{account}) · case %{folio}"
+        also_affects: 'It also affects %{company} (%{origin}).'
+        description: "Found by the investigator. Confirm it before fixing.\n\n**Where**\n%{line}\n\n**Cause**\n%{cause}\n\n**Who is affected**\n%{company} (account #%{account}) · %{origin}"
+        from_case: 'case %{folio}'
+        from_chat: 'asked in the chat, check #%{session}'
+      reply:
+        discarded: 'I also checked this and it is not the cause: %{items}.'
+        person: "I could not confirm the cause, so I passed it to someone on the team with everything I already checked. They will write to you at %{email}."
+        no_person: 'I could not confirm the cause and I cannot pass it to a person from here right now. Please try again later.'
+        unfinished: 'Dali started investigating this in the chat but did not finish. You can ask for it again with "Investigate".'
       errors:
         no_company: 'Only support cases that say which company they belong to can be investigated.'
         limit: "Today's spending limit was reached. Try again tomorrow."

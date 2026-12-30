@@ -949,8 +949,15 @@ es:
       code_fault:
         found_line: 'La falla está en %{line}. Este mismo caso es para desarrollo.'
         sent_to: 'Es una falla nuestra: se pasó a desarrollo en el caso %{folio}.'
-        also_affects: 'También le pasa a %{company} (caso %{folio}).'
-        description: "La encontró el investigador. Confírmala antes de corregir.\n\n**Dónde**\n%{line}\n\n**Causa**\n%{cause}\n\n**A quién le pasa**\n%{company} (cuenta #%{account}) · caso %{folio}"
+        also_affects: 'También le pasa a %{company} (%{origin}).'
+        description: "La encontró el investigador. Confírmala antes de corregir.\n\n**Dónde**\n%{line}\n\n**Causa**\n%{cause}\n\n**A quién le pasa**\n%{company} (cuenta #%{account}) · %{origin}"
+        from_case: 'caso %{folio}'
+        from_chat: 'lo preguntó en el chat, revisión #%{session}'
+      reply:
+        discarded: 'También revisé esto y no es la causa: %{items}.'
+        person: 'No pude confirmar la causa, así que se lo pasé a una persona del equipo con todo lo que ya revisé. Te escribe a %{email}.'
+        no_person: 'No pude confirmar la causa y ahora no puedo pasárselo a una persona desde aquí. Inténtalo de nuevo más tarde.'
+        unfinished: 'Dali empezó a investigar esto en la plática, pero no terminó. Puedes pedirla otra vez con «Investigar».'
       errors:
         no_company: 'Solo se investigan los casos de soporte que dicen de qué empresa son.'
         limit: 'Se llegó al tope de gasto de hoy. Inténtalo mañana.'
