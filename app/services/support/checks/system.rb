@@ -48,6 +48,13 @@ class Support::Checks::System
                          action: 'No es algo que tú hayas hecho: lo revisamos nosotros. Si te urge, levanta un caso a soporte.')
   end
 
+  def openai_down
+    return unless SupportInternalError.where(account_id: @account.id,
+                                             last_at: Support::ProviderOutage::WINDOW.ago..).exists?("error_class ~ 'OpenAI HTTP 5'")
+
+    Support::ProviderOutage.finding('openai', zone: @zone)
+  end
+
   # ---- colas de trabajo ----
   def queue_findings
     processes = Sidekiq::ProcessSet.new.to_a
@@ -143,8 +150,9 @@ class Support::Checks::System
   end
 
   # ---- la IA que presta Kontrolya ----
+  # T2: si OpenAI está fallando para todos, los agentes no contestan y no es de la cuenta.
   def ai_finding
-    return unless Kontrolya::AiHealth.current(@account).to_h['cause'] == 'platform'
+    return openai_down unless Kontrolya::AiHealth.current(@account).to_h['cause'] == 'platform'
 
     ours('system.ai.platform', 'fail', 'Falló la IA que te presta Kontrolya', detail: 'Mientras tanto tus agentes IA no contestan.')
   end

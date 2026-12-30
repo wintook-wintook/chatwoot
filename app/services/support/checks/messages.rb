@@ -27,7 +27,7 @@ class Support::Checks::Messages
   def call(days: DEFAULT_DAYS, inbox_id: nil, contact_id: nil, conversation_id: nil)
     @days = days.to_i.clamp(1, MAX_DAYS)
     scope = filtered(base_scope, inbox_id, contact_id, conversation_id)
-    findings = failed_findings(scope)
+    findings = provider_findings(scope) + failed_findings(scope)
     findings << stuck_finding(scope)
     findings.compact!
     findings = [none] if findings.empty?
@@ -65,6 +65,16 @@ class Support::Checks::Messages
     return "Mensajes de «#{@inbox.name}»" if @inbox
 
     'Tus mensajes'
+  end
+
+  # T2 (docs/dali_terceros_y_correo_plan.md §4): si hace poco falló el servicio del proveedor, ¿es general?
+  def provider_findings(scope)
+    recent = scope.where(status: :failed, created_at: Support::ProviderOutage::WINDOW.ago..).includes(:inbox).limit(SCANNED)
+    providers = recent.filter_map do |message|
+      provider = Support::ErrorCatalog.provider_for(message.inbox)
+      provider if Support::ProviderOutage.service_fault?(provider, message.external_error)
+    end
+    providers.uniq.filter_map { |provider| Support::ProviderOutage.finding(provider, zone: @zone) }.uniq(&:code)
   end
 
   def failed_findings(scope)
