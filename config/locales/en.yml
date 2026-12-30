@@ -1000,6 +1000,7 @@ en:
           sin_confirmar: 'not confirmed'
         refused:
           no_proof: 'The AI proposed a cause but did not cite anything it read.'
+          not_located: 'The AI pointed at an inbox the person did not name, without citing a message or conversation there that shows the problem.'
           no_code_proof: 'The AI proposed a code failure, but there is no proof: do not treat it as our failure yet.'
           our_fault: 'The AI proposed another cause, but that message has a proven failure on our side. Check it before replying.'
           no_repeat: 'The AI proposed that the agent did not follow the instruction, but repeating the question did not confirm it.'

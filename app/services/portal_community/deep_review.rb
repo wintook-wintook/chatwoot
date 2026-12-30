@@ -32,7 +32,8 @@ class PortalCommunity::DeepReview
 
   private
 
-  def reviewed? = @session&.open? && @session.checks.any?
+  # La revisión que dio error también cuenta: es cuando más hace falta (la etiqueta que se buscó como filtro, I6).
+  def reviewed? = @session&.open?
   def investigated? = SupportInvestigation.exists?(support_session_id: @session.id)
   def refuse(reason) = { error: reason }
 end

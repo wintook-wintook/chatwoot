@@ -15,8 +15,8 @@ class Support::Investigator::Run
   end
 
   def call
-    @result = investigate
-    note = Support::Investigator::Note.new(@result, @toolbox, agent_case: @brief.agent_case?)
+    note = conclude(investigate)
+    note = conclude(look_elsewhere) if note.refused == 'not_located' && !spent?
     return keep(note) if @investigation.from_chat?
 
     @investigation.finish!(confidence: note.confidence, verdict: note.verdict)
@@ -26,6 +26,18 @@ class Support::Investigator::Run
   end
 
   private
+
+  def conclude(result)
+    @result = result
+    place = Support::Investigator::Place.new(@investigation) if @investigation.from_chat?
+    Support::Investigator::Note.new(result, @toolbox, agent_case: @brief.agent_case?, place: place)
+  end
+
+  # Señaló una bandeja sin ver ahí el problema: una vez, que lo busque en todas.
+  def look_elsewhere
+    @input << { role: 'user', content: Support::Investigator::Brief::LOST }
+    talk
+  end
 
   # Sin caso no hay dónde poner la nota: se guarda. Quién contesta y con qué lo decide Support::Investigator::Reply; aquí no se le dice nada a nadie.
   def keep(note)
@@ -53,6 +65,10 @@ class Support::Investigator::Run
 
   def investigate
     @input = [{ role: 'user', content: @brief.case_text }]
+    talk
+  end
+
+  def talk
     ROUNDS.times do
       reply = ask(last: spent?)
       return JSON.parse(reply.text) if reply.calls.empty?

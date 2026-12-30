@@ -1,6 +1,6 @@
 # Dali investiga en la plática · Plan
 
-Versión 1.8 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I5 hechas; I6 medida dos veces, NO aprobada todavía (7 de 12 y 1 grave; luego 9 de 11 y 1 grave): no se prende.** Rama `feat/dali_investiga_platica`.
+Versión 1.9 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I5 hechas; I6 medida dos veces, NO aprobada todavía (7 de 12 y 1 grave; luego 9 de 11 y 1 grave): no se prende.** Rama `feat/dali_investiga_platica`.
 
 Solo soporte. **No toca los motores de agentes IA ni cómo se guardan.** Dali lee; no cambia código ni configuración.
 
@@ -351,3 +351,15 @@ Causas:
 1. **Sábado.** La persona no dijo la bandeja. La revisión trajo un aviso de «Mostrador» (sin colaboradores) y el investigador empezó y se quedó ahí: no buscó
    los avisos de cerrado que salieron ese sábado, que estaban en «Ventas». Nada comprueba que el síntoma haya ocurrido en lo que se señala.
 2. **Etiqueta.** La única revisión contestó con error (buscó un filtro guardado). Sin una revisión terminada, `DeepReview` no deja investigar.
+
+### I6 · Corrección de la segunda medición (30/12/2026), sin gastar; falta medirla con la IA real
+
+- **Dónde pasó** (`Support::Investigator::Place`, solo en las que salen de una plática). Si la causa señala una bandeja que la persona no nombró, tiene que
+  citar un mensaje o conversación de esa bandeja. Lo comprueba el código. Si falta, se le pide una vez que lo busque en todas; si insiste, queda
+  «sin_confirmar» y pasa a una persona. No aplica con una sola bandeja, ni si cita un error nuestro guardado.
+- Al investigador se le dice que la persona no dijo en cuál, y cuáles hay (a quien no es Administrador, solo las suyas).
+- **Revisión con error:** ya no impide investigar (`DeepReview#reviewed?`).
+- Con las evidencias guardadas de las 13 investigaciones de las dos mediciones, la regla solo habría detenido la del sábado.
+- **Límite:** comprueba que citó algo de esa bandeja, no que ese mensaje muestre el problema.
+- Pruebas (IA simulada): `place_spec.rb` (10) y `deep_review_spec.rb`.
+- Pedírselo a Dali: «los sábados sí trabajamos y les sale que estamos cerrados», sin decir la bandeja.

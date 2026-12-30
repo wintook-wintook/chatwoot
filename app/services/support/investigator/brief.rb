@@ -18,6 +18,7 @@ class Support::Investigator::Brief
                   descartado: { type: 'array', items: TEXT }, siguiente: { type: 'string', enum: KINDS }, que_hacer: TEXT, para_el_cliente: TEXT }
   } }.freeze
   TEXT_MAX = 3_000
+  SAID_MAX = 5
   # Solo en las que salen de una plática (Support::Investigator::Reach).
   NO_REPEAT = <<~PROMPT.freeze
     En esta investigación no hay agent_repeat: no puedes repetir la pregunta ni dar el veredicto «ia».
@@ -25,6 +26,16 @@ class Support::Investigator::Brief
   DIRECT = <<~PROMPT.freeze
     Si está comprobado y la seguridad es alta, para_el_cliente y descartado le llegan a quien preguntó tal cual, sin que nadie los lea antes.
     Escríbelos para esa persona: sin ligas, correos, teléfonos, nombres internos ni nada de otra empresa, y sin decirle que haga algo que no comprobaste.
+  PROMPT
+  # Support::Investigator::Place lo comprueba.
+  WHERE = <<~PROMPT.freeze
+    Primero encuentra dónde pasó. Si no dijo en qué bandeja, busca en los mensajes o conversaciones de todas el que muestra lo que cuenta, y sigue con
+    esa: que una tenga un aviso no quiere decir que sea esa. En evidencia cita ese mensaje o conversación, además de la configuración. Si no lo
+    encuentras en ninguna, es «sin_causa».
+  PROMPT
+  LOST = <<~PROMPT.freeze
+    Señalas una bandeja que la persona no nombró y no citas ningún mensaje ni conversación de ahí donde se vea lo que cuenta. Búscalo en todas las
+    bandejas. Si está en otra, corrige la causa. Si no aparece, contesta «sin_causa».
   PROMPT
   OWN_ONLY = <<~PROMPT.freeze
     Quien pregunta NO es Administrador: solo tienes revisar, con sus permisos, y el código. No hay tablas ni herramientas de agentes. No supongas lo que
@@ -38,7 +49,7 @@ class Support::Investigator::Brief
     @reach = Support::Investigator::Reach.new(investigation)
   end
 
-  def instructions = [base, (OWN_ONLY if @reach.own_only?), *([NO_REPEAT, DIRECT] if @investigation.from_chat?)].compact.join("\n")
+  def instructions = [base, (OWN_ONLY if @reach.own_only?), *([NO_REPEAT, DIRECT, WHERE] if @investigation.from_chat?)].compact.join("\n")
 
   def base
     <<~PROMPT
@@ -106,6 +117,15 @@ class Support::Investigator::Brief
     TEXT
   end
 
+  # Lo que escribió la persona en la plática de donde salió, lo último al final.
+  def self.said_by(investigation)
+    said = PortalChatMessage.where(support_session_id: investigation.reported&.id)
+    # sin caso, nil traería las de los demás
+    said = said.or(PortalChatMessage.where(case_ticket_id: investigation.case_ticket_id)) if investigation.case_ticket_id
+    PortalChatMessage.where(portal_chat_id: said.select(:portal_chat_id), role: 'user', support_account_id: investigation.account_id)
+                     .order(id: :desc).limit(SAID_MAX).pluck(:content).reverse
+  end
+
   # Dali ya lo revisó como un problema de su agente IA.
   def agent_case? = session.present? && (session.topic == 'ai_agent' || session.checks.any? { |check| check['check'] == 'ai_agent' })
 
@@ -117,15 +137,14 @@ class Support::Investigator::Brief
   def from_session
     findings = session.findings.map { |found| "- [#{found['status']}] #{found.values_at('target', 'title', 'detail').compact_blank.join(' · ')}" }
     ["Problema: #{session.problem}", ("Lo reportó la persona con user_id #{session.user_id}." if session.user_id),
-     "Lo que ya revisó Dali:\n#{findings.join("\n").presence || '- nada'}", said_later].compact.join("\n\n")
+     "Lo que ya revisó Dali:\n#{findings.join("\n").presence || '- nada'}", said_later, where].compact.join("\n\n")
   end
+
+  def where = (Support::Investigator::Place.new(@investigation).hint if @investigation.from_chat?)
 
   # Lo que contó en la plática, además de la primera frase.
   def said_later
-    said = PortalChatMessage.where(support_session_id: session.id)
-    said = said.or(PortalChatMessage.where(case_ticket_id: @ticket.id)) if @ticket # sin caso, nil traería las pláticas de los demás
-    chats = PortalChatMessage.where(portal_chat_id: said.select(:portal_chat_id), role: 'user', support_account_id: @account.id)
-    lines = chats.order(id: :desc).limit(5).pluck(:content).reverse.map { |text| "- #{text.to_s.squish.truncate(300)}" }
+    lines = self.class.said_by(@investigation).map { |text| "- #{text.to_s.squish.truncate(300)}" }
     "Lo que escribió en el chat:\n#{lines.join("\n")}" if lines.any?
   end
 end

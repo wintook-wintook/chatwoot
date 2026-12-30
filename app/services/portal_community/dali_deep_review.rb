@@ -31,7 +31,7 @@ module PortalCommunity::DaliDeepReview
 
     return @ask if @ask
 
-    session = session_to_judge(content, tools)
+    session = session_to_judge(content, tools) if tools && deep_review?
     return keep_word(finish(content, tools, choices)) unless session
 
     investigate_alone(session, content, tools, choices)
@@ -39,8 +39,6 @@ module PortalCommunity::DaliDeepReview
 
   # La que se revisó en este mensaje o, si promete algo, la que siga abierta. Si solo falta que diga cuál conversación, primero que la diga.
   def session_to_judge(content, tools)
-    return unless tools && deep_review?
-
     session = tools.support_session_used || (@chat.support_session if PROMISE.match?(content))
     session if PortalCommunity::DeepReview.new(session&.reload).possible? && !just_asked_which?(session)
   end

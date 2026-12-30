@@ -218,6 +218,12 @@ RSpec.describe PortalCommunity::DeepReview do
       end
     end
 
+    it 'también si la revisión dio error' do
+      allow(Support::Checks::Automations).to receive(:new).and_raise(ArgumentError, 'No encontré esa regla.')
+      answers('No encontré la causa.', judge)
+      expect(SupportInvestigation.count).to eq(1)
+    end
+
     it 'no investiga una duda ni algo que no dice qué falla' do
       expect(answers('Todo está bien.', judge(fails: false), question: '¿está todo bien?').content).to eq('Todo está bien.')
       answers('¿Qué es lo que no funciona?', judge(concrete: false), question: 'no funciona')

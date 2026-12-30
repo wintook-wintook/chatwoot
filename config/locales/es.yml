@@ -985,6 +985,7 @@ es:
           sin_confirmar: 'sin confirmar'
         refused:
           no_proof: 'La IA propuso una causa, pero no citó nada que haya leído.'
+          not_located: 'La IA señaló una bandeja que la persona no nombró, sin citar un mensaje o conversación de ahí donde se vea el problema.'
           no_code_proof: 'La IA propuso que es del código, pero no hay prueba: no lo pases como falla nuestra todavía.'
           our_fault: 'La IA propuso otra causa, pero en ese mensaje hay una falla nuestra comprobada. Revísalo antes de contestarle.'
           no_repeat: 'La IA propuso que el agente no siguió la indicación, pero al repetir la pregunta no se comprobó.'

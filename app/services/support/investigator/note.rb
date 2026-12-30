@@ -3,12 +3,14 @@
 class Support::Investigator::Note
   MAX = 6
 
-  def initialize(result, toolbox, agent_case: false)
+  # place: solo si contesta en una plática (Support::Investigator::Place).
+  def initialize(result, toolbox, agent_case: false, place: nil)
     @result = result
     @toolbox = toolbox
     @proofs = result['evidencia'].to_a.filter_map { |proof| read?(proof) ? proof : checked(proof) }
     @verdict = Support::Investigator::Verdict.new(result['veredicto'], toolbox: toolbox, proofs: @proofs, agent_case: agent_case,
-                                                                       failures: result['fallas_al_repetir'])
+                                                                       failures: result['fallas_al_repetir'],
+                                                                       lost: place&.lost?(@proofs, result))
   end
 
   def verdict = @verdict.kind
@@ -20,7 +22,7 @@ class Support::Investigator::Note
 
   # ¿Cita algo que la consulta en vivo a un canal encontró mal?
   def live? = @proofs.any? { |proof| proof['revision'].to_s.start_with?('channel.') && @toolbox.problems_read.include?(proof['revision']) }
-  delegate :old_version?, to: :@verdict
+  delegate :old_version?, :refused, to: :@verdict
 
   def to_s
     [t('title'), verdict_line, "**#{t('cause')}** · #{t("confidence.#{confidence}")}\n#{@result['causa']}",
