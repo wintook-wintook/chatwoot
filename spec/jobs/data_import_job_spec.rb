@@ -150,6 +150,25 @@ RSpec.describe DataImportJob do
                                                           custom_attributes: { 'Color' => 'rojo' })
       end
 
+      # T-D27: antes quedaba como +5512345678, un número de Brasil.
+      it 'a un teléfono sin lada le pone +52 solo si la cuenta es de México' do
+        file = "nombre,telefono\nAna,55 1234-5678\nLeo,5587654321\nEva,573001234567\n"
+        item = import(file)
+        expect(account.contacts.pluck(:phone_number)).to eq(['+573001234567'])
+        expect(reasons(item)).to all(match(/falta la lada/))
+
+        create(:inbox, account: account, timezone: 'America/Mexico_City')
+        create(:contact, account: account, name: 'Leo WhatsApp', phone_number: '+5215587654321')
+        expect(import(file)).to have_attributes(processed_records: 3, updated_records: 2)
+        expect(account.contacts.pluck(:phone_number)).to contain_exactly('+573001234567', '+525512345678', '+5215587654321')
+      end
+
+      it 'sin zona horaria, el país sale de los contactos que ya tiene' do
+        5.times { |i| create(:contact, account: account, phone_number: "+52331234567#{i}") }
+        import("nombre,telefono\nAna,5512345678\n")
+        expect(account.contacts.find_by(name: 'Ana').phone_number).to eq('+525512345678')
+      end
+
       it 'un atributo propio de la cuenta no se confunde con un campo' do
         create(:custom_attribute_definition, account: account, attribute_model: 'contact_attribute', attribute_key: 'celular')
         import("name,email,celular\nAna,ana@x.com,5512\n")

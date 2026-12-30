@@ -8,7 +8,7 @@
 #
 # W0 (docs/dali_terceros_y_correo_plan.md §8): antes leía messaging_limit_tier, que Meta dejó
 # obsoleto y llega vacío, así que no había tope. El nuevo es de toda la empresa (Business Manager):
-# si tiene varios números, lo comparten, y aquí cada uno cuenta solo lo suyo.
+# si tiene varios números, lo comparten (TrackingDispatch::MetaPool).
 #
 # Devuelve nil (sin tope) si el canal no es WhatsApp Cloud, el nivel es ilimitado o la
 # consulta falla: en ese caso se comporta como antes de la Fase 2.

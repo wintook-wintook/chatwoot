@@ -40,6 +40,8 @@ class DataImportJob < ApplicationJob
     save_failed_records_csv(rejected_contacts)
   end
 
+  def phone_country = @phone_country ||= DataImport::PhoneCountry.new(@data_import.account)
+
   def reader = @reader ||= DataImport::Reader.new(@data_import)
 
   def parse_csv_and_build_contacts
@@ -62,6 +64,11 @@ class DataImportJob < ApplicationJob
   def build_contact(values)
     reason = DataImport::RowCheck.before(values)
     return [nil, reason] if reason
+
+    if values[:phone_number].present?
+      values = values.merge(phone_number: phone_country.complete(values[:phone_number]))
+      return [nil, DataImport::RowCheck.text(:phone_no_country)] if values[:phone_number].nil?
+    end
 
     contact = @contact_manager.build_contact(values)
     contact.valid? && alternate_room?(contact) ? [contact, nil] : [nil, DataImport::RowCheck.after(contact)]

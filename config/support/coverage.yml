@@ -1,0 +1,63 @@
+# T-D28 (docs/dali_terceros_y_correo_plan.md §11): lo que Dali todavía no conoce. Que un módulo nuevo no se quede fuera sin que nadie lo decida:
+# coverage_spec falla si aparece una tabla, un canal o una integración que no esté en config/support/investigator.yml ni aquí.
+#   ¿Dali la necesita para explicar por qué algo falla?  sí → investigator.yml (sin datos personales ni llaves) · después → not_yet · nunca → never
+# not_yet no quiere decir que Dali no sepa nada del tema (puede tener su revisión en Support::Checks): no puede consultar esa tabla al investigar.
+never:
+  'Llaves, accesos y ligas públicas: nunca se leen':
+    [access_tokens, agent_demo_links, client_portal_links, drive_connections, event_capture_links, external_db_connections, installation_configs,
+     integrations_hooks, platform_app_permissibles, platform_apps, user_calendar_integrations]
+  'Piezas internas: no explican una falla a la persona':
+    [academy_progresses, action_mailbox_inbound_emails, active_storage_attachments, active_storage_blobs, active_storage_variant_records,
+     command_sessions, email_templates, google_sheet_rows, notification_subscriptions, portals_members, related_categories,
+     reporting_events, taggings, tags, telegram_bots]
+  'Lo que guarda el propio soporte':
+    [portal_chat_messages, portal_chats, support_channel_inboxes, support_channel_links, support_fault_notices, support_internal_errors,
+     support_investigation_steps, support_investigations, support_solutions]
+  'Operación de la plataforma, no de una empresa':
+    [account_blueprints, agent_demo_chats, ai_usage_daily, assistant_guide_gaps, assistant_threads, license_plan_events, license_plans,
+     published_prompt_files, published_prompts, ready_agent_sessions, ready_agents]
+not_yet:
+  'Canales (solo columnas sin llaves)':
+    [agent_bot_inboxes, agent_bots, channel_api, channel_facebook_pages, channel_instagram, channel_internal, channel_line, channel_sms,
+     channel_telegram, channel_tiktok, channel_twilio_sms, channel_twitter_profiles, channel_web_widgets, contact_inboxes]
+  'Conversaciones, avisos y ajustes':
+    [applied_slas, campaigns, canned_response_audits, canned_response_findings, canned_response_fixes, canned_responses,
+     conversation_participants, csat_survey_responses, custom_attribute_definitions, custom_roles, dashboard_apps, email_signatures,
+     email_suppressions, folders, macros, mentions, notes, notification_settings, sla_events, sla_policies, webhooks]
+  'Centro de ayuda':
+    [article_feedbacks, articles, categories, portal_comment_votes, portal_comments, portal_members, portals]
+  'Agentes IA, sus fuentes y el Probador':
+    [agent_test_batches, agent_test_cases, agent_test_logs, agent_test_runs, ai_agent_attachments, ai_follow_up_presets, ai_follow_ups,
+     erp_collection_bots, external_db_queries, knowledge_items, motor2_reports, motor2_tests, motor2_versions, tracking_agent_briefs,
+     tracking_assistant_sessions, tracking_campaign_clicks, tracking_test_cases]
+  'Importaciones':
+    [demo_imports, receivable_imports]
+  'Tickets':
+    [case_ai_configs, case_categories, case_folio_configs, case_folio_counters, case_meeting_participants, case_meeting_series, case_meetings,
+     case_outcome_reasons, case_portals, case_services, case_settings, case_sla_policies, case_task_client_entries,
+     case_ticket_conversations, case_ticket_relations, case_time_entries, case_type_column_tasks, case_type_fields, case_work_logs,
+     case_work_order_items, task_outcomes, task_recurrences, task_reports]
+  'Agenda, reservas y eventos':
+    [appointment_type_hosts, appointment_types, booking_resources, booking_schedules, booking_waitlist_entries, event_attendees, events]
+  'Clientes, contratos y cobranza':
+    [client_deadlines, client_files, client_obligations, client_payments, contact_organizations, contract_types, contracts, customer_assets,
+     document_requests, general_conditions, obligation_assignments, obligation_types, organization_events, organizations,
+     payment_term_installments, payment_terms]
+  'Catálogo, cotizaciones, ventas y CRM del ERP':
+    [catalog_categories, catalog_item_components, catalog_item_prices, catalog_items, catalog_units, crm_article_components, crm_article_lines,
+     crm_article_prices, crm_article_taxes, crm_articles, crm_characteristic_values, crm_characteristics, crm_cities, crm_countries,
+     crm_currencies, crm_lookups, crm_organization_addresses, crm_organization_contacts, crm_organizations, crm_payment_term_installments,
+     crm_payment_terms, crm_quote_item_taxes, crm_quote_items, crm_quote_series, crm_quote_taxes, crm_quotes, crm_sellers, crm_settings,
+     crm_states, crm_taxes, crm_units, crm_warehouses, inventory_units, quote_formats, quote_items, quote_milestones, quotes,
+     sales_budget_lines, tax_rates, unit_types]
+  'Rutas, equipos, mantenimiento y viáticos':
+    [delivery_runs, delivery_stops, equipment_readings, equipment_receptions, equipment_types, maintenance_plans, part_orders, route_visits,
+     sales_route_stops, sales_routes, travel_advances, travel_expenses]
+  'Encuestas y tableros':
+    [bi_dashboards, bi_indicator_checks, bi_indicators, bi_interventions, bi_requests, bi_snapshots, survey_invitations, survey_responses,
+     survey_triggers, surveys]
+# Integraciones de config/integration/apps.yml. checked: Dali revisa si funcionan. not_yet: I0–I1 del plan. never: no hay conexión que falle.
+integrations:
+  checked: [openai, erp]
+  not_yet: [bots, tracking_bot, command_bot, captain, discourse, webhooks, slack, dialogflow, google_translate, linear, crmzeus, daiko]
+  never: [dashboard_apps]

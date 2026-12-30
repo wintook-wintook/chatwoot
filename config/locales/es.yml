@@ -27,6 +27,7 @@ es:
       ours: 'El sistema tuvo una falla al importar: no es por tu archivo.'
     rejected:
       no_identity: 'No trae correo ni teléfono ni identificador'
+      phone_no_country: 'Al teléfono le falta la lada de país: escríbelo como +52 y los 10 dígitos'
       phone_damaged: 'Excel cambió el teléfono (como 5.25E+11): pon esa columna como texto'
       phone_invalid: 'El teléfono no es válido: escríbelo con su lada de país (+52…)'
       phone_number_invalid: 'El teléfono no es válido: escríbelo con su lada de país (+52…)'

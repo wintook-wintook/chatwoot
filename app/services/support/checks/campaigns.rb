@@ -223,7 +223,8 @@ class Support::Checks::Campaigns
     return if limit.nil? || TrackingDispatch::Claim.day_remaining(campaign.inbox).positive?
 
     finding('campaign.meta_daily_limit', 'warn', 'Va despacio porque el número llegó al límite diario de Meta', campaign,
-            detail: "Meta deja iniciar conversación con #{limit} contactos cada 24 horas. Los demás salen solos conforme se libera.",
+            detail: "Meta deja iniciar conversación con #{limit} contactos cada 24 horas, entre todos los números de la empresa. " \
+                    'Los demás salen solos conforme se libera.',
             action: 'No hace falta reenviarla. Para subir el límite, revisa en Meta la calidad del número y que su nombre esté aprobado.')
   end
 

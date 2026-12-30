@@ -1,6 +1,6 @@
 # Dali explica fallas de terceros, correo, importaciones y Google · Plan
 
-Versión 1.6 · 30/12/2026 · **A0, W0, M0, GO0 y C0 hechas en `fix/dali_causas_reales`. T-D1 a T-D21 confirmadas; T-D22 a T-D28 por confirmar.** La 1.1 agregó importaciones (Parte 3) y Google (Parte 4); la 1.2, los agentes IA y sus fuentes (Parte 5); la 1.3, lo que Meta puede decir de WhatsApp (Parte 6).
+Versión 1.7 · 30/12/2026 · **A0, W0, M0, GO0 y C0 hechas en `fix/dali_causas_reales`. T-D1 a T-D28 confirmadas; T-D26, T-D27 y T-D28 hechas.** La 1.1 agregó importaciones (Parte 3) y Google (Parte 4); la 1.2, los agentes IA y sus fuentes (Parte 5); la 1.3, lo que Meta puede decir de WhatsApp (Parte 6).
 
 Soporte, y lo que hoy le reporta mal a Dali: la bandeja de correo, el importador de contactos, la sincronización de Docs y Hojas y la pantalla del calendario. **No cambia los motores de agentes IA.**
 
@@ -135,7 +135,7 @@ Dali ya dice cuántos entraron y agrupa los rechazados por motivo. Probado el 30
 - Teléfonos limpios; se rechazan los que Excel cambió. Una fila sin correo, teléfono ni identificador se rechaza.
 - Se cuentan aparte nuevos, actualizados, repetidos y rechazados, y Dali los dice.
 - Toda falla queda con motivo; si es nuestra, no culpa al archivo.
-- **Pendiente de decidir:** un teléfono de 10 dígitos sin lada recibe solo un «+», como antes: `5512345678` queda como número de Brasil (T-D27).
+- **Teléfonos de 10 dígitos sin lada (T-D27):** se agrega +52 si la cuenta es de México, por la zona horaria de sus bandejas o porque 8 de cada 10 contactos ya son +52 (mínimo 5). Si no se sabe, la fila se rechaza con su motivo. Si la persona ya está como +521, se actualiza esa. Los importados antes con el número mal no se corrigen solos.
 - **Cómo pedírselo a Dali:** «Subí mis contactos y no entraron todos, ¿por qué?»
 
 ### M1 · Dali lo explica
@@ -268,7 +268,7 @@ El Diagnóstico ya revisa: app, token, suscripción, último mensaje, estado y c
 **Avance W0 (30/12/2026): hecha.**
 
 - **Avisos:** los de plantillas se buscan por la cuenta de WhatsApp (`entry.id`) y se aplican a todas sus bandejas. Los avisos de la cuenta (restricción, calidad) se guardan hasta W2.
-- **Tope diario:** se lee el campo vigente, con el nivel de 2,000. Solo cuenta en las cuentas que usan el despachador de campañas. El límite de Meta es de **toda la empresa**: si tiene varios números lo comparten, y el sistema cuenta cada número por separado (T-D26).
+- **Tope diario:** se lee el campo vigente, con el nivel de 2,000. Solo cuenta en las cuentas que usan el despachador de campañas. El límite de Meta es de **toda la empresa**: si tiene varios números lo comparten, y así se cuenta (T-D26): suma los de la misma cuenta de WhatsApp y los de otra de la misma empresa dentro de la cuenta, y reparte lo que queda del día. La misma empresa en dos cuentas del sistema con WABA distintas no se detecta.
 - **Dali:** explica «va despacio porque el número llegó al límite diario de Meta».
 - **Cómo se probó:** simulado, y una lectura real a Meta (contestó `TIER_2K`). Sin probar con un aviso real.
 - **Cómo pedírselo a Dali:** «¿Por qué mi campaña va tan lento?»
@@ -290,7 +290,7 @@ El Diagnóstico ya revisa: app, token, suscripción, último mensaje, estado y c
 
 Fuentes: [salud del envío](https://developers.facebook.com/documentation/business-messaging/whatsapp/support/health-status) · [avisos](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/overview) · [account_update](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/account_update/) · [límites](https://developers.facebook.com/documentation/business-messaging/whatsapp/messaging-limits)
 
-## 8 bis. Parte 7 · Las demás integraciones (propuesta, T-D25)
+## 8 bis. Parte 7 · Las demás integraciones (T-D25, confirmada)
 
 Leído en el código el 30/12/2026, sin simular fallas:
 
@@ -357,7 +357,8 @@ Leído en el código el 30/12/2026, sin simular fallas:
 
 - **Se actualiza solo:** el código. Dali lo busca y lo lee en la versión instalada al momento de investigar.
 - **No se actualiza solo:** las tablas que puede consultar, las revisiones por módulo, la lista de lo que hace un agente IA y las guías. Hoy se avisa si algo de su lista desaparece, no si aparece algo nuevo.
-- **Regla propuesta:** un módulo se termina con sus tablas en la lista de Dali, su revisión y su guía. Como las pruebas no corren solas en GitHub, hay que correrlas antes de cada PR.
+- **Hecho (30/12/2026):** `config/support/coverage.yml` dice qué tablas e integraciones no conoce todavía Dali y cuáles nunca debe leer; `spec/services/support/coverage_spec.rb` falla si aparece una tabla, canal o integración sin decidir. Hoy: 265 tablas, 50 que consulta. Que falte una tabla no quiere decir que no tenga revisión del tema.
+- **Regla:** un módulo se termina con sus tablas en la lista de Dali, su revisión y su guía. Como las pruebas no corren solas en GitHub, hay que correrlas antes de cada PR.
 
 ## 12. Límites
 

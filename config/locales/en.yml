@@ -40,6 +40,7 @@ en:
       ours: 'The system failed while importing: it is not because of your file.'
     rejected:
       no_identity: 'It has no email or phone or identifier'
+      phone_no_country: 'The phone is missing its country code: write it like +52 and the 10 digits'
       phone_damaged: 'Excel changed the phone (like 5.25E+11): set that column as text'
       phone_invalid: 'The phone is not valid: include the country code (+52…)'
       phone_number_invalid: 'The phone is not valid: include the country code (+52…)'

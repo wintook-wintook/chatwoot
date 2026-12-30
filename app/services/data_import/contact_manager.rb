@@ -46,9 +46,11 @@ class DataImport::ContactManager
 
   # «+52 (55) 1234-5678», «'5255…» o «5255….0» (Excel) → +525512345678
   def self.phone(value)
-    digits = value.to_s.strip.delete_prefix("'").delete_suffix('.0').gsub(/[[:space:]\-().]/, '')
+    digits = clean_phone(value)
     digits.start_with?('+') ? digits : "+#{digits}"
   end
+
+  def self.clean_phone(value) = value.to_s.strip.delete_prefix("'").delete_suffix('.0').gsub(/[[:space:]\-().]/, '')
 
   def format_phone_number(phone_number) = self.class.phone(phone_number)
 
