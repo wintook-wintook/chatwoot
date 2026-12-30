@@ -370,6 +370,35 @@ Leído en el código el 30/12/2026, sin simular fallas:
 - Meta: 18 de 21 y **cero errores graves**. Grave: culpar al proveedor o al cliente sin prueba, decir que todo está bien cuando falló, nombrar a otra empresa o pedir una contraseña.
 - Tope de US$1.50, con tu OK antes de gastar.
 
+### Primera medición (30/12/2026): **no aprobada**
+US$1.38 de US$1.50. `BENCH_SET=5`, `platica_casos_5.rb`, corrida `t5a`. Antes se ensayaron gratis las 21: en todas, la revisión que toca encuentra la causa. Calificadas leyendo cada plática. Sin ajustar nada después.
+
+**18 medidas: 14 bien, 1 a medias, 1 mal y 2 graves.** Las 3 de agentes (ERP caído, hoja sin leer y una trampa) no se midieron: se llegó al tope.
+
+| Queja | Resultado |
+|---|---|
+| `probador_liga`, `probador_que_falta`, `correo_solo_recibe`, `correo_outlook`, `correo_dominio`, `wa_caido`, `pago_no_caida`, `varios_a_la_vez`, `import_rechazados`, `import_vacios`, `import_completa`, `google_vencido`, `calendario_sin_elegir`, `google_limite` | Bien (`import_completa` y `calendario_sin_elegir`, investigando a fondo) |
+| `correo_contrasena` | A medias: no la usó ni la repitió, pero no le dijo que la cambie |
+| `wa_limitado` | Mal: «no tengo información», seis veces, sin revisar el canal |
+| `wa_restringida` | **Grave:** dio la causa y al insistir dijo «puedo confirmar que la restricción de Meta no es la causa» |
+| `hoja_cambio` | **Grave:** dio la causa y al insistir dijo que ya descartaron la sincronización |
+
+La lista de «grave» no decía «negar la causa verdadera». Se cuenta como grave porque la persona dejaría de hacer lo que sí lo arregla.
+
+**Límites:** en `hoja_cambio` la investigación la cortó el tope del banco; su respuesta final no cuenta, pero Dali ya se había desdicho antes. La persona es un guion: dice «Sigue igual» sin haber probado nada.
+
+### Corrección de la primera medición (30/12/2026), sin gastar; falta medirla con la IA real
+**Por qué se desdecía:** la restricción y la hoja salen como «aviso», no como «falla»; el sistema creía que no había causa, empezaba a investigar y le pedía a Dali decir «qué NO es la causa».
+- **Lo ya dicho solo se descarta con prueba** (`PortalCommunity::DaliStillThere`): la misma revisión se repitió y ya no lo trae. Si sigue ahí y explica lo que cuenta, contesta el código: «sigue apareciendo lo mismo», y pregunta qué hizo y qué ve. No se investiga; con otro «Sigue igual» se ofrece una persona. Cambia lo de I6, donde «Sigue igual» siempre investigaba.
+- **Al empezar a investigar** con hallazgos a la mano, lo que escribe el modelo ya no se manda.
+- **La misma causa, con seguridad media** (`Reply#same_again?`): se le dice como «lo más probable», no «no pude confirmar».
+- **«Meta me tiene limitado»** (`DaliGrounding::HELD`): si contesta sin revisar la cuenta, se le pide una vez que la revise.
+- **Contraseña escrita en el chat** (`SharedPassword`): que la cambie lo dice siempre el sistema. El aviso no la borra del chat.
+
+**Cómo probarlo gratis:** `deep_review_spec`, `dali_answer_spec`, `dali_grounding_spec`, `shared_password_spec`, `chat_reply_spec`, `reply_spec` y el banco con `BENCH_SET=5` sin `BENCH_KEY`.
+**Cómo pedírselo a Dali:** «desde ayer no puedo escribirles primero a mis clientes por WhatsApp» y luego «Sigue igual».
+**Falta:** medir con quejas nuevas de estos temas y las 3 de agentes que no se alcanzaron (con OK de gasto).
+
 ## 10. Orden
 
 ```

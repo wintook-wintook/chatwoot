@@ -51,7 +51,8 @@ class PortalCommunity::ChatReply
     result = dali.answer(asked.content, history: history)
     # La empresa pudo salir de la pregunta misma (una liga, su nombre o el botón).
     asked.update!(support_account_id: @chat.support_account_id)
-    reply = @chat.save_answer!(content: result.content, article_ids: result.article_ids.to_a, answered: result.answered,
+    content = [PortalCommunity::SharedPassword.notice(asked.content, result.content), result.content].compact.join("\n\n")
+    reply = @chat.save_answer!(content: content, article_ids: result.article_ids.to_a, answered: result.answered,
                                support: result.support, choices: result.choices.to_a, fix_proposals: result.proposals.to_a,
                                case_ticket: result.ticket, channel_test: result.channel_test, support_investigation: result.investigation)
     after_dali(reply, result)

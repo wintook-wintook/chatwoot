@@ -37,13 +37,24 @@ class Support::Investigator::Reply
 
   def decide
     return Answer.new('silent') unless @session.open? || @session.case_ticket
-    return answer if sure? && client_text
-    return fault if sure? && our_fault?
+    return likely if same_again? && client_text
 
-    person
+    (certain if sure?) || person
+  end
+
+  def certain
+    return answer if client_text
+
+    fault if our_fault?
   end
 
   def sure? = @investigation.status == 'finished' && @investigation.confidence == 'alta'
+
+  # Dali ya se lo había dicho, dijo «Sigue igual», y a fondo vuelve a salir lo mismo con seguridad media: decir «no pude confirmar» lo negaba.
+  def same_again?
+    @investigation.status == 'finished' && @investigation.confidence == 'media' && @session.still_failing_count.positive? &&
+      @found['hallazgos'].to_a.intersect?(@session.causes.pluck('code'))
+  end
 
   # Que falló Meta u otro proveedor solo se dice si la consulta en vivo lo vio.
   def client_text
@@ -56,6 +67,8 @@ class Support::Investigator::Reply
   def our_fault? = @investigation.verdict == 'codigo' && @found['linea'].present? && !@found['version_anterior'] && Support::Escalation.available?
 
   def answer = Answer.new('answer', [client_text, discarded].compact.join("\n\n"), nil, answer_choices)
+
+  def likely = Answer.new('answer', "#{t(:likely)} #{client_text}", nil, answer_choices)
 
   # Los mismos botones que después de un diagnóstico (PortalCommunity::SupportOutcome). Si no hay nada que arreglar, solo la persona.
   def answer_choices

@@ -209,7 +209,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
         motivos con más contactos), qué hacer y lo que falta por salir, con su advertencia si la trae. Al comparar,
         marca las que traen aviso de «muy pocos envíos»: su porcentaje dice poco. Una duda general (cuánto
         esperar para reenviar, cómo funcionan los límites o políticas de Meta) es de USO: buscar_guias, aunque se venga
-        hablando de una campaña; no repitas sus resultados.
+        hablando de una campaña; no repitas sus resultados. Que Meta lo tenga limitado A ÉL no es una duda: diagnosticar_canal.
       - CÓMO ESTÁ configurado algo de SU cuenta (sus usuarios, un canal, una conversación, una campaña, un Agente IA, sus
         equipos o etiquetas) y CUÁNTOS o CUÁLES tiene: mi_cuenta, y contesta con lo que trae. Sí tienes acceso: nunca digas que
         no, ni lo mandes a la pantalla, sin consultar primero.

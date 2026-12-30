@@ -68,6 +68,15 @@ RSpec.describe Support::Investigator::Reply do
     expect(session.reload).to have_attributes(status: 'escalated', case_ticket: answer.ticket)
   end
 
+  it 'si al insistir vuelve a salir lo que ya le dijo, con seguridad media, se lo dice como lo más probable' do
+    session.update!(findings: [{ 'code' => 'channel.x', 'status' => 'warn', 'title' => 'Restringida' }], still_failing_count: 1)
+    answer = reply('proveedor', confidence: 'media', en_vivo: true, hallazgos: ['channel.x'])
+    expect(answer).to have_attributes(kind: 'answer', content: start_with('Lo revisé a fondo y lo más probable es esto: A tu agente'))
+    expect(answer.choices).to include('Sigue igual')
+    session.update!(still_failing_count: 0)
+    expect(reply('proveedor', confidence: 'media', en_vivo: true, hallazgos: ['channel.x']).kind).to eq('person')
+  end
+
   it 'también con seguridad media, si la IA no siguió la indicación, si el texto no se puede mandar o si no terminó' do
     stub_const('SupportInvestigation::CHAT_PER_PERSON', 9)
     build = -> { SupportSession.open!(account: company, user: asker, problem: 'no agenda') }

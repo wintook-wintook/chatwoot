@@ -33,7 +33,7 @@ module Assistant::SupportTools
 
     session = support_session(args)
     reports = checks.map { |check| support_run(check, args) }
-    reports.grep(Support::Report).each { |report| session.record!(report) }
+    reports.grep(Support::Report).each { |report| session.record!(report) && support_reports.push(report) }
     fixes = support_fix_proposals(reports, session)
     { result: support_check_result(session, reports, args, fixes), suggestions: support_suggestions(reports, args), proposals: fixes }
   end
