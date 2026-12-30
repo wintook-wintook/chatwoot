@@ -1,6 +1,6 @@
 # Dali investiga en la plática · I1 (docs/dali_investiga_en_la_platica_plan.md): el investigador usa las revisiones de Dali (Support::Checks::*),
 # incluida la consulta en vivo a Meta y a los demás canales. Con los permisos de quien reportó; si no se sabe quién o ya no está en la
-# empresa, los del Administrador. No abre revisión, ni caso, ni ofrece arreglos: solo devuelve los hallazgos.
+# empresa, los del Administrador (en una plática no: ahí se niega). No abre revisión, ni caso, ni ofrece arreglos: solo devuelve los hallazgos.
 #   checks = Support::Investigator::DaliChecks.new(account, session)
 #   checks.call(revision: 'channel', inbox: 'Ventas') → { con_permisos_de:, hallazgos… }
 #   checks.codes_read  los hallazgos que puede citar como prueba. No cuentan un vistazo ni lo que no se pudo revisar
@@ -14,9 +14,10 @@ class Support::Investigator::DaliChecks
 
   attr_reader :codes_read
 
-  def initialize(account, session)
+  def initialize(account, session, admin_fallback: true)
     @account = account
     @session = session
+    @admin_fallback = admin_fallback
     @codes_read = Set.new
   end
 
@@ -65,6 +66,8 @@ class Support::Investigator::DaliChecks
   def asker = @asker ||= @session&.user_id && @account.account_users.find_by(user_id: @session.user_id)
 
   def admin
+    raise Support::Investigator::Denied, 'Quien preguntó ya no está en la empresa.' unless @admin_fallback
+
     @account.account_users.administrator.order(:id).first || raise(Support::Investigator::Denied, 'La empresa no tiene Administrador.')
   end
 end

@@ -40,8 +40,8 @@ class Support::Investigator::Toolbox
     'read_code' => ['Lee un archivo del código, por partes.', { path: { type: 'string' }, from: { type: 'integer' } }, %w[path]]
   }.freeze
 
-  def self.definitions
-    TOOLS.map do |name, (description, properties, required)|
+  def self.definitions(names = TOOLS.keys)
+    TOOLS.slice(*names).map do |name, (description, properties, required)|
       { type: 'function', name: name, description: description, strict: false,
         parameters: { type: 'object', properties: properties, required: required, additionalProperties: false } }
     end
@@ -58,6 +58,9 @@ class Support::Investigator::Toolbox
     @account = investigation.account
   end
 
+  def reach = @reach ||= Support::Investigator::Reach.new(@investigation)
+  def definitions = self.class.definitions(reach.tools)
+
   def call(name, args)
     @investigation.spend_step!
     args = args.to_h.stringify_keys.slice(*TOOLS[name].to_a[1].to_h.keys.map(&:to_s))
@@ -72,7 +75,7 @@ class Support::Investigator::Toolbox
     @agents ||= Support::Investigator::AgentTools.new(@account, seen_row: ->(table, id) { @rows_read << [table, id] }, seen_line: method(:saw_line))
   end
 
-  def dali = @dali ||= Support::Investigator::DaliChecks.new(@account, @investigation.support_session)
+  def dali = @dali ||= Support::Investigator::DaliChecks.new(@account, @investigation.reported, admin_fallback: !@investigation.from_chat?)
   delegate :codes_read, to: :dali
 
   # ¿Leyó algo de un agente? Entonces «es del código» pide haber revisado su mensaje (Support::Investigator::Verdict).
@@ -82,6 +85,7 @@ class Support::Investigator::Toolbox
 
   def attempt(name, args)
     raise Support::Investigator::Denied, 'Esa herramienta no existe.' unless TOOLS.key?(name)
+    raise Support::Investigator::Denied, 'Esa herramienta no se puede usar en esta investigación.' unless reach.allows?(name)
 
     ['ok', send("run_#{name}", **args.symbolize_keys)]
   rescue Support::Investigator::Denied => e

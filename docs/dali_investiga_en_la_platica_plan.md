@@ -1,6 +1,6 @@
 # Dali investiga en la plática · Plan
 
-Versión 1.1 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1 hecha; sigue I2.** Rama `feat/dali_investiga_platica`.
+Versión 1.2 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1 e I2 hechas; sigue I3.** Rama `feat/dali_investiga_platica`.
 
 Solo soporte. **No toca los motores de agentes IA ni cómo se guardan.** Dali lee; no cambia código ni configuración.
 
@@ -103,7 +103,7 @@ Al desplegar: migrar, `rails support:investigator:setup` y reiniciar Puma y Side
 | Fase | Qué | Cómo se sabe que quedó | ¿Gasta? |
 |---|---|---|---|
 | **I1** ✅ | El investigador puede usar las revisiones de Dali | En un caso de WhatsApp con el número desconectado, llega a la causa con la consulta en vivo | No (respuestas simuladas) |
-| **I2** | Investigar una revisión sin caso, con permisos | Quien solo ve sus conversaciones no recibe nada de las demás; un administrador sí | No |
+| **I2** ✅ | Investigar una revisión sin caso, con permisos | Quien solo ve sus conversaciones no recibe nada de las demás; un administrador sí | No |
 | **I3** | Contestar solo o pasar a una persona | Los 5 renglones de la tabla de arriba, cada uno por su camino; nada interno se cuela | No |
 | **I4** | En el chat: «revisando a fondo», la respuesta llega sola, y los botones | Probado en navegador: cerrar, volver, escribir mientras, dos preguntas seguidas | No |
 | **I5** | Por WhatsApp y Telegram | Llega por donde preguntó; fuera de las 24 horas, por la campanita | No |
@@ -169,3 +169,30 @@ las 18 revisiones y los 12 módulos sin guardar nada; permisos de un agente; qui
 una bandeja real de WhatsApp contra Meta, solo lectura: 5 segundos.
 
 **Sin probar:** que el modelo real elija bien cuándo usarla. Gasta OpenAI, se mide en I6.
+
+### I2 · Investigar una plática sin caso, con permisos (30/12/2026)
+
+**Qué se hizo.** Una investigación ya puede salir de una revisión de Dali, sin levantar un caso: `SupportInvestigation.start_from_chat!(session)`.
+**Todavía nadie la llama:** el cliente no nota nada hasta I3 e I4.
+
+**Cómo funciona**
+- **Permisos (D2)**, en `Support::Investigator::Reach`. El código decide qué herramientas hay, no la IA. Se mira al empezar: si la persona cambió de rol o
+  dejó la empresa, cuenta lo de ese momento.
+
+  | Quién pregunta | Qué puede leer |
+  |---|---|
+  | Administrador | Los datos de su empresa, sus agentes, las revisiones y el código. No repite preguntas al agente (D5) |
+  | Los demás | Solo las revisiones de Dali, con sus permisos, y el código. Ninguna tabla |
+  | Ya no está en la empresa | Nada |
+
+- **Topes (D4):** 2 al día por persona, 5 por empresa y US$3 entre todas, aparte de los del botón «Investigar». Una en curso cuenta por lo más que puede
+  gastar (US$0.50), para no pasarse con varias a la vez. La que se detuvo sin gastar no cuenta. Pedirla dos veces en la misma revisión no gasta doble.
+- **Resultado:** sin caso no hay nota; se guarda en `result` (causa, qué hacer, lo descartado, el texto para el cliente y la nota para el equipo).
+- **Cerrado de paso:** sin caso, «lo que escribió en el chat» habría traído las pláticas de otras personas de la empresa. Ahora solo la suya.
+
+**Migración:** `20261230100000` (`case_ticket_id` puede ir vacío; `support_session_id` y `result` nuevos).
+
+**Pruebas:** `from_chat_spec.rb`, 10 casos: un vendedor pide las 12 herramientas y las 18 revisiones sobre una conversación ajena y no recibe nada de ella;
+Administrador; cambio de rol o salida a media plática; persona de otra empresa; pláticas ajenas; los topes; el resultado sin caso ni avisos.
+
+**Límite:** a quien no es Administrador le resolverá menos: si la causa está en algo que no puede ver, pasa a una persona.

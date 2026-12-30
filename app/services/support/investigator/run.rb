@@ -1,5 +1,5 @@
 # Investigador de soporte · F7: investiga un caso de principio a fin y deja la nota.
-#   Support::Investigator::Run.new(investigation).call → la nota (CaseEvent) o nil
+#   Support::Investigator::Run.new(investigation).call → la nota del caso (CaseEvent); si salió de una plática, la investigación con su result
 # Al acabarse los pasos o el gasto no se corta: se le pide concluir con lo que ya leyó.
 class Support::Investigator::Run
   ROUNDS = 30
@@ -17,6 +17,8 @@ class Support::Investigator::Run
   def call
     @result = investigate
     note = Support::Investigator::Note.new(@result, @toolbox, agent_case: @brief.agent_case?)
+    return keep(note) if @investigation.from_chat?
+
     @investigation.finish!(confidence: note.confidence, verdict: note.verdict)
     Support::Escalation.in_portal_locale do
       @investigation.case_ticket.add_internal_note!(content: note.to_s).tap { report_fault(note) }
@@ -24,6 +26,14 @@ class Support::Investigator::Run
   end
 
   private
+
+  # Sin caso no hay dónde poner la nota: se guarda. Quién contesta y con qué lo decide I3; aquí no se le dice nada a nadie.
+  def keep(note)
+    text = Support::Escalation.in_portal_locale { note.to_s }
+    kept = @result.slice('causa', 'que_hacer', 'descartado', 'para_el_cliente')
+    kept = kept.merge('nota' => text, 'linea' => note.code_line, 'error' => note.error&.id)
+    @investigation.tap { |investigation| investigation.finish!(confidence: note.confidence, verdict: note.verdict, result: kept.compact) }
+  end
 
   # Lo comprobado del código llega solo a desarrollo, la haya pedido una persona o no (docs/dali_fallas_conocidas_plan.md D6). Si no se puede,
   # la nota ya quedó.
@@ -48,7 +58,7 @@ class Support::Investigator::Run
   end
 
   def ask(last:)
-    reply = @model.call(instructions: @brief.instructions, input: @input, tools: Support::Investigator::Toolbox.definitions,
+    reply = @model.call(instructions: @brief.instructions, input: @input, tools: @toolbox.definitions,
                         schema: Support::Investigator::Brief::SCHEMA, last: last)
     @investigation.add_cost!(reply.cost)
     @input.concat(reply.items)
