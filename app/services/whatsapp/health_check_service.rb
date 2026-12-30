@@ -11,7 +11,7 @@
 #
 # Solo CONSULTA (GET a Meta y lecturas locales). Lo que arregla vive en otros endpoints.
 # Revisiones del plan docs/waba_diagnostico_plan.md: R0 app del sistema, R1 token, R2 webhook,
-# R3 último entrante, R4 número, R5 límite, R6 cuenta, R7 envíos fallidos, R8 marca, R9 cola.
+# R3 último entrante, R4 número, R5 límite, R6 cuenta, R7 envíos fallidos, R8 marca, R9 cola. W1: ¿Meta deja enviar? (Whatsapp::SendHealth).
 class Whatsapp::HealthCheckService
   GRAPH = 'https://graph.facebook.com'
   TIMEOUT = 8
@@ -19,7 +19,7 @@ class Whatsapp::HealthCheckService
   TOKEN_EXPIRES_SOON = 7.days
   FAILED_WINDOW = 7.days
   QUEUE_LATENCY_WARN = 300
-  NUMBER_FIELDS = 'status,quality_rating,name_status,verified_name,whatsapp_business_manager_messaging_limit'
+  NUMBER_FIELDS = 'status,quality_rating,name_status,verified_name,whatsapp_business_manager_messaging_limit,health_status,code_verification_status'
 
   def initialize(inbox)
     @inbox = inbox
@@ -133,8 +133,9 @@ class Whatsapp::HealthCheckService
 
     add_number(body)
     add_name(body)
+    add_delivery(body)
     tier = body['whatsapp_business_manager_messaging_limit']
-    tier.present? ? add(:limit, :send, :ok, tier: tier_text(tier)) : add(:limit, :send, :unknown)
+    tier.present? ? add(:limit, :send, :ok, tier: I18n.t("whatsapp_health.tiers.#{tier.downcase}", default: tier)) : add(:limit, :send, :unknown)
   end
 
   def add_number(body)
@@ -155,8 +156,10 @@ class Whatsapp::HealthCheckService
     add(:display_name, :send, declined ? :warn : :ok, action: (:open_meta if declined), name: body['verified_name'].to_s)
   end
 
-  def tier_text(tier)
-    I18n.t("whatsapp_health.tiers.#{tier.to_s.downcase}", default: tier.to_s)
+  # W1 · ¿Meta deja enviar, y si no, qué lo frena? Si no lo contesta, no se dice nada.
+  def add_delivery(body)
+    health = Whatsapp::SendHealth.new(body)
+    add(:delivery, :send, health.status, **health.summary) if health.status
   end
 
   # ---------- R6 · cuenta de WhatsApp Business ----------

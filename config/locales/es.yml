@@ -1070,7 +1070,21 @@ es:
       blocked: 'La cuenta o el número está bloqueado por Meta.'
       other: 'Meta respondió: %{title}'
       no_title: 'sin detalle'
+    meta_says: 'Meta dice: %{text}'
+    parts:
+      phone_number: 'El número'
+      message_template: 'La plantilla'
+      waba: 'La cuenta de WhatsApp Business'
+      business: 'La empresa en Meta'
+      app: 'La conexión del sistema con Meta'
+    known:
+      name_not_approved: 'el nombre visible todavía no está aprobado; el límite de mensajes sube cuando Meta lo apruebe.'
     checks:
+      delivery:
+        ok: 'Meta deja enviar mensajes'
+        warn: 'Meta deja enviar, pero con límites'
+        fail: 'Meta tiene bloqueado el envío'
+        code_expired: 'La verificación del número venció. Es solo un dato: no impide enviar por sí sola.'
       app:
         ok: 'La app de Meta del sistema está bien configurada'
         fail: 'La app de Meta del sistema está mal configurada (App ID o App Secret): «Reconectar con Meta» no funcionará hasta corregirla en Super Admin'

@@ -8,6 +8,8 @@ class Webhooks::WhatsappEventsJob < ApplicationJob
     # estos avisos son de la cuenta de WhatsApp y Meta no manda en ellos el número (W0, docs/dali_terceros_y_correo_plan.md §8).
     return apply_template_changes(params) if template_lifecycle_change?(params)
 
+    return store_account_notices(params) if account_notice?(params)
+
     channel = find_channel_from_whatsapp_business_payload(params)
     return if channel_is_inactive?(channel)
 
@@ -32,6 +34,20 @@ class Webhooks::WhatsappEventsJob < ApplicationJob
       Whatsapp::IncomingMessageUnoapiService.new(inbox: channel.inbox, params: params).perform
     else
       Whatsapp::IncomingMessageService.new(inbox: channel.inbox, params: params).perform
+    end
+  end
+
+  # W2 (docs/dali_terceros_y_correo_plan.md §8): lo que Meta avisa de la cuenta de WhatsApp. Tampoco trae el número de la bandeja.
+  def account_notice?(params)
+    params[:entry].present? && WhatsappAccountNotice::FIELDS.key?(params[:entry].first[:changes]&.first&.dig(:field).to_s)
+  end
+
+  def store_account_notices(params)
+    params[:entry].each do |entry|
+      next if find_channels_by_waba(entry[:id]).empty?
+
+      notices = Array(entry[:changes]).select { |change| WhatsappAccountNotice::FIELDS.key?(change[:field].to_s) }
+      notices.each { |change| WhatsappAccountNotice.store!(entry[:id], change, entry[:time]) }
     end
   end
 

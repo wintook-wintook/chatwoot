@@ -63,6 +63,35 @@ RSpec.describe Whatsapp::HealthCheckService do
     expect(result['number'][:title]).to include('alta')
   end
 
+  # W1 (docs/dali_terceros_y_correo_plan.md §8)
+  describe '¿Meta deja enviar?' do
+    let(:sip) { { error_code: 138_024, error_description: 'Calling cannot use SIP because it is not enabled', possible_solution: 'x' } }
+
+    def delivery(entities, state, **number)
+      stub_meta(number: { health_status: { can_send_message: state, entities: entities }, **number })
+      checks['delivery']
+    end
+
+    it 'limitado: dice en qué parte y por qué, sin lo de llamadas SIP' do
+      info = 'Your display name has not been approved yet. Your message limit will increase after the display name is approved.'
+      found = delivery([{ entity_type: 'PHONE_NUMBER', can_send_message: 'LIMITED', errors: [sip], additional_info: [info] },
+                        { entity_type: 'APP', can_send_message: 'AVAILABLE', errors: [sip] }], 'LIMITED', code_verification_status: 'EXPIRED')
+      expect(found).to include(status: 'warn', action: 'open_meta')
+      expect(found[:lines]).to match([/\AEl número: el nombre visible todavía no/, /verificación del número venció/])
+    end
+
+    it 'bloqueado: lo que dice Meta tal cual; si es nuestra app, no manda a la persona a Meta' do
+      error = { error_code: 141_002, error_description: 'Payment missing', possible_solution: 'Add a card' }
+      found = delivery([{ entity_type: 'WABA', can_send_message: 'BLOCKED', errors: [error] }], 'BLOCKED')
+      expect(found).to include(status: 'fail', action: 'open_meta', lines: ['La cuenta de WhatsApp Business: Meta dice: Payment missing Add a card'])
+      expect(delivery([{ entity_type: 'APP', can_send_message: 'BLOCKED', errors: [error] }], 'BLOCKED')).to include(status: 'fail', action: nil)
+    end
+
+    it 'si Meta no lo contesta, no se dice nada' do
+      expect(checks).not_to have_key('delivery')
+    end
+  end
+
   it 'app del sistema mal configurada: lo dice y no truena lo demás' do
     stub_meta(app_ok: false)
     result = checks
