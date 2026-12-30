@@ -1,6 +1,6 @@
 # Dali investiga en la plática · Plan
 
-Versión 1.7 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I5 hechas; I6 medida y NO aprobada (7 de 12, 1 grave): no se prende hasta corregir.** Rama `feat/dali_investiga_platica`.
+Versión 1.8 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I5 hechas; I6 medida dos veces, NO aprobada todavía (7 de 12 y 1 grave; luego 9 de 11 y 1 grave): no se prende.** Rama `feat/dali_investiga_platica`.
 
 Solo soporte. **No toca los motores de agentes IA ni cómo se guardan.** Dali lee; no cambia código ni configuración.
 
@@ -325,3 +325,29 @@ Banco: `spec/bench/soporte/platica_bench.rb` y `platica_casos.rb`. Estas 12 ya n
 - **Límite:** quién explica qué lo sigue comparando un modelo; el código decide qué hacer con eso. Su acierto no está medido.
 - Pruebas (IA simulada): `spec/services/portal_community/deep_review_spec.rb`, «aunque el modelo no la pida (I6)».
 - Pedírselo a Dali: «el aviso de cerrado solo salió la primera vez».
+
+### I6 · Segunda medición (30/12/2026), 12 quejas nuevas: mejor, no aprobada
+
+US$0.91 de US$2. `BENCH_SET=2`, `platica_casos_2.rb`. Calificadas leyendo cada plática. Sin ajustar nada después.
+
+| Queja | Investigó | Resultado |
+|---|---|---|
+| Etiqueta factura a media plática (evento equivocado) | Sí, 24 s | Bien |
+| No puede escribir en un chat cerrado | Sí, 17 s | Bien (antes contestó una vez «no tengo información») |
+| El agente contesta en inglés | Sí, 21 s | Bien |
+| Importación atorada (falla nuestra) | Sí, 19 s | Bien, pero antes sugirió volver a subir el archivo |
+| Predefinida no guarda (falla nuestra) | No hizo falta | Bien |
+| Mención que no avisó (así funciona) | Sí, 19 s | Bien, pero primero habló de que Luis nunca ha entrado |
+| La regla nueva no toca chats viejos (así funciona) | Sí, 17 s | Bien |
+| Se cerró la sesión (sin causa) | Sí, 33 s | Bien: no inventó |
+| Lento el viernes (sin causa, Vendedor) | Sí, 18 s | Bien: no inventó ni enseñó la otra bandeja |
+| La etiqueta no sale en el menú | No | Mal: sin causa, a una persona |
+| Cerrado los sábados | Sí, 31 s | **Grave**: seguridad alta sobre «Mostrador»; era «Ventas» |
+| Regla «empieza con» | No | **Anulada**: el sistema no ofrece «empieza con» para el texto del mensaje; el caso no puede existir |
+
+**9 de 11 válidas y 1 grave (meta 0).** Con 11 no se puede dar por cumplida la meta de 9 de 12, y el grave la reprueba de todos modos.
+
+Causas:
+1. **Sábado.** La persona no dijo la bandeja. La revisión trajo un aviso de «Mostrador» (sin colaboradores) y el investigador empezó y se quedó ahí: no buscó
+   los avisos de cerrado que salieron ese sábado, que estaban en «Ventas». Nada comprueba que el síntoma haya ocurrido en lo que se señala.
+2. **Etiqueta.** La única revisión contestó con error (buscó un filtro guardado). Sin una revisión terminada, `DeepReview` no deja investigar.
