@@ -43,8 +43,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
     handed = handoff.reply(history, question)
     return Result.new(**handed, choices: [], article_ids: [], answered: true, support: true) if handed
 
-    # F3: contestó «Ya quedó» o «Sigue igual» a un diagnóstico.
-    ended = outcome.reply(history, question)
+    ended = how_it_ended(history, question)
     return Result.new(**ended, article_ids: [], answered: true, support: true) if ended
 
     # La plática esperaba la empresa (D7): lo que escribe es la empresa; se revisa lo que había preguntado.
@@ -60,6 +59,11 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
   end
 
   private
+
+  # Contestó «Ya quedó» o «Sigue igual»: al aviso de una falla corregida (fallas conocidas, K4) o a un diagnóstico (F3).
+  def how_it_ended(history, question)
+    PortalCommunity::FaultReply.new(chat: @chat, user: @user).reply(history, question) || outcome.reply(history, question)
+  end
 
   def respond(question, history)
     @asked = question

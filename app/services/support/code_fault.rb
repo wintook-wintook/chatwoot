@@ -16,7 +16,7 @@ class Support::CodeFault
   end
 
   def report!
-    fault = portal.with_lock { open_ticket ? join(open_ticket) : (mark_own || create) }
+    fault = portal.with_lock { known ? join(known) : (mark_own || create) }
     return fault if fault == @case
 
     @case.add_internal_note!(content: t(:sent_to, folio: fault.folio || "##{fault.id}"))
@@ -29,8 +29,17 @@ class Support::CodeFault
   def signed(fault) = Support::KnownFault.signed(fault, @signature)
   def portal = @portal ||= Support::Escalation.portal
 
-  def open_ticket
-    @open_ticket ||= Support::KnownFault.open_ticket(key: key, signature: @signature)
+  # El caso de esa falla: abierto, o corregido hace poco (se reabre si volvió a salir). Sin firma no se sabe si volvió: va en otro.
+  def known
+    return @known if defined?(@known)
+
+    fault = Support::KnownFault.find(key: key, signature: @signature)
+    return @known = fault&.ticket unless fault&.fixed?
+    return @known = Support::KnownFault.open_ticket(key: key) if @signature.nil?
+
+    back = Support::FaultReturn.seen?(fault, key: nil, signature: @signature, account_id: company.id)
+    Support::FaultReturn.reopen!(fault.ticket, I18n.t('support.escalation.returned', company: company.name)) if back
+    @known = fault.ticket
   end
 
   def mark_own

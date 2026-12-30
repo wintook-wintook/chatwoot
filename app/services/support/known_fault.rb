@@ -1,7 +1,8 @@
 # Fallas conocidas · K1 (docs/dali_fallas_conocidas_plan.md): ¿esta falla nuestra ya tiene su caso, y en qué va?
 #   Support::KnownFault.find(key: 'system.server_error.contacts.show', signature: '…') → KnownFault o nil
 #     .ticket   el caso «Falla nuestra» (cuenta de Kontrolya)
-#     .state    registered (nadie la ha confirmado) · confirmed · fixed (se avisó que ya quedó, esté o no cerrado el caso; hasta FIXED_FOR)
+#     .state    registered (nadie la ha confirmado) · confirmed · returned (se corrigió y volvió)
+#               fixed (se avisó que ya quedó, esté o no cerrado el caso; hasta FIXED_FOR)
 #     .again    la misma, sabiendo que volvió a salir: ya no cuenta como corregida
 #     .workaround   qué hacer mientras, si una persona del equipo lo escribió al confirmarla
 #   Support::KnownFault.open_ticket(key:, signature:) → solo el caso abierto, para sumarle a quién le pasa
@@ -58,17 +59,20 @@ class Support::KnownFault
   end
 
   def again = self.class.new(@ticket, again: true)
-  def closed? = CaseTicket::CLOSED_STATUSES.include?(@ticket.status)
+  def again? = @again
 
   def state
     return 'fixed' if !@again && fixed_at && fixed_at > FIXED_FOR.ago
+
+    return 'returned' if @again || fault['returned_at'].present?
 
     fault['confirmed_at'].present? ? 'confirmed' : 'registered'
   end
 
   def fixed? = state == 'fixed'
   def fixed_at = fault['fixed_at'].presence&.to_time
-  def workaround = (fault['workaround'].presence if state == 'confirmed')
+  def fixed_version = fault['fixed_version'].presence
+  def workaround = (fault['workaround'].presence if fault['confirmed_at'].present? && !fixed?)
 
   private
 

@@ -908,6 +908,7 @@ es:
   support:
     escalation:
       title_prefix: 'Soporte'
+      returned: 'Volvió a pasar en %{company} después de avisar que ya quedaba.'
       problem: 'Problema que contó'
       who: 'Empresa y usuario'
       checks: 'Qué se revisó'
@@ -921,6 +922,7 @@ es:
       asked: 'Qué estaba preguntando'
       no_owner: 'El caso no tenía agente ni un equipo con gente: se le asignó a %{name}. Se configura en el Centro de ayuda › Comunidad › Casos.'
     fault_notice:
+      still: '%{user} (%{company}) contestó que sigue igual.'
       suggested: 'Ya corregimos la falla que tuviste. Inténtalo de nuevo, por favor.'
       suggested_screen: 'Ya corregimos la falla que salía al %{action}. Inténtalo de nuevo, por favor.'
       suggested_queue: 'Ya corregimos la falla que atrasaba los mensajes y las tareas del sistema. Inténtalo de nuevo, por favor.'
@@ -1163,6 +1165,7 @@ es:
       case_meeting_participant: "Tarea agendada"
       task_recurrence_missed: "No se hizo «%{title}»"
       support_fault_fixed: "Ya se corrigió una falla que te pasó"
+      support_fault_returned: "Volvió una falla: se reabrió el caso %{folio}"
     calendar_event_reminder:
       body: "\"%{title}\" comienza en %{minutes} minutos"
       no_title: "Evento sin título"

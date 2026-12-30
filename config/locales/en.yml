@@ -923,6 +923,7 @@ en:
   support:
     escalation:
       title_prefix: 'Support'
+      returned: 'It happened again in %{company} after we said it was fixed.'
       problem: 'Reported problem'
       who: 'Company and user'
       checks: 'What was checked'
@@ -936,6 +937,7 @@ en:
       asked: 'What they were asking'
       no_owner: 'The case had no agent or team with members: it was assigned to %{name}. Set it in Help Center › Community › Cases.'
     fault_notice:
+      still: '%{user} (%{company}) answered that it is still the same.'
       suggested: 'We fixed the failure you ran into. Please try again.'
       suggested_screen: 'We fixed the failure on this action: %{action}. Please try again.'
       suggested_queue: 'We fixed the failure that delayed messages and system tasks. Please try again.'
@@ -1178,6 +1180,7 @@ en:
       case_meeting_participant: "Scheduled task"
       task_recurrence_missed: "«%{title}» was not done"
       support_fault_fixed: "A failure you ran into has been fixed"
+      support_fault_returned: "A failure is back: case %{folio} was reopened"
     calendar_event_reminder:
       body: "\"%{title}\" starts in %{minutes} minutes"
       no_title: "Untitled event"

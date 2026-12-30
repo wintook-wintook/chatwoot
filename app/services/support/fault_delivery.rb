@@ -40,7 +40,10 @@ class Support::FaultDelivery
   # ---- su chat ----
   def say_in_chat = web_chat.tap { |chat| save(chat) }
 
-  def save(chat) = chat.save_notice!(content: text, choices: [], support_account_id: @notice.account_id)
+  def save(chat)
+    chat.save_notice!(content: text, choices: Support::Escalation.in_portal_locale { PortalCommunity::FaultReply.choices },
+                      support_account_id: @notice.account_id, support_fault_notice: @notice)
+  end
 
   # Con lo que nos contó, para que sepa de qué se le habla.
   def text
@@ -77,11 +80,15 @@ class Support::FaultDelivery
     chat = asked_in.where.not(conversation_id: nil).last
     return unless chat && writable?(chat.conversation)
 
-    save(chat)
-    DaliChannels::Outbox.new(chat.conversation, @portal, nil).add(text)
+    send_by(chat.conversation, save(chat))
     @notice.update!(via: @notice.via + [chat.channel_name])
   rescue StandardError => e
     Rails.logger.error("[Support::FaultDelivery] aviso #{@notice.id}, canal: #{e.class}")
+  end
+
+  def send_by(conversation, saved)
+    message = Support::Escalation.in_portal_locale { DaliChannels::ReplyText.new(saved, inbox: conversation.inbox).call }
+    DaliChannels::Outbox.new(conversation, @portal, nil).add(message[:text], items: message[:items])
   end
 
   def writable?(conversation)

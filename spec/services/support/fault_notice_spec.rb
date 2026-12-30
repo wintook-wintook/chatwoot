@@ -96,6 +96,7 @@ RSpec.describe Support::FaultNotice do
     expect(chat.messages.sole.content).to include('«no contesta mi agente»', text)
     bell = bells(pedro).sole
     expect(bell.meta).to eq('text' => text, 'url' => "/hc/#{portal.slug}/es#preguntale-#{chat.id}")
+    expect(chat.messages.sole.choices).to eq(['Ya quedó', 'Sigue igual'])
     expect(bell).to have_attributes(account: acme, push_message_title: 'Ya se corrigió una falla que te pasó', push_message_body: text)
     expect(bell.push_event_data[:primary_actor]).to eq(id: SupportFaultNotice.last.id)
   end

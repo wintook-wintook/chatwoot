@@ -17,7 +17,6 @@ class Support::SystemFault
   INTERNAL = 'agent_turn.ours.internal_error'.freeze
   META = 'support_fault'.freeze
   TITLE_MAX = 160
-  SEEN_MAX = 200
   Outcome = Struct.new(:ticket, :known)
 
   def self.affected(ticket) = Array(ticket.metadata.to_h.dig(META, 'affected'))
@@ -69,26 +68,12 @@ class Support::SystemFault
     [key, signature_of(key)]
   end
 
-  # Su caso abierto, o el corregido si no ha vuelto a salir desde entonces. Si volvió y su caso sigue abierto, es ese.
+  # Su caso abierto, o el corregido hace poco. Si volvió a salir desde entonces, es ese mismo (again): se reabre.
   def known(key, signature)
     fault = Support::KnownFault.find(key: key, signature: signature)
     return fault unless fault&.fixed?
 
-    seen = last_seen(key, signature)
-    return fault if seen && seen <= fault.fixed_at
-
-    fault.again unless fault.closed?
-  end
-
-  # nil: está pasando ahora (las colas, la IA).
-  def last_seen(key, signature)
-    if key.nil?
-      rows = SupportInternalError.where(account_id: @session.account_id, error_class: signature.split('|').first).order(last_at: :desc)
-      rows.limit(SEEN_MAX).find { |row| Support::FaultSignature.of(row) == signature }&.last_at
-    elsif key.start_with?(SERVER_ERROR)
-      resource, _, action = key.delete_prefix(SERVER_ERROR).rpartition('.')
-      SupportErrorEvent.where(account_id: @session.account_id, resource: resource, action: action, status: 500..).maximum(:last_at)
-    end
+    Support::FaultReturn.seen?(fault, key: key, signature: signature, account_id: @session.account_id) ? fault.again : fault
   end
 
   # Las colas se atrasan juntas: una falla. Lo demás, una por código.
@@ -112,6 +97,7 @@ class Support::SystemFault
     return (Outcome.new(create(key, found, signature)) if key) unless fault
     return Outcome.new(nil, fault) if fault.fixed?
 
+    Support::FaultReturn.reopen!(fault.ticket, t(:returned, company: @session.account.name)) if fault.again?
     sign(fault.ticket, signature)
     join(fault.ticket) unless joined?(fault.ticket)
     Outcome.new(fault.ticket, fault)

@@ -78,6 +78,9 @@ es:
         still: 'Sigue igual'
         thanks: '¡Qué bueno que ya quedó! Lo marco como resuelto. Si necesitas algo más, aquí estoy.'
         still_again: 'Ya lo revisé otra vez y sigue igual; lo mejor es que lo vea una persona.'
+      fault_notice: # PortalCommunity::FaultReply
+        worked: '¡Qué bueno que ya te quedó! Gracias por confirmarlo.'
+        still: 'Gracias por avisarnos. Volvimos a abrir el caso y lo está revisando el equipo de soporte de Kontrolya; no tienes que hacer nada más.'
       channel_test: # Support::ChannelTester
         already: "Esta prueba ya se usó. Pídeme otra."
         too_many: "Ya hiciste varias pruebas en la última hora. Intenta más tarde."

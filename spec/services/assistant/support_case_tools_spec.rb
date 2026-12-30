@@ -93,10 +93,14 @@ RSpec.describe Assistant::SupportCaseTools do
     expect(Support::SystemFault.affected(fault).size).to eq(1)
   end
 
-  it 'volvió a salir después de corregida: no se dice que ya quedó' do
-    fixed(2.days.ago)
+  it 'volvió a salir después de corregida: reabre ese caso y dice que la está viendo el equipo' do
+    fault = fixed(2.days.ago)
     row(1.hour.ago)
-    expect(ask(lu, silent)).not_to have_key(:auto_case)
+    result = nil
+    expect { result = ask(lu, silent) }.not_to change(CaseTicket, :count)
+    expect(result[:auto_case]).to include(raised: true, tell_user: described_class::FAULT_KNOWN)
+    expect(fault.reload.status).to eq('in_progress')
+    expect(Support::KnownFault.new(fault).state).to eq('returned')
   end
 
   it 'corregida con el caso todavía abierto: pregunta si sigue; si volvió, se suma a ese mismo caso' do
@@ -108,7 +112,7 @@ RSpec.describe Assistant::SupportCaseTools do
     expect(Support::SystemFault.affected(fault.reload).size).to eq(2)
   end
 
-  it 'un error del servidor: la primera vez es nueva; la segunda, conocida; corregido y sin volver, no abre otro' do
+  it 'un error del servidor: la primera vez es nueva; la segunda, conocida; corregido, no abre otro, y si vuelve reabre ese' do
     expect(ask(pedro, server_error, check: 'system')[:auto_case]).to eq(raised: true, tell_user: described_class::FAULT_NEW)
     expect(ask(lu, server_error, check: 'system')[:auto_case]).to include(known: true, tell_user: described_class::FAULT_KNOWN)
 
@@ -118,6 +122,7 @@ RSpec.describe Assistant::SupportCaseTools do
                                       reason: 'server_error', last_at: 2.days.ago)
     expect { expect(ask(lu, server_error, check: 'system')[:auto_case]).to include(raised: false) }.not_to change(CaseTicket, :count)
     event.update!(last_at: 1.minute.ago)
-    expect { ask(lu, server_error, check: 'system') }.to change(CaseTicket, :count).by(1)
+    expect { ask(lu, server_error, check: 'system') }.not_to change(CaseTicket, :count)
+    expect(fault.reload.status).to eq('in_progress')
   end
 end

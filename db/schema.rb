@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_29_120000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_29_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -3701,11 +3701,13 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_29_120000) do
     t.string "author_name"
     t.bigint "support_session_id"
     t.bigint "channel_test_id"
+    t.bigint "support_fault_notice_id"
     t.index ["case_ticket_id"], name: "index_portal_chat_messages_on_case_ticket_id"
     t.index ["channel_test_id"], name: "index_portal_chat_messages_on_channel_test_id"
     t.index ["portal_chat_id"], name: "index_portal_chat_messages_on_portal_chat_id"
     t.index ["rating", "created_at"], name: "index_portal_chat_messages_on_rating_and_created_at"
     t.index ["retry_of_id"], name: "index_portal_chat_messages_on_retry_of_id"
+    t.index ["support_fault_notice_id"], name: "index_portal_chat_messages_on_support_fault_notice_id"
     t.index ["support_session_id"], name: "index_portal_chat_messages_on_support_session_id"
   end
 
@@ -4279,6 +4281,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_29_120000) do
     t.jsonb "via", default: [], null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "answer"
+    t.datetime "answered_at"
     t.index ["account_id"], name: "index_support_fault_notices_on_account_id"
     t.index ["case_ticket_id", "user_id", "fixed_at"], name: "index_support_fault_notices_once", unique: true
     t.index ["portal_chat_id"], name: "index_support_fault_notices_on_portal_chat_id"
@@ -5449,6 +5453,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_29_120000) do
   add_foreign_key "portal_chat_messages", "accounts", column: "support_account_id", on_delete: :nullify
   add_foreign_key "portal_chat_messages", "case_tickets", on_delete: :nullify
   add_foreign_key "portal_chat_messages", "channel_tests", on_delete: :nullify
+  add_foreign_key "portal_chat_messages", "support_fault_notices", on_delete: :nullify
   add_foreign_key "portal_chat_messages", "support_sessions", on_delete: :nullify
   add_foreign_key "prospect_lists", "accounts"
   add_foreign_key "prospect_lists", "tracking_campaigns", on_delete: :nullify

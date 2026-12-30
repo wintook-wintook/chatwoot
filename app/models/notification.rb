@@ -74,7 +74,9 @@ class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength -- 
     # se puso en amarillo o rojo. Campanita + toast; abre el tablero.
     control_board_alert: 21,
     # Fallas conocidas (actor: SupportFaultNotice; meta: text, url): ya se corrigió una falla que reportó. Campanita + toast; abre su chat.
-    support_fault_fixed: 22
+    support_fault_fixed: 22,
+    # Fallas conocidas (actor: el caso «Falla nuestra»; meta: task_title): se reabrió porque la falla volvió. Campanita + toast.
+    support_fault_returned: 23
   }.freeze
 
   enum notification_type: NOTIFICATION_TYPES
@@ -86,7 +88,7 @@ class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength -- 
 
   PRIMARY_ACTORS = %w[Conversation CaseTicket CaseMeeting TaskRecurrence].freeze # @tickets_cases Fase A; CaseMeeting: participantes de la Agenda
   CASE_TITLE_TYPES = %w[case_ticket_assignment case_task_assignment case_task_completed
-                        case_stage_tasks case_stage_ready case_rule_notice client_task_update].freeze
+                        case_stage_tasks case_stage_ready case_rule_notice client_task_update support_fault_returned].freeze
 
   def push_event_data
     # Secondary actor could be nil for cases like system assigning conversation
@@ -143,7 +145,8 @@ class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength -- 
       'case_stage_ready' => 'notifications.notification_title.case_stage_ready',
       'case_rule_notice' => 'notifications.notification_title.case_rule_notice',
       'client_task_update' => 'notifications.notification_title.client_task_update',
-      'case_meeting_participant' => 'notifications.notification_title.case_meeting_participant'
+      'case_meeting_participant' => 'notifications.notification_title.case_meeting_participant',
+      'support_fault_returned' => 'notifications.notification_title.support_fault_returned'
     }
 
     return TaskRecurrences::Notifier.title(meta) if task_recurrence_missed?
@@ -192,7 +195,7 @@ class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength -- 
     when 'missed_call'
       primary_actor.inbox&.name.to_s
     when 'case_task_assignment', 'case_task_completed', 'case_stage_tasks', 'case_stage_ready', 'case_rule_notice',
-         'client_task_update'
+         'client_task_update', 'support_fault_returned'
       # primary_actor es el TICKET (ruteo reusado); el nombre de la tarea viaja en meta.
       meta&.dig('task_title').to_s
     when 'case_meeting_participant'

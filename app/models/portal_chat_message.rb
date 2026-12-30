@@ -17,6 +17,9 @@ class PortalChatMessage < ApplicationRecord
   # La revisión de su cuenta de la que salió la respuesta (E3).
   belongs_to :support_session, optional: true
 
+  # El aviso de que una falla nuestra ya quedó (Support::FaultDelivery): espera «Ya quedó» o «Sigue igual».
+  belongs_to :support_fault_notice, optional: true
+
   # La tarjeta del test del canal (Support::ChannelTester).
   belongs_to :channel_test, optional: true, inverse_of: :chat_message
 

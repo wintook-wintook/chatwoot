@@ -41,7 +41,7 @@ class Support::FaultNotice
   def create_notices(text)
     raise Error, t(:nobody) if (people = pending).empty?
 
-    @ticket.update!(metadata: @ticket.metadata.merge(META => fault.merge('fixed_at' => Time.current.iso8601))) if fixed_at.nil?
+    @ticket.update!(metadata: @ticket.metadata.merge(META => fixed)) if fixed_at.nil?
     created = people.map do |who|
       @ticket.support_fault_notices.create!(account_id: who.account_id, user_id: who.user_id, content: text, fixed_at: fixed_at,
                                             support_session: SupportSession.find_by(id: who.session_id))
@@ -49,6 +49,9 @@ class Support::FaultNotice
     Support::Escalation.in_portal_locale { @ticket.add_internal_note!(content: t(:note, count: created.size, text: text)) }
     created
   end
+
+  # Con qué versión: lo que truene con una anterior no es que haya vuelto (Support::FaultReturn).
+  def fixed = fault.except('returned_at').merge('fixed_at' => Time.current.iso8601, 'fixed_version' => GIT_HASH)
 
   # Una vez cada quien, aunque le haya pasado varias veces o en dos empresas.
   def recipients

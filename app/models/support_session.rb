@@ -131,6 +131,11 @@ class SupportSession < ApplicationRecord
     update!(status: 'escalated', case_ticket: ticket, closed_at: Time.current)
   end
 
+  # Dijo «Ya quedó» al aviso de que se corrigió la falla por la que se cerró esta revisión. No se aprende: la arreglamos nosotros.
+  def fixed_by!(ticket)
+    update!(status: 'resolved') if status == 'escalated' && case_ticket_id == ticket.id
+  end
+
   private
 
   def check_entry(report)

@@ -106,6 +106,16 @@ RSpec.describe Support::KnownFault do
     expect(find.call).to be_nil
   end
 
+  it 'corregida y cerrada: lo que se comprueba de antes se suma sin reabrir; lo de después la reabre' do
+    fault = proven(acme, error('app/services/x.rb:12 call'))
+    fault.reload.update!(status: :closed, metadata: fault.metadata.deep_merge('support_fault' => { 'fixed_at' => 30.minutes.ago.iso8601 }))
+    expect(proven(beta, error('app/services/x.rb:12 call', account: beta))).to eq(fault)
+    expect(fault.reload.status).to eq('closed')
+    gamma = create(:account, name: 'Gamma')
+    expect(proven(gamma, error('app/services/x.rb:12 call', account: gamma, last_at: 1.minute.ago))).to eq(fault)
+    expect(fault.reload.status).to eq('in_progress')
+  end
+
   it 'sin nada con qué reconocerla, o sin el portal de Dali, no hay falla conocida' do
     proven(acme, error('app/services/x.rb:12 call'))
     expect(described_class.find).to be_nil

@@ -1,6 +1,6 @@
 # Dali: fallas conocidas y aviso de «ya quedó» · Plan
 
-Versión 1.3 · 29/12/2026 · rama `feat/dali_fallas_conocidas` (desde develop `24915a230`) · **D1–D8 confirmadas como se recomiendan (29/12/2026) · K1, K2 y K3 hechas**
+Versión 1.4 · 29/12/2026 · rama `feat/dali_fallas_conocidas` (desde develop `24915a230`) · **D1–D8 confirmadas como se recomiendan (29/12/2026) · K1 a K4 hechas**
 
 Solo soporte. **No toca los motores de agentes IA ni cómo se guardan.**
 
@@ -202,3 +202,22 @@ Pila de pruebas: `spec/services/assistant/support_case_tools_spec.rb`, con `supp
 - Al desplegar: una migración (`20261229120000`) y reiniciar Puma y Sidekiq.
 
 Pila de pruebas: `spec/services/support/fault_notice_spec.rb`, con `known_fault` y `support_case_tools`.
+
+### K4 · «Ya quedó», «Sigue igual» y «volvió a pasar» (29/12/2026) — hecha
+
+- **El aviso trae los dos botones.** Los atiende el código, no el modelo (`PortalCommunity::FaultReply`), y solo si el aviso es lo último de la plática.
+  - «Ya quedó»: su revisión queda resuelta y se anota en el aviso.
+  - «Sigue igual»: se reabre el caso con una nota y se avisa a su responsable por la campanita (`support_fault_returned`); sin agente, a su equipo.
+    Si otra persona dice lo mismo, solo se agrega la nota.
+- **Por un canal** van con botones o con número, y se anotan aunque la plática ya la lleve una persona del equipo.
+- **Volvió a pasar** (`Support::FaultReturn`): si alguien le pregunta a Dali y la falla salió después de la corrección, se reabre **ese** caso en vez de
+  abrir otro. Igual si lo comprueba el investigador.
+- **No cuenta como «volvió»** un error de una versión que ya corría antes de la corrección (un proceso que no se había reiniciado). Al avisar se
+  guarda con qué versión: conviene avisar **después** de reiniciar Puma y Sidekiq.
+- Corregida otra vez, el siguiente aviso les llega otra vez a todos.
+- **Límites:** «volvió» se detecta cuando alguien pregunta, no sola. Lo que se comprueba sin un error guardado no se puede saber si volvió: si su caso
+  está cerrado, se abre otro. No se ha probado en navegador.
+- Al desplegar: otra migración (`20261229130000`). Son **dos**, no una como decía §4.
+
+Pila de pruebas: `spec/services/portal_community/fault_reply_spec.rb` y `spec/services/support/fault_return_spec.rb`, con `fault_notice`, `known_fault` y
+`support_case_tools`.

@@ -139,7 +139,8 @@
       "case_stage_ready": "Etapa lista",
       "case_rule_notice": "Aviso de regla",
       "client_task_update": "Tarea del cliente",
-      "support_fault_fixed": "Falla corregida"
+      "support_fault_fixed": "Falla corregida",
+      "support_fault_returned": "Falla que volvió"
     }
   },
   "NETWORK": {
