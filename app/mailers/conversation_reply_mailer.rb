@@ -32,10 +32,12 @@ class ConversationReplyMailer < ApplicationMailer
     prepare_mail(false)
   end
 
+  # C0 (docs/dali_terceros_y_correo_plan.md §3): con el SMTP propio de la bandeja (o su Google / Microsoft) sale aunque el sistema no
+  # tenga el suyo. Sin ninguno no hay correo, y EmailReplyWorker marca el mensaje como fallido.
   def email_reply(message)
-    return unless smtp_config_set_or_development?
-
     init_conversation_attributes(message.conversation)
+    return unless own_smtp? || smtp_config_set_or_development?
+
     @message = message
     # Un toque de campaña llega como correo nuevo: no cita el mensaje anterior (ver #campaign_touch?).
     @previous_message = @conversation.messages.chat.where.not(id: message).last unless campaign_touch?
@@ -65,6 +67,13 @@ class ConversationReplyMailer < ApplicationMailer
   end
 
   private
+
+  # El servidor rechazó la dirección: que el mensaje quede como fallido, no como enviado.
+  def handle_smtp_exceptions(error)
+    raise error if action_name == 'email_reply'
+
+    super
+  end
 
   def init_conversation_attributes(conversation)
     @conversation = conversation

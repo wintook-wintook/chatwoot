@@ -1,5 +1,18 @@
 export default {
   GOOGLE_CALENDAR: {
+    EVENTS_ERROR: {
+      RECONNECT:
+        'La conexión con Google venció o se quitó: tus eventos no se están viendo.',
+      SCOPES:
+        'A tu conexión de Google le faltan permisos: reconéctala y acéptalos todos.',
+      LIMIT:
+        'Google puso un límite temporal. Vuelve a abrir el calendario en unos minutos.',
+      DOWN: 'Google no respondió. Suele ser pasajero: vuelve a intentarlo en unos minutos.',
+      OURS: 'El calendario no está bien configurado de nuestro lado. Levanta un caso a soporte.',
+      PARTIAL:
+        'Alguno de tus calendarios no se pudo leer; los demás sí se ven.',
+      OTHER: 'No se pudieron leer tus eventos de Google.',
+    },
     HEADER: 'Google Calendar',
     CONNECT: {
       TITLE: 'Conecta tu Google Calendar',

@@ -4,15 +4,21 @@ class Webhooks::WhatsappEventsJob < ApplicationJob
   retry_on ActiveRecord::RecordNotFound, wait: 30.seconds, attempts: 5
 
   def perform(params = {})
+    # @waba_templates — ciclo de vida de plantilla (message_template_*) antes de los mensajes. Va antes de buscar la bandeja:
+    # estos avisos son de la cuenta de WhatsApp y Meta no manda en ellos el número (W0, docs/dali_terceros_y_correo_plan.md §8).
+    return apply_template_changes(params) if template_lifecycle_change?(params)
+
     channel = find_channel_from_whatsapp_business_payload(params)
     return if channel_is_inactive?(channel)
-  
+
     Rails.logger.info "Processing params: #{params.inspect}"
 
-    # @waba_templates — ciclo de vida de plantilla (message_template_*) antes de los mensajes.
-    template_change = template_lifecycle_change(params)
-    return Whatsapp::TemplateWebhookService.new(channel, template_change).perform if template_change
+    deliver(channel, params)
+  end
 
+  private
+
+  def deliver(channel, params)
     # coexistencia — mensajes respondidos desde la Business App (móvil) → salientes en Chatwoot.
     # Se activa por cuenta desde el super admin (feature whatsapp_coexistence).
     if coexistence_echo?(params) && channel.provider == 'whatsapp_cloud' && coexistence_enabled?(channel)
@@ -29,16 +35,27 @@ class Webhooks::WhatsappEventsJob < ApplicationJob
     end
   end
 
-  private
+  # ¿Es un webhook de ciclo de vida de plantilla?
+  def template_lifecycle_change?(params)
+    params[:entry].present? && template_change?(params[:entry].first[:changes]&.first)
+  end
 
-  # Devuelve el `change` si es un webhook de ciclo de vida de plantilla, si no nil.
-  def template_lifecycle_change(params)
-    return if params[:entry].blank?
+  def template_change?(change) = change.present? && change[:field].to_s.start_with?('message_template_')
 
-    change = params[:entry].first[:changes]&.first
-    return unless change && change[:field].to_s.start_with?('message_template_')
+  # Meta puede juntar varios avisos, y una cuenta de WhatsApp puede tener varias bandejas: se aplica a todas las suyas.
+  def apply_template_changes(params)
+    params[:entry].each do |entry|
+      changes = Array(entry[:changes]).select { |change| template_change?(change) }
+      template_channels(entry, params).product(changes).each do |channel, change|
+        Whatsapp::TemplateWebhookService.new(channel, change).perform
+      end
+    end
+  end
 
-    change
+  def template_channels(entry, params)
+    channels = find_channels_by_waba(entry[:id])
+    channels = [find_channel_from_whatsapp_business_payload(params)] if channels.empty?
+    channels.reject { |channel| channel_is_inactive?(channel) }
   end
 
   # ¿El webhook trae echoes de coexistencia (mensajes enviados desde el móvil)?

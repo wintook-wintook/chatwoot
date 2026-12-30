@@ -97,6 +97,9 @@ module ConversationReplyMailerHelper
     @inbox.inbox_type == 'Email' && (@channel.microsoft? || @channel.google?)
   end
 
+  # Las mismas condiciones con las que se arma el envío (set_delivery_method, google_ y ms_smtp_settings).
+  def own_smtp? = email_smtp_enabled || (email_imap_enabled && email_oauth_enabled)
+
   def email_from
     email_oauth_enabled || email_smtp_enabled ? channel_email_with_name : from_email_with_name
   end

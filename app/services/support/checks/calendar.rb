@@ -50,11 +50,22 @@ class Support::Checks::Calendar
 
   def connection_finding
     return unless feature?
-    return finding('calendar.connected', 'ok', "Tu Google Calendar está conectado (#{mine.google_email})") if mine
+    return google_failing || finding('calendar.connected', 'ok', "Tu Google Calendar está conectado (#{mine.google_email})") if mine
 
     finding('calendar.not_connected', 'warn', 'No has conectado tu Google Calendar',
             detail: 'Lo que agendes queda solo en el sistema: no llega a tu Google ni manda invitación.',
             action: 'Conéctalo con «Conectar cuenta de Google».', where: WHERE)
+  end
+
+  # GO0: lo último que contestó Google al abrir el calendario (lo guarda la pantalla).
+  def google_failing
+    status = Support::ResourceStatus.read('google', mine.id)
+    return unless status && status['last_error_at'].to_s > status['last_ok_at'].to_s
+
+    kind = GoogleErrorReason.kind(status['error'])
+    finding('calendar.google_error', 'fail', "Tu calendario no se está viendo: #{GoogleErrorReason.text(kind) || 'Google respondió con error.'}",
+            detail: "Desde el #{at(Time.zone.parse(status['first_error_at'] || status['last_error_at']))}.",
+            action: GoogleErrorReason.action(kind) || 'Usa «Reconectar»; si sigue, levanta un caso a soporte.', where: WHERE)
   end
 
   # Sin el aviso de Google vigente, lo que cambies en Google tarda en verse aquí.
@@ -102,7 +113,12 @@ class Support::Checks::Calendar
 
   def tasks(count) = count == 1 ? '1 tarea agendada' : "#{count} tareas agendadas"
 
+  TEMPORARY = %i[limit down ours].freeze
+
   def error_kind(error)
+    kind = GoogleErrorReason.kind(error)
+    return [GoogleErrorReason.text(kind).delete_suffix('.'), GoogleErrorReason.action(kind)] if TEMPORARY.include?(kind)
+
     found = ERRORS.find { |pattern, _title, _action| error.to_s.match?(pattern) }
     found ? found.drop(1) : ['Google respondió con error', 'Ábrela y guárdala de nuevo; si sigue, levanta un caso a soporte.']
   end

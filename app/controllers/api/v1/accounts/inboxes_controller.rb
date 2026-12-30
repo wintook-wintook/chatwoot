@@ -42,6 +42,8 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
   end
 
   def update
+    return unless email_channel_works?
+
     @inbox.update!(permitted_params.except(:channel))
     update_inbox_working_hours
     update_channel if channel_update_required?
@@ -92,8 +94,6 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
     channel_attributes = get_channel_attributes(@inbox.channel_type)
     return if permitted_params(channel_attributes)[:channel].blank?
 
-    validate_and_update_email_channel(channel_attributes) if @inbox.inbox_type == 'Email'
-
     reauthorize_and_update_channel(channel_attributes)
     update_channel_feature_flags
   end
@@ -102,10 +102,16 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
     permitted_params(get_channel_attributes(@inbox.channel_type))[:channel].present?
   end
 
-  def validate_and_update_email_channel(channel_attributes)
-    validate_email_channel(channel_attributes)
+  # C0 (docs/dali_terceros_y_correo_plan.md §3): se prueba antes de guardar. Antes contestaba el error y aun así guardaba los datos
+  # malos y quitaba el aviso de desconexión.
+  def email_channel_works?
+    return true unless @inbox.inbox_type == 'Email' && channel_update_required?
+
+    validate_email_channel(get_channel_attributes(@inbox.channel_type))
+    true
   rescue StandardError => e
-    render json: { message: e }, status: :unprocessable_entity and return
+    render json: { message: e.message }, status: :unprocessable_entity
+    false
   end
 
   def reauthorize_and_update_channel(channel_attributes)

@@ -34,6 +34,17 @@ RSpec.describe Support::Checks::Imports do
     expect(by(check.call, 'import.contacts.failed').detail).to eq(item.processing_errors)
   end
 
+  it 'contactos: nuevos, actualizados y repetidos por separado, y la falla nuestra no es del archivo' do
+    account.data_imports.create!(data_type: 'contacts', status: :completed, total_records: 120, processed_records: 120,
+                                 updated_records: 18, duplicated_records: 7)
+    expect(by(check.call(kind: 'contacts'), 'import.contacts.ok'))
+      .to have_attributes(title: end_with('entraron los 113 contactos'),
+                          detail: '95 nuevos · 18 ya existían y se actualizaron · 7 venían repetidos en el archivo.')
+
+    account.data_imports.create!(data_type: 'contacts', status: :failed, processing_errors: I18n.t('data_import.unreadable.ours', locale: :es))
+    expect(by(check.call(kind: 'contacts'), 'import.contacts.failed').action).to include('caso a soporte')
+  end
+
   it 'cobranza: filas rechazadas por motivo (sin contar folios repetidos) y el archivo que no entró' do
     account.receivable_imports.create!(source: 'upload', source_ref: 'cartera.xlsx', created_at: 1.hour.ago, stats: {
                                          rows: 4, valid: 2, errors: [{ row: 3, reason: 'falta el saldo' }, { row: 5, reason: 'falta el saldo' },

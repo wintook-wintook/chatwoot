@@ -30,6 +30,23 @@
 # available at https://guides.rubyonrails.org/i18n.html.
 
 en:
+  data_import:
+    unreadable:
+      empty: 'The file has no contacts.'
+      excel: 'This is an Excel file: save it as CSV (UTF-8) and upload it again.'
+      no_columns: 'No email, phone or identifier column was found. Check that the first row has the headers.'
+      malformed: 'The file has an unclosed quote near row %{line}.'
+      missing: 'The file did not finish uploading.'
+      ours: 'The system failed while importing: it is not because of your file.'
+    rejected:
+      no_identity: 'It has no email or phone or identifier'
+      phone_damaged: 'Excel changed the phone (like 5.25E+11): set that column as text'
+      phone_invalid: 'The phone is not valid: include the country code (+52…)'
+      phone_number_invalid: 'The phone is not valid: include the country code (+52…)'
+      phone_number_taken: 'That phone belongs to another contact'
+      email_invalid: 'The email is misspelled'
+      email_taken: 'That email belongs to another contact'
+      identifier_taken: 'That identifier belongs to another contact'
   # Route sales and delivery
   collections:
     payments:
@@ -288,6 +305,12 @@ en:
         host_unreachable_error: Host unreachable, Please check the IMAP address, IMAP port and try again.
         connection_timed_out_error: Connection timed out for %{address}:%{port}
         connection_closed_error: Connection closed.
+      smtp:
+        credentials: 'The outgoing server rejected the user or password. If your email uses two-step verification, you need an app password.'
+        not_found: 'The outgoing server %{address} does not exist. Check the spelling.'
+        unreachable: 'Could not reach %{address} on port %{port}. Check the server and port (587 and 465 are the most common).'
+        encryption: 'The encryption does not match port %{port}: use STARTTLS with 587 or SSL/TLS with 465.'
+        none: 'This inbox has no way to send email: set up its SMTP.'
       validations:
         name: should not start or end with symbols, and it should not have < > / \ @ characters.
     custom_filters:
@@ -1045,6 +1068,7 @@ en:
       tier_50: '50 conversations per day'
       tier_250: '250 conversations per day'
       tier_1k: '1,000 conversations per day'
+      tier_2k: '2,000 conversations per day'
       tier_10k: '10,000 conversations per day'
       tier_100k: '100,000 conversations per day'
       tier_unlimited: 'unlimited'

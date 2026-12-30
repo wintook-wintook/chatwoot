@@ -380,8 +380,9 @@ class Api::V1::Accounts::KnowledgeBaseController < Api::V1::Accounts::BaseContro
   end
 
   def enqueue_google_doc_sync(source)
-    GoogleDocSyncJob.perform_later(action: 'upsert', source_id: source.id, account_id: current_account.id)
+    # Primero el estado: si la tarea termina antes, no se queda «sincronizando».
     source.update(sync_status: 'syncing')
+    GoogleDocSyncJob.perform_later(action: 'upsert', source_id: source.id, account_id: current_account.id)
   end
 
   # Valida antes de crear una fuente Google Sheet. Devuelve un mensaje de error o nil.
@@ -413,8 +414,8 @@ class Api::V1::Accounts::KnowledgeBaseController < Api::V1::Accounts::BaseContro
   end
 
   def enqueue_google_sheet_sync(source)
-    GoogleSheetSyncJob.perform_later(action: 'upsert', source_id: source.id, account_id: current_account.id)
     source.update(sync_status: 'syncing')
+    GoogleSheetSyncJob.perform_later(action: 'upsert', source_id: source.id, account_id: current_account.id)
   end
 
   def google_integration

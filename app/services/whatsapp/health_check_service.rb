@@ -19,7 +19,7 @@ class Whatsapp::HealthCheckService
   TOKEN_EXPIRES_SOON = 7.days
   FAILED_WINDOW = 7.days
   QUEUE_LATENCY_WARN = 300
-  NUMBER_FIELDS = 'status,quality_rating,name_status,verified_name,messaging_limit_tier'
+  NUMBER_FIELDS = 'status,quality_rating,name_status,verified_name,whatsapp_business_manager_messaging_limit'
 
   def initialize(inbox)
     @inbox = inbox
@@ -133,7 +133,7 @@ class Whatsapp::HealthCheckService
 
     add_number(body)
     add_name(body)
-    tier = body['messaging_limit_tier']
+    tier = body['whatsapp_business_manager_messaging_limit']
     tier.present? ? add(:limit, :send, :ok, tier: tier_text(tier)) : add(:limit, :send, :unknown)
   end
 

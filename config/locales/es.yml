@@ -17,6 +17,23 @@
 #To learn more, please read the Rails Internationalization guide
 #available at https://guides.rubyonrails.org/i18n.html.
 es:
+  data_import:
+    unreadable:
+      empty: 'El archivo no trae ningún contacto.'
+      excel: 'Es un archivo de Excel: guárdalo como CSV (UTF-8) y súbelo de nuevo.'
+      no_columns: 'No se encontró ninguna columna de correo, teléfono o identificador. Revisa que la primera fila traiga los encabezados.'
+      malformed: 'El archivo tiene unas comillas mal cerradas cerca de la fila %{line}.'
+      missing: 'El archivo no se terminó de subir.'
+      ours: 'El sistema tuvo una falla al importar: no es por tu archivo.'
+    rejected:
+      no_identity: 'No trae correo ni teléfono ni identificador'
+      phone_damaged: 'Excel cambió el teléfono (como 5.25E+11): pon esa columna como texto'
+      phone_invalid: 'El teléfono no es válido: escríbelo con su lada de país (+52…)'
+      phone_number_invalid: 'El teléfono no es válido: escríbelo con su lada de país (+52…)'
+      phone_number_taken: 'Ese teléfono ya es de otro contacto'
+      email_invalid: 'El correo está mal escrito'
+      email_taken: 'Ese correo ya es de otro contacto'
+      identifier_taken: 'Ese identificador ya es de otro contacto'
   # Venta en ruta y reparto
   collections:
     payments:
@@ -274,6 +291,12 @@ es:
         host_unreachable_error: Host inaccesible. Verifique la dirección IMAP, el puerto IMAP e intente nuevamente.
         connection_timed_out_error: Se agotó el tiempo de conexión para %{address}:%{port}
         connection_closed_error: Conexión cerrada.
+      smtp:
+        credentials: 'El servidor de salida rechazó el usuario o la contraseña. Si tu correo usa verificación en dos pasos, necesitas una contraseña de aplicación.'
+        not_found: 'No existe el servidor de salida %{address}. Revisa cómo está escrito.'
+        unreachable: 'No se pudo llegar a %{address} por el puerto %{port}. Revisa el servidor y el puerto (los más comunes son 587 y 465).'
+        encryption: 'La seguridad no va con el puerto %{port}: usa STARTTLS con el 587 o SSL/TLS con el 465.'
+        none: 'La bandeja no tiene con qué enviar correo: configura su SMTP.'
       validations:
         name: no debe comenzar ni terminar con símbolos, y no debe tener caracteres < > / \ @.
     custom_filters:
@@ -1030,6 +1053,7 @@ es:
       tier_50: '50 conversaciones por día'
       tier_250: '250 conversaciones por día'
       tier_1k: '1 000 conversaciones por día'
+      tier_2k: '2 000 conversaciones por día'
       tier_10k: '10 000 conversaciones por día'
       tier_100k: '100 000 conversaciones por día'
       tier_unlimited: 'sin límite'

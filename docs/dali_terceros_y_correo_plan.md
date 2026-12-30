@@ -1,6 +1,6 @@
 # Dali explica fallas de terceros, correo, importaciones y Google · Plan
 
-Versión 1.5 · 30/12/2026 · **A0 hecha en `fix/dali_causas_reales`. T-D1 a T-D21 confirmadas; T-D22 a T-D25 por confirmar.** La 1.1 agregó importaciones (Parte 3) y Google (Parte 4); la 1.2, los agentes IA y sus fuentes (Parte 5); la 1.3, lo que Meta puede decir de WhatsApp (Parte 6).
+Versión 1.6 · 30/12/2026 · **A0, W0, M0, GO0 y C0 hechas en `fix/dali_causas_reales`. T-D1 a T-D21 confirmadas; T-D22 a T-D28 por confirmar.** La 1.1 agregó importaciones (Parte 3) y Google (Parte 4); la 1.2, los agentes IA y sus fuentes (Parte 5); la 1.3, lo que Meta puede decir de WhatsApp (Parte 6).
 
 Soporte, y lo que hoy le reporta mal a Dali: la bandeja de correo, el importador de contactos, la sincronización de Docs y Hojas y la pantalla del calendario. **No cambia los motores de agentes IA.**
 
@@ -58,6 +58,14 @@ el catálogo `error_catalog.yml` no tiene ninguno de correo.
 - **B:** con SMTP propio (o Google/Microsoft conectado), la respuesta sale aunque el sistema no tenga el suyo. Si de verdad no hay con qué enviar, queda como fallida y con motivo.
 - **C:** la pantalla dice el motivo en palabras sencillas.
 - Sin esto, Dali daría consejos sobre datos que la pantalla dice que no guardó.
+
+**Avance C0 (30/12/2026): hecha.**
+
+- Los datos se prueban antes de guardar; si fallan, no cambia nada.
+- La respuesta sale por el SMTP de la bandeja, o por su Google o Microsoft, aunque el sistema no tenga el suyo. Sin nada con qué enviar, queda como fallida y con motivo.
+- Corregido también: si el servidor rechazaba la dirección (501), el mensaje quedaba como enviado.
+- La pantalla de SMTP dice el motivo: contraseña, servidor, puerto o seguridad.
+- **Cómo se probó:** simulado; sin un servidor de correo real.
 
 ### C1 · Dali entiende los errores de correo
 - Errores de envío en el catálogo: contraseña rechazada, servidor que no existe, puerto cerrado, seguridad equivocada, remitente no permitido, tope de envíos, destinatario inexistente.
@@ -121,6 +129,15 @@ Dali ya dice cuántos entraron y agrupa los rechazados por motivo. Probado el 30
 - Cualquier falla deja la importación como fallida y con motivo.
 - Motivos en español: «Es un archivo de Excel: guárdalo como CSV».
 
+**Avance M0 (30/12/2026): hecha.** Lleva la migración `20261230120000`.
+
+- Encabezados en español o inglés; coma, punto y coma o tabulador. Si la empresa tiene un atributo propio con ese nombre (por ejemplo «celular»), se respeta.
+- Teléfonos limpios; se rechazan los que Excel cambió. Una fila sin correo, teléfono ni identificador se rechaza.
+- Se cuentan aparte nuevos, actualizados, repetidos y rechazados, y Dali los dice.
+- Toda falla queda con motivo; si es nuestra, no culpa al archivo.
+- **Pendiente de decidir:** un teléfono de 10 dígitos sin lada recibe solo un «+», como antes: `5512345678` queda como número de Brasil (T-D27).
+- **Cómo pedírselo a Dali:** «Subí mis contactos y no entraron todos, ¿por qué?»
+
 ### M1 · Dali lo explica
 - «De 120 filas, 95 son nuevas, 18 ya existían y se actualizaron, y 7 no entraron: 5 por teléfono incompleto y 2 por correo mal escrito», y qué corregir.
 - Detecta contactos de importaciones pasadas que quedaron sin datos. **No los borra ni los repara**: dice cuántos son y la persona decide.
@@ -150,6 +167,15 @@ Visto en el código:
 ### GO0 · El sistema deja de decir que todo está bien
 - La sincronización siempre termina en «lista» o en «falló» con su motivo. Si OpenAI no la procesó, no queda como al día.
 - La pantalla del calendario avisa qué pasó y ofrece «Reconectar»; si falla un calendario, los demás se ven.
+
+**Avance GO0 (30/12/2026): hecha.** Adelanta parte de GO1: `GoogleErrorReason`, un solo traductor para Docs, Hojas y calendario.
+
+- La sincronización siempre termina en «lista» o «falló», con motivo. Si OpenAI no procesó el archivo, ya no dice que está al día. Una Hoja en modo Datos sí, porque sus filas se consultan sin eso.
+- Corregido: si la sincronización terminaba muy rápido, la fuente se quedaba «sincronizando» para siempre.
+- El calendario avisa qué pasó, con «Reconectar» si ayuda. Si falla un calendario, los demás se ven.
+- Dali ya no dice «conectado» si Google rechazó la conexión al abrir el calendario.
+- **Sin probar** en el navegador ni con una cuenta de Google real.
+- **Cómo pedírselo a Dali:** «No veo mis eventos de Google» o «Mi agente no lee mi hoja».
 
 ### GO1 · Un solo traductor de errores de Google
 - El mismo para Calendario, Drive, Docs y Hojas: permiso vencido, faltan permisos, archivo no compartido, archivo o calendario borrado, límite, Google caído, configuración nuestra.
@@ -239,6 +265,14 @@ El Diagnóstico ya revisa: app, token, suscripción, último mensaje, estado y c
 - **D:** si el aviso no trae el número, buscar por la cuenta de WhatsApp (viene en `entry.id`). Puede tener varias bandejas: se aplica a todas las suyas.
 - **E:** leer el campo nuevo y aceptar 2,000. Sin dato, seguir como hoy. **Toca campañas:** al volver el tope, una campaña grande saldrá en más días.
 
+**Avance W0 (30/12/2026): hecha.**
+
+- **Avisos:** los de plantillas se buscan por la cuenta de WhatsApp (`entry.id`) y se aplican a todas sus bandejas. Los avisos de la cuenta (restricción, calidad) se guardan hasta W2.
+- **Tope diario:** se lee el campo vigente, con el nivel de 2,000. Solo cuenta en las cuentas que usan el despachador de campañas. El límite de Meta es de **toda la empresa**: si tiene varios números lo comparten, y el sistema cuenta cada número por separado (T-D26).
+- **Dali:** explica «va despacio porque el número llegó al límite diario de Meta».
+- **Cómo se probó:** simulado, y una lectura real a Meta (contestó `TIER_2K`). Sin probar con un aviso real.
+- **Cómo pedírselo a Dali:** «¿Por qué mi campaña va tan lento?»
+
 ### W1 · Salud del envío en el Diagnóstico y en Dali
 - `health_status` del número y, si la queja es de una plantilla, de esa plantilla. Dice en qué parte está el bloqueo: número, plantilla, cuenta, empresa o app, con motivo y solución de Meta.
 - Se traduce a palabras sencillas. Los avisos de llamadas SIP se ignoran: no afectan los mensajes.
@@ -315,6 +349,15 @@ Leído en el código el 30/12/2026, sin simular fallas:
 | T-D23 | ¿Botón «Preguntar a Dali» en el Probador? | Sí, solo si el chat de soporte está prendido |
 | T-D24 | Si el entrenador y Dali no coinciden, ¿cuál vale? | Lo comprobado sin IA; si nada está comprobado, se dice que es lo más probable |
 | T-D25 | ¿Revisar las demás integraciones (I0, I1)? | Sí, después de C0; primero webhooks y ERP con el CRM |
+| T-D26 | Si la empresa tiene varios números, ¿el tope diario se reparte entre todos? | Sí: es como lo cuenta Meta |
+| T-D27 | Al importar un teléfono de 10 dígitos sin lada, ¿qué se hace? | Agregar +52 si la cuenta es de México; si no se sabe, rechazarlo y decir por qué |
+| T-D28 | ¿Avisarnos cuando haya un módulo nuevo que Dali no conoce? | Sí: una prueba que falle si hay una tabla, canal o integración nueva que no esté en su lista ni marcada como «no aplica» |
+
+### Cuando el sistema crece (T-D28)
+
+- **Se actualiza solo:** el código. Dali lo busca y lo lee en la versión instalada al momento de investigar.
+- **No se actualiza solo:** las tablas que puede consultar, las revisiones por módulo, la lista de lo que hace un agente IA y las guías. Hoy se avisa si algo de su lista desaparece, no si aparece algo nuevo.
+- **Regla propuesta:** un módulo se termina con sus tablas en la lista de Dali, su revisión y su guía. Como las pruebas no corren solas en GitHub, hay que correrlas antes de cada PR.
 
 ## 12. Límites
 

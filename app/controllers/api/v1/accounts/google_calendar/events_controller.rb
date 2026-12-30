@@ -3,15 +3,16 @@ class Api::V1::Accounts::GoogleCalendar::EventsController < Api::V1::Accounts::B
 
   def index
     enabled_ids = @integration.enabled_calendar_ids.presence || ['primary']
-    events = if enabled_ids.size == 1
-               calendar_service.list_events(calendar_id: enabled_ids.first, time_min: time_min, time_max: time_max)
-                               .map { |e| e.merge('calendarId' => enabled_ids.first) }
-             else
-               calendar_service.list_events_for_calendars(calendar_ids: enabled_ids, time_min: time_min, time_max: time_max)
-             end
-    render json: { events: events, google_email: @integration.google_email }
+    failed = {}
+    events = calendar_service.list_events_for_calendars(calendar_ids: enabled_ids, time_min: time_min, time_max: time_max) do |id, error|
+      failed[id] = error
+    end
+    raise failed.values.first if failed.size == enabled_ids.size
+
+    Support::ResourceStatus.ok!('google', @integration.id)
+    render json: { events: events, google_email: @integration.google_email, failed_calendars: failed.keys }
   rescue StandardError => e
-    render json: { error: e.message }, status: :unprocessable_entity
+    render_google_failure(e)
   end
 
   def create
@@ -69,6 +70,13 @@ class Api::V1::Accounts::GoogleCalendar::EventsController < Api::V1::Accounts::B
   end
 
   private
+
+  # GO0: la pantalla dice qué pasó y Dali también lo sabe (Support::Checks::Calendar).
+  def render_google_failure(error)
+    Support::ResourceStatus.error!('google', @integration.id, error.message)
+    render json: { error: error.message, reason: GoogleErrorReason.kind(error.message) || :other, google_email: @integration.google_email },
+           status: :unprocessable_entity
+  end
 
   def delete_options(target)
     target.merge(scope: params[:scope], notify: params[:notify].to_s != 'false')

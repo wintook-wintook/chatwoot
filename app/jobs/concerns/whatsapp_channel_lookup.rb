@@ -30,6 +30,13 @@ module WhatsappChannelLookup
     find_channel_by_url_param(params)
   end
 
+  # Las bandejas de una cuenta de WhatsApp (entry.id): los avisos de la cuenta y sus plantillas no traen el número.
+  def find_channels_by_waba(waba_id)
+    return [] if waba_id.blank?
+
+    Channel::Whatsapp.where(provider: 'whatsapp_cloud').where("provider_config->>'business_account_id' = ?", waba_id.to_s).to_a
+  end
+
   def get_channel_from_wb_payload(wb_params)
     phone_number = "+#{wb_params[:entry].first[:changes].first.dig(:value, :metadata, :display_phone_number)}"
     phone_number_id = wb_params[:entry].first[:changes].first.dig(:value, :metadata, :phone_number_id)

@@ -36,7 +36,8 @@ RSpec.describe Whatsapp::HealthCheckService do
     stub_request(:get, %r{#{graph}/waba1/subscribed_apps}).to_return(json(data: apps))
     stub_request(:get, %r{#{graph}/app1/subscriptions})
       .to_return(json(data: [{ object: 'whatsapp_business_account', callback_url: callback || here }]))
-    phone = { status: 'CONNECTED', quality_rating: 'GREEN', name_status: 'APPROVED', verified_name: 'Kontrolya', messaging_limit_tier: 'TIER_1K' }
+    phone = { status: 'CONNECTED', quality_rating: 'GREEN', name_status: 'APPROVED', verified_name: 'Kontrolya',
+              whatsapp_business_manager_messaging_limit: 'TIER_2K' }
     stub_request(:get, %r{#{graph}/ph1\?}).to_return(json(phone.merge(number)))
     stub_request(:get, %r{#{graph}/waba1\?}).to_return(json(account_review_status: 'APPROVED'))
   end
@@ -58,7 +59,7 @@ RSpec.describe Whatsapp::HealthCheckService do
     result = checks
     expect(result.values.pluck(:status).uniq).to eq(['ok'])
     expect(result['token'][:detail]).to eq('Es permanente.')
-    expect(result['limit'][:title]).to include('1 000')
+    expect(result['limit'][:title]).to include('2 000')
     expect(result['number'][:title]).to include('alta')
   end
 

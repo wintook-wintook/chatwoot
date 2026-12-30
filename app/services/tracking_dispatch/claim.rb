@@ -40,6 +40,9 @@ class TrackingDispatch::Claim
     claimed.map { |id, _inbox_id| [id, TrackingDispatch.token(@now)] }
   end
 
+  # Lo que le queda del día a un número según Meta. Lo lee también Dali para explicar una campaña que espera.
+  def self.day_remaining(inbox) = new.send(:day_remaining, inbox)
+
   private
 
   def due_scope

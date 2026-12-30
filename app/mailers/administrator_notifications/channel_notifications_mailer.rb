@@ -55,7 +55,8 @@ class AdministratorNotifications::ChannelNotificationsMailer < ApplicationMailer
     @action_url ||= "#{ENV.fetch('FRONTEND_URL', nil)}/app/accounts/#{resource.account.id}/contacts"
     @meta = {}
     @meta['failed_contacts'] = resource.total_records - resource.processed_records
-    @meta['imported_contacts'] = resource.processed_records
+    # Las repetidas en el archivo no son contactos.
+    @meta['imported_contacts'] = resource.processed_records - resource.duplicated_records.to_i
     send_mail_with_liquid(to: admin_emails, subject: subject) and return
   end
 

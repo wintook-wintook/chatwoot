@@ -105,6 +105,8 @@ class Support::Checks::Knowledge
   end
 
   def file_action(item)
+    known = GoogleErrorReason.action(item.config.to_h['last_error_kind'])
+    return known if known
     return 'Vuelve a darle «Sincronizar ahora».' unless FILE_SOURCES.include?(item.source_type)
 
     'Revisa que el archivo siga compartido con la cuenta de Google conectada y que la liga sea la correcta; luego «Sincronizar ahora».'
@@ -138,7 +140,8 @@ class Support::Checks::Knowledge
 
     finding('knowledge.source.live_error', 'warn', "La hoja en vivo «#{item.name}» no se pudo leer desde el #{at(status['first_error_at'])}",
             detail: "Tu agente usa la última foto (#{synced_text(item)}). Error: #{status['error']}", where: where,
-            action: 'Revisa que la hoja siga compartida con la cuenta de Google conectada.')
+            action: GoogleErrorReason.action(GoogleErrorReason.kind(status['error'])) ||
+                    'Revisa que la hoja siga compartida con la cuenta de Google conectada.')
   end
 
   def synced_text(item) = item.last_synced_at ? "sincronizada el #{at(item.last_synced_at)}" : 'sin sincronizar'

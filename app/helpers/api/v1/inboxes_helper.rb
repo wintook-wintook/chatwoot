@@ -34,7 +34,7 @@ module Api::V1::InboxesHelper
     smtp = Net::SMTP.new(channel_data[:smtp_address], channel_data[:smtp_port])
 
     set_smtp_encryption(channel_data, smtp)
-    check_smtp_connection(channel_data, smtp)
+    SmtpErrorReason.explain(channel_data) { check_smtp_connection(channel_data, smtp) }
   end
 
   def check_imap_connection(channel_data)
