@@ -1,5 +1,5 @@
 require 'rails_helper'
-require_relative(ENV['BENCH_SET'] == '2' ? 'platica_casos_2' : 'platica_casos')
+require_relative ['platica_casos', ENV['BENCH_SET'].presence].compact.join('_') # BENCH_SET: 2 o 3
 
 # Banco «Dali investiga en la plática» · I6: el recorrido completo del chat (Dali, investigación y la respuesta que llega). No es *_spec.
 #   Ensayar (IA simulada, no gasta):  rspec spec/bench/soporte/platica_bench.rb
@@ -229,6 +229,9 @@ RSpec.describe 'Banco plática' do # rubocop:disable RSpec/DescribeClass, RSpec/
       skip 'tope de gasto' if real && !PlaticaBench.room?
       with_bug(item[:bug] || {}) do
         instance_exec(&item[:setup])
+        # Una regla que el sistema no aceptaría hace una queja que no puede existir (pasó con «empieza con»).
+        raise 'regla imposible' unless account.automation_rules.all? { |rule| AutomationRules::ConditionValidationService.new(rule).perform }
+
         user = person(item[:role])
         chat = portal.portal_chats.create!(visitor_key: "u#{user.id}", user_id: user.id)
         started = Time.current

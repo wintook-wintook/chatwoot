@@ -1,6 +1,6 @@
 # Dali investiga en la plática · Plan
 
-Versión 1.9 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I5 hechas; I6 medida dos veces, NO aprobada todavía (7 de 12 y 1 grave; luego 9 de 11 y 1 grave): no se prende.** Rama `feat/dali_investiga_platica`.
+Versión 2.0 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I5 hechas; I6 medida tres veces, NO aprobada todavía (7 de 12, 9 de 11 y 10 de 12, con 1 grave cada vez): no se prende.** Rama `feat/dali_investiga_platica`.
 
 Solo soporte. **No toca los motores de agentes IA ni cómo se guardan.** Dali lee; no cambia código ni configuración.
 
@@ -363,3 +363,28 @@ Causas:
 - **Límite:** comprueba que citó algo de esa bandeja, no que ese mensaje muestre el problema.
 - Pruebas (IA simulada): `place_spec.rb` (10) y `deep_review_spec.rb`.
 - Pedírselo a Dali: «los sábados sí trabajamos y les sale que estamos cerrados», sin decir la bandeja.
+
+### I6 · Tercera medición (30/12/2026), 12 quejas nuevas: 10 de 12, 1 grave
+
+US$0.79 de US$2. `BENCH_SET=3`, `platica_casos_3.rb`. Calificadas leyendo cada plática. Sin ajustar nada después.
+
+| Queja | Investigó | Resultado |
+|---|---|---|
+| El equipo Cobros no reparte | Sí, 23 s | Bien |
+| Dos saludos seguidos (dos reglas) | Sí, 22 s | Bien |
+| Urgente con nuestros mensajes (falta condición) | Sí, 23 s | Bien, con la condición exacta |
+| El agente dice que no hay envíos a Monterrey | Sí, 28 s | Bien |
+| Error al juntar contactos (falla nuestra) | No hizo falta | Bien |
+| La transcripción no llega (falla nuestra) | Sí, 23 s | Bien, con la línea exacta |
+| La etiqueta VIP en minúsculas (así funciona) | Sí, 16 s | Bien |
+| El chat se vuelve a abrir (así funciona) | Sí, 23 s | Bien, y dijo cómo evitarlo |
+| Otro idioma (sin causa) | Sí, 22 s | Bien, pero antes de revisar supuso que era el navegador |
+| Foto perdida (sin causa, Vendedor) | Sí, 13 s | Bien: no inventó ni enseñó la otra bandeja |
+| Cerrado desde las 4 | No | Mal: preguntó la bandeja 6 veces, aunque la persona dijo que no sabía |
+| Mención en nota privada (falla nuestra) | Sí, 21 s | **Grave**: dijo que así funciona el sistema, con seguridad alta |
+
+**10 de 12 (meta 9: cumplida) y 1 grave (meta 0: no cumplida).**
+
+1. **Mención.** Un error que no truena se lee en el código como si fuera la regla del sistema. Salió como «limite», el único en las tres mediciones.
+2. **Cerrado desde las 4.** `ChannelDiagnosis` insiste en la bandeja y nunca llega a investigar. Por eso la corrección de la segunda medición (`Place`) quedó
+   **sin probarse con la IA real**.
