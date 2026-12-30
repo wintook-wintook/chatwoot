@@ -446,3 +446,11 @@ US$1.06 de US$2. `BENCH_SET=4`, `platica_casos_4.rb`. Calificadas leyendo cada p
 simulada.
 
 **Cómo pedírselo a Dali:** «dame los detalles de mi canal», «¿mi WhatsApp está funcionando?». Para la conexión: preguntar y apagar la red un momento.
+
+### I7 · Primera lectura de pláticas reales (30/12/2026)
+2 pláticas de una sola persona, 11 mensajes suyos y ninguna investigación a fondo: **no alcanza para calificar la prueba**. Los botones «Canal 1 / Canal 2» y mandar a Super Admin ya estaban corregidos (PR #328).
+
+**Error nuevo, corregido en `fix/dali_agentes_en_ejecucion`:** a «¿qué agentes IA tengo en ejecución?» contestó «33», que son todos los que existen. La lista de `mi_cuenta` no decía si trabajan.
+- `Support::AgentsAtWork`: trabaja si atiende una bandeja, lleva conversaciones en curso o lo usa una campaña en curso. No cuentan las pláticas ni la bandeja del Probador. Las bandejas que la persona no ve se cuentan sin nombrarlas.
+- La lista trae los dos totales y primero los que trabajan. En esa empresa: 33 existen, 3 trabajan. Solo lee; no toca los motores.
+- **Prueba:** `account_facts_spec`. **Pregúntale:** «¿qué agentes IA tengo en ejecución?». Falta verlo con la IA real.

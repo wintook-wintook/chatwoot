@@ -168,9 +168,19 @@ class Support::AccountFacts
     raise ArgumentError, 'Su rol no entra a Agentes IA: que lo pida al Administrador.' unless @grant.allowed?('ai_agents')
 
     scope = @account.tracking_templates.listable.where(archived_at: nil).order(:name)
-    return listed(scope) { |agent| { id: agent.id, nombre: agent.name, motor: agent.engine } }.merge(donde: 'Agentes IA › Agentes') unless name
+    return agents_list(scope) unless name
 
-    agent_detail(find_one(scope, name, 'el agente IA'))
+    agent = find_one(scope, name, 'el agente IA')
+    agent_detail(agent).merge(Support::AgentsAtWork.new(@account, scope.where(id: agent.id), inboxes: inboxes).of(agent))
+  end
+
+  # Existir no es estar trabajando: van los dos totales y, primero, los que trabajan.
+  def agents_list(scope)
+    work = Support::AgentsAtWork.new(@account, scope, inboxes: inboxes)
+    ids = scope.pluck(:id).partition { |id| work.ids.include?(id) }.flatten
+    listed(scope.reorder(nil).in_order_of(:id, ids)) { |agent| { id: agent.id, nombre: agent.name, motor: agent.engine }.merge(work.of(agent)) }
+      .merge(trabajando: work.ids.size, donde: 'Agentes IA › Agentes',
+             nota: '«total» son los que existen; en ejecución, activos o trabajando son solo los de «trabajando» (trabaja: sí).')
   end
 
   # rubocop:disable Metrics/AbcSize -- fichas: una línea por dato, sin lógica
