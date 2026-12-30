@@ -41,6 +41,9 @@ class Support::Checks::Knowledge
 
   private
 
+  # GO2: para preguntarle a Google por el archivo, con la conexión de quien pregunta.
+  def my_google = UserCalendarIntegration.find_by(account_id: @account.id, user_id: @user.id)
+
   def synced
     finding('knowledge.ok', 'ok', 'Tus fuentes están sincronizadas',
             detail: 'Solo dice que se leen bien; no que tu agente las tenga elegidas ni que traigan ese dato.')
@@ -53,7 +56,11 @@ class Support::Checks::Knowledge
   def one(value)
     like = "%#{ActiveRecord::Base.sanitize_sql_like(value.to_s)}%"
     if (item = sources.where('name ILIKE ?', like).first)
-      findings = source_findings(item).presence || [finding('knowledge.source.ok', 'ok', "«#{item.name}» está al día", detail: synced_text(item))]
+      findings = source_findings(item) + Support::Checks::GoogleFile.new(item, integration: my_google, zone: @zone).findings
+      if findings.none?(&:problem?)
+        findings = [finding('knowledge.source.ok', 'ok', "«#{item.name}» está al día", detail: synced_text(item)),
+                    *findings]
+      end
       return Support::Report.new(check: 'knowledge', target: "Fuente «#{item.name}»", findings: findings)
     end
     conn = connections.where('name ILIKE ?', like).first || raise(ArgumentError, 'No encontré esa fuente ni esa conexión.')

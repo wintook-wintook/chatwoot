@@ -6,6 +6,9 @@ RSpec.describe Support::Checks::Calendar do
   let(:agent) { create(:user, account: account, role: :agent, name: 'Pedro') }
   let(:check) { described_class.new(account: account, user: agent, grant: Access::Grant.for(account.account_users.find_by(user: agent))) }
 
+  # Lo que contesta Google se prueba en google_live_spec.
+  before { allow(Support::GoogleLive).to receive(:new).and_return(instance_double(Support::GoogleLive, calendars: [], shared: nil)) }
+
   def codes(report) = report.findings.map(&:code)
 
   def meeting!(title, **attrs)

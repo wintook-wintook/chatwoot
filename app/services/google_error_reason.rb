@@ -33,8 +33,12 @@ module GoogleErrorReason
              'Revisa la llave y el saldo de OpenAI (Ajustes › Integraciones) y sincroniza de nuevo.']
   }.freeze
 
+  # De quién es: :yours (tu conexión o tu archivo), :google o :ours. Lo nuestro se levanta como caso.
+  OWNERS = { limit: :google, down: :google, ours: :ours }.freeze
+
   module_function
 
+  def owner(kind) = kind && OWNERS.fetch(kind.to_sym, :yours)
   def kind(error) = KINDS.find { |_kind, pattern| error.to_s.match?(pattern) }&.first
   def text(kind) = TEXTS[kind&.to_sym]&.first
   def action(kind) = TEXTS[kind&.to_sym]&.last

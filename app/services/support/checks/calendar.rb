@@ -3,8 +3,8 @@
 #   Support::Checks::Calendar.new(account:, user:, grant:, zone:).call                      → tu conexión y tus tareas
 #   …call(meeting: 'Visita a Acme')                                                         → una tarea agendada a fondo
 #   …call(coworker: 'Ana')                                                                  → por qué no ves su calendario
-# Todo con lo que ya guarda el sistema (sync_status / sync_error de cada tarea, la conexión de cada quien); no llama a
-# Google. Qué compartió cada compañero lo decide Google: se dice cómo pedirlo, no se adivina.
+# Las tareas, con lo que ya guarda el sistema (sync_status / sync_error). La conexión, los calendarios y lo que compartió un compañero se le
+# preguntan a Google en ese momento, solo para leer y con la conexión de quien pregunta (GO2, Support::GoogleLive).
 class Support::Checks::Calendar
   RECENT = 30.days
   STUCK = 15.minutes
@@ -29,7 +29,7 @@ class Support::Checks::Calendar
     return report('Tarea agendada', meeting_findings(find_meeting(meeting))) if meeting.present?
     return report('Calendario de tu compañero', coworker_findings(find_coworker(coworker))) if coworker.present?
 
-    report('Tu calendario', [feature_finding, connection_finding, *push_finding, *meetings_findings].compact)
+    report('Tu calendario', [feature_finding, connection_finding, *google_findings, *push_finding, *meetings_findings].compact)
   end
 
   private
@@ -38,6 +38,7 @@ class Support::Checks::Calendar
   def at(time) = time.in_time_zone(@zone).strftime('%d/%m a las %H:%M')
   def integration_of(user) = UserCalendarIntegration.find_by(account_id: @account.id, user_id: user.id)
   def mine = @mine ||= integration_of(@user)
+  def live = @live ||= Support::GoogleLive.new(mine)
   def feature? = @account.feature_enabled?('google_calendar')
 
   def feature_finding
@@ -57,8 +58,11 @@ class Support::Checks::Calendar
             action: 'Conéctalo con «Conectar cuenta de Google».', where: WHERE)
   end
 
-  # GO0: lo último que contestó Google al abrir el calendario (lo guarda la pantalla).
+  def google_findings = feature? && mine ? Support::Checks::GoogleCalendars.new(mine, live.calendars).findings : []
+
+  # GO0 y GO2: lo que Google acaba de contestar (o contestó al abrir el calendario).
   def google_failing
+    live.calendars
     status = Support::ResourceStatus.read('google', mine.id)
     return unless status && status['last_error_at'].to_s > status['last_ok_at'].to_s
 
@@ -178,11 +182,18 @@ class Support::Checks::Calendar
                       action: 'Pídele que lo conecte en Agenda › Calendario.')]
     end
 
-    [finding('calendar.coworker.sharing', 'unknown', "Lo que ves de #{user.name} lo decide lo que te compartió en Google",
-             detail: "Se consulta su calendario (#{theirs.google_email}) con tu cuenta (#{mine.google_email}). Si no lo ves o lo " \
-                     'ves sin títulos, no te lo ha compartido o solo te compartió «ver si está libre».',
-             action: "Pídele a #{user.name} que te lo comparta desde «Compartir mi calendario» (para agendarle: «Hacer cambios»).",
-             where: WHERE)]
+    seen = live.shared(theirs.google_email)
+    return [google_failing || sharing_finding(user, theirs)] unless seen
+
+    [Support::Checks::GoogleCalendars.shared(user, seen)]
+  end
+
+  def sharing_finding(user, theirs)
+    finding('calendar.coworker.sharing', 'unknown', "Lo que ves de #{user.name} lo decide lo que te compartió en Google",
+            detail: "Se consulta su calendario (#{theirs.google_email}) con tu cuenta (#{mine.google_email}). Si no lo ves o lo " \
+                    'ves sin títulos, no te lo ha compartido o solo te compartió «ver si está libre».',
+            action: "Pídele a #{user.name} que te lo comparta desde «Compartir mi calendario» (para agendarle: «Hacer cambios»).",
+            where: WHERE)
   end
 
   def finding(code, status, title, **opts) = Support::Finding.new(code: code, status: status, title: title, **opts.slice(:detail, :action, :where))
