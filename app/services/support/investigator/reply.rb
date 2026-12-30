@@ -1,6 +1,7 @@
 # Dali investiga en la plática · I3 (docs/dali_investiga_en_la_platica_plan.md D1 y D8): con lo que concluyó, ¿contesta Dali o una persona?
 #   Support::Investigator::Reply.new(investigation).call → Answer(kind, content, ticket, choices)
-#     answer   la causa y qué hacer. Solo si está comprobada, con seguridad alta y el texto se puede mandar sin que nadie lo lea
+#     answer   la causa y qué hacer. Solo si está comprobada, con seguridad alta y el texto se puede mandar sin que nadie lo lea. Que el sistema
+#              «no hace eso» (limite) lo dice una persona
 #     fault    es falla nuestra comprobada: texto fijo y su caso «Falla nuestra», donde queda a quién avisarle
 #     person   todo lo demás, también si no terminó o tardó de más (late): caso del cliente con lo ya revisado. Según el Centro de ayuda
 #              (community['deep_review']['no_cause']), se levanta solo ('raise') o se le pregunta antes ('ask')
@@ -10,8 +11,9 @@
 # result['respuesta']. No manda nada: eso es de Support::Investigator::Delivery.
 class Support::Investigator::Reply
   Answer = Struct.new(:kind, :content, :ticket, :choices)
-  PROVEN = %w[configuracion conocimiento limite esperado].freeze
-  NOTHING_TO_FIX = %w[limite esperado].freeze # «Ya quedó» no aplica
+  # «limite» no: un error nuestro que no truena se lee en el código como si fuera la regla del sistema (la mención en una nota privada, I6).
+  PROVEN = %w[configuracion conocimiento esperado].freeze
+  NOTHING_TO_FIX = %w[esperado].freeze # «Ya quedó» no aplica
   DISCARDED_MAX = 3
 
   def initialize(investigation)

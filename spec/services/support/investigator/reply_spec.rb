@@ -32,7 +32,7 @@ RSpec.describe Support::Investigator::Reply do
   def reply(...) = described_class.new(finished(...)).call
 
   it 'lo comprobado lo contesta Dali, con lo que descartó en una línea y sin levantar un caso' do
-    %w[configuracion conocimiento limite esperado].each do |verdict|
+    %w[configuracion conocimiento esperado].each do |verdict|
       stub_const('SupportInvestigation::CHAT_PER_PERSON', 9)
       answer = reply(verdict)
       expect(answer).to have_attributes(kind: 'answer', ticket: nil, content: <<~TEXT.strip)
@@ -43,6 +43,13 @@ RSpec.describe Support::Investigator::Reply do
     end
     expect(CaseTicket.count).to eq(0)
     expect(session.reload).to be_open
+  end
+
+  it 'que el sistema «no hace eso» lo dice una persona: puede ser un error nuestro' do
+    answer = reply('limite', para_el_cliente: 'Las menciones en notas privadas no generan avisos.')
+    expect(answer).to have_attributes(kind: 'person', ticket: be_present)
+    expect(answer.content).not_to include('menciones')
+    expect(notes).to include('NOTA-INTERNA')
   end
 
   it 'que falló el proveedor solo lo dice si la consulta en vivo lo vio' do

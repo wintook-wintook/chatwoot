@@ -247,6 +247,18 @@ RSpec.describe PortalCommunity::DeepReview do
       end
     end
 
+    it 'pregunta cuál bandeja una sola vez; si no sabe, revisa todas e investiga lo que contó' do
+      %w[Mostrador Ventas].each { |name| create(:inbox, account: acme, name: name) }
+      replies.push(call('diagnosticar_canal'))
+      expect(ask('desde las 4 les sale que ya cerramos').choices).to eq(%w[Mostrador Ventas])
+      replies.push(say('¿Es WhatsApp o correo?'))
+      ask('entre semana')
+      replies.push(call('diagnosticar_canal'), say('Tus canales están bien.'), judge)
+      expect(ask('no sé en cuál').support_investigation).to be_present
+      expect(investigation.support_session.problem).to eq('desde las 4 les sale que ya cerramos')
+      expect(investigation.support_session.checks.pluck('check')).to include('channel', 'message')
+    end
+
     describe 'lo que promete' do
       it 'se cumple: si dice que lo va a investigar, empieza' do
         answers('Todo está bien.', judge(concrete: false), question: 'algo no jala')

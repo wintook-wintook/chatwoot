@@ -87,6 +87,8 @@ class Support::Investigator::Brief
         nadie tiene que cambiar nada.
       - codigo: SOLO con una prueba: un error guardado en una línea nuestra que dejó sin respuesta ese mensaje (cita tabla support_internal_errors
         y su id), o la configuración sana, el agente sí sabe hacerlo y citas el archivo y la línea que producen el síntoma.
+      - Antes de decir limite o esperado, compara lo que hace el código con lo que dicen sus comentarios, sus nombres y los textos de la pantalla. Si
+        hace lo contrario, no es una regla del sistema: es codigo, y cita esa línea.
       - ia: la indicación está bien escrita y la IA a veces no la sigue. SOLO después de agent_repeat. fallas_al_repetir: en cuántas de las 3 se
         repitió la queja (null si no repetiste). que_hacer: qué indicación reforzar en el agente.
       - Que la IA haya contestado mal una vez NO es error del código: si no puedes explicarlo, es sin_confirmar.

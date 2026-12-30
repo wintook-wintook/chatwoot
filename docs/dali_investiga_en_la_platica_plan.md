@@ -1,6 +1,6 @@
 # Dali investiga en la plática · Plan
 
-Versión 2.0 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I5 hechas; I6 medida tres veces, NO aprobada todavía (7 de 12, 9 de 11 y 10 de 12, con 1 grave cada vez): no se prende.** Rama `feat/dali_investiga_platica`.
+Versión 2.1 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I5 hechas; I6 medida tres veces, NO aprobada todavía (7 de 12, 9 de 11 y 10 de 12, con 1 grave cada vez): no se prende.** Rama `feat/dali_investiga_platica`.
 
 Solo soporte. **No toca los motores de agentes IA ni cómo se guardan.** Dali lee; no cambia código ni configuración.
 
@@ -388,3 +388,15 @@ US$0.79 de US$2. `BENCH_SET=3`, `platica_casos_3.rb`. Calificadas leyendo cada p
 1. **Mención.** Un error que no truena se lee en el código como si fuera la regla del sistema. Salió como «limite», el único en las tres mediciones.
 2. **Cerrado desde las 4.** `ChannelDiagnosis` insiste en la bandeja y nunca llega a investigar. Por eso la corrección de la segunda medición (`Place`) quedó
    **sin probarse con la IA real**.
+
+### I6 · Corrección de la tercera medición (30/12/2026), sin gastar; falta medirla con la IA real
+
+- **«El sistema no hace eso» (`limite`) lo dice una persona**, con la nota de lo investigado (`Reply::PROVEN`). Cambia D1. En las tres mediciones salió una vez, y
+  era el error.
+- Al investigador se le pide comparar lo que hace el código con sus comentarios, nombres y textos antes de decir «limite» o «esperado»: si hace lo contrario,
+  es falla nuestra. Es una indicación, no una comprobación.
+- **La bandeja se pregunta una vez.** Si la misma pregunta ya está en las últimas 3 respuestas de Dali, revisa todas, con lo que la persona contó antes de
+  que se le preguntara (`DaliToolRunner#check_every_channel`), y de ahí investiga si no hay causa.
+- **Riesgo que queda:** un error que no truena todavía puede salir como «esperado», y eso sí le llega al cliente.
+- Pruebas (IA simulada): `reply_spec.rb` y `deep_review_spec.rb`.
+- Pedírselo a Dali: «cerramos a las 7 y desde las 4 les sale que ya cerramos» y, si pregunta, «no sé en cuál».

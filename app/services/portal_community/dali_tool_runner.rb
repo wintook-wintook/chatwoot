@@ -3,6 +3,7 @@
 # modelo ya no escribe nada en ese turno. Las que consultan su cuenta: PortalCommunity::DaliAccountTools.
 module PortalCommunity::DaliToolRunner
   MAX_OPTIONS = 4 # botones de una aclaración
+  ASKED_AGAIN = 3 # respuestas atrás en que se busca la misma pregunta
   REVIEWS = { 'diagnosticar_canal' => :diagnose_channel, 'revisar_conversacion' => :review_conversation,
               'investigar_a_fondo' => :investigate }.freeze
 
@@ -91,8 +92,25 @@ module PortalCommunity::DaliToolRunner
                                                                        checks: step[:checks], inbox: step[:inbox].id.to_s)
     end
 
-    result = step[:error] ? step : ask_with(step[:ask], step[:choices])
+    asked = asked_before(step[:ask])
+    return check_every_channel(call, args, tools, choices, asked) if asked
+
+    result = step[:error] ? step : ask_with(*step.values_at(:ask, :choices))
     { role: 'tool', tool_call_id: call['id'], content: result.to_json }
+  end
+
+  # La misma pregunta, si ya se le hizo hace poco: no supo contestarla. Con «no sé en cuál» se la hacía hasta 6 veces (I6).
+  def asked_before(question)
+    return if question.blank?
+
+    @chat.company_messages.where(role: 'assistant').reorder(id: :desc).limit(ASKED_AGAIN).find { |message| message.content == question }
+  end
+
+  # No sabe cuál: se revisan todas, por lo que contó antes de que se le preguntara.
+  def check_every_channel(call, args, tools, choices, asked)
+    told = @chat.company_messages.where(role: 'user', id: ...asked.id).reorder(:id).last&.content.presence || @question_text
+    symptoms = PortalCommunity::ChannelDiagnosis::SYMPTOMS
+    check_now(call, tools, choices, told.squish.truncate(300), checks: symptoms.fetch(args['sintoma'].to_s, symptoms['todo']).last)
   end
 
   # Después de revisarlo, el botón para probarlo de ida y vuelta.
