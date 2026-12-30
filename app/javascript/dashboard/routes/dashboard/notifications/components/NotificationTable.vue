@@ -5,6 +5,9 @@ import EmptyState from 'dashboard/components/widgets/EmptyState.vue';
 import { dynamicTime } from 'shared/helpers/timeHelper';
 import { mapGetters } from 'vuex';
 
+// Los avisos de Dali no llevan número: es interno y a la persona no le dice nada.
+const NO_NUMBER = ['support_fault_fixed', 'support_answer_ready'];
+
 export default {
   components: {
     Thumbnail,
@@ -47,6 +50,7 @@ export default {
     assigneeOf(notification) {
       return notification.primary_actor?.meta?.assignee || null;
     },
+    hasNumber: ({ notification_type: type }) => !NO_NUMBER.includes(type),
     dynamicTime,
   },
 };
@@ -78,7 +82,10 @@ export default {
             <div
               class="overflow-hidden flex-view notification-contant--wrap whitespace-nowrap text-ellipsis"
             >
-              <h5 class="notification--title">
+              <h5
+                v-if="hasNumber(notificationItem)"
+                class="notification--title"
+              >
                 {{
                   `#${
                     notificationItem.primary_actor

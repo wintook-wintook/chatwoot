@@ -7,7 +7,9 @@ class Support::InvestigateJob < ApplicationJob
 
   def perform(investigation)
     investigate(investigation) if investigation.running?
-    Support::Investigator::Delivery.new(investigation).call if investigation.from_chat?
+    return if !investigation.from_chat? || Support::Investigator::Delivery.new(investigation).call
+
+    self.class.set(queue: :medium, wait: Support::Investigator::Delivery::RETRY).perform_later(investigation)
   end
 
   private

@@ -39,6 +39,7 @@
       "TASK_RECURRENCE_MISSED": "Una tarea que se repite sigue pendiente",
       "CONVERSATION_ESCALATION": "Conversación sin respuesta (escalamiento)",
       "SUPPORT_FAULT_FIXED": "Ya se corrigió una falla que te pasó",
+      "SUPPORT_ANSWER_READY": "Dali terminó de revisar lo que preguntaste",
       "SUPPORT_FAULT_RETURNED": "Volvió una falla y se reabrió su caso"
     },
     "MENU_ITEM": {

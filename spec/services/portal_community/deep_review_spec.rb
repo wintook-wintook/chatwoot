@@ -45,8 +45,8 @@ RSpec.describe PortalCommunity::DeepReview do
   def say(text) = { 'role' => 'assistant', 'content' => text }
 
   # Cada pregunta es otra petición: la plática se lee de nuevo.
-  def ask(text, channel: nil)
-    PortalCommunity::ChatReply.new(portal: portal, chat: PortalChat.find(chat.id), user: user, channel: channel).answer(text)
+  def ask(text)
+    PortalCommunity::ChatReply.new(portal: portal, chat: PortalChat.find(chat.id), user: user).answer(text)
   end
 
   def offered = sent.first[:tools].map { |tool| tool[:function][:name] }
@@ -194,12 +194,6 @@ RSpec.describe PortalCommunity::DeepReview do
       replies.push(call('investigar_a_fondo'), say('No encontré más.'))
       ask('¿y si lo revisas otra vez?')
       expect(SupportInvestigation.count).to eq(1)
-    end
-
-    it 'por WhatsApp todavía no' do
-      replies.push(say('Hola'))
-      ask('hola', channel: 'WhatsApp')
-      expect(offered).not_to include('investigar_a_fondo')
     end
 
     context 'when está apagado, como sale de fábrica' do

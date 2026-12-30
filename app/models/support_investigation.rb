@@ -17,6 +17,7 @@ class SupportInvestigation < ApplicationRecord
   belongs_to :support_session, optional: true # solo si salió de una plática
   belongs_to :requested_by, class_name: 'User', optional: true
   has_many :steps, class_name: 'SupportInvestigationStep', dependent: :delete_all, inverse_of: :support_investigation
+  has_many :notifications, as: :primary_actor, dependent: :delete_all
 
   validates :status, inclusion: { in: STATUSES }
   validates :case_ticket, presence: true, unless: :support_session
@@ -96,6 +97,9 @@ class SupportInvestigation < ApplicationRecord
 
   # La plática espera su respuesta. Con tope, por si el servidor se cayó a la mitad.
   def awaited? = from_chat? && delivered_at.nil? && created_at > STUCK_AFTER.ago
+
+  # Lo ve la persona en su campanita: nada de lo investigado.
+  def push_event_data = { id: id }
 
   def from_chat? = support_session_id.present?
 

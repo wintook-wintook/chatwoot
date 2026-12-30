@@ -3,5 +3,9 @@ class Support::InvestigationTimeoutJob < ApplicationJob
   queue_as :medium
   discard_on ActiveJob::DeserializationError
 
-  def perform(investigation) = Support::Investigator::Delivery.new(investigation).call(late: investigation.running?)
+  def perform(investigation)
+    return if Support::Investigator::Delivery.new(investigation).call(late: investigation.running?)
+
+    self.class.set(wait: Support::Investigator::Delivery::RETRY).perform_later(investigation)
+  end
 end

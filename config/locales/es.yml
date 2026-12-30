@@ -959,6 +959,8 @@ es:
         no_cause: 'Lo revisé a fondo y no pude confirmar la causa.'
         late: 'Revisarlo a fondo está tardando más de lo normal.'
         passed: 'Se lo pasé a una persona del equipo con todo lo que ya revisé. Te escribe a %{email}.'
+        passed_channel: 'Se lo pasé a una persona del equipo con todo lo que ya revisé. Te contesta por aquí o a tu correo (%{email}).'
+        team_note: "Dali terminó de revisar «%{problem}». No le escribió porque ya lo atiendes tú.\n\n%{text}"
         ask: '¿Se lo paso a una persona del equipo con todo lo que ya revisé?'
         no_person: 'No pude confirmar la causa y ahora no puedo pasárselo a una persona desde aquí. Inténtalo de nuevo más tarde.'
         unfinished: 'Dali empezó a investigar esto en la plática, pero no terminó. Puedes pedirla otra vez con «Investigar».'
@@ -1182,6 +1184,7 @@ es:
       case_meeting_participant: "Tarea agendada"
       task_recurrence_missed: "No se hizo «%{title}»"
       support_fault_fixed: "Ya se corrigió una falla que te pasó"
+      support_answer_ready: "Dali terminó de revisar lo que preguntaste"
       support_fault_returned: "Volvió una falla: se reabrió el caso %{folio}"
     calendar_event_reminder:
       body: "\"%{title}\" comienza en %{minutes} minutos"

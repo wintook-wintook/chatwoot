@@ -4,7 +4,8 @@
 #     fault    es falla nuestra comprobada: texto fijo y su caso «Falla nuestra», donde queda a quién avisarle
 #     person   todo lo demás, también si no terminó o tardó de más (late): caso del cliente con lo ya revisado. Según el Centro de ayuda
 #              (community['deep_review']['no_cause']), se levanta solo ('raise') o se le pregunta antes ('ask')
-#     silent   la persona ya cerró ese problema mientras se investigaba: no se le dice nada
+#     silent   la persona ya cerró ese problema mientras se investigaba, o ya lo atiende alguien (place: :quiet): no se le dice nada
+# place: :web, :channel (preguntó por WhatsApp, Telegram…) o :quiet.
 # Lo decide el código con el veredicto ya comprobado (Support::Investigator::Verdict), nunca el modelo. Llamarlo otra vez da lo mismo: queda en
 # result['respuesta']. No manda nada: eso es de Support::Investigator::Delivery.
 class Support::Investigator::Reply
@@ -18,10 +19,11 @@ class Support::Investigator::Reply
     @session = investigation.support_session
   end
 
-  def call(late: false)
+  def call(late: false, place: :web)
     @investigation.with_lock do
       @found = @investigation.result.to_h
       @late = late
+      @place = place
       saved = @found['respuesta']
       next Answer.new(saved['kind'], saved['content'], @investigation.case_ticket, saved['choices'].presence) if saved
 
@@ -74,12 +76,13 @@ class Support::Investigator::Reply
   end
 
   def person
+    return Answer.new('silent') if @place == :quiet
     return Answer.new('person', t(:no_person)) unless Support::Escalation.available?
     return ask_first if asks_first?
 
     ticket = Support::Escalation.new(@session).raise!
     Support::Investigator::CaseNote.attach(@session, ticket)
-    Answer.new('person', "#{reason} #{t(:passed, email: @session.user&.email)}", ticket)
+    Answer.new('person', "#{reason} #{t(@place == :channel ? :passed_channel : :passed, email: @session.user&.email)}", ticket)
   end
 
   def reason = t(@late ? :late : :no_cause)

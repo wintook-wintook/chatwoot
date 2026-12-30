@@ -24,9 +24,11 @@ module PortalCommunity::DaliDeepReview
 
   def deep_review? = @portal.deep_review_enabled?
 
+  def deep_notice = I18n.t('portal_community.chat.deep_review.started')
+
   # Aunque el modelo se quede sin contestar, la investigación ya va: hay que decirlo.
   def with_deep_notice(result)
-    notice = I18n.t('portal_community.chat.deep_review.started')
+    notice = deep_notice
     result.content = result.failed ? notice : "#{result.content}\n\n#{notice}"
     result.failed = nil
     result.answered = result.support = true

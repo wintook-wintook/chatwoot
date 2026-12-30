@@ -7,8 +7,6 @@
 class DaliChannels::Turn
   WINDOW = 10.minutes # mensajes seguidos que se contestan juntos
   MAX_PER_HOUR = 20   # por conversación: corta la plática entre dos bots
-  UNTIL = DaliChannels::Outbox::UNTIL
-  HANDED = DaliChannels::Outbox::HANDED
   # De quien no está vinculado lo decide el código (ChatAnswer solo contesta guías). «Agente IA» no es una persona.
   PERSON = /\b(?:hablar|platicar|comunic\w+|contactar|p[aá]s[ae]\w*|atiend\w+)\b.{0,25}
             \b(?:persona|alguien|humano|asesor\w*|ejecutiv\w+|agente(?!s?\s+ia\b))\b/ix
@@ -112,10 +110,13 @@ class DaliChannels::Turn
 
   # ---- qué preguntó: lo que mandó seguido y Dali no ha contestado ----
   def question
-    @question ||= incoming.where(id: (answered_until + 1)..@message.id)
-                          .where('created_at >= ? OR id = ?', [@message.created_at - WINDOW, resolved_at].compact.max, @message.id)
-                          .order(:id).reject { |message| code_in(message) }.filter_map { |message| message.content.presence }
-                          .map { |text| DaliChannels::Choices.resolve(text, offered) }.join("\n").truncate(@portal.chat_limit(:max_question))
+    @question ||= unanswered.reject { |message| code_in(message) }.filter_map { |message| message.content.presence }
+                            .map { |text| DaliChannels::Choices.resolve(text, offered) }.join("\n").truncate(@portal.chat_limit(:max_question))
+  end
+
+  def unanswered
+    since = [@message.created_at - WINDOW, team.resolved_at].compact.max
+    incoming.where(id: (team.answered_until + 1)..@message.id).where('created_at >= ? OR id = ?', since, @message.id).order(:id)
   end
 
   # Los botones de su última respuesta: «2» o el botón del canal es una de esas opciones.
@@ -125,31 +126,16 @@ class DaliChannels::Turn
 
   def newer? = incoming.where('id > ?', @message.id).any? { |message| code_in(message).nil? }
 
-  def answered_until = replies.maximum(Arel.sql("(additional_attributes ->> '#{UNTIL}')::bigint")).to_i
-
   def code_in(message) = PortalCommunity::ChannelLinker.code_in(message.content)
 
   def incoming = @conversation.messages.unscope(:order).incoming
 
-  def replies = @conversation.messages.unscope(:order).outgoing.where("additional_attributes ? '#{UNTIL}'")
-
   # ---- cuándo se calla ----
-  # D21: desde que alguien del equipo le escribe, o Dali lo pasó a una persona, hasta que se resuelve la conversación.
-  def with_person?
-    since = resolved_at || @conversation.created_at
-    team = @conversation.messages.unscope(:order).outgoing.where(private: false, sender_type: 'User').where('created_at > ?', since)
-                        .where("COALESCE(#{AiFollowUp.message_attr_sql('ai_agent')}, '') <> 'true'")
-    team.exists? || replies.where('created_at > ?', since).exists?(["additional_attributes ->> '#{HANDED}' = 'true'"])
-  end
-
-  def resolved_at
-    return @resolved_at if defined?(@resolved_at)
-
-    @resolved_at = ReportingEvent.where(conversation_id: @conversation.id, name: 'conversation_resolved').maximum(:created_at)
-  end
+  def with_person? = team.attending?
+  def team = @team ||= DaliChannels::Team.new(@conversation)
 
   # ---- topes ----
-  def too_many_replies? = replies.where('created_at > ?', 1.hour.ago).count >= MAX_PER_HOUR
+  def too_many_replies? = team.replies.where('created_at > ?', 1.hour.ago).count >= MAX_PER_HOUR
 
   def over_limit?
     limiter = PortalCommunity::Limiter

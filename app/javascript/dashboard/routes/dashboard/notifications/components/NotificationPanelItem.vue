@@ -2,6 +2,9 @@
 import Thumbnail from 'dashboard/components/widgets/Thumbnail.vue';
 import { dynamicTime } from 'shared/helpers/timeHelper';
 
+// Los avisos de Dali no llevan número: es interno y a la persona no le dice nada.
+const NO_NUMBER = ['support_fault_fixed', 'support_answer_ready'];
+
 export default {
   components: {
     Thumbnail,
@@ -13,6 +16,9 @@ export default {
     },
   },
   computed: {
+    hasNumber() {
+      return !NO_NUMBER.includes(this.notificationItem.notification_type);
+    },
     notificationAssignee() {
       const { primary_actor: primaryActor } = this.notificationItem;
       return primaryActor?.meta?.assignee;
@@ -58,7 +64,10 @@ export default {
         >
           <div class="flex justify-between">
             <div class="flex items-center">
-              <span class="font-bold text-slate-800 dark:text-slate-100">
+              <span
+                v-if="hasNumber"
+                class="font-bold text-slate-800 dark:text-slate-100"
+              >
                 {{
                   `#${
                     notificationItem.primary_actor

@@ -974,6 +974,8 @@ en:
         no_cause: 'I looked into it in depth and could not confirm the cause.'
         late: 'Looking into it in depth is taking longer than usual.'
         passed: 'I passed it to someone on the team with everything I already checked. They will write to you at %{email}.'
+        passed_channel: 'I passed it to someone on the team with everything I already checked. They will reply here or to your email (%{email}).'
+        team_note: "Dali finished checking «%{problem}». It did not write to them because you are already helping.\n\n%{text}"
         ask: 'Shall I pass it to someone on the team with everything I already checked?'
         no_person: 'I could not confirm the cause and I cannot pass it to a person from here right now. Please try again later.'
         unfinished: 'Dali started investigating this in the chat but did not finish. You can ask for it again with "Investigate".'
@@ -1197,6 +1199,7 @@ en:
       case_meeting_participant: "Scheduled task"
       task_recurrence_missed: "«%{title}» was not done"
       support_fault_fixed: "A failure you ran into has been fixed"
+      support_answer_ready: "Dali finished checking what you asked"
       support_fault_returned: "A failure is back: case %{folio} was reopened"
     calendar_event_reminder:
       body: "\"%{title}\" starts in %{minutes} minutes"

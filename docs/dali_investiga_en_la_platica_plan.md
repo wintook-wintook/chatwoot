@@ -1,6 +1,6 @@
 # Dali investiga en la plática · Plan
 
-Versión 1.4 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I4 hechas; sigue I5.** Rama `feat/dali_investiga_platica`.
+Versión 1.5 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I5 hechas; sigue I6 (gasta: pedir permiso).** Rama `feat/dali_investiga_platica`.
 
 Solo soporte. **No toca los motores de agentes IA ni cómo se guardan.** Dali lee; no cambia código ni configuración.
 
@@ -106,7 +106,7 @@ Al desplegar: migrar, `rails support:investigator:setup` y reiniciar Puma y Side
 | **I2** ✅ | Investigar una revisión sin caso, con permisos | Quien solo ve sus conversaciones no recibe nada de las demás; un administrador sí | No |
 | **I3** ✅ | Contestar solo o pasar a una persona | Los 5 renglones de la tabla de arriba, cada uno por su camino; nada interno se cuela | No |
 | **I4** ✅ | En el chat: «revisando a fondo», la respuesta llega sola, y los botones | Probado en navegador: cerrar, volver, escribir mientras, dos preguntas seguidas | No |
-| **I5** | Por WhatsApp y Telegram | Llega por donde preguntó; fuera de las 24 horas, por la campanita | No |
+| **I5** ✅ | Por WhatsApp y Telegram | Llega por donde preguntó; fuera de las 24 horas, por la campanita | No |
 | **I6** | Medir y ajustar | 12 quejas nuevas que nadie usó para ajustar | **Sí**: tope US$2, pidiendo permiso antes |
 | **I7** | Prender en desarrollo, con interruptor | Una semana de pláticas reales revisadas por una persona | Sí, con tope diario |
 
@@ -255,4 +255,29 @@ La opción vale solo para «no lo pude confirmar» a tiempo. Una falla nuestra c
 **Pruebas:** `deep_review_spec.rb` (17 casos), 3 de pantalla en `PortalChat.spec.js`, y en navegador real con el modelo simulado: cerrar y volver, preguntar otra
 cosa mientras, dos problemas seguidos, «Sigue igual», «Sí, pásala», oscuro, celular, y guardar la configuración.
 
-**Límites:** por WhatsApp y Telegram todavía no (I5). Que el modelo real pida la investigación cuando toca no se ha medido (I6).
+**Límites:** que el modelo real pida la investigación cuando toca no se ha medido (I6).
+
+### I5 · Por WhatsApp y Telegram (30/12/2026)
+
+**Qué se hizo.** Quien le pregunta a Dali por un canal también puede recibir la investigación a fondo. Es el mismo interruptor de I4 (pestaña «Investigar»), y
+vale lo mismo la opción de levantar el caso o preguntar antes.
+
+**Cómo funciona**
+
+| Al terminar | Qué pasa |
+|---|---|
+| Se le puede escribir | La respuesta llega por donde preguntó, con botones o con números |
+| Pasa a una persona | Se le dice por ahí, se levanta el caso y se deja una nota; el equipo sigue en esa conversación y Dali se calla |
+| Pasaron las 24 horas de WhatsApp, se desvinculó, apagaron la bandeja o el canal falló | Campanita «Dali terminó de revisar lo que preguntaste», que abre la respuesta en su chat del Centro de ayuda |
+| Alguien del equipo ya contestó en esa conversación | Dali no se mete: lo que encontró va como nota interna. No abre un caso, salvo que sea falla nuestra comprobada |
+| Ya no es de esa empresa | Nada |
+
+- Si Dali está contestando otra pregunta en esa conversación, la respuesta espera su turno (5 segundos y reintenta).
+- Solo para quien vinculó su usuario; a los demás Dali les contesta con las guías, como antes.
+- `Support::UserMailbox` y `DaliChannels::Team` salen de código que ya existía (aviso de falla corregida y turno del canal): se movió, no cambió.
+- Los avisos de Dali en la campanita ya no muestran un número interno («#275»).
+
+**Pruebas:** `channel_delivery_spec.rb`, 13 casos por Telegram y WhatsApp, y la campanita en navegador real (clic → su plática con los botones).
+
+**Límites:** no se ha probado con un WhatsApp ni un Telegram reales. `Notification::RemoveDuplicateNotificationJob` (ya existía) borra avisos anteriores de la
+misma persona comparando solo el número, no de qué es: uno de Dali #5 puede borrar uno de la conversación #5. Pendiente de decidir.

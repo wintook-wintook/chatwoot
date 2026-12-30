@@ -50,7 +50,11 @@ export default {
       // @tickets_cases Fase A — los tickets no tienen conversación: van a su detalle.
       // Agenda: participante de una tarea agendada → su «Mi día».
       // Ya se corrigió una falla que le pasó: su chat del Centro de ayuda.
-      if (primaryActorType === 'SupportFaultNotice') {
+      if (
+        ['SupportFaultNotice', 'SupportInvestigation'].includes(
+          primaryActorType
+        )
+      ) {
         const { url } = notification.meta || {};
         if (url) window.open(url, '_blank', 'noopener');
         return;

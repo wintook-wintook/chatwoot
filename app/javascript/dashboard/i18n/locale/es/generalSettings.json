@@ -140,6 +140,7 @@
       "case_rule_notice": "Aviso de regla",
       "client_task_update": "Tarea del cliente",
       "support_fault_fixed": "Falla corregida",
+      "support_answer_ready": "Dali te contestó",
       "support_fault_returned": "Falla que volvió"
     }
   },

@@ -255,6 +255,11 @@ class ActionCableConnector extends BaseActionCableConnector {
         key: 'AGENDA_PARTICIPANTS.TOAST',
         icon: 'checkmark-circle',
       },
+      // Dali terminó de investigar lo que preguntó por un canal.
+      support_answer_ready: {
+        key: 'AGENDA_PARTICIPANTS.TOAST',
+        icon: 'checkmark-circle',
+      },
       // Fallas conocidas — la falla de este caso volvió.
       support_fault_returned: {
         key: 'AGENDA_PARTICIPANTS.TOAST',

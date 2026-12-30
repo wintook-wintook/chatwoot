@@ -33,6 +33,7 @@ en:
         invite_check: 'If you want, I can check it directly in your account: open %{url} with your user, get a code under "Use on your channels" and send it to me here.'
         invite: 'So I can also check your account, link this channel: open %{url} with your user and get a code under "Use on your channels".'
         note: '%{name} asked to talk to a person. Case %{folio} was created. Dali will not reply here until you resolve the conversation.'
+        note_deep: 'Dali investigated what %{name} asked and did not finish or could not confirm the cause. Case %{folio} was created with what it checked. Dali will not reply here until you resolve the conversation.'
         linked:
           ok: 'Done, %{name}: now I know who you are. I am %{agent}, what should we check?'
           wrong: 'That code does not work: it was used, expired or has a typo. Get another one in the Help Center.'
@@ -75,6 +76,7 @@ en:
         full_chat: 'Full chat'
       deep_review: # PortalCommunity::DeepReview
         started: 'I am looking into it in more depth. I will answer right here in a couple of minutes; you can close the page and come back.'
+        started_channel: 'I am looking into it in more depth. I will answer here in a couple of minutes.'
       outcome: # PortalCommunity::SupportOutcome
         worked: 'It works now'
         still: 'Still the same'
