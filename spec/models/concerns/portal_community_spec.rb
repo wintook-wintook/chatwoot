@@ -15,7 +15,8 @@ RSpec.describe PortalCommunity do
   it 'viene apagada' do
     expect(portal.community).to eq('comments' => false, 'chat' => false, 'dali_learns' => false, 'moderation' => 'before',
                                    'chat_retries' => 1, 'agent_name' => 'Dali Soporte', 'case' => PortalCommunity::CASE_DEFAULTS,
-                                   'limits' => PortalCommunity::LIMIT_DEFAULTS)
+                                   'limits' => PortalCommunity::LIMIT_DEFAULTS,
+                                   'deep_review' => PortalCommunity::DeepReviewSettings::DEFAULTS)
     expect(portal.community_enabled?(:comments)).to be(false)
   end
 
@@ -24,7 +25,8 @@ RSpec.describe PortalCommunity do
     expect(turn_on(portal, comments: 'true', moderation: 'after')).to be(true)
     expect(portal.reload.community).to eq('comments' => true, 'chat' => false, 'dali_learns' => false, 'moderation' => 'after',
                                           'chat_retries' => 1, 'agent_name' => 'Dali Soporte', 'case' => PortalCommunity::CASE_DEFAULTS,
-                                          'limits' => PortalCommunity::LIMIT_DEFAULTS)
+                                          'limits' => PortalCommunity::LIMIT_DEFAULTS,
+                                          'deep_review' => PortalCommunity::DeepReviewSettings::DEFAULTS)
     expect(portal.config['allowed_locales']).to eq(%w[es en])
   end
 

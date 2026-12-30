@@ -73,6 +73,8 @@ en:
         title: 'Wants to talk to a person'
         note: 'In the Help center chat they asked for a person to help them.'
         full_chat: 'Full chat'
+      deep_review: # PortalCommunity::DeepReview
+        started: 'I am looking into it in more depth. I will answer right here in a couple of minutes; you can close the page and come back.'
       outcome: # PortalCommunity::SupportOutcome
         worked: 'It works now'
         still: 'Still the same'
@@ -189,6 +191,7 @@ en:
       chat_placeholder: 'Write your question…'
       chat_send: 'Send'
       chat_thinking: '%{name} is looking into it…'
+      chat_investigating: 'Looking into it in depth…'
       chat_new: 'New conversation'
       chat_history: 'History'
       chat_history_close: 'Back to chat'

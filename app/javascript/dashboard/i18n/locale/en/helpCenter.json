@@ -279,6 +279,7 @@
             "forum": "Comments",
             "chat": "Chat",
             "cases": "Cases",
+            "investigate": "Investigate",
             "limits": "Limits"
           },
           "CHANNELS": {
@@ -295,6 +296,16 @@
             "PERSON": "Ana Lopez",
             "QUESTION": "How do I add an agent?",
             "ANSWER": "Go to Settings › Agents and choose “Add agent”."
+          },
+          "DEEP_REVIEW": {
+            "LABEL": "Investigate in depth when the check does not find the cause",
+            "HELP": "Dali says it is still looking and answers in the same chat, in about 2 minutes. It only states a cause it has proven. Kontrolya pays: at most 2 a day per person, 5 per company and US$3 a day in total.",
+            "NO_CAUSE": "If it cannot confirm the cause",
+            "NO_CAUSE_raise": "Open the case without asking",
+            "NO_CAUSE_raise_HELP": "It passes it to a person and tells the customer, even if they already closed the chat.",
+            "NO_CAUSE_ask": "Ask the customer first",
+            "NO_CAUSE_ask_HELP": "The case is opened only if they say yes. If they closed the chat, nobody handles it until they come back.",
+            "NEEDS_CASE": "To ask, turn on cases in the \"Cases\" tab. Until then, it is opened without asking."
           }
         },
         "FORUM": {

@@ -279,6 +279,7 @@
             "forum": "Comentarios",
             "chat": "Chat",
             "cases": "Casos",
+            "investigate": "Investigar",
             "limits": "Límites"
           },
           "CHANNELS": {
@@ -295,6 +296,16 @@
             "PERSON": "Ana López",
             "QUESTION": "¿Cómo agrego un agente?",
             "ANSWER": "Ve a Configuración › Agentes y elige «Agregar agente»."
+          },
+          "DEEP_REVIEW": {
+            "LABEL": "Investigar a fondo cuando la revisión no da la causa",
+            "HELP": "Dali avisa que lo sigue revisando y contesta en la misma plática, en unos 2 minutos. Solo dice una causa si la comprobó. La paga Kontrolya: máximo 2 al día por persona, 5 por empresa y US$3 al día en total.",
+            "NO_CAUSE": "Si no puede confirmar la causa",
+            "NO_CAUSE_raise": "Levantar el caso sin preguntar",
+            "NO_CAUSE_raise_HELP": "Se lo pasa a una persona y se lo dice al cliente, aunque ya haya cerrado el chat.",
+            "NO_CAUSE_ask": "Preguntarle antes al cliente",
+            "NO_CAUSE_ask_HELP": "Solo se levanta si contesta que sí. Si cerró el chat, nadie lo atiende hasta que vuelva.",
+            "NEEDS_CASE": "Para preguntar hay que prender los casos en la pestaña «Casos». Mientras tanto, se levanta sin preguntar."
           }
         },
         "FORUM": {

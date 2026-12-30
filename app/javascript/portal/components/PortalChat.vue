@@ -11,6 +11,8 @@
 // «Deshacer» durante 24 h. Del navegador solo sale el id de la tarjeta y la opción.
 // Soporte eficiente (docs/soporte_eficiente_plan.md F1): arriba se ve de qué empresa se habla y se cambia sin perder la
 // plática; una línea marca el cambio y, con varias empresas, cada respuesta dice de cuál es.
+// Investigar a fondo (docs/dali_investiga_en_la_platica_plan.md I4): mientras un mensaje viene «investigating» se pregunta cada pocos segundos
+// si ya llegó la respuesta. Se puede seguir escribiendo, o cerrar y volver.
 import CommunityAPI from '../api/community';
 import CommunityIdentify from './CommunityIdentify.vue';
 import PortalChatHistory from './PortalChatHistory.vue';
@@ -19,6 +21,7 @@ import PortalChannelTest from './PortalChannelTest.vue';
 import MessageFormatter from 'shared/helpers/MessageFormatter';
 
 const MAX_QUESTION = 500;
+const POLL_EVERY = 5000;
 // La plática abierta en la dirección: #preguntale-123
 const CHAT_HASH = /^#preguntale-(\d+)$/;
 const hashChatId = () =>
@@ -89,6 +92,9 @@ export default {
     severalCompanies() {
       return this.companies.length > 1;
     },
+    investigating() {
+      return this.messages.some(message => message.investigating);
+    },
     // Cambió de empresa y aún no pregunta nada: la línea va al final de la plática.
     pendingSwitch() {
       const last = this.companyBefore(this.messages.length);
@@ -107,12 +113,15 @@ export default {
         this.focusInput();
       },
     },
+    investigating: 'schedulePoll',
+    chatId: 'schedulePoll',
   },
   mounted() {
     window.addEventListener('hc:ask', this.onAsk);
     window.addEventListener('hashchange', this.onHash);
   },
   beforeDestroy() {
+    clearTimeout(this.pollTimer);
     window.removeEventListener('hc:ask', this.onAsk);
     window.removeEventListener('hashchange', this.onHash);
   },
@@ -129,6 +138,43 @@ export default {
     // Terminó el test del canal: lo que dice Dali va como otra respuesta.
     onTestDone(message) {
       this.messages.push(message);
+      this.scrollDown();
+    },
+    // ---- Investigar a fondo (I4) ----
+    schedulePoll() {
+      clearTimeout(this.pollTimer);
+      if (this.investigating)
+        this.pollTimer = setTimeout(this.poll, POLL_EVERY);
+    },
+    // Si está preguntando otra cosa, o cambió de plática mientras contestaba el servidor, se deja para la siguiente vuelta.
+    async poll() {
+      const chatId = this.chatId;
+      try {
+        if (!this.sending) {
+          const { data } = await CommunityAPI.chat(this.portalSlug, chatId);
+          if (!this.sending && chatId === this.chatId)
+            this.addArrived(data.messages);
+        }
+      } catch (e) {
+        // Sin conexión un momento: se vuelve a intentar.
+      }
+      if (chatId === this.chatId) this.schedulePoll();
+    },
+    // Solo agrega las respuestas nuevas: lo que ya está en pantalla (motivo a medias, tarjetas) no se toca, y la pregunta recién escrita ya
+    // está ahí con un id provisional.
+    addArrived(fresh) {
+      const known = this.messages.map(message => message.id);
+      const arrived = fresh.filter(
+        message => message.role === 'assistant' && !known.includes(message.id)
+      );
+      this.messages.forEach(message => {
+        const now = fresh.find(item => item.id === message.id);
+        if (now && message.investigating)
+          message.investigating = now.investigating;
+      });
+      if (!arrived.length) return;
+      this.messages.push(...arrived);
+      this.historyVersion += 1;
       this.scrollDown();
     },
     // ---- F23: tarjetas «Arreglar» ----
@@ -747,6 +793,19 @@ export default {
                   v-html="formatted(message.content)"
                 />
 
+                <p
+                  v-if="message.investigating"
+                  class="flex items-center gap-2 mt-3 mb-0 text-sm text-slate-600 dark:text-slate-300"
+                  role="status"
+                  data-test="portal-chat-investigating"
+                >
+                  <span
+                    class="flex-shrink-0 w-4 h-4 border-2 border-solid rounded-full animate-spin border-slate-300 border-t-slate-700 dark:border-slate-600 dark:border-t-slate-100"
+                    aria-hidden="true"
+                  />
+                  {{ t('chat_investigating') }}
+                </p>
+
                 <PortalChannelTest
                   v-if="message.channel_test"
                   :portal-slug="portalSlug"
@@ -876,7 +935,7 @@ export default {
                 </div>
 
                 <div
-                  v-if="!message.lost"
+                  v-if="!message.lost && !message.investigating"
                   class="flex flex-wrap items-center gap-2 mt-4 text-sm"
                 >
                   <template v-if="!isNoOther(message)">

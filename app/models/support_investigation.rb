@@ -94,6 +94,9 @@ class SupportInvestigation < ApplicationRecord
     PortalChatMessage.where(case_ticket_id: case_ticket.id).where.not(support_account_id: nil).order(:id).first&.support_account
   end
 
+  # La plática espera su respuesta. Con tope, por si el servidor se cayó a la mitad.
+  def awaited? = from_chat? && delivered_at.nil? && created_at > STUCK_AFTER.ago
+
   def from_chat? = support_session_id.present?
 
   # La revisión de Dali de donde salió, si la hay: qué se reportó y quién.

@@ -955,7 +955,11 @@ es:
         from_chat: 'lo preguntó en el chat, revisión #%{session}'
       reply:
         discarded: 'También revisé esto y no es la causa: %{items}.'
-        person: 'No pude confirmar la causa, así que se lo pasé a una persona del equipo con todo lo que ya revisé. Te escribe a %{email}.'
+        about: 'Sobre lo que preguntaste antes («%{problem}»):'
+        no_cause: 'Lo revisé a fondo y no pude confirmar la causa.'
+        late: 'Revisarlo a fondo está tardando más de lo normal.'
+        passed: 'Se lo pasé a una persona del equipo con todo lo que ya revisé. Te escribe a %{email}.'
+        ask: '¿Se lo paso a una persona del equipo con todo lo que ya revisé?'
         no_person: 'No pude confirmar la causa y ahora no puedo pasárselo a una persona desde aquí. Inténtalo de nuevo más tarde.'
         unfinished: 'Dali empezó a investigar esto en la plática, pero no terminó. Puedes pedirla otra vez con «Investigar».'
       errors:

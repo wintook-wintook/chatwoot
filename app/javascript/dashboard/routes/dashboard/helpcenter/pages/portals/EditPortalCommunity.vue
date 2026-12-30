@@ -1,6 +1,7 @@
 <script setup>
 // Centro de ayuda · Comunidad (docs/centro_ayuda_comunidad_plan.md F0): lo que el portal prende. Todo viene apagado.
-// En pestañas (docs/soporte_eficiente_plan.md E1): Comentarios · Chat · Casos · Límites; las dos últimas, con el chat prendido.
+// En pestañas (docs/soporte_eficiente_plan.md E1): Comentarios · Chat · Casos · Investigar · Límites; las tres últimas, con el chat prendido.
+// Investigar, solo en el portal de Dali (docs/dali_investiga_en_la_platica_plan.md I4).
 import SettingsLayout from 'dashboard/routes/dashboard/helpcenter/components/Layout/SettingsLayout.vue';
 import { useAlert } from 'dashboard/composables';
 import { useStoreGetters, useStore } from 'dashboard/composables/store';
@@ -52,6 +53,9 @@ const CASE_DEFAULTS = {
   fault_team_id: null,
   priority: 'medium',
 };
+// Investigar a fondo: apagado de fábrica. no_cause: qué hacer si no confirma la causa.
+const NO_CAUSE = ['raise', 'ask'];
+const DEEP_REVIEW_DEFAULTS = { enabled: false, no_cause: 'raise' };
 // Topes del chat (mismos rangos que PortalCommunity::LIMITS). Fuera de rango, el servidor los ajusta.
 const LIMITS = {
   questions_per_visitor: { default: 20, min: 1, max: 500 },
@@ -79,6 +83,7 @@ const form = reactive({
   agent_name: AGENT_NAME,
   case: { ...CASE_DEFAULTS },
   limits: { ...LIMIT_DEFAULTS },
+  deep_review: { ...DEEP_REVIEW_DEFAULTS },
 });
 
 function retryLabel(n) {
@@ -99,6 +104,10 @@ function load() {
   form.agent_name = community.agent_name || AGENT_NAME;
   form.case = { ...CASE_DEFAULTS, ...(community.case || {}) };
   form.limits = { ...LIMIT_DEFAULTS, ...(community.limits || {}) };
+  form.deep_review = {
+    ...DEEP_REVIEW_DEFAULTS,
+    ...(community.deep_review || {}),
+  };
 }
 watch(portal, load, { immediate: true });
 
@@ -138,7 +147,13 @@ const chatLocked = computed(() => !chatAvailable.value && !form.chat);
 
 const tab = ref('forum');
 const tabs = computed(() =>
-  ['forum', 'chat', ...(form.chat ? ['cases', 'limits'] : [])].map(key => ({
+  [
+    'forum',
+    'chat',
+    ...(form.chat ? ['cases'] : []),
+    ...(form.chat && isDaliPortal.value ? ['investigate'] : []),
+    ...(form.chat ? ['limits'] : []),
+  ].map(key => ({
     key,
     name: t(`HELP_CENTER.PORTAL.EDIT.COMMUNITY.TABS.${key}`),
   }))
@@ -173,6 +188,7 @@ async function save() {
             mode: isDaliPortal.value ? 'internal' : form.case.mode,
           },
           limits: { ...form.limits },
+          deep_review: { ...form.deep_review },
         },
       },
     });
@@ -561,6 +577,65 @@ async function save() {
               }}
             </option>
           </select>
+        </div>
+      </div>
+
+      <div v-else-if="tab === 'investigate'" class="flex flex-col gap-4">
+        <label class="flex items-start gap-2 mb-0">
+          <input
+            v-model="form.deep_review.enabled"
+            type="checkbox"
+            class="mt-1"
+            data-test="community-deep-review"
+          />
+          <span>
+            <span class="block text-sm font-medium">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.DEEP_REVIEW.LABEL') }}
+            </span>
+            <span class="block text-xs text-slate-600 dark:text-slate-400">
+              {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.DEEP_REVIEW.HELP') }}
+            </span>
+          </span>
+        </label>
+
+        <div v-if="form.deep_review.enabled" class="flex flex-col gap-2 ml-6">
+          <span class="text-sm font-medium dark:text-slate-100">
+            {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.DEEP_REVIEW.NO_CAUSE') }}
+          </span>
+          <label
+            v-for="option in NO_CAUSE"
+            :key="option"
+            class="flex items-start gap-2 mb-0 text-sm"
+          >
+            <input
+              v-model="form.deep_review.no_cause"
+              type="radio"
+              class="mt-1"
+              :value="option"
+              :data-test="`community-no-cause-${option}`"
+            />
+            <span>
+              {{
+                $t(
+                  `HELP_CENTER.PORTAL.EDIT.COMMUNITY.DEEP_REVIEW.NO_CAUSE_${option}`
+                )
+              }}
+              <span class="block text-xs text-slate-600 dark:text-slate-400">
+                {{
+                  $t(
+                    `HELP_CENTER.PORTAL.EDIT.COMMUNITY.DEEP_REVIEW.NO_CAUSE_${option}_HELP`
+                  )
+                }}
+              </span>
+            </span>
+          </label>
+          <span
+            v-if="form.deep_review.no_cause === 'ask' && !form.case.enabled"
+            class="text-xs text-red-600 dark:text-red-400"
+            data-test="community-no-cause-needs-case"
+          >
+            {{ $t('HELP_CENTER.PORTAL.EDIT.COMMUNITY.DEEP_REVIEW.NEEDS_CASE') }}
+          </span>
         </div>
       </div>
 

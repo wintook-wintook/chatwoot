@@ -73,6 +73,8 @@ es:
         title: 'Pide hablar con una persona'
         note: 'En el chat del Centro de ayuda pidió que lo atienda una persona.'
         full_chat: 'Plática completa'
+      deep_review: # PortalCommunity::DeepReview
+        started: 'Lo estoy revisando más a fondo. Te contesto aquí mismo en un par de minutos; puedes cerrar la página y volver.'
       outcome: # PortalCommunity::SupportOutcome
         worked: 'Ya quedó'
         still: 'Sigue igual'
@@ -189,6 +191,7 @@ es:
       chat_placeholder: 'Escribe tu pregunta…'
       chat_send: 'Enviar'
       chat_thinking: '%{name} está revisando…'
+      chat_investigating: 'Revisando a fondo…'
       chat_new: 'Nueva conversación'
       chat_history: 'Historial'
       chat_history_close: 'Volver al chat'

@@ -1,6 +1,6 @@
 # Dali investiga en la plática · Plan
 
-Versión 1.3 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I3 hechas; sigue I4.** Rama `feat/dali_investiga_platica`.
+Versión 1.4 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I4 hechas; sigue I5.** Rama `feat/dali_investiga_platica`.
 
 Solo soporte. **No toca los motores de agentes IA ni cómo se guardan.** Dali lee; no cambia código ni configuración.
 
@@ -105,7 +105,7 @@ Al desplegar: migrar, `rails support:investigator:setup` y reiniciar Puma y Side
 | **I1** ✅ | El investigador puede usar las revisiones de Dali | En un caso de WhatsApp con el número desconectado, llega a la causa con la consulta en vivo | No (respuestas simuladas) |
 | **I2** ✅ | Investigar una revisión sin caso, con permisos | Quien solo ve sus conversaciones no recibe nada de las demás; un administrador sí | No |
 | **I3** ✅ | Contestar solo o pasar a una persona | Los 5 renglones de la tabla de arriba, cada uno por su camino; nada interno se cuela | No |
-| **I4** | En el chat: «revisando a fondo», la respuesta llega sola, y los botones | Probado en navegador: cerrar, volver, escribir mientras, dos preguntas seguidas | No |
+| **I4** ✅ | En el chat: «revisando a fondo», la respuesta llega sola, y los botones | Probado en navegador: cerrar, volver, escribir mientras, dos preguntas seguidas | No |
 | **I5** | Por WhatsApp y Telegram | Llega por donde preguntó; fuera de las 24 horas, por la campanita | No |
 | **I6** | Medir y ajustar | 12 quejas nuevas que nadie usó para ajustar | **Sí**: tope US$2, pidiendo permiso antes |
 | **I7** | Prender en desarrollo, con interruptor | Una semana de pláticas reales revisadas por una persona | Sí, con tope diario |
@@ -224,3 +224,35 @@ filtro con 5 textos que deben pasar y 15 que no.
 
 **Límite:** el filtro reconoce formas (una liga, un nombre de archivo), no significados. Que la causa sea cierta depende de la comprobación de la evidencia, y
 eso se mide en I6.
+
+### I4 · En el chat: «Revisando a fondo…» y la respuesta que llega sola (30/12/2026)
+
+**Qué se hizo.** El cliente ya puede recibir una investigación a fondo en el chat del Centro de ayuda. **Apagado de fábrica.** Se prende en Centro de ayuda ›
+Guías de Dali › Comunidad › **Investigar**.
+
+**Cómo funciona**
+
+1. Dali revisa como siempre. Si ninguna revisión da la causa, pide `investigar_a_fondo`. El código decide si procede: tiene que haber revisado algo, no haber
+   causa, no haberse investigado ya ese problema y no pasar de los topes (D4).
+2. Dice qué revisó y qué no es, y que contesta ahí mismo en un par de minutos. Se ve «Revisando a fondo…». Se puede seguir preguntando, o cerrar y volver.
+3. La respuesta llega sola (la pantalla pregunta cada 5 segundos), con «Ya quedó» / «Sigue igual». Si mientras preguntó otra cosa, empieza con «Sobre lo que
+   preguntaste antes («…»)».
+4. «Sigue igual» después de investigar ofrece una persona de inmediato.
+5. A los 2 minutos sin respuesta pasa a una persona y se lo dice; lo que se encuentre después va como nota al caso, no al chat (D6). Si la investigación truena,
+   también se le contesta.
+
+**Configurable: si no puede confirmar la causa** (pedido del usuario, 30/12/2026)
+
+| Opción | Qué pasa |
+|---|---|
+| **Levantar el caso sin preguntar** (de fábrica) | Se lo pasa a una persona y se lo dice, aunque haya cerrado el chat |
+| **Preguntarle antes al cliente** | «¿Se lo paso a una persona del equipo con todo lo que ya revisé?» Solo se levanta si dice que sí. Necesita los casos prendidos |
+
+La opción vale solo para «no lo pude confirmar» a tiempo. Una falla nuestra comprobada, o pasar de los 2 minutos, siempre levanta el caso.
+
+**Base de datos:** `20261230110000` (`portal_chat_messages.support_investigation_id`, `support_investigations.delivered_at`).
+
+**Pruebas:** `deep_review_spec.rb` (17 casos), 3 de pantalla en `PortalChat.spec.js`, y en navegador real con el modelo simulado: cerrar y volver, preguntar otra
+cosa mientras, dos problemas seguidos, «Sigue igual», «Sí, pásala», oscuro, celular, y guardar la configuración.
+
+**Límites:** por WhatsApp y Telegram todavía no (I5). Que el modelo real pida la investigación cuando toca no se ha medido (I6).

@@ -33,7 +33,11 @@ class Support::Investigator::Run
     kept = @result.slice('causa', 'que_hacer', 'descartado', 'para_el_cliente')
     kept = kept.merge('nota' => text, 'linea' => note.code_line, 'error' => note.error&.id, 'en_vivo' => note.live?,
                       'version_anterior' => note.old_version?)
-    @investigation.tap { |investigation| investigation.finish!(confidence: note.confidence, verdict: note.verdict, result: kept.compact) }
+    # Pudo haber pasado ya a una persona por tardar (Support::Investigator::Delivery): eso no se pierde.
+    @investigation.with_lock do
+      @investigation.finish!(confidence: note.confidence, verdict: note.verdict, result: @investigation.result.to_h.merge(kept.compact))
+    end
+    @investigation
   end
 
   # Lo comprobado del código llega solo a desarrollo, la haya pedido una persona o no (docs/dali_fallas_conocidas_plan.md D6). Si no se puede,

@@ -53,10 +53,15 @@ class PortalCommunity::ChatReply
     asked.update!(support_account_id: @chat.support_account_id)
     reply = @chat.save_answer!(content: result.content, article_ids: result.article_ids.to_a, answered: result.answered,
                                support: result.support, choices: result.choices.to_a, fix_proposals: result.proposals.to_a,
-                               case_ticket: result.ticket, channel_test: result.channel_test)
-    PortalCommunity::ChatSummary.enqueue(@chat)
-    unanswered(reply) unless reply.answered || result.failed || reply.support
+                               case_ticket: result.ticket, channel_test: result.channel_test, support_investigation: result.investigation)
+    after_dali(reply, result)
     reply
+  end
+
+  def after_dali(reply, result)
+    PortalCommunity::ChatSummary.enqueue(@chat)
+    PortalCommunity::DeepReview.run(result.investigation) if result.investigation
+    unanswered(reply) unless reply.answered || result.failed || reply.support
   end
 
   def dali

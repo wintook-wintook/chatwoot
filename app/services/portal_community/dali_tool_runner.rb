@@ -3,7 +3,8 @@
 # modelo ya no escribe nada en ese turno. Las que consultan su cuenta: PortalCommunity::DaliAccountTools.
 module PortalCommunity::DaliToolRunner
   MAX_OPTIONS = 4 # botones de una aclaración
-  REVIEWS = { 'diagnosticar_canal' => :diagnose_channel, 'revisar_conversacion' => :review_conversation }.freeze
+  REVIEWS = { 'diagnosticar_canal' => :diagnose_channel, 'revisar_conversacion' => :review_conversation,
+              'investigar_a_fondo' => :investigate }.freeze
 
   private
 

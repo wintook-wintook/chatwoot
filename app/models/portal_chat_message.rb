@@ -20,6 +20,9 @@ class PortalChatMessage < ApplicationRecord
   # El aviso de que una falla nuestra ya quedó (Support::FaultDelivery): espera «Ya quedó» o «Sigue igual».
   belongs_to :support_fault_notice, optional: true
 
+  # La investigación a fondo que avisa o contesta este mensaje (docs/dali_investiga_en_la_platica_plan.md I4).
+  belongs_to :support_investigation, optional: true
+
   # La tarjeta del test del canal (Support::ChannelTester).
   belongs_to :channel_test, optional: true, inverse_of: :chat_message
 
@@ -33,6 +36,9 @@ class PortalChatMessage < ApplicationRecord
   validates :content, presence: true
   validates :rating, inclusion: { in: RATINGS }, allow_nil: true
   validates :reason, length: { maximum: 1000 }
+
+  # Este mensaje avisó «lo reviso a fondo» y todavía no hay respuesta.
+  def investigating? = support_investigation&.awaited? || false
 
   # La pregunta que contestó esta respuesta (la última del visitante antes de ella).
   def question = question_message&.content

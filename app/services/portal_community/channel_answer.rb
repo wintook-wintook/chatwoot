@@ -14,6 +14,9 @@ class PortalCommunity::ChannelAnswer < PortalCommunity::DaliAnswer
 
   def definitions = super.reject { |tool| ONLY_WEB.include?(tool.dig(:function, :name)) }
 
+  # Llega en I5: aquí la respuesta tardía se manda por el canal.
+  def deep_review? = false
+
   def offer_test(_inbox, _choices) = nil
 
   def system_prompt(member)

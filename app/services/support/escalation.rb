@@ -66,6 +66,7 @@ class Support::Escalation
     ticket = @session.with_lock do
       in_portal_locale { create_ticket(note: note) }.tap { |created| @session.escalate!(created) }
     end
+    in_portal_locale { Support::Investigator::CaseNote.attach(@session, ticket) }
     Support::AutoInvestigation.start(@session)
     ticket
   end

@@ -201,3 +201,81 @@ describe('PortalChat · historial', () => {
     expect(window.location.hash).toBe('#preguntale');
   });
 });
+
+describe('PortalChat · investigar a fondo', () => {
+  const POLL = 5000;
+  const waiting = reply(10, null, { investigating: true });
+  const answer = reply(12, null, { choices: ['Ya quedó', 'Sigue igual'] });
+  const settle = async () => {
+    for (let i = 0; i < 5; i += 1) await Promise.resolve(); // eslint-disable-line no-await-in-loop
+  };
+  const next = async () => {
+    vi.advanceTimersByTime(POLL);
+    await settle();
+  };
+  const serve = messages =>
+    CommunityAPI.chat.mockResolvedValue({ data: { chat_id: 7, messages } });
+
+  beforeEach(() => vi.clearAllMocks());
+  afterEach(() => vi.useRealTimers());
+
+  const openWaiting = async () => {
+    const wrapper = await open({ messages: [{ ...waiting }] });
+    vi.useFakeTimers();
+    wrapper.vm.schedulePoll();
+    CommunityAPI.chat.mockClear();
+    return wrapper;
+  };
+
+  it('avisa, no pide calificar todavía y la respuesta llega sola con sus botones', async () => {
+    const wrapper = await openWaiting();
+    expect(wrapper.find(byTest('portal-chat-investigating')).exists()).toBe(
+      true
+    );
+    expect(wrapper.find(byTest('portal-chat-up')).exists()).toBe(false);
+
+    serve([{ ...waiting }]);
+    await next();
+    expect(wrapper.findAll(byTest('portal-chat-assistant'))).toHaveLength(1);
+
+    serve([{ ...waiting, investigating: false }, { ...answer }]);
+    await next();
+    expect(wrapper.find(byTest('portal-chat-investigating')).exists()).toBe(
+      false
+    );
+    expect(wrapper.find(byTest('portal-chat-choices')).text()).toContain(
+      'Ya quedó'
+    );
+    await next();
+    await next();
+    expect(CommunityAPI.chat).toHaveBeenCalledTimes(2);
+  });
+
+  it('lo que escribió mientras no se repite, y un error de red no la detiene', async () => {
+    const wrapper = await openWaiting();
+    const mine = { id: 'tmp-1', role: 'user', content: 'otra duda' };
+    wrapper.vm.messages.push(mine);
+    CommunityAPI.chat.mockRejectedValueOnce(new Error('sin red'));
+    await next();
+    serve([
+      { ...waiting, investigating: false },
+      { ...mine, id: 11 },
+      { ...answer },
+    ]);
+    await next();
+    expect(wrapper.findAll(byTest('portal-chat-user'))).toHaveLength(1);
+    expect(wrapper.vm.messages.map(m => m.id)).toEqual([10, 'tmp-1', 12]);
+  });
+
+  it('mientras pregunta otra cosa espera, y al cerrar deja de consultar', async () => {
+    const wrapper = await openWaiting();
+    wrapper.setData({ sending: true });
+    await next();
+    expect(CommunityAPI.chat).not.toHaveBeenCalled();
+    wrapper.setData({ sending: false });
+    wrapper.destroy();
+    mounted = null;
+    await next();
+    expect(CommunityAPI.chat).not.toHaveBeenCalled();
+  });
+});

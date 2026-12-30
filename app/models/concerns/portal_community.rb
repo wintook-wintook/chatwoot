@@ -11,11 +11,13 @@
 #                enabled, case_type_id, mode (internal | customer), requester_id, assignee_id, team_id, priority y,
 #                solo en Dali, fault_team_id: el equipo de las fallas nuestras (docs/soporte_niveles_ia_plan.md F0)
 #   agent_name   con qué nombre contesta el chat (docs/soporte_eficiente_plan.md E1); vacío = «Dali Soporte»
+#   deep_review  solo en Dali: si las revisiones no dan la causa, investiga a fondo y contesta en el chat
+#                (PortalCommunity::DeepReviewSettings)
 #   limits       topes del chat (docs/centro_ayuda_comunidad_plan.md, «Límites»): preguntas por persona y por portal al día, largo
 #                de la pregunta, casos por persona al día y, por WhatsApp o Telegram, preguntas al día de quien no vinculó su
 #                usuario (docs/dali_soporte_canales_plan.md). Fuera de rango se ajustan al más cercano.
 # El chat de un portal de cliente contesta con la integración OpenAI de su cuenta (D6): sin ella no se prende.
-module PortalCommunity
+module PortalCommunity # rubocop:disable Metrics/ModuleLength -- todo lo que el portal prende, en un solo lugar
   extend ActiveSupport::Concern
 
   COMMUNITY_FLAGS = %w[comments chat dali_learns].freeze
@@ -35,7 +37,8 @@ module PortalCommunity
   }.freeze
   LIMIT_DEFAULTS = LIMITS.transform_values(&:first).freeze
   COMMUNITY_DEFAULTS = { 'comments' => false, 'chat' => false, 'dali_learns' => false, 'moderation' => 'before', 'chat_retries' => 1,
-                         'agent_name' => PortalCommunity::AgentName::DEFAULT, 'case' => CASE_DEFAULTS, 'limits' => LIMIT_DEFAULTS }.freeze
+                         'agent_name' => PortalCommunity::AgentName::DEFAULT, 'case' => CASE_DEFAULTS, 'limits' => LIMIT_DEFAULTS,
+                         'deep_review' => PortalCommunity::DeepReviewSettings::DEFAULTS }.freeze
 
   included do
     before_validation :normalize_community
@@ -46,6 +49,7 @@ module PortalCommunity
     saved = config.to_h['community'].to_h
     COMMUNITY_DEFAULTS.merge(saved.slice(*COMMUNITY_DEFAULTS.keys))
                       .merge('case' => CASE_DEFAULTS.merge(saved['case'].to_h.slice(*CASE_KEYS)),
+                             'deep_review' => PortalCommunity::DeepReviewSettings.saved(saved['deep_review']),
                              'limits' => LIMIT_DEFAULTS.merge(saved['limits'].to_h.slice(*LIMITS.keys)))
   end
 
@@ -60,6 +64,9 @@ module PortalCommunity
   def chat_case_enabled?
     community_enabled?(:chat) && chat_case['enabled'] == true && tickets_available?
   end
+
+  def deep_review = community['deep_review']
+  def deep_review_enabled? = dali_portal? && community_enabled?(:chat) && deep_review['enabled'] == true
 
   def tickets_available? = account.feature_enabled?('case_management')
 
@@ -85,7 +92,8 @@ module PortalCommunity
   def community_options(raw)
     { 'moderation' => raw['moderation'].to_s.presence || COMMUNITY_DEFAULTS['moderation'], 'chat_retries' => chat_retries_from(raw),
       'agent_name' => PortalCommunity::AgentName.clean(raw['agent_name']),
-      'case' => case_from(raw['case']), 'limits' => limits_from(raw['limits']) }
+      'case' => case_from(raw['case']), 'limits' => limits_from(raw['limits']),
+      'deep_review' => PortalCommunity::DeepReviewSettings.clean(raw['deep_review'], dali: dali_portal?) }
   end
 
   def limits_from(raw)

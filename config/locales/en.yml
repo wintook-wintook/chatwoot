@@ -970,7 +970,11 @@ en:
         from_chat: 'asked in the chat, check #%{session}'
       reply:
         discarded: 'I also checked this and it is not the cause: %{items}.'
-        person: "I could not confirm the cause, so I passed it to someone on the team with everything I already checked. They will write to you at %{email}."
+        about: 'About what you asked before («%{problem}»):'
+        no_cause: 'I looked into it in depth and could not confirm the cause.'
+        late: 'Looking into it in depth is taking longer than usual.'
+        passed: 'I passed it to someone on the team with everything I already checked. They will write to you at %{email}.'
+        ask: 'Shall I pass it to someone on the team with everything I already checked?'
         no_person: 'I could not confirm the cause and I cannot pass it to a person from here right now. Please try again later.'
         unfinished: 'Dali started investigating this in the chat but did not finish. You can ask for it again with "Investigate".'
       errors:

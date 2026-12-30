@@ -11,6 +11,12 @@ class Support::AutoInvestigation
   OURS = /\Aagent_turn\.ours\.(?:internal_error|file_not_sent)\z/
   WAIT = 1.minute # el caso puede seguir en la transacción de la plática
 
+  # «fail» es causa comprobada; lo demás son sospechas o vistazos. Lo nuestro sin explicar no cuenta como causa.
+  def self.known_cause?(session)
+    failed = session.causes.select { |finding| finding['status'] == 'fail' }
+    failed.any? && failed.none? { |finding| finding['code'].match?(OURS) }
+  end
+
   class << self
     def enabled? = ActiveModel::Type::Boolean.new.cast(GlobalConfigService.load(ENABLED, nil)) == true
     def daily = (GlobalConfigService.load(DAILY, nil).presence || DEFAULT_DAILY).to_i.clamp(0, 200)
@@ -47,11 +53,7 @@ class Support::AutoInvestigation
   # Ya se investigó en la plática (docs/dali_investiga_en_la_platica_plan.md): el caso trae su nota.
   def from_chat? = !@fault && SupportInvestigation.exists?(support_session_id: @session.id)
 
-  # «fail» es causa comprobada; lo demás son sospechas o vistazos.
-  def known_cause?
-    failed = @session.causes.select { |finding| finding['status'] == 'fail' }
-    !@fault && failed.any? && failed.none? { |finding| finding['code'].match?(OURS) }
-  end
+  def known_cause? = !@fault && self.class.known_cause?(@session)
 
   def over_limit
     Support::Escalation.in_portal_locale { @ticket.add_internal_note!(content: I18n.t('support.investigator.auto.limit')) }
