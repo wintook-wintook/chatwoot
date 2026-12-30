@@ -36,7 +36,7 @@ module PortalCommunity::DaliTools
                'está y su rol), usuarios (los agentes o usuarios de su equipo, con su rol), bandeja (un canal: horario, saludo, ' \
                'número, colaboradores, quién la atiende), conversacion (estado, asignado, equipo, etiquetas; nombre = su ' \
                'número), campana (estado, fechas, bandeja, tope; cómo le fue: resultados_campanas), ' \
-               'agente_ia (objetivo, bandejas, motor), equipos, etiquetas. ' \
+               'agente_ia (objetivo, bandejas, motor, si está trabajando y en qué), equipos, etiquetas. ' \
                'Sin nombre trae el total y la lista. Si algo FALLA no es esta: usa diagnosticar_canal o support_check.',
                { tema: { type: 'string', enum: FACT_TOPICS }, nombre: D.str('Nombre, id o número de lo que pregunta, si lo dijo') },
                %w[tema]).freeze
