@@ -109,6 +109,7 @@ class Api::V1::Accounts::Crm::SyncController < Api::V1::Accounts::Crm::BaseContr
     begin
       company = reader.company
       guard.check!(company, connection.erp_type)
+      Support::ResourceStatus.ok!('crm_erp', Current.account.id) # soporte · I0: el ERP sí contestó
       yield reader, { company: company, erp_type: connection.erp_type }
     ensure
       reader.close
@@ -116,12 +117,18 @@ class Api::V1::Accounts::Crm::SyncController < Api::V1::Accounts::Crm::BaseContr
   rescue Crm::Sync::CompanyGuard::Mismatch => e
     render json: { message: e.message, company_mismatch: true }, status: :unprocessable_entity
   rescue Crm::Sync::Error => e
-    render json: { message: e.message }, status: :unprocessable_entity
+    erp_failed(e, e.message)
   rescue ActionController::ParameterMissing
     raise
   rescue StandardError => e
-    Rails.logger.warn "[CrmZeus sync] #{e.class}: #{e.message}"
-    render json: { message: "No se pudo leer el ERP: #{e.message}" }, status: :unprocessable_entity
+    erp_failed(e, "No se pudo leer el ERP: #{e.message}")
+  end
+
+  # Soporte (docs/dali_terceros_y_correo_plan.md §8 bis, I0): queda anotado para que Dali diga desde cuándo falla.
+  def erp_failed(error, message)
+    Rails.logger.warn "[CrmZeus sync] #{error.class}: #{error.message}"
+    Support::ResourceStatus.error!('crm_erp', Current.account.id, error)
+    render json: { message: message }, status: :unprocessable_entity
   end
 
   def setting

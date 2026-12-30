@@ -8,10 +8,16 @@ class Integrations::BotProcessorService
 
     process_content(message)
   rescue StandardError => e
+    note_failure(e)
     ChatwootExceptionTracker.new(e, account: (hook&.account || agent_bot&.account)).capture_exception
   end
 
   private
+
+  # Soporte (docs/dali_terceros_y_correo_plan.md §8 bis, I0): solo anota, para que Dali diga desde cuándo falla.
+  def note_failure(error)
+    Support::ResourceStatus.error!('hook', hook.id, error) if hook
+  end
 
   def should_run_processor?(message)
     return if message.private?

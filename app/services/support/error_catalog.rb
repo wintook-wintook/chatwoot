@@ -44,7 +44,8 @@ module Support::ErrorCatalog
   # la conexión). Lo demás (24 horas, número sin WhatsApp, permiso vencido…) volvería a fallar igual.
   def retryable?(finding_code)
     _, provider, code = finding_code.to_s.split('.', 3)
-    code == 'unknown' || entries.dig(provider, code, 'retry') == true
+    entry = entries.dig(provider, code) || Array(entries.dig(provider, 'patterns')).find { |pattern| pattern['slug'] == code }
+    code == 'unknown' || entry.to_h['retry'] == true
   end
 
   # → [código o nil, lo que dijo el proveedor]

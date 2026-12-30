@@ -101,6 +101,14 @@ module Assistant::SupportMoreChecks
   # F17: tus avisos, o el acceso de un compañero (invitación sin aceptar, nunca entró).
   def support_run_access(args) = support_check_of(Support::Checks::Access).call(person: args['person'])
 
+  # C2 (docs/dali_terceros_y_correo_plan.md §3): «quiero conectar mi correo ventas@acme.com».
+  def support_run_email_setup(args)
+    support_check_of(Support::Checks::EmailSetup).call(email: args['email'].presence || support_problem_text(args))
+  end
+
+  # I1 (docs/dali_terceros_y_correo_plan.md §8 bis): «¿mi webhook funciona?», «Slack no recibe nada».
+  def support_run_integration(args) = support_check_of(Support::Checks::Integrations).call(name: args['integration'].presence)
+
   # F16: «subí mi Excel y no entraron todos» (contactos, cartera de cobranza, demo).
   def support_run_import(args) = support_check_of(Support::Checks::Imports).call(kind: args['import_kind'])
 

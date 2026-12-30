@@ -23,9 +23,13 @@ class Webhooks::Trigger
     ENV.fetch('FRONTEND_URL', nil).presence || GlobalConfigService.load('FRONTEND_URL', nil)
   end
 
+  # Soporte (docs/dali_terceros_y_correo_plan.md §8 bis, I0): solo anota cómo le fue a esa dirección; no cambia el envío.
+  def self.status_id(url) = Digest::SHA256.hexdigest(url.to_s).first(24)
+
   def execute
-    perform_request
+    perform_request.tap { Support::ResourceStatus.ok!('webhook', self.class.status_id(@url)) }
   rescue StandardError => e
+    Support::ResourceStatus.error!('webhook', self.class.status_id(@url), e)
     handle_error(e)
     Rails.logger.warn "Exception: Invalid webhook URL #{@url} : #{e.message}"
   end

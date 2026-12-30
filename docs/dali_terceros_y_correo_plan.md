@@ -1,6 +1,6 @@
 # Dali explica fallas de terceros, correo, importaciones y Google · Plan
 
-Versión 1.7 · 30/12/2026 · **A0, W0, M0, GO0 y C0 hechas en `fix/dali_causas_reales`. T-D1 a T-D28 confirmadas; T-D26, T-D27 y T-D28 hechas.** La 1.1 agregó importaciones (Parte 3) y Google (Parte 4); la 1.2, los agentes IA y sus fuentes (Parte 5); la 1.3, lo que Meta puede decir de WhatsApp (Parte 6).
+Versión 1.8 · 30/12/2026 · **Hechas todas las fases, menos las opcionales C3 y W3 y la medición con IA (§9), en `fix/dali_causas_reales`. T-D1 a T-D28 confirmadas.** La 1.1 agregó importaciones (Parte 3) y Google (Parte 4); la 1.2, los agentes IA y sus fuentes (Parte 5); la 1.3, lo que Meta puede decir de WhatsApp (Parte 6).
 
 Soporte, y lo que hoy le reporta mal a Dali: la bandeja de correo, el importador de contactos, la sincronización de Docs y Hojas y la pantalla del calendario. **No cambia los motores de agentes IA.**
 
@@ -72,12 +72,29 @@ el catálogo `error_catalog.yml` no tiene ninguno de correo.
 - Revisa los datos sin leer la contraseña: IMAP encendido y SMTP apagado (recibe y no envía), puerto que no va con la seguridad, usuario distinto al correo.
 - Corregir el consejo de Outlook: hoy recomienda una contraseña de aplicación. Microsoft ha ido retirando ese acceso; **se confirma en su documentación antes de escribir el texto**.
 
+**Avance C1 (30/12/2026): hecha.**
+
+- Once errores de envío en palabras (`config/support/error_catalog.yml`, `email`). «Reintentar» solo sale en los pasajeros.
+- `Checks::EmailConfig` revisa los datos sin leer la contraseña: SMTP apagado, puerto que no va con la seguridad, Microsoft con contraseña, usuario de otro correo (este último solo como dato).
+- **Consejo de Outlook corregido.** Según la documentación de Microsoft, para leer el buzón ya no sirve ninguna contraseña, tampoco la de aplicación. El envío con contraseña lo empieza a apagar a fines de enero de 2027.
+- **Pruebas:** `email_setup_spec`. **Sin probar** con un servidor de correo real.
+- **Cómo pedírselo a Dali:** «No salen los correos de mi bandeja».
+
 ### C2 · Dali guía la conexión
 - La persona dice su correo. Dali reconoce al proveedor por el dominio (consulta pública de a quién le llega el correo de ese dominio).
 - Contesta con los datos exactos y los pasos previos: verificación en dos pasos, contraseña de aplicación, activar IMAP.
 - Si es Google o Microsoft, recomienda primero el botón de conectar con su cuenta, **solo si está activado en ese servidor**. En develop, Google sí; Microsoft no.
 - Termina ofreciendo la prueba de ida y vuelta que ya existe.
 - Artículo nuevo en el Centro de ayuda: «Conecta tu correo». Hoy no hay ninguno de este tema.
+
+**Avance C2 (30/12/2026): hecha.**
+
+- Revisión nueva `email_setup`: con el correo, dice de quién es, si hay botón, qué datos van, qué se hace antes y cómo probarlo. Reconoce Google, Microsoft, Yahoo e iCloud (`config/support/email_providers.yml`); en un dominio propio consulta el DNS público, y solo se manda el dominio.
+- Al proveedor que no reconoce **no le inventa el servidor**: dice qué pedir.
+- Si alguien escribe su contraseña en el chat, Dali no la usa y le dice que la cambie.
+- Guía nueva «Conecta tu correo» (`config/assistant/guides/conectar_correo.md`). **Falta publicarla** en el Centro de ayuda.
+- **Límite:** en develop Microsoft no está activado; Dali propone reenviar el correo mientras se pide.
+- **Cómo pedírselo a Dali:** «Quiero conectar ventas@miempresa.com».
 
 ### C3 · Dali llena los datos (opcional)
 - Tarjeta con servidor, puerto y seguridad ya puestos, y un botón que lleva a la pantalla de la bandeja con esos datos.
@@ -106,6 +123,15 @@ el catálogo `error_catalog.yml` no tiene ninguno de correo.
 ### T3 · Lo que publica el proveedor
 - Consulta su página de estado solo cuando hay sospecha, con respuesta guardada 5 minutos. No se manda ningún dato del cliente.
 - Confirma, no decide: suelen avisar tarde. Primero se comprueba cuáles proveedores tienen una consulta pública y estable; al que no la tenga se le deja fuera.
+
+**Avance T1, T2 y T3 (30/12/2026): hechas.**
+
+- `Support::ProviderOutage` separa la falla del servicio del rechazo de una cuenta y cuenta empresas distintas en 30 minutos. Con 3 o más es el proveedor; con varios proveedores de dueños distintos es nuestro y levanta el caso; con menos, «no se puede asegurar». Si nuestras colas van atrasadas, no culpa a nadie.
+- Dali solo recibe el resultado: nunca cuántas ni cuáles empresas.
+- Cubre WhatsApp, Messenger, Instagram, Telegram, Twilio, TikTok, LINE y OpenAI. El correo no, porque cada empresa tiene su servidor.
+- `Support::StatusPage` consulta la página del proveedor solo con sospecha. Se comprobó que responden las de Meta, Twilio, OpenAI y Google; las de Slack y Linear no dieron una respuesta útil y quedaron fuera.
+- **Límite:** los códigos de «falla del servicio» son una lista corta; en develop no hay fallas reales para probarla.
+- **Cómo pedírselo a Dali:** «No salen mis mensajes de WhatsApp, ¿está caído?».
 
 ## 5. Parte 3 · Importaciones de contactos
 
@@ -141,6 +167,8 @@ Dali ya dice cuántos entraron y agrupa los rechazados por motivo. Probado el 30
 ### M1 · Dali lo explica
 - «De 120 filas, 95 son nuevas, 18 ya existían y se actualizaron, y 7 no entraron: 5 por teléfono incompleto y 2 por correo mal escrito», y qué corregir.
 - Detecta contactos de importaciones pasadas que quedaron sin datos. **No los borra ni los repara**: dice cuántos son y la persona decide.
+
+**Avance M1 (30/12/2026): hecha.** El conteo ya lo explicaba M0. Ahora también dice cuántos contactos quedaron sin correo, teléfono ni conversaciones por importaciones pasadas, y cómo resolverlo. No los borra ni los cambia. **Cómo pedírselo a Dali:** «Importé contactos y salen vacíos».
 
 ## 6. Parte 4 · Google (Calendario, Drive, Docs y Hojas)
 
@@ -187,6 +215,14 @@ Visto en el código:
 - «No veo un calendario»: si está conectado, si lo tiene elegido, si se lo compartieron y con qué permiso.
 - Avisa si la Hoja pasa del rango leído o cambió después de la última sincronización.
 
+**Avance GO1 y GO2 (30/12/2026): hechas.**
+
+- `GoogleErrorReason.owner` dice de quién es cada error. El Drive de la empresa ya no pide reconectar cuando Google está caído, en su límite, o el problema es nuestro.
+- `Support::GoogleLive` pregunta en ese momento, solo para leer y con la conexión de quien pregunta: la conexión, los calendarios que eligió y ya no están, los que tiene sin elegir y qué le comparte un compañero.
+- De una fuente dice si el archivo cambió después de sincronizar, si está en la papelera o si la Hoja pasa de lo que se lee.
+- **Límite:** quien pregunta puede no tener acceso al archivo aunque la cuenta que lo sincroniza sí; Dali lo dice así, no como falla. **Sin probar** con una cuenta de Google real.
+- **Cómo pedírselo a Dali:** «No veo el calendario de Ventas» o «¿Mi hoja de precios está al día?».
+
 **Por revisar en Google Cloud (lo hace quien administra el proyecto):** si la aplicación está «en prueba», Google vence las conexiones a los 7 días y todos tendrían que reconectar cada semana.
 
 ## 7. Parte 5 · El agente IA y sus fuentes de datos
@@ -226,6 +262,8 @@ las fuentes por separado.
 - Preguntas de los últimos 7 días que no pudo contestar, agrupadas por tema, separando **no estaba** de **falló la fuente**.
 - Solo para quien entra a Agentes IA. Dali propone; **no cambia el agente**.
 
+**Avance A1 (30/12/2026): hecha.** `TurnReview::Unanswered` junta por tema lo que el agente no pudo contestar en 7 días y separa «no estaba en sus fuentes» de «la fuente falló». No cuenta las pláticas del Probador ni copia lo que escribió el cliente. Lee hasta 400 respuestas. **Cómo pedírselo a Dali:** «¿Qué le falta a mi agente?».
+
 ### A2 · Dali usa el Probador como evidencia
 **Hoy** (probado el 30/12/2026 en la base de pruebas): con el número de una plática de prueba, Dali la revisa igual que una real y dice la causa. Pero **no ve
 la calificación**: ni el 👎, ni lo que la persona esperaba, ni el diagnóstico del entrenador, ni si la prueba ya pasó. Y la pantalla del Probador no enseña ese número.
@@ -240,6 +278,14 @@ la calificación**: ni el 👎, ni lo que la persona esperaba, ni el diagnóstic
 - Las pláticas de prueba sin 👎 se borran a los 7 días.
 
 **No se tocan los motores.** Dali solo lee lo que ya guardan. Límite: los agentes a medida no guardan en la respuesta que el ERP falló; se deduce por la hora.
+
+**Avance A2 (30/12/2026): hecha.**
+
+- Dali lee la plática del Probador, el 👎 con su comentario, el diagnóstico del entrenador y las pruebas guardadas. Si lo comprobado y el entrenador no coinciden, vale lo comprobado.
+- Botón «Preguntar a Dali» en el Probador, para quien puede cambiar agentes y con el chat prendido. Deja la pregunta escrita, sin mandarla.
+- No se muestra el número de plática en la pantalla: el botón ya la lleva.
+- **Límite:** en develop no hay pruebas guardadas; se probó con datos simulados y sin navegador.
+- **Cómo pedírselo a Dali:** «¿Por qué contestó mal aquí?» con la liga, o «¿Qué le falta a mi agente?».
 
 ## 8. Parte 6 · WhatsApp: lo que Meta puede decir y no le preguntamos
 
@@ -283,6 +329,14 @@ El Diagnóstico ya revisa: app, token, suscripción, último mensaje, estado y c
 - Se guarda qué cambió y cuándo. Así Dali contesta por lo que **pasó**, no solo por cómo está ahora: «Meta restringió tu cuenta el martes a las 10:05».
 - Hay que activar esos avisos en la app de Meta (lo hace quien la administra). No se pudo leer cuáles están activados.
 
+**Avance W1 y W2 (30/12/2026): hechas.** Llevan la migración `20261230130000`.
+
+- El Diagnóstico y Dali dicen si Meta deja enviar y en qué parte está el freno: número, cuenta, empresa o conexión del sistema. Probado con el número de develop: «Meta deja enviar, pero con límites», porque el nombre visible no está aprobado.
+- No se consulta la salud de cada plantilla: las campañas ya dicen si no está aprobada.
+- Los avisos de la cuenta se guardan 90 días sin repetirse y Dali dice qué pasó y cuándo: restricción, suspensión, nombre, revisión y cambio de categoría. Los de límite y capacidad se guardan, pero Dali no los cuenta.
+- **Falta activarlos en la app de Meta** (WhatsApp › Configuration › Webhooks): `account_update`, `phone_number_quality_update`, `phone_number_name_update`, `business_capability_update`, `account_review_update` y `template_category_update`.
+- **Cómo pedírselo a Dali:** «¿Por qué WhatsApp no me deja enviar?».
+
 ### W3 · Comparar con las cuentas de Meta (opcional)
 - Enviados y entregados según Meta contra los nuestros, para detectar mensajes que se perdieron entre los dos.
 
@@ -303,6 +357,13 @@ Leído en el código el 30/12/2026, sin simular fallas:
 
 - **I0.** Guardar la última falla y el último éxito de cada integración (como ya se hace con el ERP). Toca los envíos de las integraciones solo para anotar el resultado.
 - **I1.** Que Dali diga si está conectada, si funciona, desde cuándo falla y qué hacer.
+
+**Avance I0 e I1 (30/12/2026): hechas.**
+
+- Se anota el último éxito y la última falla de los webhooks, Slack, Dialogflow, Google Translate y la sincronización del ERP con el CRM. El envío no cambia.
+- Revisión nueva `integration`, solo para Administradores: conectada, funciona, desde cuándo falla y qué hacer. De un webhook solo se dice el sitio, porque la dirección puede traer llaves.
+- **Límite:** Linear, Daiko, CrmZeus, foro y paneles no dejan rastro; Dali dice que están conectadas y que no puede saber si funcionan.
+- **Cómo pedírselo a Dali:** «¿Mi webhook está funcionando?».
 
 ## 9. Medición con la IA real
 - 21 quejas nuevas: 2 desde el Probador, 2 de WhatsApp, 4 de correo, 3 de terceros, 3 de importaciones, 4 de Google y 3 de agentes con la fuente caída, con 5 trampas entre ellas.

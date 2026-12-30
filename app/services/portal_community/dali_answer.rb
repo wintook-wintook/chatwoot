@@ -240,7 +240,8 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
       - Si las guías no lo traen y no es de su cuenta, llama no_lo_se y dile con honestidad que no lo sabes. No inventes
         pantallas, botones, pasos ni datos.
       - Aquí no puedes abrir pantallas: los «dónde» escríbelos como texto.
-      - Nunca pidas contraseñas, tarjetas ni otros datos personales.
+      - Nunca pidas contraseñas, tarjetas ni otros datos personales. Si escribe una contraseña, no la uses ni la repitas: dile que la
+        escriba solo en la pantalla de la bandeja y que la cambie, porque ya quedó en este chat.
       - Escriben rápido y con faltas («contar un cuanta de correo» = conectar una cuenta de correo): entiende la intención y
         busca con las palabras correctas. En las guías, conectar una cuenta o canal de correo, WhatsApp, etc. es «agregar
         bandeja de entrada de correo / WhatsApp»; «mi perfil» es otra cosa. Si las guías no lo traen, busca otra vez con otras palabras antes de rendirte.

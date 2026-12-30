@@ -1,0 +1,31 @@
+# C2 (docs/dali_terceros_y_correo_plan.md §3): cómo se conecta cada correo (Support::EmailProviders).
+#   domains  dominios del proveedor · mx  a dónde llega el correo de un dominio propio que lo usa · button  se conecta con su cuenta
+#   imap / smtp  «servidor · puerto · seguridad» · before  lo que se hace antes, en el correo · password: false  no acepta contraseña
+google:
+  name: 'Google (Gmail o Google Workspace)'
+  domains: [gmail.com, googlemail.com]
+  mx: '(^|\.)(google|googlemail)\.com$'
+  button: google
+  imap: 'imap.gmail.com · puerto 993 · SSL'
+  smtp: 'smtp.gmail.com · puerto 587 · STARTTLS'
+  before: 'En tu cuenta de Google activa la verificación en dos pasos y crea una contraseña de aplicación: esa va en la bandeja, no la de siempre. Si es de una empresa, puede que su administrador no la permita.'
+microsoft:
+  name: 'Microsoft (Outlook o Microsoft 365)'
+  domains: [outlook.com, hotmail.com, live.com, msn.com, outlook.es, hotmail.es, live.com.mx, outlook.com.mx]
+  mx: '(^|\.)(outlook\.com|mx\.microsoft)$'
+  button: microsoft
+  password: false
+yahoo:
+  name: 'Yahoo'
+  domains: [yahoo.com, yahoo.com.mx, yahoo.es, ymail.com]
+  mx: '(^|\.)yahoodns\.net$'
+  imap: 'imap.mail.yahoo.com · puerto 993 · SSL'
+  smtp: 'smtp.mail.yahoo.com · puerto 465 · SSL/TLS'
+  before: 'En la seguridad de tu cuenta de Yahoo genera una contraseña de aplicación: esa va en la bandeja.'
+icloud:
+  name: 'iCloud'
+  domains: [icloud.com, me.com, mac.com]
+  mx: '(^|\.)icloud\.com$'
+  imap: 'imap.mail.me.com · puerto 993 · SSL'
+  smtp: 'smtp.mail.me.com · puerto 587 · STARTTLS'
+  before: 'En tu cuenta de Apple, con la verificación en dos pasos activada, genera una contraseña para apps: esa va en la bandeja.'

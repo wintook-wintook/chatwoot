@@ -12,6 +12,7 @@ class Integrations::GoogleTranslate::DetectLanguageService
       parent: "projects/#{hook.settings['project_id']}"
     )
 
+    Support::ResourceStatus.ok!('hook', hook.id) # soporte · I0: solo anota
     update_conversation(response)
   end
 

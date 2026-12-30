@@ -22,6 +22,7 @@ class Integrations::Dialogflow::ProcessorService < Integrations::BotProcessorSer
     configure_dialogflow_client_defaults
     detect_intent(session_id, message_content)
   rescue Google::Cloud::PermissionDeniedError => e
+    note_failure(e)
     Rails.logger.warn "DialogFlow Error: (account-#{hook.try(:account_id)}, hook-#{hook.id}) #{e.message}"
     hook.prompt_reauthorization!
     hook.disable
@@ -72,6 +73,7 @@ class Integrations::Dialogflow::ProcessorService < Integrations::BotProcessorSer
     client = ::Google::Cloud::Dialogflow::V2::Sessions::Client.new
     session = "projects/#{hook.settings['project_id']}/agent/sessions/#{session_id}"
     query_input = { text: { text: message, language_code: 'en-US' } }
-    client.detect_intent session: session, query_input: query_input
+    client.detect_intent(session: session, query_input: query_input)
+          .tap { Support::ResourceStatus.ok!('hook', hook.id) } # soporte · I0: solo anota
   end
 end
