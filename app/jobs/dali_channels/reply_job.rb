@@ -6,18 +6,25 @@ class DaliChannels::ReplyJob < ApplicationJob
   LOCK = 3.minutes
   RETRY = 5.seconds
 
+  # false si ya hay alguien contestando ahí. Lo usa también Support::Investigator::Delivery.
+  def self.in_turn(conversation_id)
+    key = "dali_channels:turn:#{conversation_id}"
+    locks = Redis::LockManager.new
+    return false unless locks.lock(key, LOCK)
+
+    begin
+      yield
+      true
+    ensure
+      locks.unlock(key)
+    end
+  end
+
   def perform(message_id)
     message = Message.find_by(id: message_id)
     return if message.nil?
 
-    key = "dali_channels:turn:#{message.conversation_id}"
-    locks = Redis::LockManager.new
-    return self.class.set(wait: RETRY).perform_later(message_id) unless locks.lock(key, LOCK)
-
-    begin
-      DaliChannels::Turn.new(message).call
-    ensure
-      locks.unlock(key)
-    end
+    done = self.class.in_turn(message.conversation_id) { DaliChannels::Turn.new(message).call }
+    self.class.set(wait: RETRY).perform_later(message_id) unless done
   end
 end

@@ -18,7 +18,7 @@ class Support::FaultDelivery
 
   def deliver
     @notice.with_lock do
-      next false if @notice.sent_at || !member?
+      next false if @notice.sent_at || !mailbox.member?
 
       chat = say_in_chat if @portal&.community_enabled?(:chat)
       ring(chat)
@@ -26,19 +26,18 @@ class Support::FaultDelivery
     end
   end
 
-  # Pudo salir de la empresa entre el clic y la entrega.
-  def member? = AccountUser.exists?(user_id: @notice.user_id, account_id: @notice.account_id)
-
-  def ring(chat)
-    NotificationBuilder.new(notification_type: 'support_fault_fixed', user: @user, account: @notice.account, primary_actor: @notice,
-                            secondary_actor: nil, meta: { 'text' => @notice.content, 'url' => (url(chat) if chat) }.compact).perform
+  def mailbox
+    @mailbox ||= Support::UserMailbox.new(portal: @portal, user: @user, account: @notice.account, session: @notice.support_session)
   end
 
-  # La plática va en la dirección (PortalChat.vue).
-  def url(chat) = "/hc/#{@portal.slug}/#{@portal.default_locale}#preguntale-#{chat.id}"
+  def ring(chat) = mailbox.ring(type: 'support_fault_fixed', actor: @notice, text: @notice.content, chat: chat)
 
   # ---- su chat ----
   def say_in_chat = web_chat.tap { |chat| save(chat) }
+
+  def web_chat
+    mailbox.web_chat(title: Support::Escalation.in_portal_locale { I18n.t("#{Support::FaultNotice::SCOPE}.chat_title") })
+  end
 
   def save(chat)
     chat.save_notice!(content: text, choices: Support::Escalation.in_portal_locale { PortalCommunity::FaultReply.choices },
@@ -53,32 +52,13 @@ class Support::FaultDelivery
     Support::Escalation.in_portal_locale { I18n.t("#{Support::FaultNotice::SCOPE}.about", problem: problem.truncate(120), text: @notice.content) }
   end
 
-  def web_chat
-    asked_in.where(conversation_id: nil).last || @portal.portal_chats.create!(
-      account_id: @portal.account_id, visitor_key: visitor_key, user_id: @user.id, author_name: @user.name, author_email: @user.email,
-      support_account_id: @notice.account_id, title: Support::Escalation.in_portal_locale { I18n.t("#{Support::FaultNotice::SCOPE}.chat_title") }
-    )
-  end
-
-  def visitor_key = "u#{@user.id}"
-
-  # Las suyas donde salió esa revisión, si siguen hablando de esa empresa.
-  def asked_in
-    session = @notice.support_session_id
-    mine = @portal.portal_chats.where(visitor_key: visitor_key, hidden_at: nil, support_account_id: @notice.account_id)
-    return mine.none if session.nil?
-
-    mine.where(support_session_id: session)
-        .or(mine.where(id: PortalChatMessage.where(support_session_id: session).select(:portal_chat_id))).order(:id)
-  end
-
   # ---- el canal por el que preguntó ----
   # Si falla no se reintenta: ya le llegó por los otros dos, y repetir sería avisar dos veces.
   def by_channel
     return unless @portal&.community_enabled?(:chat)
 
-    chat = asked_in.where.not(conversation_id: nil).last
-    return unless chat && writable?(chat.conversation)
+    chat = mailbox.chats.where.not(conversation_id: nil).last
+    return unless chat && mailbox.writable?(chat.conversation)
 
     send_by(chat.conversation, save(chat))
     @notice.update!(via: @notice.via + [chat.channel_name])
@@ -89,15 +69,5 @@ class Support::FaultDelivery
   def send_by(conversation, saved)
     message = Support::Escalation.in_portal_locale { DaliChannels::ReplyText.new(saved, inbox: conversation.inbox).call }
     DaliChannels::Outbox.new(conversation, @portal, nil).add(message[:text], items: message[:items])
-  end
-
-  def writable?(conversation)
-    inbox = conversation.inbox
-    SupportChannelInbox.on?(inbox.id) && DaliChannels.ready?(inbox) && linked?(conversation.contact_inbox) && conversation.can_reply?
-  end
-
-  def linked?(contact_inbox)
-    contact_inbox && !SupportChannelLink.group?(contact_inbox) &&
-      SupportChannelLink.current.exists?(contact_inbox_id: contact_inbox.id, source_id: contact_inbox.source_id, user_id: @user.id)
   end
 end

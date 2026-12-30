@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_29_130000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_30_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -3702,12 +3702,14 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_29_130000) do
     t.bigint "support_session_id"
     t.bigint "channel_test_id"
     t.bigint "support_fault_notice_id"
+    t.bigint "support_investigation_id"
     t.index ["case_ticket_id"], name: "index_portal_chat_messages_on_case_ticket_id"
     t.index ["channel_test_id"], name: "index_portal_chat_messages_on_channel_test_id"
     t.index ["portal_chat_id"], name: "index_portal_chat_messages_on_portal_chat_id"
     t.index ["rating", "created_at"], name: "index_portal_chat_messages_on_rating_and_created_at"
     t.index ["retry_of_id"], name: "index_portal_chat_messages_on_retry_of_id"
     t.index ["support_fault_notice_id"], name: "index_portal_chat_messages_on_support_fault_notice_id"
+    t.index ["support_investigation_id"], name: "index_portal_chat_messages_on_support_investigation_id"
     t.index ["support_session_id"], name: "index_portal_chat_messages_on_support_session_id"
   end
 
@@ -4342,7 +4344,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_29_130000) do
 
   create_table "support_investigations", force: :cascade do |t|
     t.bigint "account_id", null: false
-    t.bigint "case_ticket_id", null: false
+    t.bigint "case_ticket_id"
     t.bigint "requested_by_id"
     t.string "status", default: "running", null: false
     t.string "stop_reason"
@@ -4353,8 +4355,12 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_29_130000) do
     t.datetime "updated_at", null: false
     t.string "confidence"
     t.string "verdict"
+    t.bigint "support_session_id"
+    t.jsonb "result"
+    t.datetime "delivered_at"
     t.index ["case_ticket_id", "created_at"], name: "index_support_investigations_on_case_ticket_id_and_created_at"
     t.index ["created_at"], name: "index_support_investigations_on_created_at"
+    t.index ["support_session_id"], name: "index_support_investigations_on_support_session_id"
   end
 
   create_table "support_sessions", force: :cascade do |t|
@@ -5454,6 +5460,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_29_130000) do
   add_foreign_key "portal_chat_messages", "case_tickets", on_delete: :nullify
   add_foreign_key "portal_chat_messages", "channel_tests", on_delete: :nullify
   add_foreign_key "portal_chat_messages", "support_fault_notices", on_delete: :nullify
+  add_foreign_key "portal_chat_messages", "support_investigations", on_delete: :nullify
   add_foreign_key "portal_chat_messages", "support_sessions", on_delete: :nullify
   add_foreign_key "prospect_lists", "accounts"
   add_foreign_key "prospect_lists", "tracking_campaigns", on_delete: :nullify
@@ -5517,6 +5524,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_29_130000) do
   add_foreign_key "support_fault_notices", "support_sessions", on_delete: :nullify
   add_foreign_key "support_fault_notices", "users", on_delete: :cascade
   add_foreign_key "support_internal_errors", "accounts", on_delete: :cascade
+  add_foreign_key "support_investigations", "support_sessions", on_delete: :cascade
   add_foreign_key "support_sessions", "accounts", on_delete: :cascade
   add_foreign_key "support_sessions", "case_tickets", on_delete: :nullify
   add_foreign_key "support_sessions", "support_solutions", column: "solution_id", on_delete: :nullify

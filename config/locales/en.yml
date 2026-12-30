@@ -964,8 +964,21 @@ en:
       code_fault:
         found_line: 'The failure is in %{line}. This same case is for development.'
         sent_to: 'It is our failure: it was sent to development in case %{folio}.'
-        also_affects: 'It also affects %{company} (case %{folio}).'
-        description: "Found by the investigator. Confirm it before fixing.\n\n**Where**\n%{line}\n\n**Cause**\n%{cause}\n\n**Who is affected**\n%{company} (account #%{account}) · case %{folio}"
+        also_affects: 'It also affects %{company} (%{origin}).'
+        description: "Found by the investigator. Confirm it before fixing.\n\n**Where**\n%{line}\n\n**Cause**\n%{cause}\n\n**Who is affected**\n%{company} (account #%{account}) · %{origin}"
+        from_case: 'case %{folio}'
+        from_chat: 'asked in the chat, check #%{session}'
+      reply:
+        discarded: 'I also checked this and it is not the cause: %{items}.'
+        about: 'About what you asked before («%{problem}»):'
+        no_cause: 'I looked into it in depth and could not confirm the cause.'
+        late: 'Looking into it in depth is taking longer than usual.'
+        passed: 'I passed it to someone on the team with everything I already checked. They will write to you at %{email}.'
+        passed_channel: 'I passed it to someone on the team with everything I already checked. They will reply here or to your email (%{email}).'
+        team_note: "Dali finished checking «%{problem}». It did not write to them because you are already helping.\n\n%{text}"
+        ask: 'Shall I pass it to someone on the team with everything I already checked?'
+        no_person: 'I could not confirm the cause and I cannot pass it to a person from here right now. Please try again later.'
+        unfinished: 'Dali started investigating this in the chat but did not finish. You can ask for it again with "Investigate".'
       errors:
         no_company: 'Only support cases that say which company they belong to can be investigated.'
         limit: "Today's spending limit was reached. Try again tomorrow."
@@ -987,6 +1000,7 @@ en:
           sin_confirmar: 'not confirmed'
         refused:
           no_proof: 'The AI proposed a cause but did not cite anything it read.'
+          not_located: 'The AI pointed at an inbox the person did not name, without citing a message or conversation there that shows the problem.'
           no_code_proof: 'The AI proposed a code failure, but there is no proof: do not treat it as our failure yet.'
           our_fault: 'The AI proposed another cause, but that message has a proven failure on our side. Check it before replying.'
           no_repeat: 'The AI proposed that the agent did not follow the instruction, but repeating the question did not confirm it.'
@@ -1012,6 +1026,7 @@ en:
         discarded: 'Ruled out'
         draft: 'Draft for the customer (review it before sending)'
         row: 'table %{table}, id %{id}'
+        check: 'check %{code}'
         footer: '_Written by AI after reading the company data and the code. It changed nothing and did not notify the customer._'
   whatsapp_health:
     only_cloud: 'Diagnostics are only for WhatsApp Cloud inboxes.'
@@ -1185,6 +1200,7 @@ en:
       case_meeting_participant: "Scheduled task"
       task_recurrence_missed: "«%{title}» was not done"
       support_fault_fixed: "A failure you ran into has been fixed"
+      support_answer_ready: "Dali finished checking what you asked"
       support_fault_returned: "A failure is back: case %{folio} was reopened"
     calendar_event_reminder:
       body: "\"%{title}\" starts in %{minutes} minutes"

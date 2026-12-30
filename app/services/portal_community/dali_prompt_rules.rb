@@ -20,7 +20,8 @@ module PortalCommunity::DaliPromptRules
 
   # Las que apliquen a esta plática, una por línea.
   def chat_rules(member, session)
-    [session_rule(session), link_rule, company_rule(member), switch_rule(member), resumed_rule, still_rule, summary_rule, role_rule(member)]
+    [session_rule(session), link_rule, company_rule(member), switch_rule(member), resumed_rule, still_rule, deep_rule, summary_rule,
+     role_rule(member)]
       .map(&:chomp).compact_blank.join("\n")
   end
 

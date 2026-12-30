@@ -11,26 +11,21 @@ class Support::Investigator::Verdict
   UNPROVEN = 'sin_confirmar'.freeze
   KINDS = ['configuracion', 'conocimiento', 'limite', 'codigo', 'ia', 'proveedor', 'esperado', UNPROVEN].freeze
 
+  # lost: señala una bandeja sin haber visto ahí el problema (Support::Investigator::Place).
   # proofs: la evidencia que sí se leyó (Support::Investigator::Note). agent_case: Dali ya lo trató como un problema de su agente.
-  def initialize(stated, toolbox:, proofs:, agent_case: false, failures: nil)
+  def initialize(stated, toolbox:, proofs:, agent_case: false, failures: nil, lost: false) # rubocop:disable Metrics/ParameterLists
     @stated = stated.presence_in(KINDS) || UNPROVEN
     @toolbox = toolbox
     @proofs = proofs
     @agent_case = agent_case
     @failures = failures
+    @lost = lost
   end
 
   def kind = refused ? UNPROVEN : @stated
 
   # Por qué no se aceptó lo que propuso el modelo (support.investigator.note.refused.*), o nil.
-  def refused
-    case @stated
-    when UNPROVEN then nil
-    when 'codigo' then 'no_code_proof' unless code_proven?
-    else unproven || ('no_repeat' if @stated == 'ia' && !ai_missed?)
-    end
-  end
-
+  def refused = kind_refused || ('not_located' if @lost && @stated != UNPROVEN)
   # El error que cita es de otra versión del sistema: pudo ya estar corregido.
   def old_version? = cited_errors.any? && SupportInternalError.where(id: cited_errors).where.not(app_version: GIT_HASH).exists?
 
@@ -44,6 +39,14 @@ class Support::Investigator::Verdict
   end
 
   private
+
+  def kind_refused
+    case @stated
+    when UNPROVEN then nil
+    when 'codigo' then 'no_code_proof' unless code_proven?
+    else unproven || ('no_repeat' if @stated == 'ia' && !ai_missed?)
+    end
+  end
 
   def how_many
     return if @failures.nil? || !@failures.between?(0, Support::Investigator::Repeat::TIMES)

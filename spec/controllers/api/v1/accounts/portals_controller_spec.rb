@@ -146,7 +146,8 @@ RSpec.describe 'Api::V1::Accounts::Portals', type: :request do
         expect(response).to have_http_status(:success)
         expect(response.parsed_body['community']).to eq('comments' => true, 'chat' => false, 'dali_learns' => false, 'moderation' => 'after',
                                                         'chat_retries' => 1, 'agent_name' => 'Dali Soporte', 'case' => PortalCommunity::CASE_DEFAULTS,
-                                                        'limits' => PortalCommunity::LIMIT_DEFAULTS)
+                                                        'limits' => PortalCommunity::LIMIT_DEFAULTS,
+                                                        'deep_review' => PortalCommunity::DeepReviewSettings::DEFAULTS)
         expect(response.parsed_body['community_chat_available']).to be(false)
         expect(portal.reload.config.slice('allowed_locales', 'default_locale')).to eq('allowed_locales' => %w[en es], 'default_locale' => 'es')
       end

@@ -45,6 +45,7 @@ class PortalCommunity::HumanHandoff
     ticket = @chat.with_lock { existing_ticket || (over_limit? ? nil : create_ticket) }
     return { content: t(:limit) } if ticket.nil?
 
+    in_locale { Support::Investigator::CaseNote.attach(@chat.support_session, ticket) }
     { content: t(:done, email: @user.email), ticket: ticket }
   rescue StandardError => e
     Rails.logger.error("[PortalCommunity::HumanHandoff] plática #{@chat.id}: #{e.class} #{e.message}")

@@ -81,12 +81,19 @@ module PortalCommunity::DaliTools
                 'tengo?»). Le pregunta con un botón si cambia. Después de llamarla no contestes nada más.',
                 { empresa: D.str('Nombre de la otra empresa, como lo dijo') }, %w[empresa]).freeze
 
+  # docs/dali_investiga_en_la_platica_plan.md I4
+  DEEP = D.fn('investigar_a_fondo',
+              'Revisa a fondo un PROBLEMA de su cuenta que ya revisaste con support_check (o diagnosticar_canal, revisar_conversacion) y del que ' \
+              'NO salió la causa. Tarda un par de minutos y la respuesta llega sola a esta plática. No es para dudas de uso ni ' \
+              'para datos.', {}).freeze
+
   # Sin empresa no se ofrecen las de su cuenta: primero necesito_empresa (D7). mi_cuenta sí, por mis_empresas.
+  # deep: está prendido investigar a fondo.
   # several: está en varias empresas (se le puede ofrecer cambiar).
-  def self.for(member, several: false)
+  def self.for(member, several: false, deep: false)
     base = [GUIDES, UNKNOWN, CLARIFY, PERSON, FACTS]
     return base + [COMPANY] unless member
 
-    base + [RESULTS, CHANNEL, CONVERSATION, TEST, (SWITCH if several)].compact + Assistant::SupportToolDefinitions::ALL
+    base + [RESULTS, CHANNEL, CONVERSATION, TEST, (SWITCH if several), (DEEP if deep)].compact + Assistant::SupportToolDefinitions::ALL
   end
 end

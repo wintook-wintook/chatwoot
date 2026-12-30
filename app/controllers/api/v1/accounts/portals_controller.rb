@@ -77,6 +77,7 @@ class Api::V1::Accounts::PortalsController < Api::V1::Accounts::BaseController
 
   COMMUNITY_PARAMS = [*(PortalCommunity::COMMUNITY_FLAGS + %w[moderation chat_retries agent_name]).map(&:to_sym),
                       { case: PortalCommunity::CASE_KEYS.map(&:to_sym) },
+                      { deep_review: PortalCommunity::DeepReviewSettings::DEFAULTS.keys.map(&:to_sym) },
                       { limits: PortalCommunity::LIMITS.keys.map(&:to_sym) }].freeze
 
   # Cada pantalla manda solo su parte de config (Idiomas, Comunidad): se junta con lo guardado para no borrar lo demás.

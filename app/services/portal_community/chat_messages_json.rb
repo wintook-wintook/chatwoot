@@ -2,7 +2,7 @@
 # empresa de la que se hablaba y las tarjetas «Arreglar» (F23) sin la ficha ni la empresa, que nunca salen.
 # company_ids: sus empresas de hoy (nil en portales de clientes). Lo contestado de una a la que ya no pertenece no se enseña.
 class PortalCommunity::ChatMessagesJson
-  PRELOAD = [:support_account, { channel_test: [:user, { inbox: :channel }] }].freeze
+  PRELOAD = [:support_account, :support_investigation, { channel_test: [:user, { inbox: :channel }] }].freeze
   PLAIN = %i[id role author_name content answered rating attempt retry_of_id support choices].freeze
 
   def initialize(portal, company_ids: nil)
@@ -18,6 +18,7 @@ class PortalCommunity::ChatMessagesJson
 
       PLAIN.index_with { |key| message.public_send(key) }.merge(
         created_at: message.created_at.to_i, company_id: message.support_account_id, company_name: message.support_account&.name,
+        investigating: message.investigating?,
         has_case: message.case_ticket_id.present?,
         channel_test: test_card(message),
         fixes: message.fix_proposals.map { |fix| fix.except('payload', 'account_id') },

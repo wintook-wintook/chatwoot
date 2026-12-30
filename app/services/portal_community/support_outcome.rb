@@ -49,6 +49,9 @@ class PortalCommunity::SupportOutcome
     session if session&.awaiting?(@user, @chat.support_account_id)
   end
 
+  # Ya se investigó a fondo (docs/dali_investiga_en_la_platica_plan.md I4): volver a revisar no va a encontrar más.
+  def investigated?(session) = SupportInvestigation.exists?(support_session_id: session.id)
+
   def worked(session)
     session.resolve!(finding_code: session.solved_code)
     { content: t(:thanks), choices: [] }
@@ -57,7 +60,7 @@ class PortalCommunity::SupportOutcome
   def still_failing(session)
     session.still_failing!
     @still = session
-    return if session.still_failing_count <= RETRIES || !@handoff.available?
+    return if (session.still_failing_count <= RETRIES && !investigated?(session)) || !@handoff.available?
 
     { content: "#{t(:still_again)}\n\n#{@handoff.offer[:ask]}", choices: @handoff.offer[:choices] }
   end

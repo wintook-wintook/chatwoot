@@ -1,5 +1,5 @@
 # Investigador de soporte · F7: investiga un caso de principio a fin y deja la nota.
-#   Support::Investigator::Run.new(investigation).call → la nota (CaseEvent) o nil
+#   Support::Investigator::Run.new(investigation).call → la nota del caso (CaseEvent); si salió de una plática, la investigación con su result
 # Al acabarse los pasos o el gasto no se corta: se le pide concluir con lo que ya leyó.
 class Support::Investigator::Run
   ROUNDS = 30
@@ -15,8 +15,10 @@ class Support::Investigator::Run
   end
 
   def call
-    @result = investigate
-    note = Support::Investigator::Note.new(@result, @toolbox, agent_case: @brief.agent_case?)
+    note = conclude(investigate)
+    note = conclude(look_elsewhere) if note.refused == 'not_located' && !spent?
+    return keep(note) if @investigation.from_chat?
+
     @investigation.finish!(confidence: note.confidence, verdict: note.verdict)
     Support::Escalation.in_portal_locale do
       @investigation.case_ticket.add_internal_note!(content: note.to_s).tap { report_fault(note) }
@@ -24,6 +26,31 @@ class Support::Investigator::Run
   end
 
   private
+
+  def conclude(result)
+    @result = result
+    place = Support::Investigator::Place.new(@investigation) if @investigation.from_chat?
+    Support::Investigator::Note.new(result, @toolbox, agent_case: @brief.agent_case?, place: place)
+  end
+
+  # Señaló una bandeja sin ver ahí el problema: una vez, que lo busque en todas.
+  def look_elsewhere
+    @input << { role: 'user', content: Support::Investigator::Brief::LOST }
+    talk
+  end
+
+  # Sin caso no hay dónde poner la nota: se guarda. Quién contesta y con qué lo decide Support::Investigator::Reply; aquí no se le dice nada a nadie.
+  def keep(note)
+    text = Support::Escalation.in_portal_locale { note.to_s }
+    kept = @result.slice('causa', 'que_hacer', 'descartado', 'para_el_cliente')
+    kept = kept.merge('nota' => text, 'linea' => note.code_line, 'error' => note.error&.id, 'en_vivo' => note.live?,
+                      'version_anterior' => note.old_version?)
+    # Pudo haber pasado ya a una persona por tardar (Support::Investigator::Delivery): eso no se pierde.
+    @investigation.with_lock do
+      @investigation.finish!(confidence: note.confidence, verdict: note.verdict, result: @investigation.result.to_h.merge(kept.compact))
+    end
+    @investigation
+  end
 
   # Lo comprobado del código llega solo a desarrollo, la haya pedido una persona o no (docs/dali_fallas_conocidas_plan.md D6). Si no se puede,
   # la nota ya quedó.
@@ -38,6 +65,10 @@ class Support::Investigator::Run
 
   def investigate
     @input = [{ role: 'user', content: @brief.case_text }]
+    talk
+  end
+
+  def talk
     ROUNDS.times do
       reply = ask(last: spent?)
       return JSON.parse(reply.text) if reply.calls.empty?
@@ -48,7 +79,7 @@ class Support::Investigator::Run
   end
 
   def ask(last:)
-    reply = @model.call(instructions: @brief.instructions, input: @input, tools: Support::Investigator::Toolbox.definitions,
+    reply = @model.call(instructions: @brief.instructions, input: @input, tools: @toolbox.definitions,
                         schema: Support::Investigator::Brief::SCHEMA, last: last)
     @investigation.add_cost!(reply.cost)
     @input.concat(reply.items)

@@ -14,6 +14,8 @@ class PortalCommunity::ChannelAnswer < PortalCommunity::DaliAnswer
 
   def definitions = super.reject { |tool| ONLY_WEB.include?(tool.dig(:function, :name)) }
 
+  def deep_notice = I18n.t('portal_community.chat.deep_review.started_channel')
+
   def offer_test(_inbox, _choices) = nil
 
   def system_prompt(member)

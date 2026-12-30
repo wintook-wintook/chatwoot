@@ -16,10 +16,11 @@
 class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
   include PortalCommunity::DaliToolRunner
   include PortalCommunity::DaliAccountTools
+  include PortalCommunity::DaliDeepReview
   include PortalCommunity::DaliGrounding
   include PortalCommunity::DaliPromptRules
 
-  Result = Struct.new(:content, :choices, :failed, :proposals, :article_ids, :answered, :support, :ticket, :channel_test,
+  Result = Struct.new(:content, :choices, :failed, :proposals, :article_ids, :answered, :support, :ticket, :channel_test, :investigation,
                       keyword_init: true)
 
   # D5: …/accounts/2/conversations/407 (la empresa sale de la liga; el número es el que ve, #407). También la que se copia
@@ -127,10 +128,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
     tools = member && tools_for(member, text)
     messages = [{ role: 'system', content: system_prompt(member) }, *history_messages(history), { role: 'user', content: text.to_s }]
     choices = []
-    content = rounds(messages, tools, choices)
-    return @ask if @ask
-
-    finish(content, tools, choices)
+    conclude(rounds(messages, tools, choices), tools, choices)
   end
 
   def finish(content, tools, choices)
@@ -191,7 +189,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
   end
 
   # Recién cambió: no se le vuelve a ofrecer cambiar en la misma respuesta.
-  def definitions = PortalCommunity::DaliTools.for(@member, several: memberships.many? && !@switched)
+  def definitions = PortalCommunity::DaliTools.for(@member, several: memberships.many? && !@switched, deep: deep_review?)
 
   def system_prompt(member)
     session = @chat.support_session

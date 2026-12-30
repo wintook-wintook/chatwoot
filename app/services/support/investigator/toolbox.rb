@@ -10,6 +10,13 @@ class Support::Investigator::Toolbox
              required: %w[column op] }.freeze
   # nombre => [para qué, parámetros, obligatorios]
   TOOLS = {
+    'revisar' => ['Las revisiones de Dali, con los permisos de quien reportó. Le preguntan en vivo a Meta y a los demás canales: es lo único ' \
+                  'que dice cómo está conectado un número o una página HOY. revision: channel (con inbox, a fondo), message (envíos fallidos), ' \
+                  'campaign, automation, permission (no lo ve o no lo deja), screen (errores que vio), system (colas y fallas nuestras), ' \
+                  'knowledge, files, calendar, import, access, module_rules, conversation, scheduled, visibility, ai_agent, general. ' \
+                  'Cítalas en evidencia por su code.',
+                  { revision: { type: 'string', enum: Support::Investigator::DaliChecks::CHECKS }, **Support::Investigator::DaliChecks::PARAMS },
+                  %w[revision]],
     'list_tables' => ['Tablas que puedes leer. Con table, sus columnas y los valores de sus estados.', { table: { type: 'string' } }, []],
     'read_rows' => ['Lee renglones de una tabla, solo de la empresa del caso. order: columna, o -columna para del más nuevo al más viejo.',
                     { table: { type: 'string' }, columns: { type: 'array', items: { type: 'string' } }, where: { type: 'array', items: FILTER },
@@ -33,8 +40,8 @@ class Support::Investigator::Toolbox
     'read_code' => ['Lee un archivo del código, por partes.', { path: { type: 'string' }, from: { type: 'integer' } }, %w[path]]
   }.freeze
 
-  def self.definitions
-    TOOLS.map do |name, (description, properties, required)|
+  def self.definitions(names = TOOLS.keys)
+    TOOLS.slice(*names).map do |name, (description, properties, required)|
       { type: 'function', name: name, description: description, strict: false,
         parameters: { type: 'object', properties: properties, required: required, additionalProperties: false } }
     end
@@ -51,6 +58,9 @@ class Support::Investigator::Toolbox
     @account = investigation.account
   end
 
+  def reach = @reach ||= Support::Investigator::Reach.new(@investigation)
+  def definitions = self.class.definitions(reach.tools)
+
   def call(name, args)
     @investigation.spend_step!
     args = args.to_h.stringify_keys.slice(*TOOLS[name].to_a[1].to_h.keys.map(&:to_s))
@@ -65,6 +75,9 @@ class Support::Investigator::Toolbox
     @agents ||= Support::Investigator::AgentTools.new(@account, seen_row: ->(table, id) { @rows_read << [table, id] }, seen_line: method(:saw_line))
   end
 
+  def dali = @dali ||= Support::Investigator::DaliChecks.new(@account, @investigation.reported, admin_fallback: !@investigation.from_chat?)
+  delegate :codes_read, :problems_read, to: :dali
+
   # ¿Leyó algo de un agente? Entonces «es del código» pide haber revisado su mensaje (Support::Investigator::Verdict).
   def agent_read? = @agent_read == true
 
@@ -72,6 +85,7 @@ class Support::Investigator::Toolbox
 
   def attempt(name, args)
     raise Support::Investigator::Denied, 'Esa herramienta no existe.' unless TOOLS.key?(name)
+    raise Support::Investigator::Denied, 'Esa herramienta no se puede usar en esta investigación.' unless reach.allows?(name)
 
     ['ok', send("run_#{name}", **args.symbolize_keys)]
   rescue Support::Investigator::Denied => e
@@ -104,6 +118,12 @@ class Support::Investigator::Toolbox
 
   def run_count_rows(**args) = { total: redact(database.count(**args)) }
   def run_failed_jobs(**args) = redact(Support::Investigator::FailedJobs.new(@account).call(**args))
+
+  # Las revisiones usan los permisos y los modelos del sistema: aquí la base tampoco deja escribir.
+  def run_revisar(revision: nil, **args)
+    @agent_read = true if Support::Investigator::DaliChecks::ABOUT_AGENTS.include?(revision)
+    look { dali.call(revision: revision, **args) }
+  end
 
   def run_agent_turn(**args) = agent(:turn, **args)
   def run_agent_repeat(**args) = agent(:repeat, **args)

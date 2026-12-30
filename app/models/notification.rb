@@ -76,7 +76,10 @@ class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength -- 
     # Fallas conocidas (actor: SupportFaultNotice; meta: text, url): ya se corrigió una falla que reportó. Campanita + toast; abre su chat.
     support_fault_fixed: 22,
     # Fallas conocidas (actor: el caso «Falla nuestra»; meta: task_title): se reabrió porque la falla volvió. Campanita + toast.
-    support_fault_returned: 23
+    support_fault_returned: 23,
+    # Dali terminó de investigar algo que preguntó por un canal donde ya no se le puede escribir (actor: SupportInvestigation; meta: text, url).
+    # Campanita + toast; abre su chat.
+    support_answer_ready: 24
   }.freeze
 
   enum notification_type: NOTIFICATION_TYPES
@@ -152,7 +155,7 @@ class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength -- 
     return TaskRecurrences::Notifier.title(meta) if task_recurrence_missed?
     return Conversations::Escalation::Texts.title(meta, conversation.display_id) if conversation_escalation?
     return Bi::Controls::Notifier.title(meta) if control_board_alert?
-    return I18n.t('notifications.notification_title.support_fault_fixed') if support_fault_fixed?
+    return I18n.t("notifications.notification_title.#{notification_type}") if support_fault_fixed? || support_answer_ready?
 
     i18n_key = notification_title_map[notification_type]
     return '' unless i18n_key
@@ -203,7 +206,7 @@ class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength -- 
     when 'task_recurrence_missed' then TaskRecurrences::Notifier.body(meta)
     when 'conversation_escalation' then Conversations::Escalation::Texts.body(meta)
     when 'control_board_alert' then Bi::Controls::Notifier.body(meta)
-    when 'support_fault_fixed' then meta&.dig('text').to_s
+    when 'support_fault_fixed', 'support_answer_ready' then meta&.dig('text').to_s
     else
       ''
     end

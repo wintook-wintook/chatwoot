@@ -39,6 +39,7 @@
       "TASK_RECURRENCE_MISSED": "A recurring task is still pending",
       "CONVERSATION_ESCALATION": "Unanswered conversation (escalation)",
       "SUPPORT_FAULT_FIXED": "A failure you ran into has been fixed",
+      "SUPPORT_ANSWER_READY": "Dali finished checking what you asked",
       "SUPPORT_FAULT_RETURNED": "A failure is back and its case was reopened"
     },
     "MENU_ITEM": {

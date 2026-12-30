@@ -1,6 +1,6 @@
 # Soporte: configuración o código · G4: el investigador comprobó que es del código → caso «Falla nuestra» con el archivo y la línea, para desarrollo.
 # Como Support::SystemFault: si ya hay uno abierto de la misma falla (Support::KnownFault), se le suma a quién le pasa.
-# El caso del cliente sigue aparte, con una nota.
+# El caso del cliente sigue aparte, con una nota. Si salió de una plática (I3) no hay caso del cliente: se anota la revisión.
 # Si el investigado ya es un caso «Falla nuestra», no se abre otro: se le anota la línea.
 #   Support::CodeFault.new(investigation, line: 'app/x.rb:12', cause: '…', error: SupportInternalError).report! → CaseTicket
 # error: el error guardado que lo prueba, si hay; de ahí sale la firma. Sin él solo se reconoce por la línea exacta.
@@ -17,7 +17,7 @@ class Support::CodeFault
 
   def report!
     fault = portal.with_lock { known ? join(known) : (mark_own || create) }
-    return fault if fault == @case
+    return fault if @case.nil? || fault == @case
 
     @case.add_internal_note!(content: t(:sent_to, folio: fault.folio || "##{fault.id}"))
     fault
@@ -43,7 +43,7 @@ class Support::CodeFault
   end
 
   def mark_own
-    fault = @case.metadata.to_h[META] or return
+    fault = @case&.metadata.to_h[META] or return
 
     @case.update!(metadata: @case.metadata.merge(META => signed(fault.merge('code_key' => key))))
     @case.add_internal_note!(content: t(:found_line, line: @line))
@@ -51,18 +51,18 @@ class Support::CodeFault
   end
 
   def join(ticket)
-    return ticket if ticket == @case || Support::SystemFault.affected(ticket).any? { |who| who['case_ticket_id'] == @case.id }
+    return ticket if ticket == @case || Support::SystemFault.affected(ticket).any? { |who| same?(who) }
 
     fault = ticket.metadata[META]
     ticket.update!(metadata: ticket.metadata.merge(META => signed(fault.merge('affected' => fault['affected'].to_a + [person]))))
-    ticket.add_internal_note!(content: t(:also_affects, company: company.name, folio: folio))
+    ticket.add_internal_note!(content: t(:also_affects, company: company.name, origin: origin))
     ticket
   end
 
   def create
     ticket = Support::Escalation.create_case(
       title: "#{I18n.t('support.escalation.fault_prefix')} · #{@cause.squish}".truncate(Support::SystemFault::TITLE_MAX), ticket_kind: 'incident',
-      description: t(:description, line: @line, cause: @cause, company: company.name, account: company.id, folio: folio),
+      description: t(:description, line: @line, cause: @cause, company: company.name, account: company.id, origin: origin),
       team_id: portal.chat_case['fault_team_id']
     )
     ticket.update!(metadata: ticket.metadata.to_h.merge(META => signed({ 'key' => key, 'affected' => [person] })))
@@ -70,8 +70,14 @@ class Support::CodeFault
   end
 
   def company = @investigation.account
-  def folio = @case.folio || "##{@case.id}"
-  def person = { 'account_id' => company.id, 'user_id' => session&.user_id, 'session_id' => session&.id, 'case_ticket_id' => @case.id }
-  def session = @session ||= SupportSession.where(case_ticket_id: @case.id, account_id: company.id).order(:id).first
+  def origin = @case ? t(:from_case, folio: @case.folio || "##{@case.id}") : t(:from_chat, session: session.id)
+
+  # Sin caso, es la misma persona en la misma empresa.
+  def same?(who)
+    @case ? who['case_ticket_id'] == @case.id : who.values_at('account_id', 'user_id') == [company.id, session.user_id]
+  end
+
+  def person = { 'account_id' => company.id, 'user_id' => session&.user_id, 'session_id' => session&.id, 'case_ticket_id' => @case&.id }.compact
+  def session = @investigation.reported
   def t(key, **) = I18n.t("support.investigator.code_fault.#{key}", **)
 end

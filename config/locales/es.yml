@@ -949,8 +949,21 @@ es:
       code_fault:
         found_line: 'La falla está en %{line}. Este mismo caso es para desarrollo.'
         sent_to: 'Es una falla nuestra: se pasó a desarrollo en el caso %{folio}.'
-        also_affects: 'También le pasa a %{company} (caso %{folio}).'
-        description: "La encontró el investigador. Confírmala antes de corregir.\n\n**Dónde**\n%{line}\n\n**Causa**\n%{cause}\n\n**A quién le pasa**\n%{company} (cuenta #%{account}) · caso %{folio}"
+        also_affects: 'También le pasa a %{company} (%{origin}).'
+        description: "La encontró el investigador. Confírmala antes de corregir.\n\n**Dónde**\n%{line}\n\n**Causa**\n%{cause}\n\n**A quién le pasa**\n%{company} (cuenta #%{account}) · %{origin}"
+        from_case: 'caso %{folio}'
+        from_chat: 'lo preguntó en el chat, revisión #%{session}'
+      reply:
+        discarded: 'También revisé esto y no es la causa: %{items}.'
+        about: 'Sobre lo que preguntaste antes («%{problem}»):'
+        no_cause: 'Lo revisé a fondo y no pude confirmar la causa.'
+        late: 'Revisarlo a fondo está tardando más de lo normal.'
+        passed: 'Se lo pasé a una persona del equipo con todo lo que ya revisé. Te escribe a %{email}.'
+        passed_channel: 'Se lo pasé a una persona del equipo con todo lo que ya revisé. Te contesta por aquí o a tu correo (%{email}).'
+        team_note: "Dali terminó de revisar «%{problem}». No le escribió porque ya lo atiendes tú.\n\n%{text}"
+        ask: '¿Se lo paso a una persona del equipo con todo lo que ya revisé?'
+        no_person: 'No pude confirmar la causa y ahora no puedo pasárselo a una persona desde aquí. Inténtalo de nuevo más tarde.'
+        unfinished: 'Dali empezó a investigar esto en la plática, pero no terminó. Puedes pedirla otra vez con «Investigar».'
       errors:
         no_company: 'Solo se investigan los casos de soporte que dicen de qué empresa son.'
         limit: 'Se llegó al tope de gasto de hoy. Inténtalo mañana.'
@@ -972,6 +985,7 @@ es:
           sin_confirmar: 'sin confirmar'
         refused:
           no_proof: 'La IA propuso una causa, pero no citó nada que haya leído.'
+          not_located: 'La IA señaló una bandeja que la persona no nombró, sin citar un mensaje o conversación de ahí donde se vea el problema.'
           no_code_proof: 'La IA propuso que es del código, pero no hay prueba: no lo pases como falla nuestra todavía.'
           our_fault: 'La IA propuso otra causa, pero en ese mensaje hay una falla nuestra comprobada. Revísalo antes de contestarle.'
           no_repeat: 'La IA propuso que el agente no siguió la indicación, pero al repetir la pregunta no se comprobó.'
@@ -997,6 +1011,7 @@ es:
         discarded: 'Descartado'
         draft: 'Borrador para el cliente (revísalo antes de mandarlo)'
         row: 'tabla %{table}, id %{id}'
+        check: 'revisión %{code}'
         footer: '_La escribió la IA leyendo los datos de la empresa y el código. No cambió nada ni le avisó al cliente._'
   whatsapp_health:
     only_cloud: 'El diagnóstico es solo para bandejas de WhatsApp Cloud.'
@@ -1170,6 +1185,7 @@ es:
       case_meeting_participant: "Tarea agendada"
       task_recurrence_missed: "No se hizo «%{title}»"
       support_fault_fixed: "Ya se corrigió una falla que te pasó"
+      support_answer_ready: "Dali terminó de revisar lo que preguntaste"
       support_fault_returned: "Volvió una falla: se reabrió el caso %{folio}"
     calendar_event_reminder:
       body: "\"%{title}\" comienza en %{minutes} minutos"

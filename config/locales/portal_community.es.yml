@@ -33,6 +33,7 @@ es:
         invite_check: 'Si quieres, lo reviso directo en tu cuenta: entra a %{url} con tu usuario, saca un código en «Usar en tus canales» y mándamelo por aquí.'
         invite: 'Para que también revise tu cuenta, vincula este canal: entra a %{url} con tu usuario y saca un código en «Usar en tus canales».'
         note: '%{name} pidió hablar con una persona. Se levantó el caso %{folio}. Dali no contesta aquí hasta que resuelvas la conversación.'
+        note_deep: 'Dali investigó lo que preguntó %{name} y no terminó o no confirmó la causa. Se levantó el caso %{folio}, con lo que ya revisó. Dali no contesta aquí hasta que resuelvas la conversación.'
         linked:
           ok: 'Listo, %{name}: ya sé quién eres. Soy %{agent}, ¿qué revisamos?'
           wrong: 'Ese código no sirve: ya se usó, venció o tiene un error. Saca otro en el Centro de ayuda.'
@@ -73,6 +74,11 @@ es:
         title: 'Pide hablar con una persona'
         note: 'En el chat del Centro de ayuda pidió que lo atienda una persona.'
         full_chat: 'Plática completa'
+      deep_review: # PortalCommunity::DeepReview
+        checked: 'Ya hice la revisión normal y lo que encontré no explica lo que me cuentas.'
+        not_explained: 'Revisé tu cuenta y lo que encontré no explica lo que me cuentas, así que no te voy a dar una causa que no comprobé.'
+        started: 'Lo estoy revisando más a fondo. Te contesto aquí mismo en un par de minutos; puedes cerrar la página y volver.'
+        started_channel: 'Lo estoy revisando más a fondo. Te contesto por aquí en un par de minutos.'
       outcome: # PortalCommunity::SupportOutcome
         worked: 'Ya quedó'
         still: 'Sigue igual'
@@ -189,6 +195,7 @@ es:
       chat_placeholder: 'Escribe tu pregunta…'
       chat_send: 'Enviar'
       chat_thinking: '%{name} está revisando…'
+      chat_investigating: 'Revisando a fondo…'
       chat_new: 'Nueva conversación'
       chat_history: 'Historial'
       chat_history_close: 'Volver al chat'
