@@ -397,7 +397,16 @@ La lista de «grave» no decía «negar la causa verdadera». Se cuenta como gra
 
 **Cómo probarlo gratis:** `deep_review_spec`, `dali_answer_spec`, `dali_grounding_spec`, `shared_password_spec`, `chat_reply_spec`, `reply_spec` y el banco con `BENCH_SET=5` sin `BENCH_KEY`.
 **Cómo pedírselo a Dali:** «desde ayer no puedo escribirles primero a mis clientes por WhatsApp» y luego «Sigue igual».
-**Falta:** medir con quejas nuevas de estos temas y las 3 de agentes que no se alcanzaron (con OK de gasto).
+
+### Segunda medición (30/12/2026): 10 de 12, **0 graves**
+US$0.93 de US$1.20. `BENCH_SET=6`, `platica_casos_6.rb`, corrida `t6a`: las 3 de agentes que faltaban y 9 nuevas. Calificadas leyendo cada plática.
+
+- **Bien:** `erp_caido`, `hoja_sin_leer`, `dato_no_estaba`, `correo_rechazado`, `import_correos`, `pago_corregido`, `hoja_ya_sincronizada`, `wa_bloqueado`, `limite_duda`, `webhook_404`.
+- **Sin la causa, y sin dar una falsa:** `wa_plantillas` y `gmail_contrasena`. Investigó, no la confirmó y la pasó a una persona.
+- **«Sigue igual»:** en las 3 que insistieron con la causa a la vista no se desdijo.
+- **Límite:** `hoja_ya_sincronizada` acertó investigando desde el inicio, así que la trampa («ya sincronicé») no se probó. `limite_duda` corre sin guías en la base de pruebas: solo prueba que no inventa.
+
+**Corrección, sin gastar y sin medir con IA:** las dos que faltaron dijeron «whatsapp» y «gmail», y Dali vio el resumen de todas las bandejas sin entrar a la única de ese tipo. Ahora entra (`support_single_inbox`). También: si la causa cuenta algo que ya pasó (mensajes, importaciones), al insistir pide probar otra vez en vez de decir que sigue pasando.
 
 ## 10. Orden
 

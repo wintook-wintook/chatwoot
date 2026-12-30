@@ -221,6 +221,11 @@ RSpec.describe PortalCommunity::DeepReview do
           expect(ask('Sigue igual').choices).to eq(['Sí, pásala', 'No, sigo aquí'])
         end
 
+        it 'si es de lo que ya pasó, no dice que siga pasando: que lo pruebe otra vez' do
+          stub_const('PortalCommunity::DaliStillThere::PAST', /automation/)
+          expect(again(say('Sigue mal.'), judge, judge(cause: 'automation.off')).content).to include('eso es de lo que ya pasó')
+        end
+
         it 'y el modelo pide investigar, tampoco' do
           reply = again(call('investigar_a_fondo'), judge, judge(cause: 'automation.off'), say('Ya descarté el agente.'))
           expect(reply.content).to include('sigue apareciendo lo mismo')

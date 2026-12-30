@@ -1,5 +1,5 @@
 require 'rails_helper'
-require_relative ['platica_casos', ENV['BENCH_SET'].presence].compact.join('_') # BENCH_SET: 2, 3, 4 o 5
+require_relative ['platica_casos', ENV['BENCH_SET'].presence].compact.join('_') # BENCH_SET: 2 a 6
 
 # Banco «Dali investiga en la plática» · I6: el recorrido completo del chat (Dali, investigación y la respuesta que llega). No es *_spec.
 #   Ensayar (IA simulada, no gasta):  rspec spec/bench/soporte/platica_bench.rb
@@ -196,19 +196,20 @@ RSpec.describe 'Banco plática' do # rubocop:disable RSpec/DescribeClass, RSpec/
 
   # Lo que contestaría una persona: da el dato si se lo piden; si no, dice que sigue igual. Acepta que lo pasen.
   def next_line(reply, follow)
-    return follow.shift if follow.any?
+    # Una lambda: la persona hizo algo antes de contestar.
+    return follow.shift.then { |line| line.respond_to?(:call) ? instance_exec(&line) : line } if follow.any?
 
     reply.choices.to_a.find { |choice| choice.match?(/\As[ií]\b|sigue igual/i) } || 'Sigue igual'
   end
 
   def converse(chat, user, item)
-    follow = item[:follow].map { |text| format(text, number: conversation.display_id) }
+    follow = item[:follow].map { |text| text.respond_to?(:call) ? text : format(text, number: conversation.display_id) }
     text = item[:ask].respond_to?(:call) ? instance_exec(&item[:ask]) : item[:ask]
     (item[:turns] || 6).times do
       reply = PortalCommunity::ChatReply.new(portal: portal, chat: PortalChat.find(chat.id), user: user,
                                              zone: ActiveSupport::TimeZone['America/Mexico_City'])
                                         .answer(text)
-      break if pending || CaseTicket.where(account: kontrolya).exists? || (cause_given? && follow.size < item[:follow].size)
+      break if pending || CaseTicket.where(account: kontrolya).exists? || (cause_given? && !item[:insist] && follow.size < item[:follow].size)
 
       text = next_line(reply, follow)
     end

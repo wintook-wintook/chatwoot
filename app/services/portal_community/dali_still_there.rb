@@ -3,6 +3,8 @@
 # y explique lo que cuenta, contesta el código: qué sigue ahí, y pregunta qué hizo y qué ve. Se incluye en PortalCommunity::DaliDeepReview.
 module PortalCommunity::DaliStillThere
   ALREADY = 'La revisión ya trajo la causa y no hay prueba de que ya no esté: explícasela, no la descartes.'.freeze
+  # Estos cuentan lo que ya pasó: siguen saliendo aunque ya lo haya corregido.
+  PAST = /\A(?:message|import|agent_turn|campaign|conversation|scheduled)\.|\.failed/
   Checked = Struct.new(:verdict, :cause)
 
   private
@@ -40,7 +42,9 @@ module PortalCommunity::DaliStillThere
 
   def still_there_text(cause, tools)
     seen = tools.support_reports.any? { |report| finds?(report, cause) }
-    [deep_text(seen ? :still_there : :still_told, cause: cause['title']), deep_text(:what_did_you_do)].join("\n\n")
+    key = seen ? :still_there : :still_told
+    key = :still_past if cause['code'].match?(PAST)
+    [deep_text(key, cause: cause['title']), deep_text(:what_did_you_do)].join("\n\n")
   end
 
   # Una sola vez por lo mismo en cada respuesta: cuesta una llamada.

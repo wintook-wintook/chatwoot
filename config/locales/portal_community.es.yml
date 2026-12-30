@@ -80,6 +80,7 @@ es:
         not_explained: 'Revisé tu cuenta y lo que encontré no explica lo que me cuentas, así que no te voy a dar una causa que no comprobé.'
         still_there: 'Volví a revisar y sigue apareciendo lo mismo: «%{cause}». Mientras siga así, te va a seguir pasando.'
         still_told: 'Lo que encontré al revisar fue: «%{cause}», y no tengo cómo saber que ya no esté.'
+        still_past: 'En el registro sigue saliendo «%{cause}», pero eso es de lo que ya pasó. Si ya lo corregiste, haz la prueba otra vez y dime qué sale.'
         what_did_you_do: '¿Qué hiciste de lo que te dije y qué ves ahora? Si ya lo hiciste y no cambió, dime «Sigue igual» y te ofrezco pasarlo con una persona.'
         started: 'Lo estoy revisando más a fondo. Te contesto aquí mismo en un par de minutos; puedes cerrar la página y volver.'
         started_channel: 'Lo estoy revisando más a fondo. Te contesto por aquí en un par de minutos.'
