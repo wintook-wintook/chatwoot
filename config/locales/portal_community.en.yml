@@ -75,6 +75,8 @@ en:
         note: 'In the Help center chat they asked for a person to help them.'
         full_chat: 'Full chat'
       deep_review: # PortalCommunity::DeepReview
+        checked: 'I ran the usual checks and what I found does not explain what you describe.'
+        not_explained: 'I checked your account and what I found does not explain what you describe, so I will not give you a cause I have not confirmed.'
         started: 'I am looking into it in more depth. I will answer right here in a couple of minutes; you can close the page and come back.'
         started_channel: 'I am looking into it in more depth. I will answer here in a couple of minutes.'
       outcome: # PortalCommunity::SupportOutcome

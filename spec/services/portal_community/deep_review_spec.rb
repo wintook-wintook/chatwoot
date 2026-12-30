@@ -167,11 +167,105 @@ RSpec.describe PortalCommunity::DeepReview do
     expect(shown.last[:content]).to start_with('Sobre lo que preguntaste antes («no etiqueta»):')
   end
 
+  describe 'aunque el modelo no la pida (I6)' do
+    let(:no_agent) { Support::Finding.new(code: 'automation.off', status: 'fail', title: 'No hay agente IA', action: 'Prende uno') }
+
+    def judge(cause: 'ninguna', fails: true, concrete: true)
+      say({ falla: fails, concreta: concrete, porque: 'x', causa: cause }.to_json)
+    end
+
+    # El modelo revisa y contesta esto; luego, lo que diga CauseCheck.
+    def answers(text, verdict, question: 'el aviso solo salió la primera vez')
+      replies.push(*[call('support_check', checks: ['automation'], problem: question), say(text), verdict].compact)
+      ask(question)
+    end
+
+    it 'empieza sola si lo revisado no trajo la causa' do
+      expect(answers('No encontré nada raro.',
+                     judge).content).to eq("Ya hice la revisión normal y lo que encontré no explica lo que me cuentas.\n\n" \
+                                           'Lo estoy revisando más a fondo. Te contesto aquí mismo en un par de ' \
+                                           'minutos; puedes cerrar la página y volver.')
+      expect(investigation.support_session.problem).to eq('el aviso solo salió la primera vez')
+    end
+
+    context 'when encontró algo cierto' do
+      let(:found) { [no_agent] }
+
+      it 'si es de otra cosa, investiga y no lo da como causa' do
+        expect(answers('Es porque no hay agente IA.', judge).content).not_to include('agente IA')
+        expect(SupportInvestigation.count).to eq(1)
+        expect(sent.last[:messages].last[:content]).to include('No hay agente IA', 'primera vez')
+      end
+
+      it 'si sí lo explica, contesta sin investigar' do
+        expect(answers('Es porque no hay agente IA.', judge(cause: 'automation.off'))).to have_attributes(content: 'Es porque no hay agente IA.',
+                                                                                                          choices: include('Ya quedó'))
+        expect(SupportInvestigation.count).to eq(0)
+      end
+
+      it 'si sigue igual, lo que ya le dijo no vuelve a valer como causa' do
+        answers('Es porque no hay agente IA.', judge(cause: 'automation.off'))
+        replies.push(call('support_check', checks: ['automation']), say('Prende un agente.'), judge(cause: 'automation.off'))
+        ask('Sigue igual')
+        expect(SupportInvestigation.count).to eq(1)
+      end
+
+      it 'si ya no se puede investigar hoy, no da esa causa y ofrece una persona' do
+        stub_const('SupportInvestigation::CHAT_PER_PERSON', 0)
+        expect(answers('Es porque no hay agente IA.', judge)).to have_attributes(content: include('no te voy a dar una causa que no comprobé'),
+                                                                                 choices: ['Sí, pásala', 'No, sigo aquí'])
+        expect(ask('Sí, pásala').case_ticket).to be_present
+      end
+    end
+
+    it 'no investiga una duda ni algo que no dice qué falla' do
+      expect(answers('Todo está bien.', judge(fails: false), question: '¿está todo bien?').content).to eq('Todo está bien.')
+      answers('¿Qué es lo que no funciona?', judge(concrete: false), question: 'no funciona')
+      expect(SupportInvestigation.count).to eq(0)
+    end
+
+    it 'si no se pudo comparar, decide por lo que escribió' do
+      answers('No encontré nada.', nil, question: 'no me llegan los avisos')
+      expect(SupportInvestigation.count).to eq(1)
+    end
+
+    context 'when falta que diga cuál conversación' do
+      let(:found) { [Support::Finding.new(code: 'agent_turn.none.need_conversation', status: 'unknown', title: 'Falta cuál')] }
+
+      it 'primero la pide; si no la da, investiga' do
+        expect(answers('¿En cuál conversación?', nil, question: 'no contesta bien').content).to eq('¿En cuál conversación?')
+        expect(SupportInvestigation.count).to eq(0)
+        replies.push(call('support_check', checks: ['automation']), say('Necesito cuál.'), judge)
+        ask('en todas')
+        expect(SupportInvestigation.count).to eq(1)
+      end
+    end
+
+    describe 'lo que promete' do
+      it 'se cumple: si dice que lo va a investigar, empieza' do
+        answers('Todo está bien.', judge(concrete: false), question: 'algo no jala')
+        replies.push(say('Voy a escalar esto. Te avisaré cuando tenga más información.'), judge)
+        expect(ask('los chats no se reparten').support_investigation).to be_present
+      end
+
+      it 'o no se dice' do
+        stub_const('SupportInvestigation::CHAT_PER_PERSON', 0)
+        expect(answers("No encontré la causa.\nVoy a escalar esto a fondo. Te avisaré cuando sepa más.",
+                       judge).content).to eq('No encontré la causa.')
+      end
+
+      it 'tampoco sin una revisión' do
+        replies.push(say('He iniciado una investigación. En cuanto tenga más información, te lo haré saber.'))
+        expect(ask('hola').content).to include('no explica')
+      end
+    end
+  end
+
   describe 'no se investiga' do
     # Lo que se le contesta al modelo.
     def refusal
       start
-      sent.last[:messages].last[:content]
+      sent.third[:messages].last[:content]
     end
 
     after { expect(SupportInvestigation.where(delivered_at: nil).count).to eq(0) } # rubocop:disable RSpec/ExpectInHook

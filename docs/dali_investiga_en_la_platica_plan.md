@@ -1,6 +1,6 @@
 # Dali investiga en la plática · Plan
 
-Versión 1.6 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I5 hechas; I6 medida y NO aprobada (7 de 12, 1 grave): no se prende hasta corregir.** Rama `feat/dali_investiga_platica`.
+Versión 1.7 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I5 hechas; I6 medida y NO aprobada (7 de 12, 1 grave): no se prende hasta corregir.** Rama `feat/dali_investiga_platica`.
 
 Solo soporte. **No toca los motores de agentes IA ni cómo se guardan.** Dali lee; no cambia código ni configuración.
 
@@ -312,3 +312,16 @@ cosa (el de Dali #5 borraba el de la conversación #5). `Notification::RemoveDup
 **Límite de la medición:** la persona es un guion (da los datos en orden fijo y luego dice «Sigue igual»). Calificadas leyendo cada plática.
 
 Banco: `spec/bench/soporte/platica_bench.rb` y `platica_casos.rb`. Estas 12 ya no sirven para aprobar después de corregir: hacen falta nuevas.
+
+### I6 · Corrección de los tres puntos (30/12/2026), sin gastar; falta medirla con la IA real
+
+- **Empieza sola.** Después de cada revisión, `PortalCommunity::CauseCheck` compara la queja con lo encontrado (una llamada corta a gpt-4o, con
+  respuesta de formato fijo) y el código decide: si es una falla concreta y nada la explica, investiga. No investiga dudas, ni un «no funciona» sin
+  decir qué; si falta el número de conversación, primero lo pide una vez.
+- **Una causa solo vale si explica la queja.** Si no la explica, el texto que escribió Dali no se manda. Tras «Sigue igual», lo que ya se
+  le dijo deja de contar como causa. Sin cupo para investigar: dice que no lo comprobó y ofrece una persona.
+- **No promete lo que no empezó.** «Te avisaré», «voy a escalar»: o empieza de verdad, o se quita la frase. Esto vale también con la investigación apagada.
+- Si la comparación no contesta: investiga solo si no hay causa y el texto suena a falla.
+- **Límite:** quién explica qué lo sigue comparando un modelo; el código decide qué hacer con eso. Su acierto no está medido.
+- Pruebas (IA simulada): `spec/services/portal_community/deep_review_spec.rb`, «aunque el modelo no la pida (I6)».
+- Pedírselo a Dali: «el aviso de cerrado solo salió la primera vez».
