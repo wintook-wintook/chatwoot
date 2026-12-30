@@ -1304,6 +1304,31 @@
       "ERROR": "Could not reopen the case",
       "FROZEN_HINT": "Case closed: reopen it to edit."
     },
+    "FAULT": {
+      "TITLE": "System failure",
+      "STATES": {
+        "registered": "Registered",
+        "confirmed": "Confirmed",
+        "returned": "It came back",
+        "fixed": "Fixed on {date}"
+      },
+      "PEOPLE": "It happened to {count} person | It happened to {count} people",
+      "UNREACHABLE": "{count} cannot be told | {count} cannot be told",
+      "UNREACHABLE_HINT": "No longer in their company, or we do not know who it was.",
+      "ANSWERS": "Told: {told} · Fixed: {worked} · Still the same: {still}",
+      "WORKAROUND": "What to do meanwhile",
+      "WORKAROUND_PLACEHOLDER": "E.g. send the file by hand from the conversation.",
+      "WORKAROUND_HINT": "Dali tells it to anyone who asks about this failure. It can be empty.",
+      "CONFIRM": "Confirm failure",
+      "SAVE": "Save",
+      "CONFIRMED": "Failure confirmed",
+      "NOTICE": "Notice that it is fixed",
+      "NOTICE_HINT": "It reaches them through the bell and their Help Center chat. Closing the case does not notify anyone.",
+      "PUBLISHED": "The fix is already published",
+      "SEND": "Notify {count} person | Notify {count} people",
+      "SENT": "{count} person was notified | {count} people were notified",
+      "ERROR": "It could not be saved. Please try again."
+    },
     "INVESTIGATION": {
       "ACTION": "Investigate",
       "HINT": "Looks for the cause in the company data and the code. It changes nothing and does not notify the customer.",

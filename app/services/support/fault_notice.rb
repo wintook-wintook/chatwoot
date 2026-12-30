@@ -2,7 +2,8 @@
 #   notice = Support::FaultNotice.new(ticket)     el caso «Falla nuestra»
 #   notice.pending                                a quién falta avisarle (Recipient), sin quien ya no está en esa empresa
 #   notice.suggested_text                         el texto que se propone; la persona lo corrige
-#   notice.send!(text:, published: true)          → cuántos avisos salieron. Dos clics no avisan dos veces
+#   notice.summary                                lo que enseña el recuadro del caso (K5): cuántas personas, a cuántas falta avisar y qué contestaron
+#   notice.send!(text:, published: true, by: user) → cuántos avisos salieron. Dos clics no avisan dos veces
 # Lo dispara una persona (D1) y solo si la corrección ya está publicada: cerrar el caso no avisa. Marca la falla como corregida (fixed_at).
 class Support::FaultNotice
   META = Support::SystemFault::META
@@ -19,14 +20,24 @@ class Support::FaultNotice
     recipients.reject { |who| told.include?(who.user_id) }
   end
 
+  # unreachable: ya no están en su empresa, o no se supo quién era.
+  def summary
+    people = Support::SystemFault.affected(@ticket).uniq { |row| row['user_id'] || row }.size
+    answers = @ticket.support_fault_notices.where(fixed_at: fixed_at).group(:answer).count
+    { people: people, pending: pending.size, unreachable: [people - recipients.size, 0].max, told: answers.values.sum,
+      worked: answers['worked'].to_i, still: answers['still'].to_i }
+  end
+
+  def available? = fault? && Support::Escalation.portal&.account_id == @ticket.account_id
+
   def suggested_text = Support::Escalation.in_portal_locale { suggestion }
 
-  def send!(text:, published:)
-    raise Error, t(:not_a_fault) unless fault? && Support::Escalation.portal&.account_id == @ticket.account_id
+  def send!(text:, published:, by: nil)
+    raise Error, t(:not_a_fault) unless available?
     raise Error, t(:not_published) unless published == true
     raise Error, t(:text) unless text.to_s.strip.length.between?(1, SupportFaultNotice::CONTENT_MAX)
 
-    notices = @ticket.with_lock { create_notices(text.strip) }
+    notices = @ticket.with_lock { create_notices(text.strip, by) }
     notices.each { |notice| Support::FaultNoticeJob.perform_later(notice) }
     notices.size
   end
@@ -38,7 +49,7 @@ class Support::FaultNotice
   def fault? = fault.present?
   def fixed_at = Support::KnownFault.new(@ticket).fixed_at
 
-  def create_notices(text)
+  def create_notices(text, author)
     raise Error, t(:nobody) if (people = pending).empty?
 
     @ticket.update!(metadata: @ticket.metadata.merge(META => fixed)) if fixed_at.nil?
@@ -46,7 +57,7 @@ class Support::FaultNotice
       @ticket.support_fault_notices.create!(account_id: who.account_id, user_id: who.user_id, content: text, fixed_at: fixed_at,
                                             support_session: SupportSession.find_by(id: who.session_id))
     end
-    Support::Escalation.in_portal_locale { @ticket.add_internal_note!(content: t(:note, count: created.size, text: text)) }
+    Support::Escalation.in_portal_locale { @ticket.add_internal_note!(content: t(:note, count: created.size, text: text), actor: author) }
     created
   end
 

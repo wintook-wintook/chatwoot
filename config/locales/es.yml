@@ -921,6 +921,11 @@ es:
       fault_prefix: 'Falla nuestra'
       asked: 'Qué estaba preguntando'
       no_owner: 'El caso no tenía agente ni un equipo con gente: se le asignó a %{name}. Se configura en el Centro de ayuda › Comunidad › Casos.'
+    known_fault:
+      confirmed: 'Falla confirmada.'
+      confirmed_with: "Falla confirmada. Mientras queda, Dali dice:\n%{text}"
+      already_fixed: 'Esta falla ya se avisó como corregida.'
+      workaround: 'Lo que se hace mientras no puede pasar de 500 letras.'
     fault_notice:
       still: '%{user} (%{company}) contestó que sigue igual.'
       suggested: 'Ya corregimos la falla que tuviste. Inténtalo de nuevo, por favor.'

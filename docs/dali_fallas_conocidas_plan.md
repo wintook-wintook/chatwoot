@@ -1,6 +1,6 @@
 # Dali: fallas conocidas y aviso de «ya quedó» · Plan
 
-Versión 1.4 · 29/12/2026 · rama `feat/dali_fallas_conocidas` (desde develop `24915a230`) · **D1–D8 confirmadas como se recomiendan (29/12/2026) · K1 a K4 hechas**
+Versión 1.5 · 30/12/2026 · rama `feat/dali_fallas_conocidas` (desde develop `24915a230`) · **D1–D8 confirmadas como se recomiendan (29/12/2026) · K1 a K5 hechas; falta K6**
 
 Solo soporte. **No toca los motores de agentes IA ni cómo se guardan.**
 
@@ -221,3 +221,18 @@ Pila de pruebas: `spec/services/support/fault_notice_spec.rb`, con `known_fault`
 
 Pila de pruebas: `spec/services/portal_community/fault_reply_spec.rb` y `spec/services/support/fault_return_spec.rb`, con `fault_notice`, `known_fault` y
 `support_case_tools`.
+
+### K5 · Recuadro «Falla nuestra» en la ficha del caso (30/12/2026) — hecha
+
+- **Dónde:** arriba de «Actividad» (lo que se ve al abrir el caso) y de «Resumen». Solo en la cuenta de Kontrolya y solo si el caso es una falla nuestra.
+- **Qué enseña:** en qué va, a cuántas personas les pasó, a cuántas no se les puede avisar, y qué contestaron las avisadas.
+- **Confirmar falla:** guarda «Qué hacer mientras» (hasta 500 letras, puede ir vacío). Desde ahí Dali lo dice a quien pregunte. Deja nota con quién lo hizo.
+- **Avisar a N personas:** pide la casilla «La corrección ya está publicada». Dos clics mandan un solo aviso. Si después se suma alguien, solo se le avisa a esa
+  persona. Funciona también con el caso cerrado.
+- Quien solo puede ver el caso ve el recuadro sin botones.
+- API: `GET/PATCH …/case_tickets/:id/fault` y `POST …/fault/notice` (`CaseFaultsController`); pantalla `CaseFaultPanel.vue`.
+- **Probado en navegador** con la base de pruebas (todo se deshizo al terminar): registrar, confirmar, avisar con doble clic, «volvió a salir», caso normal sin
+  recuadro, claro, oscuro y angosto. Ahí salió que el recuadro no estaba dado de alta en la ficha y que estaba en una pestaña que no se ve al abrir.
+- **Límites:** no se probó en navegador el lado del cliente (campanita y botones del chat). El recuadro no se actualiza solo: hay que volver a abrir el caso.
+
+Pila de pruebas: `spec/controllers/api/v1/accounts/case_faults_controller_spec.rb` y `gestorTickets/specs/CaseFaultPanel.spec.js`.

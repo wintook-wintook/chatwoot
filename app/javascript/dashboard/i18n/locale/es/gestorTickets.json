@@ -1307,6 +1307,31 @@
       "ERROR": "No se pudo reabrir el caso",
       "FROZEN_HINT": "Caso cerrado: reábrelo para poder editarlo."
     },
+    "FAULT": {
+      "TITLE": "Falla nuestra",
+      "STATES": {
+        "registered": "Registrada",
+        "confirmed": "Confirmada",
+        "returned": "Volvió a salir",
+        "fixed": "Corregida el {date}"
+      },
+      "PEOPLE": "Le pasó a {count} persona | Les pasó a {count} personas",
+      "UNREACHABLE": "a {count} no se le puede avisar | a {count} no se les puede avisar",
+      "UNREACHABLE_HINT": "Ya no está en su empresa, o no se supo quién era.",
+      "ANSWERS": "Avisadas: {told} · Ya quedó: {worked} · Sigue igual: {still}",
+      "WORKAROUND": "Qué hacer mientras",
+      "WORKAROUND_PLACEHOLDER": "Ej.: manda el archivo a mano desde la conversación.",
+      "WORKAROUND_HINT": "Dali se lo dice a quien pregunte por esta falla. Puede ir vacío.",
+      "CONFIRM": "Confirmar falla",
+      "SAVE": "Guardar",
+      "CONFIRMED": "Falla confirmada",
+      "NOTICE": "Aviso de que ya quedó",
+      "NOTICE_HINT": "Les llega por la campanita y su chat del Centro de ayuda. Cerrar el caso no avisa.",
+      "PUBLISHED": "La corrección ya está publicada",
+      "SEND": "Avisar a {count} persona | Avisar a {count} personas",
+      "SENT": "Se le avisó a {count} persona | Se les avisó a {count} personas",
+      "ERROR": "No se pudo guardar. Inténtalo de nuevo."
+    },
     "INVESTIGATION": {
       "ACTION": "Investigar",
       "HINT": "Busca la causa en los datos de la empresa y en el código. No cambia nada ni le avisa al cliente.",

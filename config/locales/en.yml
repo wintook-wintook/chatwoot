@@ -936,6 +936,11 @@ en:
       fault_prefix: 'System failure'
       asked: 'What they were asking'
       no_owner: 'The case had no agent or team with members: it was assigned to %{name}. Set it in Help Center › Community › Cases.'
+    known_fault:
+      confirmed: 'Failure confirmed.'
+      confirmed_with: "Failure confirmed. Until it is fixed, Dali says:\n%{text}"
+      already_fixed: 'People were already told this failure is fixed.'
+      workaround: 'The workaround can be up to 500 characters long.'
     fault_notice:
       still: '%{user} (%{company}) answered that it is still the same.'
       suggested: 'We fixed the failure you ran into. Please try again.'
