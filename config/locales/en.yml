@@ -1012,6 +1012,7 @@ en:
         discarded: 'Ruled out'
         draft: 'Draft for the customer (review it before sending)'
         row: 'table %{table}, id %{id}'
+        check: 'check %{code}'
         footer: '_Written by AI after reading the company data and the code. It changed nothing and did not notify the customer._'
   whatsapp_health:
     only_cloud: 'Diagnostics are only for WhatsApp Cloud inboxes.'

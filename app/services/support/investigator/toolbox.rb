@@ -10,6 +10,13 @@ class Support::Investigator::Toolbox
              required: %w[column op] }.freeze
   # nombre => [para qué, parámetros, obligatorios]
   TOOLS = {
+    'revisar' => ['Las revisiones de Dali, con los permisos de quien reportó. Le preguntan en vivo a Meta y a los demás canales: es lo único ' \
+                  'que dice cómo está conectado un número o una página HOY. revision: channel (con inbox, a fondo), message (envíos fallidos), ' \
+                  'campaign, automation, permission (no lo ve o no lo deja), screen (errores que vio), system (colas y fallas nuestras), ' \
+                  'knowledge, files, calendar, import, access, module_rules, conversation, scheduled, visibility, ai_agent, general. ' \
+                  'Cítalas en evidencia por su code.',
+                  { revision: { type: 'string', enum: Support::Investigator::DaliChecks::CHECKS }, **Support::Investigator::DaliChecks::PARAMS },
+                  %w[revision]],
     'list_tables' => ['Tablas que puedes leer. Con table, sus columnas y los valores de sus estados.', { table: { type: 'string' } }, []],
     'read_rows' => ['Lee renglones de una tabla, solo de la empresa del caso. order: columna, o -columna para del más nuevo al más viejo.',
                     { table: { type: 'string' }, columns: { type: 'array', items: { type: 'string' } }, where: { type: 'array', items: FILTER },
@@ -65,6 +72,9 @@ class Support::Investigator::Toolbox
     @agents ||= Support::Investigator::AgentTools.new(@account, seen_row: ->(table, id) { @rows_read << [table, id] }, seen_line: method(:saw_line))
   end
 
+  def dali = @dali ||= Support::Investigator::DaliChecks.new(@account, @investigation.support_session)
+  delegate :codes_read, to: :dali
+
   # ¿Leyó algo de un agente? Entonces «es del código» pide haber revisado su mensaje (Support::Investigator::Verdict).
   def agent_read? = @agent_read == true
 
@@ -104,6 +114,12 @@ class Support::Investigator::Toolbox
 
   def run_count_rows(**args) = { total: redact(database.count(**args)) }
   def run_failed_jobs(**args) = redact(Support::Investigator::FailedJobs.new(@account).call(**args))
+
+  # Las revisiones usan los permisos y los modelos del sistema: aquí la base tampoco deja escribir.
+  def run_revisar(revision: nil, **args)
+    @agent_read = true if Support::Investigator::DaliChecks::ABOUT_AGENTS.include?(revision)
+    look { dali.call(revision: revision, **args) }
+  end
 
   def run_agent_turn(**args) = agent(:turn, **args)
   def run_agent_repeat(**args) = agent(:repeat, **args)

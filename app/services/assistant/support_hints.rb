@@ -17,6 +17,9 @@ module Assistant::SupportHints
     /facebook|messenger/ => 'Facebook', /instagram/ => 'Instagram', /tik ?tok/ => 'TikTok', /sms/ => 'SMS', /line/ => 'LINE'
   }.freeze
 
+  # Una revisión sin abrir sesión ni caso (Support::Investigator::DaliChecks). La IA no la puede pedir: no está en SUPPORT_TOOLS.
+  def support_report(check, args) = support_brief(support_only_named_channel(support_run(check, args), args))
+
   private
 
   def support_problem_text(args) = [args['problem'], turn.to_h[:question]].compact.join(' ')

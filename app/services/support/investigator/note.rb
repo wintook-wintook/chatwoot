@@ -6,7 +6,7 @@ class Support::Investigator::Note
   def initialize(result, toolbox, agent_case: false)
     @result = result
     @toolbox = toolbox
-    @proofs = result['evidencia'].to_a.select { |proof| read?(proof) }
+    @proofs = result['evidencia'].to_a.filter_map { |proof| read?(proof) ? proof : checked(proof) }
     @verdict = Support::Investigator::Verdict.new(result['veredicto'], toolbox: toolbox, proofs: @proofs, agent_case: agent_case,
                                                                        failures: result['fallas_al_repetir'])
   end
@@ -71,7 +71,14 @@ class Support::Investigator::Note
       (proof['archivo'].present? && @toolbox.files_read.include?(proof['archivo']))
   end
 
+  # Lo que trajo una revisión de Dali. Sola: una tabla o un archivo que no se leyó no se cuela con ella.
+  def checked(proof)
+    proof.slice('hallazgo', 'revision') if proof['revision'].present? && @toolbox.codes_read.include?(proof['revision'])
+  end
+
   def source(proof)
+    return "(#{t('check', code: proof['revision'])})" if proof['revision'].present? && proof.values_at('tabla', 'archivo').none?(&:present?)
+
     return "(#{t('row', table: proof['tabla'], id: proof['id'])})" if proof['tabla'].present? && proof['id'].present?
 
     "(#{[proof['archivo'], proof['linea']].compact.join(':')})"

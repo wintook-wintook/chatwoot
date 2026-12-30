@@ -54,6 +54,9 @@ class SupportInvestigation < ApplicationRecord
     PortalChatMessage.where(case_ticket_id: case_ticket.id).where.not(support_account_id: nil).order(:id).first&.support_account
   end
 
+  # La revisión de Dali de donde salió el caso, si la hay: qué se reportó y quién.
+  def support_session = @support_session ||= SupportSession.where(case_ticket_id: case_ticket_id, account_id: account_id).order(:id).first
+
   def spend_step!
     with_lock do
       raise Support::Investigator::LimitReached, 'Esta investigación ya terminó.' unless status == 'running'

@@ -1,7 +1,6 @@
 # Dali investiga en la plática · Plan
 
-Versión 1.0 · 30/12/2026 · **Solo plan, sin código. Decisiones D1–D8 por confirmar.** Se haría en una rama aparte, después de cerrar
-`docs/dali_fallas_conocidas_plan.md` (K5 y K6).
+Versión 1.1 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1 hecha; sigue I2.** Rama `feat/dali_investiga_platica`.
 
 Solo soporte. **No toca los motores de agentes IA ni cómo se guardan.** Dali lee; no cambia código ni configuración.
 
@@ -103,7 +102,7 @@ Al desplegar: migrar, `rails support:investigator:setup` y reiniciar Puma y Side
 
 | Fase | Qué | Cómo se sabe que quedó | ¿Gasta? |
 |---|---|---|---|
-| **I1** | El investigador puede usar las revisiones de Dali | En un caso de WhatsApp con el número desconectado, llega a la causa con la consulta en vivo | No (respuestas simuladas) |
+| **I1** ✅ | El investigador puede usar las revisiones de Dali | En un caso de WhatsApp con el número desconectado, llega a la causa con la consulta en vivo | No (respuestas simuladas) |
 | **I2** | Investigar una revisión sin caso, con permisos | Quien solo ve sus conversaciones no recibe nada de las demás; un administrador sí | No |
 | **I3** | Contestar solo o pasar a una persona | Los 5 renglones de la tabla de arriba, cada uno por su camino; nada interno se cuela | No |
 | **I4** | En el chat: «revisando a fondo», la respuesta llega sola, y los botones | Probado en navegador: cerrar, volver, escribir mientras, dos preguntas seguidas | No |
@@ -149,3 +148,24 @@ va con topes. Con el tope de D4, el máximo sería de unos US$3 al día.
 ## 9. Registro
 
 - 30/12/2026 · v1.0, plan escrito. Sin código.
+- 30/12/2026 · v1.1, el usuario confirmó D1–D8 (la opción en negritas de cada una). I1 hecha.
+
+### I1 · El investigador usa las revisiones de Dali (30/12/2026)
+
+**Qué se hizo.** El investigador (hoy, el botón «Investigar» del caso) tiene una herramienta más, `revisar`: las 18 revisiones de Dali, con la
+consulta en vivo a Meta y a los demás canales. Antes solo leía la base y el código, y no podía saber cómo estaba un número en ese momento.
+
+**Cómo funciona**
+- Vive en `Support::Investigator::DaliChecks`. Revisa con los permisos de quien reportó; si no se sabe quién o ya no está en la empresa, con los del
+  Administrador, y lo dice (`con_permisos_de`). Las demás lecturas del investigador siguen viendo toda la empresa: eso lo cambia I2.
+- Un hallazgo se puede citar como prueba con su código (`revision`). El sistema comprueba que de verdad salió en esa investigación. No cuentan un vistazo
+  de todas las bandejas ni lo que no se pudo revisar (`unknown`). Tampoco alcanza para decir «es del código»: eso sigue pidiendo la línea.
+- No abre revisión ni caso, no ofrece «Arreglar» y no guarda nada. Hay datos estándar que el sistema crea la primera vez que alguien los pide (los roles,
+  los ajustes de casos): si faltan, la revisión se repite dentro de una transacción que siempre se deshace.
+- Los datos personales y las llaves salen tapados, como en las demás herramientas.
+
+**Pruebas:** `dali_checks_spec.rb`, 8 casos: número con el permiso vencido (Meta simulado) citado como prueba; código inventado; Meta sin contestar; vistazo;
+las 18 revisiones y los 12 módulos sin guardar nada; permisos de un agente; quien reportó ya no está. Soporte completo: 794 ejemplos, 0 fallas. En desarrollo,
+una bandeja real de WhatsApp contra Meta, solo lectura: 5 segundos.
+
+**Sin probar:** que el modelo real elija bien cuándo usarla. Gasta OpenAI, se mide en I6.

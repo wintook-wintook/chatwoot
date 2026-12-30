@@ -220,6 +220,7 @@ Todas confirmadas el 29/12/2026 como se recomendaron: vale lo que está en **[ne
 - **D4 · Tope de las automáticas.** **[20 al día, cerca de US$1]**, lo mismo que propone D5 del plan de niveles.
 - **D5 · Repetir la pregunta.** **[En seco: no crea citas, casos ni mensajes; en el 1.0 no redacta la respuesta]** · o en el probador, que usa el motor completo pero crea una
   conversación de prueba **en la cuenta del cliente** y puede ejecutar acciones de verdad.
+- *(30/12/2026: la cambia la D1 de `dali_investiga_en_la_platica_plan.md`, confirmada; aplica desde su fase I3.)*
 - **D6 · Quién le contesta al cliente.** **[Una persona revisa el borrador; Dali contesta sola únicamente lo de los pasos 1 a 5]** · o Dali
   también cuenta el veredicto del investigador.
 - **D7 · ¿El cliente ve la palabra «configuración o código»?** **[No: se le dice qué hacer, o que la falla es nuestra]** · o verla tal cual.
