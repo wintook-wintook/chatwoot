@@ -19,4 +19,13 @@ RSpec.describe Notification::RemoveDuplicateNotificationJob do
     described_class.perform_now(duplicate_notification)
     expect(Notification.count).to eq(1)
   end
+
+  it 'no borra el aviso de otra cosa que tiene el mismo número' do
+    ticket = CaseTicket.create!(id: conversation.id, account: conversation.account, title: 'Caso', contact: conversation.contact)
+    first = create(:notification, user: user, notification_type: 'conversation_creation', primary_actor: conversation)
+    other = create(:notification, user: user, notification_type: 'case_ticket_assignment', primary_actor: ticket)
+
+    described_class.perform_now(other)
+    expect(Notification.where(user: user)).to contain_exactly(first, other)
+  end
 end

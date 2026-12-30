@@ -279,5 +279,7 @@ vale lo mismo la opción de levantar el caso o preguntar antes.
 
 **Pruebas:** `channel_delivery_spec.rb`, 13 casos por Telegram y WhatsApp, y la campanita en navegador real (clic → su plática con los botones).
 
-**Límites:** no se ha probado con un WhatsApp ni un Telegram reales. `Notification::RemoveDuplicateNotificationJob` (ya existía) borra avisos anteriores de la
-misma persona comparando solo el número, no de qué es: uno de Dali #5 puede borrar uno de la conversación #5. Pendiente de decidir.
+**Límite:** no se ha probado con un WhatsApp ni un Telegram reales.
+
+**Arreglo aparte, en todo el sistema** (con OK del usuario): un aviso nuevo borraba los anteriores de la misma persona con el mismo número aunque fueran de otra
+cosa (el de Dali #5 borraba el de la conversación #5). `Notification::RemoveDuplicateNotificationJob` ahora compara también de qué es.
