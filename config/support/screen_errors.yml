@@ -9,6 +9,7 @@ actions:
   organizations.destroy: 'borrar la organización'
   conversations.create: 'iniciar la conversación'
   messages.create: 'enviar el mensaje'
+  portal_chat.create: 'preguntar en el chat del Centro de ayuda'
   inboxes.create: 'crear la bandeja'
   inboxes.update: 'guardar la bandeja'
   case_tickets.create: 'crear el caso'
@@ -79,6 +80,7 @@ reasons:
   not_found: 'Lo que intentabas abrir ya no existe o no lo tienes a la vista.'
   payment_required: 'Esa función no está incluida en el plan de tu empresa.'
   server_error: 'Fue una falla del sistema, no tuya. Quedó registrada, pero eso no quiere decir que ya esté corregida: si te urge, levanta un caso a soporte.'
+  connection_lost: 'La conexión entre tu navegador y el sistema se cortó; no se sabe si fue tu internet o algo intermedio. Recarga la página antes de volver a enviarlo. Solo explica lo que se envió en ese momento.'
   conflict: 'Eso ya existe o lo está usando alguien más.'
 errors:
   taken: 'Ese dato ya está registrado en otro registro: búscalo y úsalo en lugar de crear uno nuevo.'

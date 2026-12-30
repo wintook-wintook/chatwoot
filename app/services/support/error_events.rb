@@ -3,6 +3,7 @@
 #   «no se guardó» (RecordInvalid) → <campo>_<error> del modelo: email_taken, phone_number_invalid, name_blank, base…
 #   si no → por el estado: not_allowed (401 con sesión = sin permiso), area_denied (403), not_found, conflict,
 #   payment_required, rejected (otro 422), server_error (5xx).
+#   connection_lost: se cortó la conexión (docs/dali_registros_plan.md L1); lo avisa el navegador, con status 0
 # El mismo error de la misma persona en DEDUPE suma en `occurrences`. Nunca truena la petición.
 module Support::ErrorEvents
   DEDUPE = 10.minutes
@@ -10,6 +11,13 @@ module Support::ErrorEvents
   SERVER_ERROR_MESSAGE = 'Falla interna del sistema'.freeze
   BY_STATUS = { 401 => 'not_allowed', 402 => 'payment_required', 403 => 'area_denied', 404 => 'not_found',
                 409 => 'conflict', 422 => 'rejected' }.freeze
+
+  CONNECTION_LOST = 'connection_lost'.freeze
+  LOST_MAX = 1.day # lo que puede tardar en avisar
+  # Cómo quedó lo que se envió.
+  LOST = { 'answered' => 'Lo que enviaste sí llegó y la respuesta quedó guardada.',
+           'unanswered' => 'Lo que enviaste sí llegó, pero no se vio la respuesta.',
+           'not_sent' => 'Lo que enviaste no llegó.' }.freeze
 
   module_function
 
@@ -19,12 +27,26 @@ module Support::ErrorEvents
     status = event[:status].to_i
     return if account_user.nil? || status < 400
 
-    attrs = attributes_for(event, status)
-    existing = recent_same(account_user, attrs)
-    existing ? bump(existing, attrs) : SupportErrorEvent.create!(attrs.merge(account_id: account_user.account_id, user_id: account_user.user_id))
+    save(account_user, attributes_for(event, status))
   rescue StandardError => e
     Rails.logger.warn("[support] no se guardó el error de pantalla: #{e.class}: #{e.message}")
     nil
+  end
+
+  def connection_lost(account_user:, resource:, outcome:, seconds_ago: 0, action: 'create')
+    return unless LOST.key?(outcome.to_s)
+
+    attrs = { http_method: 'POST', resource: slug(resource), action: slug(action), status: 0, reason: CONNECTION_LOST, fields: [],
+              message: LOST[outcome.to_s], last_at: seconds_ago.to_i.clamp(0, LOST_MAX.to_i).seconds.ago }
+    save(account_user, attrs, same: [:message]) # uno que llegó y otro que no, no son lo mismo
+  rescue StandardError => e
+    Rails.logger.warn("[support] no se guardó el corte de conexión: #{e.class}")
+    nil
+  end
+
+  def save(account_user, attrs, same: [])
+    existing = recent_same(account_user, attrs, same)
+    existing ? bump(existing, attrs) : SupportErrorEvent.create!(attrs.merge(account_id: account_user.account_id, user_id: account_user.user_id))
   end
 
   def attributes_for(event, status)
@@ -56,9 +78,9 @@ module Support::ErrorEvents
     text.to_s.squish.truncate(MESSAGE_MAX).presence
   end
 
-  def recent_same(account_user, attrs)
+  def recent_same(account_user, attrs, same)
     SupportErrorEvent.where(account_id: account_user.account_id, user_id: account_user.user_id,
-                            **attrs.slice(:resource, :action, :status, :reason))
+                            **attrs.slice(:resource, :action, :status, :reason, *same))
                      .since(DEDUPE.ago).order(last_at: :desc).first
   end
 

@@ -27,6 +27,8 @@ const RECOVER_EVERY = 3000;
 const RECOVER_TRIES = 25;
 // La pregunta se guarda antes de contestarla: si no está en esta cantidad de consultas, no llegó.
 const NOT_SENT_AFTER = 2;
+// El corte que falta avisar, en esta pestaña: si sigue sin red, se avisa al volver a abrir el chat.
+const LOST_KEY = 'hc:connection_lost';
 // Sin respuesta del servidor, o una de los intermediarios (nginx, Cloudflare): Dali pudo haber contestado.
 const connectionLost = e => {
   const status = e && e.response && e.response.status;
@@ -254,6 +256,7 @@ export default {
         // Largo máximo de la pregunta: lo configura el portal (community.limits.max_question).
         if (data.max_question) this.maxQuestion = data.max_question;
         this.loaded = true;
+        this.sendPendingLost();
         this.scrollDown();
       } catch (e) {
         // La plática de la dirección no es suya o ya no está: se abre la de siempre.
@@ -466,6 +469,12 @@ export default {
     },
     // Se cortó la conexión: la pregunta pudo llegar y Dali contestarla. Se busca en la plática guardada antes de decir que no se envió.
     async recoverAnswer(asked) {
+      const lostAt = Date.now();
+      const outcome = await this.searchAnswer(asked);
+      if (outcome) await this.reportLost(outcome, lostAt);
+    },
+    // Cómo quedó: answered | not_sent | unanswered; null si se cerró el chat.
+    async searchAnswer(asked) {
       const lastId = Math.max(
         0,
         ...this.messages.map(m => m.id).filter(Number.isInteger)
@@ -474,15 +483,15 @@ export default {
       for (let i = 0; i < RECOVER_TRIES && !this.closed; i += 1) {
         // eslint-disable-next-line no-await-in-loop
         const data = await this.findAnswer(asked, lastId);
-        if (this.closed) return;
+        if (this.closed) return null;
         if (data && data.message) {
           this.onAnswer(asked, data);
-          return;
+          return 'answered';
         }
         if (data && !data.received) missing += 1;
         if (missing >= NOT_SENT_AFTER) {
           this.error = this.t('errors.generic');
-          return;
+          return 'not_sent';
         }
         // eslint-disable-next-line no-await-in-loop
         await new Promise(resolve => {
@@ -490,6 +499,43 @@ export default {
         });
       }
       this.error = this.t('errors.connection');
+      return this.closed ? null : 'unanswered';
+    },
+    // Para que Dali sepa qué pasó si se lo preguntan. Nunca estorba al chat.
+    async reportLost(outcome, lostAt) {
+      const lost = {
+        slug: this.portalSlug,
+        chatId: this.chatId,
+        outcome,
+        lostAt,
+      };
+      try {
+        window.sessionStorage.setItem(LOST_KEY, JSON.stringify(lost));
+      } catch (e) {
+        // Sin almacenamiento solo se intenta ahora.
+      }
+      await this.sendLost(lost);
+    },
+    async sendLost(lost) {
+      try {
+        await CommunityAPI.connectionLost(this.portalSlug, {
+          chatId: lost.chatId,
+          secondsAgo: Math.round((Date.now() - lost.lostAt) / 1000),
+          outcome: lost.outcome,
+        });
+        window.sessionStorage.removeItem(LOST_KEY);
+      } catch (e) {
+        // Una respuesta del servidor (la plática ya no es suya) no se reintenta; sin red, sí.
+        if (!connectionLost(e)) window.sessionStorage.removeItem(LOST_KEY);
+      }
+    },
+    sendPendingLost() {
+      try {
+        const lost = JSON.parse(window.sessionStorage.getItem(LOST_KEY));
+        if (lost && lost.slug === this.portalSlug) this.sendLost(lost);
+      } catch (e) {
+        // Nada pendiente que se pueda leer.
+      }
     },
     // null: todavía no hay conexión.
     async findAnswer(asked, lastId) {

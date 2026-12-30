@@ -70,7 +70,7 @@ tables:
   payment_promises: { about: promesas de pago, columns: [id, receivable_customer_id, conversation_id, promised_on, amount, status, created_at] }
   payment_claims: { about: '«ya pagué»', columns: [id, receivable_customer_id, conversation_id, amount, status, reviewed_at, created_at] }
   notifications: { about: avisos a las personas del equipo, columns: [id, user_id, notification_type, primary_actor_type, primary_actor_id, read_at, created_at] }
-  support_error_events: { about: errores que les salieron en pantalla, columns: [id, user_id, http_method, resource, action, status, reason, message, fields, screen, record_id, occurrences, last_at] }
+  support_error_events: { about: "errores que les salieron en pantalla; reason connection_lost (status 0): se cortó la conexión de esa persona, no es una falla del sistema", columns: [id, user_id, http_method, resource, action, status, reason, message, fields, screen, record_id, occurrences, last_at] }
   support_sessions: { about: revisiones que hizo Dali, columns: [id, user_id, topic, problem, status, checks, findings, still_failing_count, created_at] }
   support_fix_logs: { about: arreglos que se hicieron con el botón, columns: [id, user_id, support_session_id, fix_key, finding_code, undone_at, created_at] }
   audits:

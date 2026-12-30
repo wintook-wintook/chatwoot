@@ -1723,6 +1723,7 @@ Rails.application.routes.draw do
   get 'hc/:slug/chat/channels', to: 'public/api/v1/portals/chat_channels#index'
   post 'hc/:slug/chat/channels/code', to: 'public/api/v1/portals/chat_channels#code'
   delete 'hc/:slug/chat/channels/:id', to: 'public/api/v1/portals/chat_channels#destroy'
+  post 'hc/:slug/chat/connection_lost', to: 'public/api/v1/portals/chat_connections#create' # docs/dali_registros_plan.md L1
   post 'hc/:slug/chat/company', to: 'public/api/v1/portals/chat_companies#update' # cambiar de empresa
   post 'hc/:slug/chat/restart', to: 'public/api/v1/portals/chats#restart' # «Nueva conversación»
 
