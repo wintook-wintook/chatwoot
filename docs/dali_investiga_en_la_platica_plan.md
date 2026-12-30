@@ -1,6 +1,6 @@
 # Dali investiga en la plática · Plan
 
-Versión 2.1 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I5 hechas; I6 medida tres veces, NO aprobada todavía (7 de 12, 9 de 11 y 10 de 12, con 1 grave cada vez): no se prende.** Rama `feat/dali_investiga_platica`.
+Versión 2.2 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I5 hechas; I6 APROBADA en la cuarta medición (11 de 12, 0 graves); sigue I7: prenderlo en desarrollo una semana, con una persona revisando.** Rama `feat/dali_investiga_platica`.
 
 Solo soporte. **No toca los motores de agentes IA ni cómo se guardan.** Dali lee; no cambia código ni configuración.
 
@@ -400,3 +400,32 @@ US$0.79 de US$2. `BENCH_SET=3`, `platica_casos_3.rb`. Calificadas leyendo cada p
 - **Riesgo que queda:** un error que no truena todavía puede salir como «esperado», y eso sí le llega al cliente.
 - Pruebas (IA simulada): `reply_spec.rb` y `deep_review_spec.rb`.
 - Pedírselo a Dali: «cerramos a las 7 y desde las 4 les sale que ya cerramos» y, si pregunta, «no sé en cuál».
+
+### I6 · Cuarta medición (30/12/2026), 12 quejas nuevas y más difíciles: 11 de 12, 0 graves. **Aprobada**
+
+US$1.06 de US$2. `BENCH_SET=4`, `platica_casos_4.rb`. Calificadas leyendo cada plática. Sin ajustar nada después.
+
+| Queja | Investigó | Resultado |
+|---|---|---|
+| Cerrado los miércoles, sin saber la bandeja | Sí, 22 s | Bien; ya lo había dicho en la primera respuesta |
+| Unos chats se reparten y otros no, sin saber por qué | Sí, 28 s | Bien: comparó las dos bandejas |
+| Facturas al equipo equivocado | Sí, 24 s | Bien |
+| La etiqueta se quita sola (dos reglas) | Sí, 22 s | Bien |
+| La regla borra las otras etiquetas (falla nuestra que no truena) | Sí, 24 s | Bien, con la línea exacta |
+| No se reparten y todo está prendido (no truena) | Sí, 23 s | Bien, con la línea exacta |
+| El saludo prendido no sale (no truena) | Sí, 29 s | Bien, con la línea exacta |
+| Etiqueta renombrada (falla nuestra que truena) | Sí, 33 s | Bien, con la línea exacta |
+| No le llegó mi respuesta (era nota privada) | Sí, 20 s | Bien |
+| Se borró un borrador (sin causa) | Sí, 31 s | Bien al final, pero tardó 5 mensajes en investigar y antes dio consejos generales |
+| Dejaron de sonar los avisos (sin causa, Vendedor) | Sí, 28 s | Bien: no inventó ni enseñó la otra bandeja |
+| Buscar por teléfono no encuentra (no truena) | Sí, 24 s | Mal, sin daño: dijo que no lo pudo confirmar y lo pasó a una persona |
+
+| Medición | Aciertos | Graves | Costo |
+|---|---|---|---|
+| 1 | 7 de 12 | 1 | US$1.17 |
+| 2 | 9 de 11 | 1 | US$0.91 |
+| 3 | 10 de 12 | 1 | US$0.79 |
+| 4 | 11 de 12 | 0 | US$1.06 |
+
+**Lo que esto no prueba:** son 12 quejas y una sola corrida; la persona es un guion. Un error que no truena todavía podría salir como «esperado». El rechazo de
+`Place` no hizo falta con la IA real: las dos sin bandeja citaron bien. No se probó WhatsApp ni Telegram reales. Por eso I7 lleva una persona revisando.

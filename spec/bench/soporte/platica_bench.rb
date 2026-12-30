@@ -1,5 +1,5 @@
 require 'rails_helper'
-require_relative ['platica_casos', ENV['BENCH_SET'].presence].compact.join('_') # BENCH_SET: 2 o 3
+require_relative ['platica_casos', ENV['BENCH_SET'].presence].compact.join('_') # BENCH_SET: 2, 3 o 4
 
 # Banco «Dali investiga en la plática» · I6: el recorrido completo del chat (Dali, investigación y la respuesta que llega). No es *_spec.
 #   Ensayar (IA simulada, no gasta):  rspec spec/bench/soporte/platica_bench.rb
