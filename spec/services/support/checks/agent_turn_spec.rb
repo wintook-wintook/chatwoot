@@ -163,6 +163,100 @@ RSpec.describe Support::Checks::AgentTurn do
     end
   end
 
+  # A0 (docs/dali_terceros_y_correo_plan.md §7): si la fuente falló, no se dice que falta el dato.
+  describe 'contestó sin el dato: ¿falló la fuente o no estaba?' do
+    let(:nothing) { { 'ruta' => { 'nombre' => 'precios' }, 'camino' => 'conversacional', 'seleccion' => { 'ninguna' => true } } }
+    let(:searching) { ['app/services/knowledge_base_response_service.rb:1809 generate_embedding_openai'] }
+
+    def codes(report) = report.findings.map(&:code)
+
+    it 'el proveedor no contestó al buscar: esa es la causa, no que falte' do
+      reply(nothing)
+      internal_error(error_class: 'Net::ReadTimeout', message: nil, frames: searching)
+      report = run('no dio el precio')
+      expect(check.verdict).to eq(kind: 'provider', code: 'agent_turn.provider.unavailable', proven: true)
+      expect(codes(report)).not_to include('agent_turn.knowledge.not_found')
+      expect(finding(report, 'agent_turn.provider.unavailable').detail).to include('no quiere decir que falte')
+    end
+
+    it 'tronó una línea nuestra al buscar: es nuestra, con su firma, aunque hubiera plan B' do
+      reply(nothing)
+      internal_error(frames: searching, level: 'warning')
+      found = finding(run, 'agent_turn.ours.internal_error')
+      expect(check.verdict).to include(kind: 'ours', proven: true)
+      expect(found.signature).to eq('NoMethodError|app/services/knowledge_base_response_service.rb|generate_embedding_openai')
+    end
+
+    it 'un error que no fue al buscar no tapa que el dato no estaba' do
+      reply(nothing)
+      internal_error(frames: ['app/services/knowledge_base_response_service.rb:1351 save_history',
+                              'app/services/knowledge_base_response_service.rb:140 perform'])
+      run
+      expect(check.verdict).to include(code: 'agent_turn.knowledge.not_found', proven: true)
+    end
+
+    it 'si sí encontró, un error al buscar sigue siendo sospecha' do
+      reply({ 'ruta' => { 'nombre' => 'precios' }, 'camino' => 'kbase', 'fragmentos' => [{ 'titulo' => 'Precios' }] })
+      internal_error(frames: searching)
+      run
+      expect(check.verdict).to include(kind: 'ours', proven: false)
+    end
+
+    context 'when the route reads a sheet' do
+      let(:prompt) { '@ruta(precios #precios: cuánto cuesta): {{hoja:Lista de precios}}' }
+      let(:sheet_attrs) { {} }
+      let!(:sheet) do
+        account.knowledge_sources.create!(name: 'Lista de precios', source_type: 'google_sheet', status: 'active', sync_status: 'error',
+                                          config: { 'file_id' => 'x' }, updated_at: 1.day.ago, **sheet_attrs)
+      end
+
+      before { reply(nothing.merge('fuente' => { 'modo' => 'google_sheet', 'nombre' => 'lista de precios' })) }
+
+      it 'nunca se pudo leer: esa es la causa' do
+        run
+        expect(check.verdict).to eq(kind: 'setup', code: 'agent_turn.setup.source_unread', proven: true)
+      end
+
+      it 'si la falla empezó después del mensaje, no tuvo que ver' do
+        sheet.update!(updated_at: 1.minute.ago)
+        run
+        expect(check.verdict).to include(code: 'agent_turn.knowledge.not_found', proven: true)
+      end
+
+      context 'with an older copy' do
+        let(:sheet_attrs) { { last_synced_at: 10.days.ago } }
+
+        it 'ni la copia ni que falte quedan comprobadas' do
+          report = run
+          expect(check.verdict).to eq(kind: 'setup', code: 'agent_turn.setup.source_stale', proven: false)
+          expect(finding(report, 'agent_turn.knowledge.not_found').status).to eq('warn')
+        end
+      end
+    end
+
+    context 'when the route asks the ERP' do
+      let(:prompt) { '@ruta(precios #precios: cuánto cuesta): {{consulta:sae/precio}}' }
+      let!(:connection) do
+        account.external_db_connections.create!(name: 'SAE', erp_type: :sae, engine: :firebird, host: 'erp.test', port: 3050, database: 'x')
+      end
+
+      before { reply(nothing) }
+
+      def state(status)
+        allow(Support::ResourceStatus).to receive(:read).with('erp', connection.id).and_return(status.transform_values(&:iso8601))
+        Support::TurnReview::SourceState.new(Support::TurnReview::Turn.new(conversation)).call.map(&:code)
+      end
+
+      it 'solo cuenta si falló en ese mensaje' do
+        down = ['agent_turn.provider.erp_unavailable']
+        expect(state('last_error_at' => 1.hour.ago + 5.seconds)).to eq(down)
+        expect(state('first_error_at' => 3.hours.ago, 'last_error_at' => 5.minutes.ago)).to eq(down)
+        expect(state('last_error_at' => 3.hours.ago, 'last_ok_at' => 2.hours.ago)).to be_empty
+        expect(state('first_error_at' => 10.minutes.ago, 'last_error_at' => 5.minutes.ago)).to be_empty
+      end
+    end
+  end
+
   describe 'el mensaje señalado' do
     it 'la respuesta que salió mal, no la última' do
       bad = reply({ 'ruta' => { 'nombre' => 'precios' }, 'camino' => 'kbase', 'seleccion' => { 'ninguna' => true } })
@@ -201,6 +295,21 @@ RSpec.describe Support::Checks::AgentTurn do
       reply({ 'sources' => [{ 'name' => 'Precios', 'found' => [] }] }, engine: 'motor2')
       run
       expect(check.verdict).to include(code: 'agent_turn.setup.source_gone', proven: true)
+    end
+
+    it 'la herramienta de buscar tronó y no regresó nada: es nuestra' do
+      reply({ 'sources' => [], 'tools' => [{ 'name' => 'buscar', 'ok' => false }] }, engine: 'motor2')
+      internal_error(source: 'agent_2', frames: ['app/services/motor2/search.rb:236 semantic', 'app/services/motor2/runner.rb:193 tool'])
+      run
+      expect(check.verdict).to include(kind: 'ours', proven: true)
+    end
+
+    it 'si lo que falló fue revisar lo encontrado, no fue la búsqueda' do
+      reply({ 'sources' => [{ 'name' => 'Precios', 'found' => [] }] }, engine: 'motor2')
+      internal_error(source: 'agent_2', level: 'warning', frames: ['app/services/motor2/answer_check.rb:21 answers?',
+                                                                   'app/services/motor2/skills/knowledge.rb:120 judge'])
+      run
+      expect(check.verdict).to include(code: 'agent_turn.knowledge.not_found', proven: true)
     end
 
     it 'buscó y no encontró' do
