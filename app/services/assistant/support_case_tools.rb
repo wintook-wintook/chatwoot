@@ -8,6 +8,7 @@ module Assistant::SupportCaseTools
   CASE_YES = 'Sí, levanta el caso a soporte'
   CASE_NO = 'No, así está bien'
   RECENT_SESSION = 2.hours
+  OUR_FAULT = /\A(?:system\.|agent_turn\.ours\.internal_error\z)|\.server_error\z/
   FAULT_NEW = 'Además, encontramos una falla nuestra y ya la pasamos al equipo de soporte de Kontrolya; de esa parte no tienes que hacer nada.'
   FAULT_KNOWN = 'Encontramos una falla nuestra que ya tenemos registrada y la está viendo el equipo de soporte de Kontrolya; de esa parte ' \
                 'no tienes que levantar un caso.'
@@ -18,6 +19,9 @@ module Assistant::SupportCaseTools
     return support_already_raised if support_escalated_recently?(args)
 
     session = support_open_session!(args)
+    back = support_fault_back(session)
+    return back if back
+
     unless Support::Escalation.available?
       return { result: { error: 'Ahora no se pueden levantar casos a soporte; dile que escriba a su administrador.' } }
     end
@@ -30,6 +34,9 @@ module Assistant::SupportCaseTools
     return support_already_raised if support_escalated_recently?(args)
 
     session = support_open_session!(args)
+    back = support_fault_back(session)
+    return back if back
+
     ticket = Support::Escalation.new(session).raise!(note: args['note'])
     @support_case_raised = true
     { result: { ok: true, raised: ticket.present?, tell_user: 'Ya lo pasamos al equipo de soporte de Kontrolya con lo que revisamos; ' \
@@ -67,6 +74,17 @@ module Assistant::SupportCaseTools
                            "(#{@user.email}). No hace falta levantar otro caso." } }
   end
 
+  # Se le dijo que ya estaba corregida y contestó que le sigue pasando: si de verdad volvió a salir, se reabre ese caso; no va en otro.
+  def support_fault_back(session)
+    return unless Support::Escalation.available? && Support::SystemFault.new(session).returned?
+
+    reopened = support_auto_case(session)
+    return unless reopened.to_h[:raised]
+
+    @support_case_raised = true
+    { result: { ok: true, already_raised: true, tell_user: reopened[:tell_user] } }
+  end
+
   # Falla nuestra en esta revisión → caso sin preguntar (o nota en el que ya hay de lo mismo). nil si no aplica.
   # known: ya se conocía. De ella nunca se dice a cuántos les pasa, a quién, en qué archivo ni cuándo queda.
   def support_auto_case(session)
@@ -89,10 +107,10 @@ module Assistant::SupportCaseTools
     [FAULT_KNOWN, (format(FAULT_MEANWHILE, steps: known.workaround) if known.workaround)].compact.join(' ')
   end
 
-  # Ya registrada: sin el «Levanta un caso» de la revisión, que el modelo repetía.
+  # Ya registrada o recién pasada al equipo: sin el «Levanta un caso» de la revisión, que el modelo repetía.
   def support_without_case(report, auto_case)
-    return report if report['findings'].blank? || !auto_case.to_h[:known]
+    return report if report['findings'].blank? || auto_case.to_h.values_at(:known, :raised).none?
 
-    report.merge('findings' => report['findings'].map { |item| item['code'] == Support::SystemFault::INTERNAL ? item.except('action') : item })
+    report.merge('findings' => report['findings'].map { |item| item['code'].match?(OUR_FAULT) ? item.except('action') : item })
   end
 end

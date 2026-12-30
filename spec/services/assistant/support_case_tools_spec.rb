@@ -34,6 +34,13 @@ RSpec.describe Assistant::SupportCaseTools do
     tools.call('support_check', { 'checks' => [check] })[:result]
   end
 
+  def offer(user, session)
+    member = user.account_users.first
+    tools = Assistant::Tools.new(account: member.account, user: user, grant: Access::Grant.for(member),
+                                 zone: ActiveSupport::TimeZone['America/Mexico_City'])
+    tools.call('support_offer_case', { 'session_id' => session.id })[:result]
+  end
+
   def silent(status: 'fail', signature: self.signature)
     Support::TurnReview.finding('ours.internal_error', status, 'El sistema tuvo una falla', signature: signature,
                                                                                             action: 'Levanta un caso a soporte.')
@@ -101,6 +108,32 @@ RSpec.describe Assistant::SupportCaseTools do
     expect(result[:auto_case]).to include(raised: true, tell_user: described_class::FAULT_KNOWN)
     expect(fault.reload.status).to eq('in_progress')
     expect(Support::KnownFault.new(fault).state).to eq('returned')
+  end
+
+  # K6: la persona contesta que sí le sigue pasando.
+  it 'corregida y la persona dice que le sigue pasando: si volvió a salir se reabre ese caso; si no, se ofrece uno' do
+    fault = fixed(2.days.ago)
+    seen = row(3.days.ago)
+    session = SupportSession.find(ask(lu, silent)[:session_id])
+    expect(offer(lu, session)).to include(buttons: be_present)
+
+    seen.update!(last_at: 1.minute.ago)
+    expect { expect(offer(lu, session)).to include(already_raised: true, tell_user: described_class::FAULT_KNOWN) }.not_to change(CaseTicket, :count)
+    expect(fault.reload.status).to eq('in_progress')
+    expect(session.reload.case_ticket).to eq(fault)
+  end
+
+  it 'lo que ya se pasó al equipo no trae el consejo de levantar otro caso; lo demás sí' do
+    ours = Support::Finding.new(code: 'system.server_error.contacts.show', status: 'fail', title: 'Falla', action: 'Si te urge, levanta un caso.')
+    other = Support::Finding.new(code: 'channel.off', status: 'fail', title: 'Apagado', action: 'Préndelo.')
+    actions = ask(lu, ours, other, check: 'system')[:reports].first['findings'].pluck('action')
+    expect(actions).to eq([nil, 'Préndelo.'])
+  end
+
+  it 'dice en claro si la falla no se conocía' do
+    registered
+    expect(ask(lu, silent(signature: 'KeyError|app/services/x.rb|call'))[:known_fault]).to be(false)
+    expect(ask(lu, silent)[:known_fault]).to be(true)
   end
 
   it 'corregida con el caso todavía abierto: pregunta si sigue; si volvió, se suma a ese mismo caso' do

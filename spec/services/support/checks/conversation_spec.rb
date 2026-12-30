@@ -19,6 +19,14 @@ RSpec.describe Support::Checks::Conversation do
 
   def finding(key, from = report) = from.findings.find { |item| item.code == "conversation.#{key}" }
 
+  # Fallas conocidas, K6: sin la firma no se reconocía que ya estaba registrada.
+  it 'el hallazgo del agente conserva la firma de una falla nuestra' do
+    silent = Support::TurnReview.finding('ours.internal_error', 'fail', 'El sistema tuvo una falla', signature: 'KeyError|app/services/x.rb|call')
+    check = instance_double(Support::Checks::AgentTurn, call: Support::Report.new(check: 'ai_agent', target: 'x', findings: [silent]))
+    allow(Support::Checks::AgentTurn).to receive(:new).and_return(check)
+    expect(report.findings.find { |item| item.code == silent.code }.signature).to eq(silent.signature)
+  end
+
   it 'el cliente espera y nadie la tiene; quien no la ve no la revisa' do
     message(:incoming, 'Hola', created_at: 1.hour.ago)
     expect(finding('state').title).to include('abierta', 'sin asignar')

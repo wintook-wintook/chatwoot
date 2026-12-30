@@ -4,6 +4,7 @@
 #   fault = Support::SystemFault.new(session)
 #   fault.report!     → [CaseTicket] uno por falla. Si ya hay uno abierto de la misma, se le suma a quién le pasa (una nota por persona)
 #   fault.outcomes    → [Outcome(ticket, known)] lo mismo, con lo que ya se sabía de cada una: known (Support::KnownFault) nil si es nueva
+#   fault.returned?   ¿una ya corregida volvió a salir? (antes de reportarla)
 #   fault.explains?   ¿la falla ES el problema del cliente? Solo entonces la revisión se cierra con ese caso
 # Un error interno que calló a su agente (INTERNAL) solo cuenta si ya es una falla conocida: si no, primero se investiga.
 # Lo que ya se corrigió y no ha vuelto a salir no abre otro caso (outcome sin ticket).
@@ -35,6 +36,9 @@ class Support::SystemFault
 
     current.any? { |finding| !finding['code'].start_with?(SERVER_ERROR) || on_screen?(finding['code']) }
   end
+
+  # ¿Alguna ya se había corregido y volvió a salir? Después de reportarla ya no: su caso quedó reabierto.
+  def returned? = findings.any? { |finding| known(*identity(finding))&.again? }
 
   def report! = outcomes.filter_map(&:ticket)
 

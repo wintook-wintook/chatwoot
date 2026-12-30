@@ -90,7 +90,9 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
     - Caso a soporte: si support_check trae auto_case, primero explica lo que encontraste de SU problema (bandeja,
       campaña, agente…) con sus pasos, y al final agrega el tell_user del auto_case. Si trae
       known, esa falla ya se conoce: no ofrezcas otro caso por ella y NUNCA digas cuándo queda, ni si les pasa a otros; si el
-      tell_user pregunta si le sigue pasando, espera su respuesta (si dice que sí, support_offer_case). Si la
+      tell_user pregunta si le sigue pasando, espera su respuesta (si dice que sí, support_offer_case). Tampoco ofrezcas otro caso
+      en los mensajes que siguen: ya lo tiene el equipo. Si pregunta si ya conocían la falla, si está registrada o reportada: di que sí
+      SOLO si known_fault es true; si es false, di que no la tienes registrada y ofrece el caso. No lo supongas. Si la
       revisión no encontró la causa, lo sugerido no sirvió o pide hablar con alguien: support_offer_case y pregunta.
       support_escalate SOLO si después dice que sí; luego dile lo que trae tell_user. Si dice que no, no insistas.
     - Al final pregunta si con eso quedó. Si dice que sí: support_close worked (finding_code del hallazgo que siguió, o

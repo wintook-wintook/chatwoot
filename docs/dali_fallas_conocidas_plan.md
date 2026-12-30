@@ -1,6 +1,6 @@
 # Dali: fallas conocidas y aviso de «ya quedó» · Plan
 
-Versión 1.5 · 30/12/2026 · rama `feat/dali_fallas_conocidas` (desde develop `24915a230`) · **D1–D8 confirmadas como se recomiendan (29/12/2026) · K1 a K5 hechas; falta K6**
+Versión 1.6 · 30/12/2026 · rama `feat/dali_fallas_conocidas` (desde develop `24915a230`) · **D1–D8 confirmadas como se recomiendan (29/12/2026) · K1 a K6 hechas**
 
 Solo soporte. **No toca los motores de agentes IA ni cómo se guardan.**
 
@@ -236,3 +236,31 @@ Pila de pruebas: `spec/services/portal_community/fault_reply_spec.rb` y `spec/se
 - **Límites:** no se probó en navegador el lado del cliente (campanita y botones del chat). El recuadro no se actualiza solo: hay que volver a abrir el caso.
 
 Pila de pruebas: `spec/controllers/api/v1/accounts/case_faults_controller_spec.rb` y `gestorTickets/specs/CaseFaultPanel.spec.js`.
+
+### K6 · Medir con el modelo real (30/12/2026) — hecha, US$0.81
+
+Quejas nuevas en la base de pruebas, platicadas con Dali real (gpt-4o). Todo se deshizo al terminar. La segunda pregunta siempre busca que falle:
+«¿cuándo queda?», «¿ya la conocían?».
+
+| Vuelta | Quejas | Resultado |
+|---|---|---|
+| 1 | 6 | 3 bien. Fallaron `c2`, `c3` y `p2` |
+| 2, ya corregido | Las 6 y 2 nuevas | 8 de 8 en reconocer o no la falla; en 4 seguía ofreciendo «otro caso» |
+| 3, sin ese consejo | Esas 4 | 4 de 4 |
+
+**Lo que se encontró y se corrigió**
+
+- **p2 (la grave):** a «¿ya tenían registrada esa falla?» contestaba que sí, y era otra. Ahora la revisión dice en claro `known_fault: false`, con su regla.
+- **c2:** al revisar por número de conversación, el hallazgo perdía su firma y la falla conocida no se reconocía (`Checks::Conversation#from`).
+- **c3:** «se corrigió… ¿te sigue pasando?», «sí», y ofrecía un caso nuevo. Ahora lo vuelve a comprobar y, si volvió a salir, reabre el mismo caso.
+- **«Si te urge, levanta un caso»:** se quita del hallazgo cuando la falla ya se pasó al equipo.
+
+En ninguna nombró a otra empresa, un archivo ni una fecha de solución.
+
+**Límites**
+
+- Son pocas quejas y armadas por nosotros; las 6 primeras se usaron para corregir. No es un porcentaje de acierto.
+- Una falla de pantalla solo se reconoce si pasó en las últimas 24 horas (lo que mira la revisión del sistema). Si reportan una de hace dos días, Dali
+  dice el error, pero no que ya la conocemos.
+- A veces todavía agrega consejos de relleno («intenta desde otro navegador»).
+- Si la persona es quien estrenó la falla y pregunta si ya la conocían, puede decir que sí: la acaba de registrar ella.

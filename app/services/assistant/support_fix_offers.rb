@@ -22,6 +22,7 @@ module Assistant::SupportFixOffers
       still_note: (STILL_NOTE if @support_told.present?),
       past_solutions: session.suggestions.map { |solution| support_solution_brief(solution) },
       conversation_log: support_conversation_log(args), auto_case: auto_case,
+      known_fault: auto_case.to_h[:known] || false, # dicho en claro: si le preguntan si ya la conocían, el modelo lo inventaba (K6)
       fixes_offered: fixes.map { |fix| fix.dig('labels', 'rows', 0, 1) }.presence }.compact
   end
 
