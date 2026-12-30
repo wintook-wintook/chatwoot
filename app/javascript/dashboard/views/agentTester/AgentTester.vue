@@ -21,6 +21,7 @@ export default {
       agents: [],
       batches: [],
       canEdit: false,
+      daliUrl: '',
       resume: null,
       // 👎 por revisar (el contador de la pestaña).
       openReviews: 0,
@@ -45,6 +46,7 @@ export default {
       const { data } = await AgentTesterAPI.agents();
       this.agents = data.agents;
       this.canEdit = data.can_edit;
+      this.daliUrl = data.dali_url || '';
       if (this.canEdit) {
         this.loadBatches();
         this.loadReviewCount();
@@ -111,6 +113,7 @@ export default {
       v-if="tab === 'chat'"
       :agents="agents"
       :can-edit="canEdit"
+      :dali-url="daliUrl"
       :resume="resume"
       @saved="onSaved"
       @resumed="resume = null"
@@ -118,6 +121,7 @@ export default {
     <TesterReview
       v-else-if="tab === 'review'"
       :agents="agents"
+      :dali-url="daliUrl"
       @changed="loadReviewCount"
     />
     <TesterBatches

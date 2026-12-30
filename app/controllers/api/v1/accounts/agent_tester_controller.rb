@@ -37,7 +37,7 @@ class Api::V1::Accounts::AgentTesterController < Api::V1::Accounts::BaseControll
   def agents
     list = Current.account.tracking_templates.listable.where(archived_at: nil, testing: true).order(:name)
     render json: { agents: list.map { |t| { id: t.id, name: t.name, engine: t.engine, objective: t.objective } },
-                   can_edit: access_grant.writable?('ai_agents') }
+                   can_edit: access_grant.writable?('ai_agents'), dali_url: dali_url }
   end
 
   def testing
@@ -172,6 +172,14 @@ class Api::V1::Accounts::AgentTesterController < Api::V1::Accounts::BaseControll
   end
 
   private
+
+  # «Preguntar a Dali» (A2, T-D23): a quien cambia agentes, si el chat del Centro de ayuda de Dali está prendido.
+  def dali_url
+    return unless access_grant.writable?('ai_agents')
+
+    portal = Support::Escalation.portal
+    "/hc/#{portal.slug}/#{portal.default_locale}" if portal&.community_enabled?(:chat)
+  end
 
   def diagnose_now? = access_grant.writable?('ai_agents') && ActiveModel::Type::Boolean.new.cast(params[:now])
 

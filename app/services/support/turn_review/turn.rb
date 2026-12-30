@@ -17,6 +17,9 @@ class Support::TurnReview::Turn
     @reply = ai?(focus) ? focus : find_reply
   end
 
+  # Lo que la persona ya había escrito de este mensaje en otro lado (el 👎 del Probador).
+  def add_about(text) = @about = [@about, text].compact_blank.join(' ')
+
   def account = @conversation.account
 
   # El que estaba cuando se contestó; uno de después no tuvo que ver.

@@ -5,6 +5,7 @@ import AgentTestBatchesApi from 'dashboard/api/agentTestBatches';
 import TesterChat from './TesterChat.vue';
 import TesterBatches from './TesterBatches.vue';
 import TesterReview from './TesterReview.vue';
+import { conversationLink, daliChatUrl } from './askDali';
 
 vi.mock('dashboard/api/agentTester', () => ({
   default: {
@@ -293,5 +294,21 @@ describe('plantillas del probador sin operadores que el webpack no lee', () => {
         /\?\?|\?\./
       );
     });
+  });
+});
+
+describe('Preguntar a Dali', () => {
+  it('señala la plática y el mensaje en la pregunta', () => {
+    const link = conversationLink({
+      accountId: 2,
+      displayId: 40,
+      messageId: 9,
+    });
+    expect(link).toMatch(/\/app\/accounts\/2\/conversations\/40\?messageId=9$/);
+    const url = daliChatUrl('/hc/dali/es', `¿Por qué? ${link}`);
+    expect(url.startsWith('/hc/dali/es#preguntale?texto=')).toBe(true);
+    expect(decodeURIComponent(url.split('texto=')[1])).toBe(
+      `¿Por qué? ${link}`
+    );
   });
 });

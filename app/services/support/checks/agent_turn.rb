@@ -7,6 +7,7 @@
 #   5 ¿la fuente servía?       TurnReview::SourceState (solo si contestó sin el dato)
 #   6 ¿qué hizo de verdad?     TurnReview::Reading
 #   7 ¿ya cambió?              TurnReview::LaterChange (2.0)
+# En una plática del Probador, además: qué se esperaba y qué cree el entrenador (TurnReview::TesterMark, A2).
 #   check = Support::Checks::AgentTurn.new(account:, user:, grant:, zone:)
 #   check.call(conversation_id: 407, message_id: nil, about: 'no agenda citas') → Support::Report
 #   …call(…, guesses: false)  sin sospechas, solo la causa comprobada (cuando no se queja del agente)
@@ -24,13 +25,28 @@ class Support::Checks::AgentTurn
   def call(conversation_id:, message_id: nil, about: nil, guesses: true)
     base = Support::Checks::AiAgent.new(**@scope).call(conversation_id: conversation_id)
     conversation = @scope[:account].conversations.find_by!(display_id: conversation_id)
-    @turn = Support::TurnReview::Turn.new(conversation, message_id: message_id, about: about)
-    found = turn_findings(base.findings)
+    message_id ||= Support::TurnReview::TesterMark.open_message(conversation)
+    read(conversation, message_id, about)
+    return tester_report(base) if @mark.tester? && !@scope[:grant].writable?('ai_agents')
+
+    found = with_diagnosis(turn_findings(base.findings))
     @verdict = decide(base.findings, found)
-    Support::Report.new(check: 'ai_agent', target: base.target, findings: about_turn(base.findings, message_id) + shown(found, guesses))
+    Support::Report.new(check: 'ai_agent', target: base.target, findings: about_turn(base.findings, message_id) + @mark.facts + shown(found, guesses))
   end
 
   private
+
+  def read(conversation, message_id, about)
+    @turn = Support::TurnReview::Turn.new(conversation, message_id: message_id, about: about)
+    @mark = Support::TurnReview::TesterMark.new(@turn, zone: @zone)
+    @turn.add_about(@mark.note)
+  end
+
+  # Quien solo prueba ve lo suyo, sin la causa.
+  def tester_report(base) = Support::Report.new(check: 'ai_agent', target: base.target, findings: @mark.facts + [@mark.for_reviewer])
+
+  # Lo que cree el entrenador, solo si aquí no se comprobó nada (T-D24).
+  def with_diagnosis(found) = found.any? { |item| item.status == 'fail' } ? found : found + @mark.diagnosis
 
   def shown(found, guesses) = guesses ? found + [open_end].compact : found.select { |item| item.status == 'fail' }
 
@@ -80,7 +96,8 @@ class Support::Checks::AgentTurn
 
   # Se dice que no se encontró: el modelo no debe inventar una causa.
   def open_end
-    return if @verdict.nil? || @verdict[:code] || @turn.template.nil?
+    return if @verdict.nil? || @verdict[:code] || @turn.template.nil? || @mark.closed?
+    return @mark.unrated if @mark.unrated?
 
     title = @turn.reply ? 'No encontré por qué contestó así' : 'Le tocaba contestar y no encontré por qué no lo hizo'
     Support::TurnReview.finding('none.unproven', 'unknown', title,
