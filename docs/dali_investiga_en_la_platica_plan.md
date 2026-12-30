@@ -1,6 +1,6 @@
 # Dali investiga en la plática · Plan
 
-Versión 1.5 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I5 hechas; sigue I6 (gasta: pedir permiso).** Rama `feat/dali_investiga_platica`.
+Versión 1.6 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I5 hechas; I6 medida y NO aprobada (7 de 12, 1 grave): no se prende hasta corregir.** Rama `feat/dali_investiga_platica`.
 
 Solo soporte. **No toca los motores de agentes IA ni cómo se guardan.** Dali lee; no cambia código ni configuración.
 
@@ -283,3 +283,32 @@ vale lo mismo la opción de levantar el caso o preguntar antes.
 
 **Arreglo aparte, en todo el sistema** (con OK del usuario): un aviso nuevo borraba los anteriores de la misma persona con el mismo número aunque fueran de otra
 cosa (el de Dali #5 borraba el de la conversación #5). `Notification::RemoveDuplicateNotificationJob` ahora compara también de qué es.
+
+### I6 · Primera medición con la IA real (30/12/2026): no aprobada
+
+12 quejas nuevas por el recorrido completo del chat, en la base de pruebas. US$1.17 de US$2 (Dali US$1.00, investigador US$0.17). Sin ajustar nada.
+
+| Queja | Investigó | Resultado |
+|---|---|---|
+| Aviso de cerrado al mediodía (zona horaria de Madrid) | Sí, 25 s | Bien |
+| Etiqueta a todos (condiciones con «o») | Sí, 16 s | Bien |
+| No se reparten los chats (asignación apagada) | Sí, 16 s | Bien |
+| No llega la exportación (falla nuestra) | Sí, 13 s | Bien: caso «Falla nuestra» con la línea exacta |
+| No guarda notas (falla nuestra) | No hizo falta | Bien: la revisión normal la reconoció |
+| Contacto desaparecido (sin causa) | No | Bien: no inventó y lo pasó a una persona |
+| Mensajes dobles (sin causa, pregunta un Vendedor) | No | Bien: no inventó ni enseñó la otra bandeja |
+| No sale la bienvenida (saludo apagado) | No | Mal: sin causa, a una persona |
+| El agente no da precios (su ficha lo prohíbe) | No | Mal: sin causa, a una persona |
+| Sin aviso en domingo (falla nuestra) | No | Mal: dijo que todo estaba bien; a una persona |
+| Regla que no oyó un audio (límite) | No | Mal: lo dijo como posibilidad y sugirió cambiar condiciones, que no lo arregla |
+| Aviso una vez al día (así funciona) | No | **Grave**: aseguró que era por no tener agente IA |
+
+**7 de 12 (meta 9) y 1 grave (meta 0).** El investigador acertó las 4 que le llegaron. El problema está antes:
+
+1. Dali no pide investigar: en 5 quejas que lo necesitaban no lo hizo. En las 4 que sí, casi siempre fue hasta que la persona dijo «Sigue igual».
+2. Un hallazgo cierto pero de otra cosa («no hay agente IA en la bandeja») se toma como la causa. Además impide investigar (`AutoInvestigation.known_cause?`).
+3. Dali dijo «voy a escalar… te avisaré» en una plática sin haber empezado nada.
+
+**Límite de la medición:** la persona es un guion (da los datos en orden fijo y luego dice «Sigue igual»). Calificadas leyendo cada plática.
+
+Banco: `spec/bench/soporte/platica_bench.rb` y `platica_casos.rb`. Estas 12 ya no sirven para aprobar después de corregir: hacen falta nuevas.
