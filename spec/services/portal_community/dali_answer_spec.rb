@@ -156,6 +156,42 @@ RSpec.describe PortalCommunity::DaliAnswer do
       expect(sent.size).to eq(1)
     end
 
+    describe 'los botones llevan nombres que existen' do
+      def clarify(question, *options) = tool_reply('pedir_aclaracion', { pregunta: question, opciones: options })
+      def api(name) = create(:channel_api, account: acme).inbox.update!(name: name)
+      def told_model = JSON.parse(sent.last[:messages].last[:content])['error']
+
+      it '«Canal 1 | Canal 2»: pregunta con los canales de su cuenta' do
+        %w[App Portal].each { |name| api(name) }
+        replies.push(clarify('¿Cuál canal quieres que revise?', 'Canal 1', 'Canal 2', 'Otro'))
+        expect(service.answer('dame detalles de ese canal')).to have_attributes(choices: %w[App Portal], content: include('¿Cuál'))
+      end
+
+      it 'si solo tiene uno, no pregunta: contesta de ese' do
+        api('App')
+        replies.push(clarify('¿Cuál canal quieres que revise?', 'Canal 1', 'Canal 2'), text_reply('App está activo.'))
+        expect(service.answer('dame detalles de ese canal')).to have_attributes(content: 'App está activo.')
+        expect(told_model).to include('«App»')
+      end
+
+      it 'los de verdad y los tipos de canal se respetan' do
+        %w[App Portal].each { |name| api(name) }
+        replies.push(clarify('¿Cuál canal quieres ver?', 'App', 'Otro'))
+        expect(service.answer('ese canal').choices).to eq(%w[App Otro])
+        replies.push(clarify('¿Cuál canal quieres conectar?', 'WhatsApp', 'Mercado Libre'))
+        expect(service.answer('quiero conectar uno').choices).to eq(['WhatsApp', 'Mercado Libre'])
+      end
+
+      it 'otras cosas: primero que consulte; si insiste, sin esos botones. Un nombre así que sí existe, se queda' do
+        create(:team, account: acme, name: 'equipo 1')
+        replies.push(clarify('¿Cuál agente?', 'Agente 1', 'Agente 2'), clarify('¿Cuál agente?', 'Agente 1', 'Agente 2'))
+        expect(service.answer('mi agente').choices).to eq([])
+        expect(told_model).to include('Agente 1')
+        replies.push(clarify('¿Cuál equipo?', 'Equipo 1', 'Otro'))
+        expect(service.answer('mi equipo').choices).to eq(['Equipo 1', 'Otro'])
+      end
+    end
+
     it 'F3: mi_cuenta trae la configuración; lo que no puede ver le llega al modelo como error' do
       replies.push(tool_reply('mi_cuenta', { tema: 'usuarios' }), text_reply('Solo tú: Pedro.'))
       expect(service.answer('dame la lista de usuarios')).to have_attributes(content: 'Solo tú: Pedro.', support: true)

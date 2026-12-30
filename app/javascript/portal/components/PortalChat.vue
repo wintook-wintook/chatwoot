@@ -22,6 +22,16 @@ import MessageFormatter from 'shared/helpers/MessageFormatter';
 
 const MAX_QUESTION = 500;
 const POLL_EVERY = 5000;
+// Se cortó la conexión al preguntar: cada cuánto y cuántas veces se busca la respuesta (Dali puede tardar cerca de un minuto).
+const RECOVER_EVERY = 3000;
+const RECOVER_TRIES = 25;
+// La pregunta se guarda antes de contestarla: si no está en esta cantidad de consultas, no llegó.
+const NOT_SENT_AFTER = 2;
+// Sin respuesta del servidor, o una de los intermediarios (nginx, Cloudflare): Dali pudo haber contestado.
+const connectionLost = e => {
+  const status = e && e.response && e.response.status;
+  return !status || [502, 503, 504].includes(status) || status >= 520;
+};
 // La plática abierta en la dirección: #preguntale-123
 const CHAT_HASH = /^#preguntale-(\d+)$/;
 const hashChatId = () =>
@@ -121,6 +131,7 @@ export default {
     window.addEventListener('hashchange', this.onHash);
   },
   beforeDestroy() {
+    this.closed = true;
     clearTimeout(this.pollTimer);
     window.removeEventListener('hc:ask', this.onAsk);
     window.removeEventListener('hashchange', this.onHash);
@@ -428,24 +439,71 @@ export default {
           this.articleSlug,
           this.chatId
         );
-        this.setChat(data.chat_id);
-        this.historyVersion += 1;
-        // La empresa pudo salir de la pregunta (una liga, su nombre o el botón).
-        const mine = this.messages.find(m => m.id === asked.id);
-        mine.company_id = data.message.company_id;
-        mine.company_name = data.message.company_name;
-        if (data.company) this.company = data.company;
-        this.messages.push(data.message);
-        if (this.chatCase && data.message.answered === false)
-          this.openReason(data.message.id, data.message.id);
+        this.onAnswer(asked, data);
       } catch (e) {
         const status = e && e.response && e.response.status;
-        this.error =
-          status === 429 ? this.t('chat_limit') : this.t('errors.generic');
+        if (connectionLost(e)) await this.recoverAnswer(asked);
+        else
+          this.error =
+            status === 429 ? this.t('chat_limit') : this.t('errors.generic');
       } finally {
         this.sending = false;
         this.scrollDown();
         this.focusInput();
+      }
+    },
+    onAnswer(asked, data) {
+      this.setChat(data.chat_id);
+      this.historyVersion += 1;
+      // La empresa pudo salir de la pregunta (una liga, su nombre o el botón).
+      const mine = this.messages.find(m => m.id === asked.id);
+      mine.company_id = data.message.company_id;
+      mine.company_name = data.message.company_name;
+      if (data.company) this.company = data.company;
+      this.messages.push(data.message);
+      if (this.chatCase && data.message.answered === false)
+        this.openReason(data.message.id, data.message.id);
+    },
+    // Se cortó la conexión: la pregunta pudo llegar y Dali contestarla. Se busca en la plática guardada antes de decir que no se envió.
+    async recoverAnswer(asked) {
+      const lastId = Math.max(
+        0,
+        ...this.messages.map(m => m.id).filter(Number.isInteger)
+      );
+      let missing = 0;
+      for (let i = 0; i < RECOVER_TRIES && !this.closed; i += 1) {
+        // eslint-disable-next-line no-await-in-loop
+        const data = await this.findAnswer(asked, lastId);
+        if (this.closed) return;
+        if (data && data.message) {
+          this.onAnswer(asked, data);
+          return;
+        }
+        if (data && !data.received) missing += 1;
+        if (missing >= NOT_SENT_AFTER) {
+          this.error = this.t('errors.generic');
+          return;
+        }
+        // eslint-disable-next-line no-await-in-loop
+        await new Promise(resolve => {
+          setTimeout(resolve, RECOVER_EVERY);
+        });
+      }
+      this.error = this.t('errors.connection');
+    },
+    // null: todavía no hay conexión.
+    async findAnswer(asked, lastId) {
+      try {
+        const { data } = await CommunityAPI.chat(this.portalSlug, this.chatId);
+        const fresh = data.messages.filter(m => m.id > lastId);
+        const at = fresh.findIndex(
+          m => m.role === 'user' && m.content === asked.content
+        );
+        const message =
+          at < 0 ? null : fresh.slice(at).find(m => m.role === 'assistant');
+        return { ...data, received: at >= 0, message };
+      } catch (e) {
+        return null;
       }
     },
     onKeydown(event) {

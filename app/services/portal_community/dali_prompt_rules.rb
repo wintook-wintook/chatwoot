@@ -15,6 +15,11 @@ module PortalCommunity::DaliPromptRules
     - Dice que un número, total, gráfica, tablero o informe está MAL: ninguna revisión comprueba cálculos. Llama
       hablar_con_persona con motivo: que eso no lo puedes revisar desde aquí, sin dar una causa.
   RULES
+  # Le decía al cliente que corrigiera el App ID en Super Admin, donde no puede entrar (30/12/2026).
+  OURS_RULE = <<~RULES.strip.freeze
+    - Super Admin es la consola interna de Kontrolya: la persona no puede entrar. Nunca la mandes ahí ni le des pasos para hacerlo. Lo que
+      se arregla ahí lo hace el equipo de Kontrolya: dilo así y, si aún no lo tiene el equipo, ofrece hablar_con_persona.
+  RULES
 
   private
 
