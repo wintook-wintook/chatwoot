@@ -34,7 +34,23 @@ class Support::Checks::Imports
 
   # ---- contactos ----
   def contacts_findings
-    @account.data_imports.where(created_at: RECENT.ago..).order(created_at: :desc).limit(3).filter_map { |item| contact_import(item) }
+    @account.data_imports.where(created_at: RECENT.ago..).order(created_at: :desc).limit(3).filter_map { |item| contact_import(item) } +
+      [empty_contacts].compact
+  end
+
+  # M1 (docs/dali_terceros_y_correo_plan.md §5): antes, con otros encabezados, entraban contactos sin ningún dato. Solo se dice cuántos hay (T-D12):
+  # los creados mientras corría una importación, sin correo, teléfono, identificador ni conversaciones.
+  def empty_contacts
+    windows = @account.data_imports.where(data_type: 'contacts').where('data_imports.created_at <= contacts.created_at')
+                      .where("data_imports.updated_at + interval '1 minute' >= contacts.created_at")
+    count = @account.contacts.where("COALESCE(contacts.email, '') = '' AND COALESCE(contacts.phone_number, '') = ''")
+                    .where("COALESCE(contacts.identifier, '') = ''").where.missing(:conversations).where(windows.arel.exists).distinct.count
+    return if count.zero?
+
+    title = count == 1 ? 'contacto importado quedó' : 'contactos importados quedaron'
+    finding('import.contacts.empty', 'warn', "#{count} #{title} sin correo ni teléfono",
+            detail: 'Al importarlos no se reconocieron las columnas del archivo.', where: 'Contactos',
+            action: 'Sube otra vez ese archivo con los encabezados nombre, correo y teléfono. Los vacíos no se borran solos.')
   end
 
   def contact_import(item)

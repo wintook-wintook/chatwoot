@@ -45,6 +45,16 @@ RSpec.describe Support::Checks::Imports do
     expect(by(check.call(kind: 'contacts'), 'import.contacts.failed').action).to include('caso a soporte')
   end
 
+  # M1 (docs/dali_terceros_y_correo_plan.md §5)
+  it 'contactos: cuántos quedaron vacíos de importaciones pasadas, sin tocarlos' do
+    account.data_imports.create!(data_type: 'contacts', status: :completed, created_at: 60.days.ago, updated_at: 60.days.ago + 5.minutes)
+    empty = Array.new(2) { create(:contact, account: account, email: nil, phone_number: nil, identifier: nil, created_at: 60.days.ago + 1.minute) }
+    create(:contact, account: account, email: nil, phone_number: nil, created_at: 10.days.ago)
+    create(:conversation, account: account, contact: create(:contact, account: account, email: nil, created_at: 60.days.ago + 1.minute))
+    expect(by(check.call(kind: 'contacts'), 'import.contacts.empty').title).to start_with('2 contactos importados quedaron sin correo')
+    expect(Contact.where(id: empty).count).to eq(2)
+  end
+
   it 'cobranza: filas rechazadas por motivo (sin contar folios repetidos) y el archivo que no entró' do
     account.receivable_imports.create!(source: 'upload', source_ref: 'cartera.xlsx', created_at: 1.hour.ago, stats: {
                                          rows: 4, valid: 2, errors: [{ row: 3, reason: 'falta el saldo' }, { row: 5, reason: 'falta el saldo' },
