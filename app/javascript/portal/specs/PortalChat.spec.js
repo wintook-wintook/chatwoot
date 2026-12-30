@@ -6,6 +6,7 @@ vi.mock('../api/community', () => ({
   default: {
     chat: vi.fn(),
     ask: vi.fn(),
+    connectionLost: vi.fn(),
     changeCompany: vi.fn(),
     chatHistory: vi.fn(),
     hideChat: vi.fn(),
@@ -215,8 +216,14 @@ describe('PortalChat · se corta la conexión', () => {
     CommunityAPI.chat.mockResolvedValue({ data: { chat_id: 7, messages } });
   const errorShown = wrapper => wrapper.find(byTest('portal-chat-error'));
 
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.sessionStorage.clear();
+    CommunityAPI.connectionLost.mockResolvedValue({});
+  });
   afterEach(() => vi.useRealTimers());
+  const reported = () =>
+    CommunityAPI.connectionLost.mock.calls.map(([, data]) => data);
 
   const askAndLose = async (failure, saved) => {
     const wrapper = await open({ messages: [reply(20)] });
@@ -244,6 +251,10 @@ describe('PortalChat · se corta la conexión', () => {
       22,
     ]);
     expect(CommunityAPI.ask).toHaveBeenCalledTimes(1);
+    // L1: avisa que se cortó, sin lo que se escribió.
+    expect(reported()).toEqual([
+      { chatId: 7, secondsAgo: 3, outcome: 'answered' },
+    ]);
   });
 
   it('sigue buscando aunque la red tarde en volver', async () => {
@@ -261,6 +272,7 @@ describe('PortalChat · se corta la conexión', () => {
     expect(errorShown(wrapper).exists()).toBe(false);
     await next();
     expect(errorShown(wrapper).text()).toBe('errors.generic');
+    expect(reported()[0].outcome).toBe('not_sent');
     expect(wrapper.vm.sending).toBe(false);
   });
 
@@ -268,12 +280,29 @@ describe('PortalChat · se corta la conexión', () => {
     const wrapper = await askAndLose(new Error('Network Error'), [mine]);
     for (let i = 0; i < 25; i += 1) await next(); // eslint-disable-line no-await-in-loop
     expect(errorShown(wrapper).text()).toBe('errors.connection');
+    expect(reported()[0].outcome).toBe('unanswered');
+  });
+
+  it('si sigue sin red, el aviso del corte sale al volver a abrir el chat, una sola vez', async () => {
+    CommunityAPI.connectionLost.mockRejectedValueOnce(new Error('sin red'));
+    const wrapper = await askAndLose(new Error('Network Error'), [mine]);
+    serve([reply(20), mine, reply(22)]);
+    await next();
+    vi.useRealTimers();
+    wrapper.destroy();
+    await open({ messages: [] });
+    await open({ messages: [] });
+    expect(reported().map(data => data.outcome)).toEqual([
+      'answered',
+      'answered',
+    ]);
   });
 
   it('un error del servidor o el tope del día no se buscan', async () => {
     const wrapper = await askAndLose({ response: { status: 429 } });
     expect(errorShown(wrapper).text()).toBe('chat_limit');
     expect(CommunityAPI.chat).not.toHaveBeenCalled();
+    expect(reported()).toEqual([]);
   });
 });
 

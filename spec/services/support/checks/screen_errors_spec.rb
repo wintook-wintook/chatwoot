@@ -30,6 +30,17 @@ RSpec.describe Support::Checks::ScreenErrors do
     end
   end
 
+  it 'un corte de conexión se cuenta como tal, y es una sospecha, no la causa' do
+    member = user.account_users.first
+    2.times { Support::ErrorEvents.connection_lost(account_user: member, resource: 'portal_chat', outcome: 'answered', seconds_ago: 60) }
+    Support::ErrorEvents.connection_lost(account_user: member, resource: 'portal_chat', outcome: 'not_sent')
+    finding = described_class.new(account: account, user: user, zone: zone).call.findings.first
+    expect(finding).to have_attributes(code: 'screen.portal_chat.create.connection_lost', status: 'warn',
+                                       title: 'Se cortó la conexión al preguntar en el chat del Centro de ayuda')
+    expect(finding.detail).to match(/no llegó\. · 1 vez.* — .*la respuesta quedó guardada\. · 2 veces/)
+    expect(finding.action).to include('no se sabe si fue tu internet')
+  end
+
   it 'solo lo de esa persona y de los días pedidos; sin errores lo dice' do
     event(user: create(:user, account: account))
     event(last_at: 10.days.ago)

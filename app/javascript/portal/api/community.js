@@ -64,6 +64,14 @@ export default {
       tz,
     });
   },
+  // Se cortó la conexión al preguntar (docs/dali_registros_plan.md L1): cuándo y cómo quedó, nunca lo que se escribió.
+  connectionLost(portalSlug, { chatId, secondsAgo, outcome }) {
+    return axios.post(`${base(portalSlug)}/chat/connection_lost`, {
+      chat_id: chatId || undefined,
+      seconds_ago: secondsAgo,
+      outcome,
+    });
+  },
   rateAnswer(portalSlug, messageId, { value, reason }) {
     return axios.post(`${base(portalSlug)}/chat/messages/${messageId}/rating`, {
       value,

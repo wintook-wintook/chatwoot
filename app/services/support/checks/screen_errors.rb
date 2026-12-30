@@ -28,11 +28,26 @@ class Support::Checks::ScreenErrors
 
   def finding(group)
     last = group.first
+    return connection_lost(group) if last.reason == Support::ErrorEvents::CONNECTION_LOST
+
     times = group.sum(&:occurrences)
     hint = Support::ScreenTexts.hint(last.resource, last.reason, last.fields)
     Support::Finding.new(code: "screen.#{last.resource}.#{last.action}.#{last.reason}", status: 'fail',
                          title: "No se pudo #{Support::ScreenTexts.action_label(last.resource, last.action)}",
                          detail: detail(last, times), **hint)
+  end
+
+  # warn: pasó, pero no prueba que otra cosa que no funciona sea por eso.
+  def connection_lost(group)
+    last = group.first
+    Support::Finding.new(code: "screen.#{last.resource}.#{last.action}.#{last.reason}", status: 'warn',
+                         title: "Se cortó la conexión al #{Support::ScreenTexts.action_label(last.resource, last.action)}",
+                         detail: lost_detail(group), **Support::ScreenTexts.hint(last.resource, last.reason))
+  end
+
+  # Cómo quedó cada uno: puede haber uno que sí llegó y otro que no.
+  def lost_detail(group)
+    group.group_by(&:message).values.map { |same| detail(same.first, same.sum(&:occurrences)) }.join(' — ')
   end
 
   def detail(event, times)
