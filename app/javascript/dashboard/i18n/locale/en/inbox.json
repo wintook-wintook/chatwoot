@@ -37,7 +37,9 @@
       "CLIENT_TASK_UPDATE": "The client updated a task in their portal",
       "CASE_MEETING_PARTICIPANT": "Change in a scheduled task",
       "TASK_RECURRENCE_MISSED": "A recurring task is still pending",
-      "CONVERSATION_ESCALATION": "Unanswered conversation (escalation)"
+      "CONVERSATION_ESCALATION": "Unanswered conversation (escalation)",
+      "SUPPORT_FAULT_FIXED": "A failure you ran into has been fixed",
+      "SUPPORT_FAULT_RETURNED": "A failure is back and its case was reopened"
     },
     "MENU_ITEM": {
       "MARK_AS_READ": "Mark as read",

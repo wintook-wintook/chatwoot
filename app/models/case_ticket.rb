@@ -253,6 +253,7 @@ class CaseTicket < ApplicationRecord
   belongs_to :outcome_reason,    class_name: 'CaseOutcomeReason', optional: true # Plan-Clase-Comercial F3
   belongs_to :postpone_reason,   class_name: 'CaseOutcomeReason', optional: true # motivo de la pospuesta vigente
   has_many   :case_events,       dependent: :destroy
+  has_many   :support_fault_notices, dependent: :destroy # a quién se le avisó que la falla ya quedó
   has_many   :case_tasks,        dependent: :destroy # @tickets_cases — tareas/subtareas
   has_many   :work_order_items,  class_name: 'CaseWorkOrderItem', dependent: :destroy # materiales de la orden
   # @tickets_cases F0 — reuniones del ticket y sus series (docs/tickets_reuniones_plan.md).

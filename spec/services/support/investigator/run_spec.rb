@@ -66,7 +66,7 @@ RSpec.describe Support::Investigator::Run do
     expect(asked).to eq([false, true])
   end
 
-  it 'deja el borrador para el cliente; lo del código solo llega a desarrollo con lo automático prendido' do
+  it 'deja el borrador para el cliente; lo del código llega a desarrollo, con lo automático prendido o no' do
     allow(Support::CodeFault).to receive(:new).and_return(instance_double(Support::CodeFault, report!: nil))
     said = conclusion([proof(table: 'labels', id: label.id), proof(file: 'app/models/label.rb')])
     data = JSON.parse(said['content'][0]['text']).merge('veredicto' => 'codigo', 'para_el_cliente' => 'Está en label.rb')
@@ -78,8 +78,8 @@ RSpec.describe Support::Investigator::Run do
       replies = [read, reply(said)]
       allow(model).to receive(:call) { replies.shift }
       expect(again.call.payload['content']).to include('Borrador para el cliente', 'Encontramos una falla nuestra')
-      times = on ? 1 : 0
-      expect(Support::CodeFault).to have_received(:new).with(anything, line: 'app/models/label.rb:3', cause: be_present).exactly(times).times
+      expect(Support::CodeFault).to have_received(:new).with(anything, line: 'app/models/label.rb:3', cause: be_present, error: nil)
+                                                       .exactly(on ? 2 : 1).times
     end
   end
 

@@ -74,7 +74,7 @@ class SupportSession < ApplicationRecord
     with_lock do
       self.topic ||= report.check
       self.checks = checks + [check_entry(report)]
-      self.findings = (findings + findings_of(report)).uniq { |finding| finding.values_at('check', 'target', 'code') }
+      self.findings = (findings + findings_of(report)).uniq { |finding| finding.values_at('check', 'target', 'code', 'signature') }
       save!
     end
   end
@@ -131,6 +131,11 @@ class SupportSession < ApplicationRecord
     update!(status: 'escalated', case_ticket: ticket, closed_at: Time.current)
   end
 
+  # Dijo «Ya quedó» al aviso de que se corrigió la falla por la que se cerró esta revisión. No se aprende: la arreglamos nosotros.
+  def fixed_by!(ticket)
+    update!(status: 'resolved') if status == 'escalated' && case_ticket_id == ticket.id
+  end
+
   private
 
   def check_entry(report)
@@ -139,7 +144,9 @@ class SupportSession < ApplicationRecord
   end
 
   def findings_of(report)
-    report.findings.map { |finding| finding.to_h.merge('check' => report.check, 'target' => report.target).compact }
+    report.findings.map do |finding|
+      finding.to_h.merge('check' => report.check, 'target' => report.target, 'signature' => finding.signature).compact
+    end
   end
 
   def ensure_endable!

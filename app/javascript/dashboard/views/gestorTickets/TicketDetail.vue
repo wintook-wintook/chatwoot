@@ -16,6 +16,7 @@ import TicketConversation from '../../components/contacts/CaseTicket/TicketConve
 import TicketTasks from '../../components/contacts/CaseTicket/TicketTasks.vue';
 import TicketNotes from '../../components/contacts/CaseTicket/TicketNotes.vue';
 import CaseInvestigateButton from './CaseInvestigateButton.vue';
+import CaseFaultPanel from './CaseFaultPanel.vue'; // soporte: falla nuestra
 // @tickets_cases — CRUD nativo de notas del contacto, se reusa tal cual.
 // @tickets_cases — ficha del contacto, la misma que usa la pagina de Contactos.
 import ContactInfoPanel from 'dashboard/routes/dashboard/contacts/components/ContactInfoPanel.vue';
@@ -96,6 +97,7 @@ export default {
     TicketTasks,
     TicketNotes,
     CaseInvestigateButton,
+    CaseFaultPanel,
     ContactInfoPanel,
     TicketMeetings,
     MultiselectDropdown,
@@ -2940,6 +2942,13 @@ export default {
       <PolicyBalanceBanner
         v-if="ticket.policy_balances"
         :balances="ticket.policy_balances"
+      />
+      <!-- Soporte: confirmar una falla nuestra y avisar que ya quedó -->
+      <CaseFaultPanel
+        v-if="ticket.metadata && ticket.metadata.support_fault"
+        v-show="['activity', 'detail'].includes(currentTabKey)"
+        :ticket-id="ticket.id"
+        @changed="onInvestigated"
       />
       <!-- @tickets_cases — ligar conversación, programar mensaje y delegar a agente IA -->
       <CaseConversationActions

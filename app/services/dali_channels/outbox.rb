@@ -18,8 +18,8 @@ class DaliChannels::Outbox
     rest.each.with_index(1) { |part, index| DaliChannels::PartJob.set(wait: GAP * index).perform_later(@conversation.id, part, @answered_id) }
   end
 
-  # Sin marca: no es la respuesta (la parte 2 de una, o «lo estoy revisando»).
-  def add(text) = write(text, {}, nil)
+  # Sin marca: no es la respuesta (la parte 2 de una, «lo estoy revisando», o el aviso de que una falla ya quedó).
+  def add(text, items: nil) = write(text, {}, items)
 
   def note(text)
     Messages::MessageBuilder.new(nil, @conversation, { content: text, private: true }).perform

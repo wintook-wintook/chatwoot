@@ -23,7 +23,7 @@ module AccessAreaGuard
                     organizations organization_addresses organization_crmzeus client_portal_links],
     'cases' => %w[case_tickets case_notes case_events case_activities case_conversations case_ticket_relations case_project_children
                   case_work_order_items case_tasks case_meetings case_meeting_series case_notices case_service_reports field_visits
-                  case_task_client_entries],
+                  case_task_client_entries case_faults],
     'agenda' => %w[case_tasks_index agenda_items quick_tasks agenda_visits],
     'campaigns' => %w[campaigns tracking_campaigns motor2_campaigns motor2_campaigns/files motor2_campaigns/offer_items
                       motor2_campaigns/contacts_csvs events event_capture_links email_signatures]

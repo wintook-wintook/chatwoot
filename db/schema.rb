@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_29_110000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_29_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -3701,11 +3701,13 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_29_110000) do
     t.string "author_name"
     t.bigint "support_session_id"
     t.bigint "channel_test_id"
+    t.bigint "support_fault_notice_id"
     t.index ["case_ticket_id"], name: "index_portal_chat_messages_on_case_ticket_id"
     t.index ["channel_test_id"], name: "index_portal_chat_messages_on_channel_test_id"
     t.index ["portal_chat_id"], name: "index_portal_chat_messages_on_portal_chat_id"
     t.index ["rating", "created_at"], name: "index_portal_chat_messages_on_rating_and_created_at"
     t.index ["retry_of_id"], name: "index_portal_chat_messages_on_retry_of_id"
+    t.index ["support_fault_notice_id"], name: "index_portal_chat_messages_on_support_fault_notice_id"
     t.index ["support_session_id"], name: "index_portal_chat_messages_on_support_session_id"
   end
 
@@ -4265,6 +4267,27 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_29_110000) do
     t.datetime "updated_at", null: false
     t.index ["account_id", "user_id", "last_at"], name: "index_support_error_events_by_person"
     t.index ["last_at"], name: "index_support_error_events_on_last_at"
+  end
+
+  create_table "support_fault_notices", force: :cascade do |t|
+    t.bigint "case_ticket_id", null: false
+    t.bigint "account_id", null: false
+    t.bigint "user_id", null: false
+    t.bigint "support_session_id"
+    t.bigint "portal_chat_id"
+    t.text "content", null: false
+    t.datetime "fixed_at", null: false
+    t.datetime "sent_at"
+    t.jsonb "via", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "answer"
+    t.datetime "answered_at"
+    t.index ["account_id"], name: "index_support_fault_notices_on_account_id"
+    t.index ["case_ticket_id", "user_id", "fixed_at"], name: "index_support_fault_notices_once", unique: true
+    t.index ["portal_chat_id"], name: "index_support_fault_notices_on_portal_chat_id"
+    t.index ["support_session_id"], name: "index_support_fault_notices_on_support_session_id"
+    t.index ["user_id"], name: "index_support_fault_notices_on_user_id"
   end
 
   create_table "support_fix_logs", force: :cascade do |t|
@@ -5430,6 +5453,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_29_110000) do
   add_foreign_key "portal_chat_messages", "accounts", column: "support_account_id", on_delete: :nullify
   add_foreign_key "portal_chat_messages", "case_tickets", on_delete: :nullify
   add_foreign_key "portal_chat_messages", "channel_tests", on_delete: :nullify
+  add_foreign_key "portal_chat_messages", "support_fault_notices", on_delete: :nullify
   add_foreign_key "portal_chat_messages", "support_sessions", on_delete: :nullify
   add_foreign_key "prospect_lists", "accounts"
   add_foreign_key "prospect_lists", "tracking_campaigns", on_delete: :nullify
@@ -5487,6 +5511,11 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_29_110000) do
   add_foreign_key "support_channel_links", "users", on_delete: :cascade
   add_foreign_key "support_error_events", "accounts", on_delete: :cascade
   add_foreign_key "support_error_events", "users", on_delete: :cascade
+  add_foreign_key "support_fault_notices", "accounts", on_delete: :cascade
+  add_foreign_key "support_fault_notices", "case_tickets", on_delete: :cascade
+  add_foreign_key "support_fault_notices", "portal_chats", on_delete: :nullify
+  add_foreign_key "support_fault_notices", "support_sessions", on_delete: :nullify
+  add_foreign_key "support_fault_notices", "users", on_delete: :cascade
   add_foreign_key "support_internal_errors", "accounts", on_delete: :cascade
   add_foreign_key "support_sessions", "accounts", on_delete: :cascade
   add_foreign_key "support_sessions", "case_tickets", on_delete: :nullify

@@ -1,5 +1,6 @@
 # Dali Soporte por canales · C2 (docs/dali_soporte_canales_plan.md §1): lo que Dali hace con un mensaje de una bandeja activa.
 #   código para vincular → lo canjea (SupportChannelLink)
+#   «Ya quedó» o «Sigue igual» a un aviso de falla corregida → lo anota, aunque lo lleve una persona (PortalCommunity::FaultReply)
 #   grupo, o lo lleva una persona del equipo → se calla
 #   vinculado → su usuario, su empresa y sus permisos (ChannelAnswer); sin vincular → solo las guías (D17)
 # La pregunta y la respuesta quedan en una plática del Centro de ayuda (PortalChat#conversation_id): una por conversación y persona.
@@ -33,9 +34,14 @@ class DaliChannels::Turn
 
   def turn
     code = code_in(@message)
-    if code
-      redeem(code)
-    elsif quiet?
+    return redeem(code) if code
+    return say(reply_to(told).content) if answers_notice?
+
+    respond
+  end
+
+  def respond
+    if quiet?
       nil
     elsif question.blank?
       say(I18n.t("#{SCOPE}.write_it"))
@@ -51,15 +57,26 @@ class DaliChannels::Turn
   def quiet? = SupportChannelLink.group?(@contact_inbox) || newer? || with_person? || too_many_replies?
 
   def answer
-    reply = DaliChannels::WaitNoticeJob.during(@message) do
-      PortalCommunity::ChatReply.new(portal: @portal, chat: chat, user: user, author_name: author, channel: channel_name).answer(question)
-    end
+    reply = DaliChannels::WaitNoticeJob.during(@message) { reply_to(question) }
     # Mientras pensaba pudo entrar una persona, o apagarse la bandeja.
     return if with_person? || !DaliChannels.takes?(@message)
     return hand_over_case(reply.case_ticket) if reply.support && reply.case_ticket_id
 
     message = DaliChannels::ReplyText.new(reply, inbox: @conversation.inbox, invite: (invite(reply) if user.nil?)).call
     say(message[:text], items: message[:items])
+  end
+
+  def reply_to(text)
+    PortalCommunity::ChatReply.new(portal: @portal, chat: chat, user: user, author_name: author, channel: channel_name).answer(text)
+  end
+
+  # Solo este mensaje: el aviso pudo llegar a media plática con el equipo.
+  def told = DaliChannels::Choices.resolve(@message.content.to_s, offered)
+
+  def answers_notice?
+    return false if SupportChannelLink.group?(@contact_inbox) || user.nil? || chats.last.nil?
+
+    PortalCommunity::FaultReply.new(chat: chats.last, user: user).answers?(chats.last.current_history, told)
   end
 
   # ---- quién ----

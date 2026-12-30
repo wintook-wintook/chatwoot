@@ -72,7 +72,11 @@ export default {
       });
       // @tickets_cases Fase A — los tickets no tienen conversación: van a su detalle.
       // Agenda: participante de una tarea agendada → su «Mi día».
-      if (primaryActorType === 'TaskRecurrence') {
+      if (primaryActorType === 'SupportFaultNotice') {
+        // Ya se corrigió una falla que le pasó: su chat del Centro de ayuda.
+        const { url } = notification.meta || {};
+        if (url) window.open(url, '_blank', 'noopener');
+      } else if (primaryActorType === 'TaskRecurrence') {
         // Tareas que se repiten: «No se hizo…» → su pantalla.
         this.$router.push(
           `/app/accounts/${this.accountId}/tickets/recurring-tasks`

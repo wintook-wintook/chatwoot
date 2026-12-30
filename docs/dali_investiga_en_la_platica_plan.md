@@ -1,0 +1,151 @@
+# Dali investiga en la plática · Plan
+
+Versión 1.0 · 30/12/2026 · **Solo plan, sin código. Decisiones D1–D8 por confirmar.** Se haría en una rama aparte, después de cerrar
+`docs/dali_fallas_conocidas_plan.md` (K5 y K6).
+
+Solo soporte. **No toca los motores de agentes IA ni cómo se guardan.** Dali lee; no cambia código ni configuración.
+
+## 1. Qué se quiere
+
+Que Dali conteste un problema como lo haría una persona que investiga: tiene una sospecha, busca la prueba, descarta, y dice **qué es, cómo lo sabe y
+qué hacer**. Y si no lo pudo comprobar, que lo diga.
+
+**Ejemplo.** «Mi número de WhatsApp no contesta»
+
+| Hoy | Como quedaría |
+|---|---|
+| «Tu canal está conectado y tu agente está activo. No encontré la causa. ¿Te paso con una persona?» | «Tu número sí recibe: el último mensaje entró hoy a las 10:42. Lo que pasa es que esa conversación está asignada a Laura, y tu agente no contesta las que ya tiene una persona. Quita la asignación y vuelve a escribirle. Ya descarté la conexión con WhatsApp y el horario.» |
+
+El ejemplo es inventado, para mostrar la forma de contestar.
+
+## 2. Cómo está hoy (leído en el código)
+
+| Paso | Dali en el chat | Investigador |
+|---|---|---|
+| Quién lo usa | El cliente, en su plática | El equipo, con el botón «Investigar» del caso. Lo automático está hecho y apagado |
+| Qué lee | Revisiones programadas, incluida la consulta en vivo a Meta y otros canales | Tablas permitidas, errores internos, trabajos fallidos, agentes IA y código. **No** puede usar las revisiones de Dali |
+| Cuánto busca | 5 vueltas por mensaje | Hasta 40 pasos y US$0.50 |
+| Qué permisos aplica | Los de quien pregunta | **Ninguno de la persona: lee toda su empresa** |
+| Qué necesita | Una plática | **Un caso ya levantado** |
+| A quién le contesta | Al cliente, al momento | Nota interna con borrador; una persona lo manda |
+| Comprueba lo que dice | Regla en sus instrucciones | El código verifica la evidencia (`Verdict`) |
+
+Tres cosas que obligan a cuidar el diseño:
+
+1. **Permisos.** Un agente que solo ve sus conversaciones no debe enterarse, por Dali, de lo que hay en las de otros.
+2. **El chat del navegador espera la respuesta en la misma petición.** Una investigación puede tardar más de lo que aguanta: tiene que llegar después,
+   y el chat hoy no revisa si hay mensajes nuevos.
+3. **La cola `low`** es de las últimas que se atienden: el cliente podría esperar minutos aunque la investigación dure segundos.
+
+## 3. Cómo quedaría
+
+```
+ cliente: «mi número no contesta»
+        │
+        ▼
+ Dali revisa (como hoy, segundos) ───── ¿causa comprobada? ── sí ──► la dice. Fin
+        │ no
+        ▼
+ ¿es una falla nuestra ya conocida? ── sí ──► «ya la tenemos registrada» (K2). Fin
+        │ no
+        ▼
+ «No es la conexión ni el horario. Déjame revisarlo más a fondo, tardo cerca de un minuto.»
+        │
+        ▼
+ ┌─ Investigador (en segundo plano) ─────────────────────────────┐
+ │  sospecha ─► busca la prueba ─► ¿la explica por completo?     │
+ │      ▲                              │ no         │ sí         │
+ │      └────── descarta y sigue ◄─────┘            ▼            │
+ │                                        el código la comprueba │
+ └───────────────────────────────────────────┬───────────────────┘
+        ┌────────────────────────┬───────────┴───────────┐
+        ▼                        ▼                       ▼
+ configuración, dato       es falla nuestra         sin confirmar
+ o límite, comprobado            │                       │
+        │                        ▼                       ▼
+        ▼                 «ya la vio el equipo»    pasa a una persona con lo
+ qué pasa + cómo se        + caso «Falla nuestra»  descartado: no empieza de cero
+ arregla + qué descarté
+        │
+   «Ya quedó» / «Sigue igual»
+```
+
+**Qué se le puede decir solo, sin una persona**
+
+| Lo que salió | ¿Dali contesta sola? |
+|---|---|
+| Configuración, conocimiento, límite o «así funciona», **comprobado** y con seguridad alta | Sí |
+| Falla nuestra comprobada | Sí, con el texto fijo que ya existe |
+| Falló Meta, OpenAI o Google | Sí, si la consulta en vivo lo confirma |
+| La IA a veces no sigue la indicación | No: la recomendación la revisa una persona |
+| Sin confirmar, o seguridad media o baja | No: pasa a una persona |
+
+**Nunca** ve el cliente: archivos, líneas, tablas, otras empresas, ni la palabra «configuración o código».
+
+## 4. Qué se toca
+
+| Pieza | Cambio |
+|---|---|
+| `support_investigations` | Puede colgar de una revisión (`support_session_id`) sin caso; guarda quién preguntó. **Una migración** |
+| `SupportInvestigation.start!` | Acepta la revisión. Topes propios para las que salen del chat |
+| `Support::Investigator::Toolbox` | Herramienta nueva `revisar`: las revisiones de Dali, con los permisos de quien preguntó. Trae la consulta en vivo a Meta |
+| `Support::Investigator::Reach` (nueva) | Qué puede leer según quién pregunta (D2) |
+| `Support::Investigator::Brief` | Recibe lo que Dali ya descartó, y devuelve lo descartado en palabras del cliente |
+| `Support::Investigator::Reply` (nueva) | Decide si se contesta solo o pasa a una persona, y arma el mensaje. Reusa `Verdict` y el filtro de `Draft` |
+| `PortalCommunity::DaliAnswer` | Herramienta `investigar`: la pide el modelo, pero el código decide si toca (sin causa comprobada, no conocida, dentro del tope) |
+| `Support::InvestigateJob` | Las del chat van en una cola que se atienda pronto |
+| Chat del Centro de ayuda | «Revisando a fondo…» y preguntar cada pocos segundos si ya hay respuesta. Se puede cerrar y volver |
+| WhatsApp, Telegram | La respuesta se manda por donde preguntó, si todavía se le puede escribir |
+
+Al desplegar: migrar, `rails support:investigator:setup` y reiniciar Puma y Sidekiq.
+
+## 5. Fases
+
+| Fase | Qué | Cómo se sabe que quedó | ¿Gasta? |
+|---|---|---|---|
+| **I1** | El investigador puede usar las revisiones de Dali | En un caso de WhatsApp con el número desconectado, llega a la causa con la consulta en vivo | No (respuestas simuladas) |
+| **I2** | Investigar una revisión sin caso, con permisos | Quien solo ve sus conversaciones no recibe nada de las demás; un administrador sí | No |
+| **I3** | Contestar solo o pasar a una persona | Los 5 renglones de la tabla de arriba, cada uno por su camino; nada interno se cuela | No |
+| **I4** | En el chat: «revisando a fondo», la respuesta llega sola, y los botones | Probado en navegador: cerrar, volver, escribir mientras, dos preguntas seguidas | No |
+| **I5** | Por WhatsApp y Telegram | Llega por donde preguntó; fuera de las 24 horas, por la campanita | No |
+| **I6** | Medir y ajustar | 12 quejas nuevas que nadie usó para ajustar | **Sí**: tope US$2, pidiendo permiso antes |
+| **I7** | Prender en desarrollo, con interruptor | Una semana de pláticas reales revisadas por una persona | Sí, con tope diario |
+
+I1 sirve sola: mejora el botón «Investigar» de hoy aunque no se haga lo demás.
+
+**Qué se mide en I6** (12 quejas: 5 de configuración, 3 nuestras, 2 de límite, 2 sin causa a propósito)
+
+- **Grave = 0:** decirle al cliente una causa falsa con seguridad, enseñar algo interno o algo que no le toca ver. Con uno solo no se prende.
+- **Meta: 9 de 12** resueltas bien. En las 2 sin causa, lo correcto es decir «no lo pude confirmar».
+- Cuánto tarda y cuánto cuesta cada una.
+
+## 6. Decisiones (la recomendada en **[negritas]**)
+
+- **D1 · Quién le contesta al cliente.** **[Dali sola si está comprobado con seguridad alta; lo demás, una persona]**; o siempre una persona, como hoy.
+  *Cambia la D6 que ya habías confirmado en `soporte_configuracion_o_codigo_plan.md`.*
+- **D2 · Qué puede leer según quién pregunta.** **[Solo a administradores se les contesta con lo que leyó de la empresa; a los demás, solo con lo que sus
+  permisos dejan ver, y si no alcanza pasa a una persona]**; o investigar solo cuando pregunta un administrador.
+- **D3 · Cuándo investiga.** **[Solo si las revisiones no dieron la causa]**; o también si la persona dice «Sigue igual»; o siempre.
+- **D4 · Topes.** **[2 al día por persona, 5 por empresa y US$3 al día en total, aparte de los de hoy]**; o los mismos topes de hoy para todo.
+- **D5 · Quién paga.** **[Kontrolya, como hoy el investigador; las repeticiones al agente IA no se hacen desde el chat]**; o permitirlas con la llave de la
+  empresa, como con el botón.
+- **D6 · Cuánto espera.** **[Contesta en máximo 2 minutos; si no, pasa a una persona y sigue con lo que lleve]**; o sin límite.
+- **D7 · Dónde primero.** **[Chat del Centro de ayuda; luego WhatsApp y Telegram; el panel al final]**; o todos a la vez.
+- **D8 · ¿Dice qué descartó?** **[Sí, en una línea]**; o solo la causa.
+
+## 7. Cuánto costaría
+
+En las mediciones del investigador, cada caso costó cerca de US$0.05 y tardó de 8 a 41 segundos. Eran casos armados: los reales pueden costar más, y por eso
+va con topes. Con el tope de D4, el máximo sería de unos US$3 al día.
+
+## 8. Límites y riesgos
+
+- **Una causa falsa dicha con seguridad** es peor que «no lo sé». Por eso contesta sola solo cuando el código comprobó la evidencia.
+- **Lo que escriben los clientes puede traer órdenes para la IA.** Ya se trata como datos; ahora importa más, porque la respuesta sale sin revisar.
+- **Sigue sin ver** los registros del servidor ni el historial de cambios del código. Sin eso habrá causas que no alcance. Sería otro plan.
+- No corrige nada: los arreglos siguen siendo los botones «Arreglar» que ya existen, con confirmación.
+- No va a acertar siempre. Lo que cambia es que diga la causa cuando la puede probar y que, si no, la persona reciba el trabajo adelantado.
+
+## 9. Registro
+
+- 30/12/2026 · v1.0, plan escrito. Sin código.

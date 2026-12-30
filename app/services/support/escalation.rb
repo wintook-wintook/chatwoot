@@ -53,7 +53,11 @@ class Support::Escalation
 
   def initialize(session)
     @session = session
+    @fault_outcomes = []
   end
+
+  # Después de automatic!: qué pasó con cada falla nuestra (Support::SystemFault::Outcome), para contárselo a la persona.
+  attr_reader :fault_outcomes
 
   def raise!(note: nil)
     raise ArgumentError, 'No hay a dónde levantar el caso (Tickets de Kontrolya).' unless self.class.available?
@@ -73,13 +77,19 @@ class Support::Escalation
     fault = Support::SystemFault.new(@session)
     return unless fault.any?
 
+    explains = fault.explains? # antes de reportarla: después ya es conocida
     tickets = in_portal_locale { fault.report! }
-    @session.escalate!(tickets.first) if fault.explains?
-    tickets.each { |ticket| Support::AutoInvestigation.start(@session, ticket: ticket) if Support::SystemFault.server_error?(ticket) }
+    @fault_outcomes = fault.outcomes
+    @session.escalate!(tickets.first) if explains && tickets.any?
+    investigate(tickets)
     tickets.first
   end
 
   private
+
+  def investigate(faults)
+    faults.each { |ticket| Support::AutoInvestigation.start(@session, ticket: ticket) if Support::SystemFault.server_error?(ticket) }
+  end
 
   def in_portal_locale(&) = self.class.in_portal_locale(&)
 

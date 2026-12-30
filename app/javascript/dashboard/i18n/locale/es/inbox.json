@@ -37,7 +37,9 @@
       "CLIENT_TASK_UPDATE": "El cliente avanzó una tarea en su portal",
       "CASE_MEETING_PARTICIPANT": "Cambio en una tarea agendada",
       "TASK_RECURRENCE_MISSED": "Una tarea que se repite sigue pendiente",
-      "CONVERSATION_ESCALATION": "Conversación sin respuesta (escalamiento)"
+      "CONVERSATION_ESCALATION": "Conversación sin respuesta (escalamiento)",
+      "SUPPORT_FAULT_FIXED": "Ya se corrigió una falla que te pasó",
+      "SUPPORT_FAULT_RETURNED": "Volvió una falla y se reabrió su caso"
     },
     "MENU_ITEM": {
       "MARK_AS_READ": "Marcar como leído",

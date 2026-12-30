@@ -25,11 +25,12 @@ class Support::Investigator::Run
 
   private
 
-  # Con lo automático prendido, lo comprobado del código llega solo a desarrollo. Si no se puede, la nota ya quedó.
+  # Lo comprobado del código llega solo a desarrollo, la haya pedido una persona o no (docs/dali_fallas_conocidas_plan.md D6). Si no se puede,
+  # la nota ya quedó.
   def report_fault(note)
-    return unless note.verdict == 'codigo' && note.code_line && Support::AutoInvestigation.enabled?
+    return unless note.verdict == 'codigo' && note.code_line
 
-    Support::CodeFault.new(@investigation, line: note.code_line, cause: @result['causa']).report!
+    Support::CodeFault.new(@investigation, line: note.code_line, cause: @result['causa'], error: note.error).report!
   rescue StandardError => e
     Support::InternalErrors.record(e, source: 'job', level: 'warning', place: self.class.name)
     Rails.logger.error("[investigador] caso de la falla, investigación #{@investigation.id}: #{e.class}")

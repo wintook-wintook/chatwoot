@@ -74,7 +74,7 @@ class Support::Checks::Conversation # rubocop:disable Metrics/ClassLength -- una
 
   # El hallazgo de otra revisión, diciendo de dónde viene; conserva su código (soluciones aprendidas) y su arreglo.
   def from(source, item)
-    Support::Finding.new(code: item.code, status: item.status, title: "#{source}: #{item.title}", fix: item.fix,
+    Support::Finding.new(code: item.code, status: item.status, title: "#{source}: #{item.title}", fix: item.fix, signature: item.signature,
                          detail: item.detail, action: item.action, where: item.where)
   end
 

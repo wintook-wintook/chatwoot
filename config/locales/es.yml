@@ -908,6 +908,7 @@ es:
   support:
     escalation:
       title_prefix: 'Soporte'
+      returned: 'Volvió a pasar en %{company} después de avisar que ya quedaba.'
       problem: 'Problema que contó'
       who: 'Empresa y usuario'
       checks: 'Qué se revisó'
@@ -920,6 +921,25 @@ es:
       fault_prefix: 'Falla nuestra'
       asked: 'Qué estaba preguntando'
       no_owner: 'El caso no tenía agente ni un equipo con gente: se le asignó a %{name}. Se configura en el Centro de ayuda › Comunidad › Casos.'
+    known_fault:
+      confirmed: 'Falla confirmada.'
+      confirmed_with: "Falla confirmada. Mientras queda, Dali dice:\n%{text}"
+      already_fixed: 'Esta falla ya se avisó como corregida.'
+      workaround: 'Lo que se hace mientras no puede pasar de 500 letras.'
+    fault_notice:
+      still: '%{user} (%{company}) contestó que sigue igual.'
+      suggested: 'Ya corregimos la falla que tuviste. Inténtalo de nuevo, por favor.'
+      suggested_screen: 'Ya corregimos la falla que salía al %{action}. Inténtalo de nuevo, por favor.'
+      suggested_queue: 'Ya corregimos la falla que atrasaba los mensajes y las tareas del sistema. Inténtalo de nuevo, por favor.'
+      about: "Sobre lo que nos contaste («%{problem}»):\n\n%{text}"
+      chat_title: 'Falla corregida'
+      note:
+        one: "Se le avisó a 1 persona que ya quedó:\n%{text}"
+        other: "Se les avisó a %{count} personas que ya quedó:\n%{text}"
+      not_a_fault: 'Solo se avisa desde un caso «Falla nuestra».'
+      not_published: 'Marca que la corrección ya está publicada antes de avisar.'
+      text: 'Escribe el aviso (hasta 1,000 letras).'
+      nobody: 'Ya se le avisó a todos los que siguen en su empresa.'
     investigator:
       auto:
         limit: 'No se investigó solo: se llegó al tope de hoy. Usa el botón «Investigar» si hace falta.'
@@ -1149,6 +1169,8 @@ es:
       client_task_update: "El cliente avanzó una tarea en el caso %{folio}"
       case_meeting_participant: "Tarea agendada"
       task_recurrence_missed: "No se hizo «%{title}»"
+      support_fault_fixed: "Ya se corrigió una falla que te pasó"
+      support_fault_returned: "Volvió una falla: se reabrió el caso %{folio}"
     calendar_event_reminder:
       body: "\"%{title}\" comienza en %{minutes} minutos"
       no_title: "Evento sin título"

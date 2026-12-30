@@ -28,18 +28,20 @@ class Support::Investigator::Note
   # La línea nuestra que falla: la del error guardado que cita; si no, la que señaló como culpable; si no, la última que citó (la evidencia va
   # del síntoma a la causa). Solo vale una que sí leyó.
   def code_line
-    return error_line if error_line
+    line = error&.frames&.first.to_s[/\A\S+:\d+/]
+    return line if line
 
     place = [@result['linea_que_falla'], *@proofs.reverse].compact.find { |each| read_line?(each) }
     place&.values_at('archivo', 'linea')&.join(':')
   end
 
-  private
-
-  def error_line
-    errors = @proofs.select { |proof| proof['tabla'] == Support::Investigator::AgentTools::ERRORS }.pluck('id')
-    SupportInternalError.where(id: errors).order(:id).first&.frames&.first.to_s[/\A\S+:\d+/]
+  # El error guardado que cita como prueba.
+  def error
+    ids = @proofs.select { |proof| proof['tabla'] == Support::Investigator::AgentTools::ERRORS }.pluck('id')
+    SupportInternalError.where(id: ids).order(:id).first
   end
+
+  private
 
   def draft
     text = Support::Investigator::Draft.new(verdict, @result['para_el_cliente']).text

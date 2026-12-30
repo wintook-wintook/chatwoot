@@ -62,6 +62,13 @@ RSpec.describe Support::Checks::AgentTurn do
       found = finding(run, 'agent_turn.ours.internal_error')
       expect(check.verdict).to eq(kind: 'ours', code: 'agent_turn.ours.internal_error', proven: true)
       expect(found.to_h.to_s).not_to match(/\.rb|NoMethodError/)
+      expect(found.signature).to eq('NoMethodError|app/jobs/contact_tracking_response_analyzer_job.rb|perform')
+    end
+
+    it 'con dos errores nuestros distintos no se sabe cuál fue: sin firma' do
+      internal_error
+      internal_error(frames: ['app/models/label.rb:3 title'])
+      expect(finding(run, 'agent_turn.ours.internal_error').signature).to be_nil
     end
 
     it 'si contestó, o hubo plan B, es sospecha' do
