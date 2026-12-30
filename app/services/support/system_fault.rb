@@ -13,8 +13,10 @@
 class Support::SystemFault
   # Solo lo nuestro que sí bloquea al usuario. Los correos del sistema (system.mail.*) no afectan sus bandejas: Dali
   # lo menciona y, si quiere, el usuario pide el caso.
-  CODES = /\Asystem\.(queue|server_error|ai|assignment\.queue_out_of_sync)/
+  CODES = /\Asystem\.(queue|server_error|ai|meta_app|assignment\.queue_out_of_sync)/
   SERVER_ERROR = 'system.server_error.'.freeze
+  # La app de Meta mal configurada solo impide reconectar: no explica que no lleguen o no salgan mensajes.
+  META_APP = 'system.meta_app'.freeze
   INTERNAL = 'agent_turn.ours.internal_error'.freeze
   META = 'support_fault'.freeze
   TITLE_MAX = 160
@@ -32,9 +34,10 @@ class Support::SystemFault
   # Con otra causa a la vista, no. Un error del servidor tampoco basta: puede ser de otra pantalla; cuenta si es el que le
   # salió a esta persona. Las colas o la IA detenidas sí explican que algo no salga.
   def explains?
-    return false if current.empty? || other_causes.any?
+    blocking = current.reject { |finding| finding['code'] == META_APP }
+    return false if blocking.empty? || other_causes.any?
 
-    current.any? { |finding| !finding['code'].start_with?(SERVER_ERROR) || on_screen?(finding['code']) }
+    blocking.any? { |finding| !finding['code'].start_with?(SERVER_ERROR) || on_screen?(finding['code']) }
   end
 
   # ¿Alguna ya se había corregido y volvió a salir? Después de reportarla ya no: su caso quedó reabierto.

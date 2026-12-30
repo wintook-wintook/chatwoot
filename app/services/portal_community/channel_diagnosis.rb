@@ -32,6 +32,19 @@ class PortalCommunity::ChannelDiagnosis
     found.many? ? ask_which(found) : { inbox: found.first }
   end
 
+  # Dali quiso preguntar cuál es: los de verdad, del tipo que nombra la pregunta. { inbox: } | { ask:, choices: } | { error: }
+  def which(question)
+    @asking = 'quieres ver'
+    word = channel_word(question)
+    found = word ? inboxes.select { |inbox| kind(inbox).start_with?(word) } : inboxes
+    return { error: "No tiene canales de ese tipo entre los que ve. Tiene: #{names(inboxes).presence || 'ninguno'}." } if found.empty?
+
+    found.many? ? ask_which(found) : { inbox: found.first }
+  end
+
+  # Una bandeja suya, o un tipo de canal.
+  def any_like?(name) = channel_word(name).present? || candidates(name).any?
+
   def step(canal: nil, sintoma: nil)
     return { error: 'No tiene bandejas a la vista: no es colaborador de ninguna. Que lo pida a su Administrador.' } if inboxes.empty?
 
@@ -52,6 +65,12 @@ class PortalCommunity::ChannelDiagnosis
 
   def kind(inbox) = @checks.send(:type_name, inbox)
   def names(list) = list.first(MAX_BUTTONS).map { |inbox| "«#{inbox.name}»" }.join(', ')
+
+  # «online» no es LINE.
+  def channel_word(text)
+    text = text.to_s.downcase
+    Assistant::SupportHints::SUPPORT_CHANNEL_WORDS.find { |word, _| text.match?(/(?<![[:alpha:]])(?:#{word.source})(?![[:alpha:]])/) }&.last
+  end
 
   # Nombre exacto, el tipo de canal («WhatsApp») o parte del nombre.
   def candidates(value)

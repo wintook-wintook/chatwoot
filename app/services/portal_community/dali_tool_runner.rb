@@ -21,7 +21,7 @@ module PortalCommunity::DaliToolRunner
     when 'resultados_campanas' then campaign_results(args)
     when 'necesito_empresa' then ask_for_company
     when 'no_lo_se' then (@unknown = true) && { ok: true }
-    when 'pedir_aclaracion' then ask_with(args['pregunta'], Array(args['opciones']).first(MAX_OPTIONS))
+    when 'pedir_aclaracion' then clarify(args['pregunta'], Array(args['opciones']))
     when 'hablar_con_persona' then offer_person(args['motivo'])
     when 'probar_canal' then test_channel(args['canal'])
     when 'cambiar_empresa' then change_company(args['empresa'])

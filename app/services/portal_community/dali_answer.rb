@@ -15,6 +15,7 @@
 # Los portales de clientes no cambian (ChatAnswer, solo artículos).
 class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
   include PortalCommunity::DaliToolRunner
+  include PortalCommunity::DaliOptions
   include PortalCommunity::DaliAccountTools
   include PortalCommunity::DaliDeepReview
   include PortalCommunity::DaliGrounding
@@ -214,6 +215,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
         no, ni lo mandes a la pantalla, sin consultar primero.
       #{CHANNEL_RULES}
       #{NOT_COVERED_RULE}
+      #{OURS_RULE}
       #{GROUNDED_RULE}
       - Otra cosa que le falla (campaña, agente IA, automatización, permisos…): REVISA su cuenta con support_check ANTES de
         contestar, con el check que toque. Si no dijo cuál es y tiene varias, pregúntale con pedir_aclaracion.

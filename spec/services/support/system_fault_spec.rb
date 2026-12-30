@@ -71,6 +71,15 @@ RSpec.describe Support::SystemFault do
     expect([queues, seen, unrelated].map { |session| session.reload.status }).to eq(%w[escalated escalated open])
   end
 
+  it 'la app de Meta mal configurada se reporta, pero no cierra la revisión: no explica que no lleguen mensajes' do
+    alone = session_with('no me llegan mensajes', finding(described_class::META_APP))
+    expect(automatic(alone)).to be_present
+    expect(alone.reload.status).to eq('open')
+    with_queue = session_with('no me llegan', finding(described_class::META_APP), finding('system.queue.default.late'))
+    automatic(with_queue)
+    expect(with_queue.reload.status).to eq('escalated')
+  end
+
   it 'el investigador sabe de qué empresa es' do
     ticket = automatic(session_with('a', finding('campaign.saved'), contacts_error))
     expect(SupportInvestigation.company_of(ticket)).to eq(acme)

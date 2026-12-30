@@ -14,6 +14,12 @@ class Support::Checks::ChannelLive
   RECENT_ERROR = 1.day
   OURS = 'No es algo que tú hayas hecho: lo revisamos nosotros. Levanta un caso a soporte.'.freeze
 
+  # Se corrige en Super Admin, que el cliente no ve: es falla nuestra (Support::SystemFault le abre su caso).
+  def self.meta_app
+    Support::Finding.new(code: Support::SystemFault::META_APP, status: 'fail', title: 'La conexión del sistema con Meta está mal configurada',
+                         detail: 'Mientras se corrige, «Reconectar con Meta» no funciona.', action: OURS)
+  end
+
   def initialize(inbox, reconnect:, where:, zone: Time.zone)
     @inbox = inbox
     @channel = inbox.channel

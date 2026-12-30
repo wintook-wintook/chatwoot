@@ -222,6 +222,8 @@ class Support::Checks::Channels
   def whatsapp_findings(inbox)
     result = I18n.with_locale(:es) { Whatsapp::HealthCheckService.new(inbox).perform }
     result[:checks].map do |check|
+      next Support::Checks::ChannelLive.meta_app if check.values_at(:key, :status) == %w[app fail]
+
       action = check[:action] && texts.dig('whatsapp_actions', check[:action])
       Support::Finding.new(code: code(inbox, check[:key]), status: check[:status], title: check[:title], detail: health_detail(check),
                            action: action, where: (where('whatsapp_health', inbox) if action))

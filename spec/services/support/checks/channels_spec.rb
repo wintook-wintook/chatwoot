@@ -112,6 +112,16 @@ RSpec.describe Support::Checks::Channels do
     expect(Whatsapp::HealthCheckService).to have_received(:new).once
   end
 
+  it 'la app de Meta mal configurada es falla nuestra: nunca manda al cliente a Super Admin' do
+    channel = create(:channel_whatsapp, account: account, provider: 'whatsapp_cloud', sync_templates: false, validate_provider_config: false)
+    failed = { key: 'app', group: 'system', status: 'fail', action: nil, detail: nil, title: I18n.t('whatsapp_health.checks.app.fail', locale: :es) }
+    allow(Whatsapp::HealthCheckService).to receive(:new).and_return(instance_double(Whatsapp::HealthCheckService, perform: { checks: [failed] }))
+
+    found = check(inbox_id: channel.inbox.id).findings.find { |item| item.code == Support::SystemFault::META_APP }
+    expect(found).to have_attributes(status: 'fail', action: Support::Checks::ChannelLive::OURS)
+    expect(found.to_h.to_s).not_to match(/super admin/i)
+  end
+
   describe Inboxes::FetchImapEmailsJob do
     it 'guarda la última lectura buena y el error de conexión, sin cambiar lo que hace' do
       service = instance_double(Imap::FetchEmailService, perform: [])

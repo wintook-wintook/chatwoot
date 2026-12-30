@@ -202,6 +202,81 @@ describe('PortalChat · historial', () => {
   });
 });
 
+describe('PortalChat · se corta la conexión', () => {
+  const settle = async () => {
+    for (let i = 0; i < 12; i += 1) await Promise.resolve(); // eslint-disable-line no-await-in-loop
+  };
+  const next = async () => {
+    vi.advanceTimersByTime(3000);
+    await settle();
+  };
+  const mine = { id: 21, role: 'user', content: '¿qué hago en Meta?' };
+  const serve = messages =>
+    CommunityAPI.chat.mockResolvedValue({ data: { chat_id: 7, messages } });
+  const errorShown = wrapper => wrapper.find(byTest('portal-chat-error'));
+
+  beforeEach(() => vi.clearAllMocks());
+  afterEach(() => vi.useRealTimers());
+
+  const askAndLose = async (failure, saved) => {
+    const wrapper = await open({ messages: [reply(20)] });
+    vi.useFakeTimers();
+    CommunityAPI.chat.mockClear();
+    CommunityAPI.ask.mockRejectedValue(failure);
+    if (saved) serve([reply(20), ...saved]);
+    wrapper.setData({ question: mine.content });
+    wrapper.vm.ask();
+    await settle();
+    return wrapper;
+  };
+
+  it('si la pregunta llegó, espera y enseña la respuesta sin repetir la pregunta ni marcar error', async () => {
+    const wrapper = await askAndLose(new Error('Network Error'), [mine]);
+    expect(wrapper.vm.sending).toBe(true);
+    serve([reply(20), mine, reply(22)]);
+    await next();
+    expect(wrapper.vm.sending).toBe(false);
+    expect(errorShown(wrapper).exists()).toBe(false);
+    expect(wrapper.findAll(byTest('portal-chat-user'))).toHaveLength(1);
+    expect(wrapper.vm.messages.map(m => m.id)).toEqual([
+      20,
+      expect.stringMatching(/^tmp-/),
+      22,
+    ]);
+    expect(CommunityAPI.ask).toHaveBeenCalledTimes(1);
+  });
+
+  it('sigue buscando aunque la red tarde en volver', async () => {
+    const wrapper = await askAndLose({ response: { status: 524 } }, [mine]);
+    CommunityAPI.chat.mockRejectedValue(new Error('sin red'));
+    for (let i = 0; i < 4; i += 1) await next(); // eslint-disable-line no-await-in-loop
+    expect(errorShown(wrapper).exists()).toBe(false);
+    serve([reply(20), mine, reply(22)]);
+    await next();
+    expect(wrapper.vm.messages.map(m => m.id)).toContain(22);
+  });
+
+  it('si no llegó, dice que no se pudo enviar', async () => {
+    const wrapper = await askAndLose(new Error('Network Error'), []);
+    expect(errorShown(wrapper).exists()).toBe(false);
+    await next();
+    expect(errorShown(wrapper).text()).toBe('errors.generic');
+    expect(wrapper.vm.sending).toBe(false);
+  });
+
+  it('si llegó y no hay respuesta, pide recargar en vez de volver a preguntar', async () => {
+    const wrapper = await askAndLose(new Error('Network Error'), [mine]);
+    for (let i = 0; i < 25; i += 1) await next(); // eslint-disable-line no-await-in-loop
+    expect(errorShown(wrapper).text()).toBe('errors.connection');
+  });
+
+  it('un error del servidor o el tope del día no se buscan', async () => {
+    const wrapper = await askAndLose({ response: { status: 429 } });
+    expect(errorShown(wrapper).text()).toBe('chat_limit');
+    expect(CommunityAPI.chat).not.toHaveBeenCalled();
+  });
+});
+
 describe('PortalChat · investigar a fondo', () => {
   const POLL = 5000;
   const waiting = reply(10, null, { investigating: true });

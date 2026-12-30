@@ -19,7 +19,9 @@ module PortalCommunity::DaliTools
                  'Pregunta algo cuando su mensaje no se entiende ni con la plática anterior, o puede ser dos cosas distintas ' \
                  '(«agentes»: ¿los usuarios de su equipo o los Agentes IA?). No la uses si ya puedes contestar o revisar.',
                  { pregunta: D.str('Una sola pregunta, corta'),
-                   opciones: { type: 'array', items: { type: 'string' }, description: 'Hasta 4 respuestas posibles, cortas (botones)' } },
+                   opciones: { type: 'array', items: { type: 'string' },
+                               description: 'Hasta 4 respuestas posibles, cortas (botones). Si son cosas de su cuenta, SOLO nombres ' \
+                                            'que ya trajo una consulta; nunca «Canal 1», «Canal 2»' } },
                  %w[pregunta]).freeze
   # F2
   PERSON = D.fn('hablar_con_persona',

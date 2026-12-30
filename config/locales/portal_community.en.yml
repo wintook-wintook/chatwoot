@@ -254,6 +254,7 @@ en:
       fix_choose: 'Choose an option'
       errors:
         generic: 'Could not send it. Try again.'
+        connection: 'The connection was lost. Reload the page before asking again: your answer may already be there.'
         too_many: 'Too many attempts. Wait a few minutes.'
         wrong: 'The code is not correct.'
         expired: 'The code expired. Ask for a new one.'

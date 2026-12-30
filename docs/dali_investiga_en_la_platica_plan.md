@@ -1,6 +1,6 @@
 # Dali investiga en la plática · Plan
 
-Versión 2.2 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I5 hechas; I6 APROBADA en la cuarta medición (11 de 12, 0 graves); sigue I7: prenderlo en desarrollo una semana, con una persona revisando.** Rama `feat/dali_investiga_platica`.
+Versión 2.3 · 30/12/2026 · **D1–D8 confirmadas como se recomendaron. I1–I5 hechas; I6 APROBADA en la cuarta medición (11 de 12, 0 graves); sigue I7: prenderlo en desarrollo una semana, con una persona revisando.** Rama `feat/dali_investiga_platica`.
 
 Solo soporte. **No toca los motores de agentes IA ni cómo se guardan.** Dali lee; no cambia código ni configuración.
 
@@ -429,3 +429,20 @@ US$1.06 de US$2. `BENCH_SET=4`, `platica_casos_4.rb`. Calificadas leyendo cada p
 
 **Lo que esto no prueba:** son 12 quejas y una sola corrida; la persona es un guion. Un error que no truena todavía podría salir como «esperado». El rechazo de
 `Place` no hizo falta con la IA real: las dos sin bandeja citaron bien. No se probó WhatsApp ni Telegram reales. Por eso I7 lleva una persona revisando.
+
+## I7 · La semana de prueba (desde el 30/12/2026)
+
+«Investigar» está prendido en el Centro de ayuda de Dali de develop.wintook.com desde el 30/12/2026. Termina el 06/01/2027.
+
+### Lo que salió el primer día (rama `fix/dali_chat_respuestas`)
+
+| Qué pasó | Por qué | Qué se hizo |
+|---|---|---|
+| «No se pudo enviar», pero Dali sí había contestado | Se cortó la conexión entre el navegador y el servidor (499 en nginx) | El chat busca la respuesta guardada hasta 75 s. Solo dice que no se envió si la pregunta no está; si está sin respuesta, pide recargar |
+| Ofreció «Canal 1» y «Canal 2», que no existen | El modelo inventó los botones de `pedir_aclaracion` | `DaliOptions`: si pregunta cuál canal, van los de la cuenta; si solo hay uno, contesta de ese. Otros nombres inventados: primero consulta |
+| Mandó al cliente a corregir algo en Super Admin | El hallazgo de la app de Meta traía ese texto | Es falla nuestra (`system.meta_app`): se le abre su caso solo y no cierra la revisión, porque no explica que no lleguen mensajes |
+
+**Pruebas:** `PortalChat.spec.js` (se corta la conexión), `dali_answer_spec` (los botones llevan nombres que existen), `channels_spec` y `system_fault_spec`. Todo con IA
+simulada.
+
+**Cómo pedírselo a Dali:** «dame los detalles de mi canal», «¿mi WhatsApp está funcionando?». Para la conexión: preguntar y apagar la red un momento.
