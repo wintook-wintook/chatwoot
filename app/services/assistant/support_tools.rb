@@ -15,7 +15,7 @@ module Assistant::SupportTools
 
   SUPPORT_TOOLS = %w[support_check support_try_record support_close support_offer_case support_escalate].freeze
   SUPPORT_CHECKS = %w[channel message ai_agent campaign permission screen system automation knowledge files calendar import access
-                      module_rules conversation scheduled visibility general].freeze
+                      module_rules conversation scheduled visibility general email_setup integration].freeze
   SUPPORT_MAX_FINDINGS = 14
 
   # «Algo no funciona» es soporte, no una pregunta de uso (Assistant::GuideTools.how_to?).
@@ -33,7 +33,7 @@ module Assistant::SupportTools
 
     session = support_session(args)
     reports = checks.map { |check| support_run(check, args) }
-    reports.grep(Support::Report).each { |report| session.record!(report) }
+    reports.grep(Support::Report).each { |report| session.record!(report) && support_reports.push(report) }
     fixes = support_fix_proposals(reports, session)
     { result: support_check_result(session, reports, args, fixes), suggestions: support_suggestions(reports, args), proposals: fixes }
   end
@@ -89,7 +89,7 @@ module Assistant::SupportTools
     { 'check' => check, 'error' => 'No se pudo hacer esta revisión en este momento. Dile que lo intente de nuevo en unos minutos.' }
   end
 
-  def support_run_channel(args) = support_check_of(Support::Checks::Channels).call(inbox_id: support_inbox(args), days: support_days(args))
+  def support_run_channel(args) = support_check_of(Support::Checks::Channels).call(inbox_id: support_channel_inbox(args), days: support_days(args))
 
   def support_run_message(args)
     support_check_of(Support::Checks::Messages).call(days: support_days(args), inbox_id: support_inbox(args),
@@ -136,7 +136,7 @@ module Assistant::SupportTools
     value = args['inbox'].to_s.strip
     return if support_only_channel?(value)
 
-    scope = @grant.admin? ? @account.inboxes : @account.inboxes.where(id: InboxMember.where(user_id: @user.id).select(:inbox_id))
+    scope = support_own_inboxes
     found = value.match?(/\A\d+\z/) ? scope.find_by(id: value) : nil
     found ||= scope.where('name ILIKE ?', "%#{ActiveRecord::Base.sanitize_sql_like(value)}%").order(:name).first
     found&.id || raise(ArgumentError, "No encontré la bandeja «#{value}» entre las tuyas.")

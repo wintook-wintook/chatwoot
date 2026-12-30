@@ -35,6 +35,21 @@ RSpec.describe 'Agent Tester API — revisión' do
     expect(reply.reload.content_attributes['agent_tester_rating']).to eq('down')
   end
 
+  # A2 (docs/dali_terceros_y_correo_plan.md §7, T-D23)
+  it '«Preguntar a Dali»: solo a quien cambia agentes y con el chat prendido' do
+    portal = create(:portal, slug: Assistant::GuidePublisher.portal_slug, account: account)
+    ask = lambda do |user|
+      get "#{api}/agent_tester/agents", headers: user.create_new_auth_token, as: :json
+      response.parsed_body['dali_url']
+    end
+    allow(Support::Escalation).to receive(:portal).and_return(portal)
+    allow(portal).to receive(:community_enabled?).and_return(false)
+    expect(ask.call(admin)).to be_nil
+    allow(portal).to receive(:community_enabled?).with(:chat).and_return(true)
+    expect(ask.call(admin)).to eq("/hc/#{portal.slug}/#{portal.default_locale}")
+    expect(ask.call(tester)).to be_nil
+  end
+
   it '👎 sin «qué debió responder» no se guarda' do
     thumbs_down(tester, feedback: '')
     expect(response).to have_http_status(:unprocessable_entity)

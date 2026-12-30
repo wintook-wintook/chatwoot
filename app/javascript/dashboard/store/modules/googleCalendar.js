@@ -50,6 +50,8 @@ const state = {
   coworkersError: null,
   coworkerRange: {},
   connected: false,
+  // GO0 — por qué no se ven los eventos ('reconnect', 'limit'…) o 'partial' si falló alguno.
+  eventsError: null,
   googleEmail: null,
   uiFlags: {
     isFetching: false,
@@ -70,6 +72,7 @@ const getters = {
   getSelectedCoworkerIds: s => s.selectedCoworkerIds,
   getCoworkersError: s => s.coworkersError,
   isCalendarConnected: s => s.connected,
+  getEventsError: s => s.eventsError,
   getCalendarEmail: s => s.googleEmail,
   getCalendarUIFlags: s => s.uiFlags,
 };
@@ -116,6 +119,9 @@ const mutations = {
     s.connected = connected;
     s.googleEmail = googleEmail || null;
   },
+  SET_EVENTS_ERROR(s, reason) {
+    s.eventsError = reason || null;
+  },
   SET_CALENDAR_UI_FLAG(s, flags) {
     s.uiFlags = { ...s.uiFlags, ...flags };
   },
@@ -131,13 +137,28 @@ const actions = {
         connected: true,
         googleEmail: data.google_email,
       });
+      commit(
+        'SET_EVENTS_ERROR',
+        (data.failed_calendars || []).length ? 'partial' : null
+      );
     } catch (error) {
+      const data = error.response?.data || {};
       const isNotConnected =
         error.response?.status === 422 &&
-        error.response?.data?.error === 'Google Calendar not connected';
+        data.error === 'Google Calendar not connected';
       if (isNotConnected) {
         commit('SET_CALENDAR_CONNECTED', { connected: false });
+        commit('SET_EVENTS_ERROR', null);
+        return;
       }
+      // Sí hay cuenta conectada, pero Google no la dejó leer.
+      if (data.google_email) {
+        commit('SET_CALENDAR_CONNECTED', {
+          connected: true,
+          googleEmail: data.google_email,
+        });
+      }
+      commit('SET_EVENTS_ERROR', data.reason || 'other');
     } finally {
       commit('SET_CALENDAR_UI_FLAG', { isFetching: false });
     }
@@ -303,6 +324,7 @@ const actions = {
     try {
       await GoogleCalendarAPI.disconnect();
       commit('SET_CALENDAR_CONNECTED', { connected: false });
+      commit('SET_EVENTS_ERROR', null);
       commit('SET_CALENDAR_EVENTS', []);
       commit('SET_CALENDARS', { calendars: [], enabledIds: [] });
     } catch (error) {

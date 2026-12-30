@@ -1,5 +1,18 @@
 export default {
   GOOGLE_CALENDAR: {
+    EVENTS_ERROR: {
+      RECONNECT:
+        'The Google connection expired or was removed: your events are not showing.',
+      SCOPES:
+        'Your Google connection is missing permissions: reconnect and accept them all.',
+      LIMIT:
+        'Google set a temporary limit. Open the calendar again in a few minutes.',
+      DOWN: 'Google did not respond. It is usually temporary: try again in a few minutes.',
+      OURS: 'The calendar is not set up correctly on our side. Open a support case.',
+      PARTIAL:
+        'One of your calendars could not be read; the others are showing.',
+      OTHER: 'Your Google events could not be read.',
+    },
     HEADER: 'Google Calendar',
     CONNECT: {
       TITLE: 'Connect your Google Calendar',

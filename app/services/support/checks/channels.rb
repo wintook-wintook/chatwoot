@@ -80,8 +80,7 @@ class Support::Checks::Channels
     findings << inbound_finding(inbox, last.at(:incoming))
     findings << outbound_finding(inbox, last.at(:outgoing))
     findings << failed_finding(inbox)
-    findings.concat(email_findings(inbox)) if type_of(inbox) == 'email'
-    findings.concat(whatsapp_findings(inbox)) if deep && whatsapp_cloud?(inbox)
+    findings.concat(email_findings(inbox) + email_config(inbox)) if type_of(inbox) == 'email'
     findings.concat(live_findings(inbox)) if deep
     findings.compact
   end
@@ -182,6 +181,8 @@ class Support::Checks::Channels
     [Support::Finding.new(code: code(inbox, 'imap_ok'), status: 'ok', title: "Leyó tu buzón el #{at(last)} sin errores")]
   end
 
+  def email_config(inbox) = Support::Checks::EmailConfig.new(inbox.channel, where: where('imap', inbox)).findings
+
   def forward_only(inbox, channel)
     Support::Finding.new(code: code(inbox, 'forward_only'), status: 'ok', title: 'Esta bandeja no lee un buzón',
                          detail: "Solo recibe lo que se reenvía a #{channel.forward_to_email}. Si no llegan correos, revisa " \
@@ -204,8 +205,9 @@ class Support::Checks::Channels
 
   # ---- los demás canales: se le pregunta al proveedor, y si alguien del equipo está en la bandeja ----
   def live_findings(inbox)
-    live = Support::Checks::ChannelLive.new(inbox, zone: @zone, where: where('settings', inbox),
-                                                   reconnect: format(texts['reconnect'], name: type_name(inbox))).findings
+    meta = whatsapp_cloud?(inbox) ? whatsapp_findings(inbox) + Support::MetaNotices.new(inbox.channel, zone: @zone).findings : []
+    live = meta + Support::Checks::ChannelLive.new(inbox, zone: @zone, where: where('settings', inbox),
+                                                          reconnect: format(texts['reconnect'], name: type_name(inbox))).findings
     return live if inbox.inbox_members.exists? || type_of(inbox) == 'internal'
 
     live << Support::Finding.new(code: code(inbox, 'no_members'), status: 'warn', title: 'Nadie del equipo está en esta bandeja',

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_30_110000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_30_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -2760,6 +2760,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_30_110000) do
     t.integer "processed_records"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.integer "updated_records"
+    t.integer "duplicated_records"
     t.index ["account_id"], name: "index_data_imports_on_account_id"
   end
 
@@ -5027,6 +5029,17 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_30_110000) do
     t.integer "webhook_type", default: 0
     t.jsonb "subscriptions", default: ["conversation_status_changed", "conversation_updated", "conversation_created", "contact_created", "contact_updated", "message_created", "message_updated", "webwidget_triggered"]
     t.index ["account_id", "url"], name: "index_webhooks_on_account_id_and_url", unique: true
+  end
+
+  create_table "whatsapp_account_notices", force: :cascade do |t|
+    t.string "waba_id", null: false
+    t.string "field", null: false
+    t.string "event"
+    t.string "phone_number"
+    t.jsonb "details", default: {}, null: false
+    t.datetime "occurred_at", null: false
+    t.datetime "created_at", null: false
+    t.index ["waba_id", "occurred_at"], name: "index_whatsapp_account_notices_on_waba_id_and_occurred_at"
   end
 
   create_table "whatsapp_templates", force: :cascade do |t|

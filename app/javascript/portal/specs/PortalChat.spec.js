@@ -173,6 +173,15 @@ describe('PortalChat · historial', () => {
     expect(wrapper.findAll(byTest('portal-chat-assistant')).length).toBe(1);
   });
 
+  it('«Preguntar a Dali» del Probador deja la pregunta escrita, sin enviarla', async () => {
+    const question = '¿Por qué? http://x/conversations/4?messageId=9';
+    window.location.hash = `#preguntale?texto=${encodeURIComponent(question)}`;
+    const wrapper = await open({ company: null });
+    expect(wrapper.vm.question).toBe(question);
+    expect(CommunityAPI.ask).not.toHaveBeenCalled();
+    expect(window.location.hash).toBe('#preguntale-7');
+  });
+
   it('la liga a una plática que no es suya abre la de siempre', async () => {
     window.location.hash = '#preguntale-99';
     CommunityAPI.chat.mockRejectedValueOnce({ response: { status: 404 } });

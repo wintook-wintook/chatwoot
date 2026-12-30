@@ -13,6 +13,14 @@ module PortalCommunity::DaliGrounding
                 'plática, o pasos de uso que no salgan de una guía, consulta ahora con la herramienta que toque y contesta con eso. Si ' \
                 'todo está ya en la plática, repite tu respuesta igual. No menciones esta revisión.'.freeze
 
+  # «Meta me tiene limitado» se contestó seis veces «no tengo información», sin revisar su canal (primera medición del §9, 30/12/2026).
+  HELD = /\b(?:me|nos)\s+(?:tienen?|han?|dej(?:[oó]|aron)|pus(?:o|ieron)|sale|aparece)\s+(?:\S+\s+){0,4}?
+          (?:limitad|restringid|bloquead|suspendid|inhabilitad|restricci|l[ií]mite)\p{L}* |
+          \b(?:me|nos)\s+(?:limit|restringi|bloque|suspendi|inhabilit)(?:[oó]|aron|eron)\b |
+          \b(?:estoy|estamos)\s+(?:limitad|restringid|bloquead|suspendid)\p{L}*/xi
+  REVIEW_FIRST = 'Dice que algo de SU cuenta está limitado, restringido o bloqueado y no la has revisado. Revísala ahora: diagnosticar_canal si es ' \
+                 'un canal; si no, support_check. Contesta con lo que traiga. No menciones esta revisión.'.freeze
+
   private
 
   def rounds(messages, tools, choices)
@@ -22,9 +30,10 @@ module PortalCommunity::DaliGrounding
 
       calls = message['tool_calls']
       if calls.blank?
-        return message['content'] unless unchecked_data?(message['content'], messages)
+        order = what_is_missing(message['content'], messages)
+        return message['content'] unless order
 
-        messages.push(message.slice('role', 'content'), { role: 'system', content: CHECK_FIRST })
+        messages.push(message.slice('role', 'content'), { role: 'system', content: order })
         next
       end
 
@@ -33,6 +42,18 @@ module PortalCommunity::DaliGrounding
       return nil if @ask
     end
     nil
+  end
+
+  # Una sola vez cada una.
+  def what_is_missing(content, messages)
+    return REVIEW_FIRST if held_unreviewed?
+    return CHECK_FIRST if unchecked_data?(content, messages)
+  end
+
+  def held_unreviewed?
+    return false if @held_checked || @member.nil? || @support || !HELD.match?(@question_text.to_s)
+
+    @held_checked = true
   end
 
   # Dio nombres, listas o cifras sin consultar nada en este turno: una vez, se le pide que consulte.

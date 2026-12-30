@@ -98,11 +98,16 @@ class Integrations::Slack::SendOnSlackService < Base::SendOnChannelService
   def send_message
     post_message if message_content.present?
     upload_file if message.attachments.any?
+    Support::ResourceStatus.ok!('hook', hook.id) # soporte · I0: solo anota
   rescue Slack::Web::Api::Errors::AccountInactive, Slack::Web::Api::Errors::MissingScope, Slack::Web::Api::Errors::InvalidAuth,
          Slack::Web::Api::Errors::ChannelNotFound, Slack::Web::Api::Errors::NotInChannel => e
+    Support::ResourceStatus.error!('hook', hook.id, e)
     Rails.logger.error e
     hook.prompt_reauthorization!
     hook.disable
+  rescue StandardError => e
+    Support::ResourceStatus.error!('hook', hook.id, e)
+    raise
   end
 
   def post_message

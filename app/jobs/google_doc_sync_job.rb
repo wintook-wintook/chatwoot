@@ -8,7 +8,7 @@
 # KnowledgeSource ES un documento; los knowledge_items usan source_id = source.id
 # y chunk_index 0..N-1.
 class GoogleDocSyncJob < ApplicationJob
-  include KnowledgeEmbeddable
+  include GoogleFileSync
   queue_as :default
 
   # Tamaño de chunk en caracteres (~1000 tokens) con solapamiento para no cortar ideas.
@@ -28,39 +28,37 @@ class GoogleDocSyncJob < ApplicationJob
     end
   rescue StandardError => e
     Rails.logger.error "[GoogleDocSyncJob] #{e.message}"
-    source&.update(sync_status: 'error', config: source.config.merge('last_error' => humanize_error(e.message)))
+    sync_failed(source, e)
   end
 
   private
 
   def upsert_doc(account, source)
     integration = find_integration(account, source)
-    return unless integration
+    stop!(:not_connected) unless integration
 
     file_id = source.config['file_id'].presence
-    return if file_id.blank?
+    stop!(:no_file) if file_id.blank?
 
     docs    = GoogleDocsService.new(integration)
     text    = docs.export_text(file_id).to_s
-    return if text.blank?
+    stop!(:empty) if text.delete_prefix("\xEF\xBB\xBF").blank?
 
     meta   = safe_metadata(docs, file_id)
     chunks = build_chunks(text)
     title  = meta&.dig('name').presence || source.name
 
     chunks.each_with_index do |chunk, index|
-      embedding = generate_embedding(account, chunk)
+      embedding = embed(account, chunk)
       next unless embedding
 
       upsert_item(account, source, title, chunk, index, embedding, meta)
     end
 
     delete_orphan_chunks(account, source, chunks.size)
-    source.update(
-      last_synced_at: Time.current,
-      sync_status: 'idle',
-      config: source.config.merge('modified_time' => meta&.dig('modifiedTime'))
-    )
+    stop!(:openai) if @not_embedded
+
+    sync_done(source, meta&.dig('modifiedTime'))
   end
 
   def destroy_doc(account, source)
@@ -117,16 +115,6 @@ class GoogleDocSyncJob < ApplicationJob
   rescue StandardError => e
     Rails.logger.warn "[GoogleDocSyncJob] metadata no disponible: #{e.message}"
     nil
-  end
-
-  # Traduce los errores técnicos más comunes de Google a un mensaje accionable.
-  def humanize_error(message)
-    return 'Habilita la Google Drive API en tu proyecto de Google Cloud (consola de GCP → APIs y servicios).' if message.include?('has not been used in project') || message.include?('accessNotConfigured') || message.include?('it is disabled')
-    return 'Reconecta tu cuenta de Google: faltan permisos de Drive (vuelve a autorizar).' if message.include?('SCOPE_INSUFFICIENT') || message.include?('insufficient')
-    return 'No se pudo leer el documento. Verifica que la cuenta de Google tenga acceso.' if message.include?('404') || message.include?('File not found')
-    return 'Ese archivo no es un Google Doc de texto exportable (¿es una Hoja de cálculo?).' if message.include?('Export only supports') || message.include?('fileNotExportable')
-
-    message.to_s.truncate(180)
   end
 
   def find_integration(account, source)

@@ -39,6 +39,19 @@ RSpec.describe Assistant::SupportTools do
     expect(again[:result][:reports].first['target']).to eq('Ventas')
   end
 
+  # docs/dali_terceros_y_correo_plan.md §9
+  it 'si nombró el tipo de canal y solo tiene uno, lo revisa a fondo; con dos, el vistazo' do
+    create(:channel_email, account: account).inbox.update!(name: 'Soporte')
+    look = lambda { |question|
+      tools.turn = { question: question }
+      run('support_check', { 'checks' => ['channel'] })[:result][:reports].first['target']
+    }
+    expect(look.call('mi bandeja de gmail no lee los correos')).to eq('Soporte')
+    expect(look.call('no me llegan los mensajes')).to eq('Tus bandejas')
+    create(:channel_email, account: account)
+    expect(look.call('mi correo no lee')).to eq('Tus bandejas')
+  end
+
   # docs/soporte_eficiente_plan.md F4: rechazaba justo la bandeja que no ve.
   describe 'permission: la bandeja que no ve' do
     let(:agent) { create(:user, account: account, role: :agent) }

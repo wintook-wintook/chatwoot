@@ -15,7 +15,7 @@
 #   TRACKING_DISPATCH_PER_INBOX_PER_ROUND    cuántos toma de cada inbox por vuelta (reparto
 #                                            justo: uno con 2,000 no tapa a otro con 50)
 #   TRACKING_DISPATCH_MAX_PER_ROUND          tope de toda la vuelta
-# El tope diario por nivel de Meta (250 / 1K / 10K / 100K) sale de TrackingDispatch::MessagingTier.
+# El tope diario por nivel de Meta (250 / 2K / 10K / 100K) sale de TrackingDispatch::MessagingTier.
 # ================================================================================
 module TrackingDispatch::Settings
   module_function

@@ -13,7 +13,7 @@
 class Support::SystemFault
   # Solo lo nuestro que sí bloquea al usuario. Los correos del sistema (system.mail.*) no afectan sus bandejas: Dali
   # lo menciona y, si quiere, el usuario pide el caso.
-  CODES = /\Asystem\.(queue|server_error|ai|meta_app|assignment\.queue_out_of_sync)/
+  CODES = /\Asystem\.(queue|server_error|ai|meta_app|provider\.many|assignment\.queue_out_of_sync)/
   SERVER_ERROR = 'system.server_error.'.freeze
   # La app de Meta mal configurada solo impide reconectar: no explica que no lleguen o no salgan mensajes.
   META_APP = 'system.meta_app'.freeze

@@ -10,7 +10,8 @@
 # Cuántos toma de cada inbox (= número de WhatsApp), lo menor de:
 #   - TRACKING_DISPATCH_PER_INBOX_PER_ROUND (reparto justo entre cuentas),
 #   - lo que le queda del minuto (TRACKING_DISPATCH_PER_INBOX_PER_MINUTE, contador en Redis),
-#   - lo que le queda del día según su nivel de Meta (TrackingDispatch::MessagingTier).
+#   - lo que le queda del día según su nivel de Meta (TrackingDispatch::MessagingTier), repartido
+#     entre los números de la misma empresa (TrackingDispatch::MetaPool).
 # Y en total, TRACKING_DISPATCH_MAX_PER_ROUND, repartido por turnos (el 1º de cada inbox,
 # luego el 2º...). Lo que no cabe se queda vencido y sale en la siguiente vuelta.
 #
@@ -40,6 +41,9 @@ class TrackingDispatch::Claim
     claimed.map { |id, _inbox_id| [id, TrackingDispatch.token(@now)] }
   end
 
+  # Lo que le queda del día a un número (con los demás de su empresa) según Meta. Lo lee también Dali para explicar una campaña que espera.
+  def self.day_remaining(inbox) = new.send(:day_remaining, inbox)
+
   private
 
   def due_scope
@@ -56,9 +60,26 @@ class TrackingDispatch::Claim
   # { inbox_id => cuántos se pueden tomar ahora }
   def inbox_budgets
     inbox_ids = due_scope.distinct.pluck(:inbox_id)
-    Inbox.where(id: inbox_ids).includes(:channel).to_h do |inbox|
-      [inbox.id, [TrackingDispatch::Settings.per_inbox_per_round, minute_remaining(inbox.id), day_remaining(inbox)].min]
+    Inbox.where(id: inbox_ids).order(:id).includes(:channel).group_by { |inbox| pool(inbox) }.values.reduce({}) do |budgets, inboxes|
+      budgets.merge(share_day(inboxes))
     end
+  end
+
+  # Los que comparten el límite se reparten lo que queda del día; lo que uno no usa pasa al siguiente.
+  def share_day(inboxes)
+    left = day_remaining(inboxes.first)
+    inboxes.each_with_index.to_h do |inbox, index|
+      share = left.finite? ? left.fdiv(inboxes.size - index).ceil : left
+      budget = [TrackingDispatch::Settings.per_inbox_per_round, minute_remaining(inbox.id), share].min
+      left -= [budget, 0].max
+      [inbox.id, budget]
+    end
+  end
+
+  # Las bandejas que comparten el límite de Meta (ella sola si no tiene límite).
+  def pool(inbox)
+    @pools ||= {}
+    @pools[inbox.id] ||= TrackingDispatch::MessagingTier.daily_limit(inbox) ? TrackingDispatch::MetaPool.inbox_ids(inbox) : [inbox.id]
   end
 
   def candidate_ids(budgets)
@@ -107,7 +128,7 @@ class TrackingDispatch::Claim
     end
   end
 
-  # Contactos distintos a los que ya se les escribió con plantilla en 24 h por este número,
+  # Contactos distintos a los que ya se les escribió con plantilla en 24 h por los números de su empresa,
   # más los que están tomados ahora mismo. Solo cuenta lo de los seguimientos: los envíos de
   # agentes u otras campañas del mismo número no se ven aquí.
   def day_remaining(inbox)
@@ -115,10 +136,10 @@ class TrackingDispatch::Claim
     return Float::INFINITY if limit.nil?
 
     sent = TrackingDelivery.joins(:contact_tracking)
-                           .where(kind: 'template', contact_trackings: { inbox_id: inbox.id })
+                           .where(kind: 'template', contact_trackings: { inbox_id: pool(inbox) })
                            .where(tracking_deliveries: { created_at: 24.hours.ago(@now).. })
                            .distinct.count('contact_trackings.contact_id')
-    in_flight = ContactTracking.where(inbox_id: inbox.id, status: 'active').where.not(dispatched_at: nil).count
+    in_flight = ContactTracking.where(inbox_id: pool(inbox), status: 'active').where.not(dispatched_at: nil).count
     [limit - sent - in_flight, 0].max
   end
 end

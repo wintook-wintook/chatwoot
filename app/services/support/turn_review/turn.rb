@@ -17,6 +17,9 @@ class Support::TurnReview::Turn
     @reply = ai?(focus) ? focus : find_reply
   end
 
+  # Lo que la persona ya había escrito de este mensaje en otro lado (el 👎 del Probador).
+  def add_about(text) = @about = [@about, text].compact_blank.join(' ')
+
   def account = @conversation.account
 
   # El que estaba cuando se contestó; uno de después no tuvo que ver.
@@ -42,6 +45,14 @@ class Support::TurnReview::Turn
   def routes = @routes ||= ContactTrackings::RouteMap.parse(prompt).routes
 
   def route = routes.find { |each| each.name == trace.dig('ruta', 'nombre') }
+
+  # Contestó sin un dato de sus fuentes: no encontró nada, o la búsqueda falló y no regresó nada.
+  def without_data?
+    return false if @reply.nil?
+    return Array(trace['sources']).none? { |source| Array(source['found']).any? } if engine == '2'
+
+    trace['seleccion'].to_h['ninguna'].present? || (trace['camino'] == 'conversacional' && route&.source?).present?
+  end
 
   def starts_at = @incoming.created_at
   def ends_at = @reply ? @reply.created_at + 1.minute : starts_at + ERROR_WINDOW

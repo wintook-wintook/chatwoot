@@ -13,7 +13,7 @@ module Assistant::SupportHints
   INBOX_TOPIC = /bandeja|canal|conversaci|mensaje|chat/
   # Canal → cómo sale en el título del hallazgo (config/support/channels.yml, names).
   SUPPORT_CHANNEL_WORDS = {
-    /whats ?app/ => 'WhatsApp', /correos?|e?-?mail|buz[oó]n/ => 'Correo', /telegram/ => 'Telegram',
+    /whats ?app/ => 'WhatsApp', /correos?|e?-?mail|gmail|outlook|hotmail|buz[oó]n/ => 'Correo', /telegram/ => 'Telegram',
     /facebook|messenger/ => 'Facebook', /instagram/ => 'Instagram', /tik ?tok/ => 'TikTok', /sms/ => 'SMS', /line/ => 'LINE'
   }.freeze
 
@@ -70,6 +70,22 @@ module Assistant::SupportHints
   def support_channel_kinds(args)
     text = [support_problem_text(args), args['inbox']].join(' ').downcase
     SUPPORT_CHANNEL_WORDS.select { |word, _kind| text.match?(/(?<![[:alpha:]])#{word.source}(?![[:alpha:]])/) }.values
+  end
+
+  def support_channel_inbox(args) = support_inbox(args) || support_single_inbox(args)
+
+  # Dijo «mi whatsapp» o «mi gmail» y solo tiene uno: es ese, y se revisa a fondo. El vistazo de todas no trae la causa
+  # (docs/dali_terceros_y_correo_plan.md §9, segunda medición).
+  def support_single_inbox(args)
+    kinds = support_channel_kinds(args)
+    return unless kinds.one?
+
+    found = support_own_inboxes.includes(:channel).select { |inbox| Support::Checks::Channels.type_name(inbox).start_with?(kinds.first) }
+    found.first.id if found.one?
+  end
+
+  def support_own_inboxes
+    @grant.admin? ? @account.inboxes : @account.inboxes.where(id: InboxMember.where(user_id: @user.id).select(:inbox_id))
   end
 
   # El filtro guardado que nombró, solo si habla de filtros o carpetas («mi filtro Urgentes sale vacío»).

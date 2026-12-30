@@ -109,6 +109,43 @@ RSpec.describe Webhooks::WhatsappEventsJob do
     end
   end
 
+  # W0 (docs/dali_terceros_y_correo_plan.md §8): así llegan de verdad, sin el número.
+  context 'when Meta reports a template without the phone number' do
+    def template!(owner)
+      WhatsappTemplate.create!(account: owner.account, channel_whatsapp: owner, name: 'promo', language: 'es', status: 'PENDING',
+                               category: 'MARKETING', body_text: 'Hola', meta_template_id: '555')
+    end
+
+    def whatsapp(waba)
+      create(:channel_whatsapp, provider: 'whatsapp_cloud', sync_templates: false, validate_provider_config: false).tap do |item|
+        item.update_columns(provider_config: item.provider_config.merge('business_account_id' => waba)) # rubocop:disable Rails/SkipsModelValidations
+      end
+    end
+
+    def notice(waba, *events)
+      changes = events.map { |id, event| { field: 'message_template_status_update', value: { message_template_id: id, event: event } } }
+      { object: 'whatsapp_business_account', entry: [{ id: waba, changes: changes }] }
+    end
+
+    it 'lo aplica a todas las bandejas de esa cuenta de WhatsApp y a ninguna otra' do
+      mine = [whatsapp('waba1'), whatsapp('waba1')].map { |item| template!(item) }
+      other = template!(whatsapp('waba2'))
+      job.perform_now(notice('waba1', [555, 'APPROVED']))
+      expect(mine.map { |item| item.reload.status }).to eq(%w[APPROVED APPROVED])
+      expect(other.reload.status).to eq('PENDING')
+    end
+
+    it 'aplica todos los que vienen juntos' do
+      first = template!(whatsapp('waba1'))
+      job.perform_now(notice('waba1', [999, 'APPROVED'], [555, 'PAUSED']))
+      expect(first.reload.status).to eq('PAUSED')
+    end
+
+    it 'una cuenta que no es de nadie no hace nada' do
+      expect { job.perform_now(notice('waba9', [555, 'APPROVED'])) }.not_to raise_error
+    end
+  end
+
   context 'when it is a coexistence echo webhook' do
     let(:echo_params) do
       {

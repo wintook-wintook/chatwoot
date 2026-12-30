@@ -602,6 +602,26 @@ RSpec.describe 'Inboxes API', type: :request do
       let(:email_channel) { create(:channel_email, account: account) }
       let(:email_inbox) { create(:inbox, channel: email_channel, account: account) }
 
+      # C0 (docs/dali_terceros_y_correo_plan.md §3)
+      it 'si los datos no sirven, dice por qué y no guarda nada' do
+        email_channel.update!(smtp_enabled: true, smtp_address: 'smtp.bueno.com')
+        email_channel.prompt_reauthorization!
+        smtp = instance_double(Net::SMTP).as_null_object
+        allow(Net::SMTP).to receive(:new).and_return(smtp)
+        account.update!(locale: 'es')
+        { Net::SMTPAuthenticationError.new(nil, message: '535 no') => /usuario o la contraseña/, SocketError.new('x') => /No existe el servidor/,
+          Net::OpenTimeout.new('x') => /puerto 465/, OpenSSL::SSL::SSLError.new('x') => /no va con el puerto/ }.each do |error, reason|
+          allow(smtp).to receive(:start).and_raise(error)
+          patch "/api/v1/accounts/#{account.id}/inboxes/#{email_inbox.id}", headers: admin.create_new_auth_token, as: :json,
+                                                                            params: { name: 'Otro', channel: { smtp_enabled: true, smtp_port: 465,
+                                                                                                               smtp_address: 'smtp.malo.com' } }
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response.parsed_body['message']).to match(reason)
+        end
+        expect(email_channel.reload).to have_attributes(smtp_address: 'smtp.bueno.com', reauthorization_required?: true)
+        expect(email_inbox.reload.name).not_to eq('Otro')
+      end
+
       it 'updates smtp configuration with starttls encryption' do
         smtp_connection = double
         allow(smtp_connection).to receive(:start).and_return(true)

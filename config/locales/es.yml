@@ -17,6 +17,24 @@
 #To learn more, please read the Rails Internationalization guide
 #available at https://guides.rubyonrails.org/i18n.html.
 es:
+  data_import:
+    unreadable:
+      empty: 'El archivo no trae ningún contacto.'
+      excel: 'Es un archivo de Excel: guárdalo como CSV (UTF-8) y súbelo de nuevo.'
+      no_columns: 'No se encontró ninguna columna de correo, teléfono o identificador. Revisa que la primera fila traiga los encabezados.'
+      malformed: 'El archivo tiene unas comillas mal cerradas cerca de la fila %{line}.'
+      missing: 'El archivo no se terminó de subir.'
+      ours: 'El sistema tuvo una falla al importar: no es por tu archivo.'
+    rejected:
+      no_identity: 'No trae correo ni teléfono ni identificador'
+      phone_no_country: 'Al teléfono le falta la lada de país: escríbelo como +52 y los 10 dígitos'
+      phone_damaged: 'Excel cambió el teléfono (como 5.25E+11): pon esa columna como texto'
+      phone_invalid: 'El teléfono no es válido: escríbelo con su lada de país (+52…)'
+      phone_number_invalid: 'El teléfono no es válido: escríbelo con su lada de país (+52…)'
+      phone_number_taken: 'Ese teléfono ya es de otro contacto'
+      email_invalid: 'El correo está mal escrito'
+      email_taken: 'Ese correo ya es de otro contacto'
+      identifier_taken: 'Ese identificador ya es de otro contacto'
   # Venta en ruta y reparto
   collections:
     payments:
@@ -274,6 +292,12 @@ es:
         host_unreachable_error: Host inaccesible. Verifique la dirección IMAP, el puerto IMAP e intente nuevamente.
         connection_timed_out_error: Se agotó el tiempo de conexión para %{address}:%{port}
         connection_closed_error: Conexión cerrada.
+      smtp:
+        credentials: 'El servidor de salida rechazó el usuario o la contraseña. Si tu correo usa verificación en dos pasos, necesitas una contraseña de aplicación.'
+        not_found: 'No existe el servidor de salida %{address}. Revisa cómo está escrito.'
+        unreachable: 'No se pudo llegar a %{address} por el puerto %{port}. Revisa el servidor y el puerto (los más comunes son 587 y 465).'
+        encryption: 'La seguridad no va con el puerto %{port}: usa STARTTLS con el 587 o SSL/TLS con el 465.'
+        none: 'La bandeja no tiene con qué enviar correo: configura su SMTP.'
       validations:
         name: no debe comenzar ni terminar con símbolos, y no debe tener caracteres < > / \ @.
     custom_filters:
@@ -957,6 +981,7 @@ es:
         discarded: 'También revisé esto y no es la causa: %{items}.'
         about: 'Sobre lo que preguntaste antes («%{problem}»):'
         no_cause: 'Lo revisé a fondo y no pude confirmar la causa.'
+        likely: 'Lo revisé a fondo y lo más probable es esto:'
         late: 'Revisarlo a fondo está tardando más de lo normal.'
         passed: 'Se lo pasé a una persona del equipo con todo lo que ya revisé. Te escribe a %{email}.'
         passed_channel: 'Se lo pasé a una persona del equipo con todo lo que ya revisé. Te contesta por aquí o a tu correo (%{email}).'
@@ -1030,6 +1055,7 @@ es:
       tier_50: '50 conversaciones por día'
       tier_250: '250 conversaciones por día'
       tier_1k: '1 000 conversaciones por día'
+      tier_2k: '2 000 conversaciones por día'
       tier_10k: '10 000 conversaciones por día'
       tier_100k: '100 000 conversaciones por día'
       tier_unlimited: 'sin límite'
@@ -1045,7 +1071,21 @@ es:
       blocked: 'La cuenta o el número está bloqueado por Meta.'
       other: 'Meta respondió: %{title}'
       no_title: 'sin detalle'
+    meta_says: 'Meta dice: %{text}'
+    parts:
+      phone_number: 'El número'
+      message_template: 'La plantilla'
+      waba: 'La cuenta de WhatsApp Business'
+      business: 'La empresa en Meta'
+      app: 'La conexión del sistema con Meta'
+    known:
+      name_not_approved: 'el nombre visible todavía no está aprobado; el límite de mensajes sube cuando Meta lo apruebe.'
     checks:
+      delivery:
+        ok: 'Meta deja enviar mensajes'
+        warn: 'Meta deja enviar, pero con límites'
+        fail: 'Meta tiene bloqueado el envío'
+        code_expired: 'La verificación del número venció. Es solo un dato: no impide enviar por sí sola.'
       app:
         ok: 'La app de Meta del sistema está bien configurada'
         fail: 'La app de Meta del sistema está mal configurada (App ID o App Secret): «Reconectar con Meta» no funcionará hasta corregirla en Super Admin'

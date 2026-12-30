@@ -21,7 +21,9 @@ class Support::Checks::Rules::Drive < Support::Checks::Rules::Base
     client = GoogleDrive::Client.new(connection)
     client.access_token
     [finding('connected', 'ok', "Google Drive está conectado con #{connection.google_email}"), root_finding(client, connection)]
-  rescue GoogleDrive::Client::Error
+  rescue GoogleDrive::Client::Error => e
+    return [not_yours(e.kind)] if %i[google ours].include?(GoogleErrorReason.owner(e.kind))
+
     [finding('expired', 'fail', 'Google ya no deja entrar al Drive de la empresa',
              detail: 'Pasa cuando cambian la contraseña o quitan el permiso. No se puede subir ni descargar nada hasta reconectar.',
              action: 'Que un Administrador lo desconecte y lo conecte otra vez; los archivos no se pierden.', where: SETTINGS)]
@@ -30,6 +32,12 @@ class Support::Checks::Rules::Drive < Support::Checks::Rules::Base
   end
 
   private
+
+  # GO1: ni la conexión ni los permisos de la empresa: Google caído o en su límite, o el servicio de Google del sistema.
+  def not_yours(kind)
+    status = GoogleErrorReason.owner(kind) == :ours ? 'fail' : 'warn'
+    finding("google_#{kind}", status, "El Drive no contesta bien: #{GoogleErrorReason.text(kind)}", action: GoogleErrorReason.action(kind))
+  end
 
   def off_finding
     finding('off', 'fail', 'La empresa no tiene conectado Google Drive: no se pueden subir archivos',

@@ -8,6 +8,8 @@
       "batches": "Test batches",
       "log": "Log"
     },
+    "ASK_DALI": "Ask Dali",
+    "ASK_DALI_QUESTION": "Why did my AI agent answer wrong here? {link}",
     "PICK_AGENT": "Choose an agent",
     "AGENT_OPTION": "{name} · Engine {engine}",
     "START": "Start",

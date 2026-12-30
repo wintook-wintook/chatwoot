@@ -10,7 +10,7 @@
 # {{hoja_buscar:}} busca exacto por columna (remolque=TP-64 → Calendar_ID) y lo necesita
 # también en una hoja FAQ, que antes no las guardaba («Servicio Gruas»: 0 filas).
 class GoogleSheetSyncJob < ApplicationJob
-  include KnowledgeEmbeddable
+  include GoogleFileSync
   queue_as :default
 
   def perform(action:, source_id:, account_id:)
@@ -26,17 +26,17 @@ class GoogleSheetSyncJob < ApplicationJob
     end
   rescue StandardError => e
     Rails.logger.error "[GoogleSheetSyncJob] #{e.message}"
-    source&.update(sync_status: 'error', config: source.config.merge('last_error' => humanize_error(e.message)))
+    sync_failed(source, e)
   end
 
   private
 
   def upsert_sheet(account, source)
     integration = find_integration(account, source)
-    return unless integration
+    stop!(:not_connected) unless integration
 
     file_id = source.config['file_id'].presence
-    return if file_id.blank?
+    stop!(:no_file) if file_id.blank?
 
     svc   = GoogleSheetsService.new(integration)
     table = svc.read_table(file_id, range: source.config['sheet_range'])
@@ -48,11 +48,10 @@ class GoogleSheetSyncJob < ApplicationJob
       sync_faq_mode(account, source, table)
     end
 
-    source.update(
-      last_synced_at: Time.current,
-      sync_status: 'idle',
-      config: source.config.merge('modified_time' => meta&.dig('modifiedTime')).except('last_error')
-    )
+    # En modo Datos el agente consulta las filas, que sí quedaron: el resumen solo ayuda a ubicar la hoja.
+    stop!(:openai) if @not_embedded && source.config['sheet_mode'] != 'data'
+
+    sync_done(source, meta&.dig('modifiedTime'))
   end
 
   # --- Modo FAQ: una fila = un chunk semántico ---------------------------------
@@ -64,7 +63,7 @@ class GoogleSheetSyncJob < ApplicationJob
       content = row.map { |h, v| "#{h}: #{v}" }.join("\n")
       next if content.strip.blank?
 
-      embedding = generate_embedding(account, content)
+      embedding = embed(account, content)
       next unless embedding
 
       upsert_item(account, source, "#{source.name} — fila #{index + 1}", content, index, embedding)
@@ -78,7 +77,7 @@ class GoogleSheetSyncJob < ApplicationJob
 
     # 1 item resumen embebido: encabezados + nombre, para ubicar la hoja en la búsqueda.
     summary = "Hoja de datos: #{source.name}\nColumnas: #{table[:headers].join(', ')}\nFilas: #{table[:rows].size}"
-    embedding = generate_embedding(account, summary)
+    embedding = embed(account, summary)
     upsert_item(account, source, source.name, summary, 0, embedding) if embedding
     delete_orphan_items(account, source, 1)
   end
@@ -133,17 +132,5 @@ class GoogleSheetSyncJob < ApplicationJob
     integration_id = source.config['integration_id']
     integration = scope.find_by(id: integration_id) if integration_id.present?
     integration || scope.first
-  end
-
-  def humanize_error(message)
-    if message.include?('has not been used in project') || message.include?('accessNotConfigured') || message.include?('it is disabled')
-      return 'Habilita la Google Sheets API en tu proyecto de Google Cloud (consola de GCP → APIs y servicios).'
-    end
-    if message.include?('SCOPE_INSUFFICIENT') || message.include?('insufficient')
-      return 'Reconecta tu cuenta de Google: faltan permisos de Sheets/Drive (vuelve a autorizar).'
-    end
-    return 'No se pudo leer la hoja. Verifica que la cuenta de Google tenga acceso.' if message.include?('404') || message.include?('not found')
-
-    message.to_s.truncate(180)
   end
 end

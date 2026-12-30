@@ -44,4 +44,12 @@ RSpec.describe PortalCommunity::ChatReply do
     expect(Array.new(3) { limiter.chat_exceeded?(portal, key) }).to eq([false, false, true])
     expect(limiter.chat_exceeded?(portal, "#{key}b")).to be(false)
   end
+
+  it 'si escribió una contraseña, el sistema le dice que la cambie' do
+    reply = I18n.with_locale(:es) do
+      described_class.new(portal: portal, chat: chat, user: user).answer('mi contraseña es Perrito2026')
+    end
+    expect(reply.content).to start_with('Escribiste una contraseña en este chat: cámbiala')
+    expect(reply.content).not_to include('Perrito2026')
+  end
 end

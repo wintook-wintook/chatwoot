@@ -2,6 +2,8 @@
 # PortalCommunity::DaliAnswer. Si toca o no lo decide PortalCommunity::DeepReview; la corre ChatReply, ya guardado el mensaje.
 # I6: el modelo casi nunca la pedía. Si la revisión de este turno no explica lo que cuenta la persona (PortalCommunity::CauseCheck), empieza sola.
 module PortalCommunity::DaliDeepReview
+  include PortalCommunity::DaliStillThere
+
   ASKED_MAX = 6 # mensajes de la persona que ve CauseCheck
   # «Te avisaré», «voy a escalarlo», «ya inicié una investigación»: solo es cierto si de verdad empezó.
   PROMISE = /
@@ -17,19 +19,22 @@ module PortalCommunity::DaliDeepReview
   def investigate(call, _args, tools, _choices)
     return no_company(call) unless tools
 
-    session = tools.support_session_used || @chat.support_session
-    found = deep_review? ? PortalCommunity::DeepReview.new(session).start : { error: 'función desconocida' }
+    found = deep_review? ? begin_review(tools.support_session_used || @chat.support_session, tools) : { error: 'función desconocida' }
     @investigation = found if found.is_a?(SupportInvestigation)
-    started = { ok: true, nota: 'Ya empezó. Dile en una o dos frases qué revisaste y qué NO es la causa. No des una causa, no ofrezcas pasarlo a ' \
+    started = { ok: true, nota: 'Ya empezó. Dile en una o dos frases qué revisaste. No des una causa ni descartes ninguna, no ofrezcas pasarlo a ' \
                                 'una persona y no digas cuánto tarda: eso lo agrega el sistema.' }
     { role: 'tool', tool_call_id: call['id'], content: (@investigation ? started : found).to_json }
   end
 
+  def begin_review(session, tools)
+    known_already?(session, tools) ? { error: ALREADY } : PortalCommunity::DeepReview.new(session).start
+  end
+
   # Si empezó una investigación, manda su aviso; si preguntó algo (@ask), la pregunta.
   def conclude(content, tools, choices)
-    return with_deep_notice(finish(content, tools, choices)) if @investigation
-
+    return started(content, tools, choices) if @investigation
     return @ask if @ask
+    return finish(still_there_text(@still_there, tools), tools, choices) if @still_there
 
     session = session_to_judge(content, tools) if tools && deep_review?
     return keep_word(finish(content, tools, choices)) unless session
@@ -37,9 +42,16 @@ module PortalCommunity::DaliDeepReview
     investigate_alone(session, content, tools, choices)
   end
 
-  # La que se revisó en este mensaje o, si promete algo, la que siga abierta. Si solo falta que diga cuál conversación, primero que la diga.
+  # Con hallazgos a la mano, lo que escribe el modelo al empezar los niega («confirmo que no es la restricción»): no se manda.
+  def started(content, tools, choices)
+    content = deep_text(:checked) if @investigation.support_session.causes.any?
+    with_deep_notice(finish(content, tools, choices))
+  end
+
+  # La que se revisó en este mensaje o, si promete algo o la persona dijo «Sigue igual», la que siga abierta.
+  # Si solo falta que diga cuál conversación, primero que la diga.
   def session_to_judge(content, tools)
-    session = tools.support_session_used || (@chat.support_session if PROMISE.match?(content))
+    session = tools.support_session_used || (@chat.support_session if outcome.still? || PROMISE.match?(content.to_s))
     session if PortalCommunity::DeepReview.new(session&.reload).possible? && !just_asked_which?(session)
   end
 
@@ -52,6 +64,9 @@ module PortalCommunity::DaliDeepReview
     verdict = judge(session)
     return keep_word(finish(content, tools, choices)) unless verdict == :unexplained
 
+    cause = still_there(session, tools)
+    return finish(still_there_text(cause, tools), tools, choices) if cause
+
     found = PortalCommunity::DeepReview.new(session).start(unrelated: true)
     @investigation = found if found.is_a?(SupportInvestigation)
     return with_deep_notice(finish(deep_text(:checked), tools, choices)) if @investigation
@@ -63,9 +78,7 @@ module PortalCommunity::DaliDeepReview
   # Si CauseCheck no contesta: que no haya causa y que suene a falla.
   def judge(session)
     told = outcome.still? ? outcome.still.causes.pluck('code') : []
-    verdict = PortalCommunity::CauseCheck.new(session: session, messages: asked_so_far, told: told).verdict do |body|
-      post_raw(api_key, body.merge(model: model)) if api_key.present? && !ai_blocked?
-    end
+    verdict = cause_check(session, told).verdict
     return verdict if verdict
 
     :unexplained if !Support::AutoInvestigation.known_cause?(session) && Support::ProblemText.match?("#{session.problem} #{@question_text}")
@@ -93,7 +106,7 @@ module PortalCommunity::DaliDeepReview
     result
   end
 
-  def deep_text(key) = I18n.t("portal_community.chat.deep_review.#{key}")
+  def deep_text(key, **) = I18n.t("portal_community.chat.deep_review.#{key}", **)
 
   def deep_review? = @portal.deep_review_enabled?
 

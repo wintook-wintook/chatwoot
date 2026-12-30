@@ -34,7 +34,23 @@ class Support::Checks::Imports
 
   # ---- contactos ----
   def contacts_findings
-    @account.data_imports.where(created_at: RECENT.ago..).order(created_at: :desc).limit(3).filter_map { |item| contact_import(item) }
+    @account.data_imports.where(created_at: RECENT.ago..).order(created_at: :desc).limit(3).filter_map { |item| contact_import(item) } +
+      [empty_contacts].compact
+  end
+
+  # M1 (docs/dali_terceros_y_correo_plan.md §5): antes, con otros encabezados, entraban contactos sin ningún dato. Solo se dice cuántos hay (T-D12):
+  # los creados mientras corría una importación, sin correo, teléfono, identificador ni conversaciones.
+  def empty_contacts
+    windows = @account.data_imports.where(data_type: 'contacts').where('data_imports.created_at <= contacts.created_at')
+                      .where("data_imports.updated_at + interval '1 minute' >= contacts.created_at")
+    count = @account.contacts.where("COALESCE(contacts.email, '') = '' AND COALESCE(contacts.phone_number, '') = ''")
+                    .where("COALESCE(contacts.identifier, '') = ''").where.missing(:conversations).where(windows.arel.exists).distinct.count
+    return if count.zero?
+
+    title = count == 1 ? 'contacto importado quedó' : 'contactos importados quedaron'
+    finding('import.contacts.empty', 'warn', "#{count} #{title} sin correo ni teléfono",
+            detail: 'Al importarlos no se reconocieron las columnas del archivo.', where: 'Contactos',
+            action: 'Sube otra vez ese archivo con los encabezados nombre, correo y teléfono. Los vacíos no se borran solos.')
   end
 
   def contact_import(item)
@@ -42,14 +58,34 @@ class Support::Checks::Imports
     return contact_failed(item, head) if item.failed?
     return stuck(item, head) if item.pending? || item.processing?
 
-    rejected = item.total_records.to_i - item.processed_records.to_i
-    return finding('import.contacts.ok', 'ok', "#{head}: entraron los #{item.processed_records} contactos") unless rejected.positive?
+    contacts_done(item, head)
+  end
 
-    rejected_finding('import.contacts.rejected', "#{head}: de #{item.total_records} filas entraron #{item.processed_records}; " \
-                                                 "#{rejected} no", contact_reasons(item), 'contacts')
+  def contacts_done(item, head)
+    rejected = item.total_records.to_i - item.processed_records.to_i
+    entered = item.processed_records.to_i - item.duplicated_records.to_i
+    return finding('import.contacts.ok', 'ok', "#{head}: entraron los #{entered} contactos", detail: split(item)) unless rejected.positive?
+
+    found = rejected_finding('import.contacts.rejected', "#{head}: de #{item.total_records} filas entraron #{entered}; " \
+                                                         "#{rejected} no", contact_reasons(item), 'contacts')
+    Support::Finding.from_h(found.to_h.merge('detail' => [split(item), found.detail].compact.join(' ').presence))
+  end
+
+  # M0: las de antes de separar las cuentas no lo saben.
+  def split(item)
+    return if item.updated_records.nil?
+
+    fresh = item.processed_records - item.updated_records - item.duplicated_records.to_i
+    parts = { 'nuevos' => fresh, 'ya existían y se actualizaron' => item.updated_records,
+              'venían repetidos en el archivo' => item.duplicated_records }
+    "#{parts.filter_map { |text, count| "#{count} #{text}" if count.to_i.positive? }.join(' · ')}."
   end
 
   def contact_failed(item, head)
+    if I18n.available_locales.any? { |locale| I18n.t('data_import.unreadable.ours', locale: locale) == item.processing_errors }
+      return finding('import.contacts.failed', 'fail', "#{head} no terminó", detail: item.processing_errors, action: 'Levanta un caso a soporte.')
+    end
+
     finding('import.contacts.failed', 'fail', "#{head} no se pudo leer", detail: item.processing_errors.presence, where: WHERE['contacts'],
                                                                          action: 'Guárdalo como CSV (UTF-8) con encabezados y súbelo de nuevo.')
   end

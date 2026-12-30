@@ -75,7 +75,7 @@ class Support::Checks::Campaigns
     findings.concat(inbox_findings(campaign))
     findings.concat(skip_findings(campaign))
     findings.concat(email_findings(campaign)) if campaign.inbox&.email?
-    findings << waiting_finding(campaign)
+    findings << meta_limit_finding(campaign) << waiting_finding(campaign)
   end
 
   # ---- estado y ventana ----
@@ -213,6 +213,22 @@ class Support::Checks::Campaigns
     finding('campaign.waiting', 'ok', "#{count} esperan su turno#{", el siguiente sale el #{at(next_at)}" if next_at}", campaign,
             detail: "Salen poco a poco (tope del día y espera entre envíos).#{hours}")
   end
+
+  # Ya les tocaba y no salen: el número llegó a los contactos nuevos que Meta deja escribir en 24 h.
+  def meta_limit_finding(campaign)
+    return unless campaign.status == 'running' && campaign.inbox && dispatched?
+    return unless campaign.contact_trackings.exists?(status: %w[pending scheduled], scheduled_for: ..Time.current)
+
+    limit = TrackingDispatch::MessagingTier.daily_limit(campaign.inbox)
+    return if limit.nil? || TrackingDispatch::Claim.day_remaining(campaign.inbox).positive?
+
+    finding('campaign.meta_daily_limit', 'warn', 'Va despacio porque el número llegó al límite diario de Meta', campaign,
+            detail: "Meta deja iniciar conversación con #{limit} contactos cada 24 horas, entre todos los números de la empresa. " \
+                    'Los demás salen solos conforme se libera.',
+            action: 'No hace falta reenviarla. Para subir el límite, revisa en Meta la calidad del número y que su nombre esté aprobado.')
+  end
+
+  def dispatched? = TrackingDispatch.enabled_for?(@account.id)
 
   # where va solo cuando hay algo que hacer.
   def finding(code, status, title, campaign, **texts)

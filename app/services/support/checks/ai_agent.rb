@@ -72,7 +72,9 @@ class Support::Checks::AiAgent
 
   def visible_conversation(display_id)
     scope = @grant.conversations(@account.conversations).where(inbox_id: visible_inboxes.select(:id))
-    scope.find_by(display_id: display_id) || raise(ArgumentError, 'No encontré esa conversación o no la tienes a la vista.')
+    scope.find_by(display_id: display_id) ||
+      Support::TesterTalks.find(account: @account, user: @user, grant: @grant, number: display_id) ||
+      raise(ArgumentError, 'No encontré esa conversación o no la tienes a la vista.')
   end
 
   # ---- quién atiende una bandeja ----

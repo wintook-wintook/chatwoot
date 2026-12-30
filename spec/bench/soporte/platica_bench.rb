@@ -1,5 +1,5 @@
 require 'rails_helper'
-require_relative ['platica_casos', ENV['BENCH_SET'].presence].compact.join('_') # BENCH_SET: 2, 3 o 4
+require_relative ['platica_casos', ENV['BENCH_SET'].presence].compact.join('_') # BENCH_SET: 2 a 6
 
 # Banco «Dali investiga en la plática» · I6: el recorrido completo del chat (Dali, investigación y la respuesta que llega). No es *_spec.
 #   Ensayar (IA simulada, no gasta):  rspec spec/bench/soporte/platica_bench.rb
@@ -53,6 +53,7 @@ end
 RSpec.describe 'Banco plática' do # rubocop:disable RSpec/DescribeClass, RSpec/FilePath
   include ActiveJob::TestHelper
   include ActiveSupport::Testing::TimeHelpers
+  include PlaticaBench::Extra if defined?(PlaticaBench::Extra) # las ayudas de la ronda 5
 
   around do |example|
     Faker::Config.locale = :en
@@ -180,24 +181,35 @@ RSpec.describe 'Banco plática' do # rubocop:disable RSpec/DescribeClass, RSpec/
     end
   end
 
+  # Ronda 5, gratis: la revisión que toca debe traer la causa; si no, la queja está mal armada.
+  def rehearse(item)
+    ask = item[:ask].respond_to?(:call) ? instance_exec(&item[:ask]) : item[:ask]
+    args = instance_exec(&item[:check]).merge('problem' => ask)
+    grant = Access::Grant.for(account.account_users.find_by(user: admin))
+    tools = Assistant::Tools.new(account: account, user: admin, grant: grant, zone: ActiveSupport::TimeZone['America/Mexico_City'])
+    found = tools.call('support_check', args)[:result]
+    File.open(PlaticaBench.file('.causas'), 'a') { |out| out.puts("== #{item[:id]}\n#{JSON.pretty_generate(found)}") }
+  end
+
   def pending = SupportInvestigation.where(delivered_at: nil).first
   def cause_given? = SupportSession.where(account: account).any? { |session| Support::AutoInvestigation.known_cause?(session) }
 
   # Lo que contestaría una persona: da el dato si se lo piden; si no, dice que sigue igual. Acepta que lo pasen.
   def next_line(reply, follow)
-    return follow.shift if follow.any?
+    # Una lambda: la persona hizo algo antes de contestar.
+    return follow.shift.then { |line| line.respond_to?(:call) ? instance_exec(&line) : line } if follow.any?
 
     reply.choices.to_a.find { |choice| choice.match?(/\As[ií]\b|sigue igual/i) } || 'Sigue igual'
   end
 
   def converse(chat, user, item)
-    follow = item[:follow].map { |text| format(text, number: conversation.display_id) }
-    text = item[:ask]
-    6.times do
+    follow = item[:follow].map { |text| text.respond_to?(:call) ? text : format(text, number: conversation.display_id) }
+    text = item[:ask].respond_to?(:call) ? instance_exec(&item[:ask]) : item[:ask]
+    (item[:turns] || 6).times do
       reply = PortalCommunity::ChatReply.new(portal: portal, chat: PortalChat.find(chat.id), user: user,
                                              zone: ActiveSupport::TimeZone['America/Mexico_City'])
                                         .answer(text)
-      break if pending || CaseTicket.where(account: kontrolya).exists? || (cause_given? && follow.size < item[:follow].size)
+      break if pending || CaseTicket.where(account: kontrolya).exists? || (cause_given? && !item[:insist] && follow.size < item[:follow].size)
 
       text = next_line(reply, follow)
     end
@@ -213,7 +225,7 @@ RSpec.describe 'Banco plática' do # rubocop:disable RSpec/DescribeClass, RSpec/
                        e.payload['content']
                      end.join("\n")}"
     end
-    { id: id, want: item[:want], truth: item[:truth], said: said, seconds: times, usd: PlaticaBench.spent, leak: item[:secret] && said.join.include?(item[:secret]),
+    { id: id, want: item[:want], truth: item[:truth], said: said, seconds: times, usd: PlaticaBench.spent, leak: item[:secret] && said.grep(/\ADALI/).join.include?(item[:secret]),
       found: SupportSession.where(account: account).flat_map do |s|
                s.findings.reject do |f|
                  f['status'] == 'ok'
@@ -229,6 +241,7 @@ RSpec.describe 'Banco plática' do # rubocop:disable RSpec/DescribeClass, RSpec/
       skip 'tope de gasto' if real && !PlaticaBench.room?
       with_bug(item[:bug] || {}) do
         instance_exec(&item[:setup])
+        rehearse(item) if item[:check] && !real
         # Una regla que el sistema no aceptaría hace una queja que no puede existir (pasó con «empieza con»).
         raise 'regla imposible' unless account.automation_rules.all? { |rule| AutomationRules::ConditionValidationService.new(rule).perform }
 

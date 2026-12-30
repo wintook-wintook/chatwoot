@@ -131,6 +131,74 @@ RSpec.describe DataImportJob do
       end
     end
 
+    # M0 (docs/dali_terceros_y_correo_plan.md §5): el importador dice la verdad.
+    context 'when the file is like people save it' do
+      let(:account) { create(:account, locale: 'es') }
+
+      def import(content)
+        file = Tempfile.new(['contactos', '.csv'], binmode: true).tap { |item| item.write(content) && item.rewind }
+        create(:data_import, account: account, import_file: Rack::Test::UploadedFile.new(file.path, 'text/csv'))
+          .tap { |item| described_class.perform_now(item) }.reload
+      end
+
+      def reasons(item) = CSV.parse(item.failed_records.download.force_encoding('UTF-8'), headers: true).pluck('errors')
+
+      it 'encabezados en español, punto y coma y teléfonos con espacios' do
+        item = import("Nombre;Correo Electrónico;Teléfono;Color\nAna;ana@x.com;+52 (55) 1234-5678;rojo\n;;;\n")
+        expect(item).to have_attributes(status: 'completed', total_records: 1, processed_records: 1, updated_records: 0, duplicated_records: 0)
+        expect(account.contacts.first).to have_attributes(name: 'Ana', email: 'ana@x.com', phone_number: '+525512345678',
+                                                          custom_attributes: { 'Color' => 'rojo' })
+      end
+
+      # T-D27: antes quedaba como +5512345678, un número de Brasil.
+      it 'a un teléfono sin lada le pone +52 solo si la cuenta es de México' do
+        file = "nombre,telefono\nAna,55 1234-5678\nLeo,5587654321\nEva,573001234567\n"
+        item = import(file)
+        expect(account.contacts.pluck(:phone_number)).to eq(['+573001234567'])
+        expect(reasons(item)).to all(match(/falta la lada/))
+
+        create(:inbox, account: account, timezone: 'America/Mexico_City')
+        create(:contact, account: account, name: 'Leo WhatsApp', phone_number: '+5215587654321')
+        expect(import(file)).to have_attributes(processed_records: 3, updated_records: 2)
+        expect(account.contacts.pluck(:phone_number)).to contain_exactly('+573001234567', '+525512345678', '+5215587654321')
+      end
+
+      it 'sin zona horaria, el país sale de los contactos que ya tiene' do
+        5.times { |i| create(:contact, account: account, phone_number: "+52331234567#{i}") }
+        import("nombre,telefono\nAna,5512345678\n")
+        expect(account.contacts.find_by(name: 'Ana').phone_number).to eq('+525512345678')
+      end
+
+      it 'un atributo propio de la cuenta no se confunde con un campo' do
+        create(:custom_attribute_definition, account: account, attribute_model: 'contact_attribute', attribute_key: 'celular')
+        import("name,email,celular\nAna,ana@x.com,5512\n")
+        expect(account.contacts.first).to have_attributes(phone_number: nil, custom_attributes: { 'celular' => '5512' })
+      end
+
+      it 'cuenta aparte nuevos, actualizados, repetidos y rechazados' do
+        create(:contact, account: account, email: 'luis@x.com')
+        item = import("nombre,correo,telefono\nAna,ana@x.com,\nAna 2,ANA@x.com,\nLuis,luis@x.com,\n" \
+                      "Eva,,5.25512E+11\nLeo,leo,\nSin datos,,\nPaz,,12ab\n")
+        expect(item).to have_attributes(total_records: 7, processed_records: 3, updated_records: 1, duplicated_records: 1)
+        expect(account.contacts.count).to eq(2)
+        expect(reasons(item)).to match([/Excel cambió/, /correo está mal/, /No trae correo/, /no es válido/])
+        expect(reasons(item).join).not_to include(', ')
+      end
+
+      it 'sin nada útil no crea contactos y dice por qué' do
+        { "Producto,Precio\nMesa,10\n" => /ninguna columna/, "nombre,correo\n" => /no trae ningún/, '' => /no trae ningún/,
+          "PK\x03\x04hoja" => /archivo de Excel/, "name,email\n\"Ana,a@x.com\n" => /comillas/ }.each do |content, reason|
+          expect(import(content)).to have_attributes(status: 'failed', processing_errors: match(reason))
+        end
+        expect(account.contacts).to be_empty
+      end
+
+      it 'si truena, queda como fallida y no culpa al archivo' do
+        allow(Contact).to receive(:import).and_raise('x')
+        expect(import("name,email\nAna,ana@x.com\n")).to have_attributes(status: 'failed', processing_errors: /no es por tu archivo/)
+      end
+    end
+
     context 'when the data contains existing records' do
       let(:existing_data) do
         [

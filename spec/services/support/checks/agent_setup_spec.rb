@@ -52,6 +52,25 @@ RSpec.describe Support::Checks::AgentSetup do
     expect(found(check('mi agente antes daba los precios y ahora dice que no los sabe'))).to eq('setup.source_gone' => 'fail')
   end
 
+  # A1 (docs/dali_terceros_y_correo_plan.md §7)
+  it 'lo que no pudo contestar en la semana, por tema, separando «no estaba» de «la fuente falló»' do
+    attend one("@ruta(precios #precios: cuánto cuesta): {{hoja:Precios}}\n@ruta(otros #otros: lo demás): @buscar_predefinidas")
+    source = create(:knowledge_source, account: account, name: 'Precios', source_type: 'google_sheet')
+    lacked = lambda { |route, what, **more|
+      { 'traza' => { 'ruta' => { 'nombre' => route }, 'seleccion' => { 'ninguna' => true, 'falta' => what } }.merge(more) }
+    }
+    talk('¿tienen estacionamiento?', 'No tengo ese dato', **lacked.call('otros', 'si hay estacionamiento'))
+    talk('¿y estacionamiento?', 'No sé', **lacked.call('otros', 'si hay estacionamiento'))
+    source.update_columns(sync_status: 'error', last_synced_at: nil, updated_at: 2.hours.ago) # rubocop:disable Rails/SkipsModelValidations
+    talk('¿cuánto cuesta?', 'No sé', **lacked.call('precios', 'el precio'))
+
+    report = check('¿qué le falta a mi agente?')
+    by = report.findings.index_by { |item| item.code.delete_prefix('agent_turn.') }
+    expect(by['knowledge.unanswered']).to have_attributes(title: include('1 pregunta sin contestar'), detail: include('«otros»: 1 (faltó si hay'))
+    expect(by['provider.unanswered_failed'].detail).to include('«precios»: 1')
+    expect(found(check('mi agente no saluda'))).not_to include('knowledge.unanswered')
+  end
+
   it 'con varios agentes no se sabe de cuál habla: sospecha, salvo que lo nombre' do
     attend two({ 'sources' => ['google_sheet:999999'] })
     attend two({ 'instructions' => 'Cobra.' }, name: 'Cobranza'), create(:conversation, account: account, inbox: inbox)

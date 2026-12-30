@@ -74,9 +74,14 @@ en:
         title: 'Wants to talk to a person'
         note: 'In the Help center chat they asked for a person to help them.'
         full_chat: 'Full chat'
+      shared_password: 'You wrote a password in this chat: change it, because it is now saved here. I will not use it; passwords are only typed on the inbox screen.' # PortalCommunity::SharedPassword
       deep_review: # PortalCommunity::DeepReview
         checked: 'I ran the usual checks and what I found does not explain what you describe.'
         not_explained: 'I checked your account and what I found does not explain what you describe, so I will not give you a cause I have not confirmed.'
+        still_there: 'I checked again and the same thing is still there: “%{cause}”. While it stays that way, it will keep happening.'
+        still_told: 'What I found when I checked was: “%{cause}”, and I have no way to know that it is gone.'
+        still_past: 'The log still shows “%{cause}”, but that is about what already happened. If you already fixed it, try again and tell me what you see.'
+        what_did_you_do: 'What did you do from what I told you, and what do you see now? If you already did it and nothing changed, tell me “Still the same” and I will offer to pass it to a person.'
         started: 'I am looking into it in more depth. I will answer right here in a couple of minutes; you can close the page and come back.'
         started_channel: 'I am looking into it in more depth. I will answer here in a couple of minutes.'
       outcome: # PortalCommunity::SupportOutcome

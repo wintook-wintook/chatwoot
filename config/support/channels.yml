@@ -24,7 +24,7 @@ reconnect: 'Vuelve a conectar la bandeja (tendrás que entrar otra vez con la cu
 imap:
   auth:
     title: 'No puede entrar a tu buzón: el usuario o la contraseña fueron rechazados'
-    action: 'Revisa el usuario y la contraseña del IMAP. En Gmail u Outlook con verificación en dos pasos usa una contraseña de aplicación, no la de siempre.'
+    action: 'Revisa el usuario y la contraseña del IMAP. En Gmail con verificación en dos pasos va una contraseña de aplicación, no la de siempre. En Outlook o Microsoft 365 ninguna contraseña sirve ya: hay que conectarla con el botón de Microsoft.'
   connection:
     title: 'No logra conectarse a tu servidor de correo'
     action: 'Revisa el servidor y el puerto del IMAP (por ejemplo imap.gmail.com y 993) y que tu proveedor permita IMAP.'

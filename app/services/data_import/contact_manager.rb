@@ -44,9 +44,15 @@ class DataImport::ContactManager
     @account.contacts.find_by(phone_number: format_phone_number(params[:phone_number]))
   end
 
-  def format_phone_number(phone_number)
-    phone_number.start_with?('+') ? phone_number : "+#{phone_number}"
+  # «+52 (55) 1234-5678», «'5255…» o «5255….0» (Excel) → +525512345678
+  def self.phone(value)
+    digits = clean_phone(value)
+    digits.start_with?('+') ? digits : "+#{digits}"
   end
+
+  def self.clean_phone(value) = value.to_s.strip.delete_prefix("'").delete_suffix('.0').gsub(/[[:space:]\-().]/, '')
+
+  def format_phone_number(phone_number) = self.class.phone(phone_number)
 
   def update_contact_with_merged_attributes(params, contact)
     contact.identifier = params[:identifier] if params[:identifier].present?

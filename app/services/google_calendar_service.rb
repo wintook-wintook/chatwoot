@@ -331,10 +331,16 @@ class GoogleCalendarService
     handle_response(response)
   end
 
+  # Con bloque, el que falla se le avisa (id, error) y los demás se ven (GO0, docs/dali_terceros_y_correo_plan.md §6).
   def list_events_for_calendars(calendar_ids:, time_min:, time_max:)
     calendar_ids.flat_map do |cal_id|
       list_events(calendar_id: cal_id, time_min: time_min, time_max: time_max)
         .map { |e| e.merge('calendarId' => cal_id) }
+    rescue StandardError => e
+      raise unless block_given?
+
+      yield(cal_id, e)
+      []
     end.sort_by { |e| e.dig('start', 'dateTime') || e.dig('start', 'date') || '' }
   end
 

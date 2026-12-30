@@ -67,10 +67,13 @@ class Support::TurnReview::Reading
 
   # ---- los dos ----
   def not_in_source(lacking = nil)
-    build('knowledge.not_found', 'fail', 'Buscó en sus fuentes y no encontró la respuesta',
+    build('knowledge.not_found', stale? ? 'warn' : 'fail', 'Buscó en sus fuentes y no encontró la respuesta',
           detail: lacking.present? ? "Le faltó: #{lacking.to_s.squish.truncate(200)}." : 'Contestó sin un dato de tus fuentes.',
           action: 'Agrega esa información a la fuente que consulta el agente.', where: KNOWLEDGE_WHERE)
   end
+
+  # Buscó en una copia anterior: el dato pudo estar ya en el archivo.
+  def stale? = Support::TurnReview::SourceState.new(@turn).call.any?
 
   def check_source(titles)
     return if titles.empty? || !@turn.about.match?(WRONG)

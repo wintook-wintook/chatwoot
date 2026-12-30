@@ -1,5 +1,6 @@
 <script>
 import { mapGetters } from 'vuex';
+import Banner from 'dashboard/components/ui/Banner.vue';
 import AlternateGoogleNotice from 'dashboard/components/alternates/AlternateGoogleNotice.vue'; // cuentas alternas
 import CalendarView from '../../../../components/GoogleCalendar/CalendarView.vue';
 import AgendaWidget from '../../../../components/GoogleCalendar/AgendaWidget.vue';
@@ -19,6 +20,7 @@ import { es } from 'date-fns/locale';
 export default {
   name: 'GoogleCalendarView',
   components: {
+    Banner,
     AlternateGoogleNotice,
     CalendarView,
     AgendaWidget,
@@ -65,6 +67,7 @@ export default {
       calendars: 'googleCalendar/getCalendars',
       availability: 'googleCalendar/getCalendarAvailability',
       isConnected: 'googleCalendar/isCalendarConnected',
+      eventsError: 'googleCalendar/getEventsError',
       googleEmail: 'googleCalendar/getCalendarEmail',
       uiFlags: 'googleCalendar/getCalendarUIFlags',
       agents: 'agents/getAgents',
@@ -73,6 +76,14 @@ export default {
       selectedCoworkerIds: 'googleCalendar/getSelectedCoworkerIds',
       coworkersError: 'googleCalendar/getCoworkersError',
     }),
+    eventsErrorMessage() {
+      const known = ['reconnect', 'scopes', 'limit', 'down', 'ours', 'partial'];
+      const key = known.includes(this.eventsError) ? this.eventsError : 'other';
+      return this.$t(`GOOGLE_CALENDAR.EVENTS_ERROR.${key.toUpperCase()}`);
+    },
+    canReconnect() {
+      return !['limit', 'down', 'ours', 'partial'].includes(this.eventsError);
+    },
     // Solo los palomeados y que siguen compartiendo, con su nombre para el calendario.
     coworkerEventRows() {
       const names = Object.fromEntries(
@@ -452,6 +463,16 @@ export default {
     <!-- Plan-Agenda — sin Google también se agenda; conectarlo es opcional. -->
     <div class="flex flex-col flex-1 overflow-hidden">
       <AlternateGoogleNotice />
+      <!-- GO0 — por qué no se ven los eventos de Google -->
+      <Banner
+        v-if="eventsError"
+        color-scheme="alert"
+        :banner-message="eventsErrorMessage"
+        :has-action-button="canReconnect"
+        :action-button-label="$t('GOOGLE_CALENDAR.RECONNECT.BUTTON')"
+        action-button-icon="arrow-clockwise"
+        @click="connectAccount"
+      />
       <!-- Top bar -->
       <div
         class="flex items-center justify-between px-4 py-2 border-b border-slate-100 dark:border-slate-700"

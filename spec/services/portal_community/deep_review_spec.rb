@@ -203,10 +203,62 @@ RSpec.describe PortalCommunity::DeepReview do
         expect(SupportInvestigation.count).to eq(0)
       end
 
-      it 'si sigue igual, lo que ya le dijo no vuelve a valer como causa' do
-        answers('Es porque no hay agente IA.', judge(cause: 'automation.off'))
-        replies.push(call('support_check', checks: ['automation']), say('Prende un agente.'), judge(cause: 'automation.off'))
-        ask('Sigue igual')
+      # docs/dali_terceros_y_correo_plan.md §9: daba la causa y, al insistirle, aseguraba que no era esa.
+      describe 'si sigue igual' do
+        before { answers('Es porque no hay agente IA.', judge(cause: 'automation.off')) }
+
+        def again(*more)
+          replies.push(call('support_check', checks: ['automation']), *more)
+          ask('Sigue igual')
+        end
+
+        it 'y la causa sigue ahí, no la niega ni investiga: pregunta qué hizo; luego ofrece una persona' do
+          reply = again(say('Confirmo que no es la causa.'), judge, judge(cause: 'automation.off'))
+          expect(reply).to have_attributes(content: include('sigue apareciendo lo mismo: «No hay agente IA»', '¿Qué hiciste'),
+                                           choices: include('Ya quedó', 'Sigue igual'))
+          expect(reply.content).not_to include('Confirmo')
+          expect(SupportInvestigation.count).to eq(0)
+          expect(ask('Sigue igual').choices).to eq(['Sí, pásala', 'No, sigo aquí'])
+        end
+
+        it 'si es de lo que ya pasó, no dice que siga pasando: que lo pruebe otra vez' do
+          stub_const('PortalCommunity::DaliStillThere::PAST', /automation/)
+          expect(again(say('Sigue mal.'), judge, judge(cause: 'automation.off')).content).to include('eso es de lo que ya pasó')
+        end
+
+        it 'y el modelo pide investigar, tampoco' do
+          reply = again(call('investigar_a_fondo'), judge, judge(cause: 'automation.off'), say('Ya descarté el agente.'))
+          expect(reply.content).to include('sigue apareciendo lo mismo')
+          expect(SupportInvestigation.count).to eq(0)
+        end
+
+        it 'sin repetir la revisión, no dice que la repitió' do
+          replies.push(call('investigar_a_fondo'), judge, judge(cause: 'automation.off'), say('Ya la descarté.'))
+          expect(ask('Sigue igual').content).to include('Lo que encontré al revisar fue: «No hay agente IA»')
+        end
+
+        it 'tampoco si contesta sin revisar nada' do
+          replies.push(say('Ya la descarté.'), judge, judge(cause: 'automation.off'))
+          expect(ask('Sigue igual').content).to include('Lo que encontré al revisar fue')
+        end
+
+        it 'y ya no está, o es de otra cosa, sí investiga' do
+          found.replace([Support::Finding.new(code: 'automation.ok', status: 'ok', title: 'Todo en orden')])
+          again(say('Ya no sale.'), judge)
+          expect(SupportInvestigation.count).to eq(1)
+        end
+
+        it 'y no explica lo que cuenta, investiga sin escribir que no es la causa' do
+          reply = again(say('Confirmo que no es la causa.'), judge, judge)
+          expect(reply.content).to start_with('Ya hice la revisión normal')
+          expect(SupportInvestigation.count).to eq(1)
+        end
+      end
+
+      it 'si el modelo pide investigar con hallazgos de otra cosa, lo que escribió no sale' do
+        found.replace([Support::Finding.new(code: 'automation.old', status: 'warn', title: 'Una regla vieja')])
+        replies.push(call('support_check', checks: ['automation'], problem: 'no etiqueta'), call('investigar_a_fondo'), judge, say('No es la regla.'))
+        expect(ask('no etiqueta').content).not_to include('No es la regla')
         expect(SupportInvestigation.count).to eq(1)
       end
 

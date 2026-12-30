@@ -20,6 +20,10 @@ tables:
   channel_email: { about: configuración del canal de correo, columns: [id, provider, imap_enabled, imap_address, imap_port, imap_enable_ssl, smtp_enabled, smtp_address, smtp_port, smtp_authentication, updated_at] }
   channel_whatsapp: { about: canal de WhatsApp, columns: [id, provider, message_templates_last_updated, updated_at] }
   channel_tests: { about: pruebas de canal de ida y vuelta, columns: [id, inbox_id, mode, status, send_status, receive_status, send_error, started_at, finished_at] }
+  whatsapp_account_notices:
+    about: 'lo que avisó Meta de la cuenta de WhatsApp (restricción, calidad, nombre) y cuándo'
+    scope: "t.waba_id IN (SELECT provider_config->>'business_account_id' FROM channel_whatsapp WHERE account_id = :account_id)"
+    columns: [id, field, event, details, occurred_at]
   whatsapp_templates: { about: plantillas de WhatsApp, columns: [id, channel_whatsapp_id, name, category, language, status, rejection_reason, quality_score, submission_error, last_submitted_at, updated_at] }
   conversations:
     about: conversaciones (display_id es el número que ve la persona)

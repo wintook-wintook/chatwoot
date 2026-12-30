@@ -54,7 +54,9 @@ class Support::Checks::Conversation # rubocop:disable Metrics/ClassLength -- una
     digits = number.to_s[/\d+/] || raise(ArgumentError, 'Falta el número de la conversación (#123) o su liga: pídeselo.')
     visible = @grant.conversations(@account.conversations)
     visible = visible.where(inbox_id: InboxMember.where(user_id: @user.id).select(:inbox_id)) unless @grant.admin?
-    visible.find_by(display_id: digits) || raise(ArgumentError, "No encontré la conversación ##{digits} o no la tiene a la vista.")
+    visible.find_by(display_id: digits) ||
+      Support::TesterTalks.find(account: @account, user: @user, grant: @grant, number: digits) ||
+      raise(ArgumentError, "No encontré la conversación ##{digits} o no la tiene a la vista.")
   end
 
   private

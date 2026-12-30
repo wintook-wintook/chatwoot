@@ -15,6 +15,7 @@ class HookJob < ApplicationJob
       google_translate_integration(hook, event_name, event_data)
     end
   rescue StandardError => e
+    Support::ResourceStatus.error!('hook', hook.id, e) # soporte · I0: solo anota
     Rails.logger.error e
   end
 

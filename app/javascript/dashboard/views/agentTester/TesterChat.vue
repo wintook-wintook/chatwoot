@@ -4,6 +4,7 @@
 // Con 👎 el entrenador dice de quién es el error: prompt, contenido, modelo o motor.
 import { useAlert } from 'dashboard/composables';
 import AgentTesterAPI from 'dashboard/api/agentTester';
+import { conversationLink, daliChatUrl } from './askDali';
 
 const POLL_MS = 2000;
 const QUIET_MS = 8000;
@@ -25,6 +26,8 @@ export default {
     agents: { type: Array, default: () => [] },
     // Aplicar correcciones y corregir fuentes: solo quien puede cambiar agentes.
     canEdit: { type: Boolean, default: false },
+    // Chat del Centro de ayuda de Dali; vacío si está apagado o no cambia agentes.
+    daliUrl: { type: String, default: '' },
     // conversation_id de una plática a seguir (desde la bitácora).
     resume: { type: Number, default: null },
   },
@@ -67,6 +70,15 @@ export default {
   methods: {
     t(key, args) {
       return this.$t(`AGENT_TESTER.${key}`, args);
+    },
+    askDali(message) {
+      const link = conversationLink({
+        accountId: this.$route.params.accountId,
+        displayId: this.session.display_id,
+        messageId: message.id,
+      });
+      const question = this.t('ASK_DALI_QUESTION', { link });
+      window.open(daliChatUrl(this.daliUrl, question), '_blank');
     },
     icon(kind) {
       return ICONS[kind] || '🎓';
@@ -429,7 +441,17 @@ export default {
               >
                 {{ line }}
               </span>
-              <span class="flex justify-end gap-1 mt-1">
+              <span class="flex items-center justify-end gap-1 mt-1">
+                <woot-button
+                  v-if="daliUrl && m.id && session"
+                  size="tiny"
+                  variant="link"
+                  class="mr-auto"
+                  data-test="ask-dali"
+                  @click="askDali(m)"
+                >
+                  {{ t('ASK_DALI') }}
+                </woot-button>
                 <button
                   type="button"
                   class="px-1 rounded"

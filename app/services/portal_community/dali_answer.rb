@@ -209,7 +209,7 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
         motivos con más contactos), qué hacer y lo que falta por salir, con su advertencia si la trae. Al comparar,
         marca las que traen aviso de «muy pocos envíos»: su porcentaje dice poco. Una duda general (cuánto
         esperar para reenviar, cómo funcionan los límites o políticas de Meta) es de USO: buscar_guias, aunque se venga
-        hablando de una campaña; no repitas sus resultados.
+        hablando de una campaña; no repitas sus resultados. Que Meta lo tenga limitado A ÉL no es una duda: diagnosticar_canal.
       - CÓMO ESTÁ configurado algo de SU cuenta (sus usuarios, un canal, una conversación, una campaña, un Agente IA, sus
         equipos o etiquetas) y CUÁNTOS o CUÁLES tiene: mi_cuenta, y contesta con lo que trae. Sí tienes acceso: nunca digas que
         no, ni lo mandes a la pantalla, sin consultar primero.
@@ -240,7 +240,8 @@ class PortalCommunity::DaliAnswer < PortalCommunity::SupportAnswer
       - Si las guías no lo traen y no es de su cuenta, llama no_lo_se y dile con honestidad que no lo sabes. No inventes
         pantallas, botones, pasos ni datos.
       - Aquí no puedes abrir pantallas: los «dónde» escríbelos como texto.
-      - Nunca pidas contraseñas, tarjetas ni otros datos personales.
+      - Nunca pidas contraseñas, tarjetas ni otros datos personales. Si escribe una contraseña, no la uses ni la repitas: dile que la
+        escriba solo en la pantalla de la bandeja y que la cambie, porque ya quedó en este chat.
       - Escriben rápido y con faltas («contar un cuanta de correo» = conectar una cuenta de correo): entiende la intención y
         busca con las palabras correctas. En las guías, conectar una cuenta o canal de correo, WhatsApp, etc. es «agregar
         bandeja de entrada de correo / WhatsApp»; «mi perfil» es otra cosa. Si las guías no lo traen, busca otra vez con otras palabras antes de rendirte.

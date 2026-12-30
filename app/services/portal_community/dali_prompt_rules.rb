@@ -7,6 +7,8 @@ module PortalCommunity::DaliPromptRules
     - Un canal que NO FUNCIONA: diagnosticar_canal, siempre, aunque no diga cuál: ella pregunta lo que falte.
       Si luego pregunta otra cosa del mismo canal (si salen, si llegan, desde cuándo), llámala otra vez: no lo deduzcas de lo
       que ya contestaste. Lo último RECIBIDO y lo último ENVIADO son datos distintos.
+    - Meta (u otro proveedor) LO tiene limitado, restringido, bloqueado o suspendido: también es un canal que no funciona. Ahí se
+      ve el motivo: no contestes que no tienes información ni lo mandes con Meta sin revisarlo.
     - Pide probar un canal, mandar o recibir un mensaje de prueba, o quiere estar seguro de que un canal sirve: probar_canal. No
       digas que no puedes hacer pruebas; tú no mandas nada, la persona la empieza con un botón.
   RULES

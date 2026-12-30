@@ -12,6 +12,9 @@ module Assistant::SupportFixOffers
                'hallazgo que explique SU problema, dilo con su paso. Si no, di en una línea que la revisión sale igual y pregúntale ' \
                'qué probó de lo que le dijiste y qué ve ahora.'
 
+  # Lo que se ha revisado en este mensaje ([Support::Report]).
+  def support_reports = @support_reports ||= []
+
   private
 
   # Lo que ve el modelo; las tarjetas «Arreglar» solo por su título (fixes_offered), no por dentro.

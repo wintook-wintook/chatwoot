@@ -29,7 +29,15 @@ class GoogleDrive::Client
     'presentation' => 'application/vnd.google-apps.presentation'
   }.freeze
 
-  class Error < StandardError; end
+  # kind: qué le pasó a Google (GoogleErrorReason); el mensaje es el de la pantalla.
+  class Error < StandardError
+    attr_reader :kind
+
+    def initialize(message = nil, kind: nil)
+      super(message)
+      @kind = kind
+    end
+  end
 
   def initialize(connection)
     @connection = connection
@@ -117,15 +125,18 @@ class GoogleDrive::Client
     response = HTTParty.post(TOKEN_URL, body: { client_id: GlobalConfigService.load('GOOGLE_OAUTH_CLIENT_ID', nil),
                                                 client_secret: GlobalConfigService.load('GOOGLE_OAUTH_CLIENT_SECRET', nil),
                                                 refresh_token: @connection.refresh_token, grant_type: 'refresh_token' })
-    raise Error, I18n.t('client_files.errors.drive_expired') unless response.success?
+    unless response.success?
+      raise Error.new(I18n.t('client_files.errors.drive_expired'), kind: GoogleErrorReason.kind("error #{response.code}: #{response.body}"))
+    end
 
     @connection.update_tokens(access_token: response.parsed_response['access_token'],
                               expires_at: Time.current + response.parsed_response['expires_in'].to_i.seconds)
   end
 
   def parse(response)
-    raise Error, I18n.t('client_files.errors.drive_failed', code: response.code) unless response.success?
+    return response.parsed_response if response.success?
 
-    response.parsed_response
+    raise Error.new(I18n.t('client_files.errors.drive_failed', code: response.code),
+                    kind: GoogleErrorReason.kind("error #{response.code}: #{response.body}"))
   end
 end

@@ -39,6 +39,18 @@ const CHAT_HASH = /^#preguntale-(\d+)$/;
 const hashChatId = () =>
   Number((window.location.hash.match(CHAT_HASH) || [])[1]) || null;
 
+// «Preguntar a Dali» del Probador: #preguntale?texto=… deja la pregunta escrita, sin enviarla.
+const HASH_TEXT = '#preguntale?texto=';
+const hashQuestion = () => {
+  const { hash } = window.location;
+  if (!hash.startsWith(HASH_TEXT)) return '';
+  try {
+    return decodeURIComponent(hash.slice(HASH_TEXT.length));
+  } catch (e) {
+    return '';
+  }
+};
+
 export default {
   components: {
     CommunityIdentify,
@@ -68,7 +80,7 @@ export default {
       // En celular el historial tapa el chat; en computadora va siempre a la izquierda.
       historyOpen: false,
       historyVersion: 0,
-      question: '',
+      question: hashQuestion(),
       sending: false,
       error: '',
       fixBusy: '',

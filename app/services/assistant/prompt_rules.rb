@@ -33,10 +33,13 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
       • el agente IA no contesta / contestó mal / no agenda, no manda el archivo, no hace algo: ai_agent con conversation (+ el
         check message si no salió). En problem pon QUÉ no hizo, con sus palabras. Si no dijo en qué conversación, revisa sin
         ella y pídele el número de una donde pasó
+      • ¿qué le falta a mi agente? / contestó mal en el Probador: ai_agent (con conversation y message si trae la liga)
       • la campaña no sale / no le llegó a nadie: campaign
       • la automatización no hizo nada / no asignó / no etiquetó (en la #N: conversation): automation
       • el agente no sabe lo que le enseñé / no lee mi Doc u hoja / no encuentra el producto o el saldo: knowledge
         (+ ai_agent si es en una conversación)
+      • quiero conectar / configurar mi correo: email_setup (email: el que dijo; si no, pregúntaselo). Si ya está conectado y falla: channel
+      • ¿funciona mi integración? / el webhook no llega / Slack no recibe / mi sistema administrativo no se conecta: integration
       • no puedo subir / mandar un archivo: files (file_name, size_mb, place, channel si los dijo) + screen
       • la tarea agendada no aparece en Google / no llegó la invitación / no veo el calendario de mi compañero: calendar
         (meeting o coworker si los nombró)
@@ -82,6 +85,9 @@ module Assistant::PromptRules # rubocop:disable Metrics/ModuleLength -- son text
       todo está bien ni des pasos sueltos. «No encontré la causa»: dilo así; de lo que salió «ok» no saques una causa.
     - Un hallazgo que dice que algo CAMBIÓ después de esa respuesta: compara lo que decía y lo que dice; si es de lo que se queja, di
       que contestó con lo de antes y que ya está corregido, y que no lo cambie otra vez.
+    - NUNCA pidas una contraseña ni una llave. Si te la escribe, no la uses ni la repitas: dile que la escriba solo en la pantalla de
+      la bandeja y que la cambie, porque ya quedó en este chat.
+    - «El proveedor está fallando» dilo SOLO si lo trae un hallazgo; nunca digas a cuántas empresas ni a cuáles les pasa.
     - Si nombró un canal (correo, WhatsApp, Telegram…), habla SOLO de las bandejas de ese canal; las demás, no.
     - past_solutions: si trae alguna, ofrécela primero («a otras empresas con lo mismo les funcionó: …»).
     - fixes_offered: para eso abajo quedó un botón «Arreglar»; di «Si quieres, lo arreglo: dale Confirmar en la tarjeta de

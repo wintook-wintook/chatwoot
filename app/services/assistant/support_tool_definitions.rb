@@ -12,7 +12,8 @@ module Assistant::SupportToolDefinitions
          'Revisa por qué algo del sistema no le funciona al usuario y trae la causa, qué hacer y dónde. checks (uno o ' \
          'varios): channel (bandejas: desconectada, correo que no lee el buzón, WhatsApp con Meta, último mensaje), message ' \
          '(mensajes que no salieron y por qué), ai_agent (por qué no contesta el agente IA; con conversation, por qué no hizo ' \
-         'lo que debía: agendar, mandar un archivo, dar bien un dato), campaign (campañas que no salen), ' \
+         'lo que debía: agendar, mandar un archivo, dar bien un dato, también en una plática del Probador; sin conversation, qué le ' \
+         'falta al agente según sus 👎 y sus pruebas), campaign (campañas que no salen), ' \
          'permission (rol, áreas, acciones, bandejas y módulos: «no me deja», «no lo veo»), screen (los errores que le ' \
          'salieron en pantalla) y system (si es falla nuestra: colas ' \
          'atrasadas, reparto, errores del servidor) y automation (automatizaciones: apagada, condición inválida, qué acción ' \
@@ -36,7 +37,9 @@ module Assistant::SupportToolDefinitions
          'mensajes, agente IA, campaña, automatizaciones, canal, cita y casos—; úsalo cuando señalen un error en una conversación) y ' \
          'scheduled (mensajes programados: no salió, no llegó, se quedó a medias; con conversation si la dijo) y visibility (por qué ' \
          'NO LE APARECE una conversación (conversation), un caso (ticket) o lo que trae un filtro guardado (view)) y ' \
-         'general (cuando NINGUNA otra encaja: errores en su pantalla, fallas del sistema y qué cambió hace poco). ' \
+         'general (cuando NINGUNA otra encaja: errores en su pantalla, fallas del sistema y qué cambió hace poco) y email_setup ' \
+         '(quiere CONECTAR o configurar un correo: qué datos van según su proveedor; con email) e integration (webhooks, Slack, Dialogflow, ' \
+         'traductor, OpenAI, sistema administrativo con el CRM: si están conectadas, si funcionan y desde cuándo fallan). ' \
          'Sin bandeja / campaña / automatización / ' \
          'conversación da un vistazo de todas. Trae ' \
          'session_id: pásalo en las siguientes llamadas del MISMO problema; y past_solutions: lo que a otras empresas les ' \
@@ -50,6 +53,8 @@ module Assistant::SupportToolDefinitions
            campaign: { type: 'string', description: 'Campaña: nombre o id' },
            automation: { type: 'string', description: 'Automatización: nombre o id' },
            source: { type: 'string', description: 'knowledge: la fuente (Doc, hoja) o la conexión al ERP, por nombre' },
+           email: { type: 'string', description: 'email_setup: el correo que quiere conectar (nunca la contraseña)' },
+           integration: { type: 'string', description: 'integration: cuál, si la nombró (webhook, Slack…)' },
            meeting: { type: 'string', description: 'calendar: la tarea agendada (título o id)' },
            coworker: { type: 'string', description: 'calendar: el compañero cuyo calendario no ve (nombre)' },
            rules_module: { type: 'string', enum: Assistant::SupportMoreChecks::SUPPORT_MODULE_RULES.keys,

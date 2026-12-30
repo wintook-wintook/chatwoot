@@ -58,6 +58,13 @@ RSpec.describe PortalCommunity::DaliAnswer do
     expect(chat.reload.support_session).to be_nil
   end
 
+  # docs/dali_terceros_y_correo_plan.md §9
+  it '«Meta me tiene limitado» no se contesta sin revisar su cuenta; se le pide una vez' do
+    replies.push(text_reply('No tengo información.'), tool_reply('support_check', { checks: ['channel'] }), text_reply('Falta aprobar el nombre.'))
+    expect(service.answer('Meta me tiene limitado el envío').content).to eq('Falta aprobar el nombre.')
+    expect(sent.second[:messages].last[:content]).to eq(PortalCommunity::DaliGrounding::REVIEW_FIRST)
+  end
+
   describe 'el rol de quien pregunta (GuideAccess)' do
     before do
       guide.update!(content: "#{guide.content}\n\n## Quién puede\nSolo el Administrador.", meta: guide.meta.merge('areas' => ['settings']))

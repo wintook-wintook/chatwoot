@@ -54,6 +54,20 @@ RSpec.describe TrackingDispatch::Claim do
     expect(claim.size).to eq(1)
   end
 
+  # T-D26: antes cada número tomaba el límite completo.
+  it 'los números de la misma empresa se reparten el tope diario' do
+    allow(TrackingDispatch::MessagingTier).to receive(:daily_limit).and_return(3)
+    allow(TrackingDispatch::MetaPool).to receive(:inbox_ids).and_return([inbox_a.id, inbox_b.id])
+    2.times { due(inbox_a) }
+    2.times { due(inbox_b) }
+
+    ids = claim.map(&:first)
+    expect(ids.size).to eq(3)
+    expect(ContactTracking.where(id: ids).distinct.pluck(:inbox_id)).to contain_exactly(inbox_a.id, inbox_b.id)
+    expect(claim).to be_empty
+    expect(described_class.day_remaining(inbox_b)).to eq(0)
+  end
+
   it 'no toma seguimientos de campañas pausadas ni de cuentas sin despachador' do
     paused = create(:tracking_campaign, account: account, inbox: inbox_a, status: 'paused')
     due(inbox_a, tracking_campaign: paused)

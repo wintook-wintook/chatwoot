@@ -35,6 +35,14 @@ RSpec.describe Support::Checks::Knowledge do
       .to have_attributes(detail: 'El archivo ya no está compartido', where: 'Base de Conocimiento › «Manual»')
   end
 
+  it 'dice qué hacer según de quién es la falla de Google, no siempre «compártela»' do
+    { 'reconnect' => /Vuelve a conectar/, 'limit' => /Espera/, 'ours' => /caso a soporte/, 'openai' => /saldo de OpenAI/ }.each do |kind, action|
+      source = create(:knowledge_source, account: account, name: "Manual #{kind}", source_type: 'google_doc', sync_status: 'error',
+                                         config: { 'last_error' => 'x', 'last_error_kind' => kind })
+      expect(check.call(source: source.name).findings.first.action).to match(action)
+    end
+  end
+
   it 'el ERP: guarda el último error al consultar (sin probar la conexión) y lo dice en palabras; el parámetro mal dado no cuenta' do
     track(Support::ResourceStatus.key('erp', connection.id))
     expect(check.call(source: 'SAE').findings.map(&:code)).to eq(['knowledge.erp.unknown'])

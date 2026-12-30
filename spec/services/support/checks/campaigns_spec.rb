@@ -61,6 +61,18 @@ RSpec.describe Support::Checks::Campaigns do
     expect(finding(report, 'campaign.waiting').title).to start_with('1 esperan su turno, el siguiente sale el')
   end
 
+  it 'va despacio porque el número llegó al límite diario de Meta' do
+    create(:contact_tracking, account: account, inbox: channel.inbox, contact: create(:contact, account: account), tracking_campaign: campaign,
+                              status: 'scheduled').update_columns(scheduled_for: 1.hour.ago) # rubocop:disable Rails/SkipsModelValidations
+    allow(TrackingDispatch).to receive(:enabled_for?).with(account.id).and_return(true)
+    allow(TrackingDispatch::MessagingTier).to receive(:daily_limit).and_return(2_000)
+    allow(TrackingDispatch::Claim).to receive(:day_remaining).and_return(0)
+    expect(finding(check(campaign_id: campaign.id), 'campaign.meta_daily_limit')).to have_attributes(status: 'warn', detail: include('2000'))
+
+    allow(TrackingDispatch::Claim).to receive(:day_remaining).and_return(5)
+    expect(finding(check(campaign_id: campaign.id), 'campaign.meta_daily_limit')).to be_nil
+  end
+
   it 'los envíos y por qué fallaron, traducidos' do
     stats = { delivered: 5, failed: 2, failure_reasons: [{ code: '131026', title: 'Message undeliverable', count: 2 }] }
     allow(TrackingCampaigns::DeliveryStats).to receive(:new).and_return(instance_double(TrackingCampaigns::DeliveryStats,

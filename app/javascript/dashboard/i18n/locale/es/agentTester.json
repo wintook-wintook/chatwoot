@@ -8,6 +8,8 @@
       "batches": "Lotes de pruebas",
       "log": "Bitácora"
     },
+    "ASK_DALI": "Preguntar a Dali",
+    "ASK_DALI_QUESTION": "¿Por qué mi agente IA contestó mal aquí? {link}",
     "PICK_AGENT": "Elige un agente",
     "AGENT_OPTION": "{name} · Motor {engine}",
     "START": "Empezar",

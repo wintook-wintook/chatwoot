@@ -36,7 +36,8 @@ RSpec.describe Whatsapp::HealthCheckService do
     stub_request(:get, %r{#{graph}/waba1/subscribed_apps}).to_return(json(data: apps))
     stub_request(:get, %r{#{graph}/app1/subscriptions})
       .to_return(json(data: [{ object: 'whatsapp_business_account', callback_url: callback || here }]))
-    phone = { status: 'CONNECTED', quality_rating: 'GREEN', name_status: 'APPROVED', verified_name: 'Kontrolya', messaging_limit_tier: 'TIER_1K' }
+    phone = { status: 'CONNECTED', quality_rating: 'GREEN', name_status: 'APPROVED', verified_name: 'Kontrolya',
+              whatsapp_business_manager_messaging_limit: 'TIER_2K' }
     stub_request(:get, %r{#{graph}/ph1\?}).to_return(json(phone.merge(number)))
     stub_request(:get, %r{#{graph}/waba1\?}).to_return(json(account_review_status: 'APPROVED'))
   end
@@ -58,8 +59,37 @@ RSpec.describe Whatsapp::HealthCheckService do
     result = checks
     expect(result.values.pluck(:status).uniq).to eq(['ok'])
     expect(result['token'][:detail]).to eq('Es permanente.')
-    expect(result['limit'][:title]).to include('1 000')
+    expect(result['limit'][:title]).to include('2 000')
     expect(result['number'][:title]).to include('alta')
+  end
+
+  # W1 (docs/dali_terceros_y_correo_plan.md §8)
+  describe '¿Meta deja enviar?' do
+    let(:sip) { { error_code: 138_024, error_description: 'Calling cannot use SIP because it is not enabled', possible_solution: 'x' } }
+
+    def delivery(entities, state, **number)
+      stub_meta(number: { health_status: { can_send_message: state, entities: entities }, **number })
+      checks['delivery']
+    end
+
+    it 'limitado: dice en qué parte y por qué, sin lo de llamadas SIP' do
+      info = 'Your display name has not been approved yet. Your message limit will increase after the display name is approved.'
+      found = delivery([{ entity_type: 'PHONE_NUMBER', can_send_message: 'LIMITED', errors: [sip], additional_info: [info] },
+                        { entity_type: 'APP', can_send_message: 'AVAILABLE', errors: [sip] }], 'LIMITED', code_verification_status: 'EXPIRED')
+      expect(found).to include(status: 'warn', action: 'open_meta')
+      expect(found[:lines]).to match([/\AEl número: el nombre visible todavía no/, /verificación del número venció/])
+    end
+
+    it 'bloqueado: lo que dice Meta tal cual; si es nuestra app, no manda a la persona a Meta' do
+      error = { error_code: 141_002, error_description: 'Payment missing', possible_solution: 'Add a card' }
+      found = delivery([{ entity_type: 'WABA', can_send_message: 'BLOCKED', errors: [error] }], 'BLOCKED')
+      expect(found).to include(status: 'fail', action: 'open_meta', lines: ['La cuenta de WhatsApp Business: Meta dice: Payment missing Add a card'])
+      expect(delivery([{ entity_type: 'APP', can_send_message: 'BLOCKED', errors: [error] }], 'BLOCKED')).to include(status: 'fail', action: nil)
+    end
+
+    it 'si Meta no lo contesta, no se dice nada' do
+      expect(checks).not_to have_key('delivery')
+    end
   end
 
   it 'app del sistema mal configurada: lo dice y no truena lo demás' do

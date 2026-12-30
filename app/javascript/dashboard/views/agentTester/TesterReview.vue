@@ -5,6 +5,7 @@
 // nuevo» (uno o todos los que apuntan a la misma respuesta), «No es error» y «Otro diagnóstico».
 import { useAlert } from 'dashboard/composables';
 import AgentTesterAPI from 'dashboard/api/agentTester';
+import { conversationLink, daliChatUrl } from './askDali';
 
 const ICONS = {
   pending: '⏳',
@@ -22,6 +23,7 @@ const POLL_MS = 5000;
 export default {
   props: {
     agents: { type: Array, default: () => [] },
+    daliUrl: { type: String, default: '' },
   },
   emits: ['changed'],
   data() {
@@ -64,6 +66,15 @@ export default {
   methods: {
     t(key, args) {
       return this.$t(`AGENT_TESTER.REVIEW.${key}`, args);
+    },
+    askDali(log) {
+      const link = conversationLink({
+        accountId: this.$route.params.accountId,
+        displayId: this.detail.display_id,
+        messageId: log.message_id,
+      });
+      const question = this.$t('AGENT_TESTER.ASK_DALI_QUESTION', { link });
+      window.open(daliChatUrl(this.daliUrl, question), '_blank');
     },
     icon(kind) {
       return ICONS[kind] || '🎓';
@@ -393,6 +404,14 @@ export default {
                 @click="retestSame(log)"
               >
                 {{ t('RETEST_SAME', { n: log.same_canned.length + 1 }) }}
+              </woot-button>
+              <woot-button
+                v-if="daliUrl && detail.display_id"
+                size="tiny"
+                variant="smooth"
+                @click="askDali(log)"
+              >
+                {{ $t('AGENT_TESTER.ASK_DALI') }}
               </woot-button>
             </span>
 
