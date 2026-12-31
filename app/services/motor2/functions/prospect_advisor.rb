@@ -11,11 +11,12 @@
 #                   vacío = al calificarlo, y no lo califica hasta que los dé
 #   pass_when       además de «pide una persona o se molesta», qué pedidos pasan a un asesor («una cotización, un descuento…»)
 #   after_handoff   keep = al pasarlo sigue contestando hasta que el asesor le escriba (Motor2::Skills::QualifyPass);
+#                   share = no lo pasa: le da el contacto y sigue (Motor2::Functions::ProspectInform);
 #                   vacío = se despide y deja de contestar
 # Lo incluye Motor2::Functions::Prospects; la plática la lleva Motor2::Skills::QualifyPass.
 module Motor2::Functions::ProspectAdvisor
   CONTACT_TIMES = %w[start interest before never].freeze
-  AFTER_HANDOFF = %w[keep].freeze
+  AFTER_HANDOFF = %w[keep share].freeze
 
   def contact_time = answer(:contact_time).presence_in(CONTACT_TIMES)
 

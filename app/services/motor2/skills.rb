@@ -9,6 +9,7 @@ module Motor2::Skills
   ALL = [
     Motor2::Skills::Areas, Motor2::Skills::Identity, Motor2::Skills::Campaign, Motor2::Skills::Lead, Motor2::Skills::Knowledge, Motor2::Skills::Data,
     Motor2::Skills::Qualify, Motor2::Skills::Recommend, Motor2::Skills::Units, Motor2::Skills::Quote, Motor2::Skills::Offers,
+    Motor2::Skills::OfferSteps,
     Motor2::Skills::Appointments, Motor2::Skills::Goal, Motor2::Skills::Tickets, Motor2::Skills::Workshop, Motor2::Skills::PolicyBalance,
     Motor2::Skills::Files, Motor2::Skills::SurveyInvites,
     Motor2::Skills::Collections,

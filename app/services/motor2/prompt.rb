@@ -107,10 +107,13 @@ class Motor2::Prompt
     who = @config.display_name ? "Te llamas #{@config.display_name}" : 'No tienes nombre propio'
     <<~TEXT.strip
       #{who} y atiendes a nombre de #{@account.name}. Habla #{TONES[@config.tone]}.
-      TU OBJETIVO: #{@config.objective}
+      TU OBJETIVO: #{objective}
       #{"CONTEXTO: #{@config.context}" if @config.context.present?}
     TEXT
   end
+
+  # Una función puede decir el suyo (Atención a prospectos que solo informa); si no, el del agente.
+  def objective = @config.function.try(:prompt_objective) || @config.objective
 
   def moment
     conversation = @turn.conversation

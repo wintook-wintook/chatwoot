@@ -18,6 +18,18 @@ describe('ProspectAdvisor', () => {
     expect(last(wrapper)).toEqual({ name: 'x', after_handoff: 'keep' });
   });
 
+  it('solo dar el contacto: excluye a la otra y avisa si falta el mensaje', async () => {
+    const wrapper = mount({ after_handoff: 'keep' }, 'pass');
+    await wrapper.find('[data-test="share-contact"]').setChecked(true);
+    expect(last(wrapper).after_handoff).toBe('share');
+    const missing = value =>
+      mount({ after_handoff: 'share', ...value }, 'pass')
+        .find('[data-test="share-missing"]')
+        .exists();
+    expect(missing({})).toBe(true);
+    expect(missing({ handoff_message: 'Al 55 6857 4646' })).toBe(false);
+  });
+
   it('cuándo pide los datos solo sale si hay datos que juntar', async () => {
     const none = mount({ required_contact: [] }, 'contact');
     expect(none.find('[data-test="contact-time"]').exists()).toBe(false);

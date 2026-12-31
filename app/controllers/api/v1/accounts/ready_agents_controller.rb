@@ -25,7 +25,7 @@ class Api::V1::Accounts::ReadyAgentsController < Api::V1::Accounts::BaseControll
                 outreach_on weekdays_only goal goal_mode appointment_services reply_wait appointment_type_id appointment_offer
                 offer_count price_mode photos_mode no_match units_too price_flow qualify_handoff closing_message handoff_message
                 discard_message case_message identify contact_time pass_when after_handoff
-                canned_mode].freeze
+                canned_mode attend_mode offer_steps farewell_message].freeze
   # 2026-12-15 (Seminuevos Valera): «¿Lo pasa a una persona?» (qualify_handoff), «Qué hace al calificar» (qualify_actions),
   # los mensajes finales y «si no se sabe de qué empresa es» (identify) tampoco estaban y se perdían al guardar.
   # 2026-12-08: «Cómo ofrece», el Inventario (units_too, unit_type_ids) y Precios y cotización (price_flow) no estaban

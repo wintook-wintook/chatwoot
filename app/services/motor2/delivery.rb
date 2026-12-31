@@ -6,10 +6,10 @@
 module Motor2::Delivery
   module_function
 
-  def send_reply(tracking, conversation, text, trace: nil, attachments: [])
+  def send_reply(tracking, conversation, text, trace: nil, attachments: [], exact: false) # rubocop:disable Metrics/ParameterLists
     return if text.blank? && attachments.empty?
 
-    text = formatted(tracking, conversation, text.to_s)
+    text = formatted(tracking, conversation, text.to_s) unless exact # la despedida o el contacto de la empresa, tal cual
     params = { content: ContactTrackings::Signature.apply(text.to_s, tracking), private: false,
                ai_agent: ContactTrackings::AgentIdentity.for(tracking.tracking_template) }
     params[:attachments] = attachments if attachments.any?

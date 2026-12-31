@@ -28,6 +28,7 @@ import AgentBusiness from './AgentBusiness.vue';
 import FollowUpPlan from './FollowUpPlan.vue';
 import PriceQuote, { flowOf, settingsFor } from './PriceQuote.vue';
 import ProspectAdvisor from './ProspectAdvisor.vue';
+import ProspectInform from './ProspectInform.vue';
 import QuoteFollow from './QuoteFollow.vue';
 import TemplateEye from './TemplateEye.vue';
 import UnitTypesAPI from 'dashboard/api/unitTypes';
@@ -156,6 +157,10 @@ const blank = kind => ({
     pass_when: '',
     after_handoff: '',
     canned_mode: '', // exact = manda las predefinidas tal cual
+    // Atender sin calificar (ProspectInform): vacío = como siempre.
+    attend_mode: '',
+    offer_steps: '',
+    farewell_message: '',
     // Si deja de contestar (Motor2::FollowUp): recordatorios en 24 h y plantillas después.
     follow_up: { nudges: 2, templates: [], template_days: 2 },
     // Recordatorio de la cita y «¿otro horario?» si no llegó (Motor2::AppointmentNotice).
@@ -179,6 +184,7 @@ export default {
     FollowUpPlan,
     PriceQuote,
     ProspectAdvisor,
+    ProspectInform,
     QuoteFollow,
     TemplateEye,
     AgentVoice,
@@ -1103,79 +1109,82 @@ export default {
 
           <!-- 4 · Qué le preguntas -->
           <template v-if="step === 'questions'">
-            <div class="flex items-center gap-2">
-              <woot-button
-                size="small"
-                variant="smooth"
-                icon="wand"
-                :is-loading="suggesting"
-                @click="suggestQuestions"
+            <ProspectInform v-model="form.settings" part="mode" />
+            <template v-if="form.settings.attend_mode !== 'inform'">
+              <div class="flex items-center gap-2">
+                <woot-button
+                  size="small"
+                  variant="smooth"
+                  icon="wand"
+                  :is-loading="suggesting"
+                  @click="suggestQuestions"
+                >
+                  {{ t('QUESTIONS_LIST.SUGGEST') }}
+                </woot-button>
+                <span class="text-xs text-slate-500">{{
+                  t('QUESTIONS_LIST.SUGGEST_HINT')
+                }}</span>
+              </div>
+              <div
+                v-for="(q, i) in form.settings.question_list"
+                :key="i"
+                class="flex items-center gap-2"
               >
-                {{ t('QUESTIONS_LIST.SUGGEST') }}
-              </woot-button>
-              <span class="text-xs text-slate-500">{{
-                t('QUESTIONS_LIST.SUGGEST_HINT')
-              }}</span>
-            </div>
-            <div
-              v-for="(q, i) in form.settings.question_list"
-              :key="i"
-              class="flex items-center gap-2"
-            >
-              <span class="w-5 text-xs text-right shrink-0 text-slate-500">{{
-                t('QUESTIONS_LIST.NUMBER', { n: i + 1 })
-              }}</span>
-              <input
-                v-model="q.text"
-                type="text"
-                maxlength="300"
-                class="flex-1 !mb-0 h-8 text-sm"
-                :placeholder="t('QUESTIONS_LIST.PLACEHOLDER')"
-              />
+                <span class="w-5 text-xs text-right shrink-0 text-slate-500">{{
+                  t('QUESTIONS_LIST.NUMBER', { n: i + 1 })
+                }}</span>
+                <input
+                  v-model="q.text"
+                  type="text"
+                  maxlength="300"
+                  class="flex-1 !mb-0 h-8 text-sm"
+                  :placeholder="t('QUESTIONS_LIST.PLACEHOLDER')"
+                />
+                <button
+                  type="button"
+                  class="px-1 text-slate-400 hover:text-slate-700 disabled:opacity-30"
+                  :title="t('QUESTIONS_LIST.UP')"
+                  :disabled="i === 0"
+                  @click="moveQuestion(i, -1)"
+                >
+                  <fluent-icon icon="chevron-up" size="14" />
+                </button>
+                <button
+                  type="button"
+                  class="px-1 text-slate-400 hover:text-slate-700 disabled:opacity-30"
+                  :title="t('QUESTIONS_LIST.DOWN')"
+                  :disabled="i === form.settings.question_list.length - 1"
+                  @click="moveQuestion(i, 1)"
+                >
+                  <fluent-icon icon="chevron-down" size="14" />
+                </button>
+                <button
+                  type="button"
+                  class="px-1 text-slate-400 hover:text-red-600"
+                  :title="t('QUESTIONS_LIST.REMOVE')"
+                  @click="removeQuestion(i)"
+                >
+                  <fluent-icon icon="dismiss" size="14" />
+                </button>
+              </div>
+              <p
+                v-if="!form.settings.question_list.length"
+                class="m-0 text-xs text-amber-700"
+              >
+                {{ t('QUESTIONS_LIST.EMPTY') }}
+              </p>
               <button
+                v-if="canAddQuestion"
                 type="button"
-                class="px-1 text-slate-400 hover:text-slate-700 disabled:opacity-30"
-                :title="t('QUESTIONS_LIST.UP')"
-                :disabled="i === 0"
-                @click="moveQuestion(i, -1)"
+                class="self-start text-xs text-woot-600 hover:underline"
+                @click="addQuestion"
               >
-                <fluent-icon icon="chevron-up" size="14" />
+                {{ t('QUESTIONS_LIST.ADD') }}
               </button>
-              <button
-                type="button"
-                class="px-1 text-slate-400 hover:text-slate-700 disabled:opacity-30"
-                :title="t('QUESTIONS_LIST.DOWN')"
-                :disabled="i === form.settings.question_list.length - 1"
-                @click="moveQuestion(i, 1)"
-              >
-                <fluent-icon icon="chevron-down" size="14" />
-              </button>
-              <button
-                type="button"
-                class="px-1 text-slate-400 hover:text-red-600"
-                :title="t('QUESTIONS_LIST.REMOVE')"
-                @click="removeQuestion(i)"
-              >
-                <fluent-icon icon="dismiss" size="14" />
-              </button>
-            </div>
-            <p
-              v-if="!form.settings.question_list.length"
-              class="m-0 text-xs text-amber-700"
-            >
-              {{ t('QUESTIONS_LIST.EMPTY') }}
-            </p>
-            <button
-              v-if="canAddQuestion"
-              type="button"
-              class="self-start text-xs text-woot-600 hover:underline"
-              @click="addQuestion"
-            >
-              {{ t('QUESTIONS_LIST.ADD') }}
-            </button>
-            <p class="m-0 text-xs text-slate-500">
-              {{ t('QUESTIONS_LIST.SMART') }}
-            </p>
+              <p class="m-0 text-xs text-slate-500">
+                {{ t('QUESTIONS_LIST.SMART') }}
+              </p>
+            </template>
           </template>
 
           <!-- 5 · Cómo platica: dudas, lo que no encuentra y lo que no es del negocio -->
@@ -1235,6 +1244,7 @@ export default {
                 </span>
               </label>
             </fieldset>
+            <ProspectInform v-model="form.settings" part="farewell" />
           </template>
 
           <!-- 6 · Cuándo califica y cuándo no -->
@@ -1307,6 +1317,7 @@ export default {
               :sheet-faq="priceSheetFaq"
               @goFollow="go('follow')"
             />
+            <ProspectInform v-model="form.settings" part="offers" />
           </template>
 
           <!-- Seguimiento: si deja de contestar (Motor2::FollowUp), con su línea de tiempo -->

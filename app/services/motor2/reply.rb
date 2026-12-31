@@ -179,7 +179,8 @@ class Motor2::Reply
   end
 
   def send_with_files(result, text)
-    Motor2::Delivery.send_reply(@tracking, @conversation, text, trace: result.trace, attachments: result.attachments.pluck(:signed_id))
+    Motor2::Delivery.send_reply(@tracking, @conversation, text, trace: result.trace, attachments: result.attachments.pluck(:signed_id),
+                                                                exact: result.exact == true)
     state.files_sent.concat(result.attachments.pluck(:id)).uniq!
     save_state
   end

@@ -19,15 +19,15 @@ class Motor2::Skills::Files < Motor2::Skills::Base
   def on? = askable.any? || topic_rules.any?
 
   def tools
-    return [] if askable.empty?
+    return [] if offered.empty?
 
     [fn('enviar_archivo', "Manda un archivo al cliente cuando lo pida o le sirva: #{catalog_text}.",
-        { nombre: { type: 'string', enum: askable }, reenviar: { type: 'boolean', description: 'Solo si pide que se lo mandes otra vez' } },
+        { nombre: { type: 'string', enum: offered }, reenviar: { type: 'boolean', description: 'Solo si pide que se lo mandes otra vez' } },
         %w[nombre])]
   end
 
   def instructions
-    return '' if askable.empty?
+    return '' if offered.empty?
 
     '- Archivos: mándalos con enviar_archivo (no escribas «te envío la foto» sin usarla). No ves lo que hay dentro: ' \
       'de un archivo di solo lo que dice su descripción. Máximo 2 por mensaje.'
@@ -35,7 +35,7 @@ class Motor2::Skills::Files < Motor2::Skills::Base
 
   def call(_name, args)
     name = args['nombre'].to_s
-    return { error: "No hay un archivo «#{name}»." } unless askable.include?(name)
+    return { error: "No hay un archivo «#{name}»." } unless offered.include?(name)
     return { error: 'Pidió la foto de una unidad: ese archivo no es de ella (usa ver_unidad; si no tiene fotos, díselo).' } if unit_photo?
     return { ya_enviado: true, nota: 'Ya se lo mandaste: dile que está arriba en la plática.' } if sent?(name) && !args['reenviar']
     return { error: "Ya van #{MAX_PER_MESSAGE} en este mensaje: manda los demás después si los pide." } if full?
@@ -107,10 +107,16 @@ class Motor2::Skills::Files < Motor2::Skills::Base
     @askable ||= self.class.with_rule(config, 'ask', config.attachments)
   end
 
+  # Los que escoge el modelo: las imágenes de las ofertas por pasos las manda el código (Motor2::Skills::OfferSteps).
+  def offered
+    steps = @turn.find_skill('offer_steps')
+    steps ? askable.reject { |name| steps.owns_file?(name) } : askable
+  end
+
   # «folleto (los 3 paquetes y sus precios), mapa (cómo llegar al evento)»
   def catalog_text
     rules = config.file_rules
-    askable.map { |name| [name, rules.dig(name, 'about').presence].compact.then { |n, a| a ? "#{n} (#{a})" : n } }.join(', ')
+    offered.map { |name| [name, rules.dig(name, 'about').presence].compact.then { |n, a| a ? "#{n} (#{a})" : n } }.join(', ')
   end
 
   def full? = @turn.attachments.size >= MAX_PER_MESSAGE

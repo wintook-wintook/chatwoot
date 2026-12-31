@@ -22,11 +22,19 @@ class Motor2::Skills::Finish < Motor2::Skills::Base
   def tools
     return [] if state['passed']
 
+    tools = ending_tools
+    # Con despedida propia de la empresa no se descarta: la conversación queda abierta (Motor2::Functions::ProspectInform).
+    config.function.try(:discards?) == false ? tools.reject { |t| name_of(t) == 'descartar' } : tools
+  end
+
+  def ending_tools
     done = fn('objetivo_cumplido', 'Ya se logró el objetivo del agente. Después escribe solo el mensaje final.',
               { resumen: STR }, %w[resumen])
     discard = fn('descartar', 'No le interesa o no es para nosotros. Después escribe solo la despedida.',
                  { motivo: STR }, %w[motivo])
-    config.skill_on?(:qualify) ? [discard] : [done, discard]
+    return [discard] if config.skill_on?(:qualify) || config.function.try(:informs?) # el que solo informa no «cumple» y termina
+
+    [done, discard]
   end
 
   def call(name, args)
