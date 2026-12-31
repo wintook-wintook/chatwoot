@@ -62,6 +62,18 @@ module PortalHelper
     ChatwootMarkdownRenderer.new(content).render_markdown_to_plain_text
   end
 
+  # El contenido para quien lo lee: las guías de Dali traen códigos entre corchetes que son para Dali. En una lista, los títulos de las
+  # guías se leen una sola vez.
+  # rubocop:disable Rails/HelperInstanceVariable
+  def article_text(article, plain: false)
+    return article.content unless article.dali_guide?
+
+    @guide_marks ||= {}
+    @guide_marks[article.portal_id] ||= PortalCommunity::GuideMarks.new(article.portal)
+    @guide_marks[article.portal_id].call(article.content, plain: plain)
+  end
+  # rubocop:enable Rails/HelperInstanceVariable
+
   def thumbnail_bg_color(username)
     colors = ['#6D95BA', '#A4C3C3', '#E19191']
     return colors.sample if username.blank?
