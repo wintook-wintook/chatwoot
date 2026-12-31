@@ -12,7 +12,26 @@ class SupportChannelInbox < ApplicationRecord
   # Se llama con cada mensaje que entra al sistema: una sola consulta por índice.
   def self.on?(inbox_id) = inbox_id.present? && on.exists?(inbox_id: inbox_id)
 
+  # A dónde mandar el código: solo las bandejas donde Dali sí contesta ahora.
+  def self.targets = on.includes(inbox: :channel).order(:id).select { |row| DaliChannels.ready?(row.inbox) }.map(&:target)
+
+  # { channel:, name:, url: }; url: nil si el canal no tiene una liga para escribirle.
+  def target
+    channel = SupportChannelLink.channel_name(inbox)
+    name, url = address(channel)
+    { channel: channel, name: name || inbox.name, url: url }
+  end
+
   private
+
+  def address(channel)
+    if channel == 'Telegram' && inbox.channel.bot_name.present?
+      ["@#{inbox.channel.bot_name}", "https://t.me/#{inbox.channel.bot_name}"]
+    elsif channel == 'WhatsApp'
+      digits = inbox.channel.phone_number.to_s.delete('^0-9')
+      ["+#{digits}", "https://wa.me/#{digits}"] if digits.present?
+    end
+  end
 
   def inbox_allowed
     return if inbox.nil?

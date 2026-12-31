@@ -224,6 +224,7 @@ en:
       chat_channels_help: 'Ask from your WhatsApp or Telegram. To confirm it is you, get a code and send it through that channel.'
       chat_channels_get: 'Get code'
       chat_channels_send: 'Send this message. It works once and lasts %{minutes} minutes:'
+      chat_channels_to: 'Send it to:'
       chat_channels_warn: 'Do not share it: whoever sends it will be able to see your account.'
       chat_channels_copy: 'Copy'
       chat_channels_copied: 'Copied'

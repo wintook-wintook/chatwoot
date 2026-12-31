@@ -1,7 +1,7 @@
 # Dali Soporte por canales · C1 (docs/dali_soporte_canales_plan.md §3): «Usar Dali en tus canales» del chat del Centro de ayuda. Solo con
 # la sesión del panel y cada quien los suyos.
 #   GET    /hc/:slug/chat/channels        → { enabled, links }
-#   POST   /hc/:slug/chat/channels/code   → { code, minutes }
+#   POST   /hc/:slug/chat/channels/code   → { code, minutes, targets }  targets: a dónde mandarlo (SupportChannelInbox.targets)
 #   DELETE /hc/:slug/chat/channels/:id    desvincula
 class Public::Api::V1::Portals::ChatChannelsController < Public::Api::V1::Portals::ChatsController
   before_action :require_support_user
@@ -17,7 +17,7 @@ class Public::Api::V1::Portals::ChatChannelsController < Public::Api::V1::Portal
     code = PortalCommunity::ChannelLinker.issue(support_user)
     return render(json: { error: 'too_many' }, status: :too_many_requests) if code.nil?
 
-    render json: { code: code, minutes: PortalCommunity::ChannelLinker::TTL.in_minutes.to_i }
+    render json: { code: code, minutes: PortalCommunity::ChannelLinker::TTL.in_minutes.to_i, targets: SupportChannelInbox.targets }
   end
 
   def destroy

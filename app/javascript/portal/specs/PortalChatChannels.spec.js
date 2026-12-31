@@ -66,6 +66,26 @@ describe('PortalChatChannels', () => {
     expect(wrapper.findAll(byTest('-link')).length).toBe(1);
   });
 
+  it('dice a dónde mandar el código, con liga si el canal la tiene', async () => {
+    CommunityAPI.channelCode.mockResolvedValue({
+      data: {
+        code: 'DALI ABCD-2345',
+        minutes: 10,
+        targets: [
+          { channel: 'Telegram', name: '@bot', url: 'https://t.me/bot' },
+          { channel: 'Messenger', name: 'Soporte', url: null },
+        ],
+      },
+    });
+    await open({ enabled: true, links: [] });
+    await wrapper.find(byTest('-get')).trigger('click');
+    await settle();
+    const targets = wrapper.findAll(byTest('-target'));
+    expect(targets.at(0).find('a').attributes('href')).toBe('https://t.me/bot');
+    expect(targets.at(1).text()).toContain('Soporte');
+    expect(targets.at(1).find('a').exists()).toBe(false);
+  });
+
   it('pregunta antes de desvincular', async () => {
     CommunityAPI.unlinkChannel.mockResolvedValue({});
     await open({ enabled: true, links: [LINK] });

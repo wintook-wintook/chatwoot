@@ -276,5 +276,10 @@ Un bot de Telegram y un número de WhatsApp de prueba en la cuenta de Kontrolya,
 - **Tope de quien no está vinculado:** se configura en Centro de ayuda › portal de Dali › Comunidad › Límites (`questions_per_guest`, 10 de inicio,
   de 1 a 100). Antes estaba fijo en 5.
 - **Falta:** la parte vinculada (código, revisión de la cuenta, pasar a una persona), la guía para clientes y WhatsApp.
+- **Guía para clientes (31/12/2026), hecha:** `config/assistant/guides/dali_telegram.md`, «Usa Dali desde Telegram». Se publica sola la madrugada
+  siguiente al despliegue. No nombra el bot de pruebas ni cómo activarlo: eso es solo de la cuenta de Kontrolya.
+- **Hueco encontrado al escribirla:** la pantalla da el código, pero no decía a qué bot o número mandarlo. **Corregido (31/12/2026):** debajo del código sale
+  «Mándalo a:» con cada canal donde Dali contesta y su liga (`SupportChannelInbox.targets`); Telegram y WhatsApp la tienen, los demás enseñan el nombre.
+- **Estado al 31/12/2026:** bandeja 7 activa y sin errores de Telegram; 0 usuarios vinculados; 60 pruebas de canales, sin fallas.
 - **WhatsApp:** los términos de Meta (cláusula 4.7, modificados el 23/09/2026) prohíben ofrecer un asistente de IA como función principal; no
   mencionan el soporte a clientes propios. Meta decide a su criterio.
