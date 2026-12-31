@@ -466,3 +466,13 @@ US$0.93 de US$1.20. `BENCH_SET=6`, `platica_casos_6.rb`, corrida `t6a`: las 3 de
 - Si un tercero deja de mandarnos mensajes sin dar error, solo se nota porque dejan de llegar.
 - Dali no puede entrar a la cuenta de correo del cliente ni a su hosting.
 - Quedan fuera: avisar al cliente antes de que pregunte, el modo interno para revisar cualquier empresa y qué cambió en el código.
+
+### Tercera medición (31/12/2026) · rama `fix/dali_medicion_agentes`
+Tres casos, US$0.16 (`BENCH_SET=7`): `gmail_contrasena` y `agentes_en_ejecucion` bien; `wa_plantillas` volvió a fallar. Dos causas, corregidas:
+
+1. **No revisaba el canal.** La IA eligió las reglas de campañas (`module_rules`), que salieron bien, y la restricción está en el canal. Ahora, pida la revisión que pida, si no encontró nada y se sabe de cuál bandeja habla, el sistema también revisa el canal (`Assistant::SupportChannelHints#support_channel_too?`). No aplica a conectar un correo, permisos, visibilidad ni accesos.
+2. **La investigación lo vio y no se lo dijo a la persona.** Si no confirma la causa pero cita algo que una revisión encontró mal, lo cuenta: «Encontré esto, que puede tener que ver: …», y lo pasa igual a una persona. El texto es de la revisión, no del modelo, en la hora de la empresa (`Support::Investigator::LocalTimes`). No se cuenta si apunta a algo nuestro.
+
+**Nueva medición de `wa_plantillas`, US$0.28:** el punto 2 funcionó en las dos corridas que terminaron. Con el punto 1, Dali dio la restricción y su fecha en la primera respuesta, y no la negó al «Sigue igual». El tercer mensaje no se midió: se alcanzó el tope de gasto.
+
+El banco anota qué revisiones pidió la IA (`checks`) y tiene `BENCH_TALK_ONLY=1` para medir solo lo que contesta Dali.

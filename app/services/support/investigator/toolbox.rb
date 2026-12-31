@@ -76,7 +76,7 @@ class Support::Investigator::Toolbox
   end
 
   def dali = @dali ||= Support::Investigator::DaliChecks.new(@account, @investigation.reported, admin_fallback: !@investigation.from_chat?)
-  delegate :codes_read, :problems_read, to: :dali
+  delegate :codes_read, :problems_read, :problem_texts, to: :dali
 
   # ¿Leyó algo de un agente? Entonces «es del código» pide haber revisado su mensaje (Support::Investigator::Verdict).
   def agent_read? = @agent_read == true

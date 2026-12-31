@@ -24,6 +24,7 @@ class Support::Investigator::Note
   def live? = @proofs.any? { |proof| proof['revision'].to_s.start_with?('channel.') && @toolbox.problems_read.include?(proof['revision']) }
   # Los hallazgos de la revisión de Dali que cita y que están mal.
   def confirmed_codes = @proofs.pluck('revision').compact.uniq.select { |code| @toolbox.problems_read.include?(code) }
+  def confirmed_texts = @toolbox.problem_texts.values_at(*confirmed_codes)
   delegate :old_version?, :refused, to: :@verdict
 
   def to_s

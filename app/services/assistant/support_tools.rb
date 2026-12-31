@@ -32,7 +32,7 @@ module Assistant::SupportTools
     return { result: { error: "Di qué revisar: #{SUPPORT_CHECKS.join(', ')}." } } if checks.empty?
 
     session = support_session(args)
-    reports = checks.map { |check| support_run(check, args) }
+    reports = support_run_all(checks, args)
     reports.grep(Support::Report).each { |report| session.record!(report) && support_reports.push(report) }
     fixes = support_fix_proposals(reports, session)
     { result: support_check_result(session, reports, args, fixes), suggestions: support_suggestions(reports, args), proposals: fixes }

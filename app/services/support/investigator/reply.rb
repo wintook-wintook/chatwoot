@@ -15,6 +15,9 @@ class Support::Investigator::Reply
   PROVEN = %w[configuracion conocimiento esperado].freeze
   NOTHING_TO_FIX = %w[esperado].freeze # «Ya quedó» no aplica
   DISCARDED_MAX = 3
+  # Lo encontrado no se cuenta si apunta a algo nuestro (codigo, limite, ia): lo dice una persona.
+  MAY_TELL = %w[sin_confirmar proveedor configuracion conocimiento esperado].freeze
+  FOUND_MAX = 2
 
   def initialize(investigation)
     @investigation = investigation
@@ -100,7 +103,17 @@ class Support::Investigator::Reply
     Answer.new('person', "#{reason} #{t(@place == :channel ? :passed_channel : :passed, email: @session.user&.email)}", ticket)
   end
 
-  def reason = t(@late ? :late : :no_cause)
+  def reason = @late ? t(:late) : [t(:no_cause), found].compact.join(' ')
+
+  # No confirmó la causa, pero una revisión sí encontró algo mal y lo cita: se dice, sin darlo por seguro. El texto es de la revisión.
+  def found
+    return unless @investigation.status == 'finished' && MAY_TELL.include?(@investigation.verdict)
+
+    texts = @found['encontrado'].to_a.filter_map { |text| Support::Investigator::ClientText.safe(local_times(text)) }
+    t(:found, items: texts.first(FOUND_MAX).join(' ')) if texts.any?
+  end
+
+  def local_times(text) = Support::Investigator::LocalTimes.call(text, @session.account)
 
   # Si ya tenía caso no hay nada que preguntar. El «sí» lo atiende PortalCommunity::HumanHandoff, que es quien conoce estos botones.
   def asks_first? = @session.open? && portal.deep_review['no_cause'] == 'ask' && handoff.available?

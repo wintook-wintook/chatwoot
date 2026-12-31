@@ -996,6 +996,7 @@ en:
         discarded: 'I also checked this and it is not the cause: %{items}.'
         about: 'About what you asked before («%{problem}»):'
         no_cause: 'I looked into it in depth and could not confirm the cause.'
+        found: 'I found this, which may be related: %{items}'
         likely: 'I looked into it in depth and this is the most likely cause:'
         late: 'Looking into it in depth is taking longer than usual.'
         passed: 'I passed it to someone on the team with everything I already checked. They will write to you at %{email}.'
