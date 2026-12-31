@@ -77,6 +77,21 @@ RSpec.describe Support::Investigator::Reply do
     expect(reply('proveedor', confidence: 'media', en_vivo: true, hallazgos: ['channel.x']).kind).to eq('person')
   end
 
+  # Tercera medición: Meta había restringido la cuenta, la investigación lo vio y al cliente solo se le dijo «no pude confirmar».
+  it 'sin causa confirmada, cuenta lo que la revisión sí encontró, sin darlo por seguro y en la hora de la empresa' do
+    stub_const('SupportInvestigation::CHAT_PER_PERSON', 9)
+    create(:inbox, account: company, timezone: 'America/Mexico_City')
+    seen = ['Meta restringió la cuenta (31/12 a las 02:30). No puede mandar plantillas (hasta el 04/01 a las 17:58).']
+    answer = reply('sin_confirmar', confidence: 'sin_causa', encontrado: seen)
+    expect(answer).to have_attributes(kind: 'person', ticket: be_present)
+    expect(answer.content).to include('no pude confirmar la causa. Encontré esto, que puede tener que ver:',
+                                      'Meta restringió la cuenta (30/12 a las 20:30)',
+                                      'hasta el 04/01 a las 11:58', 'una persona del equipo')
+    other = -> { SupportSession.open!(account: company, user: asker, problem: 'no sale') }
+    expect(reply('codigo', session: other.call, encontrado: seen).content).not_to include('restringió')
+    expect(reply('sin_confirmar', session: other.call, encontrado: ['Falló app/models/x.rb']).content).not_to match(/Encontré|x\.rb/)
+  end
+
   it 'también con seguridad media, si la IA no siguió la indicación, si el texto no se puede mandar o si no terminó' do
     stub_const('SupportInvestigation::CHAT_PER_PERSON', 9)
     build = -> { SupportSession.open!(account: company, user: asker, problem: 'no agenda') }

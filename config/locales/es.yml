@@ -981,6 +981,7 @@ es:
         discarded: 'También revisé esto y no es la causa: %{items}.'
         about: 'Sobre lo que preguntaste antes («%{problem}»):'
         no_cause: 'Lo revisé a fondo y no pude confirmar la causa.'
+        found: 'Encontré esto, que puede tener que ver: %{items}'
         likely: 'Lo revisé a fondo y lo más probable es esto:'
         late: 'Revisarlo a fondo está tardando más de lo normal.'
         passed: 'Se lo pasé a una persona del equipo con todo lo que ya revisé. Te escribe a %{email}.'

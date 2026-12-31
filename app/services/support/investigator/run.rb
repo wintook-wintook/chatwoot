@@ -44,7 +44,7 @@ class Support::Investigator::Run
     text = Support::Escalation.in_portal_locale { note.to_s }
     kept = @result.slice('causa', 'que_hacer', 'descartado', 'para_el_cliente')
     kept = kept.merge('nota' => text, 'linea' => note.code_line, 'error' => note.error&.id, 'en_vivo' => note.live?,
-                      'version_anterior' => note.old_version?, 'hallazgos' => note.confirmed_codes)
+                      'version_anterior' => note.old_version?, 'hallazgos' => note.confirmed_codes, 'encontrado' => note.confirmed_texts)
     # Pudo haber pasado ya a una persona por tardar (Support::Investigator::Delivery): eso no se pierde.
     @investigation.with_lock do
       @investigation.finish!(confidence: note.confidence, verdict: note.verdict, result: @investigation.result.to_h.merge(kept.compact))

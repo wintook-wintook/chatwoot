@@ -12,15 +12,17 @@ class Support::Investigator::DaliChecks
                                                  .dig(:function, :parameters, :properties).except(:checks, :problem, :session_id).freeze
   UTC = ActiveSupport::TimeZone['UTC'] # como todo lo demás que lee el investigador
 
-  # problems_read: los que además están mal (warn o fail)
-  attr_reader :codes_read, :problems_read
+  # problems_read: los que además están mal (warn o fail); problem_texts: cómo lo dice la revisión, con sus horas en UTC
+  attr_reader :codes_read, :problem_texts
+
+  def problems_read = @problem_texts.keys.to_set
 
   def initialize(account, session, admin_fallback: true)
     @account = account
     @session = session
     @admin_fallback = admin_fallback
     @codes_read = Set.new
-    @problems_read = Set.new
+    @problem_texts = {}
   end
 
   def call(revision:, **args)
@@ -56,7 +58,10 @@ class Support::Investigator::DaliChecks
     return if finding['status'] == 'unknown' || finding['code'].end_with?('.overview')
 
     @codes_read << finding['code']
-    @problems_read << finding['code'] if Support::Finding::PROBLEMS.include?(finding['status'])
+    return unless Support::Finding::PROBLEMS.include?(finding['status'])
+
+    said = finding.values_at('title', 'detail', 'action').compact_blank
+    @problem_texts[finding['code']] ||= said.map { |text| "#{text.delete_suffix('.')}." }.join(' ')
   end
 
   def tools

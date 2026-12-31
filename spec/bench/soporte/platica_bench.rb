@@ -1,9 +1,10 @@
 require 'rails_helper'
-require_relative ['platica_casos', ENV['BENCH_SET'].presence].compact.join('_') # BENCH_SET: 2 a 6
+require_relative ['platica_casos', ENV['BENCH_SET'].presence].compact.join('_') # BENCH_SET: 2 a 7
 
 # Banco «Dali investiga en la plática» · I6: el recorrido completo del chat (Dali, investigación y la respuesta que llega). No es *_spec.
 #   Ensayar (IA simulada, no gasta):  rspec spec/bench/soporte/platica_bench.rb
 #   Medir (GASTA, ~US$1 a 1.50):      BENCH_KEY=… BENCH_RUN=… BENCH_CASES=… rspec spec/bench/soporte/platica_bench.rb
+# BENCH_TALK_ONLY=1: solo lo que contesta Dali, sin la investigación (barato).
 # Resultados en tmp/soporte_bench/platica-<corrida>.jsonl. BENCH_MAX_USD (2 por omisión) es de toda la corrida: antes de cada llamada se
 # compara lo gastado, más lo que podría costar esa llamada. Uno a la vez: comparten el candado de los topes y el portal.
 module PlaticaBench
@@ -225,7 +226,8 @@ RSpec.describe 'Banco plática' do # rubocop:disable RSpec/DescribeClass, RSpec/
                        e.payload['content']
                      end.join("\n")}"
     end
-    { id: id, want: item[:want], truth: item[:truth], said: said, seconds: times, usd: PlaticaBench.spent, leak: item[:secret] && said.grep(/\ADALI/).join.include?(item[:secret]),
+    checks = SupportSession.where(account: account).order(:id).flat_map { |s| s.checks.map { |c| c.values_at('check', 'target', 'status').join(' · ') } }
+    { id: id, checks: checks, want: item[:want], truth: item[:truth], said: said, seconds: times, usd: PlaticaBench.spent, leak: item[:secret] && said.grep(/\ADALI/).join.include?(item[:secret]),
       found: SupportSession.where(account: account).flat_map do |s|
                s.findings.reject do |f|
                  f['status'] == 'ok'
@@ -250,7 +252,7 @@ RSpec.describe 'Banco plática' do # rubocop:disable RSpec/DescribeClass, RSpec/
         started = Time.current
         converse(chat, user, item)
         talked = Time.current
-        Support::InvestigateJob.perform_now(pending) if pending
+        Support::InvestigateJob.perform_now(pending) if pending && ENV['BENCH_TALK_ONLY'].blank?
         times = { dali: (talked - started).round, investigador: (Time.current - talked).round }
         row = report(item[:id], item, chat, times)
         File.open(PlaticaBench.file('.jsonl'), 'a') { |out| out.puts(row.to_json) }

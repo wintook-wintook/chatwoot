@@ -52,6 +52,23 @@ RSpec.describe Assistant::SupportTools do
     expect(look.call('mi correo no lee')).to eq('Tus bandejas')
   end
 
+  # Tercera medición: «mis plantillas ya no salen por whatsapp» solo revisó las reglas de campañas.
+  it 'si lo que sale no explica nada y se sabe cuál canal es, también revisa el canal' do
+    create(:channel_email, account: account).inbox.update!(name: 'Soporte')
+    look = lambda { |question, args = {}|
+      tools.turn = { question: question }
+      run('support_check', { 'checks' => ['message'] }.merge(args))[:result][:reports].pluck('check')
+    }
+    expect(look.call('mis avisos ya no salen por correo')).to eq(%w[message channel])
+    expect(look.call('mis avisos ya no salen por correo', 'checks' => ['module_rules'], 'rules_module' => 'tickets').last).to eq('channel')
+    expect(look.call('quiero conectar mi correo', 'checks' => ['email_setup'])).not_to include('channel')
+    expect(look.call('mis avisos ya no salen')).to eq(%w[message])
+    expect(look.call('mis avisos ya no salen por correo', 'inbox' => 'no existe')).to eq(%w[message])
+    talk = create(:conversation, account: account, inbox: Inbox.find_by(name: 'Soporte'))
+    create(:message, account: account, conversation: talk, inbox: talk.inbox, message_type: :outgoing, status: :failed, external_error: 'x')
+    expect(look.call('mis avisos ya no salen por correo')).to eq(%w[message])
+  end
+
   # docs/soporte_eficiente_plan.md F4: rechazaba justo la bandeja que no ve.
   describe 'permission: la bandeja que no ve' do
     let(:agent) { create(:user, account: account, role: :agent) }
