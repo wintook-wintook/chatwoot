@@ -92,7 +92,7 @@ el catálogo `error_catalog.yml` no tiene ninguno de correo.
 - Revisión nueva `email_setup`: con el correo, dice de quién es, si hay botón, qué datos van, qué se hace antes y cómo probarlo. Reconoce Google, Microsoft, Yahoo e iCloud (`config/support/email_providers.yml`); en un dominio propio consulta el DNS público, y solo se manda el dominio.
 - Al proveedor que no reconoce **no le inventa el servidor**: dice qué pedir.
 - Si alguien escribe su contraseña en el chat, Dali no la usa y le dice que la cambie.
-- Guía nueva «Conecta tu correo» (`config/assistant/guides/conectar_correo.md`). **Falta publicarla** en el Centro de ayuda.
+- Guía nueva «Conecta tu correo» (`config/assistant/guides/conectar_correo.md`). Se publica sola cada madrugada con todas las demás (`Assistant::PublishGuidesJob`).
 - **Límite:** en develop Microsoft no está activado; Dali propone reenviar el correo mientras se pide.
 - **Cómo pedírselo a Dali:** «Quiero conectar ventas@miempresa.com».
 
