@@ -86,7 +86,15 @@ module Motor2::ProspectPolish
   end
 
   # [[liga, palabras que la anteceden]] de las predefinidas que encontró en este turno.
-  def company_links = canned_rows.flat_map { |row| links_of(row['informacion'].to_s) }
+  def company_links = canned_rows.reject { |row| price_only?(row) || other_option?(row) }.flat_map { |row| links_of(row['informacion'].to_s) }
+
+  # Con precio y ofertas por pasos, la liga de la ficha no se agrega sola al dar el precio: va con la oferta o si la pide.
+  WANTS_LINK = /\b(ligas?|links?|enlaces?|inscrib\w*|inscripci[oó]n|registr\w*|comprar|apartar|pagar)\b/i
+
+  def price_only?(row) = find_skill('offer_steps')&.sheet?(row['codigo']) && !@last_customer.to_s.match?(WANTS_LINK)
+
+  # Con ofertas por pasos se sabe de cuál opción se habla: la liga de otra no va.
+  def other_option?(row) = find_skill('offer_steps')&.other_option?(row['codigo'])
 
   def canned_rows
     Array(@evidence).grep(/\ARespuestas predefinidas: \[/).flat_map do |found|

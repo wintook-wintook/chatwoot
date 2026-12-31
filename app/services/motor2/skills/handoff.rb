@@ -11,7 +11,7 @@ class Motor2::Skills::Handoff < Motor2::Skills::Base
   def self.key = 'handoff'
 
   def tools
-    return [] if area_channels? || passed?
+    return [] if area_channels? || passed? || shares_contact?
 
     props = { motivo: STR }
     props[:temperatura] = Motor2::Skills::Qualify::TEMPERATURE if config.skill_on?(:qualify)
@@ -20,7 +20,7 @@ class Motor2::Skills::Handoff < Motor2::Skills::Base
   end
 
   def instructions
-    return '' if passed?
+    return '' if passed? || shares_contact? # solo da el contacto (Motor2::Functions::ProspectInform)
 
     "- Pasa a una persona (pasar_a_humano) cuando: #{when_text}."
   end
@@ -58,6 +58,8 @@ class Motor2::Skills::Handoff < Motor2::Skills::Base
 
   # Ya lo pasó y sigue contestando (Motor2::Skills::QualifyPass): no se pasa dos veces.
   def passed? = state['passed'].present?
+
+  def shares_contact? = config.function.respond_to?(:shares_contact?) && config.function.shares_contact?
 
   # Una función puede pedir que, antes de pasarlo, revise lo que escribió la empresa (una vez por mensaje).
   def read_again

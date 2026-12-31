@@ -12,7 +12,7 @@
 #      Instagram Meta no deja escribir libre después de 24 h, así que ahí termina;
 #   3. si nunca contesta (sin plantillas): al final de las 24 h, finish! deja la etiqueta (sin-respuesta o, si se le
 #      dio una solución en clientes, resuelto-sin-confirmar) y, en clientes a medio caso, lo pasa al equipo del área.
-# Solo si el agente quedó esperando algo (su mensaje pregunta u ofrece RESUELTO / ESCALAR). Si contesta, todo vuelve
+# Solo si el agente quedó esperando algo (su mensaje pregunta u ofrece RESUELTO / ESCALAR) o si solo informa (#informs?). Si contesta, todo vuelve
 # a empezar desde su nuevo mensaje; si ya terminó (calificado, pasado…) no se le busca; si contesta después del
 # último toque, el agente lo retoma (revive!).
 #
@@ -27,10 +27,10 @@ module Motor2::FollowUp
   # Después de contestarle: se programa lo que sigue, desde su último mensaje.
   def schedule!(tracking, function, reply = nil)
     plan = plan_for(function)
-    return unless plan && waiting_for_answer?(reply) && Motor2::LIVE.include?(tracking.reload.status)
+    return unless plan && (waiting_for_answer?(reply) || informs?(function)) && Motor2::LIVE.include?(tracking.reload.status)
 
     message = last_message(tracking)
-    return unless message
+    return if message.nil? || tracking.motor2_state.to_h['goodbye'] # se despidió (Motor2::FixedReplies): no se le busca
 
     state = tracking.motor2_state.to_h.merge('follow_up' => true, 'follow_up_message' => message.id)
     tracking.update_columns(status: 'active', scheduled_for: Motor2::InboxRouter::NO_ATTEMPTS.from_now, attempt_count: 0, # rubocop:disable Rails/SkipsModelValidations
@@ -46,6 +46,9 @@ module Motor2::FollowUp
 
   # El agente quedó esperando algo: preguntó u ofreció RESUELTO / ESCALAR.
   def waiting_for_answer?(reply) = reply.nil? || reply.to_s.include?('?') || reply.to_s.include?('RESUELTO')
+
+  # Atención a prospectos que solo informa: no termina sus mensajes con pregunta, así que se le retoma igual.
+  def informs?(function) = function.respond_to?(:informs?) && function.informs?
 
   def last_message(tracking) = tracking.conversation&.messages&.incoming&.reorder(:created_at)&.last
 

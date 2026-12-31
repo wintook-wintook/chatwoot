@@ -58,6 +58,28 @@ export default {
         <span class="block text-xs text-slate-500">{{ t('KEEP_HINT') }}</span>
       </span>
     </label>
+    <label class="flex items-start gap-2 text-sm">
+      <input
+        type="checkbox"
+        class="!m-0 mt-1"
+        data-test="share-contact"
+        :checked="value.after_handoff === 'share'"
+        @change="set('after_handoff', $event.target.checked ? 'share' : '')"
+      />
+      <span>
+        {{ t('SHARE') }}
+        <span class="block text-xs text-slate-500">{{ t('SHARE_HINT') }}</span>
+        <span
+          v-if="
+            value.after_handoff === 'share' &&
+            !(value.handoff_message || '').trim()
+          "
+          class="block text-xs text-amber-700"
+          data-test="share-missing"
+          >{{ t('SHARE_MISSING') }}</span
+        >
+      </span>
+    </label>
   </div>
   <label v-else-if="(value.required_contact || []).length" class="block">
     <span class="field-label">{{ t('CONTACT_TIME') }}</span>

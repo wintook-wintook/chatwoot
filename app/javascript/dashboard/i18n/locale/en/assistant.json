@@ -545,12 +545,25 @@
     }
   },
   "READY_AGENTS": {
+    "INFORM": {
+      "MODE": "Inform only: answers questions, without qualifying",
+      "MODE_HINT": "No question list, no qualifying, no appointments or opportunities, and it always keeps attending. Unchecked: it qualifies with your questions.",
+      "OFFERS": "Price and offers step by step (optional)",
+      "OFFERS_PLACEHOLDER": "E.g. Regular price, First scholarship, Second scholarship",
+      "OFFERS_HINT": "The lines of your canned responses, in order and separated by commas. It gives the price first and each offer only if the customer says it's expensive, one per message and per product. Empty: it sees everything at once.",
+      "FAREWELL": "Company farewell (optional)",
+      "FAREWELL_PLACEHOLDER": "E.g. Thanks for writing. We remain at your service.",
+      "FAREWELL_HINT": "Sent as is when the customer only says goodbye or thanks. The conversation isn't closed and the agent no longer discards anyone. Empty: it says goodbye in its own words."
+    },
     "ADVISOR": {
       "PASS_WHEN": "What else goes to an advisor? (optional)",
       "PASS_WHEN_PLACEHOLDER": "E.g. a formal quote, a discount, a payment plan, confirming the day of their visit",
       "PASS_WHEN_HINT": "If the customer asks for any of this, the agent hands them over. Asking for a person or getting upset is already included.",
       "KEEP": "After handing over, the agent keeps answering until the advisor writes",
       "KEEP_HINT": "It does not say goodbye or hand over again. As soon as the advisor writes, the agent goes quiet. Unchecked: it says goodbye and stops answering.",
+      "SHARE": "Don't hand over: just share the advisor's contact and keep replying",
+      "SHARE_HINT": "Sends the «If they ask for a person» message as is (put the phone or link there). It doesn't assign the conversation, notify anyone or pause.",
+      "SHARE_MISSING": "That message is missing, below in the final messages. Without it, the agent hands over as usual.",
       "CONTACT_TIME": "When does it ask for the details?",
       "CONTACT_TIME_default": "When qualifying, and it does not qualify until they are given",
       "CONTACT_TIME_start": "At the start, in its first answer",

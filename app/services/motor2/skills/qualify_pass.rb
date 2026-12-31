@@ -55,7 +55,7 @@ module Motor2::Skills::QualifyPass
     contact_question || super
   end
 
-  def must_handoff? = !passed? && !@held_contact && super
+  def must_handoff? = !passed? && !@held_contact && !function.try(:shares_contact?) && super
 
   # Con lo que faltaba pedirle, este es el turno en que ya se pasa: { 'kind', 'reason' } o nil.
   def pass_due = @pass_due

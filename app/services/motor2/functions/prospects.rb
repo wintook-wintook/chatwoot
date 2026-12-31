@@ -21,6 +21,7 @@
 #   contact_time / pass_when / after_handoff   cuándo los pide, qué más pasa a un asesor y si sigue contestando después
 #                      (Motor2::Functions::ProspectAdvisor)
 #   canned_mode        exact = manda las predefinidas tal cual (Motor2::Functions::ProspectWording); vacío = con sus palabras
+#   attend_mode / offer_steps / farewell_message   informa sin calificar (Motor2::Functions::ProspectInform); vacío = como siempre
 #   handoff_user_id / handoff_team_id     a quién se pasa
 #   only_prospects + client_user_id / client_team_id   quien ya es cliente va con su responsable
 #   case_type_id                          tipo de caso de la oportunidad
@@ -49,6 +50,7 @@ class Motor2::Functions::Prospects
   include Motor2::Functions::ProspectQualify
   include Motor2::Functions::ProspectWording
   prepend Motor2::Functions::ProspectAdvisor # cuándo pide los datos, qué más pasa a un asesor y si sigue contestando
+  prepend Motor2::Functions::ProspectInform # informa sin calificar: precio por pasos, despedida y contacto del asesor
   KEY = 'prospects'
   OBJECTIVES = {
     'handoff' => 'pasárselo a una persona del equipo para que lo atienda',
@@ -82,7 +84,7 @@ class Motor2::Functions::Prospects
   TEXTS = %w[objective tone questions qualified_when discard_when hot_when appointment_kind appointment_location price_source
              business_what business_who business_coverage business_why business_practical
              offer_count price_mode photos_mode no_match price_flow closing_message handoff_message discard_message
-             contact_time pass_when after_handoff canned_mode].freeze
+             contact_time pass_when after_handoff canned_mode offer_steps attend_mode farewell_message].freeze
   IDS = %w[handoff_user_id handoff_team_id client_user_id client_team_id case_type_id appointment_minutes].freeze
   BOOLEANS = %w[only_prospects business_use_catalog appointment_services units_too].freeze
 
@@ -144,9 +146,8 @@ class Motor2::Functions::Prospects
 
   # El puesto y lo que contestó la empresa, en el orden del agente listo de antes.
   def prompt(conversation = nil)
-    blocks = [Motor2::Functions.puesto(KEY), business_block, ad_block(conversation), company_block, questions_block,
-              objections_block, contact_block, appointment_block, equipment_block, wording_block,
-              Motor2::Functions::ProspectRules.block(answers)]
+    blocks = [role_block, business_block, ad_block(conversation), company_block, questions_block,
+              objections_block, contact_block, appointment_block, equipment_block, wording_block, talk_block]
     blocks.map { |b| b.to_s.strip }.compact_blank.join("\n\n")
   end
 
@@ -191,6 +192,10 @@ class Motor2::Functions::Prospects
   end
 
   private
+
+  def role_block = Motor2::Functions.puesto(KEY)
+
+  def talk_block = Motor2::Functions::ProspectRules.block(answers)
 
   # Lo que la empresa contó de su negocio: para explicar y para descartar a quien está fuera.
   def business_block

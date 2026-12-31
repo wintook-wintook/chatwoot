@@ -83,6 +83,8 @@ class Motor2::Skills::Knowledge < Motor2::Skills::Base
   # La función puede decir qué hace si no sabe (unknown_rule).
   def not_found
     rule = config.function.unknown_rule if config.function.respond_to?(:unknown_rule)
+    return config.function.unknown_text if config.function.try(:unknown_text)
+
     rule ? 'haz lo que dice SI NO SABES' : 'dilo con naturalidad y ofrece pasarlo con una persona'
   end
 
@@ -104,7 +106,7 @@ class Motor2::Skills::Knowledge < Motor2::Skills::Base
     question = args['pregunta'].to_s.strip
     return { error: 'Falta la pregunta.' } if question.blank?
 
-    found = search.call(question, only: args['fuente'])
+    found = staged(question, only: args['fuente'])
     found.each { |f| note(f, question) }
     note_selection
     found = found.reject { |f| f[:resultados].empty? }
@@ -142,10 +144,23 @@ class Motor2::Skills::Knowledge < Motor2::Skills::Base
     values.select { |v| titles.any? { |t| KnowledgeBase::Selection.same_subject?(t, v) } }.first(MAX_SUBJECTS)
   end
 
+  # Precio y ofertas paso a paso (Motor2::Skills::OfferSteps): sin lo que todavía no toca. Sin esa habilidad, igual.
+  def staged(question, only: nil)
+    found = only ? search.call(question, only: only) : search.call(question)
+    return found unless offer_steps
+
+    offer_steps.filter(offer_steps.own_results(question, found) { |again| search.call(again) })
+  end
+
+  def offer_steps = @turn.find_skill('offer_steps')
+
   # Lo que guardó de la plática (datos y respuestas), solo textos cortos con letras.
   def said_values
-    [state['data'], state['answers']].flat_map { |h| h.to_h.values }.map { |v| v.to_s.squish }
-                                     .select { |v| v.length.between?(2, 80) && v.match?(/\p{L}/) }.uniq
+    [*[state['data'], state['answers']].flat_map { |h| h.to_h.values }, *state['offer_now']].map { |v| v.to_s.squish }
+                                                                                            .select do |v|
+      v.length.between?(2,
+                        80) && v.match?(/\p{L}/)
+    end.uniq
   end
 
   # Los últimos mensajes («Cliente: … / Asesor: …»), como los que el 1.0 le da al selector.
@@ -183,7 +198,7 @@ class Motor2::Skills::Knowledge < Motor2::Skills::Base
   def business_hours = business_text('horario de atención: días y horas que abren')
 
   def business_text(question)
-    found = search.call(question).reject { |f| f[:resultados].empty? }
+    found = staged(question).reject { |f| f[:resultados].empty? }
     found.each { |f| note(f, question.split(':').first) }
     found.flat_map { |f| f[:resultados].map { |r| snippet(r) } }.first(2).join(' | ').first(600)
   rescue StandardError => e

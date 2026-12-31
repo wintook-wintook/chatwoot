@@ -545,12 +545,25 @@
     }
   },
   "READY_AGENTS": {
+    "INFORM": {
+      "MODE": "Solo informar: resuelve dudas, sin calificar",
+      "MODE_HINT": "No hace preguntas de una lista, no califica, no agenda ni crea oportunidades, y sigue atendiendo siempre. Sin marcar: califica con tus preguntas.",
+      "OFFERS": "Precio y ofertas paso a paso (opcional)",
+      "OFFERS_PLACEHOLDER": "Ej. Precio normal, Primera beca, Segunda beca",
+      "OFFERS_HINT": "Los renglones de tus respuestas predefinidas, en orden y separados por comas. Da primero el precio y cada oferta solo si el cliente dice que está caro, una por mensaje y por cada producto. Vacío: ve toda la información junta.",
+      "FAREWELL": "Despedida de la empresa (opcional)",
+      "FAREWELL_PLACEHOLDER": "Ej. Gracias por escribirnos. Quedamos a sus órdenes.",
+      "FAREWELL_HINT": "Va tal cual cuando el cliente solo se despide o agradece. La conversación no se cierra y el agente ya no descarta a nadie. Vacío: se despide con sus palabras."
+    },
     "ADVISOR": {
       "PASS_WHEN": "¿Qué más le toca a un asesor? (opcional)",
       "PASS_WHEN_PLACEHOLDER": "Ej. una cotización formal, un descuento, un plan de pagos, confirmar el día de su visita",
       "PASS_WHEN_HINT": "Si el cliente pide algo de esto, el agente lo pasa. Que pida hablar con una persona o se moleste ya va incluido.",
       "KEEP": "Al pasarlo, el agente sigue contestando hasta que el asesor le escriba",
       "KEEP_HINT": "No se despide ni lo vuelve a pasar. En cuanto el asesor escribe, el agente se calla. Sin marcar: se despide y deja de contestar.",
+      "SHARE": "No pasarlo: solo darle el contacto del asesor y seguir contestando",
+      "SHARE_HINT": "Manda tal cual el mensaje «Si pide hablar con una persona» (pon ahí el teléfono o la liga). No asigna la conversación, no avisa a nadie ni se pausa.",
+      "SHARE_MISSING": "Falta escribir ese mensaje, abajo en «Mensajes finales». Sin él, lo pasa a una persona como siempre.",
       "CONTACT_TIME": "¿Cuándo pide los datos?",
       "CONTACT_TIME_default": "Al calificarlo, y no lo califica hasta que los dé",
       "CONTACT_TIME_start": "Al inicio, en su primera respuesta",

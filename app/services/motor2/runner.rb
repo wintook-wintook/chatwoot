@@ -24,6 +24,8 @@ class Motor2::Runner < Cases::Ai::BaseService # rubocop:disable Metrics/ClassLen
   include Motor2::QuoteCheck
   include Motor2::SupportChecks
   include Motor2::TurnFiles
+  include Motor2::OfferGuard
+  include Motor2::FixedReplies
   include Motor2::TurnErrors
   MAX_ROUNDS = 6
   MAX_TOKENS = 700
@@ -32,7 +34,7 @@ class Motor2::Runner < Cases::Ai::BaseService # rubocop:disable Metrics/ClassLen
   MONEY = /(?:\$\s?\d[\d,.]*|\d[\d,.]*\s?(?:pesos|mxn|usd|dólares|%))/i
   MEASURE = /\d[\d,.]*\s?(?:km|kil[oó]metros|m²|m2|metros|hp|cc|litros)\b/i # con plática guiada
 
-  Result = Struct.new(:reply, :decision, :trace, :error, :attachments, :after, :labels, keyword_init: true)
+  Result = Struct.new(:reply, :decision, :trace, :error, :attachments, :after, :labels, :exact, keyword_init: true)
   MAX_FILES = 5
 
   attr_reader :config, :state, :trace, :conversation, :tracking, :canned_used, :seen, :noted_contact, :evidence, :last_customer,
@@ -87,6 +89,10 @@ class Motor2::Runner < Cases::Ai::BaseService # rubocop:disable Metrics/ClassLen
 
     @skills = Motor2::Skills.for(self)
     messages = initial_messages
+    if (text = fixed_reply)
+      return fixed_result(text)
+    end
+
     content = first_answer(messages)
     return no_answer if content.nil?
 
