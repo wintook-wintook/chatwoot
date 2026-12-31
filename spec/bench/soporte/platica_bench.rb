@@ -29,7 +29,10 @@ module PlaticaBench
     def clean = @copy && FileUtils.remove_entry(@copy)
   end
 
-  # USD por millón de gpt-4o: entrada, ya vista, salida.
+  # USD por millón: entrada, ya vista, salida. El modelo de Dali: SUPPORT_CHAT_MODEL=gpt-6-luna.
+  DALI_PRICES = { 'gpt-4o' => [2.5, 1.25, 10.0], 'gpt-6-luna' => [0.10, 0.01, 0.50], 'gpt-6.1-terra' => [1.0, 0.05, 5.0],
+                  'gpt-6.2-sol' => [2.0, 0.10, 10.0] }.freeze
+
   module DaliMeter
     def post_raw(key, body)
       return unless PlaticaBench.room?
@@ -37,7 +40,8 @@ module PlaticaBench
       super.tap do |reply|
         usage = reply.to_h['usage'] or next
         cached = usage.dig('prompt_tokens_details', 'cached_tokens').to_i
-        PlaticaBench.spend((((usage['prompt_tokens'] - cached) * 2.5) + (cached * 1.25) + (usage['completion_tokens'] * 10)) / 1e6)
+        input, seen, output = DALI_PRICES.fetch(reply['model'].sub(/-\d{4}-\d{2}-\d{2}\z/, ''))
+        PlaticaBench.spend((((usage['prompt_tokens'] - cached) * input) + (cached * seen) + (usage['completion_tokens'] * output)) / 1e6)
       end
     end
   end

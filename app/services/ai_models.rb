@@ -23,7 +23,22 @@ module AiModels
   BUILDER = 'gpt-4.1'
   SHEETS = 'gpt-4o-mini' # el que usa SheetQueryService (solo para la tabla)
 
+  # Los que OpenAI apaga (developers.openai.com/api/docs/deprecations, 31/12/2026) y su reemplazo oficial.
+  SHUTDOWN = { 'gpt-3.5-turbo' => '2026-10-23', 'gpt-4-turbo' => '2026-10-23', 'gpt-4o' => '2027-01-14', 'gpt-4o-mini' => '2027-01-14',
+               'gpt-4.1' => '2027-01-14', 'gpt-4.1-mini' => '2027-01-14' }.freeze
+  REPLACEMENT = 'gpt-6-luna'
+  # Cuánto razona cada uno si quien llama no lo dice. gpt-6.2-sol no se puede apagar.
+  EFFORT = { 'gpt-6-luna' => 'none', 'gpt-6.1-terra' => 'none', 'gpt-6.2-sol' => 'low' }.freeze
+
   module_function
+
+  # El modelo que se usa hoy: el que se pide o, si ya lo apagaron (desde un día antes, por la hora), su reemplazo.
+  def current(name)
+    off = SHUTDOWN[name.to_s]
+    off && Date.current >= Date.parse(off) - 1 ? REPLACEMENT : name.to_s
+  end
+
+  def effort(name) = EFFORT.fetch(name, 'low')
 
   # La tabla para Ajustes: { key, model } por grupo (los textos los pone la pantalla).
   def table

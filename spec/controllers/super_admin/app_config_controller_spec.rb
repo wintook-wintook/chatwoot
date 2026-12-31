@@ -43,6 +43,19 @@ RSpec.describe 'Super Admin Application Config API', type: :request do
         expect(config['FB_APP_ID']).to eq('FB_APP_ID')
       end
 
+      it 'elige el modelo de Dali Soporte de una lista; uno que no está en ella no se usa' do
+        option = ConfigLoader.new.general_configs.find { |config| config['name'] == 'SUPPORT_CHAT_MODEL' }
+        expect(option).to include('type' => 'select', 'options' => PortalCommunity::SupportAnswer::MODELS)
+
+        sign_in(super_admin, scope: :super_admin)
+        post '/super_admin/app_config?config=support_chat', params: { app_config: { SUPPORT_CHAT_MODEL: 'gpt-6.2-sol' } }
+        expect(PortalCommunity::SupportAnswer.chosen_model).to eq('gpt-6.2-sol')
+
+        sign_in(super_admin, scope: :super_admin)
+        post '/super_admin/app_config?config=support_chat', params: { app_config: { SUPPORT_CHAT_MODEL: 'otro' } }
+        expect(PortalCommunity::SupportAnswer.chosen_model).to eq('gpt-6-luna')
+      end
+
       it 'saves the instagram credentials from its own group' do
         sign_in(super_admin, scope: :super_admin)
         post '/super_admin/app_config?config=instagram',

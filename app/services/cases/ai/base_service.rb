@@ -118,10 +118,11 @@ class Cases::Ai::BaseService
 
   private
 
-  def post(key, body) # rubocop:disable Metrics/AbcSize
+  def post(key, body) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
     require 'net/http'
 
-    uri               = URI(API_URL)
+    url, body         = Kontrolya::OpenaiRequest.build(body)
+    uri               = URI(url)
     http              = Net::HTTP.new(uri.host, uri.port)
     http.use_ssl      = true
     http.read_timeout = read_timeout
@@ -137,7 +138,7 @@ class Cases::Ai::BaseService
       Rails.logger.error("[Cases::Ai] OpenAI HTTP #{response.code}: #{response.body.to_s[0, 300]}")
       return nil
     end
-    JSON.parse(response.body).dig('choices', 0, 'message', 'content')&.strip
+    Kontrolya::OpenaiRequest.reply(JSON.parse(response.body)).dig('choices', 0, 'message', 'content')&.strip
   rescue StandardError => e
     Rails.logger.error("[Cases::Ai] OpenAI error: #{e.message}")
     nil

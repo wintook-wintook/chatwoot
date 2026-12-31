@@ -7,7 +7,8 @@
 module Kontrolya::AiUsage
   # Dólares por millón de tokens (entrada, salida), tarifa pública; lo que no está usa DEFAULT.
   PRICES = { 'gpt-4o-mini' => [0.15, 0.60], 'gpt-4o' => [2.50, 10.0], 'gpt-4.1' => [2.0, 8.0],
-             'gpt-4.1-mini' => [0.40, 1.60], 'gpt-4.1-nano' => [0.10, 0.40] }.freeze
+             'gpt-4.1-mini' => [0.40, 1.60], 'gpt-4.1-nano' => [0.10, 0.40],
+             'gpt-6-luna' => [0.10, 0.50], 'gpt-6.1-terra' => [1.0, 5.0], 'gpt-6.2-sol' => [2.0, 10.0] }.freeze
   DEFAULT = [0.40, 1.60].freeze
   SOURCES = { 'Assistant::Chat' => 'dali', 'CrmBuilder::Chat' => 'constructor', 'Motor2::Runner' => 'agents',
               'AiFollowUps::Runner' => 'follow_up', 'Bi::BuilderChat' => 'constructor' }.freeze
@@ -20,7 +21,7 @@ module Kontrolya::AiUsage
     return unless account && response.is_a?(Net::HTTPSuccess)
 
     body = JSON.parse(response.body.to_s)
-    usage = body['usage'].to_h
+    usage = Kontrolya::OpenaiRequest.usage(body['usage'].to_h)
     model = body['model'].to_s.sub(/-\d{4}-\d{2}-\d{2}\z/, '')
     add(account, source, model, usage['prompt_tokens'].to_i, usage['completion_tokens'].to_i)
   rescue StandardError => e

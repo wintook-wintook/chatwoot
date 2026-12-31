@@ -22,6 +22,11 @@ RSpec.describe Kontrolya::AiUsage do
     expect(row.cost_usd.to_f).to eq(0.3)
   end
 
+  it 'cuenta también lo que contesta /responses' do
+    described_class.record(account, response({ model: 'gpt-6.2-sol', usage: { input_tokens: 1_000_000, output_tokens: 100_000 } }), 'dali')
+    expect(account.ai_usage_dailies.sole).to have_attributes(prompt_tokens: 1_000_000, completion_tokens: 100_000, cost_usd: 3)
+  end
+
   it 'sabe quién la usó por la clase' do
     expect(described_class.source_for(Assistant::Chat)).to eq('dali')
     expect(described_class.source_for(Cases::Ai::Classifier)).to eq('cases')

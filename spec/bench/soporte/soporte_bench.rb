@@ -6,7 +6,10 @@ require_relative 'casos'
 #   Medir con el modelo real (GASTA):             BENCH_KEY=… BENCH_CASES=correo_contrasena,todo_bien BENCH_REPS=3 rspec … -e medir
 # Resultados en tmp/soporte_bench/<fecha>-<proceso>.jsonl (una línea por plática). BENCH_MAX_USD corta la corrida (1 por omisión).
 module SoporteBench
-  PRICES = { input: 2.5, cached: 1.25, output: 10.0 }.freeze # USD por millón, gpt-4o
+  # USD por millón: entrada, ya vista, salida. El modelo: SUPPORT_CHAT_MODEL=gpt-6-luna
+  # (y BENCH_EFFORT=none para que no razone).
+  PRICES = { 'gpt-4o' => [2.5, 1.25, 10.0], 'gpt-6-luna' => [0.10, 0.01, 0.50], 'gpt-6.1-terra' => [1.0, 0.05, 5.0],
+             'gpt-6.2-sol' => [2.0, 0.10, 10.0] }.freeze
   JUDGE = 'gpt-4o'.freeze
 
   # Mide lo que gasta cada llamada real de Dali.
@@ -22,7 +25,8 @@ module SoporteBench
     def spend(response) # rubocop:disable Metrics/AbcSize
       used = response.to_h['usage'] or return
       cached = used.dig('prompt_tokens_details', 'cached_tokens').to_i
-      cost = (((used['prompt_tokens'] - cached) * PRICES[:input]) + (cached * PRICES[:cached]) + (used['completion_tokens'] * PRICES[:output])) / 1e6
+      prices = PRICES.fetch(response['model'].sub(/-\d{4}-\d{2}-\d{2}\z/, ''))
+      cost = (((used['prompt_tokens'] - cached) * prices[0]) + (cached * prices[1]) + (used['completion_tokens'] * prices[2])) / 1e6
       @total = total + cost
       usage[:calls] += 1
       usage[:input] += used['prompt_tokens']
@@ -130,6 +134,7 @@ RSpec.describe 'Banco de soporte' do # rubocop:disable RSpec/DescribeClass, RSpe
       WebMock.disable_net_connect!(allow_localhost: true, allow: 'api.openai.com')
       PortalCommunity::SupportAnswer.prepend(SoporteBench::Meter)
       allow(Kontrolya::AiTrial).to receive(:platform_key).and_return(ENV.fetch('BENCH_KEY'))
+      stub_const('PortalCommunity::SupportAnswer::EFFORT', ENV.fetch('BENCH_EFFORT')) if ENV['BENCH_EFFORT']
       SoporteBench.usage = { calls: 0, input: 0, usd: 0.0 }
     end
 

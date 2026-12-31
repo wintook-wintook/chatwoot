@@ -84,4 +84,14 @@ RSpec.describe PortalCommunity::SupportAnswer do
     replies.push(nil)
     expect(service.answer('no me llegan los mensajes')).to have_attributes(failed: true, content: be_present)
   end
+
+  it 'con un modelo que razona: revisa por /responses y contesta igual' do
+    allow(described_class).to receive(:chosen_model).and_return('gpt-6.2-sol')
+    allow(service).to receive(:complete).and_call_original
+    said = { status: 'completed', model: 'gpt-6.2-sol', usage: {}, output: [{ type: 'message', content: [{ text: 'Revisé.' }] }] }
+    asked = stub_request(:post, Kontrolya::OpenaiRequest::RESPONSES)
+            .with(body: hash_including('model' => 'gpt-6.2-sol', 'store' => false)).to_return(status: 200, body: said.to_json)
+    expect(service.answer('no salen mis mensajes').content).to eq('Revisé.')
+    expect(asked).to have_been_requested
+  end
 end
