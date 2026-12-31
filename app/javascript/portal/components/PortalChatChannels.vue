@@ -18,6 +18,7 @@ export default {
       open: false,
       code: '',
       minutes: 0,
+      targets: [],
       copied: false,
       busy: false,
       asking: null,
@@ -60,6 +61,7 @@ export default {
         const { data } = await CommunityAPI.channelCode(this.portalSlug);
         this.code = data.code;
         this.minutes = data.minutes;
+        this.targets = data.targets || [];
         this.expiresAt = Date.now() + data.minutes * 60 * 1000;
         this.newest = Math.max(0, ...this.links.map(link => link.id));
         this.wait();
@@ -162,7 +164,27 @@ export default {
           <button type="button" class="text-xs underline" @click="copy">
             {{ t(copied ? 'chat_channels_copied' : 'chat_channels_copy') }}
           </button>
-          <p class="mt-1 mb-0 text-xs text-slate-500 dark:text-slate-400">
+          <div v-if="targets.length" class="mt-2">
+            <p class="mb-0">{{ t('chat_channels_to') }}</p>
+            <p
+              v-for="target in targets"
+              :key="`${target.channel}-${target.name}`"
+              class="mb-0 break-words"
+              data-test="portal-chat-channels-target"
+            >
+              {{ target.channel }}:
+              <a
+                v-if="target.url"
+                :href="target.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-medium underline"
+                >{{ target.name }}</a
+              >
+              <span v-else class="font-medium">{{ target.name }}</span>
+            </p>
+          </div>
+          <p class="mt-2 mb-0 text-xs text-slate-500 dark:text-slate-400">
             {{ t('chat_channels_warn') }}
           </p>
         </div>

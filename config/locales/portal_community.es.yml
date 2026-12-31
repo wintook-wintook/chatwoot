@@ -224,6 +224,7 @@ es:
       chat_channels_help: 'Pregúntale desde tu WhatsApp o Telegram. Para saber que eres tú, saca un código y mándalo por ese canal.'
       chat_channels_get: 'Sacar código'
       chat_channels_send: 'Manda este mensaje. Sirve una vez y dura %{minutes} minutos:'
+      chat_channels_to: 'Mándalo a:'
       chat_channels_warn: 'No lo compartas: quien lo mande podrá ver tu cuenta.'
       chat_channels_copy: 'Copiar'
       chat_channels_copied: 'Copiado'

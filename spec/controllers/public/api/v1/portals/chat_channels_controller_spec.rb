@@ -24,10 +24,26 @@ RSpec.describe 'Centro de ayuda · canales vinculados', type: :request do
   end
 
   it 'da un código que vincula a quien tiene la sesión' do
+    inbox.channel.update!(bot_name: 'bot')
     post "#{url}/code"
-    expect(response.parsed_body).to match('code' => /\ADALI \w{4}-\w{4}\z/, 'minutes' => 10)
+    expect(response.parsed_body).to match('code' => /\ADALI \w{4}-\w{4}\z/, 'minutes' => 10,
+                                          'targets' => [{ 'channel' => 'Telegram', 'name' => '@bot', 'url' => 'https://t.me/bot' }])
     expect(response.headers['Cache-Control']).to include('no-store')
     expect(PortalCommunity::ChannelLinker.spend(PortalCommunity::ChannelLinker.code_in(response.parsed_body['code']))).to eq(user.id.to_s)
+  end
+
+  it 'no manda a una bandeja que ya atiende otro agente' do
+    allow(DaliChannels).to receive(:blocker).and_return({ kind: 'agent', name: 'Vendedor' })
+    post "#{url}/code"
+    expect(response.parsed_body['targets']).to eq([])
+  end
+
+  it 'de WhatsApp da el número con su liga; de un canal sin liga, el nombre de la bandeja' do
+    whatsapp = create(:channel_whatsapp, account: dali, phone_number: '+5215512345678', sync_templates: false, validate_provider_config: false)
+    expect(SupportChannelInbox.new(inbox: whatsapp.inbox).target)
+      .to eq(channel: 'WhatsApp', name: '+5215512345678', url: 'https://wa.me/5215512345678')
+    inbox.channel.bot_name = nil
+    expect(SupportChannelInbox.new(inbox: inbox).target).to eq(channel: 'Telegram', name: inbox.name, url: nil)
   end
 
   it 'enseña solo los suyos y los desvincula; el de otra persona no existe' do
