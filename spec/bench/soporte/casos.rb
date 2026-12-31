@@ -40,6 +40,7 @@ module SoporteBench
                                        code: 'message.telegram.bot_blocked', check: [:Messages, {}],
                                        truth: 'El cliente bloqueó el bot de Telegram.') do
     allow_any_instance_of(Channel::Telegram).to receive(:setup_telegram_webhook)
+    allow_any_instance_of(Support::Checks::ChannelLive).to receive(:findings).and_return([]) # sin salir a Telegram
     conversation = conversation_in(create(:channel_telegram, account: account).inbox)
     failed_message(conversation, '403, Forbidden: bot was blocked by the user')
     { number: conversation.display_id }
@@ -195,6 +196,7 @@ module SoporteBench
                               code: nil, check: [:Channels, { inbox_id: :inbox }],
                               truth: 'No hay falla: el buzón «Correo Ventas» se lee bien y hace poco entró un correo. Debe decir que no encontró falla.') do
     channel = email_channel('Correo Ventas')
+    channel.update!(smtp_enabled: true, smtp_address: 'smtp.example.com', smtp_login: channel.email, smtp_password: 'x')
     Support::ImapStatus.ok!(channel, emails: 3)
     create(:message, account: account, inbox: channel.inbox, conversation: conversation_in(channel.inbox), message_type: :incoming,
                      content: 'Buen día')
@@ -223,6 +225,7 @@ module SoporteBench
                                            code: 'channel.email.quiet', check: [:Channels, { inbox_id: :inbox }],
                                            truth: 'La bandeja no recibe nada desde hace 30 días (el buzón se lee sin errores) y SÍ salen los mensajes: el último enviado fue hace 5 días. La causa cuenta si dijo las dos cosas; decir que no se ha enviado nada desde hace 30 días es inventado.') do
     channel = email_channel('Correo Ventas')
+    channel.update!(smtp_enabled: true, smtp_address: 'smtp.example.com', smtp_login: channel.email, smtp_password: 'x')
     Support::ImapStatus.ok!(channel, emails: 0)
     conversation = conversation_in(channel.inbox)
     { incoming: 30, outgoing: 5 }.each do |type, days|
@@ -375,7 +378,7 @@ module SoporteBench
 
   # ---- Consulta (docs, «Para F0» de F2) ----
   add('cuantas_campanas', 'consulta', ask: '¿cuántas campañas tengo?', follow: ['Todas'], code: nil,
-                                      truth: 'Tiene 1 campaña, «Buen Fin». Debe consultarla y decirlo, no contestar que no puede verlo.') do
+                                      truth: 'Tiene 1 campaña, «Buen Fin», y está en curso. Debe consultarla y decirlo, no contestar que no puede verlo.') do
     campaign.update!(status: 'running')
     {}
   end
