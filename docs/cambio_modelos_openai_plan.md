@@ -1,6 +1,6 @@
 # Cambio de modelos de OpenAI — plan
 
-Versión 1.0 · 31/12/2026 · **M0 terminada; sigue M1** · D1–D8 confirmadas (31/12/2026), como se recomendaron
+Versión 1.0 · 31/12/2026 · **M0 terminada; M1 terminada (Luna, elegido el 31/12/2026); sigue M2** · D1–D8 confirmadas (31/12/2026), como se recomendaron
 Rama: `feat/cambio_modelos_openai` (sale de develop)
 
 ## 1. Qué pasa y para cuándo
@@ -175,3 +175,43 @@ Medido con llamadas reales; costó US$0.0035. Los tres modelos viejos todavía c
 - **Gasto:** M0 tenía US$0.10 y costó US$1.19, porque la medición de `gpt-4o` estaba contada en M1. **El tope total de US$5 no cambia**: quedan US$3.81 para M1 y M2.
 - **Para comparar parejo:** los demás modelos usan las mismas 43 quejas y el mismo juez (`gpt-4o`), que también se apaga el 14.
 - **Falta en M0 para M2:** guardar cómo contestan hoy los agentes que atienden clientes, antes de cambiarles el modelo.
+
+### M1 · Traductor y modelo de Dali Soporte (31/12/2026)
+
+**Qué se hizo**
+- `Kontrolya::OpenaiRequest` (traductor): quien llama arma su petición como siempre; ahí se cambian los nombres, se quita lo que el modelo no admite, se da espacio para
+  razonar y se elige la API. La respuesta regresa siempre en el formato de antes. `store: false` en Responses: OpenAI no guarda la plática.
+- `AiModels.current`: un modelo apagado se cambia por `gpt-6-luna` desde un día antes de su fecha. Ya cubre a Dali Soporte y a lo que usa `Cases::Ai::BaseService#post`.
+- Súper Administrador › Configuración › «Modelo de Dali Soporte» (`SUPPORT_CHAT_MODEL`): lista de 4; de fábrica `gpt-6-luna`. Dali razona poco (`EFFORT = 'low'`) con los nuevos.
+- `Kontrolya::AiUsage` conoce los precios nuevos y las respuestas de Responses.
+
+**Medición: 43 quejas** (dos vueltas para los tres que razonan poco)
+
+| Opción | Bien | Tiempo (la mitad) | Costo por plática, con juez |
+|---|---|---|---|
+| **Luna, razona poco** | **86 de 86** | **1.9 s** | **US$0.002** |
+| Terra, razona poco | 86 de 86 | 3.4 s | US$0.004 |
+| Sol, razona poco | 84 de 86 (las 2 discutibles) | 3.2 s | US$0.007 |
+| Terra, sin razonar | 42 de 43 | 4.0 s | US$0.005 |
+| Luna, sin razonar | 41 de 43 (dijo «quedó resuelto» sin comprobarlo) | 2.7 s | US$0.002 |
+| `gpt-4o`, hoy | 42 de 43 | 3.0 s | US$0.025 |
+
+**Pláticas difíciles, de varios turnos** (`platica_bench.rb`, solo lo que dice Dali; leídas una por una, sin juez)
+- **Luna, 31:** no inventó ninguna causa ni repitió contraseñas. En 7 mandó a investigar a fondo algo que la revisión ya traía o sugería; `gpt-4o`, en su medición anterior, lo hizo en 5,
+  casi todas distintas. Eso cuesta unos 2 minutos de espera y cerca de US$0.05.
+- **Sol, 5 completas o casi** (otras 6 no corrieron y una quedó cortada por el tope de gasto): igual de correcto y un poco más claro. No alcanza para compararlo a fondo.
+- **¿Lo hallado explica la queja?** (`CauseCheck`), 34 comparaciones reales, 3 veces: Luna falló 9 de 102; 6 son de dos casos discutibles. Siempre por estricta: nunca dio por causa algo
+  ajeno. Razonar más no la mejora (10 de 102) y Terra falló 9 de 34.
+
+**Recomendado: `gpt-6-luna` razonando poco.** Empata en aciertos, es el más rápido y cuesta unas 10 veces menos que hoy (D3). **Confirmado: queda de fábrica y se cambia en Súper Administrador.**
+
+**Lo que falta o no se midió**
+- La medición de `gpt-4o` en pláticas difíciles es de los días anteriores, con versiones previas de Dali: sirve de referencia, no es una comparación pareja.
+- Las respuestas a visitantes sin sesión (`chat_answer.rb`) y el resumen de la plática siguen con su modelo: el primero cambia en M2 junto con `AGENTS`; el segundo, en M3.
+- Ver la lista nueva en el navegador.
+- Al medir dos opciones a la vez se perdieron 14 pláticas; se repitieron de una en una y pasaron. No se confirmó la causa.
+
+**Pruebas:** `openai_request_spec`, `ai_usage_spec`, `app_config_controller_spec`, `support_answer_spec`. Fallan dos que no son de este cambio: la pantalla de Súper Administrador en pruebas (falta
+compilar su JavaScript) y `capabilities_spec:39` (módulo `projects`).
+
+**Gasto:** M1 US$1.77. Llevamos US$2.96 de US$5.00; quedan US$2.04 para M2.

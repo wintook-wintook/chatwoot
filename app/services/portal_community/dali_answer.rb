@@ -1,5 +1,5 @@
 # Preguntas sobre mi cuenta · D6 (docs/preguntas_de_mi_cuenta_plan.md F1): el chat del Centro de ayuda de Dali, con la
-# sesión del sistema, ya no lo decide una lista de palabras: UN modelo (gpt-4o, D8) con todas las herramientas elige.
+# sesión del sistema, ya no lo decide una lista de palabras: UN modelo (el de SupportAnswer.chosen_model) con todas las herramientas elige.
 #   buscar_guias      → los artículos del portal (PortalCommunity::ArticleSearch), como el chat de siempre
 #   support_check, …  → revisa SU cuenta con sus permisos (lo de PortalCommunity::SupportAnswer, que hereda)
 #   necesito_empresa  → D7: solo si necesita revisar la cuenta y está en varias empresas sin elegir: se pregunta con

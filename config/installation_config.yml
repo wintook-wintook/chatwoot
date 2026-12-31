@@ -350,3 +350,11 @@
   display_title: 'Tope de investigaciones automáticas al día'
   description: 'Al llegar, el caso lo dice en una nota y queda el botón «Investigar».'
 ## ----- End of Kontrolya support investigator ----- ##
+## ----- Kontrolya: modelo de Dali Soporte (docs/cambio_modelos_openai_plan.md M1) ----- ##
+- name: SUPPORT_CHAT_MODEL
+  value: 'gpt-6-luna'
+  display_title: 'Modelo de Dali Soporte'
+  description: 'Con el que Dali platica y revisa cuentas en el chat del Centro de ayuda. De fábrica, gpt-6-luna. OpenAI apaga gpt-4o el 14/01/2027: si está elegido, desde el día 13 se usa gpt-6-luna.'
+  type: select
+  options: ['gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'gpt-4o']
+## ----- End of Kontrolya support chat model ----- ##

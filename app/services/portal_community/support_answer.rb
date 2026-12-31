@@ -4,18 +4,24 @@
 # problema (Support::ProblemText), cuando la plática espera que elija la empresa o cuando hay una revisión abierta.
 #   1. ¿Qué empresa? (D2) Si está en varias, se pregunta con un botón por empresa; el problema espera en la plática.
 #   2. Con la empresa: sus permisos ahí (Access::Grant) y las mismas herramientas que Dali en el panel
-#      (Assistant::SupportTools), con gpt-4o (D8). La revisión (SupportSession, source 'portal') queda en la plática.
+#      (Assistant::SupportTools), con el modelo elegido en Súper Administrador. La revisión (SupportSession, source 'portal') queda en la plática.
 #   3. F23 (D17a): si la revisión ofrece arreglos, la respuesta trae sus tarjetas (Result#proposals); se confirman en
 #      Public::Api::V1::Portals::ChatFixesController.
 # Llave: la de Kontrolya, como el resto del chat del portal de Dali (PortalCommunity::ChatAnswer).
 class PortalCommunity::SupportAnswer < Cases::Ai::BaseService
   Result = Struct.new(:content, :choices, :failed, :proposals, keyword_init: true)
 
-  MODEL = 'gpt-4o'.freeze
+  MODEL = 'gpt-6-luna'.freeze # de fábrica: ganó la medición (docs/cambio_modelos_openai_plan.md M1)
+  MODEL_CONFIG = 'SUPPORT_CHAT_MODEL'.freeze
+  MODELS = %w[gpt-6-luna gpt-6.1-terra gpt-6.2-sol gpt-4o].freeze
+  EFFORT = 'low'.freeze # medido el 31/12/2026: sin razonar, Luna dijo «quedó resuelto» sin comprobarlo (solo los gpt-6)
   MAX_ROUNDS = 5
   MAX_TOKENS = 700
   HISTORY = 8
   MAX_COMPANIES = 8
+
+  # El que eligió Kontrolya en Súper Administrador › Configuración › «Modelo de Dali Soporte».
+  def self.chosen_model = GlobalConfigService.load(MODEL_CONFIG, nil).presence_in(MODELS) || MODEL
 
   def self.applies?(portal, chat, user, question)
     return false unless portal.dali_portal? && user
@@ -43,7 +49,7 @@ class PortalCommunity::SupportAnswer < Cases::Ai::BaseService
 
   protected
 
-  def model = MODEL
+  def model = @model ||= self.class.chosen_model
 
   def api_key
     return @api_key if defined?(@api_key)
@@ -150,17 +156,26 @@ class PortalCommunity::SupportAnswer < Cases::Ai::BaseService
   end
 
   def post_raw(key, body)
-    http = Net::HTTP.new(URI(API_URL).host, 443).tap do |client|
+    url, body = Kontrolya::OpenaiRequest.build(body.merge(reasoning_effort: EFFORT))
+    http = Net::HTTP.new(URI(url).host, 443).tap do |client|
       client.use_ssl = true
       client.read_timeout = READ_TIMEOUT
     end
-    request = Net::HTTP::Post.new(URI(API_URL), 'Authorization' => "Bearer #{key}", 'Content-Type' => 'application/json')
+    request = Net::HTTP::Post.new(URI(url), 'Authorization' => "Bearer #{key}", 'Content-Type' => 'application/json')
     request.body = body.to_json
     response = http.request(request)
     ai_health(response)
-    response.is_a?(Net::HTTPSuccess) ? JSON.parse(response.body) : nil
+    return Kontrolya::OpenaiRequest.reply(JSON.parse(response.body)) if response.is_a?(Net::HTTPSuccess)
+
+    log_failure(response, body['model'])
   rescue StandardError => e
     Rails.logger.error("[PortalSupport] OpenAI error: #{e.message}")
+    nil
+  end
+
+  # Solo el código: el cuerpo puede repetir lo que se mandó.
+  def log_failure(response, model)
+    Rails.logger.error("[PortalSupport] OpenAI HTTP #{response.code} con #{model}: #{response.body.to_s[/"code":\s*"([\w.-]+)"/, 1]}")
     nil
   end
 

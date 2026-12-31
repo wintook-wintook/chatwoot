@@ -55,7 +55,9 @@ class SuperAdmin::AppConfigsController < SuperAdmin::ApplicationController
     # Dali incluido al registrarse (Kontrolya::AiTrial): la llave de Kontrolya, los días y el tope diario.
     'ai_trial' => [Kontrolya::AiTrial::KEY, Kontrolya::AiTrial::DAYS, Kontrolya::AiTrial::LIMIT],
     # Investigador de soporte: que investigue solo los casos sin causa (Support::AutoInvestigation).
-    'support_investigator' => [Support::AutoInvestigation::ENABLED, Support::AutoInvestigation::DAILY]
+    'support_investigator' => [Support::AutoInvestigation::ENABLED, Support::AutoInvestigation::DAILY],
+    # El modelo de OpenAI con el que Dali platica en el Centro de ayuda (PortalCommunity::SupportAnswer).
+    'support_chat' => [PortalCommunity::SupportAnswer::MODEL_CONFIG]
   }.freeze
   # Llaves que no se vuelven a mostrar: vacío = no cambiar; se guardan cifradas.
   SECRET_CONFIGS = [Kontrolya::AiTrial::KEY].freeze
